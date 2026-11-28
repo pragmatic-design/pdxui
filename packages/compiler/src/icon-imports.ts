@@ -10,6 +10,7 @@
 
 import ts from 'typescript';
 import type { ComponentResolver } from './component-resolver';
+import { parseTs } from './compiler/parse-ts';
 
 /**
  * The literal values of an `icon` property in the script — `actions([{ icon: 'eye', … }])`, a menu's
@@ -19,7 +20,7 @@ import type { ComponentResolver } from './component-resolver';
  */
 export function scriptIconNames(script: string): string[] {
     if (!/\bicon\b/.test(script)) return [];
-    const sf = ts.createSourceFile('__pdx_icons.ts', script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(script);
     const names: string[] = [];
     const visit = (n: ts.Node): void => {
         if (ts.isPropertyAssignment(n)

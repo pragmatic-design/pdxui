@@ -25,6 +25,7 @@
 import ts from 'typescript';
 import type { ValidationWarning } from './validate';
 import { withoutOrigins } from './sourcemap';
+import { parseTs } from './parse-ts';
 
 interface Edit { start: number; end: number; text: string; }
 
@@ -43,7 +44,7 @@ function mentionsAnyName(code: string, names: Set<string>): boolean {
 
 /** True if `code` parses as TypeScript with no syntax diagnostics. */
 export function parsesCleanly(code: string): boolean {
-    const sf = ts.createSourceFile('__pdx_parsecheck.ts', code, ts.ScriptTarget.Latest, /*setParentNodes*/ false, ts.ScriptKind.TS);
+    const sf = parseTs(code);
     const diags = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics;
     return !diags || diags.length === 0;
 }
@@ -89,7 +90,7 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
     const inProtected = (pos: number): boolean =>
         !!protectedRanges && protectedRanges.some(([s, e]) => pos >= s && pos < e);
 
-    const sf = ts.createSourceFile('__pdx_rewrite.ts', code, ts.ScriptTarget.Latest, /*setParentNodes*/ true, ts.ScriptKind.TS);
+    const sf = parseTs(code);
     // createSourceFile never throws on bad syntax — it records parseDiagnostics. Anything
     // unparseable (structural fragments carry no signal mutations) is returned untouched.
     // The fallback must NOT be silent when the fragment names a signal:

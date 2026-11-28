@@ -7,6 +7,7 @@ import { skipNonCode, findClosing } from './tokenizer';
 import type { CompileContext } from './compile-context';
 import { jsQuote } from './js-literal';
 import { isAssertionOperator, skipAssertedType } from './asserted-type';
+import { parseTs } from './parse-ts';
 
 // ─── Signal call insertion ──────────────────────────────────────
 
@@ -65,7 +66,7 @@ export function isRowBinding(node: { item: string }): boolean {
 export function bindingNames(binding: string): string[] {
     const text = binding.trim();
     if (isRowBinding({ item: text })) return [text];
-    const source = ts.createSourceFile('binding.ts', `(${text}) => 0`, ts.ScriptTarget.Latest, false);
+    const source = parseTs(`(${text}) => 0`);
     const names: string[] = [];
     const collect = (name: ts.BindingName): void => {
         if (ts.isIdentifier(name)) { names.push(name.text); return; }

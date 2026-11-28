@@ -17,6 +17,7 @@
 import ts from 'typescript';
 import type { CompileContext } from './compile-context';
 import type { PropInfo, SignalDecl } from './script-analyzer-types';
+import { parseTs } from './parse-ts';
 
 /** A type that is one primitive: a keyword, or the literal of one. */
 // Match: `string`, `number`, `boolean`, `null`, `undefined`, `true`, `false`, a quoted string, a number.
@@ -105,7 +106,7 @@ function text(node: ts.Expression, names: ReadonlySet<string>, shadowed: Readonl
  * text node, never as nodes? A name a `@for` or a `@try` binds is not the script's, whatever it shadows.
  */
 export function isTextExpression(expr: string, ctx: CompileContext): boolean {
-    const sf = ts.createSourceFile('__pdx_text.ts', `(${expr})`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(`(${expr})`);
     const stmt = sf.statements[0];
     if (sf.statements.length !== 1 || !stmt || !ts.isExpressionStatement(stmt)) return false;
     const shadowed = new Set([...ctx.scopeVars, ...ctx.rowVars]);

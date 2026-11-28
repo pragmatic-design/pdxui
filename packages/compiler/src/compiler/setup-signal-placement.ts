@@ -10,6 +10,7 @@
 // read it would throw `Cannot access '<name>' before initialization`.
 
 import ts from 'typescript';
+import { parseTs } from './parse-ts';
 
 interface LateSignal {
     name: string;
@@ -92,7 +93,7 @@ function declaredNames(stmt: ts.Statement): string[] {
  * body. `null` when the body does not parse: the caller keeps that placement.
  */
 export function lateSignalOffsets(body: string, signals: LateSignal[]): Map<string, number> | null {
-    const sf = ts.createSourceFile('__pdx_setup.ts', body, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+    const sf = parseTs(body);
     const diags = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics;
     if (diags && diags.length > 0) return null;
     const declaredAt = new Map<string, number>();

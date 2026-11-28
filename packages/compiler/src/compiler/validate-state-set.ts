@@ -9,11 +9,12 @@ import ts from 'typescript';
 import type { ScriptAnalysis } from './script-analyzer';
 import type { ValidationWarning } from './validate';
 import { collectBlockBindings, isReadPosition, scopeBindings } from './signal-rewrite-ast';
+import { parseTs } from './parse-ts';
 
 /** The names of `names` that `code` reads, outside a scope that declares them. */
 function readsIn(code: string, names: ReadonlySet<string>): Set<string> {
     const found = new Set<string>();
-    const sf = ts.createSourceFile('state-reads.ts', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(code);
     const scopes: Set<string>[] = [new Set(collectBlockBindings(sf.statements))];
     const visible = (n: string): boolean => names.has(n) && !scopes.some(s => s.has(n));
     const visit = (node: ts.Node): void => {

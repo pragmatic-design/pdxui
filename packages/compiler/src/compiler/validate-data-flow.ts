@@ -10,6 +10,7 @@
 
 import ts from 'typescript';
 import type { ValidationWarning } from './validate';
+import { parseTs } from './parse-ts';
 
 /** Calls that compute and change nothing: translation, conversion, arithmetic. */
 const PURE_CALLS = new Set(['$t', '$d', '$n', '$r', 'String', 'Number', 'Boolean', 'parseInt', 'parseFloat', 'isNaN']);
@@ -219,7 +220,7 @@ function writtenByTemplateHandlers(template: string, signals: Set<string>): Set<
     // Match: an event attribute and its quoted handler, `@input="…"` or `@click='…'`.
     // Groups: [1]=double-quoted handler [2]=single-quoted handler
     for (const m of template.matchAll(/\s@[\w:.-]+\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
-        const handler = ts.createSourceFile('__pdx_handler.ts', m[1] ?? m[2], ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+        const handler = parseTs(m[1] ?? m[2]);
         const visit = (n: ts.Node): void => {
             if (writesChoice(n, signals)) out.add((writeTarget(n) as ts.Identifier).text);
             ts.forEachChild(n, visit);

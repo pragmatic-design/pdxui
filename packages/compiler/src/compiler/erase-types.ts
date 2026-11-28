@@ -11,6 +11,7 @@
 // namespace, a parameter property, `import x = require()` — cannot be erased, and stops the compile.
 
 import ts from 'typescript';
+import { parseTs } from './parse-ts';
 
 type Range = [number, number];
 
@@ -147,7 +148,7 @@ function blankOut(code: string, ranges: Range[]): string {
 /** Whether a script's setup body parses: the check PDX_SCRIPT_SYNTAX_ERROR reports from (validate.ts). */
 export function scriptBodyParses(body: string | undefined): boolean {
     if (!body?.trim()) return true;
-    return parseDiagnostics(ts.createSourceFile('__pdx_setup.ts', body, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS)).length === 0;
+    return parseDiagnostics(parseTs(body)).length === 0;
 }
 
 /** What the caller knows of the script the module was generated from. */
@@ -167,7 +168,7 @@ export interface EraseOptions {
 export function eraseTypes(code: string, filename: string, options: EraseOptions = {}): string {
     // No parent links: every position is read with the source file passed, and setting them was a
     // third of the parse (#454).
-    const sf = ts.createSourceFile('__pdx_module.ts', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+    const sf = parseTs(code);
     const errors = parseDiagnostics(sf);
     if (errors.length > 0) {
         if (!options.scriptParses?.()) return code;
@@ -183,7 +184,7 @@ export function eraseTypes(code: string, filename: string, options: EraseOptions
     }
     if (ranges.length === 0) return code;
     const out = blankOut(code, ranges);
-    const check = ts.createSourceFile('__pdx_module.ts', out, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+    const check = parseTs(out);
     const left = collect(out, check).ranges.length;
     if (parseDiagnostics(check).length > 0 || left > 0) {
         throw new Error(`[PDX_TS_UNSUPPORTED] ${filename} — erasing the TypeScript of this script left code that does not parse${left ? ' or types that remain' : ''}. A return type written on its own line before \`=>\` is the usual cause.\n  Hint: keep an arrow function's return type on the line of its parameters.`);

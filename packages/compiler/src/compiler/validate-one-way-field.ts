@@ -12,6 +12,7 @@ import type { ValidationWarning, FixProposal } from './validate';
 import { openingTagTexts } from '../text-scan';
 import { markupOf } from './validate-parts';
 import { offsetOf } from './fix-builders';
+import { parseTs } from './parse-ts';
 
 /** The native fields a user edits, and the properties of theirs that hold what was entered. */
 const FIELDS = new Set(['input', 'textarea', 'select']);
@@ -23,7 +24,7 @@ const HANDLER = /\s@(input|change)(?:\.[\w()]+)*\s*=\s*(?:"([^"]*)"|'([^']*)')/g
 // Match: a bare identifier, the bound value the check is about.
 const IDENT = /^\s*([A-Za-z_$][\w$]*)\s*$/;
 
-const parse = (text: string): ts.SourceFile => ts.createSourceFile('__pdx_field.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+const parse = (text: string): ts.SourceFile => parseTs(text);
 
 /** Whether `n` assigns `name`: `name = …`, `name += …`, `name++`. */
 function assigns(n: ts.Node, name: string): boolean {

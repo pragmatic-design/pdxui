@@ -13,6 +13,7 @@ import ts from 'typescript';
 import type { SFCDescriptor } from '../parser/sfc';
 import type { ValidationWarning } from './validate';
 import { withoutDeclarations } from './validate-rune-position';
+import { parseTs } from './parse-ts';
 
 /** A statement's modifiers, none when it cannot have any. */
 const modifiersOf = (stmt: ts.Statement): readonly ts.Modifier[] =>
@@ -39,7 +40,7 @@ function exportsValue(stmt: ts.Statement): boolean {
 /** Every value export of `code`, with where its `export` starts. */
 function valueExports(code: string): { stmt: ts.Statement; sf: ts.SourceFile }[] {
     if (!/\bexport\b/.test(code)) return [];
-    const sf = ts.createSourceFile('__pdx_exports.ts', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(code);
     return sf.statements.filter(exportsValue).map((stmt) => ({ stmt, sf }));
 }
 

@@ -7,6 +7,7 @@
 // other side is a signal read (`ctx.name()`); anything else is left as it is.
 
 import ts from 'typescript';
+import { parseTs } from './parse-ts';
 
 /** The name of the selector over the signal `name`, declared once at the top of the render. */
 export const selectorName = (name: string): string => `__sel_${name}`;
@@ -18,7 +19,7 @@ export const selectorName = (name: string): string => `__sel_${name}`;
  */
 export function rewriteKeyedSelectors(code: string, keyReads: readonly string[], use: (name: string) => void): string {
     if (keyReads.length === 0 || !code.includes('==')) return code;
-    const sf = ts.createSourceFile('__pdx_selector.ts', `(${code});`, ts.ScriptTarget.Latest, true);
+    const sf = parseTs(`(${code});`);
     const edits: { start: number; end: number; text: string }[] = [];
     const visit = (node: ts.Node): void => {
         if (ts.isBinaryExpression(node)) {

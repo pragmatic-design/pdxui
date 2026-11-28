@@ -15,6 +15,7 @@ import type { ScriptAnalysis } from './script-analyzer-types';
 import type { ValidationWarning, FixProposal } from './validate';
 import { parseableScript } from './validate-design';
 import { bindingNames } from './codegen-prefix';
+import { parseTs } from './parse-ts';
 
 /** Array, Map and Set methods that change the object they are called on. */
 const MUTATING_METHODS = new Set([
@@ -163,7 +164,7 @@ export function validateSignalMutation(
     if (template && !template.src && ast) {
         for (const h of templateHandlers(ast)) {
             const names = new Set([...signals].filter(n => !h.bound.has(n)));
-            const sf = ts.createSourceFile('__pdx_handler.ts', h.code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+            const sf = parseTs(h.code);
             warnings.push(...mutationsIn(sf, h.code, template.start + h.offset, names, source));
         }
     }

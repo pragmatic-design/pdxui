@@ -13,6 +13,7 @@ import ts from 'typescript';
 import type { CompileContext } from './compile-context';
 import { bindingNames } from './codegen-prefix';
 import { maskNonCode } from './tokenizer';
+import { parseTs } from './parse-ts';
 
 /** The keywords a literal expression may contain as words. */
 const LITERAL_NAMES = new Set(['true', 'false', 'null']);
@@ -76,7 +77,7 @@ export function isLiteralExpression(expr: string, keys: readonly string[] = []):
     const unquoted = maskNonCode(text);
     const keyRoots = new Set(keys.flatMap(rootNames));
     if (rootNames(unquoted).some(n => !LITERAL_NAMES.has(n) && !keyRoots.has(n))) return false;
-    const sf = ts.createSourceFile('__pdx_constant.ts', `(${text});`, ts.ScriptTarget.Latest, true);
+    const sf = parseTs(`(${text});`);
     const statement = sf.statements[0];
     if (sf.statements.length !== 1 || !statement || !ts.isExpressionStatement(statement)) return false;
     return literalOnly(statement.expression, sf, keys);
@@ -166,7 +167,7 @@ function certainlyString(node: ts.Expression): boolean {
  */
 export function literalConstNames(script: string): Set<string> {
     const names = new Set<string>();
-    const sf = ts.createSourceFile('__pdx_consts.ts', script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(script);
     for (const statement of sf.statements) {
         if (!ts.isVariableStatement(statement)) continue;
         if (!(statement.declarationList.flags & ts.NodeFlags.Const)) continue;

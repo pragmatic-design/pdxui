@@ -13,6 +13,7 @@ import { skipNonCode } from './tokenizer';
 import { proposeFixes } from './fix-proposals';
 import { locateOneWayEditedField } from './validate-one-way-field';
 import type { ValidationWarning } from './validate';
+import { parseTs } from './parse-ts';
 
 interface Region { from: number; to: number }
 
@@ -332,7 +333,7 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
  * in the script by its text.
  */
 function locateSyntaxError(body: string, source: string, script?: Region): number | undefined {
-    const sf = ts.createSourceFile('__pdx_setup.ts', body, ts.ScriptTarget.Latest, /*setParentNodes*/ false, ts.ScriptKind.TS);
+    const sf = parseTs(body);
     const d = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics?.[0];
     if (!d || typeof d.start !== 'number') return undefined;
     const at = sf.getLineAndCharacterOfPosition(d.start);

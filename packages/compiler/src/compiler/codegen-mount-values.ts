@@ -19,6 +19,7 @@
 import ts from 'typescript';
 import type { CompileContext } from './compile-context';
 import type { PropInfo, SignalDecl } from './script-analyzer-types';
+import { parseTs } from './parse-ts';
 
 /** A value the compiler knows at mount. */
 export type MountValue = string | number | boolean | null | undefined;
@@ -28,7 +29,7 @@ const UNKNOWN = Symbol('unknown');
 type Evaluated = MountValue | typeof UNKNOWN;
 
 function parse(expr: string): ts.Expression | null {
-    const sf = ts.createSourceFile('__pdx_mount.ts', `(${expr})`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(`(${expr})`);
     const stmt = sf.statements[0];
     return sf.statements.length === 1 && stmt && ts.isExpressionStatement(stmt) ? stmt.expression : null;
 }

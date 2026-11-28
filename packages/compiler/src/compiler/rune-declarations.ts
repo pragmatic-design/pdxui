@@ -6,6 +6,7 @@
 // the emitted module. The parser balances everything, and the type argument is skipped whole.
 
 import ts from 'typescript';
+import { parseTs } from './parse-ts';
 
 /** The three runes a declaration can be initialised with. */
 export type RuneKind = 'signal' | 'derived' | 'store';
@@ -46,7 +47,7 @@ export interface StatementRead {
  * reports it rather than guessing.
  */
 export function readDeclarators(text: string): StatementRead | null {
-    const sf = ts.createSourceFile('decl.ts', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(text);
     const diagnostics = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics ?? [];
     const first = sf.statements[0];
     if (diagnostics.length > 0 || !first || !ts.isVariableStatement(first)) return null;

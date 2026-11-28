@@ -8,6 +8,7 @@
 import ts from 'typescript';
 import type { ScriptAnalysis } from './script-analyzer-types';
 import type { ValidationWarning } from './validate';
+import { parseTs } from './parse-ts';
 
 export interface LiftedStoreExports {
     /** The body with each lifted statement blanked — same length, same lines, so origins still hold. */
@@ -73,12 +74,12 @@ function namesRead(stmt: ts.Statement): Set<string> {
  * An export that reads a name the store owns — a signal, a derived, a function or constant of the
  * body — would throw a ReferenceError out there, so it is reported as `PDX_STORE_EXPORT`.
  */
-export function liftStoreExports(analysis: ScriptAnalysis, filename: string): LiftedStoreExports {
+export function liftStoreExports(analysis: ScriptAnalysis): LiftedStoreExports {
     const body = analysis.body;
     const none: LiftedStoreExports = { body, statements: [], names: new Set(), warnings: [] };
     if (!body || !/\bexport\b/.test(body)) return none;
 
-    const sf = ts.createSourceFile(filename, body, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(body);
     const lifted = sf.statements.filter(isExported);
     if (lifted.length === 0) return none;
 

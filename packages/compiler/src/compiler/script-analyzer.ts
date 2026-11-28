@@ -1553,7 +1553,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     };
     // A @store module's exports are lifted out of the store's factory by the code generator; the one
     // that reads the store's own names cannot be, and is reported here, with the others.
-    if (globalStore) warnings.push(...liftStoreExports(analysis, _filename).warnings);
+    if (globalStore) warnings.push(...liftStoreExports(analysis).warnings);
     return analysis;
 }
 

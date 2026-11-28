@@ -11,6 +11,7 @@ import ts from 'typescript';
 import type { TemplateNode } from '../parser/template';
 import { collectTemplateIdentifiers } from './validate';
 import { scopeBindings } from './signal-rewrite-ast';
+import { parseTs } from './parse-ts';
 
 /** The tokens after which a name followed by `:` is a key or a member: `{ a: …`, `, a: …`, `; a: …`, `(a: T`. */
 const BEFORE_KEY = new Set([ts.SyntaxKind.OpenBraceToken, ts.SyntaxKind.CommaToken, ts.SyntaxKind.SemicolonToken, ts.SyntaxKind.OpenParenToken]);
@@ -77,7 +78,7 @@ function scriptMentions(script: string, names: ReadonlySet<string>): Array<{ nam
 function otherVariables(script: string, names: ReadonlySet<string>): Set<number> {
     // Match: a line that is a rune, `@prop …`, `@expose …`: not TypeScript.
     const src = script.split('\n').map((line) => (/^\s*@/.test(line) ? ' '.repeat(line.length) : line)).join('\n');
-    const sf = ts.createSourceFile('__pdx_parts.ts', src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(src);
     const out = new Set<number>();
     const scopes: Set<string>[] = [];
     const visit = (node: ts.Node): void => {
