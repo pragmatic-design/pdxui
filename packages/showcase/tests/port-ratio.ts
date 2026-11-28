@@ -14,9 +14,12 @@
  * 8573C, EPYC 7763) the mount that ran second paid for the other page's work, and with 21 samples one
  * side ran second once more than the other, so the median of each side landed on different ground: the
  * control read 1.05–1.06. A pair's ratio is now the median of its turns, a turn being one sample of each
- * order and its ratio their geometric mean. Recomputed on those runs' raw times, the control reads 1.03
- * there and 0.99–1.00 elsewhere: what is left is a difference between the two pages that no order
- * cancels, tracked in #1280.
+ * order and its ratio their geometric mean. Recomputed on those runs' raw times, the control read 1.03
+ * there and 0.99–1.00 elsewhere.
+ *
+ * The 1.03 was the page that leads (#1280, `aLeads`): on an EPYC 7763 the page that warms up first
+ * mounted 6–8% slower in all eight pairs, whichever side it was, two renderer processes and both tabs
+ * visible and focused. It was always `a`; now each couple has one pair led by each side.
  */
 
 /**
@@ -52,8 +55,9 @@ export function instancesFor(drawnMs: number): number {
 
 /**
  * Whether `a` leads pair `pair`: warms up first, and mounts second in sample 0 (#1280). The warm-up
- * always mounted `a` first and sample 0 always `b` first, the one difference left between the two pages
- * of the control. Now the two pairs of a couple (`pair` even is opened ours first, odd theirs first) are
+ * always mounted `a` first and sample 0 always `b` first, and the page that leads mounts slower: on an
+ * EPYC 7763, a/b read 1.063 over the pairs `a` led and 0.924 over those `b` led (run 46176628307).
+ * The old schedule read that run's control 1.06; this one, 0.99. Now the two pairs of a couple (`pair` even is opened ours first, odd theirs first) are
  * led by opposite sides, so a page slower for leading cancels in the couple's geometric mean; and the
  * couples swap which pair `a` leads, so over two couples every order of opening and leading is taken
  * and the raw lines can tell one from the other.
