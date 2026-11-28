@@ -321,7 +321,7 @@ export function compileStoreMode(
     // The module's exports leave the factory: inside a function an `export` is a syntax error, and
     // it would compile there silently. Blanked in place, so the body keeps its lines and their
     // origins; one that reads the store's own names is reported by the analyser.
-    const lifted = liftStoreExports(analysis, filename);
+    const lifted = liftStoreExports(analysis);
     const storeAnalysis = lifted.statements.length === 0 ? analysis : {
         ...analysis,
         body: lifted.body,

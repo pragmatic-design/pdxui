@@ -11,6 +11,7 @@
 // shorthand `{ signal }` is.
 
 import ts from 'typescript';
+import { parseTs } from './parse-ts';
 
 type FunctionLike = ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction | ts.MethodDeclaration
     | ts.ConstructorDeclaration | ts.GetAccessorDeclaration | ts.SetAccessorDeclaration;
@@ -89,7 +90,7 @@ function isRead(id: ts.Identifier): boolean {
  * script that does not parse on its own, and a check that cannot read the code says nothing.
  */
 export function freeNames(code: string): Set<string> | null {
-    const sf = ts.createSourceFile('__pdx_free.ts', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(code);
     const errors = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics;
     if (errors && errors.length > 0) return null;
 

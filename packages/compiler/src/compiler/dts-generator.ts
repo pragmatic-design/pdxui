@@ -4,6 +4,7 @@
 import ts from 'typescript';
 import type { PropInfo, EventInfo, SlotInfo, FetchDecl, StoreDecl } from './script-analyzer';
 import type { SearchParamDecl, ScriptAnalysis } from './script-analyzer-types';
+import { parseTs } from './parse-ts';
 
 /** A name an `@expose` puts on the element: an accessor (#752), or a method (#1004). */
 export interface ExposedMember {
@@ -40,7 +41,7 @@ export function exposedMembers(
     for (const name of analysis.exposes) {
         if (getters.has(name)) {
             // `@expose get name` (#1423): a read-only property of the function's return type.
-            body ??= ts.createSourceFile('script.ts', analysis.body ?? '', ts.ScriptTarget.Latest, true);
+            body ??= parseTs(analysis.body ?? '');
             const method = declaredMethod(name, body);
             if (method) out.push({ name, type: method.type, readonly: true });
             continue;
@@ -53,7 +54,7 @@ export function exposedMembers(
         const derived = signal ? undefined : analysis.deriveds.find(d => d.name === name);
         const decl = signal ?? derived;
         if (decl) { out.push({ name, type: decl.type ?? 'unknown', readonly: derived !== undefined }); continue; }
-        body ??= ts.createSourceFile('script.ts', analysis.body ?? '', ts.ScriptTarget.Latest, true);
+        body ??= parseTs(analysis.body ?? '');
         const method = declaredMethod(name, body);
         if (method) out.push({ name, ...method, readonly: true });
     }
@@ -137,7 +138,7 @@ interface ImportedName { local: string; imported?: string; kind: 'named' | 'defa
 function importedNames(statements: readonly string[]): ImportedName[] {
     const out: ImportedName[] = [];
     for (const statement of statements) {
-        const sf = ts.createSourceFile('import.ts', statement, ts.ScriptTarget.Latest, false);
+        const sf = parseTs(statement);
         for (const st of sf.statements) {
             if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier) || !st.importClause) continue;
             const from = st.moduleSpecifier.text;
@@ -206,7 +207,7 @@ function declaredNames(body: string, imports: readonly string[], generics: reado
  */
 function reExportedNames(statements: readonly string[]): Set<string> {
     const names = new Set<string>();
-    const sf = ts.createSourceFile('re-exports.ts', statements.join('\n'), ts.ScriptTarget.Latest, false);
+    const sf = parseTs(statements.join('\n'));
     for (const st of sf.statements) {
         if (!ts.isExportDeclaration(st) || !st.exportClause || !ts.isNamedExports(st.exportClause)) continue;
         for (const el of st.exportClause.elements) names.add(el.name.text);

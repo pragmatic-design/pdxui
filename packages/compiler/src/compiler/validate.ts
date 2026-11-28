@@ -35,6 +35,7 @@ import { isAssertionOperator, skipAssertedType } from './asserted-type';
 import { checkAwaitTiming } from './validate-await';
 import { snippetReads } from './validate-snippet-reads';
 import { checkRouteFnReads } from './validate-route-fn-reads';
+import { parseTs } from './parse-ts';
 
 /**
  * Map a character offset inside a node's text to an absolute source {line, column}, given the
@@ -76,7 +77,7 @@ const REFERENCED_KEPT = 64;
 function referencedNamesOf(body: string): Set<string> | null {
     const known = referencedByBody.get(body);
     if (known !== undefined) return known;
-    const sf = ts.createSourceFile('__pdx_check.ts', body, ts.ScriptTarget.Latest, /*setParentNodes*/ true, ts.ScriptKind.TS);
+    const sf = parseTs(body);
     const diags = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics;
     let names: Set<string> | null = null;
     if (!diags?.length) {
@@ -295,7 +296,7 @@ export function validate(
     // body and surface the first syntax error as a PDX finding. The body's lines are not the file's:
     // positionWarnings() places it in the file.
     if (analysis.body && analysis.body.trim()) {
-        const sf = ts.createSourceFile('__pdx_setup.ts', analysis.body, ts.ScriptTarget.Latest, /*setParentNodes*/ false, ts.ScriptKind.TS);
+        const sf = parseTs(analysis.body);
         const diags = (sf as unknown as { parseDiagnostics?: readonly ts.Diagnostic[] }).parseDiagnostics;
         if (diags && diags.length > 0) {
             const d = diags[0];
@@ -758,7 +759,7 @@ function checkAwaitWithoutLoading(ast: TemplateNode[], warnings: ValidationWarni
  */
 function referencedNames(expr: string): Set<string> {
     const names = new Set<string>();
-    const sf = ts.createSourceFile('derived.ts', `(${expr});`, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(`(${expr});`);
     const visit = (node: ts.Node): void => {
         if (ts.isIdentifier(node)) {
             const p = node.parent;

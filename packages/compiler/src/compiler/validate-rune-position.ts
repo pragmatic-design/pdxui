@@ -12,6 +12,7 @@ import type { SFCDescriptor } from '../parser/sfc';
 import type { ValidationWarning } from './validate';
 import { maskNonCode } from './tokenizer';
 import { declarationEnd } from './statement-extent';
+import { parseTs } from './parse-ts';
 
 // Maps, not object literals: a name is looked up here for every call of the script, and an object
 // answered for `valueOf`, `toString` and the rest of Object.prototype (#681).
@@ -86,7 +87,7 @@ export interface MisplacedRune {
 export function misplacedRunes(code: string): MisplacedRune[] {
     if (!/\$(?:signal|derived|store|effect|watch)\b/.test(code)) return [];
     const { code: script, values } = withoutDeclarations(code);
-    const sf = ts.createSourceFile('__pdx_runes.ts', script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(script);
     const out: MisplacedRune[] = [];
     const inValue = (at: number): boolean => values.some(([start, end]) => at >= start && at < end);
     const visit = (node: ts.Node): void => {
@@ -120,7 +121,7 @@ export interface RuneMemberCall {
 export function runeMemberCalls(code: string): RuneMemberCall[] {
     if (!/\$(?:signal|derived|store|effect|watch)\s*\./.test(code)) return [];
     const { code: script } = withoutDeclarations(code);
-    const sf = ts.createSourceFile('__pdx_runes.ts', script, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const sf = parseTs(script);
     const out: RuneMemberCall[] = [];
     const visit = (node: ts.Node): void => {
         if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && ts.isIdentifier(node.expression.expression)) {

@@ -2,6 +2,7 @@
 
 import ts from 'typescript';
 import { findClosing, skipNonCode } from './tokenizer';
+import { parseTs } from './parse-ts';
 
 /**
  * Emit a `$watch` source for `watch()`.
@@ -32,7 +33,7 @@ function one(expr: string, rewrite: (expr: string) => string): string {
 
 /** True when the whole of `expr` is an arrow function or a function expression. */
 function isFunction(expr: string): boolean {
-    const sf = ts.createSourceFile('__pdx_watch.ts', `(${expr})`, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+    const sf = parseTs(`(${expr})`);
     const st = sf.statements[0];
     if (sf.statements.length !== 1 || !st || !ts.isExpressionStatement(st)) return false;
     let e: ts.Expression = st.expression;

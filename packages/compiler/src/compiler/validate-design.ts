@@ -19,6 +19,7 @@ import type { SFCDescriptor } from '../parser/sfc';
 import type { ScriptAnalysis } from './script-analyzer-types';
 import type { ValidationWarning } from './validate';
 import { checkDataFlow } from './validate-data-flow';
+import { parseTs } from './parse-ts';
 
 const DOM_QUERIES = new Set(['querySelector', 'querySelectorAll', 'getElementById']);
 
@@ -50,7 +51,7 @@ function lineAt(source: string, offset: number): number {
 export function parseableScript(content: string): ts.SourceFile {
     if (lastParse?.content === content) return lastParse.file;
     const blanked = content.replace(/^[ \t]*@[^\n]*/gm, (line) => ' '.repeat(line.length));
-    const file = ts.createSourceFile('__pdx_design.ts', blanked, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+    const file = parseTs(blanked);
     lastParse = { content, file };
     return file;
 }

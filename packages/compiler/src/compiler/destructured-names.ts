@@ -5,13 +5,14 @@
 // (`{ a: { b } }`), holes (`[a, , b]`) and a default that is itself an object literal are what a
 // regex gets wrong.
 import ts from 'typescript';
+import { parseTs } from './parse-ts';
 
 /**
  * The local names bound by the declaration statement `text` (`const {…} = …;` or `let […] = …;`).
  * Empty when the text does not parse as a destructuring declaration.
  */
 export function destructuredNames(text: string): string[] {
-    const file = ts.createSourceFile('__decl.ts', text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+    const file = parseTs(text);
     const names: string[] = [];
     const statement = file.statements[0];
     if (!statement || !ts.isVariableStatement(statement)) return names;

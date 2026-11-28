@@ -9,6 +9,7 @@ import { parseTemplate, templateStartInFile } from './parser/template';
 import type { SourceLoc } from './parser/template';
 import { compileSFC, deriveTag } from './compiler/codegen';
 import { DEFAULT_TAG_PREFIX } from './compiler/tag-prefix';
+import { withParseCache } from './compiler/parse-ts';
 import { tagPrefixFor } from './library-prefix';
 import { analyzeScript } from './compiler/script-analyzer';
 import { validate } from './compiler/validate';
@@ -851,6 +852,18 @@ export interface CompileOptions {
 }
 
 export function compile(
+    source: string,
+    filename: string,
+    plugins?: CompilerPlugin[],
+    resolveFile?: FileResolver,
+    options?: CompileOptions
+): CompileResult {
+    // One TypeScript parse per distinct text for the whole compile, shared by its passes (#1485).
+    return withParseCache(() => compileModule(source, filename, plugins, resolveFile, options));
+}
+
+/** `compile`, inside the parse cache it opens. */
+function compileModule(
     source: string,
     filename: string,
     plugins?: CompilerPlugin[],
