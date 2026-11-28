@@ -197,7 +197,7 @@ export function buildSetupBody(
     const declareSignal = (sig: (typeof analysis.signals)[number]) =>
         markFirst(generateSignalDeclarations([sig], filename, propNames, production, initSignalNames), sig.origin);
     const declareDerived = (d: (typeof analysis.deriveds)[number]) =>
-        markFirst(generateDerivedDeclarations([d], signalNames, allCallableInDerived, filename, production, sink), d.origin);
+        markFirst(generateDerivedDeclarations([d], signalNames, allCallableInDerived, filename, production, sink, functionNames), d.origin);
 
     // Signal declarations with debug names (independent ones — emit before body)
     if (signalsBeforeBody.length > 0) {
@@ -278,6 +278,12 @@ export function buildSetupBody(
     }
     // @search: searchParams is a computed too (#204)
     if (analysis.route.searchParams && analysis.route.searchParams.length > 0) callableNames.add('searchParams');
+    // The names that hold a function — a typed @slot, a @prop typed as a function — are read, then
+    // called, where the script calls them (#1451). Any other callable called is left as written.
+    const functionNames = new Set<string>([
+        ...typedSlots(analysis),
+        ...analysis.props.filter((p) => !p.model && p.runtimeType === 'Function').map((p) => p.name),
+    ]);
     // @state name; (#1436): an assignment to its binding sets the state, `ctx.state('name', !!(on))` —
     // binding → state, `atTop` → `at-top` (#1441).
     const setStateNames = new Map(analysis.states.flatMap(s => s.binding !== undefined ? [[s.binding, s.name] as const] : []));
@@ -289,7 +295,7 @@ export function buildSetupBody(
     // before the first statement that uses it: the sets above are consts, and a call ahead of them
     // would be in their temporal dead zone.
     function rewriteAll(code: string): string {
-        return rewriteAst(code, signalNames, callableNames, filename, undefined, sink, false, setStateNames, untrackedName);
+        return rewriteAst(code, signalNames, callableNames, filename, undefined, sink, false, setStateNames, untrackedName, functionNames);
     }
 
     // @fetch declarations → resource() calls with HttpClient
@@ -552,7 +558,7 @@ export function buildSetupBody(
                     }
                     offset += line.length + 1; // +1 for the '\n'
                 }
-                const rewritten = rewriteAst(setupBody, signalNames, callableNames, filename, protectedRanges, sink, false, setStateNames, untrackedName);
+                const rewritten = rewriteAst(setupBody, signalNames, callableNames, filename, protectedRanges, sink, false, setStateNames, untrackedName, functionNames);
                 bodyCode = indent(rewritten.split(RAW_MARKER).join(''), 4);
             } else {
                 const rewrittenLines = setupBody.split('\n').map(line =>
