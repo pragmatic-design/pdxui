@@ -64,7 +64,7 @@ describe('complex prop types', () => {
   @prop onSelect: (item: Item) => void;
 </script>`;
         const { code } = compile(source, 'fn-prop.pdx');
-        expect(code).toContain('type: Object');
+        expect(code).toContain('onSelect: prop.required({ type: Function })');
     });
 });
 

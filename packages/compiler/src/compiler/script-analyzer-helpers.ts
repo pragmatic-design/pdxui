@@ -5,6 +5,8 @@ import type { FormFieldDecl, HeadInfo, RouteInfo, RouteParamDecl, SearchParamDec
 import { skipNonCode, findClosing, endsWithExpressionKeyword, splitAtDepthZero } from './tokenizer';
 import { routeParams } from '../text-scan';
 import { readingOf, splitUnion } from './model-options';
+import ts from 'typescript';
+import { parseTs } from './parse-ts';
 
 // ─── Tokenizer-Based Type Extraction ─────────────────────────────
 
@@ -243,8 +245,24 @@ export function tsToRuntimeType(tsType: string): string {
     return readings.length > 0 && readings.every((r) => r !== null && r === readings[0]) ? readings[0]! : 'Object';
 }
 
+/**
+ * A function type, `(n: number) => string` or the same in parentheses: a Function prop, whose default is
+ * the function itself. As an Object prop core called an arrow default as a factory, once per instance,
+ * and the prop held what it returned (#1451). Read with the TypeScript parser, not by its arrow: a
+ * type nests parentheses and arrows in ways a pattern does not follow.
+ */
+function isFunctionType(tsType: string): boolean {
+    if (!tsType.includes('=>')) return false;
+    const statement = parseTs(`type __T = ${tsType};`).statements[0];
+    if (!statement || !ts.isTypeAliasDeclaration(statement)) return false;
+    let type: ts.TypeNode = statement.type;
+    while (ts.isParenthesizedTypeNode(type)) type = type.type;
+    return ts.isFunctionTypeNode(type);
+}
+
 /** One type, not a union: its runtime type, a string, number or boolean literal read as its kind. */
 function singleRuntimeType(tsType: string): string {
+    if (isFunctionType(tsType)) return 'Function';
     if (tsType.endsWith('[]')) return 'Array';
     switch (tsType.toLowerCase()) {
         case 'string': return 'String';

@@ -366,15 +366,14 @@ function emitColumnChange(change: ColumnChange): void {
 // ─── Shared context for sub-modules ──────────
 // The parent's snippets (#597), read where a cell, a header or a panel is drawn, so one set after
 // mount is seen. The alpha scoped slots (`col:{field}`, `header:{field}`, …) are not read (#492).
-// Each is read into a local, then called: a slot called where it is named is left as written, a
-// call of its getter (#1451).
+// A slot called where it is named is read, then called (#1451).
 const gc: GridContext = {
   grid: null,
-  customCell: (record, col, value) => { const snippet = cell; return drawn(snippet?.(record as T, col.def, value)) ?? null; },
-  customHeader: (col) => { const snippet = header; return drawn(snippet?.(col.def)) ?? null; },
-  customDetail: (record) => { const snippet = detail; return drawn(snippet?.(record as T)) ?? null; },
-  customEditCell: (record, col, value) => { const snippet = editCell; return drawn(snippet?.(record as T, col.def, value, gc.editForm)) ?? null; },
-  customFilter: (col) => { const snippet = filter; return drawn(snippet?.(col.def)) ?? null; },
+  customCell: (record, col, value) => drawn(cell?.(record as T, col.def, value)) ?? null,
+  customHeader: (col) => drawn(header?.(col.def)) ?? null,
+  customDetail: (record) => drawn(detail?.(record as T)) ?? null,
+  customEditCell: (record, col, value) => drawn(editCell?.(record as T, col.def, value, gc.editForm)) ?? null,
+  customFilter: (col) => drawn(filter?.(col.def)) ?? null,
   customFilterPopover: (col) => {
     const snippet = filterPopover;
     if (!snippet) return null;
@@ -384,7 +383,7 @@ const gc: GridContext = {
     const snippet = side === 'start' ? toolbarStart : toolbarEnd;
     return drawn(snippet?.(gc.grid as unknown as import('@pdxui/core').DataGrid<Record<string, unknown>>)) ?? null;
   },
-  customEmpty: () => { const snippet = empty; return drawn(snippet?.()) ?? null; },
+  customEmpty: () => drawn(empty?.()) ?? null,
   getSelectionMode: () => (selection as string) || 'none',
   getRowClass: (record: Record<string, unknown>, index: number) => {
     const rc = rowClass as string | ((r: Record<string, unknown>, i: number) => string) | undefined;

@@ -71,6 +71,7 @@ function reportFallback(filename: string, reason: string, fragment: string, sink
 }
 
 const NO_STATES: ReadonlyMap<string, string> = new Map();
+const NO_NAMES: ReadonlySet<string> = new Set();
 
 /**
  * @param untracked every read of a $signal is `__name.peek()`: its value now, subscribing nothing.
@@ -80,8 +81,11 @@ const NO_STATES: ReadonlyMap<string, string> = new Map();
  *   validation; it is left as written here.
  * @param untrackedName the local name of core's `untracked` in this script, when it imports it:
  *   `untracked(() => x)` of a signal, a prop or a derived is `x.peek()` (#1287).
+ * @param functionNames the callables that hold a function — a typed @slot, a @prop typed as a
+ *   function. Called, one is read, then called: `cell?.(a)` is `cell()?.(a)` (#1451). Any other
+ *   callable called is left as written, the read form (`total()`).
  */
-export function rewriteAst(code: string, signalNames: Set<string>, callableNames: Set<string>, _filename: string, protectedRanges?: [number, number][], sink?: WarningSink, untracked = false, stateNames: ReadonlyMap<string, string> = NO_STATES, untrackedName?: string): string {
+export function rewriteAst(code: string, signalNames: Set<string>, callableNames: Set<string>, _filename: string, protectedRanges?: [number, number][], sink?: WarningSink, untracked = false, stateNames: ReadonlyMap<string, string> = NO_STATES, untrackedName?: string, functionNames: ReadonlySet<string> = NO_NAMES): string {
     if (signalNames.size === 0 && callableNames.size === 0 && stateNames.size === 0) return code;
     // Edits whose start falls inside a protected [start,end) range are dropped — used to skip
     // @raw regions while still parsing the WHOLE body as one unit (so multiline statements
@@ -104,7 +108,7 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
         const wrapped = `(${code})`;
         if (parsesCleanly(wrapped)) {
             const shifted = protectedRanges?.map(([s, e]): [number, number] => [s + 1, e + 1]);
-            return rewriteAst(wrapped, signalNames, callableNames, _filename, shifted, sink, untracked, stateNames, untrackedName).slice(1, -1);
+            return rewriteAst(wrapped, signalNames, callableNames, _filename, shifted, sink, untracked, stateNames, untrackedName, functionNames).slice(1, -1);
         }
         if (mentionsAnyName(code, signalNames)) {
             reportFallback(_filename, 'unparseable fragment that names a signal', withoutOrigins(code).slice(0, 80), sink);
@@ -220,6 +224,16 @@ export function rewriteAst(code: string, signalNames: Set<string>, callableNames
         if (ts.isCallExpression(node) && isSignal(node.expression)) {
             const name = (node.expression as ts.Identifier).text;
             edits.push({ start: node.expression.getStart(sf), end: node.expression.getEnd(), text: untracked ? `__${name}.peek()` : `__${name}()` });
+            for (const arg of node.arguments) visit(arg, peekName);
+            return true;
+        }
+
+        // `x(args)` / `x?.(args)` with `x` a typed @slot or a @prop typed as a function: read the value,
+        // then call it, as a $signal is (#1451). Left as written, the call reached the signal's getter
+        // with the arguments and returned the function: `cell?.(record, col)` drew nothing, silently.
+        if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && functionNames.has(node.expression.text) &&
+            callableNames.has(node.expression.text) && !shadowed(node.expression.text)) {
+            edits.push({ start: node.expression.getEnd(), end: node.expression.getEnd(), text: '()' });
             for (const arg of node.arguments) visit(arg, peekName);
             return true;
         }

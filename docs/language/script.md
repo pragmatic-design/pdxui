@@ -69,6 +69,7 @@ every `@provide` value. A `$signal` named `count` lives in the module as `__coun
 | `count = f(count)` (the right side reads `count`) | `__count.setRaw(f(__count.peek()))` — the read on the right side is untracked, so inside an effect the assignment does not make the effect depend on what it writes |
 | `count.peek()`, `count.setRaw(v)` | `__count.peek()`, `__count.setRaw(v)` — the signal's own methods |
 | `handler(a)` (a `$signal` called) | `__handler()(a)` — the value is read, then called |
+| `cell?.(a)`, `format(a)` (a typed `@slot`, or a `@prop` whose type is a function, called) | `cell()?.(a)`, `format()(a)` — the same: the value is read, then called (#1451) |
 | `{ count }` (shorthand property) | `{ count: __count() }` |
 | `total` (a prop or a `$derived`, read) | `total()` |
 | `total.peek()` (a prop or a `$derived`) | `total.peek()` — its own `peek`, the value untracked, as on a `$signal` (#676) |
@@ -80,8 +81,12 @@ other value: `onSave = () => save()` stores the arrow, and `onSave()` calls it.
 
 A parameter or a local of the same name shadows the signal and is not rewritten; nor is a property
 name (`row.count`), a declared name, or a name inside a type (`interface Row { count: number }`,
-`x as { count?: number }`), which is the type's and is erased (#675). A prop or a `$derived` in callee position (`total(…)`) is left
-as written.
+`x as { count?: number }`), which is the type's and is erased (#675). A prop whose type is not a
+function, or a `$derived`, in callee position (`total(…)`) is left as written: it is the read form.
+
+A `@prop` whose type is a function type (`(n: number) => string`, or one in a union with `null`) is a
+`Function` prop: its default is the function itself, never called as a factory, and every instance
+shares it (#1451).
 
 ## Component declarations
 

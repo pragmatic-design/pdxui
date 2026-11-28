@@ -133,6 +133,8 @@ console.log(count);            console.log(__count());
 - **assignments**: `=`, `||=`, `&&=`, `??=` → `setRaw`, so a function is stored as it is;
 - **the signal's own methods**: `count.peek()`, `count.setRaw(v)`;
 - **a `$signal` that is called**: `handler(a)` → `__handler()(a)`;
+- **a typed `@slot`, or a `@prop` typed as a function, that is called**: `cell?.(a)` → `cell()?.(a)`;
+  any other prop or `$derived` called is the read form, left as written;
 - **callable reads**: a prop, a `$derived` or a typed route param → `total()`; its `total.peek()` is
   left as written, the signal's own method;
 - **an untracked read**: `untracked(() => count)` with core's `untracked` → `__count.peek()`, and

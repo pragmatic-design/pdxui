@@ -127,6 +127,8 @@ export function generateDerivedDeclarations(
     production = false,
     /** Where a PDX_REWRITE_FALLBACK goes: without it the finding reached only the console (#202). */
     sink?: WarningSink,
+    /** The names that hold a function: a call of one is read, then called (#1451, `rewriteAst`). */
+    functionNames?: ReadonlySet<string>,
 ): string {
     // The same debug name a `$signal` gets, for the same reason: without it a computed is an
     // anonymous function in every reading `__pdx_debug` gives, so «what does this depend on» and
@@ -144,7 +146,7 @@ export function generateDerivedDeclarations(
         // otherwise parse as a block); strip the wrapper back off afterwards.
         const callables = new Set(derivedNames ?? []);
         callables.delete(d.name); // a derived never reads itself
-        const wrapped = rewriteAst(`(${d.expr})`, signalNames, callables, '__derived.ts', undefined, sink);
+        const wrapped = rewriteAst(`(${d.expr})`, signalNames, callables, '__derived.ts', undefined, sink, false, undefined, undefined, functionNames);
         const expr = wrapped.startsWith('(') && wrapped.endsWith(')')
             ? wrapped.slice(1, -1)
             : d.expr;
