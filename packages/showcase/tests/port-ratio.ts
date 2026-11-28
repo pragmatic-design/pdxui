@@ -51,6 +51,20 @@ export function instancesFor(drawnMs: number): number {
 }
 
 /**
+ * Whether `a` leads pair `pair`: warms up first, and mounts second in sample 0 (#1280). The warm-up
+ * always mounted `a` first and sample 0 always `b` first, the one difference left between the two pages
+ * of the control. Now the two pairs of a couple (`pair` even is opened ours first, odd theirs first) are
+ * led by opposite sides, so a page slower for leading cancels in the couple's geometric mean; and the
+ * couples swap which pair `a` leads, so over two couples every order of opening and leading is taken
+ * and the raw lines can tell one from the other.
+ */
+export function aLeads(pair: number): boolean {
+    const openedOursFirst = pair % 2 === 0;
+    const evenCouple = Math.floor(pair / 2) % 2 === 0;
+    return openedOursFirst === evenCouple;
+}
+
+/**
  * One pair of fresh pages: each side's samples in the order they were taken (see SAMPLES), and which
  * side's page was opened first.
  */

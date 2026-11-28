@@ -13,7 +13,7 @@
  * number of samples one side ran second once more than the other, and its median landed on a slow one.
  */
 import { test, expect } from './fixture';
-import { portRatio, instancesFor, SAMPLES, INSTANCES, type PairResult } from './port-ratio';
+import { portRatio, instancesFor, aLeads, SAMPLES, INSTANCES, type PairResult } from './port-ratio';
 
 /**
  * Pairs of a component `truth`× its TypeScript version, read with the page opened first `opened`×
@@ -46,6 +46,28 @@ test('a bias of the mount that runs second cancels: one build against itself rea
 test('a component 1.2× its TypeScript version reads 1.2, whatever the order bias', () => {
     expect(portRatio(planted(1.2, 1.06, 1.08, 8))).toBe(1.2);
     expect(portRatio(planted(1.2, 1, 1, 8))).toBe(1.2);
+});
+
+// The warm-up always mounted `a` first and sample 0 always mounted `b` first: the one difference left
+// between the two pages of the control once the orders above cancel (#1280). Which side leads now
+// changes inside every couple, so a page slower for leading cancels like a page slower for opening.
+test('a bias of the page that leads cancels: one build against itself reads 1.00', () => {
+    const lead = 1.03;
+    const pairs = planted(1, 1, 1, 8).map((p, i) => {
+        const slow = (xs: readonly number[]) => xs.map((x) => x * lead);
+        return aLeads(i) ? { ...p, a: slow(p.a) } : { ...p, b: slow(p.b) };
+    });
+    expect(portRatio(pairs)).toBe(1);
+});
+
+test('every couple has one pair led by each side, and the couples cover every order', () => {
+    const combos = new Set<string>();
+    for (let p = 0; p < 8; p += 2) {
+        expect(aLeads(p), `couple ${p / 2}: both its pairs led by the same side`).not.toBe(aLeads(p + 1));
+        combos.add(`${p % 2 === 0}-${aLeads(p)}`).add(`${(p + 1) % 2 === 0}-${aLeads(p + 1)}`);
+    }
+    // Opened first × leads: all four, so the logs can tell one order from the other.
+    expect(combos.size).toBe(4);
 });
 
 test('a pair of an odd number of samples is refused: one side would run second more often', () => {

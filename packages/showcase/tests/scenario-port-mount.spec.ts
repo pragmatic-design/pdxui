@@ -20,7 +20,7 @@
  * build on both sides, by the same procedure, and its ratio is held to the same band. The band comes
  * from that control over CI runs, written at BAND with the runs it was set from.
  */
-import { test, expect, type Browser, type Page } from './fixture';
+import { test, expect, type Browser, type CDPSession, type Page } from './fixture';
 import { createServer, type Server } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
@@ -28,7 +28,7 @@ import type { AddressInfo } from 'node:net';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { scenarioDist, COMPONENT_MOUNT_MAIN } from './scenarios-build';
-import { portRatio, coupleRatios, instancesFor, INSTANCES, SAMPLES, type PairResult } from './port-ratio';
+import { portRatio, coupleRatios, instancesFor, aLeads, INSTANCES, SAMPLES, type PairResult } from './port-ratio';
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
@@ -101,39 +101,81 @@ async function open(browser: Browser, url: string): Promise<Page> {
     return page;
 }
 
+/** The CPU time of each renderer process, by process id (Chromium's SystemInfo domain, #1280). */
+async function rendererCpu(cdp: CDPSession): Promise<Map<number, number>> {
+    const { processInfo } = await cdp.send('SystemInfo.getProcessInfo');
+    return new Map(processInfo.filter((p) => p.type === 'renderer').map((p) => [p.id, p.cpuTime]));
+}
+
+/** The renderer whose CPU time grew the most between two readings: the one that ran what came between. */
+function busiest(before: Map<number, number>, after: Map<number, number>): number {
+    let pid = -1;
+    let most = -1;
+    for (const [id, cpu] of after) {
+        const grew = cpu - (before.get(id) ?? 0);
+        if (grew > most) { most = grew; pid = id; }
+    }
+    return pid;
+}
+
+/** What a page says of its own tab: hidden or visible, focused or not. */
+const tabState = (page: Page) => page.evaluate(() => `${document.visibilityState}/${document.hasFocus() ? 'focus' : 'blur'}`);
+
 /**
  * One pair of fresh pages: each side's alternated samples, in the order they were taken. `oursFirst` is
- * the order the two are opened in; `portRatio` balances it, and the order of each sample's two mounts
- * (#1277).
+ * the order the two are opened in, `aLeads(index)` which side warms up first and mounts second in
+ * sample 0 (#1280); `portRatio` balances both, and the order of each sample's two mounts (#1277). The
+ * first round of the warm-up also reads which renderer process each page runs in.
  */
-async function pair(browser: Browser, ours: string, theirs: string, tag: string, oursFirst: boolean, n: number): Promise<RawPair> {
+async function pair(browser: Browser, ours: string, theirs: string, tag: string, index: number, n: number): Promise<RawPair> {
+    const oursFirst = index % 2 === 0;
+    const lead = aLeads(index);
     let pa: Page;
     let pb: Page;
     if (oursFirst) { pa = await open(browser, ours); pb = await open(browser, theirs); }
     else { pb = await open(browser, theirs); pa = await open(browser, ours); }
+    const [first, second] = lead ? [pa, pb] : [pb, pa];
+    const cdp = await browser.newBrowserCDPSession();
+    const pids = new Map<Page, number>();
     const warm: number[] = [];
-    for (let i = 0; i < WARM_UP; i++) { warm.push(await mount(pa, tag, n)); warm.push(await mount(pb, tag, n)); }
+    for (let i = 0; i < WARM_UP; i++) {
+        for (const page of [first, second]) {
+            const before = i === 0 ? await rendererCpu(cdp) : null;
+            warm.push(await mount(page, tag, n));
+            if (before) pids.set(page, busiest(before, await rendererCpu(cdp)));
+        }
+    }
+    const renderers = (await rendererCpu(cdp)).size;
+    await cdp.detach();
+    const tabs = `${await tabState(pa)},${await tabState(pb)}`;
     const a: number[] = [];
     const b: number[] = [];
     for (let i = 0; i < SAMPLES; i++) {
-        // Sample i mounts `b` first when i is even, `a` first when odd: the order `pairRatio` reads.
-        if (i % 2) { a.push(await mount(pa, tag, n)); b.push(await mount(pb, tag, n)); }
-        else { b.push(await mount(pb, tag, n)); a.push(await mount(pa, tag, n)); }
+        // Sample i mounts the side that leads second when i is even, first when odd: each turn of two
+        // samples has one of each order, which is all `pairRatio` needs.
+        const leadFirst = i % 2 === 1;
+        const [x, y] = leadFirst ? [first, second] : [second, first];
+        const tx = await mount(x, tag, n);
+        const ty = await mount(y, tag, n);
+        (x === pa ? a : b).push(tx);
+        (y === pa ? a : b).push(ty);
     }
     await Promise.all([pa.close(), pb.close()]);
-    return { a, b, oursFirst, warm };
+    return { a, b, oursFirst, warm, lead: lead ? 'a' : 'b', pidA: pids.get(pa) ?? -1, pidB: pids.get(pb) ?? -1, renderers, tabs };
 }
 
 /**
- * A pair with its warm-up (a, b, a, b, …), logged by the control with its samples (#1277): on Azure
- * runners one side read slower with the same build on both, and these say which mount is.
+ * A pair with its warm-up (leading side first, in turns), logged by the control with its samples
+ * (#1277): on Azure runners one side read slower with the same build on both, and these say which
+ * mount is. With them, for #1280: which side led, the renderer process of each page and how many
+ * renderers there were, and each tab's visibility and focus once warm.
  */
-interface RawPair extends PairResult { warm: number[] }
+interface RawPair extends PairResult { warm: number[]; lead: 'a' | 'b'; pidA: number; pidB: number; renderers: number; tabs: string }
 
 /** One raw pair as a log line. */
 const rawLine = (p: RawPair, i: number): string => {
     const f = (xs: readonly number[]) => xs.map((x) => x.toFixed(1)).join(',');
-    return `[port-raw] pair ${i} ${p.oursFirst ? 'a-opened-first' : 'b-opened-first'} warm=${f(p.warm)} a=${f(p.a)} b=${f(p.b)}`;
+    return `[port-raw] pair ${i} ${p.oursFirst ? 'a-opened-first' : 'b-opened-first'} lead=${p.lead} pid=${p.pidA},${p.pidB} renderers=${p.renderers} tabs=${p.tabs} warm=${f(p.warm)} a=${f(p.a)} b=${f(p.b)}`;
 };
 
 /**
@@ -144,7 +186,7 @@ const rawLine = (p: RawPair, i: number): string => {
 async function ratioOf(browser: Browser, ours: string, theirs: string, tag: string): Promise<{ ratio: number; a: number; b: number; pairs: number[]; raw: RawPair[]; n: number }> {
     const n = await instancesOf(browser, ours, tag);
     const results: RawPair[] = [];
-    for (let p = 0; p < COUPLES * 2; p++) results.push(await pair(browser, ours, theirs, tag, p % 2 === 0, n));
+    for (let p = 0; p < COUPLES * 2; p++) results.push(await pair(browser, ours, theirs, tag, p, n));
     const pairs = coupleRatios(results).map((r) => Math.round(r * 100) / 100);
     return { ratio: portRatio(results), a: median(results.map((r) => median(r.a))), b: median(results.map((r) => median(r.b))), pairs, raw: results, n };
 }
