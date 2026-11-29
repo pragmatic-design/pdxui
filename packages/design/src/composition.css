@@ -27,6 +27,28 @@
     --pdx-button-shadow-hover: none;
 }
 
+/* Filled buttons have a transparent border, so in a group they ran together into one block of colour
+   (#1500). Each after the first draws its leading edge as a divider: the label's colour mixed into the
+   fill, so it reads on a dark fill with a light label and on a light one with a dark label. Here, after
+   the themes, because six of them restyle a secondary's border, and neumorphic takes it off. It is one
+   border-width the group already overlaps by, so the group is as wide as before. Outline groups are
+   divided by their own borders. */
+.pdx-btn-group > :not(:first-child):is(button, a, [role="button"]):is(.pdx-primary, .pdx-secondary, .pdx-danger, .pdx-success, .pdx-warning, .pdx-info),
+.pdx-btn-group > pdx-button:is([variant="primary"], [variant="solid"], [variant="secondary"], [variant="danger"], [variant="success"], [variant="warning"], [variant="info"]):not(:first-child) > button[data-part="root"] {
+    border-inline-start: var(--pdx-border-width) solid var(--pdx-button-group-divider, color-mix(in oklch, currentColor 40%, transparent));
+}
+
+/* In a column, on the top edge. */
+.pdx-btn-group-vertical > :not(:first-child):is(button, a, [role="button"]):is(.pdx-primary, .pdx-secondary, .pdx-danger, .pdx-success, .pdx-warning, .pdx-info),
+.pdx-btn-group-vertical > pdx-button:is([variant="primary"], [variant="solid"], [variant="secondary"], [variant="danger"], [variant="success"], [variant="warning"], [variant="info"]):not(:first-child) > button[data-part="root"] {
+    border-block-start: var(--pdx-border-width) solid var(--pdx-button-group-divider, color-mix(in oklch, currentColor 40%, transparent));
+}
+
+/* A split button's caret, for the same reason: a theme's secondary border covered it. */
+:is(button, a, [role="button"]).pdx-split-arrow:is(.pdx-primary, .pdx-secondary, .pdx-danger, .pdx-success, .pdx-warning, .pdx-info) {
+    border-inline-start: 1px solid var(--pdx-button-group-divider, color-mix(in oklch, currentColor 40%, transparent));
+}
+
 /* Number-group: same enforcement */
 .pdx-number-group > .pdx-input-wrap,
 .pdx-number-group > .pdx-input-addon,

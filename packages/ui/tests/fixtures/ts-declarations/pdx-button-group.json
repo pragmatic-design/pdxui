@@ -113,5 +113,10 @@
       "name": "",
       "description": "The content placed inside the element."
     }
+  ],
+  "cssProperties": [
+    {
+      "name": "--pdx-button-group-divider"
+    }
   ]
 }
