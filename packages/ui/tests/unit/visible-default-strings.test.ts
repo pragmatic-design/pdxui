@@ -63,8 +63,9 @@ const CASES: Record<string, Case> = {
         setup: (host) => { (host as unknown as { source: unknown }).source = { data: () => [], isLoading: () => false, hasMore: () => false }; },
     },
     'infinite-scroll loading': { string: ['infinite-scroll', 'loading'], html: '<pdx-infinite-scroll loading></pdx-infinite-scroll>', prop: 'loading-message', target: '.pdx-infinite-scroll-text', read: 'text' },
-    // The key is read, not shadowed by a literal '+ Add' as the prop's default.
-    'field-list add': { string: ['field-list', 'add'], html: '<pdx-field-list></pdx-field-list>', prop: 'add-label', target: '.pdx-field-list-header button', read: 'text' },
+    // The key is read, not shadowed by a literal '+ Add' as the prop's default. The one add button is
+    // under the rows by default (#1518).
+    'field-list add': { string: ['field-list', 'add'], html: '<pdx-field-list></pdx-field-list>', prop: 'add-label', target: '.pdx-field-list-footer button', read: 'text' },
 };
 
 function withAttr(html: string, attr: string, value: string): string {

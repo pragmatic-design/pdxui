@@ -20931,7 +20931,7 @@ defineComponent('app-demo-comp-form-advanced-validation-i18n', {
     
     
     
-    function setLang(lang) { __currentLang.setRaw(lang); const dict = translations[lang] || translations.en; setValidationLocale((key, params) => { const tmpl = dict[key]; if (!tmpl) return undefined; const merged = Object.assign({ field: 'This field', min: '?', max: '?' }, params || {}); return tmpl.replace(/\\{(\\w+)\\}/g, (_, k) => String(merged[k] ?? k)); }); i18nForm.validate(); }
+    function setLang(lang) { __currentLang.setRaw(lang); const dict = translations[lang] || translations.en; setValidationLocale((key, params) => { const tmpl = dict[key]; if (!tmpl) return undefined; const merged = Object.assign({ field: 'This field' }, params || {}); return tmpl.replace(/\\{(\\w+)\\}/g, (_, k) => String(merged[k] ?? k)); }); i18nForm.validate(); }
     function langBtnEn() { return __currentLang() === 'en' ? 'pdx-primary' : 'pdx-outline'; }
     function langBtnIt() { return __currentLang() === 'it' ? 'pdx-primary' : 'pdx-outline'; }
     function langBtnDe() { return __currentLang() === 'de' ? 'pdx-primary' : 'pdx-outline'; }
