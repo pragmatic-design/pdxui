@@ -7,6 +7,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { cleanup, tick } from './helpers';
 import '../../src/masked-input/pdx-masked-input.pdx';
+import '../../src/form-field/pdx-form-field.pdx';
 
 type Masked = HTMLElement & { value: string; getFormatted(): string; isValid(): boolean };
 
@@ -88,6 +89,25 @@ describe('the European presets', () => {
     it('iban: a wrong check digit is invalid', async () => {
         const { el, input } = await mountMask('iban');
         await type(input, 'IT61X0542811101000000123456');
+        expect(invalid(el)).toBe(true);
+    });
+
+    it('iban: a wrong one given as the value, not typed, is invalid too', async () => {
+        document.body.innerHTML = '<pdx-masked-input mask="iban" value="IT61X0542811101000000123456" aria-label="IBAN"></pdx-masked-input>';
+        await tick(20);
+        const el = document.body.firstElementChild as Masked;
+        expect(el.querySelector('input')!.value).toBe('IT61 X054 2811 1010 0000 0123 456');
+        expect(invalid(el)).toBe(true);
+    });
+
+    it('iban: a wrong value inside a pdx-form-field with no error of its own stays invalid', async () => {
+        // The field marks the control aria-invalid while it shows an error, and takes back only the
+        // mark it made: the control's own check, a failed IBAN here, is not the field's to clear.
+        document.body.innerHTML = '<pdx-form-field label="IBAN"><pdx-masked-input mask="iban" value="IT61X0542811101000000123456"></pdx-masked-input></pdx-form-field>';
+        await tick(40);
+        await new Promise((r) => requestAnimationFrame(() => r(undefined)));
+        await tick(20);
+        const el = document.body.querySelector('pdx-masked-input') as Masked;
         expect(invalid(el)).toBe(true);
     });
 
