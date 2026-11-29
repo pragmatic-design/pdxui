@@ -63,3 +63,23 @@ are checked against the manifest above._
 </div>
 ```
 
+**Every flag** — Every region `pdx-flag` draws, with the code to write and its name in the page's language. The list is the component's own, so a flag added to it appears here. _(from the live demo)_
+
+```html
+<pdx-input class="flag-search" aria-label="Find a flag" placeholder="A code or a name" ::value="query"></pdx-input>
+<p class="pdx-txt-small pdx-ink-muted" data-test="flag-count">{{ shown().length }} of {{ regions.length }}</p>
+@defer (viewport) {
+  <ul class="flag-grid" data-test="every-flag">
+    @for (shown() as r; track r.code) {
+      <li class="flag-cell">
+        <pdx-flag :region="r.code" size="lg" decorative></pdx-flag>
+        <code>{{ r.code.toUpperCase() }}</code>
+        <span class="pdx-txt-small pdx-ink-muted">{{ r.name }}</span>
+      </li>
+    }
+  </ul>
+} @placeholder {
+  <p class="pdx-txt-small pdx-ink-muted">The flags load when this section is in view.</p>
+}
+```
+

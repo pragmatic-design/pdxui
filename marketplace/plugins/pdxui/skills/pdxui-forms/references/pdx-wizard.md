@@ -49,6 +49,8 @@ if you like, grouped under one or more forms. **Not when** the steps are section
 
 **Parts:** `[data-part="root"]` — The stepper, the `role="tablist"` element (`.pdx-stepper`).; `[data-part="step"]` — A step's button in the stepper; the current one is `aria-current="step"`.; `[data-part="connector"]` — The line between two steps of a horizontal stepper.; `[data-part="panel"]` — A step's panel, an element with `data-wizard-step`.; `[data-part="nav"]` — The footer with Back, the position and Next.; `[data-part="back"]` — The Back button.; `[data-part="next"]` — The Next button, Complete on the last step.; `[data-part="indicator"]` — The "Step 2 of 4" text of the footer.
 
+**Tokens:** `--pdx-wizard-rail-width`. Set one at `:root`, on a subtree, or on the element itself.
+
 **Shapes:** `StepMeta { index: number; label: string; description: string; icon: string; el: HTMLElement }`
 
 
