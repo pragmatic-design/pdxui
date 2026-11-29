@@ -256,8 +256,10 @@ export const input: ComponentManifest = {
                     standalone: [
                         {
                             selector: 'section:not([hidden]) [data-test="input"] [data-part="root"]',
-                            description: 'cupertino: transparent border (gray fill style)',
-                            border: { top: { color: { op: 'matches', value: 'rgba\\(0,\\s*0,\\s*0,\\s*0\\)|transparent' } } },
+                            // The HIG's rounded-border field: the gray fill alone was 1.0:1 against the
+                            // page, nothing a reader could identify as a field (#1511).
+                            description: 'cupertino: a visible border around the gray fill',
+                            border: { top: { color: { op: 'isNot', value: 'rgba(0, 0, 0, 0)' } } },
                         },
                         {
                             selector: 'section:not([hidden]) [data-test="input"] [data-part="root"]',

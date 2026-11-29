@@ -245,7 +245,7 @@ a.pdx-surface-card:focus-visible {
 :is(.pdx-card-selected, :where(pdx-card:state(selected)) > [data-part="root"]) { border-color: var(--pdx-color-primary); box-shadow: 0 0 0 2px var(--pdx-color-primary); }
 :is(.pdx-card-disabled, :where(pdx-card:state(disabled)) > [data-part="root"]) { opacity: var(--pdx-opacity-disabled); pointer-events: none; }
 :is(.pdx-card-loading, :where(pdx-card:state(loading)) > [data-part="root"]) .pdx-skeleton {
-    background: var(--pdx-color-inset);
+    background: var(--pdx-skeleton-bg);
     border-radius: var(--pdx-radius-sm);
     animation: pdx-skeleton-pulse 1.5s ease-in-out infinite;
 }

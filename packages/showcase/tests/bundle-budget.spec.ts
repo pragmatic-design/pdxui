@@ -560,7 +560,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // css 67 → 67.1 and blocking 99.5 → 99.6 (the owner's OK, on the tour batches; CI's figures): the
 // tonal secondary derived from the primary (#1504), the toggle's sizes and pressed fill (#1515) and
 // the dividers of filled button groups (#1500).
-const BUDGET_KB = { entry: 37.3, js: 483.4, css: 67.1, blocking: 99.6 };
+// css 67.1 → 67.2 and blocking 99.6 → 99.7 (the owner's OK, on the tour batches; CI's figures): every
+// control boundary at 3:1, the slider's and the segmented control's as an inset ring (#1511), and
+// the skeleton's derived fill (#1501).
+const BUDGET_KB = { entry: 37.3, js: 483.4, css: 67.2, blocking: 99.7 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

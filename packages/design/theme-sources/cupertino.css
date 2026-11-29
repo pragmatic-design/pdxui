@@ -71,7 +71,9 @@
        that has to be exact rather than close. Dividing the factor out gives it. */
     --pdx-button-min-height: calc(2.75rem / 1.1);  /* 44px Apple touch target, at cupertino's density */
     --pdx-input-style: outlined;
-    --pdx-input-border-color: transparent;          /* gray fill, no border until focus */
+    /* The rounded-border field of the HIG. It had none, a gray fill alone at 1.0:1 against the page,
+       which nothing identifies as a field (WCAG 1.4.11, #1511). */
+    --pdx-input-border-color: var(--pdx-color-border-control);
     --pdx-input-focus-ring: 0 0 0 3px oklch(from var(--pdx-color-primary) l c h / 0.2);
     --pdx-input-min-height: calc(2.75rem / 1.1);   /* the same, so a row of both aligns */
     --pdx-tab-indicator: pill;         /* segmented control style */

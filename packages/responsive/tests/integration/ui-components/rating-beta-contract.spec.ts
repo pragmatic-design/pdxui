@@ -68,6 +68,58 @@ test('the design CSS draws the states: disabled dimmed, readonly with no pointer
     expect((await style('on')).opacity).toBe(1);
 });
 
+// #1508: `colors` follows the value, as Element Plus's does: the colour of the current value fills every
+// selected star. It followed each star's position: with "2:red,3:orange,5:green" the stars were red,
+// red, orange, green, green whatever the value, the empty ones included.
+test('threshold colours follow the value: every full star takes the value\'s colour, an empty one none', async ({ page }) => {
+    const RED = 'rgb(255, 0, 0)', ORANGE = 'rgb(255, 165, 0)', GREEN = 'rgb(0, 128, 0)';
+    await mount(page, [2, 3, 5].map((v) =>
+        `<pdx-rating data-k="v${v}" label="Score" colors="2:red,3:orange,5:green" value="${v}"></pdx-rating>`).join(''));
+    const stars = (k: string) => page.locator(`#f [data-k="${k}"] [data-part="star"]`).evaluateAll((els) =>
+        els.map((e) => ({ full: e.classList.contains('pdx-rating-star-full'), color: getComputedStyle(e).color })));
+    const v2 = await stars('v2');
+    expect(v2.filter((s) => s.full).map((s) => s.color)).toEqual([RED, RED]);
+    expect(v2.filter((s) => !s.full).map((s) => s.color).filter((c) => c === RED || c === GREEN || c === ORANGE)).toEqual([]);
+    expect((await stars('v3')).filter((s) => s.full).map((s) => s.color)).toEqual([ORANGE, ORANGE, ORANGE]);
+    expect((await stars('v5')).map((s) => s.color)).toEqual([GREEN, GREEN, GREEN, GREEN, GREEN]);
+});
+
+// #1508: an empty star tells how many there are and how far the value is from the top, a graphical
+// object WCAG 1.4.11 holds to 3:1. It measured 1.27:1 in neutral (the decorative border colour).
+// Each theme is loaded by its own navigation (`&theme=` loads every theme on the gotchas page), and the
+// primary colours are counted, so the loop cannot measure one theme thirteen times.
+test('an empty star stands 3:1 against the page in every theme and scheme', async ({ page }) => {
+    const THEMES = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial',
+        'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
+    const weak: string[] = [];
+    const primaries = new Set<string>();
+    for (const theme of THEMES) {
+        await openPage(page, `/gotchas.html?case=rating-beta-contract&theme=${theme}`);
+        await mount(page, '<pdx-rating label="Score" value="0"></pdx-rating>');
+        primaries.add(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pdx-color-primary').trim()));
+        for (const scheme of ['light', 'dark']) {
+            const ratio = await page.evaluate((s) => {
+                document.documentElement.setAttribute('pdx-scheme', s);
+                const star = document.querySelector('#f [data-part="star"]')!;
+                const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+                const lum = (...layers: string[]) => {
+                    g.clearRect(0, 0, 1, 1);
+                    for (const c of layers) { g.fillStyle = c; g.fillRect(0, 0, 1, 1); }
+                    const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+                    const lin = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+                    return 0.2126 * lin(r) + 0.7152 * lin(gr) + 0.0722 * lin(b);
+                };
+                const ground = [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor];
+                const a = lum(...ground, getComputedStyle(star).color), b = lum(...ground);
+                return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            }, scheme);
+            if (ratio < 3) weak.push(`${theme}/${scheme}: ${ratio.toFixed(2)}`);
+        }
+    }
+    expect(primaries.size, `the themes gave one primary: ${[...primaries].join(' | ')}`).toBeGreaterThan(8);
+    expect(weak).toEqual([]);
+});
+
 test('a form submits its value under its name, and resets it', async ({ page }) => {
     await mount(page, '<form><pdx-rating name="score" label="Score" value="3"></pdx-rating></form>');
     const entries = () => page.evaluate(() => [...new FormData(document.querySelector('#f form') as HTMLFormElement).entries()].map(([k, v]) => `${k}=${v}`));

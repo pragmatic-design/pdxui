@@ -19,11 +19,14 @@
 
 /* ===== Star ===== */
 
+/* An empty star, and the empty part of a half one, tell how many there are and how far the value is
+   from the top: a graphical object held to 3:1 (#1508), the control boundary's colour by default. It
+   was the decorative border, 1.27:1. */
 .pdx-rating-star {
     position: relative;
     display: inline-flex;
     cursor: inherit;
-    color: var(--pdx-color-border);
+    color: var(--pdx-rating-empty, var(--pdx-color-border-control));
     transition: transform var(--pdx-duration-fast) var(--pdx-ease, ease);
 }
 
@@ -31,18 +34,16 @@
     transform: scale(1.15);
 }
 
+/* The filled stars take the colour of the value, which pdx-rating sets on its frame from `color` or
+   `colors` (#1508). */
 .pdx-rating-star-full {
-    color: var(--pdx-color-warning);
-}
-
-.pdx-rating-star-half {
-    color: var(--pdx-color-border);
+    color: var(--pdx-rating-color, var(--pdx-color-warning));
 }
 
 .pdx-rating-star-half .pdx-rating-fill {
     position: absolute;
     inset: 0;
-    color: var(--pdx-color-warning);
+    color: var(--pdx-rating-color, var(--pdx-color-warning));
 }
 
 /* ===== Icon sizing ===== */

@@ -18,6 +18,9 @@
     display: inline-flex;
     position: relative;
     background: var(--pdx-color-inset);
+    /* The frame that identifies the control, at 3:1 (#1511): the inset fill alone is 1.06:1 against
+       the page. A shadow, not a border, so the control keeps its size. */
+    box-shadow: inset 0 0 0 var(--pdx-border-width) var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-md);
     padding: 0.15rem;
     gap: 0.15rem;

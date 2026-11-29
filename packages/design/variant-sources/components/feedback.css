@@ -90,7 +90,7 @@
 
 /* Skeleton / Placeholder loading */
 .pdx-skeleton {
-    background: var(--pdx-color-inset);
+    background: var(--pdx-skeleton-bg);
     border-radius: var(--pdx-radius-md);
     animation: pdx-shimmer 1.5s ease-in-out infinite;
     animation-delay: var(--pdx-skeleton-delay, 0s);
@@ -116,9 +116,9 @@
     animation-delay: var(--pdx-skeleton-delay, 0s);
     background: linear-gradient(
         90deg,
-        var(--pdx-color-inset) 25%,
-        light-dark(oklch(0.92 0 0), oklch(0.25 0 0)) 37%,
-        var(--pdx-color-inset) 63%
+        var(--pdx-skeleton-bg) 25%,
+        var(--pdx-skeleton-highlight) 37%,
+        var(--pdx-skeleton-bg) 63%
     );
     background-size: 400% 100%;
 }

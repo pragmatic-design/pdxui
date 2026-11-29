@@ -66,7 +66,9 @@ pdx-timeline { display: block; }
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    border: 2px solid var(--pdx-color-border);
+    /* The dot marks where an event sits on the line, a graphical object held to 3:1 (#1525): the
+       control boundary's colour, where the decorative border measured 1.27:1. A status fills it. */
+    border: 2px solid var(--pdx-color-border-control);
     background: var(--pdx-color-bg);
     z-index: 1;
     margin-top: 4px; /* align with first line of title */
@@ -160,8 +162,11 @@ pdx-timeline { display: block; }
         flex-shrink: 0;
         gap: var(--pdx-space-sm);
     }
+    /* The dot in the middle of its column, under its own label (#1525): a row track put it at the
+       start, and each title sat 52px right of its dot, under the connector to the next step. */
     :where(pdx-timeline[mode="horizontal"]) .pdx-tl-track:not(:where(pdx-timeline[mode="horizontal"] [data-pdx-root] .pdx-tl-track)) {
         flex-direction: row;
+        justify-content: center;
         width: 100%;
         height: 24px;
     }

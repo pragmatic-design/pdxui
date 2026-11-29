@@ -1,10 +1,10 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Threshold Colors</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Colors change based on value. Click to clear.</p>
+    <p class="pdx-txt-small pdx-ink-muted">The value's colour fills every selected star: up to 2 in danger, 3 in warning, 4 and 5 in success. Each colour is a theme token, so it follows the theme and the scheme. Click to clear.</p>
 
     <div class="demo-row">
-      <pdx-rating :value="rating4" colors="2:red,3:orange,5:green" @value-change="onRating4" clearable></pdx-rating>
+      <pdx-rating :value="rating4" colors="2:var(--pdx-color-danger-ink),3:var(--pdx-color-warning),5:var(--pdx-color-success-ink)" @value-change="onRating4" clearable></pdx-rating>
     </div>
   </section>
 </template>

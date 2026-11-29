@@ -145,6 +145,20 @@ export const timeline: ComponentManifest = {
                             { description: 'item within timeline', left: 'item', op: 'contained-in', right: 'tl' },
                         ],
                     },
+                    {
+                        // #1525: each label is centred on its own dot; it sat 52px right of it, under the
+                        // connector to the next step.
+                        description: 'each title is centred on its own dot',
+                        parent: 'section:not([hidden]) [data-test="tl-horizontal"] .pdx-tl',
+                        children: Object.fromEntries([1, 2, 3].flatMap((n) => [
+                            [`dot${n}`, `section:not([hidden]) [data-test="tl-horizontal"] .pdx-tl-item:nth-child(${n}) .pdx-tl-dot`],
+                            [`title${n}`, `section:not([hidden]) [data-test="tl-horizontal"] .pdx-tl-item:nth-child(${n}) .pdx-tl-title`],
+                        ])),
+                        relations: [1, 2, 3].map((n) => ({
+                            description: `item ${n}: title centre on dot centre`,
+                            left: `title${n}.centerX`, op: '==' as const, right: `dot${n}.centerX`, tolerance: 2,
+                        })),
+                    },
                 ],
             },
         },

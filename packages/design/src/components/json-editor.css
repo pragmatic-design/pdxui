@@ -16,7 +16,7 @@
 /* A switch carries its own label beside it: it sits on the controls' row, not the captions'. */
 .jfld-bool { justify-content: flex-end; }
 .jfld-bool > pdx-switch { display: flex; align-items: center; min-height: calc(var(--pdx-control-min-height, var(--pdx-input-min-height)) * var(--pdx-density-factor, 1)); }
-.jdt { height: 34px; padding: 0 .6rem; border-radius: 6px; border: 1px solid var(--pdx-color-border); background: var(--pdx-color-surface); color: var(--pdx-color-text); }
+.jdt { height: 34px; padding: 0 .6rem; border-radius: 6px; border: 1px solid var(--pdx-color-border-control); background: var(--pdx-color-surface); color: var(--pdx-color-text); }
 
 /* Object body (grid of fields) */
 .jobj-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem .9rem; }

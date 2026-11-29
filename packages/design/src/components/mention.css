@@ -45,7 +45,7 @@ pdx-mention {
     width: 100%;
     min-height: 80px;
     padding: var(--pdx-space-sm);
-    border: 1px solid var(--pdx-color-border);
+    border: 1px solid var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-md);
     background: transparent;
     font-family: var(--pdx-font-sans);

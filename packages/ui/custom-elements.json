@@ -24072,6 +24072,14 @@
               "name": "focused",
               "description": "The slider has focus."
             }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-rating-color"
+            },
+            {
+              "name": "--pdx-rating-empty"
+            }
           ]
         }
       ],

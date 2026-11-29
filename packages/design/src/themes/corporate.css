@@ -63,7 +63,7 @@
     --pdx-button-min-height: calc(2.25rem / 0.88);   /* 36px at corporate's density */
     --pdx-input-min-height: calc(2.25rem / 0.88);    /* the same, so a row of both aligns */
     --pdx-input-style: outlined;
-    --pdx-input-border-color: var(--pdx-color-border-strong);
+    --pdx-input-border-color: var(--pdx-color-border-control);   /* 3:1, as a control's boundary (#1511) */
     --pdx-input-focus-ring: 0 0 0 1px var(--pdx-color-primary);
     --pdx-card-style: bordered;
     --pdx-tab-indicator: underline;

@@ -36,7 +36,7 @@ pdx-color-picker {
     width: 32px;
     height: 32px;
     padding: 0;
-    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    border: var(--pdx-border-width) solid var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-sm);
     cursor: pointer;
     overflow: hidden;
