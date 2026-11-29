@@ -2,24 +2,11 @@
 // All grid modules use t() instead of hardcoded strings.
 
 import { registerComponentStrings, getComponentString, getComponentStrings, computed } from '@pdxui/core';
+// The operators' names and marks, `filter.<op>`: registered by the module the filter builder shares (#1519).
+import '../shared/filter-strings';
 
 // Register English defaults
 registerComponentStrings('data-grid', {
-    'filter.contains': 'Contains',
-    'filter.eq': 'Equals',
-    'filter.neq': 'Not equals',
-    'filter.startswith': 'Starts with',
-    'filter.endswith': 'Ends with',
-    'filter.gt': 'Greater than',
-    'filter.gte': 'Greater or equal',
-    'filter.lt': 'Less than',
-    'filter.lte': 'Less or equal',
-    'filter.after': 'After',
-    'filter.onOrAfter': 'On or after',
-    'filter.before': 'Before',
-    'filter.onOrBefore': 'On or before',
-    'filter.isnull': 'Is empty',
-    'filter.isnotnull': 'Is not empty',
     'filter.forColumn': 'Filter {column}',
     'filter.remove': 'Remove filter {column}',
     'sort.remove': 'Remove sort {column}',

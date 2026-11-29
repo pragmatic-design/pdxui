@@ -10,6 +10,7 @@ import { openColumnMenu } from './grid-column-menu';
 import { openFilterPopover, closeFilterPopover } from './grid-filter-popover';
 import { commitBatch, revertBatch, addRow } from './grid-edit';
 import { t } from './grid-i18n';
+import { operatorLabel } from '../shared/filter-strings';
 import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { openGridMenu } from './grid-menu';
 import { buildGroupButton, buildGroupChips } from './grid-group-menu';
@@ -431,10 +432,11 @@ function buildFilterChip(gc: GridContext, filter: FilterDescriptor, headerText: 
     icon.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
     chip.appendChild(icon);
 
-    const opLabel = t(`filter.${filter.operator}`) || filter.operator;
     // The column's LABEL for the value when it declares one, as a badge does: the stored code —
     // `"closed"` — would not match every cell of the column, which says «Closed».
     const cols = gc.grid?.columns.peek() as AnyColumn[] ?? [];
+    // The operator's name as the popover and the inline row say it, a date's as time (#1519).
+    const opLabel = operatorLabel(filter.operator, cols.find(c => c.field === filter.field)?.type);
     const format = (cols.find(c => c.field === filter.field)?.def as { format?: unknown } | undefined)?.format;
     const valStr = filter.value == null ? ''
         : typeof format === 'function' ? String((format as (v: unknown, r: Record<string, unknown>) => unknown)(filter.value, {}) ?? '')
@@ -486,8 +488,9 @@ function buildCompositeFilterChip(
     chip.appendChild(icon);
 
     // Build readable description: "Name: contains "A" AND startsWith "B""
+    const colType = (gc.grid?.columns.peek() as AnyColumn[] ?? []).find(c => c.field === subFilters[0]?.field)?.type;
     const parts = subFilters.map(f => {
-        const opLabel = t(`filter.${f.operator}`) || f.operator;
+        const opLabel = operatorLabel(f.operator, colType);
         const isNullOp = f.operator === 'isnull' || f.operator === 'isnotnull';
         if (isNullOp) return opLabel;
         const valStr = f.value != null ? String(f.value) : '';

@@ -65,6 +65,13 @@ semver.
   raised for a part named like a `@prop` or a `@model`: the script reads the prop, the part is the name
   a theme styles.
 
+- Filter operators speak the app's language everywhere (#1519): the grid's inline filter row, its
+  popover and `pdx-filter-builder` read the same `data-grid` strings as the toolbar's chips
+  (`filter.<op>`, now with every operator and the date presets), where the shared module had English
+  written in its source. The inline operator button's mark is chosen by the operator, not looked up by
+  its English label: `=` `≠` `<` `≤` `>` `≥` for comparisons and a short translated word
+  (`filter.short.<op>`: "contains", "starts", "empty", "any") for the rest, where it drew `⊃` and `∃`.
+
 - `:tabindex="on ? '0' : null"` on a component no longer gives it a tab stop (#1263). A name the
   platform defines and the component does not declare (`tabIndex`, `hidden`, `title`…) was assigned the
   `null`, and `tabIndex = null` is 0; it is cleared now as on a plain element. A prop the component

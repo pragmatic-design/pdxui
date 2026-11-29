@@ -11,6 +11,7 @@ import { RELATIVE_DATE_OPS } from '@pdxui/core';
 import { openGridMenu } from './grid-menu';
 import { createLazy } from '../shared/lazy-tags';
 import { onControlValue } from '../shared/model-event';
+import { operatorMark } from '../shared/filter-strings';
 
 // ─── Filter state (per-grid via gc.inlineFilterValues) ─────
 
@@ -251,25 +252,13 @@ function wrapWithOpDropdown(gc: GridContext, col: AnyColumn, input: HTMLElement)
     return wrap;
 }
 
-/** Truncate operator label for the tiny button. */
-function shortLabel(label: string): string {
-    const map: Record<string, string> = {
-        'Contains': '⊃', 'Equals': '=', 'Not equals': '≠',
-        'Starts with': 'A…', 'Ends with': '…Z',
-        'Greater than': '>', 'Greater or equal': '≥',
-        'Less than': '<', 'Less or equal': '≤',
-        'After': '>', 'On or after': '≥', 'Before': '<', 'On or before': '≤',
-        'Is empty': '∅', 'Is not empty': '∃',
-    };
-    return map[label] ?? label.slice(0, 2);
-}
-
 /**
- * Show the operator on its button: the symbol drawn, the operator in the tooltip, and a name that
- * says both the column and the operator ("Name filter: Contains"). The symbol alone is not a name.
+ * Show the operator on its button: its mark drawn (chosen by the operator, #1519: a comparison's
+ * symbol or a short word, never looked up by the label), the operator in the tooltip, and a name that
+ * says both the column and the operator ("Name filter: Contains"). The mark alone is not a name.
  */
-function showOperator(btn: HTMLElement, col: AnyColumn, op: { label: string } | undefined): void {
-    btn.textContent = op ? shortLabel(op.label) : '=';
+function showOperator(btn: HTMLElement, col: AnyColumn, op: { value: string; label: string } | undefined): void {
+    btn.textContent = op ? operatorMark(op.value as FilterOperator, col.type) : '=';
     btn.title = op?.label ?? '';
     btn.setAttribute('aria-label', t('filter.operatorFor')
         .replace('{column}', String(col.header ?? ''))
