@@ -53,6 +53,13 @@ semver.
 
 ### Fixes
 
+- The selected pill of `pdx-tabs variant="pills"` reads in every theme (#1522). Three themes'
+  selected-tab rules gave it a background and left the pill's white label: Neumorphic's pressed inset
+  (1.22:1), Corporate's inset grey (1.03:1) and Material's state layer (1.24:1); they now leave the
+  pills variant alone, which draws its own pair in every theme (#1090). Cupertino set only the text
+  colour of its selected segment, over the primary fill (3.9:1): the segment is Apple's raised thumb,
+  the text on the surface. Every theme source's selected-tab rule was checked; the others set no
+  background, or the whole pair.
 - A `pdx-data-grid` column dragged by its edge follows the pointer (#1493): it becomes fixed at its
   rendered width plus the drag, and the other columns keep their flex and fill what is left. Where
   every column was fixed, the grid gave each a share of the free room in proportion, the dragged one

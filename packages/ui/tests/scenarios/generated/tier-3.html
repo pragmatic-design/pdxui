@@ -801,6 +801,24 @@
                 </div>
     </section>
 
+    <section data-scenario="tabs-variants-selected">
+        <h3>Tabs — line, card and pills, one tab selected in each</h3>
+        <div style="display: grid; gap: 16px; width: 640px; max-width: 100%;">
+                    <pdx-tabs value="b" data-test="tabs-line">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="card" data-test="tabs-card">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="pills" data-test="tabs-pills">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                </div>
+    </section>
+
     <section data-scenario="tabs-basic">
         <h3>Tabs — Basic (3 tabs, "two" active)</h3>
         <div style="width: 640px; max-width: 100%;">

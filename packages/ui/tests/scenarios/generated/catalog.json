@@ -3350,6 +3350,10 @@
       "page": "tier-3",
       "scenarios": [
         {
+          "id": "tabs-variants-selected",
+          "title": "Tabs — line, card and pills, one tab selected in each"
+        },
+        {
           "id": "tabs-basic",
           "title": "Tabs — Basic (3 tabs, \"two\" active)"
         },

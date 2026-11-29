@@ -726,6 +726,7 @@ export const scenarioPage: Record<string, string> = {
     "tab-variant-card": "tier-2b",
     "tab-variant-pills": "tier-2b",
     "table-basic": "tier-5a",
+    "tabs-variants-selected": "tier-3",
     "tabs-basic": "tier-3",
     "tabs-bordered": "tier-3",
     "tabs-two-instances": "tier-3",
