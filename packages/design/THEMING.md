@@ -346,15 +346,13 @@ Functional, deliberately unbranded.
 | `--pdx-color-primary-hover` | `oklch(0.28 0.03 260)` |
 | `--pdx-color-primary-text` | `oklch(0.98 0.002 260)` |
 
-### The secondary fill carries a near-white label, so it stays as dark in dark as in light
-
-The.
+### Tonal secondary, derived from the primary
 
 | Token | Default |
 |---|---|
-| `--pdx-color-secondary` | `light-dark(oklch(0.55 0.18 30), oklch(0.55 0.16 30))` |
-| `--pdx-color-secondary-hover` | `light-dark(oklch(0.48 0.20 30), oklch(0.48 0.18 30))` |
-| `--pdx-color-secondary-text` | `oklch(0.98 0.01 30)` |
+| `--pdx-color-secondary` | `light-dark(oklch(from var(--pdx-color-primary) 0.92 min(c, 0.05) h), oklch(from var(--pdx-color-primary) 0.32 min(c, 0.06) h))` |
+| `--pdx-color-secondary-hover` | `light-dark(oklch(from var(--pdx-color-primary) 0.88 min(c, 0.06) h), oklch(from var(--pdx-color-primary) 0.37 min(c, 0.07) h))` |
+| `--pdx-color-secondary-text` | `light-dark(oklch(from var(--pdx-color-primary) 0.30 min(c, 0.12) h), oklch(from var(--pdx-color-primary) 0.93 min(c, 0.05) h))` |
 | `--pdx-color-accent` | `light-dark(oklch(0.55 0.12 170), oklch(0.65 0.12 170))` |
 | `--pdx-color-accent-hover` | `light-dark(oklch(0.48 0.14 170), oklch(0.58 0.14 170))` |
 

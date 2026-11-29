@@ -111,7 +111,7 @@ body {
 .pdx-ink-subtle  { color: var(--pdx-color-muted); }
 .pdx-ink-primary { color: var(--pdx-color-primary-ink); }
 .pdx-ink-accent  { color: var(--pdx-color-accent-ink); }
-.pdx-ink-secondary { color: var(--pdx-color-secondary); }
+.pdx-ink-secondary { color: var(--pdx-color-secondary-text); }
 .pdx-ink-danger    { color: var(--pdx-color-danger-ink); }
 .pdx-ink-success   { color: var(--pdx-color-success-ink); }
 .pdx-ink-warning   { color: var(--pdx-color-warning-ink); }
