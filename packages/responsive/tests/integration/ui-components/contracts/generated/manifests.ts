@@ -744,6 +744,7 @@ export const scenarioPage: Record<string, string> = {
     "textarea-basic": "tier-1b",
     "textarea-disabled": "tier-1b",
     "textarea-error": "tier-1b",
+    "textarea-rows": "tier-1b",
     "textarea-size-md": "tier-1b",
     "textarea-size-xs": "tier-1b",
     "textarea-size-sm": "tier-1b",

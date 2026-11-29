@@ -31029,7 +31029,7 @@
             {
               "kind": "field",
               "name": "rows",
-              "description": "Initial number of visible text rows.",
+              "description": "The height in lines. Ignored when `min-rows` or `max-rows` is set: the textarea then grows with its text.",
               "type": {
                 "text": "number"
               },
@@ -31039,7 +31039,7 @@
             {
               "kind": "field",
               "name": "minRows",
-              "description": "Minimum rows when auto-growing.",
+              "description": "With auto-resize, the lines it starts at and never shrinks below (1 when only `max-rows` is set).",
               "type": {
                 "text": "number"
               },
@@ -31049,7 +31049,7 @@
             {
               "kind": "field",
               "name": "maxRows",
-              "description": "Maximum rows when auto-growing.",
+              "description": "With auto-resize, the lines it grows to before it scrolls.",
               "type": {
                 "text": "number"
               },
@@ -31297,7 +31297,7 @@
             {
               "name": "rows",
               "fieldName": "rows",
-              "description": "Initial number of visible text rows.",
+              "description": "The height in lines. Ignored when `min-rows` or `max-rows` is set: the textarea then grows with its text.",
               "type": {
                 "text": "number"
               },
@@ -31306,7 +31306,7 @@
             {
               "name": "minrows",
               "fieldName": "minRows",
-              "description": "Minimum rows when auto-growing.",
+              "description": "With auto-resize, the lines it starts at and never shrinks below (1 when only `max-rows` is set).",
               "type": {
                 "text": "number"
               },
@@ -31315,7 +31315,7 @@
             {
               "name": "maxrows",
               "fieldName": "maxRows",
-              "description": "Maximum rows when auto-growing.",
+              "description": "With auto-resize, the lines it grows to before it scrolls.",
               "type": {
                 "text": "number"
               },

@@ -80,6 +80,12 @@ semver.
   given plain `data`, and hides its pager then, keeping the row count; `pagination-position`, whose
   default is now unset rather than `bottom`, shows it all the same.
 
+- `pdx-textarea` is as tall as `rows` and `min-rows` say (#1505). The single-line control's fixed
+  height (`.pdx-input`) reached the textarea and a 4.5em `min-height` lifted it, so `rows="3"` and
+  `rows="5"` were both 72px; with auto-resize an empty textarea measured at its default three rows,
+  so `min-rows` 1 or 2 could not make it shorter, and the bounds left out the padding. The height
+  rule no longer reaches a `textarea`, the floor is gone, and auto-resize starts at `min-rows` and
+  stops at `max-rows` counting the padding. `rows` is ignored when `min-rows` or `max-rows` is set.
 - A bounded validator given its own message key keeps its bound (#1514). `min(1, 'validation.ageMin')`
   returned the bare key, so the validation locale's resolver got no `{ min }` and printed what the app
   filled in for it ("Must be at least ?"). `min`, `max`, `minLength` and `maxLength` now return a

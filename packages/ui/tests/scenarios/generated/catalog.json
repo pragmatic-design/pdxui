@@ -3444,6 +3444,10 @@
           "title": "Textarea — Error"
         },
         {
+          "id": "textarea-rows",
+          "title": "Textarea — rows 2, 3, 5; min-rows 1, 2; min-rows 2 to max-rows 4"
+        },
+        {
           "id": "textarea-size-md",
           "title": "pdx-textarea — size=\"md\""
         },
