@@ -1144,6 +1144,28 @@
                 </div>
     </section>
 
+    <section data-scenario="wizard-vertical-wide">
+        <h3>Wizard — vertical, 900px: the stepper beside the panel</h3>
+        <div style="width: 900px; max-width: 100%;">
+                    <pdx-wizard data-test="wizard-vwide" orientation="vertical" value="1">
+                        <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
+                        <div data-wizard-step data-label="Review" data-description="Check what was read"><p>Review panel</p></div>
+                        <div data-wizard-step data-label="Publish" data-description="Make it public"><p>Publish panel</p></div>
+                    </pdx-wizard>
+                </div>
+    </section>
+
+    <section data-scenario="wizard-vertical-narrow">
+        <h3>Wizard — vertical, 400px: the stepper above the panel</h3>
+        <div style="width: 400px; max-width: 100%;">
+                    <pdx-wizard data-test="wizard-vnarrow" orientation="vertical" value="1">
+                        <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
+                        <div data-wizard-step data-label="Review" data-description="Check what was read"><p>Review panel</p></div>
+                        <div data-wizard-step data-label="Publish" data-description="Make it public"><p>Publish panel</p></div>
+                    </pdx-wizard>
+                </div>
+    </section>
+
     <section data-scenario="wizard-size-md">
         <h3>pdx-wizard — size="md"</h3>
         <pdx-wizard data-test="variant" size="md"></pdx-wizard>

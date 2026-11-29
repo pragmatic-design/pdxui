@@ -34521,6 +34521,11 @@
               "name": "vertical",
               "description": "`orientation=\"vertical\"`: the stepper beside the panels."
             }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-wizard-rail-width"
+            }
           ]
         }
       ],

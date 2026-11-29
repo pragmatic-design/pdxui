@@ -832,6 +832,8 @@ export const scenarioPage: Record<string, string> = {
     "tree-selected": "tier-5b",
     "wizard-basic": "tier-3",
     "wizard-vertical": "tier-3",
+    "wizard-vertical-wide": "tier-3",
+    "wizard-vertical-narrow": "tier-3",
     "wizard-size-md": "tier-3",
     "wizard-size-sm": "tier-3",
 };

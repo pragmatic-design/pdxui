@@ -56,6 +56,12 @@ semver.
 
 ### Fixes
 
+- `pdx-wizard orientation="vertical"` puts its stepper beside the content (#1531). The stepper took
+  the wizard's whole width and the panel started under it, so vertical gained nothing over horizontal
+  and cost the height. The host is a two-column grid now: the stepper in a rail
+  (`--pdx-wizard-rail-width`, 13.75rem), the panel and the footer beside it; where the wizard is too
+  narrow for both, the stepper stacks above. A vertical step's title and description share a left
+  edge: the step is a button, whose text was centred.
 - `pdx-flag`'s ring no longer frames every flag in dark (#1492). It was an outline at -1px, drawn on
   the flag's outermost pixels in the theme's border colour, charcoal in dark. It sits outside the image
   now, in the border leaned toward the text, visible on the page in both schemes.

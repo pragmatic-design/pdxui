@@ -116,6 +116,34 @@ export const wizard: ComponentManifest = {
                     </pdx-wizard>
                 </div>`,
         },
+        {
+            // Vertical is two columns (#1531): the stepper in a rail, the panel and the footer beside it;
+            // titles and descriptions share a left edge. It put the panel under a full-width stepper and
+            // centred the titles. wizard-vertical-layout.spec.ts measures it at 900px and, here, the
+            // stacked fallback at 400px.
+            id: 'wizard-vertical-wide',
+            title: 'Wizard — vertical, 900px: the stepper beside the panel',
+            html: `
+                <div style="width: 900px; max-width: 100%;">
+                    <pdx-wizard data-test="wizard-vwide" orientation="vertical" value="1">
+                        <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
+                        <div data-wizard-step data-label="Review" data-description="Check what was read"><p>Review panel</p></div>
+                        <div data-wizard-step data-label="Publish" data-description="Make it public"><p>Publish panel</p></div>
+                    </pdx-wizard>
+                </div>`,
+        },
+        {
+            id: 'wizard-vertical-narrow',
+            title: 'Wizard — vertical, 400px: the stepper above the panel',
+            html: `
+                <div style="width: 400px; max-width: 100%;">
+                    <pdx-wizard data-test="wizard-vnarrow" orientation="vertical" value="1">
+                        <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
+                        <div data-wizard-step data-label="Review" data-description="Check what was read"><p>Review panel</p></div>
+                        <div data-wizard-step data-label="Publish" data-description="Make it public"><p>Publish panel</p></div>
+                    </pdx-wizard>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -248,10 +276,11 @@ export const wizard: ComponentManifest = {
             'wizard-vertical': {
                 standalone: [
                     {
-                        // Vertical: the host becomes a flex row (the stepper on the left, the content on the right).
+                        // Vertical: the host is a two-column grid, the stepper in a rail and the content
+                        // beside it (#1531); where two columns do not fit, its children span the row.
                         selector: 'section:not([hidden]) [data-test="wizard-vertical"]',
-                        description: 'vertical wizard host renders as flex',
-                        display: { op: 'is', value: 'flex' },
+                        description: 'vertical wizard host renders as a grid',
+                        display: { op: 'is', value: 'grid' },
                     },
                 ],
                 // Vertical is a custom state of the host (#289), what wizard.css lays it out from.
