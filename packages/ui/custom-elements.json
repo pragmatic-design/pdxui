@@ -32588,6 +32588,12 @@
               "default": "1.5rem"
             },
             {
+              "name": "--pdx-toggle-pressed-bg"
+            },
+            {
+              "name": "--pdx-toggle-pressed-text"
+            },
+            {
               "name": "--pdx-toggle-width",
               "default": "2.75rem"
             }

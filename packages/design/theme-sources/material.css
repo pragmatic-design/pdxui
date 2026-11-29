@@ -150,6 +150,9 @@
         height: 4.5rem; min-height: 4.5rem;
     }
 }
+/* The toggle buttons of those sizes, so a toggle group lines up with a button group (#1515). */
+.pdx-toggle-btn[size="lg"] { height: 4rem; min-height: 4rem; }
+.pdx-toggle-btn[size="xl"] { height: 4.5rem; min-height: 4.5rem; }
 
 /* M3 number addon tonal background */
 .pdx-number-group > .pdx-input-addon {
@@ -325,7 +328,10 @@ details.pdx-accordion[open] summary::after {
 
 /* ── Button: M3 Outlined — neutral stroke, surface bg ── */
 @variant pdx-button variant(outline) {
-    :scope > [data-part="root"] {
+    /* Not a native toggle button (`.pdx-toggle-btn.pdx-outline`), which has the button's class: the
+       neutral stroke took its pressed border, the state's one cue on the line (#1515). `:where`, so
+       the rule keeps the weight it had. */
+    :scope > [data-part="root"]:not(:where(.pdx-toggle-btn)) {
         border-color: var(--pdx-color-border);
     }
     :scope > [data-part="root"]:hover {

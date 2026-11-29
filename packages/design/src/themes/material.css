@@ -138,6 +138,9 @@
 [pdx-theme="material"] :where(pdx-button:is([variant="primary"],[variant="solid"],[variant="secondary"],[variant="outline"],[variant="ghost"],[variant="link"],[variant="danger"],[variant="success"],[variant="warning"],[variant="info"])[size="xl"]) > :is(button, a, [role="button"])[data-part="root"]:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)), [pdx-theme="material"] :is(button, a, [role="button"]):is(.pdx-primary,.pdx-secondary,.pdx-outline,.pdx-ghost,.pdx-link,.pdx-danger,.pdx-success,.pdx-warning,.pdx-info)[size="xl"]:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
         height: 4.5rem; min-height: 4.5rem;
     }
+/* The toggle buttons of those sizes, so a toggle group lines up with a button group (#1515). */
+[pdx-theme="material"] .pdx-toggle-btn[size="lg"]:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { height: 4rem; min-height: 4rem; }
+[pdx-theme="material"] .pdx-toggle-btn[size="xl"]:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { height: 4.5rem; min-height: 4.5rem; }
 
 /* M3 number addon tonal background */
 [pdx-theme="material"] .pdx-number-group > .pdx-input-addon:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
@@ -302,7 +305,10 @@
     }
 
 /* ── Button: M3 Outlined — neutral stroke, surface bg ── */
-[pdx-theme="material"] :where(pdx-button[variant="outline"]) > [data-part="root"]:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)), [pdx-theme="material"] .pdx-outline:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+/* Not a native toggle button (`.pdx-toggle-btn.pdx-outline`), which has the button's class: the
+       neutral stroke took its pressed border, the state's one cue on the line (#1515). `:where`, so
+       the rule keeps the weight it had. */
+    [pdx-theme="material"] :where(pdx-button[variant="outline"]) > [data-part="root"]:not(:where(.pdx-toggle-btn)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)), [pdx-theme="material"] .pdx-outline:not(:where(.pdx-toggle-btn)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
         border-color: var(--pdx-color-border);
     }
     [pdx-theme="material"] :where(pdx-button[variant="outline"]) > [data-part="root"]:hover:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)), [pdx-theme="material"] .pdx-outline:hover:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {

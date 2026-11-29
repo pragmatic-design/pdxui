@@ -781,6 +781,7 @@ export const scenarioPage: Record<string, string> = {
     "toggle-group-single": "tier-1b",
     "toggle-group-vertical": "tier-1b",
     "toggle-group-disabled": "tier-1b",
+    "toggle-group-sizes": "tier-1b",
     "toggle-group-orientation-horizontal": "tier-1b",
     "toggle-group-orientation-vertical": "tier-1b",
     "toggle-basic": "tier-1b",
