@@ -33,6 +33,8 @@ Star rating with halves and tooltips.
 
 **Parts:** `[data-part="root"]` — The frame, `role="slider"`.; `[data-part="star"]` — One star; `pdx-rating-star-full`, `-half` or `-empty` says how much it is filled.
 
+**Tokens:** `--pdx-rating-color`; `--pdx-rating-empty`. Set one at `:root`, on a subtree, or on the element itself.
+
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
 
@@ -83,11 +85,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Threshold Colors** — Colors change based on value. Click to clear. _(from the live demo)_
+**Threshold Colors** — The value's colour fills every selected star: up to 2 in danger, 3 in warning, 4 and 5 in success. Each colour is a theme token, so it follows the theme and the scheme. Click to clear. _(from the live demo)_
 
 ```html
 <div class="demo-row">
-  <pdx-rating :value="rating4" colors="2:red,3:orange,5:green" @value-change="onRating4" clearable></pdx-rating>
+  <pdx-rating :value="rating4" colors="2:var(--pdx-color-danger-ink),3:var(--pdx-color-warning),5:var(--pdx-color-success-ink)" @value-change="onRating4" clearable></pdx-rating>
 </div>
 ```
 

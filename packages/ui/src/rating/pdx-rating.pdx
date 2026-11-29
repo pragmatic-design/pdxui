@@ -8,6 +8,7 @@
     :aria-disabled="disabled ? 'true' : null"
     :aria-readonly="readonly ? 'true' : null"
     :tabindex="disabled ? '-1' : '0'"
+    :style="valueColor()"
     @mouseleave="onMouseLeave"
     @keydown="onKeydown"
     @focus="isFocused = true"
@@ -15,7 +16,6 @@
     @for (starIndexes() as i; track i) {
       <span :class="'pdx-rating-star pdx-rating-star-' + starFill(i)" data-part="star"
         :title="tooltipList()[i] || ''"
-        :style="starColor(i)"
         @click="onStarClick(i, $event)"
         @mousemove="onStarHover(i, $event)">
         <svg viewBox="0 0 24 24" class="pdx-rating-icon pdx-rating-bg" aria-hidden="true">
@@ -146,9 +146,15 @@ function getColorForValue(v: number): string {
   return pairs.length > 0 ? pairs[0].color : '';
 }
 
-function starColor(index: number): string {
-  const col = getColorForValue(index + 1);
-  return col ? 'color:' + col : '';
+/**
+ * The colour of the value shown (hovered or set), for every full and half star at once, as Element
+ * Plus's `colors` does: a 2 is two red stars, a 5 five green ones (#1508). It was each star's own
+ * position, so the stars were red, red, orange, green, green whatever the value, the empty ones too.
+ * Set once on the frame; the stylesheet gives it to the filled stars only.
+ */
+function valueColor(): string {
+  const col = getColorForValue(getDisplayValue());
+  return col ? '--pdx-rating-color:' + col : '';
 }
 
 function starFill(index: number): 'full' | 'half' | 'empty' {
