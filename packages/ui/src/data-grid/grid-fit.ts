@@ -10,7 +10,7 @@
 
 import type { GridContext } from './grid-context';
 
-/** How far `text` overflows its box, and the width of `cell` it sits in. */
+/** How far `text` overflows its box. */
 function overflow(text: HTMLElement): number {
     return text.scrollWidth - text.clientWidth;
 }

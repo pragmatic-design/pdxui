@@ -165,7 +165,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // filter operators' strings. 348.9 (measured here; the owner's standing OK on the tour batches,
     // +0.5): the chart's canvas sized to its box, the gauge fitted to its area, a legend that moves
     // under a narrow plot, and the palette and semantic colours a series asks for (#1528, #1529, #1520).
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 348.9 },
+    // 349.6 (measured here against 348.9 on main; the owner's OK for the batch of #1493, #1494, #1523
+    // and #1526, +0.7): the grid's resized columns fixed and its least widths measured from content,
+    // in core and in the grid, the filter's focus kept across a header rebuild, a radio per row under
+    // single selection, and the pager of an unpaged source.
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 349.6 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -201,8 +205,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // disclosure arrow. 339.4 (measured here; the owner's OK for the batch of #1512, #1524 and #1519),
     // as for the entry above: the masked input's locale and European presets, numbers in the app's
     // locale and a column's `currency`, the filter operators' strings. 339.9 (measured here; the
-    // standing OK on the tour batches), as for the entry above: the chart's layout and palette.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 339.9 },
+    // standing OK on the tour batches), as for the entry above: the chart's layout and palette. 340.6
+    // (measured here against 339.9 on main; the owner's OK, +0.7), as for the entry above: the grid's
+    // fixed columns and content widths, its filter focus, single-selection radios, the unpaged pager.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 340.6 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

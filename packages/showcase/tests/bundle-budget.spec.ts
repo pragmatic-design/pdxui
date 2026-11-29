@@ -585,7 +585,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // (#1529), the palette and the semantic colours a series asks for (#1520); css and blocking are the
 // eight `--pdx-chart-n` tokens in tokens.css. Measured locally against 486.9 / 67.5 / 100.1 on main
 // built the same day; the entry unchanged.
-const BUDGET_KB = { entry: 37.4, js: 487.5, css: 67.7, blocking: 100.3 };
+// js 487.5 → 488.0 (the owner's standing OK on the tour batches): pdx-data-grid's resized column
+// fixed and its least width measured from its content (#1493), the filter's focus kept across a
+// header rebuild (#1494), a radio per row under single selection (#1526), and an unpaged source's
+// pager in pdx-pagination (#1523). Measured locally against 487.5 on main built the same day;
+// entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.4, js: 488.0, css: 67.7, blocking: 100.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
