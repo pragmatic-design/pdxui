@@ -104,6 +104,19 @@
                     await new Promise((res) => requestAnimationFrame(() => requestAnimationFrame(res)));
                     await new Promise((res) => setTimeout(res, 30));
                 } },
+        "field-list-rows": async function () { 
+                const { createForm } = await import('@pdxui/core');
+                const slot = document.querySelector('section:not([hidden]) [data-test="rows-slot"]');
+                const host = document.createElement('pdx-field-list');
+                host.setAttribute('data-test', 'rows-list');
+                host.setAttribute('label', 'Order items');
+                host.setAttribute('name', 'items');
+                host.itemFields = [{ name: 'product', type: 'text', label: 'Product' }];
+                host.form = createForm({ initialValues: { items: [{ product: 'Bolts' }, { product: 'Nuts' }] } });
+                slot.appendChild(host);
+                for (let i = 0; i < 40 && host.querySelectorAll('.pdx-field-list-remove').length < 2; i++) {
+                    await new Promise(r => requestAnimationFrame(r));
+                } },
         "form-field-schema-required": async function () { 
                 const { createForm, required, minLength } = await import('@pdxui/core');
                 const host = document.querySelector('section:not([hidden]) [data-test="form"]');
@@ -483,6 +496,11 @@
         <div style="max-width: 480px;">
                     <pdx-field-list data-test="field-list" label="Order items" name="items"></pdx-field-list>
                 </div>
+    </section>
+
+    <section data-scenario="field-list-rows">
+        <h3>Field List — Two rows, each with its remove button</h3>
+        <div data-test="rows-slot" style="max-width: 480px;"></div>
     </section>
 
     <section data-scenario="fieldset-basic">

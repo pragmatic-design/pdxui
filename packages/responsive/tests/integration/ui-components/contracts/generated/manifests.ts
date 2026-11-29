@@ -433,6 +433,7 @@ export const scenarioPage: Record<string, string> = {
     "field-group-basic": "tier-2",
     "field-group-panels": "tier-2",
     "field-list-empty": "tier-2",
+    "field-list-rows": "tier-2",
     "fieldset-basic": "tier-2",
     "fieldset-collapsible": "tier-2",
     "fieldset-disabled": "tier-2",

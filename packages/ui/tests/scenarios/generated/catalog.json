@@ -1481,6 +1481,10 @@
         {
           "id": "field-list-empty",
           "title": "Field List — Empty state (Add button + empty message)"
+        },
+        {
+          "id": "field-list-rows",
+          "title": "Field List — Two rows, each with its remove button"
         }
       ]
     },

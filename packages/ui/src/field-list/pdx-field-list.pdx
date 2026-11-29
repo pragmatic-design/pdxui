@@ -10,16 +10,16 @@
  * @cssstate empty - `empty`: the list has no rows.
  *
  * @csspart root - The list's wrapper.
- * @csspart header - The line above the rows: the label and the add button.
+ * @csspart header - The line above the rows: the label, and the add button with `add-position="top"`.
  * @csspart label - The list's label, with `label`.
- * @csspart add - An add button, in the header and in the footer.
+ * @csspart add - The add button: in the footer, or in the header with `add-position="top"`.
  * @csspart columns - The column headers.
  * @csspart rows - The box that holds the rows.
  * @csspart row - One row.
  * @csspart cell - One cell: a `pdx-form-field` around its control, or a summary in dialog mode.
  * @csspart actions - A row's buttons: edit (dialog mode) and remove.
  * @csspart empty - The message shown with no rows.
- * @csspart footer - The line under the rows, with its add button.
+ * @csspart footer - The line under the rows, with the add button (not with `add-position="top"`).
  * @csspart dialog - The dialog that edits one row, in dialog mode.
  */
 // pdx-field-list — Manages an array of objects in a form.
@@ -79,6 +79,8 @@ import '@pdxui/design/components/form';
 @prop maxItems: number = 999;
 /** Label for the add button. Empty: the `field-list.add` component string ("+ Add" in English). */
 @prop addLabel: string = '';
+/** Where the one add button is: under the rows (`bottom`), or in the header beside the label (`top`), for a long list. */
+@prop addPosition: 'bottom' | 'top' = 'bottom';
 /** Allow removing items (default: true). */
 @prop removable: boolean = true;
 /** Display mode: inline (default), dialog. */
@@ -297,6 +299,8 @@ $effect(() => {
   const addLbl = (addLabel as string) || getComponentString('field-list', 'add')();
   const showRemove = canRemove();
   const showAdd = canAdd();
+  // One add button (#1518): two, in the header and under the rows, did the same thing and read as two.
+  const addOnTop = addPosition === 'top';
   const displayMode = display as string;
   // The dialog is part of what this effect draws, so its state is read here, tracked: opening
   // a row and closing the dialog redraw the list.
@@ -311,7 +315,7 @@ $effect(() => {
     wrapper.dataset.part = 'root';
 
     // Header
-    if (labelText || showAdd) {
+    if (labelText || (showAdd && addOnTop)) {
       const header = document.createElement('div');
       header.className = 'pdx-field-list-header';
       header.dataset.part = 'header';
@@ -322,16 +326,7 @@ $effect(() => {
         lbl.textContent = labelText;
         header.appendChild(lbl);
       }
-      if (showAdd) {
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'pdx-outline';
-        addBtn.dataset.part = 'add';
-        addBtn.setAttribute('size', 'sm');
-        addBtn.textContent = addLbl;
-        addBtn.addEventListener('click', addItem);
-        header.appendChild(addBtn);
-      }
+      if (showAdd && addOnTop) header.appendChild(addButton(addLbl));
       wrapper.appendChild(header);
     }
 
@@ -463,19 +458,12 @@ $effect(() => {
       wrapper.appendChild(emptyEl);
     }
 
-    // Footer add button (when items exist)
-    if (count > 0 && showAdd) {
+    // The add button under the rows, and under the empty message of a list with none.
+    if (showAdd && !addOnTop) {
       const footer = document.createElement('div');
       footer.className = 'pdx-field-list-footer';
       footer.dataset.part = 'footer';
-      const addBtn = document.createElement('button');
-      addBtn.type = 'button';
-      addBtn.className = 'pdx-outline';
-      addBtn.dataset.part = 'add';
-      addBtn.setAttribute('size', 'sm');
-      addBtn.textContent = addLbl;
-      addBtn.addEventListener('click', addItem);
-      footer.appendChild(addBtn);
+      footer.appendChild(addButton(addLbl));
       wrapper.appendChild(footer);
     }
 
@@ -488,6 +476,18 @@ $effect(() => {
     el.appendChild(wrapper);
   });
 });
+
+/** The list's add button, labelled `label`. */
+function addButton(label: string): HTMLButtonElement {
+  const addBtn = document.createElement('button');
+  addBtn.type = 'button';
+  addBtn.className = 'pdx-outline';
+  addBtn.dataset.part = 'add';
+  addBtn.setAttribute('size', 'sm');
+  addBtn.textContent = label;
+  addBtn.addEventListener('click', addItem);
+  return addBtn;
+}
 
 /** A row's buttons: edit (dialog display) and remove (when allowed), for the row at `index`. */
 function actionButtons(index: number, showRemove: boolean, displayMode: string): HTMLButtonElement[] {
@@ -507,8 +507,10 @@ function actionButtons(index: number, showRemove: boolean, displayMode: string):
   if (showRemove) {
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
-    removeBtn.className = 'pdx-ghost pdx-danger';
-    removeBtn.setAttribute('size', 'sm');
+    // A quiet ghost icon, danger only on hover and focus (#1518): a filled danger button down a
+    // column of rows was the loudest thing on the screen. Its own class, no button variant: the
+    // themes restyle every variant (Material pads a ghost button 1.5rem), and this is an icon.
+    removeBtn.className = 'pdx-field-list-remove';
     removeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
     removeBtn.title = getComponentString('field-list', 'remove')();
     removeBtn.setAttribute('aria-label', getComponentString('field-list', 'remove')());

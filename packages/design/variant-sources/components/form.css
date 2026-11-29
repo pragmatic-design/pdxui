@@ -225,6 +225,29 @@
 }
 .pdx-field-list-col-actions > * { visibility: hidden; }
 
+/* A row's remove (#1518): a quiet icon, muted at rest, danger ink on a danger tint on hover and
+   focus, a target of 28px. A filled danger button down a column of rows was the loudest thing on
+   the screen; Ant Design and MUI remove a dynamic row the same quiet way. */
+.pdx-field-list-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--pdx-radius-sm);
+    background: transparent;
+    color: var(--pdx-color-muted);
+    font: inherit;
+    cursor: pointer;
+    &:hover, &:focus-visible {
+        color: var(--pdx-color-danger-ink);
+        background: var(--pdx-color-danger-soft);
+    }
+    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+}
+
 .pdx-field-list-empty {
     padding: var(--pdx-space-lg);
     text-align: center;

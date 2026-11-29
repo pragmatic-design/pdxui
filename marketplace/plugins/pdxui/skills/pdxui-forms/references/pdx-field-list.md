@@ -42,6 +42,7 @@ inside a step) · `pdx-select` and other components in the `row` snippet.
 | `minItems` | `minitems` | number | `0` | Minimum number of items (default: 0). |
 | `maxItems` | `maxitems` | number | `999` | Maximum number of items (default: 999). |
 | `addLabel` | `addlabel` | string | `''` | Label for the add button. Empty: the `field-list.add` component string ("+ Add" in English). |
+| `addPosition` | `addposition` | 'bottom' \| 'top' | `'bottom'` | Where the one add button is: under the rows (`bottom`), or in the header beside the label (`top`), for a long list. |
 | `removable` | `removable` | boolean | `true` | Allow removing items (default: true). |
 | `display` | `display` | string | `'inline'` | Display mode: inline (default), dialog. |
 
@@ -51,7 +52,7 @@ inside a step) · `pdx-select` and other components in the `row` snippet.
 
 **States:** `:state(empty)` — `empty`: the list has no rows.
 
-**Parts:** `[data-part="root"]` — The list's wrapper.; `[data-part="header"]` — The line above the rows: the label and the add button.; `[data-part="label"]` — The list's label, with `label`.; `[data-part="add"]` — An add button, in the header and in the footer.; `[data-part="columns"]` — The column headers.; `[data-part="rows"]` — The box that holds the rows.; `[data-part="row"]` — One row.; `[data-part="cell"]` — One cell: a `pdx-form-field` around its control, or a summary in dialog mode.; `[data-part="actions"]` — A row's buttons: edit (dialog mode) and remove.; `[data-part="empty"]` — The message shown with no rows.; `[data-part="footer"]` — The line under the rows, with its add button.; `[data-part="dialog"]` — The dialog that edits one row, in dialog mode.
+**Parts:** `[data-part="root"]` — The list's wrapper.; `[data-part="header"]` — The line above the rows: the label, and the add button with `add-position="top"`.; `[data-part="label"]` — The list's label, with `label`.; `[data-part="add"]` — The add button: in the footer, or in the header with `add-position="top"`.; `[data-part="columns"]` — The column headers.; `[data-part="rows"]` — The box that holds the rows.; `[data-part="row"]` — One row.; `[data-part="cell"]` — One cell: a `pdx-form-field` around its control, or a summary in dialog mode.; `[data-part="actions"]` — A row's buttons: edit (dialog mode) and remove.; `[data-part="empty"]` — The message shown with no rows.; `[data-part="footer"]` — The line under the rows, with the add button (not with `add-position="top"`).; `[data-part="dialog"]` — The dialog that edits one row, in dialog mode.
 
 **Shapes:** `FieldListItemSchema { name: string; type?: string; label?: string; placeholder?: string; required?: boolean }`
 

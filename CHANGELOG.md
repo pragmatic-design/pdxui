@@ -148,6 +148,12 @@ semver.
 
 ### Changed
 
+- `pdx-field-list` draws one Add button and a quiet remove (#1518). It drew two Add buttons, one in
+  its header and one under its rows, which did the same thing and read as two actions: now there is
+  one, under the rows (and under the empty message of a list with none), or in the header with the
+  new `add-position="top"`, for a long list. A row's remove was a filled danger button, the loudest
+  thing down a column of rows: it is a muted icon, `.pdx-field-list-remove`, with the danger ink on
+  the danger tint on hover and focus and a 28px target.
 - `form.valid()` is the rules applied to the current values, always (#1513). It was read off the
   messages the fields had shown, which appear only once a field validates (on blur, on change or at
   submit, by `validateOn`), so an untouched form with its required fields empty read valid and
