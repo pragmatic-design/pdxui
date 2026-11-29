@@ -49,7 +49,8 @@ describe('the .pdx examples in the skills', () => {
         // them (#1055): pdx-data-grid's custom cells, its cell and header snippets, and a pdx-checkbox list.
         // + the language skill's typed snippet: a child declaring @slot and rendering it with @render.
         // + CD-D4's page overlays inside one @defer (idle), in the component-design reference (#1209).
-        expect(COMPILED.map(e => e.where)).toHaveLength(30);
+        // + pdx-flag's "Every flag", its grid inside one @defer (viewport) with a @for (#1492).
+        expect(COMPILED.map(e => e.where)).toHaveLength(31);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {
