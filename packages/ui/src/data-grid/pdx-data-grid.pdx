@@ -63,7 +63,7 @@ import { useDataGrid, isDataSource, createDataSource, effect, onDestroy, onMount
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
 import { buildHeader, replaceHeader } from './grid-header';
-import { fitContentMins } from './grid-fit';
+import { fitContentMins, onlyLeastWidthsChanged, applyLeastWidths } from './grid-fit';
 import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
 import { buildFilterRow } from './grid-filter';
@@ -710,6 +710,10 @@ function buildGrid(): void {
   // Reactive effect — updates DOM when grid signals change
   gridEffect?.();
   const g = gc.grid;
+  // What the effect read the last time it ran: a run whose only change is the columns' least widths,
+  // which the measure after each render raises, writes them on the cells drawn and draws nothing again.
+  let lastReads: unknown[] | null = null;
+  let lastCols: AnyColumn[] = [];
   gridEffect = effect(() => {
     // The library's dictionary, as a VERSION rather than as a string: the grid writes
     // its accessible names once, when it builds a header or a row, so a translation
@@ -723,24 +727,39 @@ function buildGrid(): void {
     // thousands of entries into that registry on every scroll. One tracked read
     // rebuilds the header and the rows, which is where the names are. The grid's own
     // strings only: another component's arriving is no reason to rebuild (#407).
-    gridStringsChanged();
+    const strings = gridStringsChanged();
     // The app's locale (#1524): its numbers and dates are in it, and an app's `setLocale` draws them again.
-    appLocale();
+    const locale = appLocale();
     const newRows = g.rows();
     const newCols = g.columns();
     const newLoading = g.isLoading();
-    void g.total();
-    void g.page();
-    void g.totalPages();
-    void g.sortState();
-    void g.source.filter();
-    void g.source.group(); // Track group descriptors for group bar updates
     // Read groups inside effect (tracked) — pass to rAF as snapshot
     const groupsFn = g.source.groups;
     const newGroups = typeof groupsFn === 'function' ? groupsFn() : undefined;
+    const reads: unknown[] = [strings, locale, newRows, newLoading, g.total(), g.page(), g.totalPages(),
+      g.sortState(), g.source.filter(), g.source.group() /* group descriptors, for the group bar */, newGroups];
+    const leastWidthsOnly = lastReads !== null && reads.every((v, i) => Object.is(v, lastReads![i]))
+      && onlyLeastWidthsChanged(lastCols, newCols);
+    lastReads = reads;
+    lastCols = newCols;
 
     requestAnimationFrame(() => {
       if (!bodyEl || !headerEl) return;
+
+      // The measure below raised a column's least width, and nothing else changed (#1493): written
+      // on the cells drawn. A grouped header keeps a placeholder per top-level column, which has no
+      // field to be found by, so it is drawn again — its focus kept.
+      if (leastWidthsOnly) {
+        if (headerEl.querySelector('.pdx-dg-th-leaf-placeholder')) {
+          const newHeader = buildHeader(gc, newCols);
+          replaceHeader(headerEl, newHeader);
+          headerEl = newHeader;
+        }
+        if (rootEl) applyLeastWidths(rootEl, newCols);
+        // A wider column can leave a neighbour cut: measured again, and a least width only rises.
+        if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
+        return;
+      }
 
       if (headerEl.parentElement) {
         const newHeader = buildHeader(gc, newCols);

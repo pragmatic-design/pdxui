@@ -8,7 +8,44 @@
 // still shrinks and cuts rather than pushing the grid into a scroll. The core ignores it for a column
 // the reader resized: one narrowed by hand may cut.
 
-import type { GridContext } from './grid-context';
+import type { AnyColumn, GridContext } from './grid-context';
+
+/**
+ * Whether `next` differs from `prev` only in the columns' least widths: the same columns in the
+ * same order, every other property the same. What the measure below produces, and the one change
+ * the grid applies to the cells it has drawn instead of drawing them again: a second full render
+ * right after the first paint took the rows a reader held out of the document.
+ */
+export function onlyLeastWidthsChanged(prev: AnyColumn[], next: AnyColumn[]): boolean {
+    if (prev.length !== next.length) return false;
+    let changed = false;
+    for (let i = 0; i < next.length; i++) {
+        const a = prev[i];
+        const b = next[i];
+        const keys = Object.keys(b) as (keyof AnyColumn)[];
+        if (keys.length !== Object.keys(a).length) return false;
+        for (const key of keys) {
+            if (key === 'minWidth') changed ||= a.minWidth !== b.minWidth;
+            else if (!Object.is(a[key], b[key])) return false;
+        }
+    }
+    return changed;
+}
+
+/**
+ * Write each column's least width on the cells already drawn — its header, its row cells, its
+ * summary cell: those `applyColSize` sized, which carry the column's `data-field` and a `min-width`.
+ * `root` is the grid's `.pdx-dg-root`; a grid nested in a detail row is another root, left alone.
+ */
+export function applyLeastWidths(root: HTMLElement, cols: AnyColumn[]): void {
+    for (const col of cols) {
+        if (!col.visible) continue;
+        const min = `${col.minWidth}px`;
+        for (const el of root.querySelectorAll<HTMLElement>(`[data-field="${CSS.escape(col.field)}"]`)) {
+            if (el.style.minWidth && el.closest('.pdx-dg-root') === root) el.style.minWidth = min;
+        }
+    }
+}
 
 /** How far `text` overflows its box. */
 function overflow(text: HTMLElement): number {

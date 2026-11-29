@@ -589,8 +589,9 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // fixed and its least width measured from its content (#1493), the filter's focus kept across a
 // header rebuild (#1494), a radio per row under single selection (#1526), and an unpaged source's
 // pager in pdx-pagination (#1523). Measured locally against 487.5 on main built the same day;
-// entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 488.0, css: 67.7, blocking: 100.3 };
+// entry, css and blocking unchanged. js 488.0 → 488.5 (the owner's OK for this batch): a measured
+// least width written on the cells drawn instead of drawing the grid again.
+const BUDGET_KB = { entry: 37.4, js: 488.5, css: 67.7, blocking: 100.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
