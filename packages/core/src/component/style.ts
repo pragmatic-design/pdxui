@@ -290,6 +290,8 @@ export const BEHAVIOR_TOKEN_MAP: [string, string][] = [
     ['--pdx-input-focus', 'pdx-input-focus'],
     ['--pdx-tab-indicator', 'pdx-tab-style'],
     ['--pdx-card-style', 'pdx-card-style'],
+    // The disclosure arrow's shape, chevron, triangle or plus (#1491).
+    ['--pdx-disclosure-shape', 'pdx-disclosure-shape'],
 ];
 
 /** Read behavior CSS custom properties and mirror as HTML attributes on <html>. */

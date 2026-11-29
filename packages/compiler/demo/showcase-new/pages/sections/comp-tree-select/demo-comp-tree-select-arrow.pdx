@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">The arrow</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The same disclosure arrow as <code>pdx-tree</code>, shaped by the theme. Set
+      <code>--pdx-disclosure-shape</code> to <code>chevron</code>, <code>triangle</code> or
+      <code>plus</code> on any ancestor, with <code>--pdx-disclosure-size</code>, <code>-stroke</code>,
+      <code>-rotation</code> and <code>-color</code>.
+    </p>
+    <div class="demo-row">
+      <div class="shape" pdx-disclosure-shape="chevron" style="--pdx-disclosure-shape: chevron">
+        <pdx-tree-select label="Chevron" expandall :options="departments" placeholder="chevron"></pdx-tree-select>
+      </div>
+      <div class="shape" pdx-disclosure-shape="triangle" style="--pdx-disclosure-shape: triangle">
+        <pdx-tree-select label="Triangle" expandall :options="departments" placeholder="triangle"></pdx-tree-select>
+      </div>
+      <div class="shape" pdx-disclosure-shape="plus" style="--pdx-disclosure-shape: plus">
+        <pdx-tree-select label="Plus" expandall :options="departments" placeholder="plus"></pdx-tree-select>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { departments } from './state.pdx';
+</script>
+
+<style scoped>
+  .demo-row { display: flex; flex-wrap: wrap; gap: var(--pdx-space-xl); }
+  .shape { min-width: 12rem; }
+</style>

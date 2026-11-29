@@ -51,6 +51,11 @@ describe('pdx-tree-select loadChildren', () => {
         expect(toggleOf(el, 'Fruits').classList.contains('leaf')).toBe(false);
     });
 
+    it('names a branch\'s toggle after what it does to the branch: its arrow has no text (#1491)', async () => {
+        const el = await mountLazy(async () => []);
+        expect(toggleOf(el, 'Fruits').getAttribute('aria-label')).toBe('Expand Fruits');
+    });
+
     it('respects isLeaf, and never asks for a branch that cannot exist', async () => {
         let asked = 0;
         const el = await mountLazy(async () => { asked++; return []; });

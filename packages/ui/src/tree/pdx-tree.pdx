@@ -42,6 +42,7 @@
 import { onDestroy } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders.
 import '@pdxui/design/components/tree';
+import '@pdxui/design/components/disclosure';
 
 /** What a node needs to be, under whatever names the application gave those fields. */
 export interface TreeNode {
@@ -398,11 +399,12 @@ function buildRow(n: TreeNode, level: number, position: number, setSize: number)
   row.style.setProperty('--pdx-tree-level', String(level));
 
   const twisty = document.createElement('span');
-  twisty.className = 'pdx-tree-twisty';
+  // A branch's twisty is the disclosure arrow (#1491), drawn from the row's aria-expanded and shaped
+  // by the theme; a leaf's is the same column with nothing in it, so its label starts where a
+  // branch's does. A branch on its way is busy, which turns the arrow into the loading ring.
+  twisty.className = branch ? 'pdx-tree-twisty pdx-disclosure' : 'pdx-tree-twisty';
   twisty.dataset.part = 'twisty';
   twisty.setAttribute('aria-hidden', 'true');
-  // The arrow is drawn by the design system from the row's aria-expanded (#1279); a branch on
-  // its way is busy, which turns it into the loading ring.
   if (loadingIds.has(id)) row.setAttribute('aria-busy', 'true');
   row.appendChild(twisty);
 

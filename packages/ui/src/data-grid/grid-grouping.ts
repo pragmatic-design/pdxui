@@ -77,11 +77,11 @@ export function renderGroupedRows(
             .replace('{count}', String(itemCount)));
         cell.appendChild(toggle);
 
-        // Expand/collapse chevron
+        // The disclosure arrow (#1491), drawn from the toggle's aria-expanded and shaped by the theme. It
+        // was the text ▶ or ▼, a fallback-font glyph.
         const chevron = document.createElement('span');
-        chevron.className = 'pdx-dg-group-chevron';
+        chevron.className = 'pdx-dg-group-chevron pdx-disclosure';
         chevron.setAttribute('aria-hidden', 'true');
-        chevron.textContent = collapsed ? '▶' : '▼';
         toggle.appendChild(chevron);
 
         // Group label

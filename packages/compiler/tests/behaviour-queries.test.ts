@@ -21,6 +21,18 @@ describe('behaviourQueries', () => {
             .toBe('@container style(--pdx-tab-indicator: pill) { :is(:root, *) .pdx-tab { color: red; } }');
     });
 
+    // #1491: the disclosure arrow's shape is a theme behaviour — a chevron, a triangle or a plus.
+    it('reads disclosure-shape from --pdx-disclosure-shape', () => {
+        expect(flat(behaviourQueries('[pdx-disclosure-shape="triangle"] .pdx-disclosure::before { border: 0; }')))
+            .toBe('@container style(--pdx-disclosure-shape: triangle) { :is(:root, *) .pdx-disclosure::before { border: 0; } }');
+    });
+
+    it('maps the same attributes to the same tokens as core\'s setTheme, which copies them under baseline-2024', async () => {
+        const { BEHAVIOR_TOKEN_MAP } = await import('../../core/src/component/style');
+        const { BEHAVIOUR_TOKENS } = await import('../src/compiler/behaviour-queries');
+        expect(Object.fromEntries(BEHAVIOR_TOKEN_MAP.map(([token, attr]) => [attr, token]))).toEqual(BEHAVIOUR_TOKENS);
+    });
+
     it('keeps the weight of the attribute it removes, and the theme attribute beside it', () => {
         const out = flat(behaviourQueries('[pdx-input-style="underlined"][pdx-theme="editorial"] .pdx-input-wrap:focus-within { box-shadow: none; }'));
         expect(out).toBe('@container style(--pdx-input-style: underlined) { [pdx-theme="editorial"]:is(:root, *) .pdx-input-wrap:focus-within { box-shadow: none; } }');

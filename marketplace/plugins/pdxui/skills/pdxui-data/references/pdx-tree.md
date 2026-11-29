@@ -107,6 +107,25 @@ const fetchChildren = (node) => api.get('/servers/' + node.id + '/disks');
 </div>
 ```
 
+**The arrow** — The disclosure arrow is the theme's: a chevron in most, the triangle of Apple's outline views in Cupertino. It is the same arrow in `pdx-tree-select`, a nav-menu group, a collapsible fieldset and a grid's group rows. Set `--pdx-disclosure-shape` to `chevron`, `triangle` or `plus` on any ancestor, with `--pdx-disclosure-size`, `-stroke`, `-rotation` and `-color`. _(from the live demo)_
+
+```html
+<div class="demo-row">
+  <div class="shape" pdx-disclosure-shape="chevron" style="--pdx-disclosure-shape: chevron">
+    <span class="pdx-txt-small pdx-ink-muted">chevron</span>
+    <pdx-tree label="Chevron arrows" :nodes="docs"></pdx-tree>
+  </div>
+  <div class="shape" pdx-disclosure-shape="triangle" style="--pdx-disclosure-shape: triangle">
+    <span class="pdx-txt-small pdx-ink-muted">triangle</span>
+    <pdx-tree label="Triangle arrows" :nodes="docs"></pdx-tree>
+  </div>
+  <div class="shape" pdx-disclosure-shape="plus" style="--pdx-disclosure-shape: plus">
+    <span class="pdx-txt-small pdx-ink-muted">plus</span>
+    <pdx-tree label="Plus arrows" :nodes="docs"></pdx-tree>
+  </div>
+</div>
+```
+
 **In a screen** — What the component is for: the pane on the left of an editor, next to what it selects. _(from the live demo)_
 
 ```html

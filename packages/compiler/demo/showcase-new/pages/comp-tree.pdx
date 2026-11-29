@@ -28,6 +28,9 @@
     <!-- ═══ Disabled ═══ -->
     <app-demo-comp-tree-disabled class="demo-section"></app-demo-comp-tree-disabled>
 
+    <!-- ═══ The arrow ═══ -->
+    <app-demo-comp-tree-arrow class="demo-section"></app-demo-comp-tree-arrow>
+
     <!-- ═══ Composition ═══ -->
     <app-demo-comp-tree-screen class="demo-section"></app-demo-comp-tree-screen>
 

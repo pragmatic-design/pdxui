@@ -16,6 +16,9 @@
 
     <app-demo-comp-tree-select-pre-selected class="demo-section"></app-demo-comp-tree-select-pre-selected>
 
+    <!-- ═══ The arrow ═══ -->
+    <app-demo-comp-tree-select-arrow class="demo-section"></app-demo-comp-tree-select-arrow>
+
     <section>
       <h2 class="pdx-txt-heading section-heading">Snippets</h2>
       <div class="options-table">

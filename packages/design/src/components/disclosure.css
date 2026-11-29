@@ -1,0 +1,87 @@
+/* The disclosure arrow — the mark of everything that expands: a tree's branch, a tree-select's
+   branch, a collapsible fieldset (#1491). One primitive, its look set by the theme.
+
+   Usage: an empty, aria-hidden span; it is open when the element that carries `aria-expanded` is its
+   parent and says true, or when it has `.is-open` itself.
+     <div role="treeitem" aria-expanded="false"><span class="pdx-disclosure" aria-hidden="true"></span> …</div>
+     <button aria-expanded="true"><span class="pdx-disclosure is-open" aria-hidden="true"></span></button>
+
+   Tokens (tokens.css):
+     --pdx-disclosure-shape     chevron | triangle | plus — a theme behaviour: the attribute setTheme
+                                copies on <html> under baseline-2024, a style query under baseline-2026
+     --pdx-disclosure-size      the mark's box
+     --pdx-disclosure-stroke    a chevron's and a plus's line
+     --pdx-disclosure-rotation  the turn when open; a plus becomes a minus instead
+     --pdx-disclosure-color     unset: the text colour around it
+   It is CSS, not a glyph, so it needs no font. Closed, it points to the inline end, so a right-to-left
+   row points it left.
+   `--_disclosure-size` and `--_disclosure-stroke` are read first: a component sets them to its own
+   older token (pdx-tree's `--pdx-tree-twisty-size`), which, unset, leaves the theme's value. */
+
+.pdx-disclosure {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--pdx-disclosure-color, currentColor);
+    transition: transform var(--pdx-transition);
+}
+/* Right-to-left: mirrored, by `scale`, which applies after the open turn below, so an arrow that
+   points left when closed still turns down. */
+.pdx-disclosure:dir(rtl) {
+    scale: -1 1;
+}
+/* Open: the box turns, so its turn is the element's transform, what a contract measures. */
+:is([aria-expanded="true"] > .pdx-disclosure, .pdx-disclosure.is-open) {
+    transform: rotate(var(--pdx-disclosure-rotation, 90deg));
+}
+
+/* Chevron, the default: a box with two borders, turned to point to the inline end. */
+.pdx-disclosure::before {
+    content: '';
+    box-sizing: border-box;
+    width: var(--_disclosure-size, var(--pdx-disclosure-size, 0.5rem));
+    height: var(--_disclosure-size, var(--pdx-disclosure-size, 0.5rem));
+    border-inline-end: var(--_disclosure-stroke, var(--pdx-disclosure-stroke, 2px)) solid currentColor;
+    border-block-end: var(--_disclosure-stroke, var(--pdx-disclosure-stroke, 2px)) solid currentColor;
+    transform: translateX(-12%) rotate(-45deg);
+}
+
+/* Triangle: filled, pointing to the inline end. */
+[pdx-disclosure-shape="triangle"] .pdx-disclosure::before {
+    border: 0;
+    background: currentColor;
+    clip-path: polygon(15% 0, 100% 50%, 15% 100%);
+    transform: none;
+}
+
+/* Plus: two bars; open, the upright one goes and a minus is left. Nothing turns. */
+[pdx-disclosure-shape="plus"] :is([aria-expanded="true"] > .pdx-disclosure, .pdx-disclosure.is-open) {
+    transform: none;
+}
+[pdx-disclosure-shape="plus"] .pdx-disclosure::before,
+[pdx-disclosure-shape="plus"] .pdx-disclosure::after {
+    content: '';
+    position: absolute;
+    border: 0;
+    background: currentColor;
+    transform: none;
+}
+[pdx-disclosure-shape="plus"] .pdx-disclosure::before {
+    width: var(--_disclosure-size, var(--pdx-disclosure-size, 0.5rem));
+    height: var(--_disclosure-stroke, var(--pdx-disclosure-stroke, 2px));
+}
+[pdx-disclosure-shape="plus"] .pdx-disclosure::after {
+    width: var(--_disclosure-stroke, var(--pdx-disclosure-stroke, 2px));
+    height: var(--_disclosure-size, var(--pdx-disclosure-size, 0.5rem));
+}
+[pdx-disclosure-shape="plus"] :is([aria-expanded="true"] > .pdx-disclosure, .pdx-disclosure.is-open)::after {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pdx-disclosure { transition: none; }
+}

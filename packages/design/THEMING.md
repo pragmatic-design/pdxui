@@ -609,6 +609,17 @@ Shape is expressed by --pdx-button-radius (what the CSS actually reads);.
 | `--pdx-tab-indicator` | `underline` |
 | `--pdx-tab-indicator-size` | `2px` |
 
+### Disclosure
+
+The arrow of everything that expands, one primitive (#1491, disclosure.css).
+
+| Token | Default |
+|---|---|
+| `--pdx-disclosure-shape` | `chevron` |
+| `--pdx-disclosure-size` | `0.5rem` |
+| `--pdx-disclosure-stroke` | `2px` |
+| `--pdx-disclosure-rotation` | `90deg` |
+
 ### Cards
 
 `--pdx-card-style` picks the STRUCTURE; these three carry the VALUES.
