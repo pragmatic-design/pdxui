@@ -593,8 +593,9 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // least width written on the cells drawn instead of drawing the grid again.
 // css 67.7 → 67.8 (the owner's standing OK on the tour batches): pdx-field-list's quiet remove
 // (#1518) and the textarea's rows rule (#1505). Measured locally against 67.7 on main built the
-// same day; entry, js and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 488.5, css: 67.8, blocking: 100.3 };
+// same day; entry and blocking unchanged. js 488.5 → 488.7 (the same OK), CI's figure for this batch
+// and this machine's on a fresh build: form.valid()'s rules, the validators' bounds, the field list.
+const BUDGET_KB = { entry: 37.4, js: 488.7, css: 67.8, blocking: 100.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
