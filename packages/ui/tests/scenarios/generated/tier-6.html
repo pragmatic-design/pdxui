@@ -277,6 +277,20 @@
 ]'></pdx-data-grid>
     </section>
 
+    <section data-scenario="data-grid-single-select">
+        <h3>Data grid — single selection</h3>
+        <pdx-data-grid data-test="dg" label="People" selection="single"
+                    columns='[
+    {"field":"name","header":"Name","sortable":true},
+    {"field":"city","header":"City","sortable":false},
+    {"field":"category","header":"Category","sortable":false}
+]' data='[
+    {"id":1,"name":"Ada","city":"Torino","category":"Books"},
+    {"id":2,"name":"Grace","city":"Milano","category":"Books"},
+    {"id":3,"name":"Katherine","city":"Torino","category":"Music"}
+]'></pdx-data-grid>
+    </section>
+
     <section data-scenario="data-grid-grouped-toolbar">
         <h3>Data grid — grouped by category, with the toolbar</h3>
         <pdx-data-grid data-test="dg" label="People" show-toolbar group-by='[{"field":"category"}]'

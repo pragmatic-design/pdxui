@@ -1,7 +1,8 @@
 // Grid body — row rendering, cell value formatting, selection checkboxes.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColSize, GRID_WIDGET } from './grid-context';
+import { applyColSize } from './grid-context';
+import { selectionCell } from './grid-selection';
 import { getFieldValue, DEV, formField } from '@pdxui/core';
 import { renderExpandCell, renderDetailRow } from './grid-detail';
 import { renderCellNode } from './grid-cell';
@@ -59,20 +60,8 @@ export function renderRows(
             rowEl.appendChild(renderExpandCell(gc, rowId));
         }
 
-        // Checkbox cell
-        if (gc.getSelectionMode() !== 'none') {
-            const checkCell = document.createElement('div');
-            checkCell.className = 'pdx-dg-td pdx-dg-checkbox';
-            checkCell.setAttribute('role', 'gridcell');
-            const cb = document.createElement('input');
-            cb.type = 'checkbox';
-            cb.setAttribute(GRID_WIDGET, '');
-            cb.checked = gc.selectedIds.has(rowId);
-            cb.setAttribute('aria-label', t('selectRow').replace('{n}', String(i + 1)));
-            // Its change, and a click beside it in the cell, are the body's (grid-delegate.ts).
-            checkCell.appendChild(cb);
-            rowEl.appendChild(checkCell);
-        }
+        // Selection cell: a radio under single selection, a checkbox under multiple (#1526).
+        if (gc.getSelectionMode() !== 'none') rowEl.appendChild(selectionCell(gc, rowId, i));
 
         for (const col of visibleCols) {
             const td = document.createElement('div');

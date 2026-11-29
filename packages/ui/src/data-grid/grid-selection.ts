@@ -1,6 +1,38 @@
 // Grid selection — checkbox column, select-all, shift-range, UI update.
 
 import type { GridContext } from './grid-context';
+import { GRID_WIDGET } from './grid-context';
+import { t } from './grid-i18n';
+
+/** Each grid's radio group name: one per grid, so two single-selection grids never share one. */
+const radioGroups = new WeakMap<GridContext, string>();
+let radioGroupSeq = 0;
+
+/**
+ * A row's selection cell (#1526): a radio under `selection="single"`, one name per grid, and a
+ * checkbox under `multiple`. Single selection drew a checkbox, which says "pick any number" and is
+ * never unchecked by checking another. Its change and a click beside it are the body's
+ * (grid-delegate.ts); the paged and the virtual body build it here alike.
+ */
+export function selectionCell(gc: GridContext, rowId: unknown, index: number): HTMLElement {
+    const cell = document.createElement('div');
+    cell.className = 'pdx-dg-td pdx-dg-checkbox';
+    cell.setAttribute('role', 'gridcell');
+    const input = document.createElement('input');
+    if (gc.getSelectionMode() === 'single') {
+        input.type = 'radio';
+        let name = radioGroups.get(gc);
+        if (!name) radioGroups.set(gc, name = `pdx-dg-select-${++radioGroupSeq}`);
+        input.name = name;
+    } else {
+        input.type = 'checkbox';
+    }
+    input.setAttribute(GRID_WIDGET, '');
+    input.checked = gc.selectedIds.has(rowId);
+    input.setAttribute('aria-label', t('selectRow').replace('{n}', String(index + 1)));
+    cell.appendChild(input);
+    return cell;
+}
 
 /**
  * Publish the selection: into the bound source when it keeps one, and out as the event.

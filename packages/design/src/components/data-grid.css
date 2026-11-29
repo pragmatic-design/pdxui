@@ -598,7 +598,9 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     flex-shrink: 0;
 }
 
-.pdx-dg-checkbox input[type="checkbox"] {
+/* A checkbox under multiple selection, a radio under single (#1526). */
+.pdx-dg-checkbox input[type="checkbox"],
+.pdx-dg-checkbox input[type="radio"] {
     accent-color: var(--pdx-color-primary);
     cursor: pointer;
     width: 15px;

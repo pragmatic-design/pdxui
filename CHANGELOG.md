@@ -53,6 +53,11 @@ semver.
 
 ### Fixes
 
+- `pdx-data-grid selection="single"` draws a radio per row, one name per grid, and no select-all
+  (#1526). It drew a checkbox, as `multiple` does: a column of checkboxes says "pick any number", and
+  choosing a second row unchecked the first, which a checkbox never does. `multiple` keeps its
+  checkboxes and `aria-multiselectable="true"`, and every row says `aria-selected` in both modes.
+
 - An unpaged source is one page (#1523). `pdx-pagination` read a source's `pageSize: 0` as unset and
   paged by 10: "1–10 of 40" and four page buttons over a grid drawing all 40 rows, and page 2 asked
   the source for a page it does not cut. It shows "1–40 of 40" with no page buttons now, and its
