@@ -3298,11 +3298,6 @@
               "name": "shown",
               "description": "The overlay is drawn: past its `delay`, and for at least `min-duration`."
             }
-          ],
-          "cssProperties": [
-            {
-              "name": "--pdx-block-ui-veil"
-            }
           ]
         }
       ],

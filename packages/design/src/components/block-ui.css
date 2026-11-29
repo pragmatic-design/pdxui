@@ -10,7 +10,7 @@ pdx-block-ui { display: block; position: relative; }
     justify-content: center;
     /* The veil is the background's alpha, not the element's opacity: at 0.7 opacity the spinner and
        the message faded with the veil, over the content showing through (#1530). */
-    background: var(--pdx-block-ui-veil, color-mix(in oklch, var(--pdx-color-bg) 75%, transparent));
+    background: color-mix(in oklch, var(--pdx-color-bg) 75%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;
