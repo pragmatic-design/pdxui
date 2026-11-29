@@ -82,7 +82,6 @@ import '@pdxui/design/components/form';
 @event 'pdx-submit': { values: Record<string, unknown>; saved?: boolean };
 /** The form's `source` refused the save. */
 @event 'pdx-submit-error': { error: unknown };
-// pdx-ignore PDX_PART_NAME_TAKEN: `form` is the theme's part on the inner pdx-form; the script's `form` is the prop
 @part form, content;
 @part(external) fields, section, wizard;
 @slot actions;

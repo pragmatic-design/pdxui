@@ -52,7 +52,6 @@ import '@pdxui/design/components/form';
 @state warning = shown === 'warning';
 @state success = shown === 'success';
 @state horizontal = !!horizontal;
-// pdx-ignore PDX_PART_NAME_TAKEN: label, description and the messages are the theme's parts; the script reads the props of those names
 @part root, label, description, control, error, warning, success, hint;
 // The axis forms.css keys by (#627), reflected on the host: the label's text size, the same scale as
 // pdx-label. A size other than `md` is also passed on to the field's library controls.

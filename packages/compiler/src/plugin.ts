@@ -10,7 +10,7 @@ import type { SourceLoc } from './parser/template';
 import { compileSFC, deriveTag } from './compiler/codegen';
 import { DEFAULT_TAG_PREFIX } from './compiler/tag-prefix';
 import { withParseCache } from './compiler/parse-ts';
-import { tagPrefixFor } from './library-prefix';
+import { tagPrefixFor, isLibraryFile } from './library-prefix';
 import { analyzeScript } from './compiler/script-analyzer';
 import { validate } from './compiler/validate';
 import { diagnosticUrl, DIAGNOSTICS } from './diagnostics/catalog';
@@ -549,7 +549,9 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 // Determine minify: explicit option wins, otherwise auto-detect from build mode
                 const minify = shouldMinify !== undefined ? shouldMinify : !isDevMode;
                 const result = compile(code, id, compilerPlugins, resolver, {
-                    minify, componentDirs, production: !isDevMode, logWarnings: true, logDesign: design, target, ssr,
+                    // A library's file is not the app's to fix: its findings stay in the result, and its
+                    // own gate prints them (#1503).
+                    minify, componentDirs, production: !isDevMode, logWarnings: !isLibraryFile(id, projectRoot), logDesign: design, target, ssr,
                     // A @pdxui package's .pdx keeps its pdx- tag; the app's own take the app's (#1009).
                     prefix: tagPrefixFor(id, prefix, projectRoot),
                     // The client's copy takes over the markup; the server's writes it.

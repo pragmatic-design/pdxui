@@ -606,6 +606,8 @@ export function validate(
         // The same code with its strings kept: an external part is written as one (#1284), here or in
         // a module the script imports (#1338).
         scriptWrites: (name) => writesPart(scriptWithStrings, name) || !!options?.importedPartWrites?.(name),
+        // `@prop` and `@model` both: a model is a prop (#124). The name the script reads, the alias.
+        propNames: new Set(analysis.props.map((p) => p.name)),
     }));
 
     // ─── Check 10e: invoker commands reach a target that answers them (#140) ──

@@ -72,6 +72,7 @@ import '@pdxui/design/components/sortable-list';
   axis: { vertical, horizontal } = vertical;
 }
 @state disabled = !!disabled;
+// pdx-ignore PDX_PART_NAME_TAKEN: `item` is the theme's part on each row; the script's `item` is the snippet
 @part list, item, handle, body;
 // The item a snippet receives is the app's, an element of `items` (#651): the editor infers `T`.
 @generic T;

@@ -55,6 +55,7 @@ export { dialog, getDialogQueue } from './dialog-service';
 // The script finds the backdrop, the panel, the body and the footer when the dialog opens, by class,
 // as the TypeScript version did: a ref on each would bind four elements at every mount, for a dialog
 // that may never open.
+// pdx-ignore PDX_PART_NAME_TAKEN: `close` is the theme's part on the close button; the script's `close` is the exposed method
 @part root, backdrop, header, close, body, footer;
 // The axis dialog.css keys by (#633), reflected on the host and drawn on the panel, the root part;
 // each value maps the class that draws the same panel elsewhere (pdx-alert-dialog, the overlay

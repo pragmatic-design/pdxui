@@ -53,6 +53,7 @@ import '@pdxui/design/components/dialog';
 // after the model, once the panel is placed; the panel says it is busy (A4), in the template.
 @state open = shown;
 @state loading = !!loading;
+// pdx-ignore PDX_PART_NAME_TAKEN: `close` is the theme's part on the close button; the script's `close` is the exposed method
 @part root, backdrop, header, close, body, footer, resize;
 /** Position: left, right (default), top, bottom */
 @prop position: 'left' | 'right' | 'top' | 'bottom' = 'right';

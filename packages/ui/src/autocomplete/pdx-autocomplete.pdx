@@ -151,6 +151,7 @@ function normalize(items: any[], lf: string, vf: string): NormalisedOption[] {
 @state disabled = !!disabled;
 @state readonly = !!readonly;
 @state loading = isLoading;
+// pdx-ignore PDX_PART_NAME_TAKEN: `clear` is the theme's part on the clear button, `option` on each option; the script's are the exposed method and the snippet
 @part root, input, clear, spinner, popup, list, option;
 // `raw` is the app's suggestion, an element of `suggestions` (#651): the editor infers `T`.
 @generic T;

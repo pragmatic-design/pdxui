@@ -424,10 +424,10 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
     },
     PDX_PART_NAME_TAKEN: {
         severity: 'info', category: 'defect',
-        summary: 'A `@part` whose name the script declares as something other than a `$signal` (a prop, a model, a slot, an import, a function, a constant), with no `:ref` on its element.',
-        explanation: 'A part\'s name is chosen by the styling contract, and the script\'s name keeps its meaning (#999): `@prop label` stays the label text where a part `label` would have replaced it with the element. The part is still the template\'s and the theme\'s — its `data-part`, the manifest — but the script does not read its element by that name, and with no `:ref` it does not reach it at all.',
-        fix: 'To reach the element, bind it with `:ref` to a `$signal` of another name. A `$signal` of the part\'s own name receives the element, as a part does. A part only a theme needs can stay as it is: the finding is information.',
-        example: { bad: pdx('<span data-part="label">{{ label }}</span>', "@prop label: string = '';\n@part label;"), good: pdx('<span data-part="label" :ref="labelEl">{{ label }}</span>', "@prop label: string = '';\n@part label;\nlet labelEl = $signal<HTMLElement | null>(null);") },
+        summary: 'A `@part` whose name the script declares as a slot, an import, a function or a constant, with no `:ref` on its element.',
+        explanation: 'A part\'s name is chosen by the styling contract, and the script\'s name keeps its meaning (#999): a function `clear` stays the function where a part `clear` would have replaced it with the element. The part is still the template\'s and the theme\'s — its `data-part`, the manifest — but the script does not read its element by that name, and with no `:ref` it does not reach it at all. A part named like a `@prop` or a `@model` is not reported (#1503): the script reads the prop by that name, and the part is the public name a theme styles.',
+        fix: 'To reach the element, bind it with `:ref` to a `$signal` of another name. A `$signal` of the part\'s own name receives the element, as a part does. A part only a theme needs can stay as it is: the finding is information, and a `pdx-ignore` with the reason says so.',
+        example: { bad: pdx('<button data-part="clear" @click="clear">x</button>', '@part clear;\nfunction clear() {}'), good: pdx('<button data-part="clear" :ref="clearEl" @click="clear">x</button>', '@part clear;\nfunction clear() {}\nlet clearEl = $signal<HTMLElement | null>(null);') },
     },
     PDX_PART_EXTERNAL_UNWRITTEN: {
         severity: 'error', category: 'defect',

@@ -30,7 +30,6 @@ import '@pdxui/design/components/menu';
 @state open = open;
 // The element that is role="menu", an entry, a separator and a group label, all built by the
 // script (#1284). A submenu's panel is drawn on <body>; its entries are parts all the same.
-// pdx-ignore PDX_PART_NAME_TAKEN: `item` is the theme's part on each entry; the script's `item` is the snippet
 @part(external) root, item, separator, label;
 // The item a snippet receives is the app's, from `items` (#651): the editor infers `T`.
 @generic T extends { key?: string; label?: string; type?: string };

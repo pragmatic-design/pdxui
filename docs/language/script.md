@@ -615,7 +615,8 @@ element or `null`.
   in a microtask; a row that only moves keeps its place until an element comes or goes.
 - A name the script declares itself is that declaration (#999). A `$signal` receives the part's
   element; a `@prop`, a `@model`, a `@slot` (#1112), an import (#1066), a function or a constant keeps its meaning, the element is not bound
-  to it, and a `:ref` on the element reaches it; without one, `PDX_PART_NAME_TAKEN` (info) says so.
+  to it, and a `:ref` on the element reaches it; without one, `PDX_PART_NAME_TAKEN` (info) says so —
+  except for a `@prop` or a `@model` (#1503), whose name the script reads as the prop on purpose.
 - A part whose name nothing reads — not the script (outside `@part`), not a `@host` value, not a
   template expression — has no ref (#1268): no signal and no binding at mount. It keeps its
   `data-part`, its descriptor entry, its manifest entry and its diagnostics. Most parts are only a

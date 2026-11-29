@@ -154,7 +154,7 @@ function partHasRef(name: string, ast: readonly TemplateNode[]): boolean {
  * own `data-part`s its owner checks. `scriptReads` says whether the script reads a name.
  */
 export function checkParts(parts: readonly string[], ast: TemplateNode[], signalNames: ReadonlySet<string>,
-    { internal = false, drawnBy = new Map(), scriptReads = () => false, external = [], scriptWrites = () => false }: PartContext = {}): ValidationWarning[] {
+    { internal = false, drawnBy = new Map(), scriptReads = () => false, external = [], scriptWrites = () => false, propNames = new Set() }: PartContext = {}): ValidationWarning[] {
     const counts = dataPartCounts(ast);
     const declared = new Set(parts);
     const outside = new Set(external);
@@ -182,8 +182,9 @@ export function checkParts(parts: readonly string[], ast: TemplateNode[], signal
                 message: `@part '${name}' is on no element of the template.`,
                 hint: `Write data-part="${name}" on the element it names, or remove it from @part.`,
             });
-        } else if (!signalNames.has(name) && !partHasRef(name, ast) && IDENTIFIER.test(name)) {
-            // A hyphenated name (#1299) is no identifier: no script declaration can have it.
+        } else if (!signalNames.has(name) && !propNames.has(name) && !partHasRef(name, ast) && IDENTIFIER.test(name)) {
+            // A hyphenated name (#1299) is no identifier: no script declaration can have it. A prop's
+            // name (#1503) is read as the prop on purpose, the part only styled.
             warnings.push({
                 code: 'PDX_PART_NAME_TAKEN', severity: 'info',
                 message: `@part '${name}' has the name of a script declaration, which keeps its meaning: the script does not read the part's element by that name.`,
@@ -257,4 +258,9 @@ export interface PartContext {
     /** The `@part(external)` names (#1284), and whether the script writes one. */
     external?: readonly string[];
     scriptWrites?: (name: string) => boolean;
+    /**
+     * The `@prop` and `@model` names (#1503). A part named like one is no ambiguity: the script reads
+     * the prop by that name, and the part is the public name a theme styles (`::part(label)`).
+     */
+    propNames?: ReadonlySet<string>;
 }

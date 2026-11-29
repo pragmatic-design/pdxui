@@ -58,6 +58,7 @@ export type { BulkAction };
 @event 'pdx-action': { key: string; action: BulkAction };
 /** The clear button was pressed: the parent clears its selection. */
 @event 'pdx-clear': void;
+// pdx-ignore PDX_PART_NAME_TAKEN: `clear` is the theme's part on the clear button; the script's `clear` is the verb
 @part root, count, action, clear;
 
 // An action's button is `aria-disabled`, not `disabled`, and that is the point of the feature rather

@@ -68,6 +68,7 @@ import '@pdxui/design/components/disclosure';
 @state collapsed = !!collapsed;
 @state collapsible = !!collapsible;
 @state disabled = !!disabled;
+// pdx-ignore PDX_PART_NAME_TAKEN: `toggle` is the theme's part on the collapse button; the script's `toggle` is the verb
 @part root, legend, toggle, description, content, error;
 
 // The toggle is a chevron with no text. It is named by the legend and points at the content

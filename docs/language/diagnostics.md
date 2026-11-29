@@ -67,7 +67,7 @@ Severity is the catalogue's (`error`, `warn`, `info`). Codes marked *(design)* a
 | `PDX_PART_EXTERNAL_UNWRITTEN` | error | An `@part(external)` part written on no element: no literal `setAttribute('data-part', 'x')` or `.dataset.part = 'x'` in the script (#1284), nor in a module it imports by a relative path (#1338). | `@part`, [script.md](script.md) |
 | `PDX_PART_EXTERNAL_DRAWN` | error | An `@part(external)` part that an element of the template carries (#1284). | `@part`, [script.md](script.md) |
 | `PDX_PART_IN_VIEW` | warn | The script reads a `@part` that only one of its `@internal` views draws (#1110). | `@part`, [script.md](script.md) |
-| `PDX_PART_NAME_TAKEN` | info | A `@part` whose name the script declares as a prop, a model, a slot, an import, a function or a constant, with no `:ref` on its element: that declaration keeps its meaning. | `@part`, [script.md](script.md) |
+| `PDX_PART_NAME_TAKEN` | info | A `@part` whose name the script declares as a slot, an import, a function or a constant, with no `:ref` on its element: that declaration keeps its meaning. A prop's or a model's name is not reported. | `@part`, [script.md](script.md) |
 | `PDX_PART_UNDECLARED` | error | A `data-part` that names no `@part` — of this component, or of the component an `@internal` view belongs to. | `@part`, [script.md](script.md) |
 | `PDX_HOST_INVALID_ATTRIBUTE` | error | On `@host`, a form with no meaning on a host: `::x`, `data-part`, a generic argument. | `@host`, [script.md](script.md) |
 | `PDX_MALFORMED_STATE` | error | `@state` written in a shape the compiler does not recognise. | `@state`, [script.md](script.md) |

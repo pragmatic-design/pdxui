@@ -292,10 +292,17 @@ describe('a part named like another script name', () => {
         expect(code).not.toMatch(/bind(Ref|Parts)\(__el\d+,ctx\.clear\)/);
     });
 
-    it('PDX_PART_NAME_TAKEN (info): a part the script cannot read by its name', () => {
+    it('a part named like a @prop or a @model is said nothing about (#1503): the script reads the prop, the part is for styling', () => {
+        // The public part name is the contract (`::part(label)`, `[data-part="label"]`) and the prop's
+        // name is its own: nothing is ambiguous, and a library component raised ~25 of these in every
+        // consumer's dev server.
+        for (const script of ["@prop label: string = '';\n@part label;", '@model label: boolean = false;\n@part label;']) {
+            expect(codes('<span data-part="label">x</span>', script, 'PDX_PART_NAME_TAKEN'), script).toHaveLength(0);
+        }
+    });
+
+    it('PDX_PART_NAME_TAKEN (info): a part named like a function or a local, which the author may have meant as the element', () => {
         const scripts = [
-            "@prop label: string = '';\n@part label;",
-            '@model label: boolean = false;\n@part label;',
             '@part label;\nfunction label() {}',
             '@part label;\nconst label = 1;',
             '@part label;\nlet n = $signal(1);\nconst label = $derived(n * 2);',

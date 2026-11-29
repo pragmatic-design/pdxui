@@ -52,6 +52,7 @@ export { ErrorContext } from './error-context';
 @event 'pdx-error': { error: Error; retryCount: number };
 // On the host as a custom state (#132, #290): a page can tell a failed boundary from outside it.
 @state error = currentError() !== null;
+// pdx-ignore PDX_PART_NAME_TAKEN: `retry` is the theme's part on the retry button; the script's `retry` is the verb
 @part fallback, message, detail, retry;
 /** Maximum retries before permanent fallback. 0 = no retry. Default: 3. */
 @prop maxRetries: number = 3;

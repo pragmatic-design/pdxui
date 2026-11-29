@@ -59,6 +59,12 @@ semver.
   `=` or a letter is left as written, so a query string keeps its parameters. A name the standard does
   not have, `&tims;`, stays as written and raises `PDX_UNKNOWN_ENTITY`.
 
+- An app's dev server prints no finding of a library's file (#1503): a `@pdxui/*` package's `.pdx`, or
+  anything under `node_modules`. About 25 `@part` lines about the library's own components were printed
+  on every page that used them; the library's gate reports them. `PDX_PART_NAME_TAKEN` is no longer
+  raised for a part named like a `@prop` or a `@model`: the script reads the prop, the part is the name
+  a theme styles.
+
 - `:tabindex="on ? '0' : null"` on a component no longer gives it a tab stop (#1263). A name the
   platform defines and the component does not declare (`tabIndex`, `hidden`, `title`…) was assigned the
   `null`, and `tabIndex = null` is 0; it is cleared now as on a plain element. A prop the component

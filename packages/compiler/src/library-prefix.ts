@@ -64,10 +64,26 @@ function isWithin(inner: string, outer: string): boolean {
  * name) has no package to read, and takes `appPrefix`.
  */
 export function tagPrefixFor(file: string, appPrefix: string, appRoot?: string): string {
+    return isLibraryPackageFile(file, appRoot) ? LIBRARY_PREFIX : appPrefix;
+}
+
+/** Whether `file` belongs to a published `@pdxui/*` package that does not hold `appRoot`. */
+function isLibraryPackageFile(file: string, appRoot?: string): boolean {
     const path = file.split('?')[0];
-    if (!isAbsolute(path)) return appPrefix;
+    if (!isAbsolute(path)) return false;
     const pkg = packageDirAbove(dirname(path));
-    if (!pkg || !isPublishedLibrary(pkg)) return appPrefix;
-    if (appRoot && isWithin(resolve(appRoot), pkg)) return appPrefix;
-    return LIBRARY_PREFIX;
+    if (!pkg || !isPublishedLibrary(pkg)) return false;
+    return !(appRoot && isWithin(resolve(appRoot), pkg));
+}
+
+/**
+ * Whether `file` is code the app being compiled did not write (#1503): a published `@pdxui/*`
+ * package's, by the rule above, or anything under `node_modules`. Its findings are its package's to
+ * fix, reported by that package's own gate (`pdx check`), and a dev server does not print them.
+ */
+export function isLibraryFile(file: string, appRoot?: string): boolean {
+    const path = file.split('?')[0];
+    // Below the app's root, so an app that itself sits in a node_modules folder is still the app.
+    const inside = appRoot && isAbsolute(path) ? relative(resolve(appRoot), path) : path;
+    return /(^|[\\/])node_modules[\\/]/.test(inside) || isLibraryPackageFile(file, appRoot);
 }

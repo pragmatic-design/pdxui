@@ -54,7 +54,6 @@ import '@pdxui/design/components/page-header';
 // A header holds no position and no state of its own (#289).
 /** A crumb with a link was chosen: its `key` and the crumb. */
 @event 'pdx-crumb': { key: string; item: PageHeaderCrumb };
-// pdx-ignore PDX_PART_NAME_TAKEN: `subtitle` is the theme's part on the line; the script's `subtitle` is the prop
 @part root, breadcrumb, subtitle, actions;
 // The title is built by the script, as the heading `headingLevel` names (#1284).
 @part(external) title;
