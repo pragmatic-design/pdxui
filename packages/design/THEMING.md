@@ -550,6 +550,12 @@ The height and corner shared by the controls beside a button (#514).
 | `--pdx-control-min-height` | `initial` |
 | `--pdx-control-radius` | `initial` |
 
+### The line between filled controls joined edge to edge: a button group's buttons and a split
+
+| Token | Default |
+|---|---|
+| `--pdx-control-divider` | `initial` |
+
 ### Form field
 
 The space a pdx-form-field leaves below itself, in any container.

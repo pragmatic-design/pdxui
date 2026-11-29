@@ -413,6 +413,9 @@
        own token, and a theme that sets one aligns them all. */
     --pdx-control-min-height: initial;
     --pdx-control-radius:     initial;
+    /* The line between filled controls joined edge to edge: a button group's buttons and a split
+       button's caret (#1500). Unset, the label's colour mixed 40% into the fill. */
+    --pdx-control-divider:    initial;
 
     /* Touch target: the page's (the pointer decides it), in the :root block below. */
 

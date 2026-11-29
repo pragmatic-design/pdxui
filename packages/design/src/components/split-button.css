@@ -27,7 +27,7 @@ pdx-split-button { display: inline-block; }
     /* A separator derived from the current text colour: it adapts to dark fills
        (white label) and light ones (warning, dark label) — no hardcoded white. The button group's
        divider (#1500): at 25% it stood 1.46:1 from the fill, under the 1.5 it is held to. */
-    border-left: 1px solid var(--pdx-button-group-divider, color-mix(in oklch, currentColor 40%, transparent));
+    border-left: 1px solid var(--pdx-control-divider, color-mix(in oklch, currentColor 40%, transparent));
 }
 .pdx-split-arrow svg { display: block; }
 

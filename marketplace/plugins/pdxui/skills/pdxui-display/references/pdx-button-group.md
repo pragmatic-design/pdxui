@@ -12,8 +12,6 @@ Joined buttons that read as one control.
 
 **Renders:** roles `group`
 
-**Tokens:** `--pdx-button-group-divider`. Set one at `:root`, on a subtree, or on the element itself.
-
 
 #### Examples
 
