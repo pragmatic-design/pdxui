@@ -77,6 +77,52 @@ test.describe('pdx-timeline', () => {
         await expect.poll(() => page.locator('#d [data-part="line"]').first().evaluate((l) => getComputedStyle(l).borderLeftStyle)).toBe('dotted');
     });
 
+    // #1525: each title sat 52px right of its dot, under the connector to the next step, so "Draft" read
+    // as the segment between Draft and Review. A horizontal timeline centres each label on its own node.
+    test('horizontal: each title is centred on its own dot', async ({ page }) => {
+        await mount(page, '<div style="width: 640px"><pdx-timeline id="h" mode="horizontal"></pdx-timeline></div>');
+        await setItems(page, '#h', [{ title: 'Draft' }, { title: 'Review' }, { title: 'Approved' }, { title: 'Published' }]);
+        await frames(page);
+        const offsets = await page.locator('#h [data-part="item"]').evaluateAll((items) => items.map((it) => {
+            const centre = (sel: string) => { const r = it.querySelector(sel)!.getBoundingClientRect(); return r.left + r.width / 2; };
+            return Math.round(Math.abs(centre('[data-part="title"]') - centre('[data-part="dot"]')));
+        }));
+        expect(offsets.every((o) => o <= 2), `title-to-dot offsets: ${offsets.join(', ')}px`).toBe(true);
+    });
+
+    // #1525: an item with no status drew a hollow ring in the decorative border, 1.27:1 on the page. The
+    // dots mark where each event sits on the line (WCAG 1.4.11, 3:1).
+    test('a default dot\'s ring stands 3:1 against the page in every theme and scheme', async ({ page }) => {
+        await mount(page, '<pdx-timeline id="t"></pdx-timeline>');
+        await setItems(page, '#t', [{ title: 'Ordered' }]);
+        await frames(page);
+        const THEMES = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial',
+            'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
+        const weak: string[] = [];
+        for (const theme of THEMES) {
+            for (const scheme of ['light', 'dark']) {
+                const ratio = await page.evaluate(([t, s]) => {
+                    document.documentElement.setAttribute('pdx-theme', t);
+                    document.documentElement.setAttribute('pdx-scheme', s);
+                    const dot = document.querySelector('#t [data-part="dot"]')!;
+                    const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+                    const lum = (...layers: string[]) => {
+                        g.clearRect(0, 0, 1, 1);
+                        for (const c of layers) { g.fillStyle = c; g.fillRect(0, 0, 1, 1); }
+                        const [r, gr, b] = g.getImageData(0, 0, 1, 1).data;
+                        const lin = (v: number) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
+                        return 0.2126 * lin(r) + 0.7152 * lin(gr) + 0.0722 * lin(b);
+                    };
+                    const ground = [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor];
+                    const a = lum(...ground, getComputedStyle(dot).borderTopColor), b = lum(...ground);
+                    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                }, [theme, scheme] as const);
+                if (ratio < 3) weak.push(`${theme}/${scheme}: ${ratio.toFixed(2)}`);
+            }
+        }
+        expect(weak).toEqual([]);
+    });
+
     test('pending and clickable are states; its pieces are parts', async ({ page }) => {
         await mount(page, '<pdx-timeline id="t" pending clickable></pdx-timeline>');
         await setItems(page, '#t', [{ title: 'Ordered', description: 'Paid', date: 'Nov 2' }]);
