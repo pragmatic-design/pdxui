@@ -240,8 +240,12 @@ pdx-scheduler {
     color: transparent;
 }
 
+/* As tall as the all-day row, its text centred in it (#1495): centred as a grid item it was its own
+   line's height, 13px, and the sticky background that covers the slots scrolling under it was a strip. */
 .pdx-scheduler-allday-label {
-    align-self: center;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
     translate: none;
 }
 

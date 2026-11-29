@@ -2772,6 +2772,14 @@
       "page": "tier-3c",
       "scenarios": [
         {
+          "id": "scheduler-allday-one",
+          "title": "Scheduler — one all-day event"
+        },
+        {
+          "id": "scheduler-allday-two",
+          "title": "Scheduler — two overlapping all-day events, two lanes"
+        },
+        {
           "id": "scheduler-week",
           "title": "Scheduler — A week"
         },

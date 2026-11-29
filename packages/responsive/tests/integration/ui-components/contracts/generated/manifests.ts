@@ -631,6 +631,8 @@ export const scenarioPage: Record<string, string> = {
     "rich-text-basic": "tier-3",
     "rich-text-menu": "tier-3",
     "row-cols": "tier-3",
+    "scheduler-allday-one": "tier-3c",
+    "scheduler-allday-two": "tier-3c",
     "scheduler-week": "tier-3c",
     "scheduler-resources": "tier-3c",
     "scheduler-editor": "tier-3c",
