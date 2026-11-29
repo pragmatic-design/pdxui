@@ -257,3 +257,17 @@ are checked against the manifest above._
 </div>
 ```
 
+**Series Colours** — Series take the chart palette, `--pdx-chart-1` … `--pdx-chart-8`: colours that mean nothing but "another series", 3:1 or more on the card in both schemes and apart for the common colour-vision deficiencies. A series that does mean something asks for a semantic colour by name.
+
+```html
+<!-- Series in the palette, one after the other -->
+<pdx-chart type="bar" :data="data" :y-field="'north,south,east,west'" />
+
+<!-- A series that means something takes a semantic colour by name -->
+<pdx-chart type="bar" :data="jobs" :stacked="true"
+  :series-config='[
+    { "field": "done", "name": "Done", "color": "success" },
+    { "field": "failed", "name": "Failed", "color": "danger" }
+  ]' />
+```
+

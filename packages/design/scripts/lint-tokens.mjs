@@ -11,7 +11,7 @@
 //
 // Run: node packages/design/scripts/lint-tokens.mjs   (wired into the root `lint` script)
 
-import { readdirSync, readFileSync, statSync } from 'fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { join, relative, sep } from 'path';
 import { componentNames, lintComponentTokens } from './component-tokens.mjs';
@@ -182,9 +182,12 @@ export function unreadTokens(repoRoot) {
         if (text === undefined) continue;
         for (const m of text.matchAll(/var\(\s*(--pdx-[A-Za-z0-9_-]+)/g)) read.add(m[1]);
     }
+    // ui's sources when the tree has them: a tree without the package is not a file the walk lost,
+    // which is what `skipped` reports.
+    const uiSrc = join(repoRoot, 'packages', 'ui', 'src');
     const runtimes = [
         ...walk(join(repoRoot, 'packages', 'core', 'src'), [], skipped),
-        ...walk(join(repoRoot, 'packages', 'ui', 'src'), [], skipped),
+        ...(existsSync(uiSrc) ? walk(uiSrc, [], skipped) : []),
     ];
     for (const f of runtimes) {
         const text = readListed(f, skipped);
