@@ -14,9 +14,18 @@ pdx-chart:focus-visible {
     border-radius: var(--pdx-radius-sm);
 }
 
+/* The box the chart is drawn in: its `height` is the basis, so the declared height holds in a flex
+   host and may shrink in a constrained one; the canvas fills it absolutely, never by a percentage
+   height that a shrunk flex item does not resolve (#1528). */
 pdx-chart .pdx-chart-canvas {
-    flex: 1;
+    flex: 1 1 auto;
     min-width: 0;
+    position: relative;
+}
+
+pdx-chart .pdx-chart-canvas > canvas {
+    position: absolute;
+    inset: 0;
 }
 
 .pdx-chart-legend {

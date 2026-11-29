@@ -53,6 +53,15 @@ semver.
 
 ### Fixes
 
+- `pdx-chart` is drawn at the size of its box (#1528). The `height` prop was ignored in the chart's
+  own flex layout (the box's `flex: 1` made its basis 0, so it was 200px whatever was asked), and the
+  canvas, `height: 100%` of a box whose height did not resolve, fell to its buffer's height: 160px
+  in a 200px box, 96px once shrunk. The box now takes `height` as its basis, may shrink, never below
+  200px or the height asked if smaller, and the canvas fills it absolutely. A gauge, a pie or a radar
+  no longer keeps a line for an X axis it does not draw. The gauge fits its arc to what must fit — the
+  track, the open ends and their min/max labels — and puts its label in the arc's hollow under the
+  value, left out where the hollow holds the value only.
+
 - A template decodes every named character reference of the HTML standard, as the browser does
   (#1497): `&times;` is ×, `&mdash;` is —, and `&copy` without its semicolon is ©. Only six names were
   decoded, and `&times;` reached the page as "times;". In an attribute value, a legacy name followed by

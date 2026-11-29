@@ -414,6 +414,7 @@ export class ChartEngine {
                 hasRightAxis: !noAxes && hasRightAxis,
                 rightAxisName: this.config.yAxisRightName,
                 xAxisHeight: xAxisH,
+                noXAxis: noAxes,
                 leftAxisFormatter: this.yFormatter,
                 rightAxisFormatter: this.yRightFormatter,
                 leftLabels: isHeatmap ? this.heatmapData!.yLabels : undefined,

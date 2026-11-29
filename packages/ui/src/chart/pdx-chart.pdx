@@ -1,6 +1,6 @@
 <template>
   <div class="pdx-chart-legend" data-part="legend" role="group" :aria-label="uiString('chart', 'legend')" hidden></div>
-  <div class="pdx-chart-canvas" data-part="canvas" aria-hidden="true" style="width:100%;min-height:200px"></div>
+  <div class="pdx-chart-canvas" data-part="canvas" aria-hidden="true" style="position:relative;flex:1 1 auto;width:100%;min-height:200px"></div>
   <div class="pdx-sr-only pdx-chart-data" :id="dataId"></div>
   <div class="pdx-sr-only pdx-chart-live" aria-live="polite"></div>
 </template>
@@ -359,10 +359,12 @@ $effect(() => {
     const legendEl = q('.pdx-chart-legend');
     if (legendEl) legendEl.style.order = pos === 'bottom' || pos === 'right' ? '2' : '';
 
-    // Apply height
+    // The height is the canvas box's basis: it holds in a flex host, may shrink in a constrained one,
+    // and never below 200px or the height itself, whichever is smaller (#1528).
     const h = height as string;
     if (h) {
       canvasHost.style.height = h;
+      canvasHost.style.minHeight = `min(200px, ${h})`;
     } else {
       canvasHost.style.aspectRatio = '16 / 9';
     }

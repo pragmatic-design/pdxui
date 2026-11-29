@@ -19,6 +19,8 @@ export interface LayoutConfig {
     rightAxisName?: string;
     /** Pre-measured x-axis height (includes rotated labels). */
     xAxisHeight?: number;
+    /** The chart draws no X axis (a gauge, a pie, a radar): no room is kept for one (#1528). */
+    noXAxis?: boolean;
     /** Formatter used to DRAW left-axis ticks — must match for correct width reservation. */
     leftAxisFormatter?: AxisFormatter;
     /** Formatter used to DRAW right-axis ticks — must match for correct width reservation. */
@@ -111,9 +113,12 @@ export function computeLayout(
         if (config.rightAxisName) pad.right += theme.fontSize + 4;
     }
 
-    // X-axis labels (xAxisHeight pre-measured by engine for rotation)
-    pad.bottom += config.xAxisHeight ?? (theme.fontSize + 8);
-    if (config.xAxisName && !config.xAxisHeight) pad.bottom += theme.fontSize + 4;
+    // X-axis labels (xAxisHeight pre-measured by engine for rotation). A chart with no X axis kept a
+    // line of it all the same: a quarter of a 120px gauge (#1528).
+    if (!config.noXAxis) {
+        pad.bottom += config.xAxisHeight ?? (theme.fontSize + 8);
+        if (config.xAxisName && !config.xAxisHeight) pad.bottom += theme.fontSize + 4;
+    }
 
     return {
         x: pad.left,
