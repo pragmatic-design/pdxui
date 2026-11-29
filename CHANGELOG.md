@@ -80,6 +80,12 @@ semver.
   given plain `data`, and hides its pager then, keeping the row count; `pagination-position`, whose
   default is now unset rather than `bottom`, shows it all the same.
 
+- A bounded validator given its own message key keeps its bound (#1514). `min(1, 'validation.ageMin')`
+  returned the bare key, so the validation locale's resolver got no `{ min }` and printed what the app
+  filled in for it ("Must be at least ?"). `min`, `max`, `minLength` and `maxLength` now return a
+  structured message with a custom `msg` too, the `msg` as both key and fallback and the bound as
+  params: a plain-text message no resolver knows still renders as written. Code that compared such a
+  rule's raw result with the string resolves it with `resolveValidationMessage` instead.
 - `pdx-chart` is drawn at the size of its box (#1528). The `height` prop was ignored in the chart's
   own flex layout (the box's `flex: 1` made its basis 0, so it was 200px whatever was asked), and the
   canvas, `height: 100%` of a box whose height did not resolve, fell to its buffer's height: 160px
