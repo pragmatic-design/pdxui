@@ -17,7 +17,7 @@
     validators: [{ type: 'email' }] },
   { field: 'role', label: 'Role', type: 'enum',
     options: [{ label: 'Engineer', value: 'Engineer' }, ...] },
-  { field: 'salary', label: 'Salary', type: 'currency' },
+  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR' },
   { field: 'active', label: 'Active', type: 'boolean' },
 ];
 
@@ -34,7 +34,7 @@ const formFields = [
   { field: 'name', label: 'Full Name', type: 'text', required: true, validators: [{ type: 'required' }] },
   { field: 'email', label: 'Email', type: 'email', validators: [{ type: 'email' }] },
   { field: 'role', label: 'Role', type: 'enum', options: roles.map(function(r) { return { label: r, value: r }; }) },
-  { field: 'salary', label: 'Salary', type: 'currency', editorProps: { min: 0 } },
+  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR', editorProps: { min: 0 } },
   { field: 'active', label: 'Active', type: 'boolean' },
 ];
 </script>

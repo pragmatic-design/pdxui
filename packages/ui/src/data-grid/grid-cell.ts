@@ -3,12 +3,56 @@
 
 import type { AnyColumn } from './grid-context';
 import { sanitizeUrl, DEV } from '@pdxui/core';
+import type { ColumnDef } from '@pdxui/core';
 import { openGridMenu } from './grid-menu';
 import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
 import { defineIcons } from '../icon/icon-map';
 import iconMoreHorizontal from '../icon/pragmatic/more-horizontal';
 import { GLYPH_CHECK, GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
+import { resolveLocale, numberFormat } from '../shared/locale';
+
+// ─── Numbers and dates, in the app's locale (#1524) ────────────
+// The grid formatted with the BROWSER's locale (`toLocaleString()`, `Intl.NumberFormat(undefined)`),
+// so an app set to English on an Italian machine read Italian numbers in its grid and English ones in
+// its statistics; and a currency with none named was euros. A cell's own `locale` wins, then the
+// app's, then the page's `lang`, then the browser's (shared/locale.ts).
+
+/** The locale a cell formats in. */
+function cellLocale(own?: string): string {
+    return resolveLocale(document.documentElement, own);
+}
+
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+function dateFormat(locale: string, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+    const key = options ? `${locale}|${JSON.stringify(options)}` : locale;
+    let f = dateFormats.get(key);
+    if (!f) { f = new Intl.DateTimeFormat(locale, options); dateFormats.set(key, f); }
+    return f;
+}
+
+// One notice per column with a currency cell that names no currency.
+const _warnedNoCurrency = new WeakSet<object>();
+
+/**
+ * An amount: in `code`'s currency when one is named; with none, a number with two decimals and a dev
+ * warning, never a currency assumed (it was EUR). An invalid code is the number alone.
+ */
+function money(value: unknown, code: string | undefined, locale: string | undefined, col: AnyColumn): string {
+    const n = Number(value);
+    if (Number.isNaN(n)) return String(value);
+    const loc = cellLocale(locale);
+    if (code) {
+        try { return numberFormat(loc, { style: 'currency', currency: code }).format(n); } catch (err) {
+            if (!(err instanceof RangeError)) throw err;
+        }
+    } else if (DEV && !_warnedNoCurrency.has(col.def)) {
+        _warnedNoCurrency.add(col.def);
+        console.warn(`[pdx] data-grid: column '${(col.def as { field?: string }).field ?? col.field}' is type currency with no currency: `
+            + `it is shown as a number. Name it on the column: currency: 'EUR'.`);
+    }
+    return numberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+}
 
 /**
  * A boolean drawn as a mark: the check or the cross as an SVG glyph, with its word (Yes / No) for
@@ -127,18 +171,14 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
                 a.textContent = cell.text ? cell.text(value, row) : (value == null ? '' : String(value));
                 return a;
             }
-            case 'currency': {
+            case 'currency':
                 if (value == null) return document.createTextNode('—');
-                try {
-                    return document.createTextNode(new Intl.NumberFormat(cell.locale, { style: 'currency', currency: cell.currency ?? 'EUR' }).format(Number(value)));
-                } catch { return document.createTextNode(String(value)); }
-            }
+                return document.createTextNode(money(value, cell.currency ?? (col.def as ColumnDef).currency, cell.locale, col));
             case 'date': {
                 if (value == null) return document.createTextNode('—');
-                try {
-                    const d = value instanceof Date ? value : new Date(value as string);
-                    return document.createTextNode(new Intl.DateTimeFormat(cell.locale, cell.options).format(d));
-                } catch { return document.createTextNode(String(value)); }
+                const d = value instanceof Date ? value : new Date(value as string);
+                if (Number.isNaN(d.getTime())) return document.createTextNode(String(value));
+                return document.createTextNode(dateFormat(cellLocale(cell.locale), cell.options).format(d));
             }
             case 'boolean-icon': {
                 const span = document.createElement('span');
@@ -261,25 +301,18 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
         }
         case 'date': {
             if (value == null) return document.createTextNode('—');
-            try {
-                const d = value instanceof Date ? value : new Date(value as string);
-                return document.createTextNode(d.toLocaleDateString());
-            } catch {
-                return document.createTextNode(String(value));
-            }
+            const d = value instanceof Date ? value : new Date(value as string);
+            if (Number.isNaN(d.getTime())) return document.createTextNode(String(value));
+            return document.createTextNode(dateFormat(cellLocale()).format(d));
         }
-        case 'currency': {
+        case 'currency':
+            // The column's `currency`; with none, a number with two decimals, said (#1524).
             if (value == null) return document.createTextNode('—');
-            try {
-                return document.createTextNode(new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(Number(value)));
-            } catch {
-                return document.createTextNode(String(value));
-            }
-        }
+            return document.createTextNode(money(value, (col.def as ColumnDef).currency, undefined, col));
         case 'number': {
             if (value == null) return document.createTextNode('—');
             const n = Number(value);
-            return document.createTextNode(Number.isNaN(n) ? String(value) : n.toLocaleString());
+            return document.createTextNode(Number.isNaN(n) ? String(value) : numberFormat(cellLocale()).format(n));
         }
         default:
             return document.createTextNode(value != null ? String(value) : '');

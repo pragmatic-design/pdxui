@@ -28,7 +28,7 @@ import { products, categories } from './state.pdx';
 const enumColumns = [
   { field: 'name', header: 'Product' },
   { field: 'category', header: 'Category', type: 'enum', filterOptions: categories.map(function(c) { return { label: c, value: c }; }) },
-  { field: 'price', header: 'Price', type: 'currency' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
   { field: 'stock', header: 'Stock', type: 'number' },
 ];
 

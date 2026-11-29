@@ -158,8 +158,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // that path used are no longer in the bundle the library makes. 346.7 (measured here; the owner's
     // OK for the batch of #1507 and #1491): controls draw their icons as SVG glyphs, ten icons in one
     // generated module (shared/glyph-data), and everything that opens in place draws one disclosure
-    // arrow, its stylesheet and the accessible names the text glyphs used to give.
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 346.7 },
+    // arrow, its stylesheet and the accessible names the text glyphs used to give. 348.4 (measured
+    // here; the owner's OK for the batch of #1512, #1524 and #1519): pdx-masked-input's date in the
+    // locale's order and its European presets with their checks (IBAN lengths and mod-97, codice
+    // fiscale, partita IVA), numbers in the app's locale through one cached Intl formatter, and the
+    // filter operators' strings.
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 348.4 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -192,8 +196,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 337.1; the owner's OK, on the tour batches): seven components mark the element that draws their
     // own busy look, `data-pdx-busy="own"`, so the generic veil leaves it. 337.6 (measured here; the
     // owner's OK for the batch of #1507 and #1491), as for the entry above: the glyphs and the
-    // disclosure arrow.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 337.6 },
+    // disclosure arrow. 339.4 (measured here; the owner's OK for the batch of #1512, #1524 and #1519),
+    // as for the entry above: the masked input's locale and European presets, numbers in the app's
+    // locale and a column's `currency`, the filter operators' strings.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 339.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

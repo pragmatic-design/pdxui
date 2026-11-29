@@ -19,7 +19,7 @@ const resizeColumns = [
   { field: 'name', header: 'Name (resizable)', width: 180 },
   { field: 'email', header: 'Email (resizable)', width: 220 },
   { field: 'role', header: 'Role (fixed)', width: 120, resizable: false },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
 ];
 
 const resizeDS = createDataSource({ data: data.slice(), pageSize: 0 });

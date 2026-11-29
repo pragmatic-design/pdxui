@@ -188,9 +188,9 @@ export function wireControl(el: HTMLElement, ids: FieldIds, w: FieldWiring): voi
         } else {
             control.removeAttribute('aria-describedby');
         }
-        // Propagate error → aria-invalid
-        if (err) control.setAttribute('aria-invalid', 'true');
-        else control.removeAttribute('aria-invalid');
+        // Propagate error → aria-invalid, and take back only the mark this field made: a control's own
+        // check (a masked input's failed IBAN, a date out of range) is not the field's to clear.
+        markAttr(control, 'aria-invalid', err, _markedInvalid);
     }
 
     // Propagate required → aria-required. An asterisk alone tells no control:

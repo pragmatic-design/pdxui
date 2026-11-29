@@ -248,7 +248,7 @@ test.describe('the states the CSS draws', () => {
 
     test('pdx-masked-input: a complete date out of range is :state(invalid) and drawn in danger', async ({ page }) => {
         await mount(page, `
-            <pdx-masked-input mask="date" value="13452020"></pdx-masked-input>
+            <pdx-masked-input mask="date-us" value="13452020"></pdx-masked-input>
             <span data-k="danger" style="color: var(--pdx-color-danger)"></span>`);
         const r = await page.evaluate(() => {
             const host = document.querySelector('#f pdx-masked-input')!;

@@ -25,7 +25,7 @@
 // version built it: the template draws nothing.
 import { GLYPH_CHECK, GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { untracked, getComponentString, onNextFrame, onDestroy } from '@pdxui/core';
-import { resolveLocale } from '../shared/locale';
+import { resolveLocale, numberFormat } from '../shared/locale';
 import { onControlValue } from '../shared/model-event';
 import { onPressOutside } from '../shared/press-outside';
 // `formatText`: i18n's `format`, named apart from the script's own names.
@@ -70,8 +70,8 @@ import '../switch-toggle/pdx-switch.pdx'; // rendered by this component, and reg
 @prop readonly: boolean = false;
 /** Component size */
 @prop size: string = '';
-/** Currency code for type=currency (default: 'EUR') */
-@prop currency: string = 'EUR';
+/** Currency code for type=currency; with none, the amount is shown as a number with two decimals (no currency is assumed) */
+@prop currency: string = '';
 /** Decimals kept by the number and currency editors. -1: the currency's own (2 for EUR, 0 for JPY), or what the number display shows (3). */
 @prop precision: number = -1;
 /** Locale for formatting. Empty: the page's language (`lang`), then the browser's. */
@@ -133,10 +133,11 @@ function editorPrecision(kind: string): number {
   const own = precision as number;
   if (own >= 0) return own;
   const loc = getLocale();
+  // A currency named or not, the amount keeps two decimals at least: none is assumed (#1524).
   const opts: Intl.NumberFormatOptions = kind === 'currency'
-    ? { style: 'currency', currency: (currency as string) || 'EUR' }
+    ? ((currency as string) ? { style: 'currency', currency: currency as string } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     : {};
-  return new Intl.NumberFormat(loc, opts).resolvedOptions().maximumFractionDigits ?? 0;
+  return numberFormat(loc, opts).resolvedOptions().maximumFractionDigits ?? 0;
 }
 
 // ── Format value for display ──
@@ -150,10 +151,11 @@ function formatDisplay(val: any): string {
 
   switch (kind) {
     case 'number':
-      return new Intl.NumberFormat(loc).format(Number(val));
+      return numberFormat(loc).format(Number(val));
     case 'currency': {
-      const curr = (currency as string) || 'EUR';
-      return new Intl.NumberFormat(loc, { style: 'currency', currency: curr }).format(Number(val));
+      // The currency named, in the locale; with none, the amount as a number: it was euros (#1524).
+      const curr = currency as string;
+      return numberFormat(loc, curr ? { style: 'currency', currency: curr } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(val));
     }
     case 'date':
       return formatDate(val, { dateStyle: 'medium' });
@@ -312,10 +314,9 @@ function buildEditor(container: HTMLElement): void {
       const num = document.createElement('pdx-number-input') as any;
       num.setAttribute('aria-label', ariaName);
       if (sz) num.setAttribute('size', sz);
-      if (kind === 'currency') {
-        num.setAttribute('currency', (currency as string) || 'EUR');
-        num.setAttribute('locale', getLocale());
-      }
+      // The editor in the display's locale; its currency only when one is named (#1524).
+      num.setAttribute('locale', getLocale());
+      if (kind === 'currency' && currency) num.setAttribute('currency', currency as string);
       num.setAttribute('precision', String(editorPrecision(kind)));
       // The editor opens on the value, not on its padding: 29.5 would be "29.500", because
       // `precision` decides the decimals drawn as well as the rounding.

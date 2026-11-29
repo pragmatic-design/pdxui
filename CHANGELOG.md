@@ -65,6 +65,25 @@ semver.
   raised for a part named like a `@prop` or a `@model`: the script reads the prop, the part is the name
   a theme styles.
 
+- Numbers on a page are in one locale, the app's (#1524). A component's `locale` prop wins; with none,
+  the app's locale once `initI18n` has run, then the page's `lang`, then the browser's, and a
+  `setLocale` redraws what is on screen. `pdx-statistic` formats through `Intl` (it grouped by hand with
+  a comma and a point) and takes `currency` and `locale`; its `groupSeparator` is deprecated, kept for
+  one release, and no longer defaults to `,`. A `pdx-data-grid` cell, group total and summary, a
+  `pdx-chart`, a `pdx-number-input`, a `pdx-inline-edit` and a file size in `pdx-file-upload` follow
+  the same locale, where the grid and the chart used the browser's. No currency is assumed: a grid
+  currency cell or column with none named shows a number with two decimals and a dev warning, where it
+  was EUR, and `pdx-inline-edit`'s `currency` defaults to `''`, no longer `'EUR'`. A column and a
+  field definition name it with `currency: 'EUR'`, the same key on both: from one `FieldDefinition[]`
+  the grid's cells and the form's number input show it.
+
+- Filter operators speak the app's language everywhere (#1519): the grid's inline filter row, its
+  popover and `pdx-filter-builder` read the same `data-grid` strings as the toolbar's chips
+  (`filter.<op>`, now with every operator and the date presets), where the shared module had English
+  written in its source. The inline operator button's mark is chosen by the operator, not looked up by
+  its English label: `=` `≠` `<` `≤` `>` `≥` for comparisons and a short translated word
+  (`filter.short.<op>`: "contains", "starts", "empty", "any") for the rest, where it drew `⊃` and `∃`.
+
 - `:tabindex="on ? '0' : null"` on a component no longer gives it a tab stop (#1263). A name the
   platform defines and the component does not declare (`tabIndex`, `hidden`, `title`…) was assigned the
   `null`, and `tabIndex = null` is 0; it is cleared now as on a plain element. A prop the component
@@ -80,6 +99,15 @@ semver.
   root's `pipe` is the reactivity operator; the root still names the helper `templatePipe`.
 
 ### Changed
+
+- `pdx-masked-input`'s `date` preset follows the locale (#1512): DD/MM/YYYY in it-IT, DD.MM.YYYY in
+  de-DE, MM/DD/YYYY in en-US, from the new `locale` prop, then the app's, the page's `lang`, the
+  browser's. Its value is ISO `YYYY-MM-DD` once the date is complete, and empty while it is incomplete
+  or does not exist, as a native date input's; an ISO value set on it shows in the locale's order.
+  The month-first pattern and its unmasked digits are the new `date-us` preset. New presets: `iban`
+  (grouped by four, mod-97 checked), `phone-e164`, `it-cf` (codice fiscale, its check character),
+  `it-vat` (partita IVA, its check digit) and `eu-vat`; a complete value that fails its check sets
+  `aria-invalid` and `:state(invalid)`.
 
 - Everything that opens in place draws one disclosure arrow, `.pdx-disclosure` in
   `@pdxui/design/components/disclosure` (#1491): `pdx-tree`, `pdx-tree-select`, a `pdx-nav-menu` group

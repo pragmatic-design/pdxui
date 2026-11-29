@@ -16783,11 +16783,11 @@
             {
               "kind": "field",
               "name": "currency",
-              "description": "Currency code for type=currency (default: 'EUR')",
+              "description": "Currency code for type=currency; with none, the amount is shown as a number with two decimals (no currency is assumed)",
               "type": {
                 "text": "string"
               },
-              "default": "'EUR'",
+              "default": "''",
               "attribute": "currency"
             },
             {
@@ -16977,11 +16977,11 @@
             {
               "name": "currency",
               "fieldName": "currency",
-              "description": "Currency code for type=currency (default: 'EUR')",
+              "description": "Currency code for type=currency; with none, the amount is shown as a number with two decimals (no currency is assumed)",
               "type": {
                 "text": "string"
               },
-              "default": "'EUR'"
+              "default": "''"
             },
             {
               "name": "precision",
@@ -19187,12 +19187,22 @@
             {
               "kind": "field",
               "name": "mask",
-              "description": "Mask pattern: # = digit, A = letter, * = any. Or a preset: phone, phone-intl (a 1-3 digit\ncountry code, read from its prefix), card, date (MM/DD/YYYY), time (HH:MM), ssn, zip,\nzip-ext. A complete date or time out of range sets aria-invalid.",
+              "description": "Mask pattern: # = digit, A = letter, * = any. Or a preset: phone, phone-intl (a 1-3 digit\ncountry code, read from its prefix), phone-e164 (+ and up to 15 digits), card, date (in the\nlocale's order: DD/MM/YYYY in it-IT, MM/DD/YYYY in en-US; its value is ISO YYYY-MM-DD),\ndate-us (MM/DD/YYYY whatever the locale), time (HH:MM), ssn, zip, zip-ext, iban, it-cf\n(codice fiscale), it-vat (partita IVA), eu-vat. A complete value the format says is wrong — a\ndate or time out of range, an IBAN, a codice fiscale or a partita IVA whose check fails — sets\naria-invalid.",
               "type": {
                 "text": "string"
               },
               "default": "''",
               "attribute": "mask"
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "description": "The locale the `date` preset follows; empty is the app's, then the page's `lang`, then the browser's.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "locale"
             },
             {
               "kind": "field",
@@ -19308,7 +19318,7 @@
               "kind": "method",
               "name": "isValid",
               "parameters": [],
-              "description": "False while a complete date or time preset value is out of range."
+              "description": "False while a complete value is one its format says is wrong: a date out of range, a failed IBAN check."
             }
           ],
           "models": [
@@ -19373,7 +19383,16 @@
             {
               "name": "mask",
               "fieldName": "mask",
-              "description": "Mask pattern: # = digit, A = letter, * = any. Or a preset: phone, phone-intl (a 1-3 digit\ncountry code, read from its prefix), card, date (MM/DD/YYYY), time (HH:MM), ssn, zip,\nzip-ext. A complete date or time out of range sets aria-invalid.",
+              "description": "Mask pattern: # = digit, A = letter, * = any. Or a preset: phone, phone-intl (a 1-3 digit\ncountry code, read from its prefix), phone-e164 (+ and up to 15 digits), card, date (in the\nlocale's order: DD/MM/YYYY in it-IT, MM/DD/YYYY in en-US; its value is ISO YYYY-MM-DD),\ndate-us (MM/DD/YYYY whatever the locale), time (HH:MM), ssn, zip, zip-ext, iban, it-cf\n(codice fiscale), it-vat (partita IVA), eu-vat. A complete value the format says is wrong — a\ndate or time out of range, an IBAN, a codice fiscale or a partita IVA whose check fails — sets\naria-invalid.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "description": "The locale the `date` preset follows; empty is the app's, then the page's `lang`, then the browser's.",
               "type": {
                 "text": "string"
               },
@@ -19465,7 +19484,7 @@
           "cssStates": [
             {
               "name": "invalid",
-              "description": "`error` is set, or a complete date or time preset value is out of range."
+              "description": "`error` is set, or a complete preset value fails its format's check: a date\nor time out of range, an IBAN, codice fiscale or partita IVA whose check fails."
             },
             {
               "name": "disabled",
@@ -29540,7 +29559,7 @@
             {
               "kind": "field",
               "name": "precision",
-              "description": "Decimal places for formatting (-1 = no format)",
+              "description": "Decimal places for formatting (-1 = no format, unless `currency` is set)",
               "type": {
                 "text": "number"
               },
@@ -29549,12 +29568,32 @@
             },
             {
               "kind": "field",
-              "name": "groupSeparator",
-              "description": "Thousands separator",
+              "name": "currency",
+              "description": "An ISO 4217 code: the value is formatted as that currency, its symbol where the locale puts it.",
               "type": {
                 "text": "string"
               },
-              "default": "','",
+              "default": "''",
+              "attribute": "currency"
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "description": "The locale the value is formatted in; empty is the app's, then the page's `lang`, then the browser's.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "groupSeparator",
+              "description": "Deprecated: the locale's grouping is used. Set, it replaces the locale's thousands separator; it goes in the next release.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
               "attribute": "groupseparator"
             },
             {
@@ -29694,20 +29733,38 @@
             {
               "name": "precision",
               "fieldName": "precision",
-              "description": "Decimal places for formatting (-1 = no format)",
+              "description": "Decimal places for formatting (-1 = no format, unless `currency` is set)",
               "type": {
                 "text": "number"
               },
               "default": "-1"
             },
             {
-              "name": "groupseparator",
-              "fieldName": "groupSeparator",
-              "description": "Thousands separator",
+              "name": "currency",
+              "fieldName": "currency",
+              "description": "An ISO 4217 code: the value is formatted as that currency, its symbol where the locale puts it.",
               "type": {
                 "text": "string"
               },
-              "default": "','"
+              "default": "''"
+            },
+            {
+              "name": "locale",
+              "fieldName": "locale",
+              "description": "The locale the value is formatted in; empty is the app's, then the page's `lang`, then the browser's.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "groupseparator",
+              "fieldName": "groupSeparator",
+              "description": "Deprecated: the locale's grouping is used. Set, it replaces the locale's thousands separator; it goes in the next release.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
             },
             {
               "name": "comparevalue",

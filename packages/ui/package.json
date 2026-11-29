@@ -695,6 +695,7 @@
     "dist/tree-select/tree-select-strings.js",
     "dist/wizard/wizard-strings.js",
     "dist/shared/i18n.js",
+    "dist/shared/filter-strings.js",
     "dist/icon/pragmatic-all.js",
     "src/index.ts",
     "src/**/pdx-*.ts",
@@ -719,6 +720,7 @@
     "src/tree-select/tree-select-strings.ts",
     "src/wizard/wizard-strings.ts",
     "src/shared/i18n.ts",
+    "src/shared/filter-strings.ts",
     "src/icon/pragmatic-all.ts"
   ],
   "files": [

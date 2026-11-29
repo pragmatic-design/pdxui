@@ -2113,6 +2113,10 @@
           "title": "Masked Input — Sizes"
         },
         {
+          "id": "masked-input-iban",
+          "title": "Masked Input — IBAN, filled"
+        },
+        {
           "id": "masked-input-size-md",
           "title": "pdx-masked-input — size=\"md\""
         },

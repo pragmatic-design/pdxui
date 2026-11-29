@@ -10,12 +10,24 @@
         <pdx-masked-input mask="phone-intl"></pdx-masked-input>
       </pdx-form-field>
 
+      <pdx-form-field label="Phone (E.164)" hint="+ and up to 15 digits: 393331234567">
+        <pdx-masked-input mask="phone-e164"></pdx-masked-input>
+      </pdx-form-field>
+
       <pdx-form-field label="Credit Card">
         <pdx-masked-input mask="card"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Date (MM/DD/YYYY)">
+      <pdx-form-field label="Date (page locale)" hint="In the page's order; the value is ISO, 2026-11-05">
         <pdx-masked-input mask="date"></pdx-masked-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="Date (it-IT)" hint="DD/MM/YYYY">
+        <pdx-masked-input mask="date" locale="it-IT" value="2026-11-05"></pdx-masked-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="Date (US, MM/DD/YYYY)">
+        <pdx-masked-input mask="date-us"></pdx-masked-input>
       </pdx-form-field>
 
       <pdx-form-field label="Time (HH:MM)">
@@ -25,13 +37,39 @@
       <pdx-form-field label="SSN">
         <pdx-masked-input mask="ssn"></pdx-masked-input>
       </pdx-form-field>
+
+      <pdx-form-field label="IBAN" hint="Grouped by four and checked: IT60 X054 2811 1010 0000 0123 456">
+        <pdx-masked-input mask="iban"></pdx-masked-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="IBAN (wrong check digits)">
+        <pdx-masked-input mask="iban" value="IT61X0542811101000000123456"></pdx-masked-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="Codice fiscale" hint="RSSMRA85T10A562S">
+        <pdx-masked-input mask="it-cf"></pdx-masked-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="Partita IVA" hint="12345678903">
+        <pdx-masked-input mask="it-vat"></pdx-masked-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="EU VAT number" hint="DE123456789">
+        <pdx-masked-input mask="eu-vat"></pdx-masked-input>
+      </pdx-form-field>
     </div>
 
     <details class="source-block">
       <summary>Source</summary>
       <pre class="pdx-txt-mono"><code>&lt;pdx-masked-input mask="phone"&gt;&lt;/pdx-masked-input&gt;
 &lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;</code></pre>
+&lt;!-- In the page's order (or locale="it-IT"); the value is ISO --&gt;
+&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;
+&lt;pdx-masked-input mask="date-us"&gt;&lt;/pdx-masked-input&gt;
+&lt;pdx-masked-input mask="iban"&gt;&lt;/pdx-masked-input&gt;
+&lt;pdx-masked-input mask="it-cf"&gt;&lt;/pdx-masked-input&gt;
+&lt;pdx-masked-input mask="it-vat"&gt;&lt;/pdx-masked-input&gt;
+&lt;pdx-masked-input mask="eu-vat"&gt;&lt;/pdx-masked-input&gt;</code></pre>
     </details>
   </section>
 </template>

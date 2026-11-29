@@ -8,6 +8,7 @@ import { uiString } from './i18n';
 import { onPressOutside } from './press-outside';
 import { createLazy, loadTag, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';
+import { operatorLabel } from './filter-strings';
 
 /** Operators that take NO value input: empties + relative-date presets. */
 const NO_VALUE_OPS = new Set<string>(['isnull', 'isnotnull', ...RELATIVE_DATE_OPS]);
@@ -105,28 +106,9 @@ export function makeFilterDialog(popover: HTMLElement, label: string, opener: Fi
 
 // ─── Operator labels ───────────────────────────────────────
 
-const OP_LABELS: Record<string, string> = {
-    contains: 'Contains', eq: 'Equals', neq: 'Not equals',
-    startswith: 'Starts with', endswith: 'Ends with',
-    gt: 'Greater than', gte: 'Greater or equal',
-    lt: 'Less than', lte: 'Less or equal',
-    isnull: 'Is empty', isnotnull: 'Is not empty', in: 'In', notin: 'Not in',
-    between: 'Between',
-    today: 'Today', yesterday: 'Yesterday', thisweek: 'This week',
-    thismonth: 'This month', thisyear: 'This year',
-    last7days: 'Last 7 days', last30days: 'Last 30 days',
-};
-
-// Date fields read better with temporal labels for the comparison operators.
-const DATE_OP_LABELS: Record<string, string> = {
-    eq: 'On', neq: 'Not on',
-    gt: 'After', gte: 'On or after',
-    lt: 'Before', lte: 'On or before',
-};
-
+/** The operator's name in the app's language (filter-strings.ts, #1519). */
 export function getOpLabel(op: FilterOperator, type?: string): string {
-    if (type === 'date' && DATE_OP_LABELS[op]) return DATE_OP_LABELS[op];
-    return OP_LABELS[op] || op;
+    return operatorLabel(op, type);
 }
 
 /** Get operators for a field. */

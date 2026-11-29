@@ -333,8 +333,8 @@ function currency(opts?: { currency?: string; locale?: string }): CellCurrencySp
 
 Render the cell as a formatted amount, via `Intl.NumberFormat`.
 
-Defaults to the document's locale and the currency you pass; omitting `currency` formats the
-number without a symbol, which is what you want for a column whose unit is in the header.
+In the app's locale (then the page's `lang`, then the browser's) and the currency you pass, else
+the column's `currency`; with neither, the number without a symbol and a dev warning (#1524).
 
 ## `dateCell`
 

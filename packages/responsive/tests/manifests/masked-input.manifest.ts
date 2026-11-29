@@ -46,6 +46,16 @@ export const maskedInput: ComponentManifest = {
                     <pdx-masked-input data-test="masked-lg" mask="phone" size="lg" aria-label="Large"></pdx-masked-input>
                 </div>`,
         },
+        {
+            // The longest preset value a form field commonly holds (#1512): an Italian IBAN, 27
+            // characters in seven groups, 33 with the spaces, in a field as wide as a form's column.
+            id: 'masked-input-iban',
+            title: 'Masked Input — IBAN, filled',
+            html: `
+                <div data-test="column" style="max-width: 360px;">
+                    <pdx-masked-input data-test="masked" mask="iban" value="IT60X0542811101000000123456" aria-label="IBAN"></pdx-masked-input>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (rules scoped to their scenario) ──
@@ -108,6 +118,29 @@ export const maskedInput: ComponentManifest = {
                             { description: 'sm < md', left: 'sm.height', op: '<', right: 'md.height' },
                             { description: 'md < lg', left: 'md.height', op: '<', right: 'lg.height' },
                         ],
+                    },
+                ],
+            },
+            'masked-input-iban': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="masked"] [data-part="input"]',
+                        description: 'a filled IBAN is shown whole, not cut at the field\'s edge',
+                        // 1px: on a box of fractional width the two integers round apart. Editorial's
+                        // input is 355.22px wide, clientWidth 355 and scrollWidth 356, with nothing cut
+                        // (the same 1 at any column width); a cut IBAN is tens of pixels over.
+                        contentOverflowX: { op: '==', value: 0, tolerance: 1 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the IBAN field stays inside its form column',
+                        parent: 'section:not([hidden]) [data-test="column"]',
+                        children: {
+                            column: 'section:not([hidden]) [data-test="column"]',
+                            field: 'section:not([hidden]) [data-test="masked"] [data-part="root"]',
+                        },
+                        relations: [{ description: 'field inside the column', left: 'field', op: 'contained-in', right: 'column' }],
                     },
                 ],
             },

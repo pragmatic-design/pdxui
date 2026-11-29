@@ -6527,7 +6527,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-qolxe]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Masked Input</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-masked-input&gt;</code> — auto-formats as you type.\\n      Built-in presets (phone, card, date) or custom patterns.\\n      <code>#</code> = digit, <code>A</code> = letter, <code>*</code> = any.</p>  <app-demo-comp-masked-input-presets class="demo-section"></app-demo-comp-masked-input-presets>  <app-demo-comp-masked-input-custom-pattern class="demo-section"></app-demo-comp-masked-input-custom-pattern>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <h3 class="pdx-txt-subheading">Props</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>mask</code><span>string</span><span>Pattern or preset name</span></div> <div class="opt-row"><code>placeholderChar</code><span>string</span><span>Char for unfilled positions (default "_")</span></div> <div class="opt-row"><code>value</code><span>string</span><span>Current raw value (unmasked)</span></div> <div class="opt-row"><code>size</code><span>string</span><span>sm, (default), lg</span></div> <div class="opt-row"><code>disabled</code><span>boolean</span><span>Disabled state</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Presets</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Pattern</span></div> <div class="opt-row"><code>phone</code><span>(###) ###-####</span></div> <div class="opt-row"><code>phone-intl</code><span>+## (###) ###-####</span></div> <div class="opt-row"><code>card</code><span>#### #### #### ####</span></div> <div class="opt-row"><code>date</code><span>##/##/####</span></div> <div class="opt-row"><code>time</code><span>##:##</span></div> <div class="opt-row"><code>ssn</code><span>###-##-####</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Selector</span><span>When</span></div> <div class="opt-row"><code>:state(invalid)</code><span><code>error</code> is set, or a complete date or time is out of range</span></div> <div class="opt-row"><code>:state(disabled)</code><span><code>disabled</code> is set</span></div> <div class="opt-row"><code>[data-part="root"] / [data-part="input"]</code><span>The frame, the native input</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Masked Input</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-masked-input&gt;</code> — auto-formats as you type.\\n      Built-in presets (phone, card, date) or custom patterns.\\n      <code>#</code> = digit, <code>A</code> = letter, <code>*</code> = any.</p>  <app-demo-comp-masked-input-presets class="demo-section"></app-demo-comp-masked-input-presets>  <app-demo-comp-masked-input-custom-pattern class="demo-section"></app-demo-comp-masked-input-custom-pattern>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <h3 class="pdx-txt-subheading">Props</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>mask</code><span>string</span><span>Pattern or preset name</span></div> <div class="opt-row"><code>locale</code><span>string</span><span>The locale <code>date</code> follows; empty is the app\\'s, then the page\\'s</span></div> <div class="opt-row"><code>placeholderChar</code><span>string</span><span>Char for unfilled positions (default "_")</span></div> <div class="opt-row"><code>value</code><span>string</span><span>Current raw value (unmasked); ISO for <code>date</code></span></div> <div class="opt-row"><code>size</code><span>string</span><span>sm, (default), lg</span></div> <div class="opt-row"><code>disabled</code><span>boolean</span><span>Disabled state</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Presets</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Pattern</span></div> <div class="opt-row"><code>phone</code><span>(###) ###-####</span></div> <div class="opt-row"><code>phone-intl</code><span>+# to +### (###) ###-####, the country code read from its prefix</span></div> <div class="opt-row"><code>phone-e164</code><span>+ and up to 15 digits</span></div> <div class="opt-row"><code>card</code><span>#### #### #### ####</span></div> <div class="opt-row"><code>date</code><span>The locale\\'s order: ##/##/#### (it-IT day first), ##.##.#### (de-DE); value ISO</span></div> <div class="opt-row"><code>date-us</code><span>##/##/####, month first</span></div> <div class="opt-row"><code>time</code><span>##:##</span></div> <div class="opt-row"><code>ssn</code><span>###-##-####</span></div> <div class="opt-row"><code>iban</code><span>AA## then groups of four, as long as the country\\'s IBAN; mod-97 checked</span></div> <div class="opt-row"><code>it-cf</code><span>16 characters, check character verified</span></div> <div class="opt-row"><code>it-vat</code><span>11 digits, check digit verified</span></div> <div class="opt-row"><code>eu-vat</code><span>AA and up to 12 characters</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Selector</span><span>When</span></div> <div class="opt-row"><code>:state(invalid)</code><span><code>error</code> is set, or a complete value fails its preset\\'s check: a date or time out of range, an IBAN, codice fiscale or partita IVA</span></div> <div class="opt-row"><code>:state(disabled)</code><span><code>disabled</code> is set</span></div> <div class="opt-row"><code>[data-part="root"] / [data-part="input"]</code><span>The frame, the native input</span></div></div></section></div>'));
 defineComponent('app-comp-masked-input', {
   props: {},
   setup(ctx) {
@@ -6791,7 +6791,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-11poov]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope .intro { margin-bottom: var(--pdx-space-xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .options-table { margin-top: var(--pdx-space-md); }\\n  :scope .opt-header, :scope .opt-row { display: grid; grid-template-columns: 200px 1fr; gap: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); font-size: var(--pdx-text-sm); align-items: center; }\\n  :scope .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; letter-spacing: 0.04em; }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n  :scope code { font-family: var(--pdx-font-mono); font-size: 0.85em; padding: 1px 5px; background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); color: var(--pdx-color-text); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Number &amp; Masked Input</h1> <p class="pdx-txt-body pdx-ink-muted intro">Specialized inputs: Figma-style number input with cursor-position-aware step, and pattern-masked input.</p>  <app-demo-comp-number-masked-number-input class="demo-section"></app-demo-comp-number-masked-number-input>  <app-demo-comp-number-masked-masked-input class="demo-section"></app-demo-comp-number-masked-masked-input>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <h3 class="pdx-txt-subheading">pdx-number-input</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>number</span><span>Current numeric value</span></div> <div class="opt-row"><code>min / max</code><span>number</span><span>Range constraints</span></div> <div class="opt-row"><code>step</code><span>number</span><span>Default step (1). Cursor position overrides this.</span></div> <div class="opt-row"><code>precision</code><span>number</span><span>Decimal places (-1 = auto from step)</span></div> <div class="opt-row"><code>controls</code><span>string</span><span>\\'both\\' (default: −left +right), \\'right\\' (stacked), \\'none\\' (hidden)</span></div> <div class="opt-row"><code>allowNegative</code><span>boolean</span><span>Enable sign toggle button (+/−) and keyboard sign</span></div> <div class="opt-row"><code>allowWheel</code><span>boolean</span><span>Enable scroll wheel when focused</span></div> <div class="opt-row"><code>locale</code><span>string</span><span>Intl.NumberFormat locale (e.g. "en-US")</span></div> <div class="opt-row"><code>currency</code><span>string</span><span>Currency code (e.g. "USD", "EUR")</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">pdx-masked-input</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>mask</code><span>string</span><span>Pattern or preset: phone, card, date, time, ssn, zip, custom</span></div> <div class="opt-row"><code>placeholderChar</code><span>string</span><span>Char for unfilled positions (default "_")</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Mask Presets</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Pattern</span></div> <div class="opt-row"><code>phone</code><span>(###) ###-####</span></div> <div class="opt-row"><code>phone-intl</code><span>+## (###) ###-####</span></div> <div class="opt-row"><code>card</code><span>#### #### #### ####</span></div> <div class="opt-row"><code>date</code><span>##/##/####</span></div> <div class="opt-row"><code>time</code><span>##:##</span></div> <div class="opt-row"><code>ssn</code><span>###-##-####</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Number &amp; Masked Input</h1> <p class="pdx-txt-body pdx-ink-muted intro">Specialized inputs: Figma-style number input with cursor-position-aware step, and pattern-masked input.</p>  <app-demo-comp-number-masked-number-input class="demo-section"></app-demo-comp-number-masked-number-input>  <app-demo-comp-number-masked-masked-input class="demo-section"></app-demo-comp-number-masked-masked-input>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <h3 class="pdx-txt-subheading">pdx-number-input</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>number</span><span>Current numeric value</span></div> <div class="opt-row"><code>min / max</code><span>number</span><span>Range constraints</span></div> <div class="opt-row"><code>step</code><span>number</span><span>Default step (1). Cursor position overrides this.</span></div> <div class="opt-row"><code>precision</code><span>number</span><span>Decimal places (-1 = auto from step)</span></div> <div class="opt-row"><code>controls</code><span>string</span><span>\\'both\\' (default: −left +right), \\'right\\' (stacked), \\'none\\' (hidden)</span></div> <div class="opt-row"><code>allowNegative</code><span>boolean</span><span>Enable sign toggle button (+/−) and keyboard sign</span></div> <div class="opt-row"><code>allowWheel</code><span>boolean</span><span>Enable scroll wheel when focused</span></div> <div class="opt-row"><code>locale</code><span>string</span><span>Intl.NumberFormat locale (e.g. "en-US")</span></div> <div class="opt-row"><code>currency</code><span>string</span><span>Currency code (e.g. "USD", "EUR")</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">pdx-masked-input</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>mask</code><span>string</span><span>Pattern or preset: phone, card, date, date-us, time, ssn, zip, iban, it-cf, it-vat, eu-vat, custom</span></div> <div class="opt-row"><code>placeholderChar</code><span>string</span><span>Char for unfilled positions (default "_")</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Mask Presets</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Pattern</span></div> <div class="opt-row"><code>phone</code><span>(###) ###-####</span></div> <div class="opt-row"><code>phone-intl</code><span>+# to +### (###) ###-####, the country code read from its prefix</span></div> <div class="opt-row"><code>card</code><span>#### #### #### ####</span></div> <div class="opt-row"><code>date</code><span>In the locale\\'s order; value ISO</span></div> <div class="opt-row"><code>date-us</code><span>##/##/####, month first</span></div> <div class="opt-row"><code>time</code><span>##:##</span></div> <div class="opt-row"><code>ssn</code><span>###-##-####</span></div></div></section></div>'));
 defineComponent('app-comp-number-masked', {
   props: {},
   setup(ctx) {
@@ -10112,7 +10112,7 @@ import { assignBoundProperty, bindComponentProp, defineComponent, staticBlock, s
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-nr3dz4]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { max-width: 500px; padding: var(--pdx-space-lg); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">From FieldDefinition[]</h2> <p class="pdx-txt-small pdx-ink-muted">Pass the same field definitions used for the grid. The form auto-generates inputs\\n      with labels, types, and validation from the field schema.</p> <div class="demo-container"><pdx-auto-form layout="grid"></pdx-auto-form></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\', required: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'email\\', label: \\'Email\\', type: \\'email\\',\\n    validators: [{ type: \\'email\\' }] },\\n  { field: \\'role\\', label: \\'Role\\', type: \\'enum\\',\\n    options: [{ label: \\'Engineer\\', value: \\'Engineer\\' }, ...] },\\n  { field: \\'salary\\', label: \\'Salary\\', type: \\'currency\\' },\\n  { field: \\'active\\', label: \\'Active\\', type: \\'boolean\\' },\\n];\\n\\n&lt;pdx-auto-form :fields="fields" layout="grid" :columns="12"&gt;\\n&lt;/pdx-auto-form&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">From FieldDefinition[]</h2> <p class="pdx-txt-small pdx-ink-muted">Pass the same field definitions used for the grid. The form auto-generates inputs\\n      with labels, types, and validation from the field schema.</p> <div class="demo-container"><pdx-auto-form layout="grid"></pdx-auto-form></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\', required: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'email\\', label: \\'Email\\', type: \\'email\\',\\n    validators: [{ type: \\'email\\' }] },\\n  { field: \\'role\\', label: \\'Role\\', type: \\'enum\\',\\n    options: [{ label: \\'Engineer\\', value: \\'Engineer\\' }, ...] },\\n  { field: \\'salary\\', label: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\' },\\n  { field: \\'active\\', label: \\'Active\\', type: \\'boolean\\' },\\n];\\n\\n&lt;pdx-auto-form :fields="fields" layout="grid" :columns="12"&gt;\\n&lt;/pdx-auto-form&gt;</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-auto-form-field-definitions', {
   props: {},
@@ -10124,7 +10124,7 @@ const roles = ['Engineer', 'Designer', 'PM', 'DevOps', 'QA'];
       { field: 'name', label: 'Full Name', type: 'text', required: true, validators: [{ type: 'required' }] },
       { field: 'email', label: 'Email', type: 'email', validators: [{ type: 'email' }] },
       { field: 'role', label: 'Role', type: 'enum', options: roles.map(function(r) { return { label: r, value: r }; }) },
-      { field: 'salary', label: 'Salary', type: 'currency', editorProps: { min: 0 } },
+      { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR', editorProps: { min: 0 } },
       { field: 'active', label: 'Active', type: 'boolean' },
     ];
     ctx.el.setAttribute('data-pdx-nr3dz4', '');
@@ -10165,7 +10165,7 @@ const roles = ['Engineer', 'Designer', 'PM', 'DevOps', 'QA'];
     const triFields                    = [
       { field: 'name', label: 'Name', type: 'text' },
       { field: 'role', label: 'Role', type: 'enum', options: roles.map(function(r) { return { label: r, value: r }; }) },
-      { field: 'salary', label: 'Salary', type: 'currency' },
+      { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR' },
     ];
     
     
@@ -15165,7 +15165,7 @@ const products = [];
     const pagedColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category' },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
       { field: 'inStock', header: 'Available', type: 'boolean' },
     ];
@@ -15253,7 +15253,7 @@ import { typedColumns } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-smm8ol]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-container {\\n  padding: var(--pdx-space-md);\\n  border: 1px solid var(--pdx-color-border);\\n  border-radius: var(--pdx-radius-md);\\n  background: var(--pdx-color-bg);\\n  overflow: hidden;\\n}\\n  :scope .source-block {\\n  margin-top: var(--pdx-space-sm);\\n}\\n  :scope .source-block summary {\\n  cursor: pointer;\\n  font-size: var(--pdx-text-xs);\\n  color: var(--pdx-color-muted);\\n}\\n  :scope .source-block pre {\\n  margin-top: var(--pdx-space-xs);\\n  padding: var(--pdx-space-sm);\\n  background: var(--pdx-color-inset);\\n  border-radius: var(--pdx-radius-sm);\\n  overflow-x: auto;\\n  font-size: var(--pdx-text-xs);\\n}\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Typed Columns + Sort</h2> <p class="pdx-txt-small pdx-ink-muted">Explicit column definitions with types. Click a header — or press <kbd>Enter</kbd> on it — to sort.\\n      Hold <kbd>Shift</kbd> for multi-sort. Types control alignment and formatting (number=right, boolean=center, date=locale).</p> <div class="demo-container"><pdx-data-grid label="Employees" striped hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const columns = [\\n  { field: \\'name\\', header: \\'Name\\', width: 180 },\\n  { field: \\'email\\', header: \\'Email\\', type: \\'email\\', width: 220 },\\n  { field: \\'role\\', header: \\'Role\\', width: 120 },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', width: 120 },\\n  { field: \\'isActive\\', header: \\'Active\\', type: \\'boolean\\', width: 80 },\\n  { field: \\'joinedAt\\', header: \\'Joined\\', type: \\'date\\', width: 120 },\\n];\\n\\n&lt;pdx-data-grid :source="ds" :columns="columns"\\n  label="Employees" striped hover&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Typed Columns + Sort</h2> <p class="pdx-txt-small pdx-ink-muted">Explicit column definitions with types. Click a header — or press <kbd>Enter</kbd> on it — to sort.\\n      Hold <kbd>Shift</kbd> for multi-sort. Types control alignment and formatting (number=right, boolean=center, date=locale).</p> <div class="demo-container"><pdx-data-grid label="Employees" striped hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const columns = [\\n  { field: \\'name\\', header: \\'Name\\', width: 180 },\\n  { field: \\'email\\', header: \\'Email\\', type: \\'email\\', width: 220 },\\n  { field: \\'role\\', header: \\'Role\\', width: 120 },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', width: 120 },\\n  { field: \\'isActive\\', header: \\'Active\\', type: \\'boolean\\', width: 80 },\\n  { field: \\'joinedAt\\', header: \\'Joined\\', type: \\'date\\', width: 120 },\\n];\\n\\n&lt;pdx-data-grid :source="ds" :columns="columns"\\n  label="Employees" striped hover&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-typed', {
   props: {},
@@ -15308,7 +15308,7 @@ defineComponent('app-demo-comp-data-grid-editing-batch-edit', {
       { field: 'name', header: 'Name', width: 180, editable: true },
       { field: 'email', header: 'Email', width: 220, editable: true },
       { field: 'role', header: 'Role', width: 120, editable: true },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 130, editable: true },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
     ];
     
     
@@ -15343,7 +15343,7 @@ import { data } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-d2myq4]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); overflow: hidden; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Cell Edit</h2> <p class="pdx-txt-small pdx-ink-muted"><strong>Double-click</strong> a cell to edit. <kbd>Enter</kbd> saves, <kbd>Escape</kbd> cancels.\\n      Editors auto-created from column type (text → input, number → number input, boolean → checkbox).</p> <div class="demo-container"><pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="cell" hover striped&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true },\\n  { field: \\'email\\', header: \\'Email\\', type: \\'email\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', editable: true },\\n  { field: \\'isActive\\', header: \\'Active\\', type: \\'boolean\\', editable: true },\\n];</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Cell Edit</h2> <p class="pdx-txt-small pdx-ink-muted"><strong>Double-click</strong> a cell to edit. <kbd>Enter</kbd> saves, <kbd>Escape</kbd> cancels.\\n      Editors auto-created from column type (text → input, number → number input, boolean → checkbox).</p> <div class="demo-container"><pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="cell" hover striped&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true },\\n  { field: \\'email\\', header: \\'Email\\', type: \\'email\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', editable: true },\\n  { field: \\'isActive\\', header: \\'Active\\', type: \\'boolean\\', editable: true },\\n];</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-editing-cell-edit', {
   props: {},
@@ -15352,7 +15352,7 @@ defineComponent('app-demo-comp-data-grid-editing-cell-edit', {
     const cellColumns = [
       { field: 'name', header: 'Name', width: 180, editable: true },
       { field: 'email', header: 'Email', width: 220, editable: true },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 130, editable: true },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
       { field: 'isActive', header: 'Active', type: 'boolean', width: 80, editable: true },
     ];
     
@@ -15397,7 +15397,7 @@ defineComponent('app-demo-comp-data-grid-editing-dialog-edit', {
       { field: 'name', header: 'Name', width: 180, editable: true, validators: [{ type: 'required' }] },
       { field: 'email', header: 'Email', type: 'email', width: 220, editable: true, validators: [{ type: 'email' }] },
       { field: 'role', header: 'Role', width: 120, editable: true },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 130, editable: true },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
       { field: '_actions', header: '', width: 140, command: true },
     ];
     
@@ -15432,7 +15432,7 @@ import { data } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-ingqry]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); overflow: hidden; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Row Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>Edit</strong> in the command column. The entire row becomes editable\\n      with Save/Cancel buttons. Validation runs on Save.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="row" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'role\\', header: \\'Role\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', editable: true },\\n  { field: \\'_actions\\', header: \\'\\', width: 140, command: true },\\n];</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Row Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>Edit</strong> in the command column. The entire row becomes editable\\n      with Save/Cancel buttons. Validation runs on Save.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="row" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'role\\', header: \\'Role\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', editable: true },\\n  { field: \\'_actions\\', header: \\'\\', width: 140, command: true },\\n];</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-editing-row-edit', {
   props: {},
@@ -15441,7 +15441,7 @@ defineComponent('app-demo-comp-data-grid-editing-row-edit', {
     const rowColumns = [
       { field: 'name', header: 'Name', width: 180, editable: true, validators: [{ type: 'required' }] },
       { field: 'role', header: 'Role', width: 120, editable: true },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 130, editable: true },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
       { field: 'isActive', header: 'Active', type: 'boolean', width: 80, editable: true },
       { field: '_actions', header: '', width: 140, command: true },
     ];
@@ -15470,7 +15470,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-data-
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Custom Operators</h2> <p class="pdx-txt-small pdx-ink-muted"><code>filterOperators</code> on a column limits available operators.\\n      Default: text = contains/eq/neq/startswith/endswith, number = eq/neq/gt/gte/lt/lte.</p> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>{ field: \\'price\\', header: \\'Price\\', type: \\'currency\\',\\n  filterOperators: [\\'gt\\', \\'lt\\', \\'eq\\'] }\\n\\n// Available operators:\\n// Text: contains, eq, neq, startswith, endswith, isnull, isnotnull\\n// Number: eq, neq, gt, gte, lt, lte, between, isnull, isnotnull\\n// Date:   eq, neq, gt, gte, lt, lte, between, isnull, isnotnull (label: After/Before…)\\n// Enum:   in, notin, isnull, isnotnull\\n// \`between\` (range) → two inputs, min and max, in the popover; value [min, max].</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Custom Operators</h2> <p class="pdx-txt-small pdx-ink-muted"><code>filterOperators</code> on a column limits available operators.\\n      Default: text = contains/eq/neq/startswith/endswith, number = eq/neq/gt/gte/lt/lte.</p> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>{ field: \\'price\\', header: \\'Price\\', type: \\'currency\\', currency: \\'EUR\\',\\n  filterOperators: [\\'gt\\', \\'lt\\', \\'eq\\'] }\\n\\n// Available operators:\\n// Text: contains, eq, neq, startswith, endswith, isnull, isnotnull\\n// Number: eq, neq, gt, gte, lt, lte, between, isnull, isnotnull\\n// Date:   eq, neq, gt, gte, lt, lte, between, isnull, isnotnull (label: After/Before…)\\n// Enum:   in, notin, isnull, isnotnull\\n// \`between\` (range) → two inputs, min and max, in the popover; value [min, max].</code></pre></details></section>'));
 defineComponent('app-demo-comp-data-grid-filtering-custom-operators', {
   props: {},
   setup(ctx) {
@@ -15505,7 +15505,7 @@ defineComponent('app-demo-comp-data-grid-filtering-enum-multi', {
 const enumColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category', type: 'enum', filterOptions: categories.map(function(c) { return { label: c, value: c }; }) },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
     ];
     
@@ -15560,7 +15560,7 @@ defineComponent('app-demo-comp-data-grid-filtering-enum-server', {
     const serverColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category', type: 'enum', filterSearchable: true, filterOptionsSource: loadCategories },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
     ];
     
     
@@ -15677,7 +15677,7 @@ defineComponent('app-demo-comp-data-grid-filtering-set-filter', {
     const setColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category', filterSet: true },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
     ];
     
@@ -15903,7 +15903,7 @@ const resizeColumns = [
       { field: 'name', header: 'Name (resizable)', width: 180 },
       { field: 'email', header: 'Email (resizable)', width: 220 },
       { field: 'role', header: 'Role (fixed)', width: 120, resizable: false },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
     ];
     
     
@@ -15977,7 +15977,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-command-column', {
     const commandColumns = [
       { field: 'name', header: 'Name', width: 180 },
       { field: 'role', header: 'Role', width: 120 },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
       { field: '_actions', header: '', width: 140, command: true },
     ];
     
@@ -16025,7 +16025,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-enum-filter', {
         { label: 'Home', value: 'Home' },
         { label: 'Sports', value: 'Sports' },
       ]},
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
       { field: 'inStock', header: 'Available', type: 'boolean' },
     ];
@@ -16060,7 +16060,7 @@ import { products } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-9swthb]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-container {\\n  padding: var(--pdx-space-md);\\n  border: 1px solid var(--pdx-color-border);\\n  border-radius: var(--pdx-radius-md);\\n  background: var(--pdx-color-bg);\\n  overflow: hidden;\\n}\\n  :scope .source-block { margin-top: var(--pdx-space-sm); }\\n  :scope .source-block summary { cursor: pointer; font-size: var(--pdx-text-xs); color: var(--pdx-color-muted); }\\n  :scope .source-block pre { margin-top: var(--pdx-space-xs); padding: var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); overflow-x: auto; font-size: var(--pdx-text-xs); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Frozen Columns</h2> <p class="pdx-txt-small pdx-ink-muted"><code>frozen: \\'left\\'</code> or <code>\\'right\\'</code> on a column definition makes it sticky.\\n      Scroll horizontally to see frozen columns stay in place.</p> <div class="demo-container" style="max-width:700px"><pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const columns = [\\n  { field: \\'id\\', header: \\'ID\\', width: 60, frozen: \\'left\\' },\\n  { field: \\'name\\', header: \\'Name\\', width: 180, frozen: \\'left\\' },\\n  { field: \\'email\\', header: \\'Email\\', width: 220 },\\n  { field: \\'role\\', header: \\'Role\\', width: 150 },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', width: 130 },\\n  { field: \\'actions\\', header: \\'\\', width: 80, frozen: \\'right\\', command: true },\\n];</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Frozen Columns</h2> <p class="pdx-txt-small pdx-ink-muted"><code>frozen: \\'left\\'</code> or <code>\\'right\\'</code> on a column definition makes it sticky.\\n      Scroll horizontally to see frozen columns stay in place.</p> <div class="demo-container" style="max-width:700px"><pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const columns = [\\n  { field: \\'id\\', header: \\'ID\\', width: 60, frozen: \\'left\\' },\\n  { field: \\'name\\', header: \\'Name\\', width: 180, frozen: \\'left\\' },\\n  { field: \\'email\\', header: \\'Email\\', width: 220 },\\n  { field: \\'role\\', header: \\'Role\\', width: 150 },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', width: 130 },\\n  { field: \\'actions\\', header: \\'\\', width: 80, frozen: \\'right\\', command: true },\\n];</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-toolbar-frozen-columns', {
   props: {},
@@ -16070,7 +16070,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-frozen-columns', {
       { field: 'id', header: 'ID', width: 60, type: 'number', frozen: 'left' },
       { field: 'name', header: 'Name', width: 180, frozen: 'left' },
       { field: 'category', header: 'Category', width: 150 },
-      { field: 'price', header: 'Price', type: 'currency', width: 130 },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 130 },
       { field: 'stock', header: 'Stock', type: 'number', width: 120 },
       { field: 'inStock', header: 'Available', type: 'boolean', width: 100 },
     ];
@@ -16113,7 +16113,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-group-bar', {
     const groupBarColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category' },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
     ];
     
@@ -16157,7 +16157,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-grouping-declarative', {
     const groupColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category' },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
     ];
     
@@ -16212,7 +16212,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-inline-filters', {
     const filterColumns = [
       { field: 'name', header: 'Name' },
       { field: 'category', header: 'Category' },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
       { field: 'inStock', header: 'Available', type: 'boolean' },
     ];
@@ -16256,7 +16256,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-pagination-position', {
     const pagColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category' },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
     ];
     
@@ -16302,7 +16302,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-row-detail', {
     const detailColumns = [
       { field: 'name', header: 'Name', width: 180 },
       { field: 'role', header: 'Role', width: 120 },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
     ];
     
     
@@ -16344,7 +16344,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-toolbar', {
     const toolbarColumns = [
       { field: 'name', header: 'Name', width: 180 },
       { field: 'role', header: 'Role', width: 120 },
-      { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+      { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
       { field: 'isActive', header: 'Active', type: 'boolean', width: 80 },
       { field: 'joinedAt', header: 'Joined', type: 'date', width: 130 },
     ];
@@ -16388,7 +16388,7 @@ defineComponent('app-demo-comp-data-grid-toolbar-toolbar-paginated', {
     const toolbarFilterColumns = [
       { field: 'name', header: 'Product' },
       { field: 'category', header: 'Category' },
-      { field: 'price', header: 'Price', type: 'currency' },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', header: 'Stock', type: 'number' },
     ];
     
@@ -16438,7 +16438,7 @@ var bigData = [];
       { field: 'id', header: 'ID', type: 'number', width: 60 },
       { field: 'name', header: 'Name', width: 180 },
       { field: 'category', header: 'Category', width: 120 },
-      { field: 'price', header: 'Price', type: 'currency', width: 120 },
+      { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 120 },
       { field: 'stock', header: 'Stock', type: 'number', width: 100 },
     ];
     
@@ -19787,7 +19787,7 @@ import { categories, products } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-panycj]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>+ Add Filter</strong>, pick a field, set operator and value. Active filters appear as chips.</p> <div class="demo-container"><pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\',\\n    options: [{ label: \\'Electronics\\', value: \\'Electronics\\' }, ...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\' },\\n  { field: \\'stock\\', label: \\'Stock\\', type: \\'number\\' },\\n];\\n\\n&lt;pdx-filter-builder :fields="fields" :source="ds"&gt;\\n&lt;/pdx-filter-builder&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>+ Add Filter</strong>, pick a field, set operator and value. Active filters appear as chips.</p> <div class="demo-container"><pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\',\\n    options: [{ label: \\'Electronics\\', value: \\'Electronics\\' }, ...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\', currency: \\'EUR\\' },\\n  { field: \\'stock\\', label: \\'Stock\\', type: \\'number\\' },\\n];\\n\\n&lt;pdx-filter-builder :fields="fields" :source="ds"&gt;\\n&lt;/pdx-filter-builder&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;return [n2,n3];};
 defineComponent('app-demo-comp-filter-builder-basic', {
   props: {},
@@ -19795,7 +19795,7 @@ defineComponent('app-demo-comp-filter-builder-basic', {
 const fields                    = [
       { field: 'name', label: 'Name', type: 'text' },
       { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
-      { field: 'price', label: 'Price', type: 'currency' },
+      { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
       { field: 'stock', label: 'Stock', type: 'number' },
     ];
     
@@ -19832,7 +19832,7 @@ import { categories, products } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-a4xxt0]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Same JSON — Grid + Filter</h2> <p class="pdx-txt-small pdx-ink-muted">One <code>FieldDefinition[]</code> drives both the grid columns and the filter builder fields.\\n      Changes in the filter automatically update the grid via shared DataSource.</p> <div class="demo-container"><pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>// ONE definition drives both components\\nconst fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\', options: [...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\' },\\n];\\nconst columns = toColumnDefs(fields);\\n\\n&lt;pdx-filter-builder :fields="fields" :source="ds" /&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover /&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Same JSON — Grid + Filter</h2> <p class="pdx-txt-small pdx-ink-muted">One <code>FieldDefinition[]</code> drives both the grid columns and the filter builder fields.\\n      Changes in the filter automatically update the grid via shared DataSource.</p> <div class="demo-container"><pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>// ONE definition drives both components\\nconst fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\', options: [...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\', currency: \\'EUR\\' },\\n];\\nconst columns = toColumnDefs(fields);\\n\\n&lt;pdx-filter-builder :fields="fields" :source="ds" /&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover /&gt;</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;return [n2,n3];};
 defineComponent('app-demo-comp-filter-builder-same-json', {
   props: {},
@@ -19841,7 +19841,7 @@ defineComponent('app-demo-comp-filter-builder-same-json', {
     const fields2                    = [
       { field: 'name', label: 'Name', type: 'text' },
       { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
-      { field: 'price', label: 'Price', type: 'currency' },
+      { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
     ];
     
     
@@ -24366,7 +24366,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-maske
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Built-in Presets</h2> <div class="demo-stack"><pdx-form-field label="Phone Number"><pdx-masked-input mask="phone"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Phone (International)"><pdx-masked-input mask="phone-intl"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Credit Card"><pdx-masked-input mask="card"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Date (MM/DD/YYYY)"><pdx-masked-input mask="date"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Time (HH:MM)"><pdx-masked-input mask="time"></pdx-masked-input></pdx-form-field> <pdx-form-field label="SSN"><pdx-masked-input mask="ssn"></pdx-masked-input></pdx-form-field></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-masked-input mask="phone"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Built-in Presets</h2> <div class="demo-stack"><pdx-form-field label="Phone Number"><pdx-masked-input mask="phone"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Phone (International)"><pdx-masked-input mask="phone-intl"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Phone (E.164)" hint="+ and up to 15 digits: 393331234567"><pdx-masked-input mask="phone-e164"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Credit Card"><pdx-masked-input mask="card"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Date (page locale)" hint="In the page\\'s order; the value is ISO, 2026-11-05"><pdx-masked-input mask="date"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Date (it-IT)" hint="DD/MM/YYYY"><pdx-masked-input mask="date" locale="it-IT" value="2026-11-05"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Date (US, MM/DD/YYYY)"><pdx-masked-input mask="date-us"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Time (HH:MM)"><pdx-masked-input mask="time"></pdx-masked-input></pdx-form-field> <pdx-form-field label="SSN"><pdx-masked-input mask="ssn"></pdx-masked-input></pdx-form-field> <pdx-form-field label="IBAN" hint="Grouped by four and checked: IT60 X054 2811 1010 0000 0123 456"><pdx-masked-input mask="iban"></pdx-masked-input></pdx-form-field> <pdx-form-field label="IBAN (wrong check digits)"><pdx-masked-input mask="iban" value="IT61X0542811101000000123456"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Codice fiscale" hint="RSSMRA85T10A562S"><pdx-masked-input mask="it-cf"></pdx-masked-input></pdx-form-field> <pdx-form-field label="Partita IVA" hint="12345678903"><pdx-masked-input mask="it-vat"></pdx-masked-input></pdx-form-field> <pdx-form-field label="EU VAT number" hint="DE123456789"><pdx-masked-input mask="eu-vat"></pdx-masked-input></pdx-form-field></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-masked-input mask="phone"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;\\n&lt;!-- In the page\\'s order (or locale="it-IT"); the value is ISO --&gt;\\n&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="date-us"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="iban"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="it-cf"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="it-vat"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="eu-vat"&gt;&lt;/pdx-masked-input&gt;</code></pre></details></section>'));
 defineComponent('app-demo-comp-masked-input-presets', {
   props: {},
   setup(ctx) {
@@ -26046,7 +26046,7 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-e3gief], [data-pdx-e3gief-in]) to ([data-pdx-root] \\u003E *) {:scope .section-heading, :where(:not([data-pdx-e3gief])):scope:is(.section-heading) { margin-bottom: var(--pdx-space-sm); }\\n  :scope section, :where(:not([data-pdx-e3gief])):scope:is(section) { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-stack, :where(:not([data-pdx-e3gief])):scope:is(.demo-stack) { display: flex; flex-direction: column; gap: var(--pdx-space-lg); margin-top: var(--pdx-space-lg); padding: var(--pdx-space-md) 0; }\\n  :scope .source-block, :where(:not([data-pdx-e3gief])):scope:is(.source-block) { margin-top: var(--pdx-space-md); margin-bottom: var(--pdx-space-lg); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); overflow: hidden; }\\n  :scope .source-block summary, :where(:not([data-pdx-e3gief])):scope:is(.source-block summary) { padding: var(--pdx-space-xs) var(--pdx-space-md); font-size: var(--pdx-text-xs); font-weight: var(--pdx-weight-medium); color: var(--pdx-color-muted); cursor: pointer; background: var(--pdx-color-inset); user-select: none; }\\n  :scope .source-block pre, :where(:not([data-pdx-e3gief])):scope:is(.source-block pre) { margin: 0; padding: var(--pdx-space-md); font-size: var(--pdx-text-xs); overflow-x: auto; background: var(--pdx-color-surface); }\\n  :scope code, :where(:not([data-pdx-e3gief])):scope:is(code) { font-family: var(--pdx-font-mono); font-size: 0.85em; padding: 1px 5px; background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); color: var(--pdx-color-text); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Masked Input</h2> <p class="pdx-txt-small pdx-ink-muted">Auto-formats as you type. Built-in presets (phone, card, date) or custom patterns.\\n      <code>#</code> = digit, <code>A</code> = letter, <code>*</code> = any.</p> <div class="demo-stack"><pdx-form-field label="Phone Number"><pdx-masked-input mask="phone" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Phone (International)"><pdx-masked-input mask="phone-intl" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Credit Card"><pdx-masked-input mask="card" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Date (MM/DD/YYYY)"><pdx-masked-input mask="date" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Time (HH:MM)"><pdx-masked-input mask="time" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="SSN"><pdx-masked-input mask="ssn" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Custom (License Plate: AA-###-AA)"><pdx-masked-input mask="AA-###-AA" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;!-- Built-in presets --&gt;\\n&lt;pdx-masked-input mask="phone"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;\\n\\n&lt;!-- Custom pattern: # digit, A letter, * any --&gt;\\n&lt;pdx-masked-input mask="AA-###-AA"&gt;&lt;/pdx-masked-input&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Masked Input</h2> <p class="pdx-txt-small pdx-ink-muted">Auto-formats as you type. Built-in presets (phone, card, date) or custom patterns.\\n      <code>#</code> = digit, <code>A</code> = letter, <code>*</code> = any.</p> <div class="demo-stack"><pdx-form-field label="Phone Number"><pdx-masked-input mask="phone" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Phone (International)"><pdx-masked-input mask="phone-intl" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Credit Card"><pdx-masked-input mask="card" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Date (page locale)"><pdx-masked-input mask="date" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Time (HH:MM)"><pdx-masked-input mask="time" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="SSN"><pdx-masked-input mask="ssn" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field> <pdx-form-field label="Custom (License Plate: AA-###-AA)"><pdx-masked-input mask="AA-###-AA" data-pdx-e3gief-in></pdx-masked-input></pdx-form-field></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;!-- Built-in presets --&gt;\\n&lt;pdx-masked-input mask="phone"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;\\n&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;\\n\\n&lt;!-- Custom pattern: # digit, A letter, * any --&gt;\\n&lt;pdx-masked-input mask="AA-###-AA"&gt;&lt;/pdx-masked-input&gt;</code></pre></details></section>'));
 defineComponent('app-demo-comp-number-masked-masked-input', {
   props: {},
   setup(ctx) {

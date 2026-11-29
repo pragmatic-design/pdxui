@@ -16,6 +16,6 @@ for (var i = 1; i <= 50; i++) {
 export const filterColumns = [
   { field: 'name', header: 'Product' },
   { field: 'category', header: 'Category' },
-  { field: 'price', header: 'Price', type: 'currency' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
   { field: 'stock', header: 'Stock', type: 'number' },
 ];

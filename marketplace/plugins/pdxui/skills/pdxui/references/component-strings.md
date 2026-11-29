@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 557 keys in 82 components.
+> Generated from the sources. 577 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -123,38 +123,58 @@ placeholders, filled at render: keep them in the translation.
 | `data-grid` | `empty.title` | `No data` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.addFilter` | `+ Add Filter` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.addFilterMenu` | `Add a filter on` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.after` | `After` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.after` | `After` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.all` | `All` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.apply` | `Apply` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.before` | `Before` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.before` | `Before` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.between` | `Between` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.blanks` | `(Blanks)` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.clear` | `Clear` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.clearAll` | `Clear all filters` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.contains` | `Contains` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.contains` | `Contains` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.datePlaceholder` | `Date...` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.endswith` | `Ends with` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.eq` | `Equals` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.endswith` | `Ends with` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.eq` | `Equals` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.forColumn` | `Filter {column}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.fromPlaceholder` | `From...` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.gt` | `Greater than` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.gte` | `Greater or equal` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.isnotnull` | `Is not empty` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.isnull` | `Is empty` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.lt` | `Less than` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.lte` | `Less or equal` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.gt` | `Greater than` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.gte` | `Greater or equal` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.in` | `In` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.isnotnull` | `Is not empty` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.isnull` | `Is empty` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.last30days` | `Last 30 days` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.last7days` | `Last 7 days` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.lt` | `Less than` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.lte` | `Less or equal` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.minPlaceholder` | `Min...` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.neq` | `Not equals` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.neq` | `Not equals` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.no` | `No` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.onOrAfter` | `On or after` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.onOrBefore` | `On or before` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.notin` | `Not in` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.notOn` | `Not on` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.on` | `On` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.onOrAfter` | `On or after` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.onOrBefore` | `On or before` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.operatorFor` | `{column} filter: {operator}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.operatorMenu` | `{column} filter operator` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.placeholder` | `Filter...` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.remove` | `Remove filter {column}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
-| `data-grid` | `filter.startswith` | `Starts with` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.short.between` | `between` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.short.contains` | `contains` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.short.endswith` | `ends` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.short.in` | `in` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.short.isnotnull` | `any` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.short.isnull` | `empty` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.short.notin` | `not in` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.short.startswith` | `starts` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.startswith` | `Starts with` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.thismonth` | `This month` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.thisweek` | `This week` | `@pdxui/ui/src/shared/filter-strings.ts` |
+| `data-grid` | `filter.thisyear` | `This year` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.title` | `Filter: {field}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.today` | `Today` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `filter.valuePlaceholder` | `Value...` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.yes` | `Yes` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `filter.yesterday` | `Yesterday` | `@pdxui/ui/src/shared/filter-strings.ts` |
 | `data-grid` | `group.by` | `Group by` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `group.chip` | `Group: {column}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `group.empty` | `(Empty)` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |

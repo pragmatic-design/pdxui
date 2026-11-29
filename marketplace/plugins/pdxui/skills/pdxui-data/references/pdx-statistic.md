@@ -13,8 +13,10 @@ A big number with label and trend.
 | `trendValue` | `trendvalue` | string | `''` | Trend text e.g. '+12.5%' |
 | `trendColor` | `trendcolor` | boolean | `true` | Auto-color trend (green up, red down) |
 | `loading` | `loading` | boolean | `false` | Show skeleton placeholder |
-| `precision` | `precision` | number | `-1` | Decimal places for formatting (-1 = no format) |
-| `groupSeparator` | `groupseparator` | string | `','` | Thousands separator |
+| `precision` | `precision` | number | `-1` | Decimal places for formatting (-1 = no format, unless `currency` is set) |
+| `currency` | `currency` | string | `''` | An ISO 4217 code: the value is formatted as that currency, its symbol where the locale puts it. |
+| `locale` | `locale` | string | `''` | The locale the value is formatted in; empty is the app's, then the page's `lang`, then the browser's. |
+| `groupSeparator` | `groupseparator` | string | `''` | Deprecated: the locale's grouping is used. Set, it replaces the locale's thousands separator; it goes in the next release. |
 | `compareValue` | `comparevalue` | string | `''` | Comparison/previous value (shown muted below main value) |
 | `compareLabel` | `comparelabel` | string | `''` | Compare label (e.g. "vs last month") |
 | `description` | `description` | string | `''` | Description text below value |

@@ -33,7 +33,7 @@ const roles = ['Engineer', 'Designer', 'PM', 'DevOps', 'QA'];
 const triFields: FieldDefinition[] = [
   { field: 'name', label: 'Name', type: 'text' },
   { field: 'role', label: 'Role', type: 'enum', options: roles.map(function(r) { return { label: r, value: r }; }) },
-  { field: 'salary', label: 'Salary', type: 'currency' },
+  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR' },
 ];
 
 const triColumns = toColumnDefs(triFields);

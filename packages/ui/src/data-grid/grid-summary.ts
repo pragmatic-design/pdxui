@@ -6,18 +6,20 @@
 import type { GridContext, AnyColumn } from './grid-context';
 import { applyColSize } from './grid-context';
 import { aggregateColumn, getFieldValue } from '@pdxui/core';
+import { resolveLocale, numberFormat } from '../shared/locale';
 
 /** True when at least one visible column declares an `aggregate` → render the summary row. */
 export function hasSummary(cols: AnyColumn[]): boolean {
     return cols.some(c => c.visible && c.def.aggregate != null);
 }
 
-/** Format an aggregate result for display (integers verbatim, other numbers to 2 decimals). */
+/** Format an aggregate result for display: integers whole, other numbers to 2 decimals, in the app's locale (#1524). */
 function formatSummary(v: unknown): string {
     if (v == null) return '';
     if (typeof v === 'number') {
         if (!Number.isFinite(v)) return String(v);
-        return Number.isInteger(v) ? String(v) : v.toFixed(2);
+        const digits = Number.isInteger(v) ? 0 : 2;
+        return numberFormat(resolveLocale(document.documentElement), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v);
     }
     return String(v);
 }

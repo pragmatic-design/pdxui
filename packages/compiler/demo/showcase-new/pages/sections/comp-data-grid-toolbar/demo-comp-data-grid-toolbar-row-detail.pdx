@@ -33,7 +33,7 @@ import { typedData } from './state.pdx';
 const detailColumns = [
   { field: 'name', header: 'Name', width: 180 },
   { field: 'role', header: 'Role', width: 120 },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
 ];
 
 const detailDS = createDataSource({ data: typedData, pageSize: 0 });

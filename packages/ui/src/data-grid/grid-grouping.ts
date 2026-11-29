@@ -4,6 +4,7 @@ import type { GridContext, AnyColumn } from './grid-context';
 import { GRID_WIDGET } from './grid-context';
 import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
+import { resolveLocale, numberFormat } from '../shared/locale';
 
 // ─── Collapsed state helpers (per-instance via GridContext) ────
 
@@ -105,7 +106,8 @@ export function renderGroupedRows(
             aggSpan.className = 'pdx-dg-group-agg';
             const parts: string[] = [];
             for (const [key, val] of Object.entries(group.aggregates)) {
-                const num = typeof val === 'number' ? val.toLocaleString() : String(val);
+                // In the app's locale, not the browser's (#1524).
+                const num = typeof val === 'number' ? numberFormat(resolveLocale(document.documentElement), { maximumFractionDigits: 2 }).format(val) : String(val);
                 parts.push(`${key}: ${num}`);
             }
             aggSpan.textContent = parts.join(' · ');
@@ -157,6 +159,6 @@ function formatGroupValue(value: unknown, col?: AnyColumn, group?: GroupResult):
         return String(format(value, first ?? {}));
     }
     if (typeof value === 'boolean') return t(value ? 'filter.yes' : 'filter.no');
-    if (value instanceof Date) return value.toLocaleDateString();
+    if (value instanceof Date) return value.toLocaleDateString(resolveLocale(document.documentElement));
     return String(value);
 }

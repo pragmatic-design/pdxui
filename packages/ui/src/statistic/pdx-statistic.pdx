@@ -20,6 +20,7 @@
 // `<pdx-icon>` in a template is imported with the component, and the statistic loads it only when it
 // has an icon to draw; a `@defer` around it put core's deferred-block runtime in every entry (#1287).
 import { onDestroy } from '@pdxui/core';
+import { resolveLocale, numberFormat } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/statistic';
@@ -53,10 +54,14 @@ import '@pdxui/design/components/statistic';
 @prop trendColor: boolean = true;
 /** Show skeleton placeholder */
 @prop loading: boolean = false;
-/** Decimal places for formatting (-1 = no format) */
+/** Decimal places for formatting (-1 = no format, unless `currency` is set) */
 @prop precision: number = -1;
-/** Thousands separator */
-@prop groupSeparator: string = ',';
+/** An ISO 4217 code: the value is formatted as that currency, its symbol where the locale puts it. */
+@prop currency: string = '';
+/** The locale the value is formatted in; empty is the app's, then the page's `lang`, then the browser's. */
+@prop locale: string = '';
+/** Deprecated: the locale's grouping is used. Set, it replaces the locale's thousands separator; it goes in the next release. */
+@prop groupSeparator: string = '';
 /** Comparison/previous value (shown muted below main value) */
 @prop compareValue: string = '';
 /** Compare label (e.g. "vs last month") */
@@ -71,14 +76,27 @@ function loadIcon(): void {
   if (!customElements.get('pdx-icon')) void import('../icon/pdx-icon.pdx');
 }
 
-function formatValue(val: string, prec: number, sep: string): string {
-  if (prec < 0) return val;
+/**
+ * The value in the locale (#1524): its grouping and decimal sign, `prec` decimals, and with a
+ * `cur` code the currency's symbol where the locale puts it. It grouped by hand with a comma and a
+ * point whatever the language. With no precision and no currency it is shown as given.
+ */
+function formatValue(val: string, prec: number, sep: string, cur: string, loc: string): string {
+  if (prec < 0 && !cur) return val;
   const num = parseFloat(val);
   if (isNaN(num)) return val;
-  const fixed = num.toFixed(prec);
-  const [intPart, decPart] = fixed.split('.');
-  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
-  return decPart ? grouped + '.' + decPart : grouped;
+  const options: Intl.NumberFormatOptions = cur ? { style: 'currency', currency: cur } : {};
+  if (prec >= 0) { options.minimumFractionDigits = prec; options.maximumFractionDigits = prec; }
+  let f: Intl.NumberFormat;
+  try { f = numberFormat(loc, options); } catch (err) {
+    // An invalid currency code: the number alone rather than a thrown render.
+    if (!(err instanceof RangeError)) throw err;
+    delete options.style; delete options.currency;
+    f = numberFormat(loc, options);
+  }
+  // The deprecated separator, when a page still sets one: only the grouping changes.
+  if (!sep) return f.format(num);
+  return f.formatToParts(num).map((p) => (p.type === 'group' ? sep : p.value)).join('');
 }
 
 function getTrendIcon(t: string): string {
@@ -93,6 +111,7 @@ interface View {
   isLoading: boolean; titleText: string; valueText: string; prefixText: string; suffixText: string;
   iconName: string; trendDir: string; trendVal: string; autoColor: boolean; sizeName: string;
   prec: number; sep: string; compareVal: string; compareLbl: string; descText: string;
+  cur: string; loc: string;
 }
 
 function render(v: View): void {
@@ -147,7 +166,7 @@ function render(v: View): void {
   const valEl = document.createElement('span');
   valEl.className = 'pdx-statistic-value';
   valEl.setAttribute('data-part', 'value');
-  valEl.textContent = formatValue(v.valueText, v.prec, v.sep);
+  valEl.textContent = formatValue(v.valueText, v.prec, v.sep, v.cur, v.loc);
   valueWrap.appendChild(valEl);
 
   if (v.suffixText) {
@@ -203,7 +222,7 @@ function render(v: View): void {
     const cmpEl = document.createElement('div');
     cmpEl.className = 'pdx-statistic-compare';
     cmpEl.setAttribute('data-part', 'compare');
-    cmpEl.textContent = (v.compareLbl ? v.compareLbl + ' ' : '') + formatValue(v.compareVal, v.prec, v.sep);
+    cmpEl.textContent = (v.compareLbl ? v.compareLbl + ' ' : '') + formatValue(v.compareVal, v.prec, v.sep, v.cur, v.loc);
     el.appendChild(cmpEl);
   }
 }
@@ -220,6 +239,8 @@ $effect(() => {
     trendDir: trend as string, trendVal: trendValue as string, autoColor: trendColor as boolean,
     sizeName: size as string, prec: precision as number, sep: groupSeparator as string,
     compareVal: compareValue as string, compareLbl: compareLabel as string, descText: description as string,
+    // Resolved here, where the effect subscribes: an app's `setLocale` draws the value again.
+    cur: currency as string, loc: resolveLocale(el, locale as string),
   };
   requestAnimationFrame(() => { if (alive) render(v); });
 });

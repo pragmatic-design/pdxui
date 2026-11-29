@@ -15,7 +15,7 @@
   { field: 'name', header: 'Name', width: 180, frozen: 'left' },
   { field: 'email', header: 'Email', width: 220 },
   { field: 'role', header: 'Role', width: 150 },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 130 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130 },
   { field: 'actions', header: '', width: 80, frozen: 'right', command: true },
 ];</code></pre>
     </details>
@@ -31,7 +31,7 @@ const frozenColumns = [
   { field: 'id', header: 'ID', width: 60, type: 'number', frozen: 'left' },
   { field: 'name', header: 'Name', width: 180, frozen: 'left' },
   { field: 'category', header: 'Category', width: 150 },
-  { field: 'price', header: 'Price', type: 'currency', width: 130 },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 130 },
   { field: 'stock', header: 'Stock', type: 'number', width: 120 },
   { field: 'inStock', header: 'Available', type: 'boolean', width: 100 },
 ];

@@ -29,7 +29,7 @@ const fields = [
   { field: 'name', label: 'Name', type: 'text' },
   { field: 'category', label: 'Category', type: 'enum',
     options: [{ label: 'Electronics', value: 'Electronics' }, ...] },
-  { field: 'price', label: 'Price', type: 'currency' },
+  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
   { field: 'stock', label: 'Stock', type: 'number' },
 ];
 ```
@@ -48,7 +48,7 @@ const fields = [
 const fields = [
   { field: 'name', label: 'Name', type: 'text' },
   { field: 'category', label: 'Category', type: 'enum', options: [...] },
-  { field: 'price', label: 'Price', type: 'currency' },
+  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
 ];
 const columns = toColumnDefs(fields);
 ```

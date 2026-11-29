@@ -32,7 +32,7 @@
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">pdx-masked-input</h3>
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
-        <div class="opt-row"><code>mask</code><span>string</span><span>Pattern or preset: phone, card, date, time, ssn, zip, custom</span></div>
+        <div class="opt-row"><code>mask</code><span>string</span><span>Pattern or preset: phone, card, date, date-us, time, ssn, zip, iban, it-cf, it-vat, eu-vat, custom</span></div>
         <div class="opt-row"><code>placeholderChar</code><span>string</span><span>Char for unfilled positions (default "_")</span></div>
       </div>
 
@@ -40,9 +40,10 @@
       <div class="options-table">
         <div class="opt-header"><span>Name</span><span>Pattern</span></div>
         <div class="opt-row"><code>phone</code><span>(###) ###-####</span></div>
-        <div class="opt-row"><code>phone-intl</code><span>+## (###) ###-####</span></div>
+        <div class="opt-row"><code>phone-intl</code><span>+# to +### (###) ###-####, the country code read from its prefix</span></div>
         <div class="opt-row"><code>card</code><span>#### #### #### ####</span></div>
-        <div class="opt-row"><code>date</code><span>##/##/####</span></div>
+        <div class="opt-row"><code>date</code><span>In the locale's order; value ISO</span></div>
+        <div class="opt-row"><code>date-us</code><span>##/##/####, month first</span></div>
         <div class="opt-row"><code>time</code><span>##:##</span></div>
         <div class="opt-row"><code>ssn</code><span>###-##-####</span></div>
       </div>

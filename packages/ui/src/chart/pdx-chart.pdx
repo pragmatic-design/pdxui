@@ -24,7 +24,7 @@ import { chartNumbers } from './core/numbers';
 // `format` is a prop of the chart, the gauge's value format: the string formatter is imported by
 // another name.
 import { uiString, format as formatString } from '../shared/i18n';
-import { resolveLocale } from '../shared/locale';
+import { resolveLocale, appLocale } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/chart';
@@ -334,6 +334,8 @@ $effect(() => {
   void yFormat;
   void yRightFormat;
   void locale;
+  // The app's locale (#1524): an app's `setLocale` draws the chart's numbers again.
+  void appLocale();
   void currency;
   void seriesConfig;
   void zoom;
