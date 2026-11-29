@@ -77,7 +77,7 @@
           <code>--pdx-color-primary</code><span>Interactive</span><span>Brand, per theme</span>
         </div>
         <div class="opt-row">
-          <code>--pdx-color-secondary</code><span>Interactive</span><span>hue 30, inverse brand</span>
+          <code>--pdx-color-secondary</code><span>Interactive</span><span>tonal, derived from primary</span>
         </div>
         <div class="opt-row">
           <code>--pdx-color-accent</code><span>Interactive</span><span>Highlight, per theme (base: hue 170)</span>
@@ -123,7 +123,7 @@
           <code>.pdx-ink-primary</code><span>Brand text</span><span>--pdx-color-primary</span>
         </div>
         <div class="opt-row">
-          <code>.pdx-ink-secondary</code><span>Inverse brand</span><span>--pdx-color-secondary</span>
+          <code>.pdx-ink-secondary</code><span>Tonal ink</span><span>--pdx-color-secondary-text</span>
         </div>
         <div class="opt-row">
           <code>.pdx-ink-accent</code><span>Accent text</span><span>--pdx-color-accent</span>

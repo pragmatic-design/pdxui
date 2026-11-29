@@ -25,8 +25,9 @@ pdx-split-button { display: inline-block; }
     padding-right: 0.4rem;
     min-width: auto;
     /* A separator derived from the current text colour: it adapts to dark fills
-       (white label) and light ones (warning, dark label) — no hardcoded white. */
-    border-left: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+       (white label) and light ones (warning, dark label) — no hardcoded white. The button group's
+       divider (#1500): at 25% it stood 1.46:1 from the fill, under the 1.5 it is held to. */
+    border-left: 1px solid var(--pdx-control-divider, color-mix(in oklch, currentColor 40%, transparent));
 }
 .pdx-split-arrow svg { display: block; }
 
@@ -45,8 +46,8 @@ pdx-split-button { display: inline-block; }
 /* Arrow icon for outline/ghost variants: darker separator */
 /* The variant on the wrapper: it matches the specificity of the arrow rule above
    and wins on source order in the file (no !important). */
+/* Not secondary: it is a filled tonal button now (#1504), and the border colour vanished on its fill. */
 .pdx-outline :is(button, a, [role="button"]).pdx-split-arrow,
-.pdx-ghost :is(button, a, [role="button"]).pdx-split-arrow,
-.pdx-secondary :is(button, a, [role="button"]).pdx-split-arrow {
+.pdx-ghost :is(button, a, [role="button"]).pdx-split-arrow {
     border-left-color: var(--pdx-color-border);
 }

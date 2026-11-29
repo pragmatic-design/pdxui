@@ -3674,6 +3674,10 @@
           "title": "Toggle group — disabled"
         },
         {
+          "id": "toggle-group-sizes",
+          "title": "Toggle group — xs, sm, default, lg and xl, each beside the button of its size"
+        },
+        {
           "id": "toggle-group-orientation-horizontal",
           "title": "pdx-toggle-group — orientation=\"horizontal\""
         },

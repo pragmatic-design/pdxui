@@ -17,6 +17,10 @@
     --pdx-color-primary:       oklch(0.35 0.02 260);
     --pdx-color-primary-hover: oklch(0.28 0.03 260);
     --pdx-color-primary-text:  oklch(0.98 0.002 260);
+    /* The tonal secondary of tokens.css, except in dark: there its container (L 0.32) is this charcoal
+       primary again. A lighter grey keeps the two buttons apart and its light label at 4.5:1 (#1504). */
+    --pdx-color-secondary:       light-dark(oklch(0.92 0.02 260), oklch(0.51 0.01 260));
+    --pdx-color-secondary-hover: light-dark(oklch(0.88 0.02 260), oklch(0.46 0.015 260));
     --pdx-color-accent:        oklch(0.55 0.10 170);
     --pdx-color-accent-text:   white;
     --pdx-color-focus:         oklch(0.40 0.04 260);

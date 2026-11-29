@@ -17,6 +17,19 @@ import type { ComponentManifest } from './_types';
 const ITEMS = ['a', 'b', 'c'].map((v) =>
     `<pdx-toggle data-test="t-${v}" value="${v}">${v.toUpperCase()}</pdx-toggle>`).join('');
 
+// One group per size, each beside the pdx-button of its size (#1515): a toggle group and a button group
+// of a size line up.
+const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const;
+const SIZED = SIZES.map((s) => {
+    const size = s === 'md' ? '' : ` size="${s}"`;
+    return `<div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px">`
+        + `<pdx-toggle-group data-test="g-${s}" type="single" label="Size ${s}" value="a"${size}>`
+        + `<pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group>`
+        + `<pdx-button data-test="b-${s}" variant="outline"${size}>Button</pdx-button></div>`;
+}).join('');
+const sizedToggle = (s: string) => `section:not([hidden]) [data-test="g-${s}"] pdx-toggle:first-child [data-part="root"]`;
+const sizedButton = (s: string) => `section:not([hidden]) [data-test="b-${s}"] [data-part="root"]`;
+
 const FIRST = 'section:not([hidden]) [data-test="t-a"] [data-part="root"]';
 const SECOND = 'section:not([hidden]) [data-test="t-b"] [data-part="root"]';
 const LAST = 'section:not([hidden]) [data-test="t-c"] [data-part="root"]';
@@ -26,7 +39,7 @@ export const toggleGroup: ComponentManifest = {
     tag: 'pdx-toggle-group',
     tier: '1B',
     status: 'wip',
-    imports: ['@pdxui/ui/toggle'],
+    imports: ['@pdxui/ui/toggle', '@pdxui/ui/button'],
 
     // ── Scenarios ──
     scenarios: [
@@ -49,6 +62,11 @@ export const toggleGroup: ComponentManifest = {
             id: 'toggle-group-disabled',
             title: 'Toggle group — disabled',
             html: `<pdx-toggle-group data-test="group" type="single" label="Alignment" value="a" disabled>${ITEMS}</pdx-toggle-group>`,
+        },
+        {
+            id: 'toggle-group-sizes',
+            title: 'Toggle group — xs, sm, default, lg and xl, each beside the button of its size',
+            html: SIZED,
         },
     ],
 
@@ -89,6 +107,23 @@ export const toggleGroup: ComponentManifest = {
                             { description: 'same left', left: 'first.left', op: '==', right: 'second.left', tolerance: 1 },
                             { description: 'stacked', left: 'second.top', op: '>', right: 'first.top' },
                             { description: 'no gap: the second starts where the first ends, borders collapsed', left: 'second.top', op: '<=', right: 'first.bottom' },
+                        ],
+                    },
+                ],
+            },
+            'toggle-group-sizes': {
+                composition: [
+                    {
+                        description: 'a size reaches the toggles: heights rise xs < sm < md < lg < xl, each the button\'s of its size',
+                        parent: 'section:not([hidden])',
+                        children: Object.fromEntries(SIZES.flatMap((s) => [[`t${s}`, sizedToggle(s)], [`b${s}`, sizedButton(s)]])),
+                        relations: [
+                            ...SIZES.slice(1).map((s, i) => ({
+                                description: `${SIZES[i]} < ${s}`, left: `t${SIZES[i]}.height`, op: '<' as const, right: `t${s}.height`,
+                            })),
+                            ...SIZES.map((s) => ({
+                                description: `${s}: the toggle is the button's height`, left: `t${s}.height`, op: '==' as const, right: `b${s}.height`, tolerance: 1,
+                            })),
                         ],
                     },
                 ],

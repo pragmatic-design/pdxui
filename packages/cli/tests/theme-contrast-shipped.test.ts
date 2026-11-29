@@ -53,15 +53,12 @@ function declarations(file: string): Map<string, string> {
     return out;
 }
 
-/** Follow `var(--x)` / `var(--x, fallback)` to a literal, then read it as a colour. */
+/**
+ * Follow `var(--x)` to a literal and read it as a colour, relative colours included: the secondary
+ * is derived from the primary (`oklch(from var(--pdx-color-primary) …)`, #1504), as the -ink tokens are.
+ */
 function resolve(tokens: Map<string, string>, name: string, scheme: 'light' | 'dark') {
-    let value = tokens.get(name);
-    for (let hop = 0; hop < 8 && value; hop++) {
-        const ref = value.match(/^var\(\s*(--[a-z0-9-]+)\s*(?:,\s*([^)]+))?\)$/);
-        if (!ref) break;
-        value = tokens.get(ref[1]) ?? ref[2]?.trim();
-    }
-    return value ? parseColorToken(value, scheme) : null;
+    return resolveColorToken(tokens, name, scheme);
 }
 
 const themeFiles = readdirSync(THEMES).filter(f => f.endsWith('.css'));
@@ -183,6 +180,43 @@ describe('every shipped theme keeps its coloured and muted text legible on its o
 
                 expect(unreadable, `${theme}/${scheme}: these tokens could not be resolved, so they were not checked`).toEqual([]);
                 expect(failures, `${theme}/${scheme}: text below WCAG AA (${AA}:1)`).toEqual([]);
+            });
+        }
+    }
+});
+
+/**
+ * Secondary is not danger (#1504). It was `oklch(0.55 0.18 30)` in tokens.css and no theme set its own,
+ * so in all 13 themes a secondary button was the orange-red of danger (`oklch(0.55 0.20 25)`), ΔE ≈ 0.02:
+ * an "Export" or "Save draft" read as a destructive action. Secondary is now the tonal version of the
+ * theme's primary, as Material 3's tonal button is. The distance is measured in OKLab.
+ */
+const MIN_DELTA_E = 0.15;
+
+function okLab(c: { l: number; c: number; h: number }): [number, number, number] {
+    const r = (c.h * Math.PI) / 180;
+    return [c.l, c.c * Math.cos(r), c.c * Math.sin(r)];
+}
+
+// And not the primary either: a tonal secondary derived from the primary must still read as another
+// button beside it. A near-black primary (neutral's charcoal) and a dark tonal container are the case.
+describe('every shipped theme keeps its secondary apart from its danger and its primary', () => {
+    for (const file of themeFiles) {
+        const theme = file.replace('.css', '');
+        const tokens = new Map([...base, ...declarations(join(THEMES, file))]);
+        for (const scheme of ['light', 'dark'] as const) {
+            it(`${theme} · ${scheme}`, () => {
+                const secondary = resolve(tokens, '--pdx-color-secondary', scheme);
+                expect(secondary, `${theme}/${scheme}: secondary could not be resolved`).toBeTruthy();
+                const far: string[] = [];
+                for (const other of ['danger', 'primary']) {
+                    const color = resolve(tokens, `--pdx-color-${other}`, scheme);
+                    expect(color, `${theme}/${scheme}: ${other} could not be resolved`).toBeTruthy();
+                    const [a, b] = [okLab(secondary!), okLab(color!)];
+                    const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+                    if (distance < MIN_DELTA_E) far.push(`${distance.toFixed(3)} from ${other}`);
+                }
+                expect(far, `${theme}/${scheme}: secondary too close in OKLab (< ${MIN_DELTA_E})`).toEqual([]);
             });
         }
     }

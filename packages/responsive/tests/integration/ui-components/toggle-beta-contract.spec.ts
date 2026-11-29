@@ -61,21 +61,30 @@ test('the design CSS draws each variant pressed from the host\'s axis and the bu
         <pdx-toggle data-k="s0" variant="solid">S</pdx-toggle><pdx-toggle data-k="s1" variant="solid" pressed>S</pdx-toggle>
         <span data-k="primary" style="color: var(--pdx-color-primary)"></span>
         <span data-k="ink" style="color: var(--pdx-color-primary-ink)"></span>
-        <span data-k="border" style="color: var(--pdx-color-border)"></span>`);
+        <span data-k="border" style="color: var(--pdx-color-border)"></span>
+        <span data-k="tonal" style="color: var(--pdx-color-secondary)"></span>
+        <span data-k="tonal-ink" style="color: var(--pdx-color-secondary-text)"></span>`);
     const s = await page.evaluate(() => {
         const btn = (k: string) => getComputedStyle(document.querySelector(`#f [data-k="${k}"] [data-part="root"]`)!);
         const tok = (k: string) => getComputedStyle(document.querySelector(`#f [data-k="${k}"]`)!).color;
         return {
-            o0Border: btn('o0').borderTopColor, o1Border: btn('o1').borderTopColor,
-            g0Color: btn('g0').color, g1Color: btn('g1').color,
+            o0Border: btn('o0').borderTopColor, o1Border: btn('o1').borderTopColor, o1Bg: btn('o1').backgroundColor,
+            g0Color: btn('g0').color, g1Color: btn('g1').color, g0Bg: btn('g0').backgroundColor, g1Bg: btn('g1').backgroundColor,
+            g1Border: btn('g1').borderTopColor,
             s0Bg: btn('s0').backgroundColor, s1Bg: btn('s1').backgroundColor,
-            primary: tok('primary'), ink: tok('ink'), border: tok('border'),
+            primary: tok('primary'), ink: tok('ink'), border: tok('border'), tonal: tok('tonal'), tonalInk: tok('tonal-ink'),
         };
     });
+    // Pressed outline and ghost are a tonal fill and a border in the primary's ink (#1515): the fill was
+    // the hover's inset, 1.06:1 against the page, and the border alone carried the state.
     expect(s.o0Border).toBe(s.border);
-    expect(s.o1Border).toBe(s.primary);
-    expect(s.g1Color).toBe(s.ink);
-    expect(s.g0Color).not.toBe(s.ink);
+    expect(s.o1Border).toBe(s.ink);
+    expect(s.o1Bg).toBe(s.tonal);
+    expect(s.g1Bg).toBe(s.tonal);
+    expect(s.g0Bg).not.toBe(s.tonal);
+    expect(s.g1Border).toBe(s.ink);
+    expect(s.g1Color).toBe(s.tonalInk);
+    expect(s.g0Color).not.toBe(s.tonalInk);
     expect(s.s1Bg).toBe(s.primary);
     expect(s.s0Bg).not.toBe(s.primary);
 });

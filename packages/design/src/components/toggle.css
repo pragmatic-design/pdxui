@@ -11,8 +11,11 @@
     justify-content: center;
     gap: var(--pdx-space-xs);
     padding: 0.375rem 0.75rem;
-    /* The shared control measures (#514): a button's, read through the global, as a theme sets them. */
-    min-height: var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem));
+    /* The shared control measures (#514): a button's, read through the global, as a theme sets them.
+       A height, as the button's, and under the density factor, as the button's (#1515): a minimum alone
+       let the content decide, 40px in a theme whose buttons are 32 or 44. */
+    height: calc(var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) * var(--pdx-density-factor, 1));
+    min-height: calc(var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) * var(--pdx-density-factor, 1));
     border-radius: var(--pdx-control-radius, var(--pdx-button-radius, var(--pdx-radius-md)));
     font-family: inherit;
     font-size: var(--pdx-text-sm);
@@ -37,10 +40,13 @@
         background: var(--pdx-color-inset);
         color: var(--pdx-color-text);
     }
+    /* Pressed is a fill and a border, not the border alone (#1515): the fill was the hover's inset,
+       1.06:1 against the page. The border in the primary's ink stands 3:1 from the page in every theme
+       (the primary itself did not, gold's at 1.9:1); the fill is the tonal secondary. */
     :where(pdx-toggle[variant="outline"]) > [data-part="root"]:is([aria-pressed="true"], [aria-checked="true"]), .pdx-toggle-btn.pdx-outline:is([aria-pressed="true"], [aria-checked="true"]) {
-        background: var(--pdx-color-inset);
-        border-color: var(--pdx-color-primary);
-        color: var(--pdx-color-primary-ink);
+        background: var(--pdx-toggle-pressed-bg, var(--pdx-color-secondary));
+        border-color: var(--pdx-color-primary-ink);
+        color: var(--pdx-toggle-pressed-text, var(--pdx-color-secondary-text));
     }
 
 /* Ghost variant */
@@ -52,9 +58,12 @@
         background: var(--pdx-color-inset);
         color: var(--pdx-color-text);
     }
+    /* The same pressed look as outline's: a ghost toggle rests with no border, so the pressed one
+       gains it (the base's transparent border, so nothing moves). */
     :where(pdx-toggle[variant="ghost"]) > [data-part="root"]:is([aria-pressed="true"], [aria-checked="true"]), .pdx-toggle-btn.pdx-ghost:is([aria-pressed="true"], [aria-checked="true"]) {
-        background: var(--pdx-color-inset);
-        color: var(--pdx-color-primary-ink);
+        background: var(--pdx-toggle-pressed-bg, var(--pdx-color-secondary));
+        border-color: var(--pdx-color-primary-ink);
+        color: var(--pdx-toggle-pressed-text, var(--pdx-color-secondary-text));
     }
 
 /* Solid variant */
@@ -70,6 +79,33 @@
         background: var(--pdx-color-primary);
         color: var(--pdx-color-primary-text);
     }
+
+/* Sizes, keyed on the button's `size`, which pdx-toggle and a toggle group write (#1515): the heights,
+   padding and type of pdx-button's sizes, so a toggle group and a button group of a size line up. */
+.pdx-toggle-btn[size="xs"] {
+    padding: 0 var(--pdx-space-xs);
+    font-size: var(--pdx-text-xs);
+    height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) - 0.75rem) * var(--pdx-density-factor, 1));
+    min-height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) - 0.75rem) * var(--pdx-density-factor, 1));
+}
+.pdx-toggle-btn[size="sm"] {
+    padding: 0 var(--pdx-space-sm);
+    font-size: var(--pdx-text-sm);
+    height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) - 0.375rem) * var(--pdx-density-factor, 1));
+    min-height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) - 0.375rem) * var(--pdx-density-factor, 1));
+}
+.pdx-toggle-btn[size="lg"] {
+    padding: 0 var(--pdx-space-lg);
+    font-size: var(--pdx-text-base);
+    height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) + 0.5rem) * var(--pdx-density-factor, 1));
+    min-height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) + 0.5rem) * var(--pdx-density-factor, 1));
+}
+.pdx-toggle-btn[size="xl"] {
+    padding: 0 var(--pdx-space-xl);
+    font-size: var(--pdx-text-lg);
+    height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) + 1rem) * var(--pdx-density-factor, 1));
+    min-height: calc((var(--pdx-control-min-height, var(--pdx-button-min-height, 2.25rem)) + 1rem) * var(--pdx-density-factor, 1));
+}
 
 /* Disabled */
 .pdx-toggle-btn:disabled {

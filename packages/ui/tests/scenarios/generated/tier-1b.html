@@ -428,6 +428,11 @@
         <pdx-toggle-group data-test="group" type="single" label="Alignment" value="a" disabled><pdx-toggle data-test="t-a" value="a">A</pdx-toggle><pdx-toggle data-test="t-b" value="b">B</pdx-toggle><pdx-toggle data-test="t-c" value="c">C</pdx-toggle></pdx-toggle-group>
     </section>
 
+    <section data-scenario="toggle-group-sizes">
+        <h3>Toggle group — xs, sm, default, lg and xl, each beside the button of its size</h3>
+        <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-xs" type="single" label="Size xs" value="a" size="xs"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-xs" variant="outline" size="xs">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-sm" type="single" label="Size sm" value="a" size="sm"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-sm" variant="outline" size="sm">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-md" type="single" label="Size md" value="a"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-md" variant="outline">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-lg" type="single" label="Size lg" value="a" size="lg"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-lg" variant="outline" size="lg">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-xl" type="single" label="Size xl" value="a" size="xl"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-xl" variant="outline" size="xl">Button</pdx-button></div>
+    </section>
+
     <section data-scenario="toggle-group-orientation-horizontal">
         <h3>pdx-toggle-group — orientation="horizontal"</h3>
         <pdx-toggle-group data-test="variant" orientation="horizontal"></pdx-toggle-group>

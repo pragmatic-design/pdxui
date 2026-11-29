@@ -557,7 +557,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // blocking 99.4 → 99.5 (the owner's OK, on the tour batches; CI's figure): the generic busy veil skips
 // an element marked `data-pdx-busy="own"` (#1498) and pdx-block-ui's message sits on a surface of its
 // own (#1530), a few rules in the design CSS that loads before the first paint.
-const BUDGET_KB = { entry: 37.3, js: 483.4, css: 67, blocking: 99.5 };
+// css 67 → 67.1 and blocking 99.5 → 99.6 (the owner's OK, on the tour batches; CI's figures): the
+// tonal secondary derived from the primary (#1504), the toggle's sizes and pressed fill (#1515) and
+// the dividers of filled button groups (#1500).
+const BUDGET_KB = { entry: 37.3, js: 483.4, css: 67.1, blocking: 99.6 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
