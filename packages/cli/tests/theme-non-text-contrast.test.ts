@@ -75,3 +75,27 @@ describe('every shipped theme draws its control boundaries at 3:1 on every groun
         }
     }
 });
+
+/**
+ * A skeleton shows where content will appear (#1501): visible, never as heavy as the content. It was
+ * the inset colour, 1.06:1 against the page in neutral. Held between 1.25:1 and 1.6:1 on the page and
+ * on a card; a range, not a floor, because a skeleton at 3:1 reads as content.
+ */
+describe('every shipped theme draws its skeleton between 1.25:1 and 1.6:1', () => {
+    for (const file of themeFiles) {
+        const theme = file.replace('.css', '');
+        const tokens = new Map([...base, ...declarations(join(THEMES, file))]);
+        for (const scheme of ['light', 'dark'] as const) {
+            it(`${theme} · ${scheme}`, () => {
+                const fill = resolveColorToken(tokens, '--pdx-skeleton-bg', scheme);
+                expect(fill, `${theme}/${scheme}: --pdx-skeleton-bg could not be resolved`).toBeTruthy();
+                const { bg, surface } = grounds(tokens, scheme);
+                const off = Object.entries({ bg, surface })
+                    .map(([where, ground]) => [where, wcagContrast(compositeOver(fill!, ground), ground)] as const)
+                    .filter(([, ratio]) => ratio < 1.25 || ratio > 1.6)
+                    .map(([where, ratio]) => `on ${where}: ${ratio.toFixed(2)}`);
+                expect(off, `${theme}/${scheme}: skeleton outside 1.25–1.6:1`).toEqual([]);
+            });
+        }
+    }
+});
