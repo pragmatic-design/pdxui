@@ -8,7 +8,9 @@ pdx-block-ui { display: block; position: relative; }
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--pdx-color-bg);
+    /* The veil is the background's alpha, not the element's opacity: at 0.7 opacity the spinner and
+       the message faded with the veil, over the content showing through (#1530). */
+    background: color-mix(in oklch, var(--pdx-color-bg) 75%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s;
@@ -17,7 +19,7 @@ pdx-block-ui { display: block; position: relative; }
 }
 /* Drawn: the component's state `shown` (#291), or the class native markup (pdx-list's overlay) sets. */
 :is(.pdx-block-ui-visible, :where(pdx-block-ui:state(shown)) > .pdx-block-ui-overlay) {
-    opacity: 0.7;
+    opacity: 1;
     pointer-events: auto;
 }
 /* `fullscreen`: the viewport, not the element. Fixed, so an ancestor with a
@@ -45,7 +47,13 @@ pdx-block-ui { display: block; position: relative; }
     justify-content: center;
     gap: var(--pdx-space-sm);
 }
+/* The message is what says why the user cannot act: on the surface, in the text colour, legible
+   over whatever the veil lets through (#1530). */
 .pdx-block-ui-message {
     font-size: var(--pdx-text-sm);
-    color: var(--pdx-color-muted);
+    color: var(--pdx-color-text);
+    background: var(--pdx-color-surface);
+    padding: var(--pdx-space-2xs) var(--pdx-space-sm);
+    border-radius: var(--pdx-radius-md);
+    box-shadow: var(--pdx-shadow-sm);
 }

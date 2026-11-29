@@ -139,7 +139,9 @@ test('pdx-block-ui: blocked and shown are states; aria-busy and the status only 
 
     await listen(page, '#f pdx-block-ui', 'pdx-block');
     await host.evaluate((h) => { (h as unknown as { blocked: boolean }).blocked = true; });
-    await expect.poll(read).toEqual({ cls: 'author-x', busy: 'true', blocked: true, shown: true, opacity: '0.7' });
+    // Drawn at full opacity: the veil's translucency is its colour's, not the layer's, so the message
+    // card on it is opaque (#1530).
+    await expect.poll(read).toEqual({ cls: 'author-x', busy: 'true', blocked: true, shown: true, opacity: '1' });
     await expect.poll(statuses, { message: 'drawn, one status with its message' }).toEqual(['Saving']);
     expect(await logged(page)).toEqual({ own: 1, parent: 0 });
 

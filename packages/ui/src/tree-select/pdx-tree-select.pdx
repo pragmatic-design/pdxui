@@ -535,6 +535,8 @@ onNextFrame(() => {
   }
 
   treeContainerEl = document.createElement('div');
+  // Busy while a branch loads, which its row shows: no veil over the whole list (#1498).
+  treeContainerEl.dataset.pdxBusy = 'own';
   treeContainerEl.className = 'pdx-tree-select-tree';
   treeContainerEl.id = treeId;
   treeContainerEl.setAttribute('role', 'tree');

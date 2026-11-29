@@ -554,7 +554,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // html`` engine), host, slots, channel, form-element, attach, gestures, two-way-value. Seven now load
 // with the lazy chunks that still use them (pdx-dropdown-menu's, pdx-bulk-actions', form-element's),
 // two are in no chunk. Measured locally against 43.8 / 486.0 / 102.5 on main.
-const BUDGET_KB = { entry: 37.3, js: 483.4, css: 67, blocking: 99.4 };
+// blocking 99.4 → 99.5 (the owner's OK, on the tour batches; CI's figure): the generic busy veil skips
+// an element marked `data-pdx-busy="own"` (#1498) and pdx-block-ui's message sits on a surface of its
+// own (#1530), a few rules in the design CSS that loads before the first paint.
+const BUDGET_KB = { entry: 37.3, js: 483.4, css: 67, blocking: 99.5 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

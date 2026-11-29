@@ -10,6 +10,7 @@
       :disabled="disabled || loading"
       :aria-checked="String(!!checked)"
       :aria-invalid="error ? 'true' : null"
+      data-pdx-busy="own"
       :aria-busy="loading ? 'true' : null"
       :aria-label="ariaLabel || (label ? null : uiString('switch', 'label'))" />
     @if (label || description) {

@@ -3,7 +3,7 @@
        icon-only button would be read "button". `pdx-button`, the root's class for every variant, keeps
        it under the design system's reset of a host's bare element rules; the variant is the host's
        attribute. -->
-  <button data-part="root" class="pdx-button" :type="type" :disabled="isDisabled()" :aria-busy="isBusy() ? 'true' : null" :aria-label="ariaLabel || null" :aria-labelledby="ariaLabelledby || null" @click="onClick($event)"><slot></slot>@if (label) {<span data-part="label">{{ label }}</span>}</button>
+  <button data-part="root" class="pdx-button" data-pdx-busy="own" :type="type" :disabled="isDisabled()" :aria-busy="isBusy() ? 'true' : null" :aria-label="ariaLabel || null" :aria-labelledby="ariaLabelledby || null" @click="onClick($event)"><slot></slot>@if (label) {<span data-part="label">{{ label }}</span>}</button>
 </template>
 
 <script>
