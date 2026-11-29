@@ -571,7 +571,15 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // rest is 20–60 B per component chunk, the import and the new code (names, boolean cells, the
 // arrow); css and blocking are disclosure.css, which the nav menu in the shell imports. Measured
 // locally against 483.5 / 67.2 / 99.7 on main; the entry unchanged.
-const BUDGET_KB = { entry: 37.3, js: 485.1, css: 67.5, blocking: 100.1 };
+// js 485.1 → 487.1 and entry 37.3 → 37.4 (the owner's OK for this batch, above the standing +0.5):
+// pdx-masked-input's date follows the locale and its European presets check what they hold (#1512),
+// +1294 B gzip in its chunk: the IBAN lengths by country, the codice fiscale's odd-position table,
+// the mod-97, check-character and Luhn checks, the locale's date order. Numbers follow the app's
+// locale (#1524): shared/locale's appLocale and cached Intl formatter, +149 B, read by the grid,
+// the chart, the statistic and the file upload, and the entry's +25 B. The filter operators'
+// strings in the app's language (#1519): +145 B in pdx-data-grid. Measured locally against
+// 37.3 / 485.1 on main built the same day; css and blocking unchanged.
+const BUDGET_KB = { entry: 37.4, js: 487.1, css: 67.5, blocking: 100.1 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
