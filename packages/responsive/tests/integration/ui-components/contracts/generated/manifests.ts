@@ -505,6 +505,7 @@ export const scenarioPage: Record<string, string> = {
     "kanban-basic": "tier-3c",
     "kanban-disabled": "tier-3c",
     "kbd-basic": "tier-1a",
+    "kbd-separator": "tier-1a",
     "kbd-sizes": "tier-1a",
     "kbd-size-md": "tier-1a",
     "kbd-size-sm": "tier-1a",

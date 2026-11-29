@@ -1,6 +1,9 @@
 <template>
   <kbd class="pdx-kbd-combo" data-part="root">
     @for (shown as key, i; track i) {
+      @if (i > 0) {
+        <span class="pdx-kbd-sep" aria-hidden="true"></span><span class="pdx-sr-only">+</span>
+      }
       <kbd class="pdx-kbd">{{ key }}</kbd>
     } @empty {
       <kbd class="pdx-kbd"><slot></slot></kbd>
@@ -13,6 +16,7 @@
  * Shows a keyboard shortcut, written as keys joined by +, optionally with modifier symbols.
  *
  * @csspart root - The combination (`<kbd class="pdx-kbd-combo">`) around its keys.
+ * @cssstate symbols - `symbols` is set: modifiers drawn as symbols, with no separator between keys.
  */
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -27,6 +31,9 @@ import { displayKey } from './kbd-symbols';
 @prop keys: string = '';
 /** Show modifier symbols (⌘⌥⌃⇧) instead of text. Default: false. */
 @prop symbols: boolean = false;
+// With symbols the keys are written as Apple writes them, ⌘C with no plus between: kbd.css empties
+// the separator under this state (#1499).
+@state symbols = !!symbols;
 
 // ⚠️ Without `keys`, the children are the shortcut: `<pdx-kbd>Ctrl</pdx-kbd>` is the form anyone
 // writes, and the slot keeps them. `keys` still wins when given — it is explicit, and it splits on

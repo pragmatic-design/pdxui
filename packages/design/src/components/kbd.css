@@ -4,7 +4,7 @@
 
    Usage:
      <kbd class="pdx-kbd">K</kbd>
-     <span class="pdx-kbd-combo"><kbd class="pdx-kbd">Ctrl</kbd><kbd class="pdx-kbd">K</kbd></span>
+     <span class="pdx-kbd-combo"><kbd class="pdx-kbd">Ctrl</kbd><span class="pdx-kbd-sep" aria-hidden="true"></span><span class="pdx-sr-only">+</span><kbd class="pdx-kbd">K</kbd></span>
      <span class="pdx-kbd-seq"><kbd class="pdx-kbd">G</kbd> then <kbd class="pdx-kbd">D</kbd></span>
 */
 
@@ -41,11 +41,17 @@
     gap: 0.15em;
 }
 
-.pdx-kbd-combo > .pdx-kbd + .pdx-kbd::before {
-    content: '+';
-    margin-right: 0.15em;
+/* The separator is its own element between the keys (#1499): a ::before on the second key was inside
+   its box, and Ctrl+C read as the keys "Ctrl" and "+C". It is hidden from assistive technology, which
+   reads the visually hidden "+" beside it. `--pdx-kbd-separator` chooses the glyph; with `symbols`
+   there is none, as Apple writes ⌘C. */
+.pdx-kbd-sep::before {
+    content: var(--pdx-kbd-separator, '+');
     color: var(--pdx-color-muted);
     font-size: 0.8em;
+}
+:where(pdx-kbd):state(symbols) > .pdx-kbd-combo {
+    --pdx-kbd-separator: none;
 }
 
 /* ===== Sequence (G then D) ===== */

@@ -1969,6 +1969,10 @@
           "title": "Kbd — Single & Combo"
         },
         {
+          "id": "kbd-separator",
+          "title": "Kbd — Combination separator"
+        },
+        {
           "id": "kbd-sizes",
           "title": "Kbd — Sizes"
         },

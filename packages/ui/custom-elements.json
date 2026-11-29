@@ -18219,6 +18219,17 @@
               "name": "root",
               "description": "The combination (`<kbd class=\"pdx-kbd-combo\">`) around its keys."
             }
+          ],
+          "cssStates": [
+            {
+              "name": "symbols",
+              "description": "`symbols` is set: modifiers drawn as symbols, with no separator between keys."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-kbd-separator"
+            }
           ]
         }
       ],
