@@ -26,7 +26,8 @@
  * @csspart root - The frame: border, background and the states' colours.
  * @csspart input - The native `<input>` that shows the masked text.
  *
- * @cssstate invalid - `error` is set, or a complete date or time preset value is out of range.
+ * @cssstate invalid - `error` is set, or a complete preset value fails its format's check: a date
+ *   or time out of range, an IBAN, codice fiscale or partita IVA whose check fails.
  * @cssstate disabled - `disabled` is set.
  *
  * @alphaevent pdx-input
@@ -39,7 +40,8 @@
 // pdx-masked-input — Input with pattern mask (phone, credit card, date, custom).
 // Auto-formats as user types, manages cursor position around mask chars.
 import { dispatchCommit } from '../shared/commit-change';
-import { applyMask, outOfRange, patternFor, stripMask } from './masked-input-mask';
+import { applyMask, maskInput, maskValue, outOfRange, patternFor, stripMask } from './masked-input-mask';
+import { resolveLocale } from '../shared/locale';
 
 // Typing writes it (#479), unmasked, and the write dispatches `value-change`, live. The commit, on blur
 // or Enter, is the inner input's native `change`, which bubbles to the host. What the alpha events
@@ -63,10 +65,16 @@ import { applyMask, outOfRange, patternFor, stripMask } from './masked-input-mas
 }
 /**
  * Mask pattern: # = digit, A = letter, * = any. Or a preset: phone, phone-intl (a 1-3 digit
- * country code, read from its prefix), card, date (MM/DD/YYYY), time (HH:MM), ssn, zip,
- * zip-ext. A complete date or time out of range sets aria-invalid.
+ * country code, read from its prefix), phone-e164 (+ and up to 15 digits), card, date (in the
+ * locale's order: DD/MM/YYYY in it-IT, MM/DD/YYYY in en-US; its value is ISO YYYY-MM-DD),
+ * date-us (MM/DD/YYYY whatever the locale), time (HH:MM), ssn, zip, zip-ext, iban, it-cf
+ * (codice fiscale), it-vat (partita IVA), eu-vat. A complete value the format says is wrong — a
+ * date or time out of range, an IBAN, a codice fiscale or a partita IVA whose check fails — sets
+ * aria-invalid.
  */
 @prop mask: string = '';
+/** The locale the `date` preset follows; empty is the app's, then the page's `lang`, then the browser's. */
+@prop locale: string = '';
 @prop placeholder: string = '';
 @prop ariaLabel: string = '';
 @prop disabled: boolean = false;
@@ -78,7 +86,7 @@ import { applyMask, outOfRange, patternFor, stripMask } from './masked-input-mas
 // The host is the one submitter: the unmasked value, under the host's name. A form-associated
 // element is in FormData under its `name` ATTRIBUTE, so a `:name` binding that sets the property
 // must reach the attribute. The inner input carries no name, or it would send the masked text too.
-@host { :name="name || null" }
+@host el { :name="name || null" }
 
 // Imperative API: focus/blur/clear
 @expose focus, blur, clear, selectText, getFormatted, isValid;
@@ -86,19 +94,23 @@ import { applyMask, outOfRange, patternFor, stripMask } from './masked-input-mas
 let inputEl = $signal(null);
 let displayValue = $signal('');
 
+/** The locale the presets follow: the prop, then the app's, the page's `lang`, the browser's (#1512). */
+function loc(): string { return resolveLocale(el, locale as string); }
+
 function onInput(e: Event) {
   const input = e.target as HTMLInputElement;
   // `::value` writes the formatted text back to the field in this same event, a rejected
   // keystroke included (#1303): no frame writes it again after (#1287).
-  displayValue = applyMask(mask as string, input.value);
+  displayValue = applyMask(mask as string, input.value, loc());
 
-  // `value` is the unmasked value, as the model is read (applyMask(value) is the display).
-  value = stripMask(mask as string, displayValue as string);
+  // `value` is the unmasked value, as the model is read (applyMask(value) is the display); a
+  // `date` is ISO once complete, whatever the display's order.
+  value = maskValue(mask as string, stripMask(mask as string, displayValue as string, loc()), loc());
 }
 
-/** False while a complete date or time preset value is out of range. */
+/** False while a complete value is one its format says is wrong: a date out of range, a failed IBAN check. */
 function isValid(): boolean {
-  return !outOfRange(mask as string, stripMask(mask as string, displayValue as string));
+  return !outOfRange(mask as string, stripMask(mask as string, displayValue as string, loc()), loc());
 }
 
 function onFocus() { pdxFocus(); }
@@ -106,14 +118,14 @@ function onBlur() { pdxBlur(); }
 
 function getPlaceholder(): string {
   if (placeholder) return placeholder as string;
-  const pattern = patternFor(mask as string);
+  const pattern = patternFor(mask as string, '', loc());
   if (!pattern) return '';
   const pc = placeholderChar as string || '_';
   return pattern.replace(/#|A|\*/g, pc);
 }
 
 function getInputmode(): string {
-  const pattern = patternFor(mask as string);
+  const pattern = patternFor(mask as string, '', loc());
   if (!pattern) return 'text';
   // Digit slots and literals only: a numeric keyboard. The colon is in the set, or the time
   // preset would open a text keyboard for a field that takes only digits.
@@ -122,7 +134,8 @@ function getInputmode(): string {
 
 $effect(() => {
   const propVal = value as string;
-  if (propVal) displayValue = applyMask(mask as string, propVal);
+  // A `date`'s ISO value is shown in the locale's order; any other value is masked as given.
+  if (propVal) displayValue = applyMask(mask as string, maskInput(mask as string, propVal, loc()), loc());
 });
 
 function focus() { inputEl?.focus(); }

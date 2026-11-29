@@ -72,10 +72,11 @@ describe('pdx-masked-input keyboards', () => {
 describe('pdx-masked-input date and time ranges', () => {
     beforeEach(cleanup);
 
+    // `date-us` keeps the unmasked digits as its value; `date` gives ISO, below (#1512).
     it.each([
-        ['date', '13452024', '13/45/2024'],
-        ['date', '02302024', '02/30/2024'],
-        ['date', '02292023', '02/29/2023'],
+        ['date-us', '13452024', '13/45/2024'],
+        ['date-us', '02302024', '02/30/2024'],
+        ['date-us', '02292023', '02/29/2023'],
         ['time', '2460', '24:60'],
         ['time', '1275', '12:75'],
     ])('%s %s is out of range: aria-invalid and isValid() false, the digits untouched', async (mask, digits, formatted) => {
@@ -89,8 +90,8 @@ describe('pdx-masked-input date and time ranges', () => {
     });
 
     it.each([
-        ['date', '12252024', '12/25/2024'],
-        ['date', '02292024', '02/29/2024'],
+        ['date-us', '12252024', '12/25/2024'],
+        ['date-us', '02292024', '02/29/2024'],
         ['time', '2359', '23:59'],
         ['time', '0000', '00:00'],
     ])('%s %s is valid', async (mask, digits, formatted) => {
@@ -101,6 +102,24 @@ describe('pdx-masked-input date and time ranges', () => {
         expect(changes.at(-1)).toBe(digits);
         expect(el.getFormatted()).toBe(formatted);
         expect(el.isValid()).toBe(true);
+    });
+
+    // happy-dom's locale is en-US: `date` reads month first here, as `date-us` does.
+    it('date: a valid date is its ISO value, the display as typed', async () => {
+        const { el, input, changes } = await mountMask('date');
+        await type(input, '02292024');
+        expect(input.value).toBe('02/29/2024');
+        expect(changes.at(-1)).toBe('2024-02-29');
+        expect(el.isValid()).toBe(true);
+    });
+
+    it('date: an out-of-range date is invalid and no value, as a native date input', async () => {
+        const { el, input } = await mountMask('date');
+        await type(input, '02302024');
+        expect(input.value).toBe('02/30/2024');
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(el.value).toBe('');
+        expect(el.isValid()).toBe(false);
     });
 
     it('an incomplete date is not judged', async () => {

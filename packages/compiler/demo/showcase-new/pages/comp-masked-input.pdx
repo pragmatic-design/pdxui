@@ -21,8 +21,9 @@
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>mask</code><span>string</span><span>Pattern or preset name</span></div>
+        <div class="opt-row"><code>locale</code><span>string</span><span>The locale <code>date</code> follows; empty is the app's, then the page's</span></div>
         <div class="opt-row"><code>placeholderChar</code><span>string</span><span>Char for unfilled positions (default "_")</span></div>
-        <div class="opt-row"><code>value</code><span>string</span><span>Current raw value (unmasked)</span></div>
+        <div class="opt-row"><code>value</code><span>string</span><span>Current raw value (unmasked); ISO for <code>date</code></span></div>
         <div class="opt-row"><code>size</code><span>string</span><span>sm, (default), lg</span></div>
         <div class="opt-row"><code>disabled</code><span>boolean</span><span>Disabled state</span></div>
       </div>
@@ -31,17 +32,23 @@
       <div class="options-table">
         <div class="opt-header"><span>Name</span><span>Pattern</span></div>
         <div class="opt-row"><code>phone</code><span>(###) ###-####</span></div>
-        <div class="opt-row"><code>phone-intl</code><span>+## (###) ###-####</span></div>
+        <div class="opt-row"><code>phone-intl</code><span>+# to +### (###) ###-####, the country code read from its prefix</span></div>
+        <div class="opt-row"><code>phone-e164</code><span>+ and up to 15 digits</span></div>
         <div class="opt-row"><code>card</code><span>#### #### #### ####</span></div>
-        <div class="opt-row"><code>date</code><span>##/##/####</span></div>
+        <div class="opt-row"><code>date</code><span>The locale's order: ##/##/#### (it-IT day first), ##.##.#### (de-DE); value ISO</span></div>
+        <div class="opt-row"><code>date-us</code><span>##/##/####, month first</span></div>
         <div class="opt-row"><code>time</code><span>##:##</span></div>
         <div class="opt-row"><code>ssn</code><span>###-##-####</span></div>
+        <div class="opt-row"><code>iban</code><span>AA## then groups of four, as long as the country's IBAN; mod-97 checked</span></div>
+        <div class="opt-row"><code>it-cf</code><span>16 characters, check character verified</span></div>
+        <div class="opt-row"><code>it-vat</code><span>11 digits, check digit verified</span></div>
+        <div class="opt-row"><code>eu-vat</code><span>AA and up to 12 characters</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3>
       <div class="options-table">
         <div class="opt-header"><span>Selector</span><span>When</span></div>
-        <div class="opt-row"><code>:state(invalid)</code><span><code>error</code> is set, or a complete date or time is out of range</span></div>
+        <div class="opt-row"><code>:state(invalid)</code><span><code>error</code> is set, or a complete value fails its preset's check: a date or time out of range, an IBAN, codice fiscale or partita IVA</span></div>
         <div class="opt-row"><code>:state(disabled)</code><span><code>disabled</code> is set</span></div>
         <div class="opt-row"><code>[data-part="root"] / [data-part="input"]</code><span>The frame, the native input</span></div>
       </div>

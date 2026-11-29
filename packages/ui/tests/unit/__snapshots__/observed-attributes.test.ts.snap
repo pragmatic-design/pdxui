@@ -858,6 +858,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "arialabel",
     "disabled",
     "error",
+    "locale",
     "mask",
     "name",
     "placeholder",

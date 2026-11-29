@@ -4,7 +4,8 @@ Input that enforces a fixed format.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `mask` | `mask` | string | `''` | Mask pattern: # = digit, A = letter, * = any. Or a preset: phone, phone-intl (a 1-3 digit country code, read from its prefix), card, date (MM/DD/YYYY), time (HH:MM), ssn, zip, zip-ext. A complete date or time out of range sets aria-invalid. |
+| `mask` | `mask` | string | `''` | Mask pattern: # = digit, A = letter, * = any. Or a preset: phone, phone-intl (a 1-3 digit country code, read from its prefix), phone-e164 (+ and up to 15 digits), card, date (in the locale's order: DD/MM/YYYY in it-IT, MM/DD/YYYY in en-US; its value is ISO YYYY-MM-DD), date-us (MM/DD/YYYY whatever the locale), time (HH:MM), ssn, zip, zip-ext, iban, it-cf (codice fiscale), it-vat (partita IVA), eu-vat. A complete value the format says is wrong — a date or time out of range, an IBAN, a codice fiscale or a partita IVA whose check fails — sets aria-invalid. |
+| `locale` | `locale` | string | `''` | The locale the `date` preset follows; empty is the app's, then the page's `lang`, then the browser's. |
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
 | `ariaLabel` | `arialabel` | string | `''` | Accessible name when there is no visible label. |
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
@@ -23,11 +24,11 @@ Input that enforces a fixed format.
 | `clear()` | Clears the value. |
 | `selectText()` | Select the whole text, so the next keystroke replaces it. Does not focus first. |
 | `getFormatted()` | The value as shown, with the mask's literals: `(555) 123-4567` for `5551234567`. |
-| `isValid()` | False while a complete date or time preset value is out of range. |
+| `isValid()` | False while a complete value is one its format says is wrong: a date out of range, a failed IBAN check. |
 
 **Events:** `pdx-blur` — The textbox lost focus.; `pdx-focus` — The textbox received focus.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
 
-**States:** `:state(invalid)` — `error` is set, or a complete date or time preset value is out of range.; `:state(disabled)` — `disabled` is set.
+**States:** `:state(invalid)` — `error` is set, or a complete preset value fails its format's check: a date or time out of range, an IBAN, codice fiscale or partita IVA whose check fails.; `:state(disabled)` — `disabled` is set.
 
 **Parts:** `[data-part="root"]` — The frame: border, background and the states' colours.; `[data-part="input"]` — The native `<input>` that shows the masked text.
 
@@ -45,7 +46,13 @@ are checked against the manifest above._
 ```html
 <pdx-masked-input mask="phone"></pdx-masked-input>
 <pdx-masked-input mask="card"></pdx-masked-input>
+<!-- In the page's order (or locale="it-IT"); the value is ISO -->
 <pdx-masked-input mask="date"></pdx-masked-input>
+<pdx-masked-input mask="date-us"></pdx-masked-input>
+<pdx-masked-input mask="iban"></pdx-masked-input>
+<pdx-masked-input mask="it-cf"></pdx-masked-input>
+<pdx-masked-input mask="it-vat"></pdx-masked-input>
+<pdx-masked-input mask="eu-vat"></pdx-masked-input>
 ```
 
 **Custom Pattern** — Use `#` for digit, `A` for letter, `*` for any character.

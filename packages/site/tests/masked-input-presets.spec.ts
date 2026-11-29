@@ -2,8 +2,8 @@
  * pdx-masked-input's presets on the site, measured in Chromium.
  *
  * phone-intl takes a one-digit country code (15551234567 → "+1 (555) 123-4567", not
- * "+15 (551) 234-567"); the time preset opens a numeric keyboard; the date preset marks month 13
- * invalid.
+ * "+15 (551) 234-567"); the time preset opens a numeric keyboard; the date-us preset marks month 13
+ * invalid; date follows the locale, and an IBAN is checked (#1512).
  */
 import { test, expect } from './fixture';
 
@@ -22,7 +22,7 @@ test('the time field opens a numeric keyboard', async ({ page }) => {
 });
 
 test('an impossible date is kept as typed and marked invalid', async ({ page }) => {
-    const field = page.getByRole('textbox', { name: 'Date (MM/DD/YYYY)' });
+    const field = page.getByRole('textbox', { name: 'Date (US, MM/DD/YYYY)' });
     await field.pressSequentially('13452024');
     await expect(field).toHaveValue('13/45/2024');
     await expect(field).toHaveAttribute('aria-invalid', 'true');
@@ -36,4 +36,16 @@ test('an impossible date is kept as typed and marked invalid', async ({ page }) 
     await field.pressSequentially('12252024');
     await expect(field).toHaveValue('12/25/2024');
     await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+});
+
+// #1512: the date in the locale's order, its ISO value shown day first in it-IT, and an IBAN whose
+// check digits fail marked invalid.
+test('a date in it-IT shows its ISO value day first', async ({ page }) => {
+    await expect(page.getByRole('textbox', { name: 'Date (it-IT)' })).toHaveValue('05/11/2026');
+});
+
+test('an IBAN with wrong check digits is grouped and marked invalid', async ({ page }) => {
+    const field = page.getByRole('textbox', { name: 'IBAN (wrong check digits)' });
+    await expect(field).toHaveValue('IT61 X054 2811 1010 0000 0123 456');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
 });

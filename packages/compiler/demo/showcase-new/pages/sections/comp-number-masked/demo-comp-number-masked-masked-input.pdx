@@ -19,7 +19,7 @@
         <pdx-masked-input mask="card"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Date (MM/DD/YYYY)">
+      <pdx-form-field label="Date (page locale)">
         <pdx-masked-input mask="date"></pdx-masked-input>
       </pdx-form-field>
 

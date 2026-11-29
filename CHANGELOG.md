@@ -98,6 +98,15 @@ semver.
 
 ### Changed
 
+- `pdx-masked-input`'s `date` preset follows the locale (#1512): DD/MM/YYYY in it-IT, DD.MM.YYYY in
+  de-DE, MM/DD/YYYY in en-US, from the new `locale` prop, then the app's, the page's `lang`, the
+  browser's. Its value is ISO `YYYY-MM-DD` once the date is complete, and empty while it is incomplete
+  or does not exist, as a native date input's; an ISO value set on it shows in the locale's order.
+  The month-first pattern and its unmasked digits are the new `date-us` preset. New presets: `iban`
+  (grouped by four, mod-97 checked), `phone-e164`, `it-cf` (codice fiscale, its check character),
+  `it-vat` (partita IVA, its check digit) and `eu-vat`; a complete value that fails its check sets
+  `aria-invalid` and `:state(invalid)`.
+
 - Everything that opens in place draws one disclosure arrow, `.pdx-disclosure` in
   `@pdxui/design/components/disclosure` (#1491): `pdx-tree`, `pdx-tree-select`, a `pdx-nav-menu` group
   and heading, a collapsible `pdx-fieldset`, a `pdx-data-grid` group row and detail toggle. Its shape is
