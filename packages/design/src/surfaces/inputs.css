@@ -11,7 +11,7 @@
     line-height: var(--pdx-line-normal);
     color: var(--pdx-color-text);
     background: var(--pdx-color-surface);
-    border: var(--pdx-border-width) solid var(--pdx-input-border-color, var(--pdx-color-border));
+    border: var(--pdx-border-width) solid var(--pdx-input-border-color, var(--pdx-color-border-control));
     border-radius: var(--pdx-radius-md);
     transition: border-color var(--pdx-transition),
                 box-shadow var(--pdx-transition);
@@ -36,7 +36,7 @@
     gap: var(--pdx-space-xs);
     padding: 0 var(--pdx-space-sm);
     background: var(--pdx-color-surface);
-    border: var(--pdx-border-width) solid var(--pdx-input-border-color, var(--pdx-color-border));
+    border: var(--pdx-border-width) solid var(--pdx-input-border-color, var(--pdx-color-border-control));
     border-radius: var(--pdx-radius-md);
     transition: border-color var(--pdx-transition),
                 box-shadow var(--pdx-transition);
@@ -341,7 +341,7 @@ pdx-row > .pdx-input {
     align-items: center;
     padding: 0 var(--pdx-space-sm);
     background: var(--pdx-color-inset);
-    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    border: var(--pdx-border-width) solid var(--pdx-color-border-control);
     color: var(--pdx-color-muted);
     font-size: var(--pdx-text-sm);
     white-space: nowrap;
@@ -521,7 +521,7 @@ pdx-row > .pdx-input {
 .pdx-number-btn-stack {
     display: flex;
     flex-direction: column;
-    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    border: var(--pdx-border-width) solid var(--pdx-color-border-control);
     margin-left: calc(-1 * var(--pdx-border-width));
     align-self: stretch;
 }
@@ -556,7 +556,7 @@ pdx-row > .pdx-input {
     font-size: var(--pdx-text-lg);
     font-weight: var(--pdx-weight-semibold);
     font-family: var(--pdx-font-mono);
-    border: var(--pdx-border-width-focus) solid var(--pdx-color-border);
+    border: var(--pdx-border-width-focus) solid var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-md);
     background: var(--pdx-color-surface);
     color: var(--pdx-color-text);
@@ -613,7 +613,7 @@ pdx-row > .pdx-input {
 /* Wrapper */
 [pdx-input-style="filled"] .pdx-input-wrap {
     border: none;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-strong);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-sm) var(--pdx-radius-sm) 0 0;
     background: var(--pdx-color-inset);
 }
@@ -650,7 +650,7 @@ pdx-row > .pdx-input {
 /* Standalone input (no wrapper) */
 [pdx-input-style="filled"] .pdx-input:not(.pdx-input-wrap > *) {
     border: none;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-strong);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-sm) var(--pdx-radius-sm) 0 0;
     background: var(--pdx-color-inset);
 }
@@ -669,7 +669,7 @@ pdx-row > .pdx-input {
     --pdx-group-r-bl: 0px;
     background: var(--pdx-color-inset);
     border-radius: var(--pdx-radius-sm) var(--pdx-radius-sm) 0 0;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-strong);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
 }
 [pdx-input-style="filled"] :is(.pdx-input-group, pdx-input-group) .pdx-input-wrap,
 [pdx-input-style="filled"] :is(.pdx-input-group, pdx-input-group) > .pdx-input {
@@ -688,7 +688,7 @@ pdx-row > .pdx-input {
     --pdx-group-r-br: 0px;
     --pdx-group-r-bl: 0px;
     background: var(--pdx-color-inset);
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-strong);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-sm) var(--pdx-radius-sm) 0 0;
 }
 [pdx-input-style="filled"] .pdx-number-group > * { border-color: transparent; }
@@ -712,7 +712,7 @@ pdx-row > .pdx-input {
 /* Select standalone */
 [pdx-input-style="filled"] select.pdx-input {
     border: none;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-strong);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-sm) var(--pdx-radius-sm) 0 0;
     background-color: var(--pdx-color-inset);
 }
@@ -725,7 +725,7 @@ pdx-row > .pdx-input {
 /* Wrapper */
 [pdx-input-style="underlined"] .pdx-input-wrap {
     border: none;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: 0;
     background: transparent;
 }
@@ -762,7 +762,7 @@ pdx-row > .pdx-input {
 /* Standalone input (no wrapper) */
 [pdx-input-style="underlined"] .pdx-input:not(.pdx-input-wrap > *) {
     border: none;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: 0;
     background: transparent;
 }
@@ -780,7 +780,7 @@ pdx-row > .pdx-input {
     --pdx-group-r-br: 0px;
     --pdx-group-r-bl: 0px;
     background: transparent;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
 }
 [pdx-input-style="underlined"] :is(.pdx-input-group, pdx-input-group) .pdx-input-wrap,
 [pdx-input-style="underlined"] :is(.pdx-input-group, pdx-input-group) > .pdx-input {
@@ -799,7 +799,7 @@ pdx-row > .pdx-input {
     --pdx-group-r-br: 0px;
     --pdx-group-r-bl: 0px;
     background: transparent;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: 0;
 }
 [pdx-input-style="underlined"] .pdx-number-group > * { border-color: transparent; }
@@ -823,7 +823,7 @@ pdx-row > .pdx-input {
 /* Select standalone */
 [pdx-input-style="underlined"] select.pdx-input {
     border: none;
-    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border);
+    border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
     border-radius: 0;
     background-color: transparent;
 }

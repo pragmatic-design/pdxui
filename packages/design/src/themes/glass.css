@@ -57,7 +57,8 @@
     /* Behavior tokens */
     --pdx-button-radius: var(--pdx-radius-lg);
     --pdx-input-style: outlined;
-    --pdx-input-border-color: light-dark(oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.12));
+    /* A frosted white edge measured 1.04:1; a field's boundary holds 3:1 (#1511). */
+    --pdx-input-border-color: var(--pdx-color-border-control);
     --pdx-input-focus-ring: 0 0 0 2px oklch(from var(--pdx-color-primary) l c h / 0.2), 0 0 12px oklch(from var(--pdx-color-primary) l c h / 0.15);
     --pdx-card-style: bordered;
     --pdx-tab-indicator: underline;

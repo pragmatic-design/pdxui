@@ -52,7 +52,9 @@
     /* Neumorphic behavior tokens */
     --pdx-button-radius: var(--pdx-radius-lg);
     --pdx-input-style: outlined;
-    --pdx-input-border-color: transparent;          /* the inset shadow draws the field */
+    /* The inset shadow draws the field's depth; the border is what identifies it at 3:1 (#1511):
+       the shadow alone measured 1.0:1 at the edge. */
+    --pdx-input-border-color: var(--pdx-color-border-control);
     --pdx-input-focus-ring: inset 2px 2px 5px oklch(0 0 0 / 0.07), inset -2px -2px 4px oklch(1 0 0 / 0.6),
                             0 0 0 3px oklch(from var(--pdx-color-primary) l c h / 0.15);
     --pdx-card-style: flat;

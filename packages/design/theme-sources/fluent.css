@@ -85,7 +85,8 @@
     --pdx-button-min-height: calc(2rem / 0.9);     /* 32px Fluent medium, at fluent's density */
     --pdx-input-style: outlined;
     --pdx-input-focus: bottom;                     /* the brand bottom stroke of a focused field */
-    --pdx-input-border-color: var(--pdx-color-border-strong);
+    /* Fluent 2's NeutralStrokeAccessible: the stroke that identifies a control, at 3:1 (#1511). */
+    --pdx-input-border-color: var(--pdx-color-border-control);
     --pdx-input-min-height: calc(2rem / 0.9);      /* the same, so a row of both aligns */
     --pdx-tab-indicator-size: 3px;     /* strokeWidthThicker */
     --pdx-card-style: bordered;

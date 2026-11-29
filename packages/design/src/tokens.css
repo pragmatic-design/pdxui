@@ -163,6 +163,12 @@
     /* Borders */
     --pdx-color-border:        light-dark(var(--pdx-gray-200), var(--pdx-gray-700));
     --pdx-color-border-strong: light-dark(var(--pdx-gray-300), var(--pdx-gray-600));
+    /* The boundary that identifies a control: a checkbox or radio unchecked, a switch's off track, a
+       text field's frame (#1511). WCAG 1.4.11 asks 3:1 for it, which the decorative border above is
+       not (1.27:1 for a text field in neutral). Derived from the muted text, which holds 4.5:1 on
+       every ground, lightened toward the ground as far as 3:1 allows: Fluent's NeutralStrokeAccessible
+       and Material's outline sit at the same weight. */
+    --pdx-color-border-control: light-dark(oklch(from var(--pdx-color-muted) max(l, 0.6) c h), oklch(from var(--pdx-color-muted) min(l, 0.62) c h));
 
     /* Interactive — light-dark variants for proper dark mode */
     /* Neutral charcoal primary — functional, deliberately unbranded.

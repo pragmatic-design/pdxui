@@ -336,6 +336,12 @@ Borders, dividers, decorative icons and fills only.
 | `--pdx-color-border` | `light-dark(var(--pdx-gray-200), var(--pdx-gray-700))` |
 | `--pdx-color-border-strong` | `light-dark(var(--pdx-gray-300), var(--pdx-gray-600))` |
 
+### The boundary that identifies a control: a checkbox or radio unchecked, a switch's off track, a
+
+| Token | Default |
+|---|---|
+| `--pdx-color-border-control` | `light-dark(oklch(from var(--pdx-color-muted) max(l, 0.6) c h), oklch(from var(--pdx-color-muted) min(l, 0.62) c h))` |
+
 ### Neutral charcoal primary
 
 Functional, deliberately unbranded.

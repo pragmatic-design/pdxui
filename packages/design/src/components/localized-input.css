@@ -104,7 +104,7 @@
     align-items: center;
     gap: var(--pdx-space-2xs);
     padding: 0 var(--pdx-space-sm);
-    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    border: var(--pdx-border-width) solid var(--pdx-color-border-control);
     border-start-start-radius: var(--pdx-radius-md);
     border-end-start-radius: var(--pdx-radius-md);
     border-start-end-radius: 0;
@@ -157,7 +157,7 @@
 [pdx-input-style="filled"] .pdx-localized-culture-button {
     border: none;
     border-top: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid transparent;
-    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border-strong);
+    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border-control);
     border-inline-end: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: 0;
     border-start-start-radius: var(--pdx-radius-sm);
@@ -167,7 +167,7 @@
 [pdx-input-style="underlined"] .pdx-localized-culture-button {
     border: none;
     border-top: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid transparent;
-    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border);
+    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border-control);
     border-radius: 0;
     background: transparent;
 }
@@ -202,7 +202,7 @@
     justify-content: center;
     padding: 0 var(--pdx-space-sm);
     margin-inline-start: calc(-1 * var(--pdx-border-width));
-    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    border: var(--pdx-border-width) solid var(--pdx-color-border-control);
     border-radius: 0;
     border-start-end-radius: var(--pdx-radius-md);
     border-end-end-radius: var(--pdx-radius-md);
@@ -225,7 +225,7 @@
 [pdx-input-style="filled"] .pdx-localized-expand {
     border: none;
     border-top: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid transparent;
-    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border-strong);
+    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border-control);
     border-inline-start: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: 0;
     border-start-end-radius: var(--pdx-radius-sm);
@@ -236,7 +236,7 @@
 [pdx-input-style="underlined"] .pdx-localized-expand {
     border: none;
     border-top: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid transparent;
-    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border);
+    border-bottom: var(--pdx-control-border-width, var(--pdx-input-border-width, var(--pdx-border-width))) solid var(--pdx-color-border-control);
     border-radius: 0;
     background: transparent;
     margin-inline-start: 0;
