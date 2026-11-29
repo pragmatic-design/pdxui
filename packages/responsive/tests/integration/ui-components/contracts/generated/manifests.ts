@@ -627,6 +627,7 @@ export const scenarioPage: Record<string, string> = {
     "relation-picker-basic": "tier-5b",
     "relation-picker-searchable": "tier-5b",
     "relative-time-past": "tier-5b",
+    "rich-text-highlight": "tier-3",
     "rich-text-basic": "tier-3",
     "rich-text-menu": "tier-3",
     "row-cols": "tier-3",

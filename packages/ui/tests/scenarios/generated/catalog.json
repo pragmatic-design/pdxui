@@ -2734,6 +2734,10 @@
       "page": "tier-3",
       "scenarios": [
         {
+          "id": "rich-text-highlight",
+          "title": "Rich text — a highlighted word"
+        },
+        {
           "id": "rich-text-basic",
           "title": "Rich text — toolbar (top) + contenteditable editor"
         },

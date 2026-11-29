@@ -187,8 +187,12 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   text-decoration-thickness: 2px;
 }
 
+/* A highlighter pen: a fixed yellow with a fixed dark text, which reads in both schemes (#1521). The
+   yellow alone took the page's text, light in dark: 1.14:1. The dark text also holds over a colour a
+   pasted highlight brings in its own background. */
 .pdx-rt-content mark {
-  background-color: oklch(0.92 0.12 95); /* yellow highlight */
+  background-color: var(--pdx-rt-mark-bg, oklch(0.92 0.12 95));
+  color: var(--pdx-rt-mark-text, oklch(0.22 0.02 95));
   padding: 0.1em 0;
   border-radius: 2px;
 }

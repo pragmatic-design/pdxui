@@ -53,6 +53,10 @@ semver.
 
 ### Fixes
 
+- A highlighted word in `pdx-rich-text` reads in dark (#1521). `<mark>` had a fixed yellow and no text
+  colour, so in dark it took the page's light text: 1.14:1. It is a highlighter pen now, the yellow
+  with a dark text, which reads in both schemes; `--pdx-rt-mark-bg` and `--pdx-rt-mark-text` change
+  the pair.
 - The selected pill of `pdx-tabs variant="pills"` reads in every theme (#1522). Three themes'
   selected-tab rules gave it a background and left the pill's white label: Neumorphic's pressed inset
   (1.22:1), Corporate's inset grey (1.03:1) and Material's state layer (1.24:1); they now leave the
