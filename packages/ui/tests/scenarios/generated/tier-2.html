@@ -196,6 +196,9 @@
         "select-open": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="sel-open"]');
                 if (host && typeof host.show === 'function') host.show(); },
+        "select-multiple-sizes": async function () { 
+                for (const s of document.querySelectorAll('section:not([hidden]) [data-test^="msel-"]')) s.value = ['it', 'fr'];
+                await new Promise(r => requestAnimationFrame(r)); },
         "toast-stack": async function () { 
     const { toast } = await import('@pdxui/ui/toast');
     toast.clear();
@@ -847,6 +850,15 @@
                     placeholder="Select…"
                     options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"}]'>
                 </pdx-select>
+    </section>
+
+    <section data-scenario="select-multiple-sizes">
+        <h3>Select — multiple, sm, default and lg, two values each</h3>
+        <div style="display: grid; gap: 12px; width: 420px;">
+                <pdx-select data-test="msel-sm" size="sm" multiple label="Countries, small" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
+                <pdx-select data-test="msel-md" multiple label="Countries" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
+                <pdx-select data-test="msel-lg" size="lg" multiple label="Countries, large" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
+            </div>
     </section>
 
     <section data-scenario="select-frame-tokens">

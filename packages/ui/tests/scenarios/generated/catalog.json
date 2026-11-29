@@ -2971,6 +2971,10 @@
           "title": "Select — Disabled"
         },
         {
+          "id": "select-multiple-sizes",
+          "title": "Select — multiple, sm, default and lg, two values each"
+        },
+        {
           "id": "select-frame-tokens",
           "title": "Select — the text input's frame tokens, set on one element"
         },
@@ -3419,6 +3423,10 @@
         {
           "id": "tag-input-disabled",
           "title": "Tag Input — Disabled"
+        },
+        {
+          "id": "tag-input-sizes",
+          "title": "Tag input — sm, default and lg, two tags each"
         },
         {
           "id": "tag-input-size-md",

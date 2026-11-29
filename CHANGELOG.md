@@ -53,6 +53,11 @@ semver.
 
 ### Fixes
 
+- The tags of `pdx-tag-input` and the chosen values of `pdx-select multiple` follow the field's size
+  and read (#1510). Both were drawn with `.pdx-chip-sm`, 10.4px text at every size, half again
+  smaller than the text typed beside them. A tag now takes the field's text size one step down —
+  `--pdx-text-xs` at sm, `--pdx-text-sm` by default, `--pdx-text-base` at lg — and its remove button
+  is a 24px target.
 - `pdx-scheduler`'s all-day label is as tall as its row (#1495). Centred as a grid item, it was its
   own line's height, 13px, "All day" was clipped and the sticky background behind it was a strip; it
   now takes the row's height, with one lane or two, and its text is centred in it.
