@@ -23,7 +23,7 @@
 // Supports: text, number, currency, date, datetime, boolean, select, multiselect,
 // color, rating, textarea. Its DOM is built by the script, a frame after mount, as the TypeScript
 // version built it: the template draws nothing.
-import { glyphElement, GLYPH_CHECK, GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CHECK, GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { untracked, getComponentString, onNextFrame, onDestroy } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
 import { onControlValue } from '../shared/model-event';

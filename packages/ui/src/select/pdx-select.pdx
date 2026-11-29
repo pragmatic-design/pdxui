@@ -194,7 +194,7 @@
 // Single component: `searchable` enables type-to-filter (combobox ARIA),
 // `multiple` enables multi-select with chip tags.
 // Consumes DataSource or plain arrays. Virtual scroll auto-activates for >100 items.
-import { GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { createDataSource, isDataSource, inject, generatedId, usePopover, overlayStack, createVirtualizer, effect, onNextFrame, onDestroy } from '@pdxui/core';
 import type { DataSource, PopoverPlacement } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';

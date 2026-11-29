@@ -37,7 +37,7 @@
 //
 // The whole list is built by the script, in a frame after each change: its parts are on those elements
 // (#1284), and its `row` snippet is called once per row (#1291).
-import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { tryUseForm, useFieldGroupPath, FORM_INTERNALS, getComponentString, required, formField, untracked, onDestroy } from '@pdxui/core';
 import type { Form, FormInternals, Validator } from '@pdxui/core';
 import { onControlValue } from '../shared/model-event';

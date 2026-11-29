@@ -59,7 +59,9 @@
 // With #1507 the select's two close marks (a tag's remove, the clear button) are the close glyph's
 // SVG, not the text "×": 7724 → 7755 B, the module importing `GLYPH_CLOSE` and binding it once per
 // button. Weighed here with every import external, the glyph's own markup is not counted: it is the
-// shared module's, which an app pays once for every component that draws a close.
+// shared module's, which an app pays once for every component that draws a close. 7755 → 7757 B when
+// that module became the generated `shared/glyph-data` (two bytes of its path), one module with no
+// import where `shared/glyphs` imported ten icon chunks into every page that drew one.
 //
 // A ratchet, at what was measured: a codegen change that makes either module heavier fails here, and a
 // change that makes it lighter lowers the ceiling in the same pull request.
@@ -78,7 +80,7 @@ const UI = join(__dirname, '..', '..');
 const CEILINGS = {
     // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
     'src/switch-toggle/pdx-switch.pdx': 1298,
-    'src/select/pdx-select.pdx': 7755,
+    'src/select/pdx-select.pdx': 7757,
 } as const;
 
 /** Build `entry` alone, as the pilot weighed it, and return its minified code. */

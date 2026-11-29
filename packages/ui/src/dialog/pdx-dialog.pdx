@@ -30,7 +30,7 @@
 // pdx-dialog — Modal dialog with backdrop, focus trap, Escape close.
 // Uses overlayStack for z-index management and Escape coordination.
 // Same pattern as pdx-drawer: backdrop + panel in the template, CSS visibility.
-import { GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { focusTrap, generatedId, onNextFrame, overlayStack } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString } from '../shared/i18n';

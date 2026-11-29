@@ -1,6 +1,6 @@
 // A control's icon is an SVG glyph, not a text character (#1507). The close, remove, clear, previous,
 // next, stepper and show-password controls drew × ✕ ‹ › ▲ ▼ ◉ with a fallback font; they draw the
-// glyphs of shared/glyphs.ts now. Measured in Chromium on each component as rendered: its glyph
+// glyphs of shared/glyph-data.ts now. Measured in Chromium on each component as rendered: its glyph
 // controls hold an `svg.pdx-glyph` and no text node, and none of its buttons is a glyph character.
 // packages/ui/tests/unit/no-glyph-text.test.ts holds the same over every source.
 import { test, expect, type Page } from './contracts/fixture';

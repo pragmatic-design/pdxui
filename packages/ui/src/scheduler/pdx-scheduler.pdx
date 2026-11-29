@@ -114,7 +114,7 @@
  * @cssstate selecting - Empty slots or days are selected from the keyboard, to create an event over.
  * @cssstate printing - The page is being printed: every slot, row and column is drawn.
  */
-import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT } from '../shared/glyphs';
+import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT } from '../shared/glyph-data';
 import { addDays, announce, generatedId, getFirstDayOfWeek, onDestroy, onMount, saveBlob, toCsv, toXlsx, today, useDropZone } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { resolveLocale } from '../shared/locale';

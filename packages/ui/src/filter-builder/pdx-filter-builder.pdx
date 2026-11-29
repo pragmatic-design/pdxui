@@ -22,7 +22,7 @@
 // Its bar is built by the script a frame after mount, as the TypeScript version built it. The
 // script's own names are not the parts' names (chipEl): a part's name read in the script makes it a
 // signal of the part's elements at every mount.
-import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { DEV, onDestroy, onNextFrame, toFilterFields } from '@pdxui/core';
 import type { FilterDescriptor, CompositeFilter, FieldDefinition, FilterField } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';

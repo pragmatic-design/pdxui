@@ -19,7 +19,7 @@
  */
 // pdx-banner — Inline alert/banner with variants, closable, action, auto-dismiss.
 // Uses Pragmatic CSS .pdx-banner classes. Icon auto-matched to variant.
-import { GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { getFocusableElements, untracked } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders

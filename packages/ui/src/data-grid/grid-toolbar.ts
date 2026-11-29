@@ -1,7 +1,7 @@
 // Grid toolbar — sort recap chips, filter chips, reload, column chooser, custom slots.
 // Sits above the header. Orchestrates sort/filter display when showToolbar is active.
 
-import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import type { FilterDescriptor, CompositeFilter, SortDescriptor } from '@pdxui/core';
 import { toCsv, toXlsx, saveBlob } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';

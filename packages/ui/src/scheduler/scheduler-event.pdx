@@ -27,7 +27,7 @@
 // «Resize», the single-pointer way to do what a drag does (WCAG 2.2 2.5.7). The owner hears the
 // menu's choice. Its parts are pdx-scheduler's (#1110).
 @internal;
-import { GLYPH_MORE } from '../shared/glyphs';
+import { GLYPH_MORE } from '../shared/glyph-data';
 import { uiString, format } from '../shared/i18n';
 import { canDo, type MoveRules } from './event-state';
 import type { SchedulerEvent } from './grid-model';

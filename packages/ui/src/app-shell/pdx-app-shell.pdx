@@ -86,7 +86,7 @@
  * @cssstate catalog - The catalogue is open.
  * @cssstate drawer - The drawer is open (below 600px).
  */
-import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, GLYPH_CLOSE, GLYPH_MENU } from '../shared/glyphs';
+import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, GLYPH_CLOSE, GLYPH_MENU } from '../shared/glyph-data';
 import { hasPermission, locationPath, navigateTo, device } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { allowedGroups, entries, activeEntry, searchGroups, noteRecent, keptKeys } from './model';

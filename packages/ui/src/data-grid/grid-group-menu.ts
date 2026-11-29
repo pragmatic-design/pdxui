@@ -4,7 +4,7 @@
 // and the `groupBy` prop: a gesture no keyboard and no finger makes, and an author's choice. A column
 // opts in with `groupable`; this is the menu that offers them and the chip that shows the choice.
 
-import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import type { GroupDescriptor } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
 import { openGridMenu } from './grid-menu';

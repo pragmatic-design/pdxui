@@ -100,7 +100,7 @@
 // pdx-color-picker — Color picker with spectrum panel, hue/alpha sliders, hex input, presets.
 // Popup mode (default): swatch triggers floating panel. Inline mode: panel always visible.
 // Internal state in HSV for natural spectrum mapping. Output in hex/rgb/hsl.
-import { GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { effect, generatedId, onDestroy, untracked, usePopover, overlayStack } from '@pdxui/core';
 // `formatText`: the component's `format` prop has the name of i18n's function.
 import { uiString, format as formatText } from '../shared/i18n';

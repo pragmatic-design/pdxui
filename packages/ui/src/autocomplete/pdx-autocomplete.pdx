@@ -110,7 +110,7 @@
  */
 // pdx-autocomplete — Text input with suggestions.
 // Value is FREE TEXT. Supports local array, DataSource, debounce, forceSelection, highlight.
-import { GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { isDataSource, inject, untracked, generatedId, usePopover, overlayStack, effect, onDestroy } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';

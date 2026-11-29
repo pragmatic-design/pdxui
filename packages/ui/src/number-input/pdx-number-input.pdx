@@ -72,7 +72,7 @@
 // pdx-number-input — Figma/Kakeibo-style number input.
 // Cursor-position-aware step, sign toggle, locale formatting.
 // Stepper buttons rendered OUTSIDE the input wrap (input-group style).
-import { GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP } from '../shared/glyphs';
+import { GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP } from '../shared/glyph-data';
 import { onMount } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import { resolveLocale, numberSeparators } from '../shared/locale';

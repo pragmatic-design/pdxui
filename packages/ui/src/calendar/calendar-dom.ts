@@ -1,7 +1,7 @@
 // pdx-calendar's three views — days, months, years — built as the TypeScript version built them.
 // Beside the component, which holds the state and passes what each view needs in a CalendarViews.
 
-import { glyphElement, GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT } from '../shared/glyphs';
+import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, glyphElement } from '../shared/glyph-data';
 import {
     generateMonthGrid, getMonthNames, formatWithCalendar, toISO, isSameDay, getComponentString,
 } from '@pdxui/core';

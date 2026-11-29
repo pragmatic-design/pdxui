@@ -3,7 +3,7 @@
 // Model is source of truth → DOM is a projection of model state.
 // Synchronous reconciliation after each transaction (ProseMirror approach).
 
-import { glyphElement, GLYPH_CLOSE } from '../../shared/glyphs';
+import { GLYPH_CLOSE, glyphElement } from '../../shared/glyph-data';
 import type { DocNode, Mark, Pos, Selection } from '../model/types.js';
 import { createNode, createText, isText, nodeSize, contentSize, textAt, textContent, sliceBetween, resolvePos } from '../model/node.js';
 import { marksEq } from '../model/mark.js';

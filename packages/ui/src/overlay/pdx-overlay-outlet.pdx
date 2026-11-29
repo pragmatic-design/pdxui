@@ -12,7 +12,7 @@
 // Pattern: identical to pdx-toast's rendering (effect + imperative DOM).
 // The queue lives in core (dialog-service.ts re-exports it): imported from there, the outlet does
 // not depend on the service module, which a bundler would otherwise split into a chunk of its own.
-import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { effect, overlayStack, focusTrap, getDialogQueue, onDestroy, onNextFrame } from '@pdxui/core';
 import type { DialogInstance, Dispose } from '@pdxui/core';
 import { uiString, aroundPlaceholder, uiAttr } from '../shared/i18n';

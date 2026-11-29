@@ -8,7 +8,7 @@ import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
 import { defineIcons } from '../icon/icon-map';
 import iconMoreHorizontal from '../icon/pragmatic/more-horizontal';
-import { GLYPH_CHECK, GLYPH_CLOSE, glyphElement } from '../shared/glyphs';
+import { GLYPH_CHECK, GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 
 /**
  * A boolean drawn as a mark: the check or the cross as an SVG glyph, with its word (Yes / No) for

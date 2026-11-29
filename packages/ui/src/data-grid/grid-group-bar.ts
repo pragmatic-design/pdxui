@@ -1,7 +1,7 @@
 // Grid group bar — drop zone for column drag-to-group.
 // Shows active group chips with remove (✕). Accepts drag from header cells.
 
-import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import type { GridContext, AnyColumn } from './grid-context';
 import { t } from './grid-i18n';
 

@@ -52,7 +52,7 @@
  */
 // pdx-search-input — Input with search icon, clear, debounce, Escape to clear.
 // Uses pdx-input wrapper pattern. Emits pdx-search after debounce.
-import { GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { onNextFrame, onDestroy } from '@pdxui/core';
 // The search glyph is a <pdx-icon> in this component's own template, so it is registered
 // here: on a page that does not import the whole library the tag would never upgrade and the

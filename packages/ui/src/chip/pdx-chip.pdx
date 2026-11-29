@@ -47,7 +47,7 @@
  * @alphadetail selected $event.detail.value
  * @alphadetail value $event.currentTarget.value
  */
-import { GLYPH_CLOSE } from '../shared/glyphs';
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { uiString, format } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

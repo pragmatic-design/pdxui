@@ -6,7 +6,7 @@
 import { getComponentString } from '@pdxui/core';
 import { uiString, format, uiAttr } from '../shared/i18n';
 import type { CascaderNode } from './cascader-types';
-import { GLYPH_CHEVRON_RIGHT, GLYPH_MORE, glyphElement } from '../shared/glyphs';
+import { GLYPH_CHEVRON_RIGHT, GLYPH_MORE, glyphElement } from '../shared/glyph-data';
 
 /** What the panel reads from the component and calls back into. */
 export type PanelView = {

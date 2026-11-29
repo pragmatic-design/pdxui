@@ -155,8 +155,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // it was 1.41×.
     // 346.1 after pdx-form-template, the last TypeScript component (#1454; measured here: 345.9, from
     // 349.0): with no component left written with html``, core's template engine and the helpers only
-    // that path used are no longer in the bundle the library makes.
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 346.1 },
+    // that path used are no longer in the bundle the library makes. 346.7 (measured here; the owner's
+    // OK for the batch of #1507 and #1491): controls draw their icons as SVG glyphs, ten icons in one
+    // generated module (shared/glyph-data), and everything that opens in place draws one disclosure
+    // arrow, its stylesheet and the accessible names the text glyphs used to give.
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 346.7 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -187,8 +190,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // block's bindings in one effect. 337.0 after pdx-form-template (measured here: 336.8, from 339.9),
     // as for the entry above: the last component written with html``. 337.2 after #1498 (CI's figure:
     // 337.1; the owner's OK, on the tour batches): seven components mark the element that draws their
-    // own busy look, `data-pdx-busy="own"`, so the generic veil leaves it.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 337.2 },
+    // own busy look, `data-pdx-busy="own"`, so the generic veil leaves it. 337.6 (measured here; the
+    // owner's OK for the batch of #1507 and #1491), as for the entry above: the glyphs and the
+    // disclosure arrow.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 337.6 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

@@ -52,7 +52,7 @@
  * @cssstate disabled - `disabled` is set.
  * @cssstate readonly - `readonly` is set.
  */
-import { GLYPH_MORE } from '../shared/glyphs';
+import { GLYPH_MORE } from '../shared/glyph-data';
 import { announce, generatedId, useSortable } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { arrange, moveItem } from './board';

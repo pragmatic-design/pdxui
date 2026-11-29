@@ -3,7 +3,7 @@
 // About fifty controls in thirty components did: `×` and `✕` for close, `‹ ›` for previous and next,
 // `▲ ▼` for the steppers, `◉` for the password eye, `☰` and `≡`, `⋯`, `✓`. A fallback font drew them, so their
 // size, weight and baseline changed with the operating system; the same action had two marks; and no
-// theme could style them. They are the SVG glyphs of `shared/glyphs.ts` now. A typographic ellipsis
+// theme could style them. They are the SVG glyphs of `shared/glyph-data.ts` now. A typographic ellipsis
 // that is text (`…` in the pagination's and the breadcrumb's gaps) is not an icon and stays.
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
