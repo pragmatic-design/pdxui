@@ -349,6 +349,13 @@ undefined for a name that is no field. A control binds a field through its model
 `::value="name.email"` ([template.md](template.md), «`::name` two-way binding»), and
 `<pdx-form-field :field="name.email">` shows its error, warning and required marker.
 
+`valid()` is the rules applied to the current values; `errors()` is what the form has shown (#1513).
+`valid()` runs every field's rules, the form's `validate` and the schema on the values as they are,
+touched or not, and counts an async rule as passing until it answers: an untouched form with an empty
+required field is not valid, so `:disabled="!name.valid()"` holds its submit button from the start.
+`errors()` and a field's `error()` appear when a field validates, by `validateOn` — a pristine form
+shows no message.
+
 `@form name: SchemaName from parent;` makes the component a **section** of the form above it (#613):
 it creates no form, and `name` is the form of the `<pdx-form>` it is projected into —
 `const name = inheritedForm(ctx.el)`. The section binds that form's fields as any control does,

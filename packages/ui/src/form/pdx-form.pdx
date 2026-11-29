@@ -8,7 +8,7 @@
  * save modes and DataSource integration.
  *
  * @cssstate dirty - A value differs from the one the form started from (or was last reset to).
- * @cssstate valid - The form's `valid()`: no field has an error among the validations run so far.
+ * @cssstate valid - The form's `valid()`: its rules pass on the current values, whether or not a field has shown a message.
  * @cssstate invalid - Its last submit was refused, and an error is still there.
  * @cssstate submitting - A submit is running (`form.handleSubmit`).
  *

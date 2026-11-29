@@ -148,6 +148,15 @@ semver.
 
 ### Changed
 
+- `form.valid()` is the rules applied to the current values, always (#1513). It was read off the
+  messages the fields had shown, which appear only once a field validates (on blur, on change or at
+  submit, by `validateOn`), so an untouched form with its required fields empty read valid and
+  `:disabled="!form.valid()"` left its submit button enabled. It now runs every field's sync rules,
+  the form's `validate` and the schema on the values as they are, counts an async rule as passing
+  until it answers, and still counts the server's and the parse errors. What a field shows is
+  unchanged: `errors()` and a field's `error()` still appear by `validateOn` and `touched`. An app
+  that read `valid()` to decide whether to show messages reads `errors()` instead; `pdx-form`'s
+  `:state(valid)` follows `valid()`.
 - `pdx-chart`'s series take a categorical palette, `--pdx-chart-1` … `--pdx-chart-8` (#1520), where
   they took the theme's semantic colours: the primary first, dark in both schemes for its white label
   (1.66:1 on a dark card in Neutral), then info, success, warning and danger, so one of five regions

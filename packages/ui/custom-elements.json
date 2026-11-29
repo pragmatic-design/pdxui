@@ -15816,7 +15816,7 @@
             },
             {
               "name": "valid",
-              "description": "The form's `valid()`: no field has an error among the validations run so far."
+              "description": "The form's `valid()`: its rules pass on the current values, whether or not a field has shown a message."
             },
             {
               "name": "invalid",
