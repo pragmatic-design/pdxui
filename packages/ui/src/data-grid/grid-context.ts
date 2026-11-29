@@ -44,7 +44,7 @@ export type GridEmits = GridEventDetails & GridInternalDetails;
 
 export interface GridContext {
     /** useDataGrid composable (null before first build). */
-    grid: { sort: Function; resize: Function; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null;
+    grid: { sort: Function; resize: Function; resetWidth: (field: string) => void; fitMinWidth: (field: string, width: number) => void; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null;
     /**
      * A cell the page draws (#597): the `cell(row, column, value)` snippet's node, else null — and the
      * grid draws the cell itself. One snippet serves every column, so it returns nothing for the
@@ -103,6 +103,8 @@ export interface GridContext {
     hasSearch: () => boolean;
     /** The rows-per-page choices the footer's pager offers (the `pageSizes` prop); empty for none. */
     pageSizes: () => number[];
+    /** Whether `pagination-position` was set: the pager then shows over an unpaged source too. */
+    pagerForced: () => boolean;
     /** Current filter mode: 'none' | 'row' | 'toolbar'. */
     filterMode: () => string;
     /** Callback to force full grid re-render (used by column menu, etc). */

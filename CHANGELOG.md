@@ -53,6 +53,33 @@ semver.
 
 ### Fixes
 
+- A `pdx-data-grid` column dragged by its edge follows the pointer (#1493): it becomes fixed at its
+  rendered width plus the drag, and the other columns keep their flex and fill what is left. Where
+  every column was fixed, the grid gave each a share of the free room in proportion, the dragged one
+  included, so it landed wider or narrower than the pointer; a column with an explicit `flex` kept
+  it. The width is saved as fixed with `state-key` (`GridState.fixedColumns`), and a double click on
+  the handle returns the column to auto (`resetWidth`). An auto column no longer cuts its header or a
+  cell while another column has the room: its least width is what its content was measured to need,
+  a cell up to the column's starting width, so "Active" no longer reads "Act…" beside a roomy Email.
+
+- Closing a `pdx-data-grid` column's filter leaves focus on the funnel that opened it (#1494). The
+  popover gave focus back to the funnel, and the header, rebuilt after an Apply or a Clear to mark the
+  column, took it away: it fell to the column's sort button, with a ring round its label. A rebuilt
+  header now gives the focus back to the same control. On a screen with no hover the funnel always
+  shows, so a first tap no longer sorts the column before the funnel can appear.
+
+- `pdx-data-grid selection="single"` draws a radio per row, one name per grid, and no select-all
+  (#1526). It drew a checkbox, as `multiple` does: a column of checkboxes says "pick any number", and
+  choosing a second row unchecked the first, which a checkbox never does. `multiple` keeps its
+  checkboxes and `aria-multiselectable="true"`, and every row says `aria-selected` in both modes.
+
+- An unpaged source is one page (#1523). `pdx-pagination` read a source's `pageSize: 0` as unset and
+  paged by 10: "1–10 of 40" and four page buttons over a grid drawing all 40 rows, and page 2 asked
+  the source for a page it does not cut. It shows "1–40 of 40" with no page buttons now, and its
+  rows-per-page control offers "All", chosen. `pdx-data-grid` makes such a source for every grid
+  given plain `data`, and hides its pager then, keeping the row count; `pagination-position`, whose
+  default is now unset rather than `bottom`, shows it all the same.
+
 - `pdx-chart` is drawn at the size of its box (#1528). The `height` prop was ignored in the chart's
   own flex layout (the box's `flex: 1` made its basis 0, so it was 200px whatever was asked), and the
   canvas, `height: 100%` of a box whose height did not resolve, fell to its buffer's height: 160px

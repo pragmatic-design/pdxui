@@ -1057,6 +1057,10 @@
           "title": "Data grid — multiple selection and the inline filter row"
         },
         {
+          "id": "data-grid-single-select",
+          "title": "Data grid — single selection"
+        },
+        {
           "id": "data-grid-grouped-toolbar",
           "title": "Data grid — grouped by category, with the toolbar"
         },

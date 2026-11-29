@@ -94,6 +94,14 @@ export const dataGrid: ComponentManifest = {
                     columns='${COLUMNS}' data='${PEOPLE}'></pdx-data-grid>`,
         },
         {
+            // A radio per row, one name for the grid, no select-all (#1526).
+            id: 'data-grid-single-select',
+            title: 'Data grid — single selection',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" selection="single"
+                    columns='${COLUMNS}' data='${PEOPLE}'></pdx-data-grid>`,
+        },
+        {
             id: 'data-grid-grouped-toolbar',
             title: 'Data grid — grouped by category, with the toolbar',
             // `group-by`, the kebab form: an Array/Object prop is read at mount.
@@ -417,7 +425,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──

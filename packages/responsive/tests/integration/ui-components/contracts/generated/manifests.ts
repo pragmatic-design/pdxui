@@ -365,6 +365,7 @@ export const scenarioPage: Record<string, string> = {
     "data-grid-basic": "tier-6",
     "data-grid-row-clickable": "tier-6",
     "data-grid-select-filter": "tier-6",
+    "data-grid-single-select": "tier-6",
     "data-grid-grouped-toolbar": "tier-6",
     "data-grid-filtered-toolbar": "tier-6",
     "data-grid-narrow-column": "tier-6",

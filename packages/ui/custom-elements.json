@@ -8903,11 +8903,11 @@
             {
               "kind": "field",
               "name": "paginationPosition",
-              "description": "Where the pager sits: 'top', 'bottom' or 'both'.",
+              "description": "Where the pager goes: top, bottom or both. Unset, it is at the bottom of a paged grid and absent\nfrom an unpaged one — a grid given plain `data` draws every row and keeps only its row count\n(#1523); set, the pager shows even then, as one page.",
               "type": {
                 "text": "string"
               },
-              "default": "'bottom'",
+              "default": "''",
               "attribute": "paginationposition"
             },
             {
@@ -9523,11 +9523,11 @@
             {
               "name": "paginationposition",
               "fieldName": "paginationPosition",
-              "description": "Where the pager sits: 'top', 'bottom' or 'both'.",
+              "description": "Where the pager goes: top, bottom or both. Unset, it is at the bottom of a paged grid and absent\nfrom an unpaged one — a grid given plain `data` draws every row and keeps only its row count\n(#1523); set, the pager shows even then, as one page.",
               "type": {
                 "text": "string"
               },
-              "default": "'bottom'"
+              "default": "''"
             },
             {
               "name": "expandable",
@@ -9614,7 +9614,7 @@
             {
               "name": "GridContext",
               "fields": [
-                "grid: { sort: Function; resize: Function; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null",
+                "grid: { sort: Function; resize: Function; resetWidth: (field: string) => void; fitMinWidth: (field: string, width: number) => void; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null",
                 "customCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown, index: number) => Node | null",
                 "customHeader: (col: AnyColumn) => Node | null",
                 "customDetail: (row: Record<string, unknown>, index: number, id: unknown) => Node | null",
@@ -9634,6 +9634,7 @@
                 "hasToolbar: () => boolean",
                 "hasSearch: () => boolean",
                 "pageSizes: () => number[]",
+                "pagerForced: () => boolean",
                 "filterMode: () => string",
                 "forceUpdate: () => void",
                 "popoverFilters: Record<string, { op1: string; val1: string; logic: 'and' | 'or'; op2: string; val2: string }>",

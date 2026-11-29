@@ -3,10 +3,10 @@
 // No external virtualizer dependency — direct DOM manipulation.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColSize, GRID_WIDGET } from './grid-context';
+import { applyColSize } from './grid-context';
 import { getFieldValue, collectDisposers, DEV } from '@pdxui/core';
 import { renderCellNode } from './grid-cell';
-import { t } from './grid-i18n';
+import { selectionCell } from './grid-selection';
 import { recordRow } from './grid-delegate';
 
 export interface VirtualScrollState {
@@ -154,19 +154,8 @@ export function setupVirtualScroll(
                 rowEl.setAttribute('aria-selected', String(selected));
             }
 
-            // Checkbox
-            if (gc.getSelectionMode() !== 'none') {
-                const checkCell = document.createElement('div');
-                checkCell.className = 'pdx-dg-td pdx-dg-checkbox';
-                checkCell.setAttribute('role', 'gridcell');
-                const cb = document.createElement('input');
-                cb.type = 'checkbox';
-                cb.setAttribute(GRID_WIDGET, '');
-                cb.setAttribute('aria-label', t('selectRow').replace('{n}', String(i + 1)));
-                cb.checked = gc.selectedIds.has(rowId);
-                checkCell.appendChild(cb);
-                rowEl.appendChild(checkCell);
-            }
+            // Selection cell, as in the paged body (#1526).
+            if (gc.getSelectionMode() !== 'none') rowEl.appendChild(selectionCell(gc, rowId, i));
 
             // Cells
             for (const col of visibleCols) {

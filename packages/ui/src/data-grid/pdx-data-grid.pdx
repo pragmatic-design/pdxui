@@ -62,7 +62,8 @@
 import { useDataGrid, isDataSource, createDataSource, effect, onDestroy, onMount, DEV } from '@pdxui/core';
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
-import { buildHeader } from './grid-header';
+import { buildHeader, replaceHeader } from './grid-header';
+import { fitContentMins, onlyLeastWidthsChanged, applyLeastWidths } from './grid-fit';
 import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
 import { buildFilterRow } from './grid-filter';
@@ -195,7 +196,12 @@ function warnRowHeightIgnored(el: Element): void {
 /** A search field at the toolbar's right: the term is looked for in the columns marked `searchable`. */
 @prop search: boolean = false;
 @prop showGroupBar: boolean = false;
-@prop paginationPosition: string = 'bottom';
+/**
+ * Where the pager goes: top, bottom or both. Unset, it is at the bottom of a paged grid and absent
+ * from an unpaged one — a grid given plain `data` draws every row and keeps only its row count
+ * (#1523); set, the pager shows even then, as one page.
+ */
+@prop paginationPosition: string = '';
 /** The rows-per-page choices the footer's pager offers; empty, it offers none. */
 @prop pageSizes: unknown[] = [];
 @prop expandable: boolean = false;
@@ -402,6 +408,7 @@ const gc: GridContext = {
   hasToolbar: () => !!showToolbar,
   hasSearch: () => !!search,
   pageSizes: () => (pageSizes as number[] | null) ?? [],
+  pagerForced: () => !!(paginationPosition as string),
   filterMode: () => resolveFilterMode(),
   popoverFilters: {},
   inlineFilterValues: {},
@@ -424,13 +431,10 @@ const gc: GridContext = {
       if (!gc.grid) return;
       const cols = gc.grid.columns.peek();
       const rows = gc.grid.rows.peek();
-      if (headerEl) {
-        const parent = headerEl.parentElement;
-        if (parent) {
-          const newHeader = buildHeader(gc, cols);
-          parent.replaceChild(newHeader, headerEl);
-          headerEl = newHeader;
-        }
+      if (headerEl?.parentElement) {
+        const newHeader = buildHeader(gc, cols);
+        replaceHeader(headerEl, newHeader);
+        headerEl = newHeader;
       }
       if (bodyEl && !virtualState) {
         renderRows(gc, bodyEl, rows, cols);
@@ -439,6 +443,7 @@ const gc: GridContext = {
       rebuildSummary(cols);
       if (toolbarEl) updateToolbar(gc, toolbarEl);
       refreshA11y();
+      if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
     });
   },
 };
@@ -705,6 +710,10 @@ function buildGrid(): void {
   // Reactive effect — updates DOM when grid signals change
   gridEffect?.();
   const g = gc.grid;
+  // What the effect read the last time it ran: a run whose only change is the columns' least widths,
+  // which the measure after each render raises, writes them on the cells drawn and draws nothing again.
+  let lastReads: unknown[] | null = null;
+  let lastCols: AnyColumn[] = [];
   gridEffect = effect(() => {
     // The library's dictionary, as a VERSION rather than as a string: the grid writes
     // its accessible names once, when it builds a header or a row, so a translation
@@ -718,29 +727,43 @@ function buildGrid(): void {
     // thousands of entries into that registry on every scroll. One tracked read
     // rebuilds the header and the rows, which is where the names are. The grid's own
     // strings only: another component's arriving is no reason to rebuild (#407).
-    gridStringsChanged();
+    const strings = gridStringsChanged();
     // The app's locale (#1524): its numbers and dates are in it, and an app's `setLocale` draws them again.
-    appLocale();
+    const locale = appLocale();
     const newRows = g.rows();
     const newCols = g.columns();
     const newLoading = g.isLoading();
-    void g.total();
-    void g.page();
-    void g.totalPages();
-    void g.sortState();
-    void g.source.filter();
-    void g.source.group(); // Track group descriptors for group bar updates
     // Read groups inside effect (tracked) — pass to rAF as snapshot
     const groupsFn = g.source.groups;
     const newGroups = typeof groupsFn === 'function' ? groupsFn() : undefined;
+    const reads: unknown[] = [strings, locale, newRows, newLoading, g.total(), g.page(), g.totalPages(),
+      g.sortState(), g.source.filter(), g.source.group() /* group descriptors, for the group bar */, newGroups];
+    const leastWidthsOnly = lastReads !== null && reads.every((v, i) => Object.is(v, lastReads![i]))
+      && onlyLeastWidthsChanged(lastCols, newCols);
+    lastReads = reads;
+    lastCols = newCols;
 
     requestAnimationFrame(() => {
       if (!bodyEl || !headerEl) return;
 
-      const parent = headerEl.parentElement;
-      if (parent) {
+      // The measure below raised a column's least width, and nothing else changed (#1493): written
+      // on the cells drawn. A grouped header keeps a placeholder per top-level column, which has no
+      // field to be found by, so it is drawn again — its focus kept.
+      if (leastWidthsOnly) {
+        if (headerEl.querySelector('.pdx-dg-th-leaf-placeholder')) {
+          const newHeader = buildHeader(gc, newCols);
+          replaceHeader(headerEl, newHeader);
+          headerEl = newHeader;
+        }
+        if (rootEl) applyLeastWidths(rootEl, newCols);
+        // A wider column can leave a neighbour cut: measured again, and a least width only rises.
+        if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
+        return;
+      }
+
+      if (headerEl.parentElement) {
         const newHeader = buildHeader(gc, newCols);
-        parent.replaceChild(newHeader, headerEl);
+        replaceHeader(headerEl, newHeader);
         headerEl = newHeader;
       }
 
@@ -768,6 +791,8 @@ function buildGrid(): void {
       if (toolbarEl) updateToolbar(gc, toolbarEl);
       if (groupBarEl) updateGroupBar(gc, groupBarEl);
       refreshA11y();
+      // Last, on the laid-out header and body: a column that cuts its text is given the width (#1493).
+      if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
     });
   });
 }
