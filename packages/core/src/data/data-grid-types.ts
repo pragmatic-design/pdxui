@@ -144,7 +144,7 @@ export interface CellLinkSpec {
     target?: string;
 }
 
-/** Intl currency formatting (configurable; the bare `currency` column type defaults to EUR). */
+/** Intl currency formatting in the app's locale; a bare `currency` column with no currency is a number with two decimals. */
 export interface CellCurrencySpec {
     kind: 'currency';
     /** ISO 4217 code. Omitted: a number with two decimals; no currency is assumed. */
