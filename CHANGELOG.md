@@ -53,6 +53,15 @@ semver.
 
 ### Fixes
 
+- A `pdx-data-grid` column dragged by its edge follows the pointer (#1493): it becomes fixed at its
+  rendered width plus the drag, and the other columns keep their flex and fill what is left. Where
+  every column was fixed, the grid gave each a share of the free room in proportion, the dragged one
+  included, so it landed wider or narrower than the pointer; a column with an explicit `flex` kept
+  it. The width is saved as fixed with `state-key` (`GridState.fixedColumns`), and a double click on
+  the handle returns the column to auto (`resetWidth`). An auto column no longer cuts its header or a
+  cell while another column has the room: its least width is what its content was measured to need,
+  a cell up to the column's starting width, so "Active" no longer reads "Act…" beside a roomy Email.
+
 - Closing a `pdx-data-grid` column's filter leaves focus on the funnel that opened it (#1494). The
   popover gave focus back to the funnel, and the header, rebuilt after an Apply or a Clear to mark the
   column, took it away: it fell to the column's sort button, with a ring round its label. A rebuilt

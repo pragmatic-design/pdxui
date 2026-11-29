@@ -44,7 +44,7 @@ export type GridEmits = GridEventDetails & GridInternalDetails;
 
 export interface GridContext {
     /** useDataGrid composable (null before first build). */
-    grid: { sort: Function; resize: Function; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null;
+    grid: { sort: Function; resize: Function; resetWidth: (field: string) => void; fitMinWidth: (field: string, width: number) => void; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null;
     /**
      * A cell the page draws (#597): the `cell(row, column, value)` snippet's node, else null — and the
      * grid draws the cell itself. One snippet serves every column, so it returns nothing for the

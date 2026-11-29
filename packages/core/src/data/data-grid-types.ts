@@ -375,6 +375,11 @@ export interface ResolvedColumn<T = unknown> {
 export interface GridState {
     columnOrder: string[];
     columnWidths: Record<string, number>;
+    /**
+     * The columns the reader resized, fixed at their `columnWidths` (#1493). Absent from a state saved
+     * before it: those widths load as they did.
+     */
+    fixedColumns?: string[];
     columnVisibility: Record<string, boolean>;
     sort: SortDescriptor[];
     filter: (FilterDescriptor | CompositeFilter)[];

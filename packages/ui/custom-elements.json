@@ -9614,7 +9614,7 @@
             {
               "name": "GridContext",
               "fields": [
-                "grid: { sort: Function; resize: Function; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null",
+                "grid: { sort: Function; resize: Function; resetWidth: (field: string) => void; fitMinWidth: (field: string, width: number) => void; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null",
                 "customCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown, index: number) => Node | null",
                 "customHeader: (col: AnyColumn) => Node | null",
                 "customDetail: (row: Record<string, unknown>, index: number, id: unknown) => Node | null",

@@ -250,6 +250,11 @@ function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement): HTML
             document.addEventListener('pointermove', onMove);
             document.addEventListener('pointerup', onUp);
         });
+        // A double click returns the column to auto: its flex and its starting basis (#1493).
+        handle.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            gc.grid?.resetWidth(col.field);
+        });
         th.appendChild(handle);
     }
 

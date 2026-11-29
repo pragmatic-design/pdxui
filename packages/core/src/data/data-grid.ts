@@ -40,8 +40,12 @@ export interface DataGrid<T = unknown> {
     clearSort(): void;
     /** Go to page. */
     setPage(page: number): void;
-    /** Resize a column. */
+    /** Resize a column: it becomes fixed at that width, clamped to its min and max (#1493). */
     resize(field: string, width: number): void;
+    /** Return a resized column to auto: its flex and its starting basis again. */
+    resetWidth(field: string): void;
+    /** Raise an auto column's least width to what its content was measured to need; never lowers it. */
+    fitMinWidth(field: string, width: number): void;
     /** Reorder a column (move fromField before toField). */
     reorder(fromField: string, toField: string): void;
     /** Toggle column visibility. */
@@ -98,12 +102,24 @@ export function useDataGrid<T extends Record<string, unknown>>(
     const _columnVisibility: Signal<Record<string, boolean>> = signal(
         buildInitialVisibility(leaves),
     );
+    /**
+     * The columns the reader resized (#1493): fixed at the width they were dragged to, out of the share
+     * of the free room the others fill. A width the column was given (`def.width`) is a basis, not this.
+     */
+    const _fixedColumns: Signal<string[]> = signal<string[]>([]);
+    /**
+     * The least width the renderer measured an auto column's content to need: its header's label and
+     * chrome, its widest visible cell (#1493). It only rises; a column the reader resized ignores it.
+     */
+    const _contentMin: Signal<Record<string, number>> = signal<Record<string, number>>({});
 
     // ─── Resolved columns (reactive) ─────────────────────────
     const columns = computed<ResolvedColumn<T>[]>(() => {
         const order = _columnOrder();
         const widths = _columnWidths();
         const visibility = _columnVisibility();
+        const fixed = new Set(_fixedColumns());
+        const contentMin = _contentMin();
         const sortDescs = ds.sort();
 
         // Build sort lookup: field → { dir, index }
@@ -127,12 +143,15 @@ export function useDataGrid<T extends Record<string, unknown>>(
 
                 // flex: text columns without explicit width → flex:1 (fill space)
                 // typed columns (boolean, number, date) → flex:0 (fixed)
-                const flexVal = def.flex ?? (hasExplicitWidth ? 0 : typeWidth.flex);
+                // A column the reader resized is fixed, whatever its definition says (#1493).
+                const flexVal = fixed.has(field) ? 0 : def.flex ?? (hasExplicitWidth ? 0 : typeWidth.flex);
 
                 // Sortable columns need more minWidth for header text + carets
                 const isSortable = def.sortable !== false;
                 const typeMinWidth = typeWidth.minWidth ?? DEFAULT_MIN_WIDTH;
-                const effectiveMinWidth = def.minWidth ?? (isSortable ? Math.max(typeMinWidth, 70) : typeMinWidth);
+                const declaredMin = def.minWidth ?? (isSortable ? Math.max(typeMinWidth, 70) : typeMinWidth);
+                // An auto column never shrinks below what its content was measured to need (#1493).
+                const effectiveMinWidth = fixed.has(field) ? declaredMin : Math.max(declaredMin, contentMin[field] ?? 0);
 
                 // Command columns auto-disable interactive features
                 const isCommand = !!def.command;
@@ -162,9 +181,11 @@ export function useDataGrid<T extends Record<string, unknown>>(
         // flex-grow based on its width. This ensures columns fill the container when it's
         // wider than the sum of widths, while maintaining relative proportions.
         // When container is smaller, min-width prevents shrinking → horizontal scroll.
-        const visible = resolved.filter(c => c.visible);
-        if (visible.length > 0 && visible.every(c => c.flex === 0)) {
-            for (const col of visible) {
+        // A column the reader resized keeps out of it: given a flex-grow again, it took a share of the
+        // free room and did not follow the pointer (#1493).
+        const sharing = resolved.filter(c => c.visible && !fixed.has(c.field));
+        if (sharing.length > 0 && sharing.every(c => c.flex === 0)) {
+            for (const col of sharing) {
                 col.flex = col.width; // flex-grow proportional to width
             }
         }
@@ -237,9 +258,42 @@ export function useDataGrid<T extends Record<string, unknown>>(
         // CLAMPED, and that is what is reported: an application that wrote down the width it asked
         // for would keep a number the grid never used.
         const clamped = Math.max(min, Math.min(max, width));
-        if (_columnWidths.peek()[field] === clamped) return;
-        _columnWidths.set(prev => ({ ...prev, [field]: clamped }));
+        const wasFixed = _fixedColumns.peek().includes(field);
+        if (_columnWidths.peek()[field] === clamped && wasFixed) return;
+        batch(() => {
+            _columnWidths.set(prev => ({ ...prev, [field]: clamped }));
+            if (!wasFixed) _fixedColumns.set([..._fixedColumns.peek(), field]);
+        });
         announce({ kind: 'resize', field, width: clamped, columnWidths: { ..._columnWidths.peek() } });
+    }
+
+    /**
+     * Raise an auto column's least width to what its content was measured to need (#1493). Only ever
+     * raises: a measure taken while the column is already wider than its text needs nothing.
+     */
+    function fitMinWidth(field: string, width: number): void {
+        if (!leafByField.has(field) || !(width > (_contentMin.peek()[field] ?? 0))) return;
+        _contentMin.set({ ..._contentMin.peek(), [field]: Math.ceil(width) });
+    }
+
+    /**
+     * Return a resized column to auto (#1493): out of the fixed set, back to the width its definition
+     * gives, or none, so its flex and its basis are the ones it started with.
+     */
+    function resetWidth(field: string): void {
+        const leaf = leafByField.get(field);
+        if (!leaf || !_fixedColumns.peek().includes(field)) return;
+        batch(() => {
+            _fixedColumns.set(_fixedColumns.peek().filter(f => f !== field));
+            _columnWidths.set(prev => {
+                const next = { ...prev };
+                if (leaf.def.width) next[field] = leaf.def.width;
+                else delete next[field];
+                return next;
+            });
+        });
+        const width = _columnWidths.peek()[field] ?? defaultWidthForType(leaf.def.type ?? inferType(leaf.def)).width;
+        announce({ kind: 'resize', field, width, columnWidths: { ..._columnWidths.peek() } });
     }
 
     // ─── Column reorder ──────────────────────────────────────
@@ -275,6 +329,7 @@ export function useDataGrid<T extends Record<string, unknown>>(
         return {
             columnOrder: _columnOrder.peek(),
             columnWidths: { ..._columnWidths.peek() },
+            fixedColumns: [..._fixedColumns.peek()],
             columnVisibility: { ..._columnVisibility.peek() },
             sort: [...ds.sort.peek()],
             filter: [...ds.filter.peek()],
@@ -287,6 +342,7 @@ export function useDataGrid<T extends Record<string, unknown>>(
         batch(() => {
             if (state.columnOrder) _columnOrder.set(state.columnOrder);
             if (state.columnWidths) _columnWidths.set(state.columnWidths);
+            if (state.fixedColumns) _fixedColumns.set([...state.fixedColumns]);
             if (state.columnVisibility) _columnVisibility.set(state.columnVisibility);
             if (state.sort) ds.setSort(state.sort);
             if (state.filter) ds.setFilter(state.filter);
@@ -329,6 +385,8 @@ export function useDataGrid<T extends Record<string, unknown>>(
         clearSort,
         setPage,
         resize,
+        resetWidth,
+        fitMinWidth,
         reorder,
         toggleColumn,
         saveState,

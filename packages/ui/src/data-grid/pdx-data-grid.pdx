@@ -63,6 +63,7 @@ import { useDataGrid, isDataSource, createDataSource, effect, onDestroy, onMount
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
 import { buildHeader, replaceHeader } from './grid-header';
+import { fitContentMins } from './grid-fit';
 import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
 import { buildFilterRow } from './grid-filter';
@@ -442,6 +443,7 @@ const gc: GridContext = {
       rebuildSummary(cols);
       if (toolbarEl) updateToolbar(gc, toolbarEl);
       refreshA11y();
+      if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
     });
   },
 };
@@ -770,6 +772,8 @@ function buildGrid(): void {
       if (toolbarEl) updateToolbar(gc, toolbarEl);
       if (groupBarEl) updateGroupBar(gc, groupBarEl);
       refreshA11y();
+      // Last, on the laid-out header and body: a column that cuts its text is given the width (#1493).
+      if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
     });
   });
 }
