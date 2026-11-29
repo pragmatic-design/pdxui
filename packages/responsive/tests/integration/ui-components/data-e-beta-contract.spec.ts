@@ -92,17 +92,21 @@ test.describe('pdx-timeline', () => {
 
     // #1525: an item with no status drew a hollow ring in the decorative border, 1.27:1 on the page. The
     // dots mark where each event sits on the line (WCAG 1.4.11, 3:1).
+    // Each theme is loaded by its own navigation (`&theme=` loads every theme on the gotchas page), and
+    // the primary colours are counted, so the loop cannot measure one theme thirteen times.
     test('a default dot\'s ring stands 3:1 against the page in every theme and scheme', async ({ page }) => {
-        await mount(page, '<pdx-timeline id="t"></pdx-timeline>');
-        await setItems(page, '#t', [{ title: 'Ordered' }]);
-        await frames(page);
         const THEMES = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial',
             'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
         const weak: string[] = [];
+        const primaries = new Set<string>();
         for (const theme of THEMES) {
+            await openPage(page, `/gotchas.html?case=data-a-beta-contract&theme=${theme}`);
+            await mount(page, '<pdx-timeline id="t"></pdx-timeline>');
+            await setItems(page, '#t', [{ title: 'Ordered' }]);
+            await frames(page);
+            primaries.add(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pdx-color-primary').trim()));
             for (const scheme of ['light', 'dark']) {
-                const ratio = await page.evaluate(([t, s]) => {
-                    document.documentElement.setAttribute('pdx-theme', t);
+                const ratio = await page.evaluate((s) => {
                     document.documentElement.setAttribute('pdx-scheme', s);
                     const dot = document.querySelector('#t [data-part="dot"]')!;
                     const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
@@ -116,10 +120,11 @@ test.describe('pdx-timeline', () => {
                     const ground = [getComputedStyle(document.documentElement).backgroundColor, getComputedStyle(document.body).backgroundColor];
                     const a = lum(...ground, getComputedStyle(dot).borderTopColor), b = lum(...ground);
                     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-                }, [theme, scheme] as const);
+                }, scheme);
                 if (ratio < 3) weak.push(`${theme}/${scheme}: ${ratio.toFixed(2)}`);
             }
         }
+        expect(primaries.size, `the themes gave one primary: ${[...primaries].join(' | ')}`).toBeGreaterThan(8);
         expect(weak).toEqual([]);
     });
 

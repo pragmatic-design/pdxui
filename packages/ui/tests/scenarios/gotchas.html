@@ -30,7 +30,14 @@
         import { createDataSource, createForm, required, email, component, html, signal, computed, context, inject, saveScrollPosition, restoreScrollPosition, useScroll, setPermissions, setLocationSource, setNavigator } from '@pdxui/core';
 
         const p = new URLSearchParams(location.search);
-        const theme = p.get('theme'); if (theme) document.documentElement.setAttribute('pdx-theme', theme);
+        const theme = p.get('theme');
+        // `@pdxui/design` is the foundation here, neutral's tokens and no theme: a case asked for a
+        // theme loads every theme, or `pdx-theme` would name one that does not exist and the page
+        // would measure neutral under another name.
+        if (theme) {
+            await import('@pdxui/design/themes');
+            document.documentElement.setAttribute('pdx-theme', theme);
+        }
         const which = p.get('case') ?? '';
 
         const api = {};
