@@ -232,7 +232,8 @@ test('control — there is no delete anywhere on the entity', async ({ page }) =
     await openAsset(page, 1);
     // The Categories field's chips carry «Remove Hardware»: that takes a CATEGORY off the asset,
     // it does not delete the asset. Every other remove is still counted.
-    await expect(page.locator('[data-test="categories"] button', { hasText: '×' }).first(), 'the premise: the chips are there').toBeVisible();
+    // Found by its name: the remove mark is an SVG glyph, no longer the text × (#1507).
+    await expect(page.locator('[data-test="categories"]').getByRole('button', { name: /^Remove / }).first(), 'the premise: the chips are there').toBeVisible();
     await expect(page.getByRole('button', { name: /delete|remove|archive/i })
         .and(page.locator(':not([data-test="categories"] button)'))).toHaveCount(0);
 });
