@@ -1,6 +1,6 @@
 <template>
   <div class="pdx-chart-legend" data-part="legend" role="group" :aria-label="uiString('chart', 'legend')" hidden></div>
-  <div class="pdx-chart-canvas" data-part="canvas" aria-hidden="true" style="width:100%;min-height:200px"></div>
+  <div class="pdx-chart-canvas" data-part="canvas" aria-hidden="true" style="position:relative;flex:1 1 auto;width:100%;min-height:200px"></div>
   <div class="pdx-sr-only pdx-chart-data" :id="dataId"></div>
   <div class="pdx-sr-only pdx-chart-live" aria-live="polite"></div>
 </template>
@@ -353,16 +353,16 @@ $effect(() => {
 
     // The legend is a DOM row beside the canvas: a flex host, the legend before or after
     // it by position. Inline, like the height below, so it holds without the design CSS.
-    const pos = (legendPosition as string) || 'top';
+    legendPos = (legendPosition as string) || 'top';
     host.style.display = 'flex';
-    host.style.flexDirection = pos === 'left' || pos === 'right' ? 'row' : 'column';
-    const legendEl = q('.pdx-chart-legend');
-    if (legendEl) legendEl.style.order = pos === 'bottom' || pos === 'right' ? '2' : '';
+    placeLegend();
 
-    // Apply height
+    // The height is the canvas box's basis: it holds in a flex host, may shrink in a constrained one,
+    // and never below 200px or the height itself, whichever is smaller (#1528).
     const h = height as string;
     if (h) {
       canvasHost.style.height = h;
+      canvasHost.style.minHeight = `min(200px, ${h})`;
     } else {
       canvasHost.style.aspectRatio = '16 / 9';
     }
@@ -377,12 +377,45 @@ $effect(() => {
     // An update rebuilds the series, all visible: the legend's choices are reapplied.
     for (const name of hiddenSeries) engine.setSeriesVisible?.(name, false);
     renderLegend(config);
+    // The legend's items are in now: whether it fits beside the plot is measured on them.
+    placeLegend();
+    if (!hostResize) {
+      hostResize = new ResizeObserver(() => placeLegend());
+      hostResize.observe(host);
+    }
     renderTable(config);
     if (focusIndex > (table?.rows.length ?? 0) - 1) clearFocus();
   });
 });
 
+/** The legend's asked position. */
+let legendPos = 'top';
+/** Places the legend again when the chart's width changes. */
+let hostResize: ResizeObserver | null = null;
+
+/**
+ * Put the legend where `legend-position` asks: above or below the plot, or beside it as a column of
+ * items. Beside it, it moves under the plot where the plot would keep less than half the width: a
+ * 340px chart drew its two series in a 70px strip beside a legend wider than the plot (#1529).
+ */
+function placeLegend(): void {
+  const legendEl = q('.pdx-chart-legend');
+  const apply = (beside: boolean) => {
+    host.style.flexDirection = beside ? 'row' : 'column';
+    if (legendEl) {
+      legendEl.style.order = legendPos === 'bottom' || legendPos === 'right' ? '2' : '';
+      legendEl.style.flexDirection = beside ? 'column' : '';
+    }
+  };
+  const side = legendPos === 'left' || legendPos === 'right';
+  apply(side);
+  if (side && canvasHost && host.clientWidth > 0
+      && canvasHost.getBoundingClientRect().width < host.clientWidth * 0.5) {
+    apply(false);
+  }
+}
+
 // destroy() on unmount: otherwise a ResizeObserver + a MutationObserver
 // on documentElement + the canvas listeners survive every unmount.
-onDestroy(() => { alive = false; engine?.destroy(); engine = null; });
+onDestroy(() => { alive = false; engine?.destroy(); engine = null; hostResize?.disconnect(); hostResize = null; });
 </script>

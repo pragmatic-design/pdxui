@@ -53,6 +53,21 @@ semver.
 
 ### Fixes
 
+- `pdx-chart` is drawn at the size of its box (#1528). The `height` prop was ignored in the chart's
+  own flex layout (the box's `flex: 1` made its basis 0, so it was 200px whatever was asked), and the
+  canvas, `height: 100%` of a box whose height did not resolve, fell to its buffer's height: 160px
+  in a 200px box, 96px once shrunk. The box now takes `height` as its basis, may shrink, never below
+  200px or the height asked if smaller, and the canvas fills it absolutely. A gauge, a pie or a radar
+  no longer keeps a line for an X axis it does not draw. The gauge fits its arc to what must fit — the
+  track, the open ends and their min/max labels — and puts its label in the arc's hollow under the
+  value, left out where the hollow holds the value only.
+
+- A small `pdx-chart` keeps room for its plot (#1529). X labels thin out flat, at most one per 40px,
+  and rotate only where not even two fit side by side; a rotated band took the height of a 220px
+  chart for labels that thinning keeps flat. The Y axis asks for about one tick per 40px, at least 3
+  above 80px of plot: a 120px plot showed "0" and "10K" only. A legend beside the plot is a column of
+  items, and moves under the plot where the plot would keep less than half the width.
+
 - A template decodes every named character reference of the HTML standard, as the browser does
   (#1497): `&times;` is ×, `&mdash;` is —, and `&copy` without its semicolon is ©. Only six names were
   decoded, and `&times;` reached the page as "times;". In an attribute value, a legacy name followed by
@@ -99,6 +114,16 @@ semver.
   root's `pipe` is the reactivity operator; the root still names the helper `templatePipe`.
 
 ### Changed
+
+- `pdx-chart`'s series take a categorical palette, `--pdx-chart-1` … `--pdx-chart-8` (#1520), where
+  they took the theme's semantic colours: the primary first, dark in both schemes for its white label
+  (1.66:1 on a dark card in Neutral), then info, success, warning and danger, so one of five regions
+  was drawn in the colour of an error. The palette starts at the primary's hue and turns round the
+  wheel, its lightness alternating between neighbours; every entry is 3:1 or more on `surface` and
+  `inset` in all 13 themes and both schemes, and consecutive entries stay apart under deuteranopia
+  and protanopia. A theme may declare its own. A series that means something asks for a semantic
+  colour by name in `series-config` (`"color": "danger"`). A candlestick rises in the theme's success
+  and falls in its danger; the fall was drawn in the warning amber.
 
 - `pdx-masked-input`'s `date` preset follows the locale (#1512): DD/MM/YYYY in it-IT, DD.MM.YYYY in
   de-DE, MM/DD/YYYY in en-US, from the new `locale` prop, then the app's, the page's `lang`, the

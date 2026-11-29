@@ -53,8 +53,11 @@ export function drawCandlesticks(
 
     const catWidth = area.width / candles.length;
     const bodyWidth = catWidth * 0.6;
-    const bullColor = theme.palette[2] || '#22c55e'; // green/success
-    const bearColor = theme.palette[3] || '#ef4444'; // red/danger
+    // A rise and a fall do mean something: the theme's success and danger, by name. They were the
+    // palette's third and fourth entries, which were success and WARNING before the chart palette
+    // (#1520), and are two series colours after it.
+    const bullColor = theme.semantic?.success || '#22c55e';
+    const bearColor = theme.semantic?.danger || '#ef4444';
 
     for (const candle of candles) {
         const cx = xScale.map(candle.x);

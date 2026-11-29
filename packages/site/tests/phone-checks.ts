@@ -19,6 +19,9 @@ export const PHONE = { width: 390, height: 844 };
 const CLIPPED_BY_DESIGN: [selector: string, reason: string][] = [
     ['.pdx-progress-indeterminate', 'the indeterminate bar slides through its own track'],
     ['.pdx-carousel-root', 'the slides not on show wait inside the carousel'],
+    // A chart's data table for assistive technology: a screen reader reads it, nobody sees it, and its
+    // 1px box clips it; eight series made it wider than a phone (#1520).
+    ['.pdx-sr-only', 'visually hidden content is clipped to a 1px box'],
 ];
 
 /**

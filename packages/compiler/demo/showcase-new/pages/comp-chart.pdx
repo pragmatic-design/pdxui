@@ -21,6 +21,9 @@
     <!-- ═══ Pie Chart ═══ -->
     <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>
 
+    <!-- ═══ Series Colours ═══ -->
+    <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>
+
     <!-- ═══ Props Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading">Props Reference</h2>
@@ -40,6 +43,7 @@
         <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div>
         <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div>
         <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div>
+        <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div>
       </div>
     </section>
   </div>

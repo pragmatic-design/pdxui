@@ -246,6 +246,23 @@
     --pdx-color-warning-soft: light-dark(oklch(from var(--pdx-color-warning) 0.94 min(c, 0.05) h), oklch(from var(--pdx-color-warning) 0.27 min(c, 0.05) h));
     --pdx-color-info-soft:    light-dark(oklch(from var(--pdx-color-info) 0.94 min(c, 0.05) h), oklch(from var(--pdx-color-info) 0.27 min(c, 0.05) h));
 
+    /* Chart palette (#1520): the colours of a chart's series, which mean nothing but "another
+       series". pdx-chart drew them in the semantic colours — the primary first, dark in both
+       schemes for its white label (1.66:1 on a dark card), then success, warning, danger, so a
+       region of a sales chart was drawn in the colour of an error. These start at the primary's hue
+       and turn round the wheel; their lightness and chroma are fixed per scheme, and consecutive
+       entries alternate in lightness as well as hue, so they stay apart for deuteranopia and
+       protanopia. A theme may declare its own. Every entry is 3:1 or more on surface and inset in
+       both schemes, gated by packages/cli/tests/chart-palette-shipped.test.ts. */
+    --pdx-chart-1: light-dark(oklch(from var(--pdx-color-primary) 0.52 0.13 h), oklch(from var(--pdx-color-primary) 0.70 0.12 h));
+    --pdx-chart-2: light-dark(oklch(from var(--pdx-color-primary) 0.40 0.12 calc(h + 150)), oklch(from var(--pdx-color-primary) 0.84 0.11 calc(h + 150)));
+    --pdx-chart-3: light-dark(oklch(from var(--pdx-color-primary) 0.56 0.13 calc(h + 60)), oklch(from var(--pdx-color-primary) 0.68 0.12 calc(h + 60)));
+    --pdx-chart-4: light-dark(oklch(from var(--pdx-color-primary) 0.42 0.12 calc(h + 240)), oklch(from var(--pdx-color-primary) 0.82 0.11 calc(h + 240)));
+    --pdx-chart-5: light-dark(oklch(from var(--pdx-color-primary) 0.55 0.13 calc(h + 300)), oklch(from var(--pdx-color-primary) 0.69 0.12 calc(h + 300)));
+    --pdx-chart-6: light-dark(oklch(from var(--pdx-color-primary) 0.41 0.11 calc(h + 105)), oklch(from var(--pdx-color-primary) 0.84 0.11 calc(h + 105)));
+    --pdx-chart-7: light-dark(oklch(from var(--pdx-color-primary) 0.56 0.13 calc(h + 195)), oklch(from var(--pdx-color-primary) 0.70 0.12 calc(h + 195)));
+    --pdx-chart-8: light-dark(oklch(from var(--pdx-color-primary) 0.43 0.13 calc(h + 330)), oklch(from var(--pdx-color-primary) 0.82 0.11 calc(h + 330)));
+
     /* Focus — single ring via outline (no double-border effect) */
     --pdx-color-focus: oklch(0.65 0.20 250);
     --pdx-focus-ring:  0 0 0 3px oklch(from var(--pdx-color-focus) l c h / 0.4);

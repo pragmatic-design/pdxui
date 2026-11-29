@@ -118,12 +118,15 @@ import { scenarioDist } from './scenarios-build';
  * dashboard css 21.9 → 22.0 (the owner's OK, on the tour batches; CI's figure): the design system it
  * carries gains the tonal secondary derived from the primary (#1504), the toggle's sizes and pressed
  * fill (#1515) and the group dividers (#1500).
+ *
+ * dashboard css 22.0 → 22.2 (the owner's OK, on the tour batches; CI's figure): the design system it
+ * carries gains the chart palette, the eight `--pdx-chart-n` tokens (#1520).
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
     benchmark: { js: 11.2, css: 0 },
     crud: { js: 52.6, css: 1.6 },
-    dashboard: { js: 18.5, css: 22.0 },
+    dashboard: { js: 18.5, css: 22.2 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the

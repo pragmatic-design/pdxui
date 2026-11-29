@@ -20,6 +20,66 @@ export interface GaugeConfig {
     thresholds?: [number, string][];
 }
 
+/** Where a gauge's parts go in its area (#1528). */
+export interface GaugeLayout {
+    cx: number;
+    cy: number;
+    radius: number;
+    trackWidth: number;
+    /** The value's centre line and font size. */
+    valueY: number;
+    valueFont: number;
+    /** The label's centre line, or null where the hollow is too small for it under the value. */
+    labelY: number | null;
+    /** The box the arc, its track and its end labels take. */
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+}
+
+/** The track's width as a share of the radius. */
+const TRACK = 0.15;
+/** The gap between the track and the min/max labels. */
+const LABEL_GAP = 12;
+/** sin 45°: the default arc's ends sit 45° below the horizontal. */
+const SIN45 = Math.SQRT1_2;
+/** Below this radius the hollow holds the value only. */
+const MIN_LABEL_RADIUS = 40;
+
+/**
+ * Fit the default 270° gauge to `area` (#1528). The radius was 42% of the smaller side whatever else
+ * had to fit; it comes now from what must: above the centre the arc and half its track, below it the
+ * open ends and their min/max labels, on each side the arc and half its track. The arc is centred in
+ * the height it leaves, so it never reaches the area's top, where the title is.
+ */
+export function gaugeLayout(area: ChartArea, fontSize: number): GaugeLayout {
+    const outer = 1 + TRACK / 2;
+    // Below the centre: the end labels, LABEL_GAP past the track, half a line tall.
+    const below = (rad: number) => SIN45 * (outer * rad + LABEL_GAP) + fontSize / 2;
+    const byHeight = (area.height - SIN45 * LABEL_GAP - fontSize / 2) / (outer + SIN45 * outer);
+    const byWidth = area.width / (2 * outer);
+    const radius = Math.max(0, Math.min(byHeight, byWidth));
+    const trackWidth = radius * TRACK;
+    const used = outer * radius + below(radius);
+    const cx = area.x + area.width / 2;
+    const cy = area.y + (area.height - used) / 2 + outer * radius;
+    const valueFont = radius * 0.35;
+    const valueY = cy - radius * 0.05;
+    // The label goes under the value, inside the track, when there is room for both lines.
+    const labelY = valueY + valueFont / 2 + fontSize * 0.75;
+    const fits = radius >= MIN_LABEL_RADIUS && labelY + fontSize / 2 < cy + radius - trackWidth / 2;
+    const half = outer * radius;
+    return {
+        cx, cy, radius, trackWidth, valueY, valueFont,
+        labelY: fits ? labelY : null,
+        top: cy - half,
+        bottom: cy + below(radius),
+        left: cx - half,
+        right: cx + half,
+    };
+}
+
 /** Draw a gauge chart. */
 export function drawGauge(
     r: CanvasRenderer,
@@ -30,9 +90,8 @@ export function drawGauge(
     animProgress = 1,
     nf: ChartNumbers = chartNumbers(),
 ): void {
-    const cx = area.x + area.width / 2;
-    const cy = area.y + area.height * 0.58; // shift down slightly
-    const radius = Math.min(area.width, area.height) * 0.42;
+    const layout = gaugeLayout(area, theme.fontSize);
+    const { cx, cy, radius } = layout;
     const c = r.ctx;
 
     // Angles (degrees → radians). Default: 225° to -45° (270° arc, open at bottom)
@@ -54,8 +113,8 @@ export function drawGauge(
         }
     }
 
-    const trackWidth = radius * 0.15;
-    const arcWidth = radius * 0.15;
+    const trackWidth = layout.trackWidth;
+    const arcWidth = layout.trackWidth;
 
     // Background track
     c.beginPath();
@@ -100,20 +159,20 @@ export function drawGauge(
     const formatted = config.format
         ? config.format.replace('{value}', nf.number(Math.round(displayValue)))
         : nf.number(Math.round(displayValue));
-    const valueFont = `700 ${radius * 0.35}px ${theme.fontFamily}`;
-    r.text(formatted, cx, cy - radius * 0.05, theme.textColor, valueFont, 'center', 'middle');
+    const valueFont = `700 ${layout.valueFont}px ${theme.fontFamily}`;
+    r.text(formatted, cx, layout.valueY, theme.textColor, valueFont, 'center', 'middle');
 
-    // Label text (below value)
-    if (config.label) {
+    // Label text, under the value in the arc's hollow; left out where the hollow holds the value only.
+    if (config.label && layout.labelY !== null) {
         const labelFont = `${theme.fontSize}px ${theme.fontFamily}`;
-        r.text(config.label, cx, cy + radius * 0.25, theme.mutedColor, labelFont, 'center', 'middle');
+        r.text(config.label, cx, layout.labelY, theme.mutedColor, labelFont, 'center', 'middle');
     }
 
     // Min/max labels
     const minMaxFont = `${theme.fontSize - 1}px ${theme.fontFamily}`;
     const minAngle = -startRad;
     const maxAngle = -endRad;
-    const labelR = radius + trackWidth / 2 + 12;
+    const labelR = radius + trackWidth / 2 + LABEL_GAP;
     r.text(nf.number(min), cx + Math.cos(minAngle) * labelR, cy + Math.sin(minAngle) * labelR, theme.mutedColor, minMaxFont, 'center', 'middle');
     r.text(nf.number(max), cx + Math.cos(maxAngle) * labelR, cy + Math.sin(maxAngle) * labelR, theme.mutedColor, minMaxFont, 'center', 'middle');
 }

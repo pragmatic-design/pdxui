@@ -8,18 +8,26 @@ export class CanvasRenderer {
     width = 0;
     height = 0;
 
+    private readonly container: HTMLElement;
+
     constructor(container: HTMLElement) {
+        this.container = container;
         this.canvas = document.createElement('canvas');
+        // The canvas fills its container absolutely (#1528). A `height: 100%` of a flex item that
+        // has been shrunk does not resolve: the canvas fell back to its buffer's height, and the
+        // resize, measuring the canvas, kept the buffer there.
         this.canvas.style.display = 'block';
+        this.canvas.style.position = 'absolute';
+        this.canvas.style.inset = '0';
         this.canvas.style.width = '100%';
         this.canvas.style.height = '100%';
         container.appendChild(this.canvas);
         this.ctx = this.canvas.getContext('2d')!;
     }
 
-    /** Resize canvas to match container. Returns true if size changed. */
+    /** Size the drawing buffer to the container. Returns true if the size changed. */
     resize(): boolean {
-        const rect = this.canvas.getBoundingClientRect();
+        const rect = this.container.getBoundingClientRect();
         const dpr = window.devicePixelRatio || 1;
         const w = Math.round(rect.width);
         const h = Math.round(rect.height);

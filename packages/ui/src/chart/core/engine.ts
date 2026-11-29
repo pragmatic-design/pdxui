@@ -5,9 +5,9 @@ import type { ChartArea, ChartTheme, Series, DataPoint, TooltipInfo } from './ty
 import type { Scale } from './scales';
 import { linearScale, categoryScale, timeScale, numericDomain, seriesYDomain } from './scales';
 import { CanvasRenderer } from './renderer';
-import { resolveTheme } from './theme';
+import { resolveTheme, seriesColor } from './theme';
 import { computeLayout, legendOrigin } from './layout';
-import { drawXAxis, drawYAxis, measureXAxisHeight, resolveFormatter, type AxisFormatter } from './axis';
+import { drawXAxis, drawYAxis, measureXAxisHeight, resolveFormatter, yTickCount, type AxisFormatter } from './axis';
 import { drawLegend, type LegendItem, type LegendHit, type LegendPosition } from './legend';
 import { showTooltip, hideTooltip } from './tooltip';
 import { drawLine, mapPoints, type LinePx } from '../series/line';
@@ -203,7 +203,7 @@ export class ChartEngine {
                 return {
                     name: sc.name || sc.field,
                     data: points,
-                    color: sc.color || this.theme.palette[i % this.theme.palette.length],
+                    color: seriesColor(this.theme, i, sc.color),
                     type: seriesType,
                     smooth: sc.smooth ?? this.config.smooth,
                     area: sc.area ?? (sc.type === 'area' || type === 'area'),
@@ -223,7 +223,7 @@ export class ChartEngine {
                 return {
                     name: names[i] || key,
                     data: points,
-                    color: this.theme.palette[i % this.theme.palette.length],
+                    color: seriesColor(this.theme, i),
                     type: type === 'area' ? 'line' : type,
                     smooth: this.config.smooth,
                     area: type === 'area',
@@ -239,7 +239,7 @@ export class ChartEngine {
         this.legendItems = isPie
             ? (this.series[0]?.data ?? []).map((p, i) => {
                 const name = String(p.x ?? '');
-                return { name, color: this.theme.palette[i % this.theme.palette.length], visible: !wasHidden.has(name), icon: 'circle' as const };
+                return { name, color: seriesColor(this.theme, i), visible: !wasHidden.has(name), icon: 'circle' as const };
             })
             : this.series.map(s => ({
                 name: s.name, color: s.color, visible: true,
@@ -342,7 +342,7 @@ export class ChartEngine {
         const buildYScale = (seriesList: Series[]): Scale | null => {
             if (!seriesList.length) return null;
             // Niced for the tick count drawYAxis asks for, so its end ticks are labelled.
-            const tickCount = Math.max(2, Math.floor(this.area.height / 50));
+            const tickCount = yTickCount(this.area.height);
             const [yMin, yMax] = seriesYDomain(seriesList, !!this.config.stacked, tickCount);
             return linearScale([yMin, yMax], [this.area.y + this.area.height, this.area.y], this.numbers.compact);
         };
@@ -414,6 +414,7 @@ export class ChartEngine {
                 hasRightAxis: !noAxes && hasRightAxis,
                 rightAxisName: this.config.yAxisRightName,
                 xAxisHeight: xAxisH,
+                noXAxis: noAxes,
                 leftAxisFormatter: this.yFormatter,
                 rightAxisFormatter: this.yRightFormatter,
                 leftLabels: isHeatmap ? this.heatmapData!.yLabels : undefined,

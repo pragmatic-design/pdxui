@@ -43,8 +43,16 @@ describe('the engine reads what the tokens are written in', () => {
     });
 
     it('reads what it cannot evaluate as unreadable, not as a guess', () => {
-        expect(parseColorToken('oklch(from oklch(0.5 0.1 20) calc(l + 0.1) c h)', 'light')).toBeNull();
+        expect(parseColorToken('oklch(from oklch(0.5 0.1 20) calc(l * 1.2) c h)', 'light')).toBeNull();
+        expect(parseColorToken('oklch(from oklch(0.5 0.1 20) l c calc(h + 10deg))', 'light')).toBeNull();
         expect(parseColorToken('oklch(from var(--x) l c h)', 'light')).toBeNull();
+    });
+
+    it('evaluates a channel plus or minus a number, as the chart palette turns the hue (#1520)', () => {
+        const turned = parseColorToken('oklch(from oklch(0.5 0.1 20) calc(l + 0.1) c calc(h + 150))', 'light')!;
+        expect(turned.l).toBeCloseTo(0.6);
+        expect(turned.h).toBeCloseTo(170);
+        expect(parseColorToken('oklch(from oklch(0.5 0.1 20) l c calc(h - 30))', 'light')!.h).toBeCloseTo(-10);
     });
 
     it('follows var() nested inside a value, and returns null for a missing one', () => {

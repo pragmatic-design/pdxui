@@ -1,0 +1,64 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Series Colours</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Series take the chart palette, <code>--pdx-chart-1</code> … <code>--pdx-chart-8</code>: colours that mean
+      nothing but "another series", 3:1 or more on the card in both schemes and apart for the common colour-vision
+      deficiencies. A series that does mean something asks for a semantic colour by name.
+    </p>
+
+    <div class="palette-pair">
+      <div class="demo-area" pdx-scheme="light">
+        <pdx-chart type="bar" :data="regionData" :x-field="'quarter'" :y-field="'north,south,east,west,centre,islands,abroad,online'" :series-names="'North,South,East,West,Centre,Islands,Abroad,Online'" title="Light" height="260px"></pdx-chart>
+      </div>
+      <div class="demo-area" pdx-scheme="dark">
+        <pdx-chart type="bar" :data="regionData" :x-field="'quarter'" :y-field="'north,south,east,west,centre,islands,abroad,online'" :series-names="'North,South,East,West,Centre,Islands,Abroad,Online'" title="Dark" height="260px"></pdx-chart>
+      </div>
+    </div>
+
+    <h3 class="pdx-txt-subheading">A colour chosen for its meaning</h3>
+    <div class="demo-area">
+      <pdx-chart type="bar" :data="jobData" :x-field="'day'" :series-config="statusSeries" :stacked="true" title="Jobs by status" height="260px"></pdx-chart>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;!-- Series in the palette, one after the other --&gt;
+&lt;pdx-chart type="bar" :data="data" :y-field="'north,south,east,west'" /&gt;
+
+&lt;!-- A series that means something takes a semantic colour by name --&gt;
+&lt;pdx-chart type="bar" :data="jobs" :stacked="true"
+  :series-config='[
+    { "field": "done", "name": "Done", "color": "success" },
+    { "field": "failed", "name": "Failed", "color": "danger" }
+  ]' /&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+const regionData = [
+  { quarter: 'Q1', north: 42, south: 35, east: 28, west: 31, centre: 24, islands: 12, abroad: 18, online: 39 },
+  { quarter: 'Q2', north: 48, south: 38, east: 31, west: 29, centre: 27, islands: 14, abroad: 21, online: 44 },
+  { quarter: 'Q3', north: 45, south: 41, east: 34, west: 33, centre: 25, islands: 17, abroad: 19, online: 51 },
+];
+
+const jobData = [
+  { day: 'Mon', done: 120, failed: 4 },
+  { day: 'Tue', done: 134, failed: 9 },
+  { day: 'Wed', done: 128, failed: 2 },
+  { day: 'Thu', done: 141, failed: 6 },
+  { day: 'Fri', done: 117, failed: 11 },
+];
+
+const statusSeries = JSON.stringify([
+  { field: 'done', name: 'Done', type: 'bar', color: 'success' },
+  { field: 'failed', name: 'Failed', type: 'bar', color: 'danger' },
+]);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .palette-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--pdx-space-md); }
+  .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); color: var(--pdx-color-text); }
+</style>
