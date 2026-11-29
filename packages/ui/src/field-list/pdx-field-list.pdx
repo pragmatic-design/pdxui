@@ -495,8 +495,8 @@ function actionButtons(index: number, showRemove: boolean, displayMode: string):
   if (displayMode === 'dialog') {
     const editBtn = document.createElement('button');
     editBtn.type = 'button';
-    editBtn.className = 'pdx-ghost';
-    editBtn.setAttribute('size', 'sm');
+    // The same quiet icon as the remove beside it, in one line and one size (#1518).
+    editBtn.className = 'pdx-field-list-action';
     editBtn.textContent = '✎';
     editBtn.title = getComponentString('field-list', 'edit')();
     // Icon-only: an explicit accessible name (axe button-name).
@@ -510,7 +510,7 @@ function actionButtons(index: number, showRemove: boolean, displayMode: string):
     // A quiet ghost icon, danger only on hover and focus (#1518): a filled danger button down a
     // column of rows was the loudest thing on the screen. Its own class, no button variant: the
     // themes restyle every variant (Material pads a ghost button 1.5rem), and this is an icon.
-    removeBtn.className = 'pdx-field-list-remove';
+    removeBtn.className = 'pdx-field-list-action pdx-field-list-remove';
     removeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
     removeBtn.title = getComponentString('field-list', 'remove')();
     removeBtn.setAttribute('aria-label', getComponentString('field-list', 'remove')());
