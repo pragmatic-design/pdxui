@@ -19962,7 +19962,7 @@ import { flagRegions } from '@pdxui/ui/flag/flag-regions';
 {
   let __pdx_style = document.getElementById("pdx-s-ct3pqo");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-ct3pqo"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-ct3pqo]) to ([data-pdx-root] \\u003E *) {:scope .flag-search { max-width: 320px; }\\n  :scope .flag-grid {\\n    list-style: none;\\n    margin: var(--pdx-space-md) 0 0;\\n    padding: 0;\\n    display: grid;\\n    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));\\n    gap: var(--pdx-space-sm);\\n  }\\n  :scope .flag-cell {\\n    display: flex;\\n    flex-direction: column;\\n    align-items: flex-start;\\n    gap: var(--pdx-space-2xs);\\n    min-width: 0;\\n  }\\n  :scope .flag-cell span { overflow-wrap: anywhere; }\\n}";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-ct3pqo]) to ([data-pdx-root] \\u003E *) {:scope .flag-search { display: block; max-width: 320px; }\\n  :scope .flag-grid {\\n    list-style: none;\\n    margin: var(--pdx-space-md) 0 0;\\n    padding: 0;\\n    display: grid;\\n    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));\\n    gap: var(--pdx-space-sm);\\n  }\\n  :scope .flag-cell {\\n    display: flex;\\n    flex-direction: column;\\n    align-items: flex-start;\\n    gap: var(--pdx-space-2xs);\\n    min-width: 0;\\n  }\\n  :scope .flag-cell span { overflow-wrap: anywhere; }\\n}";
 }
 
 const __blk0=staticBlock(staticMarkup('<li class="flag-cell"><pdx-flag size="lg" decorative></pdx-flag> <code><!----></code> <span class="pdx-txt-small pdx-ink-muted"><!----></span></li>'));
