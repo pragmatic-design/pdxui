@@ -207,7 +207,8 @@ test.describe('pdx-field-list', () => {
         await mount(page, LIST);
         await giveList(page, []);
         expect(await matches(page, '#l', 'empty')).toBe(true);
-        expect(await ownParts(page, '#l')).toEqual(['add', 'empty', 'header', 'label', 'root', 'rows']);
+        // The one add button is under the empty message, in the footer (#1518).
+        expect(await ownParts(page, '#l')).toEqual(['add', 'empty', 'footer', 'header', 'label', 'root', 'rows']);
         await page.locator('#l [data-part="add"]').first().click();
         await frames(page, 4);
         expect(await matches(page, '#l', 'empty')).toBe(false);

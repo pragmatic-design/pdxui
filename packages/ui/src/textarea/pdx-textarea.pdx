@@ -6,7 +6,7 @@
       :disabled="disabled"
       :readonly="readonly"
       :required="required"
-      :rows="rows"
+      :rows="measuredRows()"
       :maxlength="maxlength > 0 ? maxlength : null"
       :name="name"
       :aria-label="ariaLabel || null"
@@ -89,8 +89,11 @@ import { dispatchCommit } from '../shared/commit-change';
 @prop disabled: boolean = false;
 @prop readonly: boolean = false;
 @prop required: boolean = false;
+/** The height in lines. Ignored when `min-rows` or `max-rows` is set: the textarea then grows with its text. */
 @prop rows: number = 3;
+/** With auto-resize, the lines it starts at and never shrinks below (1 when only `max-rows` is set). */
 @prop minRows: number = 0;
+/** With auto-resize, the lines it grows to before it scrolls. */
 @prop maxRows: number = 0;
 @prop maxlength: number = 0;
 @prop showCount: boolean = false;
@@ -109,8 +112,6 @@ import { dispatchCommit } from '../shared/commit-change';
 
 let textareaEl = $signal(null);
 let liveValue = $signal((value as string) || '');
-// Line height in px — measured once for autoresize calculations
-let lineHeight = 0;
 
 // A native reset puts a field back to its default value, which a property binding never sets: the
 // default is the value the component mounted with, so the field's own reset and the host's model agree.
@@ -125,32 +126,38 @@ function getResize(): string {
   return (resize as string) || 'vertical';
 }
 
+/**
+ * The native `rows` (#1505): `rows`, or with auto-resize the lines it starts at. An empty textarea's
+ * scrollHeight is its `rows` height, so `rows` 3 under `min-rows` 1 made a floor of three lines.
+ */
+function measuredRows(): number {
+  return (minRows || maxRows) ? ((minRows as number) || 1) : (rows as number);
+}
+
+/**
+ * Fit the height to the text, between `min-rows` and `max-rows` lines. A bound is its lines plus
+ * the padding, and the border when the box includes it: n line heights alone left it short by them.
+ * The line height is read each time: a size or a density changes it.
+ */
 function autoResize(ta: HTMLTextAreaElement) {
   const min = minRows as number;
   const max = maxRows as number;
   if (!min && !max) return;
 
-  if (!lineHeight) {
-    const cs = getComputedStyle(ta);
-    lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
-  }
+  const cs = getComputedStyle(ta);
+  const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
+  const padding = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const border = cs.boxSizing === 'border-box' ? parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) : 0;
+  const boxOf = (lines: number) => lines * line + padding + border;
 
-  // Reset to measure real scrollHeight
+  // Reset to measure the text: scrollHeight is content and padding.
   ta.style.height = 'auto';
-  let target = ta.scrollHeight;
+  let target = ta.scrollHeight + border;
 
-  if (min && lineHeight) {
-    const minH = min * lineHeight;
-    if (target < minH) target = minH;
-  }
-  if (max && lineHeight) {
-    const maxH = max * lineHeight;
-    if (target > maxH) {
-      target = maxH;
-      ta.style.overflowY = 'auto';
-    } else {
-      ta.style.overflowY = 'hidden';
-    }
+  if (min) target = Math.max(target, boxOf(min));
+  if (max && target > boxOf(max)) {
+    target = boxOf(max);
+    ta.style.overflowY = 'auto';
   } else {
     ta.style.overflowY = 'hidden';
   }

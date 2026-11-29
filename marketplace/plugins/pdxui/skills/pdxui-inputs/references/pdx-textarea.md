@@ -8,9 +8,9 @@ Multi-line text input that can auto-grow.
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
 | `readonly` | `readonly` | boolean | `false` | Makes the value read-only — visible but not editable. |
 | `required` | `required` | boolean | `false` | Marks the field as required. |
-| `rows` | `rows` | number | `3` | Initial number of visible text rows. |
-| `minRows` | `minrows` | number | `0` | Minimum rows when auto-growing. |
-| `maxRows` | `maxrows` | number | `0` | Maximum rows when auto-growing. |
+| `rows` | `rows` | number | `3` | The height in lines. Ignored when `min-rows` or `max-rows` is set: the textarea then grows with its text. |
+| `minRows` | `minrows` | number | `0` | With auto-resize, the lines it starts at and never shrinks below (1 when only `max-rows` is set). |
+| `maxRows` | `maxrows` | number | `0` | With auto-resize, the lines it grows to before it scrolls. |
 | `maxlength` | `maxlength` | number | `0` | Maximum number of characters allowed. |
 | `showCount` | `showcount` | boolean | `false` | Shows a live character counter. |
 | `wordCount` | `wordcount` | boolean | `false` | Counts words instead of characters. |

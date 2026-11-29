@@ -170,8 +170,9 @@
 }
 
 /* ── Sizes — exact height to match button [size="*"] ── */
-/* md = default (declared first so sized variants override) */
-.pdx-input, .pdx-input-wrap {
+/* md = default (declared first so sized variants override). Not a textarea, whose height is its
+   `rows` (#1505); `:where()` keeps the weight the class had. */
+.pdx-input:where(:not(textarea)), .pdx-input-wrap {
     height: calc(var(--pdx-input-min-height) * var(--pdx-density-factor, 1));
     min-height: calc(var(--pdx-input-min-height) * var(--pdx-density-factor, 1));
 }
@@ -388,6 +389,9 @@ pdx-row > .pdx-input {
     align-items: stretch;
 }
 
+/* Its height is its `rows` (#1505): the single-line control's fixed height and touch min-height
+   (`.pdx-input`) do not reach it, and nothing lifts it to a floor of its own. pdx-textarea's
+   auto-resize writes the height inline. */
 .pdx-textarea-wrap > textarea {
     flex: 1;
     min-width: 0;
@@ -398,7 +402,8 @@ pdx-row > .pdx-input {
     font: inherit;
     color: inherit;
     line-height: var(--pdx-line-normal);
-    min-height: 4.5em;
+    height: auto;
+    min-height: 0;
 }
 
 .pdx-textarea-wrap > textarea::placeholder { color: var(--pdx-color-muted); }

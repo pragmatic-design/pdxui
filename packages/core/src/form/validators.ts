@@ -2,6 +2,9 @@
 // Each returns undefined (valid) or an error message string (invalid).
 // When no custom message is provided, returns a ValidationMessage for i18n support.
 // The message is resolved via setValidationLocale() or falls back to English.
+// A rule with a bound (min, max, minLength, maxLength) returns a ValidationMessage even with a custom
+// message, which is then both its key and its fallback: the resolver gets the bound with an app's own
+// key too (#1514), and a plain-text message no resolver knows renders as written.
 
 import { validationMessage, VALIDATION_KEYS } from './validation-i18n';
 import type { ValidationMessage } from './validation-i18n';
@@ -56,7 +59,7 @@ export function isRequiredValidator(validator: unknown): boolean {
 export function minLength(min: number, msg?: string): Validator<string> {
     return (value) =>
         typeof value === 'string' && value.length < min
-            ? msg ?? validationMessage(VALIDATION_KEYS.minLength, `Minimum ${min} characters`, { min })
+            ? validationMessage(msg ?? VALIDATION_KEYS.minLength, msg ?? `Minimum ${min} characters`, { min })
             : undefined;
 }
 
@@ -69,7 +72,7 @@ export function minLength(min: number, msg?: string): Validator<string> {
 export function maxLength(max: number, msg?: string): Validator<string> {
     return (value) =>
         typeof value === 'string' && value.length > max
-            ? msg ?? validationMessage(VALIDATION_KEYS.maxLength, `Maximum ${max} characters`, { max })
+            ? validationMessage(msg ?? VALIDATION_KEYS.maxLength, msg ?? `Maximum ${max} characters`, { max })
             : undefined;
 }
 
@@ -124,7 +127,7 @@ export function url(msg?: string): Validator<string> {
 export function min(minVal: number, msg?: string): Validator<number> {
     return (value) =>
         typeof value === 'number' && value < minVal
-            ? msg ?? validationMessage(VALIDATION_KEYS.min, `Minimum value is ${minVal}`, { min: minVal })
+            ? validationMessage(msg ?? VALIDATION_KEYS.min, msg ?? `Minimum value is ${minVal}`, { min: minVal })
             : undefined;
 }
 
@@ -132,7 +135,7 @@ export function min(minVal: number, msg?: string): Validator<number> {
 export function max(maxVal: number, msg?: string): Validator<number> {
     return (value) =>
         typeof value === 'number' && value > maxVal
-            ? msg ?? validationMessage(VALIDATION_KEYS.max, `Maximum value is ${maxVal}`, { max: maxVal })
+            ? validationMessage(msg ?? VALIDATION_KEYS.max, msg ?? `Maximum value is ${maxVal}`, { max: maxVal })
             : undefined;
 }
 

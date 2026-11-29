@@ -13603,6 +13603,16 @@
             },
             {
               "kind": "field",
+              "name": "addPosition",
+              "description": "Where the one add button is: under the rows (`bottom`), or in the header beside the label (`top`), for a long list.",
+              "type": {
+                "text": "'bottom' | 'top'"
+              },
+              "default": "'bottom'",
+              "attribute": "addposition"
+            },
+            {
+              "kind": "field",
               "name": "removable",
               "description": "Allow removing items (default: true).",
               "type": {
@@ -13672,6 +13682,15 @@
               "default": "''"
             },
             {
+              "name": "addposition",
+              "fieldName": "addPosition",
+              "description": "Where the one add button is: under the rows (`bottom`), or in the header beside the label (`top`), for a long list.",
+              "type": {
+                "text": "'bottom' | 'top'"
+              },
+              "default": "'bottom'"
+            },
+            {
               "name": "removable",
               "fieldName": "removable",
               "description": "Allow removing items (default: true).",
@@ -13716,7 +13735,7 @@
             },
             {
               "name": "header",
-              "description": "The line above the rows: the label and the add button."
+              "description": "The line above the rows: the label, and the add button with `add-position=\"top\"`."
             },
             {
               "name": "label",
@@ -13724,7 +13743,7 @@
             },
             {
               "name": "add",
-              "description": "An add button, in the header and in the footer."
+              "description": "The add button: in the footer, or in the header with `add-position=\"top\"`."
             },
             {
               "name": "columns",
@@ -13752,7 +13771,7 @@
             },
             {
               "name": "footer",
-              "description": "The line under the rows, with its add button."
+              "description": "The line under the rows, with the add button (not with `add-position=\"top\"`)."
             },
             {
               "name": "dialog",
@@ -15816,7 +15835,7 @@
             },
             {
               "name": "valid",
-              "description": "The form's `valid()`: no field has an error among the validations run so far."
+              "description": "The form's `valid()`: its rules pass on the current values, whether or not a field has shown a message."
             },
             {
               "name": "invalid",
@@ -31010,7 +31029,7 @@
             {
               "kind": "field",
               "name": "rows",
-              "description": "Initial number of visible text rows.",
+              "description": "The height in lines. Ignored when `min-rows` or `max-rows` is set: the textarea then grows with its text.",
               "type": {
                 "text": "number"
               },
@@ -31020,7 +31039,7 @@
             {
               "kind": "field",
               "name": "minRows",
-              "description": "Minimum rows when auto-growing.",
+              "description": "With auto-resize, the lines it starts at and never shrinks below (1 when only `max-rows` is set).",
               "type": {
                 "text": "number"
               },
@@ -31030,7 +31049,7 @@
             {
               "kind": "field",
               "name": "maxRows",
-              "description": "Maximum rows when auto-growing.",
+              "description": "With auto-resize, the lines it grows to before it scrolls.",
               "type": {
                 "text": "number"
               },
@@ -31278,7 +31297,7 @@
             {
               "name": "rows",
               "fieldName": "rows",
-              "description": "Initial number of visible text rows.",
+              "description": "The height in lines. Ignored when `min-rows` or `max-rows` is set: the textarea then grows with its text.",
               "type": {
                 "text": "number"
               },
@@ -31287,7 +31306,7 @@
             {
               "name": "minrows",
               "fieldName": "minRows",
-              "description": "Minimum rows when auto-growing.",
+              "description": "With auto-resize, the lines it starts at and never shrinks below (1 when only `max-rows` is set).",
               "type": {
                 "text": "number"
               },
@@ -31296,7 +31315,7 @@
             {
               "name": "maxrows",
               "fieldName": "maxRows",
-              "description": "Maximum rows when auto-growing.",
+              "description": "With auto-resize, the lines it grows to before it scrolls.",
               "type": {
                 "text": "number"
               },

@@ -86,6 +86,16 @@
     },
     {
       "kind": "field",
+      "name": "addPosition",
+      "description": "Where the one add button is: under the rows (`bottom`), or in the header beside the label (`top`), for a long list.",
+      "type": {
+        "text": "'bottom' | 'top'"
+      },
+      "default": "'bottom'",
+      "attribute": "addposition"
+    },
+    {
+      "kind": "field",
       "name": "removable",
       "description": "Allow removing items (default: true).",
       "type": {
@@ -155,6 +165,15 @@
       "default": "''"
     },
     {
+      "name": "addposition",
+      "fieldName": "addPosition",
+      "description": "Where the one add button is: under the rows (`bottom`), or in the header beside the label (`top`), for a long list.",
+      "type": {
+        "text": "'bottom' | 'top'"
+      },
+      "default": "'bottom'"
+    },
+    {
       "name": "removable",
       "fieldName": "removable",
       "description": "Allow removing items (default: true).",
@@ -199,7 +218,7 @@
     },
     {
       "name": "header",
-      "description": "The line above the rows: the label and the add button."
+      "description": "The line above the rows: the label, and the add button with `add-position=\"top\"`."
     },
     {
       "name": "label",
@@ -207,7 +226,7 @@
     },
     {
       "name": "add",
-      "description": "An add button, in the header and in the footer."
+      "description": "The add button: in the footer, or in the header with `add-position=\"top\"`."
     },
     {
       "name": "columns",
@@ -235,7 +254,7 @@
     },
     {
       "name": "footer",
-      "description": "The line under the rows, with its add button."
+      "description": "The line under the rows, with the add button (not with `add-position=\"top\"`)."
     },
     {
       "name": "dialog",

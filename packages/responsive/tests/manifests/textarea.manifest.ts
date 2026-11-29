@@ -55,6 +55,21 @@ export const textarea: ComponentManifest = {
             title: 'Textarea — Error',
             html: `<pdx-textarea data-test="textarea" aria-label="Error message" error placeholder="Error state"></pdx-textarea>`,
         },
+        {
+            // `rows` and `min-rows` set the height (#1505): every one of these was 72px or three rows.
+            // textarea-rows.spec.ts measures each content height against its line height, in every theme.
+            id: 'textarea-rows',
+            title: 'Textarea — rows 2, 3, 5; min-rows 1, 2; min-rows 2 to max-rows 4',
+            html: `
+                <div style="display: grid; gap: 12px; max-width: 420px;">
+                    <pdx-textarea data-test="rows-2" aria-label="Two rows" rows="2"></pdx-textarea>
+                    <pdx-textarea data-test="rows-3" aria-label="Three rows" rows="3"></pdx-textarea>
+                    <pdx-textarea data-test="rows-5" aria-label="Five rows" rows="5"></pdx-textarea>
+                    <pdx-textarea data-test="min-1" aria-label="At least one row" min-rows="1"></pdx-textarea>
+                    <pdx-textarea data-test="min-2" aria-label="At least two rows" min-rows="2"></pdx-textarea>
+                    <pdx-textarea data-test="grow" aria-label="Two to four rows" min-rows="2" max-rows="4"></pdx-textarea>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, derived from inputs.css) ──

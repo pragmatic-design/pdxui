@@ -1481,6 +1481,10 @@
         {
           "id": "field-list-empty",
           "title": "Field List — Empty state (Add button + empty message)"
+        },
+        {
+          "id": "field-list-rows",
+          "title": "Field List — Two rows, each with its remove button"
         }
       ]
     },
@@ -3438,6 +3442,10 @@
         {
           "id": "textarea-error",
           "title": "Textarea — Error"
+        },
+        {
+          "id": "textarea-rows",
+          "title": "Textarea — rows 2, 3, 5; min-rows 1, 2; min-rows 2 to max-rows 4"
         },
         {
           "id": "textarea-size-md",

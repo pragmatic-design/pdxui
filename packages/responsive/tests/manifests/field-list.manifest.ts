@@ -21,9 +21,13 @@
  *
  *   count === 0  →  render path (lines 190-347):
  *     - showAdd = canAdd() = (0 < maxItems[999]) = true
- *     - the header is rendered (label || showAdd) with the Add button (`+ Add`, .pdx-outline)
- *     - empty state `.pdx-field-list-empty` ("No items")
- *     - NO add footer (it appears only when count > 0), NO rows, NO remove or edit button
+ *     - the header is rendered (with `label`), without the Add button since #1518: there is ONE Add,
+ *       under the rows by default (in the header only with `add-position="top"`)
+ *     - empty state `.pdx-field-list-empty` ("No items"), then the footer with the Add button
+ *     - NO rows, NO remove or edit button
+ *
+ * The rows, and their remove button, are certified by a second scenario whose `setup` builds a form
+ * (`field-list-rows`, #1518), the way form-field's `form-field-schema-required` does.
  *
  * This state is stable across operating systems and themes, and it exercises the `.pdx-field-list` wrapper, the header with
  * its Add button (whose accessible name is the text "+ Add") and the empty state. It is the only state fully
@@ -35,20 +39,17 @@
  *   .pdx-field-list          → display:flex; flex-direction:column (wrapper, source line 187 / css 136)
  *   .pdx-field-list-header   → flex, justify-content:space-between (line 192 / css 141)
  *   .pdx-field-list-empty    → padding lg, text-align center (line 344 / css 192)
- *   the Add button           → <button class="pdx-outline" size="sm">  (source line 201)
- *   (with rows — NOT in this scenario: .pdx-field-list-rows, -row, -cell, -cell-actions;
- *    the remove <button class="pdx-ghost pdx-danger">× with a `title` ONLY, NO aria-label, lines 324-327)
+ *   the Add button           → <button class="pdx-outline" size="sm"> in .pdx-field-list-footer
+ *   (with rows: .pdx-field-list-rows, -row, -cell, -cell-actions; the remove
+ *    <button class="pdx-field-list-remove" aria-label="Remove">, a quiet icon since #1518)
  *
  * A conservative geometry across themes: the display is set, the height is content-driven (no exact px),
  * the Add button is cursor pointer. The wrapper has no radius or border of its own (.pdx-field-list has none).
  *
- * ── A REAL a11y BUG (written down, NOT fixed) ──
- *   The icon-only `remove` (×) and `edit` (✎) buttons have a `title` ONLY, NO aria-label and no text:
- *     pdx-field-list.ts:324-327  removeBtn.textContent = '×'; removeBtn.title = ...remove...
- *     pdx-field-list.ts:314-315  editBtn.textContent = '✎';  editBtn.title  = ...edit...
- *   `title` is NOT a reliable accessible name (axe's "button-name" rule reports it). The fix: add
- *   removeBtn.setAttribute('aria-label', ...) / editBtn.setAttribute('aria-label', ...). Questi
- *   those buttons exist only with rows (which need a form) → outside the empty scenario certified here.
+ * ── The icon buttons' names ──
+ *   The icon-only remove and edit buttons were written down here as having a `title` only. Both now
+ *   carry an aria-label (pdx-field-list.pdx, actionButtons), and the rows scenario puts the remove
+ *   button under axe.
  */
 import type { ComponentManifest } from './_types';
 
@@ -70,6 +71,29 @@ export const fieldList: ComponentManifest = {
                 <div style="max-width: 480px;">
                     <pdx-field-list data-test="field-list" label="Order items" name="items"></pdx-field-list>
                 </div>`,
+        },
+        {
+            // Two rows of a form's array field: the remove button of each row (#1518). The form is a JS
+            // object, so the setup builds it and hands it to the list.
+            id: 'field-list-rows',
+            title: 'Field List — Two rows, each with its remove button',
+            // The list is built with its form and then attached: a form set after the list mounts is
+            // not read (#1545).
+            html: `
+                <div data-test="rows-slot" style="max-width: 480px;"></div>`,
+            setup: `
+                const { createForm } = await import('@pdxui/core');
+                const slot = document.querySelector('section:not([hidden]) [data-test="rows-slot"]');
+                const host = document.createElement('pdx-field-list');
+                host.setAttribute('data-test', 'rows-list');
+                host.setAttribute('label', 'Order items');
+                host.setAttribute('name', 'items');
+                host.itemFields = [{ name: 'product', type: 'text', label: 'Product' }];
+                host.form = createForm({ initialValues: { items: [{ product: 'Bolts' }, { product: 'Nuts' }] } });
+                slot.appendChild(host);
+                for (let i = 0; i < 40 && host.querySelectorAll('.pdx-field-list-remove').length < 2; i++) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }`,
         },
     ],
 
@@ -94,26 +118,33 @@ export const fieldList: ComponentManifest = {
                         height: { op: '>', value: 0 },
                     },
                     {
-                        // The Add button in the header: a native button → it must be pointer (interactive).
-                        selector: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-header button',
+                        // ONE Add button (#1518), under the empty message: two, in the header and the
+                        // footer, did the same thing and read as two actions.
+                        selector: 'section:not([hidden]) [data-test="field-list"] [data-part="add"]',
+                        description: 'one add button',
+                        count: { op: '==', value: 1, tolerance: 0 },
+                    },
+                    {
+                        // The Add button: a native button → it must be pointer (interactive).
+                        selector: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-footer button',
                         description: 'add button has cursor pointer (interactive control)',
                         cursor: { op: 'is', value: 'pointer' },
                     },
                     {
-                        selector: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-header button',
+                        selector: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-footer button',
                         description: 'add button is tall enough to be a touch/click target',
                         height: { op: '>=', value: 20 },
                     },
                 ],
-                // Composition: the header (with Add) ABOVE the empty state; both contained in the wrapper.
+                // Composition: the header ABOVE the empty state, the footer (with Add) under it; all in the wrapper.
                 composition: [
                     {
-                        description: 'header (with add button) sits above the empty message, both contained in the wrapper',
+                        description: 'header above the empty message, the add button under it, all contained in the wrapper',
                         parent: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list',
                         children: {
                             wrapper: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list',
                             header: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-header',
-                            addBtn: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-header button',
+                            addBtn: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-footer button',
                             empty: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-empty',
                         },
                         relations: [
@@ -130,16 +161,23 @@ export const fieldList: ComponentManifest = {
                                 right: 'wrapper',
                             },
                             {
-                                description: 'add button is contained within the header',
+                                description: 'add button is contained within the wrapper',
                                 left: 'addBtn',
                                 op: 'contained-in',
-                                right: 'header',
+                                right: 'wrapper',
                             },
                             {
                                 description: 'header sits above the empty message (vertical stacking)',
                                 left: 'header.bottom',
                                 op: '<=',
                                 right: 'empty.top',
+                                tolerance: 2,
+                            },
+                            {
+                                description: 'the add button sits under the empty message',
+                                left: 'empty.bottom',
+                                op: '<=',
+                                right: 'addBtn.top',
                                 tolerance: 2,
                             },
                             {
@@ -153,16 +191,54 @@ export const fieldList: ComponentManifest = {
                     },
                 ],
             },
+            // A row's remove (#1518): a quiet icon, not a filled danger button.
+            'field-list-rows': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rows-list"] .pdx-field-list-row .pdx-field-list-remove',
+                        description: 'remove: no fill at rest',
+                        backgroundColor: { op: 'oneOf', value: ['rgba(0, 0, 0, 0)', 'transparent'] },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rows-list"] .pdx-field-list-row .pdx-field-list-remove',
+                        description: 'remove: muted at rest',
+                        colorVar: '--pdx-color-muted',
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rows-list"] .pdx-field-list-row .pdx-field-list-remove',
+                        description: 'remove: a target of 24px or more, wide',
+                        width: { op: '>=', value: 24 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rows-list"] .pdx-field-list-row .pdx-field-list-remove',
+                        description: 'remove: a target of 24px or more, tall',
+                        height: { op: '>=', value: 24 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rows-list"] [data-part="add"]',
+                        description: 'one add button with rows too',
+                        count: { op: '==', value: 1, tolerance: 0 },
+                    },
+                ],
+                states: [
+                    {
+                        // The exact colour, the danger ink, is field-list-remove.spec.ts's: a state rule
+                        // has no `colorVar`.
+                        description: 'remove: hover tints it, and changes its colour',
+                        selector: 'section:not([hidden]) [data-test="rows-list"] .pdx-field-list-row .pdx-field-list-remove',
+                        trigger: 'hover',
+                        changes: { mustDiffer: ['backgroundColor', 'color'] },
+                    },
+                ],
+            },
         },
     },
 
     // ── Dim. 2: axe-core (WCAG) ──
     // In the empty state the only control is the Add button, whose text is "+ Add" → it has a valid
-    // accessible name (no disableRule needed). The icon-only remove(×) and edit(✎) buttons — with no
-    // aria-label, see the file's header — exist ONLY with rows (which need a Form) and do not appear here:
-    // the bug is written down in the report, outside the certified scenario.
+    // accessible name (no disableRule needed). With rows, each remove button is named by its aria-label.
     a11y: {
-        scenarios: ['field-list-empty'],
+        scenarios: ['field-list-empty', 'field-list-rows'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -183,7 +259,7 @@ export const fieldList: ComponentManifest = {
         // native Add button. Tab must put the focus on it.
         scenario: 'field-list-empty',
         steps: [
-            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-header button' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="field-list"] .pdx-field-list-footer button' },
         ],
     },
 

@@ -80,6 +80,18 @@ semver.
   given plain `data`, and hides its pager then, keeping the row count; `pagination-position`, whose
   default is now unset rather than `bottom`, shows it all the same.
 
+- `pdx-textarea` is as tall as `rows` and `min-rows` say (#1505). The single-line control's fixed
+  height (`.pdx-input`) reached the textarea and a 4.5em `min-height` lifted it, so `rows="3"` and
+  `rows="5"` were both 72px; with auto-resize an empty textarea measured at its default three rows,
+  so `min-rows` 1 or 2 could not make it shorter, and the bounds left out the padding. The height
+  rule no longer reaches a `textarea`, the floor is gone, and auto-resize starts at `min-rows` and
+  stops at `max-rows` counting the padding. `rows` is ignored when `min-rows` or `max-rows` is set.
+- A bounded validator given its own message key keeps its bound (#1514). `min(1, 'validation.ageMin')`
+  returned the bare key, so the validation locale's resolver got no `{ min }` and printed what the app
+  filled in for it ("Must be at least ?"). `min`, `max`, `minLength` and `maxLength` now return a
+  structured message with a custom `msg` too, the `msg` as both key and fallback and the bound as
+  params: a plain-text message no resolver knows still renders as written. Code that compared such a
+  rule's raw result with the string resolves it with `resolveValidationMessage` instead.
 - `pdx-chart` is drawn at the size of its box (#1528). The `height` prop was ignored in the chart's
   own flex layout (the box's `flex: 1` made its basis 0, so it was 200px whatever was asked), and the
   canvas, `height: 100%` of a box whose height did not resolve, fell to its buffer's height: 160px
@@ -142,6 +154,21 @@ semver.
 
 ### Changed
 
+- `pdx-field-list` draws one Add button and a quiet remove (#1518). It drew two Add buttons, one in
+  its header and one under its rows, which did the same thing and read as two actions: now there is
+  one, under the rows (and under the empty message of a list with none), or in the header with the
+  new `add-position="top"`, for a long list. A row's remove was a filled danger button, the loudest
+  thing down a column of rows: it is a muted icon, `.pdx-field-list-remove`, with the danger ink on
+  the danger tint on hover and focus and a 28px target.
+- `form.valid()` is the rules applied to the current values, always (#1513). It was read off the
+  messages the fields had shown, which appear only once a field validates (on blur, on change or at
+  submit, by `validateOn`), so an untouched form with its required fields empty read valid and
+  `:disabled="!form.valid()"` left its submit button enabled. It now runs every field's sync rules,
+  the form's `validate` and the schema on the values as they are, counts an async rule as passing
+  until it answers, and still counts the server's and the parse errors. What a field shows is
+  unchanged: `errors()` and a field's `error()` still appear by `validateOn` and `touched`. An app
+  that read `valid()` to decide whether to show messages reads `errors()` instead; `pdx-form`'s
+  `:state(valid)` follows `valid()`.
 - `pdx-chart`'s series take a categorical palette, `--pdx-chart-1` … `--pdx-chart-8` (#1520), where
   they took the theme's semantic colours: the primary first, dark in both schemes for its white label
   (1.66:1 on a dark card in Neutral), then info, success, warning and danger, so one of five regions

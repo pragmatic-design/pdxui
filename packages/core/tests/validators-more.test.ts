@@ -95,9 +95,9 @@ describe('minLength / maxLength', () => {
         expect(minLength(2)('🙂')).toBeUndefined();
     });
 
-    it('takes a custom message', () => {
-        expect(minLength(3, 'Troppo corto')('a')).toBe('Troppo corto');
-        expect(maxLength(1, 'Troppo lungo')('ab')).toBe('Troppo lungo');
+    it('takes a custom message, as key and fallback, and keeps the bound with it (#1514)', () => {
+        expect(minLength(3, 'Troppo corto')('a')).toEqual({ key: 'Troppo corto', fallback: 'Troppo corto', params: { min: 3 } });
+        expect(maxLength(1, 'Troppo lungo')('ab')).toEqual({ key: 'Troppo lungo', fallback: 'Troppo lungo', params: { max: 1 } });
     });
 });
 
@@ -215,9 +215,9 @@ describe('min / max / integer', () => {
         expect(v(Infinity)).toBeDefined();
     });
 
-    it('all take a custom message', () => {
-        expect(min(1, 'Troppo piccolo')(0)).toBe('Troppo piccolo');
-        expect(max(1, 'Troppo grande')(2)).toBe('Troppo grande');
+    it('all take a custom message; a bounded rule keeps its bound with it (#1514)', () => {
+        expect(min(1, 'Troppo piccolo')(0)).toEqual({ key: 'Troppo piccolo', fallback: 'Troppo piccolo', params: { min: 1 } });
+        expect(max(1, 'Troppo grande')(2)).toEqual({ key: 'Troppo grande', fallback: 'Troppo grande', params: { max: 1 } });
         expect(integer('Solo interi')(1.5)).toBe('Solo interi');
     });
 });

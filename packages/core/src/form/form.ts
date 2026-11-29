@@ -387,11 +387,37 @@ export function createForm<T extends Record<string, unknown>>(
     const fieldRunWarnings: Record<string, (value: unknown) => void> = {};
     /** Each field's own validation path — what an edit runs — for a submit that a change interrupted. */
     const fieldValidate: Record<string, (value: unknown) => void> = {};
+    /**
+     * An async rule's last answer that FAILED, with the value it was about. `valid()` counts it only
+     * while the field still holds that value: an answer about a value the field has left says nothing.
+     */
+    const _asyncFailures = signal<Record<string, { value: unknown }>>({});
+    function recordAsyncAnswer(name: string, value: unknown, failed: boolean): void {
+        const { [name]: was, ...rest } = _asyncFailures.peek();
+        if (failed) _asyncFailures.set({ ...rest, [name]: { value } });
+        else if (was) _asyncFailures.set(rest);
+    }
     // Keep flat snapshot for dirty tracking (dotted-path keys → initial values)
     const flatSnapshot: Record<string, unknown> = { ...flatInitial };
 
     // Dynamic validators — added via FORM_INTERNALS.addField() for field-list items
     const dynamicValidators: Record<string, Validator<unknown>[]> = {};
+
+    /**
+     * A field's sync rules applied to a value: the first message, else undefined. The config's
+     * validators, else those a field list added. One path for an edit, for `validate()` and for
+     * `valid()` (#1513), so the three cannot disagree on a rule.
+     */
+    function syncErrorOf(name: string, value: unknown): string | undefined {
+        const validators = (config.validators as Record<string, Validator<unknown>[]> | undefined)?.[name] ?? dynamicValidators[name];
+        if (validators) {
+            for (const v of validators) {
+                const err = v(value);
+                if (err) return resolveValidationMessage(err);
+            }
+        }
+        return undefined;
+    }
 
     /**
      * What `config.validate` last said, by field path. Kept apart from `fieldErrors` on purpose:
@@ -520,14 +546,7 @@ export function createForm<T extends Record<string, unknown>>(
         }
 
         function runSyncValidation(value: unknown): string | undefined {
-            const validators = validatorsOf();
-            if (validators) {
-                for (const v of validators) {
-                    const err = v(value);
-                    if (err) return resolveValidationMessage(err);
-                }
-            }
-            return undefined;
+            return syncErrorOf(name, value);
         }
 
         function runWarnings(value: unknown): void {
@@ -552,6 +571,7 @@ export function createForm<T extends Record<string, unknown>>(
                 const err = await asyncValidator(value as T[typeof name]);
                 if (_value.peek() === value) {
                     _error.set(resolveValidationMessage(err));
+                    recordAsyncAnswer(name, value, !!err);
                 }
             }, asyncDebounce);
         }
@@ -686,16 +706,41 @@ export function createForm<T extends Record<string, unknown>>(
     const arrayBaseline = new Map<string, string>();
 
     // Computed form-level state (reads _fieldVersion to re-evaluate on dynamic field changes)
+    //
+    // `valid()` is the rules applied to the current values, whatever has been shown (#1513). It was
+    // read off the fields' displayed messages, which appear only once a field validates — on blur,
+    // on change or at submit, by `validateOn` — so an untouched form with its required fields empty
+    // read valid, and `:disabled="!form.valid()"` left the button enabled on exactly that form. What
+    // a field SHOWS still follows `validateOn` and `touched`; only the answer changes. Lazy: it runs
+    // when read, and again when a value it read changes.
     const valid = computed(() => {
         _fieldVersion(); // subscribe to field structure changes
-        for (const name of Object.keys(fieldErrors)) {
-            if (fieldErrors[name]()) return false;
+        const names = Object.keys(fieldValues);
+        const values: Record<string, unknown> = {};
+        for (const name of names) values[name] = fieldValues[name]();
+        for (const name of names) {
+            if (syncErrorOf(name, values[name]) !== undefined) return false;
         }
-        // The form-level rule's messages, including any keyed to no field: an unroutable message
-        // that left `valid()` true would read exactly like a rule that passed. And the server's, on
-        // its fields: a form the server just refused is not valid until they are edited.
-        return Object.keys(_crossErrors()).length === 0 && Object.keys(_serverErrors()).length === 0
-            && Object.keys(_parseErrors()).length === 0;
+        // An async rule counts as passing until it answers; a failing answer counts while the field
+        // still holds the value it was about.
+        for (const [name, failure] of Object.entries(_asyncFailures())) {
+            if (name in values && Object.is(failure.value, values[name])) return false;
+        }
+        // The form-level rule and the schema read every value, the arrays' too. A message keyed to
+        // no field counts: an unroutable message that left `valid()` true would read exactly like a
+        // rule that passed.
+        if (config.validate || config.schema) {
+            for (const arr of fieldArrays.values()) arr.items();
+            const all = getValues();
+            if (config.schema && Object.keys(validateSchema(config.schema, all)).length > 0) return false;
+            if (config.validate) {
+                const produced = (config.validate(all) ?? {}) as Record<string, unknown>;
+                if (Object.values(produced).some((m) => typeof m === 'string' && m !== '')) return false;
+            }
+        }
+        // The server's, on its fields: a form the server just refused is not valid until they are
+        // edited. And an entry a control could not read as a value.
+        return Object.keys(_serverErrors()).length === 0 && Object.keys(_parseErrors()).length === 0;
     });
 
     const dirty = computed(() => {
@@ -780,14 +825,7 @@ export function createForm<T extends Record<string, unknown>>(
         batch(() => {
             for (const name of currentFields) {
                 const value = fieldValues[name].peek();
-                const validators = (config.validators as Record<string, Validator<unknown>[]>)?.[name] ?? dynamicValidators[name];
-                let error: string | undefined;
-                if (validators) {
-                    for (const v of validators) {
-                        const err = v(value);
-                        if (err) { error = resolveValidationMessage(err); break; }
-                    }
-                }
+                const error = syncErrorOf(name, value);
                 // Assigned every time, not only on failure. validate() is a RECOMPUTE: a field
                 // that now passes has to lose the message it had. Setting only on failure left
                 // the error under a corrected input whenever the value arrived without going
@@ -825,6 +863,7 @@ export function createForm<T extends Record<string, unknown>>(
                     // async rule that stops failing would leave its old message behind.
                     if (fieldValues[name] && fieldValues[name].peek() === valueAtStart) {
                         fieldErrors[name].set(err);
+                        recordAsyncAnswer(name, valueAtStart, !!err);
                         if (err) hasError = true;
                     }
                 })
@@ -1120,7 +1159,11 @@ export function createForm<T extends Record<string, unknown>>(
             if (validators && validators.length > 0) {
                 dynamicValidators[path] = validators;
             }
-            if (fieldValues[path]) return; // already exists — keep its value
+            if (fieldValues[path]) {
+                // Already exists — keep its value. Its new rules still count in `valid()` (#1513).
+                if (validators && validators.length > 0) _fieldVersion.set(v => v + 1);
+                return;
+            }
             buildField(path, initialValue);
             exposeField(path);
             flatSnapshot[path] = initialValue;

@@ -109,8 +109,9 @@ test.describe('pdx-form', () => {
         await giveForm(page);
         const state = async () => Object.fromEntries(await Promise.all(['dirty', 'valid', 'invalid', 'submitting']
             .map(async (s) => [s, await matches(page, '#form', s)] as const)));
-        // `valid` is the form's `valid()`: no error among the validations run so far, none yet.
-        expect(await state()).toEqual({ dirty: false, valid: true, invalid: false, submitting: false });
+        // `valid` is the form's `valid()`: the rules on the current values, shown or not (#1513). The
+        // required email is empty, so it is not valid before anything ran; `invalid` waits for a submit.
+        expect(await state()).toEqual({ dirty: false, valid: false, invalid: false, submitting: false });
 
         // A refused submit: the form is invalid until its error is fixed.
         await page.getByRole('button', { name: 'Save' }).click();

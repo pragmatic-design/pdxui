@@ -57,7 +57,7 @@ const translations = { en: { 'validation.required': '{field} is required', 'vali
 
 let currentLang = $signal('en');
 
-function setLang(lang) { currentLang = lang; const dict = translations[lang] || translations.en; setValidationLocale((key, params) => { const tmpl = dict[key]; if (!tmpl) return undefined; const merged = Object.assign({ field: 'This field', min: '?', max: '?' }, params || {}); return tmpl.replace(/\{(\w+)\}/g, (_, k) => String(merged[k] ?? k)); }); i18nForm.validate(); }
+function setLang(lang) { currentLang = lang; const dict = translations[lang] || translations.en; setValidationLocale((key, params) => { const tmpl = dict[key]; if (!tmpl) return undefined; const merged = Object.assign({ field: 'This field' }, params || {}); return tmpl.replace(/\{(\w+)\}/g, (_, k) => String(merged[k] ?? k)); }); i18nForm.validate(); }
 function langBtnEn() { return currentLang === 'en' ? 'pdx-primary' : 'pdx-outline'; }
 function langBtnIt() { return currentLang === 'it' ? 'pdx-primary' : 'pdx-outline'; }
 function langBtnDe() { return currentLang === 'de' ? 'pdx-primary' : 'pdx-outline'; }
