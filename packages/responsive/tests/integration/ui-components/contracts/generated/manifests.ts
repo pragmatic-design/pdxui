@@ -530,6 +530,7 @@ export const scenarioPage: Record<string, string> = {
     "masked-input-basic": "tier-1c",
     "masked-input-disabled": "tier-1c",
     "masked-input-sizes": "tier-1c",
+    "masked-input-iban": "tier-1c",
     "masked-input-size-md": "tier-1c",
     "masked-input-size-xs": "tier-1c",
     "masked-input-size-sm": "tier-1c",
