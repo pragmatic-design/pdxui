@@ -579,7 +579,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // the chart, the statistic and the file upload, and the entry's +25 B. The filter operators'
 // strings in the app's language (#1519): +145 B in pdx-data-grid. Measured locally against
 // 37.3 / 485.1 on main built the same day; css and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 487.1, css: 67.5, blocking: 100.1 };
+// js 487.1 → 487.5, css 67.5 → 67.7 and blocking 100.1 → 100.3 (the owner's standing OK on the tour
+// batches, ≤ +0.5): pdx-chart's chunk +530 B gzip — the canvas sized to its box and the gauge fitted
+// to its area (#1528), labels thinned before they turn and a legend that moves under a narrow plot
+// (#1529), the palette and the semantic colours a series asks for (#1520); css and blocking are the
+// eight `--pdx-chart-n` tokens in tokens.css. Measured locally against 486.9 / 67.5 / 100.1 on main
+// built the same day; the entry unchanged.
+const BUDGET_KB = { entry: 37.4, js: 487.5, css: 67.7, blocking: 100.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
