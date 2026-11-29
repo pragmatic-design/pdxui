@@ -38,35 +38,40 @@ function readColor(el: Element, name: string, fallback: string): string {
     return resolveColor(el, raw) || fallback;
 }
 
-/** Build chart theme from the nearest styled element's CSS tokens. */
+/** The semantic colours a series may ask for by name (`color: 'danger'`). */
+const SEMANTIC = ['primary', 'accent', 'info', 'success', 'warning', 'danger'] as const;
+
+/** The chart palette's tokens, by name: what a grep for one finds. */
+const PALETTE_TOKENS = [
+    '--pdx-chart-1', '--pdx-chart-2', '--pdx-chart-3', '--pdx-chart-4',
+    '--pdx-chart-5', '--pdx-chart-6', '--pdx-chart-7', '--pdx-chart-8',
+] as const;
+
+/**
+ * Build chart theme from the nearest styled element's CSS tokens.
+ *
+ * The series palette is the categorical `--pdx-chart-n` (#1520), not the semantic colours it was
+ * (primary, info, success, warning, danger): a series of sales regions is not an error or a success,
+ * and the primary, dark in both schemes for its white label, read at 1.66:1 on a dark card.
+ */
 export function resolveTheme(el: Element): ChartTheme {
     const palette: string[] = [];
+    for (const token of PALETTE_TOKENS) {
+        const c = readColor(el, token, '');
+        if (c) palette.push(c);
+    }
 
-    // Read semantic colors (resolved to canvas-compatible rgb)
-    const primary = readColor(el, '--pdx-color-primary', '');
-    const success = readColor(el, '--pdx-color-success', '');
-    const warning = readColor(el, '--pdx-color-warning', '');
-    const danger = readColor(el, '--pdx-color-danger', '');
-    const info = readColor(el, '--pdx-color-info', '');
-
-    if (primary) {
-        palette.push(primary);
-        if (info) palette.push(info);
-        if (success) palette.push(success);
-        if (warning) palette.push(warning);
-        if (danger) palette.push(danger);
-
-        // Extend with tinted variants
-        const p300 = readColor(el, '--pdx-primary-300', '');
-        const p500 = readColor(el, '--pdx-primary-500', '');
-        if (p300) palette.push(p300);
-        if (p500) palette.push(p500);
+    const semantic: Record<string, string> = {};
+    for (const name of SEMANTIC) {
+        const c = readColor(el, `--pdx-color-${name}`, '');
+        if (c) semantic[name] = c;
     }
 
     const finalPalette = palette.length >= 3 ? palette : FALLBACK_PALETTE;
 
     return {
         palette: finalPalette,
+        semantic,
         textColor: readColor(el, '--pdx-color-text', '#333'),
         mutedColor: readColor(el, '--pdx-color-muted', '#999'),
         gridColor: readColor(el, '--pdx-color-border', '#e0e0e0'),
@@ -75,4 +80,13 @@ export function resolveTheme(el: Element): ChartTheme {
         fontFamily: readVar(el, '--pdx-font-sans', 'system-ui, sans-serif'),
         fontSize: parseFloat(readVar(el, '--pdx-text-sm', '13')) || 13,
     };
+}
+
+/**
+ * The colour of the series at `index`: the one it asks for — a semantic name (`'danger'`) resolved to
+ * the theme's, or any CSS colour as written — else the palette's entry, round again past the eighth.
+ */
+export function seriesColor(theme: ChartTheme, index: number, requested?: string): string {
+    if (requested) return theme.semantic?.[requested] ?? requested;
+    return theme.palette[index % theme.palette.length];
 }

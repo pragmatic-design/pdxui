@@ -146,7 +146,8 @@ export function readListed(file, skipped) {
  * "Read" means something consumes the value — `var(--x)` in any stylesheet or template, or a token
  * name quoted inside packages/core/src, which is the runtime that mirrors the behavior tokens into
  * HTML attributes through a name table (component/style.ts BEHAVIOR_TOKEN_MAP) and so reads them
- * with no `var()` anywhere.
+ * with no `var()` anywhere, or inside packages/ui/src, whose canvas components read theirs the same
+ * way: pdx-chart's palette, `--pdx-chart-1` … `--pdx-chart-8`, by getComputedStyle (#1520).
  *
  * Everything else is NOT a read, and this is the distinction that makes the number mean something:
  * declaring the token, generating it (engine/generate.ts assigns --pdx-opacity-hover into a theme it
@@ -181,7 +182,11 @@ export function unreadTokens(repoRoot) {
         if (text === undefined) continue;
         for (const m of text.matchAll(/var\(\s*(--pdx-[A-Za-z0-9_-]+)/g)) read.add(m[1]);
     }
-    for (const f of walk(join(repoRoot, 'packages', 'core', 'src'), [], skipped)) {
+    const runtimes = [
+        ...walk(join(repoRoot, 'packages', 'core', 'src'), [], skipped),
+        ...walk(join(repoRoot, 'packages', 'ui', 'src'), [], skipped),
+    ];
+    for (const f of runtimes) {
         const text = readListed(f, skipped);
         if (text === undefined) continue;
         for (const m of text.matchAll(/['"`](--pdx-[A-Za-z0-9_-]+)['"`]/g)) read.add(m[1]);

@@ -4773,7 +4773,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-51qrgw]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .opt-header, :scope .opt-row { display: grid; grid-template-columns: 120px 90px 80px 1fr; gap: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); font-size: var(--pdx-text-sm); align-items: center; }\\n  :scope .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div> <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div></div></section></div>'));
 defineComponent('app-comp-chart', {
   props: {},
   setup(ctx) {
@@ -13302,6 +13302,67 @@ defineComponent('app-demo-comp-chart-line', {
     { assignBoundProperty(__el4, "xField", 'month'); }
     { assignBoundProperty(__el4, "yField", 'revenue,profit'); }
     { assignBoundProperty(__el4, "seriesNames", 'Revenue,Profit'); }
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-chart/demo-comp-chart-palette.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { assignBoundProperty, bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-rmudbu");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-rmudbu"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-rmudbu]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .palette-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--pdx-space-md); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); color: var(--pdx-color-text); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Series Colours</h2> <p class="pdx-txt-small pdx-ink-muted">Series take the chart palette, <code>--pdx-chart-1</code> … <code>--pdx-chart-8</code>: colours that mean\\n      nothing but "another series", 3:1 or more on the card in both schemes and apart for the common colour-vision\\n      deficiencies. A series that does mean something asks for a semantic colour by name.</p> <div class="palette-pair"><div class="demo-area" pdx-scheme="light"><pdx-chart type="bar" title="Light" height="260px"></pdx-chart></div> <div class="demo-area" pdx-scheme="dark"><pdx-chart type="bar" title="Dark" height="260px"></pdx-chart></div></div> <h3 class="pdx-txt-subheading">A colour chosen for its meaning</h3> <div class="demo-area"><pdx-chart type="bar" title="Jobs by status" height="260px"></pdx-chart></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;!-- Series in the palette, one after the other --&gt;\\n&lt;pdx-chart type="bar" :data="data" :y-field="\\'north,south,east,west\\'" /&gt;\\n\\n&lt;!-- A series that means something takes a semantic colour by name --&gt;\\n&lt;pdx-chart type="bar" :data="jobs" :stacked="true"\\n  :series-config=\\'[\\n    { "field": "done", "name": "Done", "color": "success" },\\n    { "field": "failed", "name": "Failed", "color": "danger" }\\n  ]\\' /&gt;</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n2.nextSibling.nextSibling;const n5=n4.firstChild;const n6=n1.nextSibling.nextSibling.nextSibling.nextSibling;const n7=n6.firstChild;return [n3,n5,n7];};
+defineComponent('app-demo-comp-chart-palette', {
+  props: {},
+  setup(ctx) {
+const regionData = [
+      { quarter: 'Q1', north: 42, south: 35, east: 28, west: 31, centre: 24, islands: 12, abroad: 18, online: 39 },
+      { quarter: 'Q2', north: 48, south: 38, east: 31, west: 29, centre: 27, islands: 14, abroad: 21, online: 44 },
+      { quarter: 'Q3', north: 45, south: 41, east: 34, west: 33, centre: 25, islands: 17, abroad: 19, online: 51 },
+    ];
+    
+    
+    const jobData = [
+      { day: 'Mon', done: 120, failed: 4 },
+      { day: 'Tue', done: 134, failed: 9 },
+      { day: 'Wed', done: 128, failed: 2 },
+      { day: 'Thu', done: 141, failed: 6 },
+      { day: 'Fri', done: 117, failed: 11 },
+    ];
+    
+    
+    const statusSeries = JSON.stringify([
+      { field: 'done', name: 'Done', type: 'bar', color: 'success' },
+      { field: 'failed', name: 'Failed', type: 'bar', color: 'danger' },
+    ]);
+    ctx.el.setAttribute('data-pdx-rmudbu', '');
+    return { regionData, jobData, statusSeries };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el7,__el9,__el12]=__walk0(__frag);
+    bindComponentProp(__el7, "data", ()=>ctx.regionData);
+    { assignBoundProperty(__el7, "xField", 'quarter'); }
+    { assignBoundProperty(__el7, "yField", 'north,south,east,west,centre,islands,abroad,online'); }
+    { assignBoundProperty(__el7, "seriesNames", 'North,South,East,West,Centre,Islands,Abroad,Online'); }
+    bindComponentProp(__el9, "data", ()=>ctx.regionData);
+    { assignBoundProperty(__el9, "xField", 'quarter'); }
+    { assignBoundProperty(__el9, "yField", 'north,south,east,west,centre,islands,abroad,online'); }
+    { assignBoundProperty(__el9, "seriesNames", 'North,South,East,West,Centre,Islands,Abroad,Online'); }
+    bindComponentProp(__el12, "data", ()=>ctx.jobData);
+    { assignBoundProperty(__el12, "xField", 'day'); }
+    bindComponentProp(__el12, "seriesConfig", ()=>ctx.statusSeries);
+    { assignBoundProperty(__el12, "stacked", true); }
     return __frag;
   })(),
 });

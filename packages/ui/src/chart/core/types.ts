@@ -62,7 +62,10 @@ export interface TooltipInfo {
 }
 
 export interface ChartTheme {
+    /** The series colours, `--pdx-chart-1` … `--pdx-chart-8` (#1520). */
     palette: string[];
+    /** The theme's semantic colours, by name: what a series asking for `color: 'danger'` gets. */
+    semantic?: Record<string, string>;
     textColor: string;
     mutedColor: string;
     gridColor: string;

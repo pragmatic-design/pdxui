@@ -115,6 +115,16 @@ semver.
 
 ### Changed
 
+- `pdx-chart`'s series take a categorical palette, `--pdx-chart-1` … `--pdx-chart-8` (#1520), where
+  they took the theme's semantic colours: the primary first, dark in both schemes for its white label
+  (1.66:1 on a dark card in Neutral), then info, success, warning and danger, so one of five regions
+  was drawn in the colour of an error. The palette starts at the primary's hue and turns round the
+  wheel, its lightness alternating between neighbours; every entry is 3:1 or more on `surface` and
+  `inset` in all 13 themes and both schemes, and consecutive entries stay apart under deuteranopia
+  and protanopia. A theme may declare its own. A series that means something asks for a semantic
+  colour by name in `series-config` (`"color": "danger"`). A candlestick rises in the theme's success
+  and falls in its danger; the fall was drawn in the warning amber.
+
 - `pdx-masked-input`'s `date` preset follows the locale (#1512): DD/MM/YYYY in it-IT, DD.MM.YYYY in
   de-DE, MM/DD/YYYY in en-US, from the new `locale` prop, then the app's, the page's `lang`, the
   browser's. Its value is ISO `YYYY-MM-DD` once the date is complete, and empty while it is incomplete

@@ -5,7 +5,7 @@ import type { ChartArea, ChartTheme, Series, DataPoint, TooltipInfo } from './ty
 import type { Scale } from './scales';
 import { linearScale, categoryScale, timeScale, numericDomain, seriesYDomain } from './scales';
 import { CanvasRenderer } from './renderer';
-import { resolveTheme } from './theme';
+import { resolveTheme, seriesColor } from './theme';
 import { computeLayout, legendOrigin } from './layout';
 import { drawXAxis, drawYAxis, measureXAxisHeight, resolveFormatter, yTickCount, type AxisFormatter } from './axis';
 import { drawLegend, type LegendItem, type LegendHit, type LegendPosition } from './legend';
@@ -203,7 +203,7 @@ export class ChartEngine {
                 return {
                     name: sc.name || sc.field,
                     data: points,
-                    color: sc.color || this.theme.palette[i % this.theme.palette.length],
+                    color: seriesColor(this.theme, i, sc.color),
                     type: seriesType,
                     smooth: sc.smooth ?? this.config.smooth,
                     area: sc.area ?? (sc.type === 'area' || type === 'area'),
@@ -223,7 +223,7 @@ export class ChartEngine {
                 return {
                     name: names[i] || key,
                     data: points,
-                    color: this.theme.palette[i % this.theme.palette.length],
+                    color: seriesColor(this.theme, i),
                     type: type === 'area' ? 'line' : type,
                     smooth: this.config.smooth,
                     area: type === 'area',
@@ -239,7 +239,7 @@ export class ChartEngine {
         this.legendItems = isPie
             ? (this.series[0]?.data ?? []).map((p, i) => {
                 const name = String(p.x ?? '');
-                return { name, color: this.theme.palette[i % this.theme.palette.length], visible: !wasHidden.has(name), icon: 'circle' as const };
+                return { name, color: seriesColor(this.theme, i), visible: !wasHidden.has(name), icon: 'circle' as const };
             })
             : this.series.map(s => ({
                 name: s.name, color: s.color, visible: true,

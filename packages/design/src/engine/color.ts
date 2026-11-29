@@ -322,8 +322,9 @@ function parseChannelNumber(s: string, full = 1): number {
 
 /**
  * One channel of a relative colour: a number, the origin's own channel (`l`, `c`, `h`, `alpha`),
- * or `min(…)` / `max(…)` of those. Anything else — `calc()`, units — is NaN, so the whole colour
- * reads as unreadable rather than as a guess.
+ * `min(…)` / `max(…)` of those, or `calc(A + N)` / `calc(A - N)` of one of them and a number — how the
+ * chart palette turns the primary's hue round the wheel (#1520). Anything else — other `calc()`s,
+ * units — is NaN, so the whole colour reads as unreadable rather than as a guess.
  */
 function evalChannel(expr: string, origin: Required<OKLCH>): number {
     const e = expr.trim();
@@ -332,6 +333,13 @@ function evalChannel(expr: string, origin: Required<OKLCH>): number {
     if (fn) {
         const args = splitTopLevel(fn[2]).map((a) => evalChannel(a, origin));
         return fn[1] === 'min' ? Math.min(...args) : Math.max(...args);
+    }
+    // Match: calc(<channel or number> + <number>) or with `-`.  Groups: [1]=left [2]=op [3]=right
+    const sum = e.match(/^calc\(\s*(\S+)\s+([+-])\s+(-?[\d.]+)\s*\)$/);
+    if (sum) {
+        const left = evalChannel(sum[1], origin);
+        const right = parseFloat(sum[3]);
+        return sum[2] === '+' ? left + right : left - right;
     }
     return /^-?[\d.]+%?$/.test(e) ? parseChannelNumber(e) : NaN;
 }
