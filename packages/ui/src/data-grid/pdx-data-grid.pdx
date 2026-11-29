@@ -81,6 +81,7 @@ import { addRow as addRowOf, deleteRow as deleteRowOf, openEditDialog, startRowE
 import { applyGridAria, applyRoving, setupGridNav } from './grid-a11y';
 import { trackInputModality } from './grid-input-modality';
 import { t, gridStringsChanged } from './grid-i18n'; // also registers the default strings
+import { appLocale } from '../shared/locale';
 import { defineIcons } from '../icon/icon-map';
 import iconInbox from '../icon/pragmatic/inbox';
 
@@ -718,6 +719,8 @@ function buildGrid(): void {
     // rebuilds the header and the rows, which is where the names are. The grid's own
     // strings only: another component's arriving is no reason to rebuild (#407).
     gridStringsChanged();
+    // The app's locale (#1524): its numbers and dates are in it, and an app's `setLocale` draws them again.
+    appLocale();
     const newRows = g.rows();
     const newCols = g.columns();
     const newLoading = g.isLoading();

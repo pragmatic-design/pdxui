@@ -23,7 +23,7 @@ and rounds them, and draws no trailing zeros.
 | `disabled` | `disabled` | boolean | `false` | Disabled |
 | `readonly` | `readonly` | boolean | `false` | Readonly |
 | `size` | `size` | string | `''` | Component size |
-| `currency` | `currency` | string | `'EUR'` | Currency code for type=currency (default: 'EUR') |
+| `currency` | `currency` | string | `''` | Currency code for type=currency; with none, the amount is shown as a number with two decimals (no currency is assumed) |
 | `precision` | `precision` | number | `-1` | Decimals kept by the number and currency editors. -1: the currency's own (2 for EUR, 0 for JPY), or what the number display shows (3). |
 | `locale` | `locale` | string | `''` | Locale for formatting. Empty: the page's language (`lang`), then the browser's. |
 | `name` | `name` | string | `''` | Form field name |

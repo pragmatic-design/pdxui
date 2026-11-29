@@ -89,11 +89,11 @@
     {
       "kind": "field",
       "name": "currency",
-      "description": "Currency code for type=currency (default: 'EUR')",
+      "description": "Currency code for type=currency; with none, the amount is shown as a number with two decimals (no currency is assumed)",
       "type": {
         "text": "string"
       },
-      "default": "'EUR'",
+      "default": "''",
       "attribute": "currency"
     },
     {
@@ -283,11 +283,11 @@
     {
       "name": "currency",
       "fieldName": "currency",
-      "description": "Currency code for type=currency (default: 'EUR')",
+      "description": "Currency code for type=currency; with none, the amount is shown as a number with two decimals (no currency is assumed)",
       "type": {
         "text": "string"
       },
-      "default": "'EUR'"
+      "default": "''"
     },
     {
       "name": "precision",

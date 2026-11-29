@@ -147,7 +147,7 @@ export interface CellLinkSpec {
 /** Intl currency formatting (configurable; the bare `currency` column type defaults to EUR). */
 export interface CellCurrencySpec {
     kind: 'currency';
-    /** ISO 4217 code, default 'EUR'. */
+    /** ISO 4217 code. Omitted: a number with two decimals; no currency is assumed. */
     currency?: string;
     locale?: string;
 }

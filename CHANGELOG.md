@@ -65,6 +65,16 @@ semver.
   raised for a part named like a `@prop` or a `@model`: the script reads the prop, the part is the name
   a theme styles.
 
+- Numbers on a page are in one locale, the app's (#1524). A component's `locale` prop wins; with none,
+  the app's locale once `initI18n` has run, then the page's `lang`, then the browser's, and a
+  `setLocale` redraws what is on screen. `pdx-statistic` formats through `Intl` (it grouped by hand with
+  a comma and a point) and takes `currency` and `locale`; its `groupSeparator` is deprecated, kept for
+  one release, and no longer defaults to `,`. A `pdx-data-grid` cell, group total and summary, a
+  `pdx-chart`, a `pdx-number-input`, a `pdx-inline-edit` and a file size in `pdx-file-upload` follow
+  the same locale, where the grid and the chart used the browser's. No currency is assumed: a grid
+  currency cell or column with none named shows a number with two decimals and a dev warning, where it
+  was EUR, and `pdx-inline-edit`'s `currency` defaults to `''`, no longer `'EUR'`.
+
 - Filter operators speak the app's language everywhere (#1519): the grid's inline filter row, its
   popover and `pdx-filter-builder` read the same `data-grid` strings as the toolbar's chips
   (`filter.<op>`, now with every operator and the date presets), where the shared module had English

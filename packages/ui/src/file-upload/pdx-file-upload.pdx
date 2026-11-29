@@ -92,6 +92,7 @@
 import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { generatedId, onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import { resolveLocale, numberFormat } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/file-upload';
@@ -161,10 +162,12 @@ const hint = $derived(hintOf(maxSize as number, accept as string));
 /** The running upload of each entry, by its id: aborted on remove, clear and destroy. */
 const uploads = new Map<string, XMLHttpRequest>();
 
+/** A size with one decimal, in the app's locale (#1524): "1,5 MB" on an Italian page. */
 function formatSize(bytes: number): string {
   if (bytes < 1024) return bytes + ' B';
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  const one = numberFormat(resolveLocale(document.documentElement), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  if (bytes < 1024 * 1024) return one.format(bytes / 1024) + ' KB';
+  return one.format(bytes / (1024 * 1024)) + ' MB';
 }
 
 function matchAccept(f: File, types: string): boolean {
