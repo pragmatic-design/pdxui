@@ -185,8 +185,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // for the entry above. 338.2 after #1462 (CI's figure), as for the entry above: pdx-tree's
     // in-place expand. 339.9 after #1275 (CI's figure, measured here: 339.8), as for the entry above: a
     // block's bindings in one effect. 337.0 after pdx-form-template (measured here: 336.8, from 339.9),
-    // as for the entry above: the last component written with html``.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 337.0 },
+    // as for the entry above: the last component written with html``. 337.2 after #1498 (CI's figure:
+    // 337.1; the owner's OK, on the tour batches): seven components mark the element that draws their
+    // own busy look, `data-pdx-busy="own"`, so the generic veil leaves it.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 337.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
