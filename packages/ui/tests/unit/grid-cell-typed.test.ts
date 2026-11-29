@@ -36,7 +36,19 @@ describe('renderCellNode — typed cells', () => {
 
     it('boolean-icon: defaults and custom labels', () => {
         expect(renderCellNode(true, col(booleanIcon({ trueLabel: 'YES' })), {}).textContent).toBe('YES');
-        expect(renderCellNode(false, col(booleanIcon()), {}).textContent).toBe('✗');
+        // The default is an SVG mark with its word for assistive technology, not a ✓/✗ character
+        // drawn by a fallback font (#1507).
+        const no = renderCellNode(false, col(booleanIcon()), {}) as HTMLElement;
+        expect(no.querySelector('svg.pdx-glyph')).toBeTruthy();
+        expect(no.querySelector('.pdx-sr-only')?.textContent).toBe('No');
+        expect(no.textContent).not.toMatch(/[✓✗]/);
+    });
+
+    it('a boolean column draws the same mark with its word', () => {
+        const yes = renderCellNode(true, col(undefined, 'boolean'), {}) as HTMLElement;
+        expect(yes.querySelector('svg.pdx-glyph')).toBeTruthy();
+        expect(yes.querySelector('.pdx-sr-only')?.textContent).toBe('Yes');
+        expect(yes.textContent).not.toMatch(/[✓✗]/);
     });
 
     it('actions: buttons fire onClick(row) and stop row-click propagation', () => {

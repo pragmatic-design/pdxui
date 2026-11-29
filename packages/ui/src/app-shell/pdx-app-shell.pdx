@@ -14,7 +14,7 @@
       </pdx-nav-menu>
       <button class="pdx-app-shell-all" data-part="allButton" type="button" aria-haspopup="dialog" :aria-controls="catalogId"
         :aria-expanded="catalogOpen ? 'true' : 'false'" :ref="allEl" @click="toggleCatalog()">
-        <span class="pdx-app-shell-all-icon" aria-hidden="true">≡</span>
+        <span class="pdx-app-shell-all-icon" aria-hidden="true" :innerHTML="GLYPH_MENU"></span>
         <span class="pdx-app-shell-all-label">{{ uiString('app-shell', 'all') }}</span>
       </button>
       <div class="pdx-app-shell-foot" data-part="foot"><slot name="foot"></slot></div>

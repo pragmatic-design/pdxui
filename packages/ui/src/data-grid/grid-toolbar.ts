@@ -503,6 +503,8 @@ function buildCompositeFilterChip(
     remove.type = 'button';
     remove.className = 'pdx-dg-toolbar-chip-remove';
     remove.replaceChildren(glyphElement(GLYPH_CLOSE));
+    // Its name, as the other chips': the glyph is hidden from assistive technology (#1507).
+    remove.setAttribute('aria-label', t('filter.remove').replace('{column}', String(headerText)));
     remove.addEventListener('click', (e) => {
         e.stopPropagation();
         removeFilter(gc, subFilters[0].field);

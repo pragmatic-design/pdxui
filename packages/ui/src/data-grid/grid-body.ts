@@ -154,7 +154,7 @@ export function renderRows(
                     if (changes && col.field in changes) displayValue = changes[col.field];
                 }
 
-                // Normal display — boolean shows ✓/✗ (read-only)
+                // Normal display — a boolean shows its check or cross mark (read-only)
                 const custom = gc.customCell(row, col, displayValue, i);
                 td.appendChild(custom ?? renderCellNode(displayValue, col, row));
 

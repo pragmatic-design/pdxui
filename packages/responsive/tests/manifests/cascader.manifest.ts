@@ -22,7 +22,7 @@
  *             <div class="pdx-cascader-item [active] [disabled]"  ← one OPTION per node
  *                  role="option" aria-selected="true|false">
  *               <span class="pdx-cascader-item-label">{label}</span>
- *               [ <span class="pdx-cascader-item-arrow">›|⋯</span> ]?          ← a chevron only when the node has children
+ *               [ <span class="pdx-cascader-item-arrow"><svg chevron|more></span> ]?  ← a chevron only when the node has children
  *     [ <input type="hidden" name value> ]?                 ← form participation (only when the name prop is set)
  *
  * ── WHERE THE PANEL LIVES (CRITICAL) ──

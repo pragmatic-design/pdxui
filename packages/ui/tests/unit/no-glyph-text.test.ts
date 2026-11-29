@@ -1,7 +1,7 @@
 // No control draws its icon as a text character (#1507).
 //
 // About fifty controls in thirty components did: `×` and `✕` for close, `‹ ›` for previous and next,
-// `▲ ▼` for the steppers, `◉` for the password eye, `☰`, `⋯`, `✓`. A fallback font drew them, so their
+// `▲ ▼` for the steppers, `◉` for the password eye, `☰` and `≡`, `⋯`, `✓`. A fallback font drew them, so their
 // size, weight and baseline changed with the operating system; the same action had two marks; and no
 // theme could style them. They are the SVG glyphs of `shared/glyphs.ts` now. A typographic ellipsis
 // that is text (`…` in the pagination's and the breadcrumb's gaps) is not an icon and stays.
@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const SRC = join(__dirname, '..', '..', 'src');
-const GLYPHS = '◉○●▸▾▲▼›‹✓✗✕×⋯☰';
+const GLYPHS = '◉○●▸▾▶▲▼›‹✓✗✕×⋯☰≡';
 
 /** Every source file under packages/ui/src. */
 function sources(dir: string): string[] {
@@ -21,9 +21,10 @@ function sources(dir: string): string[] {
     });
 }
 
-// A control's text set to one glyph: `x.textContent = '×'`, `>×</button>`, or a template expression
-// that yields one (`{{ visible ? '○' : '◉' }}`).
-const SET_TEXT = new RegExp(`textContent\\s*=\\s*['"\`][${GLYPHS}]['"\`]`);
+// A control's text set to one glyph: `x.textContent = '×'`, or a choice of two
+// (`x.textContent = open ? '▼' : '▶'`), `>×</button>`, or a template expression that yields one
+// (`{{ visible ? '○' : '◉' }}`).
+const SET_TEXT = new RegExp(`textContent\\s*=\\s*[^;]*['"\`][${GLYPHS}]['"\`]`);
 const ELEMENT_TEXT = new RegExp(`>\\s*[${GLYPHS}]\\s*<`);
 const EXPRESSION = new RegExp(`\\{\\{[^}]*['"\`][${GLYPHS}]['"\`][^}]*\\}\\}`);
 
