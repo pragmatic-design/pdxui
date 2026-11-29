@@ -11,6 +11,9 @@ semver.
 
 ### Features
 
+- `flagRegions()` from `@pdxui/ui/flag/flag-regions`: every region `pdx-flag` draws, read off the
+  generated loader map, so a flag the generator adds is in it with no other edit (#1492). It loads no
+  flag. The flag page's new "Every flag" section lists them with their codes and names, and a search.
 - `@try { maxRetries: 3, autoRetry: true, retryDelay: 2000, onError: report } { … } @catch …` (#1365):
   a block right after `@try` takes core's `errorBoundary` options, each an expression read as the block
   renders, and the editor checks each value against its key. An unknown key, a key twice and a key with
@@ -53,6 +56,9 @@ semver.
 
 ### Fixes
 
+- `pdx-flag`'s ring no longer frames every flag in dark (#1492). It was an outline at -1px, drawn on
+  the flag's outermost pixels in the theme's border colour, charcoal in dark. It sits outside the image
+  now, in the border leaned toward the text, visible on the page in both schemes.
 - The tags of `pdx-tag-input` and the chosen values of `pdx-select multiple` follow the field's size
   and read (#1510). Both were drawn with `.pdx-chip-sm`, 10.4px text at every size, half again
   smaller than the text typed beside them. A tag now takes the field's text size one step down —

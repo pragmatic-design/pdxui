@@ -16,6 +16,9 @@
     <!-- ═══ Beside a name ═══ -->
     <app-demo-comp-flag-decorative class="demo-section"></app-demo-comp-flag-decorative>
 
+    <!-- ═══ Every flag ═══ -->
+    <app-demo-comp-flag-every class="demo-section"></app-demo-comp-flag-every>
+
     <!-- ═══ Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>

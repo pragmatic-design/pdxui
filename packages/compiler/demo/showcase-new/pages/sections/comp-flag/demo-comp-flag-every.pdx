@@ -1,0 +1,59 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Every flag</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Every region <code>pdx-flag</code> draws, with the code to write and its name in the page's language. The list is
+      the component's own, so a flag added to it appears here.
+    </p>
+    <pdx-input class="flag-search" aria-label="Find a flag" placeholder="A code or a name" ::value="query"></pdx-input>
+    <p class="pdx-txt-small pdx-ink-muted" data-test="flag-count">{{ shown().length }} of {{ regions.length }}</p>
+    @defer (viewport) {
+      <ul class="flag-grid" data-test="every-flag">
+        @for (shown() as r; track r.code) {
+          <li class="flag-cell">
+            <pdx-flag :region="r.code" size="lg" decorative></pdx-flag>
+            <code>{{ r.code.toUpperCase() }}</code>
+            <span class="pdx-txt-small pdx-ink-muted">{{ r.name }}</span>
+          </li>
+        }
+      </ul>
+    } @placeholder {
+      <p class="pdx-txt-small pdx-ink-muted">The flags load when this section is in view.</p>
+    }
+  </section>
+</template>
+
+<script>
+import { flagRegions } from '@pdxui/ui/flag/flag-regions';
+
+let query = $signal('');
+
+// The page's language, else the browser's: the names the flags themselves are given.
+const names = new Intl.DisplayNames([document.documentElement.lang || navigator.language], { type: 'region' });
+const regions = flagRegions().map((code) => ({ code, name: names.of(code.toUpperCase()) ?? code.toUpperCase() }));
+
+function shown() {
+  const q = query.trim().toLowerCase();
+  return q ? regions.filter((r) => r.code.includes(q) || r.name.toLowerCase().includes(q)) : regions;
+}
+</script>
+
+<style scoped>
+  .flag-search { max-width: 320px; }
+  .flag-grid {
+    list-style: none;
+    margin: var(--pdx-space-md) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: var(--pdx-space-sm);
+  }
+  .flag-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--pdx-space-2xs);
+    min-width: 0;
+  }
+  .flag-cell span { overflow-wrap: anywhere; }
+</style>

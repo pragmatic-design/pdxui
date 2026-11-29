@@ -279,6 +279,11 @@
       "types": "./dist/flag/pdx-flag.d.ts",
       "import": "./dist/flag/pdx-flag.js"
     },
+    "./flag/flag-regions": {
+      "development": "./src/flag/flag-regions.ts",
+      "types": "./dist/flag/flag-regions.d.ts",
+      "import": "./dist/flag/flag-regions.js"
+    },
     "./badge": {
       "development": "./src/badge/pdx-badge.pdx",
       "types": "./dist/badge/pdx-badge.d.ts",
