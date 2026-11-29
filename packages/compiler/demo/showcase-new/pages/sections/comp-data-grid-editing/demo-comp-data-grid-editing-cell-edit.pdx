@@ -17,7 +17,7 @@
 const columns = [
   { field: 'name', header: 'Name', editable: true },
   { field: 'email', header: 'Email', type: 'email', editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', editable: true },
   { field: 'isActive', header: 'Active', type: 'boolean', editable: true },
 ];</code></pre>
     </details>
@@ -32,7 +32,7 @@ import { createDataSource } from '@pdxui/core';
 const cellColumns = [
   { field: 'name', header: 'Name', width: 180, editable: true },
   { field: 'email', header: 'Email', width: 220, editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 130, editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
   { field: 'isActive', header: 'Active', type: 'boolean', width: 80, editable: true },
 ];
 

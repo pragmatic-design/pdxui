@@ -78,6 +78,14 @@ describe('the app\'s locale, for every number a component prints', () => {
         expect(warn.mock.calls.map((c) => c.join(' ')).join('\n')).toContain('no currency');
     });
 
+    it('a column of type currency names its currency with `currency`, as a field definition does', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const col = { def: { field: 'salary', type: 'currency', currency: 'USD' }, field: 'salary', type: 'currency' };
+        expect((renderCellNode(1234.5, col as never, {}) as Node).textContent).toBe(currencyCell(1234.5, 'USD'));
+        expect(currencyCell(1234.5, 'USD')).toMatch(/^1\.234,50\s\$$/);
+        expect(warn).not.toHaveBeenCalled();
+    });
+
     it('a grid on screen draws its numbers again when the app switches locale', async () => {
         const el = document.createElement('pdx-data-grid') as HTMLElement & Record<string, unknown>;
         el.columns = [{ field: 'n', header: 'N', type: 'number' }];

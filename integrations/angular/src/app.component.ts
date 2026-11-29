@@ -36,7 +36,7 @@ export class AppComponent {
   columns = [
     { field: 'name', header: 'Name' },
     { field: 'role', header: 'Role' },
-    { field: 'salary', header: 'Salary', type: 'currency' },
+    { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR' },
   ];
   rows = [
     { id: 1, name: 'Alice', role: 'Engineer', salary: 95000 },

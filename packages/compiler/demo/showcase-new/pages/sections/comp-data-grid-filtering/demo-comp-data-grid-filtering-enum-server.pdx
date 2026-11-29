@@ -41,7 +41,7 @@ function loadCategories(query) {
 const serverColumns = [
   { field: 'name', header: 'Product' },
   { field: 'category', header: 'Category', type: 'enum', filterSearchable: true, filterOptionsSource: loadCategories },
-  { field: 'price', header: 'Price', type: 'currency' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
 ];
 
 const serverDS = createDataSource({ data: products.slice(), pageSize: 10 });

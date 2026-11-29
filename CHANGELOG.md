@@ -73,7 +73,9 @@ semver.
   `pdx-chart`, a `pdx-number-input`, a `pdx-inline-edit` and a file size in `pdx-file-upload` follow
   the same locale, where the grid and the chart used the browser's. No currency is assumed: a grid
   currency cell or column with none named shows a number with two decimals and a dev warning, where it
-  was EUR, and `pdx-inline-edit`'s `currency` defaults to `''`, no longer `'EUR'`.
+  was EUR, and `pdx-inline-edit`'s `currency` defaults to `''`, no longer `'EUR'`. A column and a
+  field definition name it with `currency: 'EUR'`, the same key on both: from one `FieldDefinition[]`
+  the grid's cells and the form's number input show it.
 
 - Filter operators speak the app's language everywhere (#1519): the grid's inline filter row, its
   popover and `pdx-filter-builder` read the same `data-grid` strings as the toolbar's chips

@@ -68,6 +68,11 @@ export interface FieldDefinition {
     align?: 'left' | 'center' | 'right';
     /** Format pattern (string only — no functions in JSON). */
     format?: string;
+    /**
+     * The ISO 4217 currency of a `currency` field: the grid's cell and the form's number input show
+     * it. With none, a currency field is a number with two decimals; no currency is assumed (#1524).
+     */
+    currency?: string;
 }
 
 // ─── Filter Field (for pdx-filter-builder) ─────────────────
@@ -154,6 +159,7 @@ export function toColumnDefs(fields: FieldDefinition[]): ColumnDef[] {
             editorProps: f.editorProps,
         };
         if (f.format) col.format = f.format;
+        if (f.currency) col.currency = f.currency;
         return col;
     });
 }
@@ -169,7 +175,8 @@ export function toFormFields(fields: FieldDefinition[]): FormFieldSchema[] {
                 type: f.editorType ?? fieldTypeToFormType(f.type),
                 required: f.required,
                 validators: f.validators,
-                props: f.editorProps,
+                // The field's currency is the number input's; an editorProps currency still wins.
+                props: f.currency ? { currency: f.currency, ...f.editorProps } : f.editorProps,
             };
             if (f.options) schema.options = f.options;
             if (f.optionsSource) schema.optionsSource = f.optionsSource; // server-side autocomplete (unified field def)

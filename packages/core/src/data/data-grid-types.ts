@@ -59,6 +59,11 @@ export interface ColumnDef<T = unknown> {
     /** Cell text alignment. Default: left (right for number/currency). */
     align?: 'left' | 'center' | 'right';
     /**
+     * The ISO 4217 currency of a `currency` column, as a field definition names it. With none, the
+     * column is a number with two decimals and a dev warning; no currency is assumed (#1524).
+     */
+    currency?: string;
+    /**
      * Value formatter — string pattern or function. What it returns is shown as TEXT: markup in it is
      * written out, not parsed (#292). Markup goes through a typed `cell` renderer
      * (badge/status/link/currency/date/booleanIcon/actions) or the grid's `cell` snippet.
@@ -274,8 +279,8 @@ export function link(opts: { href: (value: unknown, row: CellRow) => string; tex
 /**
  * Render the cell as a formatted amount, via `Intl.NumberFormat`.
  *
- * Defaults to the document's locale and the currency you pass; omitting `currency` formats the
- * number without a symbol, which is what you want for a column whose unit is in the header.
+ * In the app's locale (then the page's `lang`, then the browser's) and the currency you pass, else
+ * the column's `currency`; with neither, the number without a symbol and a dev warning (#1524).
  */
 export function currency(opts?: { currency?: string; locale?: string }): CellCurrencySpec {
     return { kind: 'currency', currency: opts?.currency, locale: opts?.locale };

@@ -29,7 +29,7 @@ const batchColumns = [
   { field: 'name', header: 'Name', width: 180, editable: true },
   { field: 'email', header: 'Email', width: 220, editable: true },
   { field: 'role', header: 'Role', width: 120, editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 130, editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
 ];
 
 const batchDS = createDataSource({ data: data.map(function(r) { return Object.assign({}, r); }), pageSize: 0 });

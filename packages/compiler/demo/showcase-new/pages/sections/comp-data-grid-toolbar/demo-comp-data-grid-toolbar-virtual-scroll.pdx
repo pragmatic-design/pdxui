@@ -35,7 +35,7 @@ const virtualColumns = [
   { field: 'id', header: 'ID', type: 'number', width: 60 },
   { field: 'name', header: 'Name', width: 180 },
   { field: 'category', header: 'Category', width: 120 },
-  { field: 'price', header: 'Price', type: 'currency', width: 120 },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 120 },
   { field: 'stock', header: 'Stock', type: 'number', width: 100 },
 ];
 

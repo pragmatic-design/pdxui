@@ -15,7 +15,7 @@
 const fields = [
   { field: 'name', label: 'Name', type: 'text' },
   { field: 'category', label: 'Category', type: 'enum', options: [...] },
-  { field: 'price', label: 'Price', type: 'currency' },
+  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
 ];
 const columns = toColumnDefs(fields);
 
@@ -33,7 +33,7 @@ import { categories, products } from './state.pdx';
 const fields2: FieldDefinition[] = [
   { field: 'name', label: 'Name', type: 'text' },
   { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
-  { field: 'price', label: 'Price', type: 'currency' },
+  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
 ];
 
 const columns2 = toColumnDefs(fields2);

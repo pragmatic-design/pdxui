@@ -14,5 +14,5 @@ export const columns = [
   { field: 'name', header: 'Name', width: 180 },
   { field: 'email', header: 'Email', width: 220 },
   { field: 'role', header: 'Role', width: 120 },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
 ];

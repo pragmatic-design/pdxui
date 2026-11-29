@@ -196,10 +196,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 337.1; the owner's OK, on the tour batches): seven components mark the element that draws their
     // own busy look, `data-pdx-busy="own"`, so the generic veil leaves it. 337.6 (measured here; the
     // owner's OK for the batch of #1507 and #1491), as for the entry above: the glyphs and the
-    // disclosure arrow. 339.3 (measured here; the owner's OK for the batch of #1512, #1524 and #1519),
+    // disclosure arrow. 339.4 (measured here; the owner's OK for the batch of #1512, #1524 and #1519),
     // as for the entry above: the masked input's locale and European presets, numbers in the app's
-    // locale, the filter operators' strings.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 339.3 },
+    // locale and a column's `currency`, the filter operators' strings.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 339.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

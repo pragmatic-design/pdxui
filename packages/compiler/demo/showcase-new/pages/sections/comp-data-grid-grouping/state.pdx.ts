@@ -13,6 +13,6 @@ for (var i = 1; i <= 40; i++) {
 export const columns = [
   { field: 'name', header: 'Product' },
   { field: 'category', header: 'Category' },
-  { field: 'price', header: 'Price', type: 'currency' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
   { field: 'stock', header: 'Stock', type: 'number' },
 ];

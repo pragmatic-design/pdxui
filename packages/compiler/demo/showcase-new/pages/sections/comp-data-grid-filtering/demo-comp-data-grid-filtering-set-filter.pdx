@@ -26,7 +26,7 @@ import { products } from './state.pdx';
 const setColumns = [
   { field: 'name', header: 'Product' },
   { field: 'category', header: 'Category', filterSet: true },
-  { field: 'price', header: 'Price', type: 'currency' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
   { field: 'stock', header: 'Stock', type: 'number' },
 ];
 

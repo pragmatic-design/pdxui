@@ -62,7 +62,7 @@ const fields = [
     validators: [{ type: 'email' }] },
   { field: 'role', label: 'Role', type: 'enum',
     options: [{ label: 'Engineer', value: 'Engineer' }, ...] },
-  { field: 'salary', label: 'Salary', type: 'currency' },
+  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR' },
   { field: 'active', label: 'Active', type: 'boolean' },
 ];
 ```

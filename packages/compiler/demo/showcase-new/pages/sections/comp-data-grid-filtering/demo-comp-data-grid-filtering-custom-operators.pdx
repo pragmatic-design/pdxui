@@ -7,7 +7,7 @@
     </p>
     <details class="source-block">
       <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>{ field: 'price', header: 'Price', type: 'currency',
+      <pre class="pdx-txt-mono"><code>{ field: 'price', header: 'Price', type: 'currency', currency: 'EUR',
   filterOperators: ['gt', 'lt', 'eq'] }
 
 // Available operators:

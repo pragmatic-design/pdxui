@@ -3,6 +3,7 @@
 
 import type { AnyColumn } from './grid-context';
 import { sanitizeUrl, DEV } from '@pdxui/core';
+import type { ColumnDef } from '@pdxui/core';
 import { openGridMenu } from './grid-menu';
 import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
@@ -48,7 +49,7 @@ function money(value: unknown, code: string | undefined, locale: string | undefi
     } else if (DEV && !_warnedNoCurrency.has(col.def)) {
         _warnedNoCurrency.add(col.def);
         console.warn(`[pdx] data-grid: column '${(col.def as { field?: string }).field ?? col.field}' is type currency with no currency: `
-            + `it is shown as a number. Name it: cell: currency({ currency: 'EUR' }).`);
+            + `it is shown as a number. Name it on the column: currency: 'EUR'.`);
     }
     return numberFormat(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 }
@@ -172,7 +173,7 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
             }
             case 'currency':
                 if (value == null) return document.createTextNode('—');
-                return document.createTextNode(money(value, cell.currency, cell.locale, col));
+                return document.createTextNode(money(value, cell.currency ?? (col.def as ColumnDef).currency, cell.locale, col));
             case 'date': {
                 if (value == null) return document.createTextNode('—');
                 const d = value instanceof Date ? value : new Date(value as string);
@@ -305,9 +306,9 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
             return document.createTextNode(dateFormat(cellLocale()).format(d));
         }
         case 'currency':
-            // A column of type currency names no currency: a number with two decimals, said (#1524).
+            // The column's `currency`; with none, a number with two decimals, said (#1524).
             if (value == null) return document.createTextNode('—');
-            return document.createTextNode(money(value, undefined, undefined, col));
+            return document.createTextNode(money(value, (col.def as ColumnDef).currency, undefined, col));
         case 'number': {
             if (value == null) return document.createTextNode('—');
             const n = Number(value);

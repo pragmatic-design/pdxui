@@ -180,7 +180,7 @@ are checked against the manifest above._
 const columns = [
   { field: 'name', header: 'Name', editable: true },
   { field: 'email', header: 'Email', type: 'email', editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', editable: true },
   { field: 'isActive', header: 'Active', type: 'boolean', editable: true },
 ];
 ```
@@ -198,7 +198,7 @@ const columns = [
   { field: 'name', header: 'Name', editable: true,
     validators: [{ type: 'required' }] },
   { field: 'role', header: 'Role', editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', editable: true },
   { field: '_actions', header: '', width: 140, command: true },
 ];
 ```
@@ -295,7 +295,7 @@ function loadCategories(query) {
 **Custom Operators** — `filterOperators` on a column limits available operators. Default: text = contains/eq/neq/startswith/endswith, number = eq/neq/gt/gte/lt/lte.
 
 ```js
-{ field: 'price', header: 'Price', type: 'currency',
+{ field: 'price', header: 'Price', type: 'currency', currency: 'EUR',
   filterOperators: ['gt', 'lt', 'eq'] }
 
 // Available operators:
@@ -431,7 +431,7 @@ const columns = [
   { field: 'name', header: 'Name', width: 180, frozen: 'left' },
   { field: 'email', header: 'Email', width: 220 },
   { field: 'role', header: 'Role', width: 150 },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 130 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130 },
   { field: 'actions', header: '', width: 80, frozen: 'right', command: true },
 ];
 ```
@@ -517,7 +517,7 @@ const columns = [
   { field: 'name', header: 'Name', width: 180 },
   { field: 'email', header: 'Email', type: 'email', width: 220 },
   { field: 'role', header: 'Role', width: 120 },
-  { field: 'salary', header: 'Salary', type: 'currency', width: 120 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
   { field: 'isActive', header: 'Active', type: 'boolean', width: 80 },
   { field: 'joinedAt', header: 'Joined', type: 'date', width: 120 },
 ];
