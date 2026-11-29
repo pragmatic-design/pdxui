@@ -2912,6 +2912,10 @@
           "title": "Segmented — Disabled"
         },
         {
+          "id": "segmented-full",
+          "title": "Segmented — full, in a flex row and in a block"
+        },
+        {
           "id": "segmented-size-md",
           "title": "pdx-segmented — size=\"md\""
         },

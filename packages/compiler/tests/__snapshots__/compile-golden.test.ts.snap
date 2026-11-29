@@ -29212,10 +29212,10 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-segme
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindComponentProp, bindGroup, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Full Width</h2> <div class="demo-row"><pdx-segmented label="Layout" options="[{&quot;label&quot;:&quot;Grid&quot;,&quot;value&quot;:&quot;grid&quot;},{&quot;label&quot;:&quot;List&quot;,&quot;value&quot;:&quot;list&quot;},{&quot;label&quot;:&quot;Table&quot;,&quot;value&quot;:&quot;table&quot;}]" full></pdx-segmented></div></section>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Full Width</h2> <p class="pdx-txt-small pdx-ink-muted">In a flex row, as in a toolbar or a card header, and in a block.</p> <div class="demo-stack"><div class="demo-row"><pdx-segmented label="Layout" options="[{&quot;label&quot;:&quot;Grid&quot;,&quot;value&quot;:&quot;grid&quot;},{&quot;label&quot;:&quot;List&quot;,&quot;value&quot;:&quot;list&quot;},{&quot;label&quot;:&quot;Table&quot;,&quot;value&quot;:&quot;table&quot;}]" full></pdx-segmented></div> <div><pdx-segmented label="Layout, in a block" options="[{&quot;label&quot;:&quot;Grid&quot;,&quot;value&quot;:&quot;grid&quot;},{&quot;label&quot;:&quot;List&quot;,&quot;value&quot;:&quot;list&quot;},{&quot;label&quot;:&quot;Table&quot;,&quot;value&quot;:&quot;table&quot;}]" full></pdx-segmented></div></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n2.nextSibling.nextSibling;const n5=n4.firstChild;return [n3,n5];};
 defineComponent('app-demo-comp-segmented-full-width', {
   props: {},
   setup(ctx) {
@@ -29227,9 +29227,13 @@ function onLayout(e) {
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
-    const [__el3]=__walk0(__frag);
-    bindComponentProp(__el3, "value", ()=>ctx.layout());
-    __el3.addEventListener('value-change', eventHandler(ctx.onLayout, ctx.el, 'value-change'));
+    const [__el5,__el7]=__walk0(__frag);
+    const __g=[];
+    bindComponentProp(__el5, "value", ()=>ctx.layout(), __g);
+    __el5.addEventListener('value-change', eventHandler(ctx.onLayout, ctx.el, 'value-change'));
+    bindComponentProp(__el7, "value", ()=>ctx.layout(), __g);
+    __el7.addEventListener('value-change', eventHandler(ctx.onLayout, ctx.el, 'value-change'));
+    bindGroup(__g);
     return __frag;
   })(),
 });

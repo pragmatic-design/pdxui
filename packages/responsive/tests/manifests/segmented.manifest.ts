@@ -59,11 +59,44 @@ export const segmented: ComponentManifest = {
             title: 'Segmented — Disabled',
             html: `<pdx-segmented data-test="segmented" label="View mode (disabled)" value="Day" disabled options='["Day","Week","Month"]'></pdx-segmented>`,
         },
+        {
+            // `full` stretches to its container (#1509): in a flex row the host shrank to its content
+            // (169 of 720px), and the root's 100% was of the host.
+            id: 'segmented-full',
+            title: 'Segmented — full, in a flex row and in a block',
+            html: `
+                <div data-test="flex-row" style="display: flex; width: 600px;">
+                    <pdx-segmented data-test="seg-flex" full label="In a row" value="Week" options='["Day","Week","Month"]'></pdx-segmented>
+                </div>
+                <div data-test="block" style="width: 600px; margin-top: 16px;">
+                    <pdx-segmented data-test="seg-block" full label="In a block" value="Week" options='["Day","Week","Month"]'></pdx-segmented>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, derived from segmented.css) ──
     contracts: {
         scenarios: {
+            'segmented-full': {
+                composition: (['flex-row', 'block'] as const).map((box) => {
+                    const seg = `section:not([hidden]) [data-test="${box === 'flex-row' ? 'seg-flex' : 'seg-block'}"]`;
+                    return {
+                        description: `full in a ${box === 'flex-row' ? 'flex row' : 'block'}: as wide as its container, the items alike`,
+                        parent: `section:not([hidden]) [data-test="${box}"]`,
+                        children: {
+                            root: `${seg} > [data-part="root"]`,
+                            first: `${seg} .pdx-segmented-item:nth-child(1)`,
+                            second: `${seg} .pdx-segmented-item:nth-child(2)`,
+                            third: `${seg} .pdx-segmented-item:nth-child(3)`,
+                        },
+                        relations: [
+                            { description: 'the root is the container\'s width', left: 'root.width', op: '==' as const, right: 'parent.width', tolerance: 1 },
+                            { description: 'the first and second items are alike', left: 'first.width', op: '==' as const, right: 'second.width', tolerance: 1 },
+                            { description: 'the second and third items are alike', left: 'second.width', op: '==' as const, right: 'third.width', tolerance: 1 },
+                        ],
+                    };
+                }),
+            },
             'segmented-basic': {
                 standalone: [
                     {

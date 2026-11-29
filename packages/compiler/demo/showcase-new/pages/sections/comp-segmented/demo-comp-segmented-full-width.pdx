@@ -1,8 +1,14 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Full Width</h2>
-    <div class="demo-row">
-      <pdx-segmented label="Layout" :value="layout" options='[{"label":"Grid","value":"grid"},{"label":"List","value":"list"},{"label":"Table","value":"table"}]' full @value-change="onLayout"></pdx-segmented>
+    <p class="pdx-txt-small pdx-ink-muted">In a flex row, as in a toolbar or a card header, and in a block.</p>
+    <div class="demo-stack">
+      <div class="demo-row">
+        <pdx-segmented label="Layout" :value="layout" options='[{"label":"Grid","value":"grid"},{"label":"List","value":"list"},{"label":"Table","value":"table"}]' full @value-change="onLayout"></pdx-segmented>
+      </div>
+      <div>
+        <pdx-segmented label="Layout, in a block" :value="layout" options='[{"label":"Grid","value":"grid"},{"label":"List","value":"list"},{"label":"Table","value":"table"}]' full @value-change="onLayout"></pdx-segmented>
+      </div>
     </div>
   </section>
 </template>

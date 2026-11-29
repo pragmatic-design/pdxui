@@ -53,6 +53,10 @@ semver.
 
 ### Fixes
 
+- `pdx-segmented full` stretches in a flex container (#1509). The root's 100% was of the host, and a
+  host in a flex row (a toolbar, a card header, a filter bar) shrank to its content: 169px of 720.
+  With `full` the host is a block of the container's width that grows as a flex item and stretches
+  in a column.
 - A highlighted word in `pdx-rich-text` reads in dark (#1521). `<mark>` had a fixed yellow and no text
   colour, so in dark it took the page's light text: 1.14:1. It is a highlighter pen now, the yellow
   with a dark text, which reads in both schemes; `--pdx-rt-mark-bg` and `--pdx-rt-mark-text` change

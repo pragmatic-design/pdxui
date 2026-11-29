@@ -613,6 +613,16 @@
         <pdx-segmented data-test="segmented" label="View mode (disabled)" value="Day" disabled options='["Day","Week","Month"]'></pdx-segmented>
     </section>
 
+    <section data-scenario="segmented-full">
+        <h3>Segmented — full, in a flex row and in a block</h3>
+        <div data-test="flex-row" style="display: flex; width: 600px;">
+                    <pdx-segmented data-test="seg-flex" full label="In a row" value="Week" options='["Day","Week","Month"]'></pdx-segmented>
+                </div>
+                <div data-test="block" style="width: 600px; margin-top: 16px;">
+                    <pdx-segmented data-test="seg-block" full label="In a block" value="Week" options='["Day","Week","Month"]'></pdx-segmented>
+                </div>
+    </section>
+
     <section data-scenario="segmented-size-md">
         <h3>pdx-segmented — size="md"</h3>
         <pdx-segmented data-test="variant" size="md"></pdx-segmented>

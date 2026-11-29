@@ -101,6 +101,17 @@
 
 /* ===== Full width ===== */
 
+/* The host stretches too (#1509): the root's 100% is of the host, and a host in a flex row shrank to
+   its content, 169 of 720px. As a flex item it grows, in a column it stretches, in a block it takes
+   the line. */
+:where(pdx-segmented[full]) {
+    display: block;
+    inline-size: 100%;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    align-self: stretch;
+}
+
 .pdx-segmented[full] {
     display: flex;
     width: 100%;

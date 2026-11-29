@@ -655,6 +655,7 @@ export const scenarioPage: Record<string, string> = {
     "search-input-size-xl": "tier-1c",
     "segmented-basic": "tier-6",
     "segmented-disabled": "tier-6",
+    "segmented-full": "tier-6",
     "segmented-size-md": "tier-6",
     "segmented-size-sm": "tier-6",
     "segmented-size-lg": "tier-6",
