@@ -23,6 +23,7 @@
 // Supports: text, number, currency, date, datetime, boolean, select, multiselect,
 // color, rating, textarea. Its DOM is built by the script, a frame after mount, as the TypeScript
 // version built it: the template draws nothing.
+import { glyphElement, GLYPH_CHECK, GLYPH_CLOSE } from '../shared/glyphs';
 import { untracked, getComponentString, onNextFrame, onDestroy } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
 import { onControlValue } from '../shared/model-event';
@@ -437,14 +438,14 @@ function buildEditor(container: HTMLElement): void {
     saveBtn.type = 'button';
     saveBtn.className = 'pdx-inline-edit-save';
     saveBtn.dataset.part = 'save';
-    saveBtn.textContent = '✓';
+    saveBtn.replaceChildren(glyphElement(GLYPH_CHECK));
     saveBtn.setAttribute('aria-label', getComponentString('inline-edit', 'save')());
     saveBtn.addEventListener('click', confirmEdit);
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
     cancelBtn.className = 'pdx-inline-edit-cancel';
     cancelBtn.dataset.part = 'cancel';
-    cancelBtn.textContent = '✕';
+    cancelBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
     cancelBtn.setAttribute('aria-label', getComponentString('inline-edit', 'cancel')());
     cancelBtn.addEventListener('click', cancelEdit);
     actions.appendChild(saveBtn);

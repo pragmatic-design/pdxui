@@ -56,6 +56,10 @@
 // have with the props at their defaults go into the static markup and to `bindGroup`, which writes only
 // what differs: the switch 1276 → 1287 B, the select 7703 → 7724 B, for the fieldset's whole mount,
 // the frame after it included, 0.70–0.76× its TypeScript version's.
+// With #1507 the select's two close marks (a tag's remove, the clear button) are the close glyph's
+// SVG, not the text "×": 7724 → 7755 B, the module importing `GLYPH_CLOSE` and binding it once per
+// button. Weighed here with every import external, the glyph's own markup is not counted: it is the
+// shared module's, which an app pays once for every component that draws a close.
 //
 // A ratchet, at what was measured: a codegen change that makes either module heavier fails here, and a
 // change that makes it lighter lowers the ceiling in the same pull request.
@@ -74,7 +78,7 @@ const UI = join(__dirname, '..', '..');
 const CEILINGS = {
     // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
     'src/switch-toggle/pdx-switch.pdx': 1298,
-    'src/select/pdx-select.pdx': 7724,
+    'src/select/pdx-select.pdx': 7755,
 } as const;
 
 /** Build `entry` alone, as the pilot weighed it, and return its minified code. */

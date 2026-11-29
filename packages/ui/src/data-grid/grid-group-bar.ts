@@ -1,6 +1,7 @@
 // Grid group bar — drop zone for column drag-to-group.
 // Shows active group chips with remove (✕). Accepts drag from header cells.
 
+import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
 import type { GridContext, AnyColumn } from './grid-context';
 import { t } from './grid-i18n';
 
@@ -73,7 +74,7 @@ export function updateGroupBar(gc: GridContext, bar: HTMLElement): void {
         const remove = document.createElement('button');
         remove.type = 'button';   // not submit: a grid inside a form would submit it
         remove.className = 'pdx-dg-toolbar-chip-remove';
-        remove.textContent = '✕';
+        remove.replaceChildren(glyphElement(GLYPH_CLOSE));
         remove.setAttribute('aria-label', t('group.remove').replace('{column}', String(headerText)));
         remove.addEventListener('click', (e) => {
             e.stopPropagation();

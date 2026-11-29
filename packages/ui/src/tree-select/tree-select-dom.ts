@@ -3,6 +3,7 @@
 // Beside the component, which holds the state and passes what the rows need in a TreeView; the rows
 // drawn are collected in `rows`, which the keyboard walks.
 
+import { glyphElement, GLYPH_CHEVRON_RIGHT } from '../shared/glyphs';
 import type { TreeSelectNode } from './tree-select-types';
 
 /** A row the tree shows, in order, as of its last render. */
@@ -77,7 +78,7 @@ export function renderNodes(
         toggle.type = 'button';
         toggle.className = 'pdx-tree-toggle' + (isExpanded ? ' expanded' : '') + (expandable ? '' : ' leaf')
             + (isLoading ? ' loading' : '');
-        toggle.textContent = '›';
+        toggle.replaceChildren(glyphElement(GLYPH_CHEVRON_RIGHT));
         toggle.setAttribute('data-part', 'toggle');
         toggle.setAttribute('tabindex', '-1');
         if (expandable) {

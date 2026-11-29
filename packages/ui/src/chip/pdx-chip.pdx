@@ -25,7 +25,7 @@
       }
     </span>
     @if (removable) {
-      <button type="button" class="pdx-chip-remove" data-part="remove" :disabled="disabled" :aria-label="removeName" @click="onRemove($event)">×</button>
+      <button type="button" class="pdx-chip-remove" data-part="remove" :disabled="disabled" :aria-label="removeName" @click="onRemove($event)" :innerHTML="GLYPH_CLOSE"></button>
     }
   </span>
 </template>
@@ -47,6 +47,7 @@
  * @alphadetail selected $event.detail.value
  * @alphadetail value $event.currentTarget.value
  */
+import { GLYPH_CLOSE } from '../shared/glyphs';
 import { uiString, format } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

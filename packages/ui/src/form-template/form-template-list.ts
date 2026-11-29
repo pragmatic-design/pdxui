@@ -1,6 +1,7 @@
 // pdx-form-template's list field: its rows of the item's fields, with add and remove, and the validators
 // and defaults a new row's fields are made with (#1210).
 
+import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
 import { effect, FORM_INTERNALS, required, email, minLength, maxLength, min, max, integer, url, pattern, getFieldTypeTag, getComponentString, formField } from '@pdxui/core';
 import type { Form, FormFieldSchema, FormInternals, Validator, ValidatorSchema } from '@pdxui/core';
 import { format } from '../shared/i18n';
@@ -166,7 +167,7 @@ export function createListElement(
                 rmBtn.type = 'button';
                 rmBtn.className = 'pdx-ghost pdx-danger';
                 rmBtn.setAttribute('size', 'sm');
-                rmBtn.textContent = '×';
+                rmBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
                 rmBtn.title = getComponentString('form-template', 'list.remove')();
                 rmBtn.setAttribute('aria-label', format(getComponentString('form-template', 'list.removeLine')(), { n: i + 1 }));
                 const idx = i;

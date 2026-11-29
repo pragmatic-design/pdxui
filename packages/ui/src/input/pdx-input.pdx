@@ -32,7 +32,7 @@
       @blur="pdxBlur()"
     />
     @if (clearable && !disabled && !readonly) {
-      <button class="pdx-input-clear pdx-input-suffix-interactive" data-part="clear" type="button" :aria-label="uiString('input', 'clear')" tabindex="-1" @click="onClear()">×</button>
+      <button class="pdx-input-clear pdx-input-suffix-interactive" data-part="clear" type="button" :aria-label="uiString('input', 'clear')" tabindex="-1" @click="onClear()" :innerHTML="GLYPH_CLOSE"></button>
     }
     @if (loading) {
       <span class="pdx-input-loading" data-part="spinner" role="status" :aria-label="uiString('input', 'loading')"></span>
@@ -77,6 +77,7 @@
  * @alphacommit pdx-change
  */
 // The foundation of the specialized inputs (number, password, search, masked, date).
+import { GLYPH_CLOSE } from '../shared/glyphs';
 import { onNextFrame } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 import { dispatchCommit } from '../shared/commit-change';

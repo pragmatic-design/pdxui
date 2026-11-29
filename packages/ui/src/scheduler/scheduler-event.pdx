@@ -14,7 +14,7 @@
   @if (movable || resizable) {
     <pdx-dropdown-menu class="pdx-scheduler-event-menu" :items="menuItems" placement="bottom-end">
       <button slot="trigger" type="button" class="pdx-scheduler-event-menu-button" data-part="eventMenu" tabindex="-1"
-        :aria-label="format(uiString('scheduler', 'menu'), { title: item.title })">⋯</button>
+        :aria-label="format(uiString('scheduler', 'menu'), { title: item.title })" :innerHTML="GLYPH_MORE"></button>
     </pdx-dropdown-menu>
   }
 </template>
@@ -27,6 +27,7 @@
 // «Resize», the single-pointer way to do what a drag does (WCAG 2.2 2.5.7). The owner hears the
 // menu's choice. Its parts are pdx-scheduler's (#1110).
 @internal;
+import { GLYPH_MORE } from '../shared/glyphs';
 import { uiString, format } from '../shared/i18n';
 import { canDo, type MoveRules } from './event-state';
 import type { SchedulerEvent } from './grid-model';

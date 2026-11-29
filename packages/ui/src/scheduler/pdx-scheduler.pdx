@@ -1,9 +1,9 @@
 <template>
   <div class="pdx-scheduler" data-part="root" role="group" :aria-label="label || uiString('scheduler', 'label')">
     <div class="pdx-scheduler-toolbar" data-part="toolbar" role="toolbar" :aria-label="uiString('scheduler', 'toolbar')">
-      <button type="button" class="pdx-scheduler-button" data-part="prev" :aria-label="uiString('scheduler', 'previous')" :disabled="disabled" @click="step(-1)">‹</button>
+      <button type="button" class="pdx-scheduler-button" data-part="prev" :aria-label="uiString('scheduler', 'previous')" :disabled="disabled" @click="step(-1)" :innerHTML="GLYPH_CHEVRON_LEFT"></button>
       <button type="button" class="pdx-scheduler-button" data-part="todayButton" :disabled="disabled" @click="goToday()">{{ uiString('scheduler', 'today') }}</button>
-      <button type="button" class="pdx-scheduler-button" data-part="next" :aria-label="uiString('scheduler', 'next')" :disabled="disabled" @click="step(1)">›</button>
+      <button type="button" class="pdx-scheduler-button" data-part="next" :aria-label="uiString('scheduler', 'next')" :disabled="disabled" @click="step(1)" :innerHTML="GLYPH_CHEVRON_RIGHT"></button>
       <div class="pdx-scheduler-period" data-part="period" :id="periodId">{{ periodText }}</div>
       @if (shownViews.length > 1) {
         <div class="pdx-scheduler-views" data-part="viewSwitcher" role="group" :aria-label="uiString('scheduler', 'views')">
@@ -114,6 +114,7 @@
  * @cssstate selecting - Empty slots or days are selected from the keyboard, to create an event over.
  * @cssstate printing - The page is being printed: every slot, row and column is drawn.
  */
+import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT } from '../shared/glyphs';
 import { addDays, announce, generatedId, getFirstDayOfWeek, onDestroy, onMount, saveBlob, toCsv, toXlsx, today, useDropZone } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { resolveLocale } from '../shared/locale';

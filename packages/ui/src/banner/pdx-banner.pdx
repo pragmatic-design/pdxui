@@ -2,7 +2,7 @@
   <div :class="bannerClass()" data-part="root" :role="variant === 'danger' || variant === 'error' ? 'alert' : 'status'">
     @if (showIcon) {<pdx-icon :name="iconName()" size="sm" class="pdx-banner-icon" data-part="icon"></pdx-icon>}
     <span class="pdx-banner-text" data-part="message"><slot></slot></span>
-    @if (closable) {<button class="pdx-banner-close" data-part="close" type="button" :aria-label="uiString('banner', 'close')" @click="closeBanner()">×</button>}
+    @if (closable) {<button class="pdx-banner-close" data-part="close" type="button" :aria-label="uiString('banner', 'close')" @click="closeBanner()" :innerHTML="GLYPH_CLOSE"></button>}
   </div>
 </template>
 
@@ -19,6 +19,7 @@
  */
 // pdx-banner — Inline alert/banner with variants, closable, action, auto-dismiss.
 // Uses Pragmatic CSS .pdx-banner classes. Icon auto-matched to variant.
+import { GLYPH_CLOSE } from '../shared/glyphs';
 import { getFocusableElements, untracked } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders

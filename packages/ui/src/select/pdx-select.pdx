@@ -23,7 +23,7 @@
               <span>{{ chosen.label }}</span>
               <button class="pdx-chip-remove" type="button" tabindex="-1"
                 :aria-label="format(uiString('select', 'remove'), { label: chosen.label })"
-                @click.stop="removeTag(chosen.value)">×</button>
+                @click.stop="removeTag(chosen.value)" :innerHTML="GLYPH_CLOSE"></button>
             </span>
           }
           @if (tagOverflow > 0) {
@@ -77,7 +77,7 @@
     @if (clearable && !disabled && !readonly && selectedValues.size > 0) {
       <button class="pdx-input-clear pdx-input-suffix-interactive" data-part="clear" type="button"
         :aria-label="uiString('select', 'clear')" tabindex="-1"
-        @click.stop="clearSelection()">×</button>
+        @click.stop="clearSelection()" :innerHTML="GLYPH_CLOSE"></button>
     }
     @if (isLoading) {
       <span class="pdx-input-loading" data-part="spinner" role="status" :aria-label="uiString('select', 'loading')"></span>
@@ -194,6 +194,7 @@
 // Single component: `searchable` enables type-to-filter (combobox ARIA),
 // `multiple` enables multi-select with chip tags.
 // Consumes DataSource or plain arrays. Virtual scroll auto-activates for >100 items.
+import { GLYPH_CLOSE } from '../shared/glyphs';
 import { createDataSource, isDataSource, inject, generatedId, usePopover, overlayStack, createVirtualizer, effect, onNextFrame, onDestroy } from '@pdxui/core';
 import type { DataSource, PopoverPlacement } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';

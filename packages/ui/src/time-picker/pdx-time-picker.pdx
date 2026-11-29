@@ -24,6 +24,7 @@
 // and only their text changes after (never destroy focused elements). The script's own names are not
 // the parts' names (a segment is `which`): a part's name read in the script makes it a signal of the
 // part's elements at every mount.
+import { glyphElement, GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP } from '../shared/glyphs';
 import { getComponentString, is12HourClock, onDestroy, onNextFrame } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
 import './time-picker-strings';
@@ -381,7 +382,7 @@ function buildSegment(which: string, display: string, label: string): HTMLElemen
   upBtn.setAttribute('data-part', 'arrow');
   upBtn.setAttribute('tabindex', '-1');
   upBtn.setAttribute('aria-hidden', 'true');
-  upBtn.textContent = '▲';
+  upBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_UP));
   upBtn.addEventListener('click', (e) => { e.preventDefault(); adjustSegment(which, 1); });
   col.appendChild(upBtn);
 
@@ -421,7 +422,7 @@ function buildSegment(which: string, display: string, label: string): HTMLElemen
   downBtn.setAttribute('data-part', 'arrow');
   downBtn.setAttribute('tabindex', '-1');
   downBtn.setAttribute('aria-hidden', 'true');
-  downBtn.textContent = '▼';
+  downBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_DOWN));
   downBtn.addEventListener('click', (e) => { e.preventDefault(); adjustSegment(which, -1); });
   col.appendChild(downBtn);
 

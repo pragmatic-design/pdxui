@@ -18,6 +18,7 @@
 // and authenticated image loading via fetch + objectURL.
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
+import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
 import { onDestroy, onNextFrame, focusTrap, untracked } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString, format, uiAttr } from '../shared/i18n';
@@ -257,7 +258,7 @@ function openLightbox(): void {
   closeBtn.type = 'button';
   closeBtn.className = 'pdx-img-lightbox-close';
   uiAttr(closeBtn, 'aria-label', () => uiString('image', 'close'));
-  closeBtn.textContent = '×';
+  closeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
   overlay.appendChild(closeBtn);
 
   const img = document.createElement('img');

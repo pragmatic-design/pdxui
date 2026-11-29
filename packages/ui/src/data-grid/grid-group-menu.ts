@@ -4,6 +4,7 @@
 // and the `groupBy` prop: a gesture no keyboard and no finger makes, and an author's choice. A column
 // opts in with `groupable`; this is the menu that offers them and the chip that shows the choice.
 
+import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
 import type { GroupDescriptor } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
 import { openGridMenu } from './grid-menu';
@@ -73,7 +74,7 @@ export function buildGroupChips(gc: GridContext): HTMLElement[] {
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'pdx-dg-toolbar-chip-remove';
-        remove.textContent = '✕';
+        remove.replaceChildren(glyphElement(GLYPH_CLOSE));
         remove.setAttribute('aria-label', t('group.remove').replace('{column}', header));
         remove.addEventListener('click', (e) => {
             e.stopPropagation();

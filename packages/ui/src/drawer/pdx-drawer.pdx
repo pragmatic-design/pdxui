@@ -6,7 +6,7 @@
     <div class="pdx-drawer-header" data-part="header">
       <slot name="header"><span></span></slot>
       @if (showClose) {
-        <button class="pdx-drawer-close pdx-dialog-close" data-part="close" type="button" :aria-label="uiString('drawer', 'close')" @click="close()">✕</button>
+        <button class="pdx-drawer-close pdx-dialog-close" data-part="close" type="button" :aria-label="uiString('drawer', 'close')" @click="close()" :innerHTML="GLYPH_CLOSE"></button>
       }
     </div>
     <div class="pdx-drawer-body" data-part="body">
@@ -33,6 +33,7 @@
 // Uses overlayStack for z-index, focusTrap for keyboard, swipe-to-close on mobile.
 // Positions: left/right/top/bottom. Modes: overlay/push. Sizes: sm/md/lg/custom.
 // CSS classes from @pdxui/design (drawer.css). Resizable via drag handle.
+import { GLYPH_CLOSE } from '../shared/glyphs';
 import { focusTrap, generatedId, overlayStack } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString } from '../shared/i18n';

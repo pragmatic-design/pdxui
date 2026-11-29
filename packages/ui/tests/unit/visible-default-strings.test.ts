@@ -164,13 +164,17 @@ describe('strings inside a template or built around a value', () => {
         expect(footer.textContent!.replace(/\s+/g, ' ').trim()).toBe('↑↓ Naviga ↵ Scegli ESC Chiudi');
     });
 
-    it('pdx-password-input: the toggle is named show or hide', async () => {
+    // A pressed toggle keeps its name and says its state with aria-pressed (#1507), the WAI pattern for a
+    // show/hide button; the name alternated between show and hide.
+    it('pdx-password-input: the toggle is named show, and pressed while the password is shown', async () => {
         setComponentStrings('password-input', { show: 'Mostra', hide: 'Nascondi' });
         document.body.innerHTML = '<pdx-password-input></pdx-password-input>';
         const toggle = await rendered(() => document.querySelector<HTMLElement>('button[aria-label]'));
         expect(toggle.getAttribute('aria-label')).toBe('Mostra');
+        expect(toggle.getAttribute('aria-pressed')).toBe('false');
         toggle.click();
-        await vi.waitFor(() => { expect(toggle.getAttribute('aria-label')).toBe('Nascondi'); }, { timeout: 2000 });
+        await vi.waitFor(() => { expect(toggle.getAttribute('aria-pressed')).toBe('true'); }, { timeout: 2000 });
+        expect(toggle.getAttribute('aria-label')).toBe('Mostra');
     });
 
     it('pdx-badge: a dot is named with its variant in the string', async () => {

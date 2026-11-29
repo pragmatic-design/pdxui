@@ -8,6 +8,7 @@
 // pdx-toast — Toast notification container.
 // Renders toasts from a global queue. Supports 6 positions, 3 variants,
 // title+description, progress bar, pause on hover, action buttons, promise API.
+import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
 import { onNextFrame } from '@pdxui/core';
 import type { Toast } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
@@ -185,7 +186,7 @@ function createToastElement(t: Toast): HTMLElement {
     closeBtn.className = 'pdx-toast-close';
     closeBtn.dataset.part = 'close';
     uiAttr(closeBtn, 'aria-label', () => uiString('toast', 'dismiss'));
-    closeBtn.textContent = '×';
+    closeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
     closeBtn.onclick = () => queue.dismiss(t.id);
     el.appendChild(closeBtn);
   }

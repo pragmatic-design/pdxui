@@ -37,6 +37,7 @@
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it
 // (tree-select-dom.ts draws the open tree).
+import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
 import { generatedId, getComponentString, usePopover, onNextFrame, onDestroy } from '@pdxui/core';
 import { onPressOutside } from '../shared/press-outside';
 import { createCaret } from '../shared/caret';
@@ -503,7 +504,7 @@ onNextFrame(() => {
     clearEl.type = 'button';
     clearEl.className = 'pdx-input-clear';
     clearEl.setAttribute('data-part', 'clear');
-    clearEl.textContent = '×';
+    clearEl.replaceChildren(glyphElement(GLYPH_CLOSE));
     clearEl.style.display = 'none';
     clearEl.addEventListener('click', onClear);
     triggerEl.appendChild(clearEl);

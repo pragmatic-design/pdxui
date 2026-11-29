@@ -12,6 +12,7 @@
 // Pattern: identical to pdx-toast's rendering (effect + imperative DOM).
 // The queue lives in core (dialog-service.ts re-exports it): imported from there, the outlet does
 // not depend on the service module, which a bundler would otherwise split into a chunk of its own.
+import { glyphElement, GLYPH_CLOSE } from '../shared/glyphs';
 import { effect, overlayStack, focusTrap, getDialogQueue, onDestroy, onNextFrame } from '@pdxui/core';
 import type { DialogInstance, Dispose } from '@pdxui/core';
 import { uiString, aroundPlaceholder, uiAttr } from '../shared/i18n';
@@ -205,7 +206,7 @@ function createDialogElement(entry: DialogInstance, onClose: (result: unknown) =
     closeBtn.className = 'pdx-dialog-close';
     closeBtn.dataset.part = 'close';
     uiAttr(closeBtn, 'aria-label', () => uiString('overlay', 'close'));
-    closeBtn.textContent = '×';
+    closeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
     closeBtn.onclick = () => onClose(undefined);
     headerEl.appendChild(closeBtn);
   }
