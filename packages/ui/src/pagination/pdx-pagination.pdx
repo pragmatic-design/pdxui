@@ -100,11 +100,16 @@ function getTotal(): number {
   return ds ? ds.total() : 0;
 }
 
+/**
+ * Items per page; 0 is an unpaged source, all of it one page (#1523). The fallback of 10 is for a
+ * source with no page size at all: an unpaged one's 0 read as 10 showed "1–10 of 40" and four pages
+ * over a body that drew all 40 rows.
+ */
 function getPageSize(): number {
   const given = pageSize as number;
   if (given >= 0) return given;
   const ds = resolveDS() as SizedSource | null;
-  if (ds && typeof ds.pageSize === 'function') return ds.pageSize() || 10;
+  if (ds && typeof ds.pageSize === 'function') return ds.pageSize();
   return 10;
 }
 
@@ -116,7 +121,8 @@ function getPage(): number {
 }
 
 function totalPages(): number {
-  return Math.max(1, Math.ceil(getTotal() / getPageSize()));
+  const perPage = getPageSize();
+  return perPage > 0 ? Math.max(1, Math.ceil(getTotal() / perPage)) : 1;
 }
 
 /**
@@ -178,14 +184,16 @@ function rebuild(): void {
   const withTotal = showTotal as boolean;
   const count = getTotal();
   const perPage = getPageSize();
+  // An unpaged source: one page, all of it, and nothing to page through (#1523).
+  const unpaged = perPage === 0;
 
   // Total info
   if (withTotal) {
     const info = document.createElement('span');
     info.className = 'pdx-pagination-info';
     info.setAttribute('data-part', 'range');
-    const start = (current - 1) * perPage + 1;
-    const end = Math.min(current * perPage, count);
+    const start = unpaged ? 1 : (current - 1) * perPage + 1;
+    const end = unpaged ? count : Math.min(current * perPage, count);
     // Nothing to show is "0 of 0", not "1–0 of 0".
     info.textContent = count > 0
       ? format(uiString('pagination', 'range'), { from: start, to: end, total: count })
@@ -199,11 +207,20 @@ function rebuild(): void {
   if (sizes.length) {
     if (!sizeSelect) navEl.appendChild(sizeSelect = createSizeSelect());
     const options = sizes.map((n) => ({ value: String(n), label: String(n) }));
+    // An unpaged source offers "All", chosen: its 0 is a choice the list can show (#1523).
+    if (unpaged && !sizes.includes(0)) options.push({ value: '0', label: uiString('pagination', 'all') });
     if (JSON.stringify(sizeSelect.options) !== JSON.stringify(options)) sizeSelect.options = options;
-    sizeSelect.value = sizes.includes(perPage) ? String(perPage) : null;
+    sizeSelect.value = unpaged || sizes.includes(perPage) ? String(perPage) : null;
   } else if (sizeSelect) {
     sizeSelect.remove();
     sizeSelect = null;
+  }
+
+  // One page, all of it: no buttons to page with.
+  if (unpaged) {
+    if (!host.contains(navEl)) host.appendChild(navEl);
+    if (focusKey) restoreFocus(navEl, focusKey);
+    return;
   }
 
   // First

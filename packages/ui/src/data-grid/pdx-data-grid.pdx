@@ -195,7 +195,12 @@ function warnRowHeightIgnored(el: Element): void {
 /** A search field at the toolbar's right: the term is looked for in the columns marked `searchable`. */
 @prop search: boolean = false;
 @prop showGroupBar: boolean = false;
-@prop paginationPosition: string = 'bottom';
+/**
+ * Where the pager goes: top, bottom or both. Unset, it is at the bottom of a paged grid and absent
+ * from an unpaged one — a grid given plain `data` draws every row and keeps only its row count
+ * (#1523); set, the pager shows even then, as one page.
+ */
+@prop paginationPosition: string = '';
 /** The rows-per-page choices the footer's pager offers; empty, it offers none. */
 @prop pageSizes: unknown[] = [];
 @prop expandable: boolean = false;
@@ -402,6 +407,7 @@ const gc: GridContext = {
   hasToolbar: () => !!showToolbar,
   hasSearch: () => !!search,
   pageSizes: () => (pageSizes as number[] | null) ?? [],
+  pagerForced: () => !!(paginationPosition as string),
   filterMode: () => resolveFilterMode(),
   popoverFilters: {},
   inlineFilterValues: {},

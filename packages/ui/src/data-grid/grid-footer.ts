@@ -36,6 +36,11 @@ export function buildFooter(gc: GridContext): HTMLElement {
 
 export function updateFooter(gc: GridContext, footer: HTMLElement): void {
     if (!gc.grid) return;
+    // An unpaged source (a grid given plain `data`) has nothing to page: its pager would say
+    // "1–10 of 40" over 40 rows. Hidden unless `pagination-position` asks for it (#1523).
+    const pager = footer.querySelector('pdx-pagination') as HTMLElement | null;
+    const source = gc.grid.source as { pageSize?: () => number };
+    if (pager) pager.hidden = !gc.pagerForced() && typeof source.pageSize === 'function' && source.pageSize() === 0;
     const info = footer.querySelector('.pdx-dg-footer-info');
     if (info) {
         const total = gc.grid.total.peek();

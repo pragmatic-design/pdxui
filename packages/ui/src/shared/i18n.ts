@@ -246,6 +246,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         none: '0 of 0',
         // A page number button's name.
         page: 'Page {n}',
+        // The rows-per-page choice of an unpaged source: every row on one page.
+        all: 'All',
     },
     // The toolbar buttons' names. The shortcut is appended at render, outside the string,
     // so a translation cannot lose it: 'Bold' becomes "Bold (Ctrl+B)".

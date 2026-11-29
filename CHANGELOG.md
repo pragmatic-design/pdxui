@@ -53,6 +53,13 @@ semver.
 
 ### Fixes
 
+- An unpaged source is one page (#1523). `pdx-pagination` read a source's `pageSize: 0` as unset and
+  paged by 10: "1–10 of 40" and four page buttons over a grid drawing all 40 rows, and page 2 asked
+  the source for a page it does not cut. It shows "1–40 of 40" with no page buttons now, and its
+  rows-per-page control offers "All", chosen. `pdx-data-grid` makes such a source for every grid
+  given plain `data`, and hides its pager then, keeping the row count; `pagination-position`, whose
+  default is now unset rather than `bottom`, shows it all the same.
+
 - `pdx-chart` is drawn at the size of its box (#1528). The `height` prop was ignored in the chart's
   own flex layout (the box's `flex: 1` made its basis 0, so it was 200px whatever was asked), and the
   canvas, `height: 100%` of a box whose height did not resolve, fell to its buffer's height: 160px

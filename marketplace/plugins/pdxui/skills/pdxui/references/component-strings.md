@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 577 keys in 82 components.
+> Generated from the sources. 578 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -346,6 +346,7 @@ placeholders, filled at render: keep them in the translation.
 | `overlay` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
 | `overlay` | `ok` | `OK` | `@pdxui/ui/src/shared/i18n.ts` |
 | `page-header` | `breadcrumb` | `Breadcrumb` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pagination` | `all` | `All` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pagination` | `first` | `First page` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pagination` | `label` | `Pagination` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pagination` | `last` | `Last page` | `@pdxui/ui/src/shared/i18n.ts` |

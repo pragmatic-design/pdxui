@@ -103,6 +103,8 @@ export interface GridContext {
     hasSearch: () => boolean;
     /** The rows-per-page choices the footer's pager offers (the `pageSizes` prop); empty for none. */
     pageSizes: () => number[];
+    /** Whether `pagination-position` was set: the pager then shows over an unpaged source too. */
+    pagerForced: () => boolean;
     /** Current filter mode: 'none' | 'row' | 'toolbar'. */
     filterMode: () => string;
     /** Callback to force full grid re-render (used by column menu, etc). */
