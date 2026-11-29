@@ -357,3 +357,27 @@ export function buildHeader(gc: GridContext, cols: AnyColumn[]): HTMLElement {
     const hasGroups = cols.some(c => c.visible && (c.groupId ?? null) !== null);
     return hasGroups ? buildGroupedHeader(gc, cols) : buildFlatHeader(gc, cols);
 }
+
+/**
+ * Put `next` in place of the header `current`, keeping the focus on the control that had it (#1494).
+ *
+ * The header is rebuilt after every change of rows — an Apply in a column's filter marks the column
+ * filtered — and the focused control went with it: focus fell to the grid's tab stop, the column's
+ * sort button, with a ring round its label, after the popover had given it back to the funnel. The
+ * control is found again in the new header by its column and its class.
+ */
+export function replaceHeader(current: HTMLElement, next: HTMLElement): void {
+    const parent = current.parentElement;
+    if (!parent) return;
+    const active = document.activeElement as HTMLElement | null;
+    let field: string | null = null;
+    let cls: string | null = null;
+    if (active && active !== current && current.contains(active)) {
+        field = active.closest('[role="columnheader"]')?.getAttribute('data-field') ?? null;
+        cls = active.classList[0] ?? null;
+    }
+    parent.replaceChild(next, current);
+    if (field === null || cls === null) return;
+    const cell = next.querySelector<HTMLElement>(`[role="columnheader"][data-field="${CSS.escape(field)}"]`);
+    cell?.querySelector<HTMLElement>(`.${CSS.escape(cls)}`)?.focus({ preventScroll: true });
+}

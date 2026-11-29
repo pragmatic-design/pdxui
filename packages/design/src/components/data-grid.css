@@ -333,6 +333,16 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     opacity: 0.6;
 }
 
+/* A screen with no hover never shows it that way: the first tap on the header sorted the column
+   before the funnel could appear. There it always takes its room, at its resting opacity (#1494). */
+@media (hover: none) {
+    .pdx-dg-filter-icon {
+        width: 18px;
+        margin-inline-start: 0;
+        opacity: 0.6;
+    }
+}
+
 .pdx-dg-filter-icon:hover,
 .pdx-dg-filter-icon:focus-visible {
     opacity: 1 !important;

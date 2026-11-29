@@ -53,6 +53,12 @@ semver.
 
 ### Fixes
 
+- Closing a `pdx-data-grid` column's filter leaves focus on the funnel that opened it (#1494). The
+  popover gave focus back to the funnel, and the header, rebuilt after an Apply or a Clear to mark the
+  column, took it away: it fell to the column's sort button, with a ring round its label. A rebuilt
+  header now gives the focus back to the same control. On a screen with no hover the funnel always
+  shows, so a first tap no longer sorts the column before the funnel can appear.
+
 - `pdx-data-grid selection="single"` draws a radio per row, one name per grid, and no select-all
   (#1526). It drew a checkbox, as `multiple` does: a column of checkboxes says "pick any number", and
   choosing a second row unchecked the first, which a checkbox never does. `multiple` keeps its

@@ -1,0 +1,114 @@
+// A column's filter popover gives focus back to the funnel that opened it, and the funnel is there to
+// tap on a touch screen (#1494).
+//
+// Measured on the showcase's data-grid page: Apply from the keyboard left `document.activeElement` on
+// the column's sort button, with a focus ring round the header's label, and the user had to Tab back
+// to the funnel to change the filter; the APG pattern for a popover returns focus to what opened it.
+// On a touch screen the funnel took no room until the header was hovered or focused, so the first tap
+// on the header sorted the column.
+import { test, expect, type Page } from './contracts/fixture';
+import { openPage, loadMarkup } from './contracts/measure';
+
+const COLUMNS = JSON.stringify([
+    { field: 'name', header: 'Name' },
+    { field: 'role', header: 'Role' },
+]);
+const DATA = JSON.stringify([
+    { id: 1, name: 'Ada', role: 'engineer' },
+    { id: 2, name: 'Grace', role: 'admiral' },
+    { id: 3, name: 'Katherine', role: 'mathematician' },
+]);
+// The header's funnel is there with the toolbar's filter mode, as on the showcase's page; the inline
+// filter row takes its place otherwise.
+const GRID = `<pdx-data-grid label="People" show-toolbar filterable columns='${COLUMNS}' data='${DATA}'></pdx-data-grid>`;
+
+async function mount(page: Page): Promise<void> {
+    await loadMarkup(page, GRID);
+    await page.evaluate((markup) => {
+        document.getElementById('f')?.remove();
+        const f = document.createElement('div');
+        f.id = 'f';
+        f.innerHTML = markup;
+        document.body.appendChild(f);
+    }, GRID);
+    await expect(page.locator('#f [role="columnheader"][data-field="name"] .pdx-dg-filter-icon')).toHaveCount(1);
+}
+
+const funnel = (page: Page) => page.locator('#f [role="columnheader"][data-field="name"] .pdx-dg-filter-icon');
+
+/** What has focus: the funnel of the Name column, or the class of whatever else. */
+async function focused(page: Page): Promise<string> {
+    return page.evaluate(() => {
+        const a = document.activeElement as HTMLElement | null;
+        if (!a) return 'none';
+        const header = a.closest('[role="columnheader"]');
+        if (a.classList.contains('pdx-dg-filter-icon') && header?.getAttribute('data-field') === 'name') return 'name funnel';
+        return `${a.tagName.toLowerCase()}.${[...a.classList].join('.')}`;
+    });
+}
+
+/**
+ * Focus is on Name's funnel and stays there: the header is rebuilt after an Apply, and a focus that
+ * reached the funnel and was then taken by the rebuild would pass a check made once.
+ */
+async function focusSettlesOnFunnel(page: Page): Promise<void> {
+    await expect.poll(() => focused(page)).toBe('name funnel');
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 500)))));
+    expect(await focused(page), 'focus left the funnel after it landed').toBe('name funnel');
+}
+
+/** Open Name's filter from the keyboard and type a value. */
+async function openAndType(page: Page): Promise<void> {
+    await funnel(page).focus();
+    await page.keyboard.press('Enter');
+    const value = page.locator('.pdx-dg-filter-popover pdx-input input').first();
+    await expect(value).toBeVisible();
+    await value.focus();
+    await page.keyboard.type('Ada');
+}
+
+test.describe('the filter popover gives focus back to its funnel', () => {
+    test.beforeEach(async ({ page }) => { await openPage(page, '/gotchas.html?case=data-grid-filter-focus'); });
+
+    test('applied with Enter', async ({ page }) => {
+        await mount(page);
+        await openAndType(page);
+        await page.keyboard.press('Enter');
+        await expect(page.locator('.pdx-dg-filter-popover')).toHaveCount(0);
+        await focusSettlesOnFunnel(page);
+    });
+
+    test('closed with Escape', async ({ page }) => {
+        await mount(page);
+        await openAndType(page);
+        await page.keyboard.press('Escape');
+        await focusSettlesOnFunnel(page);
+    });
+
+    test('cleared', async ({ page }) => {
+        await mount(page);
+        await openAndType(page);
+        await page.keyboard.press('Enter');
+        await focusSettlesOnFunnel(page);
+        await page.keyboard.press('Enter');
+        await page.locator('.pdx-dg-filter-popover').getByRole('button', { name: 'Clear', exact: true }).click();
+        await focusSettlesOnFunnel(page);
+    });
+});
+
+test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true });
+
+    test('every filterable header shows its funnel without a hover', async ({ page }) => {
+        await openPage(page, '/gotchas.html?case=data-grid-filter-focus');
+        await page.emulateMedia({ media: 'screen' });
+        // Playwright's hasTouch does not switch (hover: none) on its own in Chromium: the CDP call does.
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
+        expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
+        await mount(page);
+        const widths = await page.locator('#f .pdx-dg-filter-icon').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+        expect(widths.length).toBe(2);
+        expect(widths.every((w) => w > 0), `funnel widths ${widths.join(', ')}`).toBe(true);
+    });
+});

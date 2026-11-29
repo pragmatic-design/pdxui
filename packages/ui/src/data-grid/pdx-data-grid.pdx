@@ -62,7 +62,7 @@
 import { useDataGrid, isDataSource, createDataSource, effect, onDestroy, onMount, DEV } from '@pdxui/core';
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
-import { buildHeader } from './grid-header';
+import { buildHeader, replaceHeader } from './grid-header';
 import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
 import { buildFilterRow } from './grid-filter';
@@ -430,13 +430,10 @@ const gc: GridContext = {
       if (!gc.grid) return;
       const cols = gc.grid.columns.peek();
       const rows = gc.grid.rows.peek();
-      if (headerEl) {
-        const parent = headerEl.parentElement;
-        if (parent) {
-          const newHeader = buildHeader(gc, cols);
-          parent.replaceChild(newHeader, headerEl);
-          headerEl = newHeader;
-        }
+      if (headerEl?.parentElement) {
+        const newHeader = buildHeader(gc, cols);
+        replaceHeader(headerEl, newHeader);
+        headerEl = newHeader;
       }
       if (bodyEl && !virtualState) {
         renderRows(gc, bodyEl, rows, cols);
@@ -743,10 +740,9 @@ function buildGrid(): void {
     requestAnimationFrame(() => {
       if (!bodyEl || !headerEl) return;
 
-      const parent = headerEl.parentElement;
-      if (parent) {
+      if (headerEl.parentElement) {
         const newHeader = buildHeader(gc, newCols);
-        parent.replaceChild(newHeader, headerEl);
+        replaceHeader(headerEl, newHeader);
         headerEl = newHeader;
       }
 
