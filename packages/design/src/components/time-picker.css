@@ -108,34 +108,110 @@
     font-size: var(--pdx-text-base);
 }
 
-/* Size variants, keyed on the host's `size` (#628); on native markup `.pdx-time-picker-{size}`. */
-:where(pdx-time-picker[size="sm"]) > [data-part="root"], .pdx-time-picker-sm {
+/* The field (#1517): a text input's frame, `.pdx-input-wrap`, so its height, border, focus ring and
+   states are the input's in every theme. It holds the segments and the clock button; the arrows are
+   in the popup. `.pdx-input-wrap` fills its container; a time is a few characters, so the field
+   takes the width of what it holds. */
+.pdx-input-wrap.pdx-time-field {
+    display: inline-flex;
+    width: auto;
+    gap: 0;
+    cursor: default;
+    font-variant-numeric: tabular-nums;
+}
+
+.pdx-time-field .pdx-time-value {
+    min-width: 0;
+    height: auto;
+    padding: 0 2px;
+    font-weight: var(--pdx-weight-normal);
+}
+
+.pdx-time-field .pdx-time-separator {
+    font-size: inherit;
+    font-weight: var(--pdx-weight-normal);
+}
+
+.pdx-time-field .pdx-time-period {
+    margin-left: var(--pdx-space-xs);
+    font-size: inherit;
+}
+
+/* The clock button, at the end of the field as a date picker's calendar icon. */
+.pdx-time-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: var(--pdx-space-xs);
+    padding: 2px;
+    border: none;
+    border-radius: var(--pdx-radius-sm);
+    background: transparent;
+    color: var(--pdx-color-muted);
+    cursor: pointer;
+    font-size: 1em;
+}
+
+.pdx-time-toggle:hover { color: var(--pdx-color-text); background: var(--pdx-color-inset); }
+
+/* Disabled, the field is the input's faded frame (inputs.css) and as inert as the inline box: a
+   click does not focus a segment the keys could not set. */
+:state(disabled) > .pdx-time-field { pointer-events: none; }
+
+/* The popup: a column per segment, its arrows around a readout of it. Placed by usePopover. */
+.pdx-time-popup {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    background: var(--pdx-color-surface);
+    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    box-shadow: var(--pdx-shadow-md);
+    font-size: var(--pdx-text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.pdx-time-readout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 28px;
+    color: var(--pdx-color-text);
+    font-weight: var(--pdx-weight-medium);
+}
+
+/* Size variants, keyed on the host's `size` (#628); on native markup `.pdx-time-picker-{size}`.
+   They size the inline box's segments and arrows. The field takes the text input's own size class
+   (`.pdx-input-sm`, `.pdx-input-lg`) from the component, so inputs.css sizes it as it sizes an input. */
+:where(pdx-time-picker[size="sm"]) > .pdx-time-picker[data-part="root"], .pdx-time-picker.pdx-time-picker-sm {
         font-size: var(--pdx-text-xs);
         padding: 2px var(--pdx-space-xs);
     }
 
-    :where(pdx-time-picker[size="sm"]) > [data-part="root"] .pdx-time-value, .pdx-time-picker-sm .pdx-time-value {
+    :where(pdx-time-picker[size="sm"]) > .pdx-time-picker[data-part="root"] .pdx-time-value, .pdx-time-picker.pdx-time-picker-sm .pdx-time-value {
         min-width: 24px;
         height: 22px;
     }
 
-    :where(pdx-time-picker[size="sm"]) > [data-part="root"] .pdx-time-arrow, .pdx-time-picker-sm .pdx-time-arrow {
+    :where(pdx-time-picker[size="sm"]) > .pdx-time-picker[data-part="root"] .pdx-time-arrow, .pdx-time-picker.pdx-time-picker-sm .pdx-time-arrow {
         width: 24px;
         height: 12px;
         font-size: 10px;
     }
 
-:where(pdx-time-picker[size="lg"]) > [data-part="root"], .pdx-time-picker-lg {
+:where(pdx-time-picker[size="lg"]) > .pdx-time-picker[data-part="root"], .pdx-time-picker.pdx-time-picker-lg {
         font-size: var(--pdx-text-base);
         padding: var(--pdx-space-xs) var(--pdx-space-md);
     }
 
-    :where(pdx-time-picker[size="lg"]) > [data-part="root"] .pdx-time-value, .pdx-time-picker-lg .pdx-time-value {
+    :where(pdx-time-picker[size="lg"]) > .pdx-time-picker[data-part="root"] .pdx-time-value, .pdx-time-picker.pdx-time-picker-lg .pdx-time-value {
         min-width: 36px;
         height: 34px;
     }
 
-    :where(pdx-time-picker[size="lg"]) > [data-part="root"] .pdx-time-arrow, .pdx-time-picker-lg .pdx-time-arrow {
+    :where(pdx-time-picker[size="lg"]) > .pdx-time-picker[data-part="root"] .pdx-time-arrow, .pdx-time-picker.pdx-time-picker-lg .pdx-time-arrow {
         width: 36px;
         height: 20px;
         font-size: 16px;

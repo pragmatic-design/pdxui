@@ -131,11 +131,11 @@ const DONE: Row[] = [
     {
         tag: 'pdx-time-picker',
         model: 'value',
-        // Spinbuttons in a group, no popup.
-        states: ['disabled'],
-        parts: ['root', 'segment', 'arrow', 'separator'],
-        popup: false,
-        methods: ['focus', 'blur', 'clear'],
+        // Spinbuttons in a group; the field's popup of arrows opens from its clock button (#1517).
+        states: ['open', 'disabled'],
+        parts: ['root', 'segment', 'arrow', 'separator', 'toggle', 'popup'],
+        popup: true,
+        methods: ['focus', 'blur', 'clear', 'show', 'close', 'toggle'],
         removedMethods: [],
         // The segment being edited.
         tokens: ['--pdx-time-picker-segment-bg-focus', '--pdx-time-picker-segment-color-focus'],

@@ -1,0 +1,14 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Inline</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>inline</code> draws the arrows above and below each segment, always shown, in a box taller than a
+      text input: for a panel with room for it. <code>pdx-date-picker</code> shows its time this way inside the
+      calendar.
+    </p>
+    <div class="demo-row">
+      <pdx-time-picker inline value="09:30" format="24h" aria-label="Inline, 24-hour"></pdx-time-picker>
+      <pdx-time-picker inline value="14:45" format="12h" aria-label="Inline, 12-hour"></pdx-time-picker>
+    </div>
+  </section>
+</template>

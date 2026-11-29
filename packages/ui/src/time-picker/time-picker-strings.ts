@@ -14,6 +14,8 @@ registerComponentStrings('time-picker', {
     empty: 'No time',
     // The group's name when aria-label is not set.
     label: 'Time picker',
+    // The field's clock button, which opens the popup of arrows.
+    choose: 'Choose a time',
 });
 
 registerFormControl('pdx-time-picker', {

@@ -1,41 +1,19 @@
 /**
- * MANIFEST — pdx-time-picker (tier 4, a SEGMENTED time input — NOT a dropdown)
+ * MANIFEST — pdx-time-picker (tier 4, a SEGMENTED time input)
  *
  * Contracts DERIVED by inspecting the source (packages/ui/src/time-picker/pdx-time-picker.pdx)
- * and the CSS (packages/design/src/components/time-picker.css).
+ * and the CSS (packages/design/variant-sources/components/time-picker.css).
  *
- * ⚠️ NOT A DROPDOWN (CRITICAL — read this first):
- *   There is no "input + dropdown with hour/minute lists role=listbox/option, a popover on body,
- *   opened through a method or a click". pdx-time-picker is an inline SEGMENTED INPUT (spinbutton style): every segment
- *   (hours / minutes / [seconds] / [AM-PM]) is a <div role="spinbutton"> edited with the up/down arrows.
- *   There is NO dropdown, NO listbox/option, NO overlay, NO backdrop, NO opening.
- *   Consequently: no "opened through setup" scenario, no OverlayRule, no opening/Escape
- *   keyboard.
- *
- * ── DOM structure (light DOM; built ONCE in a requestAnimationFrame, src:177-220) ──
- *   <pdx-time-picker>                                       ← the host (render: () => html``, empty)
- *     <div class="pdx-time-picker" data-part="root"         ← WRAP: inline-flex, border, radius (CSS:3-13); size and
- *                                                             disabled are the host's (attribute, :state()), #287.
- *                                                             The segments are data-part="segment", the arrows "arrow"
- *          role="group" aria-label="{ariaLabel|'Time picker'}">          ← the group's accessible name (src:190-191)
- *       <div class="pdx-time-col">                          ← the hours SEGMENT column
- *         <button class="pdx-time-arrow pdx-time-arrow-up"  ← up arrow: tabindex=-1, aria-hidden=true (src:243-250)
- *                 type="button" tabindex="-1" aria-hidden="true">▲</button>
- *         <div class="pdx-time-value"                       ← the VALUE: focusable, editable (src:253-264)
- *              role="spinbutton" tabindex="0|-1"            ← tabindex=-1 ONLY when disabled (src:256)
- *              aria-label="Hour"                            ← the segment's localized label (src:257)
- *              aria-valuenow="…">00</div>                   ← updated reactively (src:230-233)
- *         <button class="pdx-time-arrow pdx-time-arrow-down" …>▼</button>
- *       <span class="pdx-time-separator" aria-hidden="true">:</span>     ← the separator (src:279-285)
- *       <div class="pdx-time-col"> … minutes (aria-label="Minute") … </div>
- *       [ <span class="pdx-time-separator">:</span>
- *         <div class="pdx-time-col"> … seconds … </div> ]?  ← only with showSeconds
- *       [ <div class="pdx-time-col pdx-time-period-col"> … AM/PM (aria-label="AM/PM") … </div> ]?  ← only in 12h
- *       [ <input type="hidden" name value> ]?               ← only with the name prop (form participation)
- *
- * ── There is NO opening / overlay / dropdown ──
- *   The component is always fully visible inline. No openX method on ctx.el, no popover,
- *   no document.body. → A SINGLE closed/static scenario; no "opened through setup" scenario.
+ * Every segment (hours / minutes / [seconds] / [AM-PM]) is a <div role="spinbutton"> set with the keys,
+ * the wheel or typed digits, in a role="group" frame (data-part="root"). Two renderings (#1517):
+ *   · the FIELD (default): the frame is a text input's, `.pdx-input-wrap.pdx-time-field`, the input's
+ *     height at each size; a clock button (data-part="toggle") and Alt+Down open a popup
+ *     (data-part="popup", aria-hidden) with an arrow above and below each segment's readout. Escape
+ *     closes it. Its keyboard and popup are time-picker-field.spec.ts; its height beside pdx-input is
+ *     `time-picker-field-row` below;
+ *   · INLINE (`inline`, how pdx-date-picker draws its time): the frame `.pdx-time-picker` holds a column
+ *     per segment, its arrows (data-part="arrow", aria-hidden, tabindex -1) above and below it.
+ * Size and disabled are the host's (attribute, :state()), #287.
  *
  * ── DETERMINISM (CRITICAL) ──
  *   · value="14:30" FIXED + format="24h" FIXED. 12h/24h is auto-detected from the locale (is12HourClock,
@@ -73,7 +51,6 @@ export const timePicker: ComponentManifest = {
     imports: ['@pdxui/ui/time-picker'],
 
     // ── Scenarios ──
-    // A SINGLE scenario: the component is always inline and visible, it has no "open" state.
     // format="24h" FIXED → 2 segments (hours, minutes), no period → deterministic selectors.
     scenarios: [
         {
@@ -81,6 +58,18 @@ export const timePicker: ComponentManifest = {
             title: 'Time Picker — 24h, value 14:30 (segmented spinbutton input)',
             html: `
                 <pdx-time-picker data-test="tp"
+                    value="14:30"
+                    format="24h"
+                    aria-label="Meeting time">
+                </pdx-time-picker>`,
+        },
+        {
+            // INLINE: the arrows above and below each segment, always shown (#1517).
+            id: 'time-picker-inline',
+            title: 'Time Picker — inline, 24h, value 14:30 (the arrows beside the segments)',
+            html: `
+                <pdx-time-picker data-test="tp-in"
+                    inline
                     value="14:30"
                     format="24h"
                     aria-label="Meeting time">
@@ -113,11 +102,46 @@ export const timePicker: ComponentManifest = {
                 document.querySelector('section:not([hidden]) [data-test="tok"] .pdx-time-value')?.focus();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
+        {
+            // A field the height of the inputs (#1517): beside a pdx-input of its size, in one row. It was
+            // a box with an arrow above and below each segment, 96px against the input's 40.
+            id: 'time-picker-field-row',
+            title: 'Time Picker — beside a pdx-input, in a row, at sm, md and lg',
+            html: `
+                <div style="display: grid; gap: 12px; width: 460px;">
+                    <div data-test="row-sm" style="display: flex; gap: 8px; align-items: flex-start;">
+                        <pdx-input data-test="in-sm" size="sm" aria-label="Place, small"></pdx-input>
+                        <pdx-time-picker data-test="tp-sm" size="sm" value="09:30" format="24h" aria-label="Start, small"></pdx-time-picker>
+                    </div>
+                    <div data-test="row-md" style="display: flex; gap: 8px; align-items: flex-start;">
+                        <pdx-input data-test="in-md" aria-label="Place"></pdx-input>
+                        <pdx-time-picker data-test="tp-md" value="09:30" format="24h" aria-label="Start"></pdx-time-picker>
+                    </div>
+                    <div data-test="row-lg" style="display: flex; gap: 8px; align-items: flex-start;">
+                        <pdx-input data-test="in-lg" size="lg" aria-label="Place, large"></pdx-input>
+                        <pdx-time-picker data-test="tp-lg" size="lg" value="09:30" format="24h" aria-label="Start, large"></pdx-time-picker>
+                    </div>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
     contracts: {
         scenarios: {
+            'time-picker-field-row': {
+                composition: (['sm', 'md', 'lg'] as const).map((s) => ({
+                    description: `${s}: the time field is the input's height, its frame on the input's top`,
+                    parent: `section:not([hidden]) [data-test="row-${s}"]`,
+                    children: {
+                        input: `section:not([hidden]) [data-test="in-${s}"] [data-part="root"]`,
+                        time: `section:not([hidden]) [data-test="tp-${s}"] [data-part="root"]`,
+                    },
+                    relations: [
+                        { description: 'equal heights', left: 'time.height', op: '==' as const, right: 'input.height', tolerance: 1 },
+                        { description: 'frames share a top', left: 'time.top', op: '==' as const, right: 'input.top', tolerance: 1 },
+                    ],
+                })),
+            },
             'time-picker-tokens': {
                 standalone: [
                     { selector: 'section:not([hidden]) [data-test="tok"] .pdx-time-value', description: '--pdx-time-picker-segment-bg-focus on the element is the focused segment\'s fill', backgroundColor: { op: 'is', value: 'rgb(20, 30, 40)' } },
@@ -143,6 +167,12 @@ export const timePicker: ComponentManifest = {
                             bottomLeft: { op: '>=', value: 0 },
                             bottomRight: { op: '>=', value: 0 },
                         },
+                    },
+                    {
+                        // The field's popup of arrows is closed at rest (#1517).
+                        selector: 'section:not([hidden]) [data-test="tp"] [data-part="popup"]',
+                        description: 'the field\'s popup is closed at rest',
+                        display: { op: 'is', value: 'none' },
                     },
                     {
                         // CSS:75 → .pdx-time-value { cursor: text } → an editable segment (interactive).
@@ -171,6 +201,29 @@ export const timePicker: ComponentManifest = {
                 ],
             },
 
+            'time-picker-inline': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="tp-in"] .pdx-time-picker[data-part="root"]', description: 'inline: the frame is the arrows\' box', display: { op: 'isNot', value: 'none' } },
+                    { selector: 'section:not([hidden]) [data-test="tp-in"] [data-part="arrow"]', description: 'inline: an up and a down arrow per segment, shown', count: { op: '==', value: 4 } },
+                    { selector: 'section:not([hidden]) [data-test="tp-in"] [data-part="toggle"]', description: 'inline: no clock button', count: { op: '==', value: 0 } },
+                ],
+                composition: [
+                    {
+                        description: 'inline: the hour\'s arrows above and below it',
+                        parent: 'section:not([hidden]) [data-test="tp-in"] [data-part="root"]',
+                        children: {
+                            up: 'section:not([hidden]) [data-test="tp-in"] .pdx-time-arrow-up',
+                            hour: 'section:not([hidden]) [data-test="tp-in"] [data-part="segment"][aria-label="Hour"]',
+                            down: 'section:not([hidden]) [data-test="tp-in"] .pdx-time-arrow-down',
+                        },
+                        relations: [
+                            { description: 'up arrow above the hour', left: 'up.bottom', op: '<=', right: 'hour.top', tolerance: 1 },
+                            { description: 'down arrow below the hour', left: 'down.top', op: '>=', right: 'hour.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+
             'time-picker-disabled': {
                 states: [
                     {
@@ -190,11 +243,11 @@ export const timePicker: ComponentManifest = {
     // Every spinbutton has aria-label + aria-valuenow. The arrows are aria-hidden+tabindex=-1.
     // No disableRule: I am not masking real bugs.
     a11y: {
-        scenarios: ['time-picker-default'],
+        scenarios: ['time-picker-default', 'time-picker-inline'],
     },
 
     // ── Dim. 3: style isolation ──
-    // The wrap (.pdx-time-picker) must keep its box under hostile global CSS. The height depends on the
+    // The frame must keep its box under hostile global CSS. The height depends on the
     // content (padding + the segments' height + the host's line-height) → not a clean structural invariant →
     // skipHeight. The radius (a CSS value, not scaled) stays asserted. A generous tolerance on the box.
     isolation: {
@@ -205,7 +258,8 @@ export const timePicker: ComponentManifest = {
     },
 
     // ── Dim. 4: keyboard (spinbutton — NOT listbox/menu/dialog) ──
-    // No opening or closing: ArrowUp/ArrowDown on the focused segment change aria-valuenow.
+    // ArrowUp/ArrowDown on the focused segment change aria-valuenow; the field's popup (Alt+Down,
+    // Escape) is time-picker-field.spec.ts.
     // value="14:30" + format="24h" → ore=14. initialFocus = segmento ore. ArrowUp → 15, ArrowDown → 14.
     // The steps check aria-valuenow.
     keyboard: {
@@ -223,7 +277,7 @@ export const timePicker: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) — a single scenario ──
     visual: {
-        scenarios: ['time-picker-default'],
+        scenarios: ['time-picker-default', 'time-picker-inline'],
     },
 };
 

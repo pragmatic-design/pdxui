@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 578 keys in 82 components.
+> Generated from the sources. 579 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -554,6 +554,7 @@ placeholders, filled at render: keep them in the translation.
 | `tag-input` | `label` | `Tag input` | `@pdxui/ui/src/shared/i18n.ts` |
 | `tag-input` | `remove` | `Remove {tag}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `tag-input` | `removed` | `{tag} removed` | `@pdxui/ui/src/shared/i18n.ts` |
+| `time-picker` | `choose` | `Choose a time` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
 | `time-picker` | `decrement` | `Decrement` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
 | `time-picker` | `empty` | `No time` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
 | `time-picker` | `hour` | `Hour` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |

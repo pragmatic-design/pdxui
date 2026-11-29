@@ -1,6 +1,7 @@
 // pdx-time-picker on the beta contract (#287): `disabled` is a custom state, `:state(disabled)` on the
-// host, and its frame carries no state class of its own. It has no popup: its segments are spinbuttons
-// in a `group`, so it has neither an `open` state nor `open-change`. And the A-rules that apply to it
+// host, and its frame carries no state class of its own. Its segments are spinbuttons in a `group`; the
+// field's popup of arrows (#1517) has its own spec, time-picker-field.spec.ts, and stepping a segment
+// does not open it. And the A-rules that apply to it
 // (docs/language/agents.md). Its frame is a `group`, which may carry neither aria-required nor
 // aria-invalid (axe's aria-allowed-attr):
 //   - A1, inside a required pdx-form-field the group is named by the label, its marker with it;
@@ -78,7 +79,7 @@ test.describe('states', () => {
         for (const seg of await page.getByRole('spinbutton').all()) await expect(seg).toHaveAttribute('tabindex', '0');
     });
 
-    test('no popup: it never announces open-change', async ({ page }) => {
+    test('stepping a segment does not open the popup: no open-change', async ({ page }) => {
         await mount(page, '<pdx-time-picker value="09:30"></pdx-time-picker>');
         await host(page).evaluate((el) => {
             const seen: unknown[] = [];
@@ -108,13 +109,19 @@ test.describe('A-rules', () => {
 });
 
 test.describe('parts', () => {
-    test('the frame, the segments, the arrows and the separators are reached by data-part', async ({ page }) => {
+    test('the frame, the segments, the separators, the clock button and the popup\'s arrows are reached by data-part', async ({ page }) => {
         await mount(page, '<pdx-time-picker value="09:30" format="12h"></pdx-time-picker>');
         const parts = await page.locator('#f pdx-time-picker [data-part]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('data-part')))].sort());
-        expect(parts).toEqual(['arrow', 'root', 'segment', 'separator']);
+        expect(parts).toEqual(['arrow', 'popup', 'root', 'segment', 'separator', 'toggle']);
         await expect(frame(page)).toHaveAttribute('role', 'group');
         // Hour, minute and the AM/PM period: each a spinbutton.
         await expect(page.locator('#f pdx-time-picker [data-part="segment"]')).toHaveCount(3);
         for (const seg of await page.locator('#f pdx-time-picker [data-part="segment"]').all()) await expect(seg).toHaveAttribute('role', 'spinbutton');
+    });
+
+    test('inline: the frame, the segments, the arrows and the separators, no clock button and no popup', async ({ page }) => {
+        await mount(page, '<pdx-time-picker inline value="09:30" format="12h"></pdx-time-picker>');
+        const parts = await page.locator('#f pdx-time-picker [data-part]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('data-part')))].sort());
+        expect(parts).toEqual(['arrow', 'root', 'segment', 'separator']);
     });
 });

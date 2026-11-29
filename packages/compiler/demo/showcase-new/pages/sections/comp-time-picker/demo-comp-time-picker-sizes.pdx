@@ -1,10 +1,22 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Sizes</h2>
-    <div class="demo-row">
-      <pdx-time-picker value="10:00" format="24h" size="sm" aria-label="Small"></pdx-time-picker>
-      <pdx-time-picker value="10:00" format="24h" aria-label="Default"></pdx-time-picker>
-      <pdx-time-picker value="10:00" format="24h" size="lg" aria-label="Large"></pdx-time-picker>
+    <p class="pdx-txt-small pdx-ink-muted">
+      At each size the field is the height of a text input of that size, so the two share a row.
+    </p>
+    <div class="demo-stack">
+      <div class="demo-row">
+        <pdx-input size="sm" placeholder="Where" aria-label="Where, small"></pdx-input>
+        <pdx-time-picker value="10:00" format="24h" size="sm" aria-label="Small"></pdx-time-picker>
+      </div>
+      <div class="demo-row">
+        <pdx-input placeholder="Where" aria-label="Where"></pdx-input>
+        <pdx-time-picker value="10:00" format="24h" aria-label="Default"></pdx-time-picker>
+      </div>
+      <div class="demo-row">
+        <pdx-input size="lg" placeholder="Where" aria-label="Where, large"></pdx-input>
+        <pdx-time-picker value="10:00" format="24h" size="lg" aria-label="Large"></pdx-time-picker>
+      </div>
     </div>
   </section>
 </template>

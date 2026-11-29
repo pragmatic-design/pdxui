@@ -29,6 +29,7 @@
         // Each component carries its own CSS, so that an app ships the styles of what it renders.
         // A barrel import here would register every component and load every stylesheet, and a
         // scenario could then rely on a neighbour's import without anything noticing.
+        import '@pdxui/ui/input';
         import '@pdxui/ui/time-picker';
 
         const params = new URLSearchParams(location.search);
@@ -57,7 +58,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-time-picker"];
+        const __tags = ["pdx-input","pdx-time-picker"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -81,6 +82,16 @@
                 </pdx-time-picker>
     </section>
 
+    <section data-scenario="time-picker-inline">
+        <h3>Time Picker — inline, 24h, value 14:30 (the arrows beside the segments)</h3>
+        <pdx-time-picker data-test="tp-in"
+                    inline
+                    value="14:30"
+                    format="24h"
+                    aria-label="Meeting time">
+                </pdx-time-picker>
+    </section>
+
     <section data-scenario="time-picker-disabled">
         <h3>Time Picker — Disabled</h3>
         <pdx-time-picker data-test="tp-dis"
@@ -96,6 +107,24 @@
         <div style="display: grid; gap: 12px; width: 240px;">
                     <pdx-time-picker data-test="tok" value="09:30" style="--pdx-time-picker-segment-bg-focus: rgb(20, 30, 40); --pdx-time-picker-segment-color-focus: rgb(21, 31, 41)"></pdx-time-picker>
                     <pdx-time-picker data-test="tok-plain" value="09:30"></pdx-time-picker>
+                </div>
+    </section>
+
+    <section data-scenario="time-picker-field-row">
+        <h3>Time Picker — beside a pdx-input, in a row, at sm, md and lg</h3>
+        <div style="display: grid; gap: 12px; width: 460px;">
+                    <div data-test="row-sm" style="display: flex; gap: 8px; align-items: flex-start;">
+                        <pdx-input data-test="in-sm" size="sm" aria-label="Place, small"></pdx-input>
+                        <pdx-time-picker data-test="tp-sm" size="sm" value="09:30" format="24h" aria-label="Start, small"></pdx-time-picker>
+                    </div>
+                    <div data-test="row-md" style="display: flex; gap: 8px; align-items: flex-start;">
+                        <pdx-input data-test="in-md" aria-label="Place"></pdx-input>
+                        <pdx-time-picker data-test="tp-md" value="09:30" format="24h" aria-label="Start"></pdx-time-picker>
+                    </div>
+                    <div data-test="row-lg" style="display: flex; gap: 8px; align-items: flex-start;">
+                        <pdx-input data-test="in-lg" size="lg" aria-label="Place, large"></pdx-input>
+                        <pdx-time-picker data-test="tp-lg" size="lg" value="09:30" format="24h" aria-label="Start, large"></pdx-time-picker>
+                    </div>
                 </div>
     </section>
 

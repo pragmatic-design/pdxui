@@ -2,6 +2,11 @@
 
 Set hours and minutes.
 
+**It is a field** the height of the text inputs at each `size`, so it lines up with them in a form row:
+the segments, then a clock button that opens a popup with an arrow above and below each segment
+(Alt+Down does the same from a segment, Escape closes it). `inline` draws the arrows beside the segments
+instead, always shown, in a taller box — how `pdx-date-picker` shows its time in the calendar panel.
+
 **The value** is `HH:mm` (`HH:mm:ss` with `show-seconds`) on the 24-hour clock, whatever the display
 format. It is on the element after every change — `el.value` equals `value-change`'s `detail.value` — so a
 form can bind it like any other input.
@@ -25,6 +30,7 @@ move to the next segment.
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `locale` | `locale` | string | `''` | Locale for the 12h/24h default. Empty: the page's language (`lang`), then the browser's. |
 | `ariaLabel` | `arialabel` | string | `''` | Accessible name when there is no visible label. |
+| `inline` | `inline` | boolean | `false` | The arrows above and below the segments, always shown, in a box taller than a text input — as pdx-date-picker draws its time. Without it, a field with the arrows in a popup (#1517). |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the fields' size. |
 | `value` | `value` | string | `''` | The current value. |
 
@@ -35,14 +41,17 @@ move to the next segment.
 | `focus()` | Moves focus to it. |
 | `blur()` | Removes focus from it. |
 | `clear()` | Clears the value. |
+| `show()` | Open the field's popup; inline or disabled, there is none to open. |
+| `close()` | Close the field's popup. |
+| `toggle()` | Open the field's popup when closed, close it when open. |
 
-**Events:** `pdx-blur` — Fired when a segment loses the focus.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `open-change` → `detail: { value: boolean }` — The field's popup opened (`true`) or closed (`false`): its open state, read-only, as an overlay's (#287).; `pdx-blur` — Fired when a segment loses the focus.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
 
 **Renders:** roles `group` · `spinbutton`
 
-**States:** `:state(disabled)` — `disabled` is set.
+**States:** `:state(open)` — The field's popup is open.; `:state(disabled)` — `disabled` is set.
 
-**Parts:** `[data-part="root"]` — The frame, a `role="group"` that holds the segments.; `[data-part="segment"]` — A segment, a `role="spinbutton"`: the hour, the minute, the second or AM/PM.; `[data-part="arrow"]` — An arrow above or below a segment, which steps it.; `[data-part="separator"]` — The `:` between two segments.
+**Parts:** `[data-part="root"]` — The frame, a `role="group"` that holds the segments.; `[data-part="segment"]` — A segment, a `role="spinbutton"`: the hour, the minute, the second or AM/PM.; `[data-part="arrow"]` — An arrow above or below a segment, or its readout in the popup, which steps it.; `[data-part="separator"]` — The `:` between two segments.; `[data-part="toggle"]` — The field's clock button, which opens the popup.; `[data-part="popup"]` — The field's popup: an arrow above and below each segment's readout.
 
 **Tokens:** `--pdx-time-picker-segment-bg-focus`; `--pdx-time-picker-segment-color-focus`. Set one at `:root`, on a subtree, or on the element itself.
 
@@ -102,13 +111,31 @@ let meeting = $signal('09:30');
 <pdx-time-picker :value="office" format="24h" min="09:00" max="18:00" step="30"></pdx-time-picker>
 ```
 
-**Sizes** _(from the live demo)_
+**Sizes** — At each size the field is the height of a text input of that size, so the two share a row. _(from the live demo)_
+
+```html
+<div class="demo-stack">
+  <div class="demo-row">
+    <pdx-input size="sm" placeholder="Where" aria-label="Where, small"></pdx-input>
+    <pdx-time-picker value="10:00" format="24h" size="sm" aria-label="Small"></pdx-time-picker>
+  </div>
+  <div class="demo-row">
+    <pdx-input placeholder="Where" aria-label="Where"></pdx-input>
+    <pdx-time-picker value="10:00" format="24h" aria-label="Default"></pdx-time-picker>
+  </div>
+  <div class="demo-row">
+    <pdx-input size="lg" placeholder="Where" aria-label="Where, large"></pdx-input>
+    <pdx-time-picker value="10:00" format="24h" size="lg" aria-label="Large"></pdx-time-picker>
+  </div>
+</div>
+```
+
+**Inline** — `inline` draws the arrows above and below each segment, always shown, in a box taller than a text input: for a panel with room for it. `pdx-date-picker` shows its time this way inside the calendar. _(from the live demo)_
 
 ```html
 <div class="demo-row">
-  <pdx-time-picker value="10:00" format="24h" size="sm" aria-label="Small"></pdx-time-picker>
-  <pdx-time-picker value="10:00" format="24h" aria-label="Default"></pdx-time-picker>
-  <pdx-time-picker value="10:00" format="24h" size="lg" aria-label="Large"></pdx-time-picker>
+  <pdx-time-picker inline value="09:30" format="24h" aria-label="Inline, 24-hour"></pdx-time-picker>
+  <pdx-time-picker inline value="14:45" format="12h" aria-label="Inline, 12-hour"></pdx-time-picker>
 </div>
 ```
 

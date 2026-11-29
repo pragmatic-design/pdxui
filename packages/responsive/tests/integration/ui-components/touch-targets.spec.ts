@@ -98,8 +98,11 @@ const DESKTOP_BOX: Record<string, Record<string, { w?: number; h: number }>> = {
         '.pdx-cal-title': { h: 40 },
         '.pdx-date-picker-footer button': { h: 34 },
     },
+    // The field (#1517): a segment is a line of the field's text, its width its digits' (the font's,
+    // so not pinned); the clock is a 16px glyph in 2px of padding; the popup's arrows keep their box.
     'time-picker': {
-        'pdx-time-picker .pdx-time-value': { w: 30, h: 28 },
+        'pdx-time-picker .pdx-time-value': { h: 25.6 },
+        'pdx-time-picker .pdx-time-toggle': { w: 20, h: 20 },
         'pdx-time-picker .pdx-time-arrow': { w: 28, h: 24 }, // 24, not 16: the one intended change
     },
     'inline-edit': { '.pdx-inline-edit-save': { w: 26, h: 26 }, '.pdx-inline-edit-cancel': { w: 26, h: 26 } },

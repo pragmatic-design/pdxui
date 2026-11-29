@@ -61,7 +61,7 @@ const CASES: Record<string, Case> = {
     // name is measured in Chromium, file-upload-beta-contract.spec.ts.
     'file-upload dropzone text': { string: ['file-upload', 'drop'], html: '<pdx-file-upload></pdx-file-upload>', prop: 'label', target: '.pdx-file-dropzone-label', read: 'text' },
     'date-picker trigger': { string: ['date-picker', 'choose'], html: '<pdx-date-picker></pdx-date-picker>', prop: 'aria-label', target: '.pdx-date-picker-trigger', read: 'name' },
-    'time-picker group': { string: ['time-picker', 'label'], html: '<pdx-time-picker></pdx-time-picker>', prop: 'aria-label', target: '.pdx-time-picker[role="group"]', read: 'name' },
+    'time-picker group': { string: ['time-picker', 'label'], html: '<pdx-time-picker></pdx-time-picker>', prop: 'aria-label', target: '[data-part="root"][role="group"]', read: 'name' },
     'alert-dialog confirm': { string: ['alert-dialog', 'confirm'], html: '<pdx-alert-dialog></pdx-alert-dialog>', prop: 'confirm-label', target: '.pdx-alert-confirm', read: 'text' },
     'alert-dialog cancel': { string: ['alert-dialog', 'cancel'], html: '<pdx-alert-dialog></pdx-alert-dialog>', prop: 'cancel-label', target: '.pdx-alert-cancel', read: 'text' },
     'auto-form submit': {
