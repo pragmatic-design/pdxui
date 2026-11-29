@@ -4,7 +4,7 @@
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 127 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 128 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
@@ -2068,6 +2068,36 @@ write:
 ```html
 <template>
   <p>@@media (pointer: coarse) is CSS</p>
+</template>
+<script>
+
+</script>
+```
+
+### PDX_UNKNOWN_ENTITY
+
+*warn* — A character reference HTML does not know (`&tims;`).
+
+The compiler decodes every named reference of the HTML standard, as the browser would (`&times;` is ×, `&copy` is ©). A name the standard does not have is left as written, by the browser and by the compiler, so the page shows the typo.
+
+**Fix.** Correct the name, write the character itself, or write `&amp;` for a literal `&`.
+
+Instead of:
+
+```html
+<template>
+  <button>&tims;</button>
+</template>
+<script>
+
+</script>
+```
+
+write:
+
+```html
+<template>
+  <button>&times;</button>
 </template>
 <script>
 

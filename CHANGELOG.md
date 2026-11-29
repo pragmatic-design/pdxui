@@ -53,6 +53,12 @@ semver.
 
 ### Fixes
 
+- A template decodes every named character reference of the HTML standard, as the browser does
+  (#1497): `&times;` is ×, `&mdash;` is —, and `&copy` without its semicolon is ©. Only six names were
+  decoded, and `&times;` reached the page as "times;". In an attribute value, a legacy name followed by
+  `=` or a letter is left as written, so a query string keeps its parameters. A name the standard does
+  not have, `&tims;`, stays as written and raises `PDX_UNKNOWN_ENTITY`.
+
 - `:tabindex="on ? '0' : null"` on a component no longer gives it a tab stop (#1263). A name the
   platform defines and the component does not declare (`tabIndex`, `hidden`, `title`…) was assigned the
   `null`, and `tabIndex = null` is 0; it is cleared now as on a plain element. A prop the component

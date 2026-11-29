@@ -23,6 +23,13 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         fix: 'Drop the `${ }`: `:label="${x}"` → `:label="x"`. A template literal inside the expression (`` :class="`btn-${size}`" ``) is fine.',
         example: { bad: pdx('<p :title="${n}">x</p>', 'let n = $signal(1);'), good: pdx('<p :title="n">x</p>', 'let n = $signal(1);') },
     },
+    PDX_UNKNOWN_ENTITY: {
+        severity: 'warn', category: 'defect',
+        summary: 'A character reference HTML does not know (`&tims;`).',
+        explanation: 'The compiler decodes every named reference of the HTML standard, as the browser would (`&times;` is ×, `&copy` is ©). A name the standard does not have is left as written, by the browser and by the compiler, so the page shows the typo.',
+        fix: 'Correct the name, write the character itself, or write `&amp;` for a literal `&`.',
+        example: { bad: pdx('<button>&tims;</button>', ''), good: pdx('<button>&times;</button>', '') },
+    },
     PDX_DEFER_UNKNOWN_TRIGGER: {
         severity: 'error', category: 'defect',
         summary: 'A `@defer` trigger the runtime does not know (`@defer (viewprt)`).',

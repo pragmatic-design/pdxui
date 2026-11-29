@@ -127,6 +127,8 @@ export function definePlainElements(): void {
 
 export const ROWS: Row[] = [
     { name: 'static markup', expected: '<section class="a"><h2 id="t">Title</h2><p>text <b>bold</b></p></section>', template: '<section class="a"><h2 id="t">Title</h2><p>text <b>bold</b></p></section>' },
+    // Every named entity of the standard, as the browser decodes it (#1497): `&times;` was the text "&times;".
+    { name: 'named entities in text and an attribute', expected: '<button title="a × b">× — ©</button>', template: '<button title="a &times; b">&times; &mdash; &copy</button>' },
     { name: '{{ }} text', expected: '<p>3 items</p>', template: '<p>{{ n }} items</p>', script: 'let n = $signal(3);' },
     { name: '{{ }} text after a change', expected: '<p>2</p><button>+</button>', template: '<p>{{ n }}</p><button @click="n++">+</button>', script: 'let n = $signal(1);', act: click('button') },
     { name: ':attr', expected: '<a href="/a" title="T">x</a>', template: '<a :href="url" :title="t">x</a>', script: "let url = $signal('/a'); let t = $signal('T');" },

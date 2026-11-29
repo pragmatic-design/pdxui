@@ -50,6 +50,13 @@ Block          ::= S? "{" Template "}"
 
 ## Text
 
+Static text and static attribute values are decoded as a browser decodes HTML: every named character
+reference of the standard (`&times;` is ×, `&mdash;` is —), the numeric forms (`&#215;`, `&#xD7;`),
+and the legacy names a browser also takes without a semicolon (`&copy` is ©). In an attribute value, a
+legacy name followed by `=` or a letter or digit is left as written, so `href="?a=1&copy=2"` keeps its
+parameter. `&amp;times;` is the text `&times;`: a reference is decoded once. A name the standard does
+not have, `&tims;`, is left as written and raises `PDX_UNKNOWN_ENTITY` (warn).
+
 ### `{{ }}` interpolation
 
 #### Syntax
