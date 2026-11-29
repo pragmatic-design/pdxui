@@ -62,6 +62,12 @@ semver.
   track, the open ends and their min/max labels — and puts its label in the arc's hollow under the
   value, left out where the hollow holds the value only.
 
+- A small `pdx-chart` keeps room for its plot (#1529). X labels thin out flat, at most one per 40px,
+  and rotate only where not even two fit side by side; a rotated band took the height of a 220px
+  chart for labels that thinning keeps flat. The Y axis asks for about one tick per 40px, at least 3
+  above 80px of plot: a 120px plot showed "0" and "10K" only. A legend beside the plot is a column of
+  items, and moves under the plot where the plot would keep less than half the width.
+
 - A template decodes every named character reference of the HTML standard, as the browser does
   (#1497): `&times;` is ×, `&mdash;` is —, and `&copy` without its semicolon is ©. Only six names were
   decoded, and `&times;` reached the page as "times;". In an attribute value, a legacy name followed by

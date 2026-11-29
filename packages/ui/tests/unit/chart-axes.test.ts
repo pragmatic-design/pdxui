@@ -114,7 +114,9 @@ describe('a bottom legend sits below the X labels', () => {
     it('below rotated labels, not a fixed distance under the plot', () => {
         const area: ChartArea = { x: 40, y: 20, width: 400, height: 300 };
         const { r } = recorder();
-        const long = Array.from({ length: 30 }, (_, i) => `Category ${i + 1}`);
+        // Labels wider than half the axis: since #1529 labels thin flat first and rotate only where
+        // not even two fit side by side, which 30 short "Category n" in 400px now do.
+        const long = Array.from({ length: 3 }, (_, i) => `Category with a very long name ${i + 1}`);
         const xAxisHeight = measureXAxisHeight(r, categoryScale(long, [area.x, area.x + area.width]), area.width, theme);
         expect(xAxisHeight).toBeGreaterThan(theme.fontSize + 20);
         const { y } = legendOrigin('bottom', area, theme, false, xAxisHeight);

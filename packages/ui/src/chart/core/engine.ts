@@ -7,7 +7,7 @@ import { linearScale, categoryScale, timeScale, numericDomain, seriesYDomain } f
 import { CanvasRenderer } from './renderer';
 import { resolveTheme } from './theme';
 import { computeLayout, legendOrigin } from './layout';
-import { drawXAxis, drawYAxis, measureXAxisHeight, resolveFormatter, type AxisFormatter } from './axis';
+import { drawXAxis, drawYAxis, measureXAxisHeight, resolveFormatter, yTickCount, type AxisFormatter } from './axis';
 import { drawLegend, type LegendItem, type LegendHit, type LegendPosition } from './legend';
 import { showTooltip, hideTooltip } from './tooltip';
 import { drawLine, mapPoints, type LinePx } from '../series/line';
@@ -342,7 +342,7 @@ export class ChartEngine {
         const buildYScale = (seriesList: Series[]): Scale | null => {
             if (!seriesList.length) return null;
             // Niced for the tick count drawYAxis asks for, so its end ticks are labelled.
-            const tickCount = Math.max(2, Math.floor(this.area.height / 50));
+            const tickCount = yTickCount(this.area.height);
             const [yMin, yMax] = seriesYDomain(seriesList, !!this.config.stacked, tickCount);
             return linearScale([yMin, yMax], [this.area.y + this.area.height, this.area.y], this.numbers.compact);
         };

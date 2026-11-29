@@ -31,6 +31,18 @@ export function resolveFormatter(fmt?: string, nf: ChartNumbers = chartNumbers()
     return undefined;
 }
 
+/** The least room a drawn X label is given, even a short one: about one label per 40px (#1529). */
+const MIN_LABEL_PITCH = 40;
+
+/**
+ * How many ticks a Y axis `height` pixels tall asks for: about one per 40px, and at least 3 while the
+ * plot is taller than 80px, so a value can be read off it. One per 50px with a floor of 2 gave a
+ * 120px plot "0" and "10K" only (#1529).
+ */
+export function yTickCount(height: number): number {
+    return height <= 80 ? 2 : Math.max(3, Math.round(height / MIN_LABEL_PITCH));
+}
+
 /** Measure how much bottom space the x-axis needs (for layout). */
 export function measureXAxisHeight(
     r: CanvasRenderer,
@@ -115,7 +127,7 @@ export function drawYAxis(
     drawGrid = true,
     color?: string,
 ): void {
-    const ticks = scale.ticks(Math.max(2, Math.floor(area.height / 50)));
+    const ticks = scale.ticks(yTickCount(area.height));
     const font = `${theme.fontSize}px ${theme.fontFamily}`;
     const fmt = formatter || scale.format.bind(scale);
     const axisColor = color || theme.mutedColor;
@@ -185,13 +197,17 @@ function labelStride(
     const spacing = width / ticks.length;
     const footprint = rotation > 0
         ? fontSize / Math.sin(rotation)
-        : ticks.reduce<number>((m, t) => Math.max(m, r.measureText(fmt(t), font)), 0) + 8;
+        : Math.max(MIN_LABEL_PITCH, ticks.reduce<number>((m, t) => Math.max(m, r.measureText(fmt(t), font)), 0) + 8);
     return Math.max(1, Math.ceil(footprint / spacing));
 }
 
 // ─── Label rotation detection ──────────────────────
 
-/** Determine if labels need rotation. Returns angle in radians (0 = horizontal). */
+/**
+ * Determine if labels need rotation. Returns angle in radians (0 = horizontal). Rotation is the last
+ * resort (#1529): labels are thinned first, flat, and turn only when not even two of them fit side by
+ * side. A rotated band took the height of a small chart's plot for labels that thinning keeps flat.
+ */
 function detectLabelRotation(
     r: CanvasRenderer,
     ticks: unknown[],
@@ -201,8 +217,11 @@ function detectLabelRotation(
 ): number {
     if (ticks.length <= 1) return 0;
 
-    // Measure total label width with minimum spacing
     const minGap = 8;
+    const widest = ticks.reduce<number>((m, t) => Math.max(m, r.measureText(fmt(t), font)), 0);
+    if (2 * (widest + minGap) <= availableWidth) return 0;
+
+    // Measure total label width with minimum spacing
     let totalNeeded = 0;
     for (const t of ticks) {
         totalNeeded += r.measureText(fmt(t), font) + minGap;
