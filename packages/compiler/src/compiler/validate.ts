@@ -36,6 +36,7 @@ import { checkAwaitTiming } from './validate-await';
 import { snippetReads } from './validate-snippet-reads';
 import { checkRouteFnReads } from './validate-route-fn-reads';
 import { parseTs } from './parse-ts';
+import { checkUnknownEntities } from './validate-entities';
 
 /**
  * Map a character offset inside a node's text to an absolute source {line, column}, given the
@@ -605,6 +606,8 @@ export function validate(
         // The same code with its strings kept: an external part is written as one (#1284), here or in
         // a module the script imports (#1338).
         scriptWrites: (name) => writesPart(scriptWithStrings, name) || !!options?.importedPartWrites?.(name),
+        // `@prop` and `@model` both: a model is a prop (#124). The name the script reads, the alias.
+        propNames: new Set(analysis.props.map((p) => p.name)),
     }));
 
     // ─── Check 10e: invoker commands reach a target that answers them (#140) ──
@@ -959,6 +962,11 @@ function checkRawInterpolation(nodes: TemplateNode[], warnings: ValidationWarnin
     const walk = (list: TemplateNode[]): void => {
         for (const node of list) {
             // An @raw block is text as written: a `${` in it is shown, not interpolated.
+            // A reference HTML does not know, in any markup (an @raw block decodes its text too).
+            if (node.type === 'html') {
+                const { content, loc } = node;
+                checkUnknownEntities(content, (offset) => (loc ? offsetToLineColumn(content, offset, loc) : undefined), warnings);
+            }
             if (node.type === 'html' && !node.raw) {
                 const bound = checkBoundValues(node.content, node.loc, warnings);
                 // Match ${ ... } occurrences (template-literal interpolation leaking into markup).

@@ -8,7 +8,7 @@ order: 25
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 127 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 128 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
@@ -1303,21 +1303,21 @@ write:
 
 ### PDX_PART_NAME_TAKEN
 
-*info* — A `@part` whose name the script declares as something other than a `$signal` (a prop, a model, a slot, an import, a function, a constant), with no `:ref` on its element.
+*info* — A `@part` whose name the script declares as a slot, an import, a function or a constant, with no `:ref` on its element.
 
-A part's name is chosen by the styling contract, and the script's name keeps its meaning (#999): `@prop label` stays the label text where a part `label` would have replaced it with the element. The part is still the template's and the theme's — its `data-part`, the manifest — but the script does not read its element by that name, and with no `:ref` it does not reach it at all.
+A part's name is chosen by the styling contract, and the script's name keeps its meaning (#999): a function `clear` stays the function where a part `clear` would have replaced it with the element. The part is still the template's and the theme's — its `data-part`, the manifest — but the script does not read its element by that name, and with no `:ref` it does not reach it at all. A part named like a `@prop` or a `@model` is not reported (#1503): the script reads the prop by that name, and the part is the public name a theme styles.
 
-**Fix.** To reach the element, bind it with `:ref` to a `$signal` of another name. A `$signal` of the part's own name receives the element, as a part does. A part only a theme needs can stay as it is: the finding is information.
+**Fix.** To reach the element, bind it with `:ref` to a `$signal` of another name. A `$signal` of the part's own name receives the element, as a part does. A part only a theme needs can stay as it is: the finding is information, and a `pdx-ignore` with the reason says so.
 
 Instead of:
 
 ```html
 <template>
-  <span data-part="label">{{ label }}</span>
+  <button data-part="clear" @click="clear">x</button>
 </template>
 <script>
-@prop label: string = '';
-@part label;
+@part clear;
+function clear() {}
 </script>
 ```
 
@@ -1325,12 +1325,12 @@ write:
 
 ```html
 <template>
-  <span data-part="label" :ref="labelEl">{{ label }}</span>
+  <button data-part="clear" :ref="clearEl" @click="clear">x</button>
 </template>
 <script>
-@prop label: string = '';
-@part label;
-let labelEl = $signal<HTMLElement | null>(null);
+@part clear;
+function clear() {}
+let clearEl = $signal<HTMLElement | null>(null);
 </script>
 ```
 
@@ -2072,6 +2072,36 @@ write:
 ```html
 <template>
   <p>@@media (pointer: coarse) is CSS</p>
+</template>
+<script>
+
+</script>
+```
+
+### PDX_UNKNOWN_ENTITY
+
+*warn* — A character reference HTML does not know (`&tims;`).
+
+The compiler decodes every named reference of the HTML standard, as the browser would (`&times;` is ×, `&copy` is ©). A name the standard does not have is left as written, by the browser and by the compiler, so the page shows the typo.
+
+**Fix.** Correct the name, write the character itself, or write `&amp;` for a literal `&`.
+
+Instead of:
+
+```html
+<template>
+  <button>&tims;</button>
+</template>
+<script>
+
+</script>
+```
+
+write:
+
+```html
+<template>
+  <button>&times;</button>
 </template>
 <script>
 

@@ -104,6 +104,7 @@ import { allowsPasswordManager } from './password-manager';
 @state readonly = !!readonly;
 @state loading = !!loading;
 @state over-limit = isOverCount();
+// pdx-ignore PDX_PART_NAME_TAKEN: `clear` is the theme's part on the clear button; the script's `clear` is the exposed method
 @part root, input, prefix, suffix, clear, spinner, count;
 // The axis inputs.css keys by (#627), reflected on the host; each value maps the class that draws the
 // same size on a native field. `md` is the base look, which no class adds to.

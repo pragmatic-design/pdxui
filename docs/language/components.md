@@ -482,9 +482,10 @@ the template can render at the same time:
 - A part's name the script already declares (#999): a `$signal` of that name receives the element; a
   `@prop`, a `@model`, a function or a constant keeps its meaning, and the element is not bound to it.
   The part is still the template's and the theme's (its `data-part`, the manifest). The script
-  reaches the element through a `:ref` on it; without one, `PDX_PART_NAME_TAKEN` (info) says so. A part's
-  name is chosen by the styling contract, so it never turns a public prop into an element:
-  `pdx-switch` has a `label` prop and a `label` part.
+  reaches the element through a `:ref` on it; without one, `PDX_PART_NAME_TAKEN` (info) says so for a
+  function or a constant. A part's name is chosen by the styling contract, so it never turns a public
+  prop into an element: `pdx-switch` has a `label` prop and a `label` part, and nothing is reported for
+  it (#1503).
 - `@part(external) panel;` (#1284) is a part the template does not draw: the script writes it with a
   literal `setAttribute('data-part', 'panel')` or `.dataset.part = 'panel'`, on elements it builds or
   on the page's own. It is in the manifest like the others, and has no ref. Written by nothing in the

@@ -7,7 +7,7 @@ import type { CompileContext } from './compile-context';
 import type { HostAttr } from './script-analyzer-types';
 import { prefixCtx, callSignals } from './codegen-prefix';
 import { templateEventHandler } from './codegen-template-rewrite';
-import { decodeEntities } from './codegen-template-inline';
+import { decodeEntities } from './html-entities';
 import { invalidHostAttribute } from './host-block';
 import { arrowBody, jsQuote, jsString } from './js-literal';
 
@@ -36,7 +36,7 @@ export function hostDescriptor(attrs: readonly HostAttr[], ctx: CompileContext, 
             const handler = templateEventHandler(value, ctx, event);
             entries.push(`${jsQuote(name)}: (ctx, e) => (${handler})(e)`);
         } else {
-            entries.push(`${jsQuote(name)}: ${jsString(decodeEntities(value ?? ''))}`);
+            entries.push(`${jsQuote(name)}: ${jsString(decodeEntities(value ?? '', true))}`);
         }
     }
     return entries.length > 0 ? `{ ${entries.join(', ')} }` : '';

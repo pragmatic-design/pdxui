@@ -254,6 +254,7 @@ interface ListRow { key: string; header?: string; opt?: NormalisedOption; idx: n
 @state readonly = !!readonly;
 @state loading = isLoading;
 @state multiple = !!multiple;
+// pdx-ignore PDX_PART_NAME_TAKEN: `clear` is the theme's part on the clear button; the script's `clear` is the exposed method
 @part root, search, tag, clear, spinner, popup, list, option;
 // An option's `raw` is the app's entry, an element of `options` or of `source` (#853): the editor
 // infers `T`.

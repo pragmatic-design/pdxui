@@ -117,6 +117,7 @@ import '@pdxui/design/components/app-shell';
 @slot brand;
 @slot bar;
 @slot foot;
+// pdx-ignore PDX_PART_NAME_TAKEN: `brand`, `bar` and `foot` are the theme's parts; the script's are the snippets of those names
 @part root, rail, brand, railNav, pin, allButton, foot, catalog, search, closeButton, empty, catalogNav, frame, railToggle, bar, menuButton, main;
 
 @expose openCatalog, closeCatalog, openMenu, closeMenu;

@@ -53,6 +53,7 @@ import '@pdxui/design/components/drawer';
 /** Cancel, Escape, the ✕, the backdrop: the host decides, and closes by setting `open`. */
 @event 'pdx-cancel': void;
 @state busy = !!busy;
+// pdx-ignore PDX_PART_NAME_TAKEN: `cancel` and `save` are the theme's parts on the buttons; the script's are the verbs
 @part header, body, actions, cancel, save;
 /** Open state (controlled). */
 @prop open: boolean = false;

@@ -60,6 +60,7 @@ import '@pdxui/design/components/dialog';
 // `open` is the model (#1441).
 @state open as shown;
 @state dragging;
+// pdx-ignore PDX_PART_NAME_TAKEN: `close` is the theme's part on the close button; the script's `close` is the exposed method
 @part root, backdrop, handle, header, close, body, footer;
 /** Snap points as fractions of viewport height (0-1). Default: [0.4, 0.85] */
 @prop detents: unknown[] = [0.4, 0.85];

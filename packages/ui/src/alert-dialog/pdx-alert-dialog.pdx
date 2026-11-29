@@ -58,6 +58,7 @@ import { holdModalFocus } from '../shared/modal-focus';
 // frame after the model, once the backdrop is placed. The panel says it is busy (A4), in the template.
 @state open = shown;
 @state loading = !!loading;
+// pdx-ignore PDX_PART_NAME_TAKEN: `cancel` and `confirm` are the theme's parts on the buttons; the script's are the exposed methods
 @part root, backdrop, header, body, footer, cancel, confirm, confirm-input;
 /** The dialog's title. Empty: the alert-dialog.title component string, «Are you sure?». */
 @prop title: string = '';

@@ -35,6 +35,7 @@ import { isStaticRow, isValueRow } from './static-rows';
 import { specialisedClassBinding } from './inline-class-binding';
 import { delegableHandler } from './inline-event-delegation';
 import { rewriteKeyedSelectors, selectorName } from './inline-keyed-selector';
+import { decodeEntities } from './html-entities';
 
 // ─── Constants ────────────────────────────────────────────────────
 
@@ -124,34 +125,6 @@ function propName(prop: string, kind: ElementKind): string {
     const mapped = ATTR_TO_PROP[prop];
     if (mapped) return mapped;
     return kind.custom ? prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()) : prop;
-}
-
-/** The named entities a `.pdx` template realistically carries; the numeric forms are general. */
-const NAMED_ENTITIES: Record<string, string> = {
-    lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0',
-};
-
-/**
- * Decode HTML entities the way the browser would.
- *
- * The template path hands its markup to `html```, which core parses with innerHTML — so `&lt;`,
- * `&amp;` and `&#64;` are decoded by the BROWSER. The inline path builds the DOM itself, with
- * `createTextNode` and `setAttribute`, which decode nothing: undecoded, an entity would stay on
- * screen as an entity, and a `<pre><code>` block showing PDX source would render `&#64;for` where
- * every other build renders `@for`.
- *
- * `&amp;` is resolved LAST and in the same pass, never by rescanning: decoding it first and looking
- * again would turn the text `&amp;lt;` into a tag — the double-decode every hand-rolled unescaper
- * gets wrong. One regex, one replacement per match.
- */
-export function decodeEntities(s: string): string {
-    // Match: &name;  &#NN;  &#xHH;   Groups: [1]=name  [2]=decimal  [3]=hex
-    return s.replace(/&(?:([a-zA-Z][a-zA-Z0-9]*)|#(\d+)|#[xX]([0-9a-fA-F]+));/g, (whole, name, dec, hex) => {
-        if (dec) return String.fromCodePoint(Number(dec));
-        if (hex) return String.fromCodePoint(parseInt(hex, 16));
-        if (name === 'amp') return '&';
-        return NAMED_ENTITIES[name] ?? whole;   // an entity we do not know stays as written
-    });
 }
 
 const KEY_MAP: Record<string, string | string[]> = {
@@ -574,7 +547,7 @@ class InlineGen {
                 if (this.ctx.repeatedParts.has(val)) this.partsBind(el, val);
                 else this.refBind(el, val);
             }
-            else if (val)                     this.tree.attribute(el, n, decodeEntities(val));
+            else if (val)                     this.tree.attribute(el, n, decodeEntities(val, true));
             else                              this.tree.attribute(el, n, '');
             this.pending = '';
         }
