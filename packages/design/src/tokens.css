@@ -453,6 +453,13 @@
     --pdx-tab-indicator:     underline;    /* underline | pill | filled */
     --pdx-tab-indicator-size: 2px;
 
+    /* Disclosure — the arrow of everything that expands, one primitive (#1491, disclosure.css).
+       The shape is a behaviour (a style query, or the attribute setTheme copies); the rest are values. */
+    --pdx-disclosure-shape:    chevron;    /* chevron | triangle | plus */
+    --pdx-disclosure-size:     0.5rem;
+    --pdx-disclosure-stroke:   2px;
+    --pdx-disclosure-rotation: 90deg;      /* the turn when open; plus swaps to a minus instead */
+
     /* Cards — `--pdx-card-style` picks the STRUCTURE; these three carry the VALUES. */
     --pdx-card-style:        bordered;     /* bordered | elevated | flat */
     --pdx-card-radius:       var(--pdx-radius-lg);

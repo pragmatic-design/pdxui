@@ -23,7 +23,7 @@
     @if (clearable && query) {
       <button class="pdx-input-clear" data-part="clear" type="button" tabindex="-1"
         :aria-label="uiString('autocomplete', 'clear')"
-        @mousedown.prevent="clear()">×</button>
+        @mousedown.prevent="clear()" :innerHTML="GLYPH_CLOSE"></button>
     }
     @if (isLoading) {
       <span class="pdx-input-spinner" data-part="spinner"></span>
@@ -110,6 +110,7 @@
  */
 // pdx-autocomplete — Text input with suggestions.
 // Value is FREE TEXT. Supports local array, DataSource, debounce, forceSelection, highlight.
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { isDataSource, inject, untracked, generatedId, usePopover, overlayStack, effect, onDestroy } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';

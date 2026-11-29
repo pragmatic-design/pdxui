@@ -19,7 +19,7 @@ const fresh = iconFiles(PRAGMATIC_SVGS) as Map<string, string>;
 describe('the generated icon modules are what the set produces', () => {
     it('regenerated the whole set', () => {
         expect(Object.keys(PRAGMATIC_SVGS).length).toBeGreaterThan(300);
-        expect(fresh.size, 'one module per icon, and the loader map').toBe(Object.keys(PRAGMATIC_SVGS).length + 1);
+        expect(fresh.size, 'one module per icon, the loader map and the glyph module').toBe(Object.keys(PRAGMATIC_SVGS).length + 2);
     });
 
     it('every generated file is committed as generated', () => {

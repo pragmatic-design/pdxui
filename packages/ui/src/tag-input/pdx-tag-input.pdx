@@ -10,7 +10,7 @@
         @if (!disabled && !readonly) {
           <button class="pdx-chip-remove" data-part="remove"
             :aria-label="format(uiString('tag-input', 'remove'), { tag: t })"
-            @click="onRemoveClick($event, i)">×</button>
+            @click="onRemoveClick($event, i)" :innerHTML="GLYPH_CLOSE"></button>
         }
       </span>
     }
@@ -59,6 +59,7 @@
  */
 // pdx-tag-input — Multi-tag input with chip rendering, paste support, keyboard nav.
 // Uses .pdx-input-wrap for consistent border/focus and .pdx-chip for tag rendering.
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { uiString, format } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

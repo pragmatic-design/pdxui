@@ -40,6 +40,12 @@ export const kbd: ComponentManifest = {
                 </div>`,
         },
         {
+            // #1499: the "+" is drawn between the keys, outside both. It was a ::before inside the second.
+            id: 'kbd-separator',
+            title: 'Kbd — Combination separator',
+            html: `<div class="row"><pdx-kbd data-test="kbd-sep" keys="Ctrl+Shift+P"></pdx-kbd></div>`,
+        },
+        {
             id: 'kbd-sizes',
             title: 'Kbd — Sizes',
             html: `
@@ -84,6 +90,35 @@ export const kbd: ComponentManifest = {
                         selector: 'section:not([hidden]) [data-test="kbd-single"] .pdx-kbd',
                         description: 'kbd key uses monospace font',
                         fontFamily: { op: 'contains', value: 'mono' },
+                    },
+                ],
+            },
+            'kbd-separator': {
+                // The combo's children, in order: key, separator, its visually hidden "+", key, …
+                composition: [
+                    {
+                        description: 'each separator lies between its two keys, overlapping neither',
+                        parent: 'section:not([hidden]) [data-test="kbd-sep"] .pdx-kbd-combo',
+                        children: {
+                            k1: 'section:not([hidden]) [data-test="kbd-sep"] .pdx-kbd-combo > :nth-child(1)',
+                            s1: 'section:not([hidden]) [data-test="kbd-sep"] .pdx-kbd-combo > :nth-child(2)',
+                            k2: 'section:not([hidden]) [data-test="kbd-sep"] .pdx-kbd-combo > :nth-child(4)',
+                            s2: 'section:not([hidden]) [data-test="kbd-sep"] .pdx-kbd-combo > :nth-child(5)',
+                            k3: 'section:not([hidden]) [data-test="kbd-sep"] .pdx-kbd-combo > :nth-child(7)',
+                        },
+                        relations: [
+                            { description: 'first separator after the first key', left: 's1.left', op: '>=', right: 'k1.right', tolerance: 0.5 },
+                            { description: 'first separator before the second key', left: 's1.right', op: '<=', right: 'k2.left', tolerance: 0.5 },
+                            { description: 'second separator after the second key', left: 's2.left', op: '>=', right: 'k2.right', tolerance: 0.5 },
+                            { description: 'second separator before the third key', left: 's2.right', op: '<=', right: 'k3.left', tolerance: 0.5 },
+                        ],
+                    },
+                ],
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="kbd-sep"] .pdx-kbd-sep',
+                        description: 'the separator has a glyph to show (width > 0)',
+                        width: { op: '>', value: 0 },
                     },
                 ],
             },

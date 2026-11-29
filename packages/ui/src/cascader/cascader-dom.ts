@@ -6,6 +6,7 @@
 import { getComponentString } from '@pdxui/core';
 import { uiString, format, uiAttr } from '../shared/i18n';
 import type { CascaderNode } from './cascader-types';
+import { GLYPH_CHEVRON_RIGHT, GLYPH_MORE, glyphElement } from '../shared/glyph-data';
 
 /** What the panel reads from the component and calls back into. */
 export type PanelView = {
@@ -104,7 +105,10 @@ export function renderColumns(
             if (hasChildren) {
                 const arrow = document.createElement('span');
                 arrow.className = 'pdx-cascader-item-arrow';
-                arrow.textContent = isLoading ? '⋯' : '›';
+                // The SVG glyphs, not the characters › and ⋯ a fallback font drew (#1507). A chevron,
+                // not the disclosure arrow: it says the branch goes on in the next column, it does not
+                // open in place.
+                arrow.appendChild(glyphElement(isLoading ? GLYPH_MORE : GLYPH_CHEVRON_RIGHT));
                 item.appendChild(arrow);
             }
 

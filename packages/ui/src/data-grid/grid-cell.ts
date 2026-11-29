@@ -8,6 +8,19 @@ import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
 import { defineIcons } from '../icon/icon-map';
 import iconMoreHorizontal from '../icon/pragmatic/more-horizontal';
+import { GLYPH_CHECK, GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
+
+/**
+ * A boolean drawn as a mark: the check or the cross as an SVG glyph, with its word (Yes / No) for
+ * assistive technology. It was the character ✓ or ✗, drawn by a fallback font and read out as
+ * «check mark» (#1507).
+ */
+function booleanMark(span: HTMLElement, value: boolean): void {
+    const word = document.createElement('span');
+    word.className = 'pdx-sr-only';
+    word.textContent = t(value ? 'filter.yes' : 'filter.no');
+    span.append(glyphElement(value ? GLYPH_CHECK : GLYPH_CLOSE), word);
+}
 
 /** `pdx-icon` the first time a cell action names an icon: a use that draws none never pays for the icon set. */
 function loadIcon(): void {
@@ -130,7 +143,9 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
             case 'boolean-icon': {
                 const span = document.createElement('span');
                 span.className = value ? 'pdx-dg-bool-true' : 'pdx-dg-bool-false';
-                span.textContent = value ? (cell.trueLabel ?? '✓') : (cell.falseLabel ?? '✗');
+                const label = value ? cell.trueLabel : cell.falseLabel;
+                if (label != null) span.textContent = label;
+                else booleanMark(span, !!value);
                 return span;
             }
             case 'row-menu': {
@@ -241,7 +256,7 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
         case 'boolean': {
             const span = document.createElement('span');
             span.className = value ? 'pdx-dg-bool-true' : 'pdx-dg-bool-false';
-            span.textContent = value ? '✓' : '✗';
+            booleanMark(span, !!value);
             return span;
         }
         case 'date': {

@@ -37,6 +37,8 @@
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it
 // (tree-select-dom.ts draws the open tree).
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
+import { uiString, uiAttr } from '../shared/i18n';
 import { generatedId, getComponentString, usePopover, onNextFrame, onDestroy } from '@pdxui/core';
 import { onPressOutside } from '../shared/press-outside';
 import { createCaret } from '../shared/caret';
@@ -52,6 +54,7 @@ import '@pdxui/design/components/tree-select';
 // shared with pdx-select and pdx-cascader (#1461).
 import '@pdxui/design/components/cascader';
 import '@pdxui/design/components/caret';
+import '@pdxui/design/components/disclosure';
 
 // The node shape an app builds in TypeScript (`import type { TreeSelectNode } from '@pdxui/ui/tree-select'`).
 export type { TreeSelectNode } from './tree-select-types';
@@ -503,7 +506,9 @@ onNextFrame(() => {
     clearEl.type = 'button';
     clearEl.className = 'pdx-input-clear';
     clearEl.setAttribute('data-part', 'clear');
-    clearEl.textContent = '×';
+    clearEl.replaceChildren(glyphElement(GLYPH_CLOSE));
+    // Its name: the glyph is hidden from assistive technology (#1507), where the text × named it.
+    uiAttr(clearEl, 'aria-label', () => uiString('tree-select', 'clear'));
     clearEl.style.display = 'none';
     clearEl.addEventListener('click', onClear);
     triggerEl.appendChild(clearEl);

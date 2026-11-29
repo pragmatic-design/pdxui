@@ -115,9 +115,14 @@ pdx-cascader {
 
 /* Chevron for items with children */
 .pdx-cascader-item-arrow {
+    display: inline-flex;
     flex-shrink: 0;
     font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
+}
+/* The next column opens on the inline end: in right-to-left the chevron points left. */
+.pdx-cascader-item-arrow:dir(rtl) {
+    transform: scaleX(-1);
 }
 
 /* Loading indicator */

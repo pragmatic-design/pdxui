@@ -159,7 +159,7 @@ export interface CellDateSpec {
     locale?: string;
 }
 
-/** A truthy/falsy indicator (✓/✗ by default, or custom labels). */
+/** A truthy/falsy indicator (a check or a cross with its word for assistive technology by default, or custom labels). */
 export interface CellBooleanIconSpec {
     kind: 'boolean-icon';
     trueLabel?: string;

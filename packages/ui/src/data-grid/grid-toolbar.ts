@@ -1,6 +1,7 @@
 // Grid toolbar — sort recap chips, filter chips, reload, column chooser, custom slots.
 // Sits above the header. Orchestrates sort/filter display when showToolbar is active.
 
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import type { FilterDescriptor, CompositeFilter, SortDescriptor } from '@pdxui/core';
 import { toCsv, toXlsx, saveBlob } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
@@ -97,13 +98,10 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     const clearAllBtn = document.createElement('button');
     clearAllBtn.type = 'button';
     clearAllBtn.className = 'pdx-dg-toolbar-btn pdx-dg-toolbar-chip-remove-all';
-    // Named by aria-label: its content is a ✕, which a screen reader would read as the name, and a
-    // title alone is not a name. The glyph is hidden so the name is all that is read.
+    // Named by aria-label: a title alone is not a name. Its content is the close glyph, hidden from
+    // assistive technology, so the name is all that is read.
     i18nMark(clearAllBtn, 'filter.clearAll', 'label', 'title');
-    const clearAllGlyph = document.createElement('span');
-    clearAllGlyph.setAttribute('aria-hidden', 'true');
-    clearAllGlyph.textContent = '✕';
-    clearAllBtn.appendChild(clearAllGlyph);
+    clearAllBtn.appendChild(glyphElement(GLYPH_CLOSE));
     clearAllBtn.style.display = 'none';
     clearAllBtn.addEventListener('click', () => {
         // Clear all popover filter state
@@ -403,7 +401,7 @@ function buildSortChip(gc: GridContext, sort: SortDescriptor, headerText: string
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'pdx-dg-toolbar-chip-remove';
-    remove.textContent = '✕';
+    remove.replaceChildren(glyphElement(GLYPH_CLOSE));
     remove.setAttribute('aria-label', t('sort.remove').replace('{column}', String(headerText)));
     remove.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -453,7 +451,7 @@ function buildFilterChip(gc: GridContext, filter: FilterDescriptor, headerText: 
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'pdx-dg-toolbar-chip-remove';
-    remove.textContent = '✕';
+    remove.replaceChildren(glyphElement(GLYPH_CLOSE));
     remove.setAttribute('aria-label', t('filter.remove').replace('{column}', String(headerText)));
     remove.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -504,7 +502,9 @@ function buildCompositeFilterChip(
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'pdx-dg-toolbar-chip-remove';
-    remove.textContent = '✕';
+    remove.replaceChildren(glyphElement(GLYPH_CLOSE));
+    // Its name, as the other chips': the glyph is hidden from assistive technology (#1507).
+    remove.setAttribute('aria-label', t('filter.remove').replace('{column}', String(headerText)));
     remove.addEventListener('click', (e) => {
         e.stopPropagation();
         removeFilter(gc, subFilters[0].field);

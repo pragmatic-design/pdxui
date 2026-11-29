@@ -537,14 +537,8 @@ pdx-form-field:last-child {
 .pdx-fieldset-toggle:hover { color: var(--pdx-color-text); }
 .pdx-fieldset-toggle:focus-visible { box-shadow: var(--pdx-focus-ring); }
 
-.pdx-fieldset-chevron {
-    transition: transform var(--pdx-duration-base) var(--pdx-ease, ease);
-}
-
-.pdx-fieldset-collapsed .pdx-fieldset-chevron,
-:where(pdx-fieldset):state(collapsed) .pdx-fieldset-chevron {
-    transform: rotate(-90deg);
-}
+/* The toggle's arrow is the disclosure arrow (disclosure.css, #1491): `.pdx-disclosure` inside the
+   toggle, turned by the toggle's aria-expanded, its shape the theme's. */
 
 .pdx-fieldset-collapsed .pdx-fieldset-content,
 :where(pdx-fieldset):state(collapsed) .pdx-fieldset-content {

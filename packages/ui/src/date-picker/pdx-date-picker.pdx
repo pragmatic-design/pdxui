@@ -37,6 +37,7 @@
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it
 // (date-picker-dom.ts builds its pieces).
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { untracked, usePopover, getComponentString, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import type { PopoverReturn } from '@pdxui/core';
 import { formatWithCalendar, today, parseISO, getMonthNames, getFiscalQuarter, getFiscalYear } from '@pdxui/core';
@@ -693,7 +694,7 @@ function build(): void {
   clearBtn.type = 'button';
   clearBtn.className = 'pdx-input-clear pdx-input-suffix-interactive';
   clearBtn.setAttribute('data-part', 'clear');
-  clearBtn.textContent = '×';
+  clearBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
   clearBtn.setAttribute('aria-label', getComponentString('date-picker', 'clear')());
   clearBtn.setAttribute('tabindex', '-1');
   clearBtn.style.display = 'none';

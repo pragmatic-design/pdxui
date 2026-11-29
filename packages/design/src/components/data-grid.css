@@ -804,13 +804,9 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     border-radius: var(--pdx-radius-sm);
 }
 
+/* The group's disclosure arrow: its box and shape are disclosure.css's (#1491). */
 .pdx-dg-group-chevron {
-    flex-shrink: 0;
-    font-size: 10px;
     color: var(--pdx-color-muted);
-    width: 14px;
-    text-align: center;
-    transition: transform 0.15s;
 }
 
 .pdx-dg-group-label {

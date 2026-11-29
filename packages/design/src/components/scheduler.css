@@ -109,6 +109,16 @@ pdx-scheduler {
     cursor: pointer;
 }
 
+/* Previous and next hold a glyph, no text (#1507): square, not padded as a word is. Padded, the two
+   chevrons took 16px more than the ‹ › they replaced, and the narrow bar went to a third row. */
+.pdx-scheduler-button:is([data-part="prev"], [data-part="next"]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    padding-inline: 0;
+}
+
 .pdx-scheduler-button[aria-pressed="true"] {
     color: var(--pdx-color-primary-ink);
     background: var(--pdx-color-primary-soft);

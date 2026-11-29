@@ -77,6 +77,9 @@
     --pdx-input-focus-ring: 0 0 0 3px oklch(from var(--pdx-color-primary) l c h / 0.2);
     --pdx-input-min-height: calc(2.75rem / 1.1);   /* the same, so a row of both aligns */
     --pdx-tab-indicator: pill;         /* segmented control style */
+    /* Apple HIG, "Disclosure controls" and "Outline views" (macOS): a branch shows a disclosure
+       triangle on its leading edge, pointing inward when collapsed (#1491). */
+    --pdx-disclosure-shape: triangle;
     --pdx-tab-indicator-size: 2px;
     --pdx-card-style: bordered;
     --pdx-toggle-width: 3rem;

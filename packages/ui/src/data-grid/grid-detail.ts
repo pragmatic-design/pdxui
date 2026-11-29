@@ -35,7 +35,12 @@ export function renderExpandCell(gc: GridContext, rowId: unknown): HTMLElement {
     btn.setAttribute(GRID_WIDGET, '');
     btn.setAttribute('aria-expanded', String(gc.expandedRows.has(rowId)));
     btn.setAttribute('aria-label', t(gc.expandedRows.has(rowId) ? 'detail.collapse' : 'detail.expand'));
-    btn.textContent = gc.expandedRows.has(rowId) ? '▼' : '▶';
+    // The disclosure arrow (#1491), drawn from the button's aria-expanded and shaped by the theme. It
+    // was the text ▼ or ▶, a fallback-font glyph.
+    const arrow = document.createElement('span');
+    arrow.className = 'pdx-disclosure';
+    arrow.setAttribute('aria-hidden', 'true');
+    btn.appendChild(arrow);
     // The body's listener (grid-delegate.ts); the click is not a click on the row.
     onActivate(btn, () => gc.emit('__toggle-detail', { id: rowId }));
 

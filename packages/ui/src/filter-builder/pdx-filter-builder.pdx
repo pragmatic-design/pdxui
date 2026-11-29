@@ -22,6 +22,7 @@
 // Its bar is built by the script a frame after mount, as the TypeScript version built it. The
 // script's own names are not the parts' names (chipEl): a part's name read in the script makes it a
 // signal of the part's elements at every mount.
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { DEV, onDestroy, onNextFrame, toFilterFields } from '@pdxui/core';
 import type { FilterDescriptor, CompositeFilter, FieldDefinition, FilterField } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
@@ -320,7 +321,7 @@ function rebuildChips(): void {
     removeBtn.className = 'pdx-fb-chip-remove';
     removeBtn.dataset.part = 'remove';
     removeBtn.type = 'button';
-    removeBtn.textContent = '✕';
+    removeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
     // Named after its chip, so two chips do not read the same.
     uiAttr(removeBtn, 'aria-label', () => uiString('filter-builder', 'removeFilter').replace('{filter}', text)); // icon-only → an accessible name
     removeBtn.addEventListener('click', (e) => { e.stopPropagation(); removeFilter(i); });

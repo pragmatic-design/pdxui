@@ -55,45 +55,35 @@
     color: var(--pdx-color-primary-ink);
 }
 
-/* The twisty is the arrow, drawn as the accordion draws its chevron: a box with two borders, turned
-   right when closed and down when open (#1279). It was a text glyph, ▸ or ▾, that no theme's font
-   carries: 6×4 px of fallback-font ink, a third of the label beside it, that a theme could colour
-   and nothing else.
-   A leaf keeps the same box with its borders transparent, so its label starts where a branch's
-   does; the margin centres the box in the 1rem column the row has always had. */
+/* The twisty is the 1rem column at the start of a row. A branch's is the disclosure arrow
+   (disclosure.css, #1491): the theme's shape, drawn from the row's aria-expanded, the same arrow as a
+   tree-select's branch. A leaf's is the same column left empty, so its label starts where a branch's
+   does. It was a text glyph (▸ ▾) before #1279, then a box of its own that no theme could reshape.
+   `--pdx-tree-twisty-size` and `--pdx-tree-twisty-stroke` stay one release as aliases of
+   `--pdx-disclosure-size` and `--pdx-disclosure-stroke`: set, they win for the tree. */
 .pdx-tree-twisty {
-    box-sizing: content-box;
     flex: none;
-    width: var(--pdx-tree-twisty-size, 0.5rem);
-    height: var(--pdx-tree-twisty-size, 0.5rem);
-    margin-inline: calc((1rem - var(--pdx-tree-twisty-size, 0.5rem) - var(--pdx-tree-twisty-stroke, 2px)) / 2);
-    border-inline-end: var(--pdx-tree-twisty-stroke, 2px) solid transparent;
-    border-block-end: var(--pdx-tree-twisty-stroke, 2px) solid transparent;
+    width: 1rem;
+    height: 1rem;
     color: var(--pdx-color-muted);
     user-select: none;
-}
-
-.pdx-tree-item[aria-expanded] > .pdx-tree-twisty {
-    border-color: currentColor;
-    transform: rotate(-45deg);
-    transition: transform var(--pdx-transition);
-}
-
-.pdx-tree-item[aria-expanded="true"] > .pdx-tree-twisty {
-    transform: rotate(45deg);
-}
-
-/* A right-to-left tree points a closed branch the other way. */
-.pdx-tree-item[aria-expanded="false"]:dir(rtl) > .pdx-tree-twisty {
-    transform: rotate(135deg);
+    --_disclosure-size: var(--pdx-tree-twisty-size, var(--pdx-disclosure-size, 0.5rem));
+    --_disclosure-stroke: var(--pdx-tree-twisty-stroke, var(--pdx-disclosure-stroke, 2px));
 }
 
 /* A lazy branch on its way: a ring that turns, in place of the arrow. The row is `aria-busy`. */
+.pdx-tree-item[aria-busy="true"] > .pdx-tree-twisty::before,
+.pdx-tree-item[aria-busy="true"] > .pdx-tree-twisty::after {
+    display: none;
+}
 .pdx-tree-item[aria-busy="true"] > .pdx-tree-twisty {
-    border: var(--pdx-tree-twisty-stroke, 2px) solid var(--pdx-color-border);
+    box-sizing: border-box;
+    width: var(--pdx-tree-twisty-size, var(--pdx-disclosure-size, 0.5rem));
+    height: var(--pdx-tree-twisty-size, var(--pdx-disclosure-size, 0.5rem));
+    margin-inline: calc((1rem - var(--pdx-tree-twisty-size, var(--pdx-disclosure-size, 0.5rem))) / 2);
+    border: var(--pdx-tree-twisty-stroke, var(--pdx-disclosure-stroke, 2px)) solid var(--pdx-color-border);
     border-top-color: currentColor;
     border-radius: 50%;
-    margin-inline: calc((1rem - var(--pdx-tree-twisty-size, 0.5rem) - 2 * var(--pdx-tree-twisty-stroke, 2px)) / 2);
     transform: none;
     animation: pdx-tree-spin 0.6s linear infinite;
 }

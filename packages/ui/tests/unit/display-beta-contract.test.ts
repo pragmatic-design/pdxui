@@ -29,8 +29,9 @@ interface Row {
 const DONE: Row[] = [
     // A count or a dot: its variants are #631's; its status says something only while it is shown.
     { tag: 'pdx-badge', models: [], outputs: [], states: [], parts: ['root'], removed: [] },
-    // A shortcut: its size is #632's, drawn on the combo.
-    { tag: 'pdx-kbd', models: [], outputs: [], states: [], parts: ['root'] , removed: [] },
+    // A shortcut: its size is #632's, drawn on the combo; `symbols` is a state, which empties the
+    // separator between keys (#1499).
+    { tag: 'pdx-kbd', models: [], outputs: [], states: ['symbols'], parts: ['root'] , removed: [] },
     {
         tag: 'pdx-progress',
         models: [],

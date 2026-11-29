@@ -69,6 +69,20 @@ semver.
 
 ### Changed
 
+- Everything that opens in place draws one disclosure arrow, `.pdx-disclosure` in
+  `@pdxui/design/components/disclosure` (#1491): `pdx-tree`, `pdx-tree-select`, a `pdx-nav-menu` group
+  and heading, a collapsible `pdx-fieldset`, a `pdx-data-grid` group row and detail toggle. Its shape is
+  the theme's `--pdx-disclosure-shape` (`chevron`, `triangle`, `plus`; Cupertino draws the triangle of
+  Apple's outline views), with `--pdx-disclosure-size`, `-stroke`, `-rotation` and `-color`.
+  `pdx-tree-select`'s arrow was the text `›`, and the grid's `▶`/`▼`. `--pdx-tree-twisty-size` and
+  `--pdx-tree-twisty-stroke` still work for this release, as aliases of the disclosure size and stroke
+  for the tree; set `--pdx-disclosure-*` instead.
+
+- A control draws its icon as an SVG glyph, not a text character (#1507): close, the chevrons, the
+  steppers, the password eye, menu, more and check, in about thirty components. A `pdx-data-grid`
+  boolean cell draws a check or a cross with its word (Yes / No) for assistive technology, where it was
+  the text `✓`/`✗`; `booleanIcon({ trueLabel, falseLabel })` still writes the labels given.
+
 - A template whose only root is a control-flow node (`@if`, `@switch`, `@for`, …) renders that node
   directly, with no marker block, walk or `replaceWith` around it, as a block already did (#1354).
   `pdx-field-group`'s `.pdx`, an `@if` chain at its root, is 1448 → 1404 B gzip.

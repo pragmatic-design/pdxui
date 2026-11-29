@@ -104,6 +104,17 @@ table {
     border-width: 0;
 }
 
+/* A control's glyph — close, chevrons, menu, more, check, eye (#1507): the SVG a component draws in
+   place of a text character, at 1em in the control's colour. `--pdx-glyph-stroke` is its line weight. */
+.pdx-glyph {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+    stroke-width: var(--pdx-glyph-stroke, 2);
+    vertical-align: -0.125em;
+    pointer-events: none;
+}
+
 /* Skip link — hidden until focused, jumps to main content */
 .pdx-skip-link {
     position: fixed;

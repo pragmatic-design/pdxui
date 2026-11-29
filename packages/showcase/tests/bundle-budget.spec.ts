@@ -563,7 +563,15 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // css 67.1 → 67.2 and blocking 99.6 → 99.7 (the owner's OK, on the tour batches; CI's figures): every
 // control boundary at 3:1, the slider's and the segmented control's as an inset ring (#1511), and
 // the skeleton's derived fill (#1501).
-const BUDGET_KB = { entry: 37.3, js: 483.4, css: 67.2, blocking: 99.7 };
+// js 483.4 → 485.1, css 67.2 → 67.5 and blocking 99.7 → 100.1 (the owner's OK for this batch, above the
+// standing +0.5): controls draw their icons as SVG glyphs, not text characters (#1507), and everything
+// that opens in place draws one disclosure arrow (#1491). The glyphs are ten icons in one generated
+// module with no import, shared/glyph-data (546 B); a first version imported the ten icon modules,
+// each its own chunk, and Rollup hoisted all ten into every page that drew one glyph: +5.8 KB. The
+// rest is 20–60 B per component chunk, the import and the new code (names, boolean cells, the
+// arrow); css and blocking are disclosure.css, which the nav menu in the shell imports. Measured
+// locally against 483.5 / 67.2 / 99.7 on main; the entry unchanged.
+const BUDGET_KB = { entry: 37.3, js: 485.1, css: 67.5, blocking: 100.1 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

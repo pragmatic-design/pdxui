@@ -95,6 +95,8 @@ import '../pagination/pdx-pagination.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/data-grid';
+// The group and detail toggles' arrows (#1491).
+import '@pdxui/design/components/disclosure';
 // `pdx-spinner` is imported where the loading overlay SHOWS (`showLoading`), as `pdx-list` does: it
 // draws from a stylesheet of its own (#821), and a static import put that stylesheet in the first wave
 // of every page with a grid, where the route waited for it (#963, #969).

@@ -19,7 +19,7 @@
               </div>
               <pdx-dropdown-menu :items="menuOf(item)" :disabled="!interactive" placement="bottom-end" @pdx-select="onMenu(item, $event)">
                 <button slot="trigger" type="button" class="pdx-ghost" size="sm" data-part="moveButton"
-                  :aria-label="format(uiString('kanban', 'move'), { title: titleOf(item) })" :disabled="!interactive">⋯</button>
+                  :aria-label="format(uiString('kanban', 'move'), { title: titleOf(item) })" :disabled="!interactive" :innerHTML="GLYPH_MORE"></button>
               </pdx-dropdown-menu>
             </li>
           }
@@ -52,6 +52,7 @@
  * @cssstate disabled - `disabled` is set.
  * @cssstate readonly - `readonly` is set.
  */
+import { GLYPH_MORE } from '../shared/glyph-data';
 import { announce, generatedId, useSortable } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { arrange, moveItem } from './board';

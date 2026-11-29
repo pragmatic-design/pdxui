@@ -30,6 +30,8 @@ import { uiString, format, uiAttr } from '../shared/i18n';
 import { createNavKeys, NAV_ENTRY } from './nav-keys';
 import { createNavFlyout } from './nav-flyout';
 import type { NavMenuItem } from './nav-menu-types';
+// A group's arrow (#1491).
+import '@pdxui/design/components/disclosure';
 
 // The entry shape an app builds in TypeScript (`import type { NavMenuItem } from '@pdxui/ui/nav-menu'`),
 // in its own module so nav-keys and nav-flyout import it without the component.
@@ -212,9 +214,9 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
         text.textContent = entry.label;
         hdr.appendChild(text);
         const chev = document.createElement('span');
-        // Turned by the heading's aria-expanded (nav.css), not a class (#289).
-        chev.className = 'pdx-nav-chevron pdx-nav-heading-chevron';
-        chev.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+        // The disclosure arrow (#1491), turned by the heading's aria-expanded, not a class (#289).
+        chev.className = 'pdx-nav-chevron pdx-nav-heading-chevron pdx-disclosure';
+        chev.setAttribute('aria-hidden', 'true');
         hdr.appendChild(chev);
         hdr.addEventListener('click', () => toggleGroup(entry.key));
         container.appendChild(hdr);
@@ -280,9 +282,9 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
     // Collapse chevron for groups
     if (hasChildren) {
       const chev = document.createElement('span');
-      // Turned by the entry's aria-expanded (nav.css), not a class (#289).
-      chev.className = 'pdx-nav-chevron';
-      chev.innerHTML = '<svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg>';
+      // The disclosure arrow (#1491), turned by the entry's aria-expanded, not a class (#289).
+      chev.className = 'pdx-nav-chevron pdx-disclosure';
+      chev.setAttribute('aria-hidden', 'true');
       el.appendChild(chev);
     }
 

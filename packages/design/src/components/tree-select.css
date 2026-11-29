@@ -97,13 +97,10 @@ pdx-tree-select {
     cursor: pointer;
     font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
-    transition: transform 0.15s;
     padding: 0;
 }
-
-.pdx-tree-toggle.expanded {
-    transform: rotate(90deg);
-}
+/* The arrow inside is the disclosure primitive (disclosure.css, #1491), which turns itself: the
+   button no longer rotates. */
 
 .pdx-tree-toggle.leaf {
     visibility: hidden;

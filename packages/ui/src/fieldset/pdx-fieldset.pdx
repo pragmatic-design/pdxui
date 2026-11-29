@@ -8,9 +8,7 @@
         :aria-controls="contentId"
         :aria-labelledby="legend ? legendId : null"
         :aria-label="legend ? null : toggleName">
-        <svg class="pdx-fieldset-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
+        <span class="pdx-fieldset-chevron pdx-disclosure" aria-hidden="true"></span>
       </button>
     </legend>
     <div class="pdx-fieldset-description" data-part="description" :id="descId" :style="description ? '' : 'display:none'">{{ description }}</div>
@@ -45,6 +43,8 @@
 // Bordered/filled/plain variants, collapsible, disabled propagation, invalid+error.
 import { generatedId } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+// The toggle's arrow (#1491): the disclosure arrow, turned by the toggle's aria-expanded.
+import '@pdxui/design/components/disclosure';
 
 // The axes forms.css keys by (#632), reflected on the host; each value maps the class that draws
 // the same fieldset on native markup. `bordered` and `md` are the base look.

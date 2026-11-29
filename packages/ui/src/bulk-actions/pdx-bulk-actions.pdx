@@ -20,7 +20,7 @@
     @if (clearable) {
       <button type="button" size="sm" data-part="clear" class="pdx-bulk-clear pdx-ghost" :aria-label="uiString('bulk-actions', 'clearSelection')"
         style="margin-inline-start:auto;flex:0 0 auto"
-        @click="clear()">✕</button>
+        @click="clear()" :innerHTML="GLYPH_CLOSE"></button>
     }
   </div>
 </template>
@@ -38,6 +38,7 @@
 // pdx-bulk-actions — a contextual action bar for a multi-selection (e.g. above a data-grid).
 // Visible while `count > 0`; renders "{count} selected" + one button per action + a clear button.
 // Event-driven and standalone: the parent feeds `count`/`actions` and reacts to pdx-action/pdx-clear.
+import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { generatedId } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import type { BulkAction } from './bulk-actions-types';

@@ -281,7 +281,7 @@ describe('named controls', () => {
         expect(colBtn.getAttribute('aria-expanded')).toBe('false');
     });
 
-    it('the clear-all-filters button is named, not "✕", and still clears the filters', async () => {
+    it('the clear-all-filters button is named, its glyph hidden, and still clears the filters', async () => {
         const el = await mountGrid({ columns: COLS, data: PEOPLE, showToolbar: true });
         const source = (el.grid as { source: { setFilter(f: unknown[]): void; filter: { peek(): unknown[] } } }).source;
         source.setFilter([{ field: 'city', operator: 'eq', value: 'Torino' }]);
@@ -290,9 +290,12 @@ describe('named controls', () => {
         expect(clearAll.style.display, 'shown while a filter is active').toBe('');
         expect(clearAll.getAttribute('aria-label')).toBe('Clear all filters');
         expect(clearAll.title).toBe('Clear all filters');
-        const glyph = [...clearAll.childNodes].find(n => n.textContent?.includes('✕')) as HTMLElement;
-        expect(glyph.nodeType, 'the ✕ is its own element, so it can be hidden').toBe(Node.ELEMENT_NODE);
-        expect(glyph.getAttribute('aria-hidden')).toBe('true');
+        // The close glyph is an SVG hidden from assistive technology, and the button has no text of
+        // its own a screen reader would read as the name (#1507: it was the character ✕).
+        const glyph = clearAll.querySelector('svg.pdx-glyph');
+        expect(glyph, 'the close glyph is an svg').not.toBeNull();
+        expect(glyph!.getAttribute('aria-hidden')).toBe('true');
+        expect(clearAll.textContent!.trim()).toBe('');
         clearAll.click();
         await tick(20);
         expect(source.filter.peek()).toEqual([]);

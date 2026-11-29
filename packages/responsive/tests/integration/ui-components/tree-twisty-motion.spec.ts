@@ -1,6 +1,7 @@
 // Opening a pdx-tree branch turns its arrow with a transition, measured in Chromium (#1462).
 //
-// The twisty is a CSS chevron rotated by the row's aria-expanded, with a transform transition (#1279).
+// The twisty is the disclosure arrow (#1491), turned by the row's aria-expanded with a transform
+// transition (#1279).
 // Every expand rebuilt the visible rows, so the row of the branch just opened was a new element born at
 // its final rotation: the transition had nothing to run from, and no frame showed the arrow between
 // its two angles. An expand now updates the row in place.
@@ -16,7 +17,7 @@ test('opening a branch turns its arrow through the angles between', async ({ pag
     await settle(page);
 
     // The rotation angle of the first row's twisty on each animation frame for 400 ms after the
-    // click, read off the computed matrix: closed is -45°, open +45°.
+    // click, read off the computed matrix: closed is 0°, open 90° (`--pdx-disclosure-rotation`).
     const angles = await page.evaluate(async (selector) => {
         const angle = () => {
             const twisty = document.querySelector(`${selector} > .pdx-tree-twisty`);
@@ -33,6 +34,6 @@ test('opening a branch turns its arrow through the angles between', async ({ pag
         return seen;
     }, ROW);
 
-    expect(angles.at(-1), 'the arrow ends turned down').toBe(45);
-    expect(angles.some((a) => a > -45 && a < 45), `no frame between the two angles: ${angles.join(', ')}`).toBe(true);
+    expect(angles.at(-1), 'the arrow ends turned down').toBe(90);
+    expect(angles.some((a) => a > 0 && a < 90), `no frame between the two angles: ${angles.join(', ')}`).toBe(true);
 });

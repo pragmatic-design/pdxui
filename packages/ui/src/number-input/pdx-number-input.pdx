@@ -38,9 +38,9 @@
     } @else if (controlsLayout() === 'right') {
       <div class="pdx-number-btn-stack">
         <button class="pdx-number-btn-sm pdx-input-suffix-interactive" data-part="increment" type="button"
-          :aria-label="uiString('number-input', 'increase')" :disabled="disabled" @click="increment">▲</button>
+          :aria-label="uiString('number-input', 'increase')" :disabled="disabled" @click="increment" :innerHTML="GLYPH_CHEVRON_UP"></button>
         <button class="pdx-number-btn-sm pdx-input-suffix-interactive" data-part="decrement" type="button"
-          :aria-label="uiString('number-input', 'decrease')" :disabled="disabled" @click="decrement">▼</button>
+          :aria-label="uiString('number-input', 'decrease')" :disabled="disabled" @click="decrement" :innerHTML="GLYPH_CHEVRON_DOWN"></button>
       </div>
     }
   </div>
@@ -72,6 +72,7 @@
 // pdx-number-input — Figma/Kakeibo-style number input.
 // Cursor-position-aware step, sign toggle, locale formatting.
 // Stepper buttons rendered OUTSIDE the input wrap (input-group style).
+import { GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP } from '../shared/glyph-data';
 import { onMount } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import { resolveLocale, numberSeparators } from '../shared/locale';

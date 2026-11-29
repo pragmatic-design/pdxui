@@ -8,7 +8,11 @@ Render keyboard keys and shortcuts.
 | `symbols` | `symbols` | boolean | `false` | Show modifier symbols (⌘⌥⌃⇧) instead of text. Default: false. |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg. |
 
+**States:** `:state(symbols)` — `symbols` is set: modifiers drawn as symbols, with no separator between keys.
+
 **Parts:** `[data-part="root"]` — The combination (`<kbd class="pdx-kbd-combo">`) around its keys.
+
+**Tokens:** `--pdx-kbd-separator`. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples

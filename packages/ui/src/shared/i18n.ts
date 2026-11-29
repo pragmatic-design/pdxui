@@ -286,6 +286,9 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     toast: { dismiss: 'Dismiss' },
     toolbar: { label: 'Toolbar' },
     transfer: { label: 'Transfer' },
+    // `clear` names the clear button, a glyph with no text; `expand` and `collapse` a branch's toggle,
+    // `{label}` the branch.
+    'tree-select': { clear: 'Clear', expand: 'Expand {label}', collapse: 'Collapse {label}' },
     // A switch's name when it has neither a label nor an aria-label, nor a field to name it, so a
     // locale can translate it.
     switch: { label: 'Toggle' },

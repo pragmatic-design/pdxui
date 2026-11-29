@@ -37,6 +37,7 @@
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it
 // (cascader-dom.ts draws the open panel).
+import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { generatedId, getComponentString, usePopover, onNextFrame, onDestroy } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import { onPressOutside } from '../shared/press-outside';
@@ -446,7 +447,7 @@ onNextFrame(() => {
     clearEl.type = 'button';
     clearEl.className = 'pdx-input-clear';
     clearEl.setAttribute('data-part', 'clear');
-    clearEl.textContent = '×';
+    clearEl.replaceChildren(glyphElement(GLYPH_CLOSE));
     uiAttr(clearEl, 'aria-label', () => uiString('cascader', 'clear'));
     clearEl.style.display = 'none';
     clearEl.addEventListener('click', onClear);

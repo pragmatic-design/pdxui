@@ -3,6 +3,7 @@
 // Model is source of truth → DOM is a projection of model state.
 // Synchronous reconciliation after each transaction (ProseMirror approach).
 
+import { GLYPH_CLOSE, glyphElement } from '../../shared/glyph-data';
 import type { DocNode, Mark, Pos, Selection } from '../model/types.js';
 import { createNode, createText, isText, nodeSize, contentSize, textAt, textContent, sliceBetween, resolvePos } from '../model/node.js';
 import { marksEq } from '../model/mark.js';
@@ -527,7 +528,7 @@ export class EditorView {
         }
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.textContent = '✕';
+        delBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
         const removeName = uiString('rich-text', 'removeImage');
         delBtn.title = removeName;
         delBtn.setAttribute('aria-label', removeName);

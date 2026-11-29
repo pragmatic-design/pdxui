@@ -14,7 +14,7 @@
       </pdx-nav-menu>
       <button class="pdx-app-shell-all" data-part="allButton" type="button" aria-haspopup="dialog" :aria-controls="catalogId"
         :aria-expanded="catalogOpen ? 'true' : 'false'" :ref="allEl" @click="toggleCatalog()">
-        <span class="pdx-app-shell-all-icon" aria-hidden="true">≡</span>
+        <span class="pdx-app-shell-all-icon" aria-hidden="true" :innerHTML="GLYPH_MENU"></span>
         <span class="pdx-app-shell-all-label">{{ uiString('app-shell', 'all') }}</span>
       </button>
       <div class="pdx-app-shell-foot" data-part="foot"><slot name="foot"></slot></div>
@@ -26,7 +26,7 @@
         <input class="pdx-input pdx-app-shell-search" data-part="search" type="search" ::value="query"
           :placeholder="uiString('app-shell', 'search')" :aria-label="uiString('app-shell', 'search')" :ref="searchEl"
           @keydown="onSearchKey($event)" />
-        <button class="pdx-app-shell-close" data-part="closeButton" type="button" :aria-label="uiString('app-shell', 'close')" @click="closeCatalog()">×</button>
+        <button class="pdx-app-shell-close" data-part="closeButton" type="button" :aria-label="uiString('app-shell', 'close')" @click="closeCatalog()" :innerHTML="GLYPH_CLOSE"></button>
       </div>
       @if (catalogItems.length === 0) {
         <p class="pdx-app-shell-empty" data-part="empty">{{ format(uiString('app-shell', 'noMatch'), { query }) }}</p>
@@ -42,10 +42,11 @@
 
     <div class="pdx-app-shell-frame" data-part="frame" :inert="menuOpen">
       <button class="pdx-app-shell-toggle" data-part="railToggle" type="button" :aria-expanded="effectiveCollapsed ? 'false' : 'true'"
-        :aria-label="uiString('app-shell', effectiveCollapsed ? 'expand' : 'collapse')" @click="toggleRail()">{{ effectiveCollapsed ? '›' : '‹' }}</button>
+        :aria-label="uiString('app-shell', effectiveCollapsed ? 'expand' : 'collapse')" @click="toggleRail()"
+        :innerHTML="effectiveCollapsed ? GLYPH_CHEVRON_RIGHT : GLYPH_CHEVRON_LEFT"></button>
       <header class="pdx-app-shell-bar" data-part="bar">
         <button class="pdx-app-shell-menu" data-part="menuButton" type="button" :aria-label="uiString('app-shell', 'menu')"
-          :aria-expanded="menuOpen ? 'true' : 'false'" @click="openMenu()">☰</button>
+          :aria-expanded="menuOpen ? 'true' : 'false'" @click="openMenu()" :innerHTML="GLYPH_MENU"></button>
         <slot name="bar"></slot>
       </header>
       <main class="pdx-app-shell-main" data-part="main"><slot></slot></main>
@@ -85,6 +86,7 @@
  * @cssstate catalog - The catalogue is open.
  * @cssstate drawer - The drawer is open (below 600px).
  */
+import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, GLYPH_CLOSE, GLYPH_MENU } from '../shared/glyph-data';
 import { hasPermission, locationPath, navigateTo, device } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { allowedGroups, entries, activeEntry, searchGroups, noteRecent, keptKeys } from './model';

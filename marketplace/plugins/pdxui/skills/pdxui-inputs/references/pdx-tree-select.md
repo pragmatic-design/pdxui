@@ -106,3 +106,19 @@ are checked against the manifest above._
 </div>
 ```
 
+**The arrow** — The same disclosure arrow as `pdx-tree`, shaped by the theme. Set `--pdx-disclosure-shape` to `chevron`, `triangle` or `plus` on any ancestor, with `--pdx-disclosure-size`, `-stroke`, `-rotation` and `-color`. _(from the live demo)_
+
+```html
+<div class="demo-row">
+  <div class="shape" pdx-disclosure-shape="chevron" style="--pdx-disclosure-shape: chevron">
+    <pdx-tree-select label="Chevron" expandall :options="departments" placeholder="chevron"></pdx-tree-select>
+  </div>
+  <div class="shape" pdx-disclosure-shape="triangle" style="--pdx-disclosure-shape: triangle">
+    <pdx-tree-select label="Triangle" expandall :options="departments" placeholder="triangle"></pdx-tree-select>
+  </div>
+  <div class="shape" pdx-disclosure-shape="plus" style="--pdx-disclosure-shape: plus">
+    <pdx-tree-select label="Plus" expandall :options="departments" placeholder="plus"></pdx-tree-select>
+  </div>
+</div>
+```
+

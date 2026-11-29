@@ -90,30 +90,10 @@ pdx-nav-menu {
     width: 100%;
 }
 
-/* Chevron for collapsible groups */
+/* The arrow of a collapsible group: the disclosure arrow (disclosure.css, #1491), its shape the
+   theme's and turned by the entry's aria-expanded. */
 .pdx-nav-chevron {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1rem;
-    height: 1rem;
-    flex-shrink: 0;
-    transition: transform 0.2s ease;
-}
-
-.pdx-nav-chevron svg {
-    width: 0.75rem;
-    height: 0.75rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
     opacity: 0.5;
-}
-
-[aria-expanded="true"] > .pdx-nav-chevron {
-    transform: rotate(90deg);
 }
 
 /* Icon in nav items — fixed size for alignment */
@@ -167,7 +147,7 @@ pdx-nav-menu {
 }
 
 /* A heading that folds its group: the heading's own look, as a button, with the
-   chevron pointing down when it is open and right when it is folded. */
+   disclosure arrow open when the group is and closed when it is folded. */
 .pdx-nav-heading-toggle {
     display: flex;
     align-items: center;
@@ -190,10 +170,6 @@ pdx-nav-menu {
     outline-offset: -2px;
 }
 
-.pdx-nav-heading-chevron {
-    transform: rotate(-90deg);
-}
-
 /* A collapsed menu's group, opened BESIDE its icon: a floating surface with the group's
    name on top and its entries at full width, the way the menus' submenus float. On <body>, so it is
    not under the collapsed menu (`pdx-nav-menu:state(collapsed)`) and its entries keep their labels. */
@@ -209,10 +185,6 @@ pdx-nav-menu {
 
 .pdx-nav-flyout-title {
     padding-top: var(--pdx-space-xs);
-}
-
-[aria-expanded="true"] > .pdx-nav-heading-chevron {
-    transform: none;
 }
 
 /* Separator */

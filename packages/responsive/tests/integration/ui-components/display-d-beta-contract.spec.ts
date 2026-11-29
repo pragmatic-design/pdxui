@@ -38,7 +38,8 @@ test('pdx-banner: dismissed is a state, not an inline style; its alert is in the
     await expect(page.locator('#f [data-part="close"]')).toHaveCount(1);
     const said = (role: 'alert' | 'status') => page.locator('#f').getByRole(role)
         .evaluateAll((els) => els.map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim()));
-    expect(await said('alert')).toEqual(['Payment failed ×']);
+    // The close button is an SVG glyph named "Close" (#1507), not the text ×: the alert's text is the message.
+    expect(await said('alert')).toEqual(['Payment failed']);
     expect(await said('status')).toEqual(['Saved']);
     expect(await parts(page, '#f pdx-banner[variant="danger"]')).toEqual(['close', 'icon', 'message', 'root']);
 
