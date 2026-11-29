@@ -378,6 +378,7 @@ function buildRow(n: TreeNode, level: number, position: number, setSize: number)
   const mode = selectionMode as string;
 
   const row = document.createElement('div');
+  row.dataset.pdxBusy = 'own'; // its twisty turns into the loading ring (#1498)
   row.className = 'pdx-tree-item';
   row.dataset.part = 'item';
   row.setAttribute('role', 'treeitem');
@@ -590,6 +591,8 @@ $effect(() => {
 
   requestAnimationFrame(() => {
     rootEl = host.querySelector('.pdx-tree');
+    // Busy while a branch loads, which its row shows: no veil over the whole tree (#1498).
+    rootEl?.setAttribute('data-pdx-busy', 'own');
     if (!rootEl) return;
     if (!built) {
       built = true;

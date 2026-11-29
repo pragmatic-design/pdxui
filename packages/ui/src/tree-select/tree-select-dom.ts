@@ -52,6 +52,7 @@ export function renderNodes(
         const isSelected = v.selected.has(node.value);
 
         const row = document.createElement('div');
+        row.dataset.pdxBusy = 'own'; // its toggle turns into the loading ring (#1498)
         row.className = 'pdx-tree-node' + (isSelected ? ' selected' : '') + (node.disabled ? ' disabled' : '');
         row.style.paddingLeft = `${8 + depth * 20}px`;
         row.id = v.rowId(node.value);

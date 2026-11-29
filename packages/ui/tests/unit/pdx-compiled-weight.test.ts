@@ -72,7 +72,8 @@ const UI = join(__dirname, '..', '..');
 
 /** The gzip ceiling of each module, in bytes: its weight when the ratchet last moved. */
 const CEILINGS = {
-    'src/switch-toggle/pdx-switch.pdx': 1287,
+    // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
+    'src/switch-toggle/pdx-switch.pdx': 1298,
     'src/select/pdx-select.pdx': 7724,
 } as const;
 

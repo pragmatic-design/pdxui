@@ -63,7 +63,8 @@ import '@pdxui/design/components/statistic';
 @prop compareLabel: string = '';
 /** Description text below value */
 @prop description: string = '';
-@host el { :aria-busy="loading ? 'true' : null" }
+// Its skeletons are its busy look: no veil over them (#1498).
+@host el { data-pdx-busy="own" :aria-busy="loading ? 'true' : null" }
 
 /** `pdx-icon` the first time the statistic has an icon or a trend to draw: a use that draws none never pays for the icon set. */
 function loadIcon(): void {

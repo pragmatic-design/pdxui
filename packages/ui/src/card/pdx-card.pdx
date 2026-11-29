@@ -78,7 +78,8 @@ import { sanitizeUrl } from '@pdxui/core';
 @prop href: string = '';
 /** Shadow elevation: 0 (none), 1 (sm), 2 (md), 3 (lg), 4 (xl) */
 @prop elevation: number = -1;
-@host host;
+// Its skeleton is its busy look: the host, aria-busy while loading, takes no veil (#1498).
+@host host { data-pdx-busy="own" }
 
 const rootClass = $derived('pdx-surface pdx-surface-card'
   + ((elevation as number) >= 0 ? ' pdx-card-elevation-' + elevation : ''));

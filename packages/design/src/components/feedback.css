@@ -146,13 +146,15 @@
 .pdx-skeleton-select  { height: var(--pdx-control-min-height, var(--pdx-input-min-height, 2.5rem)); width: 100%; border-radius: var(--pdx-radius-md); }
 
 /* ── Universal loading overlay via aria-busy ──
-   Any component with aria-busy="true" gets a subtle loading overlay.
-   Components can override with more specific loading behavior. */
-[aria-busy="true"] {
+   A busy element with no busy look of its own gets a subtle veil. One that draws its own — a native
+   `.pdx-loading` button, or what a component marks `data-pdx-busy="own"` (a button's spinner, a
+   switch's, a tree row's, a card's skeleton) — is left alone: the veil sits in a later layer than
+   the button's spinner and replaced its background and animation with a pulsing disc (#1498). */
+[aria-busy="true"]:not(.pdx-loading, [data-pdx-busy="own"]) {
     position: relative;
     pointer-events: none;
 }
-[aria-busy="true"]::after {
+[aria-busy="true"]:not(.pdx-loading, [data-pdx-busy="own"])::after {
     content: '';
     position: absolute;
     inset: 0;
