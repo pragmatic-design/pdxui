@@ -159,6 +159,8 @@ test('below 600px the rail is a drawer: the bar\'s menu opens it modally, Escape
 test.describe('the room it has', () => {
     const railWidth = (page: Page) => page.locator('#f [data-part="rail"]').evaluate((e) => e.getBoundingClientRect().width);
     const frameTo = (page: Page, w: number) => page.locator('#f').evaluate((f, w) => { (f as HTMLElement).style.width = w + 'px'; }, w);
+    // The shell's own root, not the icons' roots inside it.
+    const root = (page: Page) => page.locator('#f pdx-app-shell > [data-part="root"]');
 
     test('a frame resized across the thresholds: full rail, icons, drawer, and back', async ({ page }) => {
         await mount(page);
@@ -184,8 +186,10 @@ test.describe('the room it has', () => {
         await frameTo(page, 800);
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         expect(await railWidth(page)).toBeGreaterThanOrEqual(280);
-        // Wide and back: the threshold drops it, and medium starts collapsed again.
+        // Wide and back: the threshold drops it, and medium starts collapsed again. The shell has to see
+        // the wide width: two resizes in one frame are one report of the last.
         await frameTo(page, 1100);
+        await expect(root(page)).toHaveAttribute('data-width', 'wide');
         await frameTo(page, 700);
         await expect.poll(() => railWidth(page)).toBeLessThanOrEqual(96);
         expect(await page.evaluate(() => localStorage.getItem('t-shell.collapsed')), 'a medium choice is not a stored one').toBeNull();
@@ -193,7 +197,7 @@ test.describe('the room it has', () => {
 
     test('the thresholds are tokens: --pdx-app-shell-wide at 600px makes a 700px frame wide', async ({ page }) => {
         await mount(page);
-        await page.locator('#f [data-part="root"]').evaluate((r) => (r as HTMLElement).style.setProperty('--pdx-app-shell-wide', '600px'));
+        await root(page).evaluate((r) => (r as HTMLElement).style.setProperty('--pdx-app-shell-wide', '600px'));
         await frameTo(page, 700);
         await expect.poll(() => railWidth(page)).toBeGreaterThanOrEqual(280);
     });
