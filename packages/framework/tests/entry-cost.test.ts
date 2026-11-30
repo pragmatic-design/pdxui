@@ -182,8 +182,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // (#1550). 351.7 (measured here against 351.4 on main; the standing OK): the data grid's own
     // Edit/Delete drawn by the actions() renderer, the edit drawer's title in its header and the entity
     // grid's row name, the chart's DOM title, the menubar's Tab, the rich-text placeholder and table
-    // columns (#1527, #1557, #1558, #1560).
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 351.7 },
+    // columns (#1527, #1557, #1558, #1560). 352.3 (measured here against 351.7 on main; the owner's OK,
+    // +0.6): pdx-slider's labelled marks redrawn from their props (#1551), pdx-rating's icon drawn by
+    // pdx-icon (#1552), pdx-mention reading its markup back (#1555).
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 352.3 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -230,8 +232,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // (measured here against 342.2 on main; the standing OK), as for the entry above: the number
     // input's steppers, the file upload's thumbnails, the signature pad's first value (#1554, #1553,
     // #1550). 342.7 (measured here against 342.4 on main; the standing OK), as for the entry above: the
-    // data and navigation batch (#1527, #1557, #1558, #1560).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 342.7 },
+    // data and navigation batch (#1527, #1557, #1558, #1560). 343.2 (measured here against 342.7 on
+    // main; the owner's OK), as for the entry above: the slider's marks, the rating's icon, the
+    // mention's markup (#1551, #1552, #1555).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 343.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
