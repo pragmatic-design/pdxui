@@ -5,7 +5,7 @@ import { applyColSize } from './grid-context';
 import { selectionCell } from './grid-selection';
 import { getFieldValue, DEV, formField } from '@pdxui/core';
 import { renderExpandCell, renderDetailRow } from './grid-detail';
-import { renderCellNode } from './grid-cell';
+import { renderCellNode, renderActions } from './grid-cell';
 import { t } from './grid-i18n';
 import { loadTag, type LazyTag } from '../shared/lazy-tags';
 import { startCellEdit, commitCellEdit, cancelCellEdit, createDefaultEditor, startRowEdit, commitRowEdit, cancelRowEdit, deleteRow, openEditDialog, readCellEditorValue } from './grid-edit';
@@ -156,24 +156,17 @@ export function renderRows(
                     td.style.cursor = 'cell';
                 }
 
-                // Command column: auto-render Edit/Delete when the page drew nothing there, and editable
+                // Command column: auto-render Edit/Delete when the page drew nothing there, and editable.
+                // The quiet icon pair of an actions() cell, not two filled buttons down every row (#1527).
                 if (col.def.command && isEditMode && !custom) {
-                    const actions = document.createElement('div');
-                    actions.className = 'pdx-dg-edit-actions';
-                    const editBtn = document.createElement('pdx-button') as any;
-                    editBtn.setAttribute('size', 'xs');
-                    editBtn.textContent = t('edit.edit');
-                    onActivate(editBtn, () => {
-                        if (gc.editMode() === 'dialog') openEditDialog(gc, rowId);
-                        else startRowEdit(gc, rowId);
-                    });
-                    const delBtn = document.createElement('pdx-button') as any;
-                    delBtn.setAttribute('size', 'xs');
-                    delBtn.setAttribute('variant', 'danger');
-                    delBtn.textContent = t('edit.delete');
-                    onActivate(delBtn, () => deleteRow(gc, rowId));
-                    actions.appendChild(editBtn);
-                    actions.appendChild(delBtn);
+                    const actions = renderActions([
+                        { icon: 'pencil', label: t('edit.edit'), onClick: () => {
+                            if (gc.editMode() === 'dialog') openEditDialog(gc, rowId);
+                            else startRowEdit(gc, rowId);
+                        } },
+                        { icon: 'trash', label: t('edit.delete'), tone: 'danger', onClick: () => deleteRow(gc, rowId) },
+                    ], row);
+                    actions.classList.add('pdx-dg-edit-actions');
                     td.appendChild(actions);
                 }
             }

@@ -50,7 +50,7 @@ const CASES: Record<string, Case> = {
     'empty-state title': { string: ['empty-state', 'title'], html: '<pdx-empty-state></pdx-empty-state>', prop: 'title', target: '.pdx-empty-state-title', read: 'text' },
     'list empty title': { string: ['list', 'empty'], html: '<pdx-list></pdx-list>', prop: 'empty-title', target: '.pdx-empty-state-title', read: 'text' },
     'search-input placeholder': { string: ['search-input', 'placeholder'], html: '<pdx-search-input></pdx-search-input>', prop: 'placeholder', target: 'input', read: 'placeholder' },
-    'edit-drawer title (new)': { string: ['edit-drawer', 'new'], html: '<pdx-edit-drawer></pdx-edit-drawer>', prop: 'title', target: 'header.pdx-txt-heading', read: 'text' },
+    'edit-drawer title (new)': { string: ['edit-drawer', 'new'], html: '<pdx-edit-drawer></pdx-edit-drawer>', prop: 'title', target: '[data-part="header"]', read: 'text' },
     'field-group trigger': { string: ['field-group', 'edit'], html: '<pdx-field-group display="dialog"></pdx-field-group>', prop: 'label', target: '.pdx-field-group-trigger', read: 'text' },
     'data-grid empty': {
         string: ['data-grid', 'empty.title'], html: '<pdx-data-grid></pdx-data-grid>', prop: 'empty-title', target: '.pdx-dg-empty-text', read: 'text',

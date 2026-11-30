@@ -2,10 +2,12 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Basic</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Click <strong>+ Add Filter</strong>, pick a field, set operator and value. Active filters appear as chips.
+      Each active filter is a chip; it starts with two, Electronics under €200. <code>logic</code> joins them: all
+      of them (AND) or any (OR). Click a chip to edit it, <strong>+ Add Filter</strong> to add one.
     </p>
     <div class="demo-container">
-      <pdx-filter-builder :fields="fields" :source="ds"></pdx-filter-builder>
+      <pdx-segmented label="Join the filters" size="sm" ::value="logic" :options="joins"></pdx-segmented>
+      <pdx-filter-builder :fields="fields" :source="ds" :value="initial" ::logic="logic"></pdx-filter-builder>
       <pdx-data-grid :source="ds" :columns="columns" hover striped></pdx-data-grid>
     </div>
     <details class="source-block">
@@ -18,7 +20,15 @@
   { field: 'stock', label: 'Stock', type: 'number' },
 ];
 
-&lt;pdx-filter-builder :fields="fields" :source="ds"&gt;
+const initial = [
+  { field: 'category', operator: 'eq', value: 'Electronics' },
+  { field: 'price', operator: 'lt', value: 200 },
+];
+let logic = $signal('and');
+
+&lt;pdx-segmented ::value="logic" :options="[{ value: 'and', label: 'Match all' }, { value: 'or', label: 'Match any' }]"&gt;
+&lt;/pdx-segmented&gt;
+&lt;pdx-filter-builder :fields="fields" :source="ds" :value="initial" ::logic="logic"&gt;
 &lt;/pdx-filter-builder&gt;
 &lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;
 &lt;/pdx-data-grid&gt;</code></pre>
@@ -39,6 +49,14 @@ const fields: FieldDefinition[] = [
 
 const columns = toColumnDefs(fields);
 const ds = createDataSource({ data: products, pageSize: 10 });
+
+// Two filters to start with, so the chips and their join are on the page before a click.
+const initial = [
+  { field: 'category', operator: 'eq', value: 'Electronics' },
+  { field: 'price', operator: 'lt', value: 200 },
+];
+let logic = $signal('and');
+const joins = [{ value: 'and', label: 'Match all' }, { value: 'or', label: 'Match any' }];
 </script>
 
 <style scoped>

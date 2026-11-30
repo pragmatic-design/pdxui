@@ -24,7 +24,7 @@
       @pdx-selection-change="onSelectionChange"></pdx-data-grid>
 
     @if (schema) {
-      <pdx-edit-drawer :open="drawerOpen" :schema="schema" :value="editing"
+      <pdx-edit-drawer :open="drawerOpen" :schema="schema" :value="editing" :title="drawerTitle()"
         @pdx-save="onSave"
         @pdx-cancel="closeDrawer()"></pdx-edit-drawer>
     }
@@ -192,6 +192,12 @@ function onDeleteConfirmed(): void {
 }
 
 function onDeleteCancelled(): void { pendingDelete = null; }
+
+/** The drawer's title: "Edit Alice Johnson", named as the row's edit button is, or "New". */
+function drawerTitle(): string {
+  const row = editing as Row | null;
+  return row ? format(uiString('entity-grid', 'edit'), { label: labelOf(row) }) : uiString('entity-grid', 'add');
+}
 
 /** The confirmation's title: "Delete Alice Johnson?" or "Delete 3 records?". */
 function confirmTitle(): string {

@@ -1,8 +1,10 @@
 <template>
   <pdx-drawer :open="open" :position="position" :size="size"
     :label="resolvedTitle()" @pdx-before-close="onBeforeClose">
+    <!-- The title in the drawer's own header, beside its close button: in the body it left the header
+         holding only the ✕ (#1527). -->
+    <h2 slot="header" class="pdx-txt-heading" style="margin:0;font-weight:600" data-part="header">{{ resolvedTitle() }}</h2>
     <div class="pdx-edit-drawer" style="display:flex;flex-direction:column;height:100%;gap:var(--pdx-space-md)">
-      <header style="font-weight:600" class="pdx-txt-heading" data-part="header">{{ resolvedTitle() }}</header>
       <div class="pdx-edit-drawer-body" data-part="body" style="flex:1;overflow:auto;min-height:0"></div>
     </div>
     <div slot="footer" data-part="actions" style="display:flex;justify-content:flex-end;align-items:center;gap:var(--pdx-space-sm)">

@@ -4773,7 +4773,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-51qrgw]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .options-table { --opt-cols-4: 120px 90px 80px 1fr; }\\n  :scope .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div> <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted intro">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div> <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div></div></section></div>'));
 defineComponent('app-comp-chart', {
   props: {},
   setup(ctx) {
@@ -4806,7 +4806,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-heitsl]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Advanced Features</h1> <p class="pdx-txt-body pdx-ink-muted">Dual Y-axis, mixed chart types, zoom, legend positioning, axis formatting, dynamic data.</p>  <app-demo-comp-chart-advanced-dual-axis class="demo-section"></app-demo-comp-chart-advanced-dual-axis>  <app-demo-comp-chart-advanced-zoom class="demo-section"></app-demo-comp-chart-advanced-zoom>  <app-demo-comp-chart-advanced-legend class="demo-section"></app-demo-comp-chart-advanced-legend>  <app-demo-comp-chart-advanced-axis-format class="demo-section"></app-demo-comp-chart-advanced-axis-format>  <app-demo-comp-chart-advanced-dynamic class="demo-section"></app-demo-comp-chart-advanced-dynamic>  <app-demo-comp-chart-advanced-theme class="demo-section"></app-demo-comp-chart-advanced-theme></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Advanced Features</h1> <p class="pdx-txt-body pdx-ink-muted intro">Dual Y-axis, mixed chart types, zoom, legend positioning, axis formatting, dynamic data.</p>  <app-demo-comp-chart-advanced-dual-axis class="demo-section"></app-demo-comp-chart-advanced-dual-axis>  <app-demo-comp-chart-advanced-zoom class="demo-section"></app-demo-comp-chart-advanced-zoom>  <app-demo-comp-chart-advanced-legend class="demo-section"></app-demo-comp-chart-advanced-legend>  <app-demo-comp-chart-advanced-axis-format class="demo-section"></app-demo-comp-chart-advanced-axis-format>  <app-demo-comp-chart-advanced-dynamic class="demo-section"></app-demo-comp-chart-advanced-dynamic>  <app-demo-comp-chart-advanced-theme class="demo-section"></app-demo-comp-chart-advanced-theme></div>'));
 defineComponent('app-comp-chart-advanced', {
   props: {},
   setup(ctx) {
@@ -4839,7 +4839,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-8vdjhw]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Specialized Types</h1> <p class="pdx-txt-body pdx-ink-muted">Gauge, radar, candlestick, heatmap, funnel, sparkline.</p>  <app-demo-comp-chart-specialized-gauge class="demo-section"></app-demo-comp-chart-specialized-gauge>  <app-demo-comp-chart-specialized-radar class="demo-section"></app-demo-comp-chart-specialized-radar>  <app-demo-comp-chart-specialized-candlestick class="demo-section"></app-demo-comp-chart-specialized-candlestick>  <app-demo-comp-chart-specialized-heatmap class="demo-section"></app-demo-comp-chart-specialized-heatmap>  <app-demo-comp-chart-specialized-funnel class="demo-section"></app-demo-comp-chart-specialized-funnel>  <app-demo-comp-chart-specialized-sparkline class="demo-section"></app-demo-comp-chart-specialized-sparkline></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Specialized Types</h1> <p class="pdx-txt-body pdx-ink-muted intro">Gauge, radar, candlestick, heatmap, funnel, sparkline.</p>  <app-demo-comp-chart-specialized-gauge class="demo-section"></app-demo-comp-chart-specialized-gauge>  <app-demo-comp-chart-specialized-radar class="demo-section"></app-demo-comp-chart-specialized-radar>  <app-demo-comp-chart-specialized-candlestick class="demo-section"></app-demo-comp-chart-specialized-candlestick>  <app-demo-comp-chart-specialized-heatmap class="demo-section"></app-demo-comp-chart-specialized-heatmap>  <app-demo-comp-chart-specialized-funnel class="demo-section"></app-demo-comp-chart-specialized-funnel>  <app-demo-comp-chart-specialized-sparkline class="demo-section"></app-demo-comp-chart-specialized-sparkline></div>'));
 defineComponent('app-comp-chart-specialized', {
   props: {},
   setup(ctx) {
@@ -7312,7 +7312,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-dhxec0]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .options-table { --opt-cols-4: 160px 90px 80px 1fr; }\\n  :scope .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n  :scope section:has(.opt-header span:first-child:last-child) .opt-header, :scope section:has(.opt-header span:first-child:last-child) .opt-row { grid-template-columns: 200px 1fr; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Rich Text Editor</h1> <p class="pdx-txt-body pdx-ink-muted">Zero-dependency rich text editor. Design-token native, IME first-class,\\n      Markdown shortcuts, 10-language syntax highlighting, CSS Grid tables.</p>  <app-demo-comp-rich-text-standard class="demo-section"></app-demo-comp-rich-text-standard>  <app-demo-comp-rich-text-bubble class="demo-section"></app-demo-comp-rich-text-bubble>  <app-demo-comp-rich-text-compact class="demo-section"></app-demo-comp-rich-text-compact>  <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>  <app-demo-comp-rich-text-features class="demo-section"></app-demo-comp-rich-text-features>  <section><h2 class="pdx-txt-heading">Keyboard Shortcuts</h2> <div class="options-table"><div class="opt-header"><span>Shortcut</span><span>Action</span></div> <div class="opt-row"><code>Ctrl+B</code><span>Bold</span></div> <div class="opt-row"><code>Ctrl+I</code><span>Italic</span></div> <div class="opt-row"><code>Ctrl+U</code><span>Underline</span></div> <div class="opt-row"><code>Ctrl+E</code><span>Code</span></div> <div class="opt-row"><code>Ctrl+K</code><span>Link</span></div> <div class="opt-row"><code>Ctrl+Shift+H</code><span>Highlight</span></div> <div class="opt-row"><code>Ctrl+Shift+X</code><span>Strikethrough</span></div> <div class="opt-row"><code>Ctrl+Alt+1-6</code><span>Heading 1-6</span></div> <div class="opt-row"><code>Ctrl+Shift+8</code><span>Bullet List</span></div> <div class="opt-row"><code>Ctrl+Shift+7</code><span>Ordered List</span></div> <div class="opt-row"><code>Ctrl+Shift+B</code><span>Blockquote</span></div> <div class="opt-row"><code>Ctrl+Z</code><span>Undo</span></div> <div class="opt-row"><code>Ctrl+Shift+Z</code><span>Redo</span></div> <div class="opt-row"><code>Ctrl+A</code><span>Select All</span></div> <div class="opt-row"><code>Tab</code><span>Indent list item</span></div> <div class="opt-row"><code>Shift+Tab</code><span>Outdent list item</span></div> <div class="opt-row"><code>Shift+Enter</code><span>Hard line break</span></div></div></section>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>object</span><span>null</span><span>Document content (JSON or string)</span></div> <div class="opt-row"><code>output</code><span>string</span><span>"json"</span><span>json, html, text</span></div> <div class="opt-row"><code>toolbar</code><span>string|bool</span><span>"standard"</span><span>Toolbar config DSL or preset name</span></div> <div class="opt-row"><code>toolbar-mode</code><span>string</span><span>"top"</span><span>top, bubble, none</span></div> <div class="opt-row"><code>preset</code><span>string</span><span>"starter"</span><span>starter, minimal, document</span></div> <div class="opt-row"><code>placeholder</code><span>string</span><span>""</span><span>Placeholder when empty</span></div> <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div> <div class="opt-row"><code>height</code><span>string</span><span>"auto"</span><span>Editor height (CSS value)</span></div> <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div> <div class="opt-row"><code>max-height</code><span>string</span><span>"none"</span><span>Maximum height (scrolls)</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>DataSource for auto-load/save</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span><span>Bubbles</span><span>When</span></div> <div class="opt-row"><code>value-change</code><span>{ value }</span><span>no</span><span>Its model: the content changed, per <code>output</code></span></div> <div class="opt-row"><code>pdx-focus / pdx-blur</code><span>—</span><span>no</span><span>The editing area received or lost focus</span></div> <div class="opt-row"><code>pdx-ready</code><span>{ editor }</span><span>no</span><span>The editor is built</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Selector</span><span>—</span><span>—</span><span>When</span></div> <div class="opt-row"><code>:state(readonly)</code><span></span><span></span><span><code>readonly</code> is set; the textbox is <code>aria-readonly</code></span></div> <div class="opt-row"><code>[data-part="toolbar"]</code><span></span><span></span><span>The formatting toolbar</span></div> <div class="opt-row"><code>[data-part="field"] / [data-part="input"]</code><span></span><span></span><span>The frame around the text, the editing area (<code>role="textbox"</code>)</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Rich Text Editor</h1> <p class="pdx-txt-body pdx-ink-muted intro">Zero-dependency rich text editor. Design-token native, IME first-class,\\n      Markdown shortcuts, 10-language syntax highlighting, CSS Grid tables.</p>  <app-demo-comp-rich-text-standard class="demo-section"></app-demo-comp-rich-text-standard>  <app-demo-comp-rich-text-bubble class="demo-section"></app-demo-comp-rich-text-bubble>  <app-demo-comp-rich-text-compact class="demo-section"></app-demo-comp-rich-text-compact>  <app-demo-comp-rich-text-code-tables class="demo-section"></app-demo-comp-rich-text-code-tables>  <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>  <app-demo-comp-rich-text-features class="demo-section"></app-demo-comp-rich-text-features>  <section><h2 class="pdx-txt-heading">Keyboard Shortcuts</h2> <div class="options-table"><div class="opt-header"><span>Shortcut</span><span>Action</span></div> <div class="opt-row"><code>Ctrl+B</code><span>Bold</span></div> <div class="opt-row"><code>Ctrl+I</code><span>Italic</span></div> <div class="opt-row"><code>Ctrl+U</code><span>Underline</span></div> <div class="opt-row"><code>Ctrl+E</code><span>Code</span></div> <div class="opt-row"><code>Ctrl+K</code><span>Link</span></div> <div class="opt-row"><code>Ctrl+Shift+H</code><span>Highlight</span></div> <div class="opt-row"><code>Ctrl+Shift+X</code><span>Strikethrough</span></div> <div class="opt-row"><code>Ctrl+Alt+1-6</code><span>Heading 1-6</span></div> <div class="opt-row"><code>Ctrl+Shift+8</code><span>Bullet List</span></div> <div class="opt-row"><code>Ctrl+Shift+7</code><span>Ordered List</span></div> <div class="opt-row"><code>Ctrl+Shift+B</code><span>Blockquote</span></div> <div class="opt-row"><code>Ctrl+Z</code><span>Undo</span></div> <div class="opt-row"><code>Ctrl+Shift+Z</code><span>Redo</span></div> <div class="opt-row"><code>Ctrl+A</code><span>Select All</span></div> <div class="opt-row"><code>Tab</code><span>Indent list item</span></div> <div class="opt-row"><code>Shift+Tab</code><span>Outdent list item</span></div> <div class="opt-row"><code>Shift+Enter</code><span>Hard line break</span></div></div></section>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>object</span><span>null</span><span>Document content (JSON or string)</span></div> <div class="opt-row"><code>output</code><span>string</span><span>"json"</span><span>json, html, text</span></div> <div class="opt-row"><code>toolbar</code><span>string|bool</span><span>"standard"</span><span>Toolbar config DSL or preset name</span></div> <div class="opt-row"><code>toolbar-mode</code><span>string</span><span>"top"</span><span>top, bubble, none</span></div> <div class="opt-row"><code>preset</code><span>string</span><span>"starter"</span><span>starter, minimal, document</span></div> <div class="opt-row"><code>placeholder</code><span>string</span><span>""</span><span>Placeholder when empty</span></div> <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div> <div class="opt-row"><code>height</code><span>string</span><span>"auto"</span><span>Editor height (CSS value)</span></div> <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div> <div class="opt-row"><code>max-height</code><span>string</span><span>"none"</span><span>Maximum height (scrolls)</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>DataSource for auto-load/save</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span><span>Bubbles</span><span>When</span></div> <div class="opt-row"><code>value-change</code><span>{ value }</span><span>no</span><span>Its model: the content changed, per <code>output</code></span></div> <div class="opt-row"><code>pdx-focus / pdx-blur</code><span>—</span><span>no</span><span>The editing area received or lost focus</span></div> <div class="opt-row"><code>pdx-ready</code><span>{ editor }</span><span>no</span><span>The editor is built</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Selector</span><span>—</span><span>—</span><span>When</span></div> <div class="opt-row"><code>:state(readonly)</code><span></span><span></span><span><code>readonly</code> is set; the textbox is <code>aria-readonly</code></span></div> <div class="opt-row"><code>[data-part="toolbar"]</code><span></span><span></span><span>The formatting toolbar</span></div> <div class="opt-row"><code>[data-part="field"] / [data-part="input"]</code><span></span><span></span><span>The frame around the text, the editing area (<code>role="textbox"</code>)</span></div></div></section></div>'));
 defineComponent('app-comp-rich-text', {
   props: {},
   setup(ctx) {
@@ -7345,7 +7345,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-q4ogu7]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .options-table { --opt-cols-4: 100px 80px 80px 1fr; }\\n  :scope .opt-header {\\n    font-weight: var(--pdx-weight-semibold);\\n    border-bottom: 2px solid var(--pdx-color-border);\\n    color: var(--pdx-color-muted);\\n    font-size: var(--pdx-text-xs);\\n    text-transform: uppercase;\\n  }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Row &amp; Col</h1> <p class="pdx-txt-body pdx-ink-muted">Responsive 12-column grid system as Web Components. Columns animate smoothly when <code>span</code> changes.\\n      Breakpoint props (<code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>) override span at viewport thresholds.</p>  <app-demo-comp-row-col-basic class="demo-section"></app-demo-comp-row-col-basic>  <app-demo-comp-row-col-animated class="demo-section"></app-demo-comp-row-col-animated>  <app-demo-comp-row-col-responsive class="demo-section"></app-demo-comp-row-col-responsive>  <app-demo-comp-row-col-offset class="demo-section"></app-demo-comp-row-col-offset>  <app-demo-comp-row-col-gutter class="demo-section"></app-demo-comp-row-col-gutter>  <app-demo-comp-row-col-alignment class="demo-section"></app-demo-comp-row-col-alignment>  <app-demo-comp-row-col-nested class="demo-section"></app-demo-comp-row-col-nested>  <app-demo-comp-row-col-dashboard class="demo-section"></app-demo-comp-row-col-dashboard>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <h3 class="pdx-txt-label" style="margin-bottom:var(--pdx-space-xs)">pdx-row</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>cols</code><span>number</span><span>12</span><span>Grid columns</span></div> <div class="opt-row"><code>gutter</code><span>string</span><span>"md"</span><span>Gap: 2xs|xs|sm|md|lg|xl|2xl or CSS</span></div> <div class="opt-row"><code>align</code><span>string</span><span>""</span><span>start|center|end|baseline|stretch</span></div> <div class="opt-row"><code>justify</code><span>string</span><span>""</span><span>start|center|end|between|around|evenly</span></div> <div class="opt-row"><code>wrap</code><span>boolean</span><span>true</span><span>Allow column wrapping</span></div></div> <h3 class="pdx-txt-label" style="margin-top:var(--pdx-space-lg);margin-bottom:var(--pdx-space-xs)">pdx-col</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>span</code><span>number</span><span>12</span><span>Columns to span (1-12)</span></div> <div class="opt-row"><code>sm</code><span>number</span><span>0</span><span>Span at &gt;= 640px</span></div> <div class="opt-row"><code>md</code><span>number</span><span>0</span><span>Span at &gt;= 768px</span></div> <div class="opt-row"><code>lg</code><span>number</span><span>0</span><span>Span at &gt;= 1024px</span></div> <div class="opt-row"><code>xl</code><span>number</span><span>0</span><span>Span at &gt;= 1280px</span></div> <div class="opt-row"><code>offset</code><span>number</span><span>0</span><span>Column offset (0-11)</span></div> <div class="opt-row"><code>order</code><span>number</span><span>0</span><span>CSS order override</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Row &amp; Col</h1> <p class="pdx-txt-body pdx-ink-muted intro">Responsive 12-column grid system as Web Components. Columns animate smoothly when <code>span</code> changes.\\n      Breakpoint props (<code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>) override span at viewport thresholds.</p>  <app-demo-comp-row-col-basic class="demo-section"></app-demo-comp-row-col-basic>  <app-demo-comp-row-col-animated class="demo-section"></app-demo-comp-row-col-animated>  <app-demo-comp-row-col-responsive class="demo-section"></app-demo-comp-row-col-responsive>  <app-demo-comp-row-col-offset class="demo-section"></app-demo-comp-row-col-offset>  <app-demo-comp-row-col-gutter class="demo-section"></app-demo-comp-row-col-gutter>  <app-demo-comp-row-col-alignment class="demo-section"></app-demo-comp-row-col-alignment>  <app-demo-comp-row-col-nested class="demo-section"></app-demo-comp-row-col-nested>  <app-demo-comp-row-col-dashboard class="demo-section"></app-demo-comp-row-col-dashboard>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <h3 class="pdx-txt-label" style="margin-bottom:var(--pdx-space-xs)">pdx-row</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>cols</code><span>number</span><span>12</span><span>Grid columns</span></div> <div class="opt-row"><code>gutter</code><span>string</span><span>"md"</span><span>Gap: 2xs|xs|sm|md|lg|xl|2xl or CSS</span></div> <div class="opt-row"><code>align</code><span>string</span><span>""</span><span>start|center|end|baseline|stretch</span></div> <div class="opt-row"><code>justify</code><span>string</span><span>""</span><span>start|center|end|between|around|evenly</span></div> <div class="opt-row"><code>wrap</code><span>boolean</span><span>true</span><span>Allow column wrapping</span></div></div> <h3 class="pdx-txt-label" style="margin-top:var(--pdx-space-lg);margin-bottom:var(--pdx-space-xs)">pdx-col</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>span</code><span>number</span><span>12</span><span>Columns to span (1-12)</span></div> <div class="opt-row"><code>sm</code><span>number</span><span>0</span><span>Span at &gt;= 640px</span></div> <div class="opt-row"><code>md</code><span>number</span><span>0</span><span>Span at &gt;= 768px</span></div> <div class="opt-row"><code>lg</code><span>number</span><span>0</span><span>Span at &gt;= 1024px</span></div> <div class="opt-row"><code>xl</code><span>number</span><span>0</span><span>Span at &gt;= 1280px</span></div> <div class="opt-row"><code>offset</code><span>number</span><span>0</span><span>Column offset (0-11)</span></div> <div class="opt-row"><code>order</code><span>number</span><span>0</span><span>CSS order override</span></div></div></section></div>'));
 defineComponent('app-comp-row-col', {
   props: {},
   setup(ctx) {
@@ -15493,7 +15493,7 @@ import { data } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-t2qvvq]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); overflow: hidden; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Dialog Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>Edit</strong> to open a form dialog auto-generated from editable columns.\\n      Full form validation, Save/Cancel buttons.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="dialog" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n// Dialog auto-generates a form from editable columns\\n// using the same bridge as pdx-form-template</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Dialog Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click the pencil, <strong>Edit</strong>, to open a form dialog auto-generated from editable columns.\\n      Full form validation, Save/Cancel buttons.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="dialog" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n// Dialog auto-generates a form from editable columns\\n// using the same bridge as pdx-form-template</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-editing-dialog-edit', {
   props: {},
@@ -15538,7 +15538,7 @@ import { data } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-ingqry]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); overflow: hidden; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Row Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>Edit</strong> in the command column. The entire row becomes editable\\n      with Save/Cancel buttons. Validation runs on Save.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="row" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'role\\', header: \\'Role\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', editable: true },\\n  { field: \\'_actions\\', header: \\'\\', width: 140, command: true },\\n];</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Row Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click the pencil, <strong>Edit</strong>, in the command column. The entire row becomes editable\\n      with Save/Cancel buttons. Validation runs on Save.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="row" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'role\\', header: \\'Role\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', editable: true },\\n  { field: \\'_actions\\', header: \\'\\', width: 140, command: true },\\n];</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-editing-row-edit', {
   props: {},
@@ -19931,7 +19931,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-filte
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, createDataSource, defineComponent, staticBlock, staticMarkup, toColumnDefs } from '@pdxui/core';
+import { bindComponentProp, bindTwoWay, createDataSource, defineComponent, signal, staticBlock, staticMarkup, toColumnDefs } from '@pdxui/core';
 import { categories, products } from './state.pdx';
 
 {
@@ -19940,11 +19940,12 @@ import { categories, products } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-panycj]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>+ Add Filter</strong>, pick a field, set operator and value. Active filters appear as chips.</p> <div class="demo-container"><pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\',\\n    options: [{ label: \\'Electronics\\', value: \\'Electronics\\' }, ...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\', currency: \\'EUR\\' },\\n  { field: \\'stock\\', label: \\'Stock\\', type: \\'number\\' },\\n];\\n\\n&lt;pdx-filter-builder :fields="fields" :source="ds"&gt;\\n&lt;/pdx-filter-builder&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;return [n2,n3];};
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Each active filter is a chip; it starts with two, Electronics under €200. <code>logic</code> joins them: all\\n      of them (AND) or any (OR). Click a chip to edit it, <strong>+ Add Filter</strong> to add one.</p> <div class="demo-container"><pdx-segmented label="Join the filters" size="sm"></pdx-segmented> <pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\',\\n    options: [{ label: \\'Electronics\\', value: \\'Electronics\\' }, ...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\', currency: \\'EUR\\' },\\n  { field: \\'stock\\', label: \\'Stock\\', type: \\'number\\' },\\n];\\n\\nconst initial = [\\n  { field: \\'category\\', operator: \\'eq\\', value: \\'Electronics\\' },\\n  { field: \\'price\\', operator: \\'lt\\', value: 200 },\\n];\\nlet logic = $signal(\\'and\\');\\n\\n&lt;pdx-segmented ::value="logic" :options="[{ value: \\'and\\', label: \\'Match all\\' }, { value: \\'or\\', label: \\'Match any\\' }]"&gt;\\n&lt;/pdx-segmented&gt;\\n&lt;pdx-filter-builder :fields="fields" :source="ds" :value="initial" ::logic="logic"&gt;\\n&lt;/pdx-filter-builder&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.nextSibling.nextSibling;return [n2,n3,n4];};
 defineComponent('app-demo-comp-filter-builder-basic', {
   props: {},
   setup(ctx) {
+    const __logic = signal('and', { name: 'demo-comp-filter-builder-basic:logic' });
 const fields                    = [
       { field: 'name', label: 'Name', type: 'text' },
       { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
@@ -19956,16 +19957,30 @@ const fields                    = [
     const columns = toColumnDefs(fields);
     
     const ds = createDataSource({ data: products, pageSize: 10 });
+    
+    
+    // Two filters to start with, so the chips and their join are on the page before a click.
+    const initial = [
+      { field: 'category', operator: 'eq', value: 'Electronics' },
+      { field: 'price', operator: 'lt', value: 200 },
+    ];
+    
+    
+    const joins = [{ value: 'and', label: 'Match all' }, { value: 'or', label: 'Match any' }];
     ctx.el.setAttribute('data-pdx-panycj', '');
-    return { fields, columns, ds };
+    return { fields, columns, ds, initial, logic: __logic, joins };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
-    const [__el5,__el6]=__walk0(__frag);
-    bindComponentProp(__el5, "fields", ()=>ctx.fields);
-    bindComponentProp(__el5, "source", ()=>ctx.ds);
-    bindComponentProp(__el6, "source", ()=>ctx.ds);
-    bindComponentProp(__el6, "columns", ()=>ctx.columns);
+    const [__el6,__el7,__el8]=__walk0(__frag);
+    bindTwoWay(__el6, 'value', ctx.logic);
+    bindComponentProp(__el6, "options", ()=>ctx.joins);
+    bindComponentProp(__el7, "fields", ()=>ctx.fields);
+    bindComponentProp(__el7, "source", ()=>ctx.ds);
+    bindComponentProp(__el7, "value", ()=>ctx.initial);
+    bindTwoWay(__el7, 'logic', ctx.logic);
+    bindComponentProp(__el8, "source", ()=>ctx.ds);
+    bindComponentProp(__el8, "columns", ()=>ctx.columns);
     return __frag;
   })(),
 });
@@ -28479,27 +28494,108 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-rich-
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+import { assignBoundProperty, bindComponentProp, bindRef, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-lj23sj");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-lj23sj"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-lj23sj]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
+  __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-lj23sj]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); display: flex; flex-direction: column; align-items: flex-start; gap: var(--pdx-space-sm); }\\n  :scope .demo-area pdx-rich-text { align-self: stretch; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Bubble Toolbar</h2> <p class="pdx-txt-small pdx-ink-muted">Select text to see the floating toolbar. Ideal for distraction-free writing.</p> <div class="demo-area"><pdx-rich-text placeholder="Select text to format..." min-height="200px"></pdx-rich-text></div></section>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-bubble-toolbar">Bubble Toolbar</h2> <p class="pdx-txt-small pdx-ink-muted">No fixed toolbar: select text and a floating one appears above it. Select a word in the paragraph, or let the\\n      button select <em>first draft</em> for you.</p> <div class="demo-area"><pdx-button size="sm" variant="outline">Select "first draft"</pdx-button> <pdx-rich-text aria-label="Bubble toolbar demo" min-height="160px"></pdx-rich-text></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-rich-text toolbar-mode="bubble" :toolbar="false" :value="doc"&gt;&lt;/pdx-rich-text&gt;</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;return [n2,n3];};
 defineComponent('app-demo-comp-rich-text-bubble', {
   props: {},
   setup(ctx) {
+    const __editor = signal(null, { name: 'demo-comp-rich-text-bubble:editor' });
+const doc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [
+          { type: 'text', text: 'Write the first draft without stopping, then come back and make the words that matter stand out.' },
+        ]},
+      ],
+    };
+    
+    
+    /** Select "first draft" in the text, as a reader would with the mouse: the bubble follows the selection. */
+    function selectDraft() {
+      const area = __editor()?.querySelector('[role="textbox"]');
+      if (!area) return;
+      const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const at = node.textContent.indexOf('first draft');
+        if (at < 0) continue;
+        area.focus();
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + 'first draft'.length);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return;
+      }
+    }
     ctx.el.setAttribute('data-pdx-lj23sj', '');
+    return { editor: __editor, doc, selectDraft };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el5,__el6]=__walk0(__frag);
+    __el5.addEventListener('click', eventHandler(ctx.selectDraft, ctx.el, 'click'));
+    bindRef(__el6,ctx.editor);
+    { assignBoundProperty(__el6, "toolbarMode", 'bubble'); }
+    { assignBoundProperty(__el6, "toolbar", false); }
+    bindComponentProp(__el6, "value", ()=>ctx.doc);
+    return __frag;
+  })(),
+});
+"
+`;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-rich-text/demo-comp-rich-text-code-tables.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-cn35yo");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-cn35yo"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-cn35yo]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-code-and-tables">Code and tables</h2> <p class="pdx-txt-small pdx-ink-muted">A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML,\\n      CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.</p> <div class="demo-area"><pdx-rich-text aria-label="Code and tables" min-height="auto"></pdx-rich-text></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>{ type: \\'codeBlock\\', attrs: { language: \\'ts\\' }, content: [{ type: \\'text\\', text: \\'…\\' }] }\\n{ type: \\'table\\', content: [\\n  { type: \\'tableRow\\', content: [{ type: \\'tableCell\\', attrs: { header: true }, content: [paragraph] }, …] },\\n  …\\n] }</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
+defineComponent('app-demo-comp-rich-text-code-tables', {
+  props: {},
+  setup(ctx) {
+const para = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+    
+    const cell = (text, header = false) => ({ type: 'tableCell', attrs: { header }, content: [para(text)] });
+    
+    const row = (cells, header = false) => ({ type: 'tableRow', content: cells.map((c) => cell(c, header)) });
+    
+    
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text:
+          "export function total(lines: { qty: number; price: number }[]): number {\\n  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);\\n}" }] },
+        { type: 'table', content: [
+          row(['Plan', 'Seats', 'Price'], true),
+          row(['Starter', '5', '€ 9']),
+          row(['Team', '25', '€ 39']),
+        ]},
+      ],
+    };
+    ctx.el.setAttribute('data-pdx-cn35yo', '');
+    return { para, cell, row, doc };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
     const [__el4]=__walk0(__frag);
-    { assignBoundProperty(__el4, "toolbarMode", 'bubble'); }
-    { assignBoundProperty(__el4, "toolbar", false); }
+    bindComponentProp(__el4, "value", ()=>ctx.doc);
     return __frag;
   })(),
 });
@@ -28545,10 +28641,10 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 {
   let __pdx_style = document.getElementById("pdx-s-kg0toi");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-kg0toi"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-kg0toi]) to ([data-pdx-root] \\u003E *) {:scope .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }\\n  :scope .feature-card { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); display: flex; flex-direction: column; gap: var(--pdx-space-2xs); }\\n\\n  \\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-kg0toi]) to ([data-pdx-root] \\u003E *) {:scope .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }\\n  :scope .feature-card {\\n    padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md);\\n    background: var(--pdx-color-surface); display: flex; flex-direction: column; gap: var(--pdx-space-2xs);\\n    color: inherit; text-decoration: none;\\n  }\\n  :scope .feature-card:hover { border-color: var(--pdx-color-border-strong); }\\n  :scope .feature-card:focus-visible { outline: none; box-shadow: var(--pdx-focus-ring); }\\n\\n  \\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Features</h2> <div class="feature-grid"><div class="feature-card"><strong>Markdown Shortcuts</strong> <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, \`, &gt;, -, 1.</span></div> <div class="feature-card"><strong>10 Languages</strong> <span class="pdx-txt-small pdx-ink-muted">JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL</span></div> <div class="feature-card"><strong>IME First-Class</strong> <span class="pdx-txt-small pdx-ink-muted">CJK input, Android GBoard, Korean Hangul</span></div> <div class="feature-card"><strong>Paste Sanitizer</strong> <span class="pdx-txt-small pdx-ink-muted">Word, Google Docs, web content — cleaned on paste</span></div> <div class="feature-card"><strong>CSS Grid Tables</strong> <span class="pdx-txt-small pdx-ink-muted">Resize columns, merge cells, no &lt;table&gt; quirks</span></div> <div class="feature-card"><strong>Design Tokens</strong> <span class="pdx-txt-small pdx-ink-muted">Auto dark mode, theme-aware, zero config</span></div> <div class="feature-card"><strong>3 Output Formats</strong> <span class="pdx-txt-small pdx-ink-muted">JSON, HTML, Markdown — serialize anything</span></div> <div class="feature-card"><strong>Agent API</strong> <span class="pdx-txt-small pdx-ink-muted">Programmatic manipulation, ghost text, streaming</span></div></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Features</h2> <p class="pdx-txt-small pdx-ink-muted">Each one is shown above: follow the card to its section.</p> <div class="feature-grid"><a class="feature-card" href="#rt-standard-editor"><strong>Markdown Shortcuts</strong> <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, \`, &gt;, -, 1.</span></a> <a class="feature-card" href="#rt-bubble-toolbar"><strong>Bubble Toolbar</strong> <span class="pdx-txt-small pdx-ink-muted">Formatting that follows the selection</span></a> <a class="feature-card" href="#rt-code-and-tables"><strong>10 Languages</strong> <span class="pdx-txt-small pdx-ink-muted">JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL</span></a> <a class="feature-card" href="#rt-code-and-tables"><strong>CSS Grid Tables</strong> <span class="pdx-txt-small pdx-ink-muted">Any block in a cell, no &lt;table&gt; quirks</span></a> <a class="feature-card" href="#rt-read-only"><strong>Read Only</strong> <span class="pdx-txt-small pdx-ink-muted">The same document, rendered without editing</span></a></div></section>'));
 defineComponent('app-demo-comp-rich-text-features', {
   props: {},
   setup(ctx) {
@@ -28575,7 +28671,7 @@ import { assignBoundProperty, bindComponentProp, defineComponent, staticBlock, s
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-71x0mq]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Read Only</h2> <p class="pdx-txt-small pdx-ink-muted">Content renderer — same styling, no editing.</p> <div class="demo-area"><pdx-rich-text min-height="auto"></pdx-rich-text></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-read-only">Read Only</h2> <p class="pdx-txt-small pdx-ink-muted">Content renderer — same styling, no editing.</p> <div class="demo-area"><pdx-rich-text min-height="auto"></pdx-rich-text></div></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-rich-text-read-only', {
   props: {},
@@ -28622,7 +28718,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-rich-
 "// 0 warning(s)
 
 ============================================================
-import { defineComponent, eventHandler, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindComponentProp, defineComponent, eventHandler, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-1qes72");
@@ -28630,20 +28726,41 @@ import { defineComponent, eventHandler, staticBlock, staticMarkup } from '@pdxui
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-1qes72]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Standard Editor</h2> <p class="pdx-txt-small pdx-ink-muted">Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts:\\n      <code>#</code> for headings, <code>**bold**</code>, <code>*italic*</code>,\\n      <code>\`code\`</code>, <code>-</code> for lists.</p> <div class="demo-area"><pdx-rich-text toolbar="full" placeholder="Start writing..." min-height="300px"></pdx-rich-text></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-standard-editor">Standard Editor</h2> <p class="pdx-txt-small pdx-ink-muted">Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts:\\n      <code>#</code> for headings, <code>**bold**</code>, <code>*italic*</code>,\\n      <code>\`code\`</code>, <code>-</code> for lists.</p> <div class="demo-area"><pdx-rich-text toolbar="full" placeholder="Start writing..." min-height="300px" aria-label="Release notes"></pdx-rich-text></div></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-rich-text-standard', {
   props: {},
   setup(ctx) {
-function onDocChange(e) {
+// A short document to start from, so the toolbar has something to act on.
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Release notes' }] },
+        { type: 'paragraph', content: [
+          { type: 'text', text: 'This release makes the editor ' },
+          { type: 'text', text: 'faster', marks: [{ type: 'bold' }] },
+          { type: 'text', text: ' on long documents and adds ' },
+          { type: 'text', text: 'task lists', marks: [{ type: 'italic' }] },
+          { type: 'text', text: '.' },
+        ]},
+        { type: 'bulletList', content: [
+          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste from Word keeps headings and lists' }] }] },
+          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Links open in a new tab with Ctrl+click' }] }] },
+        ]},
+      ],
+    };
+    
+    
+    function onDocChange(e) {
       // the content in e.detail.value; the word count is e.currentTarget.getWordCount()
     }
     ctx.el.setAttribute('data-pdx-1qes72', '');
-    return { onDocChange };
+    return { doc, onDocChange };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
     const [__el9]=__walk0(__frag);
+    bindComponentProp(__el9, "value", ()=>ctx.doc);
     __el9.addEventListener('value-change', eventHandler(ctx.onDocChange, ctx.el, 'value-change'));
     return __frag;
   })(),
@@ -31686,10 +31803,17 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-stati
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">With Icons</h2> <p class="pdx-txt-small pdx-ink-muted">Icons provide visual context for each metric.</p> <div class="demo-row"><pdx-statistic icon="users" title="Total Users" value="15,420" trend="up" trend-value="+5.3%"></pdx-statistic> <pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$" value="67.50"></pdx-statistic> <pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891" trend="down" trend-value="-1.8%"></pdx-statistic></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-statistic icon="users" title="Total Users" value="15,420"\\n  trend="up" trend-value="+5.3%"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$"\\n  value="67.50"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891"\\n  trend="down" trend-value="-1.8%"&gt;&lt;/pdx-statistic&gt;</code></pre></details></section>'));
+{
+  let __pdx_style = document.getElementById("pdx-s-y1rarb");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-y1rarb"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-y1rarb]) to ([data-pdx-root] \\u003E *) {:scope .demo-row.top { align-items: flex-start; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">With Icons</h2> <p class="pdx-txt-small pdx-ink-muted">Icons provide visual context for each metric.</p> <div class="demo-row top"><pdx-statistic icon="users" title="Total Users" value="15,420" trend="up" trend-value="+5.3%"></pdx-statistic> <pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$" value="67.50"></pdx-statistic> <pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891" trend="down" trend-value="-1.8%"></pdx-statistic></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-statistic icon="users" title="Total Users" value="15,420"\\n  trend="up" trend-value="+5.3%"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$"\\n  value="67.50"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891"\\n  trend="down" trend-value="-1.8%"&gt;&lt;/pdx-statistic&gt;</code></pre></details></section>'));
 defineComponent('app-demo-comp-statistic-icons', {
   props: {},
   setup(ctx) {
+    ctx.el.setAttribute('data-pdx-y1rarb', '');
 
   },
   render: (ctx) => (() => {
@@ -31758,7 +31882,7 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 {
   let __pdx_style = document.getElementById("pdx-s-2u65dr");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-2u65dr"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n@scope ([data-pdx-2u65dr]) to ([data-pdx-root] \\u003E *) {:scope .demo-row-align {\\n  align-items: flex-end;\\n}\\n:scope .size-card {\\n  display: flex;\\n  flex-direction: column;\\n  gap: var(--pdx-space-xs);\\n}\\n}";
+  __pdx_style.textContent = "\\n\\n@scope ([data-pdx-2u65dr]) to ([data-pdx-root] \\u003E *) {:scope .demo-row-align {\\n  align-items: flex-start;\\n}\\n:scope .size-card {\\n  display: flex;\\n  flex-direction: column;\\n  gap: var(--pdx-space-xs);\\n}\\n}";
 }
 
 const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Sizes</h2> <p class="pdx-txt-small pdx-ink-muted">Three size variants: sm, md (default), lg.</p> <div class="demo-row demo-row-align"><div class="size-card"><span class="pdx-txt-small pdx-ink-muted">sm</span> <pdx-statistic title="Views" value="1,024" size="sm"></pdx-statistic></div> <div class="size-card"><span class="pdx-txt-small pdx-ink-muted">md</span> <pdx-statistic title="Views" value="1,024" size="md"></pdx-statistic></div> <div class="size-card"><span class="pdx-txt-small pdx-ink-muted">lg</span> <pdx-statistic title="Views" value="1,024" size="lg"></pdx-statistic></div></div></section>'));

@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading">Standard Editor</h2>
+    <h2 class="pdx-txt-heading" id="rt-standard-editor">Standard Editor</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts:
       <code># </code> for headings, <code>**bold**</code>, <code>*italic*</code>,
@@ -12,6 +12,8 @@
         toolbar="full"
         placeholder="Start writing..."
         min-height="300px"
+        :value="doc"
+        aria-label="Release notes"
         @value-change="onDocChange"
       ></pdx-rich-text>
     </div>
@@ -19,6 +21,25 @@
 </template>
 
 <script>
+// A short document to start from, so the toolbar has something to act on.
+const doc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Release notes' }] },
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'This release makes the editor ' },
+      { type: 'text', text: 'faster', marks: [{ type: 'bold' }] },
+      { type: 'text', text: ' on long documents and adds ' },
+      { type: 'text', text: 'task lists', marks: [{ type: 'italic' }] },
+      { type: 'text', text: '.' },
+    ]},
+    { type: 'bulletList', content: [
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste from Word keeps headings and lists' }] }] },
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Links open in a new tab with Ctrl+click' }] }] },
+    ]},
+  ],
+};
+
 function onDocChange(e) {
   // the content in e.detail.value; the word count is e.currentTarget.getWordCount()
 }

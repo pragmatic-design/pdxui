@@ -97,6 +97,21 @@ test.describe('pdx-entity-grid', () => {
         await expect(header).toHaveCount(1);
         await expect(header).toHaveAttribute('aria-sort', 'none');
     });
+
+    // #1527: the drawer that edits a row names it, "Edit Northwind", where it said only "Edit".
+    test('editing a row opens the drawer titled after the row; New after it is titled New', async ({ page }) => {
+        await mount(page, '<pdx-entity-grid id="eg" title="Customers"></pdx-entity-grid>');
+        await page.locator('#eg').evaluate((h, a) => {
+            Object.assign(h, { schema: a.schema, columns: [{ field: 'name', header: 'Name' }], data: a.rows });
+        }, { schema: SCHEMA, rows: SIX });
+        await frames(page);
+        await page.getByRole('button', { name: 'Edit Contoso' }).click();
+        const title = page.locator('.pdx-drawer-header [data-part="header"]');
+        await expect(title).toHaveText('Edit Contoso');
+        await page.keyboard.press('Escape');
+        await page.locator('#eg [data-part="add"]').click();
+        await expect(title).toHaveText('New');
+    });
 });
 
 test.describe('pdx-edit-drawer', () => {
@@ -108,14 +123,31 @@ test.describe('pdx-edit-drawer', () => {
         await frames(page);
         expect(await page.locator('#ed').evaluate((h) => h.matches(':state(busy)'))).toBe(true);
         // The drawer may move its panel to <body>: the parts are looked for in the document, by where
-        // they sit in the edit drawer's own markup.
-        await expect(page.locator('.pdx-edit-drawer > [data-part="header"]')).toHaveCount(1);
+        // they sit. The title is in the drawer's own header, beside its close button (#1527).
+        await expect(page.locator('.pdx-drawer-header > [data-part="header"]')).toHaveCount(1);
         await expect(page.locator('.pdx-edit-drawer > [data-part="body"]')).toHaveCount(1);
         const actions = page.locator('[data-part="actions"]:has(> [data-part="cancel"]):has(> [data-part="save"])');
         await expect(actions).toHaveCount(1);
         await expect(actions.locator('[data-part="save"]')).toBeDisabled();
         await page.locator('#ed').evaluate((h) => { (h as unknown as { busy: boolean }).busy = false; });
         await expect.poll(() => page.locator('#ed').evaluate((h) => h.matches(':state(busy)'))).toBe(false);
+    });
+
+    // #1527: the title was a heading in the drawer's body, and the drawer's header held only its ✕.
+    test('its title is in the drawer header, on the close button\'s line, and not in the body', async ({ page }) => {
+        await mount(page, '<pdx-edit-drawer id="ed" title="Edit Contoso"></pdx-edit-drawer>');
+        await page.locator('#ed').evaluate((h) => {
+            Object.assign(h, { schema: { fields: [{ name: 'name', label: 'Name', type: 'text' }] }, open: true });
+        });
+        await frames(page);
+        const title = page.locator('.pdx-drawer-header [data-part="header"]');
+        await expect(title).toHaveText('Edit Contoso');
+        const t = (await title.boundingBox())!;
+        // The ✕ of this drawer: the page holds other drawers.
+        const x = (await title.locator('xpath=ancestor::*[contains(@class, "pdx-drawer-header")][1]').locator('[data-part="close"]').boundingBox())!;
+        // On one line: their boxes overlap vertically.
+        expect(t.y < x.y + x.height && x.y < t.y + t.height, `title ${t.y}-${t.y + t.height}, close ${x.y}-${x.y + x.height}`).toBe(true);
+        await expect(page.locator('.pdx-drawer-body').getByText('Edit Contoso')).toHaveCount(0);
     });
 });
 

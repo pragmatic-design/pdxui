@@ -185,7 +185,7 @@ const columns = [
 ];
 ```
 
-**Row Edit** — Click Edit in the command column. The entire row becomes editable with Save/Cancel buttons. Validation runs on Save.
+**Row Edit** — Click the pencil, Edit, in the command column. The entire row becomes editable with Save/Cancel buttons. Validation runs on Save.
 
 ```html
 <pdx-data-grid :source="ds" :columns="columns"
@@ -203,7 +203,7 @@ const columns = [
 ];
 ```
 
-**Dialog Edit** — Click Edit to open a form dialog auto-generated from editable columns. Full form validation, Save/Cancel buttons.
+**Dialog Edit** — Click the pencil, Edit, to open a form dialog auto-generated from editable columns. Full form validation, Save/Cancel buttons.
 
 ```html
 <pdx-data-grid :source="ds" :columns="columns"

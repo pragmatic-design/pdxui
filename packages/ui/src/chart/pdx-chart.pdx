@@ -1,6 +1,11 @@
 <template>
-  <div class="pdx-chart-legend" data-part="legend" role="group" :aria-label="uiString('chart', 'legend')" hidden></div>
-  <div class="pdx-chart-canvas" data-part="canvas" aria-hidden="true" style="position:relative;flex:1 1 auto;width:100%;min-height:200px"></div>
+  <!-- The title above the legend and the plot (#1527): drawn on the canvas, it sat under a legend at
+       the top. aria-hidden: the figure is already named by it. A gauge's title is its label, drawn in it. -->
+  <div class="pdx-chart-title" data-part="title" aria-hidden="true" :hidden="!title || type === 'gauge'">{{ title }}</div>
+  <div class="pdx-chart-body" data-part="body" style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0">
+    <div class="pdx-chart-legend" data-part="legend" role="group" :aria-label="uiString('chart', 'legend')" hidden></div>
+    <div class="pdx-chart-canvas" data-part="canvas" aria-hidden="true" style="position:relative;flex:1 1 auto;width:100%;min-height:200px"></div>
+  </div>
   <div class="pdx-sr-only pdx-chart-data" :id="dataId"></div>
   <div class="pdx-sr-only pdx-chart-live" aria-live="polite"></div>
 </template>
@@ -9,6 +14,8 @@
 /**
  * A zero-dependency chart drawn on a canvas, styled by the design tokens, that resizes itself.
  *
+ * @csspart title - The title, above the legend and the plot, from `title` (a gauge's is drawn in it).
+ * @csspart body - The legend and the plot, in a row or a column by `legend-position`.
  * @csspart legend - The legend, a group of buttons, while there is more than one series or slice.
  * @csspart legend-item - A legend button: pressed while its series is shown.
  * @csspart swatch - A legend button's colour.
@@ -90,7 +97,7 @@ type RowSource = {
 @prop format: string = '';
 /** DataSource binding (duck-typed) */
 @prop source: Record<string, unknown> | null = null;
-@part legend, canvas;
+@part title, body, legend, canvas;
 // The legend's buttons are built by the script.
 @part(external) legend-item, swatch;
 // A figure, named; not role="img", whose children are presentational. Focusable unless it is a
@@ -130,7 +137,8 @@ function renderTable(config: ChartConfig): void {
   holder.replaceChildren();
   if (!table) { host.removeAttribute('aria-describedby'); return; }
   const t = document.createElement('table');
-  if (config.title) t.createCaption().textContent = config.title;
+  // The prop, not config.title: the canvas no longer draws the title of a chart that is not a gauge.
+  if (title) t.createCaption().textContent = title as string;
   const head = t.createTHead().insertRow();
   for (const c of table.columns) {
     const th = document.createElement('th');
@@ -246,7 +254,8 @@ function buildConfig(): ChartConfig {
     yField: yFields ? yFields.split(',').map(s => s.trim()) : undefined,
     series: seriesConfigParsed,
     seriesNames: names ? names.split(',').map(s => s.trim()) : undefined,
-    title: (title as string) || undefined,
+    // The title is the DOM one above the legend (#1527); the canvas draws it only for a gauge, as its label.
+    title: chartType === 'gauge' ? (title as string) || undefined : undefined,
     smooth: smooth as boolean,
     stacked: stacked as boolean,
     tooltip: tooltip as boolean,
@@ -351,10 +360,12 @@ $effect(() => {
       if (!canvasHost) return;
     }
 
-    // The legend is a DOM row beside the canvas: a flex host, the legend before or after
-    // it by position. Inline, like the height below, so it holds without the design CSS.
+    // A column: the title, then the body that holds the legend and the plot. The legend is a DOM row
+    // beside the canvas, before or after it by position, in the body. Inline, like the height below,
+    // so it holds without the design CSS.
     legendPos = (legendPosition as string) || 'top';
     host.style.display = 'flex';
+    host.style.flexDirection = 'column';
     placeLegend();
 
     // The height is the canvas box's basis: it holds in a flex host, may shrink in a constrained one,
@@ -400,8 +411,10 @@ let hostResize: ResizeObserver | null = null;
  */
 function placeLegend(): void {
   const legendEl = q('.pdx-chart-legend');
+  const body = q('.pdx-chart-body');
+  if (!body) return;
   const apply = (beside: boolean) => {
-    host.style.flexDirection = beside ? 'row' : 'column';
+    body.style.flexDirection = beside ? 'row' : 'column';
     if (legendEl) {
       legendEl.style.order = legendPos === 'bottom' || legendPos === 'right' ? '2' : '';
       legendEl.style.flexDirection = beside ? 'column' : '';
@@ -409,8 +422,8 @@ function placeLegend(): void {
   };
   const side = legendPos === 'left' || legendPos === 'right';
   apply(side);
-  if (side && canvasHost && host.clientWidth > 0
-      && canvasHost.getBoundingClientRect().width < host.clientWidth * 0.5) {
+  if (side && canvasHost && body.clientWidth > 0
+      && canvasHost.getBoundingClientRect().width < body.clientWidth * 0.5) {
     apply(false);
   }
 }

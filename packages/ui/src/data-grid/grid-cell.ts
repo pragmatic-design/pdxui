@@ -3,7 +3,7 @@
 
 import type { AnyColumn } from './grid-context';
 import { sanitizeUrl, DEV } from '@pdxui/core';
-import type { ColumnDef } from '@pdxui/core';
+import type { ColumnDef, CellAction } from '@pdxui/core';
 import { openGridMenu } from './grid-menu';
 import { t } from './grid-i18n';
 import { onActivate } from './grid-delegate';
@@ -121,6 +121,35 @@ function textCell(node: Text): HTMLElement {
     span.className = 'pdx-dg-td-text';
     span.appendChild(node);
     return span;
+}
+
+/**
+ * A row's action buttons, as an `actions()` cell draws them: quiet icons, a `danger` tone that shows on
+ * hover. The editable grid's own Edit and Delete are drawn by it too (#1527), so the two look the same.
+ */
+export function renderActions(list: readonly CellAction[], row: Record<string, unknown>): HTMLElement {
+    const wrap = document.createElement('div');
+    wrap.className = 'pdx-dg-actions';
+    for (const act of list) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pdx-dg-action' + (act.tone ? ' pdx-dg-action-' + act.tone : '');
+        // Always give the button an accessible name; icon-only buttons fall back to the icon.
+        const label = typeof act.label === 'function' ? act.label(row) : act.label;
+        const accName = label || act.icon;
+        if (accName) btn.setAttribute('aria-label', accName);
+        if (act.icon) {
+            loadIcon();
+            const ic = document.createElement('pdx-icon');
+            ic.setAttribute('name', act.icon);
+            btn.appendChild(ic);
+        } else if (label) {
+            btn.textContent = label;
+        }
+        onActivate(btn, () => act.onClick(row));
+        wrap.appendChild(btn);
+    }
+    return wrap;
 }
 
 export function renderCellNode(value: unknown, col: AnyColumn, row: Record<string, unknown>): Node {
@@ -242,30 +271,8 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
                 wrap.appendChild(btn);
                 return wrap;
             }
-            case 'actions': {
-                const wrap = document.createElement('div');
-                wrap.className = 'pdx-dg-actions';
-                for (const act of cell.actions) {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'pdx-dg-action' + (act.tone ? ' pdx-dg-action-' + act.tone : '');
-                    // Always give the button an accessible name; icon-only buttons fall back to the icon.
-                    const label = typeof act.label === 'function' ? act.label(row) : act.label;
-                    const accName = label || act.icon;
-                    if (accName) btn.setAttribute('aria-label', accName);
-                    if (act.icon) {
-                        loadIcon();
-                        const ic = document.createElement('pdx-icon');
-                        ic.setAttribute('name', act.icon);
-                        btn.appendChild(ic);
-                    } else if (label) {
-                        btn.textContent = label;
-                    }
-                    onActivate(btn, () => act.onClick(row));
-                    wrap.appendChild(btn);
-                }
-                return wrap;
-            }
+            case 'actions':
+                return renderActions(cell.actions, row);
         }
         // Every known kind returned above: this is a cell the grid cannot render. Fall through, as
         // before — but say so.

@@ -20,8 +20,9 @@
 </template>
 
 <style scoped>
+/* Top-aligned, so the size names and the titles each share a line. */
 .demo-row-align {
-  align-items: flex-end;
+  align-items: flex-start;
 }
 .size-card {
   display: flex;

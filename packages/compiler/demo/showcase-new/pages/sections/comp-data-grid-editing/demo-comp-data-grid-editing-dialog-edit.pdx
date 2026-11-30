@@ -2,7 +2,7 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Dialog Edit</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Click <strong>Edit</strong> to open a form dialog auto-generated from editable columns.
+      Click the pencil, <strong>Edit</strong>, to open a form dialog auto-generated from editable columns.
       Full form validation, Save/Cancel buttons.
     </p>
     <div class="demo-container">
