@@ -1,12 +1,12 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Types</h2>
-    <p class="pdx-txt-small pdx-ink-muted">4 semantic types with auto-matched icons and colors.</p>
+    <p class="pdx-txt-small pdx-ink-muted">4 semantic types with auto-matched icons and colors. Each button wears its toast's colour.</p>
     <div class="btn-row">
-      <pdx-button variant="primary" size="sm" @click="showSuccess">Success</pdx-button>
+      <pdx-button variant="success" size="sm" @click="showSuccess">Success</pdx-button>
       <pdx-button variant="danger" size="sm" @click="showError">Error</pdx-button>
       <pdx-button variant="warning" size="sm" @click="showWarning">Warning</pdx-button>
-      <pdx-button variant="secondary" size="sm" @click="showInfo">Info</pdx-button>
+      <pdx-button variant="info" size="sm" @click="showInfo">Info</pdx-button>
     </div>
   </section>
 </template>
