@@ -96,3 +96,19 @@ test('pdx-select and pdx-check stay on the menubar', async ({ page }) => {
     const seen = await page.evaluate(() => (window as unknown as { __seen: unknown }).__seen);
     expect(seen).toEqual({ select: ['new'], check: ['wrap'], parent: 0 });
 });
+
+// #1534: the open menu lives at the end of <body>, so Tab from inside it found nothing after it and the
+// focus fell to <body>. Tab closes the menus and goes on from the menubar, as WAI-ARIA's menubar does.
+for (const [key, to] of [['Tab', '#after'], ['Shift+Tab', '#before']] as const) {
+    test(`${key} from an open menu closes it and moves the focus on from the menubar`, async ({ page }) => {
+        await mount(page, `<button id="before">Before</button>${BAR}<button id="after">After</button>`);
+        await expect(trigger(page, 'file')).toHaveAttribute('aria-expanded', 'false');
+        await trigger(page, 'file').focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('[data-part="panel"] [data-menu-key="new"]')).toBeFocused();
+        await page.keyboard.press(key);
+        await expect(page.locator(to)).toBeFocused();
+        expect(await isOpen(page)).toBe(false);
+        await expect(page.locator('[data-part="panel"]')).toHaveCount(0);
+    });
+}
