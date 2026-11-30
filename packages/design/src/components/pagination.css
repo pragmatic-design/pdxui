@@ -189,6 +189,9 @@ pdx-pagination { display: block; }
     gap: var(--pdx-space-sm);
     position: relative;
     padding-bottom: var(--pdx-space-md);
+    /* A step is a button, whose text is centred: each title was indented from its description by its
+       own amount (#1531). In a vertical list they share a left edge. */
+    text-align: start;
 }
 
 /* Vertical connector line — centered under the step number circle */

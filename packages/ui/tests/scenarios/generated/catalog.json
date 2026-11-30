@@ -2734,6 +2734,10 @@
       "page": "tier-3",
       "scenarios": [
         {
+          "id": "rich-text-highlight",
+          "title": "Rich text — a highlighted word"
+        },
+        {
           "id": "rich-text-basic",
           "title": "Rich text — toolbar (top) + contenteditable editor"
         },
@@ -2767,6 +2771,14 @@
       "status": "wip",
       "page": "tier-3c",
       "scenarios": [
+        {
+          "id": "scheduler-allday-one",
+          "title": "Scheduler — one all-day event"
+        },
+        {
+          "id": "scheduler-allday-two",
+          "title": "Scheduler — two overlapping all-day events, two lanes"
+        },
         {
           "id": "scheduler-week",
           "title": "Scheduler — A week"
@@ -2908,6 +2920,10 @@
           "title": "Segmented — Disabled"
         },
         {
+          "id": "segmented-full",
+          "title": "Segmented — full, in a flex row and in a block"
+        },
+        {
           "id": "segmented-size-md",
           "title": "pdx-segmented — size=\"md\""
         },
@@ -2953,6 +2969,10 @@
         {
           "id": "select-disabled",
           "title": "Select — Disabled"
+        },
+        {
+          "id": "select-multiple-sizes",
+          "title": "Select — multiple, sm, default and lg, two values each"
         },
         {
           "id": "select-frame-tokens",
@@ -3350,6 +3370,10 @@
       "page": "tier-3",
       "scenarios": [
         {
+          "id": "tabs-variants-selected",
+          "title": "Tabs — line, card and pills, one tab selected in each"
+        },
+        {
           "id": "tabs-basic",
           "title": "Tabs — Basic (3 tabs, \"two\" active)"
         },
@@ -3399,6 +3423,10 @@
         {
           "id": "tag-input-disabled",
           "title": "Tag Input — Disabled"
+        },
+        {
+          "id": "tag-input-sizes",
+          "title": "Tag input — sm, default and lg, two tags each"
         },
         {
           "id": "tag-input-size-md",
@@ -3898,6 +3926,14 @@
         {
           "id": "wizard-vertical",
           "title": "Wizard — vertical orientation"
+        },
+        {
+          "id": "wizard-vertical-wide",
+          "title": "Wizard — vertical, 900px: the stepper beside the panel"
+        },
+        {
+          "id": "wizard-vertical-narrow",
+          "title": "Wizard — vertical, 400px: the stepper above the panel"
         },
         {
           "id": "wizard-size-md",

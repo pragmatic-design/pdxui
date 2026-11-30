@@ -80,6 +80,15 @@
         <pdx-tag-input data-test="tag-input" label="Skills (disabled)" value='["react","vue"]' disabled></pdx-tag-input>
     </section>
 
+    <section data-scenario="tag-input-sizes">
+        <h3>Tag input — sm, default and lg, two tags each</h3>
+        <div style="display: grid; gap: 12px; width: 420px;">
+                    <pdx-tag-input data-test="tags-sm" size="sm" label="Skills, small" value='["react","vue"]'></pdx-tag-input>
+                    <pdx-tag-input data-test="tags-md" label="Skills" value='["react","vue"]'></pdx-tag-input>
+                    <pdx-tag-input data-test="tags-lg" size="lg" label="Skills, large" value='["react","vue"]'></pdx-tag-input>
+                </div>
+    </section>
+
     <section data-scenario="tag-input-size-md">
         <h3>pdx-tag-input — size="md"</h3>
         <pdx-tag-input data-test="variant" size="md"></pdx-tag-input>

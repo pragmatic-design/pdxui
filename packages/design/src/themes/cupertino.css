@@ -124,7 +124,10 @@
     min-height: 0;
     height: calc(2rem - 4px);
 }
+/* The selected segment is Apple's raised thumb: the text on the surface, a pair (#1522). The text
+   colour alone, over the variant's primary fill, read 3.9:1 in light. */
 [pdx-tab-style="pill"][pdx-theme="cupertino"] :where(pdx-tabs[variant="pills"]) .pdx-tab[aria-selected="true"]:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
+    background: var(--pdx-color-surface);
     color: var(--pdx-color-text);
 }
 

@@ -15,7 +15,10 @@
     width: calc(var(--pdx-flag-size, 20px) * 4 / 3);
     object-fit: cover;
     border-radius: 2px;
-    outline: 1px solid color-mix(in oklch, var(--pdx-color-border) 70%, transparent);
-    outline-offset: -1px;
+    /* Outside the image, never over the flag's own edge (#1492): at -1px it drew the theme's border on
+       the flag's outermost pixels, a charcoal frame round every flag in dark. The border leaned toward
+       the text stays visible on the page in both schemes, measured in flag-ring.spec.ts. */
+    outline: 1px solid color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%);
+    outline-offset: 0;
     user-select: none;
 }

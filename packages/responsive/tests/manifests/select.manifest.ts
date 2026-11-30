@@ -135,6 +135,21 @@ export const select: ComponentManifest = {
                 </pdx-select>`,
         },
         {
+            // A multiple select's chosen values follow its size (#1510), as pdx-tag-input's tags do:
+            // tag-sizes.spec.ts measures both.
+            id: 'select-multiple-sizes',
+            title: 'Select — multiple, sm, default and lg, two values each',
+            html: `<div style="display: grid; gap: 12px; width: 420px;">
+                <pdx-select data-test="msel-sm" size="sm" multiple label="Countries, small" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
+                <pdx-select data-test="msel-md" multiple label="Countries" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
+                <pdx-select data-test="msel-lg" size="lg" multiple label="Countries, large" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
+            </div>`,
+            // The chosen values are an array: a property, not the string attribute.
+            setup: `
+                for (const s of document.querySelectorAll('section:not([hidden]) [data-test^="msel-"]')) s.value = ['it', 'fr'];
+                await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
             id: 'select-frame-tokens',
             title: "Select — the text input's frame tokens, set on one element",
             html: `<div style="display: grid; gap: 12px; width: 320px;">

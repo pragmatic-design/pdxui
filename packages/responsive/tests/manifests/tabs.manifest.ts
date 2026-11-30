@@ -81,6 +81,29 @@ export const tabs: ComponentManifest = {
     // The panels have real content (the height is content-driven → isolation skipHeight).
     scenarios: [
         {
+            // Each variant with a tab selected (#1522): a theme's selected-tab rule meets every variant
+            // since the variant chooses the shape (#632, #1090). Neumorphic's pressed look gave a pill
+            // its inset background and left the pill's white label: 1.22:1. tabs-selected-contrast.spec.ts
+            // measures the three labels in the 13 themes and both schemes.
+            id: 'tabs-variants-selected',
+            title: 'Tabs — line, card and pills, one tab selected in each',
+            html: `
+                <div style="display: grid; gap: 16px; width: 640px; max-width: 100%;">
+                    <pdx-tabs value="b" data-test="tabs-line">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="card" data-test="tabs-card">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="pills" data-test="tabs-pills">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                </div>`,
+        },
+        {
             id: 'tabs-basic',
             title: 'Tabs — Basic (3 tabs, "two" active)',
             html: `

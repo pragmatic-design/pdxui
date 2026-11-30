@@ -54,6 +54,18 @@ export const tagInput: ComponentManifest = {
             title: 'Tag Input — Disabled',
             html: `<pdx-tag-input data-test="tag-input" label="Skills (disabled)" value='["react","vue"]' disabled></pdx-tag-input>`,
         },
+        {
+            // The tags follow the field's size (#1510): they were 10.4px text at every size.
+            // tag-sizes.spec.ts measures them, and pdx-select multiple's.
+            id: 'tag-input-sizes',
+            title: 'Tag input — sm, default and lg, two tags each',
+            html: `
+                <div style="display: grid; gap: 12px; width: 420px;">
+                    <pdx-tag-input data-test="tags-sm" size="sm" label="Skills, small" value='["react","vue"]'></pdx-tag-input>
+                    <pdx-tag-input data-test="tags-md" label="Skills" value='["react","vue"]'></pdx-tag-input>
+                    <pdx-tag-input data-test="tags-lg" size="lg" label="Skills, large" value='["react","vue"]'></pdx-tag-input>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, derived from tag-input.css) ──

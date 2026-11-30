@@ -63,6 +63,18 @@ export const scheduler: ComponentManifest = {
 
     scenarios: [
         {
+            // The all-day row (#1495): its label was 13px tall and clipped, and the bar touched the grid
+            // lines. scheduler-allday-row.spec.ts measures it with one lane and with two.
+            id: 'scheduler-allday-one',
+            title: 'Scheduler — one all-day event',
+            html: `<pdx-scheduler data-test="sched-allday-1" label="Team" view="week" first-day="1" ${FIXED} events='[{"id":"offsite","title":"Offsite","start":"2026-09-23","end":"2026-09-25"}]'></pdx-scheduler>`,
+        },
+        {
+            id: 'scheduler-allday-two',
+            title: 'Scheduler — two overlapping all-day events, two lanes',
+            html: `<pdx-scheduler data-test="sched-allday-2" label="Team" view="week" first-day="1" ${FIXED} events='[{"id":"offsite","title":"Offsite","start":"2026-09-23","end":"2026-09-25"},{"id":"trip","title":"Trip","start":"2026-09-24","end":"2026-09-26"}]'></pdx-scheduler>`,
+        },
+        {
             id: 'scheduler-week',
             title: 'Scheduler — A week',
             html: `<pdx-scheduler data-test="scheduler" label="Team" view="week" first-day="1" ${FIXED} events='${EVENTS}'></pdx-scheduler>`,

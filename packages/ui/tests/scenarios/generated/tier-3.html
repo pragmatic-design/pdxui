@@ -738,6 +738,18 @@
                 </div>
     </section>
 
+    <section data-scenario="rich-text-highlight">
+        <h3>Rich text — a highlighted word</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-mark"
+                        toolbar="minimal"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Read the &quot;},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;highlighted&quot;,&quot;marks&quot;:[{&quot;type&quot;:&quot;highlight&quot;}]},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot; word.&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
     <section data-scenario="rich-text-basic">
         <h3>Rich text — toolbar (top) + contenteditable editor</h3>
         <div style="width: 560px; max-width: 100%;">
@@ -798,6 +810,24 @@
                         <div data-test="vpane-1" style="padding: 8px;">Top pane</div>
                         <div data-test="vpane-2" style="padding: 8px;">Bottom pane</div>
                     </pdx-splitter>
+                </div>
+    </section>
+
+    <section data-scenario="tabs-variants-selected">
+        <h3>Tabs — line, card and pills, one tab selected in each</h3>
+        <div style="display: grid; gap: 16px; width: 640px; max-width: 100%;">
+                    <pdx-tabs value="b" data-test="tabs-line">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="card" data-test="tabs-card">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="pills" data-test="tabs-pills">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
                 </div>
     </section>
 
@@ -1110,6 +1140,28 @@
                         <div data-wizard-step data-label="Three" data-test="vstep-panel-2">
                             <p>Step three</p>
                         </div>
+                    </pdx-wizard>
+                </div>
+    </section>
+
+    <section data-scenario="wizard-vertical-wide">
+        <h3>Wizard — vertical, 900px: the stepper beside the panel</h3>
+        <div style="width: 900px; max-width: 100%;">
+                    <pdx-wizard data-test="wizard-vwide" orientation="vertical" value="1">
+                        <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
+                        <div data-wizard-step data-label="Review" data-description="Check what was read"><p>Review panel</p></div>
+                        <div data-wizard-step data-label="Publish" data-description="Make it public"><p>Publish panel</p></div>
+                    </pdx-wizard>
+                </div>
+    </section>
+
+    <section data-scenario="wizard-vertical-narrow">
+        <h3>Wizard — vertical, 400px: the stepper above the panel</h3>
+        <div style="width: 400px; max-width: 100%;">
+                    <pdx-wizard data-test="wizard-vnarrow" orientation="vertical" value="1">
+                        <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
+                        <div data-wizard-step data-label="Review" data-description="Check what was read"><p>Review panel</p></div>
+                        <div data-wizard-step data-label="Publish" data-description="Make it public"><p>Publish panel</p></div>
                     </pdx-wizard>
                 </div>
     </section>

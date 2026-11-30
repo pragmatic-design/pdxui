@@ -18,26 +18,33 @@ pdx-wizard {
     pointer-events: none;
 }
 
-/* ─── Vertical layout: stepper left, content right ─── */
+/* ─── Vertical layout: the stepper in a rail, the panel and the footer beside it (#1531) ───
+   A wrapping row put the panel under a stepper that took the whole width (`:state(ready) > .pdx-stepper`
+   is 100% wide): nothing gained over a horizontal stepper, and the height lost. A grid instead, the
+   host its own container: where two columns fit, the stepper takes the rail through the first two rows
+   (the panel, the footer); where they do not, every child spans the row and the stepper stacks above. */
 :where(pdx-wizard):state(vertical) {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: var(--pdx-space-xl);
+    display: grid;
+    grid-template-columns: var(--pdx-wizard-rail-width, 13.75rem) minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: var(--pdx-space-lg) var(--pdx-space-xl);
+    align-items: start;
+    container-type: inline-size;
 }
 
-:where(pdx-wizard):state(vertical) > .pdx-stepper-vertical {
-    flex-shrink: 0;
-    min-width: 200px;
-}
-
-:where(pdx-wizard):state(vertical) > [data-wizard-step] {
-    flex: 1;
+:where(pdx-wizard):state(vertical) > * {
+    grid-column: 1 / -1;
     min-width: 0;
 }
 
-/* Nav footer spans full width below stepper + content */
-:where(pdx-wizard):state(vertical) > .pdx-wizard-nav {
-    width: 100%;
+@container (min-width: 36rem) {
+    :where(pdx-wizard):state(vertical) > .pdx-stepper-vertical {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+    :where(pdx-wizard):state(vertical) > :not(.pdx-stepper-vertical) {
+        grid-column: 2;
+    }
 }
 
 /* ─── Step panels ─── */

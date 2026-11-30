@@ -5863,7 +5863,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-of06fu]) to ([data-pdx-root] \\u003E *) {:scope .opt-header, :scope .opt-row { grid-template-columns: 140px 120px 1fr; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Flag</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-flag&gt;</code> — a region\\'s flag, 4:3. Each flag is its own small module, loaded when it is\\n      shown: a page with three flags loads three. Named by the region in the page\\'s language, or decorative\\n      beside a name that is already said.</p>  <app-demo-comp-flag-regions class="demo-section"></app-demo-comp-flag-regions>  <app-demo-comp-flag-sizes class="demo-section"></app-demo-comp-flag-sizes>  <app-demo-comp-flag-decorative class="demo-section"></app-demo-comp-flag-decorative>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>region</code><span>string</span><span>Two-letter region subtag, either case (IT, br, EU). One without a flag draws nothing</span></div> <div class="opt-row"><code>size</code><span>string</span><span>Height: xs 12, sm 16, md 20 (default), lg 24, xl 32, or pixels; width is 4/3 of it</span></div> <div class="opt-row"><code>decorative</code><span>boolean</span><span>Its name is said beside it: empty alt, hidden from assistive technology</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Its name instead of the region\\'s</span></div> <div class="opt-row"><code>locale</code><span>string</span><span>Language of the region\\'s name; empty: the page\\'s, then the browser\\'s</span></div></div> <p class="pdx-txt-small pdx-ink-muted">The drawings are flag-icons\\' (MIT, © 2013 Panayiotis Lipiridis).</p></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Flag</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-flag&gt;</code> — a region\\'s flag, 4:3. Each flag is its own small module, loaded when it is\\n      shown: a page with three flags loads three. Named by the region in the page\\'s language, or decorative\\n      beside a name that is already said.</p>  <app-demo-comp-flag-regions class="demo-section"></app-demo-comp-flag-regions>  <app-demo-comp-flag-sizes class="demo-section"></app-demo-comp-flag-sizes>  <app-demo-comp-flag-decorative class="demo-section"></app-demo-comp-flag-decorative>  <app-demo-comp-flag-every class="demo-section"></app-demo-comp-flag-every>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>region</code><span>string</span><span>Two-letter region subtag, either case (IT, br, EU). One without a flag draws nothing</span></div> <div class="opt-row"><code>size</code><span>string</span><span>Height: xs 12, sm 16, md 20 (default), lg 24, xl 32, or pixels; width is 4/3 of it</span></div> <div class="opt-row"><code>decorative</code><span>boolean</span><span>Its name is said beside it: empty alt, hidden from assistive technology</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Its name instead of the region\\'s</span></div> <div class="opt-row"><code>locale</code><span>string</span><span>Language of the region\\'s name; empty: the page\\'s, then the browser\\'s</span></div></div> <p class="pdx-txt-small pdx-ink-muted">The drawings are flag-icons\\' (MIT, © 2013 Panayiotis Lipiridis).</p></section></div>'));
 defineComponent('app-comp-flag', {
   props: {},
   setup(ctx) {
@@ -19952,6 +19952,59 @@ defineComponent('app-demo-comp-flag-decorative', {
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-flag/demo-comp-flag-every.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { assignBoundProperty, bindGroup, bindInterpolation, bindText, bindTwoWay, defer, defineComponent, eachStatic, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { flagRegions } from '@pdxui/ui/flag/flag-regions';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-ct3pqo");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-ct3pqo"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-ct3pqo]) to ([data-pdx-root] \\u003E *) {:scope .flag-search { display: block; max-width: 320px; }\\n  :scope .flag-grid {\\n    list-style: none;\\n    margin: var(--pdx-space-md) 0 0;\\n    padding: 0;\\n    display: grid;\\n    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));\\n    gap: var(--pdx-space-sm);\\n  }\\n  :scope .flag-cell {\\n    display: flex;\\n    flex-direction: column;\\n    align-items: flex-start;\\n    gap: var(--pdx-space-2xs);\\n    min-width: 0;\\n  }\\n  :scope .flag-cell span { overflow-wrap: anywhere; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<li class="flag-cell"><pdx-flag size="lg" decorative></pdx-flag> <code><!----></code> <span class="pdx-txt-small pdx-ink-muted"><!----></span></li>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling.nextSibling;const n3=n2.firstChild;const n4=n2.nextSibling.nextSibling;const n5=n4.firstChild;return [n1,n3,n5];};
+const __blk1=staticBlock(staticMarkup('<ul class="flag-grid" data-test="every-flag"><!----></ul>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n1];};
+const __blk2=staticBlock(staticMarkup('<p class="pdx-txt-small pdx-ink-muted">The flags load when this section is in view.</p>'));
+const __blk3=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Every flag</h2> <p class="pdx-txt-small pdx-ink-muted">Every region <code>pdx-flag</code> draws, with the code to write and its name in the page\\'s language. The list is\\n      the component\\'s own, so a flag added to it appears here.</p> <pdx-input class="flag-search" aria-label="Find a flag" placeholder="A code or a name"></pdx-input> <p class="pdx-txt-small pdx-ink-muted" data-test="flag-count"><!----> of <!----></p> <!----></section>'));
+const __walk3=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.nextSibling.nextSibling;const n3=n2.firstChild;const n4=n3.nextSibling.nextSibling;const n5=n2.nextSibling.nextSibling;return [n1,n3,n4,n5];};
+defineComponent('app-demo-comp-flag-every', {
+  props: {},
+  setup(ctx) {
+    const __query = signal('', { name: 'demo-comp-flag-every:query' });
+// The page's language, else the browser's: the names the flags themselves are given.
+    const names = new Intl.DisplayNames([document.documentElement.lang || navigator.language], { type: 'region' });
+    
+    const regions = flagRegions().map((code) => ({ code, name: names.of(code.toUpperCase()) ?? code.toUpperCase() }));
+    
+    
+    function shown() {
+      const q = __query().trim().toLowerCase();
+      return q ? regions.filter((r) => r.code.includes(q) || r.name.toLowerCase().includes(q)) : regions;
+    }
+    ctx.el.setAttribute('data-pdx-ct3pqo', '');
+    return { query: __query, names, regions, shown };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk3();
+    const [__el4,__t6,__t7,__m19]=__walk3(__frag);
+    const __g=[];
+    bindTwoWay(__el4, 'value', ctx.query);
+    bindText(__t6,()=>ctx.shown().length,__g);
+    bindText(__t7,()=>ctx.regions.length,__g);
+    const __cf18=defer({trigger:'viewport',placeholder:()=>{const __frag=__blk2();return __frag;}},null,()=>{const __frag=__blk1();const [__m16]=__walk1(__frag);const __cf15=eachStatic(()=>ctx.shown(),'code',(r)=>{const __frag=__blk0();const [__el10,__t12,__t14]=__walk0(__frag);{ assignBoundProperty(__el10, "region", r().code); }bindInterpolation(__t12,()=>r().code.toUpperCase());bindInterpolation(__t14,()=>r().name);return __frag;});__m16.replaceWith(__cf15);return __frag;});
+    __m19.replaceWith(__cf18);
+    bindGroup(__g);
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-flag/demo-comp-flag-regions.pdx 1`] = `
 "// 0 warning(s)
 
@@ -29212,10 +29265,10 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-segme
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindComponentProp, bindGroup, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Full Width</h2> <div class="demo-row"><pdx-segmented label="Layout" options="[{&quot;label&quot;:&quot;Grid&quot;,&quot;value&quot;:&quot;grid&quot;},{&quot;label&quot;:&quot;List&quot;,&quot;value&quot;:&quot;list&quot;},{&quot;label&quot;:&quot;Table&quot;,&quot;value&quot;:&quot;table&quot;}]" full></pdx-segmented></div></section>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Full Width</h2> <p class="pdx-txt-small pdx-ink-muted">In a flex row, as in a toolbar or a card header, and in a block.</p> <div class="demo-stack"><div class="demo-row"><pdx-segmented label="Layout" options="[{&quot;label&quot;:&quot;Grid&quot;,&quot;value&quot;:&quot;grid&quot;},{&quot;label&quot;:&quot;List&quot;,&quot;value&quot;:&quot;list&quot;},{&quot;label&quot;:&quot;Table&quot;,&quot;value&quot;:&quot;table&quot;}]" full></pdx-segmented></div> <div><pdx-segmented label="Layout, in a block" options="[{&quot;label&quot;:&quot;Grid&quot;,&quot;value&quot;:&quot;grid&quot;},{&quot;label&quot;:&quot;List&quot;,&quot;value&quot;:&quot;list&quot;},{&quot;label&quot;:&quot;Table&quot;,&quot;value&quot;:&quot;table&quot;}]" full></pdx-segmented></div></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n2.nextSibling.nextSibling;const n5=n4.firstChild;return [n3,n5];};
 defineComponent('app-demo-comp-segmented-full-width', {
   props: {},
   setup(ctx) {
@@ -29227,9 +29280,13 @@ function onLayout(e) {
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
-    const [__el3]=__walk0(__frag);
-    bindComponentProp(__el3, "value", ()=>ctx.layout());
-    __el3.addEventListener('value-change', eventHandler(ctx.onLayout, ctx.el, 'value-change'));
+    const [__el5,__el7]=__walk0(__frag);
+    const __g=[];
+    bindComponentProp(__el5, "value", ()=>ctx.layout(), __g);
+    __el5.addEventListener('value-change', eventHandler(ctx.onLayout, ctx.el, 'value-change'));
+    bindComponentProp(__el7, "value", ()=>ctx.layout(), __g);
+    __el7.addEventListener('value-change', eventHandler(ctx.onLayout, ctx.el, 'value-change'));
+    bindGroup(__g);
     return __frag;
   })(),
 });

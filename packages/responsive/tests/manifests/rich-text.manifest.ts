@@ -88,6 +88,16 @@ const VALUE = JSON.stringify({
     content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello world' }] }],
 }).replace(/"/g, '&quot;');
 
+// A highlighted word (#1521): a <mark> took a fixed yellow and the page's text, 1.14:1 in dark.
+const HIGHLIGHTED = JSON.stringify({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [
+        { type: 'text', text: 'Read the ' },
+        { type: 'text', text: 'highlighted', marks: [{ type: 'highlight' }] },
+        { type: 'text', text: ' word.' },
+    ] }],
+}).replace(/"/g, '&quot;');
+
 export const richText: ComponentManifest = {
     name: 'rich-text',
     tag: 'pdx-rich-text',
@@ -100,6 +110,20 @@ export const richText: ComponentManifest = {
     // (the 28x28 buttons plus the icons stay on one row). The 'minimal' preset = bold italic code (3 buttons),
     // to cut the dependency on external pdx-icons and keep the measurement lean. A FIXED value (see above).
     scenarios: [
+        {
+            // rich-text-mark-contrast.spec.ts measures the mark in both schemes.
+            id: 'rich-text-highlight',
+            title: 'Rich text — a highlighted word',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-mark"
+                        toolbar="minimal"
+                        value="${HIGHLIGHTED}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+        },
         {
             id: 'rich-text-basic',
             title: 'Rich text — toolbar (top) + contenteditable editor',
@@ -137,6 +161,15 @@ export const richText: ComponentManifest = {
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
     contracts: {
         scenarios: {
+            'rich-text-highlight': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-mark"] .pdx-rt-content mark',
+                        description: 'a highlighted word reads on its highlight (#1521)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                ],
+            },
             'rich-text-basic': {
                 standalone: [
                     {

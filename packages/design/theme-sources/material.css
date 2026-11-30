@@ -248,8 +248,9 @@
 .pdx-tab-indicator { display: block; }
 
 /* M3 primary tab — tonal state-layer bg + the 3dp indicator (top-rounded shape) */
-.pdx-tab.active,
-.pdx-tab[aria-selected="true"] {
+/* Not a pill, whose variant draws its own pair (#1090): this state layer left its white label on a
+   pale tint, 1.24:1 (#1522). */
+:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs[variant="pills"]) .pdx-tab) {
     /* M3 state layer + top-rounded shape. The active line is the single animated .pdx-tab-indicator
        (3dp) on the divider — a border-bottom here added a SECOND offset line above it ("strana"). */
     background: light-dark(oklch(from var(--pdx-color-primary) l c h / 0.08), oklch(from var(--pdx-color-primary) l c h / 0.15));
