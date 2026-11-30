@@ -53,5 +53,4 @@
 <style scoped>
   .page { }
 
-  .opt-header, .opt-row { grid-template-columns: 200px 1fr; }
 </style>

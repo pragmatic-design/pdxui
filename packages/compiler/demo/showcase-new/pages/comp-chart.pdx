@@ -58,7 +58,7 @@
   .page { }
   section { margin-bottom: var(--pdx-space-3xl); }
   .options-table { margin-top: var(--pdx-space-sm); }
-  .opt-header, .opt-row { display: grid; grid-template-columns: 120px 90px 80px 1fr; gap: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); font-size: var(--pdx-text-sm); align-items: center; }
+  .options-table { --opt-cols-4: 120px 90px 80px 1fr; }
   .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }
   .opt-row { border-bottom: 1px solid var(--pdx-color-border); }
   .opt-row span { color: var(--pdx-color-muted); }

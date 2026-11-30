@@ -33,14 +33,14 @@
         <div class="opt-row"><code>value</code><span>{ [culture]: string } | null</span><span>The text by culture; the form submits its JSON</span></div>
         <div class="opt-row"><code>cultures</code><span>string[]</span><span>The culture codes; the current locale's comes first</span></div>
         <div class="opt-row"><code>default-culture</code><span>string</span><span>The culture <code>required-scope="default"</code> asks, and the placeholder of an empty one</span></div>
-        <div class="opt-row"><code>required</code> / <code>required-scope</code><span>boolean / 'all' | 'default'</span><span>Every culture, or the default one</span></div>
+        <div class="opt-row"><span><code>required</code> / <code>required-scope</code></span><span>boolean / 'all' | 'default'</span><span>Every culture, or the default one</span></div>
         <div class="opt-row"><code>layout</code><span>'tabs' | 'stacked' | 'flag'</span><span>One culture at a time, all, or one field whose flag prefix is a menu of the cultures</span></div>
         <div class="opt-row"><code>flags</code><span>boolean</span><span>A decorative flag before each culture's name</span></div>
         <div class="opt-row"><code>regions</code><span>{ [culture]: string }</span><span>The flag's region for a culture: for a bare language, which has none, or to choose another</span></div>
         <div class="opt-row"><code>expandable</code><span>boolean</span><span>A button in the field's suffix opens every culture in a dialog (tabs and flag layouts)</span></div>
-        <div class="opt-row"><code>multiline</code> / <code>rows</code><span>boolean / number</span><span>A textarea per culture</span></div>
-        <div class="opt-row"><code>label</code> / <code>aria-label</code><span>string</span><span>The field's name; each culture's field is "label (language)"</span></div>
-        <div class="opt-row"><code>disabled</code> / <code>readonly</code> / <code>error</code><span></span><span>As every field</span></div>
+        <div class="opt-row"><span><code>multiline</code> / <code>rows</code></span><span>boolean / number</span><span>A textarea per culture</span></div>
+        <div class="opt-row"><span><code>label</code> / <code>aria-label</code></span><span>string</span><span>The field's name; each culture's field is "label (language)"</span></div>
+        <div class="opt-row"><span><code>disabled</code> / <code>readonly</code> / <code>error</code></span><span></span><span>As every field</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3>

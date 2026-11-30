@@ -104,5 +104,5 @@ function clearLog() { chipConsole.clearLog(); }
   .log-entry { display: flex; gap: var(--pdx-space-sm); padding: 2px 0; line-height: 1.5; }
   .log-time { color: var(--pdx-color-muted); min-width: 70px; }
 
-  .opt-header, .opt-row { grid-template-columns: 120px 120px 1fr; }
+  .options-table { --opt-cols-3: 120px 120px 1fr; }
 </style>

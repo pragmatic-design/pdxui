@@ -143,5 +143,5 @@ function clearLog() {
   .log-time { color: var(--pdx-color-muted); min-width: 90px; }
   .log-variant { min-width: 80px; font-weight: var(--pdx-weight-medium); }
 
-  .opt-header, .opt-row { grid-template-columns: 120px 120px 1fr; }
+  .options-table { --opt-cols-3: 120px 120px 1fr; }
 </style>

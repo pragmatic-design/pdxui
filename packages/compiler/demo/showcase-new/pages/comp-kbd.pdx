@@ -58,5 +58,5 @@ let _ = $signal(0);
 <style scoped>
   .page { }
 
-  .opt-header, .opt-row { grid-template-columns: 160px 1fr; }
+  .options-table { --opt-cols-2: 160px 1fr; }
 </style>

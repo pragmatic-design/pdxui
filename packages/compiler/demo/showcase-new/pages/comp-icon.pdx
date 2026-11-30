@@ -81,5 +81,5 @@ registerPragmaticIcons();
 <style scoped>
   .page { }
 
-  .opt-header, .opt-row { grid-template-columns: 80px 80px 1fr; }
+  .options-table { --opt-cols-3: 80px 80px 1fr; }
 </style>

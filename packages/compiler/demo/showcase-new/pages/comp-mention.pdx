@@ -86,5 +86,5 @@
 
 <style scoped>
 
-  .opt-header, .opt-row { grid-template-columns: 180px 180px 1fr; }
+  .options-table { --opt-cols-3: 180px 180px 1fr; }
 </style>

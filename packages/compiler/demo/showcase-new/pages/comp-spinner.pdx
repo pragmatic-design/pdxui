@@ -69,5 +69,5 @@ let _ = $signal(0);
   .comp-card h3 { margin: 0 0 var(--pdx-space-sm); }
   .comp-card p { margin: 0; }
 
-  .opt-header, .opt-row { grid-template-columns: 200px 100px 1fr; }
+  .options-table { --opt-cols-3: 200px 100px 1fr; }
 </style>

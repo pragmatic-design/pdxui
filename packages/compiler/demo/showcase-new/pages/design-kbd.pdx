@@ -66,14 +66,7 @@
   section { margin-bottom: var(--pdx-space-3xl); }
 
   .options-table { margin-top: var(--pdx-space-md); }
-  .opt-header, .opt-row {
-    display: grid;
-    grid-template-columns: 200px 80px 1fr;
-    gap: var(--pdx-space-sm);
-    padding: var(--pdx-space-xs) var(--pdx-space-sm);
-    font-size: var(--pdx-text-sm);
-    align-items: center;
-  }
+  .options-table { --opt-cols-3: 200px 80px 1fr; }
   .opt-header {
     font-weight: var(--pdx-weight-semibold);
     border-bottom: 2px solid var(--pdx-color-border);
