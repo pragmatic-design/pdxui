@@ -20,10 +20,16 @@ imports `@pdxui/core`, `@pdxui/ui` and `@pdxui/router` by name, so a project of 
 those, as `pdx new project` does — a strict installer such as pnpm does not resolve them through
 `@pdxui/framework`.
 
-What a Level 2 import costs depends on the entry. `@pdxui/framework` registers every component when
-it is imported, so code that takes one `signal` from it ships the whole library — about 340 KB gzip in
-a production build, against about 4 KB from `@pdxui/framework/core`. Code that needs the API imports
-`@pdxui/framework/core` (or `/router`); the root is for a page that wants every `<pdx-*>` registered.
+`@pdxui/framework` exports the API and registers no `<pdx-*>` component: code that takes one `signal`
+from it ships about 13 KB gzip in a production build, the router's root with its outlet and link
+included, against about 2 KB from `@pdxui/framework/core`. Built with the `pdx()` plugin, an app
+needs nothing more: the compiler imports each component its templates use. Built **without** the
+plugin, the entry registers every component with one import:
+
+```ts
+import '@pdxui/framework/ui'; // every <pdx-*> registered, about 330 KB gzip
+```
+
 `packages/framework/tests/entry-cost.test.ts` holds these numbers.
 
 ## Level 1 — drop-in, no build (like jQuery)

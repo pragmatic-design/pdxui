@@ -10,16 +10,22 @@ pnpm add -D @pdxui/cli
 
 | Import | Contents | An app that takes one export from it ships |
 |--------|----------|------|
-| `@pdxui/framework` | Everything the four packages export, and **every component registered on import** | ~340 KB gzip |
-| `@pdxui/framework/core` | Core's API | ~4 KB for a `signal` |
-| `@pdxui/framework/router` | The router | ~14 KB for `navigate` |
-| `@pdxui/framework/ui` | Every component registered | ~332 KB |
+| `@pdxui/framework` | The API of core, ui and the router; **no component registered** | ~13 KB gzip for a `signal` |
+| `@pdxui/framework/core` | Core's API | ~2 KB for a `signal` |
+| `@pdxui/framework/router` | The router, with `<pdx-router-outlet>` and `<pdx-link>` | ~12 KB for `navigate` |
+| `@pdxui/framework/ui` | Every component registered | ~330 KB |
 | `@pdxui/framework/css` | Everything the design system styles — every component and all 13 themes — for a page that does not know which components it will render | CSS, not counted here |
 
-Registering is a side effect, so no bundler can drop a component the root registers: code that needs
-the API imports `/core` or `/router`. The numbers are a production build of a module that imports one
-export (`tests/entry-cost.test.ts`, which holds them). A `.pdx` app imports each component it uses
-through the compiler, not through this package.
+An app built with the `pdx()` plugin needs nothing more: the compiler imports each component its
+templates use. An app built **without** the plugin registers every component with one import in its
+entry:
+
+```ts
+import '@pdxui/framework/ui';
+```
+
+Registering is a side effect, so no bundler can drop a component `/ui` registers. The numbers are a
+production build of a module that imports one export (`tests/entry-cost.test.ts`, which holds them).
 
 An app that knows what it renders imports `@pdxui/design/base` and one theme
 (`@pdxui/design/themes/neutral` applies with no `pdx-theme` on `<html>`), and each component

@@ -236,6 +236,15 @@ semver.
 
 ### Changed
 
+- `@pdxui/framework`'s root exports the API and registers no component (#1565). It re-exported
+  `@pdxui/ui`'s root, the barrel, so `import { signal } from '@pdxui/framework'` downloaded every
+  component: 336.6 KB gzipped, 12.7 KB now (the router's root, which registers its outlet and link,
+  is most of what is left). `autoPageSize` is still exported, from its own module,
+  `@pdxui/ui/data-grid/auto-page-size`. An app built with the `pdx()` plugin needs nothing: the
+  compiler imports each component its templates use. **Migration** for an app built without the
+  plugin that relied on the root to register the components: add `import '@pdxui/framework/ui';`
+  once in its entry.
+
 - `import '@pdxui/ui'`, every component for a page with no compiler, no longer puts the whole
   «pragmatic» icon set on the page (#1566): an icon it draws loads by name, as it does everywhere
   else, a frame later the first time. The set was 16.3 KB gzipped on every such page, the CDN build

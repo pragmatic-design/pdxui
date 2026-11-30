@@ -1,10 +1,11 @@
 // What each public entry costs an app that takes one thing from it (#1212).
 //
-// `@pdxui/framework` re-exports `@pdxui/ui`, whose root registers every custom element when it is
-// imported, so an app that takes `signal` from the framework's root downloads the whole component
-// library, and no bundler can drop it: registering is a side effect. `/core` costs what it is used for.
-// The README says so; this holds the numbers, as `packages/showcase/tests/bundle-budget.spec.ts`
-// holds the showcase's: a ceiling that may only go down, and a slack beyond which it must be lowered.
+// Registering a custom element is a side effect, so no bundler can drop a component an entry registers:
+// `@pdxui/framework/ui` registers every one and costs the whole library, which is what it is for. The
+// framework's root registers none (#1565): it re-exported `@pdxui/ui`'s root, the barrel, and an app
+// that took `signal` from it downloaded every component. The README says so; this holds the numbers, as
+// `packages/showcase/tests/bundle-budget.spec.ts` holds the showcase's: a ceiling that may only go
+// down, and a slack beyond which it must be lowered.
 //
 // Each consumer is built the way an app is: Vite's production build of a module that imports one
 // export, against the packages' built `dist/` (the `import` condition, never `development`), minified,
@@ -187,8 +188,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // +0.6): pdx-slider's labelled marks redrawn from their props (#1551), pdx-rating's icon drawn by
     // pdx-icon (#1552), pdx-mention reading its markup back (#1555). 336.8 (measured here: 336.6, from
     // 352.3; +0.2 for the figure CI reads above this machine): the barrel no longer puts the whole icon
-    // set on the page, an icon loads by name when it is drawn (#1566).
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 336.8 },
+    // set on the page, an icon loads by name when it is drawn (#1566). 12.9 (measured here: 12.7, from
+    // 336.6; +0.2 for CI): the root registers no component (#1565). What is left is the router's root,
+    // which registers <pdx-router-outlet> and <pdx-link> (`/router` below, 11.9 of the 12.7), and the
+    // boot modules.
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 12.9 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -280,12 +284,30 @@ describe('what each public entry costs an app', () => {
         }, 120_000);
     }
 
-    it('the root costs at least a button more than /core: what it registers is in the measurement', async () => {
-        // The control: a consumer that resolved to nothing would pass every ceiling above.
-        const root = await measure('@pdxui/framework');
+    it('/ui costs at least a button more than /core: what it registers is in the measurement', async () => {
+        // The control: a consumer that resolved to nothing would pass every ceiling above. It measured
+        // the root until the root stopped registering the components (#1565).
+        const ui = await measure('@pdxui/framework/ui');
         const core = await measure('@pdxui/framework/core');
         const button = await measure('@pdxui/ui/button');
-        expect(root - core).toBeGreaterThan(button);
+        expect(ui - core).toBeGreaterThan(button);
+    }, 240_000);
+
+    // #1565: the root exports the API and registers nothing; `/ui` is the explicit import that registers
+    // every component. Read off the bundle a browser fetches: a component registers through a call whose
+    // first argument is its tag and whose second is its descriptor, `w("pdx-button",{` once minified.
+    // A tag's name alone is not a registration: core's form registry lists the form controls' tags as
+    // data. `/ui` is the control, and registers every tag of ui's manifest.
+    const TAGS = (JSON.parse(readFileSync(join(FRAMEWORK, '..', 'ui', 'custom-elements.json'), 'utf8')) as { modules: { declarations?: { tagName?: string }[] }[] })
+        .modules.flatMap((m) => (m.declarations ?? []).map((d) => d.tagName).filter((t): t is string => !!t));
+    const registered = (text: string) => TAGS.filter((tag) => new RegExp(`\\(\\s*["'\`]${tag}["'\`]\\s*,\\s*\\{`).test(text));
+    it('the root registers no component, and /ui registers every one', async () => {
+        expect(TAGS.length, 'ui\'s manifest lists no tag').toBeGreaterThan(100);
+        await measure('@pdxui/framework/ui');
+        const all = registered(texts.get('@pdxui/framework/ui')!);
+        expect(TAGS.filter((t) => !all.includes(t)), '/ui leaves these components unregistered').toEqual([]);
+        await measure('@pdxui/framework');
+        expect(registered(texts.get('@pdxui/framework')!), 'the root registers these components').toEqual([]);
     }, 240_000);
 
     // #1540: the server renderer decodes every named character reference with core's copy of the

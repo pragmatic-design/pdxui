@@ -224,6 +224,11 @@
       "types": "./dist/rich-text/pdx-rich-text.d.ts",
       "import": "./dist/rich-text/pdx-rich-text.js"
     },
+    "./data-grid/auto-page-size": {
+      "development": "./src/data-grid/auto-page-size.ts",
+      "types": "./dist/data-grid/auto-page-size.d.ts",
+      "import": "./dist/data-grid/auto-page-size.js"
+    },
     "./shared/column-chooser": {
       "development": "./src/shared/column-chooser.ts",
       "types": "./dist/shared/column-chooser.d.ts",
