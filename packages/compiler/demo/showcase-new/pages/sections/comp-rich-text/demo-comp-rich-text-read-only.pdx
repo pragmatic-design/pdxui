@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading">Read Only</h2>
+    <h2 class="pdx-txt-heading" id="rt-read-only">Read Only</h2>
     <p class="pdx-txt-small pdx-ink-muted">Content renderer — same styling, no editing.</p>
 
     <div class="demo-area">

@@ -509,6 +509,14 @@
   ],
   "cssParts": [
     {
+      "name": "title",
+      "description": "The title, above the legend and the plot, from `title` (a gauge's is drawn in it)."
+    },
+    {
+      "name": "body",
+      "description": "The legend and the plot, in a row or a column by `legend-position`."
+    },
+    {
       "name": "legend",
       "description": "The legend, a group of buttons, while there is more than one series or slice."
     },

@@ -189,8 +189,20 @@ function openMenu(key: string, focus: 'first' | 'last' = 'first'): void {
     outside: () => closeMenu(true),
   });
 
-  // Escape
+  // Escape, and Tab
   escHandler = (e: KeyboardEvent) => {
+    // Tab or Shift+Tab from inside an open menu: the menus close and the focus goes back to the bar's
+    // trigger, and the browser's own Tab, not prevented, moves on from there, past the menubar. The panel
+    // sits at the end of <body>: left to itself, Tab found nothing after it and dropped the focus (#1534).
+    if (e.key === 'Tab') {
+      const t = e.target as Node | null;
+      if (t && (panelEl?.contains(t) || subEl?.contains(t))) {
+        const opener = barEl?.querySelector(`[data-menubar-key="${key}"]`) as HTMLElement;
+        closeMenu(true);
+        opener?.focus();
+      }
+      return;
+    }
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();

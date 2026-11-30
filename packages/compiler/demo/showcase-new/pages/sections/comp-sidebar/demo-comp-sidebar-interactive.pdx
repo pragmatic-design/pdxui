@@ -3,11 +3,13 @@
     <h2 class="pdx-txt-heading section-heading">Interactive Toggle</h2>
     <p class="pdx-txt-small pdx-ink-muted">Click the hamburger to toggle between expanded and mini (icon-only) modes.</p>
     <div class="demo-layout">
-      <pdx-sidebar open :width="240" :collapsedWidth="56" mini id="toggle-sidebar" :ref="sidebarEl">
-        <div class="sidebar-header" :ref="sidebarHeader">
+      <pdx-sidebar :open="open" :width="240" :collapsedWidth="56" mini id="toggle-sidebar">
+        <div :class="open ? 'sidebar-header' : 'sidebar-header collapsed'">
           <pdx-icon name="package" size="20"></pdx-icon>
           <strong class="sidebar-title">App</strong>
-          <button class="toggle-btn" @click="toggleSidebar">
+          <!-- Named, and saying whether the sidebar is open: an icon alone names nothing (#1534). -->
+          <button type="button" class="toggle-btn" aria-label="Toggle sidebar" :aria-expanded="open ? 'true' : 'false'"
+            aria-controls="toggle-sidebar" @click="open = !open">
             <pdx-icon name="menu" size="16"></pdx-icon>
           </button>
         </div>
@@ -36,16 +38,8 @@ const sidebarItems = [
   { key: 'settings', label: 'Settings', icon: 'settings' },
 ];
 
-const _state = { open: true };
-let sidebarEl = $signal(null);
-let sidebarHeader = $signal(null);
-
-function toggleSidebar() {
-  _state.open = !_state.open;
-  if (sidebarEl) sidebarEl.open = _state.open;
-  // Update header layout for collapsed state
-  if (sidebarHeader) sidebarHeader.classList.toggle('collapsed', !_state.open);
-}
+/** Expanded, or mini (icons only): the sidebar, the header's layout and the button follow it. */
+let open = $signal(true);
 </script>
 
 <style scoped>

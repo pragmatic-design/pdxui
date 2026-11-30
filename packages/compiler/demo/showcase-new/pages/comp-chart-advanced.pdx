@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <h1 class="pdx-txt-title">Chart — Advanced Features</h1>
-    <p class="pdx-txt-body pdx-ink-muted">
+    <p class="pdx-txt-body pdx-ink-muted intro">
       Dual Y-axis, mixed chart types, zoom, legend positioning, axis formatting, dynamic data.
     </p>
 

@@ -605,7 +605,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // ~600 B in the pdx-date-picker chunk, which holds the time-picker (the popup's wiring, the clock
 // button, the readouts, the input's size class on the field), and ~20 B in each page chunk from
 // minified names moving; the css is the field's rules. Entry and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 489.7, css: 68.3, blocking: 100.3 };
+// js 489.7 → 489.8 and css 68.3 → 68.4 (the owner's standing OK on the tour batches): the data and
+// navigation batch — the data grid's own Edit/Delete as actions() icons, the edit drawer's title in its
+// header and the entity grid's row name, the chart's DOM title, the menubar's Tab, the rich-text
+// placeholder and table columns (#1527, #1557, #1558, #1560). Measured locally against 489.6 / 68.3 on
+// main built the same day; entry and blocking unchanged.
+const BUDGET_KB = { entry: 37.4, js: 489.8, css: 68.4, blocking: 100.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

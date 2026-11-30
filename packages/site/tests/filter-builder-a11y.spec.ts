@@ -4,7 +4,19 @@
  * "+ Add Filter" opens a named dialog and moves focus into it; the value popover (shared with the
  * grid) is named too; Escape closes either; after Apply focus lands on the new chip, not on <body>.
  */
-import { test, expect } from './fixture';
+import { test, expect, type Page } from './fixture';
+
+/**
+ * The section whose builder starts with no filter: the first one starts with two (#1527). It is lower
+ * on the page, so it is brought into view first, at once: the site scrolls smoothly, and a focus()
+ * from the test on a control below the window starts a scroll that is still running when the keys are
+ * pressed, and the filter popover closes on a scroll. A person's Tab would have scrolled it in already.
+ */
+async function emptyDemo(page: Page) {
+    const section = page.locator('.cmp-gallery section', { has: page.locator('h2', { hasText: /^Same JSON/ }) });
+    await section.evaluate((s) => s.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    return section;
+}
 
 test('Enter opens a named dialog with focus inside; Escape returns to the button', async ({ page }) => {
     await page.goto('/components/pdx-filter-builder', { waitUntil: 'networkidle' });
@@ -24,8 +36,10 @@ test('Enter opens a named dialog with focus inside; Escape returns to the button
 
 test('Category = Books from the keyboard: the value dialog is named, Apply filters and focuses the chip', async ({ page }) => {
     await page.goto('/components/pdx-filter-builder', { waitUntil: 'networkidle' });
-    const builder = page.locator('pdx-filter-builder').first();
-    const grid = page.locator('pdx-data-grid').first();
+    const demo = await emptyDemo(page);
+    const builder = demo.locator('pdx-filter-builder');
+    const grid = demo.locator('pdx-data-grid');
+    await expect(builder.locator('.pdx-fb-chip')).toHaveCount(0);
     const add = builder.locator('.pdx-fb-add-btn');
     await add.focus();
     await page.keyboard.press('Enter');
@@ -55,8 +69,10 @@ test('Category = Books from the keyboard: the value dialog is named, Apply filte
 // keyboard but not changed.
 test('a chip is edited from the keyboard: Books becomes Sports, and the grid follows', async ({ page }) => {
     await page.goto('/components/pdx-filter-builder', { waitUntil: 'networkidle' });
-    const builder = page.locator('pdx-filter-builder').first();
-    const grid = page.locator('pdx-data-grid').first();
+    const demo = await emptyDemo(page);
+    const builder = demo.locator('pdx-filter-builder');
+    const grid = demo.locator('pdx-data-grid');
+    await expect(builder.locator('.pdx-fb-chip')).toHaveCount(0);
     await builder.locator('.pdx-fb-add-btn').focus();
     await page.keyboard.press('Enter');
     await page.getByRole('dialog', { name: 'Add filter' }).getByRole('button', { name: 'Category' }).focus();

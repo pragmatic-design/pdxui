@@ -1,48 +1,42 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Features</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Each one is shown above: follow the card to its section.</p>
     <div class="feature-grid">
-      <div class="feature-card">
+      <a class="feature-card" href="#rt-standard-editor">
         <strong>Markdown Shortcuts</strong>
         <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, &#96;, >, -, 1.</span>
-      </div>
-      <div class="feature-card">
+      </a>
+      <a class="feature-card" href="#rt-bubble-toolbar">
+        <strong>Bubble Toolbar</strong>
+        <span class="pdx-txt-small pdx-ink-muted">Formatting that follows the selection</span>
+      </a>
+      <a class="feature-card" href="#rt-code-and-tables">
         <strong>10 Languages</strong>
         <span class="pdx-txt-small pdx-ink-muted">JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL</span>
-      </div>
-      <div class="feature-card">
-        <strong>IME First-Class</strong>
-        <span class="pdx-txt-small pdx-ink-muted">CJK input, Android GBoard, Korean Hangul</span>
-      </div>
-      <div class="feature-card">
-        <strong>Paste Sanitizer</strong>
-        <span class="pdx-txt-small pdx-ink-muted">Word, Google Docs, web content — cleaned on paste</span>
-      </div>
-      <div class="feature-card">
+      </a>
+      <a class="feature-card" href="#rt-code-and-tables">
         <strong>CSS Grid Tables</strong>
-        <span class="pdx-txt-small pdx-ink-muted">Resize columns, merge cells, no &lt;table&gt; quirks</span>
-      </div>
-      <div class="feature-card">
-        <strong>Design Tokens</strong>
-        <span class="pdx-txt-small pdx-ink-muted">Auto dark mode, theme-aware, zero config</span>
-      </div>
-      <div class="feature-card">
-        <strong>3 Output Formats</strong>
-        <span class="pdx-txt-small pdx-ink-muted">JSON, HTML, Markdown — serialize anything</span>
-      </div>
-      <div class="feature-card">
-        <strong>Agent API</strong>
-        <span class="pdx-txt-small pdx-ink-muted">Programmatic manipulation, ghost text, streaming</span>
-      </div>
+        <span class="pdx-txt-small pdx-ink-muted">Any block in a cell, no &lt;table&gt; quirks</span>
+      </a>
+      <a class="feature-card" href="#rt-read-only">
+        <strong>Read Only</strong>
+        <span class="pdx-txt-small pdx-ink-muted">The same document, rendered without editing</span>
+      </a>
     </div>
   </section>
 </template>
 
 <style scoped>
   .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }
-  .feature-card { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); display: flex; flex-direction: column; gap: var(--pdx-space-2xs); }
+  .feature-card {
+    padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface); display: flex; flex-direction: column; gap: var(--pdx-space-2xs);
+    color: inherit; text-decoration: none;
+  }
+  .feature-card:hover { border-color: var(--pdx-color-border-strong); }
+  .feature-card:focus-visible { outline: none; box-shadow: var(--pdx-focus-ring); }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   section { margin-bottom: var(--pdx-space-3xl); }
-  .opt-row span { color: var(--pdx-color-muted); }
 </style>

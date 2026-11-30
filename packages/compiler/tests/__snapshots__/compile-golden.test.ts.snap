@@ -3640,11 +3640,12 @@ import { currentPath, navigate } from '@pdxui/router';
 import '@pdxui/router/outlet';
 import '@pdxui/router/link';
 import './showcase-shared.css';
+import { designItems, componentItems } from './nav-items';
 
 {
   let __pdx_style = document.getElementById("pdx-s-luqdaw");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-luqdaw"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-luqdaw]) to ([data-pdx-root] \\u003E *) {:scope .app {\\n    display: grid;\\n    grid-template-columns: 260px 1fr 220px;\\n    grid-template-rows: 52px 1fr;\\n    height: 100vh;\\n    overflow: hidden;\\n    background: var(--pdx-color-bg);\\n    color: var(--pdx-color-text);\\n  }\\n\\n  :scope .topbar {\\n    grid-column: 1 / -1;\\n    display: flex;\\n    align-items: center;\\n    gap: 8px;\\n    padding: 0 20px;\\n    background: var(--pdx-color-surface);\\n    border-bottom: 1px solid var(--pdx-color-border);\\n  }\\n  :scope .brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 1rem; letter-spacing: -0.02em; }\\n  :scope .spacer { flex: 1; }\\n\\n  :scope .section-switch {\\n    display: flex;\\n    background: var(--pdx-color-inset);\\n    border-radius: var(--pdx-radius-md);\\n    padding: 2px;\\n    gap: 2px;\\n  }\\n  :scope .section-btn {\\n    display: block;\\n    padding: 4px 12px;\\n    border-radius: var(--pdx-radius-sm);\\n    background: transparent;\\n    border: none;\\n    color: var(--pdx-color-muted);\\n    font-size: 0.8rem;\\n    font-weight: 500;\\n    cursor: pointer;\\n    transition: all var(--pdx-transition);\\n  }\\n  :scope .section-btn.active {\\n    background: var(--pdx-color-surface);\\n    color: var(--pdx-color-text);\\n    box-shadow: var(--pdx-shadow-sm);\\n  }\\n  :scope .section-btn:hover { color: var(--pdx-color-text); }\\n  :scope .section-icon { display: none; }\\n  :scope .section-label { display: inline; }\\n\\n  \\n  :scope .topbar app-showcase-settings { display: contents; }\\n\\n  :scope .sidebar {\\n    overflow-y: auto;\\n    padding: 0 0 8px;\\n    background: var(--pdx-color-surface);\\n    border-right: 1px solid var(--pdx-color-border);\\n    display: flex;\\n    flex-direction: column;\\n  }\\n  :scope .sidebar pdx-nav-menu { flex: 1; overflow-y: auto; }\\n  \\n  :scope .sidebar-search {\\n    display: flex;\\n    align-items: center;\\n    gap: 6px;\\n    padding: 8px 12px;\\n    border-bottom: 1px solid var(--pdx-color-border);\\n    flex-shrink: 0;\\n    position: sticky;\\n    top: 0;\\n    background: var(--pdx-color-surface);\\n    z-index: 2;\\n  }\\n  :scope .sidebar-search-icon { flex-shrink: 0; color: var(--pdx-color-muted); display: inline-flex; }\\n  :scope .sidebar-search-input {\\n    flex: 1;\\n    border: none;\\n    background: transparent;\\n    color: var(--pdx-color-text);\\n    font-size: 0.8rem;\\n    outline: none;\\n    min-width: 0;\\n  }\\n  :scope .sidebar-search-input::placeholder { color: var(--pdx-color-muted); }\\n  :scope .sidebar-close {\\n    display: none;\\n    align-items: center;\\n    justify-content: center;\\n    background: none;\\n    border: none;\\n    cursor: pointer;\\n    color: var(--pdx-color-muted);\\n    padding: 2px;\\n    border-radius: var(--pdx-radius-sm);\\n    flex-shrink: 0;\\n  }\\n  :scope .sidebar-close:hover { background: var(--pdx-color-inset); color: var(--pdx-color-text); }\\n  :scope .sidebar-close pdx-icon { display: inline-flex; }\\n  \\n  :scope .sidebar pdx-nav-menu {\\n    --pdx-nav-level1-size: 0.82rem;\\n    --pdx-nav-level1-indent: 10px;\\n    --pdx-nav-level1-group-weight: 600;\\n    --pdx-nav-level1-group-color: var(--pdx-color-text);\\n    --pdx-nav-level1-group-space: 4px;\\n    --pdx-nav-level2-size: 0.76rem;\\n    --pdx-nav-level2-group-weight: 400;\\n    --pdx-nav-level2-group-space: 2px;\\n    --pdx-nav-level3-size: 0.72rem;\\n    --pdx-nav-level3-indent: 48px;\\n  }\\n\\n  :scope .content {\\n    overflow-y: auto;\\n    padding: 32px 40px;\\n    max-width: 100%;\\n    min-width: 0;\\n  }\\n  \\n\\n  \\n  :scope .page-toc {\\n    overflow-y: auto;\\n    padding: var(--pdx-space-lg) var(--pdx-space-md);\\n    border-left: 1px solid var(--pdx-color-border);\\n    font-size: 0.75rem;\\n    position: sticky;\\n    top: 52px;\\n    height: calc(100vh - 52px);\\n  }\\n  :scope .page-toc.toc-empty {\\n    visibility: hidden;\\n  }\\n  :scope .toc-title {\\n    font-size: var(--pdx-text-xs);\\n    font-weight: var(--pdx-weight-semibold);\\n    color: var(--pdx-color-muted);\\n    text-transform: uppercase;\\n    letter-spacing: 0.05em;\\n    margin-bottom: var(--pdx-space-sm);\\n    padding-left: var(--pdx-space-sm);\\n  }\\n  :scope .toc-nav {\\n    display: flex;\\n    flex-direction: column;\\n  }\\n  :scope .toc-link {\\n    display: block;\\n    padding: 4px var(--pdx-space-sm);\\n    color: var(--pdx-color-muted);\\n    text-decoration: none;\\n    border-left: 2px solid transparent;\\n    line-height: 1.5;\\n    transition: color 0.15s, border-color 0.15s;\\n    white-space: nowrap;\\n    overflow: hidden;\\n    text-overflow: ellipsis;\\n  }\\n  :scope .toc-link:hover {\\n    color: var(--pdx-color-text);\\n  }\\n  :scope .toc-link.active {\\n    color: var(--pdx-color-primary);\\n    border-left-color: var(--pdx-color-primary);\\n    font-weight: var(--pdx-weight-medium);\\n  }\\n\\n  :scope .menu-btn {\\n    display: none;\\n    background: none;\\n    border: none;\\n    font-size: 1.25rem;\\n    cursor: pointer;\\n    padding: 4px 8px;\\n    color: var(--pdx-color-text);\\n  }\\n\\n  \\n  :scope .sidebar::before {\\n    content: '';\\n    display: none;\\n  }\\n\\n  \\n  }@media (max-width: 1200px) {\\n    @scope ([data-pdx-luqdaw]) to ([data-pdx-root] \\u003E *) {:scope .app {\\n      grid-template-columns: 260px 1fr;\\n    }\\n    :scope .page-toc { display: none; }\\n  }}\\n\\n  @media (max-width: 768px) {\\n    @scope ([data-pdx-luqdaw]) to ([data-pdx-root] \\u003E *) {:scope .app {\\n      grid-template-columns: 1fr;\\n      overflow-x: hidden;\\n      max-width: 100vw;\\n    }\\n    :scope .page-toc { display: none; }\\n    :scope .content { min-width: 0; max-width: 100vw; padding: 20px 16px; }\\n    :scope .menu-btn { display: block; }\\n    \\n    :scope .section-label { display: none; }\\n    :scope .section-icon { display: inline; font-size: 1rem; }\\n    :scope .section-btn { padding: 4px 8px; }\\n    :scope .sidebar-close { display: flex; }\\n\\n    :scope .sidebar {\\n      position: fixed;\\n      top: 52px;\\n      left: 0;\\n      bottom: 0;\\n      width: 280px;\\n      z-index: 100;\\n      transform: translateX(-100%);\\n      transition: transform 0.25s ease;\\n      box-shadow: none;\\n    }\\n    :scope .sidebar.open {\\n      transform: translateX(0);\\n      box-shadow: var(--pdx-shadow-lg);\\n    }\\n    :scope .sidebar::before {\\n      display: block;\\n      position: fixed;\\n      top: 52px;\\n      left: 280px;\\n      right: 0;\\n      bottom: 0;\\n      background: var(--pdx-color-backdrop);\\n      pointer-events: none;\\n      opacity: 0;\\n      transition: opacity 0.25s ease;\\n    }\\n    :scope .sidebar.open::before {\\n      pointer-events: auto;\\n      opacity: 1;\\n    }\\n  }}\\n";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-luqdaw]) to ([data-pdx-root] \\u003E *) {:scope .app {\\n    display: grid;\\n    grid-template-columns: 260px 1fr 220px;\\n    grid-template-rows: 52px 1fr;\\n    height: 100vh;\\n    overflow: hidden;\\n    background: var(--pdx-color-bg);\\n    color: var(--pdx-color-text);\\n  }\\n\\n  :scope .topbar {\\n    grid-column: 1 / -1;\\n    display: flex;\\n    align-items: center;\\n    gap: 8px;\\n    padding: 0 20px;\\n    background: var(--pdx-color-surface);\\n    border-bottom: 1px solid var(--pdx-color-border);\\n  }\\n  :scope .brand { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; font-size: 1rem; letter-spacing: -0.02em; }\\n  :scope .spacer { flex: 1; }\\n\\n  :scope .section-switch {\\n    display: flex;\\n    background: var(--pdx-color-inset);\\n    border-radius: var(--pdx-radius-md);\\n    padding: 2px;\\n    gap: 2px;\\n  }\\n  :scope .section-btn {\\n    display: block;\\n    padding: 4px 12px;\\n    border-radius: var(--pdx-radius-sm);\\n    background: transparent;\\n    border: none;\\n    color: var(--pdx-color-muted);\\n    font-size: 0.8rem;\\n    font-weight: 500;\\n    cursor: pointer;\\n    transition: all var(--pdx-transition);\\n  }\\n  :scope .section-btn.active {\\n    background: var(--pdx-color-surface);\\n    color: var(--pdx-color-text);\\n    box-shadow: var(--pdx-shadow-sm);\\n  }\\n  :scope .section-btn:hover { color: var(--pdx-color-text); }\\n  :scope .section-icon { display: none; }\\n  :scope .section-label { display: inline; }\\n\\n  \\n  :scope .topbar app-showcase-settings { display: contents; }\\n\\n  :scope .sidebar {\\n    overflow-y: auto;\\n    padding: 0 0 8px;\\n    background: var(--pdx-color-surface);\\n    border-right: 1px solid var(--pdx-color-border);\\n    display: flex;\\n    flex-direction: column;\\n  }\\n  :scope .sidebar pdx-nav-menu { flex: 1; overflow-y: auto; }\\n  \\n  :scope .sidebar-search {\\n    display: flex;\\n    align-items: center;\\n    gap: 6px;\\n    padding: 8px 12px;\\n    border-bottom: 1px solid var(--pdx-color-border);\\n    flex-shrink: 0;\\n    position: sticky;\\n    top: 0;\\n    background: var(--pdx-color-surface);\\n    z-index: 2;\\n  }\\n  :scope .sidebar-search-icon { flex-shrink: 0; color: var(--pdx-color-muted); display: inline-flex; }\\n  :scope .sidebar-search-input {\\n    flex: 1;\\n    border: none;\\n    background: transparent;\\n    color: var(--pdx-color-text);\\n    font-size: 0.8rem;\\n    outline: none;\\n    min-width: 0;\\n  }\\n  :scope .sidebar-search-input::placeholder { color: var(--pdx-color-muted); }\\n  :scope .sidebar-close {\\n    display: none;\\n    align-items: center;\\n    justify-content: center;\\n    background: none;\\n    border: none;\\n    cursor: pointer;\\n    color: var(--pdx-color-muted);\\n    padding: 2px;\\n    border-radius: var(--pdx-radius-sm);\\n    flex-shrink: 0;\\n  }\\n  :scope .sidebar-close:hover { background: var(--pdx-color-inset); color: var(--pdx-color-text); }\\n  :scope .sidebar-close pdx-icon { display: inline-flex; }\\n  \\n  :scope .sidebar pdx-nav-menu {\\n    --pdx-nav-level1-size: 0.82rem;\\n    --pdx-nav-level1-indent: 10px;\\n    --pdx-nav-level1-group-weight: 600;\\n    --pdx-nav-level1-group-color: var(--pdx-color-text);\\n    --pdx-nav-level1-group-space: 4px;\\n    --pdx-nav-level2-size: 0.76rem;\\n    --pdx-nav-level2-group-weight: 400;\\n    --pdx-nav-level2-group-space: 2px;\\n    --pdx-nav-level3-size: 0.72rem;\\n    --pdx-nav-level3-indent: 48px;\\n  }\\n\\n  :scope .content {\\n    overflow-y: auto;\\n    padding: 32px 40px;\\n    max-width: 100%;\\n    min-width: 0;\\n  }\\n  \\n\\n  \\n  :scope .page-toc {\\n    overflow-y: auto;\\n    padding: var(--pdx-space-lg) var(--pdx-space-md);\\n    border-left: 1px solid var(--pdx-color-border);\\n    font-size: 0.75rem;\\n    position: sticky;\\n    top: 52px;\\n    height: calc(100vh - 52px);\\n  }\\n  :scope .page-toc.toc-empty {\\n    visibility: hidden;\\n  }\\n  :scope .toc-title {\\n    font-size: var(--pdx-text-xs);\\n    font-weight: var(--pdx-weight-semibold);\\n    color: var(--pdx-color-muted);\\n    text-transform: uppercase;\\n    letter-spacing: 0.05em;\\n    margin-bottom: var(--pdx-space-sm);\\n    padding-left: var(--pdx-space-sm);\\n  }\\n  :scope .toc-nav {\\n    display: flex;\\n    flex-direction: column;\\n  }\\n  :scope .toc-link {\\n    display: block;\\n    padding: 4px var(--pdx-space-sm);\\n    color: var(--pdx-color-muted);\\n    text-decoration: none;\\n    border-left: 2px solid transparent;\\n    line-height: 1.5;\\n    transition: color 0.15s, border-color 0.15s;\\n    white-space: nowrap;\\n    overflow: hidden;\\n    text-overflow: ellipsis;\\n  }\\n  :scope .toc-link:hover {\\n    color: var(--pdx-color-text);\\n  }\\n  \\n  :scope .toc-link.active {\\n    color: var(--pdx-color-primary-ink);\\n    border-left-color: var(--pdx-color-primary-ink);\\n    font-weight: var(--pdx-weight-medium);\\n  }\\n\\n  :scope .menu-btn {\\n    display: none;\\n    background: none;\\n    border: none;\\n    font-size: 1.25rem;\\n    cursor: pointer;\\n    padding: 4px 8px;\\n    color: var(--pdx-color-text);\\n  }\\n\\n  \\n  :scope .sidebar::before {\\n    content: '';\\n    display: none;\\n  }\\n\\n  \\n  }@media (max-width: 1200px) {\\n    @scope ([data-pdx-luqdaw]) to ([data-pdx-root] \\u003E *) {:scope .app {\\n      grid-template-columns: 260px 1fr;\\n    }\\n    :scope .page-toc { display: none; }\\n  }}\\n\\n  @media (max-width: 768px) {\\n    @scope ([data-pdx-luqdaw]) to ([data-pdx-root] \\u003E *) {:scope .app {\\n      grid-template-columns: 1fr;\\n      overflow-x: hidden;\\n      max-width: 100vw;\\n    }\\n    :scope .page-toc { display: none; }\\n    :scope .content { min-width: 0; max-width: 100vw; padding: 20px 16px; }\\n    :scope .menu-btn { display: block; }\\n    \\n    :scope .section-label { display: none; }\\n    :scope .section-icon { display: inline; font-size: 1rem; }\\n    :scope .section-btn { padding: 4px 8px; }\\n    :scope .sidebar-close { display: flex; }\\n\\n    :scope .sidebar {\\n      position: fixed;\\n      top: 52px;\\n      left: 0;\\n      bottom: 0;\\n      width: 280px;\\n      z-index: 100;\\n      transform: translateX(-100%);\\n      transition: transform 0.25s ease;\\n      box-shadow: none;\\n    }\\n    :scope .sidebar.open {\\n      transform: translateX(0);\\n      box-shadow: var(--pdx-shadow-lg);\\n    }\\n    :scope .sidebar::before {\\n      display: block;\\n      position: fixed;\\n      top: 52px;\\n      left: 280px;\\n      right: 0;\\n      bottom: 0;\\n      background: var(--pdx-color-backdrop);\\n      pointer-events: none;\\n      opacity: 0;\\n      transition: opacity 0.25s ease;\\n    }\\n    :scope .sidebar.open::before {\\n      pointer-events: auto;\\n      opacity: 1;\\n    }\\n  }}\\n";
 }
 
 const __blk0=staticBlock(staticMarkup('<div class="app"><header class="topbar"><button class="menu-btn"><pdx-icon name="menu" size="18"></pdx-icon></button> <span class="brand"><pdx-icon name="package" size="18"></pdx-icon> PDX</span> <div class="section-switch"><button><span class="section-label">Design System</span> <span class="section-icon"><pdx-icon name="palette" size="16"></pdx-icon></span></button> <button><span class="section-label">Components</span> <span class="section-icon"><pdx-icon name="zap" size="16"></pdx-icon></span></button></div> <div class="spacer"></div> <app-showcase-settings></app-showcase-settings></header> <div><div class="sidebar-search"><pdx-icon class="sidebar-search-icon" name="search" size="14"></pdx-icon> <input class="sidebar-search-input" type="text" placeholder="Search..." id="sidebar-search"> <button class="sidebar-close"><pdx-icon name="x" size="16"></pdx-icon></button></div> <pdx-nav-menu size="sm" indicator="border"></pdx-nav-menu></div> <main class="content" id="page-content"><pdx-router-outlet></pdx-router-outlet></main> <aside class="page-toc" id="page-toc"><div class="toc-title">On this page</div> <nav class="toc-nav" id="toc-nav"></nav></aside></div>'));
@@ -3686,234 +3687,15 @@ function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
         return results;
     }
     
+    /** An entry is a link to its page (nav-items.ts): the router follows it, with no page load. */
     function onNavSelect(e) {
-        navigate.url(e.detail.key);
+        if (!e.detail.href) return;
+        e.preventDefault();
+        navigate.url(e.detail.href);
         __menuOpen.setRaw(false);
     }
     function goDesign() { navigate('/design/typography'); }
     function goComponents() { navigate('/components/icon'); }
-    
-    const designItems = [
-      { key: 'foundation', label: 'Foundation', icon: 'ruler', expanded: true, children: [
-        { key: '/design/typography', label: 'Typography', icon: 'type' },
-        { key: '/design/colors', label: 'Colors & Tokens', icon: 'palette' },
-        { key: '/design/layout', label: 'Layout', icon: 'layout' },
-        { key: '/design/spacing', label: 'Spacing & Sizing', icon: 'space' },
-      ]},
-      { key: 'surfaces', label: 'Surfaces', icon: 'square', expanded: true, children: [
-        { key: '/design/buttons', label: 'Buttons', icon: 'mouse-pointer-click' },
-        { key: '/design/inputs', label: 'Inputs', icon: 'text-cursor-input' },
-        { key: '/design/forms', label: 'Forms', icon: 'file-text' },
-        { key: '/design/tables', label: 'Tables', icon: 'table' },
-        { key: '/design/surfaces', label: 'Surfaces & Cards', icon: 'credit-card' },
-      ]},
-      { key: 'design-comp', label: 'Components', icon: 'component', expanded: true, children: [
-        { key: '/design/chips', label: 'Chips', icon: 'tag' },
-        { key: '/design/feedback', label: 'Badges & Alerts', icon: 'circle-alert' },
-        { key: '/design/kbd', label: 'Kbd', icon: 'keyboard' },
-        { key: '/design/progress', label: 'Progress', icon: 'bar-chart' },
-        { key: '/design/accordion', label: 'Accordion', icon: 'chevrons-up-down' },
-        { key: '/design/tabs', label: 'Tabs', icon: 'folder-kanban' },
-        { key: '/design/menu', label: 'Menu', icon: 'menu' },
-        { key: '/design/pagination', label: 'Pagination', icon: 'hash' },
-        { key: '/design/toolbar', label: 'Toolbar', icon: 'panel-top' },
-        { key: '/design/dialog-css', label: 'Dialog', icon: 'message-square' },
-        { key: '/design/drawer-css', label: 'Drawer', icon: 'panel-left' },
-        { key: '/design/toast-css', label: 'Toast', icon: 'bell-ring' },
-        { key: '/design/popover-css', label: 'Popover', icon: 'info' },
-        { key: '/design/nav', label: 'Navigation', icon: 'compass' },
-        { key: '/design/segmented', label: 'Segmented', icon: 'split' },
-        { key: '/design/banner', label: 'Banners', icon: 'flag' },
-        { key: '/design/animations', label: 'Animations', icon: 'sparkles' },
-      ]},
-    ];
-    
-    
-    const componentItems = [
-      // ─── General (12) ───
-      { key: 'general', label: 'General', icon: 'box', expanded: true, children: [
-        { key: '/components/icon', label: 'Icon', icon: 'image' },
-        { key: '/components/flag', label: 'Flag', icon: 'flag' },
-        { key: '/components/button', label: 'Button', icon: 'rectangle-horizontal' },
-        { key: '/components/button-group', label: 'ButtonGroup', icon: 'group' },
-        { key: '/components/badge', label: 'Badge', icon: 'circle-dot' },
-        { key: '/components/chip', label: 'Chip', icon: 'tag' },
-        { key: '/components/avatar', label: 'Avatar', icon: 'circle-user' },
-        { key: '/components/avatar-group', label: 'AvatarGroup', icon: 'users' },
-        { key: '/components/spinner', label: 'Spinner', icon: 'loader' },
-        { key: '/components/skeleton', label: 'Skeleton', icon: 'scan-line' },
-        { key: '/components/divider', label: 'Divider', icon: 'minus' },
-        { key: '/components/kbd', label: 'Kbd', icon: 'keyboard' },
-      ]},
-      // ─── Form Inputs (5 sub-groups) ───
-      { key: 'form-inputs', label: 'Form Inputs', icon: 'text-cursor-input', expanded: true, children: [
-        { key: 'text-inputs', label: 'Text', icon: 'type', children: [
-          { key: '/components/label', label: 'Label' },
-          { key: '/components/input', label: 'Input' },
-          { key: '/components/textarea', label: 'Textarea' },
-          { key: '/components/input-group', label: 'InputGroup' },
-          { key: '/components/password', label: 'Password' },
-          { key: '/components/search', label: 'Search' },
-          { key: '/components/mention', label: 'Mention' },
-        ]},
-        { key: 'number-inputs', label: 'Number & Code', icon: 'hash', children: [
-          { key: '/components/number-input', label: 'NumberInput' },
-          { key: '/components/masked-input', label: 'MaskedInput' },
-          { key: '/components/otp', label: 'OTP' },
-          { key: '/components/slider', label: 'Slider' },
-          { key: '/components/rating', label: 'Rating' },
-          { key: '/components/signature-pad', label: 'Signature Pad' },
-        ]},
-        { key: 'selection-inputs', label: 'Selection', icon: 'check-square', children: [
-          { key: '/components/checkbox', label: 'Checkbox' },
-          { key: '/components/checkbox-group', label: 'Checkbox Group' },
-          { key: '/components/radio', label: 'Radio' },
-          { key: '/components/switch', label: 'Switch' },
-          { key: '/components/toggle', label: 'Toggle' },
-          { key: '/components/toggle-group', label: 'ToggleGroup' },
-          { key: '/components/segmented', label: 'Segmented' },
-        ]},
-        { key: 'pickers', label: 'Pickers', icon: 'list-filter', children: [
-          { key: '/components/select', label: 'Select' },
-          { key: '/components/autocomplete', label: 'Autocomplete' },
-          { key: '/components/date-picker', label: 'DatePicker' },
-          { key: '/components/time-picker', label: 'TimePicker' },
-          { key: '/components/color-picker', label: 'ColorPicker' },
-          { key: '/components/tag-input', label: 'TagInput' },
-          { key: '/components/localized-input', label: 'LocalizedInput' },
-          { key: '/components/cascader', label: 'Cascader' },
-          { key: '/components/tree-select', label: 'TreeSelect' },
-          { key: '/components/file-upload', label: 'FileUpload' },
-        ]},
-        { key: 'form-system', label: 'Form System', icon: 'file-text', children: [
-          { key: '/components/form-field', label: 'FormField' },
-          { key: '/components/fieldset', label: 'Fieldset' },
-          { key: '/components/field-group', label: 'FieldGroup' },
-          { key: '/components/field-list', label: 'FieldList' },
-          { key: '/components/form', label: 'Basics' },
-          { key: '/components/form-advanced', label: 'Advanced' },
-          { key: '/components/form-composition', label: 'Composition' },
-          { key: '/components/auto-form', label: 'Auto Form' },
-        ]},
-      ]},
-      // ─── Data (3 sub-groups) ───
-      { key: 'data', label: 'Data', icon: 'database', expanded: true, children: [
-        { key: 'data-display', label: 'Display', icon: 'list', children: [
-          { key: '/components/list', label: 'List' },
-          { key: '/components/kanban', label: 'Kanban' },
-          { key: '/components/scheduler', label: 'Scheduler' },
-          { key: '/components/tree', label: 'Tree' },
-          { key: '/components/description-list', label: 'DescriptionList' },
-          { key: '/components/statistic', label: 'Statistic' },
-          { key: '/components/empty-state', label: 'EmptyState' },
-          { key: '/components/timeline', label: 'Timeline' },
-          { key: '/components/infinite-scroll', label: 'InfiniteScroll' },
-          { key: '/components/block-ui', label: 'BlockUI' },
-          { key: '/components/progress', label: 'Progress' },
-        ]},
-        { key: '/components/data-source', label: 'DataSource', icon: 'database' },
-        { key: 'data-grid', label: 'DataGrid', icon: 'table', children: [
-          { key: '/components/data-grid', label: 'Overview' },
-          { key: '/components/data-grid-filtering', label: 'Filtering' },
-          { key: '/components/data-grid-selection', label: 'Selection' },
-          { key: '/components/data-grid-grouping', label: 'Grouping' },
-          { key: '/components/data-grid-editing', label: 'Editing' },
-          { key: '/components/data-grid-toolbar', label: 'Advanced' },
-        ]},
-        { key: 'crud', label: 'CRUD', icon: 'pencil', children: [
-          { key: '/components/entity-grid', label: 'EntityGrid' },
-          { key: '/components/edit-drawer', label: 'EditDrawer' },
-          { key: '/components/bulk-actions', label: 'BulkActions' },
-          { key: '/components/relation-picker', label: 'RelationPicker' },
-        ]},
-        { key: '/components/filter-builder', label: 'FilterBuilder', icon: 'filter' },
-        { key: 'chart', label: 'Chart', icon: 'bar-chart-2', children: [
-          { key: '/components/chart', label: 'Overview' },
-          { key: '/components/chart-specialized', label: 'Specialized' },
-          { key: '/components/chart-advanced', label: 'Advanced' },
-        ]},
-        { key: '/components/rich-text', label: 'Rich Text', icon: 'type' },
-        { key: '/components/json-editor', label: 'JSON Editor', icon: 'braces' },
-      ]},
-      // ─── Containers (7) ───
-      { key: 'containers', label: 'Containers', icon: 'square', expanded: true, children: [
-        { key: '/components/card', label: 'Card', icon: 'credit-card' },
-        { key: '/components/tabs', label: 'Tabs', icon: 'folder-kanban' },
-        { key: '/components/accordion', label: 'Accordion', icon: 'chevrons-up-down' },
-        { key: '/components/wizard', label: 'Wizard', icon: 'wand-sparkles' },
-        { key: '/components/inline-edit', label: 'InlineEdit', icon: 'pencil' },
-        { key: '/components/splitter', label: 'Splitter', icon: 'columns' },
-        { key: '/components/transfer', label: 'Transfer', icon: 'arrow-left-right' },
-      ]},
-      // ─── Feedback (9) ───
-      { key: 'feedback', label: 'Feedback', icon: 'bell', expanded: true, children: [
-        { key: '/components/dialog', label: 'Dialog', icon: 'message-square' },
-        { key: '/components/alert-dialog', label: 'AlertDialog', icon: 'alert-triangle' },
-        { key: '/components/drawer', label: 'Drawer', icon: 'panel-right' },
-        { key: '/components/bottom-sheet', label: 'BottomSheet', icon: 'panel-bottom' },
-        { key: '/components/toast', label: 'Toast', icon: 'bell-ring' },
-        { key: '/components/banner', label: 'Banner', icon: 'flag' },
-        { key: '/components/tooltip', label: 'Tooltip', icon: 'message-circle' },
-        { key: '/components/popover', label: 'Popover', icon: 'info' },
-        { key: '/components/overlay-stack', label: 'OverlayStack', icon: 'layers' },
-        { key: '/components/overlay-outlet', label: 'OverlayOutlet', icon: 'layers' },
-      ]},
-      // ─── Navigation (3 sub-groups) ───
-      { key: 'navigation', label: 'Navigation', icon: 'compass', expanded: true, children: [
-        { key: 'nav-menus', label: 'Menu', icon: 'menu', children: [
-          { key: '/components/menu', label: 'Menu' },
-          { key: '/components/dropdown-menu', label: 'DropdownMenu' },
-          { key: '/components/context-menu', label: 'ContextMenu' },
-          { key: '/components/split-button', label: 'SplitButton' },
-          { key: '/components/menubar', label: 'Menubar' },
-          { key: '/components/nav-menu', label: 'NavMenu' },
-        ]},
-        { key: 'nav-app', label: 'App Navigation', icon: 'compass', children: [
-          { key: '/components/app-shell', label: 'AppShell' },
-          { key: '/components/navbar', label: 'Navbar' },
-          { key: '/components/sidebar', label: 'Sidebar' },
-          { key: '/components/breadcrumb', label: 'Breadcrumb' },
-          { key: '/components/page-header', label: 'PageHeader' },
-          { key: '/components/bottom-nav', label: 'BottomNav' },
-        ]},
-        { key: 'nav-helpers', label: 'Helpers', icon: 'pin', children: [
-          { key: '/components/pagination', label: 'Pagination' },
-          { key: '/components/fab', label: 'FAB' },
-          { key: '/components/affix', label: 'Affix' },
-          { key: '/components/scroll-spy', label: 'ScrollSpy' },
-        ]},
-      ]},
-      // ─── Layout (8) ───
-      { key: 'layout', label: 'Layout', icon: 'layout', expanded: true, children: [
-        { key: '/components/row-col', label: 'Row & Col', icon: 'columns' },
-        { key: '/components/app-layout', label: 'AppLayout', icon: 'layout-dashboard' },
-        { key: '/components/toolbar', label: 'Toolbar', icon: 'grip-horizontal' },
-        { key: '/components/scroll-area', label: 'ScrollArea', icon: 'scroll' },
-        { key: '/components/aspect-ratio', label: 'AspectRatio', icon: 'maximize' },
-        { key: '/components/masonry', label: 'Masonry', icon: 'layout-grid' },
-        { key: '/components/image', label: 'Image', icon: 'image' },
-        { key: '/components/carousel', label: 'Carousel', icon: 'gallery-horizontal' },
-        { key: '/components/relative-time', label: 'RelativeTime', icon: 'clock' },
-      ]},
-      // ─── Utility (2) ───
-      { key: 'utility', label: 'Utility', icon: 'wrench', expanded: true, children: [
-        { key: '/components/error-boundary', label: 'ErrorBoundary', icon: 'shield-check' },
-        { key: '/components/provide', label: 'Provide', icon: 'share-2' },
-      ]},
-      // ─── Infrastructure (7) ───
-      { key: 'infra', label: 'Infrastructure', icon: 'cpu', expanded: true, children: [
-        { key: '/infra/overlay', label: 'Overlay System', icon: 'layers' },
-        { key: '/infra/positioning', label: 'Positioning', icon: 'target' },
-        { key: '/infra/focus', label: 'Focus Management', icon: 'eye' },
-        { key: '/infra/selection', label: 'Selection Model', icon: 'check-square' },
-        { key: '/infra/virtualizer', label: 'Virtualization', icon: 'rows-3' },
-        { key: '/infra/drag', label: 'Drag & Drop', icon: 'grip-vertical' },
-        { key: '/infra/container', label: 'Container Size', icon: 'maximize' },
-      ]},
-    ];
-    const currentItems = computed(() => section() === 'design' ? designItems : componentItems, { name: 'app:currentItems' });
-    const filteredItems = computed(() => _filterNavItems(currentItems(), __searchQuery()), { name: 'app:filteredItems' });
-    
     
     // The shell's own elements, by :ref (CD-A1): a document query finds them only while the page has one
     // shell, and nothing ties a query to the element it means.
@@ -3982,6 +3764,8 @@ function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
         tocItems.forEach(item => tocObserverRef.observe(item.el));
     }
     const activeKey = computed(() => path(), { name: 'app:activeKey' });
+    const currentItems = computed(() => section() === 'design' ? designItems : componentItems, { name: 'app:currentItems' });
+    const filteredItems = computed(() => _filterNavItems(currentItems(), __searchQuery()), { name: 'app:filteredItems' });
     ctx.track(() => {
     path(); // track
     const content = __pageContent();
@@ -3991,9 +3775,9 @@ function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
     if (sidebar) requestAnimationFrame(() => { sidebar.scrollTop = sidebarScroll; });
     // Rebuild right TOC after route change (delay for page render)
     setTimeout(() => rebuildToc(), 150);
-}, { name: "app.pdx:313" });
+}, { name: "app.pdx:99" });
     ctx.el.setAttribute('data-pdx-luqdaw', '');
-    return { menuOpen: __menuOpen, path, section, activeKey, currentItems, searchQuery: __searchQuery, filteredItems, toggleMenu, onSearch, onNavSelect, goDesign, goComponents, designItems, componentItems, sidebarEl: __sidebarEl, pageContent: __pageContent, pageToc: __pageToc, tocNavEl: __tocNavEl, tocObserverRef, rebuildToc };
+    return { menuOpen: __menuOpen, path, section, activeKey, currentItems, searchQuery: __searchQuery, filteredItems, toggleMenu, onSearch, onNavSelect, goDesign, goComponents, sidebarEl: __sidebarEl, pageContent: __pageContent, pageToc: __pageToc, tocNavEl: __tocNavEl, tocObserverRef, rebuildToc };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
@@ -4773,7 +4557,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-51qrgw]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .options-table { --opt-cols-4: 120px 90px 80px 1fr; }\\n  :scope .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div> <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted intro">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div> <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div></div></section></div>'));
 defineComponent('app-comp-chart', {
   props: {},
   setup(ctx) {
@@ -4806,7 +4590,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-heitsl]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Advanced Features</h1> <p class="pdx-txt-body pdx-ink-muted">Dual Y-axis, mixed chart types, zoom, legend positioning, axis formatting, dynamic data.</p>  <app-demo-comp-chart-advanced-dual-axis class="demo-section"></app-demo-comp-chart-advanced-dual-axis>  <app-demo-comp-chart-advanced-zoom class="demo-section"></app-demo-comp-chart-advanced-zoom>  <app-demo-comp-chart-advanced-legend class="demo-section"></app-demo-comp-chart-advanced-legend>  <app-demo-comp-chart-advanced-axis-format class="demo-section"></app-demo-comp-chart-advanced-axis-format>  <app-demo-comp-chart-advanced-dynamic class="demo-section"></app-demo-comp-chart-advanced-dynamic>  <app-demo-comp-chart-advanced-theme class="demo-section"></app-demo-comp-chart-advanced-theme></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Advanced Features</h1> <p class="pdx-txt-body pdx-ink-muted intro">Dual Y-axis, mixed chart types, zoom, legend positioning, axis formatting, dynamic data.</p>  <app-demo-comp-chart-advanced-dual-axis class="demo-section"></app-demo-comp-chart-advanced-dual-axis>  <app-demo-comp-chart-advanced-zoom class="demo-section"></app-demo-comp-chart-advanced-zoom>  <app-demo-comp-chart-advanced-legend class="demo-section"></app-demo-comp-chart-advanced-legend>  <app-demo-comp-chart-advanced-axis-format class="demo-section"></app-demo-comp-chart-advanced-axis-format>  <app-demo-comp-chart-advanced-dynamic class="demo-section"></app-demo-comp-chart-advanced-dynamic>  <app-demo-comp-chart-advanced-theme class="demo-section"></app-demo-comp-chart-advanced-theme></div>'));
 defineComponent('app-comp-chart-advanced', {
   props: {},
   setup(ctx) {
@@ -4839,7 +4623,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-8vdjhw]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Specialized Types</h1> <p class="pdx-txt-body pdx-ink-muted">Gauge, radar, candlestick, heatmap, funnel, sparkline.</p>  <app-demo-comp-chart-specialized-gauge class="demo-section"></app-demo-comp-chart-specialized-gauge>  <app-demo-comp-chart-specialized-radar class="demo-section"></app-demo-comp-chart-specialized-radar>  <app-demo-comp-chart-specialized-candlestick class="demo-section"></app-demo-comp-chart-specialized-candlestick>  <app-demo-comp-chart-specialized-heatmap class="demo-section"></app-demo-comp-chart-specialized-heatmap>  <app-demo-comp-chart-specialized-funnel class="demo-section"></app-demo-comp-chart-specialized-funnel>  <app-demo-comp-chart-specialized-sparkline class="demo-section"></app-demo-comp-chart-specialized-sparkline></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart — Specialized Types</h1> <p class="pdx-txt-body pdx-ink-muted intro">Gauge, radar, candlestick, heatmap, funnel, sparkline.</p>  <app-demo-comp-chart-specialized-gauge class="demo-section"></app-demo-comp-chart-specialized-gauge>  <app-demo-comp-chart-specialized-radar class="demo-section"></app-demo-comp-chart-specialized-radar>  <app-demo-comp-chart-specialized-candlestick class="demo-section"></app-demo-comp-chart-specialized-candlestick>  <app-demo-comp-chart-specialized-heatmap class="demo-section"></app-demo-comp-chart-specialized-heatmap>  <app-demo-comp-chart-specialized-funnel class="demo-section"></app-demo-comp-chart-specialized-funnel>  <app-demo-comp-chart-specialized-sparkline class="demo-section"></app-demo-comp-chart-specialized-sparkline></div>'));
 defineComponent('app-comp-chart-specialized', {
   props: {},
   setup(ctx) {
@@ -7312,7 +7096,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-dhxec0]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .options-table { --opt-cols-4: 160px 90px 80px 1fr; }\\n  :scope .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n  :scope section:has(.opt-header span:first-child:last-child) .opt-header, :scope section:has(.opt-header span:first-child:last-child) .opt-row { grid-template-columns: 200px 1fr; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Rich Text Editor</h1> <p class="pdx-txt-body pdx-ink-muted">Zero-dependency rich text editor. Design-token native, IME first-class,\\n      Markdown shortcuts, 10-language syntax highlighting, CSS Grid tables.</p>  <app-demo-comp-rich-text-standard class="demo-section"></app-demo-comp-rich-text-standard>  <app-demo-comp-rich-text-bubble class="demo-section"></app-demo-comp-rich-text-bubble>  <app-demo-comp-rich-text-compact class="demo-section"></app-demo-comp-rich-text-compact>  <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>  <app-demo-comp-rich-text-features class="demo-section"></app-demo-comp-rich-text-features>  <section><h2 class="pdx-txt-heading">Keyboard Shortcuts</h2> <div class="options-table"><div class="opt-header"><span>Shortcut</span><span>Action</span></div> <div class="opt-row"><code>Ctrl+B</code><span>Bold</span></div> <div class="opt-row"><code>Ctrl+I</code><span>Italic</span></div> <div class="opt-row"><code>Ctrl+U</code><span>Underline</span></div> <div class="opt-row"><code>Ctrl+E</code><span>Code</span></div> <div class="opt-row"><code>Ctrl+K</code><span>Link</span></div> <div class="opt-row"><code>Ctrl+Shift+H</code><span>Highlight</span></div> <div class="opt-row"><code>Ctrl+Shift+X</code><span>Strikethrough</span></div> <div class="opt-row"><code>Ctrl+Alt+1-6</code><span>Heading 1-6</span></div> <div class="opt-row"><code>Ctrl+Shift+8</code><span>Bullet List</span></div> <div class="opt-row"><code>Ctrl+Shift+7</code><span>Ordered List</span></div> <div class="opt-row"><code>Ctrl+Shift+B</code><span>Blockquote</span></div> <div class="opt-row"><code>Ctrl+Z</code><span>Undo</span></div> <div class="opt-row"><code>Ctrl+Shift+Z</code><span>Redo</span></div> <div class="opt-row"><code>Ctrl+A</code><span>Select All</span></div> <div class="opt-row"><code>Tab</code><span>Indent list item</span></div> <div class="opt-row"><code>Shift+Tab</code><span>Outdent list item</span></div> <div class="opt-row"><code>Shift+Enter</code><span>Hard line break</span></div></div></section>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>object</span><span>null</span><span>Document content (JSON or string)</span></div> <div class="opt-row"><code>output</code><span>string</span><span>"json"</span><span>json, html, text</span></div> <div class="opt-row"><code>toolbar</code><span>string|bool</span><span>"standard"</span><span>Toolbar config DSL or preset name</span></div> <div class="opt-row"><code>toolbar-mode</code><span>string</span><span>"top"</span><span>top, bubble, none</span></div> <div class="opt-row"><code>preset</code><span>string</span><span>"starter"</span><span>starter, minimal, document</span></div> <div class="opt-row"><code>placeholder</code><span>string</span><span>""</span><span>Placeholder when empty</span></div> <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div> <div class="opt-row"><code>height</code><span>string</span><span>"auto"</span><span>Editor height (CSS value)</span></div> <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div> <div class="opt-row"><code>max-height</code><span>string</span><span>"none"</span><span>Maximum height (scrolls)</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>DataSource for auto-load/save</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span><span>Bubbles</span><span>When</span></div> <div class="opt-row"><code>value-change</code><span>{ value }</span><span>no</span><span>Its model: the content changed, per <code>output</code></span></div> <div class="opt-row"><code>pdx-focus / pdx-blur</code><span>—</span><span>no</span><span>The editing area received or lost focus</span></div> <div class="opt-row"><code>pdx-ready</code><span>{ editor }</span><span>no</span><span>The editor is built</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Selector</span><span>—</span><span>—</span><span>When</span></div> <div class="opt-row"><code>:state(readonly)</code><span></span><span></span><span><code>readonly</code> is set; the textbox is <code>aria-readonly</code></span></div> <div class="opt-row"><code>[data-part="toolbar"]</code><span></span><span></span><span>The formatting toolbar</span></div> <div class="opt-row"><code>[data-part="field"] / [data-part="input"]</code><span></span><span></span><span>The frame around the text, the editing area (<code>role="textbox"</code>)</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Rich Text Editor</h1> <p class="pdx-txt-body pdx-ink-muted intro">Zero-dependency rich text editor. Design-token native, IME first-class,\\n      Markdown shortcuts, 10-language syntax highlighting, CSS Grid tables.</p>  <app-demo-comp-rich-text-standard class="demo-section"></app-demo-comp-rich-text-standard>  <app-demo-comp-rich-text-bubble class="demo-section"></app-demo-comp-rich-text-bubble>  <app-demo-comp-rich-text-compact class="demo-section"></app-demo-comp-rich-text-compact>  <app-demo-comp-rich-text-code-tables class="demo-section"></app-demo-comp-rich-text-code-tables>  <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>  <app-demo-comp-rich-text-features class="demo-section"></app-demo-comp-rich-text-features>  <section><h2 class="pdx-txt-heading">Keyboard Shortcuts</h2> <div class="options-table"><div class="opt-header"><span>Shortcut</span><span>Action</span></div> <div class="opt-row"><code>Ctrl+B</code><span>Bold</span></div> <div class="opt-row"><code>Ctrl+I</code><span>Italic</span></div> <div class="opt-row"><code>Ctrl+U</code><span>Underline</span></div> <div class="opt-row"><code>Ctrl+E</code><span>Code</span></div> <div class="opt-row"><code>Ctrl+K</code><span>Link</span></div> <div class="opt-row"><code>Ctrl+Shift+H</code><span>Highlight</span></div> <div class="opt-row"><code>Ctrl+Shift+X</code><span>Strikethrough</span></div> <div class="opt-row"><code>Ctrl+Alt+1-6</code><span>Heading 1-6</span></div> <div class="opt-row"><code>Ctrl+Shift+8</code><span>Bullet List</span></div> <div class="opt-row"><code>Ctrl+Shift+7</code><span>Ordered List</span></div> <div class="opt-row"><code>Ctrl+Shift+B</code><span>Blockquote</span></div> <div class="opt-row"><code>Ctrl+Z</code><span>Undo</span></div> <div class="opt-row"><code>Ctrl+Shift+Z</code><span>Redo</span></div> <div class="opt-row"><code>Ctrl+A</code><span>Select All</span></div> <div class="opt-row"><code>Tab</code><span>Indent list item</span></div> <div class="opt-row"><code>Shift+Tab</code><span>Outdent list item</span></div> <div class="opt-row"><code>Shift+Enter</code><span>Hard line break</span></div></div></section>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>object</span><span>null</span><span>Document content (JSON or string)</span></div> <div class="opt-row"><code>output</code><span>string</span><span>"json"</span><span>json, html, text</span></div> <div class="opt-row"><code>toolbar</code><span>string|bool</span><span>"standard"</span><span>Toolbar config DSL or preset name</span></div> <div class="opt-row"><code>toolbar-mode</code><span>string</span><span>"top"</span><span>top, bubble, none</span></div> <div class="opt-row"><code>preset</code><span>string</span><span>"starter"</span><span>starter, minimal, document</span></div> <div class="opt-row"><code>placeholder</code><span>string</span><span>""</span><span>Placeholder when empty</span></div> <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div> <div class="opt-row"><code>height</code><span>string</span><span>"auto"</span><span>Editor height (CSS value)</span></div> <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div> <div class="opt-row"><code>max-height</code><span>string</span><span>"none"</span><span>Maximum height (scrolls)</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>DataSource for auto-load/save</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span><span>Bubbles</span><span>When</span></div> <div class="opt-row"><code>value-change</code><span>{ value }</span><span>no</span><span>Its model: the content changed, per <code>output</code></span></div> <div class="opt-row"><code>pdx-focus / pdx-blur</code><span>—</span><span>no</span><span>The editing area received or lost focus</span></div> <div class="opt-row"><code>pdx-ready</code><span>{ editor }</span><span>no</span><span>The editor is built</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Selector</span><span>—</span><span>—</span><span>When</span></div> <div class="opt-row"><code>:state(readonly)</code><span></span><span></span><span><code>readonly</code> is set; the textbox is <code>aria-readonly</code></span></div> <div class="opt-row"><code>[data-part="toolbar"]</code><span></span><span></span><span>The formatting toolbar</span></div> <div class="opt-row"><code>[data-part="field"] / [data-part="input"]</code><span></span><span></span><span>The frame around the text, the editing area (<code>role="textbox"</code>)</span></div></div></section></div>'));
 defineComponent('app-comp-rich-text', {
   props: {},
   setup(ctx) {
@@ -7345,7 +7129,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-q4ogu7]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .options-table { --opt-cols-4: 100px 80px 80px 1fr; }\\n  :scope .opt-header {\\n    font-weight: var(--pdx-weight-semibold);\\n    border-bottom: 2px solid var(--pdx-color-border);\\n    color: var(--pdx-color-muted);\\n    font-size: var(--pdx-text-xs);\\n    text-transform: uppercase;\\n  }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Row &amp; Col</h1> <p class="pdx-txt-body pdx-ink-muted">Responsive 12-column grid system as Web Components. Columns animate smoothly when <code>span</code> changes.\\n      Breakpoint props (<code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>) override span at viewport thresholds.</p>  <app-demo-comp-row-col-basic class="demo-section"></app-demo-comp-row-col-basic>  <app-demo-comp-row-col-animated class="demo-section"></app-demo-comp-row-col-animated>  <app-demo-comp-row-col-responsive class="demo-section"></app-demo-comp-row-col-responsive>  <app-demo-comp-row-col-offset class="demo-section"></app-demo-comp-row-col-offset>  <app-demo-comp-row-col-gutter class="demo-section"></app-demo-comp-row-col-gutter>  <app-demo-comp-row-col-alignment class="demo-section"></app-demo-comp-row-col-alignment>  <app-demo-comp-row-col-nested class="demo-section"></app-demo-comp-row-col-nested>  <app-demo-comp-row-col-dashboard class="demo-section"></app-demo-comp-row-col-dashboard>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <h3 class="pdx-txt-label" style="margin-bottom:var(--pdx-space-xs)">pdx-row</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>cols</code><span>number</span><span>12</span><span>Grid columns</span></div> <div class="opt-row"><code>gutter</code><span>string</span><span>"md"</span><span>Gap: 2xs|xs|sm|md|lg|xl|2xl or CSS</span></div> <div class="opt-row"><code>align</code><span>string</span><span>""</span><span>start|center|end|baseline|stretch</span></div> <div class="opt-row"><code>justify</code><span>string</span><span>""</span><span>start|center|end|between|around|evenly</span></div> <div class="opt-row"><code>wrap</code><span>boolean</span><span>true</span><span>Allow column wrapping</span></div></div> <h3 class="pdx-txt-label" style="margin-top:var(--pdx-space-lg);margin-bottom:var(--pdx-space-xs)">pdx-col</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>span</code><span>number</span><span>12</span><span>Columns to span (1-12)</span></div> <div class="opt-row"><code>sm</code><span>number</span><span>0</span><span>Span at &gt;= 640px</span></div> <div class="opt-row"><code>md</code><span>number</span><span>0</span><span>Span at &gt;= 768px</span></div> <div class="opt-row"><code>lg</code><span>number</span><span>0</span><span>Span at &gt;= 1024px</span></div> <div class="opt-row"><code>xl</code><span>number</span><span>0</span><span>Span at &gt;= 1280px</span></div> <div class="opt-row"><code>offset</code><span>number</span><span>0</span><span>Column offset (0-11)</span></div> <div class="opt-row"><code>order</code><span>number</span><span>0</span><span>CSS order override</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Row &amp; Col</h1> <p class="pdx-txt-body pdx-ink-muted intro">Responsive 12-column grid system as Web Components. Columns animate smoothly when <code>span</code> changes.\\n      Breakpoint props (<code>sm</code>, <code>md</code>, <code>lg</code>, <code>xl</code>) override span at viewport thresholds.</p>  <app-demo-comp-row-col-basic class="demo-section"></app-demo-comp-row-col-basic>  <app-demo-comp-row-col-animated class="demo-section"></app-demo-comp-row-col-animated>  <app-demo-comp-row-col-responsive class="demo-section"></app-demo-comp-row-col-responsive>  <app-demo-comp-row-col-offset class="demo-section"></app-demo-comp-row-col-offset>  <app-demo-comp-row-col-gutter class="demo-section"></app-demo-comp-row-col-gutter>  <app-demo-comp-row-col-alignment class="demo-section"></app-demo-comp-row-col-alignment>  <app-demo-comp-row-col-nested class="demo-section"></app-demo-comp-row-col-nested>  <app-demo-comp-row-col-dashboard class="demo-section"></app-demo-comp-row-col-dashboard>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <h3 class="pdx-txt-label" style="margin-bottom:var(--pdx-space-xs)">pdx-row</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>cols</code><span>number</span><span>12</span><span>Grid columns</span></div> <div class="opt-row"><code>gutter</code><span>string</span><span>"md"</span><span>Gap: 2xs|xs|sm|md|lg|xl|2xl or CSS</span></div> <div class="opt-row"><code>align</code><span>string</span><span>""</span><span>start|center|end|baseline|stretch</span></div> <div class="opt-row"><code>justify</code><span>string</span><span>""</span><span>start|center|end|between|around|evenly</span></div> <div class="opt-row"><code>wrap</code><span>boolean</span><span>true</span><span>Allow column wrapping</span></div></div> <h3 class="pdx-txt-label" style="margin-top:var(--pdx-space-lg);margin-bottom:var(--pdx-space-xs)">pdx-col</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>span</code><span>number</span><span>12</span><span>Columns to span (1-12)</span></div> <div class="opt-row"><code>sm</code><span>number</span><span>0</span><span>Span at &gt;= 640px</span></div> <div class="opt-row"><code>md</code><span>number</span><span>0</span><span>Span at &gt;= 768px</span></div> <div class="opt-row"><code>lg</code><span>number</span><span>0</span><span>Span at &gt;= 1024px</span></div> <div class="opt-row"><code>xl</code><span>number</span><span>0</span><span>Span at &gt;= 1280px</span></div> <div class="opt-row"><code>offset</code><span>number</span><span>0</span><span>Column offset (0-11)</span></div> <div class="opt-row"><code>order</code><span>number</span><span>0</span><span>CSS order override</span></div></div></section></div>'));
 defineComponent('app-comp-row-col', {
   props: {},
   setup(ctx) {
@@ -11988,17 +11772,17 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-bread
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, bindInterpolation, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindComponentProp, bindInterpolation, defineComponent, effect, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-xob85e");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-xob85e"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n@scope ([data-pdx-xob85e], [data-pdx-xob85e-in]) to ([data-pdx-root] \\u003E *) {:scope .crumb-custom, :where(:not([data-pdx-xob85e])):scope:is(.crumb-custom) { font-weight: 600; color: var(--pdx-color-primary-ink); }\\n}";
+  __pdx_style.textContent = "\\n@scope ([data-pdx-xob85e], [data-pdx-xob85e-in]) to ([data-pdx-root] \\u003E *) {:scope .crumb-custom, :where(:not([data-pdx-xob85e])):scope:is(.crumb-custom) { font-weight: 600; color: var(--pdx-color-primary-ink); }\\n:scope .crumb-custom.current, :where(:not([data-pdx-xob85e])):scope:is(.crumb-custom.current) { color: var(--pdx-color-text); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<span class="crumb-custom" data-pdx-xob85e-in><!----></span>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n1];};
-const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Slot Template</h2> <p class="pdx-txt-small pdx-ink-muted">Use the <code>item</code> snippet, <code>item(item, index, isLast)</code>, to customize how each breadcrumb item is rendered.</p> <div class="demo-row"><pdx-breadcrumb></pdx-breadcrumb></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="items"&gt;\\n  @snippet item(item, _index, isLast) {\\n    &lt;span class="crumb-custom"&gt;\\n      {{ isLast ? item.label : item.label + \\' →\\' }}\\n    &lt;/span&gt;\\n  }\\n&lt;/pdx-breadcrumb&gt;\\n\\n.crumb-custom {\\n  font-weight: 600;\\n  color: var(--pdx-color-primary-ink);\\n}</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<span data-pdx-xob85e-in><!----></span>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n0,n1];};
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Slot Template</h2> <p class="pdx-txt-small pdx-ink-muted">Use the <code>item</code> snippet, <code>item(item, index, isLast)</code>, to customize how each breadcrumb\\n      item is rendered. The snippet draws the crumb only: the separator between two crumbs is the trail\\'s own,\\n      here <code>separator="→"</code>.</p> <div class="demo-row"><pdx-breadcrumb separator="→"></pdx-breadcrumb></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="items" separator="→"&gt;\\n  @snippet item(item, _index, isLast) {\\n    &lt;span :class="isLast ? \\'crumb-custom current\\' : \\'crumb-custom\\'"&gt;{{ item.label }}&lt;/span&gt;\\n  }\\n&lt;/pdx-breadcrumb&gt;\\n\\n.crumb-custom { font-weight: 600; color: var(--pdx-color-primary-ink); }\\n.crumb-custom.current { color: var(--pdx-color-text); }</code></pre></details></section>'));
 const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-breadcrumb-slot-template', {
   props: {},
@@ -12013,9 +11797,9 @@ const slotCrumbs = [
   },
   render: (ctx) => (() => {
     const __frag=__blk1();
-    const [__el6]=__walk1(__frag);
-    bindComponentProp(__el6, "items", ()=>ctx.slotCrumbs);
-    __el6['item']=(item,_index,isLast)=>{const __frag=__blk0();const [__t8]=__walk0(__frag);bindInterpolation(__t8,()=>isLast ? item.label : item.label + ' \\u2192');return __frag;};
+    const [__el7]=__walk1(__frag);
+    bindComponentProp(__el7, "items", ()=>ctx.slotCrumbs);
+    __el7['item']=(item,_index,isLast)=>{const __frag=__blk0();const [__el8,__t9]=__walk0(__frag);__el8.classList.add("crumb-custom");effect(()=>{const __c=!!(isLast);__el8.classList.toggle("current",__c);});bindInterpolation(__t9,()=>item.label);return __frag;};
     return __frag;
   })(),
 });
@@ -15493,7 +15277,7 @@ import { data } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-t2qvvq]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); overflow: hidden; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Dialog Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>Edit</strong> to open a form dialog auto-generated from editable columns.\\n      Full form validation, Save/Cancel buttons.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="dialog" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n// Dialog auto-generates a form from editable columns\\n// using the same bridge as pdx-form-template</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Dialog Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click the pencil, <strong>Edit</strong>, to open a form dialog auto-generated from editable columns.\\n      Full form validation, Save/Cancel buttons.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="dialog" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n// Dialog auto-generates a form from editable columns\\n// using the same bridge as pdx-form-template</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-editing-dialog-edit', {
   props: {},
@@ -15538,7 +15322,7 @@ import { data } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-ingqry]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); overflow: hidden; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Row Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>Edit</strong> in the command column. The entire row becomes editable\\n      with Save/Cancel buttons. Validation runs on Save.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="row" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'role\\', header: \\'Role\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', editable: true },\\n  { field: \\'_actions\\', header: \\'\\', width: 140, command: true },\\n];</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Row Edit</h2> <p class="pdx-txt-small pdx-ink-muted">Click the pencil, <strong>Edit</strong>, in the command column. The entire row becomes editable\\n      with Save/Cancel buttons. Validation runs on Save.</p> <div class="demo-container"><pdx-data-grid hover></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"\\n  editable edit-mode="row" hover&gt;\\n&lt;/pdx-data-grid&gt;\\n\\nconst columns = [\\n  { field: \\'name\\', header: \\'Name\\', editable: true,\\n    validators: [{ type: \\'required\\' }] },\\n  { field: \\'role\\', header: \\'Role\\', editable: true },\\n  { field: \\'salary\\', header: \\'Salary\\', type: \\'currency\\', currency: \\'EUR\\', editable: true },\\n  { field: \\'_actions\\', header: \\'\\', width: 140, command: true },\\n];</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-data-grid-editing-row-edit', {
   props: {},
@@ -19931,7 +19715,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-filte
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, createDataSource, defineComponent, staticBlock, staticMarkup, toColumnDefs } from '@pdxui/core';
+import { bindComponentProp, bindTwoWay, createDataSource, defineComponent, signal, staticBlock, staticMarkup, toColumnDefs } from '@pdxui/core';
 import { categories, products } from './state.pdx';
 
 {
@@ -19940,11 +19724,12 @@ import { categories, products } from './state.pdx';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-panycj]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click <strong>+ Add Filter</strong>, pick a field, set operator and value. Active filters appear as chips.</p> <div class="demo-container"><pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\',\\n    options: [{ label: \\'Electronics\\', value: \\'Electronics\\' }, ...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\', currency: \\'EUR\\' },\\n  { field: \\'stock\\', label: \\'Stock\\', type: \\'number\\' },\\n];\\n\\n&lt;pdx-filter-builder :fields="fields" :source="ds"&gt;\\n&lt;/pdx-filter-builder&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;return [n2,n3];};
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Each active filter is a chip; it starts with two, Electronics under €200. <code>logic</code> joins them: all\\n      of them (AND) or any (OR). Click a chip to edit it, <strong>+ Add Filter</strong> to add one.</p> <div class="demo-container"><pdx-segmented label="Join the filters" size="sm"></pdx-segmented> <pdx-filter-builder></pdx-filter-builder> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>const fields = [\\n  { field: \\'name\\', label: \\'Name\\', type: \\'text\\' },\\n  { field: \\'category\\', label: \\'Category\\', type: \\'enum\\',\\n    options: [{ label: \\'Electronics\\', value: \\'Electronics\\' }, ...] },\\n  { field: \\'price\\', label: \\'Price\\', type: \\'currency\\', currency: \\'EUR\\' },\\n  { field: \\'stock\\', label: \\'Stock\\', type: \\'number\\' },\\n];\\n\\nconst initial = [\\n  { field: \\'category\\', operator: \\'eq\\', value: \\'Electronics\\' },\\n  { field: \\'price\\', operator: \\'lt\\', value: 200 },\\n];\\nlet logic = $signal&lt;\\'and\\' | \\'or\\'&gt;(\\'and\\');\\n\\n&lt;pdx-segmented ::value="logic" :options="[{ value: \\'and\\', label: \\'Match all\\' }, { value: \\'or\\', label: \\'Match any\\' }]"&gt;\\n&lt;/pdx-segmented&gt;\\n&lt;pdx-filter-builder :fields="fields" :source="ds" :value="initial" ::logic="logic"&gt;\\n&lt;/pdx-filter-builder&gt;\\n&lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;\\n&lt;/pdx-data-grid&gt;</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.nextSibling.nextSibling;return [n2,n3,n4];};
 defineComponent('app-demo-comp-filter-builder-basic', {
   props: {},
   setup(ctx) {
+    const __logic = signal('and', { name: 'demo-comp-filter-builder-basic:logic' });
 const fields                    = [
       { field: 'name', label: 'Name', type: 'text' },
       { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
@@ -19956,16 +19741,30 @@ const fields                    = [
     const columns = toColumnDefs(fields);
     
     const ds = createDataSource({ data: products, pageSize: 10 });
+    
+    
+    // Two filters to start with, so the chips and their join are on the page before a click.
+    const initial = [
+      { field: 'category', operator: 'eq', value: 'Electronics' },
+      { field: 'price', operator: 'lt', value: 200 },
+    ];
+    
+    
+    const joins = [{ value: 'and', label: 'Match all' }, { value: 'or', label: 'Match any' }];
     ctx.el.setAttribute('data-pdx-panycj', '');
-    return { fields, columns, ds };
+    return { fields, columns, ds, initial, logic: __logic, joins };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
-    const [__el5,__el6]=__walk0(__frag);
-    bindComponentProp(__el5, "fields", ()=>ctx.fields);
-    bindComponentProp(__el5, "source", ()=>ctx.ds);
-    bindComponentProp(__el6, "source", ()=>ctx.ds);
-    bindComponentProp(__el6, "columns", ()=>ctx.columns);
+    const [__el6,__el7,__el8]=__walk0(__frag);
+    bindTwoWay(__el6, 'value', ctx.logic);
+    bindComponentProp(__el6, "options", ()=>ctx.joins);
+    bindComponentProp(__el7, "fields", ()=>ctx.fields);
+    bindComponentProp(__el7, "source", ()=>ctx.ds);
+    bindComponentProp(__el7, "value", ()=>ctx.initial);
+    bindTwoWay(__el7, 'logic', ctx.logic);
+    bindComponentProp(__el8, "source", ()=>ctx.ds);
+    bindComponentProp(__el8, "columns", ()=>ctx.columns);
     return __frag;
   })(),
 });
@@ -28479,27 +28278,108 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-rich-
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+import { assignBoundProperty, bindComponentProp, bindRef, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-lj23sj");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-lj23sj"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-lj23sj]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
+  __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-lj23sj]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); display: flex; flex-direction: column; align-items: flex-start; gap: var(--pdx-space-sm); }\\n  :scope .demo-area pdx-rich-text { align-self: stretch; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Bubble Toolbar</h2> <p class="pdx-txt-small pdx-ink-muted">Select text to see the floating toolbar. Ideal for distraction-free writing.</p> <div class="demo-area"><pdx-rich-text placeholder="Select text to format..." min-height="200px"></pdx-rich-text></div></section>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-bubble-toolbar">Bubble Toolbar</h2> <p class="pdx-txt-small pdx-ink-muted">No fixed toolbar: select text and a floating one appears above it. Select a word in the paragraph, or let the\\n      button select <em>first draft</em> for you.</p> <div class="demo-area"><pdx-button size="sm" variant="outline">Select "first draft"</pdx-button> <pdx-rich-text aria-label="Bubble toolbar demo" min-height="160px"></pdx-rich-text></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-rich-text toolbar-mode="bubble" :toolbar="false" :value="doc"&gt;&lt;/pdx-rich-text&gt;</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;return [n2,n3];};
 defineComponent('app-demo-comp-rich-text-bubble', {
   props: {},
   setup(ctx) {
+    const __editor = signal(null, { name: 'demo-comp-rich-text-bubble:editor' });
+const doc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [
+          { type: 'text', text: 'Write the first draft without stopping, then come back and make the words that matter stand out.' },
+        ]},
+      ],
+    };
+    
+    
+    /** Select "first draft" in the text, as a reader would with the mouse: the bubble follows the selection. */
+    function selectDraft() {
+      const area = __editor()?.querySelector('[role="textbox"]');
+      if (!area) return;
+      const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const at = node.textContent.indexOf('first draft');
+        if (at < 0) continue;
+        area.focus();
+        const range = document.createRange();
+        range.setStart(node, at);
+        range.setEnd(node, at + 'first draft'.length);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        return;
+      }
+    }
     ctx.el.setAttribute('data-pdx-lj23sj', '');
+    return { editor: __editor, doc, selectDraft };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el5,__el6]=__walk0(__frag);
+    __el5.addEventListener('click', eventHandler(ctx.selectDraft, ctx.el, 'click'));
+    bindRef(__el6,ctx.editor);
+    { assignBoundProperty(__el6, "toolbarMode", 'bubble'); }
+    { assignBoundProperty(__el6, "toolbar", false); }
+    bindComponentProp(__el6, "value", ()=>ctx.doc);
+    return __frag;
+  })(),
+});
+"
+`;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-rich-text/demo-comp-rich-text-code-tables.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-cn35yo");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-cn35yo"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-cn35yo]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-code-and-tables">Code and tables</h2> <p class="pdx-txt-small pdx-ink-muted">A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML,\\n      CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.</p> <div class="demo-area"><pdx-rich-text aria-label="Code and tables" min-height="auto"></pdx-rich-text></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>{ type: \\'codeBlock\\', attrs: { language: \\'ts\\' }, content: [{ type: \\'text\\', text: \\'…\\' }] }\\n{ type: \\'table\\', content: [\\n  { type: \\'tableRow\\', content: [{ type: \\'tableCell\\', attrs: { header: true }, content: [paragraph] }, …] },\\n  …\\n] }</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
+defineComponent('app-demo-comp-rich-text-code-tables', {
+  props: {},
+  setup(ctx) {
+const para = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+    
+    const cell = (text, header = false) => ({ type: 'tableCell', attrs: { header }, content: [para(text)] });
+    
+    const row = (cells, header = false) => ({ type: 'tableRow', content: cells.map((c) => cell(c, header)) });
+    
+    
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text:
+          "export function total(lines: { qty: number; price: number }[]): number {\\n  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);\\n}" }] },
+        { type: 'table', content: [
+          row(['Plan', 'Seats', 'Price'], true),
+          row(['Starter', '5', '€ 9']),
+          row(['Team', '25', '€ 39']),
+        ]},
+      ],
+    };
+    ctx.el.setAttribute('data-pdx-cn35yo', '');
+    return { para, cell, row, doc };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
     const [__el4]=__walk0(__frag);
-    { assignBoundProperty(__el4, "toolbarMode", 'bubble'); }
-    { assignBoundProperty(__el4, "toolbar", false); }
+    bindComponentProp(__el4, "value", ()=>ctx.doc);
     return __frag;
   })(),
 });
@@ -28545,10 +28425,10 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 {
   let __pdx_style = document.getElementById("pdx-s-kg0toi");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-kg0toi"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-kg0toi]) to ([data-pdx-root] \\u003E *) {:scope .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }\\n  :scope .feature-card { padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); display: flex; flex-direction: column; gap: var(--pdx-space-2xs); }\\n\\n  \\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-kg0toi]) to ([data-pdx-root] \\u003E *) {:scope .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }\\n  :scope .feature-card {\\n    padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md);\\n    background: var(--pdx-color-surface); display: flex; flex-direction: column; gap: var(--pdx-space-2xs);\\n    color: inherit; text-decoration: none;\\n  }\\n  :scope .feature-card:hover { border-color: var(--pdx-color-border-strong); }\\n  :scope .feature-card:focus-visible { outline: none; box-shadow: var(--pdx-focus-ring); }\\n\\n  \\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Features</h2> <div class="feature-grid"><div class="feature-card"><strong>Markdown Shortcuts</strong> <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, \`, &gt;, -, 1.</span></div> <div class="feature-card"><strong>10 Languages</strong> <span class="pdx-txt-small pdx-ink-muted">JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL</span></div> <div class="feature-card"><strong>IME First-Class</strong> <span class="pdx-txt-small pdx-ink-muted">CJK input, Android GBoard, Korean Hangul</span></div> <div class="feature-card"><strong>Paste Sanitizer</strong> <span class="pdx-txt-small pdx-ink-muted">Word, Google Docs, web content — cleaned on paste</span></div> <div class="feature-card"><strong>CSS Grid Tables</strong> <span class="pdx-txt-small pdx-ink-muted">Resize columns, merge cells, no &lt;table&gt; quirks</span></div> <div class="feature-card"><strong>Design Tokens</strong> <span class="pdx-txt-small pdx-ink-muted">Auto dark mode, theme-aware, zero config</span></div> <div class="feature-card"><strong>3 Output Formats</strong> <span class="pdx-txt-small pdx-ink-muted">JSON, HTML, Markdown — serialize anything</span></div> <div class="feature-card"><strong>Agent API</strong> <span class="pdx-txt-small pdx-ink-muted">Programmatic manipulation, ghost text, streaming</span></div></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Features</h2> <p class="pdx-txt-small pdx-ink-muted">Each one is shown above: follow the card to its section.</p> <div class="feature-grid"><a class="feature-card" href="#rt-standard-editor"><strong>Markdown Shortcuts</strong> <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, \`, &gt;, -, 1.</span></a> <a class="feature-card" href="#rt-bubble-toolbar"><strong>Bubble Toolbar</strong> <span class="pdx-txt-small pdx-ink-muted">Formatting that follows the selection</span></a> <a class="feature-card" href="#rt-code-and-tables"><strong>10 Languages</strong> <span class="pdx-txt-small pdx-ink-muted">JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL</span></a> <a class="feature-card" href="#rt-code-and-tables"><strong>CSS Grid Tables</strong> <span class="pdx-txt-small pdx-ink-muted">Any block in a cell, no &lt;table&gt; quirks</span></a> <a class="feature-card" href="#rt-read-only"><strong>Read Only</strong> <span class="pdx-txt-small pdx-ink-muted">The same document, rendered without editing</span></a></div></section>'));
 defineComponent('app-demo-comp-rich-text-features', {
   props: {},
   setup(ctx) {
@@ -28575,7 +28455,7 @@ import { assignBoundProperty, bindComponentProp, defineComponent, staticBlock, s
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-71x0mq]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Read Only</h2> <p class="pdx-txt-small pdx-ink-muted">Content renderer — same styling, no editing.</p> <div class="demo-area"><pdx-rich-text min-height="auto"></pdx-rich-text></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-read-only">Read Only</h2> <p class="pdx-txt-small pdx-ink-muted">Content renderer — same styling, no editing.</p> <div class="demo-area"><pdx-rich-text min-height="auto"></pdx-rich-text></div></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-rich-text-read-only', {
   props: {},
@@ -28622,7 +28502,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-rich-
 "// 0 warning(s)
 
 ============================================================
-import { defineComponent, eventHandler, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindComponentProp, defineComponent, eventHandler, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-1qes72");
@@ -28630,20 +28510,41 @@ import { defineComponent, eventHandler, staticBlock, staticMarkup } from '@pdxui
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-1qes72]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Standard Editor</h2> <p class="pdx-txt-small pdx-ink-muted">Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts:\\n      <code>#</code> for headings, <code>**bold**</code>, <code>*italic*</code>,\\n      <code>\`code\`</code>, <code>-</code> for lists.</p> <div class="demo-area"><pdx-rich-text toolbar="full" placeholder="Start writing..." min-height="300px"></pdx-rich-text></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-standard-editor">Standard Editor</h2> <p class="pdx-txt-small pdx-ink-muted">Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts:\\n      <code>#</code> for headings, <code>**bold**</code>, <code>*italic*</code>,\\n      <code>\`code\`</code>, <code>-</code> for lists.</p> <div class="demo-area"><pdx-rich-text toolbar="full" placeholder="Start writing..." min-height="300px" aria-label="Release notes"></pdx-rich-text></div></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-rich-text-standard', {
   props: {},
   setup(ctx) {
-function onDocChange(e) {
+// A short document to start from, so the toolbar has something to act on.
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Release notes' }] },
+        { type: 'paragraph', content: [
+          { type: 'text', text: 'This release makes the editor ' },
+          { type: 'text', text: 'faster', marks: [{ type: 'bold' }] },
+          { type: 'text', text: ' on long documents and adds ' },
+          { type: 'text', text: 'task lists', marks: [{ type: 'italic' }] },
+          { type: 'text', text: '.' },
+        ]},
+        { type: 'bulletList', content: [
+          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste from Word keeps headings and lists' }] }] },
+          { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Links open in a new tab with Ctrl+click' }] }] },
+        ]},
+      ],
+    };
+    
+    
+    function onDocChange(e) {
       // the content in e.detail.value; the word count is e.currentTarget.getWordCount()
     }
     ctx.el.setAttribute('data-pdx-1qes72', '');
-    return { onDocChange };
+    return { doc, onDocChange };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
     const [__el9]=__walk0(__frag);
+    bindComponentProp(__el9, "value", ()=>ctx.doc);
     __el9.addEventListener('value-change', eventHandler(ctx.onDocChange, ctx.el, 'value-change'));
     return __frag;
   })(),
@@ -30262,7 +30163,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-sideb
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, bindComponentProp, bindRef, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { assignBoundProperty, bindAttribute, bindComponentProp, bindGroup, defineComponent, effect, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-q83jjd");
@@ -30270,13 +30171,12 @@ import { assignBoundProperty, bindComponentProp, bindRef, defineComponent, event
   __pdx_style.textContent = "\\n@scope ([data-pdx-q83jjd], [data-pdx-q83jjd-in]) to ([data-pdx-root] \\u003E *) {:scope .sidebar-header, :where(:not([data-pdx-q83jjd])):scope:is(.sidebar-header) {\\n  display: flex;\\n  align-items: center;\\n  gap: var(--pdx-space-sm);\\n  padding: var(--pdx-space-sm) var(--pdx-space-md);\\n  border-bottom: 1px solid var(--pdx-color-border);\\n  font-size: var(--pdx-text-sm);\\n  min-height: 40px;\\n}\\n:scope .sidebar-title, :where(:not([data-pdx-q83jjd])):scope:is(.sidebar-title) { flex: 1; }\\n:scope .toggle-btn, :where(:not([data-pdx-q83jjd])):scope:is(.toggle-btn) {\\n  display: flex;\\n  align-items: center;\\n  justify-content: center;\\n  background: none;\\n  border: none;\\n  cursor: pointer;\\n  color: var(--pdx-color-muted);\\n  padding: 4px;\\n  border-radius: var(--pdx-radius-sm);\\n}\\n:scope .toggle-btn:hover, :where(:not([data-pdx-q83jjd])):scope:is(.toggle-btn:hover) { background: var(--pdx-color-inset); color: var(--pdx-color-text); }\\n\\n  \\n  :scope .demo-layout, :where(:not([data-pdx-q83jjd])):scope:is(.demo-layout) {\\n  display: flex;\\n  border: 1px solid var(--pdx-color-border);\\n  border-radius: var(--pdx-radius-md);\\n  overflow: hidden;\\n  height: 320px;\\n}\\n  :scope .demo-content, :where(:not([data-pdx-q83jjd])):scope:is(.demo-content) {\\n  flex: 1;\\n  min-width: 0;\\n  padding: var(--pdx-space-lg);\\n  display: flex;\\n  align-items: center;\\n  justify-content: center;\\n  color: var(--pdx-color-muted);\\n  background: var(--pdx-color-bg);\\n  font-size: var(--pdx-text-sm);\\n}\\n  :scope .sidebar-header.collapsed, :where(:not([data-pdx-q83jjd])):scope:is(.sidebar-header.collapsed) {\\n  flex-direction: column;\\n  padding: var(--pdx-space-xs);\\n  gap: var(--pdx-space-xs);\\n}\\n  :scope .sidebar-header.collapsed .sidebar-title, :where(:not([data-pdx-q83jjd])):scope:is(.sidebar-header.collapsed .sidebar-title) { display: none; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Interactive Toggle</h2> <p class="pdx-txt-small pdx-ink-muted">Click the hamburger to toggle between expanded and mini (icon-only) modes.</p> <div class="demo-layout"><pdx-sidebar open mini id="toggle-sidebar"><div class="sidebar-header" data-pdx-q83jjd-in><pdx-icon name="package" size="20" data-pdx-q83jjd-in></pdx-icon> <strong class="sidebar-title" data-pdx-q83jjd-in>App</strong> <button class="toggle-btn" data-pdx-q83jjd-in><pdx-icon name="menu" size="16" data-pdx-q83jjd-in></pdx-icon></button></div> <pdx-nav-menu activekey="dashboard" data-pdx-q83jjd-in></pdx-nav-menu></pdx-sidebar> <div class="demo-content"><p class="pdx-ink-muted">Main content area. Toggle the sidebar with the hamburger button.</p></div></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-sidebar open :width="240" :collapsedWidth="56" mini&gt;\\n  &lt;pdx-nav-menu :items="items" activekey="dashboard"&gt;&lt;/pdx-nav-menu&gt;\\n&lt;/pdx-sidebar&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Interactive Toggle</h2> <p class="pdx-txt-small pdx-ink-muted">Click the hamburger to toggle between expanded and mini (icon-only) modes.</p> <div class="demo-layout"><pdx-sidebar mini id="toggle-sidebar"><div data-pdx-q83jjd-in><pdx-icon name="package" size="20" data-pdx-q83jjd-in></pdx-icon> <strong class="sidebar-title" data-pdx-q83jjd-in>App</strong>  <button class="toggle-btn" type="button" aria-label="Toggle sidebar" aria-expanded="true" aria-controls="toggle-sidebar" data-pdx-q83jjd-in><pdx-icon name="menu" size="16" data-pdx-q83jjd-in></pdx-icon></button></div> <pdx-nav-menu activekey="dashboard" data-pdx-q83jjd-in></pdx-nav-menu></pdx-sidebar> <div class="demo-content"><p class="pdx-ink-muted">Main content area. Toggle the sidebar with the hamburger button.</p></div></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-sidebar open :width="240" :collapsedWidth="56" mini&gt;\\n  &lt;pdx-nav-menu :items="items" activekey="dashboard"&gt;&lt;/pdx-nav-menu&gt;\\n&lt;/pdx-sidebar&gt;</code></pre></details></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n3.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n5=n3.nextSibling.nextSibling;return [n2,n3,n4,n5];};
 defineComponent('app-demo-comp-sidebar-interactive', {
   props: {},
   setup(ctx) {
-    const __sidebarEl = signal(null, { name: 'demo-comp-sidebar-interactive:sidebarEl' });
-    const __sidebarHeader = signal(null, { name: 'demo-comp-sidebar-interactive:sidebarHeader' });
+    const __open = signal(true, { name: 'demo-comp-sidebar-interactive:open' });
 const sidebarItems = [
       { key: 'dashboard', label: 'Dashboard', icon: 'home' },
       { key: 'analytics', label: 'Analytics', icon: 'trending-up' },
@@ -30287,29 +30187,22 @@ const sidebarItems = [
     ];
     
     
-    const _state = { open: true };
-    
-    
-    
-    
-    function toggleSidebar() {
-      _state.open = !_state.open;
-      if (__sidebarEl()) __sidebarEl().open = _state.open;
-      // Update header layout for collapsed state
-      if (__sidebarHeader()) __sidebarHeader().classList.toggle('collapsed', !_state.open);
-    }
+    /** Expanded, or mini (icons only): the sidebar, the header's layout and the button follow it. */
     ctx.el.setAttribute('data-pdx-q83jjd', '');
-    return { sidebarItems, sidebarEl: __sidebarEl, sidebarHeader: __sidebarHeader, toggleSidebar };
+    return { sidebarItems, open: __open };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
     const [__el4,__el5,__el8,__el10]=__walk0(__frag);
+    const __g=[];
+    bindComponentProp(__el4, "open", ()=>ctx.open(), __g);
     { assignBoundProperty(__el4, "width", 240); }
     { assignBoundProperty(__el4, "collapsedWidth", 56); }
-    bindRef(__el4,ctx.sidebarEl);
-    bindRef(__el5,ctx.sidebarHeader);
-    __el8.addEventListener('click', eventHandler(ctx.toggleSidebar, ctx.el, 'click'));
+    __el5.classList.add("sidebar-header");effect(()=>{const __c=!!(ctx.open());__el5.classList.toggle("collapsed",!__c);});
+    bindAttribute(__el8, "aria-expanded", ()=>ctx.open() ? 'true' : 'false', __g);
+    __el8.addEventListener('click', eventHandler(() => ctx.open.setRaw(!ctx.open()), ctx.el, 'click'));
     bindComponentProp(__el10, "items", ()=>ctx.sidebarItems);
+    bindGroup(__g,[,"true"]);
     return __frag;
   })(),
 });
@@ -31686,10 +31579,17 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-stati
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">With Icons</h2> <p class="pdx-txt-small pdx-ink-muted">Icons provide visual context for each metric.</p> <div class="demo-row"><pdx-statistic icon="users" title="Total Users" value="15,420" trend="up" trend-value="+5.3%"></pdx-statistic> <pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$" value="67.50"></pdx-statistic> <pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891" trend="down" trend-value="-1.8%"></pdx-statistic></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-statistic icon="users" title="Total Users" value="15,420"\\n  trend="up" trend-value="+5.3%"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$"\\n  value="67.50"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891"\\n  trend="down" trend-value="-1.8%"&gt;&lt;/pdx-statistic&gt;</code></pre></details></section>'));
+{
+  let __pdx_style = document.getElementById("pdx-s-y1rarb");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-y1rarb"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-y1rarb]) to ([data-pdx-root] \\u003E *) {:scope .demo-row.top { align-items: flex-start; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">With Icons</h2> <p class="pdx-txt-small pdx-ink-muted">Icons provide visual context for each metric.</p> <div class="demo-row top"><pdx-statistic icon="users" title="Total Users" value="15,420" trend="up" trend-value="+5.3%"></pdx-statistic> <pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$" value="67.50"></pdx-statistic> <pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891" trend="down" trend-value="-1.8%"></pdx-statistic></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-statistic icon="users" title="Total Users" value="15,420"\\n  trend="up" trend-value="+5.3%"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$"\\n  value="67.50"&gt;&lt;/pdx-statistic&gt;\\n&lt;pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891"\\n  trend="down" trend-value="-1.8%"&gt;&lt;/pdx-statistic&gt;</code></pre></details></section>'));
 defineComponent('app-demo-comp-statistic-icons', {
   props: {},
   setup(ctx) {
+    ctx.el.setAttribute('data-pdx-y1rarb', '');
 
   },
   render: (ctx) => (() => {
@@ -31758,7 +31658,7 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 {
   let __pdx_style = document.getElementById("pdx-s-2u65dr");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-2u65dr"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n@scope ([data-pdx-2u65dr]) to ([data-pdx-root] \\u003E *) {:scope .demo-row-align {\\n  align-items: flex-end;\\n}\\n:scope .size-card {\\n  display: flex;\\n  flex-direction: column;\\n  gap: var(--pdx-space-xs);\\n}\\n}";
+  __pdx_style.textContent = "\\n\\n@scope ([data-pdx-2u65dr]) to ([data-pdx-root] \\u003E *) {:scope .demo-row-align {\\n  align-items: flex-start;\\n}\\n:scope .size-card {\\n  display: flex;\\n  flex-direction: column;\\n  gap: var(--pdx-space-xs);\\n}\\n}";
 }
 
 const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Sizes</h2> <p class="pdx-txt-small pdx-ink-muted">Three size variants: sm, md (default), lg.</p> <div class="demo-row demo-row-align"><div class="size-card"><span class="pdx-txt-small pdx-ink-muted">sm</span> <pdx-statistic title="Views" value="1,024" size="sm"></pdx-statistic></div> <div class="size-card"><span class="pdx-txt-small pdx-ink-muted">md</span> <pdx-statistic title="Views" value="1,024" size="md"></pdx-statistic></div> <div class="size-card"><span class="pdx-txt-small pdx-ink-muted">lg</span> <pdx-statistic title="Views" value="1,024" size="lg"></pdx-statistic></div></div></section>'));
@@ -33343,7 +33243,7 @@ import { toast } from '@pdxui/ui/toast';
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-3bszai]) to ([data-pdx-root] \\u003E *) {:scope .btn-row { display: flex; gap: var(--pdx-space-sm); flex-wrap: wrap; margin-top: var(--pdx-space-md); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Types</h2> <p class="pdx-txt-small pdx-ink-muted">4 semantic types with auto-matched icons and colors.</p> <div class="btn-row"><pdx-button variant="primary" size="sm">Success</pdx-button> <pdx-button variant="danger" size="sm">Error</pdx-button> <pdx-button variant="warning" size="sm">Warning</pdx-button> <pdx-button variant="secondary" size="sm">Info</pdx-button></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Types</h2> <p class="pdx-txt-small pdx-ink-muted">4 semantic types with auto-matched icons and colors. Each button wears its toast\\'s colour.</p> <div class="btn-row"><pdx-button variant="success" size="sm">Success</pdx-button> <pdx-button variant="danger" size="sm">Error</pdx-button> <pdx-button variant="warning" size="sm">Warning</pdx-button> <pdx-button variant="info" size="sm">Info</pdx-button></div></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.nextSibling.nextSibling;const n5=n4.nextSibling.nextSibling;return [n2,n3,n4,n5];};
 defineComponent('app-demo-comp-toast-types', {
   props: {},

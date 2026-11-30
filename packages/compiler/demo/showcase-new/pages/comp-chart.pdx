@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <h1 class="pdx-txt-title">Chart</h1>
-    <p class="pdx-txt-body pdx-ink-muted">
+    <p class="pdx-txt-body pdx-ink-muted intro">
       Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.
       11 chart types, dual Y-axis, zoom, dark mode, export.
     </p>

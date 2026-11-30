@@ -129,7 +129,8 @@ test.describe('pdx-chart', () => {
         await chart.focus();
         await page.keyboard.press('ArrowRight');
         await expect(chart.locator('.pdx-chart-live')).toContainText('Jan');
-        expect(await parts(page, '#c')).toEqual(['canvas', 'legend', 'legend-item', 'swatch']);
+        // `title` and `body` since #1527: the title is above the legend, which sits with the plot in the body.
+        expect(await parts(page, '#c')).toEqual(['body', 'canvas', 'legend', 'legend-item', 'swatch', 'title']);
     });
 
     test('a gauge is named by its reading and is not a tab stop', async ({ page }) => {

@@ -1,21 +1,64 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading">Bubble Toolbar</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Select text to see the floating toolbar. Ideal for distraction-free writing.</p>
+    <h2 class="pdx-txt-heading" id="rt-bubble-toolbar">Bubble Toolbar</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      No fixed toolbar: select text and a floating one appears above it. Select a word in the paragraph, or let the
+      button select <em>first draft</em> for you.
+    </p>
 
     <div class="demo-area">
+      <pdx-button size="sm" variant="outline" @click="selectDraft">Select "first draft"</pdx-button>
       <pdx-rich-text
+        :ref="editor"
         :toolbar-mode="'bubble'"
         :toolbar="false"
-        placeholder="Select text to format..."
-        min-height="200px"
+        :value="doc"
+        aria-label="Bubble toolbar demo"
+        min-height="160px"
       ></pdx-rich-text>
     </div>
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-rich-text toolbar-mode="bubble" :toolbar="false" :value="doc"&gt;&lt;/pdx-rich-text&gt;</code></pre>
+    </details>
   </section>
 </template>
+
+<script>
+let editor = $signal(null);
+
+const doc = {
+  type: 'doc',
+  content: [
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'Write the first draft without stopping, then come back and make the words that matter stand out.' },
+    ]},
+  ],
+};
+
+/** Select "first draft" in the text, as a reader would with the mouse: the bubble follows the selection. */
+function selectDraft() {
+  const area = editor?.querySelector('[role="textbox"]');
+  if (!area) return;
+  const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const at = node.textContent.indexOf('first draft');
+    if (at < 0) continue;
+    area.focus();
+    const range = document.createRange();
+    range.setStart(node, at);
+    range.setEnd(node, at + 'first draft'.length);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return;
+  }
+}
+</script>
 
 <style scoped>
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   section { margin-bottom: var(--pdx-space-3xl); }
-  .demo-area { margin-top: var(--pdx-space-md); }
+  .demo-area { margin-top: var(--pdx-space-md); display: flex; flex-direction: column; align-items: flex-start; gap: var(--pdx-space-sm); }
+  .demo-area pdx-rich-text { align-self: stretch; }
 </style>

@@ -48,6 +48,19 @@ describe('a command column', () => {
         expect(cells[1].children).toHaveLength(0);
     });
 
+    // #1527: an editable grid's own Edit and Delete were filled buttons, one dark and one red, down every
+    // row. They are the quiet icon pair an actions() cell draws, the delete turning danger on hover, as
+    // the field list's remove does (#1518).
+    it('an editable grid draws its own Edit and Delete as the quiet icon pair of actions()', async () => {
+        const el = await mountGrid({ editable: true, columns: [COLS[0], { field: '__cmd', header: 'Actions', command: true }] });
+        const cell = el.querySelectorAll('.pdx-dg-edit-actions')[0] as HTMLElement;
+        expect(cell.querySelector('pdx-button'), 'no filled button').toBeNull();
+        const buttons = [...cell.querySelectorAll<HTMLButtonElement>('button.pdx-dg-action')];
+        expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Edit', 'Delete']);
+        expect(buttons.map((b) => b.querySelector('pdx-icon')?.getAttribute('name'))).toEqual(['pencil', 'trash']);
+        expect(buttons[1].classList.contains('pdx-dg-action-danger')).toBe(true);
+    });
+
     it('is not in the column chooser', async () => {
         const el = await mountGrid({ showToolbar: true });
         (el.querySelector('.pdx-dg-toolbar [aria-label="Columns"]') as HTMLButtonElement).click();

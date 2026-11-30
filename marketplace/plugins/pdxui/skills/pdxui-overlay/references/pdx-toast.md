@@ -17,14 +17,14 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Types** — 4 semantic types with auto-matched icons and colors. _(from the live demo)_
+**Types** — 4 semantic types with auto-matched icons and colors. Each button wears its toast's colour. _(from the live demo)_
 
 ```html
 <div class="btn-row">
-  <pdx-button variant="primary" size="sm" @click="showSuccess">Success</pdx-button>
+  <pdx-button variant="success" size="sm" @click="showSuccess">Success</pdx-button>
   <pdx-button variant="danger" size="sm" @click="showError">Error</pdx-button>
   <pdx-button variant="warning" size="sm" @click="showWarning">Warning</pdx-button>
-  <pdx-button variant="secondary" size="sm" @click="showInfo">Info</pdx-button>
+  <pdx-button variant="info" size="sm" @click="showInfo">Info</pdx-button>
 </div>
 ```
 

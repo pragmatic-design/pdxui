@@ -2,7 +2,7 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Row Edit</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Click <strong>Edit</strong> in the command column. The entire row becomes editable
+      Click the pencil, <strong>Edit</strong>, in the command column. The entire row becomes editable
       with Save/Cancel buttons. Validation runs on Save.
     </p>
     <div class="demo-container">

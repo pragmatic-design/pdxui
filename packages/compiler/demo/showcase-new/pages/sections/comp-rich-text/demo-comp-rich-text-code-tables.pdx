@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-code-and-tables">Code and tables</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML,
+      CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text :value="doc" aria-label="Code and tables" min-height="auto"></pdx-rich-text>
+    </div>
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>{ type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text: '…' }] }
+{ type: 'table', content: [
+  { type: 'tableRow', content: [{ type: 'tableCell', attrs: { header: true }, content: [paragraph] }, …] },
+  …
+] }</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+const para = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const cell = (text, header = false) => ({ type: 'tableCell', attrs: { header }, content: [para(text)] });
+const row = (cells, header = false) => ({ type: 'tableRow', content: cells.map((c) => cell(c, header)) });
+
+const doc = {
+  type: 'doc',
+  content: [
+    { type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text:
+      "export function total(lines: { qty: number; price: number }[]): number {\n  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);\n}" }] },
+    { type: 'table', content: [
+      row(['Plan', 'Seats', 'Price'], true),
+      row(['Starter', '5', '€ 9']),
+      row(['Team', '25', '€ 39']),
+    ]},
+  ],
+};
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); }
+</style>

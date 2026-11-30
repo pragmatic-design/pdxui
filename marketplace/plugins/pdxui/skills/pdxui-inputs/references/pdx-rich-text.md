@@ -123,22 +123,17 @@ are checked against the manifest above._
     toolbar="full"
     placeholder="Start writing..."
     min-height="300px"
+    :value="doc"
+    aria-label="Release notes"
     @value-change="onDocChange"
   ></pdx-rich-text>
 </div>
 ```
 
-**Bubble Toolbar** — Select text to see the floating toolbar. Ideal for distraction-free writing. _(from the live demo)_
+**Bubble Toolbar** — No fixed toolbar: select text and a floating one appears above it. Select a word in the paragraph, or let the button select first draft for you.
 
 ```html
-<div class="demo-area">
-  <pdx-rich-text
-    :toolbar-mode="'bubble'"
-    :toolbar="false"
-    placeholder="Select text to format..."
-    min-height="200px"
-  ></pdx-rich-text>
-</div>
+<pdx-rich-text toolbar-mode="bubble" :toolbar="false" :value="doc"></pdx-rich-text>
 ```
 
 **Compact (Comments)** — Minimal toolbar for comment fields, chat input, etc. _(from the live demo)_
@@ -153,6 +148,16 @@ are checked against the manifest above._
     max-height="200px"
   ></pdx-rich-text>
 </div>
+```
+
+**Code and tables** — A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.
+
+```js
+{ type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text: '…' }] }
+{ type: 'table', content: [
+  { type: 'tableRow', content: [{ type: 'tableCell', attrs: { header: true }, content: [paragraph] }, …] },
+  …
+] }
 ```
 
 **Read Only** — Content renderer — same styling, no editing. _(from the live demo)_

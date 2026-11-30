@@ -2,7 +2,7 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">With Icons</h2>
     <p class="pdx-txt-small pdx-ink-muted">Icons provide visual context for each metric.</p>
-    <div class="demo-row">
+    <div class="demo-row top">
       <pdx-statistic icon="users" title="Total Users" value="15,420" trend="up" trend-value="+5.3%"></pdx-statistic>
       <pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$" value="67.50"></pdx-statistic>
       <pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891" trend="down" trend-value="-1.8%"></pdx-statistic>
@@ -18,3 +18,8 @@
     </details>
   </section>
 </template>
+
+<style scoped>
+  /* Top-aligned: a statistic with a trend is taller, and centring put the titles on different lines. */
+  .demo-row.top { align-items: flex-start; }
+</style>

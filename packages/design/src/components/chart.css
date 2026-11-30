@@ -8,6 +8,18 @@ pdx-chart {
     gap: var(--pdx-space-xs);
 }
 
+/* The title above the legend and the plot (#1527), as the canvas drew it: semibold, a step above the
+   axis labels. The body holds the legend and the plot, spaced as the host spaces the title. */
+.pdx-chart-title {
+    font-size: var(--pdx-text-sm);
+    font-weight: var(--pdx-weight-semibold);
+    color: var(--pdx-color-text);
+}
+
+.pdx-chart-body {
+    gap: var(--pdx-space-xs);
+}
+
 pdx-chart:focus-visible {
     outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
     outline-offset: 2px;

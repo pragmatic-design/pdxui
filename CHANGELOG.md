@@ -56,6 +56,18 @@ semver.
 
 ### Fixes
 
+- `pdx-chart`'s title is above its legend (#1527). It was drawn on the canvas, at the top of the plot,
+  under the legend's DOM row. It is a DOM element now, `[data-part="title"]`, first in the chart; the
+  legend and the plot sit in `[data-part="body"]`. A gauge still draws its title in it, as its label.
+- `pdx-edit-drawer`'s title is in the drawer's header, beside its close button (#1527); it was a
+  heading in the body, under a header holding only the ✕. `pdx-entity-grid` titles it after the row,
+  "Edit Alice Johnson", as the row's edit button is named, and "New" for a new record.
+- An editable `pdx-data-grid`'s own Edit and Delete are the quiet icon pair of an `actions()` cell,
+  the delete turning danger on hover (#1527), as `pdx-field-list`'s remove does (#1518). They were two
+  filled buttons, one dark and one red, down every row.
+- `pdx-rich-text` draws its placeholder (#1557): the attribute the stylesheet reads was set on the
+  wrong element, and an empty editor was blank. A table is laid out in columns (#1558); every cell sat
+  on a line of its own.
 - `pdx-number-input`'s steppers say where the range ends (#1554): at `max` the increase is
   `aria-disabled` and drawn off, at `min` the decrease, and both on a `readonly` field, which looked
   active and did nothing. `aria-disabled`, not `disabled`, so pressing + up to max keeps the focus on

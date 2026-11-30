@@ -33,6 +33,40 @@ async function axe(page: Page): Promise<string[]> {
 
 test.beforeEach(async ({ page }) => { await openPage(page, '/gotchas.html?case=rich-text-beta-contract'); });
 
+// #1527: the placeholder was never drawn. The script put data-placeholder on the wrapper, and the
+// stylesheet reads it with attr() on the editing area, which did not have it: an empty editor was blank.
+test('an empty editor shows its placeholder, and typing takes it away', async ({ page }) => {
+    await mount(page, '<pdx-rich-text placeholder="Start writing..."></pdx-rich-text>');
+    const area = page.locator('#f [role="textbox"]');
+    const before = () => area.evaluate((el) => getComputedStyle(el, '::before').content);
+    await expect.poll(before).toBe('"Start writing..."');
+    await area.click();
+    await page.keyboard.type('Hello');
+    await expect.poll(before).toBe('none');
+});
+
+// A table is a grid with a column per cell of its rows. The view drew it as a grid with no columns, so
+// every cell sat on a line of its own: a 3 × 3 table was nine rows.
+test('a table lays its cells out in columns, a row on a line', async ({ page }) => {
+    await mount(page, '<pdx-rich-text label="Plans"></pdx-rich-text>');
+    await page.locator('#f pdx-rich-text').evaluate((h) => {
+        const para = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+        const row = (cells: string[], header = false) => ({ type: 'tableRow', content: cells.map((t) => ({ type: 'tableCell', attrs: { header }, content: [para(t)] })) });
+        (h as unknown as { value: unknown }).value = { type: 'doc', content: [{ type: 'table', content: [
+            row(['Plan', 'Seats', 'Price'], true), row(['Starter', '5', '€ 9']), row(['Team', '25', '€ 39']),
+        ] }] };
+    });
+    const rows = page.locator('#f [role="table"] [role="row"]');
+    await expect(rows).toHaveCount(3);
+    for (let r = 0; r < 3; r++) {
+        const boxes = await rows.nth(r).locator('[role="cell"], [role="columnheader"]').evaluateAll((cs) =>
+            cs.map((c) => { const b = c.getBoundingClientRect(); return { top: Math.round(b.top), left: Math.round(b.left) }; }));
+        expect(boxes).toHaveLength(3);
+        expect(new Set(boxes.map((b) => b.top)).size, `row ${r}: its cells on one line`).toBe(1);
+        expect(new Set(boxes.map((b) => b.left)).size, `row ${r}: three columns`).toBe(3);
+    }
+});
+
 test('readonly is a custom state on the host; the textbox is aria-readonly and carries no state class', async ({ page }) => {
     await mount(page, `
         <pdx-rich-text data-k="ro" label="Notes" readonly></pdx-rich-text>
