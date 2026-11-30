@@ -22,7 +22,8 @@ defineIcons({ trash });
 ```
 
 `registerPragmaticIcons()` from `@pdxui/ui/icon/pragmatic-icons` puts the whole set on the page up
-front; `import '@pdxui/ui'` (every component, for a page with no compiler) does it for you.
+front. `import '@pdxui/ui'` (every component, for a page with no compiler) does not: an icon it draws
+loads by name, as anywhere else (#1566).
 
 `set="lucide"` is **not** a library that ships with it: `@pdxui/ui/icon/lucide-icons` exports
 `registerLucideIcons(icons)`, and `icons` is a `{ name: svgString }` map the app provides, for example
