@@ -15,14 +15,30 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const REPO = join(__dirname, '..', '..', '..');
 const DESIGN = join(REPO, 'packages', 'design');
 const UI_SRC = join(REPO, 'packages', 'ui', 'src');
 const LAYERED = join(DESIGN, 'src', 'components', 'layered');
+const SURFACES_LAYERED = join(DESIGN, 'src', 'surfaces', 'layered');
 
+/**
+ * The CSS-only tier among `components/` (#1564): sheets that belong to no single component, with an
+ * entry each that the compiler imports for a template using one of their classes. Read from the map's
+ * generator, the one place the list is kept.
+ */
+const { CSS_ONLY_COMPONENTS, classSheets } = await import(pathToFileURL(join(DESIGN, 'scripts', 'gen-class-sheets.mjs')).href) as {
+    CSS_ONLY_COMPONENTS: string[];
+    classSheets: () => Record<string, string[]>;
+};
+
+/** Every layered component entry, by name. */
+const entries = readdirSync(LAYERED).filter(f => f.endsWith('.css')).map(f => f.replace(/\.css$/, '')).sort();
 /** The stylesheets that belong to a component, by name. */
-const owned = readdirSync(LAYERED).filter(f => f.endsWith('.css')).map(f => f.replace(/\.css$/, '')).sort();
+const owned = entries.filter(n => !CSS_ONLY_COMPONENTS.includes(n));
+/** The surfaces' entries, by name. */
+const surfaces = readdirSync(SURFACES_LAYERED).filter(f => f.endsWith('.css')).map(f => f.replace(/\.css$/, '')).sort();
 
 /** The component file of a ui/src directory: `pdx-<dir>.ts`, or `pdx-<dir>.pdx` for one written in .pdx (#1004). */
 const componentFile = (dir: string): string | undefined =>
@@ -140,17 +156,41 @@ describe('the package can be asked for each of them', () => {
     };
 
     it('every layered entry has an exports sub-path', () => {
-        const missing = owned.filter(n => !(`./components/${n}` in pkg.exports));
+        const missing = entries.filter(n => !(`./components/${n}` in pkg.exports));
         expect(missing, 'these stylesheets exist and no sub-path resolves to them').toEqual([]);
     });
 
     it('and every sub-path lands in the components layer', () => {
-        for (const name of owned) {
+        for (const name of entries) {
             const css = readFileSync(join(LAYERED, `${name}.css`), 'utf-8');
             expect(css, `${name} does not declare the layer order`).toContain('@layer pdx.reset,');
             expect(css, `${name} is imported without a layer — its rules would beat the consumer`)
                 .toContain('layer(pdx.components)');
         }
+    });
+
+    // #1564: each surface is an entry, as the components are, and lands where base.css puts it.
+    it('every surface has an exports sub-path, landing in the surfaces layer', () => {
+        expect(surfaces, 'no layered surface entries — run scripts/gen-layered-entries.mjs').toEqual(['base', 'buttons', 'forms', 'inputs', 'slider']);
+        expect(surfaces.filter(n => !(`./surfaces/${n}` in pkg.exports)), 'these surfaces have no sub-path').toEqual([]);
+        for (const name of surfaces) {
+            const css = readFileSync(join(SURFACES_LAYERED, `${name}.css`), 'utf-8');
+            expect(css, `${name} does not declare the layer order`).toContain('@layer pdx.reset,');
+            expect(css, `${name} is imported without a layer, or into another one`).toContain(`@import "../${name}.css" layer(pdx.surfaces);`);
+        }
+    });
+
+    // The map the compiler reads (#1564): generated from the tier's stylesheets, so it is checked
+    // against them, and every entry it names is one the package exports.
+    it('class-sheets.json is the map of the stylesheets as they are, and names only exported entries', () => {
+        const file = JSON.parse(readFileSync(join(DESIGN, 'src', 'class-sheets.json'), 'utf-8')) as { classes: Record<string, string[]> };
+        expect(file.classes, 'stale: run `node packages/design/scripts/gen-class-sheets.mjs` and commit').toEqual(classSheets());
+        expect(Object.keys(file.classes).length, 'the map names no class').toBeGreaterThan(200);
+        expect(file.classes['pdx-table']).toEqual(['@pdxui/design/components/table']);
+        expect(file.classes['pdx-input']).toEqual(['@pdxui/design/surfaces/inputs']);
+        const named = [...new Set(Object.values(file.classes).flat())];
+        expect(named.filter(e => !(`.${e.slice('@pdxui/design'.length)}` in pkg.exports)), 'the map names entries the package does not export').toEqual([]);
+        expect(pkg.exports['./class-sheets.json'], 'the compiler cannot ask the package for its map').toBe('./src/class-sheets.json');
     });
 
     /**
@@ -162,7 +202,7 @@ describe('the package can be asked for each of them', () => {
     it('every entry declares the layer order base.css declares today', () => {
         const order = readFileSync(join(DESIGN, 'src', 'base.css'), 'utf-8').split(/\r?\n/).find(l => l.startsWith('@layer '));
         expect(order, 'base.css declares no layer order').toBeTruthy();
-        const dirs = [LAYERED, join(DESIGN, 'src', 'themes', 'layered')];
+        const dirs = [LAYERED, SURFACES_LAYERED, join(DESIGN, 'src', 'themes', 'layered')];
         const stale = dirs.flatMap(d => readdirSync(d).filter(f => f.endsWith('.css'))
             .filter(f => !readFileSync(join(d, f), 'utf-8').split(/\r?\n/).includes(order as string)).map(f => f));
         expect(stale, 'stale: run `node packages/design/scripts/gen-layered-entries.mjs` and commit').toEqual([]);

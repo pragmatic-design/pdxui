@@ -86,8 +86,17 @@ for (const file of readdirSync(COMPONENTS_DIR).filter(f => f.endsWith('.css'))) 
     writeFileSync(resolve(compOut, file), minify(inline(resolve(COMPONENTS_DIR, file))));
     c++;
 }
+// The surfaces, one file each, for the compiler's imports of the CSS-only tier (#1564).
+const SURFACES_DIR = fileURLToPath(new URL('../src/surfaces/layered/', import.meta.url));
+const surfOut = resolve(OUT_DIR, 'surfaces');
+mkdirSync(surfOut, { recursive: true });
+let s = 0;
+for (const file of readdirSync(SURFACES_DIR).filter(f => f.endsWith('.css'))) {
+    writeFileSync(resolve(surfOut, file), minify(inline(resolve(SURFACES_DIR, file))));
+    s++;
+}
 // Every theme in one file, for an app that lets the USER pick one and still takes its component
 // styles from the components it renders.
 writeFileSync(resolve(OUT_DIR, 'themes-all.css'),
     minify(inline(fileURLToPath(new URL('../src/themes-all.css', import.meta.url)))));
-console.log(`[build-css] dist/base.css + dist/themes/ + dist/components/ — ${n} themes, ${c} components, flattened.`);
+console.log(`[build-css] dist/base.css + dist/themes/ + dist/components/ + dist/surfaces/ — ${n} themes, ${c} components, ${s} surfaces, flattened.`);
