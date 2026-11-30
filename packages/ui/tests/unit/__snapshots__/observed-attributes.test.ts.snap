@@ -1059,6 +1059,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "colors",
     "count",
     "disabled",
+    "icon",
     "label",
     "name",
     "precision",
