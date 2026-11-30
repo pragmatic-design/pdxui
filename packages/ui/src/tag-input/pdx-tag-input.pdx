@@ -66,6 +66,8 @@ import { uiString, format } from '../shared/i18n';
 import '@pdxui/design/components/tag-input';
 // The tags are drawn with .pdx-chip, which chip.css owns.
 import '@pdxui/design/components/chip';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 // The tags (#481). Adding one, removing one and clear() write them, and the write dispatches
 // `value-change`. The text being typed is not the value: it is announced with `draft-change`.

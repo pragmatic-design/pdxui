@@ -118,15 +118,24 @@ function variantAxesByTag(): Map<string, ManifestVariantAxis[]> {
 const VARIANT_AXES = variantAxesByTag();
 
 /**
+ * The design package's class → stylesheet map (#1564), the one the compiler imports from: a scenario
+ * page is plain HTML, which no compiler sees, so the generator does what the compiler does for a
+ * template.
+ */
+const CLASS_SHEETS: Record<string, string[]> = (JSON.parse(readFileSync(join(testsDir, '..', '..', 'design', 'src', 'class-sheets.json'), 'utf8')) as {
+    classes: Record<string, string[]>;
+}).classes;
+
+/**
  * What a page must import: every specifier its manifests DECLARE, plus a module for every
- * `<pdx-*>` its markup or a SETUP script builds.
+ * `<pdx-*>` its markup or a SETUP script builds, plus the sheet of every CSS-only class it uses.
  *
  * `imports` — *"the sub-paths to import to register the custom element… this is for targeted
  * imports"* — is the authority here, not a glob, because
  * a scenario can be CSS-ONLY: `tab-basic` is a plain `<div class="pdx-tabs">` with no element to
- * find, and what paints it is a stylesheet, not a component. Four manifests are in that shape;
- * three of them need nothing, because `.pdx-table`, `.pdx-breadcrumb` and the CSS-only tier live
- * in `base.css` by design (gen-layered-entries.mjs, SHARED).
+ * find, and what paints it is a stylesheet, not a component. The CSS-only tier (`.pdx-table`,
+ * `.pdx-breadcrumb`, the buttons and inputs on native markup) is not in `base.css` (#1564): its
+ * sheets come from the map, as an app's come from the compiler.
  *
  * The markup scan stays for what a scenario renders without declaring it — a cross-component page
  * putting somebody else's element inside its own.
@@ -134,6 +143,11 @@ const VARIANT_AXES = variantAxesByTag();
 function pageImports(items: Loaded[], source: string): { specifiers: string[]; tags: string[] } {
     const specifiers = new Set<string>();
     for (const { manifest } of items) for (const spec of manifest.imports ?? []) specifiers.add(spec);
+    // Match: a class name of the design system, not a tag name (`<pdx-table`). The compiler's own
+    // rule (class-sheet-imports.ts). Groups: none
+    for (const m of source.matchAll(/(?<![<\w/-])pdx-[\w-]*[\w](?![\w-])/g)) {
+        for (const entry of CLASS_SHEETS[m[0]] ?? []) specifiers.add(entry);
+    }
 
     const tags = new Set<string>();
     for (const m of source.matchAll(/<(pdx-[a-z0-9-]+)[\s/>]/g)) tags.add(m[1]);

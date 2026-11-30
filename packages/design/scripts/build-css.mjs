@@ -70,6 +70,8 @@ const BASE_SRC = fileURLToPath(new URL('../src/base.css', import.meta.url));
 const LAYERED_DIR = fileURLToPath(new URL('../src/themes/layered/', import.meta.url));
 
 writeFileSync(resolve(OUT_DIR, 'base.css'), minify(inline(BASE_SRC)));
+// The CSS-only tier, every sheet, for markup the compiler does not see (#1564).
+writeFileSync(resolve(OUT_DIR, 'native.css'), minify(inline(fileURLToPath(new URL('../src/native.css', import.meta.url)))));
 
 const themeOut = resolve(OUT_DIR, 'themes');
 mkdirSync(themeOut, { recursive: true });

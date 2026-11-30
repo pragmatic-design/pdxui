@@ -28,6 +28,7 @@ const router = resolve(here, '../../../router/src');
 // a broken mapping.
 const design = resolve(here, '../../../design/src/base.css');
 const designComponents = resolve(here, '../../../design/src/components/layered');
+const designSurfaces = resolve(here, '../../../design/src/surfaces/layered');
 const designThemes = resolve(here, '../../../design/src/themes/layered');
 
 /**
@@ -122,6 +123,10 @@ export default defineConfig({
         // `@pdxui/ui/*`. The string entries follow, mapped into the same shape.
         alias: [
             { find: /^@pdxui\/design\/components\/(.*)$/, replacement: `${designComponents}/$1.css` },
+            // The CSS-only tier's sheets (#1564): a component imports the surface that styles its host,
+            // and the compiler the sheet of each class a template uses.
+            { find: /^@pdxui\/design\/surfaces\/(.*)$/, replacement: `${designSurfaces}/$1.css` },
+            { find: /^@pdxui\/design\/native$/, replacement: resolve(here, '../../../design/src/native.css') },
             { find: /^@pdxui\/design\/themes$/, replacement: resolve(here, '../../../design/src/themes-all.css') },
             { find: /^@pdxui\/design\/base$/, replacement: design },
             { find: /^@pdxui\/design\/themes\/(.*)$/, replacement: `${designThemes}/$1.css` },

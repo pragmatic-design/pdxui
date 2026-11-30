@@ -1,7 +1,7 @@
 /* Components — every stylesheet owned by a component.
-   `table`, `nav`, `code` and `feedback` are NOT here: they are the CSS-only tier a developer
-   applies to plain HTML, they belong to no component, and they live in `base.css`.
-   So `base` + this is still the complete set, with nothing counted twice. */
+   `table`, `nav`, `code`, `feedback` and `drop-zone` are NOT here: they are the CSS-only tier a
+   developer applies to plain HTML, they belong to no component, and they are in `native.css` with
+   the surfaces (#1564). So `base` + `native` + this is the complete set, with nothing counted twice. */
 @import "./progress.css";
 @import "./pagination.css";
 @import "./tabs.css";

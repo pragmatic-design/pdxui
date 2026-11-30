@@ -33,6 +33,8 @@
 // pdx-card — Structured card with header/body/footer/media slots.
 // Enhances Pragmatic CSS cards with: loading skeleton, clickable, selectable, link overlay.
 import { sanitizeUrl } from '@pdxui/core';
+// Its host's looks are in the CSS-only tier's base sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/base';
 
 // `selected` is the app's to write — the card announces a click, it never selects itself — so it
 // is a prop, not a model (#290). Its looks are states on the host, which base.css draws on the

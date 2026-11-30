@@ -125,12 +125,19 @@ import { scenarioDist } from './scenarios-build';
  * dashboard css 22.2 → 22.3 (the owner's standing OK, on the tour batches; measured locally): the
  * design system it carries gains the slider's mark labels (#1551) and the rating's painted glyph
  * (#1552).
+ *
+ * #1564, base.css the foundations and the CSS-only tier with what uses it (CI's figures): dashboard
+ * css 22.3 → 10.3 KB, budget 10.6, the base it imports no longer carrying the buttons, inputs, form
+ * controls, tables and alerts it does not render. crud css 1.4 → 7.9 KB, budget 8.2: it imports no
+ * design system at all, so its pdx-input, pdx-button and pdx-form-field were drawn without the surfaces
+ * that style them, which were in a base it did not load; each now brings its own (inputs, buttons,
+ * forms). The same three sheets an app that imports base paid for inside it before.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
     benchmark: { js: 11.2, css: 0 },
-    crud: { js: 52.6, css: 1.6 },
-    dashboard: { js: 18.5, css: 22.3 },
+    crud: { js: 52.6, css: 8.2 },
+    dashboard: { js: 18.5, css: 10.6 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the

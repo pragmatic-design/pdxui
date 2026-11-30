@@ -14,6 +14,8 @@ import { operatorLabel } from '../shared/filter-strings';
 import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { openGridMenu } from './grid-menu';
 import { buildGroupButton, buildGroupChips } from './grid-group-menu';
+// The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 /** How long the quick search waits after the last keystroke before it asks. */
 const SEARCH_PAUSE_MS = 300;

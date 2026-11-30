@@ -30,6 +30,7 @@ import type { AlphaEvents } from './language/alpha-events';
 import { signatureParamNames } from './language/slot-markup';
 import { outletSnippetParams } from './language/scoped-slot-outlet';
 import { declaresInternal } from './internal-components';
+import { loadClassSheets, type ClassSheets } from './class-sheet-imports';
 
 /** Resolved component: tag name → import path */
 export interface ComponentEntry {
@@ -77,6 +78,8 @@ export class ComponentResolver {
     private icons = new Map<string, string>();
     /** The module that owns the icon map and exports `defineIcons` (`./icon/icon-map`), from the package that publishes the icons. */
     private iconDefinerPath: string | null = null;
+    /** The design package's class → stylesheet map (#1564), or null when the project has none. */
+    private _classSheets: ClassSheets | null = null;
     private _collisions: ValidationWarning[] = [];
     /** The component packages that registered something, in order. */
     private _packages: string[] = [];
@@ -366,6 +369,19 @@ export class ComponentResolver {
      */
     iconDefiner(): string | null {
         return this.iconDefinerPath;
+    }
+
+    /**
+     * Reads the design package's class → stylesheet map from the project at `root` (#1564): what
+     * `classSheets` answers. A project without the package has none, and nothing is imported from it.
+     */
+    registerClassSheets(root?: string): void {
+        this._classSheets = loadClassSheets(root);
+    }
+
+    /** The class → stylesheet map `registerClassSheets` read, or null before it, or when there is none. */
+    get classSheets(): ClassSheets | null {
+        return this._classSheets;
     }
 
     /**

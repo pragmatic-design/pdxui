@@ -118,6 +118,8 @@ import { uiString, format } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/autocomplete';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 interface NormalisedOption { label: string; value: unknown; _raw: unknown; }
 

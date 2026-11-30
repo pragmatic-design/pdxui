@@ -54,6 +54,8 @@ import '../time-picker/pdx-time-picker.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/date-picker';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 // The sheet's breakpoint, for its test and for an app that lays out around the panel.
 export { DATE_PICKER_SHEET_QUERY } from './date-picker-sheet';

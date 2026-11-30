@@ -150,9 +150,9 @@ describe('the contract pages import what they render, not the library', () => {
 
     it('every specifier a manifest declares is on the page that holds its scenarios', () => {
         // `imports` is what the manifest says the scenario needs; a generator that used the glob
-        // instead would make the field an intention nobody acts on. A page with
-        // NO import is legitimate: `tier-5a` holds `table`, whose `.pdx-table` is part of the
-        // CSS-only tier that lives in base.css by design (gen-layered-entries.mjs, SHARED).
+        // instead would make the field an intention nobody acts on. A page with no declared import is
+        // legitimate: `tier-5a` holds `table`, whose `.pdx-table` is part of the CSS-only tier, and the
+        // generator imports its sheet from the design package's class map, as the compiler does (#1564).
         const declared = new Map<string, Set<string>>();
         for (const m of manifests) {
             const page = `tier-${m.tier.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.html`;

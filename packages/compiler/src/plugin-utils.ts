@@ -13,6 +13,7 @@ import { moduleDir } from './module-dir';
 import { jsQuote } from './compiler/js-literal';
 import { elementContent, findOpenTag, removeHtmlComments } from './text-scan';
 import { iconImportLines } from './icon-imports';
+import { classSheetImportLines, classSheetUse } from './class-sheet-imports';
 
 /**
  * Auto-discover @pdxui/* packages in the workspace.
@@ -644,8 +645,6 @@ export function injectComponentImports(
     /** The `@internal` components the script imports itself (#1102): registered by that import. */
     importedInternal: readonly string[] = [],
 ): string {
-    if (resolver.size === 0) return compiledCode;
-
     // Use resolved template if available (for <template src="..."> external files),
     // otherwise extract from original source
     let templateContent: string;
@@ -685,8 +684,47 @@ export function injectComponentImports(
     const scriptContent = elementContent(originalSource, 'script') ?? '';
     if (/\bwarnUnsaved\b/.test(scriptContent)) usedTags.add('pdx-overlay-outlet');
 
-    if (usedTags.size === 0) return compiledCode;
+    // The stylesheets of the CSS-only classes the file uses (#1564), whether or not it has a tag:
+    // a `<table class="pdx-table">` needs its sheet as a `<pdx-select>` needs its module. Everything
+    // the template names, `@defer` blocks included: a sheet is a few hundred bytes and paints at once.
+    const sheets = resolver.classSheets;
+    const sheetImports = sheets ? classSheetImportLines(classSheetUse(templateContent, scriptContent, sheets), compiledCode) : [];
 
+    const imports = [
+        ...(resolver.size === 0 || usedTags.size === 0 ? [] : tagImportLines(resolver, usedTags, outsideDefer, scriptContent, compiledCode, currentFile)),
+        ...sheetImports,
+    ];
+    if (imports.length === 0) return compiledCode;
+
+    // Inject after the last existing import line
+    const lines = compiledCode.split('\n');
+    let lastImportIdx = -1;
+    for (let i = 0; i < lines.length; i++) {
+        if (lines[i].trimStart().startsWith('import ')) lastImportIdx = i;
+    }
+
+    if (lastImportIdx >= 0) {
+        lines.splice(lastImportIdx + 1, 0, ...imports);
+    } else {
+        lines.unshift(...imports);
+    }
+    onInsert?.(lastImportIdx + 1, imports.length);
+
+    return lines.join('\n');
+}
+
+/**
+ * The imports of the tags a template uses (`usedTags`), and of the icons it names; PDX_UNRESOLVED_COMPONENT
+ * on the console for a tag nothing registers.
+ */
+function tagImportLines(
+    resolver: import('./component-resolver').ComponentResolver,
+    usedTags: Set<string>,
+    outsideDefer: string,
+    scriptContent: string,
+    compiledCode: string,
+    currentFile: string,
+): string[] {
     // PDX_UNRESOLVED_COMPONENT: a pdx-* or app-* tag the resolver does not know
     // almost always means a missing export in packages/ui/package.json, or a component
     // file that does not exist — otherwise a silent failure (the CE is never registered,
@@ -711,26 +749,8 @@ export function injectComponentImports(
 
     // Resolve imports for used tags, then for the icons the markup names (#47): one module each,
     // handed to the icon map's `defineIcons` (#1264).
-    const imports = [
+    return [
         ...resolver.resolveImports(Array.from(usedTags), compiledCode, currentFile),
         ...iconImportLines(outsideDefer, resolver, scriptContent),
     ];
-
-    if (imports.length === 0) return compiledCode;
-
-    // Inject after the last existing import line
-    const lines = compiledCode.split('\n');
-    let lastImportIdx = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (lines[i].trimStart().startsWith('import ')) lastImportIdx = i;
-    }
-
-    if (lastImportIdx >= 0) {
-        lines.splice(lastImportIdx + 1, 0, ...imports);
-    } else {
-        lines.unshift(...imports);
-    }
-    onInsert?.(lastImportIdx + 1, imports.length);
-
-    return lines.join('\n');
 }

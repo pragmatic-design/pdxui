@@ -219,7 +219,7 @@ Generates a `.pdx.d.ts` file to give the IDE IntelliSense. The generated type in
 
 ## After compilation: the Vite plugin
 
-Compilation produces the JS, but the Vite plugin (`plugin.ts`, 560 lines) adds three crucial post-compilation steps:
+Compilation produces the JS, but the Vite plugin (`plugin.ts`, 560 lines) adds four crucial post-compilation steps:
 
 ### Component auto-import
 
@@ -234,6 +234,17 @@ The ComponentResolver builds a `tag → import path` map from two sources:
 That map is built when the dev server starts (`buildStart`). Adding a new component to the UI package means restarting Vite with `--force` to regenerate it.
 
 **Careful**: if a component has no export in `package.json`, the auto-import does not happen. The tag stays an unknown element, the Custom Element is never registered, and the element renders empty — **with nothing at all in the console**. This is the framework's most treacherous failure, and the reason registration is a documented 3-step procedure.
+
+### Stylesheet auto-import
+
+The CSS-only tier — the classes a developer puts on plain HTML, `.pdx-table`, `.pdx-input`, the alerts
+and badges — is not in `@pdxui/design/base` (#1564). The compiler imports the sheet of each such class
+a `.pdx` uses, from the map the installed design package publishes (`@pdxui/design/class-sheets.json`):
+the classes in the template, outside comments and tag names; the strings the script makes a class
+(`className`, `classList`, `class="…"` in markup); every class a run-time prefix reaches
+(`'pdx-alert-' + kind`); and the drop-zone sheet for a script that uses `useDropZone` or
+`useSortable`. A class built from `pdx-` alone bounds nothing: PDX_RUNTIME_CLASS. The code is in
+`class-sheet-imports.ts`; a project without the design package has no map and gets no import.
 
 ### Store auto-import
 

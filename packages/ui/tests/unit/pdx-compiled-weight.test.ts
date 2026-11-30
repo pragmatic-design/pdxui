@@ -62,6 +62,10 @@
 // shared module's, which an app pays once for every component that draws a close. 7755 → 7757 B when
 // that module became the generated `shared/glyph-data` (two bytes of its path), one module with no
 // import where `shared/glyphs` imported ten icon chunks into every page that drew one.
+// With #1564 base.css no longer carries the CSS-only tier, and each module imports the sheets it draws
+// with: the switch its `.pdx-switch-wrap`'s forms sheet, written by the compiler, 1298 → 1315 B; the
+// select the inputs sheet that styles its host, 7757 → 7772 B. Not codegen: one import line each, as
+// #1461's was, which an app's bundle resolves to the stylesheet.
 //
 // A ratchet, at what was measured: a codegen change that makes either module heavier fails here, and a
 // change that makes it lighter lowers the ceiling in the same pull request.
@@ -79,8 +83,8 @@ const UI = join(__dirname, '..', '..');
 /** The gzip ceiling of each module, in bytes: its weight when the ratchet last moved. */
 const CEILINGS = {
     // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
-    'src/switch-toggle/pdx-switch.pdx': 1298,
-    'src/select/pdx-select.pdx': 7757,
+    'src/switch-toggle/pdx-switch.pdx': 1315,
+    'src/select/pdx-select.pdx': 7772,
 } as const;
 
 /** Build `entry` alone, as the pilot weighed it, and return its minified code. */

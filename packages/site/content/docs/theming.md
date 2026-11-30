@@ -216,13 +216,16 @@ render-blocking CSS, so it is the first paint and not only the transfer.
 Take the base and the one you use:
 
 ```ts
-import '@pdxui/design/base';        // tokens, layout, surfaces, and the @layer order
+import '@pdxui/design/base';        // reset, tokens, layout, typography, and the @layer order
 import '@pdxui/design/themes/pragmatic';
 ```
 
 A project made by `pdx new project` starts this way, on `neutral` — the theme that applies with no
-`pdx-theme` on `<html>`. Each component brings its own CSS when it is imported, so the base and a
-theme are all a page needs before it renders one. Import several if you offer a few — or `@pdxui/design/themes` for all of them, which is what an
+`pdx-theme` on `<html>`. Each component brings its own CSS when it is imported, and so does the
+CSS-only tier: a `.pdx-table`, a `.pdx-input` or an alert on plain markup in a template makes the
+compiler import the sheet that draws it. So the base and a theme are all a page needs before it
+renders one. Markup no compiler sees — an app built without the `pdx()` plugin, HTML a server or a
+CMS writes — takes every sheet of the tier with `import '@pdxui/design/native';`. Import several if you offer a few — or `@pdxui/design/themes` for all of them, which is what an
 app with a theme picker wants. The base goes in once either way. Both halves are needed: `base` is
 where the `@layer` declaration lives, and that declaration is what makes **your** unlayered CSS beat
 everything the design system ships, with no `!important` anywhere.

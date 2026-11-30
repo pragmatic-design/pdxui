@@ -312,7 +312,7 @@ An agent needs only these words to compose any layout:
 @layer pdx.reset       — Modern CSS reset
 @layer pdx.tokens      — All --pdx-* custom properties
 @layer pdx.layout      — Layout primitives (pdx-stack, pdx-row, etc.)
-@layer pdx.surfaces    — Surface + interactive + input styles
+@layer pdx.surfaces    — Surface + interactive + input styles (the CSS-only tier, see below)
 @layer pdx.typography  — Text roles + ink colors
 @layer pdx.media       — Images, avatar, video and embeds, figure
 @layer pdx.components  — CSS-only classes (table, nav, code, feedback); each component's own
@@ -325,6 +325,22 @@ An agent needs only these words to compose any layout:
 
 Your CSS (unlayered) wins over every normal rule of these layers.
 ```
+
+### What each entry carries
+
+| Import | Carries |
+|---|---|
+| `@pdxui/design` | everything: the base, the CSS-only tier, every component's sheet, all 13 themes |
+| `@pdxui/design/base` | the foundations: reset, tokens, layout, typography, media, adaptive, composition, print, preferences |
+| `@pdxui/design/native` | the CSS-only tier, every sheet: the surfaces (buttons, inputs, form controls, slider, cards) and `table`, `nav`, `code`, `feedback`, `drop-zone` |
+| `@pdxui/design/surfaces/<name>`, `@pdxui/design/components/<name>` | one sheet |
+| `@pdxui/design/themes/<name>` | one theme |
+
+The CSS-only tier travels with what uses it (#1564). An app built with the `pdx()` plugin imports
+`base` and a theme: each component imports its own sheet and the surface that styles its host, and the
+compiler imports the sheet of every CSS-only class a template uses, reading the map this package
+publishes, `@pdxui/design/class-sheets.json` (generated from the selectors by
+`scripts/gen-class-sheets.mjs`). Markup no compiler sees takes `@pdxui/design/native` beside `base`.
 
 ## Browser Support
 

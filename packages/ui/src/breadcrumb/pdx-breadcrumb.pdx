@@ -27,6 +27,8 @@
 import { sanitizeUrl, routeTrail } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import type { BreadcrumbItem } from './breadcrumb-types';
+// Its host's looks are in the CSS-only tier's nav sheet, which base.css does not carry (#1564).
+import '@pdxui/design/components/nav';
 
 // The crumb shape an app builds in TypeScript (`import type { BreadcrumbItem } from '@pdxui/ui/breadcrumb'`).
 export type { BreadcrumbItem } from './breadcrumb-types';

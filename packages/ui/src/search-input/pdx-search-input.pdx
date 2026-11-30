@@ -61,6 +61,8 @@ import '../icon/pdx-icon.pdx';
 import './search-input-icons';
 import { uiString } from '../shared/i18n';
 import { dispatchCommit } from '../shared/commit-change';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 // Typing writes it (#479), and the write dispatches `value-change`, live. `pdx-search` stays: it is
 // the debounced query, not the value. The inner <input> submits — `name` and the value verbatim. The

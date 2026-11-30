@@ -24,6 +24,8 @@
 // count is a prop. The script's own names are not the parts' names (a cell's input is `cellEl`): a
 // part's name read in the script makes it a signal of the part's elements at every mount.
 import { uiString, format, uiAttr } from '../shared/i18n';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 // Every digit writes it (#479), and the write dispatches `value-change`. `pdx-complete` stays: it is
 // the moment every cell is filled, not the value.
