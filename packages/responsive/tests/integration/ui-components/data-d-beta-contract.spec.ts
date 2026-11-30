@@ -108,7 +108,11 @@ test.describe('pdx-entity-grid', () => {
         await page.getByRole('button', { name: 'Edit Contoso' }).click();
         const title = page.locator('.pdx-drawer-header [data-part="header"]');
         await expect(title).toHaveText('Edit Contoso');
-        await page.keyboard.press('Escape');
+        // Closed with its Cancel, and seen closed, before New: an Escape pressed as the drawer opened
+        // could land before it took the focus, and its backdrop then covered New (a CI flake).
+        await page.locator('pdx-edit-drawer [data-part="cancel"]').click();
+        await expect(page.locator('#eg [data-part="add"]')).toBeVisible();
+        await expect(page.locator('.pdx-drawer-backdrop:visible')).toHaveCount(0);
         await page.locator('#eg [data-part="add"]').click();
         await expect(title).toHaveText('New');
     });
