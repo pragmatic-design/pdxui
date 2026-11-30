@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `pdx-rating` takes an `icon` (#1552): a `pdx-icon` name drawn in place of the star, `icon="heart"`,
+  for the full, the empty and the partly filled position alike, in the rating's size and colours. The
+  set's outline glyphs are painted solid. The default, `star`, is the rating's own star, drawn as before.
+
 - `pdx-slider`'s `marks` takes `value:label` entries (#1551): `marks="0:Low,50,100:High"` draws "Low"
   and "High" under their ticks (beside them on a vertical slider), part `mark-label`, and a bare value
   keeps a tick with no label. The marks are redrawn when `marks`, `min`, `max`, `step` or `orientation`

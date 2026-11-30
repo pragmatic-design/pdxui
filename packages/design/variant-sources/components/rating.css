@@ -55,6 +55,16 @@
     display: block;
 }
 
+/* A custom icon (#1552) is a pdx-icon: its box takes the rating's size, and its glyph, an outline in
+   the icon set, is painted solid in the star's colour. */
+.pdx-rating-icon > [data-part="root"] {
+    width: 100%;
+    height: 100%;
+}
+.pdx-rating-icon svg {
+    fill: currentColor;
+}
+
 /* ===== Sizes — keyed on the host's `size` (#629); on native markup `.pdx-rating-sm` ===== */
 
 @variant size(sm) {

@@ -14,6 +14,7 @@ Star rating with halves and tooltips.
 | `colors` | `colors` | string | `''` | Comma-separated threshold:color pairs, e.g. "2:red,3:orange,5:green" |
 | `clearable` | `clearable` | boolean | `false` | Allow clearing to 0 by clicking current value |
 | `label` | `label` | string | `''` | Accessible name. Empty: the rating.label component string, «Rating» in English. |
+| `icon` | `icon` | string | `'star'` | The glyph drawn for each position, a pdx-icon name ("heart"): full, empty and partly filled alike. The default, "star", is the rating's own star. |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the icons' size. |
 | `value` | `value` | number | `0` | The current value. |
 
@@ -75,6 +76,14 @@ are checked against the manifest above._
     <pdx-rating value="3" size="lg" readonly></pdx-rating>
   </div>
 </div>
+```
+
+**Custom icon** — `icon` names a `pdx-icon` glyph drawn in place of the star, full, empty and partly filled alike. It takes the rating's size, colour and threshold colours.
+
+```html
+<pdx-rating label="How much you love it" icon="heart" precision="0.5"
+  ::value="love" color="var(--pdx-color-danger)"></pdx-rating>
+<pdx-rating label="Energy" icon="zap" value="3" size="lg"></pdx-rating>
 ```
 
 **Tooltips** — Hover a star to see the label. _(from the live demo)_
