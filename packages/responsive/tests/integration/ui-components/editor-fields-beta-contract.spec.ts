@@ -189,4 +189,37 @@ test.describe('pdx-mention', () => {
         await host.evaluate((el) => { (el as unknown as { name: string }).name = ''; });
         await expect(host).not.toHaveAttribute('name', /.*/);
     });
+
+    // #1555: a value with the markup the component writes is read back: the mention is highlighted where
+    // its label is in the textarea, and a form submits the markup it was given.
+    test('a loaded mention is highlighted over its text, and a form submits the markup unchanged', async ({ page }) => {
+        const saved = 'Thanks @[Alice](u1) for the review';
+        await mount(page, `<form><pdx-mention label="Comment" name="comment" value="${saved}"></pdx-mention></form>`);
+        const area = page.locator('#f textarea');
+        await expect(area).toHaveValue('Thanks @Alice for the review');
+        const drawn = await page.locator('#f pdx-mention').evaluate((host) => {
+            const ta = host.querySelector('textarea')!;
+            const tag = host.querySelector('.pdx-mention-tag') as HTMLElement;
+            const mirror = tag.parentElement!;
+            const a = ta.getBoundingClientRect(), m = mirror.getBoundingClientRect();
+            const style = (e: Element) => { const s = getComputedStyle(e); return [s.font, s.paddingLeft, s.paddingTop, s.lineHeight, s.letterSpacing].join('|'); };
+            // The text before the tag in the mirror is the textarea's text before the mention.
+            const before = document.createRange();
+            before.setStart(mirror, 0);
+            before.setEndBefore(tag);
+            return {
+                tag: tag.textContent, before: before.toString(),
+                offset: [Math.abs(a.left - m.left), Math.abs(a.top - m.top), Math.abs(a.width - m.width)],
+                sameType: style(ta) === style(mirror),
+                tagLeft: tag.getBoundingClientRect().left - m.left,
+            };
+        });
+        expect(drawn.tag).toBe('@Alice');
+        expect(drawn.before).toBe('Thanks ');
+        expect(drawn.sameType).toBe(true);
+        for (const d of drawn.offset) expect(d).toBeLessThanOrEqual(1);
+        expect(drawn.tagLeft).toBeGreaterThan(0);
+        const submitted = await page.evaluate(() => new FormData(document.querySelector('#f form') as HTMLFormElement).get('comment'));
+        expect(submitted).toBe(saved);
+    });
 });

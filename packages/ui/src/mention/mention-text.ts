@@ -62,6 +62,33 @@ export function mentionMarkup(text: string, mentions: readonly MentionRange[]): 
 }
 
 /**
+ * The inverse of `mentionMarkup` (#1555): the clean text and the mention ranges of a value that
+ * carries the markup, each `trigger[Label](value)` for one of `triggers`. Anything else, a bracket
+ * after another character included, stays text; with no markup the text is the value and there is no
+ * mention, so `mentionMarkup(text, mentions)` gives the value back either way.
+ */
+export function parseMentionMarkup(value: string, triggers: readonly string[]): { text: string; mentions: MentionRange[] } {
+    const mentions: MentionRange[] = [];
+    let text = '';
+    let i = 0;
+    while (i < value.length) {
+        const trigger = triggers.find((t) => t && value.startsWith(t + '[', i));
+        // Match at i: trigger[Label](value). Groups: [1]=Label [2]=value
+        const found = trigger ? /^\[([^\]\n]*)\]\(([^)\n]*)\)/.exec(value.slice(i + trigger.length)) : null;
+        if (!trigger || !found) {
+            text += value[i];
+            i++;
+            continue;
+        }
+        const start = text.length;
+        text += trigger + found[1];
+        mentions.push({ start, end: text.length, value: found[2], label: found[1], trigger });
+        i += trigger.length + found[0].length;
+    }
+    return { text, mentions };
+}
+
+/**
  * The trigger the caret is typing after, and where: back from the caret to the first space or line
  * break, a trigger at the start of a word that is not inside a mention already. `null` for none.
  */

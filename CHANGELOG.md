@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-mention` reads back the markup it writes (#1555): a `value` with `@[Alice](u1)` shows
+  "@Alice", highlighted, with the mention naming `u1`, so a saved comment opened again keeps its
+  mentions, and `getMentionMarkup()` and the form give back the markup it was loaded with. Only the
+  component's own `trigger`s are read; text with no markup is the text, as before. An outside value was
+  taken as plain text, and its mentions were lost.
+
 - `pdx-rating` takes an `icon` (#1552): a `pdx-icon` name drawn in place of the star, `icon="heart"`,
   for the full, the empty and the partly filled position alike, in the rating's size and colours. The
   set's outline glyphs are painted solid. The default, `star`, is the rating's own star, drawn as before.
