@@ -212,16 +212,35 @@ function patchEntry(id: string, patch: Partial<FileEntry>): void {
   entries = entries.peek().map((e) => (e.id === id ? { ...e, ...patch } : e));
 }
 
-/** A file as the list holds it, its thumbnail read in the background for an image. */
+/**
+ * The object URL of each image's thumbnail, by entry id. The file's own URL (blob:), not a data: URL
+ * read from it: the bound-URL check drops data:image/svg+xml, so an SVG showed a broken image, and a
+ * data: URL copies the whole file into a string. Released when the entry leaves the list.
+ */
+const previews = new Map<string, string>();
+
+/** A file as the list holds it, with its thumbnail's URL for an image. */
 function makeEntry(f: File): FileEntry {
   const entry: FileEntry = { file: f, id: generatedId('fu'), status: 'pending', progress: 0 };
   if (f.type.startsWith('image/')) {
-    const reader = new FileReader();
-    reader.onload = () => patchEntry(entry.id, { preview: reader.result as string });
-    reader.readAsDataURL(f);
+    entry.preview = URL.createObjectURL(f);
+    previews.set(entry.id, entry.preview);
   }
   return entry;
 }
+
+/** Release the thumbnail URL of every entry the list no longer holds: all of them when `held` is empty. */
+function releasePreviews(held: FileEntry[]): void {
+  const live = new Set(held.map((e) => e.id));
+  for (const [id, url] of previews) {
+    if (live.has(id)) continue;
+    URL.revokeObjectURL(url);
+    previews.delete(id);
+  }
+}
+
+// An entry leaves the list by a remove, a clear or a value set from outside: its URL goes with it.
+$effect(() => { releasePreviews(entries as FileEntry[]); });
 
 // The last list THIS component wrote to `value`: a value equal to it is its own reflection
 // coming back, not a new list from outside.
@@ -412,8 +431,9 @@ function rejectionText(r: Rejection): string {
   return format(uiString('file-upload', 'rejected'), { name: r.name, reason: r.reason });
 }
 
-// Abort every upload on destroy.
+// Abort every upload on destroy, and release every thumbnail's URL.
 onDestroy(() => {
   for (const id of [...uploads.keys()]) abortUpload(id);
+  releasePreviews([]);
 });
 </script>

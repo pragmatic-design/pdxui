@@ -20,7 +20,7 @@
  *
  * ── DETERMINISMO ──
  *   The EMPTY state (the dropzone alone, no files) is the only deterministic one: the file list
- *   needs real Files injected through the API (addFiles) → an async preview (FileReader), an XHR progress
+ *   needs real Files injected through the API (addFiles) → an image preview that loads, an XHR progress
  *   animated, and there is no prop to pre-populate files. So the list is NOT tested: the scenarios are an empty
  *   dropzone (the default) plus a disabled dropzone. No real files, no progress, no screenshot
  *   of an animated state.
