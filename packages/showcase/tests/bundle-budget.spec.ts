@@ -600,7 +600,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // all-day label (#1495), the field tags' sizes (#1510), the flag ring (#1492), the vertical wizard's
 // grid (#1531). Measured locally against 67.8 on main built the same day; entry, js and blocking
 // unchanged.
-const BUDGET_KB = { entry: 37.4, js: 488.7, css: 68.1, blocking: 100.3 };
+// js 488.7 → 489.7 and css 68.1 → 68.3 (the owner's OK for this batch): pdx-time-picker as a field
+// with a popup of arrows (#1517). Measured locally against 488.6 / 68.1 on main built the same day:
+// ~600 B in the pdx-date-picker chunk, which holds the time-picker (the popup's wiring, the clock
+// button, the readouts, the input's size class on the field), and ~20 B in each page chunk from
+// minified names moving; the css is the field's rules. Entry and blocking unchanged.
+const BUDGET_KB = { entry: 37.4, js: 489.7, css: 68.3, blocking: 100.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

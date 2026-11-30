@@ -3511,12 +3511,20 @@
           "title": "Time Picker — 24h, value 14:30 (segmented spinbutton input)"
         },
         {
+          "id": "time-picker-inline",
+          "title": "Time Picker — inline, 24h, value 14:30 (the arrows beside the segments)"
+        },
+        {
           "id": "time-picker-disabled",
           "title": "Time Picker — Disabled"
         },
         {
           "id": "time-picker-tokens",
           "title": "Time Picker — Component tokens on one element, a segment focused"
+        },
+        {
+          "id": "time-picker-field-row",
+          "title": "Time Picker — beside a pdx-input, in a row, at sm, md and lg"
         },
         {
           "id": "time-picker-size-md",

@@ -123,7 +123,8 @@
         "increment": "Aumenta",
         "decrement": "Diminuisci",
         "empty": "Nessun orario",
-        "label": "Orario"
+        "label": "Orario",
+        "choose": "Scegli un orario"
     },
     "autocomplete": {
         "clear": "Cancella",

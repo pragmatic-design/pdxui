@@ -154,14 +154,14 @@ describe('pdx-time-picker', () => {
     it('renders time picker wrapper', async () => {
         const el = await mount('pdx-time-picker');
         await tick(100);
-        const wrap = el.querySelector('.pdx-time-picker');
+        const wrap = el.querySelector(':scope > [data-part="root"]');
         expect(wrap).toBeTruthy();
     });
 
     it('has role="group" on wrapper', async () => {
         const el = await mount('pdx-time-picker');
         await tick(100);
-        const wrap = el.querySelector('.pdx-time-picker');
+        const wrap = el.querySelector(':scope > [data-part="root"]');
         expect(wrap?.getAttribute('role')).toBe('group');
     });
 
@@ -224,7 +224,7 @@ describe('pdx-time-picker', () => {
         // time-picker-beta-contract.spec.ts; here, the segments out of the tab order and no class.
         const el = await mount('pdx-time-picker', { disabled: '' });
         await tick(100);
-        const wrap = el.querySelector('.pdx-time-picker');
+        const wrap = el.querySelector(':scope > [data-part="root"]');
         expect(wrap).not.toBeNull();
         expect(wrap?.classList.contains('disabled')).toBe(false);
         const segments = [...el.querySelectorAll('[role="spinbutton"]')];
@@ -264,9 +264,52 @@ describe('pdx-time-picker', () => {
         const el = await mount('pdx-time-picker', { size: 'sm' });
         await tick(100);
         expect(el.getAttribute('size')).toBe('sm');
-        const wrap = el.querySelector(':scope > [data-part="root"].pdx-time-picker');
+        const wrap = el.querySelector(':scope > [data-part="root"]');
         expect(wrap, 'the root part the size rules key on').not.toBeNull();
         expect(wrap?.classList.contains('pdx-time-picker-sm'), 'the size is the host\'s now').toBe(false);
+    });
+
+    it('is a field by default: a text input\'s frame, a clock button, the arrows in a closed popup (#1517)', async () => {
+        const el = await mount('pdx-time-picker', { format: '24h' });
+        await tick(100);
+        const frame = el.querySelector(':scope > [data-part="root"]');
+        expect(frame?.classList.contains('pdx-input-wrap')).toBe(true);
+        expect(frame?.querySelector('[data-part="arrow"]'), 'no arrow in the field').toBeNull();
+        const toggle = frame?.querySelector('[data-part="toggle"]');
+        expect(toggle?.getAttribute('aria-expanded')).toBe('false');
+        expect(toggle?.getAttribute('aria-label')).toBe('Choose a time');
+        const popup = el.querySelector(':scope > [data-part="popup"]') as HTMLElement | null;
+        expect(popup?.getAttribute('aria-hidden')).toBe('true');
+        expect(popup?.style.display).toBe('none');
+        expect(popup?.querySelectorAll('[data-part="arrow"]').length, 'an up and a down arrow per segment').toBe(4);
+    });
+
+    it('inline: the arrows beside the segments, no clock button and no popup', async () => {
+        const el = await mount('pdx-time-picker', { format: '24h', inline: '' });
+        await tick(100);
+        const frame = el.querySelector(':scope > [data-part="root"]');
+        expect(frame?.classList.contains('pdx-time-picker')).toBe(true);
+        expect(frame?.querySelectorAll('[data-part="arrow"]').length).toBe(4);
+        expect(el.querySelector('[data-part="toggle"], [data-part="popup"]')).toBeNull();
+    });
+
+    it('the field takes the text input\'s size class, and follows a size set after the mount', async () => {
+        const el = await mount('pdx-time-picker', { size: 'sm' });
+        await tick(100);
+        const frame = el.querySelector(':scope > [data-part="root"]')!;
+        expect([...frame.classList].filter((c) => /^pdx-input-(sm|md|lg)$/.test(c))).toEqual(['pdx-input-sm']);
+        el.setAttribute('size', 'lg');
+        await tick(100);
+        expect([...frame.classList].filter((c) => /^pdx-input-(sm|md|lg)$/.test(c))).toEqual(['pdx-input-lg']);
+        el.removeAttribute('size');
+        await tick(100);
+        expect([...frame.classList].filter((c) => /^pdx-input-(sm|md|lg)$/.test(c)), 'md is the frame\'s base look').toEqual([]);
+    });
+
+    it('disabled, the clock button is disabled too', async () => {
+        const el = await mount('pdx-time-picker', { disabled: '' });
+        await tick(100);
+        expect((el.querySelector('[data-part="toggle"]') as HTMLButtonElement | null)?.disabled).toBe(true);
     });
 });
 

@@ -45,6 +45,9 @@ export function makeTimePicker(
     loc: string, opts: { format: string; showSeconds: boolean; step: number }, onChange: (e: CustomEvent) => void,
 ): HTMLElement {
     const tp = document.createElement('pdx-time-picker');
+    // Inside the calendar's panel the arrows stay beside the segments: a popup inside a popup is
+    // one step too many (#1517).
+    tp.setAttribute('inline', '');
     tp.setAttribute('format', opts.format);
     tp.setAttribute('locale', loc);
     if (opts.showSeconds) tp.setAttribute('show-seconds', '');

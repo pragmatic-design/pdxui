@@ -31506,7 +31506,7 @@
           "tagName": "pdx-time-picker",
           "category": "Specialized Inputs",
           "order": 37,
-          "description": "A segmented time input: the user sets the hour, minute, optional seconds and AM/PM with the\nkeyboard, the mouse wheel or typed digits, and the value is always `HH:mm` on the 24-hour clock.",
+          "description": "A segmented time input: the user sets the hour, minute, optional seconds and AM/PM with the\nkeyboard, the mouse wheel or typed digits, and the value is always `HH:mm` on the 24-hour clock.\nIt is a field the height of a text input, its arrows in a popup the clock button or Alt+Down\nopens (#1517); `inline` draws the arrows above and below the segments, always shown.",
           "members": [
             {
               "kind": "field",
@@ -31600,6 +31600,16 @@
             },
             {
               "kind": "field",
+              "name": "inline",
+              "description": "The arrows above and below the segments, always shown, in a box taller than a text input — as\npdx-date-picker draws its time. Without it, a field with the arrows in a popup (#1517).",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "inline"
+            },
+            {
+              "kind": "field",
               "name": "size",
               "description": "sm, md (the default) or lg: the fields' size.",
               "type": {
@@ -31635,6 +31645,24 @@
               "name": "clear",
               "parameters": [],
               "description": "Clears the value."
+            },
+            {
+              "kind": "method",
+              "name": "show",
+              "parameters": [],
+              "description": "Open the field's popup; inline or disabled, there is none to open."
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "parameters": [],
+              "description": "Close the field's popup."
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "parameters": [],
+              "description": "Open the field's popup when closed, close it when open."
             }
           ],
           "models": [
@@ -31671,6 +31699,14 @@
                 "text": "CustomEvent"
               },
               "description": "Fired when a segment loses the focus."
+            },
+            {
+              "name": "open-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The field's popup opened (`true`) or closed (`false`): its open state, read-only, as an overlay's (#287).",
+              "detail": "{ value: boolean }"
             },
             {
               "name": "value-change",
@@ -31768,6 +31804,15 @@
               "default": "''"
             },
             {
+              "name": "inline",
+              "fieldName": "inline",
+              "description": "The arrows above and below the segments, always shown, in a box taller than a text input — as\npdx-date-picker draws its time. Without it, a field with the arrows in a popup (#1517).",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
               "name": "size",
               "fieldName": "size",
               "description": "sm, md (the default) or lg: the fields' size.",
@@ -31797,14 +31842,26 @@
             },
             {
               "name": "arrow",
-              "description": "An arrow above or below a segment, which steps it."
+              "description": "An arrow above or below a segment, or its readout in the popup, which steps it."
             },
             {
               "name": "separator",
               "description": "The `:` between two segments."
+            },
+            {
+              "name": "toggle",
+              "description": "The field's clock button, which opens the popup."
+            },
+            {
+              "name": "popup",
+              "description": "The field's popup: an arrow above and below each segment's readout."
             }
           ],
           "cssStates": [
+            {
+              "name": "open",
+              "description": "The field's popup is open."
+            },
             {
               "name": "disabled",
               "description": "`disabled` is set."

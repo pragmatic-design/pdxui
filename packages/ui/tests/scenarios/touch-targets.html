@@ -109,9 +109,11 @@
                 ],
             },
             'time-picker': {
+                // The field (#1517): its segments, its clock button, and the arrows of the popup it opens.
                 mount: () => { put('<pdx-time-picker value="09:30"></pdx-time-picker>'); },
-                open: () => {},
-                targets: [{ sel: 'pdx-time-picker .pdx-time-value', kind: 'text' }, { sel: 'pdx-time-picker .pdx-time-arrow', kind: 'icon' }],
+                // The field is built a frame after mount.
+                open: async () => { await frame(); await frame(); click('pdx-time-picker .pdx-time-toggle'); },
+                targets: [{ sel: 'pdx-time-picker .pdx-time-value', kind: 'text' }, { sel: 'pdx-time-picker .pdx-time-toggle', kind: 'icon' }, { sel: 'pdx-time-picker .pdx-time-arrow', kind: 'icon' }],
             },
             'inline-edit': {
                 mount: () => { put('<pdx-inline-edit value="Rex" save-on="action"></pdx-inline-edit>'); },

@@ -189,6 +189,14 @@ semver.
 
 ### Changed
 
+- `pdx-time-picker` is a field the height of the text inputs (#1517). It was a box with an arrow
+  above and below every segment, 96px tall beside a 40px input, so it broke every form row it sat
+  in. It is now a text input's frame at each `size`, holding the segments and a clock button; the
+  arrows are in a popup the button or Alt+Down opens, Escape closes it and gives the focus back. The
+  segments keep their keys, wheel and typed digits. New: `open-change`, `:state(open)`,
+  `show()`/`close()`/`toggle()`, the `toggle` and `popup` parts, the `time-picker.choose` string.
+  The old box is `inline`, which `pdx-date-picker` uses for its time inside the calendar panel; a
+  page that wants the arrows always shown sets it.
 - `pdx-field-list` draws one Add button and a quiet remove (#1518). It drew two Add buttons, one in
   its header and one under its rows, which did the same thing and read as two actions: now there is
   one, under the rows (and under the empty message of a list with none), or in the header with the

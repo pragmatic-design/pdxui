@@ -173,7 +173,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // against 349.9 on main; the standing OK on the tour batches): form.valid() runs the rules on the
     // current values (#1513), a bounded validator keeps its bound with its own key (#1514), and
     // pdx-field-list's one add button and quiet remove (#1518), pdx-textarea's rows (#1505).
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 350.2 },
+    // 350.8 (measured here against 350.2 on main; the owner's OK, +0.6): pdx-time-picker as a field,
+    // its arrows in a popup the clock button opens (#1517).
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 350.8 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -214,7 +216,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // fixed columns and content widths, its filter focus, single-selection radios, the unpaged pager.
     // 340.9 (+0.3), as for the entry above: least widths in place. 341.2 (measured here against 340.9
     // on main; the standing OK), as for the entry above: the forms batch (#1505, #1513, #1514, #1518).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 341.2 },
+    // 341.9 (measured here against 341.2 on main; the owner's OK, +0.7), as for the entry above: the
+    // time-picker's field and popup (#1517).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 341.9 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
