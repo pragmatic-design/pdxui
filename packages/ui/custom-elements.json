@@ -18107,6 +18107,23 @@
               "description": "What an empty column says."
             }
           ],
+          "cssProperties": [
+            {
+              "name": "--pdx-kanban-drop-bg",
+              "description": "A column's background while a card is held over it (default: the primary's soft tint)."
+            },
+            {
+              "name": "--pdx-kanban-drop-border",
+              "description": "The ring inside a column a card is held over (default: the primary)."
+            },
+            {
+              "name": "--pdx-kanban-incoming",
+              "description": "Written by the board while a card is dragged, not set by a page: the\ndragged card's height and the gap, which the column it is held over reserves at its end."
+            },
+            {
+              "name": "--pdx-kanban-column-width"
+            }
+          ],
           "cssStates": [
             {
               "name": "lifted",
@@ -18119,11 +18136,6 @@
             {
               "name": "readonly",
               "description": "`readonly` is set."
-            }
-          ],
-          "cssProperties": [
-            {
-              "name": "--pdx-kanban-column-width"
             }
           ]
         }

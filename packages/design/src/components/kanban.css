@@ -101,6 +101,33 @@
     color: var(--pdx-color-muted);
 }
 
+/* ===== A card held over a column (#1496) =====
+   The sortable marks the column's LIST (`data-pdx-drop`, drop-zone.css): inside a board the whole
+   column is the target the reader sees, its header included, so the column wears the mark, in its
+   own radius, and the list draws none. `--pdx-kanban-drop-bg` / `--pdx-kanban-drop-border` are the
+   mark's colours, a theme's to choose. */
+.pdx-kanban-column:has(> .pdx-kanban-list[data-pdx-drop="over"]) {
+    background: var(--pdx-kanban-drop-bg, var(--pdx-color-primary-soft));
+    box-shadow: inset 0 0 0 2px var(--pdx-kanban-drop-border, var(--pdx-color-primary));
+}
+.pdx-kanban-column:has(> .pdx-kanban-list[data-pdx-drop="rejected"]) {
+    background: var(--pdx-color-danger-soft);
+    box-shadow: inset 0 0 0 2px var(--pdx-color-danger);
+}
+.pdx-kanban-list[data-pdx-drop] {
+    outline: none;
+    box-shadow: none;
+}
+
+/* The room for the card it is about to take. The sortable opens the gap by shifting the cards with a
+   transform, which moves no layout: in a full column the last card would leave the column. The list a
+   card is held over reserves the card's height at its end (pdx-kanban writes it on the board while a
+   card is dragged), so the column grows now as the drop will make it grow. The list the card came from
+   still holds its place, and reserves nothing. */
+.pdx-kanban-list[data-pdx-drop="over"]:not([data-kanban-source]) {
+    padding-block-end: var(--pdx-kanban-incoming, 0px);
+}
+
 /* ===== States ===== */
 
 :state(disabled) > .pdx-kanban {

@@ -182,6 +182,57 @@ test('while a card is carried past the last card of a column, a line marks the e
     expect(Math.abs(line.top - (last.y + last.height)), `line at ${line.top}, the last card ends at ${last.y + last.height}`).toBeLessThanOrEqual(1);
 });
 
+// #1496: the column is the drop target's visible box, and it grows with the card it is about to take.
+// To do is the tallest column (two cards), so its list is full: a card from Doing held over To do's
+// first card pushes both down, and the last one past the list's bottom unless the column makes room.
+test.describe('a card held over a full column', () => {
+    const settle = (page: Page) => page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+    const todo = (page: Page) => page.locator('#f [data-column="todo"]');
+    const hold = async (page: Page) => {
+        const from = await card(page, 'c').boundingBox();
+        const over = await card(page, 'a').boundingBox();
+        if (!from || !over) throw new Error('no box');
+        await page.mouse.move(from.x + 20, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(over.x + 20, over.y + 4, { steps: 12 });
+        await settle(page);
+    };
+
+    test('the column wears the mark, header included, and the list draws no outline of its own', async ({ page }) => {
+        await mount(page);
+        const rest = await todo(page).evaluate((c) => getComputedStyle(c).backgroundColor);
+        await hold(page);
+        const during = await todo(page).evaluate((c) => ({
+            bg: getComputedStyle(c).backgroundColor,
+            outline: getComputedStyle(c.querySelector('[data-part="list"]')!).outlineStyle,
+            listShadow: getComputedStyle(c.querySelector('[data-part="list"]')!).boxShadow,
+        }));
+        await page.mouse.up();
+        expect(during.bg, 'the column\'s background changes under the card').not.toBe(rest);
+        expect(during.outline, 'no outline inside the list').toBe('none');
+        expect(during.listShadow, 'no tint painted on the list alone').toBe('none');
+    });
+
+    test('every card of the column, the shifted ones too, stays inside it, and the column keeps that height after the drop', async ({ page }) => {
+        await mount(page);
+        await hold(page);
+        const during = await todo(page).evaluate((c) => {
+            const box = c.getBoundingClientRect();
+            return {
+                height: box.height,
+                outside: [...c.querySelectorAll('[data-part="card"]')].map((card) => card.getBoundingClientRect())
+                    .filter((r) => r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5).length,
+            };
+        });
+        await page.mouse.up();
+        await expect.poll(() => model(page)).toEqual(['c:todo', 'a:todo', 'b:todo']);
+        await settle(page);
+        const after = await todo(page).evaluate((c) => c.getBoundingClientRect().height);
+        expect(during.outside, 'cards pushed out of the column').toBe(0);
+        expect(Math.abs(after - during.height), `held ${during.height}, dropped ${after}`).toBeLessThanOrEqual(2);
+    });
+});
+
 test('a column over its limit says so in its count, and is marked', async ({ page }) => {
     await mount(page);
     await card(page, 'a').focus();

@@ -197,6 +197,13 @@ semver.
   `show()`/`close()`/`toggle()`, the `toggle` and `popup` parts, the `time-picker.choose` string.
   The old box is `inline`, which `pdx-date-picker` uses for its time inside the calendar panel; a
   page that wants the arrows always shown sets it.
+- A `pdx-kanban` column a card is held over is marked whole, and makes room for the card (#1496).
+  The mark was drawn on the column's list, under the header and with square corners inside a
+  rounded column, and the gap the sortable opens moves cards with a transform, so in a full column
+  the last card was pushed out of it. The column now wears the mark, its header included, in
+  `--pdx-kanban-drop-bg` and `--pdx-kanban-drop-border` (Material sets M3's dragged state layer, the
+  primary at 16%), the list draws none, and the list reserves the dragged card's height at its end
+  while the card is over it, so the column grows then as the drop will make it grow.
 - `pdx-app-shell` adapts to its own width, not the window's (#1533). Its rail kept 300px wherever
   the shell sat, because the only adaptation was a `max-width: 599px` media query: in a 700px split
   view, panel or tile the page got what was left. The shell now measures itself against two tokens

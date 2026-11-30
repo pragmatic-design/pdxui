@@ -92,6 +92,8 @@
     --pdx-toggle-height: 2rem;
     --pdx-opacity-hover: 0.08;
     --pdx-opacity-pressed: 0.12;
+    /* A kanban column a card is held over: M3's dragged state layer, the primary at 16% (#1496). */
+    --pdx-kanban-drop-bg: oklch(from var(--pdx-color-primary) l c h / 0.16);
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

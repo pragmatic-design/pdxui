@@ -23,7 +23,7 @@ Columns of cards, moved by pointer, keyboard or menu.
 
 **Parts:** `[data-part="root"]` — The board, `role="group"` named by `label`.; `[data-part="column"]` — A column; `[data-column]` is its key, `[data-over]` marks one over its limit.; `[data-part="header"]` — A column's title and count.; `[data-part="count"]` — The number of cards, with the limit when the column has one.; `[data-part="list"]` — A column's list of cards, named by its title.; `[data-part="card"]` — A card, the list item the keyboard moves; `[data-key]` is its key.; `[data-part="moveButton"]` — A card's Move menu button.; `[data-part="empty"]` — What an empty column says.
 
-**Tokens:** `--pdx-kanban-column-width`. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-kanban-drop-bg` — A column's background while a card is held over it (default: the primary's soft tint).; `--pdx-kanban-drop-border` — The ring inside a column a card is held over (default: the primary).; `--pdx-kanban-incoming` — Written by the board while a card is dragged, not set by a page: the dragged card's height and the gap, which the column it is held over reserves at its end.; `--pdx-kanban-column-width`. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
