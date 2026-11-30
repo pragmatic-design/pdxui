@@ -172,7 +172,14 @@ function syncItemCount(): void {
   registerExistingValidators(maxIdx + 1);
 }
 
-setTimeout(syncItemCount, 0);
+// The count follows the form (#1545): the `form` prop, read here, or the context form, which
+// tryUseForm subscribes to while it is not found yet. It ran once, from a timeout at setup, and a form
+// set after the mount never reached it: the list drew none of its rows. The sync itself reads the
+// form's fields untracked, so editing a row does not run it again.
+$effect(() => {
+  if (!getForm()) return;
+  untracked(syncItemCount);
+});
 
 function addItem(): void {
   const internals = getInternals();

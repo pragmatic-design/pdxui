@@ -74,23 +74,19 @@ export const fieldList: ComponentManifest = {
         },
         {
             // Two rows of a form's array field: the remove button of each row (#1518). The form is a JS
-            // object, so the setup builds it and hands it to the list.
+            // object, so the setup hands it to the list the markup declares, which is already mounted:
+            // a form set after the mount is read (#1545).
             id: 'field-list-rows',
             title: 'Field List — Two rows, each with its remove button',
-            // The list is built with its form and then attached: a form set after the list mounts is
-            // not read (#1545).
             html: `
-                <div data-test="rows-slot" style="max-width: 480px;"></div>`,
+                <div style="max-width: 480px;">
+                    <pdx-field-list data-test="rows-list" label="Order items" name="items"></pdx-field-list>
+                </div>`,
             setup: `
                 const { createForm } = await import('@pdxui/core');
-                const slot = document.querySelector('section:not([hidden]) [data-test="rows-slot"]');
-                const host = document.createElement('pdx-field-list');
-                host.setAttribute('data-test', 'rows-list');
-                host.setAttribute('label', 'Order items');
-                host.setAttribute('name', 'items');
+                const host = document.querySelector('section:not([hidden]) [data-test="rows-list"]');
                 host.itemFields = [{ name: 'product', type: 'text', label: 'Product' }];
                 host.form = createForm({ initialValues: { items: [{ product: 'Bolts' }, { product: 'Nuts' }] } });
-                slot.appendChild(host);
                 for (let i = 0; i < 40 && host.querySelectorAll('.pdx-field-list-remove').length < 2; i++) {
                     await new Promise(r => requestAnimationFrame(r));
                 }`,
