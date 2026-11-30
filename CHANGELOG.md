@@ -56,6 +56,15 @@ semver.
 
 ### Fixes
 
+- `pdx-number-input`'s steppers say where the range ends (#1554): at `max` the increase is
+  `aria-disabled` and drawn off, at `min` the decrease, and both on a `readonly` field, which looked
+  active and did nothing. `aria-disabled`, not `disabled`, so pressing + up to max keeps the focus on
+  it. The stacked steppers of `controls="right"` are drawn off too; they had no disabled look at all.
+- `pdx-file-upload` draws the thumbnail of an SVG (#1553). The thumbnail was a `data:` URL, which the
+  bound-URL check drops for `image/svg+xml`, so a dropped SVG showed a broken image. It is the file's
+  object URL now (`blob:`), released when the file leaves the list.
+- `pdx-signature-pad` shows the value it is created with (#1550): `<pdx-signature-pad value="…">`, a
+  saved signature shown readonly, stayed an empty pad under its prompt; only a value set later was drawn.
 - `pdx-wizard orientation="vertical"` puts its stepper beside the content (#1531). The stepper took
   the wizard's whole width and the panel started under it, so vertical gained nothing over horizontal
   and cost the height. The host is a two-column grid now: the stepper in a rail

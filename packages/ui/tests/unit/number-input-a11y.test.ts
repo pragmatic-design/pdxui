@@ -126,3 +126,41 @@ describe('pdx-number-input spinbutton keys', () => {
         expect(el.value).toBe(42);
     });
 });
+
+// A stepper that would do nothing says so: at max the increase, at min the decrease, and both on a
+// readonly field. aria-disabled, not `disabled`: a focused button that becomes disabled loses focus.
+describe('pdx-number-input steppers at the ends of the range', () => {
+    beforeEach(cleanup);
+
+    const off = (el: Element, part: 'increment' | 'decrement') =>
+        el.querySelector(`[data-part="${part}"]`)!.getAttribute('aria-disabled');
+
+    for (const controls of ['both', 'right']) {
+        it(`controls="${controls}": at max the increase is off, at min the decrease, and stepping away turns it back on`, async () => {
+            const el = await mountHtml(`<pdx-number-input value="10" min="0" max="10" controls="${controls}" aria-label="Seats"></pdx-number-input>`);
+            expect(off(el, 'increment')).toBe('true');
+            expect(off(el, 'decrement')).toBeNull();
+            (el.querySelector('[data-part="decrement"]') as HTMLButtonElement).click();
+            await tick();
+            expect(el.value).toBe(9);
+            expect(off(el, 'increment')).toBeNull();
+
+            el.value = 0;
+            await tick();
+            expect(off(el, 'decrement')).toBe('true');
+            expect(off(el, 'increment')).toBeNull();
+        });
+    }
+
+    it('a readonly field has both off', async () => {
+        const el = await mountHtml('<pdx-number-input value="12" readonly aria-label="Seats"></pdx-number-input>');
+        expect(off(el, 'increment')).toBe('true');
+        expect(off(el, 'decrement')).toBe('true');
+    });
+
+    it('control — inside the range, with no bound, both are on', async () => {
+        const el = await mountHtml('<pdx-number-input value="5" aria-label="Seats"></pdx-number-input>');
+        expect(off(el, 'increment')).toBeNull();
+        expect(off(el, 'decrement')).toBeNull();
+    });
+});

@@ -2,7 +2,8 @@
   <div class="pdx-input-group pdx-number-group" data-part="root">
     @if (controlsLayout() === 'both') {
       <button class="pdx-input-addon pdx-input-suffix-interactive" data-part="decrement" type="button"
-        :aria-label="uiString('number-input', 'decrease')" :disabled="disabled" @click="decrement">−</button>
+        :aria-label="uiString('number-input', 'decrease')" :disabled="disabled"
+        :aria-disabled="decreaseOff ? 'true' : null" @click="decrement">−</button>
     }
     <div :class="inputWrapClass()" data-part="field">
       <span class="pdx-number-sign-slot" :ref="signSlot"></span>
@@ -34,13 +35,16 @@
     </div>
     @if (controlsLayout() === 'both') {
       <button class="pdx-input-addon pdx-input-suffix-interactive" data-part="increment" type="button"
-        :aria-label="uiString('number-input', 'increase')" :disabled="disabled" @click="increment">+</button>
+        :aria-label="uiString('number-input', 'increase')" :disabled="disabled"
+        :aria-disabled="increaseOff ? 'true' : null" @click="increment">+</button>
     } @else if (controlsLayout() === 'right') {
       <div class="pdx-number-btn-stack">
         <button class="pdx-number-btn-sm pdx-input-suffix-interactive" data-part="increment" type="button"
-          :aria-label="uiString('number-input', 'increase')" :disabled="disabled" @click="increment" :innerHTML="GLYPH_CHEVRON_UP"></button>
+          :aria-label="uiString('number-input', 'increase')" :disabled="disabled"
+          :aria-disabled="increaseOff ? 'true' : null" @click="increment" :innerHTML="GLYPH_CHEVRON_UP"></button>
         <button class="pdx-number-btn-sm pdx-input-suffix-interactive" data-part="decrement" type="button"
-          :aria-label="uiString('number-input', 'decrease')" :disabled="disabled" @click="decrement" :innerHTML="GLYPH_CHEVRON_DOWN"></button>
+          :aria-label="uiString('number-input', 'decrease')" :disabled="disabled"
+          :aria-disabled="decreaseOff ? 'true' : null" @click="decrement" :innerHTML="GLYPH_CHEVRON_DOWN"></button>
       </div>
     }
   </div>
@@ -165,6 +169,11 @@ let lastProp: unknown = undefined;   // last `value` prop we synced from — dis
 let displayValue = $signal('');
 // The form value: `current` CLAMPED into min/max, which a parent's raw `value` may not be.
 let liveValue = $signal<number | null>(current);
+// A stepper that would do nothing says so: at max the increase, at min the decrease, both when
+// readonly. aria-disabled, not `disabled`: a focused button that becomes disabled loses its focus,
+// and pressing + up to max would leave the reader on <body>.
+const increaseOff = $derived(readonly || (liveValue !== null && (liveValue as number) >= (max as number)));
+const decreaseOff = $derived(readonly || (liveValue !== null && (liveValue as number) <= (min as number)));
 // The sign button, built at mount with `allow-negative`.
 let signBtn: HTMLButtonElement | null = null;
 // Pending cursor restore position (-1 = no restore)
