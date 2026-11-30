@@ -111,6 +111,14 @@ export const KNOWN = [
         evidence: 'the precondition\'s message: whether the grandchild was alive, and whether dist/ was held',
         matches: (f) => fileIs(f, 'remove-tree.test.ts') && f.title.includes('names a process outside the children'),
     },
+    {
+        issue: 1569,
+        says: 'a guard page whose ready flag never came, the page reporting nothing',
+        evidence: 'the kept trace: what the page was still waiting on, a module pending or a mount that never ended',
+        // measure.ts's wording when the page said nothing; a page that reported an error is that error.
+        matches: (f) => /the ready flag did not come in \d+ms/.test(f.error)
+            && f.error.includes('(nothing: no console error, no uncaught exception, no failed request)'),
+    },
 ];
 
 /**

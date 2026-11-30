@@ -96,6 +96,13 @@ const OCCURRENCES = [
             error: 'AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion',
         },
     },
+    {
+        issue: 1569, why: 'a touch-targets page whose ready flag never came, with nothing reported, in guards 2/2 (2026-11-30)',
+        failure: {
+            file: 'packages/responsive/tests/integration/ui-components/touch-targets.spec.ts', title: 'split-button [corporate]',
+            error: 'Error: /touch-targets.html?c=split-button&theme=corporate: the ready flag did not come in 10000ms. The page reported:\n  (nothing: no console error, no uncaught exception, no failed request)',
+        },
+    },
 ];
 
 describe('the registry of known intermittent failures', () => {
