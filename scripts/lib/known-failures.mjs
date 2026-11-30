@@ -119,6 +119,14 @@ export const KNOWN = [
         matches: (f) => /the ready flag did not come in \d+ms/.test(f.error)
             && f.error.includes('(nothing: no console error, no uncaught exception, no failed request)'),
     },
+    {
+        issue: 1577,
+        says: 'the neumorphic localized-input dialog\'s screenshot a few pixels off, once',
+        evidence: 'the kept folder\'s -diff.png: where the pixels are, the dialog\'s shadow, its backdrop or a glyph',
+        // The one screenshot it was seen on; a visual difference anywhere else is that test's own.
+        matches: (f) => fileIs(f, 'visual-runner.spec.ts') && f.title.includes('localized-input-dialog [neumorphic]')
+            && /pixels \(ratio [\d.]+ of all image pixels\) are different/.test(f.error),
+    },
 ];
 
 /**
