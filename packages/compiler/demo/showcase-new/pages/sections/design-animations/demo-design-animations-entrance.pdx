@@ -67,11 +67,11 @@ function play() {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--pdx-primary-100);
-    border: 1px solid var(--pdx-primary-300);
+    background: var(--pdx-color-primary-soft);
+    border: 1px solid color-mix(in oklab, var(--pdx-color-primary-ink) 35%, transparent);
     border-radius: var(--pdx-radius-md);
     font-size: var(--pdx-text-sm);
-    color: var(--pdx-primary-800);
+    color: var(--pdx-color-primary-ink);
     font-weight: var(--pdx-weight-medium);
   }
 

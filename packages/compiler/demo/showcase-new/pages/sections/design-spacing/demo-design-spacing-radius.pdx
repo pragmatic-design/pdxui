@@ -56,7 +56,7 @@ border-radius: var(--pdx-radius-md);</code></pre>
     justify-content: center;
     gap: var(--pdx-space-2xs);
     border: 2px solid var(--pdx-color-primary);
-    background: var(--pdx-primary-50);
+    background: var(--pdx-color-primary-soft);
   }
   .radius-box.pill { width: 140px; height: 60px; }
 
