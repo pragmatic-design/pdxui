@@ -107,8 +107,14 @@ test.describe('on a touch screen', () => {
         await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
         expect(await page.evaluate(() => matchMedia('(hover: none)').matches)).toBe(true);
         await mount(page);
-        const widths = await page.locator('#f .pdx-dg-filter-icon').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
-        expect(widths.length).toBe(2);
-        expect(widths.every((w) => w > 0), `funnel widths ${widths.join(', ')}`).toBe(true);
+        // Polled, not read once: measured right after the funnels appear, while the grid was still on
+        // its first layout, both read 0 under load (2 runs in 40, #1568). A funnel that never takes
+        // its room still fails. Each reading names the width, the display and whether the glyph is in.
+        const funnels = () => page.locator('#f .pdx-dg-filter-icon').evaluateAll((els) =>
+            els.map((e) => `${e.getBoundingClientRect().width}px ${getComputedStyle(e).display} svg:${!!e.querySelector('svg')}`));
+        await expect.poll(async () => (await funnels()).length).toBe(2);
+        await expect.poll(async () => (await funnels()).every((w) => parseFloat(w) > 0), {
+            message: `funnel widths when the wait began: ${(await funnels()).join(', ')}`,
+        }).toBe(true);
     });
 });
