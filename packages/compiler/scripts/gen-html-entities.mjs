@@ -10,6 +10,12 @@
 //   node packages/compiler/scripts/gen-html-entities.mjs --check   exit 1 if it is not current
 //
 // tests/html-entities.test.ts fails when the table and the list differ.
+//
+// It also writes core's copy (#1540): the server renderer decodes a hand-written html`` template's
+// static attributes as the browser does, with the same table and the same decoder. Core does not depend
+// on the compiler, nor the compiler on core, so the decoder is written once, here in the compiler
+// (src/compiler/html-entities.ts), and copied beside core's table in packages/core/src/server/, which only
+// render-string.ts imports: the table stays out of every client bundle.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,6 +24,25 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const INPUT = join(HERE, 'html-entities.whatwg.json');
 const OUT = join(HERE, '..', 'src', 'compiler', 'html-entities.generated.ts');
+const DECODER = join(HERE, '..', 'src', 'compiler', 'html-entities.ts');
+const CORE = join(HERE, '..', '..', 'core', 'src', 'server');
+
+/** Core's copy of the decoder: the compiler's file, under a line that says where it comes from. */
+export function coreDecoderText(decoder) {
+    return '// GENERATED from packages/compiler/src/compiler/html-entities.ts by packages/compiler/scripts/gen-html-entities.mjs\n'
+        + '// — edit that file, then run the script. The server renderer decodes as the compiler does (#1540).\n\n'
+        + decoder;
+}
+
+/** Every file the script writes, with the text it should hold. */
+export function outputs(list, decoder) {
+    const table = generatedText(list);
+    return [
+        [OUT, table],
+        [join(CORE, 'html-entities.generated.ts'), table],
+        [join(CORE, 'html-entities.ts'), coreDecoderText(decoder)],
+    ];
+}
 
 /** The module's text, from the WHATWG list (`{ "&name;": { characters } }`). */
 export function generatedText(list) {
@@ -38,18 +63,18 @@ export function generatedText(list) {
 }
 
 function main() {
-    const text = generatedText(JSON.parse(readFileSync(INPUT, 'utf8')));
-    const current = existsSync(OUT) && readFileSync(OUT, 'utf8') === text;
+    const files = outputs(JSON.parse(readFileSync(INPUT, 'utf8')), readFileSync(DECODER, 'utf8'));
+    const stale = files.filter(([path, text]) => !existsSync(path) || readFileSync(path, 'utf8') !== text);
     if (process.argv.includes('--check')) {
-        if (!current) {
-            console.error('[gen-html-entities] out of date. Run: node packages/compiler/scripts/gen-html-entities.mjs');
+        if (stale.length) {
+            console.error(`[gen-html-entities] out of date: ${stale.map(([p]) => p).join(', ')}. Run: node packages/compiler/scripts/gen-html-entities.mjs`);
             process.exit(1);
         }
-        console.log('[gen-html-entities] the entity table is current.');
+        console.log('[gen-html-entities] the entity tables are current.');
         return;
     }
-    if (!current) writeFileSync(OUT, text);
-    console.log(`[gen-html-entities] ${current ? 'unchanged' : 'wrote'} ${OUT}`);
+    for (const [path, text] of stale) writeFileSync(path, text);
+    for (const [path] of files) console.log(`[gen-html-entities] ${stale.some(([p]) => p === path) ? 'wrote' : 'unchanged'} ${path}`);
 }
 
 // Only when run as a script: importing this file (a test does) must not write anything.

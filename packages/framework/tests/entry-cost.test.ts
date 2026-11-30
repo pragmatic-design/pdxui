@@ -31,7 +31,7 @@ function frameworkAliases(): { find: RegExp; replacement: string }[] {
 }
 
 /** The gzipped KB a browser fetches before running a module whose whole source is `code`. */
-async function initialKb(code: string): Promise<{ kb: number; modules: string[] }> {
+async function initialKb(code: string): Promise<{ kb: number; modules: string[]; text: string }> {
     const CONSUMER = '\0consumer';
     const result = await build({
         configFile: false,
@@ -69,7 +69,8 @@ async function initialKb(code: string): Promise<{ kb: number; modules: string[] 
     }
     const bytes = [...seen].reduce((sum, name) => sum + gzipSync(chunks.get(name)!.code, { level: 9 }).length, 0);
     const modules = [...seen].flatMap((name) => Object.keys(chunks.get(name)!.modules));
-    return { kb: Math.round((bytes / 1024) * 10) / 10, modules };
+    const text = [...seen].map((name) => chunks.get(name)!.code).join('\n');
+    return { kb: Math.round((bytes / 1024) * 10) / 10, modules, text };
 }
 
 /**
@@ -253,10 +254,12 @@ const SLACK_KB = 2;
 
 describe('what each public entry costs an app', () => {
     const measured = new Map<string, number>();
+    const texts = new Map<string, string>();
     const measure = async (name: string) => {
         if (!measured.has(name)) {
             const consumer = CONSUMERS.find((c) => c.name === name)!;
-            const { kb, modules } = await initialKb(consumer.code);
+            const { kb, modules, text } = await initialKb(consumer.code);
+            texts.set(name, text);
             // The resolver reached the built packages, not their TypeScript sources.
             expect(modules.filter((m) => /[\\/]packages[\\/][^\\/]+[\\/]src[\\/]/.test(m)), `${name} was built from src/, not dist/`).toEqual([]);
             // And the consumer survived the build: a call whose result nothing reads is dropped from a
@@ -284,4 +287,22 @@ describe('what each public entry costs an app', () => {
         const button = await measure('@pdxui/ui/button');
         expect(root - core).toBeGreaterThan(button);
     }, 240_000);
+
+    // #1540: the server renderer decodes every named character reference with core's copy of the
+    // compiler's table, 2,231 names. It is server-only: no client entry carries it. `ApplyFunction` is
+    // one of its keys, kept as written by the minifier.
+    const TABLE_KEY = 'ApplyFunction';
+    it('no client entry carries the server\'s entity table', async () => {
+        for (const { name } of CONSUMERS) {
+            await measure(name);
+            expect(texts.get(name)!.includes(TABLE_KEY), `${name} bundles the server's entity table`).toBe(false);
+        }
+    }, 600_000);
+
+    it('the control: a server render of a template carries it, so the check above can see it', async () => {
+        // It renders a template: a consumer that only took renderToString let the build drop the template
+        // path, and the table with it.
+        const { text } = await initialKb("import { renderToString } from '@pdxui/core/server'; import { html } from '@pdxui/core'; globalThis.out = renderToString(() => html`<p title=\"a &times; b\"></p>`);");
+        expect(text.includes(TABLE_KEY)).toBe(true);
+    }, 120_000);
 });
