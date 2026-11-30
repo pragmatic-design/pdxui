@@ -48,12 +48,17 @@
  * @csspart moveButton - A card's Move menu button.
  * @csspart empty - What an empty column says.
  *
+ * @cssprop --pdx-kanban-drop-bg - A column's background while a card is held over it (default: the primary's soft tint).
+ * @cssprop --pdx-kanban-drop-border - The ring inside a column a card is held over (default: the primary).
+ * @cssprop --pdx-kanban-incoming - Written by the board while a card is dragged, not set by a page: the
+ *   dragged card's height and the gap, which the column it is held over reserves at its end.
+ *
  * @cssstate lifted - A card is picked up from the keyboard.
  * @cssstate disabled - `disabled` is set.
  * @cssstate readonly - `readonly` is set.
  */
 import { GLYPH_MORE } from '../shared/glyph-data';
-import { announce, generatedId, useSortable } from '@pdxui/core';
+import { announce, effect, generatedId, useSortable } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { arrange, moveItem } from './board';
 import '@pdxui/design/components/kanban';
@@ -317,6 +322,24 @@ function sortableColumn(listEl: Element, laneOf: () => string): () => void {
       if (item) commit(item, { column: laneOf(), index: to });
     },
   });
-  return sortable.dispose;
+  // While one of this list's cards is dragged, the board says how much room it takes (#1496): the
+  // list it is held over reserves it at its end (kanban.css), so the cards the sortable shifts down
+  // stay inside their column and the column grows as the drop will make it grow. The list it left
+  // is marked, and reserves nothing: its own card's place is still there.
+  const stop = effect(() => {
+    const dragging = sortable.isDragging();
+    const index = sortable.activeIndex();
+    if (!dragging) {
+      listEl.removeAttribute('data-kanban-source');
+      el.style.removeProperty('--pdx-kanban-incoming');
+      return;
+    }
+    const lifted = listEl.querySelectorAll('[data-part="card"]')[index];
+    if (!lifted) return;
+    const gap = parseFloat(getComputedStyle(listEl).rowGap) || 0;
+    listEl.setAttribute('data-kanban-source', '');
+    el.style.setProperty('--pdx-kanban-incoming', `${lifted.getBoundingClientRect().height + gap}px`);
+  });
+  return () => { stop(); sortable.dispose(); };
 }
 </script>

@@ -975,7 +975,7 @@
           "tagName": "pdx-app-shell",
           "category": "Layout",
           "order": 69,
-          "description": "An application's chrome, drawn from a navigation model: a rail of the reader's own entries — home,\nfavourites, recents — and a catalogue of every entry the app has, grouped and searchable, beside\nit. Entries the reader has no permission for are not drawn. A choice goes through the router when\none runs. Below 600px the rail is a modal drawer opened from the bar.\n\nThe app fills three slots: `brand` (the rail's head), `bar` (the top bar: title, search, the\nprofile menu) and `foot` (the rail's foot: environment, version); the page goes in the default slot.",
+          "description": "An application's chrome, drawn from a navigation model: a rail of the reader's own entries — home,\nfavourites, recents — and a catalogue of every entry the app has, grouped and searchable, beside\nit. Entries the reader has no permission for are not drawn. A choice goes through the router when\none runs. It adapts to its own width, not the window's: the full rail from `--pdx-app-shell-wide`\n(1024px), the rail collapsed to its icons from `--pdx-app-shell-compact` (600px), and below that a\nmodal drawer opened from the bar.\n\nThe app fills three slots: `brand` (the rail's head), `bar` (the top bar: title, search, the\nprofile menu) and `foot` (the rail's foot: environment, version); the page goes in the default slot.",
           "members": [
             {
               "kind": "field",
@@ -1070,7 +1070,7 @@
               "kind": "method",
               "name": "openMenu",
               "parameters": [],
-              "description": "Open the drawer (below 600px) and put the focus in it."
+              "description": "Open the drawer (a narrow shell) and put the focus in it."
             },
             {
               "kind": "method",
@@ -1193,7 +1193,7 @@
           "cssParts": [
             {
               "name": "root",
-              "description": "The shell: the rail, the catalogue and the frame, `data-side` collapsed or expanded."
+              "description": "The shell: the rail, the catalogue and the frame, `data-side` collapsed or expanded,\n`data-width` wide, medium or narrow (the room it has)."
             },
             {
               "name": "rail",
@@ -1253,7 +1253,7 @@
             },
             {
               "name": "menuButton",
-              "description": "Opens the drawer below 600px."
+              "description": "Opens the drawer, when the shell is narrower than `--pdx-app-shell-compact`."
             },
             {
               "name": "main",
@@ -1267,7 +1267,7 @@
             },
             {
               "name": "drawer",
-              "description": "The drawer is open (below 600px)."
+              "description": "The drawer is open (a narrow shell)."
             },
             {
               "name": "catalog",
@@ -18107,6 +18107,23 @@
               "description": "What an empty column says."
             }
           ],
+          "cssProperties": [
+            {
+              "name": "--pdx-kanban-drop-bg",
+              "description": "A column's background while a card is held over it (default: the primary's soft tint)."
+            },
+            {
+              "name": "--pdx-kanban-drop-border",
+              "description": "The ring inside a column a card is held over (default: the primary)."
+            },
+            {
+              "name": "--pdx-kanban-incoming",
+              "description": "Written by the board while a card is dragged, not set by a page: the\ndragged card's height and the gap, which the column it is held over reserves at its end."
+            },
+            {
+              "name": "--pdx-kanban-column-width"
+            }
+          ],
           "cssStates": [
             {
               "name": "lifted",
@@ -18119,11 +18136,6 @@
             {
               "name": "readonly",
               "description": "`readonly` is set."
-            }
-          ],
-          "cssProperties": [
-            {
-              "name": "--pdx-kanban-column-width"
             }
           ]
         }

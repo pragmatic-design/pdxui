@@ -13,6 +13,9 @@
     <!-- ═══ Collapsed rail ═══ -->
     <app-demo-comp-app-shell-collapsed class="demo-section"></app-demo-comp-app-shell-collapsed>
 
+    <!-- ═══ The room it has ═══ -->
+    <app-demo-comp-app-shell-widths class="demo-section"></app-demo-comp-app-shell-widths>
+
     <!-- ═══ The bar ═══ -->
     <app-demo-comp-app-shell-profile class="demo-section"></app-demo-comp-app-shell-profile>
 
@@ -39,7 +42,8 @@
         <div class="opt-row"><code>slot="bar"</code><span></span><span>The top bar: title, search, profile menu</span></div>
         <div class="opt-row"><code>slot="foot"</code><span></span><span>The rail's foot: environment, version</span></div>
         <div class="opt-row"><code>openCatalog() · closeCatalog()</code><span></span><span>The catalogue</span></div>
-        <div class="opt-row"><code>openMenu() · closeMenu()</code><span></span><span>The drawer, below 600px</span></div>
+        <div class="opt-row"><code>openMenu() · closeMenu()</code><span></span><span>The drawer, in a shell narrower than <code>--pdx-app-shell-compact</code></span></div>
+        <div class="opt-row"><code>--pdx-app-shell-wide · --pdx-app-shell-compact</code><span>1024px · 600px</span><span>The shell's own widths where the rail collapses to icons, then becomes a drawer</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3>

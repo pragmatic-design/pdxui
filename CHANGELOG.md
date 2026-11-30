@@ -197,6 +197,21 @@ semver.
   `show()`/`close()`/`toggle()`, the `toggle` and `popup` parts, the `time-picker.choose` string.
   The old box is `inline`, which `pdx-date-picker` uses for its time inside the calendar panel; a
   page that wants the arrows always shown sets it.
+- A `pdx-kanban` column a card is held over is marked whole, and makes room for the card (#1496).
+  The mark was drawn on the column's list, under the header and with square corners inside a
+  rounded column, and the gap the sortable opens moves cards with a transform, so in a full column
+  the last card was pushed out of it. The column now wears the mark, its header included, in
+  `--pdx-kanban-drop-bg` and `--pdx-kanban-drop-border` (Material sets M3's dragged state layer, the
+  primary at 16%), the list draws none, and the list reserves the dragged card's height at its end
+  while the card is over it, so the column grows then as the drop will make it grow.
+- `pdx-app-shell` adapts to its own width, not the window's (#1533). Its rail kept 300px wherever
+  the shell sat, because the only adaptation was a `max-width: 599px` media query: in a 700px split
+  view, panel or tile the page got what was left. The shell now measures itself against two tokens
+  on its root, `--pdx-app-shell-wide` (1024px) and `--pdx-app-shell-compact` (600px): the full rail
+  from wide, the rail collapsed to its icons between the two (the handle still opens it, until the
+  shell crosses a threshold), and the drawer below compact, as the media query drew it. The root
+  carries `data-width="wide|medium|narrow"`. A shell that fills the window between 600 and 1023px
+  now starts with its icons; above and below, nothing changes.
 - `pdx-field-list` draws one Add button and a quiet remove (#1518). It drew two Add buttons, one in
   its header and one under its rows, which did the same thing and read as two actions: now there is
   one, under the rows (and under the empty message of a list with none), or in the header with the
