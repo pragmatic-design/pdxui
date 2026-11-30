@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { selection, pnpmArgs, setupLoads, BROWSER } from '../../../scripts/test-affected.mjs';
+import { selection, pnpmArgs, setupLoads, selectedPackages, aloneSuites, ALONE, BROWSER } from '../../../scripts/test-affected.mjs';
 
 const REPO = join(__dirname, '..', '..', '..');
 
@@ -92,4 +92,29 @@ describe('pnpmArgs', () => {
         expect(names).toEqual(['@pdxui/cli', '@pdxui/core', '@pdxui/framework', '@pdxui/ui']);
         for (const p of BROWSER) expect(names).not.toContain(p);
     }, 30_000);
+});
+
+// #1538: lsp's showcase sweep opens every showcase .pdx through a language server, a child process.
+// In the parallel half that child got a fifth of a CPU and the sweep, 25 s alone, passed its 110 s
+// budget. It runs alone after the parallel half: lsp's `test` leaves it out, `test:sweep` runs it, and
+// the pre-push and `test:unit` run that once the parallel half is done, for a selection that has lsp.
+describe('the suites that run alone (#1538)', () => {
+    const lsp = (JSON.parse(readFileSync(join(REPO, 'packages', 'lsp', 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts;
+    const root = (JSON.parse(readFileSync(join(REPO, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts;
+
+    it('lsp\'s sweep: its package\'s `test` leaves it out, `test:sweep` runs it alone', () => {
+        expect(ALONE).toEqual([{ pkg: '@pdxui/lsp', dir: 'packages/lsp', script: 'test:sweep' }]);
+        expect(lsp.test).toContain('--exclude tests/showcase-sweep.test.ts');
+        expect(lsp['test:sweep']).toBe('vitest run tests/showcase-sweep.test.ts');
+    });
+
+    it('`test:unit` runs it after the parallel half', () => {
+        expect(root['test:unit']).toMatch(/run test && pnpm --dir packages\/lsp run test:sweep$/);
+    });
+
+    it('a selection that has lsp runs it; one that does not, does not', () => {
+        expect(aloneSuites(selectedPackages(selection(['packages/lsp/src/server.ts'])))).toEqual(ALONE);
+        expect(aloneSuites(selectedPackages(selection(['package.json'])))).toEqual(ALONE);
+        expect(aloneSuites(selectedPackages(selection(['packages/router/src/a.ts'])))).toEqual([]);
+    }, 60_000);
 });

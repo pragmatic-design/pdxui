@@ -90,6 +90,26 @@ export function pnpmArgs(sel) {
     return ['-r', '--workspace-concurrency=4', '--no-bail', ...include, ...exclude, 'run', 'test'];
 }
 
+/**
+ * The suites that run alone, after the parallel half (#1538): each is left out of its package's `test`
+ * and run by `script`. lsp's showcase sweep drives a language server, a child process, through every
+ * showcase .pdx: in the parallel half that child got a fifth of a CPU, and the sweep, 25 s alone, ran
+ * past its 110 s budget. Alone it measures the sweep, and a sweep that got slower still fails.
+ */
+export const ALONE = [{ pkg: '@pdxui/lsp', dir: 'packages/lsp', script: 'test:sweep' }];
+
+/** The packages pnpm selects for a selection, read from pnpm itself: what `pnpmArgs` would run. */
+export function selectedPackages(sel, repo = REPO) {
+    const filters = pnpmArgs(sel).filter((a) => a.startsWith('--filter'));
+    const listed = execFileSync('pnpm', ['-r', ...filters, 'list', '--depth=-1', '--json'], { cwd: repo, encoding: 'utf8', shell: process.platform === 'win32' });
+    return JSON.parse(listed).map((p) => p.name);
+}
+
+/** The suites to run alone after the parallel half, for the packages it ran. */
+export function aloneSuites(packages) {
+    return ALONE.filter((a) => packages.includes(a.pkg));
+}
+
 function git(args) {
     return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
@@ -114,7 +134,14 @@ function main() {
         ? `[test-affected] every vitest suite (${sel.reason}); the browser suites are CI's`
         : `[test-affected] changed: ${sel.folders.join(', ') || 'nothing'} — their suites, their dependents', core and cli; the browser suites are CI's`);
     const run = spawnSync('pnpm', pnpmArgs(sel), { stdio: 'inherit', shell: process.platform === 'win32' });
-    process.exit(run.status ?? 1);
+    let status = run.status ?? 1;
+    // After the parallel half, whatever it returned: a failed push reports every red at once (#1181).
+    for (const alone of aloneSuites(selectedPackages(sel))) {
+        console.log(`[test-affected] ${alone.pkg} ${alone.script}: alone, after the parallel half (#1538)`);
+        const own = spawnSync('pnpm', ['--dir', alone.dir, 'run', alone.script], { cwd: REPO, stdio: 'inherit', shell: process.platform === 'win32' });
+        if ((own.status ?? 1) !== 0) status = own.status ?? 1;
+    }
+    process.exit(status);
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();
