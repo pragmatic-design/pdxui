@@ -300,9 +300,10 @@ $effect(() => {
       bubbleToolbar = new BubbleToolbar(view, wrapper);
     }
 
-    // Placeholder
+    // Placeholder: drawn by the editing area's ::before from its own data-placeholder, while the
+    // wrapper is .pdx-rt-empty. On the wrapper, the attribute was one the stylesheet never read (#1527).
     if (placeholderCfg) {
-      wrapper.dataset.placeholder = placeholderCfg;
+      view.contentDOM.dataset.placeholder = placeholderCfg;
       wrapper.classList.toggle('pdx-rt-empty', textLength(view.state.doc) === 0);
     }
 

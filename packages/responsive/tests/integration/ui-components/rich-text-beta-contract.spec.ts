@@ -33,6 +33,18 @@ async function axe(page: Page): Promise<string[]> {
 
 test.beforeEach(async ({ page }) => { await openPage(page, '/gotchas.html?case=rich-text-beta-contract'); });
 
+// #1527: the placeholder was never drawn. The script put data-placeholder on the wrapper, and the
+// stylesheet reads it with attr() on the editing area, which did not have it: an empty editor was blank.
+test('an empty editor shows its placeholder, and typing takes it away', async ({ page }) => {
+    await mount(page, '<pdx-rich-text placeholder="Start writing..."></pdx-rich-text>');
+    const area = page.locator('#f [role="textbox"]');
+    const before = () => area.evaluate((el) => getComputedStyle(el, '::before').content);
+    await expect.poll(before).toBe('"Start writing..."');
+    await area.click();
+    await page.keyboard.type('Hello');
+    await expect.poll(before).toBe('none');
+});
+
 test('readonly is a custom state on the host; the textbox is aria-readonly and carries no state class', async ({ page }) => {
     await mount(page, `
         <pdx-rich-text data-k="ro" label="Notes" readonly></pdx-rich-text>
