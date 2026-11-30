@@ -17,7 +17,7 @@
         @value-change="onCountryChange" />
       <p class="pdx-txt-small pdx-ink-muted result">Country: {{ countryValue }}</p>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;pdx-autocomplete
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-autocomplete
   placeholder="Search countries..."
   :source="countryDS"
   label-field="name"

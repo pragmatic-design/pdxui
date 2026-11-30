@@ -8,7 +8,7 @@
       <pdx-color-picker value="#3b82f6" @change="onColorChange" />
       <p class="pdx-txt-small pdx-ink-muted result">Selected: {{ colorValue }}</p>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;pdx-color-picker
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-color-picker
   value="#3b82f6"
   @change="onColorChange" /&gt;</code></pre></details>}
   </section>

@@ -221,7 +221,7 @@ const orderSchema = {
     // Custom validator: must start with ORD-
     { name: 'orderNumber', type: 'text', label: 'Order #', required: true, size: 4, section: 'order',
       validators: [{ type: 'custom', validate: v => !String(v).startsWith('ORD-') ? 'Must start with ORD-' : undefined }] },
-    { name: 'date', type: 'text', label: 'Date', size: 4, section: 'order', default: '2026-04-07' },
+    { name: 'date', type: 'date', label: 'Date', size: 4, section: 'order', default: '2026-04-07' },
     { name: 'status', type: 'select', label: 'Status', size: 4, section: 'order',
       options: ['Draft', 'Confirmed', 'Shipped', 'Delivered'] },
     // Nested object → type: 'group'

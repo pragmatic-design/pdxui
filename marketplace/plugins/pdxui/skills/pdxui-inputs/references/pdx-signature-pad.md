@@ -79,7 +79,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** _(from the live demo)_
+**States** — Readonly shows a signature already given, with nothing to undo or clear. The thick-pen pad draws at `pen-width="5"`; it starts with a signature of that weight (an image set as its `value`), and what you draw over it comes out the same. _(from the live demo)_
 
 ```html
 <div class="demo-grid">
@@ -88,16 +88,16 @@ are checked against the manifest above._
     <pdx-signature-pad label="Disabled signature" disabled></pdx-signature-pad>
   </div>
   <div>
-    <span class="pdx-txt-small pdx-ink-muted">Readonly</span>
-    <pdx-signature-pad label="Readonly signature" readonly></pdx-signature-pad>
+    <span class="pdx-txt-small pdx-ink-muted">Readonly, signed</span>
+    <pdx-signature-pad label="Readonly signature" readonly value="/demo-images/signature.svg"></pdx-signature-pad>
   </div>
   <div>
     <span class="pdx-txt-small pdx-ink-muted">Error</span>
     <pdx-signature-pad label="Signature in error" error="Sign to accept the terms"></pdx-signature-pad>
   </div>
   <div>
-    <span class="pdx-txt-small pdx-ink-muted">Thick pen</span>
-    <pdx-signature-pad label="Thick pen" pen-width="5"></pdx-signature-pad>
+    <span class="pdx-txt-small pdx-ink-muted">Thick pen, signed</span>
+    <pdx-signature-pad label="Thick pen" pen-width="5" value="/demo-images/signature-thick.svg"></pdx-signature-pad>
   </div>
 </div>
 ```

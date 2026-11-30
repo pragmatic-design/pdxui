@@ -56,7 +56,7 @@ are checked against the manifest above._
 **Basic @Mention** — Type `@` followed by a name to see suggestions. _(from the live demo)_
 
 ```html
-<div class="demo-row">
+<div class="demo-stack">
   <pdx-mention
     :items="users"
     label="Comment"
@@ -69,7 +69,7 @@ are checked against the manifest above._
 **Multiple Triggers** — Use `@` for users and `#` for tags. _(from the live demo)_
 
 ```html
-<div class="demo-row">
+<div class="demo-stack">
   <pdx-mention
     trigger="@, #"
     :items="usersAndTags"
@@ -83,7 +83,7 @@ are checked against the manifest above._
 **With Descriptions** — Show extra info (role, email) next to each suggestion. _(from the live demo)_
 
 ```html
-<div class="demo-row">
+<div class="demo-stack">
   <pdx-mention
     :items="richUsers"
     descriptionfield="role"
@@ -97,7 +97,7 @@ are checked against the manifest above._
 **DataSource Integration** — Connect to a DataSource for server-side search. Debounce 300ms, loading state. _(from the live demo)_
 
 ```html
-<div class="demo-row">
+<div class="demo-stack">
   <pdx-mention
     :source="remoteSource"
     :debounce="300"
@@ -124,11 +124,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Slot Template** — Use the `suggestion` snippet to customize suggestion items in the dropdown (e.g., avatars, badges): `suggestion(item, index, active)`, once for each suggestion.
+**Slot Template** — The `suggestion` snippet draws each suggestion in the list (here, an avatar beside the name): `suggestion(item, index, active)`, once for each. Type @ and pick a name: the mention you insert is drawn highlighted, and the form submits it as `@[Label](value)`.
 
 ```html
 <pdx-mention :items="users">
-  @snippet suggestion(item) {
+  @snippet suggestion(item, _index, active) {
     <div class="mention-custom">
       <span class="avatar">{{ item.label.charAt(0) }}</span>
       <span>{{ item.label }}</span>
@@ -136,14 +136,9 @@ are checked against the manifest above._
   }
 </pdx-mention>
 
-.mention-custom {
-  display: flex; align-items: center; gap: 8px;
-}
 .mention-custom .avatar {
-  width: 24px; height: 24px; border-radius: 50%;
   background: var(--pdx-color-primary);
-  color: #fff; font-size: 12px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
+  color: var(--pdx-color-primary-text);
 }
 ```
 

@@ -75,12 +75,10 @@ are checked against the manifest above._
   @change="onAlphaChange" />
 ```
 
-**Presets / Swatches** — Provide a `presets` array to show a clickable color grid for quick selection.
+**Presets / Swatches** — A `presets` array adds a grid of colours to pick in one click, under the colour area. Open the swatch: the blue it starts on is one of them.
 
 ```html
-<pdx-color-picker
-  :presets="presetColors"
-  @change="onPresetChange" />
+<pdx-color-picker value="#3b82f6" :presets="presetColors" />
 ```
 
 ```js
@@ -91,12 +89,12 @@ const presetColors = [
 ];
 ```
 
-**Formats — hex / rgb / hsl** — Use the `format` prop to control the output string format.
+**Formats — hex / rgb / hsl** — The `format` prop decides the string the value is written in. The same violet in each: pick another colour in one, and its value below changes in that format.
 
 ```html
 <pdx-color-picker value="#8b5cf6" format="hex" />
-<pdx-color-picker value="#8b5cf6" format="rgb" />
-<pdx-color-picker value="#8b5cf6" format="hsl" />
+<pdx-color-picker value="rgb(139, 92, 246)" format="rgb" />
+<pdx-color-picker value="hsl(258, 90%, 66%)" format="hsl" />
 ```
 
 **Sizes — sm / default / lg** — Control the swatch trigger size with the `size` prop.

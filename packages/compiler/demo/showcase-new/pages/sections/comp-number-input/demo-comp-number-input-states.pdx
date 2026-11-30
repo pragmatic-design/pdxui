@@ -1,0 +1,39 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Sizes and states</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Five sizes, the height of a text input of each. <code>disabled</code> takes it out of the form; <code>readonly</code>
+      shows the value and keeps it in the form; <code>error</code> marks it. At <code>max</code> the increase is off,
+      at <code>min</code> the decrease: the steppers say where the range ends.
+    </p>
+
+    <div class="demo-stack sizes">
+      <pdx-number-input size="xs" :value="1" aria-label="Extra small"></pdx-number-input>
+      <pdx-number-input size="sm" :value="2" aria-label="Small"></pdx-number-input>
+      <pdx-number-input :value="3" aria-label="Default"></pdx-number-input>
+      <pdx-number-input size="lg" :value="4" aria-label="Large"></pdx-number-input>
+      <pdx-number-input size="xl" :value="5" aria-label="Extra large"></pdx-number-input>
+    </div>
+
+    <div class="form-grid-2">
+      <pdx-form-field label="Disabled"><pdx-number-input :value="12" disabled></pdx-number-input></pdx-form-field>
+      <pdx-form-field label="Readonly"><pdx-number-input :value="12" readonly></pdx-number-input></pdx-form-field>
+      <pdx-form-field label="Quantity" error="Order at least 1" show-error><pdx-number-input :value="0" :min="1" error></pdx-number-input></pdx-form-field>
+      <pdx-form-field label="Seats, at its max" hint="0 to 10"><pdx-number-input :value="10" :min="0" :max="10"></pdx-number-input></pdx-form-field>
+      <pdx-form-field label="Seats, at its min" hint="0 to 10"><pdx-number-input :value="0" :min="0" :max="10"></pdx-number-input></pdx-form-field>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-number-input size="lg" :value="4"&gt;&lt;/pdx-number-input&gt;
+&lt;pdx-number-input :value="12" disabled&gt;&lt;/pdx-number-input&gt;
+&lt;pdx-number-input :value="12" readonly&gt;&lt;/pdx-number-input&gt;
+&lt;pdx-number-input :value="10" :min="0" :max="10"&gt;&lt;/pdx-number-input&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<style scoped>
+  .sizes { max-width: 220px; }
+  .form-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }
+</style>

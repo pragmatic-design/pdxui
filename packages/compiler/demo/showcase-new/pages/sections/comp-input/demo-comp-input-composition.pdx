@@ -24,7 +24,7 @@
         </div>
         <div class="pdx-field full-width">
           <pdx-label text="Message" required size="sm" hint="Minimum 20 characters"></pdx-label>
-          <pdx-input size="sm" placeholder="How can we help?"></pdx-input>
+          <pdx-textarea size="sm" rows="4" placeholder="How can we help?" aria-label="Message"></pdx-textarea>
         </div>
       </div>
     </div>

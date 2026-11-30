@@ -15,7 +15,7 @@
         </div>
       }
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>@@try {
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>@@try {
   &lt;app-risky-widget /&gt;
 } @@catch (err) {
   &lt;div role="alert"&gt;

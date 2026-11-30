@@ -21,7 +21,7 @@
 
 .crumb-custom {
   font-weight: 600;
-  color: var(--pdx-color-primary);
+  color: var(--pdx-color-primary-ink);
 }</code></pre>
     </details>
   </section>
@@ -36,5 +36,5 @@ const slotCrumbs = [
 </script>
 
 <style scoped>
-.crumb-custom { font-weight: 600; color: var(--pdx-color-primary); }
+.crumb-custom { font-weight: 600; color: var(--pdx-color-primary-ink); }
 </style>

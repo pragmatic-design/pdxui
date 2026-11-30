@@ -18,7 +18,7 @@
         <pdx-color-picker value="#ef4444" size="lg" />
       </div>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;pdx-color-picker value="#3b82f6" size="sm" /&gt;
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-color-picker value="#3b82f6" size="sm" /&gt;
 &lt;pdx-color-picker value="#10b981" /&gt;
 &lt;pdx-color-picker value="#ef4444" size="lg" /&gt;</code></pre></details>}
   </section>
@@ -30,7 +30,12 @@
   gap: var(--pdx-space-lg);
   align-items: flex-end;
 }
+/* A column per size: the label over its swatch, both centred (text-align left the inline host on the right). */
 .size-col {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pdx-space-xs);
 }
+.size-col p { margin: 0; }
 </style>

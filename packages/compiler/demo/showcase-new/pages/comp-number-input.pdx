@@ -12,6 +12,8 @@
     <!-- Controls -->
     <app-demo-comp-number-input-control-styles class="demo-section"></app-demo-comp-number-input-control-styles>
 
+    <app-demo-comp-number-input-states class="demo-section"></app-demo-comp-number-input-states>
+
     <!-- Step mode -->
     <app-demo-comp-number-input-digit-step class="demo-section"></app-demo-comp-number-input-digit-step>
 

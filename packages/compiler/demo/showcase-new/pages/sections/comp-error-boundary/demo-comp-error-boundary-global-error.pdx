@@ -21,7 +21,7 @@
         </div>
       }
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>import { onGlobalError } from '@pdxui/core';
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>import { onGlobalError } from '@pdxui/core';
 
 onGlobalError((error, context) =&gt; {
   telemetry.log({

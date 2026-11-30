@@ -5,7 +5,7 @@
     <div class="demo-row">
       <pdx-select label="User" :options="users" labelField="name" valueField="id" searchable clearable placeholder="Select user..." />
     </div>
-    <details class="source"><summary>Source</summary><pre><code>&lt;pdx-select :options="users" labelField="name" valueField="id"
+    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="users" labelField="name" valueField="id"
   searchable clearable placeholder="Select user..." /&gt;
 
 const users = [

@@ -5,7 +5,7 @@
       Use <code>@</code> for users and <code>#</code> for tags.
     </p>
 
-    <div class="demo-row">
+    <div class="demo-stack">
       <pdx-mention
         trigger="@, #"
         :items="usersAndTags"

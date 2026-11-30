@@ -70,12 +70,14 @@ are checked against the manifest above._
 </pdx-button>
 ```
 
-**Sizes** — 3 sizes via `size` prop: sm, default, lg.
+**Sizes** — 5 sizes via the `size` prop: xs, sm, md (the default), lg, xl. Each is the height of a text input of the same size.
 
 ```html
+<pdx-button variant="primary" size="xs">Extra small</pdx-button>
 <pdx-button variant="primary" size="sm">Small</pdx-button>
 <pdx-button variant="primary">Default</pdx-button>
 <pdx-button variant="primary" size="lg">Large</pdx-button>
+<pdx-button variant="primary" size="xl">Extra large</pdx-button>
 ```
 
 **Loading State** — Set `loading` prop. Button becomes disabled with spinner overlay. `aria-busy="true"` set automatically. Click to toggle.

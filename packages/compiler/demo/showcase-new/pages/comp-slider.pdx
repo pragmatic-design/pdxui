@@ -8,6 +8,8 @@
     <!-- ═══ Slider ═══ -->
     <app-demo-comp-slider-slider class="demo-section"></app-demo-comp-slider-slider>
 
+    <app-demo-comp-slider-vertical class="demo-section"></app-demo-comp-slider-vertical>
+
     <!-- ═══ Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>

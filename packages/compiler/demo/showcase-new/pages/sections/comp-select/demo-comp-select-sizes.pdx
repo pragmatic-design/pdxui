@@ -9,7 +9,7 @@
       <pdx-select label="Color" :options="colors" size="lg" placeholder="Large" />
       <pdx-select label="Color" :options="colors" size="xl" placeholder="Extra large" />
     </div>
-    <details class="source"><summary>Source</summary><pre><code>&lt;pdx-select :options="colors" size="xs" placeholder="Extra small" /&gt;
+    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="colors" size="xs" placeholder="Extra small" /&gt;
 &lt;pdx-select :options="colors" size="sm" placeholder="Small" /&gt;
 &lt;pdx-select :options="colors" placeholder="Medium (default)" /&gt;
 &lt;pdx-select :options="colors" size="lg" placeholder="Large" /&gt;

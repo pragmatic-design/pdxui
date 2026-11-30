@@ -9,6 +9,8 @@
     <!-- ═══ Basic ═══ -->
     <app-demo-comp-file-upload-basic class="demo-section"></app-demo-comp-file-upload-basic>
 
+    <app-demo-comp-file-upload-list class="demo-section"></app-demo-comp-file-upload-list>
+
     <!-- ═══ Image Only ═══ -->
     <app-demo-comp-file-upload-image-only class="demo-section"></app-demo-comp-file-upload-image-only>
 

@@ -1,0 +1,24 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Vertical</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>orientation="vertical"</code> stacks the segments, for a side panel or a narrow column; ↑ and ↓ move the
+      choice. Chosen: <strong>{{ density }}</strong>.
+    </p>
+
+    <div class="demo-row">
+      <pdx-segmented orientation="vertical" label="Density" :value="density" options='["Compact","Normal","Comfortable"]'
+        @value-change="e => density = e.detail.value"></pdx-segmented>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-segmented orientation="vertical" :value="density"
+  options='["Compact","Normal","Comfortable"]'&gt;&lt;/pdx-segmented&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+let density = $signal('Normal');
+</script>

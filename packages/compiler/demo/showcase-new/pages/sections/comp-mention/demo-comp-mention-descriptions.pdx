@@ -3,7 +3,7 @@
     <h2 class="pdx-txt-heading section-heading">With Descriptions</h2>
     <p class="pdx-txt-small pdx-ink-muted">Show extra info (role, email) next to each suggestion.</p>
 
-    <div class="demo-row">
+    <div class="demo-stack">
       <pdx-mention
         :items="richUsers"
         descriptionfield="role"

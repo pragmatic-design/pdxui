@@ -18,7 +18,7 @@
 &lt;/pdx-description-list&gt;
 
 .dl-custom-value {
-  color: var(--pdx-color-primary);
+  color: var(--pdx-color-primary-ink);
   font-weight: 600;
 }</code></pre>
     </details>
@@ -35,7 +35,7 @@ const slotDlItems = [
 </script>
 
 <style scoped>
-.dl-custom-value { color: var(--pdx-color-primary); font-weight: 600; }
+.dl-custom-value { color: var(--pdx-color-primary-ink); font-weight: 600; }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .demo-container { max-width: 500px; }

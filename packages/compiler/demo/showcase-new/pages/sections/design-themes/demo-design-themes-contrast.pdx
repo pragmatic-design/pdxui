@@ -77,6 +77,6 @@ const contrast = $derived(themeMeasure.contrast());
   section { margin-bottom: var(--pdx-space-3xl); }
   .section-heading { margin-bottom: var(--pdx-space-sm); }
   .ct-verdict { font-size: 0.75rem; font-weight: 600; }
-  .ct-verdict.ok { color: var(--pdx-color-success); }
-  .ct-verdict.bad { color: var(--pdx-color-danger); }
+  .ct-verdict.ok { color: var(--pdx-color-success-ink); }
+  .ct-verdict.bad { color: var(--pdx-color-danger-ink); }
 </style>

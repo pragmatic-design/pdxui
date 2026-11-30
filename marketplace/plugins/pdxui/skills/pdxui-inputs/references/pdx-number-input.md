@@ -99,6 +99,15 @@ are checked against the manifest above._
 </div>
 ```
 
+**Sizes and states** — Five sizes, the height of a text input of each. `disabled` takes it out of the form; `readonly` shows the value and keeps it in the form; `error` marks it. At `max` the increase is off, at `min` the decrease: the steppers say where the range ends.
+
+```html
+<pdx-number-input size="lg" :value="4"></pdx-number-input>
+<pdx-number-input :value="12" disabled></pdx-number-input>
+<pdx-number-input :value="12" readonly></pdx-number-input>
+<pdx-number-input :value="10" :min="0" :max="10"></pdx-number-input>
+```
+
 **Step on the digit before the cursor** — `step-mode="caret"`: Arrow Up/Down (and the wheel) change the digit before the cursor — `12|3` ↑ is 133, `1.2|5` ↑ is 1.35 — and the cursor stays on that digit, also when the number gains one (99 → 109). `auto`, the default, is this without steppers and one `step` with them; `fixed` is always one `step`.
 
 ```html

@@ -74,7 +74,7 @@
         Provides its state to all descendants under the <code>ErrorContext</code> token.
         Children can <code>@inject boundary from ErrorContext;</code> to read error state, retry count, and trigger retries.
       </p>
-      @raw {<details class="source"><summary>Source</summary><pre><code>// In a child component (ErrorContext comes from '@pdxui/ui/error-boundary'):
+      @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>// In a child component (ErrorContext comes from '@pdxui/ui/error-boundary'):
 @inject boundary from ErrorContext;
 
 // boundary.error()      → Error | null

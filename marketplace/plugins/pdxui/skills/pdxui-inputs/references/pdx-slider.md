@@ -58,3 +58,11 @@ are checked against the manifest above._
 </pdx-slider>
 ```
 
+**Vertical, and the value beside it** — `orientation="vertical"` stands the track up: ↑ raises the value. The readout beside each slider is the page's own, bound to `value-change`, for when the value matters more than a tooltip.
+
+```html
+<pdx-slider orientation="vertical" :value="bass" label="Bass"
+  @value-change="e => bass = e.detail.value"></pdx-slider>
+<span>Bass {{ bass }}</span>
+```
+

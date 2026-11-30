@@ -79,7 +79,7 @@ let page2 = $signal('Overview');
   pdx-app-layout:state(navbar-collapsed) .shell-nav .shell-nav-item { justify-content: center; gap: 0; padding-left: 0; padding-right: 0; font-size: 0; }
   .shell-nav-item[aria-current="page"] {
   background: var(--pdx-color-inset);
-  color: var(--pdx-color-primary);
+  color: var(--pdx-color-primary-ink);
   font-weight: var(--pdx-weight-medium);
 }
   .shell-main { padding: var(--pdx-space-lg); }

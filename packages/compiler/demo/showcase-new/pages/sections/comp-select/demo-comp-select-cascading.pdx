@@ -15,7 +15,7 @@
         <pdx-select :options="filteredCities" labelField="name" valueField="id" :value="selectedCity" :disabled="!selectedCountry" searchable clearable placeholder="Select city..." @value-change="onCityChange" />
       </div>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>let selectedCountry = $signal('');
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>let selectedCountry = $signal('');
 
 const filteredCities = $derived(
   cities.filter(c => !selectedCountry || c.country === selectedCountry)

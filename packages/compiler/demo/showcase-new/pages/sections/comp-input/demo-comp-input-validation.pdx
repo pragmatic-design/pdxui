@@ -17,7 +17,7 @@
       <div class="pdx-field">
         <pdx-label text="Warning state"></pdx-label>
         <pdx-input warning value="admin"></pdx-input>
-        <span class="pdx-field-hint" style="color:var(--pdx-color-warning)">This username is commonly used</span>
+        <span class="pdx-field-warning">This username is commonly used</span>
       </div>
       <div class="pdx-field">
         <pdx-label text="Disabled" disabled></pdx-label>

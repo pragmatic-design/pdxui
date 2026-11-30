@@ -1,0 +1,43 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">After a drop</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      What the field shows once files are in it: images with their thumbnail, any other file with its type, each
+      with its size and a remove button; and a file the checks refuse, said under the zone and not added. The page
+      puts four files in it as a drop would (<code>addFiles()</code>), one over the 1 MB limit. Uploading draws a
+      progress bar on each file while it sends to <code>action</code>; this static site has no server to send to.
+    </p>
+    <pdx-file-upload multiple max-size="1048576" label="Attachments" :ref="zone"></pdx-file-upload>
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-file-upload multiple max-size="1048576" action="/api/upload"&gt;&lt;/pdx-file-upload&gt;
+
+// The same checks as a drop: a refused file is said, not added
+uploadEl.addFiles([mountainsSvg, sunsetSvg, invoicePdf, bigVideo]);</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+import { onMount } from '@pdxui/core';
+
+let zone = $signal(null);
+
+/** A small picture, as a file the reader could have dropped. */
+function picture(name, sky, ground) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><rect width="64" height="48" fill="${sky}"/><path d="M0 48 22 20l12 14 8-8 22 22z" fill="${ground}"/></svg>`;
+  return new File([svg], name, { type: 'image/svg+xml' });
+}
+
+onMount(() => {
+  requestAnimationFrame(() => {
+    if (!zone) return;
+    zone.addFiles([
+      picture('mountains.svg', '#bfdbfe', '#475569'),
+      picture('sunset.svg', '#fed7aa', '#7c2d12'),
+      new File(['%PDF-1.4 invoice'], 'invoice-2026-11.pdf', { type: 'application/pdf' }),
+      new File([new Uint8Array(3 * 1024 * 1024)], 'site-visit.mp4', { type: 'video/mp4' }),
+    ]);
+  });
+});
+</script>

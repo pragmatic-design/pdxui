@@ -54,6 +54,12 @@ are checked against the manifest above._
 </pdx-password-input>
 ```
 
+**Strength levels** — `show-strength` scores what is typed: a point for 8 characters, one for 12, one for upper and lower case, one for a digit, one for a symbol, from weak to strong. Each field below holds a password at one level.
+
+```html
+<pdx-password-input value="Password12" show-strength></pdx-password-input>
+```
+
 **States** _(from the live demo)_
 
 ```html

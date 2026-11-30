@@ -18,7 +18,7 @@
         Selected: {{ pickedCountry || '—' }} / {{ pickedCityLabel || '—' }}
       </p>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>let pickedCountry = $signal('');
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>let pickedCountry = $signal('');
 let pickedCity = $signal(null);
 
 const filteredCityList = $derived(

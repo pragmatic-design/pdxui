@@ -96,7 +96,7 @@ are checked against the manifest above._
 
 .crumb-custom {
   font-weight: 600;
-  color: var(--pdx-color-primary);
+  color: var(--pdx-color-primary-ink);
 }
 ```
 

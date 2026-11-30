@@ -59,6 +59,17 @@ function onSelect(e) {
 }
 ```
 
+**After a drop** — What the field shows once files are in it: images with their thumbnail, any other file with its type, each with its size and a remove button; and a file the checks refuse, said under the zone and not added. The page puts four files in it as a drop would (`addFiles()`), one over the 1 MB limit. Uploading draws a progress bar on each file while it sends to `action`; this static site has no server to send to.
+
+```html
+<pdx-file-upload multiple max-size="1048576" action="/api/upload"></pdx-file-upload>
+```
+
+```js
+// The same checks as a drop: a refused file is said, not added
+uploadEl.addFiles([mountainsSvg, sunsetSvg, invoicePdf, bigVideo]);
+```
+
 **Image Only** — Accept only images with `accept="image/*"`. Multiple files allowed. Image thumbnails are generated automatically from file previews.
 
 ```html

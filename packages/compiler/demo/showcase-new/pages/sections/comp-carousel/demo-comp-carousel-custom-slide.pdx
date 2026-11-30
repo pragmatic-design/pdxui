@@ -26,7 +26,7 @@ const testimonialSlides = [
 function renderTestimonial(item, index) {
     return '<div style="padding: 48px 32px; text-align: center; background: var(--pdx-color-surface-inset, #f5f5f5); min-height: 200px; display: flex; flex-direction: column; justify-content: center;">'
         + '<p style="font-size: 1.1rem; font-style: italic; color: var(--pdx-color-text); margin: 0 0 16px 0;">"' + item.content + '"</p>'
-        + '<span style="font-weight: 600; color: var(--pdx-color-primary);">' + item.alt + '</span>'
+        + '<span style="font-weight: 600; color: var(--pdx-color-primary-ink);">' + item.alt + '</span>'
         + '</div>';
 }
 </script>

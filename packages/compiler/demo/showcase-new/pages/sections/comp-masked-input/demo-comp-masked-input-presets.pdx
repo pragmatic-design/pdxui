@@ -1,75 +1,107 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Built-in Presets</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Each preset with an example in it. The value is what a form submits: the characters without the mask, and a <code>date</code> as ISO.</p>
     <div class="demo-stack">
-      <pdx-form-field label="Phone Number">
-        <pdx-masked-input mask="phone"></pdx-masked-input>
+      <pdx-form-field label="Phone Number" hint="value 5551234567">
+        <pdx-masked-input mask="phone" value="5551234567"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Phone (International)">
-        <pdx-masked-input mask="phone-intl"></pdx-masked-input>
+      <pdx-form-field label="Phone (International)" hint="value 393331234567">
+        <pdx-masked-input mask="phone-intl" value="393331234567"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Phone (E.164)" hint="+ and up to 15 digits: 393331234567">
-        <pdx-masked-input mask="phone-e164"></pdx-masked-input>
+      <pdx-form-field label="Phone (E.164)" hint="+ and up to 15 digits">
+        <pdx-masked-input mask="phone-e164" value="393331234567"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Credit Card">
-        <pdx-masked-input mask="card"></pdx-masked-input>
+      <pdx-form-field label="Credit Card" hint="value 4111111111111111">
+        <pdx-masked-input mask="card" value="4111111111111111"></pdx-masked-input>
       </pdx-form-field>
 
       <pdx-form-field label="Date (page locale)" hint="In the page's order; the value is ISO, 2026-11-05">
-        <pdx-masked-input mask="date"></pdx-masked-input>
+        <pdx-masked-input mask="date" value="2026-11-05"></pdx-masked-input>
       </pdx-form-field>
 
       <pdx-form-field label="Date (it-IT)" hint="DD/MM/YYYY">
         <pdx-masked-input mask="date" locale="it-IT" value="2026-11-05"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Date (US, MM/DD/YYYY)">
-        <pdx-masked-input mask="date-us"></pdx-masked-input>
+      <pdx-form-field label="Date (US, MM/DD/YYYY)" hint="value 11052026">
+        <pdx-masked-input mask="date-us" value="11052026"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Time (HH:MM)">
-        <pdx-masked-input mask="time"></pdx-masked-input>
+      <pdx-form-field label="Date, 30 February" hint="A complete date out of range: the field says it is invalid, the characters stay as typed">
+        <pdx-masked-input mask="date" locale="it-IT" value="2026-02-30"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="SSN">
-        <pdx-masked-input mask="ssn"></pdx-masked-input>
+      <pdx-form-field label="Time (HH:MM)" hint="value 0930">
+        <pdx-masked-input mask="time" value="0930"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="IBAN" hint="Grouped by four and checked: IT60 X054 2811 1010 0000 0123 456">
-        <pdx-masked-input mask="iban"></pdx-masked-input>
+      <pdx-form-field label="SSN" hint="value 123456789">
+        <pdx-masked-input mask="ssn" value="123456789"></pdx-masked-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="IBAN" hint="Grouped by four and checked">
+        <pdx-masked-input mask="iban" value="IT60X0542811101000000123456"></pdx-masked-input>
       </pdx-form-field>
 
       <pdx-form-field label="IBAN (wrong check digits)">
         <pdx-masked-input mask="iban" value="IT61X0542811101000000123456"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Codice fiscale" hint="RSSMRA85T10A562S">
-        <pdx-masked-input mask="it-cf"></pdx-masked-input>
+      <pdx-form-field label="Codice fiscale">
+        <pdx-masked-input mask="it-cf" value="RSSMRA85T10A562S"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="Partita IVA" hint="12345678903">
-        <pdx-masked-input mask="it-vat"></pdx-masked-input>
+      <pdx-form-field label="Partita IVA">
+        <pdx-masked-input mask="it-vat" value="12345678903"></pdx-masked-input>
       </pdx-form-field>
 
-      <pdx-form-field label="EU VAT number" hint="DE123456789">
-        <pdx-masked-input mask="eu-vat"></pdx-masked-input>
+      <pdx-form-field label="EU VAT number">
+        <pdx-masked-input mask="eu-vat" value="DE123456789"></pdx-masked-input>
       </pdx-form-field>
+    </div>
+
+    <h3 class="pdx-txt-subheading raw-heading">The value and the display</h3>
+    <p class="pdx-txt-small pdx-ink-muted">What the field shows and what it holds, side by side, as you type.</p>
+    <div class="raw-demo">
+      <pdx-form-field label="Phone">
+        <pdx-masked-input mask="phone" :value="phone" @value-change="e => { phone = e.detail.value; shown = e.currentTarget.getFormatted(); }"></pdx-masked-input>
+      </pdx-form-field>
+      <dl class="raw-readout pdx-txt-small">
+        <dt class="pdx-ink-muted">Shown</dt><dd><code>{{ shown }}</code></dd>
+        <dt class="pdx-ink-muted">Value</dt><dd><code>{{ phone }}</code></dd>
+      </dl>
     </div>
 
     <details class="source-block">
       <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-masked-input mask="phone"&gt;&lt;/pdx-masked-input&gt;
+      <pre class="pdx-txt-mono"><code>&lt;pdx-masked-input mask="phone" value="5551234567"&gt;&lt;/pdx-masked-input&gt;
 &lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;
 &lt;!-- In the page's order (or locale="it-IT"); the value is ISO --&gt;
-&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;
+&lt;pdx-masked-input mask="date" value="2026-11-05"&gt;&lt;/pdx-masked-input&gt;
 &lt;pdx-masked-input mask="date-us"&gt;&lt;/pdx-masked-input&gt;
 &lt;pdx-masked-input mask="iban"&gt;&lt;/pdx-masked-input&gt;
 &lt;pdx-masked-input mask="it-cf"&gt;&lt;/pdx-masked-input&gt;
 &lt;pdx-masked-input mask="it-vat"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="eu-vat"&gt;&lt;/pdx-masked-input&gt;</code></pre>
+&lt;pdx-masked-input mask="eu-vat"&gt;&lt;/pdx-masked-input&gt;
+
+&lt;!-- The display: el.getFormatted() --&gt;</code></pre>
     </details>
   </section>
 </template>
+
+<script>
+let phone = $signal('5551234567');
+let shown = $signal('(555) 123-4567');
+</script>
+
+<style scoped>
+  .raw-heading { margin-top: var(--pdx-space-lg); }
+  .raw-demo { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--pdx-space-lg); }
+  .raw-demo pdx-form-field { flex: 1 1 240px; max-width: 320px; }
+  .raw-readout { display: grid; grid-template-columns: max-content auto; gap: var(--pdx-space-2xs) var(--pdx-space-sm); margin: 0; }
+  .raw-readout dd { margin: 0; }
+</style>

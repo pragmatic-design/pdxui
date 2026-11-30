@@ -30,6 +30,6 @@
 .kpi-card { display: flex; flex-direction: column; gap: 2px; padding: var(--pdx-space-lg); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }
 .kpi-value { font-size: 1.6rem; line-height: 1.2; }
 .kpi-delta { font-size: 0.78rem; margin-bottom: var(--pdx-space-sm); }
-.kpi-delta.up { color: var(--pdx-color-success); }
-.kpi-delta.down { color: var(--pdx-color-danger); }
+.kpi-delta.up { color: var(--pdx-color-success-ink); }
+.kpi-delta.down { color: var(--pdx-color-danger-ink); }
 </style>
