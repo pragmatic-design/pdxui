@@ -219,7 +219,8 @@ describe('every vitest suite of the gate records its slow failures', () => {
         const packages = ['builder', 'cli', 'compiler', 'core', 'design', 'framework', 'lsp', 'responsive', 'router', 'showcase', 'site', 'ui', 'vscode-pdx'];
         const vitest = packages.filter((p) => {
             const scripts = (JSON.parse(readFileSync(join(PACKAGES, p, 'package.json'), 'utf8')) as { scripts?: Record<string, string> }).scripts;
-            return scripts?.test === 'vitest run';
+            // `vitest run`, or with what it leaves for a run of its own: lsp's sweep runs alone (#1538).
+            return scripts?.test === 'vitest run' || scripts?.test?.startsWith('vitest run --exclude ') === true;
         });
         expect(vitest.sort()).toEqual(CONFIGS.map((c) => c.split('/')[0]).sort());
     });

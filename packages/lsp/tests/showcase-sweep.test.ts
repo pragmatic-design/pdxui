@@ -46,6 +46,7 @@ describe('the showcase, opened in the editor', () => {
         // the timeout alone read the same for a slow server as for a dead one (#1184). A server that
         // exits fails the sweep at once, through the harness.
         const giveUp = setTimeout(() => server.giveUp(`the sweep did not finish in ${SWEEP_MS / 1000} s`), SWEEP_MS);
+        const started = performance.now();
         try {
             for (const file of files) {
                 const published = await server.openAndDiagnose(pathToFileURL(file).href, readFileSync(file, 'utf-8'));
@@ -57,6 +58,10 @@ describe('the showcase, opened in the editor', () => {
         } finally {
             clearTimeout(giveUp);
         }
+        // Its own time, run alone after the parallel half (#1538): a sweep that got slower shows here
+        // first, and past SWEEP_MS it fails.
+        // To stderr: vitest shows no console output of a test that passes.
+        process.stderr.write(`[sweep] ${files.length} files in ${((performance.now() - started) / 1000).toFixed(1)} s (budget ${SWEEP_MS / 1000} s)\n`);
         expect(found, 'type errors in the showcase — a false one is an editor bug').toEqual([]);
     }, SWEEP_MS + 10_000);
 });
