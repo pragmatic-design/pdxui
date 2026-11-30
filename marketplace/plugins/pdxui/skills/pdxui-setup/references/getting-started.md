@@ -46,7 +46,8 @@ export default {
 ```
 
 The look comes from `@pdxui/design` (`pnpm add @pdxui/design`): import its base and one theme once, in
-the page's entry, and each `<pdx-*>` brings its own CSS when the compiler imports it.
+the page's entry, and each `<pdx-*>` brings its own CSS when the compiler imports it — as does a
+class like `pdx-table` written on plain markup, whose sheet the compiler imports too.
 
 ```ts
 import '@pdxui/design/base';

@@ -55,6 +55,8 @@ import '@pdxui/design/components/tree-select';
 import '@pdxui/design/components/cascader';
 import '@pdxui/design/components/caret';
 import '@pdxui/design/components/disclosure';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 // The node shape an app builds in TypeScript (`import type { TreeSelectNode } from '@pdxui/ui/tree-select'`).
 export type { TreeSelectNode } from './tree-select-types';

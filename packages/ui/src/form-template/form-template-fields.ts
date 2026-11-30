@@ -7,6 +7,8 @@ import type { Form, FormFieldSchema } from '@pdxui/core';
 import { onControlValue } from '../shared/model-event';
 import { TYPE_TAG, CHECKED_TYPES } from './form-template-controls';
 import { createListElement } from './form-template-list';
+// The DOM it builds draws with the CSS-only tier's forms sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/forms';
 
 // ─── DOM Field Builder ────────────────────────────────────────
 

@@ -132,6 +132,7 @@ const ROWS: Record<string, Row> = {
     PDX_PRIVATE_REF: { src: pdx('<p>_kept as text</p>\n  <p>{{ _kept }}</p>', 'let _kept = $signal(1);'), at: '{{ _kept }}' },
     PDX_INVALID_ENUM_VALUE: { src: pdx('<pdx-button size="huge">b</pdx-button>', 'let a = $signal(1);'), at: 'size="huge"' },
     PDX_UNRESOLVED_COMPONENT: { src: pdx('<pdx-nope></pdx-nope>', 'let a = $signal(1);'), at: '<pdx-nope>', via: 'validate-unknown-tags' },
+    PDX_RUNTIME_CLASS: { src: pdx('<p>x</p>\n  <div :class="\'pdx-\' + kind"></div>', "let kind = $signal('table');"), at: ':class=' },
     PDX_STORE_EXPORT: { src: pdx('<div></div>', "@store menu;\nlet s = $signal('a');\nexport const label = () => s;"), at: 'export const label' },
     PDX_SCRIPT_EXPORT: { src: pdx('<p>{{ a }}</p>', 'let a = $signal(1);\nexport const TAX = 0.22;'), at: 'export const TAX' },
 };
@@ -184,6 +185,8 @@ function produce(code: string, row: Row): ValidationWarning | undefined {
         // An internal component of another folder than the row's (#1102).
         internalFileOf: (tag) => (tag === 'app-inner' ? '/elsewhere/inner.pdx' : null),
         eventHeardAbove: () => false,
+        // A design package's map with one class (#1564): a prefix of `pdx-` alone bounds nothing.
+        classSheets: new Map([['pdx-table', ['@pdxui/design/components/table']]]),
     });
     return r.warnings.find((w) => w.code === code);
 }

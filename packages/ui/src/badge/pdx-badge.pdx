@@ -15,6 +15,8 @@
  * @csspart root - The badge or the dot (`role="status"`), hidden while it has nothing to show.
  */
 import { uiString, format } from '../shared/i18n';
+// Its host's looks are in the CSS-only tier's feedback sheet, which base.css does not carry (#1564).
+import '@pdxui/design/components/feedback';
 
 // The axes feedback.css keys by (#631), reflected on the host; each value maps the class that draws
 // the same counter on a native badge. A dot draws its variant from the host alone, and on native

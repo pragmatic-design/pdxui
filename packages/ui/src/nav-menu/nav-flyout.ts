@@ -8,6 +8,8 @@
 
 import type { NavMenuItem } from './nav-menu-types';
 import { NAV_ENTRY } from './nav-keys';
+// The DOM it builds draws with the CSS-only tier's nav sheet, which base.css does not carry (#1564).
+import '@pdxui/design/components/nav';
 
 export interface NavFlyoutHost {
     /** The menu's id prefix, for the flyout's id and the entry's `aria-controls`. */

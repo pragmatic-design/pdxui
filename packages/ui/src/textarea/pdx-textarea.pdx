@@ -59,6 +59,8 @@
 // Uses .pdx-input-wrap pattern for consistency with pdx-input.
 import { onNextFrame } from '@pdxui/core';
 import { dispatchCommit } from '../shared/commit-change';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 // Typing writes it (#479), and the write dispatches `value-change`, live. The commit, on blur, is the
 // inner textarea's native `change`, which bubbles to the host. The inner <textarea> submits — it

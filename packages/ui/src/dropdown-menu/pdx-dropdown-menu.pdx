@@ -28,6 +28,9 @@ import { anchorControl } from '../shared/anchor-control';
 import { uiString, uiAttr } from '../shared/i18n';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import { onPressOutside } from '../shared/press-outside';
+// The trigger it builds takes `variant` as a button variant at run time (`pdx-${variant}`): the
+// buttons' sheet of the CSS-only tier, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/buttons';
 
 /**
  * The menu opened (`true`) or closed (`false`): its open state, read-only (#288). The parent

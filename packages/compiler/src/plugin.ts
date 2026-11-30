@@ -46,6 +46,7 @@ import { generateLoaderModule, LOADER_MODULE_PREFIX } from './loader-module';
 import { writeRouteTypes } from './route-types';
 import type { ScannedRoute } from './plugin-utils';
 import { ComponentResolver } from './component-resolver';
+import { runtimeClassWarnings, type ClassSheets } from './class-sheet-imports';
 import { importedInternals, checkInternalUses, viewParts, type ReadComponent } from './internal-components';
 import { importedPartWrites } from './imported-part-writes';
 import { injectSplash, type SplashOptions } from './splash';
@@ -337,6 +338,9 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             if (!componentResolver.registerUiManifest(root)) {
                 componentResolver.registerUiPackage(root);
             }
+            // The design package's class → stylesheet map, from the same root (#1564): the sheets of
+            // the CSS-only classes a template uses are imported as its tags' modules are.
+            componentResolver.registerClassSheets(root);
             // From the same root as the stores and routes below, as the watcher does — the cwd finds
             // nothing to auto-import when it is not Vite's root.
             //
@@ -570,6 +574,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     internalFileOf: (tag) => componentResolver.internalFileOf(tag),
                     eventHeardAbove: (event, tag) => componentResolver.eventHeardAbove(event, tag),
                     importPathOf: (tag) => componentResolver.resolve(tag)?.importPath ?? null,
+                    classSheets: componentResolver.classSheets ?? undefined,
                 });
                 let output = result.code;
                 // The imports below go in after the map was made: it moves with them.
@@ -846,6 +851,12 @@ export interface CompileOptions {
     /** The layout a `@page` renders in when it declares none; `@layout 'none'` opts out. */
     defaultLayout?: string;
     /**
+     * The design package's class → stylesheet map (the resolver's `classSheets`, #1564). With it, a class
+     * built at run time from a prefix no class bounds (`'pdx-' + x`) is PDX_RUNTIME_CLASS; without it,
+     * nothing is checked.
+     */
+    classSheets?: ClassSheets;
+    /**
      * Honour the file's `pdx-ignore` exemptions. Default true. A caller that adds
      * findings of its own — `pdx check`, the editor — passes false and applies them once, to
      * everything, with `applyIgnores`.
@@ -1022,6 +1033,8 @@ function compileModule(
         allWarnings.push(...imported.warnings);
     }
     if (options?.internalFileOf) allWarnings.push(...checkInternalUses(ast, filename, options.internalFileOf));
+    // A CSS-only class built at run time from a prefix nothing bounds: no sheet can be imported for it (#1564).
+    if (options?.classSheets) allWarnings.push(...runtimeClassWarnings(templateContent, scriptContent, options.classSheets, source));
     // What the styles say that the browser will not read.
     allWarnings.push(...validateStyles(descriptor.styles ?? [], source));
     // The variants the script declares against the @variant rules the styles write (#153).

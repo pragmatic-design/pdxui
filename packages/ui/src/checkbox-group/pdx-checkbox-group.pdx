@@ -30,6 +30,8 @@ import '../checkbox/pdx-checkbox.pdx'; // rendered by this component, and regist
 
 /** Comma-separated selected values. A form submits one entry per value, and resets it (#135). */
 @model value: string = '' { form: () => Array.from(selection.selected()) };
+// Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/forms';
 // On the host as custom states (#132).
 @state invalid = !!error;
 @state disabled = !!disabled;

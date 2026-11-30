@@ -540,6 +540,13 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         fix: 'Check the spelling — when one known tag is within 2 edits the message names it, and the fix renames the tag; otherwise add the package that defines it to package.json, or import the module that registers it.',
         reproducedIn: `${T}diagnostic-channel.test.ts`,
     },
+    PDX_RUNTIME_CLASS: {
+        severity: 'warn', category: 'defect',
+        summary: 'A CSS-only class built at run time from `pdx-` alone (`\'pdx-\' + name`).',
+        explanation: 'The compiler imports the stylesheet of every CSS-only class a component uses, and of every class a run-time prefix can reach (`\'pdx-alert-\' + kind` brings the alerts\' sheet). `pdx-` reaches every sheet of the tier, so it imports none, and the class renders unstyled unless something else brought its sheet.',
+        fix: 'Write the class, or a longer prefix that names its family; or import the sheet of the classes it can take (`import \'@pdxui/design/surfaces/buttons\';` for a button\'s variant), which says the compiler need not; or every sheet of the tier with `import \'@pdxui/design/native\';`.',
+        reproducedIn: `${T}class-sheet-imports.test.ts`,
+    },
     PDX_UNKNOWN_PROP: {
         severity: 'warn', category: 'defect', fixable: true,
         summary: 'A bound name the component does not declare as a prop.',

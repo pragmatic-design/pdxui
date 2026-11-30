@@ -51,6 +51,8 @@ import './cascader-strings';
 import '@pdxui/design/components/cascader';
 // The trigger's caret, shared with pdx-select and pdx-tree-select (#1461).
 import '@pdxui/design/components/caret';
+// Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/inputs';
 
 // The node shape an app builds in TypeScript (`import type { CascaderNode } from '@pdxui/ui/cascader'`).
 export type { CascaderNode } from './cascader-types';

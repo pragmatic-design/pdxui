@@ -236,6 +236,21 @@ semver.
 
 ### Changed
 
+- `@pdxui/design/base` is the foundations only, and the CSS-only tier travels with what uses it
+  (#1564). Base carried the buttons, inputs, form controls, slider, cards, tables, navigation, code,
+  alerts and badges a developer puts on plain HTML, so every page paid for all of them before its
+  first paint: 20.9 KB gzipped for a page with one button, 8.8 KB now. Each component imports the
+  surface that styles its host (`pdx-button` the buttons' sheet), and the compiler imports the sheet
+  of every CSS-only class a template uses (`class="pdx-table"` imports `@pdxui/design/components/table`),
+  reading the map the design package publishes, `@pdxui/design/class-sheets.json`. A class built at
+  run time from a prefix imports every sheet the prefix reaches; one built from `pdx-` alone is the new
+  PDX_RUNTIME_CLASS. A page with one button ships 10.3 KB of CSS, a form page 19.1 (from 24.9).
+  `@pdxui/design` still carries everything. New entries: `@pdxui/design/native` (every sheet of the
+  tier), `@pdxui/design/surfaces/<name>`, and `@pdxui/design/components/{table,nav,code,feedback,drop-zone}`.
+  **Migration** for markup no compiler sees — an app built without the `pdx()` plugin, HTML a server or
+  a CMS writes — that is styled with these classes over `@pdxui/design/base`: add
+  `import '@pdxui/design/native';` beside the base.
+
 - `@pdxui/framework`'s root exports the API and registers no component (#1565). It re-exported
   `@pdxui/ui`'s root, the barrel, so `import { signal } from '@pdxui/framework'` downloaded every
   component: 336.6 KB gzipped, 12.7 KB now (the router's root, which registers its outlet and link,

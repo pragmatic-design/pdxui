@@ -7,6 +7,8 @@ import type { Form, FormFieldSchema, FormInternals, Validator, ValidatorSchema }
 import { format } from '../shared/i18n';
 import { onControlValue } from '../shared/model-event';
 import { TYPE_TAG } from './form-template-controls';
+// The DOM it builds draws with the CSS-only tier's buttons sheet, which base.css does not carry (#1564).
+import '@pdxui/design/surfaces/buttons';
 
 // ─── Array List Renderer ────────────────────────────────────
 

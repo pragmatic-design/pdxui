@@ -4,7 +4,7 @@
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 128 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 129 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
@@ -1735,6 +1735,14 @@ function reset() {
 }
 </script>
 ```
+
+### PDX_RUNTIME_CLASS
+
+*warn* — A CSS-only class built at run time from `pdx-` alone (`'pdx-' + name`).
+
+The compiler imports the stylesheet of every CSS-only class a component uses, and of every class a run-time prefix can reach (`'pdx-alert-' + kind` brings the alerts' sheet). `pdx-` reaches every sheet of the tier, so it imports none, and the class renders unstyled unless something else brought its sheet.
+
+**Fix.** Write the class, or a longer prefix that names its family; or import the sheet of the classes it can take (`import '@pdxui/design/surfaces/buttons';` for a button's variant), which says the compiler need not; or every sheet of the tier with `import '@pdxui/design/native';`.
 
 ### PDX_SCRIPT_EXPORT
 

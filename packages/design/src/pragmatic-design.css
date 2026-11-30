@@ -15,6 +15,10 @@
 */
 @import "./base.css";
 
+/* The CSS-only tier, every sheet of it (#1564): an app that takes `@pdxui/design/base` instead gets
+   the sheets of the classes its templates use, through the compiler. */
+@import "./native.css";
+
 /* Every component's styles, for the app that would rather not think about it. An app that takes
    `@pdxui/design/base` instead gets them from the components it actually imports. */
 @import "./components/_all.css"  layer(pdx.components);

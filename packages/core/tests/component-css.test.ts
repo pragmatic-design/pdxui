@@ -16,6 +16,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { scriptClassUse } from '../../compiler/src/class-sheet-imports';
 
 const REPO = join(__dirname, '..', '..', '..');
 const DESIGN = join(REPO, 'packages', 'design');
@@ -28,9 +29,11 @@ const SURFACES_LAYERED = join(DESIGN, 'src', 'surfaces', 'layered');
  * entry each that the compiler imports for a template using one of their classes. Read from the map's
  * generator, the one place the list is kept.
  */
-const { CSS_ONLY_COMPONENTS, classSheets } = await import(pathToFileURL(join(DESIGN, 'scripts', 'gen-class-sheets.mjs')).href) as {
+const { CSS_ONLY_COMPONENTS, classSheets, tierSheets, selectorsOf } = await import(pathToFileURL(join(DESIGN, 'scripts', 'gen-class-sheets.mjs')).href) as {
     CSS_ONLY_COMPONENTS: string[];
     classSheets: () => Record<string, string[]>;
+    tierSheets: () => { file: string; entry: string }[];
+    selectorsOf: (css: string) => string[];
 };
 
 /** Every layered component entry, by name. */
@@ -143,6 +146,66 @@ describe('no component stylesheet is left with nobody to carry it', () => {
         });
     }
 
+    /**
+     * A sheet of the CSS-only tier that styles a component's HOST travels with the component (#1564).
+     * The compiler imports a sheet for the classes a template uses, and `pdx-button` uses none of
+     * buttons.css's: its looks are keyed on `pdx-button[variant]`. So a component whose tag a tier
+     * sheet's selector starts with imports that sheet itself, as pdx-select imports its own.
+     * Derived from the selectors: a component styled that way tomorrow is held to it too.
+     *
+     * `pdx-row` is the one exception: inputs.css and forms.css name it only as the context of a field
+     * inside it (`pdx-row > .pdx-input`), and the field brings the sheet.
+     */
+    it('every component whose host a tier sheet styles imports that sheet', () => {
+        const CONTEXT_ONLY = new Set(['pdx-row']);
+        const owed = new Map<string, Set<string>>();
+        for (const { file, entry } of tierSheets()) {
+            for (const selector of selectorsOf(readFileSync(file, 'utf-8'))) {
+                for (const item of selector.split(',')) {
+                    // Match: a selector item that starts with a tag, bare or in :where()/:is(). Groups: [1]=the tag
+                    const tag = /^(?::where\(|:is\()?\s*(pdx-[\w-]+)/.exec(item.trim())?.[1];
+                    if (!tag || CONTEXT_ONLY.has(tag) || componentFile(tag.slice(4)) === undefined) continue;
+                    owed.set(tag, new Set([...(owed.get(tag) ?? []), entry]));
+                }
+            }
+        }
+        expect(owed.size, 'no tier sheet styles a component host — the scan is not reading the sheets').toBeGreaterThan(10);
+        const missing = [...owed].flatMap(([tag, entries]) => [...entries]
+            .filter(entry => !sourceOf(tag.slice(4)).includes(`'${entry}'`)).map(entry => `${tag}: ${entry}`));
+        expect(missing, 'these components are styled by a tier sheet they do not import').toEqual([]);
+    });
+
+    /**
+     * The compiler imports the sheet of a tier class a `.pdx` writes; it does not see a TypeScript
+     * module, and the library's modules build DOM too — the grid's filter input is a `.pdx-input`
+     * made in grid-filter.ts. Each such module imports the sheets its classes are in itself, read
+     * with the compiler's own rule (`scriptClassUse`), so a module and a component are held alike.
+     */
+    it('every TypeScript module of the library imports the tier sheets of the classes it writes', () => {
+        const map = classSheets();
+        const modules: string[] = [];
+        const walk = (dir: string): void => {
+            for (const name of readdirSync(dir, { withFileTypes: true })) {
+                const path = join(dir, name.name);
+                // The generated icon and flag modules hold data, not markup.
+                if (name.isDirectory()) { if (name.name !== 'pragmatic' && name.name !== 'flags') walk(path); continue; }
+                if (name.name.endsWith('.ts') && !name.name.endsWith('.d.ts')) modules.push(path);
+            }
+        };
+        walk(UI_SRC);
+        expect(modules.length, 'no TypeScript module found under ui/src').toBeGreaterThan(50);
+        const missing: string[] = [];
+        let writing = 0;
+        for (const file of modules) {
+            const source = readFileSync(file, 'utf-8');
+            const owed = new Set([...scriptClassUse(source).classes].flatMap(c => map[c] ?? []));
+            if (owed.size > 0) writing++;
+            for (const entry of owed) if (!source.includes(`'${entry}'`)) missing.push(`${file.slice(UI_SRC.length + 1).split('\\').join('/')}: ${entry}`);
+        }
+        expect(writing, 'no module writes a tier class — the scan is not reading them').toBeGreaterThan(0);
+        expect(missing, 'these modules write a class of the CSS-only tier and do not import its sheet').toEqual([]);
+    });
+
     it('the dialog queue\'s outlet carries the dialog\'s stylesheet', () => {
         const outlet = readFileSync(join(UI_SRC, 'overlay', 'pdx-overlay-outlet.pdx'), 'utf-8');
         expect(outlet, 'pdx-overlay-outlet draws .pdx-dialog-* and does not import dialog.css')
@@ -205,16 +268,28 @@ describe('the package can be asked for each of them', () => {
         const dirs = [LAYERED, SURFACES_LAYERED, join(DESIGN, 'src', 'themes', 'layered')];
         const stale = dirs.flatMap(d => readdirSync(d).filter(f => f.endsWith('.css'))
             .filter(f => !readFileSync(join(d, f), 'utf-8').split(/\r?\n/).includes(order as string)).map(f => f));
+        // native.css (#1564) is written by hand and imported on its own, so it declares the order too.
+        if (!readFileSync(join(DESIGN, 'src', 'native.css'), 'utf-8').split(/\r?\n/).includes(order as string)) stale.push('native.css');
         expect(stale, 'stale: run `node packages/design/scripts/gen-layered-entries.mjs` and commit').toEqual([]);
     });
 
-    it('base.css keeps the CSS-only tier and nothing else', () => {
-        const base = readFileSync(join(DESIGN, 'src', 'base.css'), 'utf-8');
-        for (const shared of ['table', 'nav', 'code', 'feedback']) {
-            expect(base, `base.css dropped ${shared}.css — nothing else carries it`)
-                .toContain(`./components/${shared}.css`);
-        }
-        expect(base, 'base.css imports every component stylesheet again — the split buys nothing')
-            .not.toContain('components/_all.css');
+    /** The files a stylesheet imports, in order. */
+    const importsOf = (file: string): string[] =>
+        [...readFileSync(join(DESIGN, 'src', file), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/@import\s+"([^"]+)"/g)].map(m => m[1]);
+
+    // #1564: base is the foundations, and the CSS-only tier travels with what uses it. A surface or a
+    // shared sheet back in base would be in every app's first paint again, whatever it renders.
+    it('base.css is the foundations, and nothing of the CSS-only tier', () => {
+        expect(importsOf('base.css')).toEqual([
+            './reset.css', './tokens.css', './preferences.css', './layout.css', './typography.css',
+            './media.css', './adaptive.css', './composition.css', './print.css',
+        ]);
+    });
+
+    it('native.css is every sheet of the CSS-only tier, and pragmatic-design.css still carries all of it', () => {
+        expect(importsOf('native.css')).toEqual(['./surfaces/_all.css', ...['table', 'nav', 'code', 'feedback', 'drop-zone'].map(n => `./components/${n}.css`)]);
+        expect([...CSS_ONLY_COMPONENTS].sort(), 'the tier\'s list and native.css disagree').toEqual(['code', 'drop-zone', 'feedback', 'nav', 'table']);
+        expect(importsOf('pragmatic-design.css').slice(0, 3)).toEqual(['./base.css', './native.css', './components/_all.css']);
+        expect(pkg.exports['./native'], 'no sub-path for the tier').toEqual({ development: './src/native.css', default: './dist/native.css' });
     });
 });

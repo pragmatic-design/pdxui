@@ -31,8 +31,12 @@ function frameworkAliases(): { find: RegExp; replacement: string }[] {
         }));
 }
 
-/** The gzipped KB a browser fetches before running a module whose whole source is `code`. */
-async function initialKb(code: string): Promise<{ kb: number; modules: string[]; text: string }> {
+/**
+ * The gzipped KB a browser fetches before running a module whose whole source is `code`, and the
+ * gzipped KB of the stylesheets the build emits for it (`cssKb`): a consumer with no dynamic import has
+ * only stylesheets its first paint waits for.
+ */
+async function initialKb(code: string): Promise<{ kb: number; cssKb: number; modules: string[]; text: string }> {
     const CONSUMER = '\0consumer';
     const result = await build({
         configFile: false,
@@ -71,7 +75,9 @@ async function initialKb(code: string): Promise<{ kb: number; modules: string[];
     const bytes = [...seen].reduce((sum, name) => sum + gzipSync(chunks.get(name)!.code, { level: 9 }).length, 0);
     const modules = [...seen].flatMap((name) => Object.keys(chunks.get(name)!.modules));
     const text = [...seen].map((name) => chunks.get(name)!.code).join('\n');
-    return { kb: Math.round((bytes / 1024) * 10) / 10, modules, text };
+    const cssBytes = output.output.filter((o): o is Rollup.OutputAsset => o.type === 'asset' && o.fileName.endsWith('.css'))
+        .reduce((sum, a) => sum + gzipSync(a.source, { level: 9 }).length, 0);
+    return { kb: Math.round((bytes / 1024) * 10) / 10, cssKb: Math.round((cssBytes / 1024) * 10) / 10, modules, text };
 }
 
 /**
@@ -253,6 +259,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // longer brings html``'s template engine with it.
     { name: '@pdxui/ui/button', code: "import '@pdxui/ui/button';", ceiling: 10.2 },
 ];
+/**
+ * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9
+ * and 24.9 when base.css carried the CSS-only tier.
+ */
+const CSS_ONE_BUTTON = 10.5;
+const CSS_FORM_PAGE = 19.3;
+
 /** How far under its ceiling a measurement may sit before the ceiling must come down. */
 const SLACK_KB = 2;
 
@@ -320,6 +333,28 @@ describe('what each public entry costs an app', () => {
             expect(texts.get(name)!.includes(TABLE_KEY), `${name} bundles the server's entity table`).toBe(false);
         }
     }, 600_000);
+
+    // #1564: what a page's CSS costs. base.css is the foundations, and each component brings its own
+    // sheet and the CSS-only tier's sheets it draws with, so a page pays for what it renders. Each page
+    // takes the foundations, one theme and its components, as `pdx new project` writes an app.
+    // Measured 2026-11-30: base alone 8.8 KB; the one-button page 20.9 KB before #1564, the form page
+    // 24.9 KB (#1564's comparison, the same method). Each ceiling is the measurement plus 0.2 for the
+    // figure CI reads above this machine.
+    const PAGES: { name: string; tags: string[]; ceiling: number }[] = [
+        { name: 'one button', tags: ['button'], ceiling: CSS_ONE_BUTTON },
+        { name: 'a form page', tags: ['button', 'input', 'select', 'checkbox', 'dialog', 'tabs'], ceiling: CSS_FORM_PAGE },
+    ];
+    for (const page of PAGES) {
+        it(`the CSS of ${page.name}: within its ceiling, and the ceiling within ${SLACK_KB} KB of it`, async () => {
+            const code = ["import '@pdxui/design/base';", "import '@pdxui/design/themes/neutral';", ...page.tags.map((t) => `import '@pdxui/ui/${t}';`)].join('\n');
+            const { cssKb } = await initialKb(code);
+            console.log(`[entry-cost] CSS of ${page.name}: ${cssKb} KB gzip (ceiling ${page.ceiling})`);
+            // The control: the foundations alone are more than this, so a page that measured less loaded none.
+            expect(cssKb, `the CSS of ${page.name} measured ${cssKb} KB: the build emitted no stylesheet`).toBeGreaterThan(5);
+            expect(cssKb, `the CSS of ${page.name} costs ${cssKb} KB gzip, its ceiling is ${page.ceiling}`).toBeLessThanOrEqual(page.ceiling);
+            expect(page.ceiling - cssKb, `the ceiling of ${page.name}'s CSS is ${page.ceiling} KB and it costs ${cssKb} — lower it`).toBeLessThanOrEqual(SLACK_KB);
+        }, 120_000);
+    }
 
     it('the control: a server render of a template carries it, so the check above can see it', async () => {
         // It renders a template: a consumer that only took renderToString let the build drop the template

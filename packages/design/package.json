@@ -378,6 +378,10 @@
       "development": "./src/base.css",
       "default": "./dist/base.css"
     },
+    "./native": {
+      "development": "./src/native.css",
+      "default": "./dist/native.css"
+    },
     "./themes": {
       "development": "./src/themes-all.css",
       "default": "./dist/themes-all.css"

@@ -82,10 +82,13 @@
     import { useSortable, useDrag, useDropZone, effect } from '@pdxui/core';
     // The one component it renders, not the barrel: the scenarios' config resolves every sub-path.
     import '@pdxui/ui/data-grid';
-    // The FOUNDATION. It matters beyond appearance: a drop zone's feedback is painted by the
-    // design system (`components/drop-zone.css`), so without it the zone carries the right
-    // attribute and looks identical. The page's own `<style>` is unlayered and still wins over all of it.
+    // The FOUNDATION, and the sheet that paints a drop zone. It matters beyond appearance: a zone's
+    // feedback is painted by the design system (`components/drop-zone.css`), so without it the zone
+    // carries the right attribute and looks identical. A compiled .pdx that uses core's drop zones gets
+    // the sheet from the compiler (#1564); this page is not compiled, so it imports it.
+    // The page's own `<style>` is unlayered and still wins over all of it.
     import '@pdxui/design/base';
+    import '@pdxui/design/components/drop-zone';
 
     const p = new URLSearchParams(location.search);
     const theme = p.get('theme'); if (theme) document.documentElement.setAttribute('pdx-theme', theme);
