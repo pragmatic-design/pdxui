@@ -72,6 +72,12 @@ semver.
 
 ### Fixes
 
+- `renderToString` decodes every named character reference in a hand-written `html```
+  template's static attribute values, as the browser does (#1540): `title="a &times; b"` is
+  `a × b` on the server's page too. It decoded six names and escaped the rest again
+  (`a &amp;times; b`), so the server's page and the client's differed. It uses the compiler's table and
+  decoder, copied into core's server entry by the compiler's generator; no client bundle carries them.
+
 - `pdx-field-list` reads a form set after it mounts (#1545): a page's effect or a parent that builds
   its form after the list exists gets the form's rows drawn and their row rules checked. The count was
   read once, a tick after setup, and such a list stayed empty over a form that held rows.

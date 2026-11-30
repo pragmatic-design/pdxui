@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 // @ts-expect-error — plain .mjs build script, no type declarations by design
-import { generatedText } from '../scripts/gen-html-entities.mjs';
+import { generatedText, outputs } from '../scripts/gen-html-entities.mjs';
 import { HTML_ENTITIES, LEGACY_ENTITIES } from '../src/compiler/html-entities.generated';
 
 const ROOT = join(__dirname, '..');
@@ -18,6 +18,20 @@ describe('the HTML entity table', () => {
     it('is what the list generates', () => {
         const committed = readFileSync(join(ROOT, 'src', 'compiler', 'html-entities.generated.ts'), 'utf8');
         expect(committed, 'out of date — run: node packages/compiler/scripts/gen-html-entities.mjs').toBe(generatedText(list));
+    });
+
+    // #1540: the server renderer decodes with core's copy of the table and of the decoder.
+    it('core\'s server copy, table and decoder, is what the script writes', () => {
+        const decoder = readFileSync(join(ROOT, 'src', 'compiler', 'html-entities.ts'), 'utf8');
+        const files = outputs(list, decoder) as [string, string][];
+        expect(files.map(([path]) => path.replace(/\\/g, '/').split('/packages/')[1])).toEqual([
+            'compiler/src/compiler/html-entities.generated.ts',
+            'core/src/server/html-entities.generated.ts',
+            'core/src/server/html-entities.ts',
+        ]);
+        for (const [path, text] of files) {
+            expect(readFileSync(path, 'utf8'), `${path} is out of date — run: node packages/compiler/scripts/gen-html-entities.mjs`).toBe(text);
+        }
     });
 
     it('has every name of the standard, the legacy forms apart', () => {

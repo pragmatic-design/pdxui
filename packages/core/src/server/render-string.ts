@@ -22,6 +22,8 @@ import { templateTree, VOID_ELEMENTS, type TreeNode, type TreeAttribute } from '
 import { withServerRender, isDeferredTemplate, isServerBlock, isServerElement, writingInside, type DeferredTemplate, type ServerBlock, type ServerElement, type BlockMark } from './mode';
 import { renderHost, type SkippedComponent } from './render-component';
 import { serverBlocks } from './blocks';
+// Every named reference, as the browser and the compiler decode them (#1540); server-only, off the client.
+import { decodeEntities } from './html-entities';
 import { isDeferredBlock } from '../renderer/deferred-block';
 import { serverHeadSink, setServerHeadSink, type HeadConfig, type MetaTag, type LinkTag } from '../browser/head';
 
@@ -350,7 +352,7 @@ function openTag(name: string, attrs: ReadonlyMap<string, string | null>): strin
 
 function attribute(s: ElementState, a: TreeAttribute, values: readonly unknown[]): void {
     if (a.value === null || !PH_EXTRACT.test(a.value)) {
-        s.attributes.set(a.name, a.value === null ? null : decodeEntities(a.value));
+        s.attributes.set(a.name, a.value === null ? null : decodeEntities(a.value, true));
         return;
     }
     const whole = a.value.match(new RegExp(`^${PH_EXTRACT.source}$`));
@@ -358,7 +360,7 @@ function attribute(s: ElementState, a: TreeAttribute, values: readonly unknown[]
         // Static and bound parts in one value: the client concatenates them into one string.
         const joined = a.value.split(PH_REGEX).map((seg) => {
             const m = seg.match(PH_EXTRACT);
-            return m ? String(read(values[Number(m[1])]) ?? '') : decodeEntities(seg);
+            return m ? String(read(values[Number(m[1])]) ?? '') : decodeEntities(seg, true);
         }).join('');
         binding(s, a.name, joined);
         return;
@@ -448,12 +450,6 @@ function styleObject(value: object): string {
 /** `interpolationText`: null, undefined and false are no text. */
 function textOf(value: unknown): string {
     return value == null || value === false ? '' : String(value);
-}
-
-/** A static attribute value as the parser reads it: the entities an author writes in markup. */
-function decodeEntities(s: string): string {
-    if (!s.includes('&')) return s;
-    return s.replace(/&(amp|lt|gt|quot|apos|#39);/g, (_, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", '#39': "'" }[e] ?? _));
 }
 
 function escapeText(s: string): string {
