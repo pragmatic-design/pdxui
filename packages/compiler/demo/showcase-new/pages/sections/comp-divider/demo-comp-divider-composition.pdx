@@ -1,17 +1,20 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Composition</h2>
-    <div class="comp-card" style="max-width:320px">
+    <div class="comp-card sign-in">
       <h3 class="pdx-txt-subheading">Sign In</h3>
-      <div class="pdx-skeleton pdx-skeleton-input" style="margin-bottom:var(--pdx-space-sm)"></div>
-      <div class="pdx-skeleton pdx-skeleton-input" style="margin-bottom:var(--pdx-space-md)"></div>
-      <div class="pdx-skeleton pdx-skeleton-button" style="width:100%;margin-bottom:var(--pdx-space-md)"></div>
+      <pdx-form-field label="Email"><pdx-input type="email" placeholder="you@example.com" autocomplete="email"></pdx-input></pdx-form-field>
+      <pdx-form-field label="Password"><pdx-input type="password" autocomplete="current-password"></pdx-input></pdx-form-field>
+      <pdx-button variant="primary" full>Sign in</pdx-button>
       <pdx-divider label="OR"></pdx-divider>
-      <div class="pdx-skeleton pdx-skeleton-button" style="width:100%;margin-top:var(--pdx-space-md)"></div>
+      <pdx-button variant="outline" full>Continue with SSO</pdx-button>
     </div>
   </section>
 </template>
 
 <style scoped>
-  .comp-card h3 { margin: 0 0 var(--pdx-space-sm); }
+  .sign-in { max-width: 320px; display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+  .sign-in h3 { margin: 0; }
+  /* The card's gap spaces the fields, as in the design system's own stacks: not their margin too. */
+  .sign-in > pdx-form-field { margin-block-end: 0; }
 </style>

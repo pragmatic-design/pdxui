@@ -1,0 +1,24 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Spin</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>spin</code> turns the icon, for a loading indicator made of an icon of the set. It stops when the reader
+      asks for reduced motion. A label says what is loading; without one the icon is decoration.
+    </p>
+
+    <div class="demo-row">
+      <pdx-icon name="loader" size="lg" spin label="Loading"></pdx-icon>
+      <pdx-icon name="refresh" size="lg" spin></pdx-icon>
+      <span class="pdx-txt-small syncing"><pdx-icon name="refresh" size="sm" spin></pdx-icon> Syncing…</span>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-icon name="loader" spin label="Loading"&gt;&lt;/pdx-icon&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<style scoped>
+  .syncing { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); }
+</style>

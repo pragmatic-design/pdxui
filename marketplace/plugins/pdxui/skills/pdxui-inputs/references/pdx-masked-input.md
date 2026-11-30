@@ -41,18 +41,20 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Built-in Presets**
+**Built-in Presets** — Each preset with an example in it. The value is what a form submits: the characters without the mask, and a `date` as ISO.
 
 ```html
-<pdx-masked-input mask="phone"></pdx-masked-input>
+<pdx-masked-input mask="phone" value="5551234567"></pdx-masked-input>
 <pdx-masked-input mask="card"></pdx-masked-input>
 <!-- In the page's order (or locale="it-IT"); the value is ISO -->
-<pdx-masked-input mask="date"></pdx-masked-input>
+<pdx-masked-input mask="date" value="2026-11-05"></pdx-masked-input>
 <pdx-masked-input mask="date-us"></pdx-masked-input>
 <pdx-masked-input mask="iban"></pdx-masked-input>
 <pdx-masked-input mask="it-cf"></pdx-masked-input>
 <pdx-masked-input mask="it-vat"></pdx-masked-input>
 <pdx-masked-input mask="eu-vat"></pdx-masked-input>
+
+<!-- The display: el.getFormatted() -->
 ```
 
 **Custom Pattern** — Use `#` for digit, `A` for letter, `*` for any character.

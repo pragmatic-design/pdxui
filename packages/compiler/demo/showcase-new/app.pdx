@@ -222,7 +222,7 @@ const componentItems = [
       { key: '/components/chart-specialized', label: 'Specialized' },
       { key: '/components/chart-advanced', label: 'Advanced' },
     ]},
-    { key: '/components/rich-text', label: 'Rich Text', icon: 'text' },
+    { key: '/components/rich-text', label: 'Rich Text', icon: 'type' },
     { key: '/components/json-editor', label: 'JSON Editor', icon: 'braces' },
   ]},
   // ─── Containers (7) ───

@@ -128,7 +128,7 @@ are checked against the manifest above._
   <div class="pdx-field">
     <pdx-label text="Warning"></pdx-label>
     <pdx-tag-input warning :value="stateTags" placeholder="Add tags..."></pdx-tag-input>
-    <span class="pdx-field-hint" style="color:var(--pdx-color-warning)">Some tags may be deprecated</span>
+    <span class="pdx-field-warning">Some tags may be deprecated</span>
   </div>
 </div>
 ```

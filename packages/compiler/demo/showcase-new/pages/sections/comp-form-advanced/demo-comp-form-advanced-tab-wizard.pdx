@@ -146,7 +146,7 @@ function nextBtnText() { return wizardStep < 2 ? 'Next →' : 'Submit ✓'; }
   }
   .wizard-tab:hover { color: var(--pdx-color-text); }
   .wizard-tab.active {
-    color: var(--pdx-color-primary);
+    color: var(--pdx-color-primary-ink);
     border-bottom-color: var(--pdx-color-primary);
     font-weight: var(--pdx-weight-semibold);
   }

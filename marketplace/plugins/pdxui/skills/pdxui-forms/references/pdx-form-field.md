@@ -95,7 +95,7 @@ are checked against the manifest above._
   <pdx-form-field label="Password" required hint="Min 8 characters">
     <pdx-input type="password" placeholder="Enter password..."></pdx-input>
   </pdx-form-field>
-  <pdx-form-field label="Comments" optional hint="Max 500 characters">
+  <pdx-form-field label="Comments" optional hint="Visible to the whole team">
     <pdx-textarea placeholder="Leave a comment..." showCount maxlength="500" minRows="2" maxRows="6"></pdx-textarea>
   </pdx-form-field>
   <pdx-form-field label="Website" hint="Include https://">
@@ -226,12 +226,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** _(from the live demo)_
+**States** — A wrong code keeps its digits, so the reader sees what was entered; disabled takes the cells out of the tab order while a code is checked. _(from the live demo)_
 
 ```html
 <div class="demo-stack">
-  <pdx-form-field label="Error state" error="Invalid code. Try again." showError>
-    <pdx-otp-input length="6" error></pdx-otp-input>
+  <pdx-form-field label="Wrong code entered" error="Invalid code. Try again." show-error>
+    <pdx-otp-input length="6" value="482915" error></pdx-otp-input>
+  </pdx-form-field>
+  <pdx-form-field label="Disabled, while the code is checked">
+    <pdx-otp-input length="6" value="731" disabled></pdx-otp-input>
   </pdx-form-field>
 </div>
 ```
@@ -243,6 +246,16 @@ are checked against the manifest above._
   <pdx-form-field label="4-digit PIN">
     <pdx-otp-input mask length="4"></pdx-otp-input>
   </pdx-form-field>
+</div>
+```
+
+**Sizes** _(from the live demo)_
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="Small (size=&quot;sm&quot;)"><pdx-otp-input length="4" size="sm"></pdx-otp-input></pdx-form-field>
+  <pdx-form-field label="Default"><pdx-otp-input length="4"></pdx-otp-input></pdx-form-field>
+  <pdx-form-field label="Large (size=&quot;lg&quot;)"><pdx-otp-input length="4" size="lg"></pdx-otp-input></pdx-form-field>
 </div>
 ```
 

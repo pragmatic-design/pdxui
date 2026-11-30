@@ -19,7 +19,7 @@
         </div>
       </pdx-provide>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;pdx-provide :token="Color" :value="'blue'"&gt;
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-provide :token="Color" :value="'blue'"&gt;
   &lt;!-- inject(Color, el) → 'blue' --&gt;
   &lt;pdx-provide :token="Color" :value="'red'"&gt;
     &lt;!-- inject(Color, el) → 'red' (nearest wins) --&gt;

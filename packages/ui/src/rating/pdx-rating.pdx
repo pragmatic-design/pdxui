@@ -49,7 +49,7 @@
  * @alphadetail value $event.detail.value
  */
 // pdx-rating — Star rating with precision, keyboard nav, form integration.
-// Features: half/quarter precision (MUI), custom icons (slot), tooltips (Ant),
+// Features: half/quarter precision (MUI), tooltips (Ant),
 // threshold colors (Element+), hover preview, readonly vs disabled.
 // Uses aria-valuenow/min/max on role="slider" (WAI pattern).
 import { uiString } from '../shared/i18n';

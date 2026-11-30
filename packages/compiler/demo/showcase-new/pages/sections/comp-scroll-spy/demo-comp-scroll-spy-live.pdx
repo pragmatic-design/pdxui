@@ -85,7 +85,7 @@
 }
 .spy-link:hover { color: var(--pdx-color-text); background: var(--pdx-color-inset); }
 .spy-link[aria-current="page"] {
-  color: var(--pdx-color-primary);
+  color: var(--pdx-color-primary-ink);
   border-left-color: var(--pdx-color-primary);
   background: var(--pdx-color-inset);
   font-weight: var(--pdx-weight-medium);

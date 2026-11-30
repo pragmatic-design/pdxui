@@ -2,13 +2,24 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Slot Template</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Use the <code>suggestion</code> snippet to customize suggestion items in the dropdown (e.g., avatars, badges):
-      <code>suggestion(item, index, active)</code>, once for each suggestion.
+      The <code>suggestion</code> snippet draws each suggestion in the list (here, an avatar beside the name):
+      <code>suggestion(item, index, active)</code>, once for each. Type <kbd>@</kbd> and pick a name: the
+      mention you insert is drawn highlighted, and the form submits it as <code>@[Label](value)</code>.
     </p>
+    <div class="demo-stack">
+      <pdx-mention :items="users" placeholder="Thanks @… for the review!" aria-label="Comment">
+        @snippet suggestion(item, _index, active) {
+          <div class="mention-custom" :data-active="active ? '' : null">
+            <span class="avatar" aria-hidden="true">{{ item.label.charAt(0) }}</span>
+            <span class="who">{{ item.label }}</span>
+          </div>
+        }
+      </pdx-mention>
+    </div>
     <details class="source-block">
       <summary>Source</summary>
       <pre class="pdx-txt-mono"><code>&lt;pdx-mention :items="users"&gt;
-  &#64;snippet suggestion(item) &#123;
+  &#64;snippet suggestion(item, _index, active) &#123;
     &lt;div class="mention-custom"&gt;
       &lt;span class="avatar"&gt;&#123;&#123; item.label.charAt(0) &#125;&#125;&lt;/span&gt;
       &lt;span&gt;&#123;&#123; item.label &#125;&#125;&lt;/span&gt;
@@ -16,15 +27,10 @@
   &#125;
 &lt;/pdx-mention&gt;
 
-.mention-custom {
-  display: flex; align-items: center; gap: 8px;
-}
-.mention-custom .avatar {
-  width: 24px; height: 24px; border-radius: 50%;
+.mention-custom .avatar &#123;
   background: var(--pdx-color-primary);
-  color: #fff; font-size: 12px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-}</code></pre>
+  color: var(--pdx-color-primary-text);
+&#125;</code></pre>
     </details>
   </section>
 </template>
@@ -32,3 +38,21 @@
 <script>
 import { users } from './state.pdx';
 </script>
+
+<style scoped>
+  .mention-custom { display: flex; align-items: center; gap: var(--pdx-space-sm); min-width: 0; }
+  .avatar {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--pdx-color-primary);
+    color: var(--pdx-color-primary-text);
+    font-size: var(--pdx-text-xs);
+    font-weight: var(--pdx-weight-bold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .who { font-weight: var(--pdx-weight-medium); }
+</style>

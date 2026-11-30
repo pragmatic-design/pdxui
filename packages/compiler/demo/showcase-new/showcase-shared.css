@@ -208,10 +208,14 @@
     margin-top: var(--pdx-space-md);
 }
 
+/* The columns follow the row's number of cells, and a page that wants other widths sets them for
+   ONE shape on its table: `.options-table { --opt-cols-3: 160px 100px 1fr; }`. A page that fixed
+   `grid-template-columns` on every `.opt-row` broke its tables of another shape: the last cell
+   wrapped under the first (#1506). */
 .page .opt-header,
 .page .opt-row {
     display: grid;
-    grid-template-columns: 200px 120px 1fr;
+    grid-template-columns: var(--opt-cols-3, 200px 120px 1fr);
     gap: var(--pdx-space-sm);
     padding: var(--pdx-space-xs) var(--pdx-space-sm);
     font-size: var(--pdx-text-sm);
@@ -219,11 +223,16 @@
 }
 
 /* A two-column table (Prop · Description) — many are — would put its description in the 120px Type
-   track and wrap it a word per line. In :where(), so it weighs what the rule above does and the
+   track and wrap it a word per line; a four-column one (Prop · Type · Default · Description) would
+   wrap its description under the prop. In :where(), so they weigh what the rule above does and the
    one-column rule for small screens, further down, still wins. */
 .page .opt-header:where(:has(> :nth-child(2):last-child)),
 .page .opt-row:where(:has(> :nth-child(2):last-child)) {
-    grid-template-columns: 200px 1fr;
+    grid-template-columns: var(--opt-cols-2, 200px 1fr);
+}
+.page .opt-header:where(:has(> :nth-child(4):last-child)),
+.page .opt-row:where(:has(> :nth-child(4):last-child)) {
+    grid-template-columns: var(--opt-cols-4, 160px 110px 100px 1fr);
 }
 
 .page .opt-header {

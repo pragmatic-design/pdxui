@@ -46,5 +46,5 @@
 <style scoped>
   .page { }
 
-  .opt-header, .opt-row { grid-template-columns: 150px 1fr; }
+  .options-table { --opt-cols-2: 150px 1fr; }
 </style>

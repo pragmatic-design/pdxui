@@ -25,13 +25,13 @@
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Field types</h3>
       <div class="options-table">
         <div class="opt-header"><span>type</span><span>Editor</span><span>Notes</span></div>
-        <div class="opt-row"><code>text</code> (default)<span>pdx-input</span><span><code>req</code> marks the caption</span></div>
+        <div class="opt-row"><span><code>text</code> (default)</span><span>pdx-input</span><span><code>req</code> marks the caption</span></div>
         <div class="opt-row"><code>number</code><span>pdx-number-input</span><span>—</span></div>
         <div class="opt-row"><code>bool</code><span>pdx-switch</span><span>Named by its own label</span></div>
         <div class="opt-row"><code>enum</code><span>pdx-select</span><span>Options from <code>values</code> or <code>options</code> (an array, or an async function)</span></div>
         <div class="opt-row"><code>taglist</code><span>pdx-tag-input</span><span>—</span></div>
-        <div class="opt-row"><code>date</code> / <code>time</code><span>native input</span><span>—</span></div>
-        <div class="opt-row"><code>object</code> / <code>objectList</code><span>a branch</span><span>Its <code>fields</code>, edited in a sub-modal</span></div>
+        <div class="opt-row"><span><code>date</code> / <code>time</code></span><span>native input</span><span>—</span></div>
+        <div class="opt-row"><span><code>object</code> / <code>objectList</code></span><span>a branch</span><span>Its <code>fields</code>, edited in a sub-modal</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3>
@@ -52,7 +52,7 @@
       <div class="options-table">
         <div class="opt-header"><span>Key</span><span>—</span><span>Action</span></div>
         <div class="opt-row"><kbd>Tab</kbd><span></span><span>Moves through the fields and the Edit buttons; inside a sub-modal it stays there</span></div>
-        <div class="opt-row"><kbd>Enter</kbd> on Edit<span></span><span>Opens the sub-modal, focus on its first field</span></div>
+        <div class="opt-row"><span><kbd>Enter</kbd> on Edit</span><span></span><span>Opens the sub-modal, focus on its first field</span></div>
         <div class="opt-row"><kbd>Escape</kbd><span></span><span>Closes the sub-modal unapplied; focus returns to Edit</span></div>
       </div>
     </section>

@@ -18,7 +18,7 @@
         </div>
       </pdx-data-source>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;!-- No :source needed — children inject automatically --&gt;
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;!-- No :source needed — children inject automatically --&gt;
 &lt;pdx-data-source :data="products" id-field="id"&gt;
   &lt;pdx-select labelField="name" valueField="id" /&gt;
   &lt;pdx-select labelField="name" valueField="id" /&gt;

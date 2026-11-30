@@ -5,7 +5,7 @@
       Connect to a DataSource for server-side search. Debounce 300ms, loading state.
     </p>
 
-    <div class="demo-row">
+    <div class="demo-stack">
       <pdx-mention
         :source="remoteSource"
         :debounce="300"

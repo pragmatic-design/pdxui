@@ -3,7 +3,7 @@
     <h2 class="pdx-txt-heading section-heading">Basic @Mention</h2>
     <p class="pdx-txt-small pdx-ink-muted">Type <code>@</code> followed by a name to see suggestions.</p>
 
-    <div class="demo-row">
+    <div class="demo-stack">
       <pdx-mention
         :items="users"
         label="Comment"

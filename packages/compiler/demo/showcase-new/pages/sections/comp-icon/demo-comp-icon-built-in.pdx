@@ -1,16 +1,25 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Built-in Pragmatic Icons</h2>
-    <p class="pdx-txt-small pdx-ink-muted">{{ iconCount }} icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does.</p>
+    <p class="pdx-txt-small pdx-ink-muted">{{ iconCount }} icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does. Search by name; a click copies the icon's tag.</p>
 
-    <div class="icon-grid">
-      @for (iconNames as name; track name) {
-        <div class="icon-cell">
-          <pdx-icon :name="name" size="lg"></pdx-icon>
-          <span class="pdx-txt-caption">{{ name }}</span>
-        </div>
-      }
-    </div>
+    <pdx-search-input class="icon-search" aria-label="Search the icons" :placeholder="'Search ' + iconCount + ' icons'"
+      :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
+
+    @for (groups as g; track g.key) {
+      <h3 class="pdx-txt-subheading icon-group" :data-group="g.key">{{ g.key }} <span class="pdx-ink-muted">{{ g.names.length }}</span></h3>
+      <div class="icon-grid">
+        @for (g.names as name; track name) {
+          <button type="button" class="icon-cell" :data-icon="name" :title="name" :aria-label="'Copy ' + name" @click="copy(name)">
+            <pdx-icon :name="name" size="lg"></pdx-icon>
+            <span class="pdx-txt-caption icon-name">{{ name }}</span>
+          </button>
+        }
+      </div>
+    }
+    @if (groups.length === 0) {
+      <p class="pdx-txt-small pdx-ink-muted">No icon's name contains “{{ query }}”.</p>
+    }
 
     <details class="source-block">
       <summary>Source</summary>
@@ -26,28 +35,74 @@ registerPragmaticIcons();  // from '@pdxui/ui/icon/pragmatic-icons'</code></pre>
 
 <script>
 import { getPragmaticIconNames, PRAGMATIC_ICON_COUNT } from '@pdxui/ui/icon/pragmatic-icons';
+import { toast } from '@pdxui/ui/toast';
 
-let iconNames = $signal(getPragmaticIconNames());
+const allNames = getPragmaticIconNames();
 let iconCount = $signal(PRAGMATIC_ICON_COUNT);
+let query = $signal('');
+
+/**
+ * The names grouped by their first word (`arrow-left` in "arrow"); the icon data has no categories.
+ * A word only one name starts with goes in "other", at the end.
+ */
+function grouped(names) {
+  const by = new Map();
+  for (const n of names) {
+    const key = n.split('-')[0];
+    if (!by.has(key)) by.set(key, []);
+    by.get(key).push(n);
+  }
+  const out = [];
+  const other = [];
+  for (const [key, list] of by) {
+    if (list.length > 1) out.push({ key, names: list });
+    else other.push(...list);
+  }
+  out.sort((a, b) => a.key.localeCompare(b.key));
+  if (other.length) out.push({ key: 'other', names: other.sort() });
+  return out;
+}
+
+const groups = $derived(grouped(allNames.filter((n) => n.includes(query.trim().toLowerCase()))));
+
+/** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
+async function copy(name) {
+  const tag = `<pdx-icon name="${name}"></pdx-icon>`;
+  try {
+    await navigator.clipboard.writeText(tag);
+    toast.success(`Copied ${tag}`);
+  } catch {
+    toast.warning(`The browser did not allow the copy: ${tag}`);
+  }
+}
 </script>
 
 <style scoped>
+  .icon-search { display: block; max-width: 360px; margin-top: var(--pdx-space-md); }
+  .icon-group { margin: var(--pdx-space-lg) 0 var(--pdx-space-xs); text-transform: capitalize; }
   .icon-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
     gap: var(--pdx-space-xs);
-    margin-top: var(--pdx-space-md);
   }
   .icon-cell {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--pdx-space-2xs);
+    min-width: 0;
     padding: var(--pdx-space-sm) var(--pdx-space-2xs);
+    border: 0;
     border-radius: var(--pdx-radius-md);
+    background: transparent;
+    color: var(--pdx-color-text);
+    font: inherit;
+    cursor: pointer;
     transition: background var(--pdx-transition);
   }
-  .icon-cell:hover { background: var(--pdx-color-inset); }
+  .icon-cell:hover, .icon-cell:focus-visible { background: var(--pdx-color-inset); }
+  /* A long name stays on one line: cut with an ellipsis, the whole name in the tooltip. */
+  .icon-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .page { }

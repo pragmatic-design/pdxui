@@ -16,7 +16,7 @@
         <pdx-select :options="roles" placeholder="Select role..." />
       </div>
     </div>
-    <details class="source"><summary>Source</summary><pre><code>&lt;div class="demo-form"&gt;
+    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;div class="demo-form"&gt;
   &lt;div class="field"&gt;
     &lt;pdx-label text="Country"&gt;&lt;/pdx-label&gt;
     &lt;pdx-select :options="countries" searchable clearable /&gt;

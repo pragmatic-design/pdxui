@@ -33,13 +33,13 @@
       }
       @if (netState === 'success') {
         <div class="demo-widget success-widget" role="status">
-          <div class="pdx-txt-small" style="color: var(--pdx-color-success); font-weight: 600">&#10003; Data loaded successfully</div>
+          <div class="pdx-txt-small" style="color: var(--pdx-color-success-ink); font-weight: 600">&#10003; Data loaded successfully</div>
           <div class="pdx-txt-small pdx-ink-muted">Loaded 3 users after {{ netRetry }} failed attempts.</div>
           <button class="pdx-outline" size="sm" style="margin-top: var(--pdx-space-xs)" @click="resetNetworkDemo">Reset</button>
         </div>
       }
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>@@try {
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>@@try {
   &lt;app-user-list /&gt;
 } @@catch (err) {
   &lt;div role="alert"&gt;

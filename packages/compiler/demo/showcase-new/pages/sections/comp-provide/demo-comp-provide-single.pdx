@@ -14,7 +14,7 @@
         </div>
       </pdx-provide>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>// greeting.ts
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>// greeting.ts
 export const Greeting = context&lt;string&gt;('greeting');
 
 &lt;pdx-provide :token="Greeting" :value="greetingMsg"&gt;

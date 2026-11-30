@@ -41,16 +41,16 @@ are checked against the manifest above._
 <pdx-divider>Section 2</pdx-divider>
 ```
 
-**Line Variants** — `variant`: solid (default), dashed, dotted. _(from the live demo)_
+**Line Variants** — `variant`: solid (default), dashed, dotted. Each name is beside its line. _(from the live demo)_
 
 ```html
-<div class="demo-box">
-  <pdx-divider></pdx-divider>
+<div class="demo-box variants">
   <span class="pdx-txt-caption pdx-ink-muted">solid</span>
-  <pdx-divider variant="dashed"></pdx-divider>
+  <pdx-divider></pdx-divider>
   <span class="pdx-txt-caption pdx-ink-muted">dashed</span>
-  <pdx-divider variant="dotted"></pdx-divider>
+  <pdx-divider variant="dashed"></pdx-divider>
   <span class="pdx-txt-caption pdx-ink-muted">dotted</span>
+  <pdx-divider variant="dotted"></pdx-divider>
 </div>
 ```
 
@@ -71,13 +71,13 @@ are checked against the manifest above._
 **Composition** _(from the live demo)_
 
 ```html
-<div class="comp-card" style="max-width:320px">
+<div class="comp-card sign-in">
   <h3 class="pdx-txt-subheading">Sign In</h3>
-  <div class="pdx-skeleton pdx-skeleton-input" style="margin-bottom:var(--pdx-space-sm)"></div>
-  <div class="pdx-skeleton pdx-skeleton-input" style="margin-bottom:var(--pdx-space-md)"></div>
-  <div class="pdx-skeleton pdx-skeleton-button" style="width:100%;margin-bottom:var(--pdx-space-md)"></div>
+  <pdx-form-field label="Email"><pdx-input type="email" placeholder="you@example.com" autocomplete="email"></pdx-input></pdx-form-field>
+  <pdx-form-field label="Password"><pdx-input type="password" autocomplete="current-password"></pdx-input></pdx-form-field>
+  <pdx-button variant="primary" full>Sign in</pdx-button>
   <pdx-divider label="OR"></pdx-divider>
-  <div class="pdx-skeleton pdx-skeleton-button" style="width:100%;margin-top:var(--pdx-space-md)"></div>
+  <pdx-button variant="outline" full>Continue with SSO</pdx-button>
 </div>
 ```
 

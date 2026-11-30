@@ -130,7 +130,7 @@ are checked against the manifest above._
   <div class="pdx-field">
     <pdx-label text="Warning state"></pdx-label>
     <pdx-input warning value="admin"></pdx-input>
-    <span class="pdx-field-hint" style="color:var(--pdx-color-warning)">This username is commonly used</span>
+    <span class="pdx-field-warning">This username is commonly used</span>
   </div>
   <div class="pdx-field">
     <pdx-label text="Disabled" disabled></pdx-label>
@@ -208,7 +208,7 @@ are checked against the manifest above._
     </div>
     <div class="pdx-field full-width">
       <pdx-label text="Message" required size="sm" hint="Minimum 20 characters"></pdx-label>
-      <pdx-input size="sm" placeholder="How can we help?"></pdx-input>
+      <pdx-textarea size="sm" rows="4" placeholder="How can we help?" aria-label="Message"></pdx-textarea>
     </div>
   </div>
 </div>

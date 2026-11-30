@@ -5,7 +5,7 @@
     <div class="demo-row">
       <pdx-select label="Fruit" :options="fruits" searchable clearable placeholder="Search fruit..." />
     </div>
-    <details class="source"><summary>Source</summary><pre><code>&lt;pdx-select :options="fruits" searchable clearable placeholder="Search fruit..." /&gt;</code></pre></details>
+    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="fruits" searchable clearable placeholder="Search fruit..." /&gt;</code></pre></details>
   </section>
 </template>
 

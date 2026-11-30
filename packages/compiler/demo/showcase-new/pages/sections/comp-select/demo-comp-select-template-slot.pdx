@@ -24,7 +24,7 @@
         }
       </pdx-select>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;pdx-select :options="teamMembers"
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="teamMembers"
   labelField="name" valueField="id"
   clearable placeholder="Select team member..."&gt;
 

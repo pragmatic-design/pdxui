@@ -1,0 +1,47 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Vertical, and the value beside it</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>orientation="vertical"</code> stands the track up: ↑ raises the value. The readout beside each slider is
+      the page's own, bound to <code>value-change</code>, for when the value matters more than a tooltip.
+    </p>
+
+    <div class="mixer">
+      <div class="channel">
+        <pdx-slider orientation="vertical" :value="bass" label="Bass" marks="0,50,100" @value-change="e => bass = e.detail.value"></pdx-slider>
+        <span class="pdx-txt-small">Bass <strong>{{ bass }}</strong></span>
+      </div>
+      <div class="channel">
+        <pdx-slider orientation="vertical" :value="treble" label="Treble" marks="0,50,100" @value-change="e => treble = e.detail.value"></pdx-slider>
+        <span class="pdx-txt-small">Treble <strong>{{ treble }}</strong></span>
+      </div>
+    </div>
+
+    <div class="inline-value">
+      <pdx-slider :value="volume" label="Volume" @value-change="e => volume = e.detail.value"></pdx-slider>
+      <output class="pdx-txt-small readout" aria-live="off">{{ volume }}%</output>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-slider orientation="vertical" :value="bass" label="Bass"
+  @value-change="e =&gt; bass = e.detail.value"&gt;&lt;/pdx-slider&gt;
+&lt;span&gt;Bass {{ bass }}&lt;/span&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+let bass = $signal(60);
+let treble = $signal(35);
+let volume = $signal(42);
+</script>
+
+<style scoped>
+  .mixer { display: flex; gap: var(--pdx-space-2xl); margin-top: var(--pdx-space-md); }
+  .channel { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-sm); height: 220px; }
+  .channel pdx-slider { flex: 1; }
+  .inline-value { display: flex; align-items: center; gap: var(--pdx-space-md); margin-top: var(--pdx-space-lg); max-width: 420px; }
+  .inline-value pdx-slider { flex: 1; }
+  .readout { min-width: 4ch; text-align: end; font-variant-numeric: tabular-nums; }
+</style>

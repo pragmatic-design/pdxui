@@ -181,7 +181,7 @@ function renderValue(item) {
 </pdx-description-list>
 
 .dl-custom-value {
-  color: var(--pdx-color-primary);
+  color: var(--pdx-color-primary-ink);
   font-weight: 600;
 }
 ```

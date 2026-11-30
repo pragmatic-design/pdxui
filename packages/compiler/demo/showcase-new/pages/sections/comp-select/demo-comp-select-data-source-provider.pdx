@@ -10,7 +10,7 @@
       <pdx-data-source :transport="slowTransport" id-field="id" :ref="dsProviderRef" />
       <pdx-select label="User" :source="dsProviderRef" labelField="name" valueField="id" searchable clearable placeholder="From &lt;pdx-data-source&gt; (slow)..." />
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>// pdx-data-source creates the DataSource declaratively
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>// pdx-data-source creates the DataSource declaratively
 &lt;pdx-data-source :transport="slowTransport" id-field="id"
   :ref="providerRef" /&gt;
 

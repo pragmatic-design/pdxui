@@ -5,7 +5,7 @@
     <div class="demo-row">
       <pdx-select label="Item" :options="largeList" searchable clearable placeholder="Search 10K items..." />
     </div>
-    <details class="source"><summary>Source</summary><pre><code>&lt;pdx-select :options="largeList" searchable clearable
+    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="largeList" searchable clearable
   placeholder="Search 10K items..." /&gt;
 
 const largeList = Array.from({ length: 10000 }, (_, i) =&gt; 'Item ' + (i + 1));</code></pre></details>

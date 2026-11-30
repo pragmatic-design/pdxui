@@ -104,13 +104,14 @@ describe('the icons it always draws (#47)', () => {
 });
 
 describe('an image file', () => {
-    it('shows its thumbnail once it is read', async () => {
+    it('shows its thumbnail, the file\'s own object URL', async () => {
         const el = await mount();
         el.addFiles([new File([new Uint8Array([137, 80, 78, 71])], 'a.png', { type: 'image/png' })]);
-        // The FileReader answers on its own turn.
-        await tick(100);
+        await tick();
         const img = row(el).querySelector('.pdx-file-thumb img') as HTMLImageElement | null;
         expect(img, 'the thumbnail was never drawn on the row').not.toBeNull();
-        expect(img!.getAttribute('src') ?? img!.src).toMatch(/^data:image\/png/);
+        // blob:, not a data: URL: the bound-URL check drops data:image/svg+xml (measured in Chromium in
+        // file-upload-beta-contract.spec.ts, "thumbnails").
+        expect(img!.getAttribute('src') ?? img!.src).toMatch(/^blob:/);
     });
 });

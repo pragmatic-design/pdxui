@@ -145,3 +145,44 @@ test.describe('the form', () => {
         await expect(page.locator('#f pdx-file-upload [data-part="file"]')).toHaveCount(0);
     });
 });
+
+// The thumbnail of every image is drawn: an SVG as well as a PNG. It was a data: URL, and the bound-URL
+// check drops data:image/svg+xml, so a dropped SVG showed a broken image. Its URL is the file's own
+// (blob:), released when the file leaves the list.
+test.describe('thumbnails', () => {
+    /** Add a PNG and an SVG through the API, as a drop would. */
+    const addImages = (page: Page) => host(page).evaluate(async (h) => {
+        const c = document.createElement('canvas');
+        c.width = 8; c.height = 6;
+        c.getContext('2d')!.fillRect(0, 0, 8, 6);
+        const png = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'));
+        const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 6"><rect width="8" height="6"/></svg>';
+        (h as unknown as { addFiles(f: File[]): void }).addFiles([
+            new File([png], 'a.png', { type: 'image/png' }),
+            new File([svg], 'b.svg', { type: 'image/svg+xml' }),
+        ]);
+    });
+    const thumbs = (page: Page) => page.locator('#f pdx-file-upload [data-part="file"] img');
+    /** Each thumbnail's file name and whether its image loaded. */
+    const loaded = (page: Page) => thumbs(page).evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).naturalWidth > 0));
+
+    test('a PNG and an SVG both show their thumbnail', async ({ page }) => {
+        await mount(page, '<pdx-file-upload label="Images" multiple></pdx-file-upload>');
+        await addImages(page);
+        await expect(thumbs(page)).toHaveCount(2);
+        await expect.poll(() => loaded(page)).toEqual([true, true]);
+    });
+
+    test('the thumbnail of a removed file is released', async ({ page }) => {
+        await mount(page, '<pdx-file-upload label="Images" multiple></pdx-file-upload>');
+        await addImages(page);
+        await expect.poll(() => loaded(page)).toEqual([true, true]);
+        const url = await thumbs(page).first().getAttribute('src');
+        expect(url).toMatch(/^blob:/);
+        await page.locator('#f pdx-file-upload [data-part="remove"]').first().click();
+        await expect(thumbs(page)).toHaveCount(1);
+        // A released object URL no longer resolves.
+        const fetched = await page.evaluate((u) => fetch(u!).then(() => 'resolved', () => 'released'), url);
+        expect(fetched).toBe('released');
+    });
+});

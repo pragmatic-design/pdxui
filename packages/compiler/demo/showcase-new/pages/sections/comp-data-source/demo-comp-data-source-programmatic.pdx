@@ -5,7 +5,7 @@
     <div class="demo-row">
       <pdx-select :source="userDS" labelField="name" valueField="id" searchable clearable placeholder="Select user..." />
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>import { createDataSource } from '@pdxui/core';
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>import { createDataSource } from '@pdxui/core';
 
 const userDS = createDataSource({
   data: users,

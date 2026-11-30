@@ -26,9 +26,9 @@
         <div class="opt-row"><code>items</code><span>T[]</span><span>The cards; written on a move (<code>::items</code>)</span></div>
         <div class="opt-row"><code>columns</code><span>{ key, label, limit? }[]</span><span>The columns in order; <code>limit</code> shows in the count and marks the column over it</span></div>
         <div class="opt-row"><code>column-field</code><span>string</span><span>The item field naming its column (default <code>status</code>)</span></div>
-        <div class="opt-row"><code>key-field</code> / <code>title-field</code><span>string</span><span>The item's key and its title (default <code>id</code> / <code>title</code>)</span></div>
+        <div class="opt-row"><span><code>key-field</code> / <code>title-field</code></span><span>string</span><span>The item's key and its title (default <code>id</code> / <code>title</code>)</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The board's accessible name</span></div>
-        <div class="opt-row"><code>disabled</code> / <code>readonly</code><span>boolean</span><span>No move by any way</span></div>
+        <div class="opt-row"><span><code>disabled</code> / <code>readonly</code></span><span>boolean</span><span>No move by any way</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and snippet</h3>

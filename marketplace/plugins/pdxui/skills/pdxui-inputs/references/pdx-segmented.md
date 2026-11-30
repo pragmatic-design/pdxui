@@ -71,6 +71,13 @@ are checked against the manifest above._
 </div>
 ```
 
+**Vertical**
+
+```html
+<pdx-segmented orientation="vertical" :value="density"
+  options='["Compact","Normal","Comfortable"]'></pdx-segmented>
+```
+
 **Full Width** — In a flex row, as in a toolbar or a card header, and in a block. _(from the live demo)_
 
 ```html

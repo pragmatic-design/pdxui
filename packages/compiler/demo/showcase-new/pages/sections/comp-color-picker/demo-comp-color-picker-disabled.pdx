@@ -14,7 +14,7 @@
         <pdx-color-picker value="#8b5cf6" readonly />
       </div>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;pdx-color-picker value="#64748b" disabled /&gt;
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-color-picker value="#64748b" disabled /&gt;
 &lt;pdx-color-picker value="#8b5cf6" readonly /&gt;</code></pre></details>}
   </section>
 </template>

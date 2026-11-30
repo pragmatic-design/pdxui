@@ -183,6 +183,23 @@ test('a value set from outside is shown', async ({ page }) => {
     expect(await value(page)).toBe(url);
 });
 
+// The value a pad is created with — its attribute, a saved signature shown readonly — is shown too.
+// The watch only saw later changes, so a pad written with value="…" stayed empty, prompt and all.
+test('a value the pad is created with is shown', async ({ page }) => {
+    const url = await page.evaluate(() => {
+        const c = document.createElement('canvas');
+        c.width = 200; c.height = 80;
+        const ctx = c.getContext('2d')!;
+        ctx.fillRect(20, 30, 160, 10);
+        return c.toDataURL('image/png');
+    });
+    await mount(page, `<pdx-signature-pad readonly value="${url}"></pdx-signature-pad>`);
+    await expect.poll(() => inked(page)).toBeGreaterThan(0);
+    expect(await statesOf(page, ['empty'])).toEqual([]);
+    await expect(page.locator('#f [data-part="prompt"]')).toHaveCount(0);
+    expect(await value(page)).toBe(url);
+});
+
 test('a disabled pad draws nothing', async ({ page }) => {
     await mount(page, '<pdx-signature-pad disabled></pdx-signature-pad>');
     await stroke(page, [[0.2, 0.5], [0.8, 0.5]]);

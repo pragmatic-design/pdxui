@@ -5,7 +5,7 @@
     <div class="demo-row">
       <pdx-select label="City" :options="cities" groupField="country" labelField="name" valueField="id" searchable placeholder="Select city..." />
     </div>
-    <details class="source"><summary>Source</summary><pre><code>&lt;pdx-select :options="cities" groupField="country"
+    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="cities" groupField="country"
   labelField="name" valueField="id"
   searchable placeholder="Select city..." /&gt;
 

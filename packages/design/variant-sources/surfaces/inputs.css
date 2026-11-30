@@ -485,7 +485,11 @@ pdx-row > .pdx-input {
 }
 .pdx-number-group > .pdx-input-addon:hover { background: var(--pdx-color-border); }
 .pdx-number-group > .pdx-input-addon:active { background: var(--pdx-color-border-strong); }
-.pdx-number-group > button:disabled { cursor: not-allowed; opacity: var(--pdx-opacity-disabled); }
+/* A stepper off: the field disabled, or at the end of its range, or readonly (aria-disabled). */
+.pdx-number-group :is(.pdx-input-addon, .pdx-number-btn-sm):is(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+    opacity: var(--pdx-opacity-disabled);
+}
 
 /* Join borders — same custom-property pattern as pdx-input-group */
 .pdx-number-group {

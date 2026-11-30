@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Right-to-left</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      An icon that points somewhere — back, forward, a reply — should point the other way in a right-to-left
+      language. <code>rtl="mirror"</code> flips it when its context is right-to-left; an icon that is a picture of
+      something (a clock, a search glass) keeps the default, <code>none</code>. Both boxes below hold the same two
+      icons; the second box is <code>dir="rtl"</code>.
+    </p>
+
+    <div class="rtl-demo">
+      <div class="rtl-box" dir="ltr">
+        <span class="pdx-txt-caption pdx-ink-muted">dir="ltr"</span>
+        <span class="pair"><pdx-icon name="arrow-left" size="lg" rtl="mirror"></pdx-icon><code>mirror</code></span>
+        <span class="pair"><pdx-icon name="arrow-left" size="lg"></pdx-icon><code>none</code></span>
+      </div>
+      <div class="rtl-box" dir="rtl">
+        <span class="pdx-txt-caption pdx-ink-muted" dir="ltr">dir="rtl"</span>
+        <span class="pair"><pdx-icon name="arrow-left" size="lg" rtl="mirror"></pdx-icon><code>mirror</code></span>
+        <span class="pair"><pdx-icon name="arrow-left" size="lg"></pdx-icon><code>none</code></span>
+      </div>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;div dir="rtl"&gt;
+  &lt;pdx-icon name="arrow-left" rtl="mirror"&gt;&lt;/pdx-icon&gt;  &lt;!-- drawn pointing right --&gt;
+  &lt;pdx-icon name="arrow-left"&gt;&lt;/pdx-icon&gt;               &lt;!-- still points left --&gt;
+&lt;/div&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<style scoped>
+  .rtl-demo { display: flex; flex-wrap: wrap; gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }
+  .rtl-box {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-lg);
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+  }
+  .pair { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); }
+</style>

@@ -34,7 +34,7 @@
   &lt;span class="pdx-txt-caption pdx-ink-muted"&gt;Last deploy&lt;/span&gt;
   &lt;span class="comp-badge"
         style="background: oklch(from var(--pdx-color-success) l c h / 0.15);
-               color: var(--pdx-color-success)"&gt;Healthy&lt;/span&gt;
+               color: var(--pdx-color-success-ink)"&gt;Healthy&lt;/span&gt;
 &lt;/div&gt;</code></pre>
     </details>
   </section>
@@ -72,11 +72,11 @@
   }
   .comp-badge-success {
     background: light-dark(oklch(0.93 0.05 155), oklch(0.25 0.05 155));
-    color: var(--pdx-color-success);
+    color: var(--pdx-color-success-ink);
   }
   .comp-badge-warning {
     background: light-dark(oklch(0.93 0.05 85), oklch(0.25 0.05 85));
-    color: var(--pdx-color-warning);
+    color: var(--pdx-color-warning-ink);
   }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */

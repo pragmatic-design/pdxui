@@ -13,7 +13,7 @@
         </div>
       </pdx-provide>
     </div>
-    @raw {<details class="source"><summary>Source</summary><pre><code>&lt;pdx-provide :values="appConfig"&gt;
+    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-provide :values="appConfig"&gt;
   &lt;!-- inject(Theme, el), inject(Locale, el), inject(Debug, el) --&gt;
   &lt;app-dashboard /&gt;
 &lt;/pdx-provide&gt;
