@@ -142,3 +142,14 @@ are checked against the manifest above._
 }
 ```
 
+**A saved comment, opened again** — A form submits each mention as `@[Label](value)`. Give that markup back as the `value` and the mentions are read again: the text shows `@Label`, highlighted, and the markup below is what the form would submit, the same as was loaded until you edit it.
+
+```html
+<pdx-mention :items="users" label="Saved comment"
+  value="Thanks @[Alice Johnson](alice) and @[Bob Smith](bob) for the review."></pdx-mention>
+```
+
+```js
+mention.getMentionMarkup()  // the same string, until it is edited
+```
+

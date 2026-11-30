@@ -11,6 +11,22 @@ semver.
 
 ### Features
 
+- `pdx-mention` reads back the markup it writes (#1555): a `value` with `@[Alice](u1)` shows
+  "@Alice", highlighted, with the mention naming `u1`, so a saved comment opened again keeps its
+  mentions, and `getMentionMarkup()` and the form give back the markup it was loaded with. Only the
+  component's own `trigger`s are read; text with no markup is the text, as before. An outside value was
+  taken as plain text, and its mentions were lost.
+
+- `pdx-rating` takes an `icon` (#1552): a `pdx-icon` name drawn in place of the star, `icon="heart"`,
+  for the full, the empty and the partly filled position alike, in the rating's size and colours. The
+  set's outline glyphs are painted solid. The default, `star`, is the rating's own star, drawn as before.
+
+- `pdx-slider`'s `marks` takes `value:label` entries (#1551): `marks="0:Low,50,100:High"` draws "Low"
+  and "High" under their ticks (beside them on a vertical slider), part `mark-label`, and a bare value
+  keeps a tick with no label. The marks are redrawn when `marks`, `min`, `max`, `step` or `orientation`
+  changes; they were drawn once, on the first render. A vertical slider's marks now run along its track,
+  where they all sat at one point.
+
 - `flagRegions()` from `@pdxui/ui/flag/flag-regions`: every region `pdx-flag` draws, read off the
   generated loader map, so a flag the generator adds is in it with no other edit (#1492). It loads no
   flag. The flag page's new "Every flag" section lists them with their codes and names, and a search.

@@ -34,6 +34,16 @@ async function mount(page: Page, columns: string, width: number): Promise<void> 
         document.body.appendChild(f);
     }, html);
     await expect(page.locator('#f [role="columnheader"]')).toHaveCount(4);
+    // Laid out, not only drawn: each header has its resize handle on screen, and the widths hold across
+    // two frames, past the least-width fit the grid writes after its first paint (#1493). Measuring as
+    // the headers appeared, CI once found no box for the last handle (#1563).
+    await expect(page.locator('#f [role="columnheader"] .pdx-dg-resize-handle')).toHaveCount(4);
+    for (const h of await page.locator('#f [role="columnheader"] .pdx-dg-resize-handle').all()) await expect(h).toBeVisible();
+    await expect.poll(() => page.evaluate(() => new Promise<boolean>((r) => {
+        const read = () => [...document.querySelectorAll('#f [role="columnheader"]')].map((th) => th.getBoundingClientRect().width).join();
+        const first = read();
+        requestAnimationFrame(() => requestAnimationFrame(() => r(read() === first)));
+    }))).toBe(true);
 }
 
 /** Every header's width, in order. */
@@ -42,7 +52,9 @@ const widths = (page: Page) => page.locator('#f [role="columnheader"]').evaluate
 /** Drag column `index`'s resize handle by `dx` pixels, in steps as a pointer moves. */
 async function drag(page: Page, index: number, dx: number): Promise<void> {
     const handle = page.locator('#f [role="columnheader"] .pdx-dg-resize-handle').nth(index);
-    const box = (await handle.boundingBox())!;
+    await expect(handle).toBeVisible();
+    const box = await handle.boundingBox();
+    if (!box) throw new Error(`column ${index + 1}'s resize handle has no box`);
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();

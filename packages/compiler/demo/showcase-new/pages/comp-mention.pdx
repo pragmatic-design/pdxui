@@ -24,6 +24,9 @@
     <!-- ═══ Slot Template ═══ -->
     <app-demo-comp-mention-slot-template class="demo-section"></app-demo-comp-mention-slot-template>
 
+    <!-- ═══ A saved comment ═══ -->
+    <app-demo-comp-mention-saved class="demo-section"></app-demo-comp-mention-saved>
+
     <!-- ═══ Slots Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading section-heading">Slots Reference</h2>

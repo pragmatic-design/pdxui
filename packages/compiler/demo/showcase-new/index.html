@@ -17,9 +17,9 @@
     <script type="module">
         import '@pdxui/design';
         import './app.pdx';
-        // Auto-import all pages — each registers via @page + component()
-        // TODO: migrate to true lazy loading via router when scanForRoutes() is fixed
-        import.meta.glob('./pages/*.pdx', { eager: true });
+        // No page glob: the plugin scans pages/ and gives the dev server a route table, and the
+        // outlet imports the page it shows. An eager glob of every page made each full load ask for
+        // every page and section, and the tenth in one tab stalled in the browser's cache (#1559).
     </script>
 </body>
 </html>

@@ -121,12 +121,16 @@ import { scenarioDist } from './scenarios-build';
  *
  * dashboard css 22.0 → 22.2 (the owner's OK, on the tour batches; CI's figure): the design system it
  * carries gains the chart palette, the eight `--pdx-chart-n` tokens (#1520).
+ *
+ * dashboard css 22.2 → 22.3 (the owner's standing OK, on the tour batches; measured locally): the
+ * design system it carries gains the slider's mark labels (#1551) and the rating's painted glyph
+ * (#1552).
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
     benchmark: { js: 11.2, css: 0 },
     crud: { js: 52.6, css: 1.6 },
-    dashboard: { js: 18.5, css: 22.2 },
+    dashboard: { js: 18.5, css: 22.3 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the

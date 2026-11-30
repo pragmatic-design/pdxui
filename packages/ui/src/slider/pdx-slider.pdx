@@ -40,7 +40,8 @@
  * @csspart track - The rail.
  * @csspart fill - The coloured portion: from the minimum to the value, or between the thumbs.
  * @csspart thumb - A thumb, `role="slider"`: one, or two in range mode; aria-invalid with `error`.
- * @csspart mark - One of `marks`.
+ * @csspart mark - One of `marks`: its tick.
+ * @csspart mark-label - A mark's label, under its tick (beside it when vertical).
  *
  * @cssstate disabled - `disabled` is set.
  * @cssstate invalid - `error` is set; every thumb is aria-invalid.
@@ -71,7 +72,7 @@ import { uiString, format as formatText } from '../shared/i18n';
 @state dragging = isDragging;
 @part root, track, fill, thumb;
 // The marks are built by the script, not drawn by the template (#1284).
-@part(external) mark;
+@part(external) mark, mark-label;
 // The axes its stylesheet keys by (#629, #286), reflected on the host; each value maps the class
 // that draws the same look on native markup. `md` and `horizontal` are the base, which no class
 // adds to.
@@ -91,7 +92,8 @@ import { uiString, format as formatText } from '../shared/i18n';
 /** What the slider sets ("Volume"): the thumb's name, and in range mode "{label}, minimum" /
  *  "{label}, maximum". Not needed after a pdx-label, which names it. */
 @prop label: string = '';
-/** Comma-separated mark values, or "step" to show all steps */
+/** The marks: "step" for one at every step, or comma-separated entries, each a value or
+ *  `value:label` ("0:Low,50,100:High"); a label is drawn under its tick. */
 @prop marks: string = '';
 /** Show value label on thumb while dragging */
 @prop showLabel: boolean = false;
@@ -316,6 +318,8 @@ function rootClass(): string {
   let cls = 'pdx-slider';
   if (showLabel || labelAlways) cls += ' pdx-slider-has-label';
   if (labelAlways) cls += ' pdx-slider-label-always';
+  // A setting too: the root keeps room for the marks' labels.
+  if (parseMarks(marks as string, 0, 0, 1).some((m) => m.label)) cls += ' pdx-slider-mark-labels';
   return cls;
 }
 
@@ -341,35 +345,54 @@ $effect(() => {
       bound = true;
       el.addEventListener('pointerdown', onPointerDown);
       el.addEventListener('keydown', onKeydown);
-
-      // Build marks imperatively
-      const marksStr = marks as string;
-      if (marksStr) {
-        const marksContainer = el.querySelector('.pdx-slider-marks');
-        if (marksContainer) {
-          let values: number[];
-          if (marksStr === 'step') {
-            values = [];
-            const mn = min as number;
-            const mx = max as number;
-            const s = step as number;
-            for (let v = mn; v <= mx; v += s) values.push(v);
-          } else {
-            values = marksStr.split(',').map(Number).filter(n => !isNaN(n));
-          }
-          for (const v of values) {
-            const markEl = document.createElement('span');
-            markEl.className = 'pdx-slider-mark';
-            markEl.dataset.part = 'mark';
-            const isVert = (orientation as string) === 'vertical';
-            if (isVert) markEl.style.bottom = percent(v) + '%';
-            else markEl.style.left = percent(v) + '%';
-            marksContainer.appendChild(markEl);
-          }
-        }
-      }
     }
     updateDOM();
+  });
+});
+
+/** The marks `marks` asks for: every step for "step", else each `value` or `value:label` entry. */
+function parseMarks(spec: string, mn: number, mx: number, s: number): { value: number; label: string }[] {
+  if (!spec) return [];
+  if (spec === 'step') {
+    const out: { value: number; label: string }[] = [];
+    for (let v = mn; v <= mx; v += s) out.push({ value: v, label: '' });
+    return out;
+  }
+  return spec.split(',').map((entry) => {
+    const colon = entry.indexOf(':');
+    const value = Number(colon < 0 ? entry : entry.slice(0, colon));
+    return { value, label: colon < 0 ? '' : entry.slice(colon + 1).trim() };
+  }).filter((m) => !Number.isNaN(m.value));
+}
+
+// The marks follow `marks`, `min`, `max`, `step` and `orientation` (#1551): the props are read here,
+// so the effect runs again when one changes, and the marks are drawn in a frame, once the template is.
+$effect(() => {
+  const isVert = (orientation as string) === 'vertical';
+  const at = parseMarks(marks as string, min as number, max as number, step as number)
+    .map((m) => ({ ...m, pos: percent(m.value) + '%' }));
+  requestAnimationFrame(() => {
+    const container = el.querySelector('.pdx-slider-marks');
+    if (!container) return;
+    const nodes: HTMLElement[] = [];
+    for (const m of at) {
+      const tick = document.createElement('span');
+      tick.className = 'pdx-slider-mark';
+      tick.dataset.part = 'mark';
+      if (isVert) tick.style.bottom = m.pos;
+      else tick.style.left = m.pos;
+      nodes.push(tick);
+      if (m.label) {
+        const text = document.createElement('span');
+        text.className = 'pdx-slider-mark-label';
+        text.dataset.part = 'mark-label';
+        text.textContent = m.label;
+        if (isVert) text.style.bottom = m.pos;
+        else text.style.left = m.pos;
+        nodes.push(text);
+      }
+    }
+    container.replaceChildren(...nodes);
   });
 });
 

@@ -10,7 +10,7 @@ Pick a number by dragging.
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
 | `ariaLabel` | `arialabel` | string | `''` | Accessible name when there is no visible label. |
 | `label` | `label` | string | `''` | What the slider sets ("Volume"): the thumb's name, and in range mode "{label}, minimum" / "{label}, maximum". Not needed after a pdx-label, which names it. |
-| `marks` | `marks` | string | `''` | Comma-separated mark values, or "step" to show all steps |
+| `marks` | `marks` | string | `''` | The marks: "step" for one at every step, or comma-separated entries, each a value or `value:label` ("0:Low,50,100:High"); a label is drawn under its tick. |
 | `showLabel` | `showlabel` | boolean | `false` | Show value label on thumb while dragging |
 | `labelAlways` | `labelalways` | boolean | `false` | Always show label (not just on drag) |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
@@ -36,7 +36,7 @@ Pick a number by dragging.
 
 **States:** `:state(disabled)` — `disabled` is set.; `:state(invalid)` — `error` is set; every thumb is aria-invalid.; `:state(dragging)` — A pointer is dragging a thumb.
 
-**Parts:** `[data-part="root"]` — The frame the pointer acts on.; `[data-part="track"]` — The rail.; `[data-part="fill"]` — The coloured portion: from the minimum to the value, or between the thumbs.; `[data-part="thumb"]` — A thumb, `role="slider"`: one, or two in range mode; aria-invalid with `error`.; `[data-part="mark"]` — One of `marks`.
+**Parts:** `[data-part="root"]` — The frame the pointer acts on.; `[data-part="track"]` — The rail.; `[data-part="fill"]` — The coloured portion: from the minimum to the value, or between the thumbs.; `[data-part="thumb"]` — A thumb, `role="slider"`: one, or two in range mode; aria-invalid with `error`.; `[data-part="mark"]` — One of `marks`: its tick.; `[data-part="mark-label"]` — A mark's label, under its tick (beside it when vertical).
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
@@ -64,5 +64,14 @@ are checked against the manifest above._
 <pdx-slider orientation="vertical" :value="bass" label="Bass"
   @value-change="e => bass = e.detail.value"></pdx-slider>
 <span>Bass {{ bass }}</span>
+```
+
+**Labelled marks** — A mark is a value, or `value:label`: the label sits under its tick, or beside it on a vertical slider. A bare value keeps a tick with no label. Change `marks`, `min` or `max` and the marks follow.
+
+```html
+<pdx-slider label="Priority" value="2" min="1" max="4"
+  marks="1:Low,2:Normal,3:High,4:Urgent"></pdx-slider>
+<pdx-slider orientation="vertical" label="Level"
+  marks="0:Empty,50:Half,100:Full"></pdx-slider>
 ```
 

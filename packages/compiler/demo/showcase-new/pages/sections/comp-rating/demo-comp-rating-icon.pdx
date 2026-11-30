@@ -1,0 +1,40 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Custom icon</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>icon</code> names a <code>pdx-icon</code> glyph drawn in place of the star, full, empty and partly
+      filled alike. It takes the rating's size, colour and threshold colours.
+    </p>
+    <div class="demo-stack">
+      <div>
+        <span class="pdx-txt-small pdx-ink-muted label-w">Hearts</span>
+        <pdx-rating label="How much you love it" icon="heart" precision="0.5" ::value="love" color="var(--pdx-color-danger)"></pdx-rating>
+        <span class="pdx-txt-small">{{ love }}</span>
+      </div>
+      <div>
+        <span class="pdx-txt-small pdx-ink-muted label-w">Energy</span>
+        <pdx-rating label="Energy" icon="zap" value="3" size="lg"></pdx-rating>
+      </div>
+      <div>
+        <span class="pdx-txt-small pdx-ink-muted label-w">Difficulty</span>
+        <pdx-rating label="Difficulty" icon="circle" count="3" value="2" size="sm" readonly></pdx-rating>
+      </div>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-rating label="How much you love it" icon="heart" precision="0.5"
+  ::value="love" color="var(--pdx-color-danger)"&gt;&lt;/pdx-rating&gt;
+&lt;pdx-rating label="Energy" icon="zap" value="3" size="lg"&gt;&lt;/pdx-rating&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+let love = $signal(3.5);
+</script>
+
+<style scoped>
+  .demo-stack > div { display: flex; align-items: center; gap: var(--pdx-space-sm); }
+  .label-w { min-width: 80px; }
+</style>

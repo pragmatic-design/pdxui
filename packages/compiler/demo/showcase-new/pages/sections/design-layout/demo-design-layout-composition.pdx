@@ -99,8 +99,8 @@
     color: var(--pdx-color-text);
   }
   .tag.accent {
-    background: var(--pdx-primary-50);
-    border-color: var(--pdx-primary-200);
-    color: var(--pdx-primary-700);
+    background: var(--pdx-color-primary-soft);
+    border-color: color-mix(in oklab, var(--pdx-color-primary-ink) 35%, transparent);
+    color: var(--pdx-color-primary-ink);
   }
 </style>

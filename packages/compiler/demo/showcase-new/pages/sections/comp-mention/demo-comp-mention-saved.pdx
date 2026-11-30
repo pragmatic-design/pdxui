@@ -1,0 +1,36 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A saved comment, opened again</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A form submits each mention as <code>@[Label](value)</code>. Give that markup back as the
+      <code>value</code> and the mentions are read again: the text shows <code>@Label</code>, highlighted,
+      and the markup below is what the form would submit, the same as was loaded until you edit it.
+    </p>
+    <div class="demo-stack">
+      <pdx-mention :items="users" label="Saved comment" :value="saved" @value-change="onChange"></pdx-mention>
+      <p class="pdx-txt-small">Submits: <code class="markup">{{ markup }}</code></p>
+    </div>
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-mention :items="users" label="Saved comment"
+  value="Thanks @[Alice Johnson](alice) and @[Bob Smith](bob) for the review."&gt;&lt;/pdx-mention&gt;
+
+mention.getMentionMarkup()  // the same string, until it is edited</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+import { users } from './state.pdx';
+
+const saved = 'Thanks @[Alice Johnson](alice) and @[Bob Smith](bob) for the review.';
+let markup = $signal(saved);
+
+function onChange(e: CustomEvent) {
+  markup = (e.currentTarget as HTMLElement & { getMentionMarkup(): string }).getMentionMarkup();
+}
+</script>
+
+<style scoped>
+  .markup { overflow-wrap: anywhere; }
+</style>

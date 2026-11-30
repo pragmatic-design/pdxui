@@ -97,6 +97,20 @@
     border-radius: 1px;
     transform: translate(-50%, -50%);
 }
+/* A mark's label (#1551), centred under its tick and clear of the thumb; the root keeps room for it
+   below. */
+.pdx-slider-mark-label {
+    position: absolute;
+    top: calc(0.625rem + 4px);
+    transform: translateX(-50%);
+    font-size: var(--pdx-text-xs);
+    line-height: 1.25;
+    color: var(--pdx-color-muted);
+    white-space: nowrap;
+}
+.pdx-slider-mark-labels {
+    margin-block-end: 1.25rem;
+}
 
 /* Value label on thumb */
 .pdx-slider-label {
@@ -164,6 +178,19 @@
     }
     :where(pdx-slider[orientation="vertical"]) > [data-part="root"] .pdx-slider-thumb:active, .pdx-slider-vertical .pdx-slider-thumb:active {
         transform: translateY(50%) translateX(-50%) scale(1.15);
+    }
+    /* The marks run along the track, bottom to top: the container spans its height. */
+    :where(pdx-slider[orientation="vertical"]) > [data-part="root"] .pdx-slider-marks, .pdx-slider-vertical .pdx-slider-marks {
+        top: 0;
+        bottom: 0;
+    }
+    :where(pdx-slider[orientation="vertical"]) > [data-part="root"] .pdx-slider-mark-label, .pdx-slider-vertical .pdx-slider-mark-label {
+        top: auto;
+        left: calc(50% + 0.625rem + 6px);
+        transform: translateY(50%);
+    }
+    :where(pdx-slider[orientation="vertical"]) > [data-part="root"].pdx-slider-mark-labels, .pdx-slider-vertical.pdx-slider-mark-labels {
+        margin-block-end: 0;
     }
     :where(pdx-slider[orientation="vertical"]) > [data-part="root"] .pdx-slider-mark, .pdx-slider-vertical .pdx-slider-mark {
         width: 0.5rem;

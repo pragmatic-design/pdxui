@@ -32,7 +32,7 @@ import { generatedId, getComponentString, computeFloatingPosition, autoUpdate, o
 import type { VirtualElement } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { dispatchCommit } from '../shared/commit-change';
-import { shiftMentions, buildMirrorHTML, mentionMarkup, findTrigger, caretRect } from './mention-text';
+import { shiftMentions, buildMirrorHTML, mentionMarkup, parseMentionMarkup, findTrigger, caretRect } from './mention-text';
 import type { MentionRange } from './mention-text';
 import { normalizeItem, sourceRows, remoteSource, remoteRows } from './mention-source';
 import { buildMentionFrame, suggestionRow } from './mention-dom';
@@ -313,12 +313,15 @@ onDestroy(stopFollowing);
 
 // ── Build DOM ── (a frame after mount: a setup a move destroyed does not build again)
 onNextFrame(() => {
+  // A value may carry the markup the form submits: its mentions are read back (#1555).
+  const loaded = parseMentionMarkup((value.peek() as string) || '', getTriggers());
+  mentions = loaded.mentions;
   const frame = buildMentionFrame({
     placeholder: (placeholder.peek() as string) || getComponentString('mention', 'placeholder')(),
     label: label.peek() as string,
     rows: rows.peek() as number,
     listId,
-    value: value.peek() as string,
+    value: loaded.text,
   });
   mirrorEl = frame.mirror;
   textareaEl = frame.textarea;
@@ -351,16 +354,19 @@ $effect(() => {
   textareaEl.readOnly = isReadonly;
 });
 
-// Sync external value. With no mention left the markup is the text, or a form submits the text it
-// replaced: an outside write of the model, which this follows as the TypeScript version did.
+// Sync external value: an outside write of the model, which this follows as the TypeScript version
+// did. The value is read for the markup the component writes (#1555), so a saved text opened again
+// keeps its mentions; text with none is the text, with no mention, and the markup is the text, or a
+// form would submit the text it replaced.
 $effect(() => {
   if (!domReady) return;
   const val = value as string;
   if (textareaEl && val !== undefined && val !== textareaEl.value) {
-    textareaEl.value = val;
-    prevLength = val.length;
-    mentions = []; // Reset mentions on external value change
-    markup = val;
+    const loaded = parseMentionMarkup(val, getTriggers());
+    textareaEl.value = loaded.text;
+    prevLength = loaded.text.length;
+    mentions = loaded.mentions;
+    markup = mentionMarkup(loaded.text, loaded.mentions);
     syncMirror();
   }
 });

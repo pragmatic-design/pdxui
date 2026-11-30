@@ -15,6 +15,9 @@
     <!-- ═══ Sizes ═══ -->
     <app-demo-comp-rating-sizes class="demo-section"></app-demo-comp-rating-sizes>
 
+    <!-- ═══ Custom icon ═══ -->
+    <app-demo-comp-rating-icon class="demo-section"></app-demo-comp-rating-icon>
+
     <!-- ═══ Tooltips ═══ -->
     <app-demo-comp-rating-tooltips class="demo-section"></app-demo-comp-rating-tooltips>
 
@@ -40,6 +43,7 @@
         <div class="opt-row"><code>disabled</code><span>boolean</span><span>Grayed out, no interaction</span></div>
         <div class="opt-row"><code>tooltips</code><span>string</span><span>Comma-separated hover labels</span></div>
         <div class="opt-row"><code>colors</code><span>string</span><span>Threshold:color pairs</span></div>
+        <div class="opt-row"><code>icon</code><span>string</span><span>A <code>pdx-icon</code> name drawn in place of the star (default <code>star</code>)</span></div>
         <div class="opt-row"><code>clearable</code><span>boolean</span><span>Click same value to clear</span></div>
         <div class="opt-row"><code>name</code><span>string</span><span>Form field name</span></div>
       </div>

@@ -155,11 +155,15 @@ const npmPackages = packageDirs.filter(d => !packageJson(d).private);
 const COMMUNITY = ['CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md', 'SUPPORT.md', 'CHANGELOG.md', 'LICENSE'];
 
 const MD_LINK = /\]\((?!https?:|mailto:|#)([^)\s]+?)(?:#[^)\s]*)?(?:\s+"[^"]*")?\)/g;
+// Match: a fenced code block, ``` to ```, and then an inline code span, `…`. Neither is a link.
+const MD_FENCE = /```[\s\S]*?```/g;
+const MD_CODE_SPAN = /`[^`]+`/g;
 
 function brokenLinks(file: string, text: string): string[] {
     const base = file.includes('/') ? file.slice(0, file.lastIndexOf('/') + 1) : '';
     const out: string[] = [];
-    for (const [, target] of text.matchAll(MD_LINK)) {
+    const prose = text.replace(MD_FENCE, '').replace(MD_CODE_SPAN, '');
+    for (const [, target] of prose.matchAll(MD_LINK)) {
         const parts: string[] = [];
         for (const seg of (base + target).split('/')) {
             if (seg === '..') parts.pop(); else if (seg !== '.' && seg !== '') parts.push(seg);
@@ -200,6 +204,9 @@ describe('a stranger finds an open project', () => {
         expect(brokenLinks('packages/core/README.md', '[x](../design/README.md) [y](./NOPE.md) [z](https://a.b/c.md)'))
             .toEqual(['packages/core/README.md → ./NOPE.md']);
         expect(brokenLinks('README.md', '[l](docs/LICENSING.md#tiers "Tiers") [p](packages/core)')).toEqual([]);
+        // Code is not a link: markdown renders `@[Alice](u1)` and a fenced block as written.
+        expect(brokenLinks('CHANGELOG.md', 'a `@[Alice](u1)` value\n```\n[f](./NOPE.md)\n```\nthen [b](./GONE.md)'))
+            .toEqual(['CHANGELOG.md → ./GONE.md']);
     });
 });
 

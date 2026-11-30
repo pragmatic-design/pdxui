@@ -57,6 +57,34 @@ test('its frame is the root part and each star a star part', async ({ page }) =>
     expect(await page.locator('#f [data-part="star"]').count()).toBe(4);
 });
 
+// #1552: `icon` names a pdx-icon glyph drawn in place of the star. The set's glyphs are outlines, so the
+// stylesheet fills them: a full icon is solid in the value's colour, an empty one in the empty colour.
+test('a custom icon: 2.5 at precision 0.5 fills the first two hearts and half of the third', async ({ page }) => {
+    await mount(page, '<pdx-rating label="Love" icon="heart" precision="0.5" value="2.5"></pdx-rating>');
+    const stars = page.locator('#f [data-part="star"]');
+    await expect(stars.nth(2).locator('.pdx-rating-fill svg')).toBeAttached();
+    const third = await stars.nth(2).evaluate((s) => {
+        const bg = s.querySelector('.pdx-rating-bg svg')!.getBoundingClientRect();
+        const fill = s.querySelector('.pdx-rating-fill') as HTMLElement;
+        const box = fill.getBoundingClientRect();
+        // Match: inset(0px 50% 0px 0px). Groups: [1]=the right inset, in percent
+        const right = Number(/inset\(\S+ ([\d.]+)%/.exec(getComputedStyle(fill).clipPath)?.[1]);
+        return { glyph: bg.width, fillLeft: box.left, glyphLeft: bg.left, shown: box.width * (1 - right / 100) };
+    });
+    expect(third.glyph).toBeGreaterThan(10);
+    expect(Math.abs(third.fillLeft - third.glyphLeft)).toBeLessThanOrEqual(1);
+    expect(Math.abs(third.shown - third.glyph / 2)).toBeLessThanOrEqual(1);
+    // Painted, not outlined: a full heart's glyph is filled in its colour, an empty one in the empty colour.
+    const paint = (i: number) => stars.nth(i).locator('svg').first().evaluate((svg) => {
+        const s = getComputedStyle(svg);
+        return { fill: s.fill, color: s.color };
+    });
+    const full = await paint(0), empty = await paint(4);
+    expect(full.fill).toBe(full.color);
+    expect(empty.fill).toBe(empty.color);
+    expect(full.fill).not.toBe(empty.fill);
+});
+
 test('the design CSS draws the states: disabled dimmed, readonly with no pointer cursor', async ({ page }) => {
     await mount(page, '<pdx-rating data-k="dis" label="A" disabled></pdx-rating><pdx-rating data-k="ro" label="B" readonly></pdx-rating><pdx-rating data-k="on" label="C"></pdx-rating>');
     const style = (k: string) => page.locator(`#f [data-k="${k}"] [data-part="root"]`).evaluate((e) => {

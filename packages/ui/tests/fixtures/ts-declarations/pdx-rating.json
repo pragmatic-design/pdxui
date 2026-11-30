@@ -109,6 +109,16 @@
     },
     {
       "kind": "field",
+      "name": "icon",
+      "description": "The glyph drawn for each position, a pdx-icon name (\"heart\"): full, empty and partly filled alike.\nThe default, \"star\", is the rating's own star.",
+      "type": {
+        "text": "string"
+      },
+      "default": "'star'",
+      "attribute": "icon"
+    },
+    {
+      "kind": "field",
       "name": "size",
       "description": "sm, md (the default) or lg: the icons' size.",
       "type": {
@@ -284,6 +294,15 @@
         "text": "string"
       },
       "default": "''"
+    },
+    {
+      "name": "icon",
+      "fieldName": "icon",
+      "description": "The glyph drawn for each position, a pdx-icon name (\"heart\"): full, empty and partly filled alike.\nThe default, \"star\", is the rating's own star.",
+      "type": {
+        "text": "string"
+      },
+      "default": "'star'"
     },
     {
       "name": "size",

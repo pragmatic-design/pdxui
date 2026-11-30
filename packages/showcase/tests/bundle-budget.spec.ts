@@ -610,7 +610,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // header and the entity grid's row name, the chart's DOM title, the menubar's Tab, the rich-text
 // placeholder and table columns (#1527, #1557, #1558, #1560). Measured locally against 489.6 / 68.3 on
 // main built the same day; entry and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 489.8, css: 68.4, blocking: 100.3 };
+// js 489.8 → 490.2 (CI's figure; 490.1 locally), css 68.4 → 68.5 and blocking 100.3 → 100.4 (the
+// owner's standing OK on the tour batches): the tour's follow-ups — pdx-slider's labelled marks redrawn from their props (#1551),
+// pdx-rating's icon (#1552) and pdx-mention reading its markup back (#1555); css and blocking are the
+// marks' label rules and the rating's painted glyph. Measured locally against 489.8 / 68.4 / 100.3, the
+// figures main was merged at today; the entry unchanged.
+const BUDGET_KB = { entry: 37.4, js: 490.2, css: 68.5, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

@@ -23924,6 +23924,16 @@
             },
             {
               "kind": "field",
+              "name": "icon",
+              "description": "The glyph drawn for each position, a pdx-icon name (\"heart\"): full, empty and partly filled alike.\nThe default, \"star\", is the rating's own star.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'star'",
+              "attribute": "icon"
+            },
+            {
+              "kind": "field",
               "name": "size",
               "description": "sm, md (the default) or lg: the icons' size.",
               "type": {
@@ -24099,6 +24109,15 @@
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "icon",
+              "fieldName": "icon",
+              "description": "The glyph drawn for each position, a pdx-icon name (\"heart\"): full, empty and partly filled alike.\nThe default, \"star\", is the rating's own star.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'star'"
             },
             {
               "name": "size",
@@ -28276,7 +28295,7 @@
             {
               "kind": "field",
               "name": "marks",
-              "description": "Comma-separated mark values, or \"step\" to show all steps",
+              "description": "The marks: \"step\" for one at every step, or comma-separated entries, each a value or\n`value:label` (\"0:Low,50,100:High\"); a label is drawn under its tick.",
               "type": {
                 "text": "string"
               },
@@ -28535,7 +28554,7 @@
             {
               "name": "marks",
               "fieldName": "marks",
-              "description": "Comma-separated mark values, or \"step\" to show all steps",
+              "description": "The marks: \"step\" for one at every step, or comma-separated entries, each a value or\n`value:label` (\"0:Low,50,100:High\"); a label is drawn under its tick.",
               "type": {
                 "text": "string"
               },
@@ -28651,7 +28670,11 @@
             },
             {
               "name": "mark",
-              "description": "One of `marks`."
+              "description": "One of `marks`: its tick."
+            },
+            {
+              "name": "mark-label",
+              "description": "A mark's label, under its tick (beside it when vertical)."
             }
           ],
           "cssStates": [

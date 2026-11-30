@@ -1,0 +1,43 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Labelled marks</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A mark is a value, or <code>value:label</code>: the label sits under its tick, or beside it on a vertical slider.
+      A bare value keeps a tick with no label. Change <code>marks</code>, <code>min</code> or <code>max</code> and the
+      marks follow.
+    </p>
+
+    <div class="demo-stack marks-demo">
+      <pdx-slider label="Priority" value="2" min="1" max="4" marks="1:Low,2:Normal,3:High,4:Urgent"></pdx-slider>
+      <pdx-segmented label="Scale" size="sm" ::value="scale" :options="scales"></pdx-segmented>
+      <pdx-slider label="Temperature" :value="temp" step="5" :max="maxTemp"
+        marks="0:0 °C,25:25 °C,50,75:75 °C,100:100 °C" @value-change="e => temp = e.detail.value"></pdx-slider>
+    </div>
+
+    <div class="vertical-marks">
+      <pdx-slider orientation="vertical" label="Level" value="50" marks="0:Empty,50:Half,100:Full"></pdx-slider>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-slider label="Priority" value="2" min="1" max="4"
+  marks="1:Low,2:Normal,3:High,4:Urgent"&gt;&lt;/pdx-slider&gt;
+&lt;pdx-slider orientation="vertical" label="Level"
+  marks="0:Empty,50:Half,100:Full"&gt;&lt;/pdx-slider&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+let temp = $signal(25);
+let scale = $signal<'100' | '150'>('100');
+const scales = [{ value: '100', label: '0–100 °C' }, { value: '150', label: '0–150 °C' }];
+const maxTemp = $derived(Number(scale));
+</script>
+
+<style scoped>
+  /* A label is centred on its tick, so the end ones reach past the track: the inline padding holds them. */
+  .marks-demo { max-width: 480px; gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); padding-inline: var(--pdx-space-xl); align-items: start; }
+  .marks-demo pdx-slider { align-self: stretch; }
+  .vertical-marks { height: 220px; margin-top: var(--pdx-space-lg); display: flex; }
+</style>

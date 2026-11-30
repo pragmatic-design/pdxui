@@ -100,12 +100,12 @@
   }
   .box {
     padding: var(--pdx-space-sm) var(--pdx-space-md);
-    background: var(--pdx-primary-100);
-    border: 1px solid var(--pdx-primary-300);
+    background: var(--pdx-color-primary-soft);
+    border: 1px solid color-mix(in oklab, var(--pdx-color-primary-ink) 35%, transparent);
     border-radius: var(--pdx-radius-sm);
     font-size: var(--pdx-text-sm);
     font-weight: var(--pdx-weight-medium);
-    color: var(--pdx-primary-800);
+    color: var(--pdx-color-primary-ink);
     text-align: center;
   }
   .box.sm { padding: var(--pdx-space-xs) var(--pdx-space-sm); }
