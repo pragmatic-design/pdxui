@@ -82,6 +82,8 @@ These are generated. Change the source and run the command; the gate fails when 
 | `packages/site/content/docs/api.md`, the `api-*.md` module pages, and the skill's `api.md` | core's and router's public surface | `node packages/site/scripts/gen-api.mjs` |
 | `packages/design/src/themes/*.css`, the 13 shipped themes | `packages/design/theme-sources/*.css`, overrides inside `@pdx-theme <name> { … }` | `node packages/design/scripts/gen-themes.mjs` |
 | a design stylesheet with `@variant` rules, `packages/design/src/<path>.css` | `packages/design/variant-sources/<path>.css`, checked against `custom-elements.json` | `node packages/design/scripts/gen-variants.mjs` |
+| `packages/design/src/class-sheets.json`, the entry of each class of the CSS-only tier, which the compiler imports | the selectors of `packages/design/src/surfaces/*.css` and the shared `components/` sheets | `node packages/design/scripts/gen-class-sheets.mjs` (after `gen-variants`, which rewrites the surfaces) |
+| the layered entries, `packages/design/src/{components,surfaces,themes}/layered/*.css` | the stylesheets beside them and `base.css`'s layer order | `node packages/design/scripts/gen-layered-entries.mjs` |
 
 A snapshot (`__snapshots__/*.snap`) is updated with `vitest -u` only after reading every line of its
 diff. A change under `marketplace/` raises the plugin's `version` in `.claude-plugin/marketplace.json`

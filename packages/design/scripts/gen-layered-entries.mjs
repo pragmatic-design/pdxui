@@ -36,14 +36,17 @@ if (!LAYER_ORDER) throw new Error('base.css no longer declares the layer order �
 const COMPONENTS = join(here, '..', 'src', 'components');
 const COMPONENTS_OUT = join(COMPONENTS, 'layered');
 
-/**
- * Files that belong to no single component: `.pdx-table`, `.pdx-nav`, `.pdx-code`, the alert and
- * badge classes. They are the CSS-only tier a developer applies to plain HTML, so they stay in
- * `base.css` and get no per-component entry. `drop-zone` paints the state core's
- * `useDropZone` writes on any element: no component owns it either.
- */
-const SHARED = new Set(['code', 'drop-zone', 'feedback', 'nav', 'table']);
+const SURFACES = join(here, '..', 'src', 'surfaces');
+const SURFACES_OUT = join(SURFACES, 'layered');
 
+/**
+ * `components/` and `surfaces/` hold the CSS-only tier too (#1564): `.pdx-table`, `.pdx-nav`,
+ * `.pdx-code`, the alert and badge classes, the buttons, inputs and form controls a developer applies
+ * to plain HTML, and `drop-zone`, which paints the state core's `useDropZone` writes on any element.
+ * They belong to no single component, so each gets an entry of its own, which the compiler imports
+ * for a template that uses one of its classes (`class-sheets.json`, written by
+ * gen-class-sheets.mjs). `surfaces/` lands in `pdx.surfaces`, as base.css imports it.
+ */
 function entriesFor(dir, out, layer, only) {
     const names = readdirSync(dir)
         .filter((f) => f.endsWith('.css') && f !== '_all.css')
@@ -68,6 +71,7 @@ ${LAYER_ORDER}
 }
 
 const themes = entriesFor(THEMES, OUT, 'pdx.themes');
-const components = entriesFor(COMPONENTS, COMPONENTS_OUT, 'pdx.components', (n) => !SHARED.has(n));
+const components = entriesFor(COMPONENTS, COMPONENTS_OUT, 'pdx.components');
+const surfaces = entriesFor(SURFACES, SURFACES_OUT, 'pdx.surfaces');
 
-console.log(`[gen-layered-entries] ${themes} themes → src/themes/layered/, ${components} components → src/components/layered/`);
+console.log(`[gen-layered-entries] ${themes} themes → src/themes/layered/, ${components} components → src/components/layered/, ${surfaces} surfaces → src/surfaces/layered/`);

@@ -331,7 +331,48 @@
       "development": "./src/components/layered/wizard.css",
       "default": "./dist/components/wizard.css"
     },
+    "./components/code": {
+      "development": "./src/components/layered/code.css",
+      "default": "./dist/components/code.css"
+    },
+    "./components/drop-zone": {
+      "development": "./src/components/layered/drop-zone.css",
+      "default": "./dist/components/drop-zone.css"
+    },
+    "./components/feedback": {
+      "development": "./src/components/layered/feedback.css",
+      "default": "./dist/components/feedback.css"
+    },
+    "./components/nav": {
+      "development": "./src/components/layered/nav.css",
+      "default": "./dist/components/nav.css"
+    },
+    "./components/table": {
+      "development": "./src/components/layered/table.css",
+      "default": "./dist/components/table.css"
+    },
     "./surfaces": "./src/surfaces/_all.css",
+    "./surfaces/base": {
+      "development": "./src/surfaces/layered/base.css",
+      "default": "./dist/surfaces/base.css"
+    },
+    "./surfaces/buttons": {
+      "development": "./src/surfaces/layered/buttons.css",
+      "default": "./dist/surfaces/buttons.css"
+    },
+    "./surfaces/forms": {
+      "development": "./src/surfaces/layered/forms.css",
+      "default": "./dist/surfaces/forms.css"
+    },
+    "./surfaces/inputs": {
+      "development": "./src/surfaces/layered/inputs.css",
+      "default": "./dist/surfaces/inputs.css"
+    },
+    "./surfaces/slider": {
+      "development": "./src/surfaces/layered/slider.css",
+      "default": "./dist/surfaces/slider.css"
+    },
+    "./class-sheets.json": "./src/class-sheets.json",
     "./adaptive": "./src/adaptive.css",
     "./base": {
       "development": "./src/base.css",
@@ -415,7 +456,7 @@
     "gen:reference": "node scripts/gen-theming-reference.mjs",
     "gen:theme-files": "node scripts/gen-themes.mjs",
     "gen:entries": "node scripts/gen-layered-entries.mjs",
-    "build": "node scripts/gen-layered-entries.mjs && node scripts/build-css.mjs && tsc -p tsconfig.engine.json",
+    "build": "node scripts/gen-layered-entries.mjs && node scripts/gen-class-sheets.mjs && node scripts/build-css.mjs && tsc -p tsconfig.engine.json",
     "test": "npx playwright test --config tests/playwright.config.ts",
     "test:ui": "npx playwright test --config tests/playwright.config.ts --ui"
   },
