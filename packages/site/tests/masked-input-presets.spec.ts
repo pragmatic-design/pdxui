@@ -13,6 +13,10 @@ test.beforeEach(async ({ page }) => {
 
 test('phone-intl takes a one-digit country code', async ({ page }) => {
     const field = page.getByRole('textbox', { name: 'Phone (International)' });
+    // The page starts each preset with an example (#1516): emptied first, and seen empty, as below.
+    await expect(field).toHaveValue('+39 (333) 123-4567');
+    await field.fill('');
+    await expect(field).toHaveValue('');
     await field.pressSequentially('15551234567');
     await expect(field).toHaveValue('+1 (555) 123-4567');
 });
@@ -23,6 +27,9 @@ test('the time field opens a numeric keyboard', async ({ page }) => {
 
 test('an impossible date is kept as typed and marked invalid', async ({ page }) => {
     const field = page.getByRole('textbox', { name: 'Date (US, MM/DD/YYYY)' });
+    await expect(field).toHaveValue('11/05/2026');
+    await field.fill('');
+    await expect(field).toHaveValue('');
     await field.pressSequentially('13452024');
     await expect(field).toHaveValue('13/45/2024');
     await expect(field).toHaveAttribute('aria-invalid', 'true');
