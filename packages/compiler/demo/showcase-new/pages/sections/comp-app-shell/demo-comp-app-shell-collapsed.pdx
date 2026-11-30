@@ -2,7 +2,7 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Collapsed rail</h2>
     <p class="pdx-txt-small pdx-ink-muted">80px of icons; a group opens as a flyout. The handle on the rail's edge toggles it, and the shell
-      keeps the choice for the next visit. <code>::collapsed</code> binds it. Below 600px the rail becomes a drawer opened from the bar.</p>
+      keeps the choice for the next visit. <code>::collapsed</code> binds it. A shell narrower than 600px draws the rail as a drawer opened from the bar.</p>
     <div class="shell-frame">
       <pdx-app-shell :items="shellItems" :home="shellHome" :default-favourites="['tickets', 'board']" storage-key="demo-shell-collapsed"
         ::collapsed="collapsed" @before-navigate="onBeforeNavigate($event)">

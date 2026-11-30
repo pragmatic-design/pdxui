@@ -1,5 +1,5 @@
 <template>
-  <div class="pdx-app-shell" data-part="root" :data-side="effectiveCollapsed ? 'collapsed' : 'expanded'" :data-open="menuOpen ? '' : null"
+  <div class="pdx-app-shell" data-part="root" :data-side="effectiveCollapsed ? 'collapsed' : 'expanded'" :data-width="room" :data-open="menuOpen ? '' : null"
     @keydown="onShellKey($event)" @click="onShellClick($event)">
     <pdx-sidebar class="pdx-app-shell-rail" data-part="rail" mini :open="!effectiveCollapsed" :width="300" :collapsed-width="80" :ref="railEl">
       <div class="pdx-app-shell-brand" data-part="brand"><slot name="brand"></slot></div>
@@ -59,12 +59,15 @@
  * An application's chrome, drawn from a navigation model: a rail of the reader's own entries — home,
  * favourites, recents — and a catalogue of every entry the app has, grouped and searchable, beside
  * it. Entries the reader has no permission for are not drawn. A choice goes through the router when
- * one runs. Below 600px the rail is a modal drawer opened from the bar.
+ * one runs. It adapts to its own width, not the window's: the full rail from `--pdx-app-shell-wide`
+ * (1024px), the rail collapsed to its icons from `--pdx-app-shell-compact` (600px), and below that a
+ * modal drawer opened from the bar.
  *
  * The app fills three slots: `brand` (the rail's head), `bar` (the top bar: title, search, the
  * profile menu) and `foot` (the rail's foot: environment, version); the page goes in the default slot.
  *
- * @csspart root - The shell: the rail, the catalogue and the frame, `data-side` collapsed or expanded.
+ * @csspart root - The shell: the rail, the catalogue and the frame, `data-side` collapsed or expanded,
+ *   `data-width` wide, medium or narrow (the room it has).
  * @csspart rail - The navigation rail, a `pdx-sidebar`: 80px collapsed, 300px expanded.
  * @csspart brand - The rail's head, holding the `brand` slot.
  * @csspart railNav - The rail's `pdx-nav-menu`: home, favourites, recents.
@@ -79,15 +82,15 @@
  * @csspart frame - The bar and the page; inert while the drawer is open.
  * @csspart railToggle - Collapses and expands the rail.
  * @csspart bar - The top bar, holding the `bar` slot.
- * @csspart menuButton - Opens the drawer below 600px.
+ * @csspart menuButton - Opens the drawer, when the shell is narrower than `--pdx-app-shell-compact`.
  * @csspart main - The page, the default slot.
  *
  * @cssstate collapsed - The rail shows icons only.
  * @cssstate catalog - The catalogue is open.
- * @cssstate drawer - The drawer is open (below 600px).
+ * @cssstate drawer - The drawer is open (a narrow shell).
  */
 import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, GLYPH_CLOSE, GLYPH_MENU } from '../shared/glyph-data';
-import { hasPermission, locationPath, navigateTo, device } from '@pdxui/core';
+import { hasPermission, locationPath, navigateTo, onMount, onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { allowedGroups, entries, activeEntry, searchGroups, noteRecent, keptKeys } from './model';
 import type { AppShellGroup, AppShellEntry } from './model';
@@ -121,6 +124,7 @@ import '@pdxui/design/components/app-shell';
 @part root, rail, brand, railNav, pin, allButton, foot, catalog, search, closeButton, empty, catalogNav, frame, railToggle, bar, menuButton, main;
 
 @expose openCatalog, closeCatalog, openMenu, closeMenu;
+@host host;
 
 const catalogId = 'pdx-app-shell-catalog-' + Math.random().toString(36).slice(2, 8);
 let railEl = $signal(null);
@@ -146,21 +150,62 @@ const allowed = $derived(allowedGroups(items, (p) => hasPermission(p)()));
 const allEntries = $derived([...(home ? [home] : []), ...entries(allowed)]);
 const activeKey = $derived(activeEntry(locationPath(), allEntries));
 
+// ── The room it has (#1533) ──────────────────────────────────────────────────────────────
+// The shell adapts to its own width, not the window's: `wide` (the full rail), `medium` (the rail
+// collapsed to its icons) or `narrow` (the drawer). The thresholds are the root's tokens,
+// --pdx-app-shell-wide and --pdx-app-shell-compact, read when the width is measured. Measured, not a
+// container query: a token cannot be a query's threshold, and the collapse reaches the sidebar and
+// the menu through their props. A shell that fills the window behaves as the window does.
+let room = $signal<'wide' | 'medium' | 'narrow'>('wide');
+// The reader's toggle in a medium shell; dropped when the shell crosses a threshold.
+let override = $signal<boolean | null>(null);
+
+/** A token's length in px: px, or rem against the root's font size. */
+function px(value: string): number {
+  const n = parseFloat(value);
+  return value.trim().endsWith('rem') ? n * parseFloat(getComputedStyle(document.documentElement).fontSize) : n;
+}
+function measure(root: Element, w: number): void {
+  const style = getComputedStyle(root);
+  const next = w >= px(style.getPropertyValue('--pdx-app-shell-wide')) ? 'wide'
+    : w >= px(style.getPropertyValue('--pdx-app-shell-compact')) ? 'medium' : 'narrow';
+  if (next === room) return;
+  room = next;
+  override = null;
+  if (next !== 'narrow') menuOpen = false;
+}
+// The observer's first report is the first measure: it comes after the layout and before the paint,
+// so the mount forces no layout of its own and the first frame drawn is already the right one.
+let resizeObserver: ResizeObserver | null = null;
+onMount(() => {
+  const root = host.querySelector(':scope > .pdx-app-shell');
+  if (!root || typeof ResizeObserver === 'undefined') return;
+  resizeObserver = new ResizeObserver(([entry]) => measure(root, entry.contentRect.width));
+  resizeObserver.observe(root);
+});
+onDestroy(() => { resizeObserver?.disconnect(); resizeObserver = null; });
+
 // ── The rail's state ─────────────────────────────────────────────────────────────────────
-// Kept when the reader toggles it; on a phone the rail is icons whatever they last chose.
+// Kept when the reader toggles it in a wide shell; a medium shell starts collapsed, a narrow one is the drawer.
 if (stored('collapsed', null) !== null) collapsed = stored('collapsed', false) === true;
 let menuOpen = $signal(false);
-const effectiveCollapsed = $derived(menuOpen ? false : device.isMobile() ? true : collapsed);
+const effectiveCollapsed = $derived(menuOpen ? false
+  : room === 'narrow' ? true
+  : override !== null ? override
+  : room === 'medium' ? true
+  : collapsed);
 
 @state collapsed = effectiveCollapsed;
 @state drawer = menuOpen;
 
 function toggleRail() {
-  collapsed = !collapsed;
-  store('collapsed', collapsed);
+  if (room === 'wide') {
+    collapsed = !collapsed;
+    store('collapsed', collapsed);
+  } else override = !effectiveCollapsed;
 }
 
-/** Open the drawer (below 600px) and put the focus in it. */
+/** Open the drawer (a narrow shell) and put the focus in it. */
 function openMenu() {
   menuOpen = true;
   requestAnimationFrame(() => railEl?.querySelector('a')?.focus());

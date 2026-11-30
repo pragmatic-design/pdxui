@@ -1,7 +1,9 @@
 /* App shell — an application's chrome from a navigation model (#1023): a rail (80px of icons, or
    300px), a catalogue panel beside it, a top bar and the page. States on pdx-app-shell's host:
-   collapsed, catalog, drawer. Below 600px — Material 3's compact window — the rail is a modal drawer
-   opened from the bar.
+   collapsed, catalog, drawer. The shell adapts to its own width (#1533), which the component measures
+   against `--pdx-app-shell-wide` (1024px) and `--pdx-app-shell-compact` (600px, Material 3's compact
+   window) and writes on the root as `data-width`: wide, the full rail; medium, the rail collapsed to
+   its icons; narrow, a modal drawer opened from the bar.
 
    `--pdx-app-shell-rail-width` / `-collapsed-width` are the rail's two widths; the catalogue starts
    where the rail ends. `--pdx-app-shell-bar-height` is the bar's height, which the rail's head and the
@@ -14,6 +16,9 @@
     --pdx-app-shell-rail-width: 300px;
     --pdx-app-shell-rail-collapsed-width: 80px;
     --pdx-app-shell-catalog-width: 320px;
+    /* The widths of the shell itself, not the window, where it changes how it draws the rail. */
+    --pdx-app-shell-wide: 1024px;
+    --pdx-app-shell-compact: 600px;
     /* A bar holding a control: its two insets, the control's height (global, density included) and
        its 1px rule. */
     --pdx-app-shell-bar-height: calc(2 * var(--pdx-space-md) + var(--pdx-control-height) + 1px);
@@ -232,29 +237,27 @@
 }
 .pdx-app-shell-main { flex: 1; min-width: 0; padding: var(--pdx-space-lg); }
 
-/* ── Compact window, below 600px: the rail is a modal drawer opened from the bar ──────────────
-   Last in the file: a media query adds no specificity, and the rules it overrides are above. */
-@media (max-width: 599px) {
-    .pdx-app-shell-rail {
-        position: fixed;
-        top: 0;
-        bottom: 0;
-        inset-inline-start: 0;
-        z-index: 30;
-        box-shadow: var(--pdx-shadow-lg);
-    }
-    .pdx-app-shell:not([data-open]) .pdx-app-shell-rail,
-    .pdx-app-shell-toggle { display: none; }
-    .pdx-app-shell-menu { display: inline-flex; align-items: center; justify-content: center; }
-    .pdx-app-shell-catalog { inset-inline-start: 0; width: 100vw; max-width: 100vw; z-index: 32; }
-    /* The drawer's scrim: the root's own ::after, so a tap on it is a click on the root. */
-    .pdx-app-shell[data-open]::after {
-        content: '';
-        position: fixed;
-        inset: 0;
-        z-index: 29;
-        background: color-mix(in oklch, var(--pdx-color-text) 32%, transparent);
-    }
+/* ── A narrow shell, below --pdx-app-shell-compact: the rail is a modal drawer opened from the bar ──
+   Each rule carries the root's `[data-width="narrow"]`, so it outweighs the one it overrides above. */
+.pdx-app-shell[data-width="narrow"] .pdx-app-shell-rail {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    z-index: 30;
+    box-shadow: var(--pdx-shadow-lg);
+}
+.pdx-app-shell[data-width="narrow"]:not([data-open]) .pdx-app-shell-rail,
+.pdx-app-shell[data-width="narrow"] .pdx-app-shell-toggle { display: none; }
+.pdx-app-shell[data-width="narrow"] .pdx-app-shell-menu { display: inline-flex; align-items: center; justify-content: center; }
+.pdx-app-shell[data-width="narrow"] .pdx-app-shell-catalog { inset-inline-start: 0; width: 100vw; max-width: 100vw; z-index: 32; }
+/* The drawer's scrim: the root's own ::after, so a tap on it is a click on the root. */
+.pdx-app-shell[data-width="narrow"][data-open]::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: color-mix(in oklch, var(--pdx-color-text) 32%, transparent);
 }
 
 /* A printed page is the record, not the application around it. */

@@ -92,6 +92,10 @@
         {
           "id": "app-shell-collapsed",
           "title": "App shell — Collapsed"
+        },
+        {
+          "id": "app-shell-widths",
+          "title": "App shell — in a 1100, a 700 and a 420px frame"
         }
       ]
     },

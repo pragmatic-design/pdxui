@@ -3,7 +3,7 @@
 // - a catalogue of every entry the reader may see, searchable;
 // - a choice that goes through the router when one runs;
 // - favourites and recents kept in storage;
-// - a modal drawer below 600px.
+// - a modal drawer below 600px, the shell's own width (#1533).
 // The router is played by the gotchas page: `__gotcha.router()` names a path and a navigator in core,
 // as `createRouter` does.
 import AxeBuilder from '@axe-core/playwright';
@@ -153,6 +153,50 @@ test('below 600px the rail is a drawer: the bar\'s menu opens it modally, Escape
     await expect(page.locator('#f [data-part="frame"]')).toHaveAttribute('inert', '');
     await page.keyboard.press('Escape');
     await expect(page.locator('#f [data-part="rail"]')).toBeHidden();
+});
+
+// #1533: the shell reads its own width, not the window's. The window stays 1280px wide throughout.
+test.describe('the room it has', () => {
+    const railWidth = (page: Page) => page.locator('#f [data-part="rail"]').evaluate((e) => e.getBoundingClientRect().width);
+    const frameTo = (page: Page, w: number) => page.locator('#f').evaluate((f, w) => { (f as HTMLElement).style.width = w + 'px'; }, w);
+
+    test('a frame resized across the thresholds: full rail, icons, drawer, and back', async ({ page }) => {
+        await mount(page);
+        await frameTo(page, 1100);
+        await expect.poll(() => railWidth(page)).toBeGreaterThanOrEqual(280);
+        await frameTo(page, 700);
+        await expect.poll(() => railWidth(page)).toBeLessThanOrEqual(96);
+        await frameTo(page, 420);
+        await expect(page.locator('#f [data-part="rail"]')).toBeHidden();
+        await expect(page.locator('#f [data-part="menuButton"]')).toBeVisible();
+        await frameTo(page, 1100);
+        await expect.poll(() => railWidth(page)).toBeGreaterThanOrEqual(280);
+    });
+
+    test('an expand in a medium frame is kept until the frame crosses a threshold, and is not stored', async ({ page }) => {
+        await mount(page);
+        await frameTo(page, 700);
+        await expect.poll(() => railWidth(page)).toBeLessThanOrEqual(96);
+        const toggle = page.locator('#f [data-part="railToggle"]');
+        await toggle.click();
+        await expect.poll(() => railWidth(page)).toBeGreaterThanOrEqual(280);
+        // Still medium: the reader's choice holds.
+        await frameTo(page, 800);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        expect(await railWidth(page)).toBeGreaterThanOrEqual(280);
+        // Wide and back: the threshold drops it, and medium starts collapsed again.
+        await frameTo(page, 1100);
+        await frameTo(page, 700);
+        await expect.poll(() => railWidth(page)).toBeLessThanOrEqual(96);
+        expect(await page.evaluate(() => localStorage.getItem('t-shell.collapsed')), 'a medium choice is not a stored one').toBeNull();
+    });
+
+    test('the thresholds are tokens: --pdx-app-shell-wide at 600px makes a 700px frame wide', async ({ page }) => {
+        await mount(page);
+        await page.locator('#f [data-part="root"]').evaluate((r) => (r as HTMLElement).style.setProperty('--pdx-app-shell-wide', '600px'));
+        await frameTo(page, 700);
+        await expect.poll(() => railWidth(page)).toBeGreaterThanOrEqual(280);
+    });
 });
 
 test('axe finds nothing, with the catalogue closed and open', async ({ page }) => {

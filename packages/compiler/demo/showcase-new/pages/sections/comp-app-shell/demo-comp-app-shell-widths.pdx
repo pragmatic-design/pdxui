@@ -1,0 +1,65 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">The room it has</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The shell adapts to its own width, not the window's: in a split view, a panel or a tile
+      it draws what fits. From <code>--pdx-app-shell-wide</code> (1024px) the full rail; from
+      <code>--pdx-app-shell-compact</code> (600px) the rail collapsed to its icons, which the handle still opens; below,
+      a drawer opened from the bar. The same shell in a 1100, a 700 and a 420px frame; the first scrolls sideways
+      when the page is narrower.</p>
+    <div class="shell-scroll">
+      <div class="shell-frame" style="width: 1100px">
+        <pdx-app-shell :items="shellItems" :home="shellHome" :default-favourites="['tickets', 'board']" storage-key="demo-shell-1100"
+          @before-navigate="onBeforeNavigate($event)">
+          <strong slot="brand">PDX</strong>
+          <span slot="bar" class="pdx-txt-heading">1100px: the full rail</span>
+          <p class="pdx-txt-body pdx-ink-muted">The page.</p>
+        </pdx-app-shell>
+      </div>
+    </div>
+    <div class="shell-frame" style="width: 700px; max-width: 100%">
+      <pdx-app-shell :items="shellItems" :home="shellHome" :default-favourites="['tickets', 'board']" storage-key="demo-shell-700"
+        @before-navigate="onBeforeNavigate($event)">
+        <strong slot="brand">P</strong>
+        <span slot="bar" class="pdx-txt-heading">700px: icons</span>
+        <p class="pdx-txt-body pdx-ink-muted">The page.</p>
+      </pdx-app-shell>
+    </div>
+    <div class="shell-frame" style="width: 420px; max-width: 100%">
+      <pdx-app-shell :items="shellItems" :home="shellHome" :default-favourites="['tickets', 'board']" storage-key="demo-shell-420"
+        @before-navigate="onBeforeNavigate($event)">
+        <strong slot="brand">PDX</strong>
+        <span slot="bar" class="pdx-txt-heading">420px: a drawer</span>
+        <p class="pdx-txt-body pdx-ink-muted">The page.</p>
+      </pdx-app-shell>
+    </div>
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;div style="width: 700px"&gt;
+  &lt;pdx-app-shell :items="items"&gt;…&lt;/pdx-app-shell&gt;
+&lt;/div&gt;
+
+/* The thresholds are tokens on the shell */
+pdx-app-shell .pdx-app-shell { --pdx-app-shell-wide: 1200px; --pdx-app-shell-compact: 720px; }</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+import { shellItems, shellHome } from './data.pdx';
+
+function onBeforeNavigate(e) { e.preventDefault(); }
+</script>
+
+<style scoped>
+  .shell-scroll { overflow-x: auto; margin-bottom: var(--pdx-space-md); }
+  .shell-frame {
+    --pdx-app-shell-height: 360px;
+    height: 360px;
+    margin-bottom: var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    overflow: hidden;
+    transform: translateZ(0);
+  }
+  .shell-scroll .shell-frame { margin-bottom: 0; }
+</style>

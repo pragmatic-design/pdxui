@@ -32,6 +32,16 @@ export const appShell: ComponentManifest = {
     scenarios: [
         { id: 'app-shell-basic', title: 'App shell — Basic', html: shell('basic') },
         { id: 'app-shell-collapsed', title: 'App shell — Collapsed', html: shell('collapsed', 'collapsed') },
+        {
+            // The shell adapts to its own width, not the window's (#1533): the same shell in a 1100, a 700
+            // and a 420px frame inside the 1280px window. It kept a 300px rail in all three.
+            id: 'app-shell-widths',
+            title: 'App shell — in a 1100, a 700 and a 420px frame',
+            html: (['1100', '700', '420'] as const).map((w) =>
+                `<div data-test="frame-${w}" style="width: ${w}px; --pdx-app-shell-height: 320px; margin-bottom: 16px; border: 1px dashed var(--pdx-color-border);">`
+                + shell(`widths-${w}`).replace('data-test="shell"', `data-test="shell-${w}"`)
+                + '</div>').join(''),
+        },
     ],
 
     contracts: {
@@ -59,6 +69,48 @@ export const appShell: ComponentManifest = {
                         },
                         relations: [
                             { description: 'frame.left >= rail.right', left: 'frame.left', op: '>=', right: 'rail.right', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'app-shell-widths': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="shell-1100"] [data-part="rail"]',
+                        description: 'at 1100px (wide) the rail is its full width',
+                        width: { op: '>=', value: 240 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="shell-700"] [data-part="rail"]',
+                        description: 'at 700px (between compact and wide) the rail is collapsed to its icons',
+                        width: { op: '<=', value: 96 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="shell-420"] [data-part="rail"]',
+                        description: 'at 420px (below compact) the rail is the drawer, closed: not drawn',
+                        display: { op: 'is', value: 'none' },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="shell-420"] [data-part="menuButton"]',
+                        description: 'at 420px the bar shows the button that opens the drawer',
+                        display: { op: 'isNot', value: 'none' },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="shell-1100"] [data-part="menuButton"]',
+                        description: 'control: at 1100px there is no drawer button',
+                        display: { op: 'is', value: 'none' },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'at 420px the page takes the whole frame',
+                        parent: 'body',
+                        children: {
+                            frame: 'section:not([hidden]) [data-test="frame-420"]',
+                            page: 'section:not([hidden]) [data-test="shell-420"] [data-part="frame"]',
+                        },
+                        relations: [
+                            { description: 'page.left == frame.left', left: 'page.left', op: '==', right: 'frame.left', tolerance: 2 },
                         ],
                     },
                 ],

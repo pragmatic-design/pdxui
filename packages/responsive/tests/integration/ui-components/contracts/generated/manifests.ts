@@ -199,6 +199,7 @@ export const scenarioPage: Record<string, string> = {
     "app-layout-basic": "tier-6",
     "app-shell-basic": "tier-3c",
     "app-shell-collapsed": "tier-3c",
+    "app-shell-widths": "tier-3c",
     "aspect-ratio-16-9": "tier-7",
     "aspect-ratio-1-1": "tier-7",
     "auto-form-fields": "tier-2",

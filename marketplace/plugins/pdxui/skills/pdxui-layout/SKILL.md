@@ -20,7 +20,9 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-app-shell>`](references/pdx-app-shell.md) — An application's chrome, drawn from a navigation model: a rail of the reader's own entries — home,
 favourites, recents — and a catalogue of every entry the app has, grouped and searchable, beside
 it. Entries the reader has no permission for are not drawn. A choice goes through the router when
-one runs. Below 600px the rail is a modal drawer opened from the bar.
+one runs. It adapts to its own width, not the window's: the full rail from `--pdx-app-shell-wide`
+(1024px), the rail collapsed to its icons from `--pdx-app-shell-compact` (600px), and below that a
+modal drawer opened from the bar.
 
 The app fills three slots: `brand` (the rail's head), `bar` (the top bar: title, search, the
 profile menu) and `foot` (the rail's foot: environment, version); the page goes in the default slot.
