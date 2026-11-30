@@ -2,9 +2,9 @@
 // Side-effect imports register custom elements.
 
 // Tier 1A: Atoms
-// The barrel is every component, for a page with no compiler: it puts the whole «pragmatic» icon set on
-// the page first, so no icon loads on demand. pdx-icon alone registers only the set's resolver (#47).
-import './icon/pragmatic-all';
+// The barrel is every component, for a page with no compiler. It does not put the «pragmatic» icon set
+// on the page: an icon is loaded by name when it is drawn, as everywhere else (#47, #1566). An app that
+// wants the whole set up front calls `registerPragmaticIcons()` from `@pdxui/ui/icon/pragmatic-icons`.
 import './icon/pdx-icon.pdx';
 import './button/pdx-button.pdx';
 import './button-group/pdx-button-group.pdx';

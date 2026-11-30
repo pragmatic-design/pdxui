@@ -68,6 +68,11 @@ const ONE_COMPONENT = `<!doctype html><html><head><meta charset="utf-8">
     window.__release = () => busy.set(false);
 </script></head><body><pdx-button variant="primary">Save</pdx-button></body></html>`;
 
+/** A page that loads every component from the CDN and draws an icon none of them carries (#1566). */
+const ICON_BY_NAME = `<!doctype html><html><head><meta charset="utf-8">
+<script type="module">import '${UNPKG}@pdxui/ui';</script></head>
+<body><pdx-icon name="zap" label="Energy"></pdx-icon></body></html>`;
+
 let server: Server;
 let origin: string;
 const served: string[] = [];
@@ -87,6 +92,11 @@ test.beforeAll(async () => {
         if (path === '/one-component') {
             res.writeHead(200, { 'content-type': 'text/html' });
             res.end(ONE_COMPONENT.split(UNPKG).join(`${origin}/`));
+            return;
+        }
+        if (path === '/icon-by-name') {
+            res.writeHead(200, { 'content-type': 'text/html' });
+            res.end(ICON_BY_NAME.split(UNPKG).join(`${origin}/`));
             return;
         }
         const match = path.match(/^\/@pdxui\/([^/]+)\/?(.*)$/);
@@ -130,6 +140,27 @@ test('the CDN snippet registers the components, styles them, and drives them wit
     expect(errors).toEqual([]);
     // One core: the bundle carries it, so the page never asks the CDN for @pdxui/core.
     expect(served.filter((p) => p.startsWith('/@pdxui/core'))).toEqual([]);
+});
+
+// #1566: the bundle of every component does not carry the whole icon set. An icon it draws loads its
+// own module, beside the bundle on the CDN, the first time it is drawn.
+test('every component from the CDN, and an icon drawn by name loads its own module', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const before = served.length;
+    await page.goto(`${origin}/icon-by-name`);
+    await expect(page.locator('pdx-icon svg')).toBeAttached();
+    // The glyph's drawing reaches the page in one file, its own module. With the whole set in the bundle
+    // it came a second time, inside the set's chunk, on every page.
+    const ZAP = 'M13 2L3 14h9l-1 8 10-12h-9l1-8z';
+    const carriers = served.slice(before).filter((p) => {
+        const match = p.match(/^\/@pdxui\/([^/]+)\/(.+)$/);
+        const dir = match ? packageDir(match[1]) : null;
+        const file = dir ? resolveFile(dir, match![2]) : null;
+        return file !== null && readFileSync(file, 'utf8').includes(ZAP);
+    });
+    expect(carriers.map((p) => p.split('/').pop()), 'the zap glyph came in more than its own module').toEqual(['zap.js']);
+    expect(errors).toEqual([]);
 });
 
 test('one component and core\'s API load on their own, at the paths the page names', async ({ page }) => {

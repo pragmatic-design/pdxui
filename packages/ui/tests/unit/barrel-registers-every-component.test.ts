@@ -55,13 +55,10 @@ describe('the barrel registers every documented component', () => {
 
     it('imports no module that declares nothing', () => {
         const declaring = new Set(documented().map(d => d.module));
-        // The one side effect the barrel wants that is not a component, by name and with its reason.
-        const notAComponent = new Map([
-            ['src/icon/pragmatic-all.ts', 'puts the whole icon set on the page before any component draws an icon (#47)'],
-        ]);
-        expect([...importedModules()].filter(m => !declaring.has(m) && !notAComponent.has(m)),
+        // No side effect but components: the whole icon set it imported first is loaded by name now
+        // (#1566), and a module that is not a component would be one more thing every app pays for.
+        expect([...importedModules()].filter(m => !declaring.has(m)),
             'the barrel imports a module the manifest never mentions').toEqual([]);
-        for (const m of notAComponent.keys()) expect(importedModules().has(m), `${m} is excused, and the barrel no longer imports it`).toBe(true);
     });
 
     // The case a tag-name version of this check got wrong, one import and two registrations, was

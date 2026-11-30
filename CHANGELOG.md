@@ -226,6 +226,13 @@ semver.
 
 ### Changed
 
+- `import '@pdxui/ui'`, every component for a page with no compiler, no longer puts the whole
+  «pragmatic» icon set on the page (#1566): an icon it draws loads by name, as it does everywhere
+  else, a frame later the first time. The set was 16.3 KB gzipped on every such page, the CDN build
+  and `@pdxui/framework`'s root included (352.3 → 336.6 KB). An app that wants the set up front calls
+  `registerPragmaticIcons()` from `@pdxui/ui/icon/pragmatic-icons`. On the CDN the set did not even
+  spare the load: the drawn icon's module was fetched beside it.
+
 - `pdx-time-picker` is a field the height of the text inputs (#1517). It was a box with an arrow
   above and below every segment, 96px tall beside a 40px input, so it broke every form row it sat
   in. It is now a text input's frame at each `size`, holding the segments and a clock button; the
