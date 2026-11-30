@@ -176,8 +176,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 350.8 (measured here against 350.2 on main; the owner's OK, +0.6): pdx-time-picker as a field,
     // its arrows in a popup the clock button opens (#1517). 351.2 (measured here against 350.8 on
     // main; the standing OK on the tour batches): pdx-app-shell measures its own width (#1533), and a
-    // kanban column makes room for the card held over it (#1496).
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 351.2 },
+    // kanban column makes room for the card held over it (#1496). 351.4 (measured here against 351.2
+    // on main; the standing OK): pdx-number-input's steppers off at the ends of the range and their
+    // rule (#1554), pdx-file-upload's object-URL thumbnails (#1553), the signature pad's first value
+    // (#1550).
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 351.4 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
@@ -220,8 +223,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // on main; the standing OK), as for the entry above: the forms batch (#1505, #1513, #1514, #1518).
     // 341.9 (measured here against 341.2 on main; the owner's OK, +0.7), as for the entry above: the
     // time-picker's field and popup (#1517). 342.2 (measured here against 341.9 on main; the standing
-    // OK), as for the entry above: the app shell's width and the kanban's room (#1533, #1496).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 342.2 },
+    // OK), as for the entry above: the app shell's width and the kanban's room (#1533, #1496). 342.4
+    // (measured here against 342.2 on main; the standing OK), as for the entry above: the number
+    // input's steppers, the file upload's thumbnails, the signature pad's first value (#1554, #1553,
+    // #1550).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 342.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
