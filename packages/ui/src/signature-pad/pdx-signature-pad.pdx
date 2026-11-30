@@ -117,14 +117,15 @@ const board = new SignatureSurface(
 
 function drawOn(el: Element): () => void { return board.attach(el as HTMLCanvasElement); }
 
-// A value set from outside — the attribute, the property, a form reset — is shown as it is.
+// A value set from outside — the attribute, the property, a form reset — is shown as it is. At once:
+// the value the pad is created with is one of them (a saved signature shown readonly).
 $watch(value, (v) => {
   if (v === written) return;
   written = v;
   typed = '';
   if (v) mode = 'draw';
   board.show(v);
-});
+}, { immediate: true });
 
 // What the drawing reads: a change redraws it, and a typed name waits for its face.
 $effect(() => {
