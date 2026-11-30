@@ -1,18 +1,33 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Inline SVG & URL</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Use <code>svg</code> prop for inline markup or <code>src</code> for external URL. No icon set needed.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Use <code>svg</code> for inline markup or <code>src</code> for a file the app serves. No icon set needed; both take the text colour and the size like any other icon. The markup is sanitised before it is drawn.</p>
+
+    <div class="demo-row">
+      <span class="sample"><pdx-icon :svg="heart" size="xl" label="Heart, from inline markup"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">svg</span></span>
+      <span class="sample"><pdx-icon src="/demo-images/icon-sparkle.svg" size="xl" label="Sparkle, from a URL"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">src</span></span>
+      <span class="sample tinted"><pdx-icon src="/demo-images/icon-sparkle.svg" size="xl"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">src, in the primary ink</span></span>
+    </div>
 
     <details class="source-block">
       <summary>Source</summary>
       <pre class="pdx-txt-mono"><code>&lt;!-- Inline SVG --&gt;
-&lt;pdx-icon svg="&lt;svg viewBox='0 0 24 24'&gt;...&lt;/svg&gt;"&gt;&lt;/pdx-icon&gt;
+&lt;pdx-icon :svg="heart" size="xl" label="Heart"&gt;&lt;/pdx-icon&gt;
 
-&lt;!-- External URL --&gt;
-&lt;pdx-icon src="/icons/custom.svg"&gt;&lt;/pdx-icon&gt;
+&lt;!-- A file the app serves --&gt;
+&lt;pdx-icon src="/demo-images/icon-sparkle.svg" size="xl"&gt;&lt;/pdx-icon&gt;
 
 &lt;!-- Third-party set (e.g., Lucide) --&gt;
 registerIconSet('lucide', (name) =&gt; lucideIcons[name]);</code></pre>
     </details>
   </section>
 </template>
+
+<script>
+const heart = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+</script>
+
+<style scoped>
+  .sample { display: inline-flex; flex-direction: column; align-items: center; gap: var(--pdx-space-2xs); }
+  .tinted { color: var(--pdx-color-primary-ink); }
+</style>

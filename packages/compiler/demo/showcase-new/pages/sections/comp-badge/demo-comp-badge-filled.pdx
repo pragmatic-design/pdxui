@@ -1,22 +1,37 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Filled Variants</h2>
-    <p class="pdx-txt-small pdx-ink-muted">6 semantic color variants. Default style = filled background with contrasting text.</p>
+    <h2 class="pdx-txt-heading section-heading">Variants</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Six variants. <code>primary</code> is filled: the brand colour with its label colour. <code>secondary</code> is
+      neutral. The four semantic variants are a soft tint of their colour with its ink text, readable on the page in
+      every theme; the <code>outline-*</code> beside each draws the same colour as a border. Each row is one colour.
+    </p>
 
-    <div class="demo-row">
-      <pdx-badge variant="primary" value="New"></pdx-badge>
-      <pdx-badge variant="secondary" value="Draft"></pdx-badge>
-      <pdx-badge variant="success" value="Active"></pdx-badge>
-      <pdx-badge variant="danger" value="Error"></pdx-badge>
-      <pdx-badge variant="warning" value="Pending"></pdx-badge>
-      <pdx-badge variant="info" value="Info"></pdx-badge>
+    <div class="variant-grid">
+      <span class="pdx-txt-caption pdx-ink-muted">primary</span>
+      <div class="pair"><pdx-badge variant="primary" value="New"></pdx-badge><pdx-badge variant="outline-primary" value="New"></pdx-badge></div>
+      <span class="pdx-txt-caption pdx-ink-muted">secondary</span>
+      <div class="pair"><pdx-badge variant="secondary" value="Draft"></pdx-badge><pdx-badge variant="outline" value="Draft"></pdx-badge></div>
+      <span class="pdx-txt-caption pdx-ink-muted">success</span>
+      <div class="pair"><pdx-badge variant="success" value="Active"></pdx-badge><pdx-badge variant="outline-success" value="Active"></pdx-badge></div>
+      <span class="pdx-txt-caption pdx-ink-muted">danger</span>
+      <div class="pair"><pdx-badge variant="danger" value="Error"></pdx-badge><pdx-badge variant="outline-danger" value="Error"></pdx-badge></div>
+      <span class="pdx-txt-caption pdx-ink-muted">warning</span>
+      <div class="pair"><pdx-badge variant="warning" value="Pending"></pdx-badge><pdx-badge variant="outline-warning" value="Pending"></pdx-badge></div>
+      <span class="pdx-txt-caption pdx-ink-muted">info</span>
+      <div class="pair"><pdx-badge variant="info" value="Info"></pdx-badge></div>
     </div>
 
     <details class="source-block">
       <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-badge variant="primary" value="New"&gt;&lt;/pdx-badge&gt;
-&lt;pdx-badge variant="danger" value="Error"&gt;&lt;/pdx-badge&gt;
-&lt;pdx-badge variant="success" value="Active"&gt;&lt;/pdx-badge&gt;</code></pre>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-badge variant="primary" value="New"&gt;&lt;/pdx-badge&gt;          &lt;!-- filled --&gt;
+&lt;pdx-badge variant="success" value="Active"&gt;&lt;/pdx-badge&gt;       &lt;!-- soft tint, ink text --&gt;
+&lt;pdx-badge variant="outline-success" value="Active"&gt;&lt;/pdx-badge&gt; &lt;!-- border --&gt;</code></pre>
     </details>
   </section>
 </template>
+
+<style scoped>
+  .variant-grid { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: var(--pdx-space-lg); row-gap: var(--pdx-space-sm); }
+  .pair { display: flex; gap: var(--pdx-space-sm); align-items: center; }
+</style>

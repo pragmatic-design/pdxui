@@ -27,6 +27,12 @@
     <!-- ═══ Multiple Icon Sets ═══ -->
     <app-demo-comp-icon-icon-sets class="demo-section"></app-demo-comp-icon-icon-sets>
 
+    <!-- ═══ Right-to-left ═══ -->
+    <app-demo-comp-icon-rtl class="demo-section"></app-demo-comp-icon-rtl>
+
+    <!-- ═══ Spin ═══ -->
+    <app-demo-comp-icon-spin class="demo-section"></app-demo-comp-icon-spin>
+
     <!-- ═══ Composition ═══ -->
     <app-demo-comp-icon-composition class="demo-section"></app-demo-comp-icon-composition>
 

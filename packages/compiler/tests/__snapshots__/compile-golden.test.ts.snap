@@ -6129,7 +6129,7 @@ import { registerPragmaticIcons } from '@pdxui/ui/icon/pragmatic-icons';
   __pdx_style.textContent = "\\n  @scope ([data-pdx-7pw0dv]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n\\n  :scope .options-table { --opt-cols-3: 80px 80px 1fr; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Icon</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-icon&gt;</code> — universal icon component. Renders SVG from registered sets, inline markup, or URL.\\n      Theme-reactive weight, optical size compensation, RTL mirroring, accessibility built-in.</p>  <app-demo-comp-icon-built-in class="demo-section"></app-demo-comp-icon-built-in>  <app-demo-comp-icon-sizes class="demo-section"></app-demo-comp-icon-sizes>  <app-demo-comp-icon-weight class="demo-section"></app-demo-comp-icon-weight>  <app-demo-comp-icon-color class="demo-section"></app-demo-comp-icon-color>  <app-demo-comp-icon-accessibility class="demo-section"></app-demo-comp-icon-accessibility>  <app-demo-comp-icon-inline-svg class="demo-section"></app-demo-comp-icon-inline-svg>  <app-demo-comp-icon-icon-sets class="demo-section"></app-demo-comp-icon-icon-sets>  <app-demo-comp-icon-composition class="demo-section"></app-demo-comp-icon-composition>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>name</code><span>string</span><span>Icon name from registered set</span></div> <div class="opt-row"><code>set</code><span>string</span><span>Icon set name (default: first registered)</span></div> <div class="opt-row"><code>svg</code><span>string</span><span>Inline SVG markup</span></div> <div class="opt-row"><code>src</code><span>string</span><span>URL to external SVG file</span></div> <div class="opt-row"><code>size</code><span>string</span><span>xs(12) sm(16) md(20) lg(24) xl(32), or a number of pixels</span></div> <div class="opt-row"><code>weight</code><span>string</span><span>thin(1) light(1.5) regular(2) bold(2.5)</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Accessible name (enables role="img")</span></div> <div class="opt-row"><code>rtl</code><span>string</span><span>\\'mirror\\' flips it in a right-to-left context; \\'none\\' (default)</span></div> <div class="opt-row"><code>spin</code><span>boolean</span><span>Turns it, for a loading indicator</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Icon</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-icon&gt;</code> — universal icon component. Renders SVG from registered sets, inline markup, or URL.\\n      Theme-reactive weight, optical size compensation, RTL mirroring, accessibility built-in.</p>  <app-demo-comp-icon-built-in class="demo-section"></app-demo-comp-icon-built-in>  <app-demo-comp-icon-sizes class="demo-section"></app-demo-comp-icon-sizes>  <app-demo-comp-icon-weight class="demo-section"></app-demo-comp-icon-weight>  <app-demo-comp-icon-color class="demo-section"></app-demo-comp-icon-color>  <app-demo-comp-icon-accessibility class="demo-section"></app-demo-comp-icon-accessibility>  <app-demo-comp-icon-inline-svg class="demo-section"></app-demo-comp-icon-inline-svg>  <app-demo-comp-icon-icon-sets class="demo-section"></app-demo-comp-icon-icon-sets>  <app-demo-comp-icon-rtl class="demo-section"></app-demo-comp-icon-rtl>  <app-demo-comp-icon-spin class="demo-section"></app-demo-comp-icon-spin>  <app-demo-comp-icon-composition class="demo-section"></app-demo-comp-icon-composition>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>name</code><span>string</span><span>Icon name from registered set</span></div> <div class="opt-row"><code>set</code><span>string</span><span>Icon set name (default: first registered)</span></div> <div class="opt-row"><code>svg</code><span>string</span><span>Inline SVG markup</span></div> <div class="opt-row"><code>src</code><span>string</span><span>URL to external SVG file</span></div> <div class="opt-row"><code>size</code><span>string</span><span>xs(12) sm(16) md(20) lg(24) xl(32), or a number of pixels</span></div> <div class="opt-row"><code>weight</code><span>string</span><span>thin(1) light(1.5) regular(2) bold(2.5)</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Accessible name (enables role="img")</span></div> <div class="opt-row"><code>rtl</code><span>string</span><span>\\'mirror\\' flips it in a right-to-left context; \\'none\\' (default)</span></div> <div class="opt-row"><code>spin</code><span>boolean</span><span>Turns it, for a loading indicator</span></div></div></section></div>'));
 defineComponent('app-comp-icon', {
   props: {},
   setup(ctx) {
@@ -11123,10 +11123,17 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-badge
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Filled Variants</h2> <p class="pdx-txt-small pdx-ink-muted">6 semantic color variants. Default style = filled background with contrasting text.</p> <div class="demo-row"><pdx-badge variant="primary" value="New"></pdx-badge> <pdx-badge variant="secondary" value="Draft"></pdx-badge> <pdx-badge variant="success" value="Active"></pdx-badge> <pdx-badge variant="danger" value="Error"></pdx-badge> <pdx-badge variant="warning" value="Pending"></pdx-badge> <pdx-badge variant="info" value="Info"></pdx-badge></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-badge variant="primary" value="New"&gt;&lt;/pdx-badge&gt;\\n&lt;pdx-badge variant="danger" value="Error"&gt;&lt;/pdx-badge&gt;\\n&lt;pdx-badge variant="success" value="Active"&gt;&lt;/pdx-badge&gt;</code></pre></details></section>'));
+{
+  let __pdx_style = document.getElementById("pdx-s-acxk49");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-acxk49"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-acxk49]) to ([data-pdx-root] \\u003E *) {:scope .variant-grid { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: var(--pdx-space-lg); row-gap: var(--pdx-space-sm); }\\n  :scope .pair { display: flex; gap: var(--pdx-space-sm); align-items: center; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Variants</h2> <p class="pdx-txt-small pdx-ink-muted">Six variants. <code>primary</code> is filled: the brand colour with its label colour. <code>secondary</code> is\\n      neutral. The four semantic variants are a soft tint of their colour with its ink text, readable on the page in\\n      every theme; the <code>outline-*</code> beside each draws the same colour as a border. Each row is one colour.</p> <div class="variant-grid"><span class="pdx-txt-caption pdx-ink-muted">primary</span> <div class="pair"><pdx-badge variant="primary" value="New"></pdx-badge><pdx-badge variant="outline-primary" value="New"></pdx-badge></div> <span class="pdx-txt-caption pdx-ink-muted">secondary</span> <div class="pair"><pdx-badge variant="secondary" value="Draft"></pdx-badge><pdx-badge variant="outline" value="Draft"></pdx-badge></div> <span class="pdx-txt-caption pdx-ink-muted">success</span> <div class="pair"><pdx-badge variant="success" value="Active"></pdx-badge><pdx-badge variant="outline-success" value="Active"></pdx-badge></div> <span class="pdx-txt-caption pdx-ink-muted">danger</span> <div class="pair"><pdx-badge variant="danger" value="Error"></pdx-badge><pdx-badge variant="outline-danger" value="Error"></pdx-badge></div> <span class="pdx-txt-caption pdx-ink-muted">warning</span> <div class="pair"><pdx-badge variant="warning" value="Pending"></pdx-badge><pdx-badge variant="outline-warning" value="Pending"></pdx-badge></div> <span class="pdx-txt-caption pdx-ink-muted">info</span> <div class="pair"><pdx-badge variant="info" value="Info"></pdx-badge></div></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-badge variant="primary" value="New"&gt;&lt;/pdx-badge&gt;          &lt;!-- filled --&gt;\\n&lt;pdx-badge variant="success" value="Active"&gt;&lt;/pdx-badge&gt;       &lt;!-- soft tint, ink text --&gt;\\n&lt;pdx-badge variant="outline-success" value="Active"&gt;&lt;/pdx-badge&gt; &lt;!-- border --&gt;</code></pre></details></section>'));
 defineComponent('app-demo-comp-badge-filled', {
   props: {},
   setup(ctx) {
+    ctx.el.setAttribute('data-pdx-acxk49', '');
 
   },
   render: (ctx) => (() => {
@@ -17908,10 +17915,10 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 {
   let __pdx_style = document.getElementById("pdx-s-2jskob");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-2jskob"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-2jskob]) to ([data-pdx-root] \\u003E *) {:scope .comp-card h3 { margin: 0 0 var(--pdx-space-sm); }\\n}";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-2jskob], [data-pdx-2jskob-in]) to ([data-pdx-root] \\u003E *) {:scope .sign-in, :where(:not([data-pdx-2jskob])):scope:is(.sign-in) { max-width: 320px; display: flex; flex-direction: column; gap: var(--pdx-space-sm); }\\n  :scope .sign-in h3, :where(:not([data-pdx-2jskob])):scope:is(.sign-in h3) { margin: 0; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Composition</h2> <div class="comp-card" style="max-width:320px"><h3 class="pdx-txt-subheading">Sign In</h3> <div class="pdx-skeleton pdx-skeleton-input" style="margin-bottom:var(--pdx-space-sm)"></div> <div class="pdx-skeleton pdx-skeleton-input" style="margin-bottom:var(--pdx-space-md)"></div> <div class="pdx-skeleton pdx-skeleton-button" style="width:100%;margin-bottom:var(--pdx-space-md)"></div> <pdx-divider label="OR"></pdx-divider> <div class="pdx-skeleton pdx-skeleton-button" style="width:100%;margin-top:var(--pdx-space-md)"></div></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Composition</h2> <div class="comp-card sign-in"><h3 class="pdx-txt-subheading">Sign In</h3> <pdx-form-field label="Email"><pdx-input type="email" placeholder="you@example.com" autocomplete="email" data-pdx-2jskob-in></pdx-input></pdx-form-field> <pdx-form-field label="Password"><pdx-input type="password" autocomplete="current-password" data-pdx-2jskob-in></pdx-input></pdx-form-field> <pdx-button variant="primary" full>Sign in</pdx-button> <pdx-divider label="OR"></pdx-divider> <pdx-button variant="outline" full>Continue with SSO</pdx-button></div></section>'));
 defineComponent('app-demo-comp-divider-composition', {
   props: {},
   setup(ctx) {
@@ -17932,10 +17939,17 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-divid
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Line Variants</h2> <p class="pdx-txt-small pdx-ink-muted"><code>variant</code>: solid (default), dashed, dotted.</p> <div class="demo-box"><pdx-divider></pdx-divider> <span class="pdx-txt-caption pdx-ink-muted">solid</span> <pdx-divider variant="dashed"></pdx-divider> <span class="pdx-txt-caption pdx-ink-muted">dashed</span> <pdx-divider variant="dotted"></pdx-divider> <span class="pdx-txt-caption pdx-ink-muted">dotted</span></div></section>'));
+{
+  let __pdx_style = document.getElementById("pdx-s-yek0l4");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-yek0l4"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-yek0l4]) to ([data-pdx-root] \\u003E *) {:scope .variants { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: var(--pdx-space-md); row-gap: var(--pdx-space-sm); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Line Variants</h2> <p class="pdx-txt-small pdx-ink-muted"><code>variant</code>: solid (default), dashed, dotted. Each name is beside its line.</p> <div class="demo-box variants"><span class="pdx-txt-caption pdx-ink-muted">solid</span> <pdx-divider></pdx-divider> <span class="pdx-txt-caption pdx-ink-muted">dashed</span> <pdx-divider variant="dashed"></pdx-divider> <span class="pdx-txt-caption pdx-ink-muted">dotted</span> <pdx-divider variant="dotted"></pdx-divider></div></section>'));
 defineComponent('app-demo-comp-divider-line-variants', {
   props: {},
   setup(ctx) {
+    ctx.el.setAttribute('data-pdx-yek0l4', '');
 
   },
   render: (ctx) => (() => {
@@ -21689,33 +21703,86 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-icon/
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, bindInterpolation, defineComponent, eachStatic, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { assignBoundProperty, bindComponentProp, bindGroup, bindInterpolation, clearBoundProperty, computed, defineComponent, delegate, eachRow, eachStatic, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 import { getPragmaticIconNames, PRAGMATIC_ICON_COUNT } from '@pdxui/ui/icon/pragmatic-icons';
+import { toast } from '@pdxui/ui/toast';
 
 {
   let __pdx_style = document.getElementById("pdx-s-yrkjpn");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-yrkjpn"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-yrkjpn]) to ([data-pdx-root] \\u003E *) {:scope .icon-grid {\\n    display: grid;\\n    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));\\n    gap: var(--pdx-space-xs);\\n    margin-top: var(--pdx-space-md);\\n  }\\n  :scope .icon-cell {\\n    display: flex;\\n    flex-direction: column;\\n    align-items: center;\\n    gap: var(--pdx-space-2xs);\\n    padding: var(--pdx-space-sm) var(--pdx-space-2xs);\\n    border-radius: var(--pdx-radius-md);\\n    transition: background var(--pdx-transition);\\n  }\\n  :scope .icon-cell:hover { background: var(--pdx-color-inset); }\\n\\n  \\n  :scope .page { }\\n}";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-yrkjpn]) to ([data-pdx-root] \\u003E *) {:scope .icon-search { display: block; max-width: 360px; margin-top: var(--pdx-space-md); }\\n  :scope .icon-group { margin: var(--pdx-space-lg) 0 var(--pdx-space-xs); text-transform: capitalize; }\\n  :scope .icon-grid {\\n    display: grid;\\n    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));\\n    gap: var(--pdx-space-xs);\\n  }\\n  :scope .icon-cell {\\n    display: flex;\\n    flex-direction: column;\\n    align-items: center;\\n    gap: var(--pdx-space-2xs);\\n    min-width: 0;\\n    padding: var(--pdx-space-sm) var(--pdx-space-2xs);\\n    border: 0;\\n    border-radius: var(--pdx-radius-md);\\n    background: transparent;\\n    color: var(--pdx-color-text);\\n    font: inherit;\\n    cursor: pointer;\\n    transition: background var(--pdx-transition);\\n  }\\n  :scope .icon-cell:hover, :scope .icon-cell:focus-visible { background: var(--pdx-color-inset); }\\n  \\n  :scope .icon-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\\n\\n  \\n  :scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="icon-cell"><pdx-icon size="lg"></pdx-icon> <span class="pdx-txt-caption"><!----></span></div>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling.nextSibling;const n3=n2.firstChild;return [n1,n3];};
-const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Built-in Pragmatic Icons</h2> <p class="pdx-txt-small pdx-ink-muted"><!----> icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does.</p> <div class="icon-grid"><!----></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;!-- No setup: the compiler imports check and settings --&gt;\\n&lt;pdx-icon name="check" size="lg"&gt;&lt;/pdx-icon&gt;\\n&lt;pdx-icon name="settings" size="md"&gt;&lt;/pdx-icon&gt;\\n\\n// The whole set up front, for a gallery like this one:\\nregisterPragmaticIcons();  // from \\'@pdxui/ui/icon/pragmatic-icons\\'</code></pre></details></section>'));
-const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n1.nextSibling.nextSibling;const n4=n3.firstChild;return [n2,n4];};
+const __blk0=staticBlock(staticMarkup('<button class="icon-cell" type="button"><pdx-icon size="lg"></pdx-icon> <span class="pdx-txt-caption icon-name"><!----></span></button>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling.nextSibling;const n3=n2.firstChild;return [n0,n1,n3];};
+const __blk1=staticBlock(staticMarkup('<h3 class="pdx-txt-subheading icon-group"><!----> <span class="pdx-ink-muted"><!----></span></h3> <div class="icon-grid"><!----></div>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling.nextSibling;const n3=n2.firstChild;const n4=n0.nextSibling.nextSibling;const n5=n4.firstChild;return [n0,n1,n3,n5];};
+const __blk2=staticBlock(staticMarkup('<p class="pdx-txt-small pdx-ink-muted">No icon\\'s name contains “<!---->”.</p>'));
+const __walk2=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling;return [n1];};
+const __blk3=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Built-in Pragmatic Icons</h2> <p class="pdx-txt-small pdx-ink-muted"><!----> icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does. Search by name; a click copies the icon\\'s tag.</p> <pdx-search-input class="icon-search" aria-label="Search the icons"></pdx-search-input> <!----> <!----> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;!-- No setup: the compiler imports check and settings --&gt;\\n&lt;pdx-icon name="check" size="lg"&gt;&lt;/pdx-icon&gt;\\n&lt;pdx-icon name="settings" size="md"&gt;&lt;/pdx-icon&gt;\\n\\n// The whole set up front, for a gallery like this one:\\nregisterPragmaticIcons();  // from \\'@pdxui/ui/icon/pragmatic-icons\\'</code></pre></details></section>'));
+const __walk3=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n1.nextSibling.nextSibling;const n4=n3.nextSibling.nextSibling;const n5=n4.nextSibling.nextSibling;return [n2,n3,n4,n5];};
 defineComponent('app-demo-comp-icon-built-in', {
   props: {},
   setup(ctx) {
-    const __iconNames = signal(getPragmaticIconNames(), { name: 'demo-comp-icon-built-in:iconNames' });
     const __iconCount = signal(PRAGMATIC_ICON_COUNT, { name: 'demo-comp-icon-built-in:iconCount' });
+    const __query = signal('', { name: 'demo-comp-icon-built-in:query' });
+const allNames = getPragmaticIconNames();
+    
+    
+    
+    
+    /**
+     * The names grouped by their first word (\`arrow-left\` in "arrow"); the icon data has no categories.
+     * A word only one name starts with goes in "other", at the end.
+     */
+    function grouped(names) {
+      const by = new Map();
+      for (const n of names) {
+        const key = n.split('-')[0];
+        if (!by.has(key)) by.set(key, []);
+        by.get(key).push(n);
+      }
+      const out = [];
+      const other = [];
+      for (const [key, list] of by) {
+        if (list.length > 1) out.push({ key, names: list });
+        else other.push(...list);
+      }
+      out.sort((a, b) => a.key.localeCompare(b.key));
+      if (other.length) out.push({ key: 'other', names: other.sort() });
+      return out;
+    }
+    const groups = computed(() => grouped(allNames.filter((n) => n.includes(__query().trim().toLowerCase()))), { name: 'demo-comp-icon-built-in:groups' });
+    
+    
+    
+    /** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
+    async function copy(name) {
+      const tag = \`<pdx-icon name="\${name}"></pdx-icon>\`;
+      try {
+        await navigator.clipboard.writeText(tag);
+        toast.success(\`Copied \${tag}\`);
+      } catch {
+        toast.warning(\`The browser did not allow the copy: \${tag}\`);
+      }
+    }
     ctx.el.setAttribute('data-pdx-yrkjpn', '');
-    return { iconNames: __iconNames, iconCount: __iconCount };
+    return { allNames, iconCount: __iconCount, query: __query, grouped, groups, copy };
   },
   render: (ctx) => (() => {
-    const __frag=__blk1();
-    const [__t3,__m11]=__walk1(__frag);
+    const __frag=__blk3();
+    const [__t3,__el5,__m19,__m23]=__walk3(__frag);
+    const __g=[];
     bindInterpolation(__t3,()=>ctx.iconCount());
-    const __cf10=eachStatic(()=>ctx.iconNames(),(name) => name,(name)=>{const __frag=__blk0();const [__el7,__t9]=__walk0(__frag);{ assignBoundProperty(__el7, "name", name()); }bindInterpolation(__t9,()=>name(),true);return __frag;});
-    __m11.replaceWith(__cf10);
+    bindComponentProp(__el5, "placeholder", ()=>'Search ' + ctx.iconCount() + ' icons', __g);
+    bindComponentProp(__el5, "value", ()=>ctx.query(), __g);
+    __el5.addEventListener('value-change', eventHandler(e => ctx.query.setRaw(e.detail.value), ctx.el, 'value-change'));
+    const __rh12=eventHandler((__e,[g,name])=>(() => ctx.copy(name()))(__e), ctx.el, 'click');
+    const __cf18=eachRow(()=>ctx.groups(),'key',(g)=>{const __frag=__blk1();const [__el6,__t7,__t9,__m17]=__walk1(__frag);{ const __v = g().key; if (__v == null || __v === false) __el6.removeAttribute("data-group"); else { __el6.setAttribute("data-group", __v === true ? '' : String(__v)); } }bindInterpolation(__t7,()=>g().key,true);bindInterpolation(__t9,()=>g().names.length);const __cf16=eachStatic(()=>g().names,(name) => name,(name)=>{const __frag=__blk0();const [__el11,__el13,__t15]=__walk0(__frag);{ const __v = name(); if (__v == null || __v === false) __el11.removeAttribute("data-icon"); else { __el11.setAttribute("data-icon", __v === true ? '' : String(__v)); } }{ const __v = name(); if (__v == null) clearBoundProperty(__el11, "title", "title"); else __el11["title"] = __v; }{ const __v = 'Copy ' + name(); if (__v == null || __v === false) __el11.removeAttribute("aria-label"); else { __el11.setAttribute("aria-label", __v === true ? '' : String(__v)); } }delegate(ctx.el,__el11,'click',__rh12,[g,name]);{ assignBoundProperty(__el13, "name", name()); }bindInterpolation(__t15,()=>name(),true);return __frag;});__m17.replaceWith(__cf16);return __frag;});
+    __m19.replaceWith(__cf18);
+    const __cf22=whenBlock(()=>ctx.groups().length === 0,()=>{const __frag=__blk2();const [__t21]=__walk2(__frag);bindInterpolation(__t21,()=>ctx.query());return __frag;},null);
+    __m23.replaceWith(__cf22);
+    bindGroup(__g);
     return __frag;
   })(),
 });
@@ -21780,7 +21847,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-icon/
 "// 0 warning(s)
 
 ============================================================
-import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+import { defineComponent, registerIconSet, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-4hq41m");
@@ -21788,12 +21855,21 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
   __pdx_style.textContent = "\\n  @scope ([data-pdx-4hq41m]) to ([data-pdx-root] \\u003E *) {:scope .multi-set-demo {\\n    display: flex;\\n    flex-direction: column;\\n    gap: var(--pdx-space-md);\\n    margin-top: var(--pdx-space-md);\\n  }\\n  :scope .set-example {\\n    display: flex;\\n    flex-direction: column;\\n    gap: var(--pdx-space-xs);\\n  }\\n  :scope .set-row {\\n    display: flex;\\n    gap: var(--pdx-space-md);\\n    align-items: center;\\n    padding: var(--pdx-space-sm);\\n    background: var(--pdx-color-surface);\\n    border: 1px solid var(--pdx-color-border);\\n    border-radius: var(--pdx-radius-md);\\n    width: fit-content;\\n  }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Multiple Icon Sets</h2> <p class="pdx-txt-small pdx-ink-muted">Register multiple sets and use them simultaneously. The first registered becomes the default.\\n      Use the <code>set</code> prop to pick a specific set per icon.</p> <div class="multi-set-demo"><div class="set-example"><span class="pdx-txt-caption pdx-ink-muted">Default set (pragmatic)</span> <div class="set-row"><pdx-icon name="home" size="lg"></pdx-icon> <pdx-icon name="settings" size="lg"></pdx-icon> <pdx-icon name="user" size="lg"></pdx-icon></div></div> <div class="set-example"><span class="pdx-txt-caption pdx-ink-muted">Explicit set="pragmatic"</span> <div class="set-row"><pdx-icon name="home" set="pragmatic" size="lg"></pdx-icon> <pdx-icon name="settings" set="pragmatic" size="lg"></pdx-icon> <pdx-icon name="user" set="pragmatic" size="lg"></pdx-icon></div></div></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>// pdx-icon registers the "pragmatic" set when it loads: the first, so the default\\n\\n// Add third-party sets alongside\\nregisterIconSet(\\'lucide\\', resolver);\\nregisterIconSet(\\'heroicons\\', resolver);\\n\\n// Usage: default set (first registered)\\n&lt;pdx-icon name="home"&gt;&lt;/pdx-icon&gt;\\n\\n// Usage: explicit set prop\\n&lt;pdx-icon name="home" set="lucide"&gt;&lt;/pdx-icon&gt;\\n&lt;pdx-icon name="home" set="heroicons"&gt;&lt;/pdx-icon&gt;\\n\\n// Mix freely in the same UI\\n&lt;pdx-icon name="plus"&gt;&lt;/pdx-icon&gt;\\n&lt;pdx-icon name="sparkles" set="lucide"&gt;&lt;/pdx-icon&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Multiple Icon Sets</h2> <p class="pdx-txt-small pdx-ink-muted">Register more sets and use them side by side. The first registered is the default; <code>set</code> picks another\\n      per icon. This page registers a small second set, <code>solid</code>, with filled shapes under the same three\\n      names: the rows below ask for the same names from each set.</p> <div class="multi-set-demo"><div class="set-example"><span class="pdx-txt-caption pdx-ink-muted">Default set (pragmatic)</span> <div class="set-row"><pdx-icon name="home" size="lg"></pdx-icon> <pdx-icon name="settings" size="lg"></pdx-icon> <pdx-icon name="user" size="lg"></pdx-icon></div></div> <div class="set-example"><span class="pdx-txt-caption pdx-ink-muted">set="solid", registered on this page</span> <div class="set-row"><pdx-icon name="home" set="solid" size="lg"></pdx-icon> <pdx-icon name="settings" set="solid" size="lg"></pdx-icon> <pdx-icon name="user" set="solid" size="lg"></pdx-icon></div></div></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>// pdx-icon registers the "pragmatic" set when it loads: the first, so the default\\n// A second set: a name in, SVG markup out\\nregisterIconSet(\\'solid\\', (name) =&gt; solidIcons[name] ?? \\'\\');  // from \\'@pdxui/core\\'\\n\\n&lt;pdx-icon name="home"&gt;&lt;/pdx-icon&gt;              &lt;!-- pragmatic --&gt;\\n&lt;pdx-icon name="home" set="solid"&gt;&lt;/pdx-icon&gt;  &lt;!-- solid --&gt;</code></pre></details></section>'));
 defineComponent('app-demo-comp-icon-icon-sets', {
   props: {},
   setup(ctx) {
+const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"';
+    
+    const solidIcons = {
+      home: \`<svg \${S}><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/></svg>\`,
+      settings: \`<svg \${S}><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>\`,
+      user: \`<svg \${S}><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg>\`,
+    };
+    
+    registerIconSet('solid', (name) => solidIcons[name] ?? '');
     ctx.el.setAttribute('data-pdx-4hq41m', '');
-
+    return { S, solidIcons };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
@@ -21807,12 +21883,50 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-icon/
 "// 0 warning(s)
 
 ============================================================
-import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+import { assignBoundProperty, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Inline SVG &amp; URL</h2> <p class="pdx-txt-small pdx-ink-muted">Use <code>svg</code> prop for inline markup or <code>src</code> for external URL. No icon set needed.</p> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;!-- Inline SVG --&gt;\\n&lt;pdx-icon svg="&lt;svg viewBox=\\'0 0 24 24\\'&gt;...&lt;/svg&gt;"&gt;&lt;/pdx-icon&gt;\\n\\n&lt;!-- External URL --&gt;\\n&lt;pdx-icon src="/icons/custom.svg"&gt;&lt;/pdx-icon&gt;\\n\\n&lt;!-- Third-party set (e.g., Lucide) --&gt;\\nregisterIconSet(\\'lucide\\', (name) =&gt; lucideIcons[name]);</code></pre></details></section>'));
+{
+  let __pdx_style = document.getElementById("pdx-s-gc6o6f");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-gc6o6f"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-gc6o6f]) to ([data-pdx-root] \\u003E *) {:scope .sample { display: inline-flex; flex-direction: column; align-items: center; gap: var(--pdx-space-2xs); }\\n  :scope .tinted { color: var(--pdx-color-primary-ink); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Inline SVG &amp; URL</h2> <p class="pdx-txt-small pdx-ink-muted">Use <code>svg</code> for inline markup or <code>src</code> for a file the app serves. No icon set needed; both take the text colour and the size like any other icon. The markup is sanitised before it is drawn.</p> <div class="demo-row"><span class="sample"><pdx-icon size="xl" label="Heart, from inline markup"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">svg</span></span> <span class="sample"><pdx-icon src="/demo-images/icon-sparkle.svg" size="xl" label="Sparkle, from a URL"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">src</span></span> <span class="sample tinted"><pdx-icon src="/demo-images/icon-sparkle.svg" size="xl"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">src, in the primary ink</span></span></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;!-- Inline SVG --&gt;\\n&lt;pdx-icon :svg="heart" size="xl" label="Heart"&gt;&lt;/pdx-icon&gt;\\n\\n&lt;!-- A file the app serves --&gt;\\n&lt;pdx-icon src="/demo-images/icon-sparkle.svg" size="xl"&gt;&lt;/pdx-icon&gt;\\n\\n&lt;!-- Third-party set (e.g., Lucide) --&gt;\\nregisterIconSet(\\'lucide\\', (name) =&gt; lucideIcons[name]);</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;return [n3];};
 defineComponent('app-demo-comp-icon-inline-svg', {
   props: {},
   setup(ctx) {
+const heart = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+    ctx.el.setAttribute('data-pdx-gc6o6f', '');
+    return { heart };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el7]=__walk0(__frag);
+    { assignBoundProperty(__el7, "svg", ctx.heart); }
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-icon/demo-comp-icon-rtl.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-6nvzsx");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-6nvzsx"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-6nvzsx]) to ([data-pdx-root] \\u003E *) {:scope .rtl-demo { display: flex; flex-wrap: wrap; gap: var(--pdx-space-md); margin-top: var(--pdx-space-md); }\\n  :scope .rtl-box {\\n    display: flex;\\n    align-items: center;\\n    gap: var(--pdx-space-lg);\\n    padding: var(--pdx-space-sm) var(--pdx-space-md);\\n    border: 1px solid var(--pdx-color-border);\\n    border-radius: var(--pdx-radius-md);\\n  }\\n  :scope .pair { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Right-to-left</h2> <p class="pdx-txt-small pdx-ink-muted">An icon that points somewhere — back, forward, a reply — should point the other way in a right-to-left\\n      language. <code>rtl="mirror"</code> flips it when its context is right-to-left; an icon that is a picture of\\n      something (a clock, a search glass) keeps the default, <code>none</code>. Both boxes below hold the same two\\n      icons; the second box is <code>dir="rtl"</code>.</p> <div class="rtl-demo"><div class="rtl-box" dir="ltr"><span class="pdx-txt-caption pdx-ink-muted">dir="ltr"</span> <span class="pair"><pdx-icon name="arrow-left" size="lg" rtl="mirror"></pdx-icon><code>mirror</code></span> <span class="pair"><pdx-icon name="arrow-left" size="lg"></pdx-icon><code>none</code></span></div> <div class="rtl-box" dir="rtl"><span class="pdx-txt-caption pdx-ink-muted" dir="ltr">dir="rtl"</span> <span class="pair"><pdx-icon name="arrow-left" size="lg" rtl="mirror"></pdx-icon><code>mirror</code></span> <span class="pair"><pdx-icon name="arrow-left" size="lg"></pdx-icon><code>none</code></span></div></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;div dir="rtl"&gt;\\n  &lt;pdx-icon name="arrow-left" rtl="mirror"&gt;&lt;/pdx-icon&gt;  &lt;!-- drawn pointing right --&gt;\\n  &lt;pdx-icon name="arrow-left"&gt;&lt;/pdx-icon&gt;               &lt;!-- still points left --&gt;\\n&lt;/div&gt;</code></pre></details></section>'));
+defineComponent('app-demo-comp-icon-rtl', {
+  props: {},
+  setup(ctx) {
+    ctx.el.setAttribute('data-pdx-6nvzsx', '');
 
   },
   render: (ctx) => (() => {
@@ -21840,6 +21954,33 @@ defineComponent('app-demo-comp-icon-sizes', {
   props: {},
   setup(ctx) {
     ctx.el.setAttribute('data-pdx-fr127b', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-icon/demo-comp-icon-spin.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-nua9mv");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-nua9mv"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-nua9mv]) to ([data-pdx-root] \\u003E *) {:scope .syncing { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Spin</h2> <p class="pdx-txt-small pdx-ink-muted"><code>spin</code> turns the icon, for a loading indicator made of an icon of the set. It stops when the reader\\n      asks for reduced motion. A label says what is loading; without one the icon is decoration.</p> <div class="demo-row"><pdx-icon name="loader" size="lg" spin label="Loading"></pdx-icon> <pdx-icon name="refresh" size="lg" spin></pdx-icon> <span class="pdx-txt-small syncing"><pdx-icon name="refresh" size="sm" spin></pdx-icon> Syncing…</span></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-icon name="loader" spin label="Loading"&gt;&lt;/pdx-icon&gt;</code></pre></details></section>'));
+defineComponent('app-demo-comp-icon-spin', {
+  props: {},
+  setup(ctx) {
+    ctx.el.setAttribute('data-pdx-nua9mv', '');
 
   },
   render: (ctx) => (() => {

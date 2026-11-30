@@ -1,14 +1,19 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Line Variants</h2>
-    <p class="pdx-txt-small pdx-ink-muted"><code>variant</code>: solid (default), dashed, dotted.</p>
-    <div class="demo-box">
-      <pdx-divider></pdx-divider>
+    <p class="pdx-txt-small pdx-ink-muted"><code>variant</code>: solid (default), dashed, dotted. Each name is beside its line.</p>
+    <div class="demo-box variants">
       <span class="pdx-txt-caption pdx-ink-muted">solid</span>
-      <pdx-divider variant="dashed"></pdx-divider>
+      <pdx-divider></pdx-divider>
       <span class="pdx-txt-caption pdx-ink-muted">dashed</span>
-      <pdx-divider variant="dotted"></pdx-divider>
+      <pdx-divider variant="dashed"></pdx-divider>
       <span class="pdx-txt-caption pdx-ink-muted">dotted</span>
+      <pdx-divider variant="dotted"></pdx-divider>
     </div>
   </section>
 </template>
+
+<style scoped>
+  /* A name and its line on one row: the name in a column of its own, the line taking the rest. */
+  .variants { display: grid; grid-template-columns: max-content 1fr; align-items: center; column-gap: var(--pdx-space-md); row-gap: var(--pdx-space-sm); }
+</style>

@@ -25,12 +25,12 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Filled Variants** — 6 semantic color variants. Default style = filled background with contrasting text.
+**Variants** — Six variants. `primary` is filled: the brand colour with its label colour. `secondary` is neutral. The four semantic variants are a soft tint of their colour with its ink text, readable on the page in every theme; the `outline-*` beside each draws the same colour as a border. Each row is one colour.
 
 ```html
-<pdx-badge variant="primary" value="New"></pdx-badge>
-<pdx-badge variant="danger" value="Error"></pdx-badge>
-<pdx-badge variant="success" value="Active"></pdx-badge>
+<pdx-badge variant="primary" value="New"></pdx-badge>          <!-- filled -->
+<pdx-badge variant="success" value="Active"></pdx-badge>       <!-- soft tint, ink text -->
+<pdx-badge variant="outline-success" value="Active"></pdx-badge> <!-- border -->
 ```
 
 **Outline Variants** — Bordered, transparent background. Use `variant="outline-primary"` etc. _(from the live demo)_

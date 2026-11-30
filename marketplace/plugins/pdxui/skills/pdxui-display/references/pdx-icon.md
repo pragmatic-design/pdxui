@@ -113,14 +113,14 @@ registerPragmaticIcons();  // from '@pdxui/ui/icon/pragmatic-icons'
 </button>
 ```
 
-**Inline SVG & URL** — Use `svg` prop for inline markup or `src` for external URL. No icon set needed.
+**Inline SVG & URL** — Use `svg` for inline markup or `src` for a file the app serves. No icon set needed; both take the text colour and the size like any other icon. The markup is sanitised before it is drawn.
 
 ```html
 <!-- Inline SVG -->
-<pdx-icon svg="<svg viewBox='0 0 24 24'>...</svg>"></pdx-icon>
+<pdx-icon :svg="heart" size="xl" label="Heart"></pdx-icon>
 
-<!-- External URL -->
-<pdx-icon src="/icons/custom.svg"></pdx-icon>
+<!-- A file the app serves -->
+<pdx-icon src="/demo-images/icon-sparkle.svg" size="xl"></pdx-icon>
 
 <!-- Third-party set (e.g., Lucide) -->
 ```
@@ -129,38 +129,32 @@ registerPragmaticIcons();  // from '@pdxui/ui/icon/pragmatic-icons'
 registerIconSet('lucide', (name) => lucideIcons[name]);
 ```
 
-**Multiple Icon Sets** — Register multiple sets and use them simultaneously. The first registered becomes the default. Use the `set` prop to pick a specific set per icon.
+**Multiple Icon Sets** — Register more sets and use them side by side. The first registered is the default; `set` picks another per icon. This page registers a small second set, `solid`, with filled shapes under the same three names: the rows below ask for the same names from each set.
 
 ```js
 // pdx-icon registers the "pragmatic" set when it loads: the first, so the default
-
-// Add third-party sets alongside
-registerIconSet('lucide', resolver);
-registerIconSet('heroicons', resolver);
-
-// Usage: default set (first registered)
+// A second set: a name in, SVG markup out
+registerIconSet('solid', (name) => solidIcons[name] ?? '');  // from '@pdxui/core'
 ```
 
 ```html
-<pdx-icon name="home"></pdx-icon>
+<pdx-icon name="home"></pdx-icon>              <!-- pragmatic -->
+<pdx-icon name="home" set="solid"></pdx-icon>  <!-- solid -->
 ```
 
-```js
-// Usage: explicit set prop
-```
-
-```html
-<pdx-icon name="home" set="lucide"></pdx-icon>
-<pdx-icon name="home" set="heroicons"></pdx-icon>
-```
-
-```js
-// Mix freely in the same UI
-```
+**Right-to-left** — An icon that points somewhere — back, forward, a reply — should point the other way in a right-to-left language. `rtl="mirror"` flips it when its context is right-to-left; an icon that is a picture of something (a clock, a search glass) keeps the default, `none`. Both boxes below hold the same two icons; the second box is `dir="rtl"`.
 
 ```html
-<pdx-icon name="plus"></pdx-icon>
-<pdx-icon name="sparkles" set="lucide"></pdx-icon>
+<div dir="rtl">
+  <pdx-icon name="arrow-left" rtl="mirror"></pdx-icon>  <!-- drawn pointing right -->
+  <pdx-icon name="arrow-left"></pdx-icon>               <!-- still points left -->
+</div>
+```
+
+**Spin** — `spin` turns the icon, for a loading indicator made of an icon of the set. It stops when the reader asks for reduced motion. A label says what is loading; without one the icon is decoration.
+
+```html
+<pdx-icon name="loader" spin label="Loading"></pdx-icon>
 ```
 
 **Composition** — Icons in realistic UI contexts. _(from the live demo)_
