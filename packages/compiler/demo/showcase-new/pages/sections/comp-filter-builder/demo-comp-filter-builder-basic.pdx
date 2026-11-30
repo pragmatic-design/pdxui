@@ -24,7 +24,7 @@ const initial = [
   { field: 'category', operator: 'eq', value: 'Electronics' },
   { field: 'price', operator: 'lt', value: 200 },
 ];
-let logic = $signal('and');
+let logic = $signal&lt;'and' | 'or'&gt;('and');
 
 &lt;pdx-segmented ::value="logic" :options="[{ value: 'and', label: 'Match all' }, { value: 'or', label: 'Match any' }]"&gt;
 &lt;/pdx-segmented&gt;
@@ -55,7 +55,7 @@ const initial = [
   { field: 'category', operator: 'eq', value: 'Electronics' },
   { field: 'price', operator: 'lt', value: 200 },
 ];
-let logic = $signal('and');
+let logic = $signal<'and' | 'or'>('and');
 const joins = [{ value: 'and', label: 'Match all' }, { value: 'or', label: 'Match any' }];
 </script>
 

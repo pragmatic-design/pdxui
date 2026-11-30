@@ -37,7 +37,7 @@ const initial = [
   { field: 'category', operator: 'eq', value: 'Electronics' },
   { field: 'price', operator: 'lt', value: 200 },
 ];
-let logic = $signal('and');
+let logic = $signal<'and' | 'or'>('and');
 ```
 
 ```html
