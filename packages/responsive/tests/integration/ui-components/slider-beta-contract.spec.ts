@@ -70,6 +70,59 @@ test('its inner elements are parts: root, track, fill, a thumb each, and a mark 
     expect(await page.locator('#f [data-k="two"] [data-part="thumb"]').evaluateAll((els) => els.map((e) => e.getAttribute('role')))).toEqual(['slider', 'slider']);
 });
 
+/** Each mark-label's centre against its tick's, and the boxes, in the order the marks are drawn. */
+const markGeometry = (page: Page, k: string) => page.locator(`#f [data-k="${k}"]`).evaluate((host) => {
+    const box = (e: Element) => e.getBoundingClientRect();
+    const ticks = [...host.querySelectorAll('[data-part="mark"]')].map(box);
+    const labels = [...host.querySelectorAll('[data-part="mark-label"]')].map((e) => ({ text: e.textContent, ...box(e).toJSON() }));
+    return { ticks: ticks.map((r) => r.toJSON()), labels };
+});
+
+test('a mark takes a label: centred under its tick, five apart at 320px, with room kept below', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await mount(page, '<pdx-slider data-k="l" label="Heat" marks="0:Off,25:Low,50,75:High,100:Max"></pdx-slider><p data-k="next">After</p>');
+    const { ticks, labels } = await markGeometry(page, 'l');
+    expect(ticks).toHaveLength(5);
+    // A bare number is a tick with no label.
+    expect(labels.map((l) => l.text)).toEqual(['Off', 'Low', 'High', 'Max']);
+    const labelled = [ticks[0], ticks[1], ticks[3], ticks[4]];
+    labels.forEach((l, i) => {
+        const tick = labelled[i];
+        expect(Math.abs((l.left + l.width / 2) - (tick.left + tick.width / 2))).toBeLessThanOrEqual(1);
+        expect(l.top).toBeGreaterThanOrEqual(tick.bottom);
+    });
+    for (let i = 1; i < labels.length; i++) expect(labels[i].left).toBeGreaterThanOrEqual(labels[i - 1].right);
+    // The slider keeps room for its labels: what follows starts below them.
+    const nextTop = await page.locator('#f [data-k="next"]').evaluate((e) => e.getBoundingClientRect().top);
+    expect(nextTop).toBeGreaterThanOrEqual(Math.max(...labels.map((l) => l.bottom)));
+});
+
+test('a vertical slider draws its marks along the track, each label beside its tick', async ({ page }) => {
+    await mount(page, '<pdx-slider data-k="v" label="Level" orientation="vertical" marks="0:Low,50:Mid,100:High"></pdx-slider>');
+    const { ticks, labels } = await markGeometry(page, 'v');
+    const track = await page.locator('#f [data-k="v"] [data-part="track"]').evaluate((e) => e.getBoundingClientRect().toJSON());
+    // 0 at the bottom of the track, 100 at the top.
+    const centre = (r: { top: number; height: number }) => r.top + r.height / 2;
+    expect(Math.abs(centre(ticks[0]) - track.bottom)).toBeLessThanOrEqual(1);
+    expect(Math.abs(centre(ticks[2]) - track.top)).toBeLessThanOrEqual(1);
+    labels.forEach((l, i) => {
+        expect(Math.abs(centre(l) - centre(ticks[i]))).toBeLessThanOrEqual(1);
+        expect(l.left).toBeGreaterThanOrEqual(ticks[i].right);
+    });
+});
+
+test('the marks follow their props: marks, min and max set after mount redraw them', async ({ page }) => {
+    await mount(page, '<pdx-slider data-k="m" label="Volume" marks="0,50,100"></pdx-slider>');
+    const host = page.locator('#f [data-k="m"]');
+    const lefts = () => page.locator('#f [data-k="m"] [data-part="mark"]').evaluateAll((els) => els.map((e) => (e as HTMLElement).style.left));
+    await expect.poll(lefts).toEqual(['0%', '50%', '100%']);
+    await host.evaluate((e) => e.setAttribute('marks', '0:A,20:B,40:C,60:D'));
+    await expect.poll(lefts).toEqual(['0%', '20%', '40%', '60%']);
+    await expect(page.locator('#f [data-k="m"] [data-part="mark-label"]')).toHaveText(['A', 'B', 'C', 'D']);
+    await host.evaluate((e) => e.setAttribute('max', '80'));
+    await expect.poll(lefts).toEqual(['0%', '25%', '50%', '75%']);
+});
+
 test('orientation is reflected on the host with no class, and the design CSS stands a vertical one up', async ({ page }) => {
     await mount(page, '<pdx-slider data-k="h" label="H"></pdx-slider><pdx-slider data-k="v" label="V" orientation="vertical"></pdx-slider>');
     await expect(page.locator('#f [data-k="h"]')).toHaveAttribute('orientation', 'horizontal');

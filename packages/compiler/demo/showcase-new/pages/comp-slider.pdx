@@ -10,6 +10,8 @@
 
     <app-demo-comp-slider-vertical class="demo-section"></app-demo-comp-slider-vertical>
 
+    <app-demo-comp-slider-marks class="demo-section"></app-demo-comp-slider-marks>
+
     <!-- ═══ Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
@@ -20,7 +22,7 @@
         <div class="opt-row"><code>step</code><span>Step granularity (default 1)</span></div>
         <div class="opt-row"><code>range</code><span>Enable dual-thumb mode</span></div>
         <div class="opt-row"><code>minGap</code><span>Minimum distance between thumbs in range mode</span></div>
-        <div class="opt-row"><code>marks</code><span>Comma-separated values or "step" for all steps</span></div>
+        <div class="opt-row"><code>marks</code><span>"step" for every step, or comma-separated values, each optionally <code>value:label</code></span></div>
         <div class="opt-row"><code>showLabel</code><span>Show value label on drag</span></div>
         <div class="opt-row"><code>labelAlways</code><span>Always show value label</span></div>
         <div class="opt-row"><code>orientation</code><span>"horizontal" (default) or "vertical"; reflected on the host</span></div>
@@ -36,6 +38,7 @@
         <div class="opt-row"><code>:state(dragging)</code><span>A pointer is dragging a thumb</span></div>
         <div class="opt-row"><code>[data-part="root"] / [data-part="track"] / [data-part="fill"]</code><span>The frame, the rail, the coloured portion</span></div>
         <div class="opt-row"><code>[data-part="thumb"] / [data-part="mark"]</code><span>A thumb (<code>role="slider"</code>), one of <code>marks</code></span></div>
+        <div class="opt-row"><code>[data-part="mark-label"]</code><span>A mark's label, under its tick</span></div>
       </div>
     </section>
   </div>

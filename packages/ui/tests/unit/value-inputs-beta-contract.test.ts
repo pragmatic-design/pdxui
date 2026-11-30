@@ -132,7 +132,7 @@ const DONE: Row[] = [
         tag: 'pdx-slider',
         model: 'value',
         states: ['disabled', 'invalid', 'dragging'],
-        parts: ['root', 'track', 'fill', 'thumb', 'mark'],
+        parts: ['root', 'track', 'fill', 'thumb', 'mark', 'mark-label'],
     },
     {
         tag: 'pdx-segmented',

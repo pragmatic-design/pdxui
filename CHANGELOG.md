@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-slider`'s `marks` takes `value:label` entries (#1551): `marks="0:Low,50,100:High"` draws "Low"
+  and "High" under their ticks (beside them on a vertical slider), part `mark-label`, and a bare value
+  keeps a tick with no label. The marks are redrawn when `marks`, `min`, `max`, `step` or `orientation`
+  changes; they were drawn once, on the first render. A vertical slider's marks now run along its track,
+  where they all sat at one point.
+
 - `flagRegions()` from `@pdxui/ui/flag/flag-regions`: every region `pdx-flag` draws, read off the
   generated loader map, so a flag the generator adds is in it with no other edit (#1492). It loads no
   flag. The flag page's new "Every flag" section lists them with their codes and names, and a search.
