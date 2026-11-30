@@ -55,6 +55,22 @@ for (const { tag, escapeCloses } of OVERLAYS) {
     });
 }
 
+// #1534: the breadcrumb's Slot Template snippet added its own arrow, and the default separator stayed:
+// "Home → / Docs → / API Reference". One separator between two crumbs, in every section.
+test('breadcrumb: between two crumbs one separator, in every section', async ({ page }) => {
+    await gallery(page, 'pdx-breadcrumb');
+    const trails = page.locator('.cmp-gallery pdx-breadcrumb');
+    expect(await trails.count()).toBeGreaterThan(1);
+    const doubled = await trails.evaluateAll((bs) => bs.flatMap((b, i) => {
+        const items = [...b.querySelectorAll('[data-part="item"]')];
+        // A crumb's own text that ends in an arrow or a slash is a second separator.
+        return items.filter((it) => /[→›>/\\]\s*$/.test((it.textContent ?? '').replace(/\s+$/, '')
+            .replace(((it.querySelector('[data-part="separator"]')?.textContent) ?? '\u0000'), '')))
+            .map((it) => `trail ${i}: "${it.textContent?.trim()}"`);
+    }));
+    expect(doubled).toEqual([]);
+});
+
 test('toast: each "Types" button is the variant of the toast it fires', async ({ page }) => {
     await gallery(page, 'pdx-toast');
     const section = page.locator('.cmp-gallery section', { has: page.locator('h2', { hasText: /^Types$/ }) });

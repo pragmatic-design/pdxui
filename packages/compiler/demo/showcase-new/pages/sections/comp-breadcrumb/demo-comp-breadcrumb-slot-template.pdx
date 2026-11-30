@@ -1,28 +1,28 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Slot Template</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Use the <code>item</code> snippet, <code>item(item, index, isLast)</code>, to customize how each breadcrumb item is rendered.</p>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Use the <code>item</code> snippet, <code>item(item, index, isLast)</code>, to customize how each breadcrumb
+      item is rendered. The snippet draws the crumb only: the separator between two crumbs is the trail's own,
+      here <code>separator="→"</code>.
+    </p>
     <div class="demo-row">
-      <pdx-breadcrumb :items="slotCrumbs">
+      <pdx-breadcrumb :items="slotCrumbs" separator="→">
         @snippet item(item, _index, isLast) {
-          <span class="crumb-custom">{{ isLast ? item.label : item.label + ' \u2192' }}</span>
+          <span :class="isLast ? 'crumb-custom current' : 'crumb-custom'">{{ item.label }}</span>
         }
       </pdx-breadcrumb>
     </div>
     <details class="source-block">
       <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="items"&gt;
+      <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="items" separator="→"&gt;
   &#64;snippet item(item, _index, isLast) &#123;
-    &lt;span class="crumb-custom"&gt;
-      &#123;&#123; isLast ? item.label : item.label + ' →' &#125;&#125;
-    &lt;/span&gt;
+    &lt;span :class="isLast ? 'crumb-custom current' : 'crumb-custom'"&gt;&#123;&#123; item.label &#125;&#125;&lt;/span&gt;
   &#125;
 &lt;/pdx-breadcrumb&gt;
 
-.crumb-custom {
-  font-weight: 600;
-  color: var(--pdx-color-primary-ink);
-}</code></pre>
+.crumb-custom { font-weight: 600; color: var(--pdx-color-primary-ink); }
+.crumb-custom.current { color: var(--pdx-color-text); }</code></pre>
     </details>
   </section>
 </template>
@@ -37,4 +37,5 @@ const slotCrumbs = [
 
 <style scoped>
 .crumb-custom { font-weight: 600; color: var(--pdx-color-primary-ink); }
+.crumb-custom.current { color: var(--pdx-color-text); }
 </style>

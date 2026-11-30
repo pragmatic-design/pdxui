@@ -37,7 +37,9 @@ function pdxFiles(dir: string, out: string[] = []): string[] {
 const FILL_AS_TEXT = /(?<![\w-])color\s*:\s*var\(\s*--pdx-color-(primary|accent|danger|success|warning|info)\s*\)/g;
 
 describe('a showcase demo colours text with an ink, not a fill (#1516)', () => {
-    const files = pdxFiles(PAGES);
+    // The pages, and the shell around them (#1534: its table of contents drew the active entry in the
+    // primary fill, Neutral's charcoal on the dark page).
+    const files = [...pdxFiles(PAGES), join(PAGES, '..', 'app.pdx')];
 
     it('found the pages, and the pattern finds a fill used as text', () => {
         expect(files.length).toBeGreaterThan(100);

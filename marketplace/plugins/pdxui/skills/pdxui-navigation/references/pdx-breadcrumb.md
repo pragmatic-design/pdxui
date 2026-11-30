@@ -83,20 +83,16 @@ are checked against the manifest above._
 <pdx-breadcrumb :items="longItems" :maxItems="3"></pdx-breadcrumb>
 ```
 
-**Slot Template** — Use the `item` snippet, `item(item, index, isLast)`, to customize how each breadcrumb item is rendered.
+**Slot Template** — Use the `item` snippet, `item(item, index, isLast)`, to customize how each breadcrumb item is rendered. The snippet draws the crumb only: the separator between two crumbs is the trail's own, here `separator="→"`.
 
 ```html
-<pdx-breadcrumb :items="items">
+<pdx-breadcrumb :items="items" separator="→">
   @snippet item(item, _index, isLast) {
-    <span class="crumb-custom">
-      {{ isLast ? item.label : item.label + ' →' }}
-    </span>
+    <span :class="isLast ? 'crumb-custom current' : 'crumb-custom'">{{ item.label }}</span>
   }
 </pdx-breadcrumb>
 
-.crumb-custom {
-  font-weight: 600;
-  color: var(--pdx-color-primary-ink);
-}
+.crumb-custom { font-weight: 600; color: var(--pdx-color-primary-ink); }
+.crumb-custom.current { color: var(--pdx-color-text); }
 ```
 
