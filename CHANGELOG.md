@@ -72,6 +72,10 @@ semver.
 
 ### Fixes
 
+- `pdx-field-list` reads a form set after it mounts (#1545): a page's effect or a parent that builds
+  its form after the list exists gets the form's rows drawn and their row rules checked. The count was
+  read once, a tick after setup, and such a list stayed empty over a form that held rows.
+
 - `pdx-chart`'s title is above its legend (#1527). It was drawn on the canvas, at the top of the plot,
   under the legend's DOM row. It is a DOM element now, `[data-part="title"]`, first in the chart; the
   legend and the plot sit in `[data-part="body"]`. A gauge still draws its title in it, as its label.
