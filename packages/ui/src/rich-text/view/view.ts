@@ -601,6 +601,11 @@ export class EditorView {
         const table = document.createElement('div');
         table.classList.add('pdx-rt-table');
         table.setAttribute('role', 'table');
+        // A column for each cell of its widest row, colspans counted: a grid with no columns put every
+        // cell on a line of its own (#1527). Equal shares; a resize writes its own widths over them.
+        const columns = Math.max(1, ...node.content.map((row) =>
+          row.content.reduce((n, cell) => n + Math.max(1, Number(cell.attrs.colspan) || 1), 0)));
+        table.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
         return table;
       }
       case 'tableRow': {
