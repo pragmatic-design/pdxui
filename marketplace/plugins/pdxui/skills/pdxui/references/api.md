@@ -6931,10 +6931,14 @@ A rejection that is not an Error is wrapped in one, so the reason is always an E
 ```ts
 import { loaderSource } from '@pdxui/router';
 
-function loaderSource(routePath: string): LoaderSource<T>
+function loaderSource(routePath: string | readonly string[]): LoaderSource<T>
 ```
 
 The loader of the route `routePath` (its pattern) as a source: the router's per-level state, read.
+
+A page with several patterns (`@page '/docs', '/docs/:slug'`) is handed all of them: the router keeps
+a result under the pattern the path matched, so the source reads that one — the level the navigation
+is loading, else the one in the route shown, else the first.
 
 ### `loaderState`
 

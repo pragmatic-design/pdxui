@@ -11,6 +11,12 @@ semver.
 
 ### Fixes
 
+- A named `@loader` on a page with several patterns (`@page '/docs', '/docs/:slug'`) reads the result
+  of the pattern the path matched. The router keeps a loader's result under that pattern, and the
+  source read the first one only: on `/docs/data` the page's `doc.data()` was empty, in the browser
+  and in a generated page. `loaderSource()` takes the list of a page's patterns, and the compiler
+  hands it all of them.
+
 - `:innerHTML` and `:textContent` render on the server as they do in the browser. A page generated
   by `pdx build --ssg` wrote each as an attribute (`innerhtml="…"`, escaped) and kept the template's
   own children, so markdown a page showed with `:innerHTML` was missing from its HTML. The server now
