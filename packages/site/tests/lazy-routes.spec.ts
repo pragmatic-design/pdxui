@@ -55,8 +55,33 @@ test('search finds a doc by its title, from the metadata alone', async ({ page }
 test('the playground loads its compiler and compiles the starting component', async ({ page }) => {
     await page.goto('/playground', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 });
-    await expect(page.locator('.pg-preview pdx-button')).toBeVisible();
+    // The preview is a frame, a build of its own (playground-frame.ts).
+    const preview = page.frameLocator('iframe.pg-frame');
+    await expect(preview.locator('#preview pdx-button')).toBeVisible();
+    // A click in the frame runs the snippet's handler.
+    await preview.locator('#preview pdx-button button').click();
+    await expect(preview.locator('#preview pdx-button')).toContainText('Clicked 1 times');
     // And it still compiles what the reader types.
     await page.locator('.pg-editor').fill('<template><p class="probe">typed</p></template>\n<script>\n</script>');
-    await expect(page.locator('.pg-preview .probe')).toHaveText('typed');
+    await expect(preview.locator('#preview .probe')).toHaveText('typed');
+});
+
+test('the playground reports a compile error and a runtime error from its frame', async ({ page }) => {
+    await page.goto('/playground', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 });
+    await page.locator('.pg-editor').fill('<template><p>{{ </p></template>\n<script>\n</script>');
+    await expect(page.locator('.pg-status')).toHaveText('✗ compile error');
+    await expect(page.locator('.pg-error')).toContainText('Unclosed interpolation');
+    await page.locator('.pg-editor').fill('<template><p>{{ boom() }}</p></template>\n<script>\nfunction boom() { throw new Error("thrown on render"); }\n</script>');
+    await expect(page.locator('.pg-status')).toHaveText('✗ runtime error');
+    await expect(page.locator('.pg-error')).toHaveText('thrown on render');
+});
+
+test('the playground\'s preview takes the scheme the header switches to', async ({ page }) => {
+    await page.goto('/playground', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.pg-status')).toHaveText('✓ compiled', { timeout: 15_000 });
+    const scheme = await page.evaluate(() => document.documentElement.getAttribute('pdx-scheme'));
+    const other = scheme === 'dark' ? 'light' : 'dark';
+    await page.locator('.scheme-toggle').click();
+    await expect(page.frameLocator('iframe.pg-frame').locator('html')).toHaveAttribute('pdx-scheme', other);
 });

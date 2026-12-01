@@ -1,0 +1,5 @@
+/* The preview sits on the playground's own pane: the frame paints no background of its own, and the
+   pane's padding is the frame's. Transparent only while the frame's color scheme is the page's,
+   which the playground keeps in step (it sends `pdx-scheme` with every source). */
+html, body { background: transparent; margin: 0; }
+body { padding: 2rem; }

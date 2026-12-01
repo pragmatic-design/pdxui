@@ -13,7 +13,9 @@
       </div>
       <div class="pg-pane">
         <span class="pg-label">Preview</span>
-        <div class="glass pg-preview" :ref="previewRef"></div>
+        <div class="glass pg-preview">
+          <iframe class="pg-frame" title="Preview" :src="frameUrl" :ref="frameRef" :style="'height: ' + frameHeight + 'px'"></iframe>
+        </div>
         @if (buildError) {
           <pre class="pg-error">{{ buildError }}</pre>
         }
@@ -25,34 +27,37 @@
 <script>
 @page '/playground';
 @title 'Playground — PDX';
-import { onMount, onDestroy, onGlobalError } from '@pdxui/core';
+import { onMount, onDestroy } from '@pdxui/core';
 import { DEFAULT_SRC } from '../lib/playground-default';
+import { PG_FRAME_URL, PG_HEIGHT, PG_READY, PG_RUN, PG_STATUS, PG_THEME } from '../lib/playground-protocol';
 
+// The preview is a frame, a build of its own: the compiler and the whole of core, which the source
+// typed here may import from, load in it and never with the site's pages (playground-frame.ts).
+const frameUrl = PG_FRAME_URL;
 let editorRef = $signal(null);
-let previewRef = $signal(null);
+let frameRef = $signal(null);
+let frameHeight = $signal(200);
 let status = $signal('loading…');
 let buildError = $signal('');
 let ok = $signal(true);
 let _src = $signal(DEFAULT_SRC);
 let _ready = $signal(false);
 let _timer = 0;
-// The compiler, loaded with the route rather than with the site: it parses with TypeScript, and a
-// static import would put 9.3 MB of it in the entry chunk of every page.
-let _compilePdx = null;
+
+/** The site's theme and scheme, which the preview takes on. */
+function siteTheme() {
+  const _root = document.documentElement;
+  return { theme: _root.getAttribute('pdx-theme') || 'pragmatic-gold', scheme: _root.getAttribute('pdx-scheme') || 'dark' };
+}
+
+function sendToFrame(message) {
+  const _win = frameRef?.contentWindow;
+  if (_win) _win.postMessage(message, location.origin);
+}
 
 function runBuild() {
-  const _el = previewRef;
-  if (!_el || !_ready) return;
-  buildError = '';
-  try {
-    const _res = _compilePdx(_src);
-    _el.innerHTML = '<' + _res.tag + '></' + _res.tag + '>';
-    if (!buildError) { ok = true; status = '✓ compiled'; }
-  } catch (e) {
-    ok = false;
-    status = '✗ compile error';
-    buildError = (e && e.message) ? e.message : String(e);
-  }
+  if (!_ready) return;
+  sendToFrame({ type: PG_RUN, src: _src, ...siteTheme() });
 }
 
 function onInput(e) {
@@ -62,22 +67,34 @@ function onInput(e) {
   _timer = setTimeout(runBuild, 250);
 }
 
+// Only the frame this page holds, on this origin, is heard. It sends what a run gave and how tall it
+// is; the source goes the other way only, from the textarea.
+function onFrameMessage(e) {
+  if (!frameRef || e.source !== frameRef.contentWindow || e.origin !== location.origin) return;
+  const _data = e.data;
+  if (_data?.type === PG_READY) {
+    _ready = true;
+    runBuild();
+  } else if (_data?.type === PG_STATUS) {
+    ok = _data.ok;
+    status = _data.status;
+    buildError = _data.error;
+  } else if (_data?.type === PG_HEIGHT) {
+    frameHeight = Math.max(200, _data.height);
+  }
+}
+
 onMount(() => {
   const _ed = editorRef;
   if (_ed) _ed.value = _src;
-  // Runtime errors (a component throwing during render) surface here too.
-  // The handler is handed the error itself, `(error, context)`: there is no `.error` to unwrap.
-  const _dispose = onGlobalError((_err) => {
-    ok = false;
-    status = '✗ runtime error';
-    buildError = _err?.message ? _err.message : String(_err);
-  });
-  onDestroy(_dispose);
-  // Register all <pdx-*> so the user's template can use them, load the compiler, then first build.
-  Promise.all([import('@pdxui/ui/all'), import('../lib/playground-compile')]).then(([, _mod]) => {
-    _compilePdx = _mod.compilePdx;
-    _ready = true;
-    runBuild();
+  window.addEventListener('message', onFrameMessage);
+  // A theme or scheme picked in the header reaches the preview without compiling again.
+  const _themeWatch = new MutationObserver(() => sendToFrame({ type: PG_THEME, ...siteTheme() }));
+  _themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['pdx-theme', 'pdx-scheme'] });
+  onDestroy(() => {
+    window.removeEventListener('message', onFrameMessage);
+    _themeWatch.disconnect();
+    clearTimeout(_timer);
   });
 });
 </script>
@@ -100,7 +117,10 @@ onMount(() => {
   font-family: var(--font-mono); font-size: 0.86rem; line-height: 1.6; white-space: pre; tab-size: 2;
 }
 .pg-editor:focus { outline: none; border-color: var(--gold); box-shadow: var(--glow-gold); }
-.pg-preview { min-height: 200px; padding: 2rem; border-radius: 14px; }
+.pg-preview { min-height: 200px; border-radius: 14px; overflow: hidden; }
+/* The frame's body carries the 2rem the pane had (playground-frame.css); its height is the one the
+   frame reports. */
+.pg-frame { display: block; width: 100%; border: 0; background: transparent; }
 .pg-error {
   margin: 0; padding: 0.9rem 1rem; border-radius: 12px; white-space: pre-wrap; overflow-x: auto;
   background: color-mix(in srgb, var(--status-err) 8%, transparent); border: 1px solid color-mix(in srgb, var(--status-err) 35%, transparent); color: var(--status-err);

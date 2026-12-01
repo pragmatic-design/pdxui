@@ -15,6 +15,12 @@
 //
 // It lives in core because packages/site has no suite of its own — the same reason docs-imports and
 // the design-token checks are here.
+//
+// The preview is a frame (playground-frame.ts), a build of its own so that core's every export, which
+// a snippet may import, loads with the playground and not with every page. The page hands it the
+// textarea's source by `postMessage`. That is the one message channel allowed, and only between the
+// two: each side accepts a message only from the other window, on the site's own origin. A listener
+// that checks less would let another frame or tab hand the frame code to run.
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
@@ -24,6 +30,15 @@ const SITE = join(__dirname, '..', '..', 'site', 'src');
 const GUARDED = [
     join(SITE, 'routes', 'playground.pdx'),
     join(SITE, 'lib', 'playground-compile.ts'),
+    join(SITE, 'lib', 'playground-frame.ts'),
+];
+
+/** Each file that listens for messages, and the window whose messages alone it accepts. */
+const LISTENERS: [string, RegExp][] = [
+    // The page hears only the frame it holds.
+    [GUARDED[0], /e\.source\s*!==\s*frameRef\.contentWindow/],
+    // The frame hears only the page that holds it.
+    [GUARDED[2], /e\.source\s*!==\s*window\.parent/],
 ];
 
 /**
@@ -38,7 +53,6 @@ const EXTERNAL_INPUT: [string, RegExp][] = [
     ['localStorage', /\blocalStorage\b/],
     ['sessionStorage', /\bsessionStorage\b/],
     ['the referrer', /\bdocument\s*\.\s*referrer\b/],
-    ['another frame', /\baddEventListener\s*\(\s*['"`]message['"`]/],
     ['base64, which usually carries one of the above', /\batob\s*\(/],
     ['the network', /\bfetch\s*\(/],
 ];
@@ -81,6 +95,27 @@ describe('the playground compiles only what the user typed', () => {
             'anywhere but the textarea makes that a same-origin XSS. To add sharing, run the snippet ' +
             'on a SEPARATE origin instead.',
         ).toEqual([]);
+    });
+
+    it('hears messages only between the page and its frame, on the site\'s origin', () => {
+        const MESSAGE_LISTENER = /\baddEventListener\s*\(\s*['"`]message['"`]/;
+        const listening = GUARDED.filter((f) => codeLines(readFileSync(f, 'utf-8')).some(({ line }) => MESSAGE_LISTENER.test(line)));
+        // A file that starts listening must be added to LISTENERS with its check, not slip past it.
+        expect(listening.map((f) => f.split(/[\\/]/).pop())).toEqual(LISTENERS.map(([f]) => f.split(/[\\/]/).pop()));
+        for (const [file, source] of LISTENERS) {
+            const code = readFileSync(file, 'utf-8');
+            const name = file.split(/[\\/]/).pop();
+            expect(code, `${name} accepts a message without checking which window sent it`).toMatch(source);
+            expect(code, `${name} accepts a message from another origin`).toMatch(/e\.origin\s*!==\s*location\.origin/);
+        }
+        // The page posts the source to the frame alone, and to the site's origin alone.
+        expect(readFileSync(GUARDED[0], 'utf-8')).toMatch(/postMessage\(message,\s*location\.origin\)/);
+    });
+
+    it('the frame compiles only what the page sends', () => {
+        // The positive half for the frame, as `_src = e.target.value` is for the page.
+        const frame = readFileSync(GUARDED[2], 'utf-8');
+        expect(frame).toMatch(/compilePdx\(message\.src\)/);
     });
 
     it('still executes with new Function — the reason the rule exists', () => {

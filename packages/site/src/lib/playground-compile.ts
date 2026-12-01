@@ -12,8 +12,10 @@ import { parseSFC } from '../../../compiler/src/parser/sfc';
 import { parseTemplate } from '../../../compiler/src/parser/template';
 import { compileSFC } from '../../../compiler/src/compiler/codegen';
 
-// Loaded on demand by the playground route (a dynamic import), never statically: this module brings
-// the compiler and TypeScript with it. The starting source is in playground-default.ts.
+// Runs in the playground's preview frame (playground-frame.ts), a build of its own: this module brings
+// the compiler and TypeScript with it, and its `import * as core` keeps every export of core. In the
+// site's build that namespace kept all of core in the entry chunk of every page, since the pages reach
+// core's index too (124.5 kB gzip, 49.4 without it). The starting source is in playground-default.ts.
 
 let seq = 0;
 
