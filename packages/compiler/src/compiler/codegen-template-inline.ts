@@ -78,6 +78,9 @@ export const ATTR_TO_PROP: Record<string, string> = {
     usemap: 'useMap',
     frameborder: 'frameBorder',
     contenteditable: 'contentEditable',
+    textcontent: 'textContent',
+    innertext: 'innerText',
+    innerhtml: 'innerHTML',
 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

@@ -63,7 +63,6 @@ describe('html`` to a string matches the client', () => {
         parity(() => html`<span :textContent=${'<b>t</b>'}></span>`);
         parity(() => html`<input :disabled=${true} :placeholder=${'Name'} :title=${() => 'T'}>`);
     });
-
     it('a field\'s state: the string writes what the client holds as a property', () => {
         // The client assigns `value` and `checked` as properties, which its serialisation does not show;
         // the string must write them, or a pre-rendered field reads empty until the script runs. So the

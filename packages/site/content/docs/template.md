@@ -511,22 +511,27 @@ alone, which is what makes it the right tool for showing code samples or pasting
 not bypass CSS — the content lands in the component's subtree like everything else, so your
 `<style scoped>` rules apply to it.
 
-`@raw` is for **literal** content, fixed at compile time. To inject an HTML **string** computed at
-runtime — markdown you just rendered, say — use a ref and set `innerHTML` yourself:
+`@raw` is for **literal** content, fixed at compile time. To show an HTML **string** computed at
+runtime — markdown you just rendered, say — bind it to the element's `innerHTML`:
 
 ```pdx
-<template><div class="prose" :ref="host"></div></template>
+<template><div class="prose" :innerHTML="markup"></div></template>
 <script>
 @prop markup: string = '';
-let host = $signal(null);
-$watch(markup, (value) => { if (host) host.innerHTML = value; });
 </script>
 ```
 
-A `:ref` target is a **signal** — `let host = $signal(null)` — because the element does not exist yet
-when setup runs; see [Refs & Methods](/docs/imperative-methods). That content is a descendant of the
-host too, so `<style scoped>` reaches it as well, and for the same reason: the scope is an attribute on
-the host, not a class on each element. See
+The string replaces whatever the template puts inside the element, and is written again when it
+changes. A page generated with `pdx build --ssg` has it in its HTML, as the element's content, and the
+app takes those nodes over at boot instead of building them again. A ref that sets `innerHTML` in an
+effect writes nothing on the server: the page would be empty until the script ran.
+
+**It is markup, not text.** The string is parsed as HTML, scripts in event attributes included, so
+bind only markup you produced or sanitised yourself — never a value a visitor typed. Text goes in
+`{{ }}` or `:textContent`, which escape it.
+
+The content is a descendant of the host, so `<style scoped>` reaches it as well: the scope is an
+attribute on the host, not a class on each element. See
 [the three blocks](/docs/components#the-three-blocks-precisely).
 
 ## Dynamic component: `<component :is>`
