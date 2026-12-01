@@ -131,14 +131,20 @@ function withoutDevelopment(value) {
  *     runs without a build. A consumer's resolver honours it too — Vite does in `vite dev` — and a
  *     React, Vue or Angular app that installed 1.0.0-beta.1 was sent to `src/*.pdx`, which nothing
  *     there compiles. A published package is its `dist/`.
+ *
+ * @template {Record<string, unknown>} M
+ * @param {M} manifest
+ * @param {string | null} gitHead
+ * @returns {M & { gitHead: string | null }}
  */
 export function publishedManifest(manifest, gitHead) {
+    /** @type {Record<string, unknown>} */
     const out = {};
     for (const [key, value] of Object.entries(manifest)) {
         out[key] = key === 'exports' ? withoutDevelopment(value) : value;
         if (key === 'version') out.gitHead = gitHead;
     }
-    return out;
+    return /** @type {M & { gitHead: string | null }} */ (out);
 }
 
 /**

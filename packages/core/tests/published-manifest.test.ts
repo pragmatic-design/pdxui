@@ -18,7 +18,7 @@ import { publishedManifest } from '../../../scripts/publish-local.mjs';
 
 const PACKAGES = join(__dirname, '..', '..');
 
-interface Manifest { name: string; private?: boolean; exports?: unknown; gitHead?: string }
+type Manifest = { name: string; private?: boolean; exports?: unknown };
 
 const published: Manifest[] = readdirSync(PACKAGES, { withFileTypes: true })
     .filter(e => e.isDirectory())
@@ -51,7 +51,7 @@ describe('the package.json a publish ships', () => {
     });
 
     it.each(published.map(m => [m.name, m] as const))('%s: no `development` condition reaches a consumer', (_name, m) => {
-        const out = publishedManifest(m, 'abc123') as Manifest;
+        const out = publishedManifest(m, 'abc123');
         expect(conditions(out.exports).filter(([, k]) => k === 'development')).toEqual([]);
         expect(emptied(out.exports), 'an export left with no target').toEqual([]);
         expect(out.gitHead).toBe('abc123');
@@ -60,8 +60,8 @@ describe('the package.json a publish ships', () => {
     it('keeps every other condition and leaves the workspace manifest as it was', () => {
         const ui = published.find(m => m.name === '@pdxui/ui')!;
         const before = JSON.stringify(ui);
-        const out = publishedManifest(ui, 'abc123') as { exports: Record<string, unknown> };
-        expect(out.exports['.']).toEqual({ types: './dist/index.d.ts', import: './dist/index.js' });
+        const out = publishedManifest(ui, 'abc123');
+        expect((out.exports as Record<string, unknown>)['.']).toEqual({ types: './dist/index.d.ts', import: './dist/index.js' });
         expect(JSON.stringify(ui), 'the input was changed').toBe(before);
     });
 });
