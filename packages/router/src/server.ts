@@ -30,7 +30,7 @@ import { DEV } from '@pdxui/core';
 import { registerServerElement, serverElement } from '@pdxui/core/server';
 import { pageModule, toRouteConfig } from './active';
 import { clearLoaders, planLoaders, runLoaders } from './loaders';
-import { loaderData, loaderError } from './state';
+import { _loaderFocus, _meta, _navError, _params, _path, _query, _route, _search, loaderData, loaderError } from './state';
 import { loaderIdentity } from './loader-prefetch';
 import type { SsgLoaderResult } from './ssg-data';
 import { compileMatcher } from './matcher';
@@ -81,6 +81,9 @@ export async function serverRoute(path: string): Promise<ServerRoute> {
     // their data. Each route starts from nothing of the one before it.
     clearLoaders();
     const configs = chain.map(toRouteConfig);
+    const config = configs[configs.length - 1];
+    // The matched route's loader is what `currentLoaderData()` reads, as a navigation sets it.
+    _loaderFocus.set(config.path);
     const plan = planLoaders(configs, found.params, '');
     // A kept result is not shown stale on a page a build writes: its loader runs again.
     const outcome = await runLoaders([...plan.pending, ...plan.revalidate], () => true, { params: found.params });
@@ -91,13 +94,22 @@ export async function serverRoute(path: string): Promise<ServerRoute> {
     }
     // What the page carries to the client, which keeps it as the level's result instead of asking again.
     const data: SsgLoaderResult[] = [];
-    for (const config of configs) {
-        if (!config.loader) continue;
-        const value = loaderData(config.path);
+    for (const level of configs) {
+        if (!level.loader) continue;
+        const value = loaderData(level.path);
         const fault = jsonFault(value, 'its result');
-        if (fault) throw new Error(`the loader of ${config.path} returned what a page cannot carry to the client, for ${path}: ${fault}`);
-        data.push({ key: loaderIdentity(config.path, found.params, ''), pattern: config.path, staleTime: config.loaderStaleTime ?? 0, value });
+        if (fault) throw new Error(`the loader of ${level.path} returned what a page cannot carry to the client, for ${path}: ${fault}`);
+        data.push({ key: loaderIdentity(level.path, found.params, ''), pattern: level.path, staleTime: level.loaderStaleTime ?? 0, value });
     }
+    // What a navigation publishes before the page renders (navigation.ts): a page that reads
+    // `currentPath()`, `currentParams()` or `currentRoute()` renders the path being generated, not '/'.
+    _path.set(path);
+    _params.set(found.params);
+    _query.set({});
+    _search.set('');
+    _meta.set(config.meta);
+    _navError.set(null);
+    _route.set({ path: config.path, params: found.params, query: {}, config, chain: configs });
     level = { chain, params: found.params };
     return { path, route: found.route.path, data };
 }
