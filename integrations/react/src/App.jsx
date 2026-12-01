@@ -40,7 +40,7 @@ export default function App() {
   useProp(gridRef, 'data', rows);
   useProp(selectRef, 'options', roles);
   useProp(selectRef, 'value', selected);
-  useEvent(selectRef, 'pdx-change', (e) => setSelected(e.detail.value));
+  useEvent(selectRef, 'value-change', (e) => setSelected(e.detail.value));
 
   return (
     <main style={{ padding: 24, maxWidth: 880, margin: '0 auto', fontFamily: 'system-ui' }}>
