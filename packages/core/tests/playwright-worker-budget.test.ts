@@ -69,6 +69,9 @@ describe('every Playwright suite decides how much of the machine it takes', () =
             'builder/tests/playwright.static.config.ts',
             'design/tests/playwright.config.ts',
             'showcase/tests/playwright.config.ts',
+            // The packed packages installed into two apps and served in `vite dev`: CI only, a job of
+            // its own, but capped like the rest when it runs here.
+            'showcase/tests/playwright.consumer.config.ts',
             // The showcase runs its suite twice over: against the BUILD, and against the dev
             // server, which can fail on its own — `pdx dev` answering 404 on every route while the
             // build is fine.

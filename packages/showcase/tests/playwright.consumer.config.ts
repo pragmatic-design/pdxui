@@ -6,14 +6,18 @@
  * builds and packs every published package and installs from the registry, so it runs in CI, in a job
  * of its own.
  */
+import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
 import { APPS, consumerRoot } from '../consumer/paths.mjs';
 
+// The same cap as the showcase's other configs, cores / 8: three tests on two dev servers need no more.
+const WORKERS = process.env.CI ? 1 : Math.max(1, Math.floor(cpus().length / 8));
+
 export default defineConfig({
     testDir: '.',
     testMatch: ['consumer-dev.spec.ts'],
-    workers: 1,
+    workers: WORKERS,
     reporter: [['list'], ['../../../scripts/lib/keep-failed-runs.mjs']],
     timeout: 60_000,
     webServer: APPS.map(({ name, port }) => ({

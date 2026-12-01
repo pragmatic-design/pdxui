@@ -5,7 +5,7 @@
 // loads with no error, `pdx-button` is defined, and its button is drawn by the buttons sheet (radius,
 // height) — which a CSS import lost in Vite's dependency pre-bundle left undrawn: 0 px and 25 px.
 
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixture';
 import { APPS } from '../consumer/paths.mjs';
 
 /** The page's uncaught errors, and its console errors, from its first request on. */
