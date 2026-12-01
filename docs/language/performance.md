@@ -185,7 +185,7 @@ without the plugin.
 
 ## Out of scope for the beta
 
-Declared so that nothing above is read as promising them: **streaming** rendering, **offline
-conflict resolution** for writes, and **hydration** of server-rendered markup. They belong to a
-separate roadmap (README.md, server.md); static generation (#160) is the only server-side work in
-the beta.
+Declared so that nothing above is read as promising them: **streaming** rendering and **offline
+conflict resolution** for writes. They belong to a separate roadmap (README.md, server.md). The
+server-side work in the beta is static generation with hydration (#160): `pdx build --ssg` writes the
+pages, and the client takes each over (`@hydrate`, `@pdxui/core/hydrate`).

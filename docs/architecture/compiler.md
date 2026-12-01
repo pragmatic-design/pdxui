@@ -12,7 +12,7 @@ Compilation happens in 6 sequential stages. Each stage produces the input to the
 
 ### Stage 1 — SFC parse
 
-**File**: `parser/sfc.ts` (187 lines)
+**File**: `parser/sfc.ts`
 
 The first stage takes the raw content of the `.pdx` file and splits it into three optional blocks:
 
@@ -28,7 +28,7 @@ Each block can carry attributes: `setup` (on the script), `scoped` (on the style
 
 ### Stage 2 — template parse
 
-**File**: `parser/template.ts` (991 lines)
+**File**: `parser/template.ts`
 
 Takes the template's HTML and produces an AST (Abstract Syntax Tree). The AST represents not only standard HTML elements but Pragmatic's own directives:
 
@@ -52,7 +52,7 @@ The parser tracks the line and column of every node, which is what makes accurat
 
 ### Stage 3 — script analysis
 
-**File**: `compiler/script-analyzer.ts` (853 lines) + helpers (588 lines)
+**File**: `compiler/script-analyzer.ts` + its helpers
 
 Analyses the `<script>` block and extracts every declaration. This stage is the compiler's "brain": it works out what the developer declared and builds a complete model of the component.
 
@@ -164,28 +164,30 @@ Two cases leave code as written:
 
 ### Stage 5 — code generation
 
-**File**: `compiler/codegen.ts` (646 lines) + 6 specialised modules (~1700 lines)
+**File**: `compiler/codegen.ts`, which hands off to `compiler/codegen-new.ts`, and its specialised modules
 
-The code generator takes the template's AST, the script analysis and the rewritten code, and produces the final JavaScript module. The result is always a call to `component()`:
+The code generator takes the template's AST, the script analysis and the rewritten code, and produces the final JavaScript module. The result is always a call to `defineComponent()`, its render the imperative DOM code of `codegen-template-inline.ts` (shortened):
 
 ```javascript
-import { component, html, prop, signal, useHead } from '@pdxui/core';
+import { bindText, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
 
-component('pdx-counter', {
-    props: {
-        label: prop('Hello', { type: String }),
-    },
+// The static markup, built once and copied by every render.
+const __blk0 = staticBlock(staticMarkup('<div class="counter"><button>Count: <!----></button></div>'));
+
+defineComponent('app-counter', {
+    props: {},
     setup(ctx) {
-        useHead({ title: 'Counter Example' });
-        const __count = signal(0);
+        const __count = signal(0, { name: 'counter:count' });
         function increment() { __count.set(v => v + 1); }
         return { count: __count, increment };
     },
-    render: (ctx) => html`
-        <div class="counter">
-            <button @click="${ctx.increment}">Count: ${ctx.count}</button>
-        </div>
-    `,
+    render: (ctx) => (() => {
+        const __frag = __blk0();
+        // … each node a binding reaches is found by a walk computed at compile time
+        __button.addEventListener('click', eventHandler(ctx.increment, ctx.el, 'click'));
+        bindText(__text, () => ctx.count());
+        return __frag;
+    })(),
 });
 ```
 
@@ -197,7 +199,6 @@ The codegen's sub-modules each own one responsibility:
 - **codegen-template-rewrite.ts**: event handlers, a two-way accessor, the `dynamic(…)` call
 - **codegen-prefix.ts**: adds `ctx.` to the free identifiers in the template (the template reaches the component's scope through the context)
 - **codegen-styles.ts**: applies CSS scoping with `[data-pdx-HASH]` and handles `bind()` → `var()`
-- **codegen-template-inline.ts**: an alternative production mode that emits imperative DOM instead of `html\`\``
 
 Every value the codegen writes into the generated JavaScript as a string goes through
 `compiler/js-literal.ts`: `jsString` for a JSON value, `jsQuote` where the code has always been
@@ -208,7 +209,7 @@ as a template expression or a name the compiler made itself.
 
 ### Stage 6 — DTS generation
 
-**File**: `compiler/dts-generator.ts` (114 lines)
+**File**: `compiler/dts-generator.ts`
 
 Generates a `.pdx.d.ts` file to give the IDE IntelliSense. The generated type includes:
 
@@ -219,7 +220,7 @@ Generates a `.pdx.d.ts` file to give the IDE IntelliSense. The generated type in
 
 ## After compilation: the Vite plugin
 
-Compilation produces the JS, but the Vite plugin (`plugin.ts`, 560 lines) adds four crucial post-compilation steps:
+Compilation produces the JS, but the Vite plugin (`plugin.ts`) adds four crucial post-compilation steps:
 
 ### Component auto-import
 
@@ -256,7 +257,7 @@ In dev mode the plugin adds code that saves and restores signal state when the f
 
 ## Validation
 
-**File**: `compiler/validate.ts` (553 lines)
+**File**: `compiler/validate.ts`
 
 Before producing its final output, the compiler runs a series of consistency checks between the template and the script:
 
@@ -275,25 +276,30 @@ To find your way around the compiler's source:
 
 | Area | File | Lines | What it does |
 |------|------|-------|---------|
-| **Vite plugin** | `plugin.ts` | 560 | The Vite hooks: config, transform, HMR, the virtual router |
-| | `component-resolver.ts` | 180 | The tag→import map, from package.json and .pdx files |
-| | `plugin-utils.ts` | 380 | Alias discovery, store/route scanning, auto-import injection |
-| | `plugin-system.ts` | 60 | The hook interface for external plugins |
-| | `text-scan.ts` | 180 | Linear scans of markup and route paths: opening tags, comments, `:params` — in place of patterns that took quadratic time on a malformed file |
-| **Parser** | `parser/sfc.ts` | 187 | Splits a .pdx into template/script/style |
-| | `parser/template.ts` | 991 | Template HTML → an AST with directives |
-| **Analysis** | `compiler/script-analyzer.ts` | 853 | Extracts @prop, $signal, @page, and the rest |
-| | `compiler/script-analyzer-helpers.ts` | 588 | Parsing types, form schemas, route params |
-| | `compiler/script-analyzer-types.ts` | 194 | The shared TypeScript types |
-| **Transformation** | `compiler/signal-rewrite.ts` | 625 | count++ → __count.set() |
-| **Generation** | `compiler/codegen.ts` | 646 | The orchestrator: picks the mode, calls the sub-generators |
-| | `compiler/codegen-setup.ts` | 342 | Generates the body of setup() |
-| | `compiler/codegen-template.ts` | 130 | Options and hoisting the render shares |
-| | `compiler/codegen-template-rewrite.ts` | 278 | Event handlers, `dynamic(…)` |
-| | `compiler/codegen-prefix.ts` | 105 | Adds ctx. to the identifiers |
-| | `compiler/codegen-styles.ts` | 200 | CSS scoping with [data-pdx-HASH] |
-| | `compiler/codegen-template-inline.ts` | 391 | Imperative DOM generation (prod) |
-| **Utilities** | `compiler/validate.ts` | 553 | Cross-checks the template against the script |
-| | `compiler/dts-generator.ts` | 114 | Generates .pdx.d.ts |
-| | `compiler/tokenizer.ts` | 148 | Navigating strings and comments |
-| | `compiler/sourcemap.ts` | 146 | Source Map v3 |
+| **Vite plugin** | `plugin.ts` | 1377 | The Vite hooks: config, transform, HMR, the virtual router |
+| | `component-resolver.ts` | 786 | The tag→import map, from package.json and .pdx files |
+| | `plugin-utils.ts` | 756 | Alias discovery, store/route scanning, auto-import injection |
+| | `class-sheet-imports.ts` | 258 | The sheets of the CSS-only classes a `.pdx` uses, from the design package's map; `PDX_RUNTIME_CLASS` |
+| | `plugin-system.ts` | 177 | The hook interface for external plugins |
+| | `text-scan.ts` | 199 | Linear scans of markup and route paths: opening tags, comments, `:params` — in place of patterns that took quadratic time on a malformed file |
+| **Parser** | `parser/sfc.ts` | 364 | Splits a .pdx into template/script/style |
+| | `parser/template.ts` | 1500 | Template HTML → an AST with directives |
+| **Analysis** | `compiler/script-analyzer.ts` | 1937 | Extracts @prop, $signal, @page, and the rest |
+| | `compiler/script-analyzer-helpers.ts` | 997 | Parsing types, form schemas, route params |
+| | `compiler/script-analyzer-types.ts` | 364 | The shared TypeScript types |
+| **Transformation** | `compiler/signal-rewrite-ast.ts` | 449 | count++ → __count.set(), in one visit of the AST |
+| | `compiler/signal-rewrite.ts` | 186 | The declarations: `signal(…)`, `computed(…)`, the auto-return |
+| **Generation** | `compiler/codegen.ts` | 110 | The entry: hands the analysis to the generator |
+| | `compiler/codegen-new.ts` | 373 | The one generator: assembles the module |
+| | `compiler/codegen-setup.ts` | 877 | Generates the body of setup() |
+| | `compiler/codegen-template.ts` | 137 | Options and hoisting the render shares |
+| | `compiler/codegen-template-rewrite.ts` | 282 | Event handlers, `dynamic(…)` |
+| | `compiler/codegen-prefix.ts` | 410 | Adds ctx. to the identifiers |
+| | `compiler/codegen-styles.ts` | 460 | CSS scoping with [data-pdx-HASH] |
+| | `compiler/codegen-template-inline.ts` | 1424 | The render: imperative DOM from the template's AST, in dev and in a build |
+| **Utilities** | `compiler/validate.ts` | 1262 | Cross-checks the template against the script |
+| | `compiler/dts-generator.ts` | 341 | Generates .pdx.d.ts |
+| | `compiler/tokenizer.ts` | 259 | Navigating strings and comments |
+| | `compiler/sourcemap.ts` | 216 | Source Map v3 |
+
+The line counts were measured on 2026-12-01; they drift with every change.

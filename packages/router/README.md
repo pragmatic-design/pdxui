@@ -33,6 +33,8 @@ it once, at startup.
 | `@pdxui/router` | Navigation, guards, the current route and its params |
 | `@pdxui/router/outlet` | `<pdx-router-outlet>` |
 | `@pdxui/router/link` | `<pdx-link>` |
+| `@pdxui/router/hydrate` | `installRouteAdoption()`, for a generated page: the client takes the route over without rendering it again |
+| `@pdxui/router/server` | `serverRoute()`, `serverRoutes()`, `loadServerPages()`: a route's page and data on the server, for static generation |
 
 ## Documentation
 

@@ -655,7 +655,7 @@ cut, and the cut is done when the before/after test counts are equal.
 - **Dead rules:** `nav:not(:where(.pdx-nav))` (`shell.pdx:1017-1042`), and the duplicate `.brand`
   and `.session` rules. Those are removed, not moved.
 - **Measure before building:** `pdx-app-layout` has an overlay drawer below a breakpoint
-  (`ui/src/app-layout/pdx-app-layout.ts:32-33`). Check it against the hand-built modal drawer before
+  (`ui/src/app-layout/pdx-app-layout.pdx:69-70`, `navbarBreakpoint`). Check it against the hand-built modal drawer before
   moving that code (CD-L2).
 - **Prerequisites, both in place:**
   - a `trigger` slot on `pdx-dropdown-menu`, with its entry-chunk cost measured. That cost is the

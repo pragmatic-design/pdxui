@@ -34,6 +34,7 @@ count.set(v => v + 1);                  // 4
 | `@pdxui/core/hydrate` | `installHydration`, for an app whose pages are generated: the client adopts the server's markup |
 | `@pdxui/core/server` | `renderToString`, for static generation in Node |
 | `@pdxui/core/server-dom` | `installServerDom`, the server DOM, installed before anything else of core is imported |
+| `@pdxui/core/boot/theme`, `/boot/splash` | Restore the stored theme on `<html>`, and take a start-up splash down: modules with an effect at load, which the `pdx()` plugin imports where the app has the behaviour (an app built without it imports them itself) |
 
 Each sub-path is a module of its own, sharing one reactive state with the root, so a `signal` from
 `@pdxui/core/reactivity` drives an `effect` from `@pdxui/core`. A sub-path costs what it holds: one

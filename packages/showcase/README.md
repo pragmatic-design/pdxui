@@ -37,7 +37,7 @@ what was asked. The rows that were refused stay selected, so the next attempt is
 **And each answer reaches a screen reader exactly once.** That is the half no visual rule covers,
 and the half that is easy to get wrong in both directions:
 
-- a toast already carries `role="status"` and `aria-live="polite"` (`pdx-toast.ts:164`; an error
+- a toast already carries `role="status"` and `aria-live="polite"` (`ui/src/toast/pdx-toast.pdx:143`; an error
   toast, `role="alert"` and `assertive`), so calling
   `announce()` beside it says the same thing **twice** — worse than silence;
 - a row appearing is not an event a screen reader notices, so rule 2 announces and draws nothing;

@@ -45,7 +45,7 @@ once and copied, and only what changes is bound, on nodes a walk computed at com
 | `@for (items as item; track item.id)` | `eachRow(() => ctx.items(), 'id', (item) => …)` |
 | `@switch/@case/@default` | `match(() => expr, { "1": () => …, _: () => … })` |
 | `@require ('perm')` | `requirePermission('perm', () => …, null)` |
-| `@click="handler"` | `el.addEventListener('click', safeHandler(batchHandler(ctx.handler), tag, 'click'))` |
+| `@click="handler"` | `el.addEventListener('click', eventHandler(ctx.handler, ctx.el, 'click'))` — batched, and an exception reported with the component and the event |
 | `::value="signal"` | `bindTwoWay(el, 'value', ctx.signal)` |
-| `:prop="expr"` | an effect that assigns `expr` to the property when it changes (`assignBoundProperty`) |
+| `:prop="expr"` | a core call chosen by what the name is at compile time: `bindComponentProp` on a component, `bindNativeProperty` for a property the element has, `bindAttribute` for an attribute (`aria-*`, `data-*`), `bindUrl` for a URL; a value that cannot change is written once, with no effect |
 | `<style scoped>` | `@scope ([data-pdx-HASH]) to ([data-pdx-root] > *) { … }` under the default target; a `[data-pdx-HASH]` prefix under `baseline-2024` |

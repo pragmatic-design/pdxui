@@ -533,17 +533,19 @@ component('pdx-button', {
 });
 ```
 
-The component's stylesheet writes the rules once. The tag is implied:
+The stylesheet writes the rules once. A component's own sheet under `variant-sources/components/`
+leaves the tag implied (`toggle.css`: `@variant variant(ghost) { … }`); a sheet several components
+share, under `surfaces/`, names it:
 
 ```css
-/* packages/design/variant-sources/components/button.css */
-@variant variant(ghost) {
-    [data-part="root"] { background: var(--pdx-button-bg, transparent); color: var(--pdx-color-muted); }
+/* packages/design/variant-sources/surfaces/buttons.css (shortened) */
+@variant pdx-button variant(ghost) {
+    :scope > [data-part="root"] { background: transparent; color: var(--pdx-color-muted); }
 }
 ```
 
 The design build compiles that to one rule for `pdx-button variant="ghost"` and for a native
-`<button class="pdx-ghost">`:
+`<button class="pdx-ghost">` (shortened):
 
 ```css
 :where(pdx-button[variant="ghost"]) [data-part="root"]:not(:where(pdx-button[variant="ghost"] [data-pdx-root] [data-part="root"])),
@@ -559,7 +561,8 @@ A theme source names the tag:
 }
 ```
 
-One rule draws the text fields that share a size, named in `:is()`:
+One rule draws the text fields that share a size, named in `:is()` (the library's names twelve; three
+here):
 
 ```css
 /* packages/design/variant-sources/surfaces/inputs.css */
@@ -573,13 +576,11 @@ It compiles to `:where(:is(pdx-input,pdx-textarea,pdx-number-input)[size="sm"]) 
 A control drawn on an element its host wraps keeps the native class on that element alone:
 
 ```css
-/* packages/design/variant-sources/components/checkbox.css */
-@variant size(sm) {
-    :scope > .pdx-checkbox-wrap > [data-part="root"] { width: 1rem; height: 1rem; }
-}
+/* packages/design/variant-sources/surfaces/forms.css */
+@variant pdx-checkbox size(sm) { :scope > :where(label) > [data-part="root"] { width: 1rem; height: 1rem; } }
 ```
 
-It compiles to `:where(pdx-checkbox[size="sm"]) > .pdx-checkbox-wrap > [data-part="root"], .pdx-checkbox-sm`.
+It compiles to `:where(pdx-checkbox[size="sm"]) > :where(label) > [data-part="root"], .pdx-checkbox-sm`.
 
 #### Since
 
