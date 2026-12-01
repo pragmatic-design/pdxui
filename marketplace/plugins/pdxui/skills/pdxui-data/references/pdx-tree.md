@@ -14,6 +14,9 @@ hierarchy → `pdx-tree-select`; a path is chosen through columns → `pdx-casca
 - No prop holds the selection or the checks: you learn them from the events.
 - It is not virtualized. An expand or a collapse inserts or removes that branch's rows in place; a select or a check
   only marks again the rows on screen.
+- A branch's arrow is the theme's disclosure arrow: size and stroke it with `--pdx-disclosure-size` and
+  `--pdx-disclosure-stroke`, shape it with `--pdx-disclosure-shape`. `--pdx-tree-twisty-size` and
+  `--pdx-tree-twisty-stroke` still apply to the tree alone, for one release, as their aliases.
 
 **Composes with** — its `node` snippet, `@snippet node(node, level, expanded) { … }`, for a custom
 row. It shares the

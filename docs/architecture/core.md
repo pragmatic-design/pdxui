@@ -4,7 +4,7 @@
 
 `@pdxui/core` is the runtime that runs in the browser. It holds everything the compiler's output needs in order to work: the reactivity system (signals), the template engine (`html\`\``), the Web Component base class, and the utilities for forms, data, HTTP and accessibility.
 
-It is written entirely in TypeScript, has no npm dependencies, and weighs about 25KB gzip in a typical app thanks to tree-shaking.
+It is written entirely in TypeScript and has no npm dependencies. What it weighs in an app is what the app imports: one `signal` from `@pdxui/core/reactivity` is 1.8 KB gzip in a production Vite build (#1213), and `packages/framework/tests/entry-cost.test.ts` holds what each public entry costs. `@pdxui/core/reactivity`, `/renderer` and `/component` are modules of their own that share one reactive state with the root.
 
 ## Reactivity: the signal engine
 

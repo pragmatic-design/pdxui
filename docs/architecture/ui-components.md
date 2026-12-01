@@ -2,56 +2,49 @@
 
 ## What it is
 
-`@pdxui/ui` is the framework's library of ready-made components. It holds over 50 Web Components (buttons, dialogs, rating, segmented control, data table, ...) built on `@pdxui/core` and styled with `@pdxui/design`.
+`@pdxui/ui` is the framework's library of ready-made components. It holds 120 Web Components (buttons, dialogs, rating, segmented control, data grid, scheduler, ...) built on `@pdxui/core` and styled with `@pdxui/design`.
 
 Every component is a standard Custom Element: `<pdx-button>`, `<pdx-dialog>`, `<pdx-rating>`. They work in any HTML context, not only inside Pragmatic apps.
 
 ## How a component works
 
-Every component is a single file: a TypeScript one that calls `component()` from core, or a `.pdx` one
-that the compiler turns into that call (#1004; `pdx-switch` is the first, `src/switch-toggle/pdx-switch.pdx`,
-#1008). The TypeScript form, simplified from what the switch was before it moved:
+Every component is one `.pdx` file, `packages/ui/src/{name}/pdx-{name}.pdx`, which the compiler turns
+into a `defineComponent()` call — the same language an app is written in. The library's build compiles
+it with the `pdx` prefix and writes its `.d.ts`. `pdx-switch`, as it is today:
 
-```typescript
-// packages/ui/src/switch-toggle/pdx-switch.ts, before #1008
-import { component, html, prop } from '@pdxui/core';
+```html
+<template>
+  <label :class="wrapClass">
+    <input type="checkbox" class="pdx-toggle" data-part="root" role="switch"
+      :ref="inputEl" ::checked="checked" :disabled="disabled || loading"
+      :aria-checked="String(!!checked)" />
+    @if (label) { <span class="pdx-switch-label" data-part="label">{{ label }}</span> } @else { <slot></slot> }
+  </label>
+</template>
 
-component('pdx-switch', {
-    props: {
-        checked:  prop(false),
-        disabled: prop(false),
-        label:    prop(''),
-        size:     prop(''),
-    },
-    setup(ctx) {
-        function onChange(e: Event) {
-            if (ctx.disabled()) return;
-            ctx.emit('pdx-change', { checked: (e.target as HTMLInputElement).checked });
-        }
+<script>
+@model checked: boolean = false { form };
+@variants { size: { md: '.pdx-toggle-md', sm: '.pdx-toggle-sm', lg: '.pdx-toggle-lg' } = md; }
+@part root, label;
+@state checked = !!checked;
+@prop disabled: boolean = false;
+@prop loading: boolean = false;
+@prop label: string = '';
+@prop labelPosition: string = 'right';
+@expose focus, blur, clear;
 
-        function toggleClass(): string {
-            let cls = 'pdx-toggle';
-            const s = ctx.size() as string;
-            if (s) cls += ' pdx-toggle-' + s;
-            return cls;
-        }
-
-        return { onChange, toggleClass };
-    },
-    render: (ctx) => html`
-        <label class="pdx-switch-wrap">
-            <input type="checkbox" :class="${ctx.toggleClass}" role="switch"
-                   :checked="${ctx.checked}" @change="${ctx.onChange}" />
-            <span class="pdx-switch-label">${ctx.label}</span>
-        </label>
-    `,
-});
+let inputEl = $signal<HTMLInputElement | null>(null);
+const wrapClass = $derived('pdx-switch-wrap' + (labelPosition === 'left' ? ' pdx-switch-label-left' : ''));
+function focus(): void { inputEl?.focus(); }
+function blur(): void { inputEl?.blur(); }
+function clear(): void { checked = false; }
+</script>
 ```
 
-The shape is always the same:
-- **props**: the external properties, each with a type and a default
-- **setup(ctx)**: the component's logic — functions, computeds, effects. It returns what the template needs.
-- **render(ctx)**: the HTML template, with reactive bindings
+(Shortened: the real file also has a description, the error and loading states and its JSDoc.) The
+declarations are the component's public surface — props, its model (whose change is `checked-change`),
+its parts, states and variants, the methods it exposes — and the manifest, `custom-elements.json`, is
+read from them. The script is the logic; the template, the markup with its bindings.
 
 ## Creating a new component
 
@@ -59,32 +52,29 @@ Creating a component takes a precise set of steps. Each one is necessary — ski
 
 ### Step 1 — the component's file
 
-Create the file at `packages/ui/src/{name}/pdx-{name}.ts`.
+Create the file at `packages/ui/src/{name}/pdx-{name}.pdx`.
 
-The naming convention is strict: the directory and the file must share the same name, prefixed with `pdx-`. That name becomes the Custom Element's HTML tag.
+The naming convention is strict: the directory and the file must share the same name, prefixed with `pdx-`. That name becomes the Custom Element's HTML tag: a `.pdx` of a `@pdxui/*` package keeps its `pdx-` tag whatever app compiles it.
 
 ### Step 2 — register the component with the system
 
 This is the step that causes 90% of the trouble when it is forgotten. It takes three actions:
 
-**A) Add the export to package.json**
+**A) Generate the manifest and the exports**
 
-In `packages/ui/package.json`, add to the `exports` section:
-
-```json
-"./{name}": {
-    "import": "./src/{name}/pdx-{name}.ts"
-}
+```bash
+pnpm --dir packages/ui run manifest
+pnpm --dir packages/ui run exports
 ```
 
-That export is what the compiler's ComponentResolver reads in order to build its auto-import map. Without it, when a `.pdx` file contains `<pdx-{name}>` the compiler does not know where to find the component and emits no import. The Custom Element is never registered, and the element in the DOM stays empty.
+The first writes `custom-elements.json` from the component's declarations; the second writes the `exports` of `packages/ui/package.json`, `"./{name}"` among them. That export is what the compiler's ComponentResolver reads to build its auto-import map. Without it, when a `.pdx` file contains `<pdx-{name}>` the compiler does not know where to find the component and emits no import: the Custom Element is never registered, and the element in the DOM stays empty. Both files are generated — never edit them by hand.
 
 **B) Add the side-effect import to index.ts**
 
-In `packages/ui/src/index.ts`, add:
+In `packages/ui/src/index.ts`, add, with the extension:
 
 ```typescript
-import './{name}/pdx-{name}';
+import './{name}/pdx-{name}.pdx';
 ```
 
 This is what serves the contexts where the whole library is pulled in with `import '@pdxui/ui'`.
@@ -99,7 +89,7 @@ The `--force` is necessary because the ComponentResolver builds its map at start
 
 ### Step 3 — the CSS
 
-The styles go in `packages/design/src/components/{name}.css` (for standalone components) or in `packages/design/src/surfaces/forms.css` (for form elements such as input, switch, checkbox).
+The styles go in `packages/design/src/components/{name}.css`. A component styled by a sheet of the CSS-only tier (the buttons, the inputs, the form controls in `packages/design/src/surfaces/`) uses that sheet instead.
 
 **Before choosing the CSS class name**, check that it is not already taken:
 
@@ -109,11 +99,23 @@ grep -r "\.pdx-{name}" packages/design/
 
 CSS name collisions are insidious: one component can inherit another's styles — as happened with `.pdx-toggle`, used both for the switch and for the toggle button, which produced spurious white dots.
 
-The CSS file is imported from `packages/design/src/components/_all.css`:
+A new sheet is added to `packages/design/src/components/_all.css` (what `@pdxui/design` loads):
 
 ```css
 @import "./{name}.css";
 ```
+
+then `node packages/design/scripts/gen-layered-entries.mjs` writes its layered entry, and `packages/design/package.json` exports it twice, `"./components/{name}"` and `"./components/{name}.css"`, with the same targets (`packages/core/tests/component-css.test.ts` fails without either).
+
+**The component imports its own stylesheet**, by its `.css` name:
+
+```html
+<script>
+import '@pdxui/design/components/{name}.css';
+</script>
+```
+
+so an app that takes `@pdxui/design/base` ships the styles of what it renders and nothing else. The `.css` name matters: an app installed from npm pre-bundles ui's dist in `vite dev`, and Vite keeps only a `.css` specifier for the page (`packages/core/tests/design-css-specifiers.test.ts`). The CSS-only classes a template uses are imported by the compiler; a TypeScript module of the library that writes one imports its sheet itself.
 
 ### Step 4 — the showcase demo
 
@@ -182,68 +184,52 @@ Add the link to the page in `app.pdx`, in the right section of the sidebar.
 
 ## Development patterns
 
-### A declarative render
+### A declarative template
 
-The render has to be declarative — only `html\`\`` with bindings. Never logic in the render:
+What the component draws is the template, with bindings and block directives (`@if`, `@for`,
+`@switch`). A condition picks a branch in the template, not in the script:
 
-```typescript
-// Right
-render: (ctx) => html`
-    <button :class="${ctx.btnClass}" @click="${ctx.onClick}">
-        <slot></slot>
-    </button>
-`,
-
-// Wrong (logic in the render — put it in setup)
-render: (ctx) => {
-    if (ctx.variant() === 'fancy') return html`...`;
-    return html`...`;
-}
+```html
+<!-- Right -->
+@if (variant === 'fancy') { <span class="fancy">…</span> } @else { <slot></slot> }
 ```
+
+A class that depends on a prop is a `@variants` axis keyed in CSS, not a string assembled in the
+script (`PDX_VARIANT_*` check it).
 
 ### Internal state through signals
 
-When a component has internal state (not exposed as a prop), use `signal()` from core:
+State the component keeps for itself (not a prop) is a `$signal`; a value derived from others is a
+`$derived`:
 
-```typescript
-import { component, html, signal } from '@pdxui/core';
-
-component('pdx-accordion', {
-    setup(ctx) {
-        const isOpen = signal(false);
-        function toggle() { isOpen.set(v => !v); }
-        return { isOpen, toggle };
-    },
-    render: (ctx) => html`...`,
-});
+```html
+<script>
+let isOpen = $signal(false);
+function toggle() { isOpen = !isOpen; }
+</script>
 ```
 
 ### Imperative DOM work
 
-When the DOM has to be changed in a way a declarative template cannot express (measuring sizes, positioning elements), use the `requestAnimationFrame` pattern:
+When the DOM has to be changed in a way the template cannot express (measuring sizes, positioning
+elements), read the signals in a `$effect` first, then touch the DOM — in the next frame when it
+must wait for layout, with `onNextFrame` from `@pdxui/core`:
 
-```typescript
-setup(ctx) {
-    let containerEl: HTMLElement | null = null;
+```html
+<script>
+import { onNextFrame } from '@pdxui/core';
+@part container;
 
-    ctx.track(() => {
-        // First: read the signals (so the effect re-runs when they change)
-        const legendText = ctx.legend() as string;
-        const isCollapsed = ctx.collapsed();
-
-        // Then: work on the DOM in the next frame
-        // (by which point the template will have rendered)
-        requestAnimationFrame(() => {
-            if (!containerEl) {
-                containerEl = ctx.el.querySelector('.container');
-            }
-            if (containerEl) {
-                containerEl.textContent = legendText;
-            }
-        });
-    });
-}
+$effect(() => {
+  // First: read the signals (so the effect re-runs when they change)
+  const text = legend;
+  // Then: work on the DOM once the frame has laid it out
+  onNextFrame(() => { if (container) container.textContent = text; });
+});
+</script>
 ```
+
+An element the script reaches is a `@part` or a `:ref`, never a `querySelector` on the host.
 
 ### Child Custom Elements in a flex layout
 
@@ -265,28 +251,33 @@ Without `display: contents` the child CE defaults to `display: block` and breaks
 
 ### Form integration
 
-A custom form component has to include an `<input type="hidden">` in order to take part in native form submission:
+A component that holds a value a form submits declares its model `{ form }`: the host is then
+form-associated, a native `<form>` submits the model under the host's `name`, `form.reset()` restores
+it, and a disabled fieldset disables it — no hidden input:
 
-```typescript
-render: (ctx) => html`
-    <div class="pdx-rating">
-        <!-- the rating's visual UI -->
-        ${() => ctx.name() ? html`
-            <input type="hidden" :name="${ctx.name}" :value="${() => String(ctx.value())}" />
-        ` : ''}
-    </div>
-`,
+```html
+<script>
+@model value: number = 0 { form };
+</script>
 ```
 
 ### Events
 
-Components emit a CustomEvent through `ctx.emit()`:
+A model announces its change by itself: writing `value` dispatches `value-change { value }`. Any
+other event is declared, and the declaration gives the script a function of its name in camelCase
+that emits it:
 
-```typescript
-ctx.emit('change', { value: newValue, previousValue: oldValue });
+```html
+<script>
+/** The user cleared the field. */
+@event 'pdx-clear': void;
+function clear() { value = 0; pdxClear(); }
+</script>
 ```
 
-Whoever uses the component can listen with `@change="handler"` in a `.pdx` file, or with `addEventListener('change', ...)` in JavaScript.
+Whoever uses the component listens with `@value-change="handler"` in a `.pdx` file, or with
+`addEventListener('value-change', ...)` in JavaScript. A component's events do not bubble unless
+declared `@event(bubbles)`.
 
 ## Common mistakes, and how to avoid them
 
@@ -305,11 +296,11 @@ customElements.get('pdx-name')  // it must return the class, not undefined
 
 **Prevention**: always `grep` for the name before choosing it. If it is taken, add a suffix (`.pdx-toggle-btn`, to tell it apart from the toggle switch).
 
-### ctx.track() that does not react to changes
+### An effect that does not react to changes
 
-**Cause**: the function inside `ctx.track()` returns before reading any signal — typically because a DOM query returns `null` on the first run and there is an early `return`. The effect has no dependencies and will never re-run.
+**Cause**: the `$effect` returns before reading any signal — typically because an element is `null` on the first run and there is an early `return`. The effect has no dependencies and will never re-run.
 
-**Prevention**: ALWAYS read the signals before doing anything else. DOM queries belong inside `requestAnimationFrame()`.
+**Prevention**: ALWAYS read the signals before doing anything else. DOM work that waits for layout belongs inside `onNextFrame()`.
 
 ### A doubled visual style on the active state
 

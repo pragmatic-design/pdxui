@@ -98,12 +98,12 @@ those is wiring, and wiring is the compiler's job.
 
 ## What the compiler writes for you
 
-That page is [`employees.pdx`](packages/showcase/src/pages/employees.pdx), 112 lines. Compiled, it
-becomes 121 lines of plain JavaScript, and every part of them comes from a declaration:
+That page is [`employees.pdx`](packages/showcase/src/pages/employees.pdx), 116 lines. Compiled, it
+becomes 120 lines of plain JavaScript, and every part of them comes from a declaration:
 
 | From | The compiler writes |
 |---|---|
-| The file name | A custom element, `<app-employees>`, registered with `component()` |
+| The file name | A custom element, `<app-employees>`, registered with `defineComponent()` |
 | `@page '/employees'` | A route table entry: path, tag, label key, scroll policy, and a lazy `import()` so the page is its own chunk |
 | `@title` | A `useTitle()` that keeps `document.title` in step with the language |
 | `$signal`, `$derived`, `$watch` | `signal()`, `computed()` and `watch()`, named for the devtools: a signal after the file and the variable (`employees:total`), a watch after the file and the line (`employees.pdx:64`) |
@@ -115,7 +115,7 @@ becomes 121 lines of plain JavaScript, and every part of them comes from a decla
 This is an excerpt of the output, the start of the setup and the route entry (reformatted):
 
 ```js
-component('app-employees', {
+defineComponent('app-employees', {
   props: {},
   setup(ctx) {
     const __gridEl = signal(null, { name: 'employees:gridEl' });
@@ -126,7 +126,7 @@ component('app-employees', {
     return { source, /* … */ total, gridEl: __gridEl, openRecord };
   },
   render: (ctx) => (() => {
-    const __frag = __blk0();   // the static markup, built once and copied
+    const __frag = __blk1();   // the static markup, built once and copied
     // … each binding reaches its node and stays in step with the signal it reads
   })(),
 });
@@ -201,7 +201,7 @@ PDX_DUP_DECLARATION    error  12:1
   Hint: Rename one of them, or remove the one you do not mean.
 ```
 
-There are **116** of these, each in the [diagnostics catalogue](https://pdxui.com/docs/diagnostics).
+There are **129** of these, each in the [diagnostics catalogue](https://pdxui.com/docs/diagnostics).
 `pdx check --json` reports them with their positions and the fixes as text edits, `pdx check --fix`
 applies them, and `pdx check --types` adds the TypeScript check of scripts and templates.
 
@@ -292,7 +292,7 @@ was **42,774 tests**:
   in a pinned Docker image.
 
 **Ratchets that only go one way.** The showcase's bundle has a budget the build is measured against:
-43.6 KB gzipped for the entry module and 103 KB before the first paint, with a cap on headroom so a
+37.4 KB gzipped for the entry module and 100.4 KB before the first paint, with a cap on headroom so a
 budget cannot drift far above the real number. Lint warnings and coverage thresholds are held the
 same way.
 

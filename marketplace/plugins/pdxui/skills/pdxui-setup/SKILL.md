@@ -29,6 +29,10 @@ How a project is installed, run and built. How its files are written is `pdxui-l
 
 - **The CLI is its own dev dependency.** `@pdxui/framework` does not include it; without the install,
   `npx pdx` asks the registry for a package called `pdx` and gets a 404. ([cli](references/cli.md) § The commands)
+- **`@pdxui/framework`'s root registers no component.** It exports the API; with the `pdx()` plugin the
+  compiler imports each component a template uses. Built **without** the plugin (React, Vue, a page of
+  plain HTML), `import '@pdxui/framework/ui'` registers them all, or import the ones you use from
+  `@pdxui/ui/<name>`. ([integration](references/integration.md))
 - **`pdx({ inlineBindings })` does nothing any more**: a `.pdx` renders through one path, the inline
   one, in dev and in a build, so a bug the build shows, the dev server shows too. The option draws
   `PDX_INLINE_BINDINGS_IGNORED`; remove it. ([compiler](references/compiler.md) § Dual mode)

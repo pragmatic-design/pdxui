@@ -1,6 +1,6 @@
 # The component library under the beta
 
-`@pdxui/ui` (114 components today, `packages/ui/custom-elements.json`) is the first consumer of the
+`@pdxui/ui` (120 components today, `packages/ui/custom-elements.json`) is the first consumer of the
 beta contract, and it is brought to it in the same refactoring as the compiler and the language
 (decisions.md 44). This page says what «brought to the beta» means for one component, so that each
 can be done, measured and closed on its own. Everything here is **proposed** unless it names an

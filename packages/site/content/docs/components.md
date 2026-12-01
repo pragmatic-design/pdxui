@@ -83,6 +83,11 @@ at runtime — an `enum`, a `namespace`, a constructor parameter property, `impo
 nothing to erase it to and stops the compile (`PDX_TS_UNSUPPORTED`): write it as JavaScript.
 `<script lang="js">` opts out, and the script is compiled as written.
 
+A component's module can give values besides the component by re-exporting another module:
+`export { TAX } from './tax';` or `export * from './tax';` is emitted beside its imports, and the
+generated `.d.ts` re-exports it. Exporting a value the script itself makes (`export const TAX = …`) is
+`PDX_SCRIPT_EXPORT`: everything the script declares belongs to the component's instance.
+
 A script can also live in its own file, which is useful when the logic outgrows the markup:
 
 ```pdx
@@ -634,8 +639,9 @@ only moves keeps its place in the array until an element comes or goes. On alter
 `@if` / `@else` chain at most one renders, and the name stays that element or `null`. A declared part on no element is `PDX_PART_MISSING`, and a `data-part` with no
 `@part` is `PDX_PART_UNDECLARED`. When the part's name is already a prop, a model, a function or a
 constant of the script, that declaration keeps its meaning: a `label` part beside a `label` prop
-leaves `label` the text, and the element is reached with a `:ref` on it (without one,
-`PDX_PART_NAME_TAKEN`, info). A
+leaves `label` the text, and the element is reached with a `:ref` on it. A part named like a prop or a
+model is styled and nothing more, and the compiler says nothing; one named like a function or a
+constant, with no `:ref`, is `PDX_PART_NAME_TAKEN`, info. A
 `$signal` of the part's name receives the element. A TypeScript component lists them as `parts: ['trigger', 'popup']`,
 and the manifest lists a component's parts.
 
@@ -755,10 +761,13 @@ module, loads the first time it is drawn, a round trip later; to have it on the 
 import it:
 
 ```ts
-import { defineIcons } from '@pdxui/ui/icon/pdx-icon';
+import { defineIcons } from '@pdxui/ui/icon/icon-map';
 import trash from '@pdxui/ui/icons/trash';
 defineIcons({ trash });
 ```
+
+`@pdxui/ui/icon/icon-map` is the map alone; `@pdxui/ui/icon/pdx-icon` exports the same `defineIcons`
+and registers the component too.
 
 `registerPragmaticIcons()` from `@pdxui/ui/icon/pragmatic-icons` puts the whole set on the page.
 A `name` the set does not have renders nothing, and in development says so in the console;

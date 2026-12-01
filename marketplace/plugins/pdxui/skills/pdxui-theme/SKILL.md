@@ -186,7 +186,13 @@ a hardcoded `rgb(255,255,255)` expectation breaks in dark mode.
   `--pdx-accordion-transform-open` (the old `--pdx-accordion-open-transform` still applies),
   `--pdx-breadcrumb-separator`, `--pdx-toggle-width/height`, and the measure the controls beside a
   button share, `--pdx-control-min-height` and `--pdx-control-radius` (the input frame, `pdx-toggle`
-  and the tag input read them first, then their own token).
+  and the tag input read them first, then their own token). The disclosure arrow every expandable row
+  draws (tree, tree-select, data grid, nav menu, fieldset) is `--pdx-disclosure-shape`
+  (`chevron|triangle|plus`; Cupertino's is `triangle`), `--pdx-disclosure-size`, `-stroke` and
+  `-rotation`.
+- **The chart palette**, `--pdx-chart-1` … `--pdx-chart-8`: the series colours of `pdx-chart`, derived
+  from the theme's primary (its hue first, then round the wheel, lighter in dark), so no series is
+  drawn in the colour of an error. A theme may declare its own.
   Declare them as tokens and set nothing else: under the default target the design CSS reads the
   structural ones with style queries, so a `pdx-theme` subtree gets its own. Never write
   `pdx-input-style`/`pdx-card-style`/`pdx-tab-style` attributes on `<html>` by hand — under
@@ -254,7 +260,7 @@ not just token math.
 4. **Styling a component "just for this page"** → use tokens + a scoped class; never hardcode colors,
    and check the component's own theme override before fighting it.
 5. **Where the theme file goes.** Keep the generated CSS in your app and import it after
-   `@pdxui/design` (§2) — nothing to register.
+   `@pdxui/design/base` (§2) — nothing to register.
 6. **Negative hues are normal in the output** (`oklch(0.52 0.2 -5)`) — a side effect of the hue auto-shift
    (§8). Valid CSS, don't "fix" it.
 

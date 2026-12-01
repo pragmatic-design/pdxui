@@ -572,6 +572,10 @@ by itself and after how long, and a function told of each error before the fallb
 }
 ```
 
+`onRecover` is called when the content renders again after an error — a retry, an automatic retry, a
+`resetOn` change — and is where a state `onError` set is cleared. A boundary rendered on the server
+calls `onError` too, so a fallback that reads what it set is the markup the client renders.
+
 Children a component projects into a `<slot>` inside the block are kept while the fallback shows, and
 a retry puts them back.
 

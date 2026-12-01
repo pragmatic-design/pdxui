@@ -32,6 +32,11 @@ import '@pdxui/framework/ui'; // every <pdx-*> registered, about 330 KB gzip
 
 `packages/framework/tests/entry-cost.test.ts` holds these numbers.
 
+At level 3 and 4, core's own entries cut further: `@pdxui/core/reactivity` for signals alone (one
+`signal` is 1.8 KB gzip in a production Vite build), `@pdxui/core/renderer` for the template
+helpers, `@pdxui/core/component` for `component()` and the context API. Each is a module of its own
+that shares one reactive state with the root, so code mixing them still has one signal graph.
+
 ## Level 1 — drop-in, no build (like jQuery)
 
 Include the runtime from a CDN and you get a global `Pragmatic`. No bundler, no build step — you

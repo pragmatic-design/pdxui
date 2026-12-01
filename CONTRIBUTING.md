@@ -77,8 +77,8 @@ A few failures are silent. Know them before you meet them:
 - **A CSS class name can collide.** Before you name one, search `packages/design` for
   `.pdx-{name}`.
 
-Package boundaries: `@pdxui/ui` depends on `@pdxui/core` alone, and `core` has no npm
-dependencies.
+Package boundaries: `@pdxui/ui` depends on `@pdxui/core` and on `@pdxui/design`, whose stylesheets
+its components import (both peer dependencies), and `core` has no npm dependencies.
 
 ## Writing `.pdx`
 
@@ -108,11 +108,13 @@ A component in `packages/ui` follows one workflow:
 1. **Research.** Survey what the established libraries offer for it: props, variants, sizes,
    states, keyboard, ARIA and mobile behaviour. Decide what is required, what sets it apart, and
    what is out of scope.
-2. **Design the API** before the code: props with types and defaults, events (`pdx-{action}`),
-   slots, CSS classes, keyboard and ARIA.
-3. **Implement** in `packages/ui/src/{name}/pdx-{name}.ts`. Build on the design system's classes and
+2. **Design the API** before the code: props with types and defaults, models (whose change is
+   `<model>-change`, `value-change`), events (`pdx-{action}`), slots, parts, states, keyboard and ARIA.
+3. **Implement** in `packages/ui/src/{name}/pdx-{name}.pdx`. Build on the design system's classes and
    on the core primitives (focus groups, the overlay stack, selection) instead of reimplementing
-   them.
+   them. The component imports its own stylesheet by its `.css` name,
+   `import '@pdxui/design/components/{name}.css';`, and the sheet of any CSS-only class its script
+   writes; a template's classes are imported by the compiler.
 4. **Write a demo page** in `packages/compiler/demo/showcase-new/pages/comp-{name}.pdx`. It shows
    every variant, size and state, and it must also work at 390px wide. Each demo section is a
    component in `pages/sections/comp-{name}/demo-comp-{name}-{slug}.pdx`, composed by the page; the
@@ -126,8 +128,9 @@ factor because its rules are in a layer after the themes; do not write the facto
 
 A change to the CSS in `packages/design/src` reaches a built consumer only after
 `node packages/design/scripts/build-css.mjs`. A theme shipped inside `@pdxui/design` is added to the
-`@import` list in `packages/design/src/pragmatic-design.css` and to the theme pickers of the showcase
-and the site, or it exists but nothing can select it.
+`@import` lists in `packages/design/src/pragmatic-design.css` and `packages/design/src/themes-all.css`
+(what `@pdxui/design/themes` loads), and to the theme pickers of the showcase and the site, or it
+exists but nothing can select it.
 
 ## Agent skills
 

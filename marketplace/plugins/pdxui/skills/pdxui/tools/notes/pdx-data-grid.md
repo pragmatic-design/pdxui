@@ -7,6 +7,7 @@ type lives in core rather than next to the component, so it is written out here:
   header?: string;            // default: the field, humanised
   width?: number; minWidth?: number; maxWidth?: number; flex?: number;
   type?: ColumnType;          // infers filter, sort, format and editor defaults
+  currency?: string;          // ISO 4217, for a 'currency' column; none = a plain number, two decimals
   sortable?: boolean; filterable?: boolean; resizable?: boolean; reorderable?: boolean;
   editable?: boolean | ((row) => boolean);
   align?: 'left' | 'center' | 'right';
@@ -28,7 +29,7 @@ build the DOM with `textContent`, never `innerHTML`:
 | `link({ href, text?, target? })` | an anchor; `href(value, row)`, sanitised so a `javascript:` value never runs |
 | `currency({ currency?, locale? })` | the amount via `Intl.NumberFormat` |
 | `dateCell({ options?, locale? })` | the date via `Intl.DateTimeFormat` |
-| `booleanIcon({ trueLabel?, falseLabel? })` | ✓ / ✗, or your two labels |
+| `booleanIcon({ trueLabel?, falseLabel? })` | a check or cross glyph, with the locale's yes / no for assistive tech, or your two labels |
 | `actions([{ label?, icon?, tone?, onClick(row) }])` | buttons; a click does not reach `pdx-row-click` |
 | `rowMenu({ items, label?, icon? })` | ONE trigger that opens the row's menu — what `actions()` is past two entries |
 

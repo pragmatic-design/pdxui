@@ -2,7 +2,8 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Pagination Position</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      <code>pagination-position</code>: <code>'bottom'</code> (default), <code>'top'</code>, or <code>'both'</code>.
+      <code>pagination-position</code>: <code>'bottom'</code>, <code>'top'</code>, or <code>'both'</code>. Unset, the
+      pager is at the bottom of a paged grid and absent from an unpaged one; set, it shows even then.
     </p>
     <div class="demo-container">
       <pdx-data-grid :source="pagPosDS" :columns="pagColumns" :pagination-position="'both'" hover></pdx-data-grid>

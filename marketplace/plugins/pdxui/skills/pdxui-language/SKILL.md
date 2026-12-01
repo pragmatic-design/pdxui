@@ -49,6 +49,11 @@ A `<script>` compiles the same way whatever it holds: one with no rune — only 
 functions and an `onMount` — still returns what it declares to the template, and an empty one still
 registers the component.
 
+A component's module can also give values besides the component by re-exporting another module,
+`export { TAX } from './tax';` or `export * from './tax';` (its `.d.ts` re-exports them too). An
+`export` of something the script itself makes (`export const TAX = 0.2;`) is `PDX_SCRIPT_EXPORT`:
+what the script declares belongs to each instance — put shared values in a `.ts` module.
+
 ### When the file gets long: split it
 
 Every block takes a `src=`, so a screen does not have to live in one file:
@@ -85,6 +90,7 @@ it doing five things.
 | `$derived(expr)` | a computed value; recomputes when what it reads changes |
 | `$effect(fn)` | runs when its dependencies change; return a function to clean up |
 | `onMount(fn)` / `onDestroy(fn)` | lifecycle. `onMount` is **one-shot**, not reactive |
+| `onNextFrame(fn)` | from `@pdxui/core`, called at the script's top level or inside `onMount`: `fn` in the next animation frame, and nothing if the component has gone by then — for DOM work that waits for layout (a size, the element after the host), instead of a hand-written `requestAnimationFrame` |
 
 ⚠️ **A rune is read only in its place.** `$signal`, `$derived`, `$store`: the whole initialiser of a
 **top-level** `let`/`const`. `$effect`, `$watch`: a **top-level** statement. Inside a function, a
@@ -261,7 +267,7 @@ Types map to the runtime as: `T[]` → Array, the primitives → their counterpa
 | `::name="sig"` | two-way binding: on native `value`/`checked`/`files`, and on a component's `@model name`. Modifiers, a closed list (`PDX_BINDING_MODIFIER` otherwise): `.lazy`, `.trim`, `.number` (empty → `null`, invalid → nothing written and `aria-invalid`), `.debounce(300)` (flushed on blur and submit). The general form `::value="{ get: () => fmt(c), set: (s) => c = parse(s) }"` converts both ways |
 | `:name.once="expr"` | a binding assigned once, with no effect |
 | `::group="sig"` | a checkbox group bound to an array of the checked values, or a radio group to the selected value; each input gives its own `value` (`:value` in a `@for`). On a component, it binds its one `@model` |
-| `:class="{ active: on }"` / `:class="expr"` | classes toggled by condition, or a string of classes. `:class.x` is removed (`PDX_REMOVED_FORM`) |
+| `:class="{ active: on }"` / `:class="expr"` | classes toggled by condition, or a string of classes. `:class.x` is removed (`PDX_REMOVED_FORM`). A CSS-only class of the design system (`pdx-table`, `pdx-input`, `pdx-alert-info`), static or in a binding, makes the compiler import the sheet that draws it; a class built from `'pdx-' + x` alone could be any of them, `PDX_RUNTIME_CLASS`: write a longer prefix (`'pdx-alert-' + kind`) or import the sheet yourself |
 | `:style="{ color: c, '--gap': g }"` | style properties, a custom property as a quoted key. `:style.x` is removed |
 | `:ref="name"` | a DOM reference — the way to reach an element, never `getElementById`. Bare `ref=` is removed |
 | `attach:name="value"` | behaviour on the element: `name(el, () => value)` runs when it is rendered, its returned cleanup when the value changes and when the element goes. Core's `attach:autofocus`, `attach:trapFocus`, `attach:clickOutside="close"` need no import; any other name is a function of the script or an import (`PDX_ATTACH_UNKNOWN` otherwise). Use it instead of a ref + `onMount` + cleanup |
@@ -312,6 +318,11 @@ and an imported signal is read with its parentheses, `{{ shared() }}`.
 @defer (when (tab === 'sales'); prefetch idle) { … } @error (err, retry) { … }
 @hydrate (viewport) { … }
 ```
+
+`@try { … } @catch (e, retry) { … }` is an error boundary. A block right after `@try` takes its
+options, each an expression: `@try { maxRetries: 3, autoRetry: true, retryDelay: 2000, onError: report,
+onRecover: clear } { … }`. `onRecover` runs when the content renders again after an error, and is where
+a state `onError` set is cleared. An unknown key, a key twice or a key with no value stops the compile.
 
 `@defer` has two phases: the triggers before `;` render the block, the ones after `prefetch` only load
 its code ahead of time. Triggers: `viewport`, `idle`, `idle(ms)`, `interaction`, `timer(ms)`,

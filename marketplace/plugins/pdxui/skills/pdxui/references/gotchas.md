@@ -24,8 +24,10 @@ Read this BEFORE writing any `.pdx`: every entry cost real debugging.
   focus. The answer: an **uncontrolled** input (`@input` alone to read it; no `:value` coming back). This does **not** apply inside
   `<pdx-form :form>`: there each control binds its field with `::value="form.x"`, which writes the value only when it changes — see the recipe
   "A long form filled in more than one sitting".
-- **Props that collide with a read-only DOM property**: do NOT use `:prefix` on a custom element
-  (`Element.prefix` is read-only → a TypeError). Put the value somewhere else (in the `value`, for instance).
+- **Props that collide with a read-only DOM property**: a component that declares `prefix` or
+  `offsetTop` (`pdx-input`, `pdx-statistic`, `pdx-affix`) takes `:prefix` / `:offset-top` like any prop.
+  On an element that declares no such prop, `:prefix` writes `Element.prefix`, which is read-only → a
+  TypeError: pass the value through a prop the element has.
 - 🔴 **An `@event(bubbles)` can corrupt an ancestor's state, in silence.** Component events stay on
   the component unless declared `@event(bubbles)` (#138) — the default exists because of this. Measured
   when every event bubbled: `app-unit-field` declared `@event changed: number`, `app-room-rows`
@@ -102,10 +104,7 @@ Read this BEFORE writing any `.pdx`: every entry cost real debugging.
   (`createFormFromSchema(schema)` → `form.reset(row)` → create a `<pdx-form-template>` around that form). [a framework gap]
 - **`pdx-auto-form` exposes its API on the element**: `el.form`, `el.getValues()`, `el.reset(values?)` and
   `el.validate()` (`ctx.expose`), and `record-id="1"` finds `{ id: 1 }`. `getValues()` answers `undefined` until
-  the form is built, a frame after it connects. `pdx-form`'s own `record-id` misses a numeric id.
-- **A component's prop setters are installed in `connectedCallback`**: on an element created through
-  `createElement` but not yet in the DOM, `el.myProp = x` throws *"only has a getter"*. Set the object props
-  (`schema`, `form`) AFTER the `appendChild`, inside a `requestAnimationFrame` (which is what the auto-form does internally).
+  the form is built, a frame after it connects. `pdx-form`'s `record-id` finds a numeric id the same way.
 - A backend-ready save: read `form.getValues()`, then `ds.update({...existing, ...values})` followed by `ds.sync()`
   (the `arrayTransport` implements `update` and `batch`; tomorrow it is just a swap to an HTTP transport). `ds.update` tracks the
   change and `_viewData` (a computed) reflects it in the grid at once; `sync()` persists it.
@@ -129,8 +128,8 @@ Read this BEFORE writing any `.pdx`: every entry cost real debugging.
   (`list-header.pdx` → `<app-list-header>`). Props come from the **`@prop name: type = default`** rune (read bare in the template).
   Types map to the runtime like this: `T[]`→Array, the primitives→their counterparts, **everything else (any, object, functions)→Object**.
 - The robust pattern for reuse: a partial is **pure markup** with `data-*` hooks; the logic (the events, the buttons) is wired by a
-  **TS service** in `onMount` (`querySelector` plus `addEventListener`) — which avoids function props, `.pdx` events, and the
-  custom-event reactivity gotcha. Put a partial's CSS in a **global stylesheet** (scoped styles do not cross the route↔partial boundary).
+  **TS service** in `onMount` (`querySelector` plus `addEventListener`) — which avoids function props and `.pdx` events.
+  Put a partial's CSS in a **global stylesheet** (scoped styles do not cross the route↔partial boundary).
 
 ## Password manager (LastPass/1Password)
 - `pdx-input` SUPPRESSES password managers by default; they come back with a credential `autocomplete` (username, email, *-password,

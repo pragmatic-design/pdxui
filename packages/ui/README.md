@@ -1,6 +1,6 @@
 # @pdxui/ui
 
-The component library of PDX UI: 100+ Web Components for line-of-business applications.
+The component library of PDX UI: 120 Web Components for line-of-business applications.
 Among them are the data grid, forms and fields, date and time pickers, dialogs, drawers and toasts,
 menus, tabs, trees, charts and a rich-text editor. Every component is a standard custom element
 (`<pdx-*>`). Most of them carry a certification manifest, which measures them in 13 themes for
@@ -14,8 +14,9 @@ In a `.pdx` application you import nothing: the compiler imports each component 
 template. Anywhere else, import the component, or `@pdxui/ui` for all of them:
 
 ```ts
-import '@pdxui/design';
-import '@pdxui/ui/data-grid';
+import '@pdxui/design/base';
+import '@pdxui/design/themes/neutral';
+import '@pdxui/ui/data-grid';   // brings its own stylesheet
 ```
 
 ```html
@@ -24,6 +25,20 @@ import '@pdxui/ui/data-grid';
 
 Components created only from script are imported by hand, for example
 `import { toast } from '@pdxui/ui/toast'`.
+
+Besides one entry per component, the package exports a few modules of its own:
+
+| Import | Contents |
+|---|---|
+| `@pdxui/ui/icon/icon-map` | `defineIcons()`, the map a `pdx-icon` name resolves in, without the component |
+| `@pdxui/ui/icons/<name>` | One icon of the built-in set |
+| `@pdxui/ui/icon/pragmatic-icons` | `registerPragmaticIcons()`, the whole set |
+| `@pdxui/ui/data-grid/auto-page-size` | `autoPageSize()`, a page size that fills the grid's height |
+| `@pdxui/ui/flag/flag-regions` | `flagRegions()`, every region `pdx-flag` draws |
+
+A page with no bundler loads the library from a CDN: `dist/browser/pdx-ui.js` registers every
+component, and `dist/browser/core/reactivity.js` and `core/i18n.js` give core's signals and i18n to
+the page's own script without a second copy of core.
 
 ## Documentation
 

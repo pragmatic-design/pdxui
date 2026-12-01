@@ -70,7 +70,8 @@ The component: **`pdx-data-grid`**, with either `:data` (an array, auto-wrapped 
   - `data/<entity>.entity.ts` is the descriptor (`title`, `idField`, `crumbs`, `newDefaults`, `data()`, `columns()`, `formSchema`, `filterFields`).
   - `src/lib/` holds the services, wired automatically in `onMount`: `entity-source`, `edit-flyout` (the edit overlay), `bulk-bar`,
     and `auto-page-size` (density-aware paging). They drive the DOM imperatively, but NOT because a custom-event handler
-    cannot set a signal — it can (measured). New code does not need the imperative shape.
+    cannot set a signal — it can (measured). New code does not need the imperative shape, nor its own paging service:
+    `autoPageSize` ships in `@pdxui/ui/data-grid/auto-page-size`.
   - `src/components/` holds the `.pdx` partials, **pure markup** with `data-*` hooks (`list-header`, `entity-edit-flyout`,
     `bulk-bar`), wired by the services. The shared CSS lives in `styles/app.css` (global, so it reaches the partials).
   - A new `.pdx` component is picked up by the dev server on its own (it rescans and reloads, and
@@ -97,8 +98,9 @@ route rather than on the authentication. The credential fields: `autocomplete="u
   (anchored to the topbar, which is the top of the content) with a backdrop. An `.editing` class on the page opens the panel and the backdrop
   together (`.patients-page.editing .edit-panel{transform:translateX(0)}` and `.edit-backdrop{opacity:1;pointer-events:auto}`).
   Open it on `@pdx-row-click` (whose detail is `{row,index,id}`); close it on the backdrop's `@click`. (Not the *push* variant — a flex row
-  with a panel that steals space: with a wide table the grid gets squashed.) ⚠️ Drive the opening and the populating through the **DOM imperatively**
-  (the golden app does; a signal set from a custom event does update the template — measured). The form is **rebuilt on every
+  with a panel that steals space: with a wide table the grid gets squashed.) A signal set in the
+  `@pdx-row-click` handler opens it: a custom event's handler updates the template (measured). For the
+  same shape with less to write, `pdx-edit-drawer` and `pdx-entity-grid` are this fly-out. The form is **rebuilt on every
   opening** (`createFormFromSchema` → `form.reset(row)` → a `pdx-form-template` around that form): form-template's value
   binding happens at build time and is not reactive (see the gotchas). To save: `form.getValues()` → `ds.update` plus `ds.sync`.
 - The other edit modes: the grid's own `editable edit-mode="dialog"` (or `"row"`), a `pdx-dialog`, or a dedicated page.

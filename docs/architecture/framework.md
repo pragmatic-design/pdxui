@@ -25,10 +25,10 @@ ui-framework/
 └── packages/
     ├── core/         @pdxui/core         The runtime: reactivity, templates, components
     ├── compiler/     @pdxui/compiler      The Vite plugin that compiles .pdx → JS
-    ├── ui/           @pdxui/ui            50+ ready-made components (button, dialog, rating...)
+    ├── ui/           @pdxui/ui            120 ready-made components (button, dialog, data grid...)
     ├── design/       @pdxui/design        CSS: tokens, themes, surfaces, layout
     ├── responsive/   @pdxui/responsive    Layout validation, design scoring
-    └── framework/    @pdxui/framework     A meta-package: install everything with one import
+    └── framework/    @pdxui/framework     A meta-package: the runtime in one install
 ```
 
 The relationship between the packages is linear:
@@ -37,7 +37,9 @@ The relationship between the packages is linear:
 - **core** provides the runtime (signals, the template engine, the Web Component base class)
 - **compiler** transforms the .pdx files using what it knows about core
 - **ui** builds components on top of core + design
-- **framework** re-exports everything, for convenience
+- **framework** gathers the runtime in one install: its root exports core's and the router's API and
+  registers no component; `@pdxui/framework/ui` registers every component, for an app built without
+  the compiler
 
 ## The central idea: .pdx files
 
@@ -46,7 +48,7 @@ A `.pdx` file is a Single File Component (like a `.vue` or a `.svelte`) with thr
 ```html
 <template>
   <div class="counter">
-    <button @click="increment">Count: ${count}</button>
+    <button @click="increment">Count: {{ count }}</button>
   </div>
 </template>
 
@@ -66,7 +68,7 @@ function increment() {
 </style>
 ```
 
-The compiler turns this into a JS module that registers a Web Component through `component()` from `@pdxui/core`. The main transformations are:
+The compiler turns this into a JS module that registers a Web Component through `defineComponent()` from `@pdxui/core`. The main transformations are:
 
 - `let count = $signal(0)` → creates a reactive signal named `__count`
 - `count++` → `__count.set(v => v + 1)` (mutations are rewritten automatically)
@@ -114,13 +116,14 @@ Frameworks like React use a Virtual DOM: on every state change they recompute th
 
 Pragmatic uses **signal-based reactivity**: every binding in a template is a micro-effect (`effect()`) that watches only the signals it reads. When a signal changes, only the bindings that read it update — O(1) per binding, not O(n) over the whole tree.
 
-The signal engine is implemented in-house (~6KB gzip), inspired by Preact Signals and SolidJS, with auto-batching and glitch-free updates (no inconsistent intermediate value).
+The signal engine is implemented in-house, inspired by Preact Signals and SolidJS, with auto-batching and glitch-free updates (no inconsistent intermediate value). One `signal` from `@pdxui/core/reactivity` is 1.8 KB gzip in a production Vite build (#1213).
 
 ### Zero external dependencies
 
 The core has no npm dependencies. The signal engine, the template engine, the router, the HTTP client, form validation — all of it is implemented in-house. That buys:
 
-- Total control over the bundle size (~25KB gzip for a typical app)
+- Total control over the bundle size: what each public entry costs an app is held by
+  `packages/framework/tests/entry-cost.test.ts`
 - No risk of a breaking change arriving from a third-party dependency
 - Predictable, measurable performance
 
@@ -139,7 +142,7 @@ The framework is designed to be adopted gradually:
 | 3 | A structured app | Selective imports: `@pdxui/core`, `@pdxui/ui` |
 | 4 | Enterprise | The full CLI, tree-shaking, source generation, CI/CD |
 
-## Current state (April 2026)
+## Current state (December 2026)
 
 The framework has reached maturity in these areas:
 
@@ -150,8 +153,11 @@ The framework has reached maturity in these areas:
 - **Store**: `@store` singletons with localStorage/sessionStorage persistence
 - **Testing**: the `mount()`, `tick()`, `fireEvent()` and `waitFor()` utilities
 - **Lifecycle**: 11 hooks (onMount, onDestroy, onVisible, onResize, ...)
-- **UI library**: 50+ components (dialog, tabs, rating, segmented, data-source, ...)
-- **Design system**: 9 themes (Default, Material, Fluent, Cupertino, ...), dark mode, density
+- **UI library**: 120 components (dialog, tabs, data grid, scheduler, ...), each written in `.pdx`
+- **Design system**: 13 themes (Neutral, Material, Fluent, Cupertino, ...), dark mode, density
 - **DevTools**: an inspector overlay + a signal inspector
+- **i18n**: `$t`, `$n`, `$d`, `$r`, locale switching, the components' own strings
+- **LSP**: `@pdxui/lsp` and the VS Code extension
+- **Static generation**: `pdx build --ssg`, with hydration
 
-Still in development: i18n, touch/mobile, image optimization, an LSP for IDEs, SSR/SSG.
+Still in development: touch/mobile, image optimization.
