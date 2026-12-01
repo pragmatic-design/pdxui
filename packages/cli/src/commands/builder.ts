@@ -9,6 +9,7 @@ import { existsSync } from 'fs';
 import { dirname, join, resolve } from 'pathe';
 import { fileURLToPath } from 'node:url';
 import { logger } from '../utils/logger';
+import { listeningUrl } from '../utils/server-url';
 
 /** Walk up looking for packages/builder/vite.config.ts. Returns its directory. */
 function findBuilderDir(): string | null {
@@ -54,6 +55,6 @@ export default defineCommand({
 
         await server.listen();
         // The Vite root is the repo root, so `/` is not the app — the config redirects it.
-        logger.success(`PDX Builder running at http://${args.host}:${port}/`);
+        logger.success(`PDX Builder running at ${listeningUrl(server, args.host as string)}`);
     },
 });

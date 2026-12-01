@@ -5,6 +5,7 @@ import { loadConfigOrExit, resolveConfig } from '../config/loader';
 import { detectEntry } from '../utils/paths';
 import { logger } from '../utils/logger';
 import { configRegistersPdx } from '../utils/vite-config';
+import { listeningUrl } from '../utils/server-url';
 
 export default defineCommand({
     meta: { name: 'dev', description: 'Start dev server with HMR' },
@@ -46,8 +47,8 @@ export default defineCommand({
         });
 
         await server.listen();
-        const address = `http://${args.host}:${port}`;
-        logger.success(`Dev server running at ${address}`);
+        logger.success(`Dev server running at ${listeningUrl(server, args.host as string)}`);
         if (!entry) logger.warn('No index.html found — create one or use src/App.pdx');
+        return server;
     },
 });
