@@ -29,8 +29,14 @@ import { join } from 'node:path';
  * 232 → 152 with #1067: the two components that read the manifest are no longer registered by the
  * entry, and the manifest (533.6 kB, 92.3 kB gzip) is a chunk the component pages load. Measured at
  * 357.5 kB, 121.25 kB gzip; the budget keeps the same ~25% for growth.
+ *
+ * 152 → 62 when the playground's preview became a build of its own (playground-frame.ts). Its
+ * `import * as core` kept every export of core, and Rollup put them in the entry, which reaches
+ * core's index through every page: 366 kB, 124.5 kB gzip, nearly all of it core the pages never call
+ * (forms, data sources, xlsx, the calendar engine, the debug inspector). Measured after at 145.6 kB,
+ * 49.5 kB gzip; the budget keeps ~25% for growth.
  */
-const ENTRY_BUDGET_KB = 152;
+const ENTRY_BUDGET_KB = 62;
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
@@ -105,6 +111,21 @@ test('the UI manifest is not in the entry chunk — the pages that read it load 
     const shipped = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js'))
         .some((f) => readFileSync(join(dist, 'assets', f), 'utf8').includes(marks[0]));
     expect(shipped, 'the manifest is in no chunk at all').toBe(true);
+});
+
+test('core the pages never call is not in the entry chunk — the playground\'s frame carries it', () => {
+    // A namespace import of core anywhere in the site's build keeps all of core, and Rollup puts it in
+    // the entry, since the pages reach core's index. The playground's preview needs that namespace, so
+    // it is a build of its own. Core's xlsx writer is the probe: no page of the site calls it.
+    const MARK = 'xl/worksheets/sheet1.xml';
+    const html = readFileSync(join(dist, 'index.html'), 'utf8');
+    const src = html.match(/<script[^>]+type="module"[^>]+src="\/?([^"]+\.js)"/)![1];
+    expect(readFileSync(join(dist, src), 'utf8').includes(MARK), 'core\'s xlsx writer is in the entry chunk').toBe(false);
+    // Control: the frame is built, and carries it.
+    const frame = readFileSync(join(dist, 'playground-frame', 'index.html'), 'utf8');
+    const frameSrc = frame.match(/<script[^>]+type="module"[^>]+src="\/?([^"]+\.js)"/)?.[1];
+    expect(frameSrc, 'no module entry script in dist/playground-frame/index.html').toBeTruthy();
+    expect(readFileSync(join(dist, frameSrc!), 'utf8').includes(MARK), 'the frame does not carry core\'s namespace').toBe(true);
 });
 
 test('the compiler and TypeScript are not in the entry chunk', () => {

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" pdx-theme="pragmatic-gold" pdx-scheme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDX playground preview</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+    <!-- The playground's preview, framed by /playground. It is a build of its own
+         (vite.playground-frame.config.ts): the compiler and the whole of core, which code typed in
+         the playground may import from, load here and never with the site's pages. -->
+    <div id="preview"></div>
+    <script type="module">
+        import '@pdxui/design';
+        import './playground-frame.css';
+        import '../src/lib/playground-frame';
+    </script>
+</body>
+</html>
