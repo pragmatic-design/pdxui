@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 
 // Object/array props bind to the custom element as PROPERTIES (Vue 3 sets them
-// as props when the key exists on the element). Events use @pdx-... listeners.
+// as props when the key exists on the element). Events use @event-name listeners.
 const roles = [
   { label: 'Engineer', value: 'Engineer' },
   { label: 'Designer', value: 'Designer' },
@@ -38,7 +38,7 @@ function openDialog() {
         :options.prop="roles"
         :value="selected"
         style="width: 200px"
-        @pdx-change="(e) => (selected = e.detail.value)"
+        @value-change="(e) => (selected = e.detail.value)"
       ></pdx-select>
       <span>Role: <b>{{ selected }}</b></span>
     </div>

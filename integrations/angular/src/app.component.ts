@@ -1,7 +1,7 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 // CUSTOM_ELEMENTS_SCHEMA lets Angular templates use <pdx-*> custom elements.
-// Object/array inputs use [prop] (property binding); events use (pdx-event).
+// Object/array inputs use [prop] (property binding); events use (event-name).
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -15,7 +15,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
       <div style="display:flex;gap:12px;align-items:center;margin:20px 0">
         <pdx-button variant="primary" (click)="open(dialog)">Open dialog (imperative)</pdx-button>
-        <pdx-select [options]="roles" [value]="selected" style="width:200px" (pdx-change)="onChange($event)"></pdx-select>
+        <pdx-select [options]="roles" [value]="selected" style="width:200px" (value-change)="onChange($event)"></pdx-select>
         <span>Role: <b>{{ selected }}</b></span>
       </div>
 
