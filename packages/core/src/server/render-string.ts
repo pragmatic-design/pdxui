@@ -252,6 +252,8 @@ interface ElementState {
     style: string[];
     /** Text a `:textContent` binding put in place of the children. */
     text: string | null;
+    /** Markup an `:innerHTML` binding put in place of the children, written as it is, as the client parses it. */
+    html: string | null;
     /** What `:prop` bindings hand a component, by property name. */
     props: Map<string, unknown>;
     /** A `<select>`'s bound value: written on the option it names, not on the select (#934). */
@@ -273,7 +275,7 @@ function element(n: ElementNode, values: readonly unknown[], slots: Projection |
         const projected = name ? slots.named.get(name) : slots.default;
         if (projected) return slotOpen(slots.owner, name ?? '') + projected + SLOT_CLOSE;
     }
-    const s: ElementState = { tag: n.name, attributes: new Map(), classes: [], style: [], text: null, props: new Map(), selectValue: null };
+    const s: ElementState = { tag: n.name, attributes: new Map(), classes: [], style: [], text: null, html: null, props: new Map(), selectValue: null };
     for (const a of n.attributes) attribute(s, a, values);
     // What the enclosing helper sets on a top-level element (list.ts `createRow`, helpers.ts `show`):
     // after the element's own bindings, as the client sets it after the template built the element.
@@ -300,7 +302,8 @@ function element(n: ElementNode, values: readonly unknown[], slots: Projection |
     const open = openTag(n.name, attrs);
     if (n.void) return open;
     let inner: string;
-    if (s.text !== null) inner = escapeText(s.text);
+    if (s.html !== null) inner = s.html;
+    else if (s.text !== null) inner = escapeText(s.text);
     else {
         // A block among its children knows the element it is in: a virtual list reads its role.
         inner = writingInside({ tag: n.name, role: attrs.get('role') ?? null }, () => {
@@ -400,9 +403,14 @@ const ATTR_TO_PROP: Record<string, string> = {
     class: 'className', for: 'htmlFor', tabindex: 'tabIndex', readonly: 'readOnly', maxlength: 'maxLength',
     cellspacing: 'cellSpacing', cellpadding: 'cellPadding', rowspan: 'rowSpan', colspan: 'colSpan',
     usemap: 'useMap', frameborder: 'frameBorder', contenteditable: 'contentEditable',
+    textcontent: 'textContent', innertext: 'innerText', innerhtml: 'innerHTML',
 };
-/** A plain element's properties that have no attribute: bound, they write nothing in the markup. */
-const UNREFLECTED = new Set(['indeterminate', 'innerHTML', 'outerHTML', 'valueAsNumber', 'valueAsDate', 'selectedIndex', 'defaultValue']);
+/**
+ * A plain element's properties that have no attribute: bound, they write nothing in the markup. In
+ * lower case: a binding's name reaches here as the HTML parser wrote it, `:selectedIndex` as
+ * `selectedindex`.
+ */
+const UNREFLECTED = new Set(['indeterminate', 'outerhtml', 'valueasnumber', 'valueasdate', 'selectedindex', 'defaultvalue']);
 const URL_PROPS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href', 'poster']);
 
 /**
@@ -413,9 +421,16 @@ function property(s: ElementState, prop: string, value: unknown): void {
     const camel = ATTR_TO_PROP[prop] ?? prop.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
     const aria = prop.startsWith('aria-') || prop.startsWith('data-');
     if (s.tag.includes('-') && !aria) { s.props.set(camel, value); return; }
-    if (camel === 'className') { for (const t of textOf(value).split(/\s+/).filter(Boolean)) s.classes.push(t); return; }
-    if (camel === 'textContent' || camel === 'innerText') { s.text = textOf(value); return; }
-    if (UNREFLECTED.has(camel)) return;
+    // The name as the HTML parser leaves it, lower case, is compared: `:textContent` arrives as
+    // `textcontent`, and matched in camel case it was written as an attribute of that name instead of
+    // the element's content, where the client's compiled render puts it.
+    const lower = camel.toLowerCase();
+    if (lower === 'classname') { for (const t of textOf(value).split(/\s+/).filter(Boolean)) s.classes.push(t); return; }
+    if (lower === 'textcontent' || lower === 'innertext') { s.text = textOf(value); s.html = null; return; }
+    // The markup a page was handed — rendered markdown, a CMS field — as the client's `innerHTML`
+    // parses it: written as it is, not escaped. It is the same sink in the browser.
+    if (lower === 'innerhtml') { s.html = textOf(value); s.text = null; return; }
+    if (UNREFLECTED.has(lower)) return;
     if (camel === 'style') { if (value != null) s.style.push(String(value)); return; }
     if (camel === 'value' && s.tag === 'textarea') { s.text = textOf(value); return; }
     if (camel === 'value' && s.tag === 'select') { s.selectValue = value == null ? null : String(value); return; }

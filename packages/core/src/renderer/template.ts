@@ -397,6 +397,12 @@ const ATTR_TO_PROP: Record<string, string> = {
     usemap: 'useMap',
     frameborder: 'frameBorder',
     contenteditable: 'contentEditable',
+    // The content properties. The parser lowers `:textContent` to `textcontent`, which no element has,
+    // so the binding wrote an attribute of that name — and so did a hydrated .pdx, which binds here —
+    // where the compiled render sets the element's content (#160; render-string.ts writes it too).
+    textcontent: 'textContent',
+    innertext: 'innerText',
+    innerhtml: 'innerHTML',
 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

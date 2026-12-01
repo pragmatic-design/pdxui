@@ -16,6 +16,7 @@
 import { effect } from '../reactivity/signal';
 import { sanitizeBoundUrl } from '../security/sanitize-url';
 import { assignBoundProperty, clearBoundProperty, interpolationText } from './template';
+import { keepsServerMarkup } from '../hydrate/mode';
 
 // `once` (#1270): a value that cannot change — a literal, a `@for` row's key, an instance constant —
 // or a `:name.once` is written by the same write with no effect, and then the value argument IS the
@@ -80,6 +81,7 @@ function writeAttribute(el: Element, attr: string, value: unknown): void {
 
 /** Write `value` to the property `prop`; null clears it by the property's type (`clearBoundProperty`). */
 function writeProperty(el: Element, attr: string, prop: string, value: unknown): void {
+    if (keepsServerMarkup(el, prop, value)) return;
     if (value == null) clearBoundProperty(el, attr, prop);
     else (el as unknown as Record<string, unknown>)[prop] = value;
 }

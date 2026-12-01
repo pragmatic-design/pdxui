@@ -107,6 +107,9 @@ const rows: Row[] = [
     { name: '@show around one element and around several', shows: 'kept', template: '@show (on) { <p>one</p> }@show (!on) { <p>a</p><p>b</p> }<p>kept</p>', script: 'let on = $signal(false);' },
     { name: '@let', shows: '6', template: '@let total = n * 2;\n<p>{{ total }}</p>', script: 'let n = $signal(3);' },
     { name: 'a component with a prop, a named and a default slot', shows: 'Card', template: '<x-ssr-card :heading="h"><span slot="head">top</span><p>body {{ n }}</p></x-ssr-card>', script: "let h = $signal('Card'); let n = $signal(1);" },
+    // An HTML string a page was handed — rendered markdown, a CMS field — shown with :innerHTML: the
+    // server wrote it as an escaped `innerhtml` attribute, and a generated docs page had no body.
+    { name: ':innerHTML and :textContent write the content they set', shows: 'two', template: '<article :innerHTML="doc">ignored</article><p :textContent="plain">ignored</p>', script: "let doc = $signal('<h2 id=\"a\">A &amp; B</h2><p>one <em>two</em></p>'); let plain = $signal('<b>not markup</b>');" },
     { name: 'SVG', shows: 'svg', template: '<svg viewBox="0 0 10 10"><path :d="d"></path></svg><p>svg</p>', script: "let d = $signal('M0 0L10 10');" },
     { name: '@defer (viewport) shows its placeholder after the sentinel', shows: 'wait', sync: true, template: '@defer (viewport) { <p>in</p> } @placeholder { <p>wait</p> }' },
     { name: '@defer (immediate) with no code to load renders the body', shows: 'in', template: '@defer (immediate) { <p>in</p> } @placeholder { <p>wait</p> }' },

@@ -35,6 +35,16 @@ export function withoutHydration<T>(fn: () => T): T {
     }
 }
 
+/**
+ * Whether an `:innerHTML` binding's first write, while hydrating, would put back what the server wrote.
+ * The server writes the markup as the element's content (server/render-string.ts); assigning the same
+ * string again would replace every element in it with a copy, and a hydration keeps the nodes it was
+ * given. Only an exact match is kept: content the server wrote differently is written as the client has it.
+ */
+export function keepsServerMarkup(el: Element, prop: string, value: unknown): boolean {
+    return prop === 'innerHTML' && depth > 0 && el.innerHTML === (value == null ? '' : String(value));
+}
+
 let late = 0;
 
 /**
