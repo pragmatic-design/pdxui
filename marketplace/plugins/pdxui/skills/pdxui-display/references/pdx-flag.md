@@ -5,6 +5,12 @@ shows, one small module each, not the set. Named by the region in the page's lan
 from assistive technology when `decorative` (the name is said beside it). A region it has no flag
 for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-flags.mjs`.
 
+⚠️ **An app with a Content-Security-Policy allows `blob:` images, or every flag is an empty box.**
+Each flag is drawn from a `blob:` URL the component makes (the URL sanitiser admits no SVG data URL),
+so `img-src` needs `blob:` beside `'self'`: `img-src 'self' data: blob:`. Without it the browser
+refuses the image, the element keeps its size and shows nothing, and only the console says why
+(a `securitypolicyviolation` on `img-src`). `pdx-image` needs the same for a picked file's preview.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `region` | `region` | string | `''` | The region, a two-letter subtag in either case: `IT`, `br`, `EU`. |
