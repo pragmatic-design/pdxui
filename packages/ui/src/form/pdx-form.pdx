@@ -20,7 +20,7 @@
 import { provideForm, useFormCoordinator, onDestroy, DEV } from '@pdxui/core';
 import { findRecord } from '../shared/find-record';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
-import '@pdxui/design/components/form';
+import '@pdxui/design/components/form.css';
 
 // Declared (#138): they stay on the host, which the parent listens on.
 /** A submit passed validation: the values, and `saved` when a `source` stored them. */

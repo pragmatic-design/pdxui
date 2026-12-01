@@ -21,7 +21,7 @@ import { resolveIcon } from '@pdxui/core';
 import { sanitizeSVG } from '../shared/sanitize';
 import { applySvgAttrs, iconSizePx, warnUnknown } from './icon-draw';
 // Its styles travel with it: the root's layout and size, the spin and the mirror (#291).
-import '@pdxui/design/components/icon';
+import '@pdxui/design/components/icon.css';
 
 // How an imported icon reaches the page: `import check from '@pdxui/ui/icons/check'` is the SVG, and
 // this adds it. The compiler emits the pair for every icon a template names (#47).

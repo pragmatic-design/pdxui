@@ -2,9 +2,11 @@
 //
 // The CSS-only tier is the classes a developer puts on plain HTML — `.pdx-btn`, `.pdx-input`,
 // `.pdx-table`, the alerts and badges — and the surfaces the components draw with. Each sheet of it is
-// an entry of the package (`@pdxui/design/surfaces/buttons`, `@pdxui/design/components/table`), and
-// the pdx() compiler imports the entry of every class a template uses, reading this map from the
-// installed package: the map is always the one of the stylesheets it names.
+// an entry of the package (`@pdxui/design/surfaces/buttons.css`, `@pdxui/design/components/table.css`),
+// and the pdx() compiler imports the entry of every class a template uses, reading this map from the
+// installed package: the map is always the one of the stylesheets it names. The entry is the `.css`
+// name: the import can land in a library's dist, which Vite pre-bundles, and only a `.css` specifier
+// reaches the page from there (see the compiler's class-sheet-imports.ts).
 //
 // A class is mapped to every sheet whose selectors name it, wherever it stands in the selector: three
 // classes are named by two sheets each (`.pdx-badge` by the buttons, for a badge inside a button, and
@@ -26,9 +28,9 @@ export const CSS_ONLY_COMPONENTS = ['code', 'drop-zone', 'feedback', 'nav', 'tab
 /** The CSS-only tier's sheets, as `{ file, entry }`: every surface, and the shared component sheets. */
 export function tierSheets(src = SRC) {
     const surfaces = readdirSync(join(src, 'surfaces')).filter((f) => f.endsWith('.css') && f !== '_all.css').sort()
-        .map((f) => ({ file: join(src, 'surfaces', f), entry: `@pdxui/design/surfaces/${f.replace(/\.css$/, '')}` }));
+        .map((f) => ({ file: join(src, 'surfaces', f), entry: `@pdxui/design/surfaces/${f}` }));
     const components = CSS_ONLY_COMPONENTS
-        .map((n) => ({ file: join(src, 'components', `${n}.css`), entry: `@pdxui/design/components/${n}` }));
+        .map((n) => ({ file: join(src, 'components', `${n}.css`), entry: `@pdxui/design/components/${n}.css` }));
     return [...surfaces, ...components];
 }
 

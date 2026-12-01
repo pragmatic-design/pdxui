@@ -83,7 +83,7 @@ import { resolveLocale, numberSeparators } from '../shared/locale';
 import { dispatchCommit } from '../shared/commit-change';
 import { placeBeforeCaret, caretAfterPlace } from './caret-digit';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/inputs';
+import '@pdxui/design/surfaces/inputs.css';
 
 // Typing and stepping write it (#479), and the write dispatches `value-change`, live. The commit is
 // the inner input's native `change`: the browser's on blur or Enter after typing, the component's own

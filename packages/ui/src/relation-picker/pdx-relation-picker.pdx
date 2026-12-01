@@ -29,7 +29,7 @@ import '../data-grid/pdx-data-grid.pdx';
 import '../button/pdx-button.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/relation-picker';
+import '@pdxui/design/components/relation-picker.css';
 
 /** The DataSource of the rows to pick from, handed to the grid the picker renders. */
 @prop source: Record<string, unknown> | null = null;

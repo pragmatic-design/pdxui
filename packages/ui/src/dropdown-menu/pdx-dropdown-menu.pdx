@@ -18,7 +18,7 @@
 // of its own — items, submenus, keys: two copies drift apart.
 //
 // The trigger slot only: the menu itself is built on <body> when it opens.
-import '@pdxui/design/components/menu'; // the dropdown's rules live in the MENU's file
+import '@pdxui/design/components/menu.css'; // the dropdown's rules live in the MENU's file
 import '../menu/pdx-menu.pdx';
 import { generatedId, onDestroy, onNextFrame } from '@pdxui/core';
 import type { SlotFunction } from '@pdxui/core';
@@ -30,7 +30,7 @@ import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import { onPressOutside } from '../shared/press-outside';
 // The trigger it builds takes `variant` as a button variant at run time (`pdx-${variant}`): the
 // buttons' sheet of the CSS-only tier, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/buttons';
+import '@pdxui/design/surfaces/buttons.css';
 
 /**
  * The menu opened (`true`) or closed (`false`): its open state, read-only (#288). The parent

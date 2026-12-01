@@ -23,7 +23,7 @@ import type { Dispose } from '@pdxui/core';
 // A menubar is painted by menu.css — the rules are named after the MENU, not after this
 // component, so the import is easy to miss, and without it a page that renders a menubar has to
 // load the whole library to paint it.
-import '@pdxui/design/components/menu';
+import '@pdxui/design/components/menu.css';
 import type { MenuItem } from '../menu/menu-types';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString, uiAttr } from '../shared/i18n';

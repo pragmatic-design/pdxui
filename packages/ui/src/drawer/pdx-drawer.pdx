@@ -40,9 +40,9 @@ import { uiString } from '../shared/i18n';
 import { holdModalFocus } from '../shared/modal-focus';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/drawer';
+import '@pdxui/design/components/drawer.css';
 // Its ✕ is a `.pdx-dialog-close`, drawn by dialog.css — 24×28.8 instead of 32×32 without it.
-import '@pdxui/design/components/dialog';
+import '@pdxui/design/components/dialog.css';
 
 // `open` is a model (#288): the drawer closes itself — Escape, the ✕, the backdrop, a swipe — and
 // its own writes announce `open-change` `{ value }`, which `::open` follows. It replaced `pdx-close`.

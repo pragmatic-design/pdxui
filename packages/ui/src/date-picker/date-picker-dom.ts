@@ -5,7 +5,7 @@
 import { getComponentString } from '@pdxui/core';
 import type { DatePreset } from './date-picker-types';
 // The DOM it builds draws with the CSS-only tier's buttons sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/buttons';
+import '@pdxui/design/surfaces/buttons.css';
 
 /** What the calendar is drawn from that does not change with the selection. */
 export type CalendarSetup = {

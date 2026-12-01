@@ -27,7 +27,7 @@ import { onDestroy, useScrollbar } from '@pdxui/core';
 import type { ScrollbarReturn } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/scroll-area';
+import '@pdxui/design/components/scroll-area.css';
 
 /** The viewport scrolled: where it is, and how big the content and the viewport are. */
 @event 'pdx-scroll': { scrollTop: number; scrollLeft: number; scrollHeight: number; scrollWidth: number; clientHeight: number; clientWidth: number };

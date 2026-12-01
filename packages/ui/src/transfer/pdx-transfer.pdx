@@ -43,7 +43,7 @@ import type { TransferItem } from './transfer-types';
 import './transfer-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/transfer';
+import '@pdxui/design/components/transfer.css';
 
 // The item shape an app builds in TypeScript (`import type { TransferItem } from '@pdxui/ui/transfer'`).
 export type { TransferItem } from './transfer-types';

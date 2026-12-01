@@ -49,7 +49,7 @@ import { uiString } from '../shared/i18n';
 import type { PageHeaderCrumb } from './page-header-types';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/page-header';
+import '@pdxui/design/components/page-header.css';
 
 // A header holds no position and no state of its own (#289).
 /** A crumb with a link was chosen: its `key` and the crumb. */

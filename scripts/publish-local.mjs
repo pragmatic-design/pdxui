@@ -5,6 +5,8 @@
  *   node scripts/publish-local.mjs 1.0.0-alpha.0.1400            bump, build, publish
  *   node scripts/publish-local.mjs 1.0.0-alpha.0.1400 --plan-only --json     say what it would do
  *   node scripts/publish-local.mjs 1.0.0-alpha.0.1400 --no-publish           bump and build, stop
+ *   node scripts/publish-local.mjs 1.0.0-alpha.0.1400 --pack <dir>           bump, build, and write
+ *                                                      the tarballs the publish would ship, to <dir>
  *
  * A test lab hands the framework to a stranger through a package feed, and republishing is its
  * first step, because a run made against a stale feed measures a framework that no longer exists.
@@ -50,7 +52,7 @@
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -112,19 +114,52 @@ function buildPlan(entries, version, packagesDir) {
     };
 }
 
+/** `value` without any `development` key, at any depth. */
+function withoutDevelopment(value) {
+    if (Array.isArray(value)) return value.map(withoutDevelopment);
+    if (!value || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value)
+        .filter(([key]) => key !== 'development')
+        .map(([key, v]) => [key, withoutDevelopment(v)]));
+}
+
 /**
- * Write `gitHead` into each published package.json for the length of `fn` — the publish — and put
- * the file back after. npm records `gitHead` by itself; `pnpm publish` does not, and it ships
- * package.json as it finds it. Restored so the commit after the publish carries the bump alone.
+ * The package.json a publish ships, from the workspace's `manifest` (left unchanged).
+ *
+ *   · `gitHead`, the commit it comes from: npm records it by itself, `pnpm publish` does not.
+ *   · No `development` export condition. In the workspace it points at the source, so the repository
+ *     runs without a build. A consumer's resolver honours it too — Vite does in `vite dev` — and a
+ *     React, Vue or Angular app that installed 1.0.0-beta.1 was sent to `src/*.pdx`, which nothing
+ *     there compiles. A published package is its `dist/`.
+ *
+ * @template {Record<string, unknown>} M
+ * @param {M} manifest
+ * @param {string | null} gitHead
+ * @returns {M & { gitHead: string | null }}
  */
-function withGitHead(plan, fn) {
+export function publishedManifest(manifest, gitHead) {
+    /** @type {Record<string, unknown>} */
+    const out = {};
+    for (const [key, value] of Object.entries(manifest)) {
+        out[key] = key === 'exports' ? withoutDevelopment(value) : value;
+        if (key === 'version') out.gitHead = gitHead;
+    }
+    return /** @type {M & { gitHead: string | null }} */ (out);
+}
+
+/**
+ * Write each published package.json as `publishedManifest` says for the length of `fn` — the publish
+ * or the pack — and put the workspace's own back after: `pnpm publish` and `pnpm pack` ship
+ * package.json as they find it, and the commit after the publish must carry the bump alone.
+ */
+function withPublishedManifests(plan, fn) {
     const files = plan.bump.filter(b => plan.publish.includes(b.name)).map(b => b.file);
     const originals = files.map(f => readFileSync(f, 'utf8'));
     try {
         files.forEach((f, i) => {
-            const stamped = originals[i].replace(/("version"\s*:\s*"[^"]+",)(\r?\n)(\s*)/, `$1$2$3"gitHead": "${plan.gitHead}",$2$3`);
-            if (stamped === originals[i]) throw new Error(`could not write gitHead into ${f}`);
-            writeFileSync(f, stamped);
+            const eol = originals[i].includes('\r\n') ? '\r\n' : '\n';
+            const text = JSON.stringify(publishedManifest(JSON.parse(originals[i]), plan.gitHead), null, 2);
+            writeFileSync(f, text.replace(/\n/g, eol) + eol);
         });
         fn();
     } finally {
@@ -158,7 +193,7 @@ function main(argv) {
         ?? argv.find(a => !a.startsWith('--'));
 
     if (!version) {
-        console.error('usage: node scripts/publish-local.mjs <version> [--plan-only] [--json] [--no-publish]');
+        console.error('usage: node scripts/publish-local.mjs <version> [--plan-only] [--json] [--no-publish] [--pack <dir>]');
         process.exit(1);
     }
     if (!SET_VERSION.test(version)) {
@@ -198,6 +233,18 @@ function main(argv) {
     // order across several --filter, so the dependencies build first.
     run('pnpm', [...filters, 'run', 'build'], 'build (publishing does NOT rebuild)');
 
+    // The tarballs the publish would ship, for a consumer to install before anything is published.
+    const packDir = value('--pack', null);
+    if (packDir) {
+        withPublishedManifests(plan, () => {
+            for (const b of plan.bump.filter(x => plan.publish.includes(x.name))) {
+                run('pnpm', ['--dir', dirname(b.file), 'pack', '--pack-destination', packDir], `pack ${b.name}`);
+            }
+        });
+        process.stdout.write(`\n--pack: ${plan.publish.length} tarballs in ${packDir}, nothing published.\n`);
+        return;
+    }
+
     if (flag('--no-publish')) {
         process.stdout.write('\n--no-publish: stopped after the build.\n');
         return;
@@ -205,7 +252,7 @@ function main(argv) {
 
     // --no-git-checks is pnpm's branch/tag guard, not git's own hook chain: this is a local feed and
     // the versions are chosen by hand, so there is no tag for it to check against.
-    withGitHead(plan, () => run('pnpm', [...filters, 'publish', '--registry', registry, '--no-git-checks', '--access', 'public'],
+    withPublishedManifests(plan, () => run('pnpm', [...filters, 'publish', '--registry', registry, '--no-git-checks', '--access', 'public'],
         `publish ${plan.publish.length} packages to ${registry}, gitHead ${plan.gitHead}`));
 
     process.stdout.write(`
@@ -221,4 +268,5 @@ If that build needs a single file from this repo, the package is incomplete.
 `);
 }
 
-main(process.argv.slice(2));
+// Run as a script; imported (by the tests), it only exports.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2));

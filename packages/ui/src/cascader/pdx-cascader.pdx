@@ -48,11 +48,11 @@ import type { CascaderNode } from './cascader-types';
 import './cascader-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/cascader';
+import '@pdxui/design/components/cascader.css';
 // The trigger's caret, shared with pdx-select and pdx-tree-select (#1461).
-import '@pdxui/design/components/caret';
+import '@pdxui/design/components/caret.css';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/inputs';
+import '@pdxui/design/surfaces/inputs.css';
 
 // The node shape an app builds in TypeScript (`import type { CascaderNode } from '@pdxui/ui/cascader'`).
 export type { CascaderNode } from './cascader-types';

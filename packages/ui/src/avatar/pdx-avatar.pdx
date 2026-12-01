@@ -26,7 +26,7 @@
  */
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/avatar';
+import '@pdxui/design/components/avatar.css';
 import { colorStyle, initialsOf } from './avatar-color';
 
 // The axes avatar.css keys by (#291), reflected on the host: it draws the box at the same sizes it

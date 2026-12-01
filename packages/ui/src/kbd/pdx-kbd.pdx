@@ -20,7 +20,7 @@
  */
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/kbd';
+import '@pdxui/design/components/kbd.css';
 import { displayKey } from './kbd-symbols';
 
 // The axis kbd.css keys by (#632), reflected on the host and drawn on the combo, the root part;

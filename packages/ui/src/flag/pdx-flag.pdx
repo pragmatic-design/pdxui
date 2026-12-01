@@ -14,7 +14,7 @@
  *
  * @csspart root - The image of the flag, `--pdx-flag-size` tall and four thirds of it wide.
  */
-import '@pdxui/design/components/flag';
+import '@pdxui/design/components/flag.css';
 import { resolveLocale } from '../shared/locale';
 import { FLAG_LOADERS } from './flag-loaders';
 

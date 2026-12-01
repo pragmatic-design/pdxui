@@ -72,6 +72,17 @@ semver.
 
 ### Fixes
 
+- An app that installs the packages from npm runs in `vite dev`. The published `package.json` files
+  carried the workspace's `development` export condition, which points at the sources, and Vite
+  resolves it in dev: a React, Vue or Angular app was sent to `@pdxui/ui`'s `.pdx` files and stopped
+  on `No loader is configured for ".pdx" files` (its production build worked). The packages are
+  published without it now, and resolve to their `dist/`. For that dist to bring its CSS in dev, each
+  stylesheet a component imports is named by its file, `@pdxui/design/components/tabs.css`: Vite's
+  dependency pre-bundle keeps only a `.css` specifier for the page, and bundled any other into a file
+  nothing loaded, so a component installed from npm rendered unstyled in dev. `@pdxui/design` exports
+  each component and surface sheet, and `native`, by both names; the compiler imports the `.css` one,
+  and an app's own `import '@pdxui/design/surfaces/buttons'` keeps working.
+
 - `renderToString` decodes every named character reference in a hand-written `html```
   template's static attribute values, as the browser does (#1540): `title="a &times; b"` is
   `a × b` on the server's page too. It decoded six names and escaped the rest again

@@ -108,7 +108,7 @@ import { dispatchCommit } from '../shared/commit-change';
 import { clamp, hsvToHex, hsvToHsl, hsvToRgb, parseColor } from './color-picker-math';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/color-picker';
+import '@pdxui/design/components/color-picker.css';
 
 // The colour in the picker's format (#481). Every step of a drag or a key writes it, and the write
 // dispatches `value-change`, live. The commit is a native `change` bubbling to the host: the hex

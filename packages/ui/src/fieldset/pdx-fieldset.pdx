@@ -44,9 +44,9 @@
 import { generatedId } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 // The toggle's arrow (#1491): the disclosure arrow, turned by the toggle's aria-expanded.
-import '@pdxui/design/components/disclosure';
+import '@pdxui/design/components/disclosure.css';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms';
+import '@pdxui/design/surfaces/forms.css';
 
 // The axes forms.css keys by (#632), reflected on the host; each value maps the class that draws
 // the same fieldset on native markup. `bordered` and `md` are the base look.

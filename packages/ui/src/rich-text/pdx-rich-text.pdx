@@ -40,9 +40,9 @@ import { textContent, textLength, createNode, createText } from './model/node.js
 import { uiString, uiAttr } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/rich-text';
+import '@pdxui/design/components/rich-text.css';
 // The toolbar's heading and list menus are drawn with the menu's classes (#417).
-import '@pdxui/design/components/menu';
+import '@pdxui/design/components/menu.css';
 
 // A form submits it under the host's `name` — HTML or text as it is, a JSON document as JSON — and
 // resets it (#135).

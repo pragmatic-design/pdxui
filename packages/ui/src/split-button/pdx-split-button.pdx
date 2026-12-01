@@ -17,12 +17,12 @@ import { uiString } from '../shared/i18n';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/split-button';
+import '@pdxui/design/components/split-button.css';
 // Its menu items are `.pdx-menu-item`, drawn by menu.css — 25.6px tall instead of 32 without it.
-import '@pdxui/design/components/menu';
+import '@pdxui/design/components/menu.css';
 // Its two buttons take `variant` as a button variant at run time (`pdx-${variantName}`): the buttons'
 // sheet of the CSS-only tier, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/buttons';
+import '@pdxui/design/surfaces/buttons.css';
 
 /**
  * The menu opened (`true`) or closed (`false`): its open state, read-only (#288). The parent

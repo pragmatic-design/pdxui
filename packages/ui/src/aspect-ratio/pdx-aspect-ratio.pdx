@@ -8,7 +8,7 @@
 // Uses native CSS aspect-ratio. Content fills the container.
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/aspect-ratio';
+import '@pdxui/design/components/aspect-ratio.css';
 
 /** Aspect ratio as "width/height" string (e.g. "16/9", "4/3", "1/1") or number */
 @prop ratio: string = '16/9';

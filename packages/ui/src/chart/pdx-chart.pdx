@@ -34,7 +34,7 @@ import { uiString, format as formatString } from '../shared/i18n';
 import { resolveLocale, appLocale } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/chart';
+import '@pdxui/design/components/chart.css';
 
 /** What the chart reads rows from: a DataSource's `data` signal, legacy `rows`, a `subscribe`, or an array. */
 type RowSource = {

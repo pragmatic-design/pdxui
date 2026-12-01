@@ -11,7 +11,7 @@
 import { onDestroy } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/col';
+import '@pdxui/design/components/col.css';
 
 /** Column span 1-12 (default: 12 = full width) */
 @prop span: number = 12;

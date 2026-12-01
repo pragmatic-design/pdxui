@@ -36,7 +36,7 @@ import { resolveLocale } from '../shared/locale';
 import './time-picker-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/time-picker';
+import '@pdxui/design/components/time-picker.css';
 
 // `HH:mm[:ss]` on the 24-hour clock, or '' for no time (#481). Each step of an arrow, the wheel, a
 // typed digit and the AM/PM toggle writes it, and the write dispatches `value-change`.

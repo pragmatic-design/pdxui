@@ -56,9 +56,9 @@
 // tristate=true: a click cycles unchecked → checked → indeterminate → unchecked.
 // A container rule in form.css (`.has-warning .pdx-checkbox`) styles this element, and it owns no
 // stylesheet of its own, so nothing else would carry it.
-import '@pdxui/design/components/form';
+import '@pdxui/design/components/form.css';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms';
+import '@pdxui/design/surfaces/forms.css';
 
 // A click writes them (#480): `checked-change`, and in a tristate `indeterminate-change` too.
 // `checked` is what a form submits, as a native checkbox: `value`, or `on`, when checked (#135).

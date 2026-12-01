@@ -61,7 +61,7 @@ import { GLYPH_MORE } from '../shared/glyph-data';
 import { announce, effect, generatedId, useSortable } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { arrange, moveItem } from './board';
-import '@pdxui/design/components/kanban';
+import '@pdxui/design/components/kanban.css';
 
 @generic T extends { [field: string]: unknown };
 /** The cards. The component writes a new array on a move: the item a copy with its column field set. */

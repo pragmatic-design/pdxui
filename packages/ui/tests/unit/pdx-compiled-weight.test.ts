@@ -66,6 +66,9 @@
 // with: the switch its `.pdx-switch-wrap`'s forms sheet, written by the compiler, 1298 → 1315 B; the
 // select the inputs sheet that styles its host, 7757 → 7772 B. Not codegen: one import line each, as
 // #1461's was, which an app's bundle resolves to the stylesheet.
+// Then each of those imports names its `.css` file (`@pdxui/design/surfaces/inputs.css`), the only
+// specifier Vite's dependency pre-bundle leaves for the page to load: 1315 → 1318 B and 7772 → 7775 B,
+// the four characters of each import. Not codegen either.
 //
 // A ratchet, at what was measured: a codegen change that makes either module heavier fails here, and a
 // change that makes it lighter lowers the ceiling in the same pull request.
@@ -83,8 +86,8 @@ const UI = join(__dirname, '..', '..');
 /** The gzip ceiling of each module, in bytes: its weight when the ratchet last moved. */
 const CEILINGS = {
     // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
-    'src/switch-toggle/pdx-switch.pdx': 1315,
-    'src/select/pdx-select.pdx': 7772,
+    'src/switch-toggle/pdx-switch.pdx': 1318,
+    'src/select/pdx-select.pdx': 7775,
 } as const;
 
 /** Build `entry` alone, as the pilot weighed it, and return its minified code. */

@@ -17,7 +17,7 @@
 // pdx-toggle-group — the toggles of one value, single or multiple; its own module since #1210,
 // imported by pdx-toggle so that `@pdxui/ui/toggle` still registers both.
 // This component's styles travel with it: the joined row is toggle.css's.
-import '@pdxui/design/components/toggle';
+import '@pdxui/design/components/toggle.css';
 
 /** The pressed toggles' values: one for `single`, comma-separated for `multiple`. A form submits
  *  one entry per value, and resets it (#135). A press writes it, and the write dispatches

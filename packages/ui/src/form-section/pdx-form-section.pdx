@@ -24,7 +24,7 @@ import { tryUseForm, formField } from '@pdxui/core';
 import type { Form } from '@pdxui/core';
 // This component's styles live in form.css — written where the
 // container is rather than where the component is. Imported explicitly so they travel anyway.
-import '@pdxui/design/components/form';
+import '@pdxui/design/components/form.css';
 
 /** Section name (used for identification). */
 @prop name: string = '';

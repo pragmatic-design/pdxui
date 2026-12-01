@@ -33,7 +33,7 @@ import { uiString } from '../shared/i18n';
 import type { TimelineItem } from './timeline-types';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/timeline';
+import '@pdxui/design/components/timeline.css';
 // The entry gives the item type as well as the element (#1352).
 export type { TimelineItem };
 

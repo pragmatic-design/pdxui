@@ -27,7 +27,7 @@
 // disabled are states of the host, which forms.css draws beside the native .pdx-field-required classes.
 import { generatedId, onNextFrame } from '@pdxui/core';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms';
+import '@pdxui/design/surfaces/forms.css';
 
 // The axis forms.css keys by (#627), reflected on the host; each value maps the class that draws
 // the same label on a native <label>. `md` is the base look, which no class adds to.

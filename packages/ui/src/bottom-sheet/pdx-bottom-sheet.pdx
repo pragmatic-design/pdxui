@@ -47,9 +47,9 @@ import type { Dispose } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/bottom-sheet';
+import '@pdxui/design/components/bottom-sheet.css';
 // Its ✕ is a `.pdx-dialog-close`, drawn by dialog.css.
-import '@pdxui/design/components/dialog';
+import '@pdxui/design/components/dialog.css';
 
 // `open` is a model (#288): the sheet closes itself — Escape, the ✕, the backdrop, a swipe down —
 // and its own writes announce `open-change` `{ value }`, which `::open` follows. It replaced

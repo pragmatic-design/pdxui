@@ -10,7 +10,7 @@
 import { DEV, onDestroy } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/masonry';
+import '@pdxui/design/components/masonry.css';
 
 /**
  * Number of columns, or 'auto' to fit as many columns of `columnWidth` as the width allows.

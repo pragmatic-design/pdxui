@@ -24,7 +24,7 @@ import type { Dispose } from '@pdxui/core';
 import { uiString, format, uiAttr } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/image';
+import '@pdxui/design/components/image.css';
 
 /** The image arrived and is drawn. */
 @event 'pdx-load': Record<string, never>;

@@ -40,7 +40,7 @@ import type { MentionItem } from './mention-types';
 import './mention-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/mention';
+import '@pdxui/design/components/mention.css';
 
 // The suggestion shape an app builds in TypeScript (`import type { MentionItem } from '@pdxui/ui/mention'`).
 export type { MentionItem } from './mention-types';

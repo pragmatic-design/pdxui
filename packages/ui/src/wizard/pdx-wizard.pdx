@@ -30,11 +30,11 @@ import { watchStepLabels, refreshStepMeta, applyStepLabels, stepName, type StepM
 import { uiString, format, uiAttr } from '../shared/i18n';
 import './wizard-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
-import '@pdxui/design/components/wizard';
+import '@pdxui/design/components/wizard.css';
 // The stepper this component BUILDS (.pdx-stepper, .pdx-step, the connectors) is painted from
 // pagination.css — wizard.css says so in its second line and then does not import it, so without this
 // the header renders as a block on a page that does not load the whole library.
-import '@pdxui/design/components/pagination';
+import '@pdxui/design/components/pagination.css';
 
 /** Before a move, cancellable: `preventDefault()` keeps the wizard where it is. */
 @event(cancelable) 'pdx-before-change': { value: number; previous: number };
