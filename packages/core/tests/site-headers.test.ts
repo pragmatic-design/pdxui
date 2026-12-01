@@ -112,6 +112,21 @@ describe('the headers pdxui.com declares', () => {
         expect(csp, 'a wildcard source lets in any host').not.toMatch(/(^|\s)(\*|https:)(\s|;|$)/);
     });
 
+    it('lets the components draw images from the object URLs they make', () => {
+        // pdx-flag draws each region's flag from a `blob:` URL (the URL sanitiser admits no SVG data
+        // URL), and pdx-image shows the preview pdx-file-upload makes of a picked file the same way.
+        // `img-src 'self' data:` refused them: every flag on pdxui.com was an empty box, with nothing
+        // in the page to say why, from #1146 until this case.
+        const csp = header('Content-Security-Policy') ?? '';
+        const imgSrc = csp.split(';').map(d => d.trim()).find(d => d.startsWith('img-src ')) ?? '';
+        expect(imgSrc, 'img-src must exist to be checked').not.toBe('');
+        for (const ui of ['flag/pdx-flag.pdx', 'image/pdx-image.pdx']) {
+            const source = readFileSync(join(__dirname, '..', '..', 'ui', 'src', ui), 'utf8');
+            expect(source, `${ui} no longer makes a blob: URL: this case should go`).toMatch(/URL\.createObjectURL\(/);
+        }
+        expect(imgSrc, 'img-src refuses blob: images, which pdx-flag and pdx-image draw').toMatch(/(^|\s)blob:(\s|$)/);
+    });
+
     it('and the site installs the Cloudflare Web Analytics beacon the policy allows', () => {
         const site = join(__dirname, '..', '..', 'site');
         expect(readFileSync(join(site, 'index.html'), 'utf8'), 'index.html never calls the installer')
