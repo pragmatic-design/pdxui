@@ -38,20 +38,15 @@ function designImports(text: string): string[] {
     return [...text.matchAll(/^\s*import\s+['"](@pdxui\/design\/[^'"]+)['"]/gm)].map((m) => m[1]);
 }
 
-/** The `development` target `specifier` resolves to through design's exports, patterns included. */
+/**
+ * The `development` target of `specifier` in design's exports. Each sheet has an explicit sub-path of
+ * its own, no pattern: the workspace's aliases (`discoverPragmaticAliases`) map sub-paths one by one.
+ */
 function developmentTarget(specifier: string): string | null {
     const sub = `.${specifier.slice('@pdxui/design'.length)}`;
-    const pick = (t: string | Record<string, string>) => (typeof t === 'string' ? t : t.development);
-    if (sub in exportsMap) return pick(exportsMap[sub]);
-    for (const [key, target] of Object.entries(exportsMap)) {
-        const star = key.indexOf('*');
-        if (star < 0) continue;
-        const [head, tail] = [key.slice(0, star), key.slice(star + 1)];
-        if (sub.startsWith(head) && sub.endsWith(tail) && sub.length > head.length + tail.length) {
-            return pick(target).replace('*', sub.slice(head.length, sub.length - tail.length));
-        }
-    }
-    return null;
+    const target = exportsMap[sub];
+    if (target === undefined) return null;
+    return typeof target === 'string' ? target : target.development;
 }
 
 const uiImports = files(join(PACKAGES, 'ui', 'src'), ['.ts', '.pdx'])
