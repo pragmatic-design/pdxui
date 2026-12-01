@@ -213,6 +213,38 @@ jobs:
           name: builder-report
           path: packages/builder/test-results
 
+  # The packages as an app installed from npm meets them, in `vite dev`: the published packages packed
+  # by the publish script, installed into an app made by the packed CLI's `pdx new project` and into a
+  # React app without the compiler, each served by its own dev server. 1.0.0-beta.1 shipped a
+  # `development` export condition that kept a React app from starting, and dropping it left a
+  # component unstyled in dev until its stylesheet import named its `.css`; the workspace sees
+  # neither, since it resolves the sources. The pack builds every published package itself.
+  consumer:
+    name: consumer · packed packages in vite dev
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+      env:
+        NODE_OPTIONS: --dns-result-order=ipv4first
+      options: --user 1001
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with: { version: 10.8.1 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Pack, install and serve the consumer apps
+        run: pnpm --filter @pdxui/showcase run test:consumer
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: consumer-report
+          path: |
+            packages/showcase/test-results
+            packages/showcase/test-results-kept
+
   # The project-wide passes a developer waits on — `pdx check`, `pdx analyze`, a cold `pdx build` —
   # timed against the showcase, three runs each (#247), here and on `main` built on the same runner:
   # the fastest run here over the fastest there is held to a ratio (#593; the median until #789, which
@@ -249,7 +281,7 @@ jobs:
   quality:
     name: build · typecheck · lint · test · coverage
     runs-on: ubuntu-24.04
-    needs: [static, coverage, unit, browser, builder, time-budgets]
+    needs: [static, coverage, unit, browser, builder, time-budgets, consumer]
     if: always()
     timeout-minutes: 5
     steps:

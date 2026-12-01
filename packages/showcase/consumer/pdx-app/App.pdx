@@ -1,0 +1,13 @@
+<template>
+  <main class="app">
+    <h1>Consumer</h1>
+    <!-- pdx-button alone: another component (pdx-select) brings the buttons sheet through its own
+         graph, and would hide a lost import of pdx-button's. -->
+    <pdx-button variant="primary" data-test="btn">Save</pdx-button>
+    <table class="pdx-table" data-test="table"><tr><td>1</td></tr></table>
+  </main>
+</template>
+
+<script>
+@tag 'app-root';
+</script>

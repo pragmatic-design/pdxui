@@ -15,6 +15,7 @@
         "test:dev": "playwright test --config tests/playwright.dev.config.ts",
         "test:hmr": "playwright test --config tests/playwright.hmr.config.ts",
         "test:scenarios": "playwright test --config tests/playwright.scenarios.config.ts",
+        "test:consumer": "node consumer/prepare.mjs && playwright test --config tests/playwright.consumer.config.ts",
         "review": "playwright test --config tests/review/review.config.ts",
         "typecheck": "tsc --noEmit"
     },
