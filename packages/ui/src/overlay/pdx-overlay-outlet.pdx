@@ -20,7 +20,7 @@ import { holdModalFocus } from '../shared/modal-focus';
 // The modals it draws are the dialog's — `.pdx-dialog-backdrop`, `-panel`, `-header` — so the dialog's
 // stylesheet travels with it. Without it they are styled only where another component has brought
 // dialog.css; with the outlet alone, the modal is plain text at the top of the page.
-import '@pdxui/design/components/dialog';
+import '@pdxui/design/components/dialog.css';
 
 // The stack, and each dialog drawn from code with its pieces (#288). A dialog's own state stays on
 // it — `data-open` while it shows — since the outlet holds many and opens none itself: it has no

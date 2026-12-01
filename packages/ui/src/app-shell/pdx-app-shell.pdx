@@ -94,7 +94,7 @@ import { hasPermission, locationPath, navigateTo, onMount, onDestroy } from '@pd
 import { uiString, format } from '../shared/i18n';
 import { allowedGroups, entries, activeEntry, searchGroups, noteRecent, keptKeys } from './model';
 import type { AppShellGroup, AppShellEntry } from './model';
-import '@pdxui/design/components/app-shell';
+import '@pdxui/design/components/app-shell.css';
 
 /** The catalogue: every entry of the app, in groups. Entries with a `permission` the reader lacks are not drawn. */
 @prop items: AppShellGroup[] = [];

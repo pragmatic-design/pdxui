@@ -42,7 +42,7 @@ import { focusTrap, generatedId, overlayStack } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 // The stylesheet of the dialog classes this renders, as pdx-dialog imports it. Without it, a page
 // with no pdx-dialog of its own would draw a CLOSED confirmation inline.
-import '@pdxui/design/components/dialog';
+import '@pdxui/design/components/dialog.css';
 import { uiString, aroundPlaceholder } from '../shared/i18n';
 import { holdModalFocus } from '../shared/modal-focus';
 

@@ -70,7 +70,7 @@ import { uiString, format } from '../shared/i18n';
 import type { CommandItem } from './command-types';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/command';
+import '@pdxui/design/components/command.css';
 
 export type { CommandItem } from './command-types';
 

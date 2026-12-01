@@ -31,9 +31,9 @@ import { createNavKeys, NAV_ENTRY } from './nav-keys';
 import { createNavFlyout } from './nav-flyout';
 import type { NavMenuItem } from './nav-menu-types';
 // A group's arrow (#1491).
-import '@pdxui/design/components/disclosure';
+import '@pdxui/design/components/disclosure.css';
 // Its host's looks are in the CSS-only tier's nav sheet, which base.css does not carry (#1564).
-import '@pdxui/design/components/nav';
+import '@pdxui/design/components/nav.css';
 
 // The entry shape an app builds in TypeScript (`import type { NavMenuItem } from '@pdxui/ui/nav-menu'`),
 // in its own module so nav-keys and nav-flyout import it without the component.

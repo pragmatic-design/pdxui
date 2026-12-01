@@ -48,15 +48,15 @@ import type { TreeSelectNode } from './tree-select-types';
 import './tree-select-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/tree-select';
+import '@pdxui/design/components/tree-select.css';
 // The trigger is the cascader's (`.pdx-cascader-trigger`), whose rules are in cascader.css: without
 // this import, an app that renders a tree-select and no cascader did not load them. Its caret is
 // shared with pdx-select and pdx-cascader (#1461).
-import '@pdxui/design/components/cascader';
-import '@pdxui/design/components/caret';
-import '@pdxui/design/components/disclosure';
+import '@pdxui/design/components/cascader.css';
+import '@pdxui/design/components/caret.css';
+import '@pdxui/design/components/disclosure.css';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/inputs';
+import '@pdxui/design/surfaces/inputs.css';
 
 // The node shape an app builds in TypeScript (`import type { TreeSelectNode } from '@pdxui/ui/tree-select'`).
 export type { TreeSelectNode } from './tree-select-types';

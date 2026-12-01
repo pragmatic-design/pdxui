@@ -30,10 +30,18 @@ import type { ValidationWarning } from './compiler/validate';
 /** Each class of the CSS-only tier, and the entries whose selectors name it. */
 export type ClassSheets = ReadonlyMap<string, readonly string[]>;
 
+// Every sheet is named by its `.css` file. An import the compiler writes into a library module ends up
+// in that package's dist, and Vite pre-bundles a dependency before `vite dev` serves it: a specifier
+// without the extension is bundled by esbuild into a `.vite/deps/*.css` nothing loads, and the
+// component renders unstyled. The package exports both names; an app's own import may use either.
+
 /** The sheet that paints the state core's drop zones write (`data-pdx-drop`), which no class names. */
-export const DROP_ZONE_SHEET = '@pdxui/design/components/drop-zone';
+export const DROP_ZONE_SHEET = '@pdxui/design/components/drop-zone.css';
 /** Every sheet of the tier, for an app that styles markup the compiler does not see. */
-export const NATIVE_SHEET = '@pdxui/design/native';
+export const NATIVE_SHEET = '@pdxui/design/native.css';
+
+/** A design specifier without its `.css`, so that both names of one sheet compare equal. */
+const sheetName = (specifier: string): string => specifier.replace(/\.css$/, '');
 /** The core functions whose zones paint with `DROP_ZONE_SHEET`. */
 const DROP_ZONE_USERS = ['useDropZone', 'useSortable'];
 
@@ -127,9 +135,9 @@ export function classSheetUse(template: string, script: string, sheets: ClassShe
  * told. At the prefix's first use in `source`, the whole file.
  */
 export function runtimeClassWarnings(template: string, script: string, sheets: ClassSheets, source: string): ValidationWarning[] {
-    const tier = new Set([...sheets.values()].flat().concat(NATIVE_SHEET, DROP_ZONE_SHEET));
+    const tier = new Set([...sheets.values()].flat().concat(NATIVE_SHEET, DROP_ZONE_SHEET).map(sheetName));
     // Match: a side-effect import of a module. Groups: [1]=the specifier
-    if ([...script.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm)].some((m) => tier.has(m[1]))) return [];
+    if ([...script.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm)].some((m) => tier.has(sheetName(m[1])))) return [];
     return classSheetUse(template, script, sheets).unbounded.map((prefix) => {
         const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         // Match: the prefix where a string ends before a `+`, or a template literal before `${`.
@@ -145,10 +153,10 @@ export function runtimeClassWarnings(template: string, script: string, sheets: C
     });
 }
 
-/** The import lines for `use`, leaving out an entry `code` already imports. */
+/** The import lines for `use`, leaving out an entry `code` already imports, by either of its names. */
 export function classSheetImportLines(use: ClassSheetUse, code: string): string[] {
     return use.entries
-        .filter((entry) => !code.includes(`'${entry}'`) && !code.includes(`"${entry}"`))
+        .filter((entry) => [entry, sheetName(entry)].every((name) => !code.includes(`'${name}'`) && !code.includes(`"${name}"`)))
         .map((entry) => `import ${JSON.stringify(entry)};`);
 }
 

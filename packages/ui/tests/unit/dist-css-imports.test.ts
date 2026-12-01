@@ -1,6 +1,6 @@
 // A component's styles travel with it — in the PUBLISHED package too.
 //
-// Each component imports its own stylesheet (`import '@pdxui/design/components/accordion'`). Inside
+// Each component imports its own stylesheet (`import '@pdxui/design/components/accordion.css'`). Inside
 // this repository the `development` condition resolves every package to source, so that import
 // always works here. An app installing from npm gets `dist/`, and the library build used to inline
 // `@pdxui/design`: every import became `/* empty css */` and the CSS went into one `ui.css` with

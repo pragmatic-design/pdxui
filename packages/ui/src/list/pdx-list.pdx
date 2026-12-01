@@ -36,12 +36,12 @@ import { defineIcons } from '../icon/icon-map';
 import iconInbox from '../icon/pragmatic/inbox';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/list';
+import '@pdxui/design/components/list.css';
 // The list draws a block-UI overlay while it loads, and the stylesheet that makes it invisible when
 // idle belongs to THAT component. Without this the overlay has no rule at all — `display: block`,
 // `opacity: 1` — so a page that renders a list and nothing else shows a spinner sitting on it for
 // good: a loading ring over the first row, forever.
-import '@pdxui/design/components/block-ui';
+import '@pdxui/design/components/block-ui.css';
 // `pdx-icon` is imported where the empty state SHOWS, not here: the list's one icon is the empty
 // state's, and a list with rows would pay for the whole icon set without ever drawing it — 16.3 KB
 // of the showcase's first paint. It stays the list's own import.

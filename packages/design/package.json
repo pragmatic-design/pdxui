@@ -27,7 +27,15 @@
       "development": "./src/components/layered/accordion.css",
       "default": "./dist/components/accordion.css"
     },
+    "./components/accordion.css": {
+      "development": "./src/components/layered/accordion.css",
+      "default": "./dist/components/accordion.css"
+    },
     "./components/app-layout": {
+      "development": "./src/components/layered/app-layout.css",
+      "default": "./dist/components/app-layout.css"
+    },
+    "./components/app-layout.css": {
       "development": "./src/components/layered/app-layout.css",
       "default": "./dist/components/app-layout.css"
     },
@@ -35,7 +43,15 @@
       "development": "./src/components/layered/aspect-ratio.css",
       "default": "./dist/components/aspect-ratio.css"
     },
+    "./components/aspect-ratio.css": {
+      "development": "./src/components/layered/aspect-ratio.css",
+      "default": "./dist/components/aspect-ratio.css"
+    },
     "./components/autocomplete": {
+      "development": "./src/components/layered/autocomplete.css",
+      "default": "./dist/components/autocomplete.css"
+    },
+    "./components/autocomplete.css": {
       "development": "./src/components/layered/autocomplete.css",
       "default": "./dist/components/autocomplete.css"
     },
@@ -43,7 +59,15 @@
       "development": "./src/components/layered/avatar.css",
       "default": "./dist/components/avatar.css"
     },
+    "./components/avatar.css": {
+      "development": "./src/components/layered/avatar.css",
+      "default": "./dist/components/avatar.css"
+    },
     "./components/avatar-group": {
+      "development": "./src/components/layered/avatar-group.css",
+      "default": "./dist/components/avatar-group.css"
+    },
+    "./components/avatar-group.css": {
       "development": "./src/components/layered/avatar-group.css",
       "default": "./dist/components/avatar-group.css"
     },
@@ -51,7 +75,15 @@
       "development": "./src/components/layered/banner.css",
       "default": "./dist/components/banner.css"
     },
+    "./components/banner.css": {
+      "development": "./src/components/layered/banner.css",
+      "default": "./dist/components/banner.css"
+    },
     "./components/block-ui": {
+      "development": "./src/components/layered/block-ui.css",
+      "default": "./dist/components/block-ui.css"
+    },
+    "./components/block-ui.css": {
       "development": "./src/components/layered/block-ui.css",
       "default": "./dist/components/block-ui.css"
     },
@@ -59,7 +91,15 @@
       "development": "./src/components/layered/bottom-nav.css",
       "default": "./dist/components/bottom-nav.css"
     },
+    "./components/bottom-nav.css": {
+      "development": "./src/components/layered/bottom-nav.css",
+      "default": "./dist/components/bottom-nav.css"
+    },
     "./components/bottom-sheet": {
+      "development": "./src/components/layered/bottom-sheet.css",
+      "default": "./dist/components/bottom-sheet.css"
+    },
+    "./components/bottom-sheet.css": {
       "development": "./src/components/layered/bottom-sheet.css",
       "default": "./dist/components/bottom-sheet.css"
     },
@@ -67,7 +107,15 @@
       "development": "./src/components/layered/calendar.css",
       "default": "./dist/components/calendar.css"
     },
+    "./components/calendar.css": {
+      "development": "./src/components/layered/calendar.css",
+      "default": "./dist/components/calendar.css"
+    },
     "./components/carousel": {
+      "development": "./src/components/layered/carousel.css",
+      "default": "./dist/components/carousel.css"
+    },
+    "./components/carousel.css": {
       "development": "./src/components/layered/carousel.css",
       "default": "./dist/components/carousel.css"
     },
@@ -75,7 +123,15 @@
       "development": "./src/components/layered/caret.css",
       "default": "./dist/components/caret.css"
     },
+    "./components/caret.css": {
+      "development": "./src/components/layered/caret.css",
+      "default": "./dist/components/caret.css"
+    },
     "./components/cascader": {
+      "development": "./src/components/layered/cascader.css",
+      "default": "./dist/components/cascader.css"
+    },
+    "./components/cascader.css": {
       "development": "./src/components/layered/cascader.css",
       "default": "./dist/components/cascader.css"
     },
@@ -83,7 +139,15 @@
       "development": "./src/components/layered/chart.css",
       "default": "./dist/components/chart.css"
     },
+    "./components/chart.css": {
+      "development": "./src/components/layered/chart.css",
+      "default": "./dist/components/chart.css"
+    },
     "./components/chip": {
+      "development": "./src/components/layered/chip.css",
+      "default": "./dist/components/chip.css"
+    },
+    "./components/chip.css": {
       "development": "./src/components/layered/chip.css",
       "default": "./dist/components/chip.css"
     },
@@ -91,7 +155,15 @@
       "development": "./src/components/layered/col.css",
       "default": "./dist/components/col.css"
     },
+    "./components/col.css": {
+      "development": "./src/components/layered/col.css",
+      "default": "./dist/components/col.css"
+    },
     "./components/color-picker": {
+      "development": "./src/components/layered/color-picker.css",
+      "default": "./dist/components/color-picker.css"
+    },
+    "./components/color-picker.css": {
       "development": "./src/components/layered/color-picker.css",
       "default": "./dist/components/color-picker.css"
     },
@@ -99,7 +171,15 @@
       "development": "./src/components/layered/command.css",
       "default": "./dist/components/command.css"
     },
+    "./components/command.css": {
+      "development": "./src/components/layered/command.css",
+      "default": "./dist/components/command.css"
+    },
     "./components/data-grid": {
+      "development": "./src/components/layered/data-grid.css",
+      "default": "./dist/components/data-grid.css"
+    },
+    "./components/data-grid.css": {
       "development": "./src/components/layered/data-grid.css",
       "default": "./dist/components/data-grid.css"
     },
@@ -107,7 +187,15 @@
       "development": "./src/components/layered/date-picker.css",
       "default": "./dist/components/date-picker.css"
     },
+    "./components/date-picker.css": {
+      "development": "./src/components/layered/date-picker.css",
+      "default": "./dist/components/date-picker.css"
+    },
     "./components/description-list": {
+      "development": "./src/components/layered/description-list.css",
+      "default": "./dist/components/description-list.css"
+    },
+    "./components/description-list.css": {
       "development": "./src/components/layered/description-list.css",
       "default": "./dist/components/description-list.css"
     },
@@ -115,7 +203,15 @@
       "development": "./src/components/layered/dialog.css",
       "default": "./dist/components/dialog.css"
     },
+    "./components/dialog.css": {
+      "development": "./src/components/layered/dialog.css",
+      "default": "./dist/components/dialog.css"
+    },
     "./components/disclosure": {
+      "development": "./src/components/layered/disclosure.css",
+      "default": "./dist/components/disclosure.css"
+    },
+    "./components/disclosure.css": {
       "development": "./src/components/layered/disclosure.css",
       "default": "./dist/components/disclosure.css"
     },
@@ -123,7 +219,15 @@
       "development": "./src/components/layered/divider.css",
       "default": "./dist/components/divider.css"
     },
+    "./components/divider.css": {
+      "development": "./src/components/layered/divider.css",
+      "default": "./dist/components/divider.css"
+    },
     "./components/drawer": {
+      "development": "./src/components/layered/drawer.css",
+      "default": "./dist/components/drawer.css"
+    },
+    "./components/drawer.css": {
       "development": "./src/components/layered/drawer.css",
       "default": "./dist/components/drawer.css"
     },
@@ -131,7 +235,15 @@
       "development": "./src/components/layered/empty-state.css",
       "default": "./dist/components/empty-state.css"
     },
+    "./components/empty-state.css": {
+      "development": "./src/components/layered/empty-state.css",
+      "default": "./dist/components/empty-state.css"
+    },
     "./components/fab": {
+      "development": "./src/components/layered/fab.css",
+      "default": "./dist/components/fab.css"
+    },
+    "./components/fab.css": {
       "development": "./src/components/layered/fab.css",
       "default": "./dist/components/fab.css"
     },
@@ -139,7 +251,15 @@
       "development": "./src/components/layered/file-upload.css",
       "default": "./dist/components/file-upload.css"
     },
+    "./components/file-upload.css": {
+      "development": "./src/components/layered/file-upload.css",
+      "default": "./dist/components/file-upload.css"
+    },
     "./components/filter-builder": {
+      "development": "./src/components/layered/filter-builder.css",
+      "default": "./dist/components/filter-builder.css"
+    },
+    "./components/filter-builder.css": {
       "development": "./src/components/layered/filter-builder.css",
       "default": "./dist/components/filter-builder.css"
     },
@@ -147,7 +267,15 @@
       "development": "./src/components/layered/form.css",
       "default": "./dist/components/form.css"
     },
+    "./components/form.css": {
+      "development": "./src/components/layered/form.css",
+      "default": "./dist/components/form.css"
+    },
     "./components/icon": {
+      "development": "./src/components/layered/icon.css",
+      "default": "./dist/components/icon.css"
+    },
+    "./components/icon.css": {
       "development": "./src/components/layered/icon.css",
       "default": "./dist/components/icon.css"
     },
@@ -155,7 +283,15 @@
       "development": "./src/components/layered/flag.css",
       "default": "./dist/components/flag.css"
     },
+    "./components/flag.css": {
+      "development": "./src/components/layered/flag.css",
+      "default": "./dist/components/flag.css"
+    },
     "./components/image": {
+      "development": "./src/components/layered/image.css",
+      "default": "./dist/components/image.css"
+    },
+    "./components/image.css": {
       "development": "./src/components/layered/image.css",
       "default": "./dist/components/image.css"
     },
@@ -163,7 +299,15 @@
       "development": "./src/components/layered/infinite-scroll.css",
       "default": "./dist/components/infinite-scroll.css"
     },
+    "./components/infinite-scroll.css": {
+      "development": "./src/components/layered/infinite-scroll.css",
+      "default": "./dist/components/infinite-scroll.css"
+    },
     "./components/inline-edit": {
+      "development": "./src/components/layered/inline-edit.css",
+      "default": "./dist/components/inline-edit.css"
+    },
+    "./components/inline-edit.css": {
       "development": "./src/components/layered/inline-edit.css",
       "default": "./dist/components/inline-edit.css"
     },
@@ -171,7 +315,15 @@
       "development": "./src/components/layered/json-editor.css",
       "default": "./dist/components/json-editor.css"
     },
+    "./components/json-editor.css": {
+      "development": "./src/components/layered/json-editor.css",
+      "default": "./dist/components/json-editor.css"
+    },
     "./components/kbd": {
+      "development": "./src/components/layered/kbd.css",
+      "default": "./dist/components/kbd.css"
+    },
+    "./components/kbd.css": {
       "development": "./src/components/layered/kbd.css",
       "default": "./dist/components/kbd.css"
     },
@@ -179,7 +331,15 @@
       "development": "./src/components/layered/list.css",
       "default": "./dist/components/list.css"
     },
+    "./components/list.css": {
+      "development": "./src/components/layered/list.css",
+      "default": "./dist/components/list.css"
+    },
     "./components/masonry": {
+      "development": "./src/components/layered/masonry.css",
+      "default": "./dist/components/masonry.css"
+    },
+    "./components/masonry.css": {
       "development": "./src/components/layered/masonry.css",
       "default": "./dist/components/masonry.css"
     },
@@ -187,7 +347,15 @@
       "development": "./src/components/layered/mention.css",
       "default": "./dist/components/mention.css"
     },
+    "./components/mention.css": {
+      "development": "./src/components/layered/mention.css",
+      "default": "./dist/components/mention.css"
+    },
     "./components/menu": {
+      "development": "./src/components/layered/menu.css",
+      "default": "./dist/components/menu.css"
+    },
+    "./components/menu.css": {
       "development": "./src/components/layered/menu.css",
       "default": "./dist/components/menu.css"
     },
@@ -195,7 +363,15 @@
       "development": "./src/components/layered/navbar.css",
       "default": "./dist/components/navbar.css"
     },
+    "./components/navbar.css": {
+      "development": "./src/components/layered/navbar.css",
+      "default": "./dist/components/navbar.css"
+    },
     "./components/page-header": {
+      "development": "./src/components/layered/page-header.css",
+      "default": "./dist/components/page-header.css"
+    },
+    "./components/page-header.css": {
       "development": "./src/components/layered/page-header.css",
       "default": "./dist/components/page-header.css"
     },
@@ -203,7 +379,15 @@
       "development": "./src/components/layered/pagination.css",
       "default": "./dist/components/pagination.css"
     },
+    "./components/pagination.css": {
+      "development": "./src/components/layered/pagination.css",
+      "default": "./dist/components/pagination.css"
+    },
     "./components/popover": {
+      "development": "./src/components/layered/popover.css",
+      "default": "./dist/components/popover.css"
+    },
+    "./components/popover.css": {
       "development": "./src/components/layered/popover.css",
       "default": "./dist/components/popover.css"
     },
@@ -211,7 +395,15 @@
       "development": "./src/components/layered/progress.css",
       "default": "./dist/components/progress.css"
     },
+    "./components/progress.css": {
+      "development": "./src/components/layered/progress.css",
+      "default": "./dist/components/progress.css"
+    },
     "./components/kanban": {
+      "development": "./src/components/layered/kanban.css",
+      "default": "./dist/components/kanban.css"
+    },
+    "./components/kanban.css": {
       "development": "./src/components/layered/kanban.css",
       "default": "./dist/components/kanban.css"
     },
@@ -219,7 +411,15 @@
       "development": "./src/components/layered/localized-input.css",
       "default": "./dist/components/localized-input.css"
     },
+    "./components/localized-input.css": {
+      "development": "./src/components/layered/localized-input.css",
+      "default": "./dist/components/localized-input.css"
+    },
     "./components/rating": {
+      "development": "./src/components/layered/rating.css",
+      "default": "./dist/components/rating.css"
+    },
+    "./components/rating.css": {
       "development": "./src/components/layered/rating.css",
       "default": "./dist/components/rating.css"
     },
@@ -227,7 +427,15 @@
       "development": "./src/components/layered/signature-pad.css",
       "default": "./dist/components/signature-pad.css"
     },
+    "./components/signature-pad.css": {
+      "development": "./src/components/layered/signature-pad.css",
+      "default": "./dist/components/signature-pad.css"
+    },
     "./components/scheduler": {
+      "development": "./src/components/layered/scheduler.css",
+      "default": "./dist/components/scheduler.css"
+    },
+    "./components/scheduler.css": {
       "development": "./src/components/layered/scheduler.css",
       "default": "./dist/components/scheduler.css"
     },
@@ -235,7 +443,15 @@
       "development": "./src/components/layered/app-shell.css",
       "default": "./dist/components/app-shell.css"
     },
+    "./components/app-shell.css": {
+      "development": "./src/components/layered/app-shell.css",
+      "default": "./dist/components/app-shell.css"
+    },
     "./components/relation-picker": {
+      "development": "./src/components/layered/relation-picker.css",
+      "default": "./dist/components/relation-picker.css"
+    },
+    "./components/relation-picker.css": {
       "development": "./src/components/layered/relation-picker.css",
       "default": "./dist/components/relation-picker.css"
     },
@@ -243,7 +459,15 @@
       "development": "./src/components/layered/relative-time.css",
       "default": "./dist/components/relative-time.css"
     },
+    "./components/relative-time.css": {
+      "development": "./src/components/layered/relative-time.css",
+      "default": "./dist/components/relative-time.css"
+    },
     "./components/rich-text": {
+      "development": "./src/components/layered/rich-text.css",
+      "default": "./dist/components/rich-text.css"
+    },
+    "./components/rich-text.css": {
       "development": "./src/components/layered/rich-text.css",
       "default": "./dist/components/rich-text.css"
     },
@@ -251,7 +475,15 @@
       "development": "./src/components/layered/scroll-area.css",
       "default": "./dist/components/scroll-area.css"
     },
+    "./components/scroll-area.css": {
+      "development": "./src/components/layered/scroll-area.css",
+      "default": "./dist/components/scroll-area.css"
+    },
     "./components/segmented": {
+      "development": "./src/components/layered/segmented.css",
+      "default": "./dist/components/segmented.css"
+    },
+    "./components/segmented.css": {
       "development": "./src/components/layered/segmented.css",
       "default": "./dist/components/segmented.css"
     },
@@ -259,7 +491,15 @@
       "development": "./src/components/layered/select.css",
       "default": "./dist/components/select.css"
     },
+    "./components/select.css": {
+      "development": "./src/components/layered/select.css",
+      "default": "./dist/components/select.css"
+    },
     "./components/sidebar": {
+      "development": "./src/components/layered/sidebar.css",
+      "default": "./dist/components/sidebar.css"
+    },
+    "./components/sidebar.css": {
       "development": "./src/components/layered/sidebar.css",
       "default": "./dist/components/sidebar.css"
     },
@@ -267,7 +507,15 @@
       "development": "./src/components/layered/sortable-list.css",
       "default": "./dist/components/sortable-list.css"
     },
+    "./components/sortable-list.css": {
+      "development": "./src/components/layered/sortable-list.css",
+      "default": "./dist/components/sortable-list.css"
+    },
     "./components/spinner": {
+      "development": "./src/components/layered/spinner.css",
+      "default": "./dist/components/spinner.css"
+    },
+    "./components/spinner.css": {
       "development": "./src/components/layered/spinner.css",
       "default": "./dist/components/spinner.css"
     },
@@ -275,7 +523,15 @@
       "development": "./src/components/layered/split-button.css",
       "default": "./dist/components/split-button.css"
     },
+    "./components/split-button.css": {
+      "development": "./src/components/layered/split-button.css",
+      "default": "./dist/components/split-button.css"
+    },
     "./components/splitter": {
+      "development": "./src/components/layered/splitter.css",
+      "default": "./dist/components/splitter.css"
+    },
+    "./components/splitter.css": {
       "development": "./src/components/layered/splitter.css",
       "default": "./dist/components/splitter.css"
     },
@@ -283,7 +539,15 @@
       "development": "./src/components/layered/statistic.css",
       "default": "./dist/components/statistic.css"
     },
+    "./components/statistic.css": {
+      "development": "./src/components/layered/statistic.css",
+      "default": "./dist/components/statistic.css"
+    },
     "./components/tabs": {
+      "development": "./src/components/layered/tabs.css",
+      "default": "./dist/components/tabs.css"
+    },
+    "./components/tabs.css": {
       "development": "./src/components/layered/tabs.css",
       "default": "./dist/components/tabs.css"
     },
@@ -291,7 +555,15 @@
       "development": "./src/components/layered/tag-input.css",
       "default": "./dist/components/tag-input.css"
     },
+    "./components/tag-input.css": {
+      "development": "./src/components/layered/tag-input.css",
+      "default": "./dist/components/tag-input.css"
+    },
     "./components/time-picker": {
+      "development": "./src/components/layered/time-picker.css",
+      "default": "./dist/components/time-picker.css"
+    },
+    "./components/time-picker.css": {
       "development": "./src/components/layered/time-picker.css",
       "default": "./dist/components/time-picker.css"
     },
@@ -299,7 +571,15 @@
       "development": "./src/components/layered/timeline.css",
       "default": "./dist/components/timeline.css"
     },
+    "./components/timeline.css": {
+      "development": "./src/components/layered/timeline.css",
+      "default": "./dist/components/timeline.css"
+    },
     "./components/toast": {
+      "development": "./src/components/layered/toast.css",
+      "default": "./dist/components/toast.css"
+    },
+    "./components/toast.css": {
       "development": "./src/components/layered/toast.css",
       "default": "./dist/components/toast.css"
     },
@@ -307,7 +587,15 @@
       "development": "./src/components/layered/toggle.css",
       "default": "./dist/components/toggle.css"
     },
+    "./components/toggle.css": {
+      "development": "./src/components/layered/toggle.css",
+      "default": "./dist/components/toggle.css"
+    },
     "./components/toolbar": {
+      "development": "./src/components/layered/toolbar.css",
+      "default": "./dist/components/toolbar.css"
+    },
+    "./components/toolbar.css": {
       "development": "./src/components/layered/toolbar.css",
       "default": "./dist/components/toolbar.css"
     },
@@ -315,7 +603,15 @@
       "development": "./src/components/layered/tooltip.css",
       "default": "./dist/components/tooltip.css"
     },
+    "./components/tooltip.css": {
+      "development": "./src/components/layered/tooltip.css",
+      "default": "./dist/components/tooltip.css"
+    },
     "./components/transfer": {
+      "development": "./src/components/layered/transfer.css",
+      "default": "./dist/components/transfer.css"
+    },
+    "./components/transfer.css": {
       "development": "./src/components/layered/transfer.css",
       "default": "./dist/components/transfer.css"
     },
@@ -323,7 +619,15 @@
       "development": "./src/components/layered/tree.css",
       "default": "./dist/components/tree.css"
     },
+    "./components/tree.css": {
+      "development": "./src/components/layered/tree.css",
+      "default": "./dist/components/tree.css"
+    },
     "./components/tree-select": {
+      "development": "./src/components/layered/tree-select.css",
+      "default": "./dist/components/tree-select.css"
+    },
+    "./components/tree-select.css": {
       "development": "./src/components/layered/tree-select.css",
       "default": "./dist/components/tree-select.css"
     },
@@ -331,7 +635,15 @@
       "development": "./src/components/layered/wizard.css",
       "default": "./dist/components/wizard.css"
     },
+    "./components/wizard.css": {
+      "development": "./src/components/layered/wizard.css",
+      "default": "./dist/components/wizard.css"
+    },
     "./components/code": {
+      "development": "./src/components/layered/code.css",
+      "default": "./dist/components/code.css"
+    },
+    "./components/code.css": {
       "development": "./src/components/layered/code.css",
       "default": "./dist/components/code.css"
     },
@@ -339,7 +651,15 @@
       "development": "./src/components/layered/drop-zone.css",
       "default": "./dist/components/drop-zone.css"
     },
+    "./components/drop-zone.css": {
+      "development": "./src/components/layered/drop-zone.css",
+      "default": "./dist/components/drop-zone.css"
+    },
     "./components/feedback": {
+      "development": "./src/components/layered/feedback.css",
+      "default": "./dist/components/feedback.css"
+    },
+    "./components/feedback.css": {
       "development": "./src/components/layered/feedback.css",
       "default": "./dist/components/feedback.css"
     },
@@ -347,7 +667,15 @@
       "development": "./src/components/layered/nav.css",
       "default": "./dist/components/nav.css"
     },
+    "./components/nav.css": {
+      "development": "./src/components/layered/nav.css",
+      "default": "./dist/components/nav.css"
+    },
     "./components/table": {
+      "development": "./src/components/layered/table.css",
+      "default": "./dist/components/table.css"
+    },
+    "./components/table.css": {
       "development": "./src/components/layered/table.css",
       "default": "./dist/components/table.css"
     },
@@ -356,7 +684,15 @@
       "development": "./src/surfaces/layered/base.css",
       "default": "./dist/surfaces/base.css"
     },
+    "./surfaces/base.css": {
+      "development": "./src/surfaces/layered/base.css",
+      "default": "./dist/surfaces/base.css"
+    },
     "./surfaces/buttons": {
+      "development": "./src/surfaces/layered/buttons.css",
+      "default": "./dist/surfaces/buttons.css"
+    },
+    "./surfaces/buttons.css": {
       "development": "./src/surfaces/layered/buttons.css",
       "default": "./dist/surfaces/buttons.css"
     },
@@ -364,11 +700,23 @@
       "development": "./src/surfaces/layered/forms.css",
       "default": "./dist/surfaces/forms.css"
     },
+    "./surfaces/forms.css": {
+      "development": "./src/surfaces/layered/forms.css",
+      "default": "./dist/surfaces/forms.css"
+    },
     "./surfaces/inputs": {
       "development": "./src/surfaces/layered/inputs.css",
       "default": "./dist/surfaces/inputs.css"
     },
+    "./surfaces/inputs.css": {
+      "development": "./src/surfaces/layered/inputs.css",
+      "default": "./dist/surfaces/inputs.css"
+    },
     "./surfaces/slider": {
+      "development": "./src/surfaces/layered/slider.css",
+      "default": "./dist/surfaces/slider.css"
+    },
+    "./surfaces/slider.css": {
       "development": "./src/surfaces/layered/slider.css",
       "default": "./dist/surfaces/slider.css"
     },
@@ -379,6 +727,10 @@
       "default": "./dist/base.css"
     },
     "./native": {
+      "development": "./src/native.css",
+      "default": "./dist/native.css"
+    },
+    "./native.css": {
       "development": "./src/native.css",
       "default": "./dist/native.css"
     },

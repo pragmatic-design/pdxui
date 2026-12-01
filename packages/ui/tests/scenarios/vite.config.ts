@@ -122,11 +122,13 @@ export default defineConfig({
         // extension. They come first — the same ordering trap this file documents for
         // `@pdxui/ui/*`. The string entries follow, mapped into the same shape.
         alias: [
-            { find: /^@pdxui\/design\/components\/(.*)$/, replacement: `${designComponents}/$1.css` },
+            // A sheet is imported by its `.css` name (what a dependency must use) or without it (what an
+            // app may write): both land on the same file.
+            { find: /^@pdxui\/design\/components\/(.*?)(?:\.css)?$/, replacement: `${designComponents}/$1.css` },
             // The CSS-only tier's sheets (#1564): a component imports the surface that styles its host,
             // and the compiler the sheet of each class a template uses.
-            { find: /^@pdxui\/design\/surfaces\/(.*)$/, replacement: `${designSurfaces}/$1.css` },
-            { find: /^@pdxui\/design\/native$/, replacement: resolve(here, '../../../design/src/native.css') },
+            { find: /^@pdxui\/design\/surfaces\/(.*?)(?:\.css)?$/, replacement: `${designSurfaces}/$1.css` },
+            { find: /^@pdxui\/design\/native(?:\.css)?$/, replacement: resolve(here, '../../../design/src/native.css') },
             { find: /^@pdxui\/design\/themes$/, replacement: resolve(here, '../../../design/src/themes-all.css') },
             { find: /^@pdxui\/design\/base$/, replacement: design },
             { find: /^@pdxui\/design\/themes\/(.*)$/, replacement: `${designThemes}/$1.css` },

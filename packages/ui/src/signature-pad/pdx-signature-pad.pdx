@@ -63,7 +63,7 @@
  */
 import { uiString, format } from '../shared/i18n';
 import { SignatureSurface } from './surface';
-import '@pdxui/design/components/signature-pad';
+import '@pdxui/design/components/signature-pad.css';
 
 /** The signature as a PNG data URL; '' when nothing counts as signed. Setting it shows that image. */
 @model value: string = '' { form };

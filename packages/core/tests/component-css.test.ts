@@ -64,7 +64,7 @@ describe('every component that owns a stylesheet imports it', () => {
         if (componentFile(name) === undefined) continue;
         it(`pdx-${name}`, () => {
             expect(sourceOf(name), `pdx-${name} does not import its own stylesheet — it renders unstyled in an app that takes @pdxui/design/base`)
-                .toContain(`@pdxui/design/components/${name}'`);
+                .toContain(`@pdxui/design/components/${name}.css'`);
         });
     }
 });
@@ -78,7 +78,7 @@ describe('no component stylesheet is left with nobody to carry it', () => {
      */
     it('every layered entry is imported by some component', () => {
         const sources = uiDirs.map(sourceOf).join('\n');
-        const orphans = owned.filter(name => !sources.includes(`@pdxui/design/components/${name}'`));
+        const orphans = owned.filter(name => !sources.includes(`@pdxui/design/components/${name}.css'`));
         expect(orphans, 'these stylesheets are reachable from no component').toEqual([]);
     });
 
@@ -102,9 +102,9 @@ describe('no component stylesheet is left with nobody to carry it', () => {
         // with the rule for a field in warning: on a page holding fields and no form, neither showed (#293).
         for (const dir of ['field-group', 'field-list', 'form-actions', 'form-field', 'form-section', 'form-template']) {
             expect(sourceOf(dir), `pdx-${dir}'s classes are written in form.css and it does not import it`)
-                .toContain(`@pdxui/design/components/form'`);
+                .toContain(`@pdxui/design/components/form.css'`);
         }
-        expect(sourceOf('edit-drawer')).toContain(`@pdxui/design/components/drawer'`);
+        expect(sourceOf('edit-drawer')).toContain(`@pdxui/design/components/drawer.css'`);
     });
 
     /**
@@ -124,7 +124,7 @@ describe('no component stylesheet is left with nobody to carry it', () => {
     it('every component that renders .pdx-chip carries chip.css', () => {
         const renders = uiDirs.filter(d => d !== 'chip' && /class="[^"]*\bpdx-chip\b(?!-)/.test(sourceOf(d)));
         expect(renders.length, 'no component renders a chip — the scan is not reading the sources').toBeGreaterThan(0);
-        const missing = renders.filter(d => !sourceOf(d).includes(`@pdxui/design/components/chip'`));
+        const missing = renders.filter(d => !sourceOf(d).includes(`@pdxui/design/components/chip.css'`));
         expect(missing, 'these render .pdx-chip and do not import chip.css').toEqual([]);
     });
 
@@ -141,7 +141,7 @@ describe('no component stylesheet is left with nobody to carry it', () => {
             const uses = new RegExp(`(?:class="[^"]*|className\\s*=\\s*'[^']*)\\b${cls}\\b(?!-)`);
             const renders = uiDirs.filter(d => d !== sheet && uses.test(sourceOf(d)));
             expect(renders.length, `no component renders .${cls} — the scan is not reading the sources`).toBeGreaterThan(0);
-            const missing = renders.filter(d => !sourceOf(d).includes(`@pdxui/design/components/${sheet}'`));
+            const missing = renders.filter(d => !sourceOf(d).includes(`@pdxui/design/components/${sheet}.css'`));
             expect(missing, `these render .${cls} and do not import ${sheet}.css`).toEqual([]);
         });
     }
@@ -209,7 +209,7 @@ describe('no component stylesheet is left with nobody to carry it', () => {
     it('the dialog queue\'s outlet carries the dialog\'s stylesheet', () => {
         const outlet = readFileSync(join(UI_SRC, 'overlay', 'pdx-overlay-outlet.pdx'), 'utf-8');
         expect(outlet, 'pdx-overlay-outlet draws .pdx-dialog-* and does not import dialog.css')
-            .toContain(`@pdxui/design/components/dialog'`);
+            .toContain(`@pdxui/design/components/dialog.css'`);
     });
 });
 
@@ -218,9 +218,12 @@ describe('the package can be asked for each of them', () => {
         exports: Record<string, string | Record<string, string>>;
     };
 
-    it('every layered entry has an exports sub-path', () => {
+    it('every layered entry has an exports sub-path, and its .css twin with the same targets', () => {
         const missing = entries.filter(n => !(`./components/${n}` in pkg.exports));
         expect(missing, 'these stylesheets exist and no sub-path resolves to them').toEqual([]);
+        // The `.css` name is the one a dependency can import (design-css-specifiers.test.ts).
+        const twins = entries.filter(n => JSON.stringify(pkg.exports[`./components/${n}.css`]) !== JSON.stringify(pkg.exports[`./components/${n}`]));
+        expect(twins, 'these have no .css sub-path, or one that lands elsewhere').toEqual([]);
     });
 
     it('and every sub-path lands in the components layer', () => {
@@ -236,6 +239,8 @@ describe('the package can be asked for each of them', () => {
     it('every surface has an exports sub-path, landing in the surfaces layer', () => {
         expect(surfaces, 'no layered surface entries — run scripts/gen-layered-entries.mjs').toEqual(['base', 'buttons', 'forms', 'inputs', 'slider']);
         expect(surfaces.filter(n => !(`./surfaces/${n}` in pkg.exports)), 'these surfaces have no sub-path').toEqual([]);
+        expect(surfaces.filter(n => JSON.stringify(pkg.exports[`./surfaces/${n}.css`]) !== JSON.stringify(pkg.exports[`./surfaces/${n}`])),
+            'these surfaces have no .css sub-path, or one that lands elsewhere').toEqual([]);
         for (const name of surfaces) {
             const css = readFileSync(join(SURFACES_LAYERED, `${name}.css`), 'utf-8');
             expect(css, `${name} does not declare the layer order`).toContain('@layer pdx.reset,');
@@ -249,8 +254,8 @@ describe('the package can be asked for each of them', () => {
         const file = JSON.parse(readFileSync(join(DESIGN, 'src', 'class-sheets.json'), 'utf-8')) as { classes: Record<string, string[]> };
         expect(file.classes, 'stale: run `node packages/design/scripts/gen-class-sheets.mjs` and commit').toEqual(classSheets());
         expect(Object.keys(file.classes).length, 'the map names no class').toBeGreaterThan(200);
-        expect(file.classes['pdx-table']).toEqual(['@pdxui/design/components/table']);
-        expect(file.classes['pdx-input']).toEqual(['@pdxui/design/surfaces/inputs']);
+        expect(file.classes['pdx-table']).toEqual(['@pdxui/design/components/table.css']);
+        expect(file.classes['pdx-input']).toEqual(['@pdxui/design/surfaces/inputs.css']);
         const named = [...new Set(Object.values(file.classes).flat())];
         expect(named.filter(e => !(`.${e.slice('@pdxui/design'.length)}` in pkg.exports)), 'the map names entries the package does not export').toEqual([]);
         expect(pkg.exports['./class-sheets.json'], 'the compiler cannot ask the package for its map').toBe('./src/class-sheets.json');

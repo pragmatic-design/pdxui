@@ -14,10 +14,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const TABLE = '@pdxui/design/components/table';
-const FEEDBACK = '@pdxui/design/components/feedback';
-const INPUTS = '@pdxui/design/surfaces/inputs';
-const BUTTONS = '@pdxui/design/surfaces/buttons';
+// The `.css` names: what the map carries and the compiler writes (a library module's import must
+// survive Vite's dependency pre-bundle, which only a `.css` specifier does).
+const TABLE = '@pdxui/design/components/table.css';
+const FEEDBACK = '@pdxui/design/components/feedback.css';
+const INPUTS = '@pdxui/design/surfaces/inputs.css';
+const BUTTONS = '@pdxui/design/surfaces/buttons.css';
 
 /** A map in the shape of the design package's, small enough to read. */
 const SHEETS: ClassSheets = new Map([
@@ -147,6 +149,12 @@ describe('the compiled module imports them', () => {
         expect(code.split(TABLE).length - 1).toBe(1);
     });
 
+    it('nor when the module names it without .css, as an app may', () => {
+        const bare = TABLE.replace(/\.css$/, '');
+        const code = compiled('<table class="pdx-table"></table>', `import '${bare}';\nlet x = $signal(0);`);
+        expect(code.split(bare).length - 1, 'the sheet is imported by both of its names').toBe(1);
+    });
+
     it('PDX_RUNTIME_CLASS reaches the structured channel, naming the import that brings every sheet', () => {
         const source = [`<template><div :class="'pdx-' + name"></div></template>`, '<script>', "let name = $signal('table');", '</script>'].join('\n');
         const resolver = new ComponentResolver();
@@ -162,6 +170,15 @@ describe('the compiled module imports them', () => {
         const resolver = new ComponentResolver();
         resolver.registerClassSheets();
         const { warnings } = compile(source, 'variant.pdx', undefined, undefined, { classSheets: resolver.classSheets ?? undefined });
+        expect(warnings.filter((w) => w.code === 'PDX_RUNTIME_CLASS')).toEqual([]);
+    });
+
+    it('whichever of the sheet\'s two names the file imports it by', () => {
+        const bare = BUTTONS.replace(/\.css$/, '');
+        const source = [`<template><button :class="'pdx-' + variant">x</button></template>`, '<script>', `import '${bare}';`, "let variant = $signal('primary');", '</script>'].join('\n');
+        const resolver = new ComponentResolver();
+        resolver.registerClassSheets();
+        const { warnings } = compile(source, 'variant-bare.pdx', undefined, undefined, { classSheets: resolver.classSheets ?? undefined });
         expect(warnings.filter((w) => w.code === 'PDX_RUNTIME_CLASS')).toEqual([]);
     });
 

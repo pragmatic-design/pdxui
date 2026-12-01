@@ -43,7 +43,7 @@ import { dispatchCommit } from '../shared/commit-change';
 import { applyMask, maskInput, maskValue, outOfRange, patternFor, stripMask } from './masked-input-mask';
 import { resolveLocale } from '../shared/locale';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/inputs';
+import '@pdxui/design/surfaces/inputs.css';
 
 // Typing writes it (#479), unmasked, and the write dispatches `value-change`, live. The commit, on blur
 // or Enter, is the inner input's native `change`, which bubbles to the host. What the alpha events

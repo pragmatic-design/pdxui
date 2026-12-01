@@ -23,7 +23,7 @@ import { onDestroy } from '@pdxui/core';
 import { resolveLocale, numberFormat } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/statistic';
+import '@pdxui/design/components/statistic.css';
 
 // The axis statistic.css keys by (#632), reflected on the host and drawn from it; the host is the
 // element the old `.pdx-statistic-sm`/`-lg` classes went on, so no native class is kept.

@@ -44,7 +44,7 @@ import { uiString, format } from '../shared/i18n';
 import type { BulkAction } from './bulk-actions-types';
 // An action's button takes its tone as a button variant at run time (`'pdx-' + a.tone`): the buttons'
 // sheet of the CSS-only tier, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/buttons';
+import '@pdxui/design/surfaces/buttons.css';
 // The entry gives the action type as well as the element (#1352).
 export type { BulkAction };
 

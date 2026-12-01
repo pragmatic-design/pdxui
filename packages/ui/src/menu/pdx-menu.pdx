@@ -19,7 +19,7 @@ import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import type { MenuItem } from './menu-types';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/menu';
+import '@pdxui/design/components/menu.css';
 
 // `open` is a model (#288): the menu closes itself — Escape, a chosen entry — and its own writes
 // announce `open-change` `{ value }`, which `::open` follows. It replaced `pdx-close`.

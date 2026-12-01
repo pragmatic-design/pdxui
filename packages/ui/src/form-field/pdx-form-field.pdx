@@ -40,9 +40,9 @@ import { tryUseForm, useFieldGroupPath, resolveValidationMessage, onLocaleChange
 import { wireControl } from './form-field-wiring';
 // Its warning message and the border of a control in warning are drawn by form.css, written where the
 // form is. Imported here so they travel with a field used without a form.
-import '@pdxui/design/components/form';
+import '@pdxui/design/components/form.css';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/forms';
+import '@pdxui/design/surfaces/forms.css';
 
 // Its conditions are states of the host (#293), which forms.css draws; the wrapper and its label keep
 // only their base classes, the ones native markup shares with the state classes it adds.

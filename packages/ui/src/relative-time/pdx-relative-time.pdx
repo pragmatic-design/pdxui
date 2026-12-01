@@ -12,7 +12,7 @@ import { onNextFrame } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/relative-time';
+import '@pdxui/design/components/relative-time.css';
 
 // The `<time>` is built by the script, a frame after mount (#1284).
 @part(external) root;

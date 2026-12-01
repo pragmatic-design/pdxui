@@ -24,7 +24,7 @@ import { hasAccessibleName } from '../shared/accessible-name';
 import { CONTROL, COMPOSITE, NAV_KEYS, TEXT, findControls, isDisabled } from './toolbar-controls';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/toolbar';
+import '@pdxui/design/components/toolbar.css';
 
 // States, not classes (#289).
 @state compact = !!compact;

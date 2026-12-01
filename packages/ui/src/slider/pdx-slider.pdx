@@ -58,7 +58,7 @@
 // `formatText`: i18n's `format`, named apart from the props.
 import { uiString, format as formatText } from '../shared/i18n';
 // Its host's looks are in the CSS-only tier's slider sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/slider';
+import '@pdxui/design/surfaces/slider.css';
 
 // A drag or a key writes it (#480), and each write dispatches `value-change`; `pdx-change-end`
 // still marks the end of a drag. In range mode it holds `[min, max]`.

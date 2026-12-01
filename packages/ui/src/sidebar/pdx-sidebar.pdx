@@ -14,7 +14,7 @@ import { onNextFrame } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/sidebar';
+import '@pdxui/design/components/sidebar.css';
 
 // `open` is the app's to write — the sidebar has no toggle of its own — so it is a prop, not a
 // model; it draws nothing of its own, so it has no parts. sidebar.css lays it out from its tag and

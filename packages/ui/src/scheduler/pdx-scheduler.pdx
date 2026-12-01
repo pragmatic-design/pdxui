@@ -140,7 +140,7 @@ import './scheduler-month.pdx';
 import './scheduler-time-grid.pdx';
 import './scheduler-timeline.pdx';
 import './scheduler-year.pdx';
-import '@pdxui/design/components/scheduler';
+import '@pdxui/design/components/scheduler.css';
 
 type CalendarView = 'day' | 'week' | 'days' | 'month' | 'year' | 'agenda' | 'timeline';
 const VIEWS: CalendarView[] = ['day', 'week', 'days', 'month', 'year', 'agenda', 'timeline'];

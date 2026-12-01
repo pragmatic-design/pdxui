@@ -33,7 +33,7 @@ import type { FilterConditionState, FilterFieldInfo } from '../shared/filter-pop
 import { filterToState, filterField } from '../shared/filter-state';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/filter-builder';
+import '@pdxui/design/components/filter-builder.css';
 import '../auto-form/pdx-auto-form.pdx'; // rendered by this component, and registered by nobody else
 
 // ─── Per-field filter state ────────────────────────────────

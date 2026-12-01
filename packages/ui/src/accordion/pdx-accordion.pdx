@@ -23,7 +23,7 @@ import { focusGroup, generatedId, onDestroy } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/accordion';
+import '@pdxui/design/components/accordion.css';
 
 // It has no prop for its open items and gains none (#290): which are open is a read-only output,
 // announced as a model's event is, `{ value }`, and `::open` stays an error.

@@ -22,7 +22,7 @@ import { uiString, uiAttr } from '../shared/i18n';
 import { anchorControl } from '../shared/anchor-control';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/popover';
+import '@pdxui/design/components/popover.css';
 
 // `open` is a model (#288): the popover opens and closes itself — its trigger, Escape, a click
 // outside — and its own writes announce `open-change` `{ value }`, which `::open` follows. Setting

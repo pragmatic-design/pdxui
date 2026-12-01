@@ -30,10 +30,10 @@
 import { uiString } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more: the indicator's sizes and the ring's keyframe.
-import '@pdxui/design/components/spinner';
+import '@pdxui/design/components/spinner.css';
 // The bar variant is painted by progress.css: without it the bar renders nothing on a page that
 // loads no other progress. The dots are .pdx-dot, in the base layer every page loads.
-import '@pdxui/design/components/progress';
+import '@pdxui/design/components/progress.css';
 
 // The axis spinner.css keys by (#291), reflected on the host: it draws the indicator at the sizes
 // it had inline.

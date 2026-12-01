@@ -63,11 +63,11 @@ import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { uiString, format } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/tag-input';
+import '@pdxui/design/components/tag-input.css';
 // The tags are drawn with .pdx-chip, which chip.css owns.
-import '@pdxui/design/components/chip';
+import '@pdxui/design/components/chip.css';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/inputs';
+import '@pdxui/design/surfaces/inputs.css';
 
 // The tags (#481). Adding one, removing one and clear() write them, and the write dispatches
 // `value-change`. The text being typed is not the value: it is announced with `draft-change`.

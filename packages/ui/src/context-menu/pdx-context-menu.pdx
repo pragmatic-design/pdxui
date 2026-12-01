@@ -25,7 +25,7 @@ import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import { onPressOutside } from '../shared/press-outside';
 // Its items are `.pdx-menu-item`, drawn by menu.css: without it they would be styled only where some
 // other component had brought the sheet.
-import '@pdxui/design/components/menu';
+import '@pdxui/design/components/menu.css';
 /** `pdx-icon` the first time an item names an icon: a use that draws none never pays for the icon set. */
 function loadIcon(): void {
   if (!customElements.get('pdx-icon')) void import('../icon/pdx-icon.pdx');

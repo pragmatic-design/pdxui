@@ -75,7 +75,7 @@ import '../otp-input/pdx-otp-input.pdx';
 import '../wizard/pdx-wizard.pdx';
 // This component's styles live in form.css — written where the
 // container is rather than where the component is. Imported explicitly so they travel anyway.
-import '@pdxui/design/components/form';
+import '@pdxui/design/components/form.css';
 
 // The inner pdx-form's, dispatched again from the host, where the app listens (#138).
 /** The form submitted and its values validate; an invalid submit fires nothing and scrolls to the first error. */

@@ -10,7 +10,7 @@ import { createLazy, loadTag, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';
 import { operatorLabel } from './filter-strings';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/inputs';
+import '@pdxui/design/surfaces/inputs.css';
 
 /** Operators that take NO value input: empties + relative-date presets. */
 const NO_VALUE_OPS = new Set<string>(['isnull', 'isnotnull', ...RELATIVE_DATE_OPS]);

@@ -31,7 +31,7 @@
  */
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/divider';
+import '@pdxui/design/components/divider.css';
 import { onDestroy, onMount } from '@pdxui/core';
 
 // The line's style (#290, #153): reflected on the host and drawn by divider.css with `@variant`.

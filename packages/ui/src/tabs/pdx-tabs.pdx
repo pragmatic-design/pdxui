@@ -26,7 +26,7 @@ import { focusGroup, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/tabs';
+import '@pdxui/design/components/tabs.css';
 
 // The active tab (#289). A click, a key and `select()`/`next()`/`prev()` write it, and the write
 // dispatches `value-change` `{ value }`, which `::value` follows; a parent's write moves the tabs.

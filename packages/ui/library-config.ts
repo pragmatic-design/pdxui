@@ -10,7 +10,7 @@
 // @pdxui/core stays external so a consuming app shares a single core instance
 // (the customElements.define guard in core makes repeated registration idempotent).
 // @pdxui/design stays external too, sub-paths included: each component imports its own stylesheet
-// (`import '@pdxui/design/components/accordion'`), and that import has to reach the published
+// (`import '@pdxui/design/components/accordion.css'`), and that import has to reach the published
 // module for the consumer's bundler to resolve. Inlined, it became `/* empty css */` and every
 // component's CSS went into one `ui.css` nothing loaded (#45; tests/unit/dist-css-imports.test.ts).
 //

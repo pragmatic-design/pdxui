@@ -24,7 +24,7 @@ import { onNextFrame, repeatWithSlot } from '@pdxui/core';
 import type { DescriptionListItem } from './description-list-types';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/description-list';
+import '@pdxui/design/components/description-list.css';
 // The entry gives the item type as well as the element (#1352).
 export type { DescriptionListItem } from './description-list-types';
 

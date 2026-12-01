@@ -43,7 +43,7 @@ import type { CalendarViews, SelectionMode, ViewMode } from './calendar-dom';
 import './calendar-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/calendar';
+import '@pdxui/design/components/calendar.css';
 
 // The selection, as the mode holds it (#481): the ISO date in `date`, `month`, `year` and `quarter`
 // mode; `[start, end]` in `range` and `week` mode (`end` is '' while a range is being built); the

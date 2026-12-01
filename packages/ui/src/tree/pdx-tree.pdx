@@ -41,8 +41,8 @@
 // Its rows are built by the script, a frame after a change, as the TypeScript version built them.
 import { onDestroy } from '@pdxui/core';
 // This component's styles travel with it, so an app ships the CSS of what it renders.
-import '@pdxui/design/components/tree';
-import '@pdxui/design/components/disclosure';
+import '@pdxui/design/components/tree.css';
+import '@pdxui/design/components/disclosure.css';
 
 /** What a node needs to be, under whatever names the application gave those fields. */
 export interface TreeNode {

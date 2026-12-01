@@ -16,7 +16,7 @@
 
 // No class on the host (#293): inputs.css selects the tag, `:is(.pdx-input-group, pdx-input-group)`.
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
-import '@pdxui/design/surfaces/inputs';
+import '@pdxui/design/surfaces/inputs.css';
 @state disabled = !!disabled;
 
 /** A size its children take; the group draws none of its own, so it is not a variant axis. */

@@ -30,7 +30,7 @@ import { moveMounted, DEV, onNextFrame, onDestroy } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
-import '@pdxui/design/components/app-layout';
+import '@pdxui/design/components/app-layout.css';
 
 /**
  * The regions `pdx-app-layout` places, in the order it looks for them.
