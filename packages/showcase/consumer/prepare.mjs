@@ -61,10 +61,14 @@ const tgz = Object.fromEntries(readdirSync(tarballs).filter((f) => f.endsWith('.
     .map((f) => [`@pdxui/${f.replace(/^pdxui-/, '').replace(/-\d.*\.tgz$/, '')}`, `file:${join(tarballs, f).replace(/\\/g, '/')}`]));
 if (!tgz['@pdxui/cli'] || !tgz['@pdxui/ui']) throw new Error(`the pack wrote no CLI or ui tarball: ${Object.keys(tgz).join(', ')}`);
 
-// The CLI, installed alone, to scaffold the PDX app as a user does.
+// The CLI, installed alone, to scaffold the PDX app as a user does. Its own dependencies on the other
+// packages (the compiler, core) resolve to the tarballs too: a version not yet on npm (the release this
+// tree is about to publish) is otherwise not found, and one that is would be the registry's, not this
+// tree's.
 const tool = join(root, 'cli');
 mkdirSync(tool);
-writeFileSync(join(tool, 'package.json'), JSON.stringify({ name: 'consumer-cli', private: true, dependencies: { '@pdxui/cli': tgz['@pdxui/cli'] } }, null, 2));
+writeFileSync(join(tool, 'package.json'), JSON.stringify({ name: 'consumer-cli', private: true, dependencies: { '@pdxui/cli': '' } }, null, 2));
+pointAtTarballs(join(tool, 'package.json'), tgz);
 run('npm', ['install', '--no-audit', '--no-fund'], tool);
 run('npx', ['--prefix', tool, 'pdx', 'new', 'project', 'pdx-app'], root);
 
