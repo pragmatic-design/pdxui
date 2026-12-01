@@ -41,8 +41,10 @@ export default defineConfig({
     // And the timed specs, which measured this suite's load with the page: `playwright.timing.config.ts`
     // runs them after it, with nothing else running (#606). So does it run `ssg-pages.spec.ts`, which
     // measures the generated site against this build (#160).
+    // And `consumer-dev.spec.ts`, which opens apps installed from the packed packages, each on a dev
+    // server of its own: `playwright.consumer.config.ts`, a CI job of its own.
     testIgnore: ['dev-server.spec.ts', 'permissions-edit.spec.ts', 'devtools-v2.spec.ts', 'hmr.spec.ts', 'scenario-*.spec.ts', 'lifecycle.spec.ts', 'scoped-styles.spec.ts', 'form-model.spec.ts', 'host-labels.spec.ts', 'try-slot.spec.ts',
-        'first-paint.spec.ts', 'first-paint-http2.spec.ts', 'first-paint-waves.spec.ts', 'ssg-pages.spec.ts'],
+        'first-paint.spec.ts', 'first-paint-http2.spec.ts', 'first-paint-waves.spec.ts', 'ssg-pages.spec.ts', 'consumer-dev.spec.ts'],
     fullyParallel: true,
     workers: WORKERS,
     // The preview's sockets around a failed test, in sockets.jsonl, before the keeper copies it (#617).
