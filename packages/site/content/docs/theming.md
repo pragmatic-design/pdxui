@@ -149,6 +149,7 @@ decisions that change *shape*:
 | `--pdx-tab-indicator` / `-size` | `underline` or `pill`, and its thickness |
 | `--pdx-card-style` | `bordered` / `elevated` / `flat` |
 | `--pdx-accordion-glyph` / `-transform-open` | The glyph, and how it moves when open (the old `--pdx-accordion-open-transform` still applies) |
+| `--pdx-disclosure-shape` / `-size` / `-stroke` / `-rotation` | The arrow every expandable row draws (tree, data grid, nav menu, fieldset): `chevron`, `triangle` (Cupertino) or `plus`, its size and stroke, and its turn when open |
 | `--pdx-breadcrumb-separator` | The separator character |
 | `--pdx-table-header-*` | Transform, tracking, weight, size, color, rules |
 | `--pdx-opacity-disabled` | How far a disabled control fades |
@@ -156,6 +157,10 @@ decisions that change *shape*:
 
 Material has pill buttons on rounded cards; Metro has zero radius and no shadows; Cupertino has
 large-radius buttons and 44pt targets. These tokens are how a theme says so.
+
+A chart's series take a categorical palette, `--pdx-chart-1` … `--pdx-chart-8`, derived from the
+theme's primary: it starts at the primary's hue and turns round the wheel, lighter in dark, so no
+series is drawn in the colour of an error. A theme may declare its own.
 
 ### Component tokens
 
@@ -210,8 +215,9 @@ rather than an archetype: it is the `pragmatic` language with a different brand.
 
 `import '@pdxui/design'` gives you all of them, which is what you want while you are choosing
 and what you want if the app lets the **user** choose. An application that renders one theme is
-paying for twelve it cannot reach — **9.4 KB gzipped** on the showcase, measured, and it is
-render-blocking CSS, so it is the first paint and not only the transfer.
+paying for twelve it cannot reach — **about 10.5 KB gzipped** (the thirteen are 12.3 KB together,
+one of them 0.3 to 3 KB; measured on the package's built stylesheets), and it is render-blocking CSS,
+so it is the first paint and not only the transfer.
 
 Take the base and the one you use:
 
@@ -248,10 +254,11 @@ gap remains: a bare rule that draws a **border** (`div { border: … }`) still r
 component's inner elements. Each manifest lists those leaks, and they are being closed (#319).
 
 **The component styles are not in `base`.** Each component imports its own — `@pdxui/ui/data-grid`
-brings `@pdxui/design/components/data-grid` with it — so an app ships the styles of what it
+brings `@pdxui/design/components/data-grid.css` with it — so an app ships the styles of what it
 renders. You write nothing: the compiler already auto-imports the components your templates use, and
-their CSS travels with them. On the showcase that is another **25.7 KB gzipped**, which is why its
-whole stylesheet is 18.3 KB and not 53.4.
+their CSS travels with them. The whole design system is **69.8 KB gzipped** and `base` is 9.1 KB
+(measured on the package's built stylesheets): an app ships the base, its theme, and the sheets of
+what its pages render.
 
 ## Dark mode
 

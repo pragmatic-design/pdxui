@@ -111,6 +111,7 @@ ships today:
 | `pdx-cascader` | `show()`, `close()`, `toggle()`, `clear()`, `getLabels()` |
 | `pdx-tree-select` | `show()`, `close()`, `toggle()`, `clear()`, `getLabel()` |
 | `pdx-date-picker` | `show()`, `close()`, `toggle()`, `clear()`, `getDate()`, `getRange()`, `getTime()` |
+| `pdx-time-picker` | `show()`, `close()`, `toggle()`, `clear()`, `focus()`, `blur()` |
 | `pdx-color-picker` | `show()`, `close()`, `toggle()`, `clear()`, `getHex()`, `getRgb()`, `getHsl()` |
 | `pdx-file-upload`  | `addFiles()`, `removeFile()`, `uploadAll()`, `clear()` |
 | `pdx-tag-input`    | `addTag()`, `removeTag()`, `clear()`, `getTags()` |

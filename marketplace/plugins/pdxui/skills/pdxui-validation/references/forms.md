@@ -47,6 +47,12 @@ createForm({
 `user.reset()`, `user.array(name)`. They are **signals** — `user.valid()` with parentheses, and
 `user.errors()` gives the whole record.
 
+`valid()` is the rules applied to the current values, whatever the fields show: an untouched form with
+an empty required field is not valid, so `:disabled="!user.valid()"` keeps its submit disabled from
+the start. An async rule counts as passing until it answers. What a field shows is `errors()` and its
+`error()`, which appear by `validateOn` and `touched`: read those, not `valid()`, to decide whether to
+show messages.
+
 In the editor and in `pdx check --types`, `user` has that type with the fields you declared:
 `user.age.value()` is a `number`, and `user.nmae` or `user.values` is an error.
 Fields are keyed the way the form keys them. A nested object's fields are dotted:

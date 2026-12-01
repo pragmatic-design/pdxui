@@ -86,8 +86,12 @@ One line each; `AGENTS.md`, which `pdx new project` writes, carries exactly thes
 ## Design system
 
 Theme via `pdx-theme` + scheme via `pdx-scheme` on `<html>`. Style ONLY with `--pdx-color-*` / `--pdx-space-*`
-/ `--pdx-shadow-*` / `--pdx-radius-*` tokens — never hardcoded colors (breaks dark). Import `@pdxui/design`
-(CSS) once; components come from `@pdxui/ui`.
+/ `--pdx-shadow-*` / `--pdx-radius-*` tokens — never hardcoded colors (breaks dark). Import
+`@pdxui/design/base` and the one theme the app uses (`@pdxui/design/themes/neutral`), once — that is what
+`pdx new project` writes: each component brings its own CSS, and the compiler imports the sheet of each
+CSS-only class (`.pdx-table`, `.pdx-input`) a template uses. `@pdxui/design` is everything (all thirteen
+themes), for an app with a theme picker; `@pdxui/design/native` adds every CSS-only sheet, for markup no
+compiler sees. Components come from `@pdxui/ui`.
 
 **Branding, generating a theme, choosing a token, dark mode/density → skill `pdxui-theme`**
 (`pdx theme --brand=#hex --language=X` generates a WCAG-AA-gated theme; 13 shipped themes, 12 design
