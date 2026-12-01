@@ -19,6 +19,7 @@ import { renderToString } from '@pdxui/core/server';
 };
 
 import { serverRoute, serverRoutes, loadServerPages } from '../src/server';
+import { currentParams, currentPath, currentRoute } from '../src/state';
 
 beforeAll(() => {
     component('sr-shell', { render: () => html`<header>Shell</header><main><slot></slot></main>` });
@@ -30,6 +31,10 @@ beforeAll(() => {
         render: (ctx) => html`<h1>${ctx.id}</h1><pdx-router-outlet></pdx-router-outlet>`,
     });
     component('sr-pets', { props: { id: prop('') }, render: (ctx) => html`<p>pets of ${ctx.id}</p>` });
+    // A page that reads the route from the router rather than from its props, as many do.
+    component('sr-route-reader', {
+        render: () => html`<p>${currentPath()} ${currentParams().id} ${currentRoute()?.path}</p>`,
+    });
 });
 
 const app = () => html`<pdx-router-outlet></pdx-router-outlet>`;
@@ -67,6 +72,18 @@ describe('the outlet on the server', () => {
         expect(renderToString(app)).toBe('<pdx-router-outlet></pdx-router-outlet>');
         expect(await serverRoute('/old')).toEqual({ path: '/old', route: null, skipped: 'redirect' });
         expect(renderToString(app)).toBe('<pdx-router-outlet></pdx-router-outlet>');
+    });
+
+    it('publishes the route it prepared, so a page that reads the router renders it as in the browser', async () => {
+        // In the browser the navigation sets currentPath, currentParams and currentRoute before the
+        // page renders. On the server they stayed at '/' and {}: every page of a `/docs/:slug` read
+        // the default slug, and a generated site wrote the same page under every path.
+        await serverRoute('/owners/7/pets');
+        expect(currentPath()).toBe('/owners/7/pets');
+        expect(currentParams()).toEqual({ id: '7' });
+        expect(currentRoute()?.path).toBe('/owners/:id/pets');
+        expect(renderToString(() => html`<sr-route-reader></sr-route-reader>`))
+            .toContain('/owners/7/pets<!--/pdx--> <!--pdx-->7<!--/pdx--> <!--pdx-->/owners/:id/pets');
     });
 
     it('leaves a named outlet to the browser', async () => {
