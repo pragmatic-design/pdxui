@@ -118,7 +118,7 @@ Pick the file by what the page calls: `core/reactivity.js` for signals, effects 
 `core/i18n.js` for the locale the components speak, `core.js` for anything else. `core.js` is all of
 core's API at once, about 100 KB gzip more than a button; a sub-path costs what it holds. Every file
 shares one copy of core. `https://unpkg.com/@pdxui/design` is the flattened stylesheet, every
-component's styles and the 13 themes. Pin the version in the URL (`@pdxui/ui@1.0.0-beta.1`) for a
+component's styles and the 13 themes. Pin the version in the URL (`@pdxui/ui@1.0.0-beta.2`) for a
 page that must not change under you. The browser build carries no development diagnostics, as core's
 script does not.
 

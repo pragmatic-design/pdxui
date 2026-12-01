@@ -9,6 +9,8 @@ semver.
 
 ## Unreleased
 
+## 1.0.0-beta.2 — 2026-12-01
+
 ### Features
 
 - `pdx-mention` reads back the markup it writes (#1555): a `value` with `@[Alice](u1)` shows
