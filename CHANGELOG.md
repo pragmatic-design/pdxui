@@ -9,6 +9,12 @@ semver.
 
 ## Unreleased
 
+### Fixes
+
+- `pdx dev` and `pdx builder` print the address the server listens on. When the requested port was
+  taken, Vite moved to the next free one and the CLI still printed the requested port, so the link it
+  showed opened whatever held that port.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features
