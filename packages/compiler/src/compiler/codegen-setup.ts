@@ -512,9 +512,13 @@ export function buildSetupBody(
     const derivedsAfterBody = analysis.deriveds.slice(lastBeforeIdx + 1);
 
     // The late signals, then the deriveds past the prefix, each declared inside the body right after
-    // the statement that declares what it reads. A derived that reads nothing
-    // the body declares, and that the body reads, goes at its start: it is past the prefix only
-    // because an earlier one waits. One the body does not read stays at its end, where it was.
+    // the statement that declares what it reads. A derived goes where it was written in the source, or
+    // later if what it reads is declared later: a top-level statement written after it — an effect()
+    // that reads it — finds it declared, and the comment written above it stays above it. Placed only
+    // by what it reads, one the body did not read went to the end of the body and dragged every
+    // derived reading it there too, after the effect() that read one of them (#1596). Without the
+    // line (an analysis that did not record it), one that reads nothing the body declares, and that the
+    // body reads, goes at its start; one the body does not read, at its end.
     const bodyReads = (name: string): boolean => new RegExp(`\\b${name}\\b`).test(bodyForDerived);
     const lateDecls = [
         // Signals and stores in an order where each follows the late ones it reads: placement reads the
@@ -525,7 +529,8 @@ export function buildSetupBody(
         ]),
         ...lateForms,
         ...derivedsAfterBody.map(d => ({
-            name: d.name, initialExpr: d.expr, unplaced: bodyReads(d.name) ? 'start' as const : 'end' as const,
+            name: d.name, initialExpr: d.expr, line: d.bodyLine,
+            unplaced: bodyReads(d.name) ? 'start' as const : 'end' as const,
             declare: () => declareDerived(d),
         })),
     ];

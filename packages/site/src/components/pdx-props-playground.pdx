@@ -114,7 +114,7 @@ function _isJson(v) { return v[0] === '[' || v[0] === '{'; }
 function _jsonOr(v) { return _isJson(v) ? JSON.parse(v) : v; }
 
 // Rebuild on tag/ready change. The /components/:tag route is reused, so re-running here swaps the
-// component. stageRef-first guard avoids the setup-reorder TDZ.
+// component. Nothing to build until the stage is in the page.
 effect(() => {
   const _stage = stageRef;
   if (!_stage) return;

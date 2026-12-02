@@ -68,7 +68,9 @@ defineComponent('app-contact-form', {
   props: {},
   setup(ctx) {
     const contact = createForm({ initialValues: { name: '', email: '', message: '' }, validators: { name: [required(), minLength(3)], email: [required(), email()] } });
-const handleSubmit = contact.handleSubmit(async (values) => {
+
+    const stateClass = computed(() => contact.state() === 'success' ? 'success' : contact.state() === 'error' ? 'error' : 'info', { name: 'contact-form:stateClass' });
+    const handleSubmit = contact.handleSubmit(async (values) => {
         await new Promise(r => setTimeout(r, 800));
         console.log('Submitted:', values);
       });
@@ -80,7 +82,6 @@ const handleSubmit = contact.handleSubmit(async (values) => {
       function onEmailBlur() { contact.email.onBlur(); }
       function onMessageInput(e) { contact.message.onChange(e.target.value); }
       function resetForm() { contact.reset(); }
-    const stateClass = computed(() => contact.state() === 'success' ? 'success' : contact.state() === 'error' ? 'error' : 'info', { name: 'contact-form:stateClass' });
     ctx.el.setAttribute('data-pdx-mmn21l', '');
     return { contact, stateClass, handleSubmit, onNameInput, onNameBlur, onEmailInput, onEmailBlur, onMessageInput, resetForm };
   },
@@ -145,9 +146,10 @@ defineComponent('app-counter', {
     const label = ctx.label;
     const initial = ctx.initial;
     const __count = signal(ctx.initial.peek(), { name: 'counter:count' });
-function inc() { __count.set(__v => __v + 1); }
-      function dec() { __count.set(__v => __v - 1); }
+
     const doubled = computed(() => __count() * 2, { name: 'counter:doubled' });
+    function inc() { __count.set(__v => __v + 1); }
+      function dec() { __count.set(__v => __v - 1); }
     onMount(() => console.log('Counter mounted:', label()));
     ctx.el.setAttribute('data-pdx-up7pim', '');
     return { count: __count, doubled, inc, dec };
@@ -190,8 +192,9 @@ defineComponent('app-effect-test', {
     const initial = ctx.initial;
     const __count = signal(0, { name: 'effect-test:count' });
     const __mountMsg = signal('not mounted', { name: 'effect-test:mountMsg' });
-function inc() { __count.set(__v => __v + 1); }
+
     const doubled = computed(() => __count() * 2, { name: 'effect-test:doubled' });
+    function inc() { __count.set(__v => __v + 1); }
     ctx.track(() => {
     if (__count() > 10) {
       console.log('count exceeded 10:', __count());
@@ -404,6 +407,7 @@ defineComponent('app-demo-container', {
     const __boxBRef = signal(null, { name: 'demo-container:boxBRef' });
 /** The border's class, from the breakpoint: computed, not written by the effect (CD-D2). */
     
+    const bpClass = computed(() => __isCompact() ? 'compact' : __isMedium() ? 'medium' : 'wide', { name: 'demo-container:bpClass' });
     
     
     
@@ -422,7 +426,6 @@ defineComponent('app-demo-container', {
             'B: ' + Math.round(mB.width) + 'x' + Math.round(mB.height) + ' at (' + Math.round(mB.x) + ', ' + Math.round(mB.y) + ')\\n' +
             'Relative: dx=' + Math.round(rel.dx) + ', dy=' + Math.round(rel.dy) + ', overlap=' + rel.overlap);
     }
-    const bpClass = computed(() => __isCompact() ? 'compact' : __isMedium() ? 'medium' : 'wide', { name: 'demo-container:bpClass' });
     onMount(() => {
     requestAnimationFrame(() => {
         const el = __resizeRef();
@@ -2171,9 +2174,9 @@ defineComponent('app-demo-tier0c', {
     var sa2 = useScrollAnimation(() => __scrollTarget2(), { threshold: 0.5 });
     
     var sa3 = useScrollAnimation(() => __scrollTarget3(), { threshold: 0.5 });
-    const scrollInView = computed(() => [sa1, sa2, sa3].filter(sa => sa.isInView()).length, { name: 'demo-tier0c:scrollInView' });
     
     /** How many of the three are in view: computed from their signals, not counted by an effect (CD-D2). */
+    const scrollInView = computed(() => [sa1, sa2, sa3].filter(sa => sa.isInView()).length, { name: 'demo-tier0c:scrollInView' });
     onMount(() => {
     var d1 = effect(() => {
         __nameError.setRaw(nameField.errors().join(', '));
@@ -3082,11 +3085,13 @@ defineComponent('app-shell', {
     
     
     
+    const currentPage = computed(() => currentPath(), { name: 'app-shell:currentPage' });
     const store = useTasks();
+    
+    
     const taskCount = computed(() => store.stats().total, { name: 'app-shell:taskCount' });
     
-    
-    
+    const formattedRevenue = computed(() => $n(98750.5, { style: 'currency', currency: 'EUR' }), { name: 'app-shell:formattedRevenue' });
     
     
     
@@ -3103,8 +3108,6 @@ defineComponent('app-shell', {
       setLocale(lang);
       __activeLang.setRaw(lang);
     }
-    const currentPage = computed(() => currentPath(), { name: 'app-shell:currentPage' });
-    const formattedRevenue = computed(() => $n(98750.5, { style: 'currency', currency: 'EUR' }), { name: 'app-shell:formattedRevenue' });
     useHead({ meta: [{ name: "description", content: "TaskMgr — PDX UI showcase: Router v2 features" }] });
     ctx.el.setAttribute('data-pdx-og4fgo', '');
     return { appReady: __appReady, navigating: __navigating, currentPage, store, taskCount, formattedRevenue, activeLang: __activeLang, goTo, goToUser, switchLocale };
@@ -3317,6 +3320,7 @@ const store = useTasks();
     
     
     
+    const statusText = computed(() => task.dirty() ? 'Modified' : task.submitted() ? 'Saved' : '', { name: 'task-form:statusText' });
     
     const handleSubmit = task.handleSubmit(async (values) => {
       await new Promise(r => setTimeout(r, 300));
@@ -3329,7 +3333,6 @@ const store = useTasks();
     function onCatChange(e) { task.category.onChange(e.target.value); }
     function onCatBlur() { task.category.onBlur(); }
     function resetForm() { task.reset(); }
-    const statusText = computed(() => task.dirty() ? 'Modified' : task.submitted() ? 'Saved' : '', { name: 'task-form:statusText' });
     useHead({ title: "New Task — TaskMgr" });
     ctx.el.setAttribute('data-pdx-unw340', '');
     return { store, task, statusText, handleSubmit, onTextInput, onTextBlur, onCatChange, onCatBlur, resetForm };
@@ -3397,7 +3400,6 @@ defineComponent('app-task-list', {
   },
   setup(ctx) {
 const store = useTasks();
-    const taskCount = computed(() => store.filtered().length, { name: 'task-list:taskCount' });
     
     
     // linkedSignal: page resets when filter changes
@@ -3411,6 +3413,7 @@ const store = useTasks();
     
     
     
+    const taskCount = computed(() => store.filtered().length, { name: 'task-list:taskCount' });
     
     function onFilter(e) { store.setFilter(e.target.value); }
     function prevPage() { if (page() > 1) page.set(page.peek() - 1); }
@@ -3533,18 +3536,19 @@ defineComponent('app-theme-picker', {
     const __primary = signal('#3949ab', { name: 'theme-picker:primary' });
     const __accent = signal('#ff5722', { name: 'theme-picker:accent' });
     const __searchRaw = signal('', { name: 'theme-picker:searchRaw' });
-const _debouncedSearch = debounced(() => __searchRaw(), 300);
+
+    const theme = computed(() => currentTheme(), { name: 'theme-picker:theme' });
+    const _debouncedSearch = debounced(() => __searchRaw(), 300);
+    
+    
     const searchDebounced = computed(() => _debouncedSearch(), { name: 'theme-picker:searchDebounced' });
     
     
-    
-    
+    const previewStyle = computed(() => \`background: linear-gradient(135deg, \${__primary()}, \${__accent()}); color: white; padding: 12px; border-radius: 8px; text-align: center; font-family: monospace; font-size: 0.8rem;\`, { name: 'theme-picker:previewStyle' });
     
     function setLight() { setTheme('light'); }
     function setDark() { setTheme('dark'); }
     function doToggle() { toggleDarkMode(); }
-    const theme = computed(() => currentTheme(), { name: 'theme-picker:theme' });
-    const previewStyle = computed(() => \`background: linear-gradient(135deg, \${__primary()}, \${__accent()}); color: white; padding: 12px; border-radius: 8px; text-align: center; font-family: monospace; font-size: 0.8rem;\`, { name: 'theme-picker:previewStyle' });
     useHead({ title: "Settings — TaskMgr" });
     ctx.el.setAttribute('data-pdx-7pjpe2', '');
     return { theme, primary: __primary, accent: __accent, searchRaw: __searchRaw, searchDebounced, previewStyle, setLight, setDark, doToggle };
@@ -3600,12 +3604,13 @@ defineComponent('app-user-detail', {
   setup(ctx) {
     const userId = computed(() => currentParams().id, { name: 'user-detail:userId' });
     const fromList = computed(() => currentState()?.fromList === true, { name: 'user-detail:fromList' });
-function goBack() { navigate('/dashboard'); }
+
+    const routeMeta = computed(() => currentMeta(), { name: 'user-detail:routeMeta' });
+    function goBack() { navigate('/dashboard'); }
     function goNext() {
       const next = Number(currentParams().id) + 1;
       navigate('/users/:id', { id: next }, { fromList: false });
     }
-    const routeMeta = computed(() => currentMeta(), { name: 'user-detail:routeMeta' });
     useHead({ title: "User Detail — TaskMgr" });
     ctx.el.setAttribute('data-pdx-uxun21', '');
     return { userId, fromList, routeMeta, goBack, goNext };
@@ -3661,7 +3666,10 @@ defineComponent('app-app', {
     const __tocNavEl = signal(null, { name: 'app:tocNavEl' });
     const path = computed(() => currentPath(), { name: 'app:path' });
     const section = computed(() => path().startsWith('/components') || path().startsWith('/infra') ? 'components' : 'design', { name: 'app:section' });
-function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
+
+    const activeKey = computed(() => path(), { name: 'app:activeKey' });
+    const currentItems = computed(() => section() === 'design' ? designItems : componentItems, { name: 'app:currentItems' });
+    function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
     
     function onSearch(evt) {
         __searchQuery.setRaw(evt.target.value);
@@ -3686,6 +3694,7 @@ function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
         }
         return results;
     }
+    const filteredItems = computed(() => _filterNavItems(currentItems(), __searchQuery()), { name: 'app:filteredItems' });
     
     /** An entry is a link to its page (nav-items.ts): the router follows it, with no page load. */
     function onNavSelect(e) {
@@ -3763,9 +3772,6 @@ function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
     
         tocItems.forEach(item => tocObserverRef.observe(item.el));
     }
-    const activeKey = computed(() => path(), { name: 'app:activeKey' });
-    const currentItems = computed(() => section() === 'design' ? designItems : componentItems, { name: 'app:currentItems' });
-    const filteredItems = computed(() => _filterNavItems(currentItems(), __searchQuery()), { name: 'app:filteredItems' });
     ctx.track(() => {
     path(); // track
     const content = __pageContent();
@@ -4385,9 +4391,9 @@ defineComponent('app-comp-button', {
   setup(ctx) {
 // Event console: every section writes to it, the page shows it (sections/comp-button/state.pdx.ts).
     const buttonConsole = useButtonConsole();
+    
+    
     const logs = computed(() => buttonConsole.logs(), { name: 'comp-button:logs' });
-    
-    
     
     function clearLog() {
         buttonConsole.clearLog();
@@ -4733,9 +4739,9 @@ defineComponent('app-comp-chip', {
   setup(ctx) {
 // Console: the sections write to it, the page shows it (sections/comp-chip/state.pdx.ts).
     const chipConsole = useChipConsole();
+    
+    
     const logs = computed(() => chipConsole.logs(), { name: 'comp-chip:logs' });
-    
-    
     
     function clearLog() { chipConsole.clearLog(); }
     useHead({ title: "Chip Component" });
@@ -7766,9 +7772,9 @@ defineComponent('app-comp-tag-input', {
   setup(ctx) {
 // Console — every section writes to it (sections/comp-tag-input/state.pdx.ts).
     const tagInputLog = useTagInputLog();
+    
+    
     const logs = computed(() => tagInputLog.logs(), { name: 'comp-tag-input:logs' });
-    
-    
     function clearLog() { tagInputLog.clearLog(); }
     useHead({ title: "Tag Input — PDX UI" });
     ctx.el.setAttribute('data-pdx-1xznrd', '');
@@ -14832,9 +14838,9 @@ defineComponent('app-demo-comp-context-menu-right-click', {
   setup(ctx) {
 // Both menus on the page write to this line (state.pdx.ts).
     const contextMenuLog = useContextMenuLog();
+    
+    
     const ctxLog = computed(() => contextMenuLog.ctxLog(), { name: 'demo-comp-context-menu-right-click:ctxLog' });
-    
-    
     function onSelect(e) { contextMenuLog.onSelect(e); }
     
     const menuItems = [
@@ -16430,12 +16436,6 @@ defineComponent('app-demo-comp-data-source-cascading', {
       { id: 8, name: 'Milan', country: 'Italy' },
       { id: 9, name: 'Florence', country: 'Italy' },
     ];
-    const filteredCityList = computed(() => cities.filter(c => !__pickedCountry() || c.country === __pickedCountry()), { name: 'demo-comp-data-source-cascading:filteredCityList' });
-    const pickedCityLabel = computed(() => {
-  if (!__pickedCity()) return '';
-  const c = cities.find(x => x.id === __pickedCity());
-  return c ? c.name : '';
-}, { name: 'demo-comp-data-source-cascading:pickedCityLabel' });
     
     
     const countryList = ['USA', 'UK', 'Italy'];
@@ -16443,8 +16443,14 @@ defineComponent('app-demo-comp-data-source-cascading', {
     
     
     
+    const filteredCityList = computed(() => cities.filter(c => !__pickedCountry() || c.country === __pickedCountry()), { name: 'demo-comp-data-source-cascading:filteredCityList' });
     
     
+    const pickedCityLabel = computed(() => {
+  if (!__pickedCity()) return '';
+  const c = cities.find(x => x.id === __pickedCity());
+  return c ? c.name : '';
+}, { name: 'demo-comp-data-source-cascading:pickedCityLabel' });
     
     function onCountryPick(e) { __pickedCountry.setRaw(e.detail.value ?? e.detail); __pickedCity.setRaw(null); }
     function onCityPick(e) { __pickedCity.setRaw(e.detail.value ?? e.detail); }
@@ -17637,11 +17643,12 @@ defineComponent('app-demo-comp-dialog-sizes', {
   setup(ctx) {
     const __sizeOpen = signal(false, { name: 'demo-comp-dialog-sizes:sizeOpen' });
     const __currentSize = signal('md', { name: 'demo-comp-dialog-sizes:currentSize' });
-function openSize(e) {
+
+    const sizeTitle = computed(() => 'Dialog — ' + __currentSize(), { name: 'demo-comp-dialog-sizes:sizeTitle' });
+    function openSize(e) {
       __currentSize.setRaw(e.currentTarget.dataset.size || 'md');
       __sizeOpen.setRaw(true);
     }
-    const sizeTitle = computed(() => 'Dialog — ' + __currentSize(), { name: 'demo-comp-dialog-sizes:sizeTitle' });
     ctx.el.setAttribute('data-pdx-kiyszr', '');
     return { sizeOpen: __sizeOpen, currentSize: __currentSize, sizeTitle, openSize };
   },
@@ -17965,9 +17972,9 @@ defineComponent('app-demo-comp-dropdown-menu-basic', {
   setup(ctx) {
 // The custom-trigger section shows the same line (state.pdx.ts).
     const dropdownMenuLog = useDropdownMenuLog();
+    
+    
     const lastSelect = computed(() => dropdownMenuLog.lastSelect(), { name: 'demo-comp-dropdown-menu-basic:lastSelect' });
-    
-    
     function onSelect(e) { dropdownMenuLog.onSelect(e); }
     return { dropdownMenuLog, lastSelect, onSelect };
   },
@@ -18039,9 +18046,9 @@ defineComponent('app-demo-comp-dropdown-menu-custom-trigger', {
   setup(ctx) {
 // The basic section shows the same line (state.pdx.ts).
     const dropdownMenuLog = useDropdownMenuLog();
+    
+    
     const lastSelect = computed(() => dropdownMenuLog.lastSelect(), { name: 'demo-comp-dropdown-menu-custom-trigger:lastSelect' });
-    
-    
     function onSelect(e) { dropdownMenuLog.onSelect(e); }
     
     const accountItems = [
@@ -21590,9 +21597,9 @@ const allNames = getPragmaticIconNames();
       if (other.length) out.push({ key: 'other', names: other.sort() });
       return out;
     }
+    
+    
     const groups = computed(() => grouped(allNames.filter((n) => n.includes(__query().trim().toLowerCase()))), { name: 'demo-comp-icon-built-in:groups' });
-    
-    
     
     /** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
     async function copy(name) {
@@ -24107,9 +24114,6 @@ defineComponent('app-demo-comp-list-pagination', {
       pageSize: 5,
       autoLoad: true,
     });
-    const pagedInfo = computed(() => pagedDS.isLoading()
-  ? 'Loading...'
-  : 'Showing ' + pagedDS.data().length + ' of ' + pagedDS.total() + ' items (page ' + pagedDS.page() + ')', { name: 'demo-comp-list-pagination:pagedInfo' });
     
     
     
@@ -24119,6 +24123,9 @@ defineComponent('app-demo-comp-list-pagination', {
     
     
     
+    const pagedInfo = computed(() => pagedDS.isLoading()
+  ? 'Loading...'
+  : 'Showing ' + pagedDS.data().length + ' of ' + pagedDS.total() + ' items (page ' + pagedDS.page() + ')', { name: 'demo-comp-list-pagination:pagedInfo' });
     
     function onPageChange(evt) {
       pagedDS.setPage(evt.detail.value);
@@ -24854,11 +24861,11 @@ defineComponent('app-demo-comp-menu-basic', {
   setup(ctx) {
 // One menu open at a time across the sections, and the line every menu writes (state.pdx.ts).
     const menuDemo = useMenuDemo();
+    
+    
     const shown = computed(() => menuDemo.shown(), { name: 'demo-comp-menu-basic:shown' });
+    
     const menuLog = computed(() => menuDemo.menuLog(), { name: 'demo-comp-menu-basic:menuLog' });
-    
-    
-    
     function show(key) { menuDemo.show(key); }
     function hide(e) { menuDemo.hide(e); }
     function onSelect(e) { menuDemo.onSelect(e); }
@@ -24912,9 +24919,9 @@ defineComponent('app-demo-comp-menu-checkbox-radio', {
   setup(ctx) {
 // One menu open at a time across the sections (state.pdx.ts).
     const menuDemo = useMenuDemo();
+    
+    
     const shown = computed(() => menuDemo.shown(), { name: 'demo-comp-menu-checkbox-radio:shown' });
-    
-    
     function show(key) { menuDemo.show(key); }
     function hide(e) { menuDemo.hide(e); }
     
@@ -24976,9 +24983,9 @@ defineComponent('app-demo-comp-menu-danger-disabled', {
   setup(ctx) {
 // One menu open at a time across the sections (state.pdx.ts).
     const menuDemo = useMenuDemo();
+    
+    
     const shown = computed(() => menuDemo.shown(), { name: 'demo-comp-menu-danger-disabled:shown' });
-    
-    
     function show(key) { menuDemo.show(key); }
     function hide(e) { menuDemo.hide(e); }
     function onSelect(e) { menuDemo.onSelect(e); }
@@ -25030,9 +25037,9 @@ defineComponent('app-demo-comp-menu-icons-shortcuts', {
   setup(ctx) {
 // One menu open at a time across the sections (state.pdx.ts).
     const menuDemo = useMenuDemo();
+    
+    
     const shown = computed(() => menuDemo.shown(), { name: 'demo-comp-menu-icons-shortcuts:shown' });
-    
-    
     function show(key) { menuDemo.show(key); }
     function hide(e) { menuDemo.hide(e); }
     function onSelect(e) { menuDemo.onSelect(e); }
@@ -25111,9 +25118,9 @@ defineComponent('app-demo-comp-menu-submenus', {
   setup(ctx) {
 // One menu open at a time across the sections (state.pdx.ts).
     const menuDemo = useMenuDemo();
+    
+    
     const shown = computed(() => menuDemo.shown(), { name: 'demo-comp-menu-submenus:shown' });
-    
-    
     function show(key) { menuDemo.show(key); }
     function hide(e) { menuDemo.hide(e); }
     function onSelect(e) { menuDemo.onSelect(e); }
@@ -26040,9 +26047,9 @@ defineComponent('app-demo-comp-navbar-enterprise', {
   setup(ctx) {
 // The basic section's navbar writes this line too (state.pdx.ts).
     const navbarEvents = useNavbarEvents();
+    
+    
     const navbarLog = computed(() => navbarEvents.navbarLog(), { name: 'demo-comp-navbar-enterprise:navbarLog' });
-    
-    
     function onNav(e) { navbarEvents.onNav(e); }
     
     const appNavItems = [
@@ -26580,9 +26587,9 @@ defineComponent('app-demo-comp-overlay-outlet-confirm', {
   setup(ctx) {
 // The stacking section writes the same answer (state.pdx.ts).
     const outletAnswer = useOutletAnswer();
+    
+    
     const answer = computed(() => outletAnswer.answer(), { name: 'demo-comp-overlay-outlet-confirm:answer' });
-    
-    
     function askDelete() { outletAnswer.askDelete(); }
     function askTyped() { outletAnswer.askTyped(); }
     function askDelayed() { outletAnswer.askDelayed(); }
@@ -27840,9 +27847,9 @@ defineComponent('app-demo-comp-rating-basic', {
   setup(ctx) {
 // The form-integration rating shows and sets the same value (state.pdx.ts).
     const ratingDemo = useRatingDemo();
+    
+    
     const rating1 = computed(() => ratingDemo.rating1(), { name: 'demo-comp-rating-basic:rating1' });
-    
-    
     function onRating1(e) { ratingDemo.onRating1(e); }
     ctx.el.setAttribute('data-pdx-hnllkz', '');
     return { ratingDemo, rating1, onRating1 };
@@ -27878,9 +27885,9 @@ defineComponent('app-demo-comp-rating-form', {
   setup(ctx) {
 // The basic rating shows and sets the same value (state.pdx.ts).
     const ratingDemo = useRatingDemo();
+    
+    
     const rating1 = computed(() => ratingDemo.rating1(), { name: 'demo-comp-rating-form:rating1' });
-    
-    
     function onRating1(e) { ratingDemo.onRating1(e); }
     
     // pdx-ignore PDX_REPEATED_LOGIC: each form demo shows its whole submit handler, so a reader copies one page and has it all
@@ -29535,9 +29542,9 @@ defineComponent('app-demo-comp-segmented-form', {
   setup(ctx) {
 // The object-options control shows and sets the same period (state.pdx.ts).
     const segmentedPeriod = useSegmentedPeriod();
+    
+    
     const period = computed(() => segmentedPeriod.period(), { name: 'demo-comp-segmented-form:period' });
-    
-    
     function onPeriod(e) { segmentedPeriod.onPeriod(e); }
     
     // pdx-ignore PDX_REPEATED_LOGIC: each form demo shows its whole submit handler, so a reader copies one page and has it all
@@ -29606,9 +29613,9 @@ defineComponent('app-demo-comp-segmented-object-options', {
   setup(ctx) {
 // The form-integration control shows and sets the same period (state.pdx.ts).
     const segmentedPeriod = useSegmentedPeriod();
+    
+    
     const period = computed(() => segmentedPeriod.period(), { name: 'demo-comp-segmented-object-options:period' });
-    
-    
     function onPeriod(e) { segmentedPeriod.onPeriod(e); }
     return { segmentedPeriod, period, onPeriod };
   },
@@ -30817,11 +30824,11 @@ defineComponent('app-demo-comp-sortable-list-drag', {
   setup(ctx) {
 // The disabled section shows the same list, in the order this one leaves it (state.pdx.ts).
     const sortableTasks = useSortableTasks();
+    
+    
     const tasks = computed(() => sortableTasks.tasks(), { name: 'demo-comp-sortable-list-drag:tasks' });
-    const orderLine = computed(() => tasks().map(t => t.label).join(' · '), { name: 'demo-comp-sortable-list-drag:orderLine' });
-    
-    
     function onReorder(e) { sortableTasks.onReorder(e); }
+    const orderLine = computed(() => tasks().map(t => t.label).join(' · '), { name: 'demo-comp-sortable-list-drag:orderLine' });
     ctx.el.setAttribute('data-pdx-1jv8wb', '');
     return { sortableTasks, tasks, onReorder, orderLine };
   },
@@ -33580,11 +33587,11 @@ defineComponent('app-demo-comp-toggle-group-composition', {
   setup(ctx) {
 // The single and multiple sections show and set the same two values (state.pdx.ts).
     const toggleGroupDemo = useToggleGroupDemo();
+    
+    
     const align = computed(() => toggleGroupDemo.align(), { name: 'demo-comp-toggle-group-composition:align' });
+    
     const formatting = computed(() => toggleGroupDemo.formatting(), { name: 'demo-comp-toggle-group-composition:formatting' });
-    
-    
-    
     function setAlign(v) { toggleGroupDemo.setAlign(v); }
     function setFormatting(v) { toggleGroupDemo.setFormatting(v); }
     function sampleStyle() { return toggleGroupDemo.sampleStyle(); }
@@ -33665,9 +33672,9 @@ defineComponent('app-demo-comp-toggle-group-multiple', {
   setup(ctx) {
 // The composition section's style group shows and sets the same value (state.pdx.ts).
     const toggleGroupDemo = useToggleGroupDemo();
+    
+    
     const formatting = computed(() => toggleGroupDemo.formatting(), { name: 'demo-comp-toggle-group-multiple:formatting' });
-    
-    
     function setFormatting(v) { toggleGroupDemo.setFormatting(v); }
     function sampleStyle() { return toggleGroupDemo.sampleStyle(); }
     ctx.el.setAttribute('data-pdx-8xnxw9', '');
@@ -33706,9 +33713,9 @@ defineComponent('app-demo-comp-toggle-group-single', {
   setup(ctx) {
 // The composition section's alignment group shows and sets the same value (state.pdx.ts).
     const toggleGroupDemo = useToggleGroupDemo();
+    
+    
     const align = computed(() => toggleGroupDemo.align(), { name: 'demo-comp-toggle-group-single:align' });
-    
-    
     function setAlign(v) { toggleGroupDemo.setAlign(v); }
     ctx.el.setAttribute('data-pdx-kh3hsx', '');
     return { toggleGroupDemo, align, setAlign };
@@ -38975,9 +38982,9 @@ defineComponent('app-demo-design-themes-dtcg', {
   setup(ctx) {
 // Measured by the page on mount and on every theme change (state.pdx.ts).
     const themeMeasure = useThemeMeasure();
+    
+    
     const dtcg = computed(() => themeMeasure.dtcg(), { name: 'demo-design-themes-dtcg:dtcg' });
-    
-    
     
     const contractSize = THEME_CONTRACT.length;
     ctx.el.setAttribute('data-pdx-p4r9', '');
@@ -40428,9 +40435,9 @@ defineComponent('app-demo-infra-overlay-stack', {
     const __topName = signal('none', { name: 'demo-infra-overlay-stack:topName' });
 // The log, the overlay ids and the stack operations are shared with the other sections (state.pdx.ts).
     const overlayDemo = useOverlayDemo();
+    
+    
     const logText = computed(() => overlayDemo.logText(), { name: 'demo-infra-overlay-stack:logText' });
-    
-    
     function pushTooltip() { overlayDemo.pushTooltip(); }
     function pushDialog() { overlayDemo.pushDialog(); }
     function popTopTooltip() { overlayDemo.popTopTooltip(); }
@@ -41190,18 +41197,18 @@ defineComponent('app-showcase-settings', {
     const __theme = signal(_params.get('theme') || localStorage.getItem('pdx-theme') || 'neutral', { name: 'showcase-settings:theme' });
     const __density = signal(_params.get('density') || localStorage.getItem('pdx-density') || 'normal', { name: 'showcase-settings:density' });
     const __dark = signal((_params.get('scheme') || localStorage.getItem('pdx-scheme') || 'light') === 'dark', { name: 'showcase-settings:dark' });
+    
+    
+    
+    
+    
+    
+    
     const themeLabel = computed(() => themeItems.find(t => t.key === __theme())?.label || __theme(), { name: 'showcase-settings:themeLabel' });
+    
     const densityLabel = computed(() => densityItems.find(d => d.key === __density())?.label || __density(), { name: 'showcase-settings:densityLabel' });
+    
     const modeIcon = computed(() => __dark() ? 'sun' : 'moon', { name: 'showcase-settings:modeIcon' });
-    
-    
-    
-    
-    
-    
-    
-    
-    
     
     // The attribute alone: a theme's behaviours (filled inputs, pill tabs, elevated cards) are its own
     // tokens, which the design CSS reads through style queries (#156).
@@ -41294,7 +41301,16 @@ import { computed, createGlobalStore, signal } from '@pdxui/core';
 const __store_tasks = createGlobalStore('tasks', () => {
     const __items = signal([], { name: 'task-store:items' });
     const __filter = signal('all', { name: 'task-store:filter' });
-function addTask(text) {
+
+    const filtered = computed(() => __filter() === 'all' ? __items()
+    : __filter() === 'done' ? __items().filter(t => t.done)
+    : __items().filter(t => !t.done), { name: 'task-store:filtered' });
+    const stats = computed(() => ({
+  total: __items().length,
+  done: __items().filter(t => t.done).length,
+  pending: __items().filter(t => !t.done).length,
+}), { name: 'task-store:stats' });
+    function addTask(text) {
       __items.setRaw([...__items.peek(), { id: Date.now(), text, done: false }]);
     }
     
@@ -41309,14 +41325,6 @@ function addTask(text) {
     function clearDone() {
       __items.setRaw(__items.peek().filter(t => !t.done));
     }
-    const filtered = computed(() => __filter() === 'all' ? __items()
-    : __filter() === 'done' ? __items().filter(t => t.done)
-    : __items().filter(t => !t.done), { name: 'task-store:filtered' });
-    const stats = computed(() => ({
-  total: __items().length,
-  done: __items().filter(t => t.done).length,
-  pending: __items().filter(t => !t.done).length,
-}), { name: 'task-store:stats' });
     return { items: __items, filter: __filter, filtered, stats, addTask, toggleTask, removeTask, clearDone };
 }, { persist: 'local' });
 
@@ -41356,6 +41364,7 @@ let nextId = 4;
     
     
     
+    const remaining = computed(() => __items().length, { name: 'todo-list:remaining' });
     
       function addItem() {
         if (!__newItem().trim()) return;
@@ -41366,7 +41375,6 @@ let nextId = 4;
       function remove(id) {
         __items.setRaw(__items.peek().filter(i => i.id !== id));
       }
-    const remaining = computed(() => __items().length, { name: 'todo-list:remaining' });
     ctx.el.setAttribute('data-pdx-9864yt', '');
     return { items: __items, newItem: __newItem, nextId, remaining, addItem, remove };
   },
@@ -41423,14 +41431,14 @@ let users = resource(() => {
           ]), 600);
         });
       }, { key: 'demo-users', staleTime: 10000 });
+    
+    
+    
     const userData = computed(() => users.data() || [], { name: 'user-list:userData' });
+    
     const userCount = computed(() => userData().length, { name: 'user-list:userCount' });
+    
     const stateClass = computed(() => users.state() === 'success' ? 'success' : users.state() === 'error' ? 'error' : 'info', { name: 'user-list:stateClass' });
-    
-    
-    
-    
-    
     
       function doRefetch() { users.refetch(); }
       function addLocal() {

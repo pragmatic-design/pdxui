@@ -11,6 +11,12 @@ semver.
 
 ### Fixes
 
+- An `effect()` written after a `$derived` it reads runs, where it threw `Cannot access '<name>' before
+  initialization`. A `$derived` the compiler declares inside the setup body (one after a derived that
+  reads a script local) is declared where it was written, so a statement below it finds it declared,
+  and the comment above it stays above it. Placed by what it read only, one the body did not read went
+  to the end of the setup and took every derived reading it there too.
+
 - The editor and `pdx check --types` type an unannotated loader's `params` from every pattern of a page
   with several (`@page '/docs', '/docs/:slug'`). Typed from the first alone, `params.slug` was no param
   and an error. A param every pattern has keeps its type; one only some have is optional.

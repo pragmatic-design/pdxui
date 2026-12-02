@@ -21,6 +21,11 @@ interface LateSignal {
      * prefix only because an EARLIER one reads a local).
      */
     unplaced?: 'end' | 'start';
+    /**
+     * The line of the body it was written before, for a derived (#1596): it is declared there, or after
+     * the declarations it reads if one of them comes later.
+     */
+    line?: number;
 }
 
 // Match: an identifier-like run not preceded by an identifier character nor by `.` (a property
@@ -98,11 +103,16 @@ export function lateSignalOffsets(body: string, signals: LateSignal[]): Map<stri
     if (diags && diags.length > 0) return null;
     const declaredAt = new Map<string, number>();
     for (const stmt of sf.statements) for (const n of declaredNames(stmt)) if (!declaredAt.has(n)) declaredAt.set(n, stmt.end);
+    // Where each line of the body starts; one past the last is the body's end.
+    const lineStarts = [0];
+    for (let k = body.indexOf('\n'); k !== -1; k = body.indexOf('\n', k + 1)) lineStarts.push(k + 1);
+    lineStarts.push(body.length);
     const offsets = new Map<string, number>();
     for (const s of signals) {
         let at = -1;
         for (const n of namesRead(s.initialExpr, declaredAt)) at = Math.max(at, declaredAt.get(n)!);
         for (const n of namesRead(s.initialExpr, offsets)) at = Math.max(at, offsets.get(n)!);
+        if (s.line !== undefined) at = Math.max(at, lineStarts[Math.min(s.line, lineStarts.length - 1)]);
         offsets.set(s.name, at !== -1 ? at : s.unplaced === 'start' ? 0 : body.length);
     }
     return offsets;

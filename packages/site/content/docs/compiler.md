@@ -60,11 +60,11 @@ defineComponent('app-counter', {
     const __count = signal(0, { name: 'counter:count' });      // $signal → signal + debug name
     let prefs = store({ theme: 'dark' });                      // $store → reactive proxy, keys
                                                                //          are not signals
+    const doubled = computed(() => __count() * 2, { name: 'counter:doubled' });  // $derived → computed
     function bump() { __count.set(__v => __v + 1); changed(__count()); }
                                     // count++ became .set(), and `count` as an argument became a read
     function reset() { __count.setRaw(5); }                    // count = 5 → .setRaw(5): stored as is
 
-    const doubled = computed(() => __count() * 2, { name: 'counter:doubled' });  // $derived → computed
     ctx.expose({ bump, reset });                               // @expose → the imperative API
 
     return { count: __count, doubled, prefs, bump, reset, changed };
