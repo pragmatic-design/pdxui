@@ -4,9 +4,12 @@
 // The visual runner compares every screenshot at `threshold: PIXEL_THRESHOLD` with at most
 // MAX_DIFF_PIXELS pixels off. Twice on GitHub's runners, pdx-localized-input in neumorphic came out
 // with its rounded edges 1 or 2 units in 255 off in colour, on more pixels than the cap allows: noise
-// that a threshold of 0 counts as a change. The pairs, as the runners wrote them, are in
-// `runner-noise/`; each is compared here by Playwright's own comparator, the one `toHaveScreenshot`
-// calls, with the options the runner gives it.
+// that a threshold of 0 counts as a change. The pairs the runners wrote are in `runner-noise/`; each is
+// compared here by Playwright's own comparator, the one `toHaveScreenshot` calls, with the options the
+// runner gives it. The dialog's pair is cut from its 1280×800 viewport to the 240×140 round its 19
+// differing pixels, 49 px or more around them on every side (pixelmatch reads a pixel's neighbours to
+// tell antialiasing): it gives the runner's verdict, 17 pixels, and compares in a fraction of the time
+// the whole pair took under the coverage suite (#1632).
 
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -39,14 +42,22 @@ const RUNNER = { ...pixelTolerance(), threshold: PIXEL_THRESHOLD };
 const verdict = (actual: Buffer, expected: Buffer, options: object = RUNNER) =>
     compare(actual, expected, options)?.errorMessage ?? null;
 
-/** `png` with every pixel's red, green and blue moved by `by`: a tint, the smallest a theme makes. */
+/**
+ * `png` with every pixel's red, green and blue moved by `by`: a tint, the smallest a theme makes.
+ * One pass over the bytes, skipping alpha: under the coverage suite this loop is instrumented, and on
+ * the dialog's 1280×800 it took 6 s of CPU and timed the test out on a runner (#1632).
+ */
 function tinted(png: Buffer, by: number): Buffer {
     const image = PNG.sync.read(png);
-    for (let i = 0; i < image.data.length; i += 4) {
-        for (let c = 0; c < 3; c++) image.data[i + c] = Math.max(0, Math.min(255, image.data[i + c] - by));
+    const data = image.data;
+    for (let i = 0; i < data.length; i++) {
+        if ((i & 3) !== 3) data[i] = data[i] > by ? data[i] - by : 0;
     }
     return PNG.sync.write(image);
 }
+
+/** The smaller pair (1200×203): a tint is a change of colour wherever it lands, so the size buys nothing. */
+const TINTED = '2026-12-02-localized-input-flags-neumorphic';
 
 const OCCURRENCES = [
     { name: '2026-11-30-localized-input-dialog-neumorphic', where: '#1576, the all-languages dialog' },
@@ -65,12 +76,12 @@ describe('the visual runner\'s pixel threshold (#1577)', () => {
     }
 
     it('still fails a tint of 3 units in 255 over the whole screenshot', () => {
-        const { expected } = pair(OCCURRENCES[1].name);
+        const { expected } = pair(TINTED);
         expect(verdict(tinted(expected, 3), expected)).toMatch(/pixels .* are different/);
     });
 
     it('still fails a dialog backdrop moved from 0.4 to 0.5 alpha (a grey from 148 to 125)', () => {
-        const { expected } = pair(OCCURRENCES[0].name);
+        const { expected } = pair(TINTED);
         expect(verdict(tinted(expected, 23), expected)).toMatch(/pixels .* are different/);
     });
 });
