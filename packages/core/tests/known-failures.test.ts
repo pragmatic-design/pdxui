@@ -103,13 +103,6 @@ const OCCURRENCES = [
             error: 'Error: /touch-targets.html?c=split-button&theme=corporate: the ready flag did not come in 10000ms. The page reported:\n  (nothing: no console error, no uncaught exception, no failed request)',
         },
     },
-    {
-        issue: 1577, why: 'the neumorphic localized-input dialog\'s screenshot 17 pixels off, in the visual job (2026-11-30)',
-        failure: {
-            file: 'packages/responsive/tests/integration/visual-regression/visual-runner.spec.ts', title: 'visual: localized-input-dialog [neumorphic]',
-            error: 'Error: expect(page).toHaveScreenshot(expected) failed\n\n  17 pixels (ratio 0.01 of all image pixels) are different.\n\n  Snapshot: localized-input-dialog-neumorphic.png',
-        },
-    },
 ];
 
 describe('the registry of known intermittent failures', () => {
