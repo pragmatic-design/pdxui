@@ -16,7 +16,7 @@
 // (draw() reads the rendered size). A fixed 140px line would run past a phone's edge.
 // The script's canvas is `canvasEl`, found once in a frame: a part's name read in the script makes it
 // a signal of the part's elements at every mount.
-import { onDestroy } from '@pdxui/core';
+import { onDestroy, onMount } from '@pdxui/core';
 import { resolveTheme } from './core/theme';
 import { uiString, format } from '../shared/i18n';
 import { resolveLocale } from '../shared/locale';
@@ -214,11 +214,14 @@ $effect(() => {
 
 // Re-render on theme/scheme change. Disconnected on destroy: otherwise every unmounted
 // instance would leave an active observer on <html> that holds on to the canvas
-// forever.
-const themeObs = new MutationObserver(() => requestAnimationFrame(draw));
-themeObs.observe(document.documentElement, {
-  attributes: true,
-  attributeFilter: ['pdx-theme', 'pdx-scheme'],
+// forever. Set up on mount, which only a browser runs: on the server (`pdx build --ssg`) there is
+// no document to observe, and nothing drawn to redraw.
+onMount(() => {
+  const themeObs = new MutationObserver(() => requestAnimationFrame(draw));
+  themeObs.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['pdx-theme', 'pdx-scheme'],
+  });
+  onDestroy(() => themeObs.disconnect());
 });
-onDestroy(() => themeObs.disconnect());
 </script>

@@ -22,7 +22,14 @@
     }
     <div class="pdx-page-header-row">
       <div class="pdx-page-header-titles">
-        {{ heading() }}
+        @switch (level()) {
+          @case (2) { <h2 class="pdx-page-header-title" data-part="title">{{ title }}</h2> }
+          @case (3) { <h3 class="pdx-page-header-title" data-part="title">{{ title }}</h3> }
+          @case (4) { <h4 class="pdx-page-header-title" data-part="title">{{ title }}</h4> }
+          @case (5) { <h5 class="pdx-page-header-title" data-part="title">{{ title }}</h5> }
+          @case (6) { <h6 class="pdx-page-header-title" data-part="title">{{ title }}</h6> }
+          @default { <h1 class="pdx-page-header-title" data-part="title">{{ title }}</h1> }
+        }
         @if (subtitle) {<p class="pdx-page-header-subtitle" data-part="subtitle">{{ subtitle }}</p>}
       </div>
       <div class="pdx-page-header-actions" data-part="actions"><slot name="actions"></slot></div>
@@ -54,9 +61,7 @@ import '@pdxui/design/components/page-header.css';
 // A header holds no position and no state of its own (#289).
 /** A crumb with a link was chosen: its `key` and the crumb. */
 @event 'pdx-crumb': { key: string; item: PageHeaderCrumb };
-@part root, breadcrumb, subtitle, actions;
-// The title is built by the script, as the heading `headingLevel` names (#1284).
-@part(external) title;
+@part root, breadcrumb, title, subtitle, actions;
 @prop title: string = '';
 @prop subtitle: string = '';
 @prop crumbs: unknown[] = [];
@@ -64,17 +69,13 @@ import '@pdxui/design/components/page-header.css';
 @prop headingLevel: number = 1;
 
 /**
- * The title, an h1…h6 by `headingLevel`, so a page that has its own h1 does not get two, and one
- * inside a dialog or a section can be demoted. A real heading element, so the level is native; the
- * class carries the look.
+ * The title's level, 1-6, from `headingLevel`: the template writes the h1…h6 it names, so a page that
+ * has its own h1 does not get two, and one inside a dialog or a section can be demoted. A real
+ * heading element, so the level is native; the class carries the look. In the template rather than
+ * built by the script, so a page generated on the server (`pdx build --ssg`) has its title too.
  */
-function heading(): HTMLElement {
-  const level = Math.min(6, Math.max(1, Math.round(Number(headingLevel) || 1)));
-  const h = document.createElement(`h${level}`);
-  h.className = 'pdx-page-header-title';
-  h.setAttribute('data-part', 'title');
-  h.textContent = title as string;
-  return h;
+function level(): number {
+  return Math.min(6, Math.max(1, Math.round(Number(headingLevel) || 1)));
 }
 
 function chooseCrumb(c: PageHeaderCrumb) {

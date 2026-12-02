@@ -29,7 +29,10 @@ import { flagRegions } from '@pdxui/ui/flag/flag-regions';
 let query = $signal('');
 
 // The page's language, else the browser's: the names the flags themselves are given.
-const names = new Intl.DisplayNames([document.documentElement.lang || navigator.language], { type: 'region' });
+// On the server (a page generated with `pdx build --ssg`) there is no page to ask: English, the
+// language the pages are written in.
+const lang = typeof window === 'undefined' ? 'en' : document.documentElement.lang || navigator.language;
+const names = new Intl.DisplayNames([lang], { type: 'region' });
 const regions = flagRegions().map((code) => ({ code, name: names.of(code.toUpperCase()) ?? code.toUpperCase() }));
 
 function shown() {

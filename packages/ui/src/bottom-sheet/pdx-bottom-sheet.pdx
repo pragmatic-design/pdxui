@@ -417,8 +417,12 @@ $effect(() => {
     if (trapDispose) { trapDispose(); trapDispose = null; }
     if (dismissDispose) { dismissDispose(); dismissDispose = null; }
     if (overlayId) { overlayStack.pop(overlayId); overlayId = ''; }
-    document.removeEventListener('pointermove', onPointerMove);
-    document.removeEventListener('pointerup', onPointerUp);
+    // The document's listeners exist only while a drag is on (onPointerDown adds them). Asked first,
+    // so a sheet rendered on the server (`pdx build --ssg`), where there is no document, reads none.
+    if (isDragging) {
+      document.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerup', onPointerUp);
+    }
   };
 });
 

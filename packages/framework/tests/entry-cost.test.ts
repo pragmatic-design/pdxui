@@ -248,8 +248,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // data and navigation batch (#1527, #1557, #1558, #1560). 343.2 (measured here against 342.7 on
     // main; the owner's OK), as for the entry above: the slider's marks, the rating's icon, the
     // mention's markup (#1551, #1552, #1555). 327.5 (measured here: 327.3, from 343.2; +0.2 for CI), as
-    // for the entry above: no whole icon set in the barrel (#1566).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 327.5 },
+    // for the entry above: no whole icon set in the barrel (#1566). 327.6 (measured in CI against 327.5;
+    // the owner's OK, +0.1): pdx-page-header's title written by the template's @switch, h1…h6, instead
+    // of document.createElement, so a generated page can render it; four more components the same way.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 327.6 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
