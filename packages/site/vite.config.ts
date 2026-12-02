@@ -10,7 +10,7 @@ import { componentManifestsPlugin } from './src/lib/component-manifests-plugin';
 // (@pdxui/design's CSS included) and auto-imports the <pdx-*> components used in the
 // templates. Static output in dist/ (deployment is handled elsewhere).
 export default defineConfig({
-    plugins: [markdownPlugin(), componentManifestsPlugin(), pdx({ devtools: false })],
+    plugins: [markdownPlugin(), componentManifestsPlugin(), pdx({ devtools: false, hydrate: true })],
     server: { port: 5300 },
     build: {
         outDir: 'dist',

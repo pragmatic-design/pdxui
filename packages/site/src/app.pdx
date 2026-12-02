@@ -62,7 +62,12 @@
 import { onMount } from '@pdxui/core';
 import { followLink } from './lib/follow-link';
 import { readPreference, writePreference } from '../../../brand/preference';
+import { currentPath } from '@pdxui/router';
+import { installCanonical } from './lib/canonical';
 import '@pdxui/router/outlet';
+
+// Every page names its own address: in the page a build writes, and after each navigation.
+installCanonical(() => currentPath());
 
 const themeItems = [
   { key: 'neutral', label: 'Neutral' }, { key: 'material', label: 'Material' },
@@ -80,13 +85,16 @@ const themeItems = [
 
 // The visitor's choice lives in a cookie shared with themebuilder.pdxui.com (brand/preference.ts).
 // localStorage is read only as the older place a returning visitor's theme was kept.
-const _pref = readPreference();
+// The pages are also generated in Node (`pdx build --ssg`), where no visitor has chosen anything: they
+// are written in the site's own look, index.html's, and the visitor's choice is read in the browser.
+const _browser = typeof window !== 'undefined';
+const _pref = _browser ? readPreference() : {};
 const _knownTheme = (t) => themeItems.some((i) => i.key === t) ? t : null;
-let theme = $signal(_knownTheme(_pref.theme) || localStorage.getItem('pdx-theme') || document.documentElement.getAttribute('pdx-theme') || 'pragmatic-gold');
-let scheme = $signal<'light' | 'dark'>((_pref.scheme || document.documentElement.getAttribute('pdx-scheme')) === 'light' ? 'light' : 'dark');
+let theme = $signal(_browser ? (_knownTheme(_pref.theme) || localStorage.getItem('pdx-theme') || document.documentElement.getAttribute('pdx-theme') || 'pragmatic-gold') : 'pragmatic-gold');
+let scheme = $signal<'light' | 'dark'>(_browser && (_pref.scheme || document.documentElement.getAttribute('pdx-scheme')) === 'light' ? 'light' : 'dark');
 // Applied at once: the scheme depends on nothing below, and waiting for mount would paint the
 // page in the static one first.
-document.documentElement.setAttribute('pdx-scheme', scheme);
+if (_browser) document.documentElement.setAttribute('pdx-scheme', scheme);
 
 onMount(() => {
   document.documentElement.setAttribute('pdx-theme', theme);

@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PDX UI</title>
     <meta name="description" content="PDX: a signal-based UI framework with a .pdx compiler that emits standard Web Components. Agent-native — and this site is built with PDX." />
-    <link rel="canonical" href="https://pdxui.com/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- No canonical link and no og:url here: this file is every page. The shell writes each page's
+         own (src/lib/canonical.ts), into the page `pdx build --ssg` generates and after each navigation. -->
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://pdxui.com/" />
     <meta property="og:title" content="PDX UI" />
     <meta property="og:description" content="A signal-based UI framework with a .pdx compiler that emits standard Web Components. Agent-native — and this site is built with PDX." />
     <meta property="og:image" content="https://pdxui.com/og.svg" />

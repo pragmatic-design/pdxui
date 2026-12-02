@@ -77,7 +77,11 @@
       }
       @if (showTopic) {
         <a class="cmp-nav-back" href="/design" @click="followLink">← Design system</a>
-        <div class="design-gallery" :ref="galleryRef"></div>
+        <div class="design-gallery">
+          @if (topicTag) {
+            <component :is="topicTag" />
+          }
+        </div>
       }
     </article>
   </div>
@@ -85,14 +89,19 @@
 
 <script>
 @page '/design', '/design/:topic';
-@title 'Design — PDX';
+@loader page: loadPage;
+@title `${topic ? pretty(topic) + ' — Design' : 'Design'} — PDX`;
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
-import { onMount, effect } from '@pdxui/core';
+import { onMount } from '@pdxui/core';
+import { loadDesignPage } from '../lib/design-pages';
 import _topics from '../demos/design-index.json';
 
-// Ported pure-CSS design pages (<app-design-NAME>), loaded lazily per topic.
-const _designMods = import.meta.glob('../demos/design-*.pdx');
+// The topic's ported pure-CSS page (<app-design-NAME>), imported before the page shows, so the
+// template renders it and a generated page holds it (lib/design-pages.ts).
+async function loadPage({ params }) {
+  return loadDesignPage(params.topic);
+}
 // Local const so the template recognises it as a (non-signal) iterable, not a callable signal.
 const topics = _topics;
 
@@ -121,23 +130,8 @@ function descOf(t) { return _topicDesc[t] || ''; }
 const topic = $derived(currentParams().topic || '');
 const showIndex = $derived(!currentParams().topic);
 const showTopic = $derived(!!currentParams().topic);
-
-let galleryRef = $signal(null);
-
-effect(() => {
-  const _ref = galleryRef;
-  if (!_ref) return;
-  const _t = currentParams().topic;
-  _ref.innerHTML = '';
-  if (!_t) return;
-  const _key = '../demos/design-' + _t + '.pdx';
-  if (!_designMods[_key]) return;
-  _designMods[_key]().then(() => {
-    if (currentParams().topic !== _t || !galleryRef) return;
-    galleryRef.innerHTML = '';
-    galleryRef.appendChild(document.createElement('app-design-' + _t));
-  });
-});
+// The topic whose page the loader imported: its tag is defined by the time this renders it.
+const topicTag = $derived(page.data()?.topic ? 'app-design-' + page.data().topic : '');
 </script>
 
 <style scoped>

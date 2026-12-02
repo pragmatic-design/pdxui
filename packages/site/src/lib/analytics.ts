@@ -9,8 +9,11 @@ const HOST = 'pdxui.com';
 const BEACON = 'https://static.cloudflareinsights.com/beacon.min.js';
 const TOKEN = 'bee9003c93894465ab2b9d8397939622';
 
-/** Add the beacon when the page is served from pdxui.com; anywhere else, nothing. */
-export function installAnalytics(hostname: string = location.hostname): HTMLScriptElement | null {
+/**
+ * Add the beacon when the page is served from pdxui.com; anywhere else, nothing. Nor while the pages
+ * are generated in Node (`pdx build --ssg`), where there is no location.
+ */
+export function installAnalytics(hostname: string = typeof location === 'undefined' ? '' : location.hostname): HTMLScriptElement | null {
     if (hostname !== HOST) return null;
     const script = document.createElement('script');
     script.type = 'module';

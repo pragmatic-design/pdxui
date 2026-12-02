@@ -26,7 +26,11 @@
 
       <!-- Gallery: full showcase demos (when a ported page exists for this component) -->
       <section id="demos" class="cmp-section" :style="hasGallery ? '' : 'display:none'">
-        <div class="cmp-gallery" :ref="galleryRef"></div>
+        <div class="cmp-gallery" :ref="galleryRef">
+          @if (galleryTag) {
+            <component :is="galleryTag" />
+          }
+        </div>
       </section>
 
       <!-- Fallback (no gallery): curated hero, or a placeholder for data-driven/empty ones -->
@@ -84,31 +88,17 @@
 
 <script>
 @page '/components/:tag';
-@title 'Component — PDX';
+@title `${displayName} — Components — PDX`;
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
-import { onMount, effect } from '@pdxui/core';
+import { onMount } from '@pdxui/core';
 import { getComponent, byCategory } from '../lib/manifest';
 import { contentOf, a11yOf, shortName } from '../lib/component-content';
+import { galleryBase, featureTabs, hasGalleryModule, loadGalleryModule } from '../lib/component-galleries';
 // The two components that read the UI manifest: imported here, not by index.html's eager glob, so
 // the manifest is in this page's chunks and not in the entry (#1067).
 import '../components/pdx-api-tables.pdx';
 import '../components/pdx-props-playground.pdx';
-
-// Galleries (full reactive demos), loaded lazily per component: the ported showcase pages
-// (generated into ../demos/) and the pages written for the site (../demos-authored/), which are
-// read from their own directory — a copy next to the ported ones would make two files claim one
-// tag. Both are keyed as '../demos/comp-NAME.pdx', so the lookups below see one set.
-const _galleryGlobs = { ...import.meta.glob('../demos/comp-*.pdx'), ...import.meta.glob('../demos-authored/comp-*.pdx') };
-const _galleryMods = {};
-for (const _k in _galleryGlobs) _galleryMods['../demos/' + _k.slice(_k.lastIndexOf('/') + 1)] = _galleryGlobs[_k];
-const _PFX = '../demos/comp-';
-// Some component tags don't match their showcase page name 1:1 — map them.
-const _galleryAlias = {
-  'password-input': 'password', 'search-input': 'search', 'otp-input': 'otp',
-  'radio-group': 'radio',
-  'col': 'row-col', 'row': 'row-col',
-};
 
 onMount(() => { import('@pdxui/ui/all'); });
 
@@ -137,7 +127,7 @@ const _galleryDeny = [];
 const _dataDriven = ['data-grid', 'data-table', 'data-source', 'chart', 'sparkline', 'tree-select', 'transfer', 'cascader', 'filter-builder', 'mention', 'rich-text', 'calendar', 'auto-form', 'breadcrumb', 'list', 'timeline', 'tree', 'wizard', 'carousel', 'pagination', 'tabs', 'accordion', 'dialog', 'drawer', 'alert-dialog', 'popover', 'tooltip', 'bottom-sheet', 'context-menu', 'menu', 'dropdown-menu', 'toast', 'command', 'overlay-stack', 'overlay-outlet', 'affix', 'aspect-ratio', 'button-group', 'checkbox-group', 'radio-group', 'input-group', 'col', 'row', 'masonry', 'scroll-spy', 'scroll-area', 'sidebar', 'navbar', 'toolbar', 'menubar', 'nav-menu', 'bottom-nav', 'app-layout', 'splitter', 'error-boundary', 'provide', 'field-group', 'field-list', 'fieldset', 'form-section', 'form-actions', 'form-template', 'form', 'avatar-group', 'infinite-scroll', 'block-ui', 'relation-picker', 'json-editor', 'page-header'];
 
 const _short = $derived(shortName(tag));
-const _base = $derived(_galleryAlias[_short] || _short);
+const _base = $derived(galleryBase(tag));
 // An element of another package — the router's outlet and link — renders only inside
 // the app's router: no live demo, no playground, the API below.
 const _isLibrary = $derived(!_decl || _decl.package === '@pdxui/ui');
@@ -145,22 +135,7 @@ const _isDataDriven = $derived(_dataDriven.includes(_short) || !_isLibrary);
 // No playground for a component that needs data — or a router — to show anything.
 const showPlayground = $derived(!_isDataDriven);
 
-// Feature sub-tabs: the base demo + every comp-<base>-<feature>.pdx whose <base>-<feature> isn't
-// itself a real component (a real sub-component has its own route).
-function _featureTabs(base) {
-  const tabs = [];
-  if (_galleryMods[_PFX + base + '.pdx']) tabs.push({ name: base, label: 'Overview' });
-  const vpfx = _PFX + base + '-';
-  for (const k in _galleryMods) {
-    if (k.indexOf(vpfx) !== 0) continue;
-    const variant = k.slice(_PFX.length).replace('.pdx', '');
-    if (getComponent(variant)) continue;
-    const suffix = variant.slice(base.length + 1);
-    tabs.push({ name: variant, label: suffix.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') });
-  }
-  return tabs;
-}
-const galleryTabs = $derived(_featureTabs(_base));
+const galleryTabs = $derived(featureTabs(_base));
 // The tab a reader picked; another component starts on its first tab.
 let _picked = $signal('');
 $watch(tag, () => { _picked = ''; });
@@ -169,54 +144,53 @@ const activeTab = $derived(galleryTabs.some(t => t.name === _picked)
   : (galleryTabs.length ? galleryTabs[0].name : _base));
 function selectTab(name) { _picked = name; }
 
-// Gallery: render the ported showcase page (<app-comp-NAME>) when one exists for this tag.
+// Gallery: the ported showcase page (<app-comp-NAME>) when one exists for this tag.
 let galleryRef = $signal(null);
 const _galleryName = $derived(activeTab || _base);
-const _galleryKey = $derived(_PFX + _galleryName + '.pdx');
+const _galleryKey = $derived(_galleryName);
 const _denied = $derived(_galleryDeny.includes(_short) || _galleryDeny.includes(_galleryName));
 const _placeholder = $derived(_isDataDriven || _denied);
-// A gallery that rendered no section after its frames, by module: its page falls back. The loader
+// A gallery that rendered no section after its frames, by module: its page falls back. The check
 // below writes it, once the answer is in.
 let _emptyGallery = $signal('');
-const hasGallery = $derived(!!_galleryMods[_galleryKey] && !_denied && _emptyGallery !== _galleryKey);
+const hasGallery = $derived(hasGalleryModule(_galleryName) && !_denied && _emptyGallery !== _galleryKey);
 const showFallback = $derived(!hasGallery);
 const showPlaceholder = $derived(!hasGallery && _placeholder);
+// The gallery whose module the browser has imported. The galleries render in the browser only: a
+// generated page (`pdx build --ssg`) holds the component's header, playground and API, and the live
+// demos mount once the page is the app's. Taken over from the server's markup, several of them did
+// not answer (#1594 lists them), so the page does not ask that yet.
+let _loaded = $signal('');
+$effect(() => {
+  const _name = _galleryName;
+  if (typeof window === 'undefined' || !hasGalleryModule(_name)) return;
+  loadGalleryModule(_name).then(() => { if (_galleryName === _name) _loaded = _name; });
+});
+// The gallery the template renders: the one active, once its module is in.
+const galleryTag = $derived(hasGallery && _loaded === _galleryName ? 'app-comp-' + _galleryName : '');
 // The gallery's section headings, for the module they were read from: another gallery shows none
 // until its own are read.
 let _toc = $signal({ key: '', items: [] });
 const galleryToc = $derived(_toc.key === _galleryKey ? _toc.items : []);
 
-// Which gallery run is current, and the demo module the gallery holds or is loading. A second
-// resolution of the same route re-runs the effect below with the same values (a $derived passes a
-// new params object on as a change), and a first run that kept polling the element the second has
-// removed would, twenty frames later, empty the second run's gallery after it has rendered.
+// Which check is current: a newer gallery, or the page gone, drops an older one's frames.
 let _galleryRun = 0;
-let _builtKey = '';
-let _galleryHost = null;
 
-// Loads the gallery's module and mounts it: the DOM and the import are what this effect is for. What
-// it learns — the headings, or that the gallery stayed empty — it writes when the answer comes.
-effect(() => {
-  const _ref = galleryRef;        // no host mounted yet: nothing to load into
-  if (!_ref) return;
+// Once the gallery has rendered, in the browser: its section headings become the on-this-page list
+// (each section gets the id it is linked by), and a gallery that rendered no section falls back. The
+// gallery's own components finish rendering in frames of their own, so a few frames are given.
+$effect(() => {
+  const _ref = galleryRef;
+  const _tag = galleryTag;
   const _key = _galleryKey;
-  const _name = _galleryName;
-  const _show = hasGallery;
-  // The same demo in the same gallery: nothing to rebuild.
-  if (_key === _builtKey && _ref === _galleryHost) return;
-  _builtKey = _key;
-  _galleryHost = _ref;
+  if (!_ref || !_tag) return;
   const _run = ++_galleryRun;
-  const _stale = () => _run !== _galleryRun || !galleryRef; // a newer run, or the page is gone
-  _ref.innerHTML = '';
-  if (!_show) return;
-  _galleryMods[_key]().then(() => {
-    if (_stale()) return; // navigated, tab-switched away, or superseded
-    galleryRef.innerHTML = '';
-    const _el = document.createElement('app-comp-' + _name);
-    galleryRef.appendChild(_el);
-    // Build the on-this-page list from the gallery's section headings (assign ids to anchor).
-    const _buildToc = () => {
+  const _stale = () => _run !== _galleryRun || !galleryRef;
+  let _tries = 0;
+  const _check = () => {
+    if (_stale()) return;
+    const _el = _ref.querySelector(_tag);
+    if (_el && _el.querySelectorAll('section').length > 0) {
       const _items = [];
       _el.querySelectorAll('section > h2').forEach((h, _i) => {
         const _txt = (h.textContent || '').trim();
@@ -227,20 +201,12 @@ effect(() => {
         _items.push({ id: _id, text: _txt });
       });
       _toc = { key: _key, items: _items };
-    };
-    // The gallery CE renders its <section>s asynchronously; on client-side nav it may
-    // not be ready in a single frame. Poll a few frames before concluding it errored —
-    // otherwise the "demos are being finalized" placeholder flashes until an F5.
-    let _tries = 0;
-    const _check = () => {
-      if (_stale()) return; // navigated, tab-switched away, or superseded
-      if (_el.querySelectorAll('section').length > 0) { _buildToc(); return; }
-      if (++_tries < 20) { requestAnimationFrame(_check); return; } // ~20 frames before giving up
-      // Genuinely empty after retries → graceful fallback.
-      galleryRef.innerHTML = ''; _emptyGallery = _key;
-    };
-    requestAnimationFrame(_check);
-  });
+      return;
+    }
+    if (++_tries < 20) { requestAnimationFrame(_check); return; }
+    _emptyGallery = _key;
+  };
+  requestAnimationFrame(_check);
 });
 </script>
 
