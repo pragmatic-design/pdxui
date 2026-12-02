@@ -14,6 +14,15 @@ export * from '@playwright/test';
 // Settable only so that check can scale it down; the suite never sets it.
 const PAGE_TIMEOUT = Number(process.env.PDX_SITE_PAGE_TIMEOUT ?? 60_000);
 
+/**
+ * Wait until the app has taken over every host of a generated page (#1594). The page is served as the
+ * server wrote it, and a host is live once hydration removes its `data-pdx-ssr`: a click or a key
+ * before that reaches markup no component listens to yet.
+ */
+export async function hydrated(page: import('@playwright/test').Page): Promise<void> {
+    await page.waitForFunction(() => !document.querySelector('[data-pdx-ssr]'));
+}
+
 export const test = base.extend({
     // The site links its fonts from Google Fonts. The suite does not read them (#1114): a font the CDN
     // once answered without its CORS header made a page log an error, and component-pages failed a

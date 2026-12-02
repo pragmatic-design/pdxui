@@ -6,11 +6,12 @@
  * placeholder or a bare element. Each is driven here the way a reader would: a key, a click, a typed
  * value — and the page's own readout is what is measured.
  */
-import { test, expect, type Page } from './fixture';
+import { test, expect, hydrated, type Page } from './fixture';
 
 async function gallery(page: Page, tag: string): Promise<void> {
     await page.goto(`/components/${tag}`, { waitUntil: 'domcontentloaded' });
     await page.locator('.cmp-gallery section').first().waitFor();
+    await hydrated(page);
     // The site loads Inter, Manrope and JetBrains Mono from Google Fonts with `display=swap`: the
     // page lays out once with the fallback metrics and again when they arrive, and a row 2100px
     // down moves 3.6px between the two. Measuring before that is measuring a layout the reader

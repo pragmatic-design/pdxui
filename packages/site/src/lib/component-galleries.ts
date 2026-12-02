@@ -4,8 +4,8 @@
 // (../demos-authored/) are read from their own directories — a copy next to the ported ones would make
 // two files claim one tag. Both are keyed as '../demos/comp-NAME.pdx', so the lookups see one set.
 //
-// The galleries mount in the browser only (routes/component.pdx): a generated page holds the
-// component's header, playground and API, and the live demos come once the page is the app's.
+// A component page's route loader imports its first tab's module (routes/component.pdx), so a
+// generated page holds that gallery and the app takes it over; the other tabs load when picked.
 
 import { getComponent } from './manifest';
 import { shortName } from './component-content';

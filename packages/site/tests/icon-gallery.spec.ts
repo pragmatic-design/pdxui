@@ -3,11 +3,12 @@
  * the icon's tag, and a long name stays on one line. Its other sections show what they say: an icon from
  * inline markup and one from a URL, a second set registered on the page, `rtl` and `spin`.
  */
-import { test, expect, type Page } from './fixture';
+import { test, expect, hydrated, type Page } from './fixture';
 
 async function gallery(page: Page): Promise<void> {
     await page.goto('/components/pdx-icon', { waitUntil: 'domcontentloaded' });
     await page.locator('.cmp-gallery section').first().waitFor();
+    await hydrated(page);
 }
 
 const cells = (page: Page) => page.locator('.cmp-gallery .icon-cell');

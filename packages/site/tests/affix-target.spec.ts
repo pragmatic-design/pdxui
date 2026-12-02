@@ -5,11 +5,12 @@
  * fires, the host takes its `affixed` state (#290), and the selector is queried (not just any non-empty string
  * accepted). Sticky state is layout, so it is measured here, in Chromium, on the gallery itself.
  */
-import { test, expect, type Page } from './fixture';
+import { test, expect, hydrated, type Page } from './fixture';
 
 async function openGallery(page: Page): Promise<void> {
     await page.goto('/components/pdx-affix', { waitUntil: 'domcontentloaded' });
     await page.locator('.cmp-gallery #affix-container pdx-affix').waitFor();
+    await hydrated(page);
     // Record every affixed-change the gallery's affix fires, from now on.
     await page.evaluate(() => {
         const w = window as unknown as { __affix: boolean[] };

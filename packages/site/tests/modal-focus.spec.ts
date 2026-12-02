@@ -8,11 +8,12 @@
  * close it (close-on-backdrop="false"), and for the dialogs pdx-overlay-outlet draws: same backdrop,
  * same panel. Focus is layout and user input, so it is measured in Chromium, on the galleries.
  */
-import { test, expect, type Page, type Locator } from './fixture';
+import { test, expect, hydrated, type Page, type Locator } from './fixture';
 
 async function gallery(page: Page, tag: string): Promise<void> {
     await page.goto(`/components/${tag}`, { waitUntil: 'domcontentloaded' });
     await page.locator('.cmp-gallery section').first().waitFor();
+    await hydrated(page);
 }
 
 const focusInside = (panel: Locator) => panel.evaluate((p) => p.contains(document.activeElement));

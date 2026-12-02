@@ -8,6 +8,7 @@
 // build — in development, saying which component and where the markup differed.
 
 import { installHostHydration, type HydratingHost } from '../component/element';
+import { installProjectedResolver } from '../component/slots';
 import { collectDisposers, onDispose } from '../reactivity/signal';
 import { DEV } from '../utils/env';
 import { adoptPartValue, hydrateChildren } from './adopt';
@@ -19,6 +20,8 @@ import { replay, waitForTrigger } from './later';
 export function installHydration(): void {
     installHostHydration({ adopt: adoptHost, waits, release });
     installPartAdoption(adoptPartValue);
+    // A hydrated host never projects: its children are where the server wrote them (slots.ts).
+    installProjectedResolver();
 }
 
 /** The pre-rendered hosts waiting for an ancestor, by that ancestor. */

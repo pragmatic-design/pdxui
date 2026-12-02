@@ -46,8 +46,8 @@ test('a component page holds its header and API, and a design page its topic', (
     expect(button).toContain('<title>Button — Components — PDX</title>');
     expect(button).toMatch(/<h1 class="cmp-title[^"]*">(<!--pdx-->)?Button/);
     expect(button, 'the API section is not in the page').toContain('id="api"');
-    // The live demos mount in the browser only, for now: taken over from the server, some did not answer.
-    expect(button, 'a gallery is in the generated page').not.toMatch(/<app-comp-button\b/);
+    // The first tab's gallery is generated with the page, and the app takes it over (#1594).
+    expect(button, 'the gallery is not in the generated page').toMatch(/<app-comp-button\b[^>]*data-pdx-ssr/);
     const buttons = page('/design/buttons');
     expect(buttons).toContain('<title>Buttons — Design — PDX</title>');
     expect(buttons, 'the topic is not in the page').toMatch(/<app-design-buttons\b/);

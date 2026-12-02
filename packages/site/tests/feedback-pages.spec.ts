@@ -4,11 +4,12 @@
  * And each overlay page's first demo, opened with a real click, takes the focus into the overlay and,
  * where Escape closes it, gives it back to the trigger.
  */
-import { test, expect, type Page } from './fixture';
+import { test, expect, hydrated, type Page } from './fixture';
 
 async function gallery(page: Page, tag: string): Promise<void> {
     await page.goto(`/components/${tag}`, { waitUntil: 'domcontentloaded' });
     await page.locator('.cmp-gallery section').first().waitFor();
+    await hydrated(page);
 }
 
 /** The button variant that wears a toast type's colour: an error is the danger variant. */

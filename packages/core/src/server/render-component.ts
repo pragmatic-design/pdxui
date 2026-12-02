@@ -121,6 +121,10 @@ export function renderHost(
     }
     const out = new Map<string, string | null>();
     for (const name of host.getAttributeNames()) out.set(name, host.getAttribute(name));
+    // An attribute its parent gave it that its body took off — a prop named `title`, read and then
+    // stripped (component.ts) — is still written: the client hydrating the host reads its props from
+    // these attributes, and its own body takes it off again as it does.
+    for (const [name, value] of attributes) if (!out.has(name)) out.set(name, value ?? '');
     return { attributes: out, inner: markup, skipped: failed };
 }
 
