@@ -69,6 +69,8 @@
 // Then each of those imports names its `.css` file (`@pdxui/design/surfaces/inputs.css`), the only
 // specifier Vite's dependency pre-bundle leaves for the page to load: 1315 → 1318 B and 7772 → 7775 B,
 // the four characters of each import. Not codegen either.
+// With #1596 a $derived declared inside the setup body goes where it was written: the switch's same
+// lines in another order, which gzip packs 2 B worse, 1318 → 1320 B. The select does not move.
 //
 // A ratchet, at what was measured: a codegen change that makes either module heavier fails here, and a
 // change that makes it lighter lowers the ceiling in the same pull request.
@@ -86,7 +88,7 @@ const UI = join(__dirname, '..', '..');
 /** The gzip ceiling of each module, in bytes: its weight when the ratchet last moved. */
 const CEILINGS = {
     // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
-    'src/switch-toggle/pdx-switch.pdx': 1318,
+    'src/switch-toggle/pdx-switch.pdx': 1320,
     'src/select/pdx-select.pdx': 7775,
 } as const;
 

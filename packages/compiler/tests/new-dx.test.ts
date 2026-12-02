@@ -76,7 +76,8 @@ describe('script analyzer', () => {
         `, 'test.pdx');
 
         expect(analysis.deriveds).toEqual([
-            { name: 'doubled', expr: 'count * 2' },
+            // Written before the body's first line: the body is empty (#1596).
+            { name: 'doubled', expr: 'count * 2', bodyLine: 0 },
         ]);
         expect(analysis.usedFeatures.has('computed')).toBe(true);
     });

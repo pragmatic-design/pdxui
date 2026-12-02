@@ -87,6 +87,57 @@ effect(() => { window.__pdx828 = key; });
         expect(win.__pdx828, 'the effect read the derived\'s value').toBe('comp-1');
     });
 
+    // #1596: `mid` is past the prefix (an earlier derived reads a local) and the body does not read it,
+    // only `last` does, through it. Placed at the end of the body, `mid` dragged `last` there with it,
+    // after the effect() that reads `last` — the site's component page threw
+    // `Cannot access 'galleryTag' before initialization`.
+    it.each([['a build', true], ['dev', false]])('a derived the body reads only through another is declared before the effect too, in %s', async (_mode, production) => {
+        const { code } = compile(`
+<template><p>{{ last }}</p></template>
+<script>
+import { effect } from '@pdxui/core';
+let n = $signal(1);
+const _deny = ['x'];
+const first = $derived(_deny.includes('y') ? 0 : n);
+const mid = $derived(n + 1);
+const last = $derived(mid * 10);
+let _runs = 0;
+effect(() => { window.__pdx1596 = last; _runs++; });
+</script>
+`, 'late-derived-chain.pdx', [], undefined, { production });
+        expect(at(code, 'const mid = computed('), 'mid before the effect').toBeLessThan(at(code, 'window.__pdx1596 = last()'));
+        expect(at(code, 'const last = computed('), 'last before the effect').toBeLessThan(at(code, 'window.__pdx1596 = last()'));
+        const setup = code.slice(code.indexOf('setup(ctx) {') + 'setup(ctx) {'.length, code.indexOf('return {', code.indexOf('setup(ctx) {')));
+        const run = new Function('signal', 'computed', 'effect', 'window', 'ctx', setup);
+        const win: Record<string, unknown> = {};
+        const computed = (fn: () => unknown) => fn;
+        const signal = (v: unknown) => { const s = () => v; s.set = (x: unknown) => { v = x; }; return s; };
+        const effect = (fn: () => void) => fn();
+        expect(() => run(signal, computed, effect, win, { el: { setAttribute() {} } })).not.toThrow();
+        expect(win.__pdx1596, 'the effect read the derived\'s value').toBe(20);
+    });
+
+    it('a late derived is declared where it was written, under its comment', () => {
+        const { code } = compile(`
+<template><p>{{ key }} {{ label }}</p></template>
+<script>
+let n = $signal(1);
+const _PFX = 'comp-';
+const key = $derived(_PFX + n);
+function first() { return 1; }
+/** The label, from the count. */
+const label = $derived('n=' + n);
+function second() { return label; }
+</script>
+`, 'late-derived-source-order.pdx');
+        const comment = at(code, '/** The label, from the count. */');
+        const declared = at(code, 'const label = computed(');
+        expect(declared, 'after the function written above it').toBeGreaterThan(at(code, 'function first()'));
+        expect(declared, 'under its comment').toBeGreaterThan(comment);
+        expect(code.slice(comment, declared).trim().split('\n').length, 'nothing between the comment and it').toBeLessThanOrEqual(2);
+        expect(declared, 'before the function written below it').toBeLessThan(at(code, 'function second()'));
+    });
+
     it('control — a derived that reads no local stays before the body', () => {
         const { code } = compile(`
 <template><p>{{ twice }}</p></template>

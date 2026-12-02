@@ -117,6 +117,11 @@ export interface DerivedDecl {
     type?: string;
     /** Where the declaration was written in the .pdx, when a source map was asked for. */
     origin?: number;
+    /**
+     * The line of `body` it was written before (`body`'s line count when written after all of it): where
+     * a derived declared inside the body goes, unless what it reads is declared later (#1596).
+     */
+    bodyLine?: number;
 }
 
 export interface ExportDecl {

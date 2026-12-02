@@ -1250,7 +1250,9 @@ export function analyzeScript(script: string, _filename: string, options: { orig
                         if (!name.startsWith('_')) exports.push({ name, kind: 'signal' });
                         usedFeatures.add('signal');
                     } else if (d.kind === 'derived') {
-                        deriveds.push({ name, expr: d.arg, type: d.type, origin: originOf(i) ?? undefined });
+                        // The body's lines so far: the derived was written before the next one. Mapped
+                        // to a line of the final body once it is assembled.
+                        deriveds.push({ name, expr: d.arg, type: d.type, origin: originOf(i) ?? undefined, bodyLine: bodyLineOrigins.length });
                         if (!name.startsWith('_')) exports.push({ name, kind: 'derived' });
                         usedFeatures.add('computed');
                     } else if (d.kind === 'store') {
@@ -1510,6 +1512,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
 
     // `{ form: () => expr }` (#751): after the script, which the expression may read.
     for (const call of formValueCalls) pushBody(call.text, call.line);
+    placeDerivedsOnBody(bodyLines.join('\n'), deriveds);
 
     const analysis: ScriptAnalysis = {
         props,
@@ -1834,6 +1837,24 @@ function bodyWithOrigins(joined: string, origins?: (number | null)[]): { body: s
     }
     const raw = processRawBlocks(trimmed, lineOrigins);
     return { body: raw.text, ...(lineOrigins ? { bodyOrigins: raw.origins } : {}) };
+}
+
+/**
+ * Each derived's `bodyLine`, recorded as a line of the joined body, made a line of the body
+ * `bodyWithOrigins` returns: the first line that came from the joined body's line it was written
+ * before, through the same trim and @raw rewrite (#1596).
+ */
+function placeDerivedsOnBody(joined: string, deriveds: DerivedDecl[]): void {
+    if (deriveds.length === 0) return;
+    const trimmed = joined.trim();
+    const dropped = joined.slice(0, joined.length - joined.trimStart().length).split('\n').length - 1;
+    const joinedLine = trimmed.split('\n').map((_l, k) => k + dropped);
+    const from = processRawBlocks(trimmed, joinedLine).origins!;
+    for (const d of deriveds) {
+        if (d.bodyLine === undefined) continue;
+        const k = from.findIndex((line) => line !== null && line >= d.bodyLine!);
+        d.bodyLine = k === -1 ? from.length : k;
+    }
 }
 
 // ─── i18n Block Parser ──────────────────────────────────────────────
