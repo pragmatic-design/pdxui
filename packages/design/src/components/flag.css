@@ -1,12 +1,25 @@
 /* pdx-flag — a region's flag, 4:3 (#1091).
    The image is --pdx-flag-size tall (the component writes it) and four thirds of it wide. A thin ring
    of the theme's border keeps a white flag (Japan's, Finland's) from melting into a white surface; it
-   is an outline, so it adds nothing to the box. */
+   takes nothing from the layout: the host's -1px margin gives back its 1px padding. */
 
 :where(pdx-flag) {
     display: inline-flex;
     vertical-align: middle;
     line-height: 0;
+}
+
+/* The ring is the host's background, round the image it pads (#1591): one box, so nothing of the page
+   can show between the ring and the flag. As the image's outline it was a second box, and on a screen
+   scaled by a fraction (1.25, 1.5) the two snapped to device pixels apart: a column of page between
+   the ring and one edge of the flag, which made a vertical stripe look unringed. Outside the image,
+   never over the flag's own edge (#1492); the border leaned toward the text stays visible on the page
+   in both schemes. Both measured in flag-ring.spec.ts. A host with no flag drawn shows no ring. */
+:where(pdx-flag):has(> [data-part="root"]) {
+    padding: 1px;
+    margin: -1px;
+    border-radius: 3px;
+    background: color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%);
 }
 
 :where(pdx-flag) > [data-part="root"] {
@@ -15,10 +28,13 @@
     width: calc(var(--pdx-flag-size, 20px) * 4 / 3);
     object-fit: cover;
     border-radius: 2px;
-    /* Outside the image, never over the flag's own edge (#1492): at -1px it drew the theme's border on
-       the flag's outermost pixels, a charcoal frame round every flag in dark. The border leaned toward
-       the text stays visible on the page in both schemes, measured in flag-ring.spec.ts. */
-    outline: 1px solid color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%);
-    outline-offset: 0;
     user-select: none;
+}
+
+/* Forced colours replace the host's background with the page's: the ring is the image's outline
+   there, over the padding. */
+@media (forced-colors: active) {
+    :where(pdx-flag) > [data-part="root"] {
+        outline: 1px solid CanvasText;
+    }
 }

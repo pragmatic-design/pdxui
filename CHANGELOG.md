@@ -11,6 +11,13 @@ semver.
 
 ### Fixes
 
+- `pdx-flag`'s ring is whole on both sides of a flag on a screen scaled by a fraction (125%, 150%).
+  It was the image's outline, which snapped to device pixels apart from the image: the page showed
+  between the ring and one edge, and a vertical stripe there looked unringed. The ring is now the
+  host's background round the image, padded 1px inside it, with a -1px margin so the layout is the
+  same. A style that set `outline` on the flag's `root` part to restyle the ring sets the host's
+  `background` now.
+
 - An `effect()` written after a `$derived` it reads runs, where it threw `Cannot access '<name>' before
   initialization`. A `$derived` the compiler declares inside the setup body (one after a derived that
   reads a script local) is declared where it was written, so a statement below it finds it declared,
