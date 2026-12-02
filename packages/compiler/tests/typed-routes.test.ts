@@ -7,7 +7,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { routeKey, routeParamsType, routeTypesDts, writeRouteTypes, projectRoutePatterns, ROUTE_TYPES_FILE } from '../src/route-types';
+import { routeKey, routeParamsType, routeParamsTypeOf, routeTypesDts, writeRouteTypes, projectRoutePatterns, ROUTE_TYPES_FILE } from '../src/route-types';
 import { navigateUrl, navigateUrlManual } from '../src/language/navigate-url';
 import { pdx } from '../src/plugin';
 
@@ -21,6 +21,12 @@ describe('the route types', () => {
         expect(routeKey('/users/:id(number)/:tab')).toBe('/users/:id/:tab');
         expect(routeParamsType('/users/:id(number)/:slug(slug)/:u(uuid)')).toBe('{ id: number; slug: string; u: string }');
         expect(routeParamsType('/')).toBe('{}');
+        // A page with several patterns gets the params of the one that matched.
+        expect(routeParamsTypeOf(['/docs', '/docs/:slug'])).toBe('{ slug?: string }');
+        expect(routeParamsTypeOf(['/docs/:lang', '/docs/:lang/:slug'])).toBe('{ lang: string; slug?: string }');
+        expect(routeParamsTypeOf(['/a/:id(number)', '/b/:id'])).toBe('{ id: number | string }');
+        expect(routeParamsTypeOf(['/', '/about'])).toBe('{}');
+        expect(routeParamsTypeOf(['/users/:id(number)'])).toBe('{ id: number }');
     });
 
     it('reads a hostile pattern as the matcher does: each constraint ends at the first `)`', () => {
