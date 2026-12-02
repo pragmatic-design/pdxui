@@ -163,7 +163,10 @@
         width: 0.375rem;
         height: 100%;
     }
+    /* The base rule pins the fill to the top: released here, so the fill rises from `bottom` by the
+       height the component writes, towards the thumb (#1605). */
     :where(pdx-slider[orientation="vertical"]) > [data-part="root"] .pdx-slider-fill, .pdx-slider-vertical .pdx-slider-fill {
+        top: auto;
         bottom: 0;
         left: 0;
         width: 100%;

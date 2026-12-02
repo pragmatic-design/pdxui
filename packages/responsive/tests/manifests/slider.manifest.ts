@@ -59,6 +59,17 @@ export const slider: ComponentManifest = {
                     <pdx-slider data-test="slider" value="40" disabled aria-label="Disabled"></pdx-slider>
                 </div>`,
         },
+        {
+            // #1605: vertical, a single value and a range. The value runs from the bottom up: the fill
+            // starts at the minimum (or the low thumb) and ends at the thumb.
+            id: 'slider-vertical',
+            title: 'Slider — Vertical',
+            html: `
+                <div style="display:flex; gap:48px; padding:16px;">
+                    <pdx-slider data-test="single" orientation="vertical" value="60" aria-label="Bass"></pdx-slider>
+                    <pdx-slider data-test="range" orientation="vertical" range value="20,70" aria-label="Band"></pdx-slider>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract ──
@@ -121,6 +132,38 @@ export const slider: ComponentManifest = {
                                 right: 'track.width',
                                 tolerance: 2,
                             },
+                        ],
+                    },
+                ],
+            },
+            'slider-vertical': {
+                composition: [
+                    {
+                        // A thumb is centred on its value (bottom: p%, translateY(50%)), so the fill's
+                        // edge and the thumb's centre are the same point.
+                        description: 'a vertical fill rises from the track\'s bottom to the thumb',
+                        parent: 'section:not([hidden]) [data-test="single"]',
+                        children: {
+                            track: 'section:not([hidden]) [data-test="single"] [data-part="track"]',
+                            fill: 'section:not([hidden]) [data-test="single"] [data-part="fill"]',
+                            thumb: 'section:not([hidden]) [data-test="single"] [data-part="thumb"]',
+                        },
+                        relations: [
+                            { description: 'fill.bottom == track.bottom', left: 'fill.bottom', op: '==', right: 'track.bottom', tolerance: 1 },
+                            { description: 'fill.top == thumb.centerY', left: 'fill.top', op: '==', right: 'thumb.centerY', tolerance: 1 },
+                        ],
+                    },
+                    {
+                        description: 'a vertical range\'s fill runs from the low thumb up to the high one',
+                        parent: 'section:not([hidden]) [data-test="range"]',
+                        children: {
+                            fill: 'section:not([hidden]) [data-test="range"] [data-part="fill"]',
+                            low: 'section:not([hidden]) [data-test="range"] .pdx-slider-thumb-min',
+                            high: 'section:not([hidden]) [data-test="range"] .pdx-slider-thumb-max',
+                        },
+                        relations: [
+                            { description: 'fill.bottom == low.centerY', left: 'fill.bottom', op: '==', right: 'low.centerY', tolerance: 1 },
+                            { description: 'fill.top == high.centerY', left: 'fill.top', op: '==', right: 'high.centerY', tolerance: 1 },
                         ],
                     },
                 ],
@@ -206,7 +249,7 @@ export const slider: ComponentManifest = {
     // The thumb has a box-shadow and transform transition → the runner's freeze is enough
     // (there is no continuous animation loop in the resting state).
     visual: {
-        scenarios: ['slider-basic'],
+        scenarios: ['slider-basic', 'slider-vertical'],
     },
 };
 

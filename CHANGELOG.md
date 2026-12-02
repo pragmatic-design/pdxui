@@ -11,6 +11,10 @@ semver.
 
 ### Fixes
 
+- A vertical `pdx-slider` fills from the bottom up to its thumb. The fill stayed pinned to the top of
+  the track, so it grew downward as the value rose, away from the thumb; a vertical range drew its
+  band from the top, not between its two thumbs.
+
 - A generated page (`pdx build --ssg`) keeps the props of a component named after a global attribute.
   A prop called `title`, `hidden`, `lang` or `dir` is read from the host's attribute, which the host
   then takes off; the server wrote the host after that, so the attribute was gone from the page and
