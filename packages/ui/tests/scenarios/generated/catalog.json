@@ -3080,6 +3080,10 @@
           "title": "Slider — Disabled"
         },
         {
+          "id": "slider-vertical",
+          "title": "Slider — Vertical"
+        },
+        {
           "id": "slider-size-md",
           "title": "pdx-slider — size=\"md\""
         },

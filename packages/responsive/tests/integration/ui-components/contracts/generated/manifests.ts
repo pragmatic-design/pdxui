@@ -686,6 +686,7 @@ export const scenarioPage: Record<string, string> = {
     "slider-basic": "tier-1c",
     "slider-sizes": "tier-1c",
     "slider-disabled": "tier-1c",
+    "slider-vertical": "tier-1c",
     "slider-size-md": "tier-1c",
     "slider-size-sm": "tier-1c",
     "slider-size-lg": "tier-1c",
