@@ -11,6 +11,9 @@ semver.
 
 ### Fixes
 
+- `pdx-image`'s lightbox draws the × of its close button in the middle of the round button. The button
+  kept the browser's block layout, so its svg glyph sat in the top-left corner, 8 px off centre.
+
 - A vertical `pdx-slider` fills from the bottom up to its thumb. The fill stayed pinned to the top of
   the track, so it grew downward as the value rose, away from the thumb; a vertical range drew its
   band from the top, not between its two thumbs.

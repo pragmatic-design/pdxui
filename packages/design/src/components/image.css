@@ -112,19 +112,22 @@
     border-radius: var(--pdx-radius-md, 6px);
 }
 
-/* The lightbox's close button: a way out besides a click anywhere or Escape. */
+/* The lightbox's close button: a way out besides a click anywhere or Escape. Its × is an svg glyph,
+   centred in the round button (#1606): the user agent's block button put it in the top-left corner. */
 .pdx-img-lightbox-close {
     position: absolute;
     top: var(--pdx-space-md, 12px);
     right: var(--pdx-space-md, 12px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 40px;
     height: 40px;
+    padding: 0;
     border: none;
     border-radius: var(--pdx-radius-full, 9999px);
     background: rgba(255, 255, 255, 0.15);
     color: white;
-    font-size: 1.5rem;
-    line-height: 1;
     cursor: pointer;
 }
 .pdx-img-lightbox-close:hover { background: rgba(255, 255, 255, 0.25); }
