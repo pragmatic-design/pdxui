@@ -226,12 +226,13 @@ function onGlobalKeydown(e: KeyboardEvent) {
   }
 }
 
-// Hotkey registration
+// Hotkey registration. The prop is read first, so the effect follows it; then nothing on the server
+// (`pdx build --ssg`), where effects run once and there is no document to listen on.
 $effect(() => {
-  if (hotkey as boolean) {
-    document.addEventListener('keydown', onGlobalKeydown);
-    return () => document.removeEventListener('keydown', onGlobalKeydown);
-  }
+  const on = hotkey as boolean;
+  if (!on || typeof window === 'undefined') return;
+  document.addEventListener('keydown', onGlobalKeydown);
+  return () => document.removeEventListener('keydown', onGlobalKeydown);
 });
 
 // Overlay stack + focus trap when open

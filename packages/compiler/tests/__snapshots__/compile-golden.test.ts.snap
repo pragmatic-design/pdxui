@@ -19868,7 +19868,11 @@ defineComponent('app-demo-comp-flag-every', {
   setup(ctx) {
     const __query = signal('', { name: 'demo-comp-flag-every:query' });
 // The page's language, else the browser's: the names the flags themselves are given.
-    const names = new Intl.DisplayNames([document.documentElement.lang || navigator.language], { type: 'region' });
+    // On the server (a page generated with \`pdx build --ssg\`) there is no page to ask: English, the
+    // language the pages are written in.
+    const lang = typeof window === 'undefined' ? 'en' : document.documentElement.lang || navigator.language;
+    
+    const names = new Intl.DisplayNames([lang], { type: 'region' });
     
     const regions = flagRegions().map((code) => ({ code, name: names.of(code.toUpperCase()) ?? code.toUpperCase() }));
     
@@ -19878,7 +19882,7 @@ defineComponent('app-demo-comp-flag-every', {
       return q ? regions.filter((r) => r.code.includes(q) || r.name.toLowerCase().includes(q)) : regions;
     }
     ctx.el.setAttribute('data-pdx-ct3pqo', '');
-    return { query: __query, names, regions, shown };
+    return { query: __query, lang, names, regions, shown };
   },
   render: (ctx) => (() => {
     const __frag=__blk3();

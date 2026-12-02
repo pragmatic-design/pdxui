@@ -32,6 +32,11 @@ export class SignatureSurface {
     strokes: SignatureStroke[] = [];
     /** An image the value was set to from outside (an attribute, a reset): drawn under the strokes. */
     private image: HTMLImageElement | null = null;
+    /**
+     * A value shown where there is no `Image` to draw it with — a page rendered on the server
+     * (`pdx build --ssg`): it counts as signed, as the image would, and the browser draws it.
+     */
+    private undrawn = '';
     private canvas: HTMLCanvasElement | null = null;
     private current: SignatureStroke | null = null;
     private fontReady = false;
@@ -73,13 +78,14 @@ export class SignatureSurface {
     signed(): boolean {
         const o = this.options();
         if (o.mode === 'type') return o.typed.trim() !== '';
-        return this.image !== null || isSigned(this.strokes, o.minStroke);
+        return this.image !== null || this.undrawn !== '' || isSigned(this.strokes, o.minStroke);
     }
 
     /** Take everything off. The caller writes the model. */
     clear(): void {
         this.strokes = [];
         this.image = null;
+        this.undrawn = '';
         this.current = null;
         this.redraw();
         this.changed();
@@ -101,9 +107,17 @@ export class SignatureSurface {
     show(url: string): void {
         this.strokes = [];
         this.current = null;
+        this.undrawn = '';
         if (!url) {
             this.image = null;
             this.redraw();
+            this.changed();
+            return;
+        }
+        // On the server there is no Image and no canvas: the value is kept as shown, undrawn.
+        if (typeof window === 'undefined') {
+            this.image = null;
+            this.undrawn = url;
             this.changed();
             return;
         }
