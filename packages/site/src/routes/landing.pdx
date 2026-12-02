@@ -2,15 +2,16 @@
   <div class="landing">
     <section class="hero shell-wrap">
       <div class="hero-left">
-        <span class="eyebrow">Signal-based · Compiler-first · Agent-native</span>
+        <span class="eyebrow">Solving the frontend for the age of agents</span>
         <h1 class="hero-title">
           <span class="metal-gradient">Declare the intent.</span><br />
           The compiler writes the wiring.
         </h1>
         <p class="hero-sub">
-          <strong>PDX UI</strong> is a
-          signal-based UI framework whose compiler turns <code>.pdx</code> files into standard Web
-          Components. No boilerplate, dual-mode dev/prod — and this page is built with PDX.
+          <strong>PDX UI</strong> is a full frontend framework: compiler, signal runtime, router,
+          120 components, 13 themes, CLI, language server and agent skills. A person or an agent
+          declares what a screen does in <code>.pdx</code>; the compiler writes the rest, as standard
+          Web Components — and this page is built with PDX.
         </p>
         <p class="hero-status">
           <strong>Beta</strong> — the APIs may still change before 1.0.
@@ -100,6 +101,8 @@ section { padding-top: 5.5rem; }
   display: inline-block; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--gold); font-weight: 600; padding: 0.35rem 0.9rem; border: 1px solid color-mix(in srgb, var(--gold-display) 25%, transparent);
   border-radius: 999px; background: color-mix(in srgb, var(--gold-display) 6%, transparent);
+  /* On a phone it takes two lines: two of a length, not one with two words left over. */
+  text-wrap: balance;
 }
 .hero-title { font-size: clamp(2.4rem, 4.4vw, 4rem); line-height: 1.08; font-weight: 800; margin: 1.4rem 0 0; }
 .hero-sub { max-width: 56ch; margin: 1.3rem 0 0; font-size: 1.1rem; line-height: 1.7; color: var(--ink-variant); }
