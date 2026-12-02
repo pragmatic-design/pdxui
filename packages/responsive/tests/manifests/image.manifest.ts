@@ -267,6 +267,23 @@ export const image: ComponentManifest = {
                     },
                 ],
             },
+            'image-lightbox-open': {
+                composition: [
+                    {
+                        // #1606: the × is drawn in the middle of its round button, not in a corner.
+                        description: 'the lightbox close button centres its glyph',
+                        parent: 'body',
+                        children: {
+                            button: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-close',
+                            glyph: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-close svg',
+                        },
+                        relations: [
+                            { description: 'glyph.centerX == button.centerX', left: 'glyph.centerX', op: '==', right: 'button.centerX', tolerance: 1 },
+                            { description: 'glyph.centerY == button.centerY', left: 'glyph.centerY', op: '==', right: 'button.centerY', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -306,7 +323,9 @@ export const image: ComponentManifest = {
         // SVG data-URI + lazy=false + placeholder=none → deterministic rendering.
         // A mask on the skeleton as a safety belt (the pulse animation) — it should
         // never appear with placeholder="none", but it keeps a theme that reintroduced it from causing flake.
-        scenarios: ['image-basic'],
+        // image-lightbox-open: the overlay is fixed in the body, shot as the viewport (#714).
+        scenarios: ['image-basic', 'image-lightbox-open'],
+        viewportScenarios: ['image-lightbox-open'],
         mask: ['.pdx-img-skeleton'],
     },
 };
