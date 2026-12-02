@@ -1423,9 +1423,12 @@ export function analyzeScript(script: string, _filename: string, options: { orig
 
     // A named `@loader user: loadUser;` (#506): `user` is the route's loader as a source, read from the
     // router's state of this page's pattern. First in the setup, so every line below can read it, and
-    // after the loop, which is when the pattern of `@page` is known wherever it was written.
+    // after the loop, which is when the pattern of `@page` is known wherever it was written. A page with
+    // several patterns hands all of them: the router keeps the result under the one the path matched.
     if (route.loaderName) {
-        bodyLines.unshift(`    const ${route.loaderName} = loaderSource(${JSON.stringify(route.page ?? '')});`);
+        const patterns = [route.page ?? '', ...(route.aliases ?? [])];
+        const arg = patterns.length === 1 ? JSON.stringify(patterns[0]) : JSON.stringify(patterns);
+        bodyLines.unshift(`    const ${route.loaderName} = loaderSource(${arg});`);
         bodyLineOrigins.unshift(null);
         // Named after its own function, the name is exported already — and now reads the source.
         if (!route.loaderName.startsWith('_') && !exports.some((e) => e.name === route.loaderName)) {
