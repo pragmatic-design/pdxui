@@ -298,6 +298,9 @@ importers:
         specifier: workspace:*
         version: link:../ui
     devDependencies:
+      '@pdxui/cli':
+        specifier: workspace:*
+        version: link:../cli
       '@pdxui/compiler':
         specifier: workspace:*
         version: link:../compiler

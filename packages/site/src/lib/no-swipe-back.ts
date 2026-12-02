@@ -24,6 +24,9 @@ function canScrollX(start: EventTarget | null): boolean {
 // not intended and must not follow a link. Real clicks (mousedown≈mouseup, no
 // drag) pass untouched.
 export function installDragClickGuard(): void {
+  // The pages are generated in Node too (`pdx build --ssg`), where index.html's scripts run first:
+  // there is no window, and nothing to guard.
+  if (typeof window === 'undefined') return;
   let downX = 0;
   let downY = 0;
   let pressed = false;
@@ -76,6 +79,8 @@ export function installDragClickGuard(): void {
 }
 
 export function installNoSwipeBack(): void {
+  // No window while the pages are generated in Node (`pdx build --ssg`).
+  if (typeof window === 'undefined') return;
   window.addEventListener(
     'wheel',
     (e: WheelEvent) => {

@@ -35,8 +35,13 @@ import { join } from 'node:path';
  * core's index through every page: 366 kB, 124.5 kB gzip, nearly all of it core the pages never call
  * (forms, data sources, xlsx, the calendar engine, the debug inspector). Measured after at 145.6 kB,
  * 49.5 kB gzip; the budget keeps ~25% for growth.
+ *
+ * 62 → 84 when the site became generated (`pdx build --ssg`, `pdx({ hydrate: true })`): the entry
+ * carries the hydration, which takes over each page. Measured at 198.4 kB, 67.15 kB gzip; the budget
+ * keeps the same ~25%. Most of the 17.6 kB is the adoption of every kind of block, a virtual list
+ * and @defer among them, whether the site uses it or not: #1595, which brings this back down.
  */
-const ENTRY_BUDGET_KB = 62;
+const ENTRY_BUDGET_KB = 84;
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
