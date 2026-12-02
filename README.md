@@ -1,4 +1,4 @@
-# PDX UI
+# [![PDX UI. Declare the screen. Compile the wiring. A .pdx file goes through the compiler and comes out as 120+ Web Components, 13 themes and agent skills.](.github/assets/readme-banner.webp)](https://pdxui.com)
 
 [![Quality](https://github.com/pragmatic-design/pdxui/actions/workflows/quality.yml/badge.svg)](https://github.com/pragmatic-design/pdxui/actions/workflows/quality.yml)
 [![Component Certification](https://github.com/pragmatic-design/pdxui/actions/workflows/certify.yml/badge.svg)](https://github.com/pragmatic-design/pdxui/actions/workflows/certify.yml)
