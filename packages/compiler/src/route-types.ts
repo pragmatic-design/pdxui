@@ -69,6 +69,24 @@ export function routeParamsType(pattern: string): string {
     return fields.length ? `{ ${fields.join('; ')} }` : '{}';
 }
 
+/**
+ * The params a page with several patterns (`@page '/docs', '/docs/:slug'`) receives, as one object type:
+ * the page is entered by each, and gets the params of the one that matched. A param every pattern has
+ * keeps its type; one only some have is optional; a param typed differently by two patterns takes both.
+ */
+export function routeParamsTypeOf(patterns: readonly string[]): string {
+    if (patterns.length === 1) return routeParamsType(patterns[0]);
+    const each = patterns.map((pattern) => new Map(patternParts(pattern).filter((p) => p.constraint !== undefined)
+        .map((p) => [p.text, p.constraint === 'number' ? 'number' : 'string'] as const)));
+    const names = [...new Set(each.flatMap((m) => [...m.keys()]))];
+    const fields = names.map((name) => {
+        const types = [...new Set(each.flatMap((m) => (m.has(name) ? [m.get(name)!] : [])))];
+        const everywhere = each.every((m) => m.has(name));
+        return `${name}${everywhere ? '' : '?'}: ${types.join(' | ')}`;
+    });
+    return fields.length ? `{ ${fields.join('; ')} }` : '{}';
+}
+
 /** The text of `.pdx/routes.d.ts` for these route patterns. */
 export function routeTypesDts(patterns: readonly string[]): string {
     const entries = new Map<string, string>();

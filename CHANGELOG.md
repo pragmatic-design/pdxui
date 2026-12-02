@@ -11,6 +11,10 @@ semver.
 
 ### Fixes
 
+- The editor and `pdx check --types` type an unannotated loader's `params` from every pattern of a page
+  with several (`@page '/docs', '/docs/:slug'`). Typed from the first alone, `params.slug` was no param
+  and an error. A param every pattern has keeps its type; one only some have is optional.
+
 - `vite preview` serves the pages `pdx build --ssg` wrote at their address. `/about` is
   `about/index.html`, and Vite's preview answered a path with no trailing slash with the app's
   `index.html`: the home page under every address, the client rendering the route over it. With

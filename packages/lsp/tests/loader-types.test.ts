@@ -114,6 +114,23 @@ describe("an unannotated loader's params, typed from the pattern", () => {
         expect(d!.range.start.character).toBe(source.indexOf('nmae'));
     });
 
+    // A page with several patterns (`@page '/docs', '/docs/:slug'`) is entered by each: the loader gets
+    // the params of the one that matched. Typed from the first alone, `params.slug` was no param at all
+    // (pdxui.com's docs and design routes failed `pdx check --types`). A param every pattern has keeps
+    // its type; one only some have is optional (routeParamsTypeOf, typed-routes.test.ts).
+    it('a page with several patterns: the params of each are params', () => {
+        const several = (body: string) => [
+            "@page '/docs/:lang', '/docs/:lang/:slug';",
+            '@loader doc: loadDoc;',
+            `async function loadDoc({ params }) { ${body} return 1; }`,
+            '',
+        ].join('\n');
+        expect(diagnose(several('params.lang.toUpperCase(); params.slug?.toUpperCase();'))).toEqual([]);
+        // The script is not checked under `strict`, so optional reads as its type: a string all the same.
+        expect(diagnose(several('params.slug.toFixed();')).some(m => /toFixed/.test(m))).toBe(true);
+        expect(diagnose(several('params.nmae;')).some(m => /nmae/.test(m))).toBe(true);
+    });
+
     it('control — a parameter the author annotated is left as written', () => {
         const annotated = [
             "@page '/users/:id(number)';",

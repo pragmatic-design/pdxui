@@ -2,9 +2,10 @@
 // they declare typed at the end, the $… runes left to their ambient declarations. Split from
 // ts-service.ts, which hosts the language service that reads it.
 
-import { analyzeScript, DECORATOR_RUNES, eventEmitterName, isReservedWord, parseActionDecl, parseFetchDecl, parseVariantsBlock, propOptionsOf, readModelOptions, routeParamsType, withoutStatementEnd } from '@pdxui/compiler';
+import { analyzeScript, DECORATOR_RUNES, eventEmitterName, isReservedWord, parseActionDecl, parseFetchDecl, parseVariantsBlock, propOptionsOf, readModelOptions, routeParamsTypeOf, withoutStatementEnd } from '@pdxui/compiler';
 import { routeNameTypes } from './route-name-types';
 import { formTypeOf } from './form-types';
+import { pagePaths } from './page-paths';
 
 // Statement-leading runes. We recognise them ONLY at the start of a line (indent aside):
 // an `@form`/`@store` inside a comment ("(via @form rune)", for one) is not a rune.
@@ -149,6 +150,8 @@ export function projectScriptMapped(
     const s = scriptContent;
     // The page's pattern (its first path) and the function its named loader calls, when there are both.
     let pattern: string | null = null;
+    // Every path of the page, which its loader's params are typed from (`routeParamsTypeOf`).
+    let patterns: string[] = [];
     let loaderFn: string | null = null;
     // The `@params` declaration, typed once the pattern is known.
     let paramsDecl: string | null = null;
@@ -332,9 +335,9 @@ export function projectScriptMapped(
             }
         }
         if (kw === 'page' && pattern === null) {
-            // Match: the first quoted path of `@page '/users/:id(number)', …`. Groups: [1]=the quote [2]=the path
-            const path = /^@page\s+(['"])([^'"\n]+)\1/.exec(s.slice(m.index, j));
-            if (path) pattern = path[2];
+            // The first path is the page's pattern; the loader is entered by each of them.
+            patterns = pagePaths(s.slice(m.index, j));
+            pattern = patterns[0] ?? null;
         }
         if (kw === 'search') {
             // `searchParams`, under the type the compiler gives it (./route-name-types).
@@ -382,7 +385,7 @@ export function projectScriptMapped(
     if (typeLoader && pattern !== null && loaderFn !== null) {
         const at = loaderParamEnd(s, loaderFn);
         if (at !== null) {
-            const text = `: PdxLoaderContext<${routeParamsType(pattern)}>`;
+            const text = `: PdxLoaderContext<${routeParamsTypeOf(patterns)}>`;
             res = res.slice(0, at) + text + res.slice(at);
             insertions.push({ at, length: text.length });
         }
