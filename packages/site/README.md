@@ -58,7 +58,10 @@ packages/site/
     `typeof window !== 'undefined'`. The build stops and names the component that reads it.
 
   `public/web.config` serves `/docs/router` from `docs/router/index.html` without a redirect, and
-  `tests/generated-pages.spec.ts` holds the pages.
+  `tests/generated-pages.spec.ts` holds the pages. The build runs `pdx build --ssg` through
+  `scripts/build-pages.mjs`, which finds the binary through `@pdxui/cli`'s package.json: pnpm links a
+  package's `pdx` binary at install, when a fresh clone has not built that file yet, so `pdx` is not on
+  the path. `@pdxui/cli` is a devDependency so that `pnpm build` builds it first.
 - **The playground's preview is a build of its own.** It compiles in the browser and hands the
   snippet every export of core (`import * as core`). In the site's build that namespace put all of
   core in the entry chunk of every page, since the pages reach core's index too (124.5 kB gzip;

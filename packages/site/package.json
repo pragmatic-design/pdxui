@@ -9,7 +9,7 @@
     "dev": "node scripts/port-demos.mjs && vite --port 5300",
     "llms": "node scripts/gen-llms.mjs",
     "api": "node scripts/gen-api.mjs",
-    "build": "node scripts/port-demos.mjs && node scripts/gen-api.mjs && node scripts/gen-llms.mjs && pdx build --ssg && vite build --config vite.playground-frame.config.ts",
+    "build": "node scripts/port-demos.mjs && node scripts/gen-api.mjs && node scripts/gen-llms.mjs && node scripts/build-pages.mjs && vite build --config vite.playground-frame.config.ts",
     "preview": "vite preview --port 5300",
     "test": "npx playwright test --config tests/playwright.config.ts",
     "build:integrations": "node scripts/build-integrations.mjs",
