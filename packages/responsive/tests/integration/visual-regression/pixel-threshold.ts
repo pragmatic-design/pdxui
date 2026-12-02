@@ -14,11 +14,18 @@
 //   backdrop put back to 0.4, threshold 0  dialog-open red in all 13 themes (~94 000 pixels)
 //   the same at 0.2                        13 passed — the defect this file exists for
 //
-// With 0 there is no margin left for noise to hide in, so any colour change fails here — which is
-// the point.
+// With 0 there was no margin left for noise to hide in, and a runner's CPU turned out to make some
+// (#1577). pdx-localized-input in neumorphic came out of two GitHub runners with its rounded edges 1
+// or 2 units in 255 off in colour, on 17 and 16 pixels, over the cap below, and never in the
+// container: 80 runs, 0 red. Those pairs are in `runner-noise/`. The largest threshold any of their
+// pixels needs is 0.0055.
+//
+// 0.01 passes a pixel moved by up to 2 units of grey in 255, and fails one moved by 3. The backdrop
+// above needs 0.087, and it still fails all 13 themes. `packages/core/tests/visual-pixel-threshold.test.ts`
+// holds the four facts: both pairs pass, a tint of 3 fails, the backdrop fails.
 //
 // One value, for the config's floor and for the runner's two calls.
-export const PIXEL_THRESHOLD = 0;
+export const PIXEL_THRESHOLD = 0.01;
 
 // How many pixels may differ at all — not by how much, which stays 0 above.
 //
