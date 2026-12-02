@@ -3,11 +3,12 @@
  * showed another, or showed nothing: the order form's date, the filled-in states, the file list, the
  * three colour formats, a wrong one-time code.
  */
-import { test, expect, type Page } from './fixture';
+import { test, expect, hydrated, type Page } from './fixture';
 
 async function gallery(page: Page, tag: string): Promise<void> {
     await page.goto(`/components/${tag}`, { waitUntil: 'domcontentloaded' });
     await page.locator('.cmp-gallery section').first().waitFor();
+    await hydrated(page);
 }
 
 test('form composition: the order\'s Date is a date picker, not a text box', async ({ page }) => {

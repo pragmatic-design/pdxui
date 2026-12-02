@@ -2,11 +2,12 @@
  * The Data pages show what the component does (#1527): a filter builder that starts with filters, so its
  * chips and how they are joined are on the page without a click.
  */
-import { test, expect, type Page } from './fixture';
+import { test, expect, hydrated, type Page } from './fixture';
 
 async function gallery(page: Page, tag: string): Promise<void> {
     await page.goto(`/components/${tag}`, { waitUntil: 'domcontentloaded' });
     await page.locator('.cmp-gallery section').first().waitFor();
+    await hydrated(page);
 }
 
 test('rich text: the standard editor starts with a document, and the bubble toolbar shows on a selection', async ({ page }) => {

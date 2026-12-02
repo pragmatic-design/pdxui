@@ -11,6 +11,17 @@ semver.
 
 ### Fixes
 
+- A generated page (`pdx build --ssg`) keeps the props of a component named after a global attribute.
+  A prop called `title`, `hidden`, `lang` or `dir` is read from the host's attribute, which the host
+  then takes off; the server wrote the host after that, so the attribute was gone from the page and
+  the component, hydrated, had its default (a `pdx-statistic` with no title, a page header with no
+  heading). The server now writes the attributes the parent gave, and the hydrated host takes them off.
+
+- An error boundary around a `<slot>` on a hydrated page shows its fallback again when a Retry fails,
+  and brings the same children back once it succeeds. A hydrated host does not project its children,
+  so nothing had told the boundary which of the nodes it clears are the host's: a Retry rendered a bare
+  `<slot>` and the children were gone (`pdx-error-boundary`).
+
 - `pdx-flag`'s ring is whole on both sides of a flag on a screen scaled by a fraction (125%, 150%).
   It was the image's outline, which snapped to device pixels apart from the image: the page showed
   between the ring and one edge, and a vertical stripe there looked unringed. The ring is now the

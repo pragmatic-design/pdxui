@@ -35,10 +35,20 @@ function lightChildrenIn(marker: Node, range: Node[]): Node[] {
 // Set the first time a component projects, not at load: the module stays free of load-time effects.
 let resolverSet = false;
 
+/**
+ * Let a boundary find the host's own children in what it clears (renderer/projected.ts). Called the
+ * first time a component projects, and by hydration (hydrate/host.ts): a hydrated host's children are
+ * where the server wrote them, so it never projects, and a page whose hosts were all hydrated would
+ * leave the resolver unset — a Retry would render a bare <slot> (#1594).
+ */
+export function installProjectedResolver(): void {
+    if (!resolverSet) { setProjectedResolver(lightChildrenIn); resolverSet = true; }
+}
+
 /** Replace <slot> placeholders with projected children. */
 function projectSlots(host: PdxElement): void {
     if (host._projectedChildren.length === 0) return;
-    if (!resolverSet) { setProjectedResolver(lightChildrenIn); resolverSet = true; }
+    installProjectedResolver();
 
     // Only the slots OUR template rendered (captured from body() before it was inserted — see
     // connectedCallback). `querySelectorAll` does not stop at component boundaries: an empty

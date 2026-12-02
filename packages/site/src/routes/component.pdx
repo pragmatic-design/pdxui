@@ -88,6 +88,7 @@
 
 <script>
 @page '/components/:tag';
+@loader gallery: loadFirstGallery;
 @title `${displayName} — Components — PDX`;
 import { currentParams } from '@pdxui/router';
 import { followLink } from '../lib/follow-link';
@@ -101,6 +102,13 @@ import '../components/pdx-api-tables.pdx';
 import '../components/pdx-props-playground.pdx';
 
 onMount(() => { import('@pdxui/ui/all'); });
+
+// The first tab's gallery module, imported before the page shows, so a generated page holds it.
+async function loadFirstGallery({ params }) {
+  const _tabs = featureTabs(galleryBase(params.tag || ''));
+  if (_tabs.length) await loadGalleryModule(_tabs[0].name);
+  return { name: _tabs.length ? _tabs[0].name : '' };
+}
 
 // The component list on narrow screens: closed by default, closed again once a component is chosen.
 let navOpen = $signal(false);
@@ -156,18 +164,18 @@ let _emptyGallery = $signal('');
 const hasGallery = $derived(hasGalleryModule(_galleryName) && !_denied && _emptyGallery !== _galleryKey);
 const showFallback = $derived(!hasGallery);
 const showPlaceholder = $derived(!hasGallery && _placeholder);
-// The gallery whose module the browser has imported. The galleries render in the browser only: a
-// generated page (`pdx build --ssg`) holds the component's header, playground and API, and the live
-// demos mount once the page is the app's. Taken over from the server's markup, several of them did
-// not answer (#1594 lists them), so the page does not ask that yet.
+// The gallery whose module the browser has imported. The first tab's is imported by the loader, so a
+// generated page (`pdx build --ssg`) holds its demos and the app takes them over (#1594); another
+// tab's is imported when it is picked, and renders once it is in.
 let _loaded = $signal('');
 $effect(() => {
   const _name = _galleryName;
   if (typeof window === 'undefined' || !hasGalleryModule(_name)) return;
   loadGalleryModule(_name).then(() => { if (_galleryName === _name) _loaded = _name; });
 });
-// The gallery the template renders: the one active, once its module is in.
-const galleryTag = $derived(hasGallery && _loaded === _galleryName ? 'app-comp-' + _galleryName : '');
+// The gallery the template renders: the one active, once its module is in — the loader's, or the
+// effect's above.
+const galleryTag = $derived(hasGallery && (_loaded === _galleryName || gallery.data()?.name === _galleryName) ? 'app-comp-' + _galleryName : '');
 // The gallery's section headings, for the module they were read from: another gallery shows none
 // until its own are read.
 let _toc = $signal({ key: '', items: [] });
