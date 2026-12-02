@@ -11,6 +11,8 @@
 // refuses, and no bare specifier left for the browser to resolve.
 
 import type { Plugin } from 'vite';
+import { existsSync } from 'fs';
+import { join, resolve } from 'path';
 import { injectAfterHeadOpen } from './plugin-utils';
 
 /** The URL the page loads hydration from, and the module that answers it. */
@@ -72,6 +74,25 @@ export function hydrateEntryPlugin(hasRoutes: () => boolean, preloads: () => Rou
                 if (html.includes(HYDRATE_ENTRY_URL)) return html;
                 return injectAfterHeadOpen(html, `<script type="module" src="${HYDRATE_ENTRY_URL}"></script>`);
             },
+        },
+        // `vite preview` of a generated app: `/about` is the page `pdx build --ssg` wrote,
+        // `about/index.html`. Vite's own fallback looks for `about.html` and then answers with the app's
+        // `index.html`, so the preview showed the home page under every address and the client rendered
+        // the route over it — a generated page was never what a preview, or a test on one, looked at.
+        // Ahead of Vite's middlewares, as a production server's rewrite would be (the site's web.config).
+        configurePreviewServer(server) {
+            const outDir = resolve(server.config.root, server.config.build.outDir);
+            server.middlewares.use((req, _res, next) => {
+                if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url) return next();
+                const at = req.url.search(/[?#]/);
+                const path = at < 0 ? req.url : req.url.slice(0, at);
+                // A file (`app.js`) or a folder's own address (`/about/`) is Vite's to answer.
+                if (path.endsWith('/') || /\.[^/]+$/.test(path)) return next();
+                let page: string;
+                try { page = join(outDir, decodeURIComponent(path), 'index.html'); } catch { return next(); }
+                if (page.startsWith(outDir) && existsSync(page)) req.url = `${path}/index.html${at < 0 ? '' : req.url.slice(at)}`;
+                next();
+            });
         },
         resolveId(id: string) {
             return id === HYDRATE_ENTRY_URL ? RESOLVED_HYDRATE_ENTRY : undefined;

@@ -78,7 +78,9 @@ default, and `--no-minify` leaves the output readable.
 npx pdx build --ssg
 ```
 
-`--ssg` writes a page for every route: `/` as `index.html`, `/about` as `about/index.html`. Each
+`--ssg` writes a page for every route: `/` as `index.html`, `/about` as `about/index.html`. `vite
+preview` serves each at its address, `/about` with no trailing slash; a server in production needs the
+same rule, a path that names a folder with an `index.html` answered by that file. Each
 page is the built `index.html` with the route's content already in its body, and its `@title` and
 `@meta` in the head. A visitor sees that
 content before any JavaScript runs, and the app then takes it over instead of rendering it again:
