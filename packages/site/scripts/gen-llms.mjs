@@ -44,7 +44,7 @@ const comps = MANIFESTS.flatMap(file => JSON.parse(readFileSync(file, 'utf-8')).
 
 // ── llms.txt (index) ──
 let idx = `# PDX UI\n\n`;
-idx += `> A signal-based UI framework with a compiler that turns .pdx files into standard Web Components. Agent-native: a JSON manifest for every component, structured diagnostics, deterministic patterns.\n\n`;
+idx += `> Solving the frontend for the age of agents. A full framework (compiler, signal runtime, router, 120 components, 13 themes, CLI, language server, agent skills) whose compiler turns declarative .pdx files into standard Web Components. Agent-native: one way to write each thing, a JSON manifest for every component, structured diagnostics.\n\n`;
 idx += `## Instructions\n${INSTRUCTIONS.map(i => `- ${i}`).join('\n')}\n\n`;
 idx += `## Docs\n${docs.map(d => `- [${d.title}](/docs/${d.slug}): ${d.description}`).join('\n')}\n\n`;
 idx += `## Components\n${comps.map(c => {

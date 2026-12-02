@@ -10,14 +10,18 @@
 **[Packages](https://www.npmjs.com/org/pdxui)** ·
 **[Agent skills](https://github.com/pragmatic-design/skills)**
 
-**Declare what a screen does. The compiler writes the wiring around it.**
+**Solving the frontend for the age of agents. Declare what a screen does; the compiler writes the
+wiring around it.**
 
-PDX UI is a framework for the front end of line-of-business software: lists, records, forms,
-dashboards. You write `.pdx` single-file components and declare what is specific to the screen:
-its route, its data, its state, its events. The compiler writes what is not: component
-registration, the route table, lazy loading, reactive bindings, scoped CSS, types. The output is
-standard Web Components, and it ships with **120 components** built for that kind of software and a
-design system with **13 themes**.
+PDX UI is a full frontend framework: a compiler, a signal runtime, a router, **120 components**, a
+design system with **13 themes**, a CLI, a language server and agent skills. You write `.pdx`
+single-file components and declare what is specific to the screen: its route, its data, its state,
+its events. The compiler writes what is not: component registration, the route table, lazy loading,
+reactive bindings, scoped CSS, types. The output is standard Web Components.
+
+Whoever writes the screen, a person or an agent, writes only that part, in the one way the language
+has for it, and what the compiler can see is wrong comes back as a diagnostic with a code and a
+place. [Why a compiler, when an agent can write the code?](#why-a-compiler-when-an-agent-can-write-the-code)
 
 It is the front-end half of the same idea as [Pragmatic.Design](https://github.com/pragmatic-design/Pragmatic.Design):
 **when you find yourself writing the same wiring twice, the framework has a bug**, and the fix is a
@@ -258,7 +262,8 @@ You still read what the agent wrote. There is less of it, and none of it is plum
   uses need no import. And the component library and the design system are designed with the compiler.
 - **…Svelte?** Svelte is a compiler too, and SvelteKit adds routing, loading and form actions. PDX
   compiles to custom elements by default, and pairs the compiler with a component library and themes
-  built for line-of-business screens and certified in every theme.
+  built for the screens applications are made of, lists, records, forms and dashboards, and
+  certified in every theme.
 - **…Angular?** Angular is a complete platform: modules, decorators, its own dependency injection
   and change detection. A PDX component is a plain custom element with signals, so there is less to
   learn, and it runs inside Angular too ([example](integrations/angular)).
@@ -351,7 +356,7 @@ Then pick your way in:
 | [`@pdxui/core`](packages/core) | Signals, templates, components, forms, data, i18n, with no dependencies |
 | [`@pdxui/compiler`](packages/compiler) | The Vite plugin: `.pdx` → Web Components |
 | [`@pdxui/router`](packages/router) | `@page` routing, guards, lazy routes |
-| [`@pdxui/ui`](packages/ui) | 120 components for line-of-business applications |
+| [`@pdxui/ui`](packages/ui) | 120 components: inputs, forms, data, overlays, navigation, layout |
 | [`@pdxui/design`](packages/design) | The CSS design system: tokens, 13 themes, a WCAG-checked theme engine |
 | [`@pdxui/cli`](packages/cli) | `pdx dev · build · check · new · theme · mcp` |
 | [`@pdxui/lsp`](packages/lsp) | The `.pdx` language server; the [VS Code extension](packages/vscode-pdx) uses it |

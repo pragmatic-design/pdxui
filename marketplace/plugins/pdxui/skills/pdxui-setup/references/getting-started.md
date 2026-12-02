@@ -15,6 +15,9 @@ Why this matters:
 - In **production**, the compiler knows the whole project and generates code optimized to measure
   (inlined bindings, pre-compiled templates, dead code removed).
 - The output is **standard Web Components**: they run anywhere, even outside PDX.
+- An **agent** writes it as well as a person: one way to write each thing, little wiring left to
+  write, and every mistake the compiler sees comes back as a diagnostic with a code and a place
+  ([Using PDX with an AI agent](agents.md)).
 
 If you've never seen signals, read [Reactivity](https://pdxui.com/docs/concepts) first: it's the mental model
 everything else builds on. Here we focus on getting something working.

@@ -1,6 +1,6 @@
 # @pdxui/ui
 
-The component library of PDX UI: 120 Web Components for line-of-business applications.
+The component library of PDX UI: 120 Web Components, designed with its compiler and its design system.
 Among them are the data grid, forms and fields, date and time pickers, dialogs, drawers and toasts,
 menus, tabs, trees, charts and a rich-text editor. Every component is a standard custom element
 (`<pdx-*>`). Most of them carry a certification manifest, which measures them in 13 themes for
