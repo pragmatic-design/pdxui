@@ -334,6 +334,13 @@
 ]'></pdx-data-grid>
     </section>
 
+    <section data-scenario="data-grid-header-align">
+        <h3>Data grid — a left- and a right-aligned filterable header</h3>
+        <pdx-data-grid data-test="dg" label="Orders" style="max-width: 520px"
+                    columns='[{"field":"customer","header":"Customer","sortable":true},{"field":"amount","header":"Amount","sortable":true,"align":"right"}]'
+                    data='[{"id":1,"customer":"Ada","amount":120},{"id":2,"customer":"Grace","amount":80}]'></pdx-data-grid>
+    </section>
+
     <section data-scenario="data-grid-quick-filters">
         <h3>Data grid — quick-filter chips and the search field</h3>
         <pdx-data-grid data-test="dg" label="People" show-toolbar search

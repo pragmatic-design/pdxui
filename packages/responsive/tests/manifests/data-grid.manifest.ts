@@ -134,6 +134,16 @@ export const dataGrid: ComponentManifest = {
                 <pdx-data-grid data-test="dg" label="Parts" columns='${NARROW_COLUMNS}' data='${PARTS}'></pdx-data-grid>`,
         },
         {
+            // A left-aligned and a right-aligned sortable, filterable column: hovering a header shows
+            // its filter funnel, and nothing else in the header moves (#1607).
+            id: 'data-grid-header-align',
+            title: 'Data grid — a left- and a right-aligned filterable header',
+            html: `
+                <pdx-data-grid data-test="dg" label="Orders" style="max-width: 520px"
+                    columns='[{"field":"customer","header":"Customer","sortable":true},{"field":"amount","header":"Amount","sortable":true,"align":"right"}]'
+                    data='[{"id":1,"customer":"Ada","amount":120},{"id":2,"customer":"Grace","amount":80}]'></pdx-data-grid>`,
+        },
+        {
             // The filters a list is narrowed by, on screen before any is set, and a search field:
             // the empty chips and the field are surfaces of their own in the toolbar.
             id: 'data-grid-quick-filters',
@@ -319,14 +329,13 @@ export const dataGrid: ComponentManifest = {
                     },
                 ],
             },
-            // The funnel is invisible until the header is hovered, and it takes room only when it
-            // is shown: kept at its 18px, it would take them from the label, which would truncate.
+            // The funnel is invisible until the header is hovered or focused, and then it lies over
+            // the cell (#1607): it never takes the label's room, which would truncate.
             'data-grid-narrow-column': {
                 standalone: [
                     {
                         selector: `${CODE_TH} .pdx-dg-filter-icon`,
-                        description: 'at rest the invisible funnel takes no room',
-                        width: { op: '<=', value: 0.5 },
+                        description: 'at rest the funnel is invisible',
                         opacity: { op: '==', value: 0, tolerance: 0.01 },
                     },
                     {
@@ -338,10 +347,10 @@ export const dataGrid: ComponentManifest = {
                 states: [
                     {
                         // Tabbing onto it must not draw a focus ring around nothing.
-                        description: 'focus makes the funnel appear, and take its room',
+                        description: 'focus makes the funnel appear',
                         selector: `${CODE_TH} .pdx-dg-filter-icon`,
                         trigger: 'focus',
-                        changes: { opacity: { op: '>=', value: 0.6 }, mustDiffer: ['width', 'opacity'] },
+                        changes: { opacity: { op: '>=', value: 0.6 }, mustDiffer: ['opacity'] },
                     },
                 ],
             },
