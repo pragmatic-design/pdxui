@@ -5,9 +5,13 @@
 // keeps focus inside, and gives it back to the image on Escape. Zoom tells a screen reader its
 // state, not only a class.
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
 import { cleanup, tick } from './helpers';
 import '../../src/image/pdx-image.pdx';
+
+// The lightbox is a module pdx-image fetches when it draws its trigger (#1612); in a page it has
+// arrived by the time anyone presses Enter. Here the first test would press it before it did.
+beforeAll(() => import('../../src/image/lightbox'));
 
 const SRC = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2210%22 height=%2210%22/%3E';
 
@@ -84,7 +88,8 @@ describe('the lightbox', () => {
         expect(document.activeElement).toBe(trigger);
     });
 
-    it('Tab stays inside the dialog', async () => {
+    it('Tab stays inside the dialog: from the close button, the last control, it wraps to the first', async () => {
+        // The toolbar (#1612): zoom out, zoom in, download, new tab, close. Close was the only control.
         const { trigger } = await mount('lightbox');
         trigger.focus();
         key(trigger, 'Enter');
@@ -92,7 +97,7 @@ describe('the lightbox', () => {
         const close = lightbox()!.querySelector('button.pdx-img-lightbox-close') as HTMLButtonElement;
         const ev = key(close, 'Tab');
         expect(ev.defaultPrevented).toBe(true);
-        expect(document.activeElement).toBe(close);
+        expect(document.activeElement).toBe(lightbox()!.querySelector('button.pdx-img-lightbox-zoom-out'));
     });
 });
 

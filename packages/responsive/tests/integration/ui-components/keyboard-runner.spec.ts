@@ -138,11 +138,14 @@ for (const m of manifests) {
                 expect(n, `${at}: ${step.expectEvent.name} on ${step.expectEvent.selector}`).toBe(step.expectEvent.count ?? 1);
             }
 
+            // Waited for, as toBeFocused() waits: a key can open what takes the focus from a module that
+            // is still arriving (the image lightbox's viewer, #1612). A focus that never gets there
+            // still fails, at the expect timeout.
             if (step.expectFocus) {
-                expect(await focusMatches(page, step.expectFocus), `${at}: focus on ${step.expectFocus}`).toBe(true);
+                await expect.poll(() => focusMatches(page, step.expectFocus!), { message: `${at}: focus on ${step.expectFocus}` }).toBe(true);
             }
             if (step.expectFocusWithin) {
-                expect(await focusWithin(page, step.expectFocusWithin), `${at}: focus within ${step.expectFocusWithin}`).toBe(true);
+                await expect.poll(() => focusWithin(page, step.expectFocusWithin!), { message: `${at}: focus within ${step.expectFocusWithin}` }).toBe(true);
             }
             if (step.expectAttr) {
                 const val = await page.locator(step.expectAttr.selector).first().getAttribute(step.expectAttr.name);

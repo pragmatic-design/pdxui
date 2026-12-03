@@ -29,6 +29,7 @@ Two asymmetries the policy's name does not give away:
 | `radius` | `radius` | string | `''` | Custom border-radius value |
 | `zoomable` | `zoomable` | boolean | `false` | Click to zoom (scale toggle) |
 | `lightbox` | `lightbox` | boolean | `false` | Click opens fullscreen lightbox overlay |
+| `lightboxGroup` | `lightboxgroup` | string | `''` | Lightbox images with the same group page through one viewer, in document order |
 | `caption` | `caption` | string | `''` | Caption text below image |
 | `authSrc` | `authsrc` | string | `''` | URL requiring authentication (fetched via fetch + objectURL) |
 | `authProvider` | — | Record<string, unknown> \| null | `null` | Function returning HTTP headers for auth requests |
@@ -134,12 +135,13 @@ are checked against the manifest above._
 </div>
 ```
 
-**Lightbox** — Click to open fullscreen overlay. Press Escape or click to close.
+**Lightbox** — Click an image to open it full screen. The three share a `lightbox-group`, so the viewer pages through them: the arrows at the sides, ← and →, Home and End, or a swipe. Zoom with the wheel, a pinch, a double-click, the toolbar, or + - 0; drag to pan a zoomed image. The toolbar also downloads the image or opens it in a new tab. Escape, the × or a click on the backdrop closes it.
 
 ```html
 <div class="demo-row">
-  <pdx-image src="/demo-images/mountains.svg" alt="Lightbox" width="250px" height="160px" :lightbox="true" caption="Mountain landscape" :lazy="false"></pdx-image>
-  <pdx-image src="/demo-images/ocean.svg" alt="Lightbox 2" width="250px" height="160px" :lightbox="true" caption="Ocean sunset" :lazy="false"></pdx-image>
+  <pdx-image src="/demo-images/mountains.svg" alt="Mountains" width="250px" height="160px" :lightbox="true" lightbox-group="landscapes" caption="Mountain landscape" :lazy="false"></pdx-image>
+  <pdx-image src="/demo-images/ocean.svg" alt="Ocean" width="250px" height="160px" :lightbox="true" lightbox-group="landscapes" caption="Ocean sunset" :lazy="false"></pdx-image>
+  <pdx-image src="/demo-images/forest.svg" alt="Forest" width="250px" height="160px" :lightbox="true" lightbox-group="landscapes" caption="Forest trail" :lazy="false"></pdx-image>
 </div>
 ```
 

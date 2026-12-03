@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 579 keys in 82 components.
+> Generated from the sources. 586 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -282,9 +282,16 @@ placeholders, filled at render: keep them in the translation.
 | `form-template` | `list.remove` | `Remove` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
 | `form-template` | `list.removeLine` | `Remove line {n}` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
 | `image` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `counter` | `{current} / {total}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `download` | `Download` | `@pdxui/ui/src/shared/i18n.ts` |
 | `image` | `image` | `image` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `newTab` | `Open in a new tab` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `next` | `Next image` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `previous` | `Previous image` | `@pdxui/ui/src/shared/i18n.ts` |
 | `image` | `view` | `View {alt}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `image` | `zoom` | `Zoom {alt}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/shared/i18n.ts` |
 | `infinite-scroll` | `end` | `No more data` | `@pdxui/ui/src/shared/i18n.ts` |
 | `infinite-scroll` | `loading` | `Loading...` | `@pdxui/ui/src/shared/i18n.ts` |
 | `inline-edit` | `cancel` | `Cancel` | `@pdxui/ui/src/inline-edit/inline-edit-strings.ts` |

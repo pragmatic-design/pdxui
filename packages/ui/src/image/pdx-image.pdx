@@ -18,10 +18,9 @@
 // and authenticated image loading via fetch + objectURL.
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
-import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
-import { onDestroy, onNextFrame, focusTrap, untracked } from '@pdxui/core';
-import type { Dispose } from '@pdxui/core';
+import { onDestroy, onNextFrame, untracked } from '@pdxui/core';
 import { uiString, format, uiAttr } from '../shared/i18n';
+import { joinLightboxImages, lightboxImages } from './lightbox-group';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/image.css';
@@ -65,6 +64,8 @@ import '@pdxui/design/components/image.css';
 @prop zoomable: boolean = false;
 /** Click opens fullscreen lightbox overlay */
 @prop lightbox: boolean = false;
+/** Lightbox images with the same group page through one viewer, in document order */
+@prop lightboxGroup: string = '';
 /** Caption text below image */
 @prop caption: string = '';
 /** URL requiring authentication (fetched via fetch + objectURL) */
@@ -240,63 +241,43 @@ function makeTrigger(wrapper: HTMLElement, asLightbox: boolean): void {
 // the lightbox open would leave an overlay in the body and an orphan keydown on the
 // document.
 let lightboxClose: (() => void) | null = null;
+// Leaves the set a gallery is read from, on destroy.
+let leaveGallery: (() => void) | null = null;
+
+// The viewer (#1612), in a module of its own: fetched when this image draws a lightbox trigger, so
+// an image without a lightbox never loads it, and a click finds it already there.
+let viewer: Promise<typeof import('./lightbox')> | null = null;
+function loadViewer(): Promise<typeof import('./lightbox')> {
+  return viewer ??= import('./lightbox');
+}
+
+/** An image as the viewer shows it: what its `<img>` shows (an `authSrc` image's `blob:` URL), else its src. */
+type ImageHost = HTMLElement & { lightbox: boolean; lightboxGroup: string; src: string; alt: string; caption: string };
+function itemOf(host: ImageHost) {
+  const shown = (host.querySelector('img.pdx-img') as HTMLImageElement | null)?.src;
+  return { src: shown || host.src, alt: host.alt, caption: host.caption };
+}
+
+/**
+ * What the viewer pages through, and where it starts: the lightbox images of this one's group in
+ * document order, or this image alone without a group. An image with nothing to show is left out.
+ */
+function gallery() {
+  const group = untracked(() => lightboxGroup) as string;
+  const self = el as ImageHost;
+  const hosts = group ? lightboxImages<ImageHost>((h) => h.lightbox && h.lightboxGroup === group) : [self];
+  const shown = hosts.map((h) => ({ h, item: itemOf(h) })).filter(({ item }) => item.src);
+  return { items: shown.map(({ item }) => item), start: Math.max(0, shown.findIndex(({ h }) => h === self)) };
+}
 
 function openLightbox(): void {
-  const imgSrc = imgEl?.src || '';
-  if (!imgSrc) return;
-
-  // A modal dialog, with a role, a name and a close button: focus moves into it rather
-  // than staying on the page behind it, and does not land on the page host after Escape.
-  const captionText = untracked(() => caption) as string;
-  const overlay = document.createElement('div');
-  overlay.className = 'pdx-img-lightbox';
-  overlay.setAttribute('role', 'dialog');
-  overlay.setAttribute('aria-modal', 'true');
-  overlay.setAttribute('aria-label', captionText || imageName());
-
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'pdx-img-lightbox-close';
-  uiAttr(closeBtn, 'aria-label', () => uiString('image', 'close'));
-  closeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
-  overlay.appendChild(closeBtn);
-
-  const img = document.createElement('img');
-  img.src = imgSrc;
-  img.alt = untracked(() => alt) as string;
-  overlay.appendChild(img);
-
-  if (captionText) {
-    const cap = document.createElement('div');
-    cap.className = 'pdx-img-lightbox-caption';
-    cap.textContent = captionText;
-    overlay.appendChild(cap);
-  }
-
+  if (lightboxClose || !imgEl?.src) return;
+  const { items, start } = gallery();
   const opener = wrapperEl;
-  let trapDispose: Dispose | null = null;
-
-  function closeLightbox(): void {
-    const focusWasInside = overlay.contains(document.activeElement);
-    trapDispose?.(); trapDispose = null;
-    overlay.remove();
-    document.removeEventListener('keydown', onEsc);
-    lightboxClose = null;
-    if (focusWasInside && opener?.isConnected) opener.focus();
-  }
-
-  function onEsc(e: KeyboardEvent): void {
-    if (e.key === 'Escape') closeLightbox();
-  }
-
-  overlay.addEventListener('click', closeLightbox);
-  document.addEventListener('keydown', onEsc);
-  document.body.appendChild(overlay);
-  // Focus goes in and stays: the same trap pdx-dialog uses. It returns focus itself only
-  // when the opener is what had it; closeLightbox does that, from a pointer click too.
-  trapDispose = focusTrap(overlay, { restoreFocus: false, escapeDeactivates: false });
-  closeBtn.focus();
-  lightboxClose = closeLightbox;
+  void loadViewer().then(({ openLightbox: open }) => {
+    if (!alive || lightboxClose) return;
+    lightboxClose = open(items, start, opener, imageName(), () => { lightboxClose = null; });
+  });
 }
 
 function handleClick(): void {
@@ -353,6 +334,10 @@ onNextFrame(() => {
     wrapperEl.style.cursor = asLightbox ? 'pointer' : 'zoom-in';
     wrapperEl.addEventListener('click', handleClick);
     makeTrigger(wrapperEl, asLightbox);
+    if (asLightbox) {
+      void loadViewer();
+      leaveGallery = joinLightboxImages(el);
+    }
   }
 
   el.appendChild(wrapperEl);
@@ -426,5 +411,7 @@ onDestroy(() => {
   revokeObjectUrl();
   lightboxClose?.();
   lightboxClose = null;
+  leaveGallery?.();
+  leaveGallery = null;
 });
 </script>
