@@ -126,7 +126,7 @@ test('the edit-drawer playground opens its drawer from an Open button, and Escap
 
 test('the tooltip playground shows its tooltip when its anchor is hovered', async ({ page }) => {
     await page.goto('/components/pdx-tooltip', { waitUntil: 'networkidle' });
-    const anchor = page.locator('.pp-stage').getByRole('button', { name: 'Hover me' });
+    const anchor = page.locator('.pp-stage').getByRole('button', { name: 'Point at me' });
     await expect(anchor).toBeVisible();
     await anchor.hover();
     await expect(page.getByRole('tooltip')).toBeVisible();

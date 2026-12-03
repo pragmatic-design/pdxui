@@ -237,7 +237,8 @@ const _OVERLAYS = {
   'pdx-bottom-sheet': { trigger: 'button', content: 'Copy the link, or send it to a teammate.' },
   'pdx-edit-drawer': { trigger: 'button', closeOn: ['pdx-save', 'pdx-cancel'] },
   'pdx-command': { trigger: 'button' },
-  'pdx-tooltip': { trigger: 'anchor', label: 'Hover me' },
+  // Not the gallery's «Hover me»: a test on the page finds that button by its name.
+  'pdx-tooltip': { trigger: 'anchor', label: 'Point at me' },
   'pdx-popover': { trigger: 'anchor', label: 'Open the popover', content: 'A panel anchored to its trigger: click outside or press Escape to close it.' },
   'pdx-dropdown-menu': { trigger: 'own' },
   'pdx-context-menu': { trigger: 'area', label: 'Right-click here' },
