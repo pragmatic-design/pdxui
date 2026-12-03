@@ -1,11 +1,11 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Circular Layouts</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Actions in circle, semi-circle, or quarter-circle around the FAB.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Actions in circle, semi-circle, or quarter-circle around the FAB. A full circle opens on every side, so it is for a FAB the page places itself, in the middle of a card, a map or a toolbar; at a corner of the screen, a semi-circle or a quarter-circle keeps the actions on it.</p>
     <div class="demo-row-wrap">
       <div>
         <h3 class="pdx-txt-small">type="circle"</h3>
-        <div class="demo-frame" style="width:260px;height:260px">
+        <div class="demo-frame demo-frame-centre" style="width:260px;height:260px">
           <pdx-fab icon="plus" :actions="circleActions" type="circle" position="bottom-right"></pdx-fab>
         </div>
       </div>
@@ -50,4 +50,7 @@ const circleActions = [
   margin-top: var(--pdx-space-xs);
 }
   .demo-frame { --pdx-fab-position: absolute; }
+  /* A full circle opens on every side of its button: centred in the frame, it stays inside it (#1608).
+     Overrides the corner `position` sets, which fab.css writes under :where(). */
+  .demo-frame-centre pdx-fab { inset: 50% auto auto 50%; translate: -50% -50%; }
 </style>
