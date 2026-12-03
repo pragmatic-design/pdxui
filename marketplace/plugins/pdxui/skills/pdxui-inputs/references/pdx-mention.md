@@ -53,7 +53,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic @Mention** — Type `@` followed by a name to see suggestions. _(from the live demo)_
+**Basic @Mention** — Type `@` followed by a name to see suggestions.
 
 ```html
 <div class="demo-stack">
@@ -66,7 +66,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Multiple Triggers** — Use `@` for users and `#` for tags. _(from the live demo)_
+```js
+import { users } from './state.pdx';
+```
+
+**Multiple Triggers** — Use `@` for users and `#` for tags.
 
 ```html
 <div class="demo-stack">
@@ -80,7 +84,18 @@ are checked against the manifest above._
 </div>
 ```
 
-**With Descriptions** — Show extra info (role, email) next to each suggestion. _(from the live demo)_
+```js
+const usersAndTags = [
+  { value: 'alice', label: 'Alice Johnson' },
+  { value: 'bob', label: 'Bob Smith' },
+  { value: 'bug', label: 'bug' },
+  { value: 'feature', label: 'feature' },
+  { value: 'urgent', label: 'urgent' },
+  { value: 'docs', label: 'documentation' },
+];
+```
+
+**With Descriptions** — Show extra info (role, email) next to each suggestion.
 
 ```html
 <div class="demo-stack">
@@ -94,7 +109,16 @@ are checked against the manifest above._
 </div>
 ```
 
-**DataSource Integration** — Connect to a DataSource for server-side search. Debounce 300ms, loading state. _(from the live demo)_
+```js
+const richUsers = [
+  { value: 'alice', label: 'Alice Johnson', role: 'Engineer' },
+  { value: 'bob', label: 'Bob Smith', role: 'Designer' },
+  { value: 'charlie', label: 'Charlie Brown', role: 'PM' },
+  { value: 'diana', label: 'Diana Prince', role: 'Lead' },
+];
+```
+
+**DataSource Integration** — Connect to a DataSource for server-side search. Debounce 300ms, loading state.
 
 ```html
 <div class="demo-stack">
@@ -109,7 +133,29 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled & Readonly** _(from the live demo)_
+```js
+const allUsers = [
+  { value: 'alice', label: 'Alice Johnson' },
+  { value: 'bob', label: 'Bob Smith' },
+  { value: 'charlie', label: 'Charlie Brown' },
+  { value: 'diana', label: 'Diana Prince' },
+  { value: 'eve', label: 'Eve Williams' },
+  { value: 'frank', label: 'Frank Castle' },
+  { value: 'grace', label: 'Grace Hopper' },
+  { value: 'henry', label: 'Henry Ford' },
+];
+
+const remoteSource = {
+  _data: [],
+  data() { return this._data; },
+  async fetch(params) {
+    await new Promise(r => setTimeout(r, 500));
+    this._data = allUsers.filter(u => u.label.toLowerCase().includes((params.search || '').toLowerCase()));
+  }
+};
+```
+
+**Disabled & Readonly**
 
 ```html
 <div class="demo-stack">
@@ -124,32 +170,46 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+import { users } from './state.pdx';
+```
+
 **Slot Template** — The `suggestion` snippet draws each suggestion in the list (here, an avatar beside the name): `suggestion(item, index, active)`, once for each. Type @ and pick a name: the mention you insert is drawn highlighted, and the form submits it as `@[Label](value)`.
 
 ```html
-<pdx-mention :items="users">
-  @snippet suggestion(item, _index, active) {
-    <div class="mention-custom">
-      <span class="avatar">{{ item.label.charAt(0) }}</span>
-      <span>{{ item.label }}</span>
-    </div>
-  }
-</pdx-mention>
+<div class="demo-stack">
+  <pdx-mention :items="users" placeholder="Thanks @… for the review!" aria-label="Comment">
+    @snippet suggestion(item, _index, active) {
+      <div class="mention-custom" :data-active="active ? '' : null">
+        <span class="avatar" aria-hidden="true">{{ item.label.charAt(0) }}</span>
+        <span class="who">{{ item.label }}</span>
+      </div>
+    }
+  </pdx-mention>
+</div>
+```
 
-.mention-custom .avatar {
-  background: var(--pdx-color-primary);
-  color: var(--pdx-color-primary-text);
-}
+```js
+import { users } from './state.pdx';
 ```
 
 **A saved comment, opened again** — A form submits each mention as `@[Label](value)`. Give that markup back as the `value` and the mentions are read again: the text shows `@Label`, highlighted, and the markup below is what the form would submit, the same as was loaded until you edit it.
 
 ```html
-<pdx-mention :items="users" label="Saved comment"
-  value="Thanks @[Alice Johnson](alice) and @[Bob Smith](bob) for the review."></pdx-mention>
+<div class="demo-stack">
+  <pdx-mention :items="users" label="Saved comment" :value="saved" @value-change="onChange"></pdx-mention>
+  <p class="pdx-txt-small">Submits: <code class="markup">{{ markup }}</code></p>
+</div>
 ```
 
 ```js
-mention.getMentionMarkup()  // the same string, until it is edited
+import { users } from './state.pdx';
+
+const saved = 'Thanks @[Alice Johnson](alice) and @[Bob Smith](bob) for the review.';
+let markup = $signal(saved);
+
+function onChange(e: CustomEvent) {
+  markup = (e.currentTarget as HTMLElement & { getMentionMarkup(): string }).getMentionMarkup();
+}
 ```
 

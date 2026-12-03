@@ -8,14 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="dialogDS" :columns="dialogColumns" :editable="true" :edit-mode="'dialog'" hover></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"
-  editable edit-mode="dialog" hover&gt;
-&lt;/pdx-data-grid&gt;
-// Dialog auto-generates a form from editable columns
-// using the same bridge as pdx-form-template</code></pre>
-    </details>
   </section>
 </template>
 

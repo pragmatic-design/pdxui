@@ -14,10 +14,6 @@
       </pdx-data-source>
       <p class="pdx-txt-small pdx-ink-muted result">Language: {{ langValue }}</p>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;!-- Zero prop wiring — autocomplete discovers DataSource via Context Protocol --&gt;
-&lt;pdx-data-source :data="languages" auto-load&gt;
-  &lt;pdx-autocomplete placeholder="Search..." highlight /&gt;
-&lt;/pdx-data-source&gt;</code></pre></details>}
   </section>
 </template>
 

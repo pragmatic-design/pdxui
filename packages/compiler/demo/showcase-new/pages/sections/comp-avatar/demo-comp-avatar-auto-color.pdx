@@ -15,10 +15,5 @@
     </div>
     <p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">Each name produces a stable color: the same name always gets the same one.</p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-avatar alt="Alice"&gt;&lt;/pdx-avatar&gt;  &lt;!-- auto color from "Alice" --&gt;
-&lt;pdx-avatar alt="Bob" color="#e91e63"&gt;&lt;/pdx-avatar&gt;  &lt;!-- explicit color --&gt;</code></pre>
-    </details>
   </section>
 </template>

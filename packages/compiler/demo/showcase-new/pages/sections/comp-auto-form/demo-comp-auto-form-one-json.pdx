@@ -13,14 +13,6 @@
       <p class="pdx-txt-small pdx-weight-medium" style="margin-top:var(--pdx-space-md)">Form (edit first record)</p>
       <pdx-auto-form :fields="triFields" :source="triDS" record-id="1" layout="grid" :columns="12"></pdx-auto-form>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// ONE definition → three components
-const fields = [...];
-&lt;pdx-filter-builder :fields="fields" :source="ds" /&gt;
-&lt;pdx-data-grid :source="ds" :columns="toColumnDefs(fields)" /&gt;
-&lt;pdx-auto-form :fields="fields" :source="ds" record-id="1" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

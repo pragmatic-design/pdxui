@@ -10,13 +10,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-banner pdx-banner-success pdx-banner-centered"&gt;
-  &lt;span class="pdx-banner-text"&gt;Black Friday Sale!&lt;/span&gt;
-  &lt;a href="#" class="pdx-banner-action"&gt;Shop now&lt;/a&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

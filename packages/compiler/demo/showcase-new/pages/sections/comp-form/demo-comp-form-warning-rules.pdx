@@ -17,14 +17,6 @@
       </p>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const form = createForm({
-  initialValues: { price: 0 },
-  validators: { price: [required('...'), min(1, '...')] },
-  warnings: {
-    price: [(v) => v > 1000 ? 'Price seems high' : undefined],
-  },
-});
-// Warnings are non-blocking: form.valid() stays true even with warnings</code></pre></details>}
   </section>
 </template>
 

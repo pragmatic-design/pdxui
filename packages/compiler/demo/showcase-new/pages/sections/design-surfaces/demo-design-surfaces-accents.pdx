@@ -30,13 +30,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-surface-card pdx-card-accent"&gt;...&lt;/div&gt;
-&lt;div class="pdx-surface-card pdx-card-accent-success"&gt;...&lt;/div&gt;
-&lt;div class="pdx-surface-card pdx-card-accent-danger"&gt;...&lt;/div&gt;
-&lt;div class="pdx-surface-card pdx-card-accent-warning"&gt;...&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

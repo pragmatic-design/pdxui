@@ -34,20 +34,24 @@ are checked against the manifest above._
 **Drag a handle, or use the keyboard** — Grab the handle with the pointer, or Tab to it and press Space to lift, the arrows to move, Space to drop, Escape to cancel.
 
 ```html
-<pdx-sortable-list :items="tasks" @pdx-reorder="onReorder"></pdx-sortable-list>
+<div class="demo-stack narrow">
+  <pdx-sortable-list :items="tasks" @pdx-reorder="onReorder"></pdx-sortable-list>
+  <p class="pdx-txt-small pdx-ink-muted">Order: {{ orderLine }}</p>
+</div>
 ```
 
 ```js
-let tasks = $signal([{ id: 1, label: 'Triage' }, …]);
+import { useSortableTasks } from './state.pdx';
 
-function onReorder(e) {
-  const next = tasks.slice();
-  next.splice(e.detail.to, 0, ...next.splice(e.detail.from, 1));
-  tasks = next;
-}
+// The disabled section shows the same list, in the order this one leaves it (state.pdx.ts).
+const sortableTasks = useSortableTasks();
+const tasks = $derived(sortableTasks.tasks());
+function onReorder(e) { sortableTasks.onReorder(e); }
+
+const orderLine = $derived(tasks.map(t => t.label).join(' · '));
 ```
 
-**Rows you render yourself** — The `item` snippet, `item(item, index)`, takes over the row's content. The handle stays the component's, so the keyboard path keeps working whatever you put in the row. _(from the live demo)_
+**Rows you render yourself** — The `item` snippet, `item(item, index)`, takes over the row's content. The handle stays the component's, so the keyboard path keeps working whatever you put in the row.
 
 ```html
 <div class="demo-stack narrow">
@@ -65,7 +69,19 @@ function onReorder(e) {
 </div>
 ```
 
-**Horizontal** — `axis="horizontal"` lays the rows side by side, and the left/right arrows move them. Tab order and the announcements are the same. _(from the live demo)_
+```js
+import { move } from './data.pdx';
+
+let steps = $signal([
+  { id: 'a', label: 'Collect the logs', owner: 'Support' },
+  { id: 'b', label: 'Reproduce', owner: 'Engineering' },
+  { id: 'c', label: 'Ship the fix', owner: 'Engineering' },
+]);
+
+function onStepReorder(e) { steps = move(steps, e.detail); }
+```
+
+**Horizontal** — `axis="horizontal"` lays the rows side by side, and the left/right arrows move them. Tab order and the announcements are the same.
 
 ```html
 <div class="demo-stack">
@@ -73,11 +89,44 @@ function onReorder(e) {
 </div>
 ```
 
-**Disabled** — The handles are dimmed, and neither the pointer nor the keyboard lifts a row. _(from the live demo)_
+```js
+import { move } from './data.pdx';
+
+let columns = $signal([
+  { id: 'n', label: 'Name' },
+  { id: 's', label: 'Status' },
+  { id: 'o', label: 'Owner' },
+]);
+
+function onColumnReorder(e) { columns = move(columns, e.detail); }
+```
+
+**Disabled** — The handles are dimmed, and neither the pointer nor the keyboard lifts a row.
 
 ```html
 <div class="demo-stack narrow">
   <pdx-sortable-list disabled :items="tasks"></pdx-sortable-list>
+</div>
+```
+
+```js
+import { useSortableTasks } from './state.pdx';
+
+// The list the first section reorders (state.pdx.ts).
+const sortableTasks = useSortableTasks();
+const tasks = $derived(sortableTasks.tasks());
+```
+
+**Accessibility** — The handle is a real button carrying `aria-roledescription="draggable"` — not `aria-grabbed`, which WAI-ARIA 1.1 deprecated. Every handle points at one off-screen block of instructions, the list costs a single Tab stop, and each step is announced by position: “Position 2 of 4”, never an index.
+
+```html
+<div class="options-table">
+  <div class="opt-header"><span>Keys</span><span>What it does</span></div>
+  <div class="opt-row"><code>Tab</code><span>Into the list — one stop for the whole list</span></div>
+  <div class="opt-row"><code>↑ ↓</code><span>Move between handles, or move the lifted row</span></div>
+  <div class="opt-row"><code>Space / Enter</code><span>Lift the row, then drop it</span></div>
+  <div class="opt-row"><code>Escape</code><span>Put the lifted row back where it started</span></div>
+  <div class="opt-row"><code>Home / End</code><span>First and last handle</span></div>
 </div>
 ```
 

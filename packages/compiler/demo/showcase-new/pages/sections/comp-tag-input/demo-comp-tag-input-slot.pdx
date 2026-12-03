@@ -11,23 +11,6 @@
       </pdx-tag-input>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tag-input :value="tags"&gt;
-  &#64;snippet tag(tag) &#123;
-    &lt;span class="tag-colored"&gt;&#123;&#123; tag &#125;&#125;&lt;/span&gt;
-  &#125;
-&lt;/pdx-tag-input&gt;
-
-.tag-colored {
-  padding: 2px 8px;
-  border-radius: var(--pdx-radius-sm);
-  font-size: var(--pdx-text-xs);
-  font-weight: 600;
-  background: var(--pdx-color-primary);
-  color: var(--pdx-color-primary-text, #fff);
-}</code></pre>
-    </details>
   </section>
 </template>
 

@@ -15,15 +15,6 @@
       <input type="range" min="1" max="8" ::value.number="sidebarSpan" />
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-row gutter="sm"&gt;
-  &lt;pdx-col :span="sidebarSpan"&gt;Sidebar&lt;/pdx-col&gt;
-  &lt;pdx-col :span="contentSpan"&gt;Content&lt;/pdx-col&gt;
-&lt;/pdx-row&gt;
-
-&lt;!-- Change sidebarSpan signal and the columns animate --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -10,10 +10,6 @@
       </span>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;kbd class="pdx-kbd pdx-kbd-light"&gt;Esc&lt;/kbd&gt;</code></pre>
-    </details>
   </section>
 </template>
 

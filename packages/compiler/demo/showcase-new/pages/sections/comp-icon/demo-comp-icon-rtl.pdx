@@ -21,13 +21,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div dir="rtl"&gt;
-  &lt;pdx-icon name="arrow-left" rtl="mirror"&gt;&lt;/pdx-icon&gt;  &lt;!-- drawn pointing right --&gt;
-  &lt;pdx-icon name="arrow-left"&gt;&lt;/pdx-icon&gt;               &lt;!-- still points left --&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

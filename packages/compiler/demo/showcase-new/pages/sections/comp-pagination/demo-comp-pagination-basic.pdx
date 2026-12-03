@@ -5,11 +5,6 @@
     <div class="demo-row">
       <pdx-pagination :total="100" :pageSize="10" ::page="current"></pdx-pagination>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-pagination :total="100" :pageSize="10" ::page="current"&gt;
-&lt;/pdx-pagination&gt;</code></pre>
-    </details>
     <div class="event-log pdx-txt-mono pdx-txt-small" id="page-event-log">page {{ current }}</div>
   </section>
 </template>

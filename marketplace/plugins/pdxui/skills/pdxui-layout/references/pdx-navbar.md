@@ -37,60 +37,137 @@ are checked against the manifest above._
 **Enterprise Header** — Search, a notification bell with its unread count, and a user menu. The navbar collapses on its own width: narrow the window, or put it in a narrow column, and the links move behind the menu button. Escape closes that menu.
 
 ```html
-<pdx-navbar brand="Enterprise" brandicon="zap" :items="appNavItems" @pdx-select="onNav">
-  <div class="pdx-input-wrap">
-    <pdx-icon name="search" size="16"></pdx-icon>
-    <input class="pdx-input" type="text" placeholder="Search..." aria-label="Search" />
-  </div>
-  <button class="pdx-navbar-icon-btn" aria-label="Notifications, 3 unread">
-    <pdx-icon name="bell" size="18"></pdx-icon>
-    <span class="pdx-navbar-badge" aria-hidden="true">3</span>
-  </button>
-  <pdx-dropdown-menu :items="userMenuItems" variant="ghost" size="sm" icon="user" label="John Doe">
-  </pdx-dropdown-menu>
-</pdx-navbar>
+<div class="demo-full">
+  <pdx-navbar brand="Enterprise" brandicon="zap" :items="appNavItems" @pdx-select="onNav">
+    <!-- Search: expanded text input -->
+    <div class="pdx-input-wrap" style="max-width: 220px">
+      <pdx-icon name="search" size="16" style="opacity: 0.5; margin-right: 4px"></pdx-icon>
+      <input class="pdx-input" type="text" placeholder="Search..." aria-label="Search" style="border: none; background: none; padding: 4px 0" />
+    </div>
+    <!-- Notifications: the navbar's icon button, its badge over the bell -->
+    <button class="pdx-navbar-icon-btn" type="button" aria-label="Notifications, 3 unread">
+      <pdx-icon name="bell" size="18"></pdx-icon>
+      <span class="pdx-navbar-badge" aria-hidden="true">3</span>
+    </button>
+    <!-- User menu -->
+    <pdx-dropdown-menu :items="userMenuItems" variant="ghost" size="sm" icon="user" label="John Doe">
+    </pdx-dropdown-menu>
+  </pdx-navbar>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="navbar-log">{{ navbarLog }}</div>
+```
+
+```js
+import { useNavbarEvents } from './state.pdx';
+
+// The basic section's navbar writes this line too (state.pdx.ts).
+const navbarEvents = useNavbarEvents();
+const navbarLog = $derived(navbarEvents.navbarLog());
+function onNav(e) { navbarEvents.onNav(e); }
+
+const appNavItems = [
+  { key: 'dashboard', label: 'Dashboard', active: true },
+  { key: 'projects', label: 'Projects' },
+  { key: 'reports', label: 'Reports' },
+  { key: 'team', label: 'Team' },
+];
+
+const userMenuItems = [
+  { key: 'profile', label: 'Profile', icon: 'user' },
+  { key: 'settings', label: 'Settings', icon: 'settings' },
+  { key: 'billing', label: 'Billing', icon: 'tag' },
+  { key: 'sep1', label: '', type: 'separator' },
+  { key: 'logout', label: 'Sign Out', icon: 'log-out', danger: true },
+];
 ```
 
 **Basic Navbar** — Brand + navigation links only. No actions area.
 
 ```html
-<pdx-navbar brand="Pragmatic" brandicon="package" :items="navItems" @pdx-select="onNav">
-</pdx-navbar>
+<div class="demo-full">
+  <pdx-navbar brand="Pragmatic" brandicon="package" label="Site" :items="navItems" @pdx-select="onNav"></pdx-navbar>
+</div>
+```
+
+```js
+import { useNavbarEvents } from './state.pdx';
+
+// The enterprise section shows what this navbar selects (state.pdx.ts).
+const navbarEvents = useNavbarEvents();
+function onNav(e) { navbarEvents.onNav(e); }
+
+const navItems = [
+  { key: 'home', label: 'Home', icon: 'home', active: true },
+  { key: 'products', label: 'Products' },
+  { key: 'pricing', label: 'Pricing' },
+  { key: 'docs', label: 'Documentation' },
+  { key: 'contact', label: 'Contact' },
+];
 ```
 
 **Nav with Dropdown** — A nav item can trigger a dropdown for sub-pages.
 
 ```html
-<div class="pdx-navbar">
-  <div class="pdx-navbar-bar">
-    <div class="pdx-navbar-brand">
-      <pdx-icon name="globe" size="22"></pdx-icon>
-      <strong>SaaS App</strong>
-    </div>
-    <nav class="pdx-navbar-nav">
-      <a class="pdx-navbar-link active" href="#">Home</a>
-      <pdx-dropdown-menu label="Products" :items="productSubmenu" variant="ghost" size="sm"></pdx-dropdown-menu>
-      <a class="pdx-navbar-link" href="#">Pricing</a>
-    </nav>
-    <div class="pdx-navbar-spacer"></div>
-    <div class="pdx-navbar-actions">
-      <button class="pdx-primary" size="sm">Get Started</button>
+<div class="demo-full">
+  <div class="pdx-navbar">
+    <div class="pdx-navbar-bar">
+      <div class="pdx-navbar-brand">
+        <pdx-icon name="globe" size="22"></pdx-icon>
+        <strong>SaaS App</strong>
+      </div>
+      <nav class="pdx-navbar-nav" role="navigation">
+        <a class="pdx-navbar-link active" href="#">Home</a>
+        <pdx-dropdown-menu label="Products" :items="productSubmenu" variant="ghost" size="sm"></pdx-dropdown-menu>
+        <a class="pdx-navbar-link" href="#">Pricing</a>
+        <pdx-dropdown-menu label="Resources" :items="resourceSubmenu" variant="ghost" size="sm"></pdx-dropdown-menu>
+      </nav>
+      <div class="pdx-navbar-spacer"></div>
+      <div class="pdx-navbar-actions">
+        <a class="pdx-navbar-link" href="#">Sign In</a>
+        <button class="pdx-primary" size="sm">Get Started</button>
+      </div>
     </div>
   </div>
 </div>
 ```
 
+```js
+const productSubmenu = [
+  { key: 'analytics', label: 'Analytics', icon: 'trending-up' },
+  { key: 'automation', label: 'Automation', icon: 'zap' },
+  { key: 'integrations', label: 'Integrations', icon: 'link' },
+  { key: 'sep', label: '', type: 'separator' },
+  { key: 'enterprise', label: 'Enterprise', icon: 'shield' },
+];
+
+const resourceSubmenu = [
+  { key: 'docs', label: 'Documentation', icon: 'file-text' },
+  { key: 'blog', label: 'Blog', icon: 'edit' },
+  { key: 'community', label: 'Community', icon: 'users' },
+  { key: 'changelog', label: 'Changelog', icon: 'list' },
+];
+```
+
 **Compact (48px)** — Denser toolbar for internal tools.
 
 ```html
-<pdx-navbar brand="DevTools" brandicon="terminal" :items="simpleNav" compact>
-  <button class="pdx-navbar-icon-btn" aria-label="Settings">
-    <pdx-icon name="settings" size="16"></pdx-icon>
-  </button>
-</pdx-navbar>
+<div class="demo-full">
+  <pdx-navbar brand="DevTools" brandicon="terminal" label="Developer tools" :items="simpleNav" compact>
+    <button class="pdx-navbar-icon-btn" aria-label="Settings"><pdx-icon name="settings" size="16"></pdx-icon></button>
+  </pdx-navbar>
+</div>
 ```
 
-**Responsive Preview** — Drag the right edge to resize. Below ~500px: hamburger appears, nav links hide, drawer toggles on click. _(from the live demo)_
+```js
+const simpleNav = [
+  { key: 'console', label: 'Console', active: true },
+  { key: 'sources', label: 'Sources' },
+  { key: 'network', label: 'Network' },
+  { key: 'perf', label: 'Performance' },
+];
+```
+
+**Responsive Preview** — Drag the right edge to resize. Below ~500px: hamburger appears, nav links hide, drawer toggles on click.
 
 ```html
 <div class="responsive-frame" id="resp-frame" :ref="respFrame">
@@ -127,5 +204,40 @@ are checked against the manifest above._
     <p class="pdx-txt-mono pdx-txt-small" id="resp-width-display">{{ respWidth }}</p>
   </div>
 </div>
+```
+
+```js
+let respFrame = $signal(null);
+let respHamburger = $signal(null);
+let respNav = $signal(null);
+let respDrawer = $signal(null);
+let respWidth = $signal('Width: —');
+
+function toggleResp() {
+  if (respDrawer) respDrawer.classList.toggle('pdx-navbar-drawer-open');
+}
+
+// The frame's width decides hamburger or links. The effect runs again when the refs fill, so it
+// attaches once the elements exist, and its cleanup disconnects the observer with the page.
+$effect(() => {
+  const frame = respFrame;
+  const hamburger = respHamburger;
+  const nav = respNav;
+  if (!frame || !hamburger || !nav) return;
+  const observer = new ResizeObserver((entries) => {
+    const w = Math.round(entries[0].contentRect.width);
+    respWidth = 'Width: ' + w + 'px';
+    if (w < 500) {
+      hamburger.style.display = 'flex';
+      nav.style.display = 'none';
+    } else {
+      hamburger.style.display = 'none';
+      nav.style.display = 'flex';
+      if (respDrawer) respDrawer.classList.remove('pdx-navbar-drawer-open');
+    }
+  });
+  observer.observe(frame);
+  return () => observer.disconnect();
+});
 ```
 

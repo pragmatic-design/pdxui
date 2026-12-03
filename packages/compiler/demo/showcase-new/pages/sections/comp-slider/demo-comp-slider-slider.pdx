@@ -69,15 +69,6 @@
       <div><kbd>Home</kbd> / <kbd>End</kbd> Jump to min/max</div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-slider value="50" step="10" marks="step" showLabel&gt;
-&lt;/pdx-slider&gt;
-
-&lt;!-- Range mode --&gt;
-&lt;pdx-slider value="20,80" range minGap="10"&gt;
-&lt;/pdx-slider&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -46,160 +46,383 @@ are checked against the manifest above._
 **Basic (Static Array)** — Simple list from a static items array, each item drawn by the `item` snippet.
 
 ```html
-<pdx-list :items="users" clickable dividers @pdx-click="onUserClick">
-  @snippet item(item) {
-    <strong>{{ item.name }}</strong> {{ item.role }}
-  }
-</pdx-list>
+<div class="demo-container">
+  <pdx-list :items="basicItems" clickable dividers @pdx-click="onItemClick">
+    @snippet item(item) {
+      <div class="basic-row"><strong>{{ item.name }}</strong><span class="basic-role">{{ item.role }}</span></div>
+    }
+  </pdx-list>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="list-log">{{ listLog }}</div>
+```
+
+```js
+const basicItems = [
+  { id: 1, name: 'Alice Johnson', role: 'Frontend Developer' },
+  { id: 2, name: 'Bob Smith', role: 'Backend Developer' },
+  { id: 3, name: 'Carol White', role: 'Designer' },
+  { id: 4, name: 'David Brown', role: 'Product Manager' },
+  { id: 5, name: 'Eve Davis', role: 'DevOps Engineer' },
+];
+
+function onItemClick(evt) {
+  listLog = 'Clicked: ' + evt.detail.item.name + ' (id: ' + evt.detail.id + ')';
+}
+
+let listLog = $signal('Click an item...');
 ```
 
 **With DataSource + Loading** — Simulates a 1.5s fetch. Shows loading overlay, then data.
 
-```js
-const ds = createDataSource({
-  transport: {
-    read: () => fetch('/api/users').then(r => r.json()),
-  },
-  autoLoad: true,
-});
+```html
+<div class="demo-container">
+  <pdx-list :source="fakeDS" clickable dividers id="ds-list">
+    @snippet item(item) {
+      <div class="ds-row">
+        <pdx-icon name="user" size="16"></pdx-icon>
+        <span>{{ item.name }}</span>
+        <span class="ds-email">{{ item.email }}</span>
+        <span class="ds-role">{{ item.role }}</span>
+      </div>
+    }
+  </pdx-list>
+</div>
+<button class="pdx-outline" size="sm" style="margin-top: var(--pdx-space-sm)" @click="reloadDS">Reload</button>
 ```
 
-```html
-<pdx-list :source="ds" clickable dividers>
-  @snippet item(item) {
-    <span>{{ item.name }}</span> <span class="role">{{ item.role }}</span>
-  }
-</pdx-list>
+```js
+import { createDataSource, type DataResponse } from '@pdxui/core';
+
+// Fake DataSource that simulates 1.5s fetch
+const fakeUsers = [
+  { id: 1, name: 'John Doe', email: 'john@example.com', role: 'Admin' },
+  { id: 2, name: 'Jane Smith', email: 'jane@example.com', role: 'Editor' },
+  { id: 3, name: 'Mike Wilson', email: 'mike@example.com', role: 'Viewer' },
+  { id: 4, name: 'Sara Lee', email: 'sara@example.com', role: 'Editor' },
+  { id: 5, name: 'Tom Clark', email: 'tom@example.com', role: 'Admin' },
+];
+
+const fakeDS = createDataSource<(typeof fakeUsers)[number]>({
+  transport: {
+    read: () => new Promise<DataResponse<(typeof fakeUsers)[number]>>(function(resolve) {
+      setTimeout(function() {
+        resolve({ data: fakeUsers, total: fakeUsers.length });
+      }, 1500);
+    }),
+  },
+  pageSize: 0,
+  autoLoad: true,
+});
+
+function reloadDS() {
+  fakeDS.refresh();
+}
 ```
 
 **Empty State** — When items is empty, shows the empty state.
 
 ```html
-<pdx-list :items="[]"
-  empty-title="No users found"
-  empty-description="Try adjusting your search or filters."
-  empty-icon="search">
-</pdx-list>
+<div class="demo-container">
+  <pdx-list :items="emptyItems" empty-title="No users found" empty-description="Try adjusting your search or filters." empty-icon="search"></pdx-list>
+</div>
+```
+
+```js
+const emptyItems = [];
 ```
 
 **Slot Template (Declarative)** — A snippet — declarative, no render function: `item(item, index)`, called by the list for each row.
 
 ```html
-<!-- Template: the snippet receives item + index from the list -->
-<pdx-list :items="users" clickable dividers>
-  @snippet item(item, index) {
-    <div class="user-row">
-      <span class="idx">{{ index + 1 }}.</span>
-      <div class="info">
-        <strong>{{ item.name }}</strong>
-        <span class="muted">{{ item.email }}</span>
+<div class="demo-container">
+  <pdx-list :items="slotItems" clickable dividers @pdx-click="onSlotItemClick">
+    @snippet item(item, index) {
+      <div class="slot-user-row">
+        <span class="slot-user-idx">{{ index + 1 }}.</span>
+        <div class="slot-user-info">
+          <strong>{{ item.name }}</strong>
+          <span class="pdx-ink-muted">{{ item.email }}</span>
+        </div>
+        <pdx-chip size="sm">{{ item.dept }}</pdx-chip>
       </div>
-      <span class="badge">{{ item.dept }}</span>
-    </div>
-  }
-</pdx-list>
+    }
+  </pdx-list>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="slot-log">{{ slotLog }}</div>
+```
 
-<!-- Scoped styles (in <style scoped>) -->
-.user-row { display: flex; align-items: center;
-            gap: var(--pdx-space-sm); width: 100%; }
-.idx      { color: var(--pdx-color-muted);
-            font-size: var(--pdx-text-xs); min-width: 20px; }
-.info     { flex: 1; display: flex; flex-direction: column; }
-.info span { font-size: var(--pdx-text-xs); }
-.badge    { font-size: var(--pdx-text-xs);
-            padding: 2px 8px; border-radius: 9999px;
-            background: var(--pdx-color-inset); }
+```js
+const slotItems = [
+  { id: 1, name: 'Alice Johnson', email: 'alice@acme.com', dept: 'Engineering' },
+  { id: 2, name: 'Bob Smith', email: 'bob@acme.com', dept: 'Design' },
+  { id: 3, name: 'Carol White', email: 'carol@acme.com', dept: 'Marketing' },
+  { id: 4, name: 'David Brown', email: 'david@acme.com', dept: 'Engineering' },
+  { id: 5, name: 'Eve Davis', email: 'eve@acme.com', dept: 'Design' },
+];
+
+function onSlotItemClick(evt) {
+  slotLog = 'Clicked: ' + evt.detail.item.name + ' (index: ' + evt.detail.index + ')';
+}
+
+let slotLog = $signal('Click a slot item...');
 ```
 
 **Custom Empty State** — Override the empty state with the `empty()` snippet.
 
 ```html
-<!-- The empty snippet overrides the default empty state -->
-<pdx-list :items="[]">
-  @snippet empty() {
-    <div class="custom-empty">
-      <pdx-icon name="search" size="32"></pdx-icon>
-      <p>Nothing here yet — try adding some items!</p>
-    </div>
-  }
-</pdx-list>
+<div class="demo-container">
+  <pdx-list :items="emptyItems">
+    @snippet empty() {
+      <div class="custom-empty">
+        <pdx-icon name="search" size="32"></pdx-icon>
+        <p>Nothing here yet — try adding some items!</p>
+      </div>
+    }
+  </pdx-list>
+</div>
+```
 
-.custom-empty {
-  display: flex; flex-direction: column;
-  align-items: center; gap: var(--pdx-space-sm);
-  padding: var(--pdx-space-xl);
-  color: var(--pdx-color-muted);
-}
+```js
+const emptyItems = [];
 ```
 
 **Rich Item Template** — Avatar + name + role + badge layout.
 
 ```html
-<pdx-list :items="richItems" dividers>
-  @snippet item(item) {
-    <div class="avatar">{{ item.initials }}</div>
-    <div><strong>{{ item.name }}</strong>
-      <div class="role">{{ item.role }}</div></div>
-    <span class="status">{{ item.status }}</span>
-  }
-</pdx-list>
+<div class="demo-container">
+  <pdx-list :items="richItems" dividers>
+    @snippet item(item) {
+      <div class="rich-row">
+        <div class="rich-avatar">{{ item.initials }}</div>
+        <div class="rich-who">
+          <div class="rich-name">{{ item.name }}</div>
+          <div class="rich-role">{{ item.role }}</div>
+        </div>
+        <span class="rich-status"><span :class="'rich-dot rich-' + item.status.toLowerCase()"></span>{{ item.status }}</span>
+      </div>
+    }
+  </pdx-list>
+</div>
+```
+
+```js
+const richItems = [
+  { id: 1, name: 'Alice Johnson', role: 'Frontend', status: 'Active', initials: 'AJ' },
+  { id: 2, name: 'Bob Smith', role: 'Backend', status: 'Active', initials: 'BS' },
+  { id: 3, name: 'Carol White', role: 'Design', status: 'Away', initials: 'CW' },
+  { id: 4, name: 'David Brown', role: 'PM', status: 'Offline', initials: 'DB' },
+];
 ```
 
 **DataSource + Pagination** — List and Pagination share the same DataSource. Page change reloads the list with loading overlay.
 
+```html
+<div class="demo-container">
+  <pdx-list :source="pagedDS" dividers bordered id="paged-list">
+    @snippet item(item) {
+      <div class="paged-row">
+        <span class="paged-id">#{{ item.id }}</span>
+        <strong>{{ item.name }}</strong>
+        <span class="paged-email">{{ item.email }}</span>
+        <span class="paged-dept">{{ item.dept }}</span>
+      </div>
+    }
+  </pdx-list>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;max-width:600px;margin-top:var(--pdx-space-sm)">
+  <span class="pdx-txt-small pdx-ink-muted" id="paged-info">{{ pagedInfo }}</span>
+  <pdx-pagination :total="pagedTotal" :pageSize="5" :page="pagedPage" @page-change="onPageChange" id="paged-pagination"></pdx-pagination>
+</div>
+```
+
 ```js
-const ds = createDataSource({
-  transport: fakePagedTransport,
+import { createDataSource, type DataRequest, type DataResponse } from '@pdxui/core';
+
+// Paged DataSource — 23 items, 5 per page, simulates server paging
+type User = { id: number; name: string; email: string; dept: string };
+const allUsers: User[] = [];
+for (let _userIdx = 1; _userIdx <= 23; _userIdx++) {
+  allUsers.push({ id: _userIdx, name: 'User ' + _userIdx, email: 'user' + _userIdx + '@example.com', dept: _userIdx % 3 === 0 ? 'Engineering' : _userIdx % 3 === 1 ? 'Design' : 'Marketing' });
+}
+
+function _fakePagedRead(params: DataRequest) {
+  return new Promise<DataResponse<User>>(function(resolve) {
+    const _off = ((params.page || 1) - 1) * (params.pageSize || 5);
+    const _result = allUsers.slice(_off, _off + (params.pageSize || 5));
+    setTimeout(function() { resolve({ data: _result, total: allUsers.length }); }, 800);
+  });
+}
+
+const pagedDS = createDataSource<User>({
+  transport: { read: _fakePagedRead },
   pageSize: 5,
   autoLoad: true,
 });
-```
 
-```html
-<pdx-list :source="ds">
-  @snippet item(item) { <strong>{{ item.name }}</strong> }
-</pdx-list>
-<pdx-pagination :total="ds.total()" :pageSize="5"
-  :page="ds.page()" @page-change="onPage">
-</pdx-pagination>
-```
+let pagedTotal = $signal(23);
+let pagedPage = $signal(1);
 
-**pdx-data-source Wrapper** — Zero wiring: `pdx-data-source` provides DataSource to both List and Pagination via context. No explicit `:source` needed.
+// Update info text when data loads
+$effect(() => {
+  const loading = pagedDS.isLoading();
+  const total = pagedDS.total();
+  const pageNum = pagedDS.page();
+  const dataLen = pagedDS.data().length;
+  pagedTotal = total;
+  pagedPage = pageNum;
+});
 
-```html
-<pdx-data-source url="/api/users" :page-size="5">
-  <pdx-list clickable dividers>
-    @snippet item(item) { {{ item.name }} }
-  </pdx-list>
-  <pdx-pagination></pdx-pagination>
-</pdx-data-source>
-```
+const pagedInfo = $derived(pagedDS.isLoading()
+  ? 'Loading...'
+  : 'Showing ' + pagedDS.data().length + ' of ' + pagedDS.total() + ' items (page ' + pagedDS.page() + ')');
 
-```js
-// Both components auto-inject the DataSource from context.
-// Pagination reads total/page, List reads data/isLoading.
-// Page change → DataSource.setPage() → List auto-reloads.
+function onPageChange(evt) {
+  pagedDS.setPage(evt.detail.value);
+}
 ```
 
 **A comment thread** — A composition, not a component (#1022): `pdx-list` draws the comments, `pdx-avatar` and `pdx-relative-time` fill each one, and a form with `pdx-textarea` and `pdx-button` adds to it. Replies go one level deep. Ctrl+Enter (⌘+Enter) sends, Escape closes a reply.
 
 ```html
-<pdx-list :items="thread.comments" dividers>
-  @snippet item(c) {
-    <article :aria-label="c.author + ', ' + c.text">
-      <pdx-avatar :alt="c.author" size="sm" decorative></pdx-avatar>
-      <strong>{{ c.author }}</strong> <pdx-relative-time :datetime="c.at"></pdx-relative-time>
-      <p>{{ c.text }}</p>
-      <pdx-button variant="ghost" size="sm" @click="openReply(c, $event)">Reply</pdx-button>
-    </article>
-  }
-  @snippet empty() { <p>No comments yet.</p> }
-</pdx-list>
+<div class="demo-container thread">
+  <pdx-list :items="thread.comments" dividers data-test="comments">
+    @snippet item(c) {
+      <article class="comment" :aria-label="c.author + ', ' + c.text" data-test="comment">
+        <pdx-avatar class="who" :alt="c.author" size="sm" decorative></pdx-avatar>
+        <div class="body">
+          <p class="meta"><strong>{{ c.author }}</strong> <pdx-relative-time :datetime="c.at" class="pdx-ink-muted"></pdx-relative-time></p>
+          <p class="text">{{ c.text }}</p>
+          <div class="actions">
+            <pdx-button variant="ghost" size="sm" @click="openReply(c, $event)" data-test="reply">Reply</pdx-button>
+            @if (c.author === ME) {
+              <pdx-button variant="ghost" size="sm" @click="remove(c.id)" data-test="delete">Delete</pdx-button>
+            }
+          </div>
+          @if (c.replies.length > 0) {
+            <ul class="replies" aria-label="Replies">
+              @for (c.replies as r; track r.id) {
+                <li>
+                  <article class="comment reply" :aria-label="r.author + ', ' + r.text" data-test="reply-item">
+                    <pdx-avatar class="who" :alt="r.author" size="xs" decorative></pdx-avatar>
+                    <div class="body">
+                      <p class="meta"><strong>{{ r.author }}</strong> <pdx-relative-time :datetime="r.at" class="pdx-ink-muted"></pdx-relative-time></p>
+                      <p class="text">{{ r.text }}</p>
+                    </div>
+                  </article>
+                </li>
+              }
+            </ul>
+          }
+          @if (replyTo === c.id) {
+            <form class="composer reply-composer" @submit.prevent="sendReply(c.id)" data-test="reply-form">
+              <pdx-textarea ::value="replyDraft" :ariaLabel="'Reply to ' + c.author" rows="2" minRows="2" maxRows="6"
+                @keydown="onReplyKey($event, c.id)"></pdx-textarea>
+              <div class="composer-actions">
+                <pdx-button variant="ghost" size="sm" @click="closeReply()">Cancel</pdx-button>
+                <pdx-button type="submit" size="sm" :disabled="!replyDraft.trim()" data-test="send-reply">Reply</pdx-button>
+              </div>
+            </form>
+          }
+        </div>
+      </article>
+    }
+    @snippet empty() {
+      <p class="pdx-ink-muted none">No comments yet. Start the conversation below.</p>
+    }
+  </pdx-list>
 
-<form @submit.prevent="send()">
-  <pdx-textarea ::value="draft" arialabel="Add a comment" @keydown="onComposerKey($event)"></pdx-textarea>
-  <pdx-button type="submit" size="sm" :disabled="!draft.trim()">Comment</pdx-button>
-</form>
-<p class="pdx-sr-only" role="status">{{ announcement }}</p>
+  <form class="composer" @submit.prevent="send()" data-test="composer">
+    <pdx-textarea :ref="composer" ::value="draft" arialabel="Add a comment" placeholder="Add a comment…" rows="2" minRows="2" maxRows="8"
+      @keydown="onComposerKey($event)" data-test="composer-text"></pdx-textarea>
+    <div class="composer-actions">
+      <span class="pdx-txt-small pdx-ink-muted hint">Ctrl+Enter to send</span>
+      <pdx-button type="submit" size="sm" :disabled="!draft.trim()" data-test="send">Comment</pdx-button>
+    </div>
+  </form>
+  <p class="pdx-sr-only" role="status" data-test="announce">{{ announcement }}</p>
+</div>
+```
+
+```js
+/** The person signed in: their comments can be deleted. */
+const ME = 'You';
+
+/** An ISO time `minutes` ago, so the relative times read as a live thread. */
+function ago(minutes) { return new Date(Date.now() - minutes * 60_000).toISOString(); }
+
+let nextId = 100;
+
+// A store, not a signal holding an array: a reply is pushed INTO its comment, which keeps its key. A
+// list row reused for an unchanged key does not re-render for a replaced object; a store notifies
+// the row's own reads instead (core `repeat()`: mutate the item reactively, or give it a new key).
+const thread = $store({ comments: [
+  { id: 1, author: 'Alice Johnson', at: ago(180), text: 'The export times out on accounts with more than ten thousand rows.', replies: [
+    { id: 2, author: 'Bob Smith', at: ago(150), text: 'Reproduced on staging. It is the CSV writer, not the query.' },
+  ] },
+  { id: 3, author: ME, at: ago(25), text: 'I will page the writer and keep the request open while it streams.', replies: [] },
+] });
+
+let draft = $signal('');
+let replyDraft = $signal('');
+/** The comment a reply is being written to, or null. One reply form at a time. */
+let replyTo = $signal(null);
+let announcement = $signal('');
+let root = $signal(null);
+let composer = $signal(null);
+/** The Reply button that opened the form: Escape and Cancel give it focus back. */
+let replyOpener = null;
+
+function send() {
+  const text = draft.trim();
+  if (!text) return;
+  thread.comments.push({ id: nextId++, author: ME, at: new Date().toISOString(), text, replies: [] });
+  draft = '';
+  announcement = 'Comment added.';
+}
+
+function onComposerKey(e) {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
+}
+
+function openReply(c, e) {
+  // The native button inside pdx-button, which is what takes focus — not the host.
+  replyOpener = e.target.closest('button');
+  replyDraft = '';
+  replyTo = c.id;
+  // The form renders on this change: its field takes focus once it is in the page.
+  requestAnimationFrame(() => {
+    const field = root && root.querySelector('[data-test="reply-form"] pdx-textarea');
+    if (field) field.focus();
+  });
+}
+
+function closeReply() {
+  replyTo = null;
+  if (replyOpener) replyOpener.focus();
+}
+
+function sendReply(id) {
+  const text = replyDraft.trim();
+  if (!text) return;
+  const parent = thread.comments.find((c) => c.id === id);
+  if (parent) parent.replies.push({ id: nextId++, author: ME, at: new Date().toISOString(), text });
+  replyDraft = '';
+  announcement = 'Reply added.';
+  closeReply();
+}
+
+function onReplyKey(e, id) {
+  if (e.key === 'Escape') { e.preventDefault(); closeReply(); }
+  else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendReply(id); }
+}
+
+function remove(id) {
+  const at = thread.comments.findIndex((c) => c.id === id);
+  if (at >= 0) thread.comments.splice(at, 1);
+  if (replyTo === id) replyTo = null;
+  announcement = 'Comment deleted.';
+  // The deleted comment held the focus: it goes to the composer, not to the top of the page.
+  if (composer) composer.focus();
+}
 ```
 

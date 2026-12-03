@@ -13,14 +13,6 @@
       </pdx-fieldset>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-fieldset legend="Personal Information" description="Required fields."&gt;
-  &lt;pdx-form-field label="First Name" required&gt;
-    &lt;pdx-input placeholder="John"&gt;&lt;/pdx-input&gt;
-  &lt;/pdx-form-field&gt;
-&lt;/pdx-fieldset&gt;</code></pre>
-    </details>
   </section>
 </template>
 

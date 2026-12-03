@@ -13,14 +13,6 @@
       {{ dupeMessage }}
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- Duplicates rejected (default) --&gt;
-&lt;pdx-tag-input placeholder="Try adding duplicates..." /&gt;
-
-&lt;!-- Duplicates allowed --&gt;
-&lt;pdx-tag-input allow-duplicates placeholder="Duplicates OK" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -41,21 +41,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>--pdx-space-2xs: calc(0.25rem * var(--pdx-density-factor));
---pdx-space-xs:  calc(0.5rem  * var(--pdx-density-factor));
---pdx-space-sm:  calc(0.75rem * var(--pdx-density-factor));
---pdx-space-md:  calc(1rem    * var(--pdx-density-factor));
---pdx-space-lg:  calc(1.5rem  * var(--pdx-density-factor));
---pdx-space-xl:  calc(2.5rem  * var(--pdx-density-factor));
---pdx-space-2xl: calc(4rem    * var(--pdx-density-factor));
-
-/* Usage */
-padding: var(--pdx-space-md);
-gap: var(--pdx-space-sm);
-margin-bottom: var(--pdx-space-xl);</code></pre>
-    </details>
   </section>
 </template>
 

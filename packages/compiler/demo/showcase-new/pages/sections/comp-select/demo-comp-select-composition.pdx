@@ -16,20 +16,6 @@
         <pdx-select :options="roles" placeholder="Select role..." />
       </div>
     </div>
-    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;div class="demo-form"&gt;
-  &lt;div class="field"&gt;
-    &lt;pdx-label text="Country"&gt;&lt;/pdx-label&gt;
-    &lt;pdx-select :options="countries" searchable clearable /&gt;
-  &lt;/div&gt;
-  &lt;div class="field"&gt;
-    &lt;pdx-label text="Preferred Languages"&gt;&lt;/pdx-label&gt;
-    &lt;pdx-select :options="languages" multiple searchable clearable /&gt;
-  &lt;/div&gt;
-  &lt;div class="field"&gt;
-    &lt;pdx-label text="Role"&gt;&lt;/pdx-label&gt;
-    &lt;pdx-select :options="roles" /&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre></details>
   </section>
 </template>
 

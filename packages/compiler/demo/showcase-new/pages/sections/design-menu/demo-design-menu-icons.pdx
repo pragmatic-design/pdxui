@@ -11,17 +11,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-menu"&gt;
-  &lt;button class="pdx-menu-item"&gt;
-    &lt;span class="pdx-menu-icon"&gt;&amp;#9998;&lt;/span&gt; Edit
-  &lt;/button&gt;
-  &lt;button class="pdx-menu-item"&gt;
-    &lt;span class="pdx-menu-icon"&gt;&amp;#128203;&lt;/span&gt; Duplicate
-  &lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

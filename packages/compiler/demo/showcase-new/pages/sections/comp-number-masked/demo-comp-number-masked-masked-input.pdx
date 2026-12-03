@@ -36,16 +36,6 @@
       </pdx-form-field>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- Built-in presets --&gt;
-&lt;pdx-masked-input mask="phone"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="date"&gt;&lt;/pdx-masked-input&gt;
-
-&lt;!-- Custom pattern: # digit, A letter, * any --&gt;
-&lt;pdx-masked-input mask="AA-###-AA"&gt;&lt;/pdx-masked-input&gt;</code></pre>
-    </details>
   </section>
 </template>
 

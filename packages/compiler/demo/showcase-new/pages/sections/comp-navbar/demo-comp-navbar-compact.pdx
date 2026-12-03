@@ -7,14 +7,6 @@
         <button class="pdx-navbar-icon-btn" aria-label="Settings"><pdx-icon name="settings" size="16"></pdx-icon></button>
       </pdx-navbar>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-navbar brand="DevTools" brandicon="terminal" :items="simpleNav" compact&gt;
-  &lt;button class="pdx-navbar-icon-btn" aria-label="Settings"&gt;
-    &lt;pdx-icon name="settings" size="16"&gt;&lt;/pdx-icon&gt;
-  &lt;/button&gt;
-&lt;/pdx-navbar&gt;</code></pre>
-    </details>
   </section>
 </template>
 

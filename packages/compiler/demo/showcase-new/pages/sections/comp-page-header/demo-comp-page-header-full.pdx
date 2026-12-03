@@ -10,13 +10,6 @@
       <pdx-button slot="actions" variant="primary" size="sm">New patient</pdx-button>
     </pdx-page-header>
     <p class="pdx-txt-small pdx-ink-muted crumb-log">{{ crumbLog }}</p>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-page-header title="Patients" subtitle="1,204 records" :crumbs="crumbs" @pdx-crumb="onCrumb"&gt;
-  &lt;pdx-button slot="actions" variant="outline"&gt;Export&lt;/pdx-button&gt;
-  &lt;pdx-button slot="actions" variant="primary"&gt;New patient&lt;/pdx-button&gt;
-&lt;/pdx-page-header&gt;</code></pre>
-    </details>
   </section>
 </template>
 

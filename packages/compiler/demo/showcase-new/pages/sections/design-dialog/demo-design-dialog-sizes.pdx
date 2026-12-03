@@ -57,14 +57,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-dialog" size="sm"&gt;...&lt;/div&gt;
-&lt;div class="pdx-dialog"&gt;...&lt;/div&gt;            &lt;!-- default --&gt;
-&lt;div class="pdx-dialog" size="lg"&gt;...&lt;/div&gt;
-&lt;div class="pdx-dialog" size="xl"&gt;...&lt;/div&gt;
-&lt;div class="pdx-dialog" size="full"&gt;...&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

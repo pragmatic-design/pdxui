@@ -62,26 +62,6 @@
       </form>
       <p class="pdx-sr-only" role="status" data-test="announce">{{ announcement }}</p>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-list :items="thread.comments" dividers&gt;
-  &#64;snippet item(c) &#123;
-    &lt;article :aria-label="c.author + ', ' + c.text"&gt;
-      &lt;pdx-avatar :alt="c.author" size="sm" decorative&gt;&lt;/pdx-avatar&gt;
-      &lt;strong&gt;&#123;&#123; c.author &#125;&#125;&lt;/strong&gt; &lt;pdx-relative-time :datetime="c.at"&gt;&lt;/pdx-relative-time&gt;
-      &lt;p&gt;&#123;&#123; c.text &#125;&#125;&lt;/p&gt;
-      &lt;pdx-button variant="ghost" size="sm" @click="openReply(c, $event)"&gt;Reply&lt;/pdx-button&gt;
-    &lt;/article&gt;
-  &#125;
-  &#64;snippet empty() &#123; &lt;p&gt;No comments yet.&lt;/p&gt; &#125;
-&lt;/pdx-list&gt;
-
-&lt;form @submit.prevent="send()"&gt;
-  &lt;pdx-textarea ::value="draft" arialabel="Add a comment" @keydown="onComposerKey($event)"&gt;&lt;/pdx-textarea&gt;
-  &lt;pdx-button type="submit" size="sm" :disabled="!draft.trim()"&gt;Comment&lt;/pdx-button&gt;
-&lt;/form&gt;
-&lt;p class="pdx-sr-only" role="status"&gt;&#123;&#123; announcement &#125;&#125;&lt;/p&gt;</code></pre>
-    </details>
   </section>
 </template>
 

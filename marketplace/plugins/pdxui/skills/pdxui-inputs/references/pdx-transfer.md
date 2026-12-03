@@ -58,7 +58,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic Transfer** — Check items, click arrow buttons to move between panels. _(from the live demo)_
+**Basic Transfer** — Check items, click arrow buttons to move between panels.
 
 ```html
 <div class="demo-row">
@@ -69,7 +69,13 @@ are checked against the manifest above._
 </div>
 ```
 
-**Searchable** — Filter items by typing in the search box. _(from the live demo)_
+```js
+import { basicItems } from './state.pdx';
+
+const basicValue = ['fish', 'rabbit'];
+```
+
+**Searchable** — Filter items by typing in the search box.
 
 ```html
 <div class="demo-row">
@@ -83,7 +89,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — `size` is sm, md (the default) or lg, as the form fields beside it: the search field is as tall as a `pdx-input` of the same size, and the rows and the move buttons follow. _(from the live demo)_
+```js
+const manyItems = Array.from({ length: 20 }, (_, i) => ({
+  value: `item-${i + 1}`,
+  label: `Item ${i + 1}`,
+}));
+```
+
+**Sizes** — `size` is sm, md (the default) or lg, as the form fields beside it: the search field is as tall as a `pdx-input` of the same size, and the rows and the move buttons follow.
 
 ```html
 <div class="demo-stack">
@@ -103,7 +116,16 @@ are checked against the manifest above._
 </div>
 ```
 
-**Custom Titles & Move All** — Custom panel titles and "move all" buttons (`showallbuttons`). _(from the live demo)_
+```js
+const sizes = ['sm', 'md', 'lg'];
+const items = [
+  { value: 'a', label: 'Apple' },
+  { value: 'b', label: 'Banana' },
+  { value: 'c', label: 'Cherry' },
+];
+```
+
+**Custom Titles & Move All** — Custom panel titles and "move all" buttons (`showallbuttons`).
 
 ```html
 <div class="demo-row">
@@ -117,7 +139,19 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled Items** — Some items cannot be moved (e.g., locked permissions). _(from the live demo)_
+```js
+const roleItems = [
+  { value: 'read', label: 'Read' },
+  { value: 'write', label: 'Write' },
+  { value: 'create', label: 'Create' },
+  { value: 'delete', label: 'Delete' },
+  { value: 'admin', label: 'Admin' },
+  { value: 'export', label: 'Export' },
+  { value: 'import', label: 'Import' },
+];
+```
+
+**Disabled Items** — Some items cannot be moved (e.g., locked permissions).
 
 ```html
 <div class="demo-row">
@@ -130,7 +164,17 @@ are checked against the manifest above._
 </div>
 ```
 
-**Direct Mode** — Click an item to move it immediately. No checkboxes, no buttons. _(from the live demo)_
+```js
+const disabledItems = [
+  { value: 'viewer', label: 'Viewer' },
+  { value: 'editor', label: 'Editor' },
+  { value: 'admin', label: 'Admin', disabled: true },
+  { value: 'super', label: 'Super Admin', disabled: true },
+  { value: 'moderator', label: 'Moderator' },
+];
+```
+
+**Direct Mode** — Click an item to move it immediately. No checkboxes, no buttons.
 
 ```html
 <div class="demo-row">
@@ -143,7 +187,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Simple Selection** — Click to highlight, then use arrow buttons. No checkboxes. _(from the live demo)_
+```js
+import { basicItems } from './state.pdx';
+```
+
+**Simple Selection** — Click to highlight, then use arrow buttons. No checkboxes.
 
 ```html
 <div class="demo-row">
@@ -156,7 +204,19 @@ are checked against the manifest above._
 </div>
 ```
 
-**Drag & Drop** — Drag items between panels. Combined with checkbox mode. _(from the live demo)_
+```js
+const roleItems = [
+  { value: 'read', label: 'Read' },
+  { value: 'write', label: 'Write' },
+  { value: 'create', label: 'Create' },
+  { value: 'delete', label: 'Delete' },
+  { value: 'admin', label: 'Admin' },
+  { value: 'export', label: 'Export' },
+  { value: 'import', label: 'Import' },
+];
+```
+
+**Drag & Drop** — Drag items between panels. Combined with checkbox mode.
 
 ```html
 <div class="demo-row">
@@ -170,7 +230,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** _(from the live demo)_
+```js
+import { basicItems } from './state.pdx';
+```
+
+**Disabled**
 
 ```html
 <div class="demo-row">
@@ -182,7 +246,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**DataSource Mode (assignedField)** — Single dataset with a boolean field (`assignedField`) that determines which panel an item belongs to. On move, emits `changes` diff for persistence. _(from the live demo)_
+```js
+import { basicItems } from './state.pdx';
+```
+
+**DataSource Mode (assignedField)** — Single dataset with a boolean field (`assignedField`) that determines which panel an item belongs to. On move, emits `changes` diff for persistence.
 
 ```html
 <div class="demo-row">
@@ -198,7 +266,20 @@ are checked against the manifest above._
 </div>
 ```
 
-**DataSource + AssignedValue** — Match a specific value: items where `team === 'alpha'` are in the target panel. _(from the live demo)_
+```js
+const permissionData = [
+  { id: 'read', name: 'Read', granted: true },
+  { id: 'write', name: 'Write', granted: true },
+  { id: 'create', name: 'Create', granted: false },
+  { id: 'delete', name: 'Delete', granted: false },
+  { id: 'admin', name: 'Admin', granted: false },
+  { id: 'export', name: 'Export', granted: true },
+  { id: 'import', name: 'Import', granted: false },
+  { id: 'audit', name: 'Audit Log', granted: false },
+];
+```
+
+**DataSource + AssignedValue** — Match a specific value: items where `team === 'alpha'` are in the target panel.
 
 ```html
 <div class="demo-row">
@@ -212,5 +293,16 @@ are checked against the manifest above._
     targettitle="Team Alpha"
   ></pdx-transfer>
 </div>
+```
+
+```js
+const teamData = [
+  { id: 'alice', name: 'Alice', team: 'alpha' },
+  { id: 'bob', name: 'Bob', team: '' },
+  { id: 'charlie', name: 'Charlie', team: 'alpha' },
+  { id: 'diana', name: 'Diana', team: '' },
+  { id: 'eve', name: 'Eve', team: '' },
+  { id: 'frank', name: 'Frank', team: 'alpha' },
+];
 ```
 

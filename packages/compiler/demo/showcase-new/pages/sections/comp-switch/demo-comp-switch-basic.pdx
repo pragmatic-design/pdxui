@@ -10,11 +10,5 @@
       <pdx-switch label="Disabled on" disabled checked></pdx-switch>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-switch label="Notifications"&gt;&lt;/pdx-switch&gt;
-&lt;pdx-switch label="Dark mode" checked&gt;&lt;/pdx-switch&gt;
-&lt;pdx-switch label="Disabled" disabled&gt;&lt;/pdx-switch&gt;</code></pre>
-    </details>
   </section>
 </template>

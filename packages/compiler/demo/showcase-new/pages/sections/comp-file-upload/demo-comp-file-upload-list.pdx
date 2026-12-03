@@ -8,13 +8,6 @@
       progress bar on each file while it sends to <code>action</code>; this static site has no server to send to.
     </p>
     <pdx-file-upload multiple max-size="1048576" label="Attachments" :ref="zone"></pdx-file-upload>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-file-upload multiple max-size="1048576" action="/api/upload"&gt;&lt;/pdx-file-upload&gt;
-
-// The same checks as a drop: a refused file is said, not added
-uploadEl.addFiles([mountainsSvg, sunsetSvg, invoicePdf, bigVideo]);</code></pre>
-    </details>
   </section>
 </template>
 

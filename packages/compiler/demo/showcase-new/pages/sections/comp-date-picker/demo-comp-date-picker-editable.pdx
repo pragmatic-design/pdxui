@@ -18,11 +18,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-date-picker editable locale="en-US" min="2024-01-01" max="2024-12-31" aria-label="Delivery date"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker editable mode="datetime" locale="en-US" aria-label="Appointment"&gt;&lt;/pdx-date-picker&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -12,13 +12,6 @@
       Selected: {{ selectedStr() }}
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-chip selectable variant="primary" value="Music" ::selected="music"&gt;
-  Music
-&lt;/pdx-chip&gt;
-// selected is a model: a click writes it and announces selected-change { value }</code></pre>
-    </details>
   </section>
 </template>
 

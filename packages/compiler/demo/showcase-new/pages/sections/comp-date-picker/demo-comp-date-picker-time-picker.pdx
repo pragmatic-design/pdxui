@@ -40,19 +40,6 @@
       <pdx-time-picker value="10:30" size="lg" format="24h"></pdx-time-picker>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-time-picker value="14:30" format="24h"&gt;&lt;/pdx-time-picker&gt;
-&lt;pdx-time-picker value="14:30" format="12h"&gt;&lt;/pdx-time-picker&gt;
-&lt;pdx-time-picker value="09:15:30" format="24h" showseconds&gt;&lt;/pdx-time-picker&gt;
-&lt;pdx-time-picker value="10:00" format="24h" :step="15"&gt;&lt;/pdx-time-picker&gt;
-&lt;pdx-time-picker value="14:30" format="auto" locale="it"&gt;&lt;/pdx-time-picker&gt;
-
-&lt;!-- Sizes --&gt;
-&lt;pdx-time-picker value="10:30" size="sm" format="24h"&gt;&lt;/pdx-time-picker&gt;
-&lt;pdx-time-picker value="10:30" format="24h"&gt;&lt;/pdx-time-picker&gt;
-&lt;pdx-time-picker value="10:30" size="lg" format="24h"&gt;&lt;/pdx-time-picker&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -15,10 +15,5 @@
       <input class="pdx-input" placeholder="Optional field..." />
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-label text="Email" required&gt;&lt;/pdx-label&gt;
-&lt;pdx-label text="Nickname" optional&gt;&lt;/pdx-label&gt;</code></pre>
-    </details>
   </section>
 </template>

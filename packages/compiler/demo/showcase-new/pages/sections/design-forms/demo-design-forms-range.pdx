@@ -8,10 +8,6 @@
       <input class="pdx-range" type="range" min="0" max="100" value="25" disabled />
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;input class="pdx-range" type="range" min="0" max="100" value="50" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -19,45 +19,6 @@
         }
       </pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>import { status } from '@pdxui/core';
-
-const columns = [
-  { field: 'name', header: 'User', width: 220 },
-  { field: 'email', header: 'Email', width: 200 },
-  { field: 'role', header: 'Role', width: 120 },
-  // A typed cell renderer: built DOM, no HTML string
-  { field: 'status', header: 'Status', cell: status({ tones: { Active: 'success', Away: 'warning', Offline: 'muted' } }) },
-];
-
-&lt;!-- `row` is typed from :data: each row is an element of it --&gt;
-&lt;pdx-data-grid :data="users" :columns="columns" hover&gt;
-
-  &lt;!-- A custom cell for the 'name' column; the others are the grid's --&gt;
-  &#64;snippet cell(row, column, value) &#123;
-    &#64;if (column.field === 'name') &#123;
-      &lt;div class="user-cell"&gt;
-        &lt;pdx-avatar size="xs" :alt="row.name"&gt;&lt;/pdx-avatar&gt;
-        &lt;strong&gt;&#123;&#123; value &#125;&#125;&lt;/strong&gt;
-      &lt;/div&gt;
-    &#125;
-  &#125;
-
-  &lt;!-- A custom header --&gt;
-  &#64;snippet header(column) &#123;
-    &#64;if (column.field === 'name') &#123;
-      &lt;pdx-icon name="user" size="14"&gt;&lt;/pdx-icon&gt; &#123;&#123; column.header &#125;&#125;
-    &#125;
-  &#125;
-
-  &lt;!-- A custom empty state --&gt;
-  &#64;snippet empty() &#123;
-    &lt;pdx-empty-state title="No results" icon="search"&gt;&lt;/pdx-empty-state&gt;
-  &#125;
-
-&lt;/pdx-data-grid&gt;</code></pre>
-    </details>
   </section>
 </template>
 

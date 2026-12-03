@@ -24,18 +24,6 @@
       <button class="pdx-outline pdx-outline-warning">Warning</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;button class="pdx-primary"&gt;Primary&lt;/button&gt;
-&lt;button class="pdx-secondary"&gt;Secondary (filled tonal)&lt;/button&gt;
-&lt;button class="pdx-outline"&gt;Outline (bordered)&lt;/button&gt;
-&lt;button class="pdx-ghost"&gt;Ghost&lt;/button&gt;
-&lt;button class="pdx-link"&gt;Link (underline)&lt;/button&gt;
-
-&lt;!-- Outline color variants --&gt;
-&lt;button class="pdx-outline pdx-outline-primary"&gt;Outline Primary&lt;/button&gt;
-&lt;button class="pdx-outline pdx-outline-danger"&gt;Outline Danger&lt;/button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

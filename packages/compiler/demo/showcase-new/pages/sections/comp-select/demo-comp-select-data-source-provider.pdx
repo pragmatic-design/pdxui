@@ -10,23 +10,6 @@
       <pdx-data-source :transport="slowTransport" id-field="id" :ref="dsProviderRef" />
       <pdx-select label="User" :source="dsProviderRef" labelField="name" valueField="id" searchable clearable placeholder="From &lt;pdx-data-source&gt; (slow)..." />
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>// pdx-data-source creates the DataSource declaratively
-&lt;pdx-data-source :transport="slowTransport" id-field="id"
-  :ref="providerRef" /&gt;
-
-// Pass the ref directly — select auto-extracts the DataSource
-&lt;pdx-select :source="providerRef"
-  labelField="name" valueField="id"
-  searchable clearable /&gt;
-
-// Or pass a DataSource object directly:
-&lt;pdx-select :source="myDataSource" /&gt;
-
-// Or with static data (no transport needed):
-&lt;pdx-data-source :data="users" id-field="id" /&gt;
-
-// Or with REST URL:
-&lt;pdx-data-source url="/api/products" :page-size="25" /&gt;</code></pre></details>}
   </section>
 </template>
 

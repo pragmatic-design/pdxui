@@ -44,7 +44,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic FAB** — Single action. Click fires `pdx-click`. _(from the live demo)_
+**Basic FAB** — Single action. Click fires `pdx-click`.
 
 ```html
 <div class="demo-frame" style="width:200px;height:160px">
@@ -53,17 +53,51 @@ are checked against the manifest above._
 <div class="event-log pdx-txt-mono pdx-txt-small" id="fab-log">{{ fabLog }}</div>
 ```
 
+```js
+let fabLog = $signal('Click the FAB...');
+
+function onFabClick() {
+  fabLog = 'pdx-click fired!';
+}
+```
+
 **Speed Dial — Directions** — Click each FAB to expand. Actions appear in the specified direction.
 
 ```html
-<pdx-fab icon="plus" :actions="actions" direction="up" :show-tooltip="true">
-</pdx-fab>
+<h3 class="pdx-txt-small" style="margin-top:var(--pdx-space-md)">direction="up" (default)</h3>
+<div class="demo-frame" style="width:320px;height:280px">
+  <pdx-fab icon="plus" :actions="speedDialActions" direction="up" position="bottom-right" :show-tooltip="true" @pdx-select="onDialSelect"></pdx-fab>
+</div>
 
-<pdx-fab icon="plus" :actions="actions" direction="left">
-</pdx-fab>
+<h3 class="pdx-txt-small" style="margin-top:var(--pdx-space-lg)">direction="left"</h3>
+<div class="demo-frame" style="width:500px;height:120px">
+  <pdx-fab icon="plus" :actions="speedDialActions" direction="left" position="bottom-right" :show-tooltip="false" @pdx-select="onDialSelect"></pdx-fab>
+</div>
+
+<h3 class="pdx-txt-small" style="margin-top:var(--pdx-space-lg)">direction="down"</h3>
+<div class="demo-frame" style="width:320px;height:280px">
+  <pdx-fab icon="plus" :actions="speedDialActions" direction="down" position="top-right" :show-tooltip="true" @pdx-select="onDialSelect"></pdx-fab>
+</div>
+
+<h3 class="pdx-txt-small" style="margin-top:var(--pdx-space-lg)">direction="right"</h3>
+<div class="demo-frame" style="width:500px;height:120px">
+  <pdx-fab icon="plus" :actions="speedDialActions" direction="right" position="bottom-left" :show-tooltip="false" @pdx-select="onDialSelect"></pdx-fab>
+</div>
+
+<div class="event-log pdx-txt-mono pdx-txt-small" id="dial-log">{{ dialLog }}</div>
 ```
 
-**Circular Layouts** — Actions in circle, semi-circle, or quarter-circle around the FAB. A full circle opens on every side, so it is for a FAB the page places itself, in the middle of a card, a map or a toolbar; at a corner of the screen, a semi-circle or a quarter-circle keeps the actions on it. _(from the live demo)_
+```js
+import { speedDialActions } from './state.pdx';
+
+let dialLog = $signal('Click a FAB, then select an action...');
+
+function onDialSelect(e) {
+  dialLog = 'pdx-select: ' + e.detail.key + ' — ' + e.detail.action.label;
+}
+```
+
+**Circular Layouts** — Actions in circle, semi-circle, or quarter-circle around the FAB. A full circle opens on every side, so it is for a FAB the page places itself, in the middle of a card, a map or a toolbar; at a corner of the screen, a semi-circle or a quarter-circle keeps the actions on it.
 
 ```html
 <div class="demo-row-wrap">
@@ -88,7 +122,19 @@ are checked against the manifest above._
 </div>
 ```
 
-**Mask Overlay + Hover Trigger** — Hover to expand. Dark overlay behind. Click outside or Escape to close. _(from the live demo)_
+```js
+import { speedDialActions } from './state.pdx';
+
+const circleActions = [
+  { key: 'note', label: 'Note', icon: 'file-text' },
+  { key: 'photo', label: 'Photo', icon: 'image' },
+  { key: 'share', label: 'Share', icon: 'share' },
+  { key: 'link', label: 'Link', icon: 'link' },
+  { key: 'bookmark', label: 'Save', icon: 'bookmark' },
+];
+```
+
+**Mask Overlay + Hover Trigger** — Hover to expand. Dark overlay behind. Click outside or Escape to close.
 
 ```html
 <div class="demo-frame" style="width:320px;height:280px">
@@ -96,7 +142,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Variants & Sizes** _(from the live demo)_
+```js
+import { speedDialActions } from './state.pdx';
+```
+
+**Variants & Sizes**
 
 ```html
 <div class="demo-row-wrap">

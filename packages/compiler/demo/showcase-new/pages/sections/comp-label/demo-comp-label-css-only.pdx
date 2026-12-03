@@ -14,12 +14,5 @@
       <label class="pdx-field-label pdx-field-label-lg">LG size</label>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;label class="pdx-field-label"&gt;Standard&lt;/label&gt;
-&lt;label class="pdx-field-label pdx-field-required"&gt;Required&lt;/label&gt;
-&lt;label class="pdx-field-label pdx-field-optional"&gt;Optional&lt;/label&gt;
-&lt;label class="pdx-field-label pdx-field-label-disabled"&gt;Disabled&lt;/label&gt;</code></pre>
-    </details>
   </section>
 </template>

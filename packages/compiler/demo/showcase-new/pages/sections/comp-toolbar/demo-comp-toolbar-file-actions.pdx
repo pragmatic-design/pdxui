@@ -12,18 +12,5 @@
         <span class="pdx-toolbar-spacer"></span>
         <button class="pdx-primary pdx-btn-xs"><pdx-icon name="send" size="14"></pdx-icon> Publish</button>
       </pdx-toolbar>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-toolbar bordered label="File actions"&gt;
-  &lt;button class="pdx-ghost pdx-btn-xs"&gt;
-    &lt;pdx-icon name="file-plus"&gt;&lt;/pdx-icon&gt; New
-  &lt;/button&gt;
-  &lt;button class="pdx-ghost pdx-btn-xs" aria-label="Undo"&gt;
-    &lt;pdx-icon name="undo"&gt;&lt;/pdx-icon&gt;
-  &lt;/button&gt;
-  &lt;span class="pdx-toolbar-spacer"&gt;&lt;/span&gt;
-  &lt;button class="pdx-primary pdx-btn-xs"&gt;Publish&lt;/button&gt;
-&lt;/pdx-toolbar&gt;</code></pre>
-    </details>
   </section>
 </template>

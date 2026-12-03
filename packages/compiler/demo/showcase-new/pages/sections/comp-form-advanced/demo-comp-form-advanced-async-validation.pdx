@@ -19,22 +19,6 @@
       </p>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const form = createForm({
-  initialValues: { username: '', email: '' },
-  validators: {
-    username: [required(...), minLength(3, ...)],
-    email: [required(...), email(...)],
-  },
-  asyncValidators: {
-    username: async (val) =&gt; {
-      await fetch('/api/check-username?q=' + val);
-      // Returns error string or undefined
-      if (taken) return '"' + val + '" is already taken';
-    },
-  },
-  asyncDebounceMs: 500, // debounce async calls
-  validateOn: 'onBlur',
-});</code></pre></details>}
   </section>
 </template>
 

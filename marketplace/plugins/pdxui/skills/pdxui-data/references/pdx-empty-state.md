@@ -27,12 +27,12 @@ are checked against the manifest above._
 **Basic**
 
 ```html
-<pdx-empty-state icon="inbox" title="No messages"
-  description="Your inbox is empty.">
-</pdx-empty-state>
+<div class="demo-container">
+  <pdx-empty-state icon="inbox" title="No messages" description="Your inbox is empty. New messages will appear here."></pdx-empty-state>
+</div>
 ```
 
-**With Action Button** _(from the live demo)_
+**With Action Button**
 
 ```html
 <div class="demo-container">
@@ -41,7 +41,15 @@ are checked against the manifest above._
 <div class="event-log pdx-txt-mono pdx-txt-small" id="action-log">{{ actionLog }}</div>
 ```
 
-**Search — No Results** _(from the live demo)_
+```js
+let actionLog = $signal('Click the action button...');
+
+function onAction() {
+  actionLog = 'pdx-action fired! Create document...';
+}
+```
+
+**Search — No Results**
 
 ```html
 <div class="demo-container">
@@ -49,11 +57,17 @@ are checked against the manifest above._
 </div>
 ```
 
-**Error State** _(from the live demo)_
+**Error State**
 
 ```html
 <div class="demo-container">
   <pdx-empty-state icon="alert-triangle" title="Something went wrong" description="We couldn't load the data. Please try again." action-label="Retry" @pdx-action="onRetry"></pdx-empty-state>
 </div>
+```
+
+```js
+function onRetry() {
+  alert('Retrying...');
+}
 ```
 

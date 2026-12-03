@@ -98,137 +98,271 @@ are checked against the manifest above._
 **Basic Date Picker** — Click to open calendar. Select a date. Clearable by default.
 
 ```html
-<pdx-date-picker placeholder="Pick a date"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15"></pdx-date-picker>
-<pdx-date-picker disabled value="2024-06-15"></pdx-date-picker>
-<pdx-date-picker readonly value="2024-03-10"></pdx-date-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Default (empty)</span>
+    <pdx-date-picker placeholder="Pick a date"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Pre-selected value</span>
+    <pdx-date-picker value="2024-06-15"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Disabled</span>
+    <pdx-date-picker disabled value="2024-06-15"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Readonly</span>
+    <pdx-date-picker readonly value="2024-03-10"></pdx-date-picker>
+  </div>
+</div>
 ```
 
 **9 Selection Modes** — date, datetime, daterange, datetimerange, time, week, month, year, quarter.
 
 ```html
-<pdx-date-picker mode="date" placeholder="Select date"></pdx-date-picker>
-<pdx-date-picker mode="datetime" placeholder="Date + time"></pdx-date-picker>
-<pdx-date-picker mode="daterange" placeholder="Start — End"></pdx-date-picker>
-<pdx-date-picker mode="time" placeholder="Select time"></pdx-date-picker>
-<pdx-date-picker mode="week" placeholder="Select week"></pdx-date-picker>
-<pdx-date-picker mode="month" placeholder="Select month"></pdx-date-picker>
-<pdx-date-picker mode="year" placeholder="Select year"></pdx-date-picker>
-<pdx-date-picker mode="quarter" placeholder="Select quarter"></pdx-date-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">date</span>
+    <pdx-date-picker mode="date" placeholder="Select date"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">datetime</span>
+    <pdx-date-picker mode="datetime" placeholder="Date + time"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">daterange</span>
+    <pdx-date-picker mode="daterange" placeholder="Start — End"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">time</span>
+    <pdx-date-picker mode="time" placeholder="Select time"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">week</span>
+    <pdx-date-picker mode="week" placeholder="Select week"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">month</span>
+    <pdx-date-picker mode="month" placeholder="Select month"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">year</span>
+    <pdx-date-picker mode="year" placeholder="Select year"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">quarter</span>
+    <pdx-date-picker mode="quarter" placeholder="Select quarter"></pdx-date-picker>
+  </div>
+</div>
 ```
 
 **Calendar Systems (13)** — All powered by `Intl.DateTimeFormat` — zero translation files. Display only, math stays Gregorian.
 
 ```html
-<pdx-date-picker value="2024-06-15" calendar="gregory"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" calendar="islamic-umalqura" locale="ar"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" calendar="hebrew" locale="he"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" calendar="japanese" locale="ja"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" calendar="buddhist" locale="th"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" calendar="persian" locale="fa"></pdx-date-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Gregorian (default)</span>
+    <pdx-date-picker value="2024-06-15" calendar="gregory"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Islamic (Umm al-Qura)</span>
+    <pdx-date-picker value="2024-06-15" calendar="islamic-umalqura" locale="ar"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Hebrew</span>
+    <pdx-date-picker value="2024-06-15" calendar="hebrew" locale="he"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Japanese (Imperial era)</span>
+    <pdx-date-picker value="2024-06-15" calendar="japanese" locale="ja"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Buddhist</span>
+    <pdx-date-picker value="2024-06-15" calendar="buddhist" locale="th"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Persian</span>
+    <pdx-date-picker value="2024-06-15" calendar="persian" locale="fa"></pdx-date-picker>
+  </div>
+</div>
 ```
 
 **Min/Max & Disabled Dates** — Constrain selectable dates. Disabled dates are grayed out.
 
 ```html
-<pdx-date-picker min="2024-01-01" max="2024-12-31" placeholder="2024 only"></pdx-date-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Min: 2024-01-01, Max: 2024-12-31</span>
+    <pdx-date-picker min="2024-01-01" max="2024-12-31" placeholder="2024 only"></pdx-date-picker>
+  </div>
+</div>
 ```
 
 **Editable** — With `editable` the date can be typed, in the locale's pattern or as ISO (2024-06-23), and is committed on Enter or when the field loses focus. A date that does not exist, or one outside min/max, marks the field invalid and keeps the last good value. In `datetime` the time typed after the date is read too. The calendar button, or Alt+ArrowDown, opens the calendar.
 
 ```html
-<pdx-date-picker editable locale="en-US" min="2024-01-01" max="2024-12-31" aria-label="Delivery date"></pdx-date-picker>
-<pdx-date-picker editable mode="datetime" locale="en-US" aria-label="Appointment"></pdx-date-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">en-US — month/day/year, 2024 only</span>
+    <pdx-date-picker editable locale="en-US" min="2024-01-01" max="2024-12-31" value="2024-06-23" aria-label="Delivery date"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">it-IT — day/month/year</span>
+    <pdx-date-picker editable locale="it-IT" aria-label="Data di consegna"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">datetime — the time after the date, 24-hour or with AM/PM</span>
+    <pdx-date-picker editable mode="datetime" locale="en-US" aria-label="Appointment"></pdx-date-picker>
+  </div>
+</div>
 ```
 
 **Standalone Calendar** — `<pdx-calendar>` can be used standalone without the picker wrapper. Inline mode, week numbers, multiple months.
 
 ```html
-<pdx-calendar inline></pdx-calendar>
+<div class="demo-row">
+  <pdx-calendar inline></pdx-calendar>
+</div>
 
-<!-- With week numbers -->
-<pdx-calendar inline :week-numbers="true"></pdx-calendar>
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">With Week Numbers</h3>
+<div class="demo-row">
+  <pdx-calendar inline :week-numbers="true"></pdx-calendar>
+</div>
 ```
 
 **Time Picker Standalone** — `<pdx-time-picker>` — segmented input with spinbutton semantics. Up/Down arrows, digit typing, Tab between segments.
 
 ```html
-<pdx-time-picker value="14:30" format="24h"></pdx-time-picker>
-<pdx-time-picker value="14:30" format="12h"></pdx-time-picker>
-<pdx-time-picker value="09:15:30" format="24h" showseconds></pdx-time-picker>
-<pdx-time-picker value="10:00" format="24h" :step="15"></pdx-time-picker>
-<pdx-time-picker value="14:30" format="auto" locale="it"></pdx-time-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">24h (default)</span>
+    <pdx-time-picker value="14:30" format="24h"></pdx-time-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">12h with AM/PM</span>
+    <pdx-time-picker value="14:30" format="12h"></pdx-time-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">With seconds</span>
+    <pdx-time-picker value="09:15:30" format="24h" showseconds></pdx-time-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">15-minute step</span>
+    <pdx-time-picker value="10:00" format="24h" :step="15"></pdx-time-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Auto (Italian locale → 24h, no AM/PM)</span>
+    <pdx-time-picker value="14:30" format="auto" locale="it"></pdx-time-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Auto (US locale → 12h with AM/PM)</span>
+    <pdx-time-picker value="14:30" format="auto" locale="en-US"></pdx-time-picker>
+  </div>
+</div>
 
-<!-- Sizes -->
-<pdx-time-picker value="10:30" size="sm" format="24h"></pdx-time-picker>
-<pdx-time-picker value="10:30" format="24h"></pdx-time-picker>
-<pdx-time-picker value="10:30" size="lg" format="24h"></pdx-time-picker>
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Sizes</h3>
+<div class="demo-row">
+  <pdx-time-picker value="10:30" size="sm" format="24h"></pdx-time-picker>
+  <pdx-time-picker value="10:30" format="24h"></pdx-time-picker>
+  <pdx-time-picker value="10:30" size="lg" format="24h"></pdx-time-picker>
+</div>
 ```
 
 **Date Range** — Click start, hover preview, click end. Auto-swap if end < start. 2-month view for range mode.
 
 ```html
-<pdx-date-picker mode="daterange" :number-of-months="2" placeholder="Select range"></pdx-date-picker>
+<div class="demo-row">
+  <pdx-date-picker mode="daterange" :number-of-months="2" placeholder="Select range"></pdx-date-picker>
+</div>
 ```
 
 **Presets** — Quick-select buttons in the panel sidebar. Pass an array of `{ label, value }` objects.
 
 ```html
-<pdx-date-picker mode="daterange" :number-of-months="2"
-  :presets="rangePresets"></pdx-date-picker>
+<div class="demo-row">
+  <pdx-date-picker mode="daterange" :number-of-months="2" placeholder="With presets" :presets="rangePresets"></pdx-date-picker>
+</div>
 ```
 
 ```js
-// presets = [
-//   { label: 'Today', value: ['2026-04-07', '2026-04-07'] },
-//   { label: 'Last 7 days', value: ['2026-04-01', '2026-04-07'] },
-//   { label: 'This month', value: ['2026-04-01', '2026-04-30'] },
-// ]
+const rangePresets = [
+  { label: 'Today', value: ['2026-04-07', '2026-04-07'] },
+  { label: 'Last 7 days', value: ['2026-04-01', '2026-04-07'] },
+  { label: 'Last 30 days', value: ['2026-03-08', '2026-04-07'] },
+  { label: 'This month', value: ['2026-04-01', '2026-04-30'] },
+  { label: 'Last month', value: ['2026-03-01', '2026-03-31'] },
+];
 ```
 
 **Highlighted Dates** — Mark specific dates with a dot indicator via `highlightedDates` callback. The standalone calendar below highlights the 5th, 15th, and 25th of each month.
 
 ```html
-<pdx-calendar inline :highlightedDates="highlightFn"></pdx-calendar>
+<div class="demo-row">
+  <pdx-calendar inline :highlightedDates="highlightFn"></pdx-calendar>
+</div>
 ```
 
 ```js
-// highlightFn = (iso) => {
-//   const d = parseInt(iso.split('-')[2]);
-//   return d === 5 || d === 15 || d === 25 ? 'event' : false;
-// }
+function highlightFn(iso) {
+  const d = parseInt(iso.split('-')[2]);
+  return d === 5 || d === 15 || d === 25 ? 'event' : false;
+}
 ```
 
 **Fiscal Year / Quarter** — Configurable fiscal start month. Q1 starts in April if `fiscal-start-month="4"`.
 
 ```html
-<pdx-date-picker mode="quarter" :fiscal-start-month="4"
-  placeholder="Select fiscal quarter"></pdx-date-picker>
-
-<pdx-date-picker mode="quarter" :fiscal-start-month="1"
-  placeholder="Select calendar quarter"></pdx-date-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Quarter picker (fiscal April start)</span>
+    <pdx-date-picker mode="quarter" :fiscal-start-month="4" placeholder="Select fiscal quarter"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Quarter picker (calendar year)</span>
+    <pdx-date-picker mode="quarter" :fiscal-start-month="1" placeholder="Select calendar quarter"></pdx-date-picker>
+  </div>
+</div>
 ```
 
 **Inline Calendar (No Popover)** — Calendar rendered directly in the page. Ideal for dashboards.
 
 ```html
-<pdx-date-picker inline value="2024-06-15"></pdx-date-picker>
+<div class="demo-row">
+  <pdx-date-picker inline value="2024-06-15"></pdx-date-picker>
+</div>
 ```
 
 **Sizes**
 
 ```html
-<pdx-date-picker size="sm" placeholder="Small"></pdx-date-picker>
-<pdx-date-picker placeholder="Medium (default)"></pdx-date-picker>
-<pdx-date-picker size="lg" placeholder="Large"></pdx-date-picker>
+<div class="demo-row">
+  <pdx-date-picker size="sm" placeholder="Small"></pdx-date-picker>
+  <pdx-date-picker placeholder="Medium (default)"></pdx-date-picker>
+  <pdx-date-picker size="lg" placeholder="Large"></pdx-date-picker>
+</div>
 ```
 
 **Locale Support** — Month/day names, date format, first day of week — all from Intl. Zero translation files.
 
 ```html
-<pdx-date-picker value="2024-06-15" locale="it"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" locale="de"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" locale="ja"></pdx-date-picker>
-<pdx-date-picker value="2024-06-15" locale="ar"></pdx-date-picker>
+<div class="demo-stack">
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Italian</span>
+    <pdx-date-picker value="2024-06-15" locale="it"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">German</span>
+    <pdx-date-picker value="2024-06-15" locale="de"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Japanese</span>
+    <pdx-date-picker value="2024-06-15" locale="ja"></pdx-date-picker>
+  </div>
+  <div class="demo-labeled">
+    <span class="pdx-txt-small pdx-ink-muted">Arabic</span>
+    <pdx-date-picker value="2024-06-15" locale="ar"></pdx-date-picker>
+  </div>
+</div>
 ```
 

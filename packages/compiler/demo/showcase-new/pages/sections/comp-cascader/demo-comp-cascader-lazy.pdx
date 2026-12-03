@@ -9,15 +9,6 @@
     <div class="demo-row">
       <pdx-cascader :options="lazyCountries" :load-children="loadRegions" placeholder="Pick a region"></pdx-cascader>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const countries = [{ value: 'it', label: 'Italy', isLeaf: false }, …];
-function loadRegions(node) {
-  return fetch('/api/regions?country=' + node.value).then(r =&gt; r.json());   // [{ value, label, isLeaf: true }]
-}
-
-&lt;pdx-cascader :options="countries" :load-children="loadRegions"&gt;&lt;/pdx-cascader&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -57,26 +57,5 @@
       </div>
     </pdx-tabs>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tabs value="general" orientation="vertical"&gt;
-  &lt;div class="pdx-tabs" role="tablist"&gt;
-    &lt;button class="pdx-tab" data-tab="general"&gt;General&lt;/button&gt;
-    &lt;button class="pdx-tab" data-tab="appearance"&gt;Appearance&lt;/button&gt;
-  &lt;/div&gt;
-  &lt;div data-tab-panel="general"&gt;General settings&lt;/div&gt;
-  &lt;div data-tab-panel="appearance"&gt;Appearance settings&lt;/div&gt;
-&lt;/pdx-tabs&gt;
-
-&lt;!-- Vertical + Bordered --&gt;
-&lt;pdx-tabs value="account" orientation="vertical" bordered&gt;
-  &lt;div class="pdx-tabs" role="tablist"&gt;
-    &lt;button class="pdx-tab" data-tab="account"&gt;Account&lt;/button&gt;
-    &lt;button class="pdx-tab" data-tab="billing"&gt;Billing&lt;/button&gt;
-  &lt;/div&gt;
-  &lt;div data-tab-panel="account"&gt;Account content&lt;/div&gt;
-  &lt;div data-tab-panel="billing"&gt;Billing content&lt;/div&gt;
-&lt;/pdx-tabs&gt;</code></pre>
-    </details>
   </section>
 </template>

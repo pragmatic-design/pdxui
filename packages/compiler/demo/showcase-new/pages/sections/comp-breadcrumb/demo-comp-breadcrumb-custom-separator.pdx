@@ -6,12 +6,6 @@
       <pdx-breadcrumb :items="basicItems" separator="›"></pdx-breadcrumb>
       <pdx-breadcrumb :items="basicItems" separator="→"></pdx-breadcrumb>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="items" separator="&amp;gt;"&gt;&lt;/pdx-breadcrumb&gt;
-&lt;pdx-breadcrumb :items="items" separator="&amp;rsaquo;"&gt;&lt;/pdx-breadcrumb&gt;
-&lt;pdx-breadcrumb :items="items" separator="&amp;rarr;"&gt;&lt;/pdx-breadcrumb&gt;</code></pre>
-    </details>
   </section>
 </template>
 

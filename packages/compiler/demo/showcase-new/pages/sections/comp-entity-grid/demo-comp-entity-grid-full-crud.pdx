@@ -28,16 +28,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const schema = { fields: [
-  { name: 'name', type: 'text', label: 'Name', validators: [{ type: 'required' }] },
-  { name: 'role', type: 'text', label: 'Role' },
-] };
-
-&lt;pdx-entity-grid title="Team" :columns="columns" :data="people" :schema="schema"
-  selection="multiple" @pdx-create="onCreate" @pdx-delete="onDelete" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

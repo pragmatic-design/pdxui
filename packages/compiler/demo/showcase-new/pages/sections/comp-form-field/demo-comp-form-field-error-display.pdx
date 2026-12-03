@@ -20,16 +20,5 @@
       </pdx-form-field>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- Error hidden: not touched --&gt;
-&lt;pdx-form-field label="Email" error="Invalid"&gt;...&lt;/pdx-form-field&gt;
-
-&lt;!-- Error visible: touched --&gt;
-&lt;pdx-form-field label="Email" error="Invalid" touched&gt;...&lt;/pdx-form-field&gt;
-
-&lt;!-- Error forced: on submit --&gt;
-&lt;pdx-form-field label="Email" error="Required" showError&gt;...&lt;/pdx-form-field&gt;</code></pre>
-    </details>
   </section>
 </template>

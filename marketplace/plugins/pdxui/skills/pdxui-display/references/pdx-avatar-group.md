@@ -28,10 +28,16 @@ are checked against the manifest above._
 **Basic** — 8 team members, max=5 — shows +3 overflow badge.
 
 ```html
-<pdx-avatar-group :items="teamItems" :max="5"></pdx-avatar-group>
+<div class="demo-container">
+  <pdx-avatar-group :items="teamItems" :max="5"></pdx-avatar-group>
+</div>
 ```
 
-**With Images** — Avatars with profile images. _(from the live demo)_
+```js
+import { teamItems } from './state.pdx';
+```
+
+**With Images** — Avatars with profile images.
 
 ```html
 <div class="demo-container">
@@ -39,7 +45,20 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+```js
+// Served by the app: public/avatars/, here and in packages/site, not by a third party — whose uptime
+// and privacy terms the page would depend on.
+const imageItems = [
+  { name: 'Alex', src: '/avatars/person-1.svg' },
+  { name: 'Beth', src: '/avatars/person-2.svg' },
+  { name: 'Chris', src: '/avatars/person-3.svg' },
+  { name: 'Diana', src: '/avatars/person-4.svg' },
+  { name: 'Evan', src: '/avatars/person-5.svg' },
+  { name: 'Fiona', src: '/avatars/person-6.svg' },
+];
+```
+
+**Sizes**
 
 ```html
 <div class="demo-stack">
@@ -66,7 +85,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Clickable** — Click on an avatar or the overflow badge, or Tab to it and press Enter or Space. Each avatar is a button named by its person, the badge one named "4 more". Hover scales up. _(from the live demo)_
+```js
+import { teamItems } from './state.pdx';
+```
+
+**Clickable** — Click on an avatar or the overflow badge, or Tab to it and press Enter or Space. Each avatar is a button named by its person, the badge one named "4 more". Hover scales up.
 
 ```html
 <div class="demo-container">
@@ -75,7 +98,21 @@ are checked against the manifest above._
 <div class="event-log pdx-txt-mono pdx-txt-small" id="click-log">{{ clickLog }}</div>
 ```
 
-**Reversed** — row-reverse direction — avatars stack from right to left. _(from the live demo)_
+```js
+import { teamItems } from './state.pdx';
+
+let clickLog = $signal('Click an avatar...');
+
+function onAvatarClick(e) {
+  clickLog = 'pdx-click: ' + e.detail.item.name + ' (index ' + e.detail.index + ')';
+}
+
+function onOverflowClick(e) {
+  clickLog = 'pdx-overflow-click: +' + e.detail.count + ' hidden avatars';
+}
+```
+
+**Reversed** — row-reverse direction — avatars stack from right to left.
 
 ```html
 <div class="demo-container">
@@ -83,7 +120,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Custom Max** _(from the live demo)_
+```js
+import { teamItems } from './state.pdx';
+```
+
+**Custom Max**
 
 ```html
 <div class="demo-stack">
@@ -98,11 +139,19 @@ are checked against the manifest above._
 </div>
 ```
 
-**Without Border** _(from the live demo)_
+```js
+import { teamItems } from './state.pdx';
+```
+
+**Without Border**
 
 ```html
 <div class="demo-container">
   <pdx-avatar-group :items="teamItems" :max="5" :bordered="false"></pdx-avatar-group>
 </div>
+```
+
+```js
+import { teamItems } from './state.pdx';
 ```
 

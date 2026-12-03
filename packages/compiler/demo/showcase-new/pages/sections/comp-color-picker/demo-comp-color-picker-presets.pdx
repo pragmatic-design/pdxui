@@ -9,13 +9,6 @@
       <pdx-color-picker :value="presetValue" :presets="presetColors" label="Brand colour" @value-change="e => presetValue = e.detail.value" />
       <p class="pdx-txt-small result">Selected: <code>{{ presetValue }}</code></p>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-color-picker value="#3b82f6" :presets="presetColors" /&gt;
-
-const presetColors = [
-  '#ef4444', '#f97316', '#eab308', '#22c55e',
-  '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4',
-  '#64748b', '#000000', '#ffffff', '#f5f5f4',
-];</code></pre></details>}
   </section>
 </template>
 

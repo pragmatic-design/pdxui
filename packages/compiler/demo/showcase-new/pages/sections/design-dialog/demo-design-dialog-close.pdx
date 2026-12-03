@@ -15,13 +15,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-dialog-header"&gt;
-  &lt;h3&gt;Closeable&lt;/h3&gt;
-  &lt;button class="pdx-dialog-close" aria-label="Close"&gt;&amp;times;&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -19,6 +19,7 @@ import { applyIgnores } from '../src/compiler/ignores';
 import { parseSFC } from '../src/parser/sfc';
 import { styleCssFor, hash } from '../src/compiler/codegen-styles';
 import { donutPrelude } from '../src/compiler/scope-donut';
+import { withSource } from '../demo/showcase-new/demo-source.mjs';
 
 const APP = resolve(__dirname, '../demo/showcase-new');
 const PAGES = join(APP, 'pages');
@@ -47,10 +48,12 @@ function parseErrors(code: string): string[] {
 function warningsOf(file: string): string[] {
     const source = readFileSync(join(PAGES, file), 'utf8');
     const rel = `showcase-new/pages/${file}`;
-    const result = compile(source, rel, [], undefined, { propsOf, enumValues });
+    // A section is compiled as the build compiles it: with the Source the plugin writes into it (#1604).
+    const compiled = file.startsWith('sections/') ? withSource(source) : source;
+    const result = compile(compiled, rel, [], undefined, { propsOf, enumValues });
     // The production path too, with inline bindings, its default: that is where `:label="${x}"`
     // becomes unparseable — the dev module is byte-identical either way.
-    const built = compile(source, rel, [], undefined, { propsOf, enumValues, production: true });
+    const built = compile(compiled, rel, [], undefined, { propsOf, enumValues, production: true });
     return [
         ...result.warnings.map((w) => `${w.code}: ${w.message}`),
         ...parseErrors(result.code),

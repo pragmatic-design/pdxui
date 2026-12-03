@@ -22,9 +22,6 @@
         <p class="pdx-txt-small result"><code>{{ hslOutput }}</code></p>
       </div>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-color-picker value="#8b5cf6" format="hex" /&gt;
-&lt;pdx-color-picker value="rgb(139, 92, 246)" format="rgb" /&gt;
-&lt;pdx-color-picker value="hsl(258, 90%, 66%)" format="hsl" /&gt;</code></pre></details>}
   </section>
 </template>
 

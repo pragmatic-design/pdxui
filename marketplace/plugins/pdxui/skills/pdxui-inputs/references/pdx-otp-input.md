@@ -43,28 +43,44 @@ are checked against the manifest above._
 **OTP Input** — N-cell code entry. Auto-advance on type, paste spreads across cells, backspace navigates back. Fires `pdx-complete` when all cells filled.
 
 ```html
-<pdx-otp-input length="6" separator="3"></pdx-otp-input>
+<div class="demo-stack">
+  <pdx-form-field label="6-digit code" hint="Check your email for the code">
+    <pdx-otp-input length="6"></pdx-otp-input>
+  </pdx-form-field>
 
-<!-- Try pasting: 123456 -->
+  <pdx-form-field label="4-digit code">
+    <pdx-otp-input length="4"></pdx-otp-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With separator (3-3)">
+    <pdx-otp-input length="6" separator="3"></pdx-otp-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Error state" error="Invalid code. Try again." showError>
+    <pdx-otp-input length="6" error></pdx-otp-input>
+  </pdx-form-field>
+</div>
 ```
 
-**PIN Input** — Masked code entry — `mask` shows dots instead of digits. The group is named «PIN» and the browser offers no one-time code. _(from the live demo)_
+**PIN Input** — Masked code entry — `mask` shows dots instead of digits. The group is named «PIN» and the browser offers no one-time code.
 
 ```html
 <div class="demo-stack">
   <pdx-form-field label="4-digit PIN">
     <pdx-otp-input mask length="4"></pdx-otp-input>
   </pdx-form-field>
+
   <pdx-form-field label="6-digit PIN">
     <pdx-otp-input mask length="6"></pdx-otp-input>
   </pdx-form-field>
+
   <pdx-form-field label="Error" error="Wrong PIN" showError>
     <pdx-otp-input mask length="4" error></pdx-otp-input>
   </pdx-form-field>
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+**Sizes**
 
 ```html
 <div class="demo-stack">
@@ -77,10 +93,18 @@ are checked against the manifest above._
 **Basic**
 
 ```html
-<pdx-otp-input length="6"></pdx-otp-input>
+<div class="demo-stack">
+  <pdx-form-field label="6-digit code" hint="Check your email for the code">
+    <pdx-otp-input length="6"></pdx-otp-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="4-digit code">
+    <pdx-otp-input length="4"></pdx-otp-input>
+  </pdx-form-field>
+</div>
 ```
 
-**With Separator** _(from the live demo)_
+**With Separator**
 
 ```html
 <div class="demo-stack">
@@ -90,7 +114,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** — A wrong code keeps its digits, so the reader sees what was entered; disabled takes the cells out of the tab order while a code is checked. _(from the live demo)_
+**States** — A wrong code keeps its digits, so the reader sees what was entered; disabled takes the cells out of the tab order while a code is checked.
 
 ```html
 <div class="demo-stack">
@@ -103,7 +127,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Masked PIN** — `mask` shows dots instead of digits, for a PIN. The group is named «PIN» unless `label` says otherwise, and the browser offers no one-time code. _(from the live demo)_
+**Masked PIN** — `mask` shows dots instead of digits, for a PIN. The group is named «PIN» unless `label` says otherwise, and the browser offers no one-time code.
 
 ```html
 <div class="demo-stack">
@@ -113,7 +137,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+**Sizes**
 
 ```html
 <div class="demo-stack">

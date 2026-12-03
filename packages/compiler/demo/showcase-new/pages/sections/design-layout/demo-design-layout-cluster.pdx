@@ -18,14 +18,6 @@
       </pdx-cluster>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-cluster gap="xs"&gt;
-  &lt;span class="tag"&gt;JavaScript&lt;/span&gt;
-  &lt;span class="tag"&gt;TypeScript&lt;/span&gt;
-  ...
-&lt;/pdx-cluster&gt;</code></pre>
-    </details>
   </section>
 </template>
 

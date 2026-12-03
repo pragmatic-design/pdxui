@@ -18,12 +18,6 @@
       </pdx-error-boundary>
     </div>
     <p class="pdx-txt-small pdx-ink-muted">Errors logged: {{ boundaryErrorCount }}</p>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-error-boundary
-  fallback-message="Dashboard widget crashed."
-  :max-retries="3"
-  @pdx-error="onError"&gt;
-  &lt;app-dashboard-widget /&gt;
-&lt;/pdx-error-boundary&gt;</code></pre></details>}
   </section>
 </template>
 

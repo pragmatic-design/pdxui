@@ -7,14 +7,5 @@
       <pdx-statistic title="Percentage" value="87.456" suffix="%" :precision="1"></pdx-statistic>
       <pdx-statistic title="Score" value="9876" :precision="0" group-separator="."></pdx-statistic>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-statistic title="Balance" prefix="$" value="1234567.89"
-  :precision="2" group-separator=","&gt;&lt;/pdx-statistic&gt;
-&lt;pdx-statistic title="Percentage" value="87.456" suffix="%"
-  :precision="1"&gt;&lt;/pdx-statistic&gt;
-&lt;pdx-statistic title="Score" value="9876"
-  :precision="0" group-separator="."&gt;&lt;/pdx-statistic&gt;</code></pre>
-    </details>
   </section>
 </template>

@@ -22,14 +22,23 @@ are checked against the manifest above._
 **Action Group** — Visual grouping only, no selection logic: each button does its own action.
 
 ```html
-<pdx-button-group>
-  <pdx-button variant="secondary">Left</pdx-button>
-  <pdx-button variant="secondary">Center</pdx-button>
-  <pdx-button variant="secondary">Right</pdx-button>
-</pdx-button-group>
+<div class="demo-row">
+  <pdx-button-group>
+    <pdx-button variant="secondary">Left</pdx-button>
+    <pdx-button variant="secondary">Center</pdx-button>
+    <pdx-button variant="secondary">Right</pdx-button>
+  </pdx-button-group>
+</div>
+
+<div class="demo-row">
+  <pdx-button-group>
+    <pdx-button variant="primary">Save</pdx-button>
+    <pdx-button variant="outline">Cancel</pdx-button>
+  </pdx-button-group>
+</div>
 ```
 
-**Orientation** — `orientation="vertical"` stacks buttons vertically. _(from the live demo)_
+**Orientation** — `orientation="vertical"` stacks buttons vertically.
 
 ```html
 <div class="demo-row align-start">
@@ -41,7 +50,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Variant & Size Propagation** — Set `variant` and `size` on the group to apply to all children. _(from the live demo)_
+**Variant & Size Propagation** — Set `variant` and `size` on the group to apply to all children.
 
 ```html
 <div class="demo-col">
@@ -80,7 +89,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** — `disabled` prop disables all buttons in the group. _(from the live demo)_
+**Disabled** — `disabled` prop disables all buttons in the group.
 
 ```html
 <div class="demo-row">
@@ -91,7 +100,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Button groups in realistic UI contexts. _(from the live demo)_
+**Composition** — Button groups in realistic UI contexts.
 
 ```html
 <div class="comp-card">
@@ -112,6 +121,7 @@ are checked against the manifest above._
     <code>&lt;pdx-toggle-group&gt;</code>.
   </div>
 </div>
+
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Split Action</h3>
   <p class="pdx-txt-small pdx-ink-muted">Primary action + secondary options grouped together.</p>
@@ -122,5 +132,11 @@ are checked against the manifest above._
     </pdx-button-group>
   </div>
 </div>
+```
+
+```js
+let last = $signal('');
+
+function act(name) { last = name; }
 ```
 

@@ -9,19 +9,6 @@
       <pdx-filter-builder :fields="fields2" :source="ds2"></pdx-filter-builder>
       <pdx-data-grid :source="ds2" :columns="columns2" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// ONE definition drives both components
-const fields = [
-  { field: 'name', label: 'Name', type: 'text' },
-  { field: 'category', label: 'Category', type: 'enum', options: [...] },
-  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
-];
-const columns = toColumnDefs(fields);
-
-&lt;pdx-filter-builder :fields="fields" :source="ds" /&gt;
-&lt;pdx-data-grid :source="ds" :columns="columns" hover /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

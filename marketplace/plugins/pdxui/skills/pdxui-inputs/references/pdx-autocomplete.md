@@ -82,51 +82,98 @@ are checked against the manifest above._
 **Basic — Local Suggestions** — Pass an array of strings. Suggestions appear after typing.
 
 ```html
-<pdx-autocomplete
-  placeholder="Type a fruit..."
-  :suggestions="['Apple', 'Banana', 'Cherry', ...]"
-  clearable
-  @value-change="onSelect" />
+<div class="demo-box">
+  <pdx-autocomplete
+    placeholder="Type a fruit..."
+    :suggestions="fruits"
+    clearable
+    @value-change="onFruitChange" />
+  <p class="pdx-txt-small pdx-ink-muted result">Selected: {{ fruitValue }}</p>
+</div>
+```
+
+```js
+// ─── Basic fruits ───
+const fruits = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Blackberry', 'Blueberry', 'Cherry', 'Coconut', 'Cranberry', 'Date', 'Dragon Fruit', 'Fig', 'Grape', 'Grapefruit', 'Guava', 'Kiwi', 'Lemon', 'Lime', 'Lychee', 'Mango', 'Melon', 'Nectarine', 'Orange', 'Papaya', 'Passion Fruit', 'Peach', 'Pear', 'Pineapple', 'Plum', 'Pomegranate', 'Raspberry', 'Strawberry', 'Watermelon'];
+
+let fruitValue = $signal('');
+
+function onFruitChange(e) { fruitValue = e.detail.value ?? e.detail; }
 ```
 
 **Object Array — Custom Fields** — Use `label-field` and `value-field` for object arrays. The input shows the label; The value is the value field; `getText()` is the label shown and `getSelectedItem()` the whole item.
 
 ```html
-<pdx-autocomplete
-  placeholder="Search a city..."
-  :suggestions="cities"
-  label-field="name"
-  value-field="code"
-  @value-change="onSelect" />
+<div class="demo-box">
+  <pdx-autocomplete
+    placeholder="Search a city..."
+    :suggestions="cities"
+    labelField="name"
+    valueField="code"
+    @value-change="onCityChange" />
+  <p class="pdx-txt-small pdx-ink-muted result">City: {{ cityValue }}</p>
+</div>
 ```
 
 ```js
+// ─── Cities (objects) ───
 const cities = [
-  { name: 'Rome', code: 'FCO' },
-  { name: 'Milan', code: 'MXP' },
-  ...
+  { name: 'Rome', code: 'FCO' }, { name: 'Milan', code: 'MXP' }, { name: 'Naples', code: 'NAP' },
+  { name: 'Turin', code: 'TRN' }, { name: 'Florence', code: 'FLR' }, { name: 'Venice', code: 'VCE' },
+  { name: 'Bologna', code: 'BLQ' }, { name: 'Genoa', code: 'GOA' }, { name: 'Palermo', code: 'PMO' },
+  { name: 'Bari', code: 'BRI' }, { name: 'Catania', code: 'CTA' }, { name: 'Verona', code: 'VRN' },
 ];
+
+let cityValue = $signal('');
+
+function onCityChange(e) { cityValue = e.detail.value ? e.currentTarget.getText() + ' (value: ' + e.detail.value + ')' : ''; }
 ```
 
 **Remote Search — DataSource** — Connect to a DataSource for server-side search. Built-in debounce (300ms). Type at least 2 characters to search.
 
 ```html
-<pdx-autocomplete
-  placeholder="Search countries..."
-  :source="countryDS"
-  label-field="name"
-  :debounce="300"
-  :min-length="2" />
+<div class="demo-box">
+  <pdx-autocomplete
+    placeholder="Search countries..."
+    :source="countryDS"
+    labelField="name"
+    valueField="code"
+    :debounce="300"
+    :min-length="2"
+    remote
+    @value-change="onCountryChange" />
+  <p class="pdx-txt-small pdx-ink-muted result">Country: {{ countryValue }}</p>
+</div>
 ```
 
 ```js
-const countryDS = createDataSource({
-  data: countries,
-  pageSize: 0,
-});
+import { createDataSource, delayTransport, arrayTransport } from '@pdxui/core';
+
+// ─── Remote DataSource (simulated) ───
+const allCountries = [
+  { name: 'Afghanistan', code: 'AF' }, { name: 'Albania', code: 'AL' }, { name: 'Algeria', code: 'DZ' },
+  { name: 'Argentina', code: 'AR' }, { name: 'Australia', code: 'AU' }, { name: 'Austria', code: 'AT' },
+  { name: 'Belgium', code: 'BE' }, { name: 'Brazil', code: 'BR' }, { name: 'Canada', code: 'CA' },
+  { name: 'Chile', code: 'CL' }, { name: 'China', code: 'CN' }, { name: 'Colombia', code: 'CO' },
+  { name: 'Czech Republic', code: 'CZ' }, { name: 'Denmark', code: 'DK' }, { name: 'Egypt', code: 'EG' },
+  { name: 'Finland', code: 'FI' }, { name: 'France', code: 'FR' }, { name: 'Germany', code: 'DE' },
+  { name: 'Greece', code: 'GR' }, { name: 'Hungary', code: 'HU' }, { name: 'India', code: 'IN' },
+  { name: 'Indonesia', code: 'ID' }, { name: 'Ireland', code: 'IE' }, { name: 'Israel', code: 'IL' },
+  { name: 'Italy', code: 'IT' }, { name: 'Japan', code: 'JP' }, { name: 'Mexico', code: 'MX' },
+  { name: 'Netherlands', code: 'NL' }, { name: 'New Zealand', code: 'NZ' }, { name: 'Norway', code: 'NO' },
+  { name: 'Poland', code: 'PL' }, { name: 'Portugal', code: 'PT' }, { name: 'Romania', code: 'RO' },
+  { name: 'Russia', code: 'RU' }, { name: 'South Korea', code: 'KR' }, { name: 'Spain', code: 'ES' },
+  { name: 'Sweden', code: 'SE' }, { name: 'Switzerland', code: 'CH' }, { name: 'Turkey', code: 'TR' },
+  { name: 'Ukraine', code: 'UA' }, { name: 'United Kingdom', code: 'GB' }, { name: 'United States', code: 'US' },
+];
+
+const countryDS = createDataSource({ transport: delayTransport({ transport: arrayTransport({ data: allCountries }), readDelay: 600 }), pageSize: 0 });
+let countryValue = $signal('');
+
+function onCountryChange(e) { countryValue = e.detail.value ?? e.detail; }
 ```
 
-**Force Selection** — With `force-selection`, the input clears on blur if the text does not match a suggestion. Try typing something that is not in the list, then click outside. _(from the live demo)_
+**Force Selection** — With `force-selection`, the input clears on blur if the text does not match a suggestion. Try typing something that is not in the list, then click outside.
 
 ```html
 <div class="demo-box">
@@ -139,7 +186,16 @@ const countryDS = createDataSource({
 </div>
 ```
 
-**Highlight Matching** — Matching text is highlighted by default (`highlight` prop). Type a few characters to see the match highlighted in bold. _(from the live demo)_
+```js
+// ─── Force selection (colors) ───
+const colors = ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Indigo', 'Violet', 'Pink', 'Cyan', 'Magenta', 'Teal', 'Navy', 'Coral', 'Salmon', 'Gold'];
+
+let colorValue = $signal('');
+
+function onColorChange(e) { colorValue = e.detail.value ?? e.detail; }
+```
+
+**Highlight Matching** — Matching text is highlighted by default (`highlight` prop). Type a few characters to see the match highlighted in bold.
 
 ```html
 <div class="demo-box">
@@ -150,24 +206,91 @@ const countryDS = createDataSource({
 </div>
 ```
 
+```js
+// ─── Highlight (languages) ───
+const languages = ['JavaScript', 'TypeScript', 'Python', 'Rust', 'Go', 'Java', 'C#', 'C++', 'Ruby', 'Swift', 'Kotlin', 'Dart', 'PHP', 'Scala', 'Elixir', 'Haskell', 'Clojure', 'F#'];
+```
+
 **Cascading — `<pdx-data-source>` Wrapper** — Wrap with `<pdx-data-source>` — the autocomplete discovers the DataSource automatically via Context Protocol. No `:source` prop needed.
 
 ```html
-<!-- Zero prop wiring — autocomplete discovers DataSource via Context Protocol -->
-<pdx-data-source :data="languages" auto-load>
-  <pdx-autocomplete placeholder="Search..." highlight />
-</pdx-data-source>
+<div class="demo-box">
+  <pdx-data-source :data="programmingLangs" auto-load>
+    <pdx-autocomplete
+      placeholder="Search language..."
+      highlight
+      @value-change="onLangChange" />
+  </pdx-data-source>
+  <p class="pdx-txt-small pdx-ink-muted result">Language: {{ langValue }}</p>
+</div>
+```
+
+```js
+// ─── Declarative DataSource ───
+const programmingLangs = ['JavaScript', 'TypeScript', 'Python', 'Rust', 'Go', 'Java', 'C#', 'C++', 'Ruby', 'Swift', 'Kotlin', 'Dart', 'PHP', 'Scala', 'Elixir', 'Haskell', 'Clojure', 'F#', 'Erlang', 'Lua', 'R', 'Julia', 'Zig', 'Nim', 'Crystal', 'OCaml', 'Perl', 'COBOL', 'Fortran', 'Assembly'];
+
+let langValue = $signal('');
+
+function onLangChange(e) { langValue = e.detail.value ?? e.detail; }
 ```
 
 **Select — Creatable Mode** — `pdx-select` with `creatable` prop — type a new value and press Enter or click "Create" to add it. Emits `pdx-create` event.
 
 ```html
-<pdx-select
-  placeholder="Pick or create a tag..."
-  :options="tags"
-  searchable
-  creatable
-  @pdx-create="onTagCreate"
-  @value-change="onTagChange" />
+<div class="demo-box">
+  <pdx-select
+    placeholder="Pick or create a tag..."
+    :options="tags"
+    searchable
+    creatable
+    clearable
+    @pdx-create="onTagCreate"
+    @value-change="onTagChange" />
+  <p class="pdx-txt-small pdx-ink-muted result">Tag: {{ tagValue }}</p>
+  @if (createdTags.length > 0) {
+    <p class="pdx-txt-small pdx-ink-muted">Created: {{ createdTags.join(', ') }}</p>
+  }
+</div>
+```
+
+```js
+// ─── Select creatable (tags) ───
+let tags = $signal(['Bug', 'Feature', 'Enhancement', 'Documentation', 'Help Wanted', 'Good First Issue']);
+
+let tagValue = $signal('');
+let createdTags = $signal([]);
+
+function onTagCreate(e) {
+  const val = e.detail.value ?? e.detail;
+  tags = tags.slice().concat([val]);
+  createdTags = createdTags.slice().concat([val]);
+}
+
+function onTagChange(e) { tagValue = e.detail.value ?? e.detail; }
+```
+
+**Autocomplete vs Select**
+
+```html
+<div class="comparison">
+  <div class="comparison-col">
+    <h3 class="pdx-txt-subheading">pdx-autocomplete</h3>
+    <ul class="pdx-txt-small">
+      <li>Value is <strong>free text</strong></li>
+      <li>Suggestions are optional hints</li>
+      <li>User can type anything</li>
+      <li>Use for: search, address, mentions</li>
+    </ul>
+  </div>
+  <div class="comparison-col">
+    <h3 class="pdx-txt-subheading">pdx-select</h3>
+    <ul class="pdx-txt-small">
+      <li>Value is from a <strong>fixed list</strong></li>
+      <li>Options are the only choices</li>
+      <li>With <code>creatable</code>: user can add new options</li>
+      <li>Use for: dropdowns, pickers, filters</li>
+    </ul>
+  </div>
+</div>
 ```
 

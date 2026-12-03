@@ -8,14 +8,6 @@
       </div>
       <pdx-bottom-nav :items="badgeItems" activekey="messages" @pdx-select="onBadgeSelect"></pdx-bottom-nav>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// Badge items
-// { key: 'messages', label: 'Messages', icon: 'message-circle',
-//   badge: '3', badgeVariant: 'danger' }
-// { key: 'notifications', label: 'Alerts', icon: 'bell',
-//   badge: '12', badgeVariant: 'primary' }</code></pre>
-    </details>
   </section>
 </template>
 

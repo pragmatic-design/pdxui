@@ -11,22 +11,6 @@
       <pdx-button variant="outline" @click="askDelayed">Confirm after 3 seconds…</pdx-button>
     </div>
     <p class="pdx-txt-small result" aria-live="polite">Last answer: <strong>{{ answer }}</strong></p>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>async function askDelete() {
-  const ok = await dialog.confirm({
-    title: 'Delete project?',
-    message: 'The project and its 12 files will be removed. This cannot be undone.',
-    confirmLabel: 'Delete', cancelLabel: 'Keep it', variant: 'danger',
-  });
-  answer = ok ? 'deleted' : 'kept';
-}
-
-// Type the name to enable the button:
-dialog.confirm({ title: 'Delete "atlas"?', confirmText: 'atlas', variant: 'danger' });
-// The button waits 3 seconds:
-dialog.confirm({ title: 'Publish now?', confirmDelay: 3 });</code></pre>
-    </details>
   </section>
 </template>
 

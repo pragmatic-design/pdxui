@@ -17,30 +17,6 @@
     <!-- Draws the dialog.confirm() question. An app mounts one, once, in its shell. -->
     <pdx-overlay-outlet></pdx-overlay-outlet>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dialog ::open="preventOpen" title="Edit Document" size="md"
-  prevent-close @pdx-before-close="onBeforeClose"&gt;
-  &lt;p&gt;Try closing — you'll be asked in the page first.&lt;/p&gt;
-  &lt;span slot="footer"&gt;
-    &lt;pdx-button variant="ghost" @click="closePrevent"&gt;Discard&lt;/pdx-button&gt;
-    &lt;pdx-button variant="primary" @click="closePrevent"&gt;Save &amp;amp; Close&lt;/pdx-button&gt;
-  &lt;/span&gt;
-&lt;/pdx-dialog&gt;
-&lt;!-- once, in the app shell: it draws dialog.confirm() --&gt;
-&lt;pdx-overlay-outlet&gt;&lt;/pdx-overlay-outlet&gt;
-
-import { dialog } from '@pdxui/ui/dialog';
-
-// prevent-close blocks Escape, the backdrop and ✕; this hears the attempt.
-async function onBeforeClose() {
-  const leave = await dialog.confirm({
-    title: 'Discard changes?', message: 'Leave without saving them?',
-    confirmLabel: 'Leave', cancelLabel: 'Stay', variant: 'danger',
-  });
-  if (leave) preventOpen = false;
-}</code></pre>
-    </details>
   </section>
 </template>
 

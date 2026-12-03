@@ -42,10 +42,11 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic** — Default detents: 40% and 85% of viewport. Drag the handle or swipe down to dismiss. _(from the live demo)_
+**Basic** — Default detents: 40% and 85% of viewport. Drag the handle or swipe down to dismiss.
 
 ```html
 <pdx-button variant="outline" @click="openBasic">Open Bottom Sheet</pdx-button>
+
 <pdx-bottom-sheet ::open="basicOpen" label="Basic bottom sheet">
   <span slot="header"><strong>Basic Sheet</strong></span>
   <p>Drag the handle to resize between detent snap points.</p>
@@ -58,10 +59,19 @@ are checked against the manifest above._
 </pdx-bottom-sheet>
 ```
 
-**Three Detents** — Three snap points: 25%, 50%, 90%. Apple-style peek → half → full. _(from the live demo)_
+```js
+// Basic
+let basicOpen = $signal(false);
+
+function openBasic() { basicOpen = true; }
+function closeBasic() { basicOpen = false; }
+```
+
+**Three Detents** — Three snap points: 25%, 50%, 90%. Apple-style peek → half → full.
 
 ```html
 <pdx-button variant="outline" @click="openThree">Open 3-Detent Sheet</pdx-button>
+
 <pdx-bottom-sheet ::open="threeOpen" :detents="threeDetents" label="Three detent sheet">
   <span slot="header"><strong>Three Detents</strong></span>
   <p>This sheet snaps to <strong>25%</strong>, <strong>50%</strong>, or <strong>90%</strong> of viewport.</p>
@@ -75,10 +85,20 @@ are checked against the manifest above._
 </pdx-bottom-sheet>
 ```
 
-**Scrollable Content** — When content overflows, the body scrolls internally. Drag the handle (not the body) to resize. _(from the live demo)_
+```js
+// Three detents
+let threeOpen = $signal(false);
+
+const threeDetents = [0.25, 0.5, 0.9];
+
+function openThree() { threeOpen = true; }
+```
+
+**Scrollable Content** — When content overflows, the body scrolls internally. Drag the handle (not the body) to resize.
 
 ```html
 <pdx-button variant="outline" @click="openScroll">Open Scrollable Sheet</pdx-button>
+
 <pdx-bottom-sheet ::open="scrollOpen" :detents="scrollDetents" :initialDetent="1" label="Scrollable content">
   <span slot="header"><strong>Long Content</strong></span>
   <div>
@@ -99,10 +119,20 @@ are checked against the manifest above._
 </pdx-bottom-sheet>
 ```
 
-**Close Button** — Optional close button in the header, useful when the handle is hidden. _(from the live demo)_
+```js
+// Scrollable
+let scrollOpen = $signal(false);
+
+const scrollDetents = [0.4, 0.85];
+
+function openScroll() { scrollOpen = true; }
+```
+
+**Close Button** — Optional close button in the header, useful when the handle is hidden.
 
 ```html
 <pdx-button variant="outline" @click="openClose">Open with Close Button</pdx-button>
+
 <pdx-bottom-sheet ::open="closeOpen" showClose label="Sheet with close button">
   <span slot="header"><strong>With Close Button</strong></span>
   <p>This sheet has both a drag handle and a close button.</p>
@@ -110,10 +140,18 @@ are checked against the manifest above._
 </pdx-bottom-sheet>
 ```
 
-**No Handle** — Handle hidden — close via backdrop, Escape, or close button only. Fixed height. _(from the live demo)_
+```js
+// Close button
+let closeOpen = $signal(false);
+
+function openClose() { closeOpen = true; }
+```
+
+**No Handle** — Handle hidden — close via backdrop, Escape, or close button only. Fixed height.
 
 ```html
 <pdx-button variant="outline" @click="openNoHandle">Open Without Handle</pdx-button>
+
 <pdx-bottom-sheet ::open="noHandleOpen" :showHandle="noHandle" showClose :closeOnSwipeDown="noSwipe" label="Fixed sheet">
   <span slot="header"><strong>Fixed Sheet</strong></span>
   <p>No drag handle — this sheet stays at its initial detent.</p>
@@ -121,10 +159,21 @@ are checked against the manifest above._
 </pdx-bottom-sheet>
 ```
 
-**Action Sheet Pattern** — iOS-style action list. Small detent, list of actions, cancel at bottom. _(from the live demo)_
+```js
+// No handle
+let noHandleOpen = $signal(false);
+
+let noHandle = $signal(false);
+let noSwipe = $signal(false);
+
+function openNoHandle() { noHandleOpen = true; }
+```
+
+**Action Sheet Pattern** — iOS-style action list. Small detent, list of actions, cancel at bottom.
 
 ```html
 <pdx-button variant="outline" @click="openAction">Show Actions</pdx-button>
+
 <pdx-bottom-sheet ::open="actionOpen" :detents="actionDetents" label="Actions">
   <span slot="header"><strong>Choose Action</strong></span>
   <div class="action-list">
@@ -147,14 +196,30 @@ are checked against the manifest above._
 </pdx-bottom-sheet>
 ```
 
-**Stacking: Sheet + Dialog** — Open a dialog from within a bottom sheet. overlayStack manages z-index and Escape order. _(from the live demo)_
+```js
+// Action sheet
+let actionOpen = $signal(false);
+
+const actionDetents = [0.35];
+
+function openAction() { actionOpen = true; }
+function closeAction() { actionOpen = false; }
+
+function pickAction(name) {
+    closeAction();
+}
+```
+
+**Stacking: Sheet + Dialog** — Open a dialog from within a bottom sheet. overlayStack manages z-index and Escape order.
 
 ```html
 <pdx-button variant="outline" @click="openNested">Open Sheet → Dialog</pdx-button>
+
 <pdx-bottom-sheet ::open="nestedOpen" label="Nested sheet">
   <span slot="header"><strong>Sheet with nested dialog</strong></span>
   <p>Click the button below to open a dialog on top of this sheet.</p>
   <pdx-button variant="primary" size="sm" @click="openNestedDialog">Open Dialog</pdx-button>
+
   <pdx-dialog ::open="nestedDialogOpen" title="Confirm" size="sm">
     <p>This dialog is stacked above the bottom sheet.</p>
     <p class="pdx-txt-small pdx-ink-muted">Escape closes this dialog first, then the sheet.</p>
@@ -164,5 +229,16 @@ are checked against the manifest above._
     </span>
   </pdx-dialog>
 </pdx-bottom-sheet>
+```
+
+```js
+// Nested
+let nestedOpen = $signal(false);
+
+let nestedDialogOpen = $signal(false);
+
+function openNested() { nestedOpen = true; }
+function openNestedDialog() { nestedDialogOpen = true; }
+function closeNestedDialog() { nestedDialogOpen = false; }
 ```
 

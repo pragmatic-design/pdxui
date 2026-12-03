@@ -15,36 +15,76 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
+**Why an app needs one** — A `<pdx-dialog>` lives in your template, next to the state that opens it. A question asked from a function — "discard changes?" in a save handler, a confirmation before a delete — has no template to live in. The service puts it in the queue, and the outlet is the one place in the page that renders it. Mount it once, in the app shell, as the last child of the layout:
+
+```html
+<pre class="pdx-txt-mono shell"><code>&lt;!-- app.pdx --&gt;
+&lt;pdx-app-layout&gt;
+  …
+  &lt;pdx-router-outlet&gt;&lt;/pdx-router-outlet&gt;
+&lt;/pdx-app-layout&gt;
+&lt;pdx-overlay-outlet&gt;&lt;/pdx-overlay-outlet&gt;</code></pre>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A form's <code>warnUnsaved</code> guard asks through the same queue, and mounts an outlet itself when the page has none.
+    </p>
+```
+
 **Confirm** — `await dialog.confirm({…})` resolves `true` on confirm, `false` on cancel or Escape. Focus starts on Cancel, the safe answer.
 
-```js
-async function askDelete() {
-  const ok = await dialog.confirm({
-    title: 'Delete project?',
-    message: 'The project and its 12 files will be removed. This cannot be undone.',
-    confirmLabel: 'Delete', cancelLabel: 'Keep it', variant: 'danger',
-  });
-  answer = ok ? 'deleted' : 'kept';
-}
+```html
+<div class="demo-row">
+  <pdx-button variant="danger" @click="askDelete">Delete project…</pdx-button>
+  <pdx-button variant="outline" @click="askTyped">Delete with type-to-confirm…</pdx-button>
+  <pdx-button variant="outline" @click="askDelayed">Confirm after 3 seconds…</pdx-button>
+</div>
+<p class="pdx-txt-small result" aria-live="polite">Last answer: <strong>{{ answer }}</strong></p>
+```
 
-// Type the name to enable the button:
-dialog.confirm({ title: 'Delete "atlas"?', confirmText: 'atlas', variant: 'danger' });
-// The button waits 3 seconds:
-dialog.confirm({ title: 'Publish now?', confirmDelay: 3 });
+```js
+import { useOutletAnswer } from './state.pdx';
+
+// The stacking section writes the same answer (state.pdx.ts).
+const outletAnswer = useOutletAnswer();
+const answer = $derived(outletAnswer.answer());
+function askDelete() { outletAnswer.askDelete(); }
+function askTyped() { outletAnswer.askTyped(); }
+function askDelayed() { outletAnswer.askDelayed(); }
 ```
 
 **Alert and message dialog** — `dialog.alert()` has one OK button; `dialog.open()` a close button and a `size`. Both resolve when closed.
 
-```js
-await dialog.alert({ title: 'Export ready', message: 'report-2026-09.csv has been downloaded.' });
-await dialog.open({ title: 'What is new in 2.4', message: '…', size: 'md' });
+```html
+<div class="demo-row">
+  <pdx-button @click="showAlert">Show alert</pdx-button>
+  <pdx-button @click="showMessage">Open message dialog</pdx-button>
+</div>
 ```
 
-**Stacking** — A dialog opened while another is showing goes on top of it. Escape closes only the top one; the one below gets its focus back. _(from the live demo)_
+```js
+import { dialog } from '@pdxui/ui/dialog';
+
+function showAlert() {
+  dialog.alert({ title: 'Export ready', message: 'report-2026-09.csv has been downloaded.' });
+}
+
+function showMessage() {
+  dialog.open({ title: 'What is new in 2.4', message: 'Saved layouts, CSV export and a faster data grid.', size: 'md' });
+}
+```
+
+**Stacking** — A dialog opened while another is showing goes on top of it. Escape closes only the top one; the one below gets its focus back.
 
 ```html
 <div class="demo-row">
   <pdx-button @click="stack">Open two, one over the other</pdx-button>
 </div>
+```
+
+```js
+import { useOutletAnswer } from './state.pdx';
+
+// Its answer shows in the confirm section (state.pdx.ts).
+const outletAnswer = useOutletAnswer();
+function stack() { outletAnswer.stack(); }
 ```
 

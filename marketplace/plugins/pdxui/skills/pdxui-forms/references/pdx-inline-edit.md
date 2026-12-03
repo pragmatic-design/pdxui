@@ -58,7 +58,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Text** — Click to edit. Enter saves, Escape cancels, and both put focus back on the value. Tab or a click elsewhere saves too. _(from the live demo)_
+**Text** — Click to edit. Enter saves, Escape cancels, and both put focus back on the value. Tab or a click elsewhere saves too.
 
 ```html
 <div class="demo-row">
@@ -75,7 +75,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Number & Currency** _(from the live demo)_
+**Number & Currency**
 
 ```html
 <div class="demo-row">
@@ -92,7 +92,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Date & DateTime** _(from the live demo)_
+**Date & DateTime**
 
 ```html
 <div class="demo-row">
@@ -105,7 +105,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Boolean** — Click to toggle. Saves immediately. _(from the live demo)_
+**Boolean** — Click to toggle. Saves immediately.
 
 ```html
 <div class="demo-row">
@@ -118,7 +118,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Select & MultiSelect** _(from the live demo)_
+**Select & MultiSelect**
 
 ```html
 <div class="demo-row">
@@ -131,7 +131,24 @@ are checked against the manifest above._
 </div>
 ```
 
-**Color & Rating** _(from the live demo)_
+```js
+const statusOptions = [
+  { value: 'active', label: 'Active' },
+  { value: 'inactive', label: 'Inactive' },
+  { value: 'pending', label: 'Pending' },
+  { value: 'suspended', label: 'Suspended' },
+];
+
+const tagOptions = [
+  { value: 'frontend', label: 'Frontend' },
+  { value: 'backend', label: 'Backend' },
+  { value: 'design', label: 'Design' },
+  { value: 'devops', label: 'DevOps' },
+  { value: 'mobile', label: 'Mobile' },
+];
+```
+
+**Color & Rating**
 
 ```html
 <div class="demo-row">
@@ -144,7 +161,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Textarea** — Ctrl+Enter to save, Escape to cancel. _(from the live demo)_
+**Textarea** — Ctrl+Enter to save, Escape to cancel.
 
 ```html
 <div class="demo-row">
@@ -153,7 +170,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Action Mode** — Explicit save/cancel buttons instead of blur-to-save. _(from the live demo)_
+**Action Mode** — Explicit save/cancel buttons instead of blur-to-save.
 
 ```html
 <div class="demo-row">
@@ -166,7 +183,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled & Readonly** _(from the live demo)_
+**Disabled & Readonly**
 
 ```html
 <div class="demo-row">
@@ -179,7 +196,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Real-world: Editable Record** — Click any value to edit in-place. _(from the live demo)_
+**Real-world: Editable Record** — Click any value to edit in-place.
 
 ```html
 <div class="record-card">
@@ -208,5 +225,15 @@ are checked against the manifest above._
     <pdx-inline-edit type="rating" :value="4"></pdx-inline-edit>
   </div>
 </div>
+```
+
+```js
+const roleOptions = [
+  { value: 'engineer', label: 'Engineer' },
+  { value: 'designer', label: 'Designer' },
+  { value: 'pm', label: 'Product Manager' },
+  { value: 'lead', label: 'Team Lead' },
+  { value: 'director', label: 'Director' },
+];
 ```
 

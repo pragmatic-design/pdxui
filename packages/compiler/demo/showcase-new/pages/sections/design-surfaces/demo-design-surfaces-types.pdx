@@ -26,14 +26,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-surface-base"&gt;Base&lt;/div&gt;
-&lt;div class="pdx-surface-card"&gt;Card&lt;/div&gt;
-&lt;div class="pdx-surface-inset"&gt;Inset&lt;/div&gt;
-&lt;div class="pdx-surface-overlay"&gt;Overlay&lt;/div&gt;
-&lt;div class="pdx-surface-glass"&gt;Glass&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

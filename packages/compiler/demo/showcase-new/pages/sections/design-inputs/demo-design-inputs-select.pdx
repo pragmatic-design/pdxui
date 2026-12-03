@@ -15,13 +15,6 @@
       </select>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;select class="pdx-input"&gt;
-  &lt;option value=""&gt;Choose...&lt;/option&gt;
-  &lt;option value="1"&gt;Option One&lt;/option&gt;
-&lt;/select&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -10,14 +10,6 @@
       </pdx-list>
     </div>
     <div class="event-log pdx-txt-mono pdx-txt-small" id="list-log">{{ listLog }}</div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-list :items="users" clickable dividers @pdx-click="onUserClick"&gt;
-  &#64;snippet item(item) &#123;
-    &lt;strong&gt;&#123;&#123; item.name &#125;&#125;&lt;/strong&gt; &#123;&#123; item.role &#125;&#125;
-  &#125;
-&lt;/pdx-list&gt;</code></pre>
-    </details>
   </section>
 </template>
 

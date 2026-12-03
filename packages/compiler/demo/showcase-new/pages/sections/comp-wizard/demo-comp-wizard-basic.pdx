@@ -35,14 +35,6 @@
       </pdx-wizard>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-wizard&gt;
-  &lt;div data-wizard-step data-label="Account"&gt;...&lt;/div&gt;
-  &lt;div data-wizard-step data-label="Profile" data-description="Personal details"&gt;...&lt;/div&gt;
-  &lt;div data-wizard-step data-label="Review"&gt;...&lt;/div&gt;
-&lt;/pdx-wizard&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -27,16 +27,6 @@
         </pdx-aspect-ratio>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-aspect-ratio ratio="16/9"&gt;
-  &lt;img src="..." /&gt;
-&lt;/pdx-aspect-ratio&gt;
-
-&lt;pdx-aspect-ratio ratio="1/1"&gt;
-  &lt;div&gt;Square content&lt;/div&gt;
-&lt;/pdx-aspect-ratio&gt;</code></pre>
-    </details>
   </section>
 </template>
 

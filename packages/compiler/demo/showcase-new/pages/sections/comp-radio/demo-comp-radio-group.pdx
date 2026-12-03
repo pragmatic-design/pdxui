@@ -16,13 +16,5 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-radio-group value="standard"&gt;
-  &lt;pdx-radio label="Standard (5-7 days)" value="standard"&gt;&lt;/pdx-radio&gt;
-  &lt;pdx-radio label="Express (2-3 days)" value="express"&gt;&lt;/pdx-radio&gt;
-  &lt;pdx-radio label="Overnight" value="overnight"&gt;&lt;/pdx-radio&gt;
-&lt;/pdx-radio-group&gt;</code></pre>
-    </details>
   </section>
 </template>

@@ -50,7 +50,10 @@ describe('the .pdx examples in the skills', () => {
         // + the language skill's typed snippet: a child declaring @slot and rendering it with @render.
         // + CD-D4's page overlays inside one @defer (idle), in the component-design reference (#1209).
         // + pdx-flag's "Every flag", its grid inside one @defer (viewport) with a @for (#1492).
-        expect(COMPILED.map(e => e.where)).toHaveLength(31);
+        // + 12 component-page examples whose Source is now generated from the demo section's file
+        // (#1604): where the hand-written copy left out the section's @if/@for, the generated one keeps
+        // it, and the block becomes a .pdx example.
+        expect(COMPILED.map(e => e.where)).toHaveLength(43);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

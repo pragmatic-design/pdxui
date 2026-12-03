@@ -18,12 +18,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-hover-lift"&gt;Lifts on hover&lt;/div&gt;
-&lt;div class="pdx-hover-grow"&gt;Grows on hover&lt;/div&gt;
-&lt;div class="pdx-hover-glow"&gt;Glows on hover (primary ring)&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

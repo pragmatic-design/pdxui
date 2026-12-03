@@ -15,22 +15,6 @@
         <pdx-select :options="filteredCities" labelField="name" valueField="id" :value="selectedCity" :disabled="!selectedCountry" searchable clearable placeholder="Select city..." @value-change="onCityChange" />
       </div>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>let selectedCountry = $signal('');
-
-const filteredCities = $derived(
-  cities.filter(c => !selectedCountry || c.country === selectedCountry)
-);
-
-function onCountryChange(e) {
-  selectedCountry = e.detail.value;
-}
-
-&lt;pdx-select :options="cascadeCountries" clearable
-  @value-change="onCountryChange" placeholder="Select country..." /&gt;
-
-&lt;pdx-select :options="filteredCities" labelField="name" valueField="id"
-  :disabled="!selectedCountry" searchable clearable
-  placeholder="Select city..." /&gt;</code></pre></details>}
   </section>
 </template>
 

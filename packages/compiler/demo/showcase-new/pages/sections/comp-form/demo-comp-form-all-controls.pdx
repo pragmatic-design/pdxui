@@ -45,16 +45,6 @@
       </pdx-form>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-form :form="allTypesForm"&gt;
-  &lt;pdx-form-field :field="allTypesForm.text" label="Text Input"&gt;
-    &lt;pdx-input name="text" ::value="allTypesForm.text"&gt;&lt;/pdx-input&gt;
-  &lt;/pdx-form-field&gt;
-  &lt;pdx-form-field :field="allTypesForm.slider" label="Slider"&gt;
-    &lt;pdx-slider name="slider" ::value="allTypesForm.slider" :min="0" :max="100"&gt;&lt;/pdx-slider&gt;
-  &lt;/pdx-form-field&gt;
-  &lt;!-- Every pdx-* value control binds its field through its model: ::value, ::checked --&gt;
-  &lt;pdx-form-actions submitLabel="Submit All" /&gt;
-&lt;/pdx-form&gt;</code></pre></details>}
   </section>
 </template>
 

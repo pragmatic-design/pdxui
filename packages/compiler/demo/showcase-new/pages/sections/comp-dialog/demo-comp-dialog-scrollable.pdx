@@ -28,19 +28,6 @@
       </span>
     </pdx-dialog>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dialog ::open="scrollOpen" title="Terms of Service" size="md"&gt;
-  &lt;div class="long-content"&gt;
-    &lt;h3&gt;1. Acceptance of Terms&lt;/h3&gt;
-    &lt;p&gt;Long scrollable content...&lt;/p&gt;
-  &lt;/div&gt;
-  &lt;span slot="footer"&gt;
-    &lt;pdx-button variant="ghost" @click="closeScroll"&gt;Decline&lt;/pdx-button&gt;
-    &lt;pdx-button variant="primary" @click="closeScroll"&gt;I Agree&lt;/pdx-button&gt;
-  &lt;/span&gt;
-&lt;/pdx-dialog&gt;</code></pre>
-    </details>
   </section>
 </template>
 

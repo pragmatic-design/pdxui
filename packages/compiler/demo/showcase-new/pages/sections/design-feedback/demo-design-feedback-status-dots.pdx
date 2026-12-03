@@ -12,12 +12,6 @@
       <span class="dot-demo"><span class="pdx-dot pdx-dot-success pdx-dot-pulse"></span> Live</span>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;span class="pdx-dot pdx-dot-success"&gt;&lt;/span&gt;
-&lt;span class="pdx-dot pdx-dot-danger"&gt;&lt;/span&gt;
-&lt;span class="pdx-dot pdx-dot-success pdx-dot-pulse"&gt;&lt;/span&gt;</code></pre>
-    </details>
   </section>
 </template>
 

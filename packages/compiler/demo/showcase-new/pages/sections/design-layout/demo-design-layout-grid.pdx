@@ -57,21 +57,6 @@
       </pdx-grid>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-grid cols="4" gap="sm"&gt;
-  &lt;div span="2"&gt;Spans 2 columns&lt;/div&gt;
-  &lt;div&gt;Single&lt;/div&gt;
-  &lt;div span="full"&gt;Full width row&lt;/div&gt;
-&lt;/pdx-grid&gt;
-
-&lt;!-- 12-column layout --&gt;
-&lt;pdx-grid cols="12" gap="2xs"&gt;
-  &lt;div span="3"&gt;Sidebar&lt;/div&gt;
-  &lt;div span="6"&gt;Content&lt;/div&gt;
-  &lt;div span="3"&gt;Aside&lt;/div&gt;
-&lt;/pdx-grid&gt;</code></pre>
-    </details>
   </section>
 </template>
 

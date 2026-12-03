@@ -19,12 +19,6 @@
       </table>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-table-responsive"&gt;
-  &lt;table class="pdx-table"&gt;...&lt;/table&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

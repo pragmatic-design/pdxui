@@ -39,22 +39,6 @@
         </div>
       }
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>@@try {
-  &lt;app-user-list /&gt;
-} @@catch (err) {
-  &lt;div role="alert"&gt;
-    {{ err instanceof Error ? err.message : String(err) }}
-    &lt;button @@click="retry"&gt;Retry&lt;/button&gt;
-  &lt;/div&gt;
-}
-
-// Or with onGlobalError:
-onGlobalError((error, ctx) =&gt; {
-  if (ctx.source === 'async') {
-    showToast(error.message);
-    return true; // handled
-  }
-});</code></pre></details>}
   </section>
 </template>
 

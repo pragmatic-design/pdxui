@@ -16,14 +16,6 @@
       </p>
     </pdx-dialog>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dialog ::open="sizeOpen" title="Dialog" size="sm"&gt;
-  &lt;p&gt;Content&lt;/p&gt;
-&lt;/pdx-dialog&gt;
-
-&lt;!-- size: sm (360px) | md (480px) | lg (640px) | xl (800px) | full --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -17,10 +17,6 @@
         min-height="160px"
       ></pdx-rich-text>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-rich-text toolbar-mode="bubble" :toolbar="false" :value="doc"&gt;&lt;/pdx-rich-text&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -14,12 +14,6 @@
       <kbd class="pdx-kbd">Alt</kbd>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;kbd class="pdx-kbd"&gt;Esc&lt;/kbd&gt;
-&lt;kbd class="pdx-kbd"&gt;Tab&lt;/kbd&gt;
-&lt;kbd class="pdx-kbd"&gt;Enter&lt;/kbd&gt;</code></pre>
-    </details>
   </section>
 </template>
 

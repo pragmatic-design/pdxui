@@ -26,17 +26,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>--pdx-max-xs:  20rem;   /* 320px  — mobile */
---pdx-max-sm:  30rem;   /* 480px  — narrow */
---pdx-max-md:  48rem;   /* 768px  — reading */
---pdx-max-lg:  64rem;   /* 1024px — default */
---pdx-max-xl:  80rem;   /* 1280px — wide */
---pdx-max-2xl: 96rem;   /* 1536px — ultra */
-
-&lt;pdx-center max="md"&gt;...&lt;/pdx-center&gt;</code></pre>
-    </details>
   </section>
 </template>
 

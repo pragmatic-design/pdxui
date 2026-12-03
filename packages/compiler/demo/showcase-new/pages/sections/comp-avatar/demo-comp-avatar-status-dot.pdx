@@ -34,17 +34,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;span class="pdx-badge-anchor"&gt;
-  &lt;pdx-avatar src="..." alt="Jane Doe"&gt;&lt;/pdx-avatar&gt;
-  &lt;pdx-badge dot variant="success" label="Online"&gt;&lt;/pdx-badge&gt;
-&lt;/span&gt;
-&lt;span class="pdx-txt-caption"&gt;Online&lt;/span&gt;
-
-&lt;pdx-badge dot variant="muted"&gt;&lt;/pdx-badge&gt;          &lt;!-- offline --&gt;
-&lt;pdx-badge dot variant="danger" pulse&gt;&lt;/pdx-badge&gt;   &lt;!-- busy --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -40,21 +40,32 @@ are checked against the manifest above._
 **Basic** — Click the left side for primary action. Click the arrow for dropdown.
 
 ```html
-<pdx-split-button label="Save" icon="save" :items="items"
-  @pdx-click="onSave" @pdx-select="onSelect">
-</pdx-split-button>
+<div class="demo-row">
+  <pdx-split-button label="Save" icon="save" :items="saveItems" @pdx-click="onPrimary" @pdx-select="onSelect"></pdx-split-button>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="split-log">{{ splitLog }}</div>
 ```
 
 ```js
-// items = [
-//   { key: 'save-as', label: 'Save As...', icon: 'file-text' },
-//   { key: 'save-copy', label: 'Save a Copy', icon: 'copy' },
-//   { key: 'sep', type: 'separator' },
-//   { key: 'export', label: 'Export', icon: 'download' },
-// ]
+const saveItems = [
+  { key: 'save-as', label: 'Save As...', icon: 'file-text' },
+  { key: 'save-copy', label: 'Save a Copy', icon: 'copy' },
+  { key: 'sep', type: 'separator' },
+  { key: 'export', label: 'Export', icon: 'download' },
+];
+
+let splitLog = $signal('Click the button or select from dropdown...');
+
+function onPrimary() {
+  splitLog = 'pdx-click: primary action (Save)';
+}
+
+function onSelect(e) {
+  splitLog = 'pdx-select: ' + e.detail.key + ' — ' + e.detail.item.label;
+}
 ```
 
-**Variants** _(from the live demo)_
+**Variants**
 
 ```html
 <div class="demo-row">
@@ -65,7 +76,21 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+```js
+const saveItems = [
+  { key: 'save-as', label: 'Save As...', icon: 'file-text' },
+  { key: 'save-copy', label: 'Save a Copy', icon: 'copy' },
+  { key: 'sep', type: 'separator' },
+  { key: 'export', label: 'Export', icon: 'download' },
+];
+
+const deleteItems = [
+  { key: 'trash', label: 'Move to Trash', icon: 'trash' },
+  { key: 'delete-perm', label: 'Delete Permanently', icon: 'x-circle', danger: true },
+];
+```
+
+**Sizes**
 
 ```html
 <div class="demo-row">
@@ -75,11 +100,29 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** _(from the live demo)_
+```js
+const saveItems = [
+  { key: 'save-as', label: 'Save As...', icon: 'file-text' },
+  { key: 'save-copy', label: 'Save a Copy', icon: 'copy' },
+  { key: 'sep', type: 'separator' },
+  { key: 'export', label: 'Export', icon: 'download' },
+];
+```
+
+**Disabled**
 
 ```html
 <div class="demo-row">
   <pdx-split-button label="Disabled" icon="save" variant="primary" disabled :items="saveItems"></pdx-split-button>
 </div>
+```
+
+```js
+const saveItems = [
+  { key: 'save-as', label: 'Save As...', icon: 'file-text' },
+  { key: 'save-copy', label: 'Save a Copy', icon: 'copy' },
+  { key: 'sep', type: 'separator' },
+  { key: 'export', label: 'Export', icon: 'download' },
+];
 ```
 

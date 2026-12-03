@@ -77,16 +77,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;p class="pdx-txt-display"&gt;Display text&lt;/p&gt;
-&lt;p class="pdx-txt-title"&gt;Title text&lt;/p&gt;
-&lt;p class="pdx-txt-heading"&gt;Heading text&lt;/p&gt;
-&lt;p class="pdx-txt-body"&gt;Body text&lt;/p&gt;
-&lt;p class="pdx-txt-small"&gt;Small text&lt;/p&gt;
-&lt;span class="pdx-txt-label"&gt;LABEL&lt;/span&gt;
-&lt;code class="pdx-txt-mono"&gt;code&lt;/code&gt;</code></pre>
-    </details>
   </section>
 </template>
 

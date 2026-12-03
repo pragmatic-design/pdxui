@@ -6,10 +6,6 @@
       <button class="pdx-primary" size="sm" @click="blockPage">Block the page for 1.5 s</button>
     </div>
     <pdx-block-ui :blocked="pageBlocked" fullscreen message="Publishing…"></pdx-block-ui>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-block-ui :blocked="publishing" fullscreen message="Publishing…"&gt;&lt;/pdx-block-ui&gt;</code></pre>
-    </details>
   </section>
 </template>
 

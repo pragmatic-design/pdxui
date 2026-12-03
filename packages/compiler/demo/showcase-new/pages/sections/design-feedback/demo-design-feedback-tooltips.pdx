@@ -9,11 +9,6 @@
       <a href="#" class="pdx-link" data-pdx-tooltip="Opens in new tab">Documentation</a>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;button data-pdx-tooltip="Save your changes"&gt;Hover me&lt;/button&gt;
-&lt;span data-pdx-tooltip="Current version"&gt;v2.1.0&lt;/span&gt;</code></pre>
-    </details>
   </section>
 </template>
 

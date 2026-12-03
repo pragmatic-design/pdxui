@@ -47,19 +47,25 @@ are checked against the manifest above._
 **Basic Group** — Value is comma-separated. A `<pdx-label>` right before the group names it; or give the group a `label`.
 
 ```html
-<pdx-label text="Interests"></pdx-label>
-<pdx-checkbox-group value="code,design"
-  @value-change="e => interests = e.detail.value.split(',').join(', ')">
-  <pdx-checkbox label="Coding" value="code"></pdx-checkbox>
-  <pdx-checkbox label="Design" value="design"></pdx-checkbox>
-</pdx-checkbox-group>
+<div class="demo-stack">
+  <div class="pdx-field">
+    <pdx-label text="Interests" description="Select all that apply"></pdx-label>
+    <pdx-checkbox-group value="code,design" @value-change="e => interests = e.detail.value.split(',').join(', ') || 'none'">
+      <pdx-checkbox label="Coding" value="code"></pdx-checkbox>
+      <pdx-checkbox label="Design" value="design"></pdx-checkbox>
+      <pdx-checkbox label="Marketing" value="marketing"></pdx-checkbox>
+      <pdx-checkbox label="Sales" value="sales"></pdx-checkbox>
+    </pdx-checkbox-group>
+  </div>
+  <p class="pdx-txt-small pdx-ink-muted" data-test="interests-out">Selected: {{ interests }}</p>
+</div>
 ```
 
 ```js
-// one value-change per click: { value: "code,design" }
+let interests = $signal('code, design');
 ```
 
-**Horizontal Orientation** — Use `orientation="horizontal"` for an inline layout. _(from the live demo)_
+**Horizontal Orientation** — Use `orientation="horizontal"` for an inline layout.
 
 ```html
 <div class="demo-stack">
@@ -75,7 +81,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Size, Disabled and Error** — Set on the group; every child follows. _(from the live demo)_
+**Size, Disabled and Error** — Set on the group; every child follows.
 
 ```html
 <div class="demo-stack">
@@ -98,7 +104,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — A notification settings card. _(from the live demo)_
+**Composition** — A notification settings card.
 
 ```html
 <div class="comp-card">

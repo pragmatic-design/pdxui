@@ -6,16 +6,6 @@
     <div class="demo-sidebar">
       <pdx-nav-menu :items="basicItems" activekey="dashboard"></pdx-nav-menu>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-nav-menu :items="items" activekey="dashboard"&gt;&lt;/pdx-nav-menu&gt;
-
-// items = [
-//   { key: 'dashboard', label: 'Dashboard' },
-//   { key: 'projects', label: 'Projects' },
-//   { key: 'settings', label: 'Settings' },
-// ]</code></pre>
-    </details>
   </section>
 </template>
 

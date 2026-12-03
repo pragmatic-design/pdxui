@@ -8,12 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="filterDS" :columns="filterColumns" :filterable="true" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"
-  filterable hover striped&gt;
-&lt;/pdx-data-grid&gt;</code></pre>
-    </details>
   </section>
 </template>
 

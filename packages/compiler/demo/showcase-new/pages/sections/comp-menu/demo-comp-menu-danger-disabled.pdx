@@ -9,11 +9,6 @@
         <pdx-menu :open="shown === 'more'" :items="dangerItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// { key: 'delete', label: 'Delete', danger: true }
-// { key: 'unavail', label: 'Not available', disabled: true }</code></pre>
-    </details>
   </section>
 </template>
 

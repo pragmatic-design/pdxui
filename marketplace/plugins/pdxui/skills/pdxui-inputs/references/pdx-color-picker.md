@@ -52,63 +52,125 @@ are checked against the manifest above._
 **Basic — Hex Color Picker** — Default color picker with a swatch trigger. Click the swatch to open the panel.
 
 ```html
-<pdx-color-picker
-  value="#3b82f6"
-  @change="onColorChange" />
+<div class="demo-box">
+  <pdx-color-picker value="#3b82f6" @change="onColorChange" />
+  <p class="pdx-txt-small pdx-ink-muted result">Selected: {{ colorValue }}</p>
+</div>
+```
+
+```js
+// ─── Basic ───
+let colorValue = $signal('#3b82f6');
+
+function onColorChange(e) { colorValue = e.currentTarget.value; }
 ```
 
 **Inline — Always Visible** — With `inline`, the color panel is always visible — no popup trigger needed.
 
 ```html
-<pdx-color-picker
-  value="#10b981"
-  inline
-  @change="onInlineChange" />
+<div class="demo-box">
+  <pdx-color-picker value="#10b981" inline @change="onInlineChange" />
+  <p class="pdx-txt-small pdx-ink-muted result">Selected: {{ inlineValue }}</p>
+</div>
+```
+
+```js
+// ─── Inline ───
+let inlineValue = $signal('#10b981');
+
+function onInlineChange(e) { inlineValue = e.currentTarget.value; }
 ```
 
 **With Alpha — Opacity Slider** — Enable `show-alpha` to add an opacity slider. The output includes the alpha channel.
 
 ```html
-<pdx-color-picker
-  value="#ef4444"
-  show-alpha
-  @change="onAlphaChange" />
+<div class="demo-box">
+  <pdx-color-picker value="#ef4444" show-alpha @change="onAlphaChange" />
+  <p class="pdx-txt-small pdx-ink-muted result">RGBA: {{ alphaValue }}</p>
+</div>
+```
+
+```js
+// ─── Alpha ───
+let alphaValue = $signal('rgba(239, 68, 68, 1)');
+
+function onAlphaChange(e) { alphaValue = e.currentTarget.value; }
 ```
 
 **Presets / Swatches** — A `presets` array adds a grid of colours to pick in one click, under the colour area. Open the swatch: the blue it starts on is one of them.
 
 ```html
-<pdx-color-picker value="#3b82f6" :presets="presetColors" />
+<div class="demo-box">
+  <pdx-color-picker :value="presetValue" :presets="presetColors" label="Brand colour" @value-change="e => presetValue = e.detail.value" />
+  <p class="pdx-txt-small result">Selected: <code>{{ presetValue }}</code></p>
+</div>
 ```
 
 ```js
-const presetColors = [
-  '#ef4444', '#f97316', '#eab308', '#22c55e',
-  '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4',
-  '#64748b', '#000000', '#ffffff', '#f5f5f4',
-];
+const presetColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b', '#000000', '#ffffff', '#f5f5f4'];
+
+let presetValue = $signal('#3b82f6');
 ```
 
 **Formats — hex / rgb / hsl** — The `format` prop decides the string the value is written in. The same violet in each: pick another colour in one, and its value below changes in that format.
 
 ```html
-<pdx-color-picker value="#8b5cf6" format="hex" />
-<pdx-color-picker value="rgb(139, 92, 246)" format="rgb" />
-<pdx-color-picker value="hsl(258, 90%, 66%)" format="hsl" />
+<div class="demo-box formats-row">
+  <div class="format-col">
+    <p class="pdx-txt-small"><strong>hex</strong></p>
+    <pdx-color-picker :value="hexOutput" format="hex" label="Hex colour" @value-change="e => hexOutput = e.detail.value" />
+    <p class="pdx-txt-small result"><code>{{ hexOutput }}</code></p>
+  </div>
+  <div class="format-col">
+    <p class="pdx-txt-small"><strong>rgb</strong></p>
+    <pdx-color-picker :value="rgbOutput" format="rgb" label="RGB colour" @value-change="e => rgbOutput = e.detail.value" />
+    <p class="pdx-txt-small result"><code>{{ rgbOutput }}</code></p>
+  </div>
+  <div class="format-col">
+    <p class="pdx-txt-small"><strong>hsl</strong></p>
+    <pdx-color-picker :value="hslOutput" format="hsl" label="HSL colour" @value-change="e => hslOutput = e.detail.value" />
+    <p class="pdx-txt-small result"><code>{{ hslOutput }}</code></p>
+  </div>
+</div>
+```
+
+```js
+let hexOutput = $signal('#8b5cf6');
+let rgbOutput = $signal('rgb(139, 92, 246)');
+let hslOutput = $signal('hsl(258, 90%, 66%)');
 ```
 
 **Sizes — sm / default / lg** — Control the swatch trigger size with the `size` prop.
 
 ```html
-<pdx-color-picker value="#3b82f6" size="sm" />
-<pdx-color-picker value="#10b981" />
-<pdx-color-picker value="#ef4444" size="lg" />
+<div class="demo-box sizes-row">
+  <div class="size-col">
+    <p class="pdx-txt-small pdx-ink-muted">sm</p>
+    <pdx-color-picker value="#3b82f6" size="sm" />
+  </div>
+  <div class="size-col">
+    <p class="pdx-txt-small pdx-ink-muted">default</p>
+    <pdx-color-picker value="#10b981" />
+  </div>
+  <div class="size-col">
+    <p class="pdx-txt-small pdx-ink-muted">lg</p>
+    <pdx-color-picker value="#ef4444" size="lg" />
+  </div>
+</div>
 ```
 
 **Disabled & Readonly** — Non-interactive states. `disabled` greys out the swatch; `readonly` shows the color but prevents changes.
 
 ```html
-<pdx-color-picker value="#64748b" disabled />
-<pdx-color-picker value="#8b5cf6" readonly />
+<div class="demo-box states-row">
+  <div class="state-col">
+    <p class="pdx-txt-small pdx-ink-muted">disabled</p>
+    <pdx-color-picker value="#64748b" disabled />
+  </div>
+  <div class="state-col">
+    <p class="pdx-txt-small pdx-ink-muted">readonly</p>
+    <pdx-color-picker value="#8b5cf6" readonly />
+  </div>
+</div>
 ```
 

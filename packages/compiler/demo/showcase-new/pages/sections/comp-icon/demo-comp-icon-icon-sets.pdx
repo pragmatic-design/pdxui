@@ -26,15 +26,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// pdx-icon registers the "pragmatic" set when it loads: the first, so the default
-// A second set: a name in, SVG markup out
-registerIconSet('solid', (name) =&gt; solidIcons[name] ?? '');  // from '@pdxui/core'
-
-&lt;pdx-icon name="home"&gt;&lt;/pdx-icon&gt;              &lt;!-- pragmatic --&gt;
-&lt;pdx-icon name="home" set="solid"&gt;&lt;/pdx-icon&gt;  &lt;!-- solid --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

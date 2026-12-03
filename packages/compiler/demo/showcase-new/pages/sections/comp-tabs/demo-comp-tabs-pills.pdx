@@ -24,17 +24,5 @@
       </div>
     </pdx-tabs>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tabs value="all" variant="pills"&gt;
-  &lt;div class="pdx-tabs" role="tablist"&gt;
-    &lt;button class="pdx-tab" data-tab="all"&gt;All&lt;/button&gt;
-    &lt;button class="pdx-tab" data-tab="active"&gt;Active&lt;/button&gt;
-    &lt;button class="pdx-tab" data-tab="completed"&gt;Completed&lt;/button&gt;
-  &lt;/div&gt;
-  &lt;div data-tab-panel="all"&gt;All items&lt;/div&gt;
-  &lt;div data-tab-panel="active"&gt;Active items&lt;/div&gt;
-&lt;/pdx-tabs&gt;</code></pre>
-    </details>
   </section>
 </template>

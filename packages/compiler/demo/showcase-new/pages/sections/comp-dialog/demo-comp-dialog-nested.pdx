@@ -16,17 +16,6 @@
       </span>
     </pdx-dialog>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dialog ::open="nested1Open" title="First Dialog" size="lg"&gt;
-  &lt;p&gt;First dialog content.&lt;/p&gt;
-  &lt;pdx-button variant="primary" @click="openNested2"&gt;Open Nested&lt;/pdx-button&gt;
-&lt;/pdx-dialog&gt;
-
-&lt;pdx-dialog ::open="nested2Open" title="Nested Dialog" size="sm"&gt;
-  &lt;p&gt;Nested dialog on top. Escape closes only this one.&lt;/p&gt;
-&lt;/pdx-dialog&gt;</code></pre>
-    </details>
   </section>
 </template>
 

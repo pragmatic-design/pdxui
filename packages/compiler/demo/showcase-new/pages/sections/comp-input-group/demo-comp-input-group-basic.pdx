@@ -15,12 +15,5 @@
       </pdx-input-group>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-input-group&gt;
-  &lt;pdx-input placeholder="Search..."&gt;&lt;/pdx-input&gt;
-  &lt;pdx-button variant="solid"&gt;Search&lt;/pdx-button&gt;
-&lt;/pdx-input-group&gt;</code></pre>
-    </details>
   </section>
 </template>

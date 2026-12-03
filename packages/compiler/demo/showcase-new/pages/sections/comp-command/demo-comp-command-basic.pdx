@@ -19,17 +19,6 @@
         @pdx-select="onSelect">
       </pdx-command>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const items = [
-  { id: 'dashboard', label: 'Go to Dashboard', group: 'Navigate', icon: 'home' },
-  { id: 'team', label: 'Manage Team', group: 'Navigate', icon: 'users' },
-  { id: 'settings', label: 'Settings', group: 'Account', icon: 'settings', shortcut: 'Ctrl ,' },
-];
-
-&lt;pdx-command ::open="open" :items="items"
-  @pdx-select="onSelect" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

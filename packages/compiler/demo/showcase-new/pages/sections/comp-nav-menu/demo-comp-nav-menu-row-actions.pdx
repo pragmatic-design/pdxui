@@ -12,14 +12,6 @@
         }
       </pdx-nav-menu>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-nav-menu :items="items" actions="overlay"&gt;
-  &#64;snippet itemActions(item) &#123;
-    &lt;button type="button" :aria-label="'Pin ' + item.label"&gt;☆&lt;/button&gt;
-  &#125;
-&lt;/pdx-nav-menu&gt;</code></pre>
-    </details>
   </section>
 </template>
 

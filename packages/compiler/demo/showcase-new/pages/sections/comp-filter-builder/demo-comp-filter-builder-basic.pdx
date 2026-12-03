@@ -10,29 +10,6 @@
       <pdx-filter-builder :fields="fields" :source="ds" :value="initial" ::logic="logic"></pdx-filter-builder>
       <pdx-data-grid :source="ds" :columns="columns" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const fields = [
-  { field: 'name', label: 'Name', type: 'text' },
-  { field: 'category', label: 'Category', type: 'enum',
-    options: [{ label: 'Electronics', value: 'Electronics' }, ...] },
-  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
-  { field: 'stock', label: 'Stock', type: 'number' },
-];
-
-const initial = [
-  { field: 'category', operator: 'eq', value: 'Electronics' },
-  { field: 'price', operator: 'lt', value: 200 },
-];
-let logic = $signal&lt;'and' | 'or'&gt;('and');
-
-&lt;pdx-segmented ::value="logic" :options="[{ value: 'and', label: 'Match all' }, { value: 'or', label: 'Match any' }]"&gt;
-&lt;/pdx-segmented&gt;
-&lt;pdx-filter-builder :fields="fields" :source="ds" :value="initial" ::logic="logic"&gt;
-&lt;/pdx-filter-builder&gt;
-&lt;pdx-data-grid :source="ds" :columns="columns" hover striped&gt;
-&lt;/pdx-data-grid&gt;</code></pre>
-    </details>
   </section>
 </template>
 

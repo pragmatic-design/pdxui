@@ -18,15 +18,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-callout pdx-callout-info"&gt;
-  &lt;strong&gt;Note:&lt;/strong&gt; Requires Node.js 20+.
-&lt;/div&gt;
-&lt;div class="pdx-callout pdx-callout-tip"&gt;...&lt;/div&gt;
-&lt;div class="pdx-callout pdx-callout-warning"&gt;...&lt;/div&gt;
-&lt;div class="pdx-callout pdx-callout-danger"&gt;...&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

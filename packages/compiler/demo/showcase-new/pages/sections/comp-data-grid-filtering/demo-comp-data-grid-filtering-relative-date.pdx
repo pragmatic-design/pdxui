@@ -9,13 +9,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="dateDS" :columns="dateColumns" show-toolbar hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>{ field: 'date', header: 'Order Date', type: 'date' }
-// Operators: After / On or after / Before / On or before / Between
-//   + relative: Today, Yesterday, This week/month/year, Last 7/30 days
-// The relative ones are dynamic ranges (recomputed each time they apply), with no value.</code></pre>
-    </details>
   </section>
 </template>
 

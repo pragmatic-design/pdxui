@@ -12,17 +12,6 @@
       <button class="pdx-primary" size="sm">Publish</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-toolbar pdx-toolbar-bordered"&gt;
-  &lt;button class="pdx-ghost"&gt;File&lt;/button&gt;
-  &lt;button class="pdx-ghost"&gt;Edit&lt;/button&gt;
-  &lt;div class="pdx-toolbar-sep"&gt;&lt;/div&gt;
-  &lt;button class="pdx-ghost"&gt;View&lt;/button&gt;
-  &lt;div class="pdx-toolbar-spacer"&gt;&lt;/div&gt;
-  &lt;button class="pdx-primary" size="sm"&gt;Publish&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

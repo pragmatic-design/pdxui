@@ -4,12 +4,6 @@
     <div class="demo-row">
       <pdx-breadcrumb :items="iconItems"></pdx-breadcrumb>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="items"&gt;&lt;/pdx-breadcrumb&gt;
-
-// { key: 'home', label: 'Home', icon: 'home', href: '#' }</code></pre>
-    </details>
   </section>
 </template>
 

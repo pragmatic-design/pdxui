@@ -62,103 +62,224 @@ are checked against the manifest above._
 **Built-in Pragmatic Icons**
 
 ```html
-<!-- No setup: the compiler imports check and settings -->
-<pdx-icon name="check" size="lg"></pdx-icon>
-<pdx-icon name="settings" size="md"></pdx-icon>
+<pdx-search-input class="icon-search" aria-label="Search the icons" :placeholder="'Search ' + iconCount + ' icons'"
+  :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
+
+@for (groups as g; track g.key) {
+  <h3 class="pdx-txt-subheading icon-group" :data-group="g.key">{{ g.key }} <span class="pdx-ink-muted">{{ g.names.length }}</span></h3>
+  <div class="icon-grid">
+    @for (g.names as name; track name) {
+      <button type="button" class="icon-cell" :data-icon="name" :title="name" :aria-label="'Copy ' + name" @click="copy(name)">
+        <pdx-icon :name="name" size="lg"></pdx-icon>
+        <span class="pdx-txt-caption icon-name">{{ name }}</span>
+      </button>
+    }
+  </div>
+}
+@if (groups.length === 0) {
+  <p class="pdx-txt-small pdx-ink-muted">No icon's name contains “{{ query }}”.</p>
+}
 ```
 
 ```js
-// The whole set up front, for a gallery like this one:
-registerPragmaticIcons();  // from '@pdxui/ui/icon/pragmatic-icons'
+import { getPragmaticIconNames, PRAGMATIC_ICON_COUNT } from '@pdxui/ui/icon/pragmatic-icons';
+import { toast } from '@pdxui/ui/toast';
+
+const allNames = getPragmaticIconNames();
+let iconCount = $signal(PRAGMATIC_ICON_COUNT);
+let query = $signal('');
+
+/**
+ * The names grouped by their first word (`arrow-left` in "arrow"); the icon data has no categories.
+ * A word only one name starts with goes in "other", at the end.
+ */
+function grouped(names) {
+  const by = new Map();
+  for (const n of names) {
+    const key = n.split('-')[0];
+    if (!by.has(key)) by.set(key, []);
+    by.get(key).push(n);
+  }
+  const out = [];
+  const other = [];
+  for (const [key, list] of by) {
+    if (list.length > 1) out.push({ key, names: list });
+    else other.push(...list);
+  }
+  out.sort((a, b) => a.key.localeCompare(b.key));
+  if (other.length) out.push({ key: 'other', names: other.sort() });
+  return out;
+}
+
+const groups = $derived(grouped(allNames.filter((n) => n.includes(query.trim().toLowerCase()))));
+
+/** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
+async function copy(name) {
+  const tag = `<pdx-icon name="${name}"></pdx-icon>`;
+  try {
+    await navigator.clipboard.writeText(tag);
+    toast.success(`Copied ${tag}`);
+  } catch {
+    toast.warning(`The browser did not allow the copy: ${tag}`);
+  }
+}
 ```
 
 **Sizes** — 5 preset sizes. Optical size compensation adjusts stroke weight for smaller icons.
 
 ```html
-<pdx-icon name="settings" size="xs"></pdx-icon>  <!-- 12px -->
-<pdx-icon name="settings" size="sm"></pdx-icon>  <!-- 16px -->
-<pdx-icon name="settings" size="md"></pdx-icon>  <!-- 20px (default) -->
-<pdx-icon name="settings" size="lg"></pdx-icon>  <!-- 24px -->
-<pdx-icon name="settings" size="xl"></pdx-icon>  <!-- 32px -->
+<div class="size-row">
+  <div class="size-demo">
+    <pdx-icon name="settings" size="xs"></pdx-icon>
+    <span class="pdx-txt-caption">xs · 12px</span>
+  </div>
+  <div class="size-demo">
+    <pdx-icon name="settings" size="sm"></pdx-icon>
+    <span class="pdx-txt-caption">sm · 16px</span>
+  </div>
+  <div class="size-demo">
+    <pdx-icon name="settings" size="md"></pdx-icon>
+    <span class="pdx-txt-caption">md · 20px</span>
+  </div>
+  <div class="size-demo">
+    <pdx-icon name="settings" size="lg"></pdx-icon>
+    <span class="pdx-txt-caption">lg · 24px</span>
+  </div>
+  <div class="size-demo">
+    <pdx-icon name="settings" size="xl"></pdx-icon>
+    <span class="pdx-txt-caption">xl · 32px</span>
+  </div>
+</div>
 ```
 
 **Weight** — Override stroke weight. Thin (1px), light (1.5), regular (2), bold (2.5).
 
 ```html
-<pdx-icon name="heart" weight="thin"></pdx-icon>
-<pdx-icon name="heart" weight="bold"></pdx-icon>
+<div class="size-row">
+  <div class="size-demo">
+    <pdx-icon name="heart" size="xl" weight="thin"></pdx-icon>
+    <span class="pdx-txt-caption">thin</span>
+  </div>
+  <div class="size-demo">
+    <pdx-icon name="heart" size="xl" weight="light"></pdx-icon>
+    <span class="pdx-txt-caption">light</span>
+  </div>
+  <div class="size-demo">
+    <pdx-icon name="heart" size="xl" weight="regular"></pdx-icon>
+    <span class="pdx-txt-caption">regular</span>
+  </div>
+  <div class="size-demo">
+    <pdx-icon name="heart" size="xl" weight="bold"></pdx-icon>
+    <span class="pdx-txt-caption">bold</span>
+  </div>
+</div>
 ```
 
 **Color Inheritance** — Icons use `currentColor` — wrap in an ink class or set color on parent.
 
 ```html
-<span class="pdx-ink-primary">
-  <pdx-icon name="check-circle" size="lg"></pdx-icon>
-</span>
-<span class="pdx-ink-danger">
-  <pdx-icon name="alert-circle" size="lg"></pdx-icon>
-</span>
+<div class="color-row">
+  <span class="pdx-ink-primary"><pdx-icon name="check-circle" size="lg"></pdx-icon></span>
+  <span class="pdx-ink-danger"><pdx-icon name="alert-circle" size="lg"></pdx-icon></span>
+  <span class="pdx-ink-success"><pdx-icon name="shield-check" size="lg"></pdx-icon></span>
+  <span class="pdx-ink-warning"><pdx-icon name="alert-triangle" size="lg"></pdx-icon></span>
+  <span class="pdx-ink-info"><pdx-icon name="info" size="lg"></pdx-icon></span>
+  <span class="pdx-ink-muted"><pdx-icon name="help-circle" size="lg"></pdx-icon></span>
+</div>
 ```
 
 **Accessibility** — Without `label`: decorative (`aria-hidden`). With `label`: semantic (`role="img"`).
 
 ```html
-<!-- Decorative (next to text label) -->
-<button class="pdx-danger">
-  <pdx-icon name="trash"></pdx-icon> Delete
-</button>
-
-<!-- Semantic (icon-only button) -->
-<button class="pdx-ghost">
-  <pdx-icon name="trash" label="Delete item"></pdx-icon>
-</button>
+<div class="a11y-demo">
+  <div class="a11y-row">
+    <pdx-icon name="trash" size="lg"></pdx-icon>
+    <code class="pdx-txt-caption">aria-hidden="true" (decorative)</code>
+  </div>
+  <div class="a11y-row">
+    <pdx-icon name="trash" size="lg" label="Delete item"></pdx-icon>
+    <code class="pdx-txt-caption">role="img" aria-label="Delete item"</code>
+  </div>
+</div>
 ```
 
 **Inline SVG & URL** — Use `svg` for inline markup or `src` for a file the app serves. No icon set needed; both take the text colour and the size like any other icon. The markup is sanitised before it is drawn.
 
 ```html
-<!-- Inline SVG -->
-<pdx-icon :svg="heart" size="xl" label="Heart"></pdx-icon>
-
-<!-- A file the app serves -->
-<pdx-icon src="/demo-images/icon-sparkle.svg" size="xl"></pdx-icon>
-
-<!-- Third-party set (e.g., Lucide) -->
+<div class="demo-row">
+  <span class="sample"><pdx-icon :svg="heart" size="xl" label="Heart, from inline markup"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">svg</span></span>
+  <span class="sample"><pdx-icon src="/demo-images/icon-sparkle.svg" size="xl" label="Sparkle, from a URL"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">src</span></span>
+  <span class="sample tinted"><pdx-icon src="/demo-images/icon-sparkle.svg" size="xl"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">src, in the primary ink</span></span>
+</div>
 ```
 
 ```js
-registerIconSet('lucide', (name) => lucideIcons[name]);
+const heart = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
 ```
 
 **Multiple Icon Sets** — Register more sets and use them side by side. The first registered is the default; `set` picks another per icon. This page registers a small second set, `solid`, with filled shapes under the same three names: the rows below ask for the same names from each set.
 
-```js
-// pdx-icon registers the "pragmatic" set when it loads: the first, so the default
-// A second set: a name in, SVG markup out
-registerIconSet('solid', (name) => solidIcons[name] ?? '');  // from '@pdxui/core'
+```html
+<div class="multi-set-demo">
+  <div class="set-example">
+    <span class="pdx-txt-caption pdx-ink-muted">Default set (pragmatic)</span>
+    <div class="set-row">
+      <pdx-icon name="home" size="lg"></pdx-icon>
+      <pdx-icon name="settings" size="lg"></pdx-icon>
+      <pdx-icon name="user" size="lg"></pdx-icon>
+    </div>
+  </div>
+  <div class="set-example">
+    <span class="pdx-txt-caption pdx-ink-muted">set="solid", registered on this page</span>
+    <div class="set-row">
+      <pdx-icon name="home" set="solid" size="lg"></pdx-icon>
+      <pdx-icon name="settings" set="solid" size="lg"></pdx-icon>
+      <pdx-icon name="user" set="solid" size="lg"></pdx-icon>
+    </div>
+  </div>
+</div>
 ```
 
-```html
-<pdx-icon name="home"></pdx-icon>              <!-- pragmatic -->
-<pdx-icon name="home" set="solid"></pdx-icon>  <!-- solid -->
+```js
+import { registerIconSet } from '@pdxui/core';
+
+const S = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"';
+const solidIcons = {
+  home: `<svg ${S}><path d="M12 3 2 11h3v10h5v-6h4v6h5V11h3z"/></svg>`,
+  settings: `<svg ${S}><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.2 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>`,
+  user: `<svg ${S}><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg>`,
+};
+registerIconSet('solid', (name) => solidIcons[name] ?? '');
 ```
 
 **Right-to-left** — An icon that points somewhere — back, forward, a reply — should point the other way in a right-to-left language. `rtl="mirror"` flips it when its context is right-to-left; an icon that is a picture of something (a clock, a search glass) keeps the default, `none`. Both boxes below hold the same two icons; the second box is `dir="rtl"`.
 
 ```html
-<div dir="rtl">
-  <pdx-icon name="arrow-left" rtl="mirror"></pdx-icon>  <!-- drawn pointing right -->
-  <pdx-icon name="arrow-left"></pdx-icon>               <!-- still points left -->
+<div class="rtl-demo">
+  <div class="rtl-box" dir="ltr">
+    <span class="pdx-txt-caption pdx-ink-muted">dir="ltr"</span>
+    <span class="pair"><pdx-icon name="arrow-left" size="lg" rtl="mirror"></pdx-icon><code>mirror</code></span>
+    <span class="pair"><pdx-icon name="arrow-left" size="lg"></pdx-icon><code>none</code></span>
+  </div>
+  <div class="rtl-box" dir="rtl">
+    <span class="pdx-txt-caption pdx-ink-muted" dir="ltr">dir="rtl"</span>
+    <span class="pair"><pdx-icon name="arrow-left" size="lg" rtl="mirror"></pdx-icon><code>mirror</code></span>
+    <span class="pair"><pdx-icon name="arrow-left" size="lg"></pdx-icon><code>none</code></span>
+  </div>
 </div>
 ```
 
 **Spin** — `spin` turns the icon, for a loading indicator made of an icon of the set. It stops when the reader asks for reduced motion. A label says what is loading; without one the icon is decoration.
 
 ```html
-<pdx-icon name="loader" spin label="Loading"></pdx-icon>
+<div class="demo-row">
+  <pdx-icon name="loader" size="lg" spin label="Loading"></pdx-icon>
+  <pdx-icon name="refresh" size="lg" spin></pdx-icon>
+  <span class="pdx-txt-small syncing"><pdx-icon name="refresh" size="sm" spin></pdx-icon> Syncing…</span>
+</div>
 ```
 
-**Composition** — Icons in realistic UI contexts. _(from the live demo)_
+**Composition** — Icons in realistic UI contexts.
 
 ```html
 <div class="comp-demos">
@@ -168,6 +289,7 @@ registerIconSet('solid', (name) => solidIcons[name] ?? '');  // from '@pdxui/cor
     <button class="pdx-danger"><pdx-icon name="trash" size="sm"></pdx-icon> Delete</button>
     <button class="pdx-ghost"><pdx-icon name="settings" size="sm"></pdx-icon></button>
   </div>
+
   <div class="comp-card">
     <div class="comp-card-row">
       <span class="pdx-ink-success"><pdx-icon name="check-circle" size="md"></pdx-icon></span>

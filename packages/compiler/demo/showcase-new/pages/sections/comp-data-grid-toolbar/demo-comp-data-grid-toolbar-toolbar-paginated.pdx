@@ -9,15 +9,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="toolbarFilterDS" :columns="toolbarFilterColumns" :show-toolbar="true" hover></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"
-  show-toolbar hover&gt;
-&lt;/pdx-data-grid&gt;
-
-// show-toolbar implies filter-mode="toolbar"
-// No inline filter row when toolbar is active</code></pre>
-    </details>
   </section>
 </template>
 

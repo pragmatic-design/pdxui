@@ -21,16 +21,6 @@
       </pdx-container>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-container&gt;
-  &lt;!-- Responsive padding: sm on mobile, md on tablet, lg on desktop --&gt;
-  &lt;p&gt;Content&lt;/p&gt;
-&lt;/pdx-container&gt;
-
-&lt;pdx-container max="md"&gt;...&lt;/pdx-container&gt;
-&lt;pdx-container fluid&gt;...&lt;/pdx-container&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -16,18 +16,6 @@
       </span>
     </pdx-dialog>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dialog ::open="focusOpen" title="Login" size="sm"
-  :initialfocus="'.focus-email'"&gt;
-  &lt;input type="text" class="pdx-input" placeholder="username" /&gt;
-  &lt;input type="email" class="pdx-input focus-email" placeholder="email" /&gt;
-  &lt;span slot="footer"&gt;
-    &lt;pdx-button variant="ghost" @click="closeFocus"&gt;Cancel&lt;/pdx-button&gt;
-    &lt;pdx-button variant="primary" @click="closeFocus"&gt;Login&lt;/pdx-button&gt;
-  &lt;/span&gt;
-&lt;/pdx-dialog&gt;</code></pre>
-    </details>
   </section>
 </template>
 

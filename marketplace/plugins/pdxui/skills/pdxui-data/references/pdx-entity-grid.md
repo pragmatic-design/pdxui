@@ -56,21 +56,53 @@ are checked against the manifest above._
 
 **Full CRUD** — Click New to create, the pencil to edit, the trash to delete — it asks first, and so does the bulk Delete. Select rows (checkboxes) to reveal the bulk bar. Every mutation appends to the event log below.
 
+```html
+<pdx-entity-grid
+  title="Team"
+  :columns="columns"
+  :data="people"
+  :schema="schema"
+  id-field="id"
+  selection="multiple"
+  @pdx-create="onCreate"
+  @pdx-update="onUpdate"
+  @pdx-delete="onDelete"></pdx-entity-grid>
+
+<div class="event-log">
+  <strong class="pdx-txt-small">Events</strong>
+  <div class="demo-stack" style="gap: 2px; margin-top: 6px;">
+    @for (logLines as line; track line) {
+      <span class="pdx-txt-mono pdx-txt-small pdx-ink-muted">{{ line }}</span>
+    }
+    @show (logLines.length === 0) { <span class="pdx-txt-small pdx-ink-muted">No events yet — try creating or deleting a row.</span> }
+  </div>
+</div>
+```
+
 ```js
+import { columns, people } from './state.pdx';
+
 const schema = { fields: [
   { name: 'name', type: 'text', label: 'Name', validators: [{ type: 'required' }] },
   { name: 'role', type: 'text', label: 'Role' },
 ] };
+
+let logCount = $signal(0);
+let logLines = $signal([]);
+
+function logEvent(name, detail) { logCount = logCount + 1; logLines = [...logLines, '#' + logCount + ' ' + name + ' ' + JSON.stringify(detail)].slice(-6); }
+function onCreate(e) { logEvent('pdx-create', e.detail); }
+function onUpdate(e) { logEvent('pdx-update', e.detail); }
+function onDelete(e) { logEvent('pdx-delete', e.detail); }
 ```
 
-```html
-<pdx-entity-grid title="Team" :columns="columns" :data="people" :schema="schema"
-  selection="multiple" @pdx-create="onCreate" @pdx-delete="onDelete" />
-```
-
-**Read-only** — Set `readonly` (or omit `schema`) to drop every mutating affordance — no New button, no row actions, no bulk delete. _(from the live demo)_
+**Read-only** — Set `readonly` (or omit `schema`) to drop every mutating affordance — no New button, no row actions, no bulk delete.
 
 ```html
 <pdx-entity-grid title="Team (view)" :columns="columns" :data="people" readonly></pdx-entity-grid>
+```
+
+```js
+import { columns, people } from './state.pdx';
 ```
 

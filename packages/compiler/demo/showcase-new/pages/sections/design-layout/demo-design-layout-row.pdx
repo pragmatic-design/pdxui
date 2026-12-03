@@ -34,16 +34,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-row gap="sm"&gt;
-  &lt;div&gt;1&lt;/div&gt;
-  &lt;div&gt;2&lt;/div&gt;
-  &lt;div grow&gt;3 (fills remaining space)&lt;/div&gt;
-&lt;/pdx-row&gt;
-
-&lt;pdx-row gap="sm" justify="between"&gt;...&lt;/pdx-row&gt;</code></pre>
-    </details>
   </section>
 </template>
 

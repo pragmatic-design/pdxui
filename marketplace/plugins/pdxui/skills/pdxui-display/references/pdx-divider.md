@@ -24,10 +24,11 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic** — Content above _(from the live demo)_
+**Basic** — Content above
 
 ```html
 <div class="demo-box">
+  <p class="pdx-txt-small">Content above</p>
   <pdx-divider></pdx-divider>
   <p class="pdx-txt-small">Content below</p>
 </div>
@@ -36,12 +37,15 @@ are checked against the manifest above._
 **With Label** — `label` prop adds text, or the text inside the tag when `label` is not set. `labelPosition`: left, center (default), right.
 
 ```html
-<pdx-divider label="OR"></pdx-divider>
-<pdx-divider label="Left" labelPosition="left"></pdx-divider>
-<pdx-divider>Section 2</pdx-divider>
+<div class="demo-box">
+  <pdx-divider label="OR"></pdx-divider>
+  <pdx-divider label="Left aligned" labelPosition="left"></pdx-divider>
+  <pdx-divider label="Right aligned" labelPosition="right"></pdx-divider>
+  <pdx-divider>Section 2</pdx-divider>
+</div>
 ```
 
-**Line Variants** — `variant`: solid (default), dashed, dotted. Each name is beside its line. _(from the live demo)_
+**Line Variants** — `variant`: solid (default), dashed, dotted. Each name is beside its line.
 
 ```html
 <div class="demo-box variants">
@@ -54,7 +58,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Vertical** — `orientation="vertical"` for inline separators. _(from the live demo)_
+**Vertical** — `orientation="vertical"` for inline separators.
 
 ```html
 <div class="demo-row">
@@ -68,7 +72,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** _(from the live demo)_
+**Composition**
 
 ```html
 <div class="comp-card sign-in">

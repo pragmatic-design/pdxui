@@ -32,13 +32,14 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Variants** — Surface background with subtle border and shadow. _(from the live demo)_
+**Variants** — Surface background with subtle border and shadow.
 
 ```html
 <div class="demo-grid">
   <pdx-card>
     <div class="pdx-card-body">
       <h4 class="pdx-txt-subheading">Default</h4>
+      <p class="pdx-txt-small pdx-ink-muted">Surface background with subtle border and shadow.</p>
     </div>
   </pdx-card>
   <pdx-card variant="outline">
@@ -62,7 +63,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Elevation** — 5 levels of shadow depth via `elevation` prop. Overrides variant shadow. Theme-adaptive. _(from the live demo)_
+**Elevation** — 5 levels of shadow depth via `elevation` prop. Overrides variant shadow. Theme-adaptive.
 
 ```html
 <div class="elevation-row">
@@ -84,13 +85,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Product Cards** — Furniture _(from the live demo)_
+**Product Cards** — Furniture
 
 ```html
 <div class="demo-grid">
   <pdx-card hoverable>
     <div class="pdx-card-media"><img src="/demo-images/desk.svg" alt="Desk setup" /></div>
     <div class="pdx-card-body">
+      <p class="pdx-txt-small pdx-ink-muted" style="margin-bottom:4px">Furniture</p>
       <h4 class="pdx-txt-subheading" style="margin-bottom:4px">Standing Desk Pro</h4>
       <p class="pdx-txt-small pdx-ink-muted">Electric height-adjustable, bamboo top, cable management.</p>
       <p style="margin-top:8px;font-weight:600;color:var(--pdx-color-primary-ink)">$599.00</p>
@@ -99,6 +101,7 @@ are checked against the manifest above._
       <pdx-button variant="primary" size="sm" full>Add to Cart</pdx-button>
     </div>
   </pdx-card>
+
   <pdx-card hoverable>
     <div class="pdx-card-media"><img src="/demo-images/chair.svg" alt="Chair" /></div>
     <div class="pdx-card-body">
@@ -111,6 +114,7 @@ are checked against the manifest above._
       <pdx-button variant="primary" size="sm" full>Add to Cart</pdx-button>
     </div>
   </pdx-card>
+
   <pdx-card hoverable>
     <div class="pdx-card-media"><img src="/demo-images/monitor.svg" alt="Monitor" /></div>
     <div class="pdx-card-body">
@@ -126,7 +130,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Horizontal Layout** — Media + content side by side. Great for article lists, notifications, user profiles. _(from the live demo)_
+**Horizontal Layout** — Media + content side by side. Great for article lists, notifications, user profiles.
 
 ```html
 <div class="demo-stack">
@@ -149,13 +153,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Interactive States** — Emits pdx-click. Tab + Enter works. _(from the live demo)_
+**Interactive States** — Emits pdx-click. Tab + Enter works.
 
 ```html
 <div class="demo-grid">
   <pdx-card clickable>
     <div class="pdx-card-body">
       <h4 class="pdx-txt-subheading">Clickable</h4>
+      <p class="pdx-txt-small pdx-ink-muted">Emits pdx-click. Tab + Enter works.</p>
     </div>
   </pdx-card>
   <pdx-card selected>
@@ -173,7 +178,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Loading Skeleton** — Set `loading` prop — content replaced with animated skeleton placeholders. _(from the live demo)_
+**Loading Skeleton** — Set `loading` prop — content replaced with animated skeleton placeholders.
 
 ```html
 <div class="demo-grid">
@@ -183,7 +188,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Compact — Dashboard Stats** _(from the live demo)_
+**Compact — Dashboard Stats**
 
 ```html
 <div class="demo-grid-sm">

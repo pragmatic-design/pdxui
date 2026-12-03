@@ -26,16 +26,5 @@
       <button class="pdx-ghost pdx-btn-xs" title="Undo"><pdx-icon name="undo" size="15"></pdx-icon></button>
       <button class="pdx-ghost pdx-btn-xs" title="Redo"><pdx-icon name="redo" size="15"></pdx-icon></button>
     </pdx-toolbar>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-toolbar bordered label="Text formatting"&gt;
-  &lt;div class="pdx-toolbar-group"&gt;
-    &lt;button class="pdx-ghost pdx-btn-xs" title="Bold"&gt;&lt;pdx-icon name="bold"&gt;&lt;/pdx-icon&gt;&lt;/button&gt;
-    &lt;button class="pdx-ghost pdx-btn-xs" title="Italic"&gt;&lt;pdx-icon name="italic"&gt;&lt;/pdx-icon&gt;&lt;/button&gt;
-  &lt;/div&gt;
-  &lt;span class="pdx-toolbar-sep"&gt;&lt;/span&gt;
-  ...
-&lt;/pdx-toolbar&gt;</code></pre>
-    </details>
   </section>
 </template>

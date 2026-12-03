@@ -12,12 +12,6 @@
         <span class="pdx-txt-small pdx-ink-muted">Save All (sequential)</span>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-kbd keys="Ctrl+C"&gt;&lt;/pdx-kbd&gt;
-&lt;pdx-kbd keys="Ctrl+Shift+P"&gt;&lt;/pdx-kbd&gt;
-&lt;pdx-kbd keys="Ctrl+K"&gt;&lt;/pdx-kbd&gt; then &lt;pdx-kbd keys="Ctrl+S"&gt;&lt;/pdx-kbd&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -8,22 +8,6 @@
       </pdx-infinite-scroll>
     </div>
     <div class="event-log pdx-txt-mono pdx-txt-small" id="basic-log">{{ basicLog }}</div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const ds = createDataSource({
-  transport: { read: pagedFetch },
-  pageSize: 10,
-  autoLoad: true,
-});
-// ds.loadMore() appends next page
-// ds.hasMore() checks if more pages available
-
-&lt;div style="height:400px;overflow-y:auto"&gt;
-  &lt;pdx-infinite-scroll :source="ds"&gt;
-    &lt;div id="items"&gt;&lt;/div&gt;
-  &lt;/pdx-infinite-scroll&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

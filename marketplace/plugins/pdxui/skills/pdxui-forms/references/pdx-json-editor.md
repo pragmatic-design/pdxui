@@ -25,14 +25,52 @@ are checked against the manifest above._
 **Object with a nested list** — Edit the fields; the "Contacts" branch (a list of objects) opens a sub-modal. The live value is shown below.
 
 ```html
-<pdx-json-editor :schema="schema" ::value="config"></pdx-json-editor>
+<pdx-json-editor :schema="schema" :value="value" @value-change="onChange"></pdx-json-editor>
+<pre class="pdx-txt-small json-out">{{ output }}</pre>
+```
+
+```js
+let value = $signal({ name: 'Acme', active: true, tags: ['vip', 'eu'], contacts: [{ label: 'Email', value: 'a@b.com' }] });
+let output = $signal('{\n  "name": "Acme",\n  "active": true,\n  "tags": ["vip", "eu"],\n  "contacts": [{ "label": "Email", "value": "a@b.com" }]\n}');
+
+const schema = {
+  label: 'Config',
+  fields: [
+    { k: 'name', label: 'Name', type: 'text', req: true },
+    { k: 'active', label: 'Active', type: 'bool' },
+    { k: 'tags', label: 'Tags', type: 'taglist' },
+    { k: 'contacts', label: 'Contacts', type: 'objectList', fields: [
+      { k: 'label', label: 'Label', type: 'text' },
+      { k: 'value', label: 'Value', type: 'text' },
+    ] },
+  ],
+};
+
+function onChange(e) { output = JSON.stringify(e.detail.value, null, 2); }
 ```
 
 **In a form field** — Inside `<pdx-form-field>` the editor is one group, named by the field's label and described by its hint and error. Its sub-fields keep their own names: the requirement and the error are the document's.
 
 ```html
 <pdx-form-field label="Shipping profile" hint="Where the order goes" required>
-  <pdx-json-editor :schema="schema" ::value="profile"></pdx-json-editor>
+  <pdx-json-editor :schema="schema" :value="value"></pdx-json-editor>
 </pdx-form-field>
+```
+
+```js
+const value = { recipient: 'Ada Lovelace', address: { city: 'London' } };
+
+const schema = {
+  label: 'Shipping profile',
+  fields: [
+    { k: 'recipient', label: 'Recipient', req: true },
+    { k: 'phone', label: 'Phone' },
+    { k: 'address', label: 'Address', type: 'object', fields: [
+      { k: 'street', label: 'Street' },
+      { k: 'city', label: 'City' },
+      { k: 'zip', label: 'ZIP' },
+    ] },
+  ],
+};
 ```
 

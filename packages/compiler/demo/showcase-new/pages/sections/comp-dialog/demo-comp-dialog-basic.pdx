@@ -9,14 +9,6 @@
       <p>This is a simple dialog with a title and close button. Click the backdrop or press Escape to close.</p>
     </pdx-dialog>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-button variant="primary" @click="openBasic"&gt;Open Dialog&lt;/pdx-button&gt;
-
-&lt;pdx-dialog ::open="basicOpen" title="Welcome"&gt;
-  &lt;p&gt;Dialog body content here.&lt;/p&gt;
-&lt;/pdx-dialog&gt;</code></pre>
-    </details>
   </section>
 </template>
 

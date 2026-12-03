@@ -16,17 +16,6 @@
         }
       </pdx-list>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-list :items="richItems" dividers&gt;
-  &#64;snippet item(item) &#123;
-    &lt;div class="avatar"&gt;&#123;&#123; item.initials &#125;&#125;&lt;/div&gt;
-    &lt;div&gt;&lt;strong&gt;&#123;&#123; item.name &#125;&#125;&lt;/strong&gt;
-      &lt;div class="role"&gt;&#123;&#123; item.role &#125;&#125;&lt;/div&gt;&lt;/div&gt;
-    &lt;span class="status"&gt;&#123;&#123; item.status &#125;&#125;&lt;/span&gt;
-  &#125;
-&lt;/pdx-list&gt;</code></pre>
-    </details>
   </section>
 </template>
 

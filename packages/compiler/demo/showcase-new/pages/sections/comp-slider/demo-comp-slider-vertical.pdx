@@ -22,12 +22,6 @@
       <output class="pdx-txt-small readout" aria-live="off">{{ volume }}%</output>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-slider orientation="vertical" :value="bass" label="Bass"
-  @value-change="e =&gt; bass = e.detail.value"&gt;&lt;/pdx-slider&gt;
-&lt;span&gt;Bass {{ bass }}&lt;/span&gt;</code></pre>
-    </details>
   </section>
 </template>
 

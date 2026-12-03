@@ -25,15 +25,6 @@
       </span>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;span class="pdx-badge-anchor"&gt;
-  &lt;pdx-button variant="ghost"&gt;
-    &lt;pdx-icon name="bell"&gt;&lt;/pdx-icon&gt;
-  &lt;/pdx-button&gt;
-  &lt;pdx-badge variant="danger" value="5"&gt;&lt;/pdx-badge&gt;
-&lt;/span&gt;</code></pre>
-    </details>
   </section>
 </template>
 

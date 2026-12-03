@@ -9,13 +9,6 @@
         <pdx-menu :open="shown === 'insert'" :items="insertItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// { key: 'shapes', label: 'Shapes', type: 'submenu', children: [
-//   { key: 'rect', label: 'Rectangle' },
-//   { key: 'circle', label: 'Circle' },
-// ]}</code></pre>
-    </details>
   </section>
 </template>
 

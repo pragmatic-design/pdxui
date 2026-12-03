@@ -14,14 +14,6 @@
       </pdx-dropdown-menu>
       <span class="pdx-txt-small pdx-ink-muted">Last selected: <strong>{{ lastSelect }}</strong></span>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dropdown-menu :items="accountItems" placement="bottom-end"&gt;
-  &lt;button slot="trigger" aria-label="Account: Ada Lovelace"&gt;
-    &lt;pdx-avatar alt="Ada Lovelace" size="sm" /&gt;
-  &lt;/button&gt;
-&lt;/pdx-dropdown-menu&gt;</code></pre>
-    </details>
   </section>
 </template>
 

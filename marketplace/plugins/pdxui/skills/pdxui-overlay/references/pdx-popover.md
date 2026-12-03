@@ -36,7 +36,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic (Click)** — Click the button to toggle the popover. Click outside or press Escape to close. _(from the live demo)_
+**Basic (Click)** — Click the button to toggle the popover. Click outside or press Escape to close.
 
 ```html
 <div class="demo-row">
@@ -47,7 +47,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Placements** — 4 main placements. Click each button to see. _(from the live demo)_
+**Placements** — 4 main placements. Click each button to see.
 
 ```html
 <div class="demo-row">
@@ -62,7 +62,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Hover Trigger** — Use `trigger="hover"` to open on mouse enter, or when the trigger takes keyboard focus. _(from the live demo)_
+**Hover Trigger** — Use `trigger="hover"` to open on mouse enter, or when the trigger takes keyboard focus.
 
 ```html
 <div class="demo-row">
@@ -73,7 +73,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Rich Content** — Popovers can contain forms, lists, or any interactive content. _(from the live demo)_
+**Rich Content** — Popovers can contain forms, lists, or any interactive content.
 
 ```html
 <div class="demo-row">

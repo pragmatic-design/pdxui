@@ -17,18 +17,6 @@
       </pdx-row>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-row gutter="md"&gt;
-  &lt;pdx-col span="4"&gt;Sidebar&lt;/pdx-col&gt;
-  &lt;pdx-col span="8"&gt;
-    &lt;pdx-row gutter="sm"&gt;
-      &lt;pdx-col span="6"&gt;Nested&lt;/pdx-col&gt;
-      &lt;pdx-col span="6"&gt;Nested&lt;/pdx-col&gt;
-    &lt;/pdx-row&gt;
-  &lt;/pdx-col&gt;
-&lt;/pdx-row&gt;</code></pre>
-    </details>
   </section>
 </template>
 

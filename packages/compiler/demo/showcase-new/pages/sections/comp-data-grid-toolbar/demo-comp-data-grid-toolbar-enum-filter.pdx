@@ -7,13 +7,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="enumFilterDS" :columns="enumFilterColumns" :filterable="true" hover></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>{ field: 'category', filterOptions: [
-    { label: 'Electronics', value: 'Electronics' },
-    { label: 'Clothing', value: 'Clothing' },
-  ]}</code></pre>
-    </details>
   </section>
 </template>
 

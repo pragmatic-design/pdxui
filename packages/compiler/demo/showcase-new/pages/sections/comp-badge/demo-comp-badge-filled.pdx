@@ -22,12 +22,6 @@
       <div class="pair"><pdx-badge variant="info" value="Info"></pdx-badge></div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-badge variant="primary" value="New"&gt;&lt;/pdx-badge&gt;          &lt;!-- filled --&gt;
-&lt;pdx-badge variant="success" value="Active"&gt;&lt;/pdx-badge&gt;       &lt;!-- soft tint, ink text --&gt;
-&lt;pdx-badge variant="outline-success" value="Active"&gt;&lt;/pdx-badge&gt; &lt;!-- border --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -46,29 +46,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>let wizardStep = $signal(0);
-const wizardForm = createForm({
-  initialValues: { username: '', password: '', fullName: '', avatar: '' },
-  validators: {
-    username: [required(...), minLength(3, ...)],
-    password: [required(...), minLength(6, ...)],
-    fullName: [required(...)],
-  },
-});
-
-// Validate current step fields before advancing
-const stepFields = [['username', 'password'], ['fullName', 'avatar'], []];
-function nextStep() {
-  const fields = stepFields[wizardStep];
-  let valid = true;
-  for (const f of fields) {
-    formField(wizardForm, f)?.onBlur();
-    if (formField(wizardForm, f)?.error()) valid = false;
-  }
-  if (valid) wizardStep++;
-}
-
-// Template: :style="stepNStyle()" to show/hide panels</code></pre></details>}
   </section>
 </template>
 

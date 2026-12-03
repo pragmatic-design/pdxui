@@ -8,12 +8,6 @@
       </pdx-sidebar>
       <div class="demo-content">Content next to mini sidebar</div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-sidebar mini :width="240" :collapsedWidth="56"&gt;
-  &lt;pdx-nav-menu :items="items" activekey="dashboard"&gt;&lt;/pdx-nav-menu&gt;
-&lt;/pdx-sidebar&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -17,11 +17,5 @@
       </pdx-form-field>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-form-field label="Username" required hint="Must be unique"&gt;
-  &lt;pdx-input placeholder="Enter username..."&gt;&lt;/pdx-input&gt;
-&lt;/pdx-form-field&gt;</code></pre>
-    </details>
   </section>
 </template>

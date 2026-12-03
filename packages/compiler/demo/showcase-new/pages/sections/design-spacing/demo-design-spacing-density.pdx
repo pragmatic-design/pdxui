@@ -30,17 +30,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;html pdx-density="compact"&gt;  &lt;!-- 0.75x --&gt;
-&lt;html pdx-density="normal"&gt;   &lt;!-- 1x (default) --&gt;
-&lt;html pdx-density="comfort"&gt;  &lt;!-- 1.25x --&gt;
-
-/* Or on any container for local density: */
-&lt;div style="--pdx-density-factor: 0.75"&gt;
-  Compact section
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -23,13 +23,12 @@ are checked against the manifest above._
 **Default (Save / Reset)** — End-aligned by default. Inside a form, Save submits and Reset clears.
 
 ```html
-<pdx-form :form="myForm">
-  … fields …
-  <pdx-form-actions submit-label="Save" reset-label="Reset" />
-</pdx-form>
+<div class="demo-container">
+  <pdx-form-actions submit-label="Save" reset-label="Reset"></pdx-form-actions>
+</div>
 ```
 
-**Alignment** — `align`: `start` · `center` · `end` (default) · `between`. _(from the live demo)_
+**Alignment** — `align`: `start` · `center` · `end` (default) · `between`.
 
 ```html
 <div class="demo-stack">
@@ -39,7 +38,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Submit only** — Set `reset-label="none"` to hide the reset button. _(from the live demo)_
+**Submit only** — Set `reset-label="none"` to hide the reset button.
 
 ```html
 <div class="demo-container">
@@ -47,7 +46,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Custom buttons (slot)** — Project your own buttons to replace the defaults entirely. _(from the live demo)_
+**Custom buttons (slot)** — Project your own buttons to replace the defaults entirely.
 
 ```html
 <div class="demo-container">

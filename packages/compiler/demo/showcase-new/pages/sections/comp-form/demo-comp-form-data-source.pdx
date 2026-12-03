@@ -34,17 +34,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const dsForm = createForm({
-  initialValues: loadFromStorage(), // load from sessionStorage
-  validators: { companyName: [required('...')] },
-});
-
-&lt;pdx-form :form="dsForm" @pdx-submit="saveDsForm"&gt;
-  &lt;pdx-form-field :field="dsForm.companyName" label="Company Name" required&gt;
-    &lt;pdx-input name="companyName" ::value="dsForm.companyName"&gt;&lt;/pdx-input&gt;
-  &lt;/pdx-form-field&gt;
-  &lt;pdx-form-actions submitLabel="Save to Storage" /&gt;
-&lt;/pdx-form&gt;</code></pre></details>}
   </section>
 </template>
 

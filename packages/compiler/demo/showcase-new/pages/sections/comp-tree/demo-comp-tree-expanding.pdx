@@ -10,10 +10,6 @@
       <pdx-tree label="Project files" :nodes="files"></pdx-tree>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tree label="Project files" :nodes="files"&gt;&lt;/pdx-tree&gt;</code></pre>
-    </details>
   </section>
 </template>
 

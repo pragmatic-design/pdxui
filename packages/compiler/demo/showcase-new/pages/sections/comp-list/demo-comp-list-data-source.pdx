@@ -15,21 +15,6 @@
       </pdx-list>
     </div>
     <button class="pdx-outline" size="sm" style="margin-top: var(--pdx-space-sm)" @click="reloadDS">Reload</button>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const ds = createDataSource({
-  transport: {
-    read: () =&gt; fetch('/api/users').then(r =&gt; r.json()),
-  },
-  autoLoad: true,
-});
-
-&lt;pdx-list :source="ds" clickable dividers&gt;
-  &#64;snippet item(item) &#123;
-    &lt;span&gt;&#123;&#123; item.name &#125;&#125;&lt;/span&gt; &lt;span class="role"&gt;&#123;&#123; item.role &#125;&#125;&lt;/span&gt;
-  &#125;
-&lt;/pdx-list&gt;</code></pre>
-    </details>
   </section>
 </template>
 

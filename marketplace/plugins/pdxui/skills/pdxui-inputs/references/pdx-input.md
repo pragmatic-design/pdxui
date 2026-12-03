@@ -59,19 +59,29 @@ are checked against the manifest above._
 **Basic Input** — Wrapper pattern: border on wrapper, input inside inherits font/color. Click anywhere in wrapper to focus.
 
 ```html
-<pdx-input placeholder="Enter username..." />
-<pdx-input type="email" placeholder="you@example.com" inputmode="email" />
+<div class="demo-stack">
+  <div class="pdx-field">
+    <pdx-label text="Username" required></pdx-label>
+    <pdx-input placeholder="Enter username..."></pdx-input>
+  </div>
+  <div class="pdx-field">
+    <pdx-label text="Email"></pdx-label>
+    <pdx-input type="email" placeholder="you@example.com" inputmode="email"></pdx-input>
+  </div>
+</div>
 ```
 
 **Prefix & Suffix** — Text prefix/suffix via props. Icon prefix/suffix via named slots. Both render inside the border.
 
 ```html
-<pdx-input prefix="$" placeholder="0.00" inputmode="decimal" />
-<pdx-input suffix="kg" placeholder="Weight" />
-<pdx-input prefix="https://" suffix=".com" placeholder="domain" />
+<div class="demo-stack">
+  <pdx-input prefix="$" placeholder="0.00" inputmode="decimal"></pdx-input>
+  <pdx-input suffix="kg" placeholder="Weight" inputmode="decimal"></pdx-input>
+  <pdx-input prefix="https://" suffix=".com" placeholder="domain"></pdx-input>
+</div>
 ```
 
-**Clearable** — Clear button appears on hover/focus (desktop) or always (mobile/touch). Fires `pdx-clear` event. Type something to see the button. _(from the live demo)_
+**Clearable** — Clear button appears on hover/focus (desktop) or always (mobile/touch). Fires `pdx-clear` event. Type something to see the button.
 
 ```html
 <div class="demo-stack">
@@ -80,7 +90,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — 5 sizes matching button sizes for perfect alignment in input groups. _(from the live demo)_
+**Sizes** — 5 sizes matching button sizes for perfect alignment in input groups.
 
 ```html
 <div class="demo-stack">
@@ -90,6 +100,7 @@ are checked against the manifest above._
   <pdx-input size="lg" placeholder="Large (lg)"></pdx-input>
   <pdx-input size="xl" placeholder="Extra Large (xl)"></pdx-input>
 </div>
+
 <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Size + Button alignment</h3>
 <div class="demo-row">
   <pdx-input size="xs" placeholder="Search..." style="flex:1"></pdx-input>
@@ -113,7 +124,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Validation States** — Error, success, warning — colored border + focus ring. Disabled and readonly. _(from the live demo)_
+**Validation States** — Error, success, warning — colored border + focus ring. Disabled and readonly.
 
 ```html
 <div class="demo-stack">
@@ -143,7 +154,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Loading State** — Spinner in suffix position while validating or fetching. Input remains interactive. _(from the live demo)_
+**Loading State** — Spinner in suffix position while validating or fetching. Input remains interactive.
 
 ```html
 <div class="demo-stack">
@@ -152,7 +163,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Character Count** — `showCount` with optional `maxlength`. Counter turns red when over limit. _(from the live demo)_
+**Character Count** — `showCount` with optional `maxlength`. Counter turns red when over limit.
 
 ```html
 <div class="demo-stack">
@@ -161,7 +172,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Input Types & Mobile Keyboards** — `type` and `inputmode` control native keyboard on mobile. Use `inputmode` for fine control (e.g. `decimal` shows dot key on iOS). _(from the live demo)_
+**Input Types & Mobile Keyboards** — `type` and `inputmode` control native keyboard on mobile. Use `inputmode` for fine control (e.g. `decimal` shows dot key on iOS).
 
 ```html
 <div class="demo-fields">
@@ -184,7 +195,23 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Inputs in a realistic form context. _(from the live demo)_
+**Input Group (CSS-only)** — External addons using `.pdx-input-group` + `.pdx-input-addon`. Works with both standalone and wrapper inputs.
+
+```html
+<div class="demo-stack">
+  <div class="pdx-input-group">
+    <span class="pdx-input-addon">@</span>
+    <input class="pdx-input" placeholder="username" />
+  </div>
+  <div class="pdx-input-group">
+    <input class="pdx-input" placeholder="amount" />
+    <span class="pdx-input-addon">.00</span>
+    <button class="pdx-primary" style="border-radius:0 var(--pdx-radius-md) var(--pdx-radius-md) 0">Pay</button>
+  </div>
+</div>
+```
+
+**Composition** — Inputs in a realistic form context.
 
 ```html
 <div class="comp-card">
@@ -214,7 +241,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Input + Button Composition** — Combining `<pdx-input>` with `<pdx-button>` at matching sizes. _(from the live demo)_
+**Input + Button Composition** — Combining `<pdx-input>` with `<pdx-button>` at matching sizes.
 
 ```html
 <div class="demo-stack">
@@ -229,6 +256,49 @@ are checked against the manifest above._
   <div class="demo-row">
     <pdx-input size="lg" placeholder="Enter coupon code" suffix="%" style="flex:1"></pdx-input>
     <pdx-button variant="solid" size="lg">Apply</pdx-button>
+  </div>
+</div>
+```
+
+**Mobile Behavior** — Built-in mobile optimizations (active on touch devices):
+
+```html
+<ul class="mobile-list">
+  <li><strong>Anti-zoom iOS</strong> — font-size ≥ 16px prevents Safari auto-zoom on focus</li>
+  <li><strong>Touch targets</strong> — min-height 44px (WCAG / Apple HIG)</li>
+  <li><strong>Clear button</strong> — always visible on touch (no hover needed)</li>
+  <li><strong>inputmode</strong> — <code>decimal</code> (with dot), <code>numeric</code> (digits only), <code>email</code>, <code>tel</code>, <code>url</code></li>
+  <li><strong>Larger hit areas</strong> — clear/action buttons 28px on touch vs 20px on desktop</li>
+</ul>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">
+  These apply automatically via <code>@media (pointer: coarse)</code> — no props needed.
+  Test on a real device or Chrome DevTools mobile emulation to see the differences.
+</p>
+```
+
+**Specialized inputs** — Each of these ships today and has its own page — all of them are built on this `<pdx-input>` wrapper foundation:
+
+```html
+<div class="roadmap-list">
+  <div class="roadmap-item">
+    <strong>pdx-number-input</strong>
+    <span>Figma-style: cursor-position-aware step (arrow on hundreds → step=100), Shift×10, scroll wheel, Intl.NumberFormat, min/max/precision</span>
+  </div>
+  <div class="roadmap-item">
+    <strong>pdx-password-input</strong>
+    <span>Toggle visibility, strength meter</span>
+  </div>
+  <div class="roadmap-item">
+    <strong>pdx-search-input</strong>
+    <span>Search icon prefix, auto-clearable, debounce, Ctrl+K shortcut</span>
+  </div>
+  <div class="roadmap-item">
+    <strong>pdx-masked-input</strong>
+    <span>Phone, credit card, custom masks</span>
+  </div>
+  <div class="roadmap-item">
+    <strong>pdx-otp-input</strong>
+    <span>N-cell code entry, paste handling, auto-advance</span>
   </div>
 </div>
 ```

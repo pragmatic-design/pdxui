@@ -13,10 +13,6 @@
       Current tags: <strong>{{ basicTagsStr() }}</strong>
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tag-input placeholder="Add tags..." @value-change="onChange" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -18,9 +18,6 @@
         <pdx-color-picker value="#ef4444" size="lg" />
       </div>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-color-picker value="#3b82f6" size="sm" /&gt;
-&lt;pdx-color-picker value="#10b981" /&gt;
-&lt;pdx-color-picker value="#ef4444" size="lg" /&gt;</code></pre></details>}
   </section>
 </template>
 

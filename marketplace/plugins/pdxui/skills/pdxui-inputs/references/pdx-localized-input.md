@@ -39,7 +39,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic** — One text in several cultures. Each culture is a tab named in its own language, the current one first; a dot marks a culture still missing, and an empty culture shows the default one's text as a hint. `::value` holds `{ [culture]: string }`. _(from the live demo)_
+**Basic** — One text in several cultures. Each culture is a tab named in its own language, the current one first; a dot marks a culture still missing, and an empty culture shows the default one's text as a hint. `::value` holds `{ [culture]: string }`.
 
 ```html
 <div class="demo-stack">
@@ -48,7 +48,12 @@ are checked against the manifest above._
 </div>
 ```
 
-**Stacked and multi-line** — `layout="stacked"` shows every culture at once, for side-by-side translation; `multiline` makes each a textarea. Each field carries its culture's `lang` and `dir`: Arabic is written right to left. _(from the live demo)_
+```js
+const cultures = ['en', 'it', 'de', 'fr'];
+let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
+```
+
+**Stacked and multi-line** — `layout="stacked"` shows every culture at once, for side-by-side translation; `multiline` makes each a textarea. Each field carries its culture's `lang` and `dir`: Arabic is written right to left.
 
 ```html
 <div class="demo-stack">
@@ -56,7 +61,12 @@ are checked against the manifest above._
 </div>
 ```
 
-**Flags** — `flags` puts a culture's flag before its name. The region is the culture's own (`pt-BR` → Brazil); a bare language has none, so `regions` names it (`{ en: 'GB' }`). A culture with neither shows no flag: the field never guesses a country for a language. The flag is decorative: the culture's name stays what a screen reader says. _(from the live demo)_
+```js
+const cultures = ['en', 'it', 'ar'];
+const description = { en: 'A lamp for the desk, with a dimmer.', ar: 'مصباح للمكتب مع مخفت.' };
+```
+
+**Flags** — `flags` puts a culture's flag before its name. The region is the culture's own (`pt-BR` → Brazil); a bare language has none, so `regions` names it (`{ en: 'GB' }`). A culture with neither shows no flag: the field never guesses a country for a language. The flag is decorative: the culture's name stays what a screen reader says.
 
 ```html
 <div class="demo-stack">
@@ -65,7 +75,13 @@ are checked against the manifest above._
 </div>
 ```
 
-**Flag layout** — `layout="flag"` is the compact form: one field, and before it the active culture's flag, a menu button that switches the culture. The dot on the flag marks a culture with no text, and the menu marks each one that has none. A culture with no flag shows its code. _(from the live demo)_
+```js
+const cultures = ['en', 'it', 'pt-BR', 'eo'];
+const regions = { en: 'GB', it: 'IT' };
+const name = { en: 'Desk lamp', it: 'Lampada da scrivania' };
+```
+
+**Flag layout** — `layout="flag"` is the compact form: one field, and before it the active culture's flag, a menu button that switches the culture. The dot on the flag marks a culture with no text, and the menu marks each one that has none. A culture with no flag shows its code.
 
 ```html
 <div class="demo-stack">
@@ -75,7 +91,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**All languages** — `expandable` puts a button in the field's suffix that opens every culture in a dialog: one labelled field each, with its flag when `flags` is set, its `lang` and `dir`, the missing ones marked. An edit there is the value at once; Escape or the close button closes it, and the focus goes back to the button. _(from the live demo)_
+```js
+const cultures = ['en', 'it', 'de-DE', 'eo'];
+const regions = { en: 'GB', it: 'IT' };
+let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
+const description = { en: 'A lamp for the desk, with a dimmer.' };
+```
+
+**All languages** — `expandable` puts a button in the field's suffix that opens every culture in a dialog: one labelled field each, with its flag when `flags` is set, its `lang` and `dir`, the missing ones marked. An edit there is the value at once; Escape or the close button closes it, and the focus goes back to the button.
 
 ```html
 <div class="demo-stack">
@@ -85,7 +108,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Form Integration** — Form-associated: the form submits the value's JSON under its `name`. `required` asks every culture; with `required-scope="default"` only the default culture. _(from the live demo)_
+```js
+const cultures = ['en', 'it', 'de-DE', 'ar'];
+const regions = { en: 'GB', it: 'IT' };
+let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
+const description = { en: 'A lamp for the desk, with a dimmer.' };
+```
+
+**Form Integration** — Form-associated: the form submits the value's JSON under its `name`. `required` asks every culture; with `required-scope="default"` only the default culture.
 
 ```html
 <div class="demo-stack">
@@ -103,5 +133,16 @@ are checked against the manifest above._
   </form>
   <pre class="pdx-txt-mono pdx-txt-small">{{ submitted }}</pre>
 </div>
+```
+
+```js
+const cultures = ['en', 'it'];
+let submitted = $signal('');
+
+function onSubmit(e) {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  submitted = 'title: ' + data.get('title') + '\nsubtitle: ' + data.get('subtitle');
+}
 ```
 

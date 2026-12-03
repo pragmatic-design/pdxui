@@ -5,8 +5,6 @@
     <div class="demo-row">
       <pdx-select label="Colors" :options="colors" multiple searchable clearable placeholder="Pick colors..." />
     </div>
-    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="colors" multiple searchable clearable
-  placeholder="Pick colors..." /&gt;</code></pre></details>
   </section>
 </template>
 

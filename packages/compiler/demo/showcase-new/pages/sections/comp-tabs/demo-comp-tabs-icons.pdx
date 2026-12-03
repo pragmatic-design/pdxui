@@ -38,26 +38,5 @@
       </div>
     </pdx-tabs>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tabs value="profile"&gt;
-  &lt;div class="pdx-tabs" role="tablist"&gt;
-    &lt;button class="pdx-tab" data-tab="profile"&gt;
-      &lt;pdx-icon name="user" size="sm"&gt;&lt;/pdx-icon&gt;
-      &lt;span&gt;Profile&lt;/span&gt;
-    &lt;/button&gt;
-    &lt;button class="pdx-tab" data-tab="settings"&gt;
-      &lt;pdx-icon name="settings" size="sm"&gt;&lt;/pdx-icon&gt;
-      &lt;span&gt;Settings&lt;/span&gt;
-    &lt;/button&gt;
-    &lt;button class="pdx-tab" data-tab="security" disabled&gt;
-      &lt;pdx-icon name="lock" size="sm"&gt;&lt;/pdx-icon&gt;
-      &lt;span&gt;Security&lt;/span&gt;
-    &lt;/button&gt;
-  &lt;/div&gt;
-  &lt;div data-tab-panel="profile"&gt;Profile content&lt;/div&gt;
-  &lt;div data-tab-panel="settings"&gt;Settings content&lt;/div&gt;
-&lt;/pdx-tabs&gt;</code></pre>
-    </details>
   </section>
 </template>

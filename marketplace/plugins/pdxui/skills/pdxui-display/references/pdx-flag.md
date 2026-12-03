@@ -30,7 +30,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Regions** — Each flag is named by its region, in the page's language. _(from the live demo)_
+**Regions** — Each flag is named by its region, in the page's language.
 
 ```html
 <div class="demo-row">
@@ -46,7 +46,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — The size is the height, as for an icon; the width is four thirds of it. _(from the live demo)_
+**Sizes** — The size is the height, as for an icon; the width is four thirds of it.
 
 ```html
 <div class="demo-row">
@@ -59,7 +59,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Beside a name** — When the name is written next to it, the flag is `decorative`: a screen reader reads the name once. _(from the live demo)_
+**Beside a name** — When the name is written next to it, the flag is `decorative`: a screen reader reads the name once.
 
 ```html
 <div class="demo-stack">
@@ -69,7 +69,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Every flag** — Every region `pdx-flag` draws, with the code to write and its name in the page's language. The list is the component's own, so a flag added to it appears here. _(from the live demo)_
+**Every flag** — Every region `pdx-flag` draws, with the code to write and its name in the page's language. The list is the component's own, so a flag added to it appears here.
 
 ```html
 <pdx-input class="flag-search" aria-label="Find a flag" placeholder="A code or a name" ::value="query"></pdx-input>
@@ -86,6 +86,24 @@ are checked against the manifest above._
   </ul>
 } @placeholder {
   <p class="pdx-txt-small pdx-ink-muted">The flags load when this section is in view.</p>
+}
+```
+
+```js
+import { flagRegions } from '@pdxui/ui/flag/flag-regions';
+
+let query = $signal('');
+
+// The page's language, else the browser's: the names the flags themselves are given.
+// On the server (a page generated with `pdx build --ssg`) there is no page to ask: English, the
+// language the pages are written in.
+const lang = typeof window === 'undefined' ? 'en' : document.documentElement.lang || navigator.language;
+const names = new Intl.DisplayNames([lang], { type: 'region' });
+const regions = flagRegions().map((code) => ({ code, name: names.of(code.toUpperCase()) ?? code.toUpperCase() }));
+
+function shown() {
+  const q = query.trim().toLowerCase();
+  return q ? regions.filter((r) => r.code.includes(q) || r.name.toLowerCase().includes(q)) : regions;
 }
 ```
 

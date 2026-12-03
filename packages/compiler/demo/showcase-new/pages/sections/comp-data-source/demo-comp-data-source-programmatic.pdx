@@ -5,15 +5,6 @@
     <div class="demo-row">
       <pdx-select :source="userDS" labelField="name" valueField="id" searchable clearable placeholder="Select user..." />
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>import { createDataSource } from '@pdxui/core';
-
-const userDS = createDataSource({
-  data: users,
-  idField: 'id',
-});
-
-&lt;pdx-select :source="userDS" labelField="name"
-  valueField="id" searchable clearable /&gt;</code></pre></details>}
   </section>
 </template>
 

@@ -34,60 +34,275 @@ are checked against the manifest above._
 **Click Mode (default)** — A click opens a menu; while one is open, moving onto another item switches to it. Crossing the bar with the pointer opens nothing. Default behavior.
 
 ```html
-<pdx-menubar :items="menuItems"></pdx-menubar>
+<div class="demo-box">
+  <pdx-menubar :items="basicMenubar"></pdx-menubar>
+</div>
+
+<h2 class="pdx-txt-heading section-heading" style="margin-top: var(--pdx-space-2xl)">Hover Mode</h2>
+<p class="pdx-txt-small pdx-ink-muted">Menus open on hover alone. Set <code>trigger="hover"</code>.</p>
+
+<div class="demo-box">
+  <pdx-menubar :items="basicMenubar" trigger="hover"></pdx-menubar>
+</div>
 ```
 
 ```js
-// items = [
-//   { key: 'file', label: 'File', children: [
-//     { key: 'new', label: 'New File' },
-//     { key: 'sep1', label: '', type: 'separator' },
-//     { key: 'exit', label: 'Exit' },
-//   ]},
-//   { key: 'edit', label: 'Edit', children: [...] },
-// ]
-```
-
-```html
-<pdx-menubar :items="menuItems" trigger="hover"></pdx-menubar>
+const basicMenubar = [
+  {
+    key: 'file', label: 'File',
+    children: [
+      { key: 'new', label: 'New File' },
+      { key: 'open', label: 'Open...' },
+      { key: 'save', label: 'Save' },
+      { key: 'saveas', label: 'Save As...' },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'exit', label: 'Exit' },
+    ]
+  },
+  {
+    key: 'edit', label: 'Edit',
+    children: [
+      { key: 'undo', label: 'Undo' },
+      { key: 'redo', label: 'Redo' },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'cut', label: 'Cut' },
+      { key: 'copy', label: 'Copy' },
+      { key: 'paste', label: 'Paste' },
+    ]
+  },
+  {
+    key: 'help', label: 'Help',
+    children: [
+      { key: 'docs', label: 'Documentation' },
+      { key: 'about', label: 'About' },
+    ]
+  },
+];
 ```
 
 **Full-Featured: Icons, Shortcuts, Checkbox, Radio, Submenus** — Edit menu has icons + shortcuts. View menu has checkbox items. Format has radio groups. Insert has nested submenus.
 
 ```html
-<pdx-menubar :items="fullMenubar" @pdx-select="onSelect" @pdx-check="onCheck"></pdx-menubar>
+<div class="demo-box">
+  <pdx-menubar :items="fullMenubar" @pdx-select="onSelect" @pdx-check="onCheck"></pdx-menubar>
+  <div class="event-log pdx-txt-mono pdx-txt-small" id="menubar-event-log">{{ menubarLog }}</div>
+</div>
 ```
 
 ```js
-// Items support: icon, shortcut, type: 'checkbox'|'radio'|'submenu'|'separator'|'label'
-// { key: 'undo', label: 'Undo', icon: 'undo', shortcut: 'Ctrl+Z' }
-// { key: 'sidebar', label: 'Sidebar', type: 'checkbox', checked: true }
-// { key: 'sm', label: 'Small', type: 'radio', radioGroup: 'size' }
+const fullMenubar = [
+  {
+    key: 'file', label: 'File',
+    children: [
+      { key: 'new', label: 'New File', icon: 'file', shortcut: 'Ctrl+N' },
+      { key: 'open', label: 'Open...', icon: 'folder', shortcut: 'Ctrl+O' },
+      { key: 'save', label: 'Save', icon: 'save', shortcut: 'Ctrl+S' },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'recent', label: 'Recent Files', type: 'submenu', children: [
+        { key: 'r1', label: 'project.ts' },
+        { key: 'r2', label: 'styles.css' },
+        { key: 'r3', label: 'config.json' },
+      ]},
+      { key: 'sep2', label: '', type: 'separator' },
+      { key: 'exit', label: 'Exit' },
+    ]
+  },
+  {
+    key: 'edit', label: 'Edit',
+    children: [
+      { key: 'undo', label: 'Undo', icon: 'undo', shortcut: 'Ctrl+Z' },
+      { key: 'redo', label: 'Redo', icon: 'redo', shortcut: 'Ctrl+Y' },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'cut', label: 'Cut', icon: 'copy', shortcut: 'Ctrl+X' },
+      { key: 'copy', label: 'Copy', icon: 'clipboard', shortcut: 'Ctrl+C' },
+      { key: 'paste', label: 'Paste', icon: 'clipboard', shortcut: 'Ctrl+V' },
+      { key: 'sep2', label: '', type: 'separator' },
+      { key: 'find', label: 'Find & Replace', icon: 'search', shortcut: 'Ctrl+H' },
+      { key: 'sep3', label: '', type: 'separator' },
+      { key: 'selectall', label: 'Select All', shortcut: 'Ctrl+A' },
+    ]
+  },
+  {
+    key: 'view', label: 'View',
+    children: [
+      { key: 'lbl', label: 'Panels', type: 'label' },
+      { key: 'sidebar', label: 'Sidebar', type: 'checkbox', checked: true },
+      { key: 'minimap', label: 'Minimap', type: 'checkbox', checked: false },
+      { key: 'statusbar', label: 'Status Bar', type: 'checkbox', checked: true },
+      { key: 'terminal', label: 'Terminal', type: 'checkbox', checked: false },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'zoom-in', label: 'Zoom In', shortcut: 'Ctrl+=' },
+      { key: 'zoom-out', label: 'Zoom Out', shortcut: 'Ctrl+-' },
+      { key: 'zoom-reset', label: 'Reset Zoom', shortcut: 'Ctrl+0' },
+    ]
+  },
+  {
+    key: 'format', label: 'Format',
+    children: [
+      { key: 'lbl1', label: 'Style', type: 'label' },
+      { key: 'bold', label: 'Bold', type: 'checkbox', checked: false, shortcut: 'Ctrl+B' },
+      { key: 'italic', label: 'Italic', type: 'checkbox', checked: false, shortcut: 'Ctrl+I' },
+      { key: 'underline', label: 'Underline', type: 'checkbox', checked: false, shortcut: 'Ctrl+U' },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'lbl2', label: 'Text Size', type: 'label' },
+      { key: 'sm', label: 'Small', type: 'radio', radioGroup: 'size' },
+      { key: 'md', label: 'Medium', type: 'radio', radioGroup: 'size', checked: true },
+      { key: 'lg', label: 'Large', type: 'radio', radioGroup: 'size' },
+    ]
+  },
+  {
+    key: 'insert', label: 'Insert',
+    children: [
+      { key: 'image', label: 'Image' },
+      { key: 'table', label: 'Table' },
+      { key: 'link', label: 'Link', shortcut: 'Ctrl+K' },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'shapes', label: 'Shapes', type: 'submenu', children: [
+        { key: 'rect', label: 'Rectangle' },
+        { key: 'circle', label: 'Circle' },
+        { key: 'triangle', label: 'Triangle' },
+        { key: 'line', label: 'Line' },
+        { key: 'arrow', label: 'Arrow' },
+      ]},
+      { key: 'charts', label: 'Charts', type: 'submenu', children: [
+        { key: 'bar', label: 'Bar Chart' },
+        { key: 'line-chart', label: 'Line Chart' },
+        { key: 'pie', label: 'Pie Chart' },
+        { key: 'scatter', label: 'Scatter Plot' },
+      ]},
+      { key: 'sep2', label: '', type: 'separator' },
+      { key: 'delete', label: 'Delete Selection', danger: true },
+    ]
+  },
+];
+
+let menubarLog = $signal('Click a menu item...');
+
+function onSelect(e) {
+  menubarLog = 'pdx-select: ' + e.detail.key;
+}
+
+function onCheck(e) {
+  menubarLog = 'pdx-check: ' + e.detail.key + ' = ' + e.detail.checked;
+}
 ```
 
 **Mega Menu** — The "Products" menu opens a wide multi-column panel instead of a dropdown list. Ideal for site navigation headers.
 
 ```html
-<pdx-menubar :items="megaMenubar"></pdx-menubar>
+<div class="demo-box">
+  <pdx-menubar :items="megaMenubar"></pdx-menubar>
+</div>
 ```
 
 ```js
-// { key: 'products', label: 'Products', mega: true,
-//   megaColumns: [
-//     { title: 'Development', items: [
-//       { key: 'ide', label: 'Code Editor' }, ...
-//     ]},
-//   ]
-// }
+const megaMenubar = [
+  {
+    key: 'home', label: 'Home',
+    children: [
+      { key: 'dashboard', label: 'Dashboard' },
+      { key: 'feed', label: 'Activity Feed' },
+    ]
+  },
+  {
+    key: 'products', label: 'Products', mega: true,
+    megaColumns: [
+      {
+        title: 'Development',
+        items: [
+          { key: 'ide', label: 'Code Editor' },
+          { key: 'debug', label: 'Debugger' },
+          { key: 'git', label: 'Version Control' },
+          { key: 'ci', label: 'CI/CD Pipeline' },
+        ]
+      },
+      {
+        title: 'Design',
+        items: [
+          { key: 'figma', label: 'UI Designer' },
+          { key: 'proto', label: 'Prototyping' },
+          { key: 'assets', label: 'Asset Library' },
+          { key: 'tokens', label: 'Design Tokens' },
+        ]
+      },
+      {
+        title: 'Infrastructure',
+        items: [
+          { key: 'cloud', label: 'Cloud Hosting' },
+          { key: 'db', label: 'Databases' },
+          { key: 'monitor', label: 'Monitoring' },
+          { key: 'logs', label: 'Log Analytics' },
+        ]
+      },
+      {
+        title: 'Enterprise',
+        items: [
+          { key: 'sso', label: 'Single Sign-On' },
+          { key: 'audit', label: 'Audit Logs' },
+          { key: 'compliance', label: 'Compliance' },
+          { key: 'support', label: 'Priority Support' },
+        ]
+      },
+    ]
+  },
+  {
+    key: 'solutions', label: 'Solutions', mega: true,
+    megaColumns: [
+      {
+        title: 'By Industry',
+        items: [
+          { key: 'fintech', label: 'Fintech' },
+          { key: 'health', label: 'Healthcare' },
+          { key: 'edu', label: 'Education' },
+        ]
+      },
+      {
+        title: 'By Team Size',
+        items: [
+          { key: 'startup', label: 'Startups' },
+          { key: 'smb', label: 'Small Business' },
+          { key: 'enterprise', label: 'Enterprise' },
+        ]
+      },
+    ]
+  },
+  {
+    key: 'pricing', label: 'Pricing',
+    children: [
+      { key: 'free', label: 'Free Tier' },
+      { key: 'pro', label: 'Professional' },
+      { key: 'enterprise', label: 'Enterprise' },
+      { key: 'sep1', label: '', type: 'separator' },
+      { key: 'compare', label: 'Compare Plans' },
+    ]
+  },
+];
 ```
 
 **Disabled Items** — Top-level menu items can be disabled.
 
 ```html
-<pdx-menubar :items="items"></pdx-menubar>
+<div class="demo-box">
+  <pdx-menubar :items="disabledMenubar"></pdx-menubar>
+</div>
 ```
 
 ```js
-// { key: 'edit', label: 'Edit (disabled)', disabled: true, children: [] }
+const disabledMenubar = [
+  {
+    key: 'file', label: 'File',
+    children: [
+      { key: 'new', label: 'New' },
+      { key: 'open', label: 'Open' },
+    ]
+  },
+  { key: 'edit', label: 'Edit (disabled)', disabled: true, children: [] },
+  {
+    key: 'view', label: 'View',
+    children: [
+      { key: 'zoom', label: 'Zoom In' },
+    ]
+  },
+];
 ```
 

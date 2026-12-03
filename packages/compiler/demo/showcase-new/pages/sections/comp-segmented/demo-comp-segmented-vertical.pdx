@@ -11,11 +11,6 @@
         @value-change="e => density = e.detail.value"></pdx-segmented>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-segmented orientation="vertical" :value="density"
-  options='["Compact","Normal","Comfortable"]'&gt;&lt;/pdx-segmented&gt;</code></pre>
-    </details>
   </section>
 </template>
 

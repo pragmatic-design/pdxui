@@ -14,11 +14,5 @@
       3 | 42 | 150 (shows 99+) | 150 with max=999 | 0 (hidden by hideZero)
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-badge variant="danger" value="150"&gt;&lt;/pdx-badge&gt;       &lt;!-- shows 99+ --&gt;
-&lt;pdx-badge variant="danger" value="150" max="999"&gt;&lt;/pdx-badge&gt;  &lt;!-- shows 150 --&gt;
-&lt;pdx-badge variant="primary" value="0"&gt;&lt;/pdx-badge&gt;        &lt;!-- hidden (hideZero) --&gt;</code></pre>
-    </details>
   </section>
 </template>

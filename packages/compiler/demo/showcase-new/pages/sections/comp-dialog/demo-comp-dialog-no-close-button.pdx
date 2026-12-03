@@ -10,16 +10,6 @@
       </span>
     </pdx-dialog>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dialog :open="noCloseOpen" title="Session Expired" size="sm"
-  :show-close="false" :close-on-backdrop="false" :close-on-escape="false"&gt;
-  &lt;p&gt;Your session has expired. Please log in again.&lt;/p&gt;
-  &lt;span slot="footer"&gt;
-    &lt;pdx-button variant="primary" @click="closeNoClose"&gt;Log In&lt;/pdx-button&gt;
-  &lt;/span&gt;
-&lt;/pdx-dialog&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -9,19 +9,6 @@
         }
       </pdx-description-list>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-description-list :items="items" :columns="2" :bordered="true" label-width="100px"&gt;
-  &#64;snippet value(item, index) &#123;
-    &lt;span class="dl-custom-value"&gt;&#123;&#123; item.value &#125;&#125;&lt;/span&gt;
-  &#125;
-&lt;/pdx-description-list&gt;
-
-.dl-custom-value {
-  color: var(--pdx-color-primary-ink);
-  font-weight: 600;
-}</code></pre>
-    </details>
   </section>
 </template>
 

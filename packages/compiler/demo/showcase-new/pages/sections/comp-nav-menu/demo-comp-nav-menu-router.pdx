@@ -6,19 +6,6 @@
       <code>pdx-select</code> is cancelable: prevent it and navigate with the router, and the menu stops the link.
       A Ctrl, Cmd or Shift click is left to the browser, so opening in a new tab still works.
     </p>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-nav-menu :items="items" :active-key="current" @pdx-select="go"&gt;&lt;/pdx-nav-menu&gt;
-
-// navigate and currentPath come from @pdxui/router
-// const current = $derived(keyForPath(currentPath()));
-
-// function go(e) {
-//   if (!e.detail.href) return;
-//   e.preventDefault();       // the menu does not follow the link
-//   navigate.url(e.detail.href);  // the router does, with no page load
-// }</code></pre>
-    </details>
   </section>
 </template>
 

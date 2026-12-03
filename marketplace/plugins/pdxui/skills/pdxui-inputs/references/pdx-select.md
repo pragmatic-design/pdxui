@@ -101,65 +101,101 @@ are checked against the manifest above._
 **Basic** — Simple string array. Click or keyboard to open.
 
 ```html
-<pdx-select :options="colors" placeholder="Pick a color..." />
+<div class="demo-row">
+  <pdx-select label="Color" :options="colors" placeholder="Pick a color..." />
+</div>
 ```
 
 ```js
-const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange'];
+const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 'Pink', 'Cyan', 'Teal'];
 ```
 
 **Sizes** — Matches input sizing: xs, sm, md (default), lg, xl.
 
 ```html
-<pdx-select :options="colors" size="xs" placeholder="Extra small" />
-<pdx-select :options="colors" size="sm" placeholder="Small" />
-<pdx-select :options="colors" placeholder="Medium (default)" />
-<pdx-select :options="colors" size="lg" placeholder="Large" />
-<pdx-select :options="colors" size="xl" placeholder="Extra large" />
+<div class="demo-col">
+  <pdx-select label="Color" :options="colors" size="xs" placeholder="Extra small" />
+  <pdx-select label="Color" :options="colors" size="sm" placeholder="Small" />
+  <pdx-select label="Color" :options="colors" placeholder="Medium (default)" />
+  <pdx-select label="Color" :options="colors" size="lg" placeholder="Large" />
+  <pdx-select label="Color" :options="colors" size="xl" placeholder="Extra large" />
+</div>
+```
+
+```js
+const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 'Pink', 'Cyan', 'Teal'];
 ```
 
 **States** — Disabled, readonly, error, success, warning.
 
 ```html
-<pdx-select :options="colors" disabled placeholder="Disabled" />
-<pdx-select :options="colors" readonly :value="'Blue'" />
-<pdx-select :options="colors" error placeholder="Error state" />
-<pdx-select :options="colors" success placeholder="Success state" />
-<pdx-select :options="colors" warning placeholder="Warning state" />
+<div class="demo-col">
+  <pdx-select label="Color" :options="colors" disabled placeholder="Disabled" />
+  <pdx-select label="Color" :options="colors" readonly :value="'Blue'" placeholder="Readonly" />
+  <pdx-select label="Color" :options="colors" error placeholder="Error state" />
+  <pdx-select label="Color" :options="colors" success placeholder="Success state" />
+  <pdx-select label="Color" :options="colors" warning placeholder="Warning state" />
+</div>
+```
+
+```js
+const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 'Pink', 'Cyan', 'Teal'];
 ```
 
 **Clearable** — Clear button appears on hover when a value is selected.
 
 ```html
-<pdx-select :options="colors" clearable :value="'Green'" />
+<div class="demo-row">
+  <pdx-select label="Color" :options="colors" clearable :value="'Green'" placeholder="Select a color..." />
+</div>
+```
+
+```js
+const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 'Pink', 'Cyan', 'Teal'];
 ```
 
 **Searchable** — Type to filter. The search field is the combobox; without `searchable`, the trigger is, and typing a letter jumps to the next option that starts with it.
 
 ```html
-<pdx-select :options="fruits" searchable clearable placeholder="Search fruit..." />
+<div class="demo-row">
+  <pdx-select label="Fruit" :options="fruits" searchable clearable placeholder="Search fruit..." />
+</div>
+```
+
+```js
+const fruits = ['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry', 'Fig', 'Grape', 'Honeydew', 'Kiwi', 'Lemon', 'Mango', 'Nectarine', 'Orange', 'Papaya', 'Quince'];
 ```
 
 **Search in Dropdown** — Search input inside the dropdown panel. Use `searchPosition="dropdown"`.
 
 ```html
-<pdx-select :options="fruits" searchable
-  searchPosition="dropdown" clearable
-  placeholder="Select fruit..." />
+<div class="demo-row">
+  <pdx-select label="Fruit" :options="fruits" searchable searchPosition="dropdown" clearable placeholder="Select fruit..." />
+</div>
+```
+
+```js
+const fruits = ['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry', 'Fig', 'Grape', 'Honeydew', 'Kiwi', 'Lemon', 'Mango', 'Nectarine', 'Orange', 'Papaya', 'Quince'];
 ```
 
 **Multiple** — Multi-select with chip tags. Backspace removes last tag.
 
 ```html
-<pdx-select :options="colors" multiple searchable clearable
-  placeholder="Pick colors..." />
+<div class="demo-row">
+  <pdx-select label="Colors" :options="colors" multiple searchable clearable placeholder="Pick colors..." />
+</div>
+```
+
+```js
+const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 'Pink', 'Cyan', 'Teal'];
 ```
 
 **Object Data** — Custom labelField and valueField for object arrays.
 
 ```html
-<pdx-select :options="users" labelField="name" valueField="id"
-  searchable clearable placeholder="Select user..." />
+<div class="demo-row">
+  <pdx-select label="User" :options="users" labelField="name" valueField="id" searchable clearable placeholder="Select user..." />
+</div>
 ```
 
 ```js
@@ -167,30 +203,42 @@ const users = [
   { id: 1, name: 'Alice Johnson' },
   { id: 2, name: 'Bob Smith' },
   { id: 3, name: 'Charlie Brown' },
+  { id: 4, name: 'Diana Prince' },
+  { id: 5, name: 'Edward Norton' },
 ];
 ```
 
 **Grouped** — Options grouped by a field. Group headers are non-interactive.
 
 ```html
-<pdx-select :options="cities" groupField="country"
-  labelField="name" valueField="id"
-  searchable placeholder="Select city..." />
+<div class="demo-row">
+  <pdx-select label="City" :options="cities" groupField="country" labelField="name" valueField="id" searchable placeholder="Select city..." />
+</div>
 ```
 
 ```js
 const cities = [
   { id: 1, name: 'New York', country: 'USA' },
+  { id: 2, name: 'Los Angeles', country: 'USA' },
+  { id: 3, name: 'Chicago', country: 'USA' },
   { id: 4, name: 'London', country: 'UK' },
+  { id: 5, name: 'Manchester', country: 'UK' },
+  { id: 6, name: 'Edinburgh', country: 'UK' },
   { id: 7, name: 'Rome', country: 'Italy' },
+  { id: 8, name: 'Milan', country: 'Italy' },
+  { id: 9, name: 'Florence', country: 'Italy' },
+  { id: 10, name: 'Tokyo', country: 'Japan' },
+  { id: 11, name: 'Osaka', country: 'Japan' },
+  { id: 12, name: 'Kyoto', country: 'Japan' },
 ];
 ```
 
 **Large List — 10,000 Items** — Virtual scroll activates automatically for >100 items. Smooth scrolling with binary search.
 
 ```html
-<pdx-select :options="largeList" searchable clearable
-  placeholder="Search 10K items..." />
+<div class="demo-row">
+  <pdx-select label="Item" :options="largeList" searchable clearable placeholder="Search 10K items..." />
+</div>
 ```
 
 ```js
@@ -199,143 +247,179 @@ const largeList = Array.from({ length: 10000 }, (_, i) => 'Item ' + (i + 1));
 
 **Loading — Remote Simulation** — Uses `delayTransport` to simulate 1s server latency with `autoLoad: false`. Data loads on first open — click to see the spinner, then options appear after 1s.
 
+```html
+<div class="demo-row">
+  <pdx-select label="User" :source="remoteUserDS" labelField="name" valueField="id" searchable clearable placeholder="Fetch users (1s delay)..." />
+</div>
+```
+
 ```js
 import { createDataSource, arrayTransport, delayTransport } from '@pdxui/core';
 
+const dsUsers = [
+  { id: 1, name: 'Alice Johnson', role: 'Lead' },
+  { id: 2, name: 'Bob Smith', role: 'Developer' },
+  { id: 3, name: 'Charlie Brown', role: 'Designer' },
+  { id: 4, name: 'Diana Prince', role: 'PM' },
+  { id: 5, name: 'Edward Norton', role: 'DevOps' },
+  { id: 6, name: 'Fiona Apple', role: 'QA' },
+  { id: 7, name: 'George Lucas', role: 'Architect' },
+  { id: 8, name: 'Helen Troy', role: 'Lead' },
+];
+
 const remoteUserDS = createDataSource({
   transport: delayTransport({
-    transport: arrayTransport({ data: users, idField: 'id' }),
+    transport: arrayTransport({ data: dsUsers, idField: 'id' }),
     readDelay: 1000,
   }),
   idField: 'id',
+  autoLoad: false,
 });
-```
-
-```html
-<pdx-select :source="remoteUserDS" labelField="name" valueField="id"
-  searchable clearable placeholder="Fetch users (1s delay)..." />
 ```
 
 **DataSource — `source` prop** — Use the dedicated `:source` prop for DataSource binding. Clearer intent than passing a DataSource via `:options`. Search delegates to `ds.setFilter()`.
 
+```html
+<div class="demo-row">
+  <pdx-select label="User" :source="userDS" labelField="name" valueField="id" searchable clearable placeholder="Search users (DataSource)..." />
+</div>
+```
+
 ```js
 import { createDataSource } from '@pdxui/core';
 
-const userDS = createDataSource({
-  data: [
-    { id: 1, name: 'Alice Johnson', role: 'Lead' },
-    { id: 2, name: 'Bob Smith', role: 'Developer' },
-    ...
-  ],
-  idField: 'id',
-});
-```
+const dsUsers = [
+  { id: 1, name: 'Alice Johnson', role: 'Lead' },
+  { id: 2, name: 'Bob Smith', role: 'Developer' },
+  { id: 3, name: 'Charlie Brown', role: 'Designer' },
+  { id: 4, name: 'Diana Prince', role: 'PM' },
+  { id: 5, name: 'Edward Norton', role: 'DevOps' },
+  { id: 6, name: 'Fiona Apple', role: 'QA' },
+  { id: 7, name: 'George Lucas', role: 'Architect' },
+  { id: 8, name: 'Helen Troy', role: 'Lead' },
+];
 
-```html
-<pdx-select :source="userDS" labelField="name" valueField="id"
-  searchable clearable placeholder="Search users..." />
+const userDS = createDataSource({ data: dsUsers, idField: 'id' });
 ```
 
 **Cascading Selects** — Second select filters options based on the first select's value. Uses `$derived` to recompute the filtered array reactively.
 
-```js
-let selectedCountry = $signal('');
-
-const filteredCities = $derived(
-  cities.filter(c => !selectedCountry || c.country === selectedCountry)
-);
-
-function onCountryChange(e) {
-  selectedCountry = e.detail.value;
-}
+```html
+<div class="demo-col" style="max-width: 400px">
+  <div class="field">
+    <pdx-label text="Country"></pdx-label>
+    <pdx-select :options="cascadeCountries" clearable placeholder="Select country..." @value-change="onCountryChange" />
+  </div>
+  <div class="field">
+    <pdx-label text="City"></pdx-label>
+    <pdx-select :options="filteredCities" labelField="name" valueField="id" :value="selectedCity" :disabled="!selectedCountry" searchable clearable placeholder="Select city..." @value-change="onCityChange" />
+  </div>
+</div>
 ```
 
-```html
-<pdx-select :options="cascadeCountries" clearable
-  @value-change="onCountryChange" placeholder="Select country..." />
+```js
+// Cascade selects
+let selectedCountry = $signal('');
 
-<pdx-select :options="filteredCities" labelField="name" valueField="id"
-  :disabled="!selectedCountry" searchable clearable
-  placeholder="Select city..." />
+let selectedCity = $signal(null);
+const cascadeCountries = ['USA', 'UK', 'Italy', 'Japan'];
+const filteredCities = $derived(cities.filter(c => !selectedCountry || c.country === selectedCountry));
+
+function onCountryChange(e) { selectedCountry = e.detail.value ?? e.detail; selectedCity = null; }
+function onCityChange(e) { selectedCity = e.detail.value ?? e.detail; }
+
+const cities = [
+  { id: 1, name: 'New York', country: 'USA' },
+  { id: 2, name: 'Los Angeles', country: 'USA' },
+  { id: 3, name: 'Chicago', country: 'USA' },
+  { id: 4, name: 'London', country: 'UK' },
+  { id: 5, name: 'Manchester', country: 'UK' },
+  { id: 6, name: 'Edinburgh', country: 'UK' },
+  { id: 7, name: 'Rome', country: 'Italy' },
+  { id: 8, name: 'Milan', country: 'Italy' },
+  { id: 9, name: 'Florence', country: 'Italy' },
+  { id: 10, name: 'Tokyo', country: 'Japan' },
+  { id: 11, name: 'Osaka', country: 'Japan' },
+  { id: 12, name: 'Kyoto', country: 'Japan' },
+];
 ```
 
 **`<pdx-data-source>` — Declarative Provider** — Non-rendering component that creates a DataSource from declarative props. Accepts `:data` (array), `url` (REST), or `:transport` (custom). Exposes `source` property for binding.
 
-```js
-// pdx-data-source creates the DataSource declaratively
-```
-
 ```html
-<pdx-data-source :transport="slowTransport" id-field="id"
-  :ref="providerRef" />
+<div class="demo-col" style="max-width: 400px">
+  <pdx-data-source :transport="slowTransport" id-field="id" :ref="dsProviderRef" />
+  <pdx-select label="User" :source="dsProviderRef" labelField="name" valueField="id" searchable clearable placeholder="From &lt;pdx-data-source&gt; (slow)..." />
+</div>
 ```
 
 ```js
-// Pass the ref directly — select auto-extracts the DataSource
-```
+import { arrayTransport, delayTransport } from '@pdxui/core';
 
-```html
-<pdx-select :source="providerRef"
-  labelField="name" valueField="id"
-  searchable clearable />
-```
+const dsUsers = [
+  { id: 1, name: 'Alice Johnson', role: 'Lead' },
+  { id: 2, name: 'Bob Smith', role: 'Developer' },
+  { id: 3, name: 'Charlie Brown', role: 'Designer' },
+  { id: 4, name: 'Diana Prince', role: 'PM' },
+  { id: 5, name: 'Edward Norton', role: 'DevOps' },
+  { id: 6, name: 'Fiona Apple', role: 'QA' },
+  { id: 7, name: 'George Lucas', role: 'Architect' },
+  { id: 8, name: 'Helen Troy', role: 'Lead' },
+];
 
-```js
-// Or pass a DataSource object directly:
-```
+// pdx-data-source demo — pass ref directly to :source (select auto-extracts DataSource)
+const slowTransport = delayTransport({
+  transport: arrayTransport({ data: dsUsers, idField: 'id' }),
+  readDelay: 1500,
+});
 
-```html
-<pdx-select :source="myDataSource" />
-```
-
-```js
-// Or with static data (no transport needed):
-```
-
-```html
-<pdx-data-source :data="users" id-field="id" />
-```
-
-```js
-// Or with REST URL:
-```
-
-```html
-<pdx-data-source url="/api/products" :page-size="25" />
+let dsProviderRef = $signal(null);
 ```
 
 **Custom Template — Snippets** — The `item` and `selected` snippets draw an option in the list and the chosen one in the trigger, with avatars, descriptions, icons: `item(option, index)` and `selected(option)`, where `option.raw` is the original entry.
 
 ```html
-<pdx-select :options="teamMembers"
-  labelField="name" valueField="id"
-  clearable placeholder="Select team member...">
-
-  @snippet item(option) {
-    <div class="team-option">
-      <span class="team-avatar">{{ option.raw.initials }}</span>
-      <div class="team-info">
-        <span class="team-name">{{ option.label }}</span>
-        <span class="team-role">{{ option.raw.role }}</span>
+<div class="demo-row">
+  <pdx-select label="Team member" :options="teamMembers" labelField="name" valueField="id" clearable placeholder="Select team member...">
+    @snippet item(option) {
+      <div class="team-option">
+        <span class="team-avatar">{{ option.raw.initials }}</span>
+        <div class="team-info">
+          <span class="team-name">{{ option.label }}</span>
+          <span class="team-role">{{ option.raw.role }}</span>
+        </div>
       </div>
-    </div>
-  }
+    }
+    @snippet selected(option) {
+      <span class="team-selected">
+        <span class="team-avatar-sm">{{ option.raw.initials }}</span> {{ option.label }}
+      </span>
+    }
+  </pdx-select>
+</div>
+```
 
-  @snippet selected(option) {
-    <span class="team-selected">
-      <span class="team-avatar-sm">{{ option.raw.initials }}</span> {{ option.label }}
-    </span>
-  }
-
-</pdx-select>
+```js
+const teamMembers = [
+  { id: 1, name: 'Alice Johnson', role: 'Lead', initials: 'AJ' },
+  { id: 2, name: 'Bob Smith', role: 'Developer', initials: 'BS' },
+  { id: 3, name: 'Charlie Brown', role: 'Designer', initials: 'CB' },
+  { id: 4, name: 'Diana Prince', role: 'PM', initials: 'DP' },
+];
 ```
 
 **Width & Sizing** — Default is 100% width. Use inline styles or CSS classes to control width.
 
 ```html
-<pdx-select :options="colors" placeholder="100% width (default)" />
-<pdx-select :options="colors" style="width: 200px" />
-<pdx-select :options="colors" style="width: auto; min-width: 150px; display: inline-block" />
+<div class="demo-sizing">
+  <pdx-select label="Color" :options="colors" placeholder="100% width (default)" />
+  <pdx-select label="Color" :options="colors" placeholder="Fixed 200px" style="width: 200px" />
+  <pdx-select label="Color" :options="colors" placeholder="Inline" style="width: auto; min-width: 150px; display: inline-block" />
+</div>
+```
+
+```js
+const colors = ['Red', 'Green', 'Blue', 'Yellow', 'Purple', 'Orange', 'Pink', 'Cyan', 'Teal'];
 ```
 
 **Composition — Registration Form** — Realistic form with multiple selects.
@@ -344,16 +428,22 @@ function onCountryChange(e) {
 <div class="demo-form">
   <div class="field">
     <pdx-label text="Country"></pdx-label>
-    <pdx-select :options="countries" searchable clearable />
+    <pdx-select :options="countries" searchable clearable placeholder="Select country..." />
   </div>
   <div class="field">
     <pdx-label text="Preferred Languages"></pdx-label>
-    <pdx-select :options="languages" multiple searchable clearable />
+    <pdx-select :options="languages" multiple searchable clearable placeholder="Select languages..." />
   </div>
   <div class="field">
     <pdx-label text="Role"></pdx-label>
-    <pdx-select :options="roles" />
+    <pdx-select :options="roles" placeholder="Select role..." />
   </div>
 </div>
+```
+
+```js
+const countries = ['Argentina', 'Australia', 'Brazil', 'Canada', 'China', 'Denmark', 'Egypt', 'France', 'Germany', 'India', 'Italy', 'Japan', 'Mexico', 'Netherlands', 'Norway', 'Portugal', 'Spain', 'Sweden', 'Switzerland', 'United Kingdom', 'United States'];
+const languages = ['English', 'Spanish', 'French', 'German', 'Italian', 'Portuguese', 'Chinese', 'Japanese', 'Korean', 'Arabic', 'Hindi', 'Russian'];
+const roles = ['Admin', 'Editor', 'Viewer', 'Moderator', 'Developer'];
 ```
 

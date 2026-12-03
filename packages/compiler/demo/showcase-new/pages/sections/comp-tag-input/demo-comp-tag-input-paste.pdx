@@ -13,14 +13,6 @@
       Pasted tags: <strong>{{ pasteTagsStr() }}</strong>
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- Default: comma separator --&gt;
-&lt;pdx-tag-input placeholder="Paste comma-separated values..." /&gt;
-
-&lt;!-- Custom: semicolon separator for paste --&gt;
-&lt;pdx-tag-input separator=";" placeholder="Paste ;-separated values..." /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

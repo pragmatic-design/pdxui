@@ -39,23 +39,35 @@ are checked against the manifest above._
 **Horizontal Split** — Drag the handle to resize. Arrow keys to resize by keyboard.
 
 ```html
-<pdx-splitter orientation="horizontal" :panes="panes">
-  <div>Left Pane</div>
-  <div>Right Pane</div>
-</pdx-splitter>
+<div class="demo-split">
+  <pdx-splitter orientation="horizontal" :panes="hPanes">
+    <div class="pane-content pane-left">
+      <strong>Left Pane</strong>
+      <p class="pdx-txt-small pdx-ink-muted">Sidebar content. Min 15%, max 50%.</p>
+    </div>
+    <div class="pane-content pane-right">
+      <strong>Right Pane</strong>
+      <p class="pdx-txt-small pdx-ink-muted">Main content area. Drag the handle to resize.</p>
+    </div>
+  </pdx-splitter>
+</div>
 ```
 
 ```js
-// panes = [{ min: 15, max: 50, defaultSize: 30 }, { min: 20 }]
+const hPanes = [
+  { min: 15, max: 50, defaultSize: 30 },
+  { min: 20 },
+];
 ```
 
-**Vertical Split** — Editor area _(from the live demo)_
+**Vertical Split** — Editor area
 
 ```html
 <div class="demo-split">
   <pdx-splitter orientation="vertical" :panes="vPanes">
     <div class="pane-content">
       <strong>Top Pane</strong>
+      <p class="pdx-txt-small pdx-ink-muted">Editor area</p>
     </div>
     <div class="pane-content">
       <strong>Bottom Pane</strong>
@@ -65,7 +77,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Three Panes** _(from the live demo)_
+```js
+const vPanes = [
+  { min: 15, defaultSize: 60 },
+  { min: 15, defaultSize: 40 },
+];
+```
+
+**Three Panes**
 
 ```html
 <div class="demo-split">
@@ -86,7 +105,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Collapsible (Double-Click Handle)** — Double-click the handle to collapse/expand the left pane. _(from the live demo)_
+```js
+const threePanes = [
+  { min: 10, max: 30, defaultSize: 20 },
+  { min: 30, defaultSize: 55 },
+  { min: 10, max: 35, defaultSize: 25 },
+];
+```
+
+**Collapsible (Double-Click Handle)** — Double-click the handle to collapse/expand the left pane.
 
 ```html
 <div class="demo-split">
@@ -102,7 +129,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Nested Splits (IDE Layout)** _(from the live demo)_
+```js
+const collapsiblePanes = [
+  { min: 0, max: 50, defaultSize: 30, collapsible: true, collapsedSize: 0 },
+  { min: 20 },
+];
+```
+
+**Nested Splits (IDE Layout)**
 
 ```html
 <div class="demo-split demo-split-tall">
@@ -123,5 +157,17 @@ are checked against the manifest above._
     </pdx-splitter>
   </pdx-splitter>
 </div>
+```
+
+```js
+const idePanesH = [
+  { min: 10, max: 30, defaultSize: 20 },
+  { min: 40 },
+];
+
+const idePanesV = [
+  { min: 20, defaultSize: 65 },
+  { min: 15, defaultSize: 35 },
+];
 ```
 

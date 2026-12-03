@@ -14,10 +14,6 @@
         <pdx-nav-menu :items="nestedItems" activekey="users" size="sm" indicator="border" chevron="end"></pdx-nav-menu>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-nav-menu :items="items" activekey="users" size="sm" indicator="border" chevron="end"&gt;&lt;/pdx-nav-menu&gt;</code></pre>
-    </details>
   </section>
 </template>
 

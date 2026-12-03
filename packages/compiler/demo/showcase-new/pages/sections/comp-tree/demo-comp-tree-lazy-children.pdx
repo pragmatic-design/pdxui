@@ -11,12 +11,6 @@
       <pdx-tree label="Servers" :nodes="servers" :loadChildren="fetchChildren"></pdx-tree>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const fetchChildren = (node) =&gt; api.get('/servers/' + node.id + '/disks');
-
-&lt;pdx-tree :nodes="servers" :loadChildren="fetchChildren"&gt;&lt;/pdx-tree&gt;</code></pre>
-    </details>
   </section>
 </template>
 

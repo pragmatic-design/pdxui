@@ -22,21 +22,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div style="background: var(--pdx-color-surface);
-            border: 1px solid var(--pdx-color-border);
-            border-radius: var(--pdx-radius-lg)"&gt;
-  &lt;span class="pdx-txt-label pdx-ink-primary"&gt;DEPLOYMENT&lt;/span&gt;
-  &lt;span class="pdx-txt-caption pdx-ink-success"&gt;LIVE&lt;/span&gt;
-  &lt;h3 class="pdx-txt-subheading"&gt;Production v2.4.1&lt;/h3&gt;
-  &lt;p class="pdx-txt-body"&gt;Deployed to 3 regions...&lt;/p&gt;
-  &lt;span class="pdx-txt-caption pdx-ink-muted"&gt;Last deploy&lt;/span&gt;
-  &lt;span class="comp-badge"
-        style="background: oklch(from var(--pdx-color-success) l c h / 0.15);
-               color: var(--pdx-color-success-ink)"&gt;Healthy&lt;/span&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

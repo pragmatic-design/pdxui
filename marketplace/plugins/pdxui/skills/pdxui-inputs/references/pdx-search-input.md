@@ -40,42 +40,130 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
+**Built-in Pragmatic Icons**
+
+```html
+<pdx-search-input class="icon-search" aria-label="Search the icons" :placeholder="'Search ' + iconCount + ' icons'"
+  :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
+
+@for (groups as g; track g.key) {
+  <h3 class="pdx-txt-subheading icon-group" :data-group="g.key">{{ g.key }} <span class="pdx-ink-muted">{{ g.names.length }}</span></h3>
+  <div class="icon-grid">
+    @for (g.names as name; track name) {
+      <button type="button" class="icon-cell" :data-icon="name" :title="name" :aria-label="'Copy ' + name" @click="copy(name)">
+        <pdx-icon :name="name" size="lg"></pdx-icon>
+        <span class="pdx-txt-caption icon-name">{{ name }}</span>
+      </button>
+    }
+  </div>
+}
+@if (groups.length === 0) {
+  <p class="pdx-txt-small pdx-ink-muted">No icon's name contains “{{ query }}”.</p>
+}
+```
+
+```js
+import { getPragmaticIconNames, PRAGMATIC_ICON_COUNT } from '@pdxui/ui/icon/pragmatic-icons';
+import { toast } from '@pdxui/ui/toast';
+
+const allNames = getPragmaticIconNames();
+let iconCount = $signal(PRAGMATIC_ICON_COUNT);
+let query = $signal('');
+
+/**
+ * The names grouped by their first word (`arrow-left` in "arrow"); the icon data has no categories.
+ * A word only one name starts with goes in "other", at the end.
+ */
+function grouped(names) {
+  const by = new Map();
+  for (const n of names) {
+    const key = n.split('-')[0];
+    if (!by.has(key)) by.set(key, []);
+    by.get(key).push(n);
+  }
+  const out = [];
+  const other = [];
+  for (const [key, list] of by) {
+    if (list.length > 1) out.push({ key, names: list });
+    else other.push(...list);
+  }
+  out.sort((a, b) => a.key.localeCompare(b.key));
+  if (other.length) out.push({ key: 'other', names: other.sort() });
+  return out;
+}
+
+const groups = $derived(grouped(allNames.filter((n) => n.includes(query.trim().toLowerCase()))));
+
+/** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
+async function copy(name) {
+  const tag = `<pdx-icon name="${name}"></pdx-icon>`;
+  try {
+    await navigator.clipboard.writeText(tag);
+    toast.success(`Copied ${tag}`);
+  } catch {
+    toast.warning(`The browser did not allow the copy: ${tag}`);
+  }
+}
+```
+
 **Search Input** — Search icon prefix, auto-clearable, debounced `pdx-search` event. Press Escape to clear. Enter for immediate search.
 
 ```html
-<pdx-search-input
-  placeholder="Search..."
-  debounce="300"
-  shortcut="Ctrl+K"
-  @pdx-search="onSearch">
-</pdx-search-input>
+<div class="demo-stack">
+  <pdx-form-field label="Basic Search">
+    <pdx-search-input placeholder="Search users..."></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Keyboard Shortcut">
+    <pdx-search-input placeholder="Search commands..." shortcut="Ctrl+K"></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Loading State">
+    <pdx-search-input placeholder="Searching..." loading value="react"></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Custom Debounce (500ms)">
+    <pdx-search-input placeholder="Type slowly..." debounce="500"></pdx-search-input>
+  </pdx-form-field>
+</div>
+
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Sizes</h3>
+<div class="demo-stack">
+  <pdx-search-input size="sm" placeholder="Small search..."></pdx-search-input>
+  <pdx-search-input placeholder="Default search..."></pdx-search-input>
+  <pdx-search-input size="lg" placeholder="Large search..."></pdx-search-input>
+</div>
 ```
 
 **Basic**
 
 ```html
-<pdx-search-input
-  placeholder="Search..."
-  debounce="300"
-  shortcut="Ctrl+K"
-  @pdx-search="onSearch">
-</pdx-search-input>
+<div class="demo-stack">
+  <pdx-form-field label="Basic Search">
+    <pdx-search-input placeholder="Search users..."></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Keyboard Shortcut">
+    <pdx-search-input placeholder="Search commands..." shortcut="Ctrl+K"></pdx-search-input>
+  </pdx-form-field>
+</div>
 ```
 
-**States** _(from the live demo)_
+**States**
 
 ```html
 <div class="demo-stack">
   <pdx-form-field label="Loading State">
     <pdx-search-input placeholder="Searching..." loading value="react"></pdx-search-input>
   </pdx-form-field>
+
   <pdx-form-field label="Custom Debounce (500ms)">
     <pdx-search-input placeholder="Type slowly..." debounce="500"></pdx-search-input>
   </pdx-form-field>
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+**Sizes**
 
 ```html
 <div class="demo-stack">

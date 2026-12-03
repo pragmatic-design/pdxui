@@ -47,34 +47,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>@form nestedForm: {
-  orderNumber: string { required },
-  customer: {
-    name: string { required },
-    email: string { required, email }
-  },
-  shipping: {
-    street?: string,
-    city?: string,
-    zip?: string
-  }
-}
-
-&lt;pdx-form :form="nestedForm"&gt;
-  &lt;pdx-form-field :field="nestedForm.orderNumber" label="Order Number" required&gt;
-    &lt;pdx-input name="orderNumber" ::value="nestedForm.orderNumber" /&gt;
-  &lt;/pdx-form-field&gt;
-
-  &lt;pdx-field-group name="customer" label="Customer"&gt;
-    &lt;pdx-form-field :field="nestedForm['customer.name']" label="Name" required&gt;
-      &lt;pdx-input name="customer.name" ::value="nestedForm['customer.name']" /&gt;
-    &lt;/pdx-form-field&gt;
-  &lt;/pdx-field-group&gt;
-
-  &lt;pdx-field-group name="shipping" label="Shipping"&gt;
-    ...
-  &lt;/pdx-field-group&gt;
-&lt;/pdx-form&gt;</code></pre></details>}
   </section>
 </template>
 

@@ -38,32 +38,54 @@ are checked against the manifest above._
 
 **Schema-driven (grid layout)** — Each field declares its `type`, `label`, validators and grid `size`. Submit to see the collected values.
 
+```html
+<div class="demo-container">
+  <pdx-form-template :schema="profileSchema" @pdx-submit="onSubmit"></pdx-form-template>
+  <p class="pdx-txt-small pdx-ink-muted submitted">Submitted: <code>{{ submitted }}</code></p>
+</div>
+```
+
 ```js
-const schema = {
+let submitted = $signal('—');
+
+const profileSchema = {
   layout: 'grid', columns: 12,
   fields: [
-    { name: 'fullName', label: 'Full Name', type: 'text', required: true,
-      validators: [{ type: 'required' }], size: 6 },
-    { name: 'email', label: 'Email', type: 'email',
-      validators: [{ type: 'email' }], size: 6 },
-    { name: 'role', label: 'Role', type: 'select', size: 6,
-      options: [{ label: 'Engineer', value: 'eng' }, { label: 'Designer', value: 'design' }] },
+    { name: 'fullName', label: 'Full Name', type: 'text', required: true, validators: [{ type: 'required' }], size: 6 },
+    { name: 'email', label: 'Email', type: 'email', validators: [{ type: 'email' }], size: 6 },
+    { name: 'role', label: 'Role', type: 'select', size: 6, options: [{ label: 'Engineer', value: 'eng' }, { label: 'Designer', value: 'design' }, { label: 'PM', value: 'pm' }] },
     { name: 'startDate', label: 'Start Date', type: 'date', size: 6 },
-    { name: 'bio', label: 'Bio', type: 'textarea' },
+    { name: 'bio', label: 'Bio', type: 'textarea', placeholder: 'A short bio…' },
     { name: 'active', label: 'Active', type: 'switch' },
   ],
 };
+
+function onSubmit(e) {
+  submitted = JSON.stringify((e.detail && e.detail.values) || {});
+}
 ```
 
-```html
-<pdx-form-template :schema="schema" @pdx-submit="onSubmit" />
-```
-
-**Sections (collapsible fieldsets)** — Group fields with `sections`; each field points at its section via `section`. A section can be `collapsible`. _(from the live demo)_
+**Sections (collapsible fieldsets)** — Group fields with `sections`; each field points at its section via `section`. A section can be `collapsible`.
 
 ```html
 <div class="demo-container">
   <pdx-form-template :schema="sectionedSchema"></pdx-form-template>
 </div>
+```
+
+```js
+const sectionedSchema = {
+  layout: 'grid', columns: 12,
+  sections: [
+    { name: 'personal', label: 'Personal', columns: 12 },
+    { name: 'work', label: 'Work', collapsible: true },
+  ],
+  fields: [
+    { name: 'first', label: 'First Name', type: 'text', section: 'personal', size: 6 },
+    { name: 'last', label: 'Last Name', type: 'text', section: 'personal', size: 6 },
+    { name: 'company', label: 'Company', type: 'text', section: 'work', size: 6 },
+    { name: 'title', label: 'Job Title', type: 'text', section: 'work', size: 6 },
+  ],
+};
 ```
 

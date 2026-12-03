@@ -10,17 +10,6 @@
       <label class="control-row"><input type="checkbox" class="pdx-toggle" checked disabled /><span>Disabled on</span></label>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;label&gt;
-  &lt;input type="checkbox" class="pdx-toggle" /&gt;
-  Off
-&lt;/label&gt;
-&lt;label&gt;
-  &lt;input type="checkbox" class="pdx-toggle" checked /&gt;
-  On
-&lt;/label&gt;</code></pre>
-    </details>
   </section>
 </template>
 

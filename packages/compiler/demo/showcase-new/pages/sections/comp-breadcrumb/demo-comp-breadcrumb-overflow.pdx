@@ -5,10 +5,6 @@
     <div class="demo-row">
       <pdx-breadcrumb :items="longItems" :maxItems="3"></pdx-breadcrumb>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="longItems" :maxItems="3"&gt;&lt;/pdx-breadcrumb&gt;</code></pre>
-    </details>
   </section>
 </template>
 

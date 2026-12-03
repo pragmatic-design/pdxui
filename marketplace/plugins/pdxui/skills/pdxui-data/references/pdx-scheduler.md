@@ -92,27 +92,79 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**A week** — Events from an array: a start with a time is a timed event, a date alone is all day. Overlapping events share their day, and the line marks the current time. Click an event or an empty slot, or focus the grid and press Enter: the scheduler says which with `event-open` and `slot-open`. _(from the live demo)_
+**A week** — Events from an array: a start with a time is a timed event, a date alone is all day. Overlapping events share their day, and the line marks the current time. Click an event or an empty slot, or focus the grid and press Enter: the scheduler says which with `event-open` and `slot-open`.
 
 ```html
 <pdx-scheduler label="Team calendar" :events="events" first-day="1" scroll-to="08:00" @event-open="onEvent" @slot-open="onSlot"></pdx-scheduler>
 <p class="pdx-txt-small pdx-ink-muted">{{ last }}</p>
 ```
 
-**Month, year and agenda** — The same events in the other views. The month stacks a day's events under its number, all-day and multi-day events as bars, and counts what does not fit in a `+N` that opens the day; `day-max-events` sets how many fit. The year marks the days that have events, and a day opens on Enter or a click. The agenda lists the period's events by day, `agenda-days` of them. _(from the live demo)_
+```js
+import { at } from './week.pdx';
+
+const events = [
+  { id: 'e1', title: 'Stand-up', start: at(0, '09:00'), end: at(0, '09:30') },
+  { id: 'e2', title: 'Design review', start: at(1, '10:00'), end: at(1, '12:00') },
+  { id: 'e3', title: 'Customer call', start: at(1, '11:00'), end: at(1, '12:00') },
+  { id: 'e4', title: 'Lunch & learn', start: at(2, '12:30'), end: at(2, '13:30') },
+  { id: 'e5', title: 'Offsite', start: at(3), end: at(5) },
+  { id: 'e6', title: 'Release', start: at(4, '16:00'), end: at(4, '17:00') },
+];
+let last = $signal('Nothing opened yet.');
+
+function onEvent(e) { last = 'Opened ' + e.detail.event.title + '.'; }
+function onSlot(e) { last = 'Slot from ' + new Date(e.detail.start).toLocaleString() + (e.detail.allDay ? ', all day.' : '.'); }
+```
+
+**Month, year and agenda** — The same events in the other views. The month stacks a day's events under its number, all-day and multi-day events as bars, and counts what does not fit in a `+N` that opens the day; `day-max-events` sets how many fit. The year marks the days that have events, and a day opens on Enter or a click. The agenda lists the period's events by day, `agenda-days` of them.
 
 ```html
 <pdx-scheduler label="Team calendar, month" view="month" first-day="1" :events="events" day-max-events="2" @event-open="onEvent"></pdx-scheduler>
 <p class="pdx-txt-small pdx-ink-muted">{{ last }}</p>
 ```
 
-**By resource** — Give it `resources` and each one gets its own columns: an event goes where its `resource` says, and one that names two shows in both. A resource's `color` tints its events, and its own `businessHours` shade its columns. `group-by="date"` puts each day's resources together instead. _(from the live demo)_
+```js
+import { at } from './week.pdx';
+
+const events = [
+  { id: 'v1', title: 'Planning', start: at(-7, '09:00'), end: at(-7, '10:00') },
+  { id: 'v2', title: 'Conference', start: at(-3), end: at(1) },
+  { id: 'v3', title: 'Stand-up', start: at(1, '09:00'), end: at(1, '09:30') },
+  { id: 'v4', title: 'Design review', start: at(1, '10:00'), end: at(1, '12:00') },
+  { id: 'v5', title: 'Customer call', start: at(1, '14:00'), end: at(1, '15:00') },
+  { id: 'v6', title: 'Retro', start: at(1, '16:00'), end: at(1, '17:00') },
+  { id: 'v7', title: 'Release', start: at(4, '16:00'), end: at(4, '17:00'), color: 'var(--pdx-color-success)' },
+  { id: 'v8', title: 'Holiday', start: at(10), end: at(12), color: 'var(--pdx-color-warning)' },
+];
+let last = $signal('Nothing opened yet.');
+
+function onEvent(e) { last = 'Opened ' + e.detail.event.title + '.'; }
+```
+
+**By resource** — Give it `resources` and each one gets its own columns: an event goes where its `resource` says, and one that names two shows in both. A resource's `color` tints its events, and its own `businessHours` shade its columns. `group-by="date"` puts each day's resources together instead.
 
 ```html
 <pdx-scheduler label="Rooms" view="day" :date="today" :resources="rooms" :events="bookings" :views="['day', 'week']" scroll-to="08:00"></pdx-scheduler>
 ```
 
-**Drag, resize, create** — With the mouse or a pen, drag an event to another time or room, pull its top or bottom edge to resize it, or drag over empty slots to create one. With a finger, a long press lifts the event or its edge first, so a finger that moves still scrolls; from the keyboard, Space picks an event up, and its ⋯ offers «Move» and «Resize» to a single pointer. Drag the card below onto a room to book it. Each change asks first — `before-move`, `before-resize`, `before-create`, `external-drop` — and the app can refuse it with `preventDefault()`; then the scheduler writes `events`. Here `prevent-overlap` refuses a room that is already booked, and `rejected` says so. The workshop is `readonly`. _(from the live demo)_
+```js
+import { at } from './week.pdx';
+
+const today = at(1);
+const rooms = [
+  { id: 'atlas', label: 'Atlas', color: 'oklch(0.6 0.15 250)' },
+  { id: 'borealis', label: 'Borealis', color: 'oklch(0.6 0.15 150)', businessHours: { 2: { start: '10:00', end: '16:00' } } },
+  { id: 'cirrus', label: 'Cirrus', color: 'oklch(0.6 0.15 30)' },
+];
+const bookings = [
+  { id: 'b1', title: 'Interview', start: at(1, '09:00'), end: at(1, '10:00'), resource: 'atlas' },
+  { id: 'b2', title: 'Workshop', start: at(1, '10:00'), end: at(1, '12:30'), resource: 'borealis' },
+  { id: 'b3', title: 'All hands', start: at(1, '14:00'), end: at(1, '15:00'), resource: ['atlas', 'cirrus'] },
+  { id: 'b4', title: 'Maintenance', start: at(1), end: at(2), resource: 'cirrus' },
+];
+```
+
+**Drag, resize, create** — With the mouse or a pen, drag an event to another time or room, pull its top or bottom edge to resize it, or drag over empty slots to create one. With a finger, a long press lifts the event or its edge first, so a finger that moves still scrolls; from the keyboard, Space picks an event up, and its ⋯ offers «Move» and «Resize» to a single pointer. Drag the card below onto a room to book it. Each change asks first — `before-move`, `before-resize`, `before-create`, `external-drop` — and the app can refuse it with `preventDefault()`; then the scheduler writes `events`. Here `prevent-overlap` refuses a room that is already booked, and `rejected` says so. The workshop is `readonly`.
 
 ```html
 <div class="drag-demo">
@@ -123,7 +175,34 @@ are checked against the manifest above._
 <p class="pdx-txt-small pdx-ink-muted" aria-live="polite">{{ last }}</p>
 ```
 
-**Editing an event** — Enter or a double click on an event opens the built-in editor; Enter on an empty slot, or a drag over empty slots, opens it on a new one. It edits the title, the start and end, all day, how the event repeats — every day, week (on which weekdays), month or year, and until when — the resource and the notes. Save asks `before-save`, Delete `before-remove`. On an occurrence of «Stand-up», a weekly series, it asks first whether the change is for this occurrence or the whole series. The app adds its own fields with `@snippet editorFields(e, set)` — here a client, saved with the event; `@snippet editorContent(e, actions)` draws the editor's content instead, and `editor="none"` turns it off. _(from the live demo)_
+```js
+import { useDrag, onDestroy } from '@pdxui/core';
+import { at } from './week.pdx';
+
+const today = at(1);
+const rooms = [
+  { id: 'atlas', label: 'Atlas', color: 'oklch(0.6 0.15 250)' },
+  { id: 'borealis', label: 'Borealis', color: 'oklch(0.6 0.15 150)' },
+];
+let bookings = $signal([
+  { id: 'd1', title: 'Interview', start: at(1, '09:00'), end: at(1, '10:00'), resource: 'atlas' },
+  { id: 'd2', title: 'Workshop', start: at(1, '10:00'), end: at(1, '12:00'), resource: 'borealis', readonly: true },
+  { id: 'd3', title: 'Planning', start: at(1, '13:00'), end: at(1, '14:00'), resource: 'atlas' },
+]);
+let last = $signal('Nothing changed yet.');
+let jobEl = $signal(null);
+
+// The card is the app's own element: useDrag makes it a source the scheduler's grid accepts.
+const job = useDrag(() => jobEl, { data: () => ({ title: 'Site visit', duration: 60 }) });
+onDestroy(() => job.dispose());
+
+function onMove(e) { last = e.detail.event.title + ' moved.'; }
+function onResize(e) { last = e.detail.event.title + ' now ends at ' + e.detail.to.end.slice(11, 16) + '.'; }
+function onCreate(e) { last = e.detail.event.title + ' created.'; }
+function onRejected(e) { last = e.detail.reason === 'overlap' ? 'Refused: that room is already booked.' : 'Refused by the app.'; }
+```
+
+**Editing an event** — Enter or a double click on an event opens the built-in editor; Enter on an empty slot, or a drag over empty slots, opens it on a new one. It edits the title, the start and end, all day, how the event repeats — every day, week (on which weekdays), month or year, and until when — the resource and the notes. Save asks `before-save`, Delete `before-remove`. On an occurrence of «Stand-up», a weekly series, it asks first whether the change is for this occurrence or the whole series. The app adds its own fields with `@snippet editorFields(e, set)` — here a client, saved with the event; `@snippet editorContent(e, actions)` draws the editor's content instead, and `editor="none"` turns it off.
 
 ```html
 <pdx-scheduler label="Team, editable" view="week" :date="today" ::events="items" :views="['week', 'month', 'agenda']" scroll-to="08:00"
@@ -137,7 +216,28 @@ are checked against the manifest above._
 <p class="pdx-txt-small pdx-ink-muted" aria-live="polite">{{ last }}</p>
 ```
 
-**Export, import, print** — The bar's «Export» menu saves the period's events as CSV or Excel — one row each, a series as its occurrences — or `events` as iCalendar, the data itself: a series with its rule, an override with the occurrence it replaces, a wall time with its time zone. «Print» prints the view whole, every hour and resource, with the scheduler alone on the page. `exports` chooses what the menu offers. The same are methods for the app's own buttons — `exportCsv()`, `exportXlsx()`, `exportIcs()`, `print()` — and `importIcs(text)` reads a calendar file back, asking `before-import` first. _(from the live demo)_
+```js
+import { at } from './week.pdx';
+
+const today = at(1);
+let items = $signal([
+  { id: 'standup', title: 'Stand-up', start: at(0, '09:00'), end: at(0, '09:15'), rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' },
+  { id: 'review', title: 'Design review', start: at(1, '11:00'), end: at(1, '12:30'), client: 'Northwind', notes: 'Bring the print proofs.' },
+  { id: 'offsite', title: 'Offsite', start: at(3), end: at(5), allDay: true },
+]);
+let last = $signal('Nothing saved yet.');
+
+function onSave(e) {
+  const d = e.detail;
+  const scope = d.scope === 'series' ? ', the whole series' : d.scope === 'occurrence' ? ', this occurrence' : '';
+  last = d.event.title + (d.isNew ? ' created' : ' saved') + scope + (d.event.client ? ' — client ' + d.event.client : '') + '.';
+}
+function onRemove(e) {
+  last = e.detail.event.title + (e.detail.scope === 'occurrence' ? ', this occurrence,' : '') + ' deleted.';
+}
+```
+
+**Export, import, print** — The bar's «Export» menu saves the period's events as CSV or Excel — one row each, a series as its occurrences — or `events` as iCalendar, the data itself: a series with its rule, an override with the occurrence it replaces, a wall time with its time zone. «Print» prints the view whole, every hour and resource, with the scheduler alone on the page. `exports` chooses what the menu offers. The same are methods for the app's own buttons — `exportCsv()`, `exportXlsx()`, `exportIcs()`, `print()` — and `importIcs(text)` reads a calendar file back, asking `before-import` first.
 
 ```html
 <div class="demo-row">
@@ -148,14 +248,61 @@ are checked against the manifest above._
 <p class="pdx-txt-small pdx-ink-muted" aria-live="polite">{{ last }}</p>
 ```
 
-**Timeline** — `view="timeline"` puts each resource on a row along the period: `timeline-scale` is a day of slots, a week or a month of days, or a year of months. A resource's `children` sit under it, and the parent opens and closes with a click, Enter or the arrows. Events that overlap stack in their row. Only the rows and columns in view are drawn, so this fleet of 200 vans costs what a screenful does. _(from the live demo)_
+```js
+import { at } from './week.pdx';
+
+const today = at(1);
+let items = $signal([
+  { id: 'standup', title: 'Stand-up', start: at(0, '09:00'), end: at(0, '09:15'), rrule: 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR' },
+  { id: 'launch', title: 'Launch call', start: at(2, '15:00'), end: at(2, '16:00') },
+]);
+let schedulerEl = $signal(null);
+let last = $signal('Nothing exported or imported yet.');
+
+function saveIcs() {
+  const blob = schedulerEl?.exportIcs();
+  if (blob) last = 'Saved ' + items.length + ' events as iCalendar (' + blob.size + ' bytes).';
+}
+async function importFile(e) {
+  const file = e.target.files?.[0];
+  if (!file || !schedulerEl) return;
+  const result = schedulerEl.importIcs(await file.text());
+  last = result
+    ? 'Imported ' + result.events.length + ' events' + (result.skipped.length ? ', skipped ' + result.skipped.length + ': ' + result.skipped.map((s) => s.title + ' (' + s.reason + ')').join('; ') : '') + '.'
+    : 'The import was refused.';
+  e.target.value = '';
+}
+```
+
+**Timeline** — `view="timeline"` puts each resource on a row along the period: `timeline-scale` is a day of slots, a week or a month of days, or a year of months. A resource's `children` sit under it, and the parent opens and closes with a click, Enter or the arrows. Events that overlap stack in their row. Only the rows and columns in view are drawn, so this fleet of 200 vans costs what a screenful does.
 
 ```html
 <pdx-segmented label="Timeline scale" :value="scale" options='["day","week","month","year"]' @value-change="e => scale = e.detail.value"></pdx-segmented>
 <pdx-scheduler label="Fleet" view="timeline" :timeline-scale="scale" :date="today" :resources="fleet" :events="jobs" :views="['timeline']" scroll-to="08:00"></pdx-scheduler>
 ```
 
-**What an event draws** — The `event` snippet draws an event's content; the scheduler keeps its place, its size and its accessible name. Without the snippet an event shows its time and title. _(from the live demo)_
+```js
+import { at } from './week.pdx';
+
+const today = at(1);
+let scale = $signal('week');
+// Two depots of vans, then the long tail of the fleet.
+const fleet = [
+  { id: 'north', label: 'North depot', children: [{ id: 'n1', label: 'Van N1', color: 'oklch(0.6 0.15 250)' }, { id: 'n2', label: 'Van N2', color: 'oklch(0.6 0.15 250)' }] },
+  { id: 'south', label: 'South depot', children: [{ id: 's1', label: 'Van S1', color: 'oklch(0.6 0.15 150)' }, { id: 's2', label: 'Van S2', color: 'oklch(0.6 0.15 150)' }] },
+  ...Array.from({ length: 196 }, (_, i) => ({ id: 'v' + i, label: 'Van ' + (i + 1) })),
+];
+const jobs = [
+  { id: 'j1', title: 'Delivery', start: at(1, '08:30'), end: at(1, '12:00'), resource: 'n1' },
+  { id: 'j2', title: 'Pickup', start: at(1, '10:00'), end: at(1, '11:30'), resource: 'n1' },
+  { id: 'j3', title: 'Service', start: at(0), end: at(3), resource: 'n2', color: 'var(--pdx-color-warning)' },
+  { id: 'j4', title: 'Long haul', start: at(1, '14:00'), end: at(3, '18:00'), resource: 's1' },
+  { id: 'j5', title: 'Inspection', start: at(2, '09:00'), end: at(2, '10:00'), resource: 'south' },
+  ...Array.from({ length: 196 }, (_, i) => ({ id: 'f' + i, title: 'Route ' + (i + 1), start: at(1 + (i % 3), '09:00'), end: at(1 + (i % 3), '15:00'), resource: 'v' + i })),
+];
+```
+
+**What an event draws** — The `event` snippet draws an event's content; the scheduler keeps its place, its size and its accessible name. Without the snippet an event shows its time and title.
 
 ```html
 <pdx-scheduler label="Clinic" view="days" :days="3" :date="start" :events="visits" start-hour="08:00" end-hour="18:00" scroll-to="08:00">
@@ -166,9 +313,32 @@ are checked against the manifest above._
 </pdx-scheduler>
 ```
 
-**Working week and hours** — Without `weekends` the week is Monday to Friday. `start-hour` and `end-hour` bound the visible day, `slot-minutes` sets the grid's step, and `business-hours` shades the time outside work. `time-zone` shows the events in an IANA zone: a start with an offset is an instant, placed at its time there. _(from the live demo)_
+```js
+import { at } from './week.pdx';
+
+const start = at(1);
+const visits = [
+  { id: 'v1', title: 'Check-up', patient: 'Fido', reason: 'booster', start: at(1, '09:00'), end: at(1, '09:45') },
+  { id: 'v2', title: 'Surgery', patient: 'Birba', reason: 'spay', start: at(2, '10:00'), end: at(2, '12:00'), color: 'oklch(0.55 0.18 25)' },
+  { id: 'v3', title: 'Follow-up', patient: 'Argo', reason: 'limping', start: at(3, '15:00'), end: at(3, '15:30') },
+];
+```
+
+**Working week and hours** — Without `weekends` the week is Monday to Friday. `start-hour` and `end-hour` bound the visible day, `slot-minutes` sets the grid's step, and `business-hours` shades the time outside work. `time-zone` shows the events in an IANA zone: a start with an offset is an instant, placed at its time there.
 
 ```html
 <pdx-scheduler label="Support rota" :weekends="false" first-day="1" start-hour="07:00" end-hour="19:00" slot-minutes="15" time-zone="America/New_York" :business-hours="hours" :events="shifts"></pdx-scheduler>
+```
+
+```js
+import { at } from './week.pdx';
+
+const hours = { 1: { start: '08:00', end: '17:00' }, 2: { start: '08:00', end: '17:00' }, 3: { start: '08:00', end: '17:00' }, 4: { start: '08:00', end: '17:00' }, 5: { start: '08:00', end: '13:00' } };
+const shifts = [
+  { id: 's1', title: 'Early shift', start: at(0, '07:00'), end: at(0, '11:00') },
+  { id: 's2', title: 'Hand-over', start: at(2, '13:00'), end: at(2, '13:15') },
+  // 14:00 UTC is 09:00 in New York in winter, 10:00 in summer.
+  { id: 's3', title: 'Global sync', start: at(3, '14:00') + 'Z', end: at(3, '15:00') + 'Z' },
+];
 ```
 

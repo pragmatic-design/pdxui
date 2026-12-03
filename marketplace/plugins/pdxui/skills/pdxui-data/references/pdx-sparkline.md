@@ -26,12 +26,25 @@ are checked against the manifest above._
 **Types** — `type`: `line` (default) · `area` · `bar`.
 
 ```html
-<pdx-sparkline data="12,18,15,24,21,32" type="line" width="160px" height="40px" />
-<pdx-sparkline data="42,51,48,62,59,71" type="area" width="160px" height="40px" />
-<pdx-sparkline data="80,65,90,70,85,60" type="bar"  width="160px" height="40px" />
+<div class="demo-container">
+  <div class="spark-grid">
+    <div class="spark-item">
+      <span class="pdx-txt-small pdx-ink-muted">line</span>
+      <pdx-sparkline data="12,18,15,24,21,32,29,35,28,38,41,48" type="line" width="160px" height="40px"></pdx-sparkline>
+    </div>
+    <div class="spark-item">
+      <span class="pdx-txt-small pdx-ink-muted">area</span>
+      <pdx-sparkline data="42,51,48,62,59,71,68,74,65,78,82,91" type="area" width="160px" height="40px"></pdx-sparkline>
+    </div>
+    <div class="spark-item">
+      <span class="pdx-txt-small pdx-ink-muted">bar</span>
+      <pdx-sparkline data="80,65,90,70,85,60,95,75,88" type="bar" width="160px" height="40px"></pdx-sparkline>
+    </div>
+  </div>
+</div>
 ```
 
-**In KPI cards** — The most common use: a headline number with its recent trend underneath. _(from the live demo)_
+**In KPI cards** — The most common use: a headline number with its recent trend underneath.
 
 ```html
 <div class="kpi-row">
@@ -56,7 +69,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**In table rows** — A trend column that stays readable at row height. Use a fixed `width` so columns align. _(from the live demo)_
+**In table rows** — A trend column that stays readable at row height. Use a fixed `width` so columns align.
 
 ```html
 <div class="demo-container">
@@ -69,7 +82,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Color & smoothing** — `color` takes any CSS color or a design token (`--pdx-color-*`); it defaults to the theme palette. `smooth` (default true) toggles bézier vs. straight segments. _(from the live demo)_
+**Color & smoothing** — `color` takes any CSS color or a design token (`--pdx-color-*`); it defaults to the theme palette. `smooth` (default true) toggles bézier vs. straight segments.
 
 ```html
 <div class="demo-container">

@@ -17,11 +17,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tree selection-mode="multiple" :nodes="files"
-          @pdx-select="e =&gt; picked = e.detail.selected"&gt;&lt;/pdx-tree&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -13,10 +13,6 @@
       </nav>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;a class="pdx-nav-item" aria-disabled="true"&gt;Analytics (coming soon)&lt;/a&gt;</code></pre>
-    </details>
   </section>
 </template>
 

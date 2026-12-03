@@ -12,15 +12,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-menu"&gt;
-  &lt;button class="pdx-menu-item active"&gt;Dashboard&lt;/button&gt;
-  &lt;button class="pdx-menu-item"&gt;Settings&lt;/button&gt;
-  &lt;button class="pdx-menu-item"&gt;Profile&lt;/button&gt;
-  &lt;button class="pdx-menu-item" disabled&gt;Admin&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

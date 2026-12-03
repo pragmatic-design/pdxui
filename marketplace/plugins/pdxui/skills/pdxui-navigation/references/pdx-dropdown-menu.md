@@ -41,20 +41,24 @@ are checked against the manifest above._
 
 **Basic** — Items with icons and shortcuts; a divider separates the destructive action.
 
-```js
-const items = [
-  { key: 'edit', label: 'Edit', icon: 'pencil', shortcut: 'Ctrl E' },
-  { key: 'dup', label: 'Duplicate', icon: 'copy' },
-  { key: 'd1', label: '', type: 'separator' },
-  { key: 'del', label: 'Delete', icon: 'trash', danger: true },
-];
-```
-
 ```html
-<pdx-dropdown-menu label="Actions" :items="items" @pdx-select="onSelect" />
+<div class="demo-stack">
+  <pdx-dropdown-menu label="Actions" :items="basicItems" @pdx-select="onSelect"></pdx-dropdown-menu>
+  <span class="pdx-txt-small pdx-ink-muted">Last selected: <strong>{{ lastSelect }}</strong></span>
+</div>
 ```
 
-**Variants & placement** — Inherits button `variant`/`size`; `placement` controls where it opens. _(from the live demo)_
+```js
+import { basicItems } from './data.pdx';
+import { useDropdownMenuLog } from './state.pdx';
+
+// The custom-trigger section shows the same line (state.pdx.ts).
+const dropdownMenuLog = useDropdownMenuLog();
+const lastSelect = $derived(dropdownMenuLog.lastSelect());
+function onSelect(e) { dropdownMenuLog.onSelect(e); }
+```
+
+**Variants & placement** — Inherits button `variant`/`size`; `placement` controls where it opens.
 
 ```html
 <div class="demo-row">
@@ -65,38 +69,98 @@ const items = [
 </div>
 ```
 
+```js
+import { basicItems } from './data.pdx';
+```
+
 **Checkbox & radio items** — `type: 'checkbox'` renders a checkbox item; `type: 'radio'` with a shared `radioGroup` makes a single-choice group. `checked` is the initial state. Toggling one emits `pdx-check` with the item and keeps the menu open.
 
+```html
+<div class="demo-stack">
+  <pdx-dropdown-menu label="View options" :items="optionItems" @pdx-check="onCheck"></pdx-dropdown-menu>
+  <span class="pdx-txt-small pdx-ink-muted">Last toggle: <strong>{{ lastCheck }}</strong></span>
+</div>
+```
+
 ```js
-const items = [
+let lastCheck = $signal('—');
+
+const optionItems = [
   { key: 'grid', label: 'Grid view', type: 'radio', radioGroup: 'view', checked: true },
   { key: 'list', label: 'List view', type: 'radio', radioGroup: 'view' },
   { key: 'd1', label: '', type: 'separator' },
   { key: 'compact', label: 'Compact rows', type: 'checkbox', checked: false },
   { key: 'lines', label: 'Show grid lines', type: 'checkbox', checked: true },
 ];
-```
 
-```html
-<pdx-dropdown-menu label="View options" :items="items" @pdx-check="onCheck" />
+function onCheck(e) { lastCheck = e.detail ? (e.detail.key + ' → ' + e.detail.checked) : '—'; }
 ```
 
 **Submenus & disabled** — `type: 'submenu'` with `children` opens a nested menu on hover or →; ← closes it and returns to its item. A `disabled` dropdown cannot be opened.
 
+```html
+<div class="demo-row">
+  <pdx-dropdown-menu label="Insert" :items="insertItems"></pdx-dropdown-menu>
+  <pdx-dropdown-menu label="Disabled" disabled :items="basicItems"></pdx-dropdown-menu>
+</div>
+```
+
 ```js
-{ key: 'shapes', label: 'Shapes', type: 'submenu', children: [
-  { key: 'rect', label: 'Rectangle' },
-  { key: 'circle', label: 'Circle' },
-] }
+import { basicItems } from './data.pdx';
+
+const insertItems = [
+  { key: 'image', label: 'Image' },
+  { key: 'table', label: 'Table' },
+  { key: 'd1', label: '', type: 'separator' },
+  { key: 'shapes', label: 'Shapes', type: 'submenu', children: [
+    { key: 'rect', label: 'Rectangle' },
+    { key: 'circle', label: 'Circle' },
+    { key: 'triangle', label: 'Triangle' },
+  ] },
+];
 ```
 
 **Custom trigger** — An element in `slot="trigger"` is the menu button: an avatar, a chip. The dropdown gives it `aria-haspopup`, `aria-expanded`, the keys and the focus back on close. An element that is not a `<button>` also gets `role="button"`, a tab stop, and Enter / Space.
 
 ```html
-<pdx-dropdown-menu :items="accountItems" placement="bottom-end">
-  <button slot="trigger" aria-label="Account: Ada Lovelace">
-    <pdx-avatar alt="Ada Lovelace" size="sm" />
-  </button>
-</pdx-dropdown-menu>
+<div class="demo-row">
+  <pdx-dropdown-menu :items="accountItems" placement="bottom-end" @pdx-select="onSelect" data-test="dd-avatar">
+    <button slot="trigger" class="avatar-trigger" aria-label="Account: Ada Lovelace">
+      <pdx-avatar alt="Ada Lovelace" size="sm"></pdx-avatar>
+    </button>
+  </pdx-dropdown-menu>
+  <span class="pdx-txt-small pdx-ink-muted">Last selected: <strong>{{ lastSelect }}</strong></span>
+</div>
+```
+
+```js
+import { useDropdownMenuLog } from './state.pdx';
+
+// The basic section shows the same line (state.pdx.ts).
+const dropdownMenuLog = useDropdownMenuLog();
+const lastSelect = $derived(dropdownMenuLog.lastSelect());
+function onSelect(e) { dropdownMenuLog.onSelect(e); }
+
+const accountItems = [
+  { key: 'profile', label: 'Profile', icon: 'user' },
+  { key: 'settings', label: 'Settings', icon: 'settings' },
+  { key: 'd1', label: '', type: 'separator' },
+  { key: 'signout', label: 'Sign out', icon: 'log-out' },
+];
+```
+
+**Keyboard**
+
+```html
+<div class="options-table">
+  <div class="opt-header"><span>Key</span><span>Action</span></div>
+  <div class="opt-row"><span><kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>↓</kbd></span><span>On the trigger: open, focus the first item</span></div>
+  <div class="opt-row"><kbd>↑</kbd><span>On the trigger: open, focus the last item</span></div>
+  <div class="opt-row"><span><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>Home</kbd> <kbd>End</kbd></span><span>Move between items (separators are skipped; wraps)</span></div>
+  <div class="opt-row"><span><kbd>→</kbd> / <kbd>←</kbd></span><span>Open a submenu on its first item / close it, back to its item</span></div>
+  <div class="opt-row"><span><kbd>Enter</kbd> / <kbd>Space</kbd></span><span>Activate the item; a checkbox or radio item toggles and the menu stays open</span></div>
+  <div class="opt-row"><kbd>Esc</kbd><span>Close, focus back on the trigger</span></div>
+  <div class="opt-row"><kbd>Tab</kbd><span>Close and move on from the trigger</span></div>
+</div>
 ```
 

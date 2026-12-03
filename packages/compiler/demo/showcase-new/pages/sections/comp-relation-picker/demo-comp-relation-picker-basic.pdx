@@ -15,19 +15,6 @@
       <div class="pdx-txt-mono pdx-txt-small pdx-ink-muted" style="margin-top: 6px;">{{ result }}</div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const source = createDataSource({ data: rows, pageSize: 0 });
-const columns = [
-  { field: 'code', header: 'Code', width: 120 },
-  { field: 'name', header: 'Name' },
-];
-
-&lt;pdx-relation-picker :source="source" :columns="columns" searchable
-  create-label="New city" @pdx-pick="onPick" @pdx-create="onCreate" /&gt;
-
-function onPick(e) { link(e.detail.items); }   // the rows themselves</code></pre>
-    </details>
   </section>
 </template>
 

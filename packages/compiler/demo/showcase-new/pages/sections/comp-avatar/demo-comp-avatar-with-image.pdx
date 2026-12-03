@@ -13,10 +13,5 @@
       The last one points at a file this site does not have — falls back to initials with auto color.
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-avatar src="/avatars/person-1.svg" alt="Jane Doe"&gt;&lt;/pdx-avatar&gt;
-&lt;pdx-avatar src="/missing-avatar.jpg" alt="Error Fallback"&gt;&lt;/pdx-avatar&gt;  &lt;!-- shows "EF" --&gt;</code></pre>
-    </details>
   </section>
 </template>

@@ -38,12 +38,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;span class="pdx-ink-primary"&gt;Primary text&lt;/span&gt;
-&lt;span class="pdx-ink-danger"&gt;Error text&lt;/span&gt;
-&lt;span class="pdx-ink-muted"&gt;Secondary text&lt;/span&gt;</code></pre>
-    </details>
   </section>
 </template>
 

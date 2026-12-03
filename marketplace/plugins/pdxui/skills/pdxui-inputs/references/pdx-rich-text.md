@@ -115,7 +115,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Standard Editor** — Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts: `# ` for headings, `**bold**`, `*italic*`, `` `code` ``, `- ` for lists. _(from the live demo)_
+**Standard Editor** — Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts: `# ` for headings, `**bold**`, `*italic*`, `` `code` ``, `- ` for lists.
 
 ```html
 <div class="demo-area">
@@ -130,13 +130,80 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+// A short document to start from, so the toolbar has something to act on.
+const doc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Release notes' }] },
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'This release makes the editor ' },
+      { type: 'text', text: 'faster', marks: [{ type: 'bold' }] },
+      { type: 'text', text: ' on long documents and adds ' },
+      { type: 'text', text: 'task lists', marks: [{ type: 'italic' }] },
+      { type: 'text', text: '.' },
+    ]},
+    { type: 'bulletList', content: [
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste from Word keeps headings and lists' }] }] },
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Links open in a new tab with Ctrl+click' }] }] },
+    ]},
+  ],
+};
+
+function onDocChange(e) {
+  // the content in e.detail.value; the word count is e.currentTarget.getWordCount()
+}
+```
+
 **Bubble Toolbar** — No fixed toolbar: select text and a floating one appears above it. Select a word in the paragraph, or let the button select first draft for you.
 
 ```html
-<pdx-rich-text toolbar-mode="bubble" :toolbar="false" :value="doc"></pdx-rich-text>
+<div class="demo-area">
+  <pdx-button size="sm" variant="outline" @click="selectDraft">Select "first draft"</pdx-button>
+  <pdx-rich-text
+    :ref="editor"
+    :toolbar-mode="'bubble'"
+    :toolbar="false"
+    :value="doc"
+    aria-label="Bubble toolbar demo"
+    min-height="160px"
+  ></pdx-rich-text>
+</div>
 ```
 
-**Compact (Comments)** — Minimal toolbar for comment fields, chat input, etc. _(from the live demo)_
+```js
+let editor = $signal(null);
+
+const doc = {
+  type: 'doc',
+  content: [
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'Write the first draft without stopping, then come back and make the words that matter stand out.' },
+    ]},
+  ],
+};
+
+/** Select "first draft" in the text, as a reader would with the mouse: the bubble follows the selection. */
+function selectDraft() {
+  const area = editor?.querySelector('[role="textbox"]');
+  if (!area) return;
+  const walker = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const at = node.textContent.indexOf('first draft');
+    if (at < 0) continue;
+    area.focus();
+    const range = document.createRange();
+    range.setStart(node, at);
+    range.setEnd(node, at + 'first draft'.length);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return;
+  }
+}
+```
+
+**Compact (Comments)** — Minimal toolbar for comment fields, chat input, etc.
 
 ```html
 <div class="demo-area">
@@ -152,15 +219,32 @@ are checked against the manifest above._
 
 **Code and tables** — A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.
 
-```js
-{ type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text: '…' }] }
-{ type: 'table', content: [
-  { type: 'tableRow', content: [{ type: 'tableCell', attrs: { header: true }, content: [paragraph] }, …] },
-  …
-] }
+```html
+<div class="demo-area">
+  <pdx-rich-text :value="doc" aria-label="Code and tables" min-height="auto"></pdx-rich-text>
+</div>
 ```
 
-**Read Only** — Content renderer — same styling, no editing. _(from the live demo)_
+```js
+const para = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const cell = (text, header = false) => ({ type: 'tableCell', attrs: { header }, content: [para(text)] });
+const row = (cells, header = false) => ({ type: 'tableRow', content: cells.map((c) => cell(c, header)) });
+
+const doc = {
+  type: 'doc',
+  content: [
+    { type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text:
+      "export function total(lines: { qty: number; price: number }[]): number {\n  return lines.reduce((sum, l) => sum + l.qty * l.price, 0);\n}" }] },
+    { type: 'table', content: [
+      row(['Plan', 'Seats', 'Price'], true),
+      row(['Starter', '5', '€ 9']),
+      row(['Team', '25', '€ 39']),
+    ]},
+  ],
+};
+```
+
+**Read Only** — Content renderer — same styling, no editing.
 
 ```html
 <div class="demo-area">
@@ -170,6 +254,59 @@ are checked against the manifest above._
     :toolbar="false"
     min-height="auto"
   ></pdx-rich-text>
+</div>
+```
+
+```js
+const sampleDoc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Welcome to pdx-rich-text' }] },
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'This is a ' },
+      { type: 'text', text: 'zero-dependency', marks: [{ type: 'bold' }] },
+      { type: 'text', text: ' rich text editor with ' },
+      { type: 'text', text: 'design-token', marks: [{ type: 'italic' }] },
+      { type: 'text', text: ' native theming.' },
+    ]},
+    { type: 'bulletList', content: [
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Markdown shortcuts' }] }] },
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: '10-language syntax highlighting' }] }] },
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'CSS Grid tables (no contentEditable quirks)' }] }] },
+    ]},
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'Try the ' },
+      { type: 'text', text: 'editor above', marks: [{ type: 'highlight' }] },
+      { type: 'text', text: ' to see it in action.' },
+    ]},
+  ],
+};
+```
+
+**Features** — Each one is shown above: follow the card to its section.
+
+```html
+<div class="feature-grid">
+  <a class="feature-card" href="#rt-standard-editor">
+    <strong>Markdown Shortcuts</strong>
+    <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, `, >, -, 1.</span>
+  </a>
+  <a class="feature-card" href="#rt-bubble-toolbar">
+    <strong>Bubble Toolbar</strong>
+    <span class="pdx-txt-small pdx-ink-muted">Formatting that follows the selection</span>
+  </a>
+  <a class="feature-card" href="#rt-code-and-tables">
+    <strong>10 Languages</strong>
+    <span class="pdx-txt-small pdx-ink-muted">JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL</span>
+  </a>
+  <a class="feature-card" href="#rt-code-and-tables">
+    <strong>CSS Grid Tables</strong>
+    <span class="pdx-txt-small pdx-ink-muted">Any block in a cell, no &lt;table&gt; quirks</span>
+  </a>
+  <a class="feature-card" href="#rt-read-only">
+    <strong>Read Only</strong>
+    <span class="pdx-txt-small pdx-ink-muted">The same document, rendered without editing</span>
+  </a>
 </div>
 ```
 

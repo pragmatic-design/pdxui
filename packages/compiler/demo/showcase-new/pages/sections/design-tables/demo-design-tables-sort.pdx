@@ -24,12 +24,6 @@
       </table>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;th aria-sort="ascending"&gt;Name&lt;/th&gt;
-&lt;th aria-sort="descending"&gt;Score&lt;/th&gt;
-&lt;th aria-sort="none"&gt;Grade&lt;/th&gt;</code></pre>
-    </details>
   </section>
 </template>
 

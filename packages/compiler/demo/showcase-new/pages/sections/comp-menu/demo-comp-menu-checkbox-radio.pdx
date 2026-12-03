@@ -15,11 +15,6 @@
         <pdx-menu :open="shown === 'size'" :items="sizeItems" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// { key: 'bold', label: 'Bold', type: 'checkbox', checked: true }
-// { key: 'md', label: 'Medium', type: 'radio', radioGroup: 'size', checked: true }</code></pre>
-    </details>
   </section>
 </template>
 

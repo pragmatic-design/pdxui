@@ -81,25 +81,43 @@ are checked against the manifest above._
 **Full Layout** — Header + navbar + main + aside + footer. The hamburger collapses the navbar to its icon rail by binding `:navbarCollapsed`; it says what it controls and whether the navigation is expanded.
 
 ```html
-<pdx-app-layout headerheight="44px" navbarwidth="160px"
-  asidewidth="120px" footerheight="36px" :navbarCollapsed="!navOpen">
-  <div data-region="header">
-    <button type="button" aria-label="Toggle navigation" aria-controls="app-nav"
-      :aria-expanded="navOpen ? 'true' : 'false'" @click="navOpen = !navOpen">☰</button>
-    My App
-  </div>
-  <div data-region="navbar" id="app-nav">
-    <button type="button" :aria-current="page === 'Dashboard' ? 'page' : null"
-      @click="page = 'Dashboard'">Dashboard</button>
-    …
-  </div>
-  <div>Main content (no slot = main)</div>
-  <div data-region="aside">Right panel</div>
-  <div data-region="footer">Footer</div>
-</pdx-app-layout>
+<div class="demo-shell">
+  <pdx-app-layout headerheight="44px" navbarwidth="160px" asidewidth="120px" footerheight="36px" :navbarCollapsed="!navOpen">
+    <div data-region="header" class="shell-header">
+      <button type="button" class="shell-hamburger" aria-label="Toggle navigation" aria-controls="demo-nav-1"
+              :aria-expanded="navOpen ? 'true' : 'false'" @click="navOpen = !navOpen"><pdx-icon name="menu" size="14"></pdx-icon></button>
+      <pdx-icon name="package" size="16"></pdx-icon>
+      <strong>My App</strong>
+    </div>
+    <div data-region="navbar" class="shell-nav" id="demo-nav-1">
+      <button type="button" class="shell-nav-item" :aria-current="page === 'Dashboard' ? 'page' : null" @click="page = 'Dashboard'"><pdx-icon name="home" size="14"></pdx-icon> Dashboard</button>
+      <button type="button" class="shell-nav-item" :aria-current="page === 'Users' ? 'page' : null" @click="page = 'Users'"><pdx-icon name="users" size="14"></pdx-icon> Users</button>
+      <button type="button" class="shell-nav-item" :aria-current="page === 'Settings' ? 'page' : null" @click="page = 'Settings'"><pdx-icon name="settings" size="14"></pdx-icon> Settings</button>
+    </div>
+    <div class="shell-main">
+      <h3>{{ page }}</h3>
+      <p class="pdx-txt-small pdx-ink-muted">This is the primary content area. It takes up the remaining space.</p>
+    </div>
+    <div data-region="aside" class="shell-aside">
+      <strong class="pdx-txt-small">Details</strong>
+      <p class="pdx-txt-small pdx-ink-muted">Right panel info</p>
+    </div>
+    <div data-region="footer" class="shell-footer">
+      <span class="pdx-txt-small pdx-ink-muted">Footer content</span>
+    </div>
+  </pdx-app-layout>
+</div>
 ```
 
-**Header + Navbar Only** — Most common pattern. No aside, no footer. _(from the live demo)_
+```js
+// The hamburger drives the navbar through its documented property, :navbarCollapsed; collapsed, it
+// is the 60px icon rail.
+let navOpen = $signal(true);
+
+let page = $signal('Dashboard');
+```
+
+**Header + Navbar Only** — Most common pattern. No aside, no footer.
 
 ```html
 <div class="demo-shell">
@@ -126,7 +144,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Without Border** — No borders between regions. _(from the live demo)_
+```js
+let page2 = $signal('Overview');
+```
+
+**Without Border** — No borders between regions.
 
 ```html
 <div class="demo-shell">
@@ -139,8 +161,13 @@ are checked against the manifest above._
       <button type="button" class="shell-nav-item" :aria-current="page3 === 'About' ? 'page' : null" @click="page3 = 'About'">About</button>
     </div>
     <div class="shell-main">
+      <p class="pdx-txt-small pdx-ink-muted">No borders between regions.</p>
     </div>
   </pdx-app-layout>
 </div>
+```
+
+```js
+let page3 = $signal('Home');
 ```
 

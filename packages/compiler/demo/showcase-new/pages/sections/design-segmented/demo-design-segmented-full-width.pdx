@@ -11,14 +11,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-segmented" full&gt;
-  &lt;button class="pdx-segmented-item active"&gt;All&lt;/button&gt;
-  &lt;button class="pdx-segmented-item"&gt;Active&lt;/button&gt;
-  &lt;button class="pdx-segmented-item"&gt;Archived&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

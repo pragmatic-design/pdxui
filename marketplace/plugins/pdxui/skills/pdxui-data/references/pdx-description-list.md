@@ -29,124 +29,166 @@ are checked against the manifest above._
 
 **Basic** — Default horizontal layout with colon after labels.
 
-```js
-const items = [
-  { label: 'Name', value: 'John Doe' },
-  { label: 'Email', value: 'john.doe@example.com' },
-  { label: 'Phone', value: '+1 (555) 123-4567' },
-  { label: 'Role', value: 'Administrator' },
-];
+```html
+<div class="demo-container">
+  <pdx-description-list :items="basicItems"></pdx-description-list>
+</div>
 ```
 
-```html
-<pdx-description-list :items="items">
-</pdx-description-list>
+```js
+import { basicItems } from './state.pdx';
 ```
 
 **Horizontal Layout (Fixed Label Width)** — Label and value on the same row. Fixed label width for alignment.
 
 ```html
-<pdx-description-list :items="items"
-  layout="horizontal" label-width="120px">
-</pdx-description-list>
+<div class="demo-container">
+  <pdx-description-list :items="basicItems" layout="horizontal" label-width="120px"></pdx-description-list>
+</div>
+```
+
+```js
+import { basicItems } from './state.pdx';
 ```
 
 **Vertical Layout** — Label on top, value below. Good for long values.
 
 ```html
-<pdx-description-list :items="items"
-  layout="vertical">
-</pdx-description-list>
+<div class="demo-container">
+  <pdx-description-list :items="basicItems" layout="vertical"></pdx-description-list>
+</div>
+```
+
+```js
+import { basicItems } from './state.pdx';
 ```
 
 **Multi-Column** — 2-column grid. Description spans both columns.
 
+```html
+<div class="demo-container demo-wide">
+  <pdx-description-list :items="productItems" :columns="2" layout="horizontal" label-width="100px"></pdx-description-list>
+</div>
+```
+
 ```js
-const items = [
+const productItems = [
   { label: 'Name', value: 'Ergonomic Keyboard' },
   { label: 'SKU', value: 'KB-ERG-2026' },
   { label: 'Price', value: '$149.99' },
   { label: 'Weight', value: '1.2 kg' },
-  // span: 2 takes both columns
-  { label: 'Description', value: 'Split mechanical...', span: 2 },
+  { label: 'Category', value: 'Peripherals' },
+  { label: 'Stock', value: '342 units' },
+  { label: 'Description', value: 'Split mechanical keyboard with adjustable tenting, Cherry MX Brown switches, and programmable macro keys.', span: 2 },
 ];
-```
-
-```html
-<pdx-description-list :items="items"
-  :columns="2" label-width="100px">
-</pdx-description-list>
 ```
 
 **Bordered** — Border around container and between items.
 
 ```html
-<pdx-description-list :items="items"
-  :bordered="true" label-width="120px">
-</pdx-description-list>
+<div class="demo-container">
+  <pdx-description-list :items="basicItems" :bordered="true" label-width="120px"></pdx-description-list>
+</div>
+```
+
+```js
+import { basicItems } from './state.pdx';
 ```
 
 **Bordered + Striped** — Alternating row colors for easier scanning.
 
 ```html
-<pdx-description-list :items="items"
-  :bordered="true" :striped="true">
-</pdx-description-list>
+<div class="demo-container">
+  <pdx-description-list :items="basicItems" :bordered="true" :striped="true" label-width="120px"></pdx-description-list>
+</div>
+```
+
+```js
+import { basicItems } from './state.pdx';
 ```
 
 **With Icons** — Items with icons next to labels.
 
+```html
+<div class="demo-container">
+  <pdx-description-list :items="iconItems" :bordered="true" label-width="130px"></pdx-description-list>
+</div>
+```
+
 ```js
-const items = [
+const iconItems = [
   { label: 'Name', value: 'Jane Smith', icon: 'user' },
-  { label: 'Email', value: 'jane@example.com', icon: 'mail' },
-  { label: 'Phone', value: '+1 555-987-6543', icon: 'phone' },
+  { label: 'Email', value: 'jane.smith@example.com', icon: 'mail' },
+  { label: 'Phone', value: '+1 (555) 987-6543', icon: 'phone' },
+  { label: 'Role', value: 'Editor', icon: 'shield' },
+  { label: 'Joined', value: 'March 3, 2025', icon: 'calendar' },
 ];
 ```
 
 **Custom Value Rendering** — Use `render-value` callback to render badges, links, or custom HTML for each value.
 
+```html
+<div class="demo-container">
+  <pdx-description-list :items="customItems" :render-value="renderCustomValue" :bordered="true" label-width="120px"></pdx-description-list>
+</div>
+```
+
 ```js
-const items = [
-  { label: 'Status', value: 'Active', type: 'badge' },
+import { sanitizeUrl } from '@pdxui/core';
+
+const customItems = [
+  { label: 'Name', value: 'Alice Johnson' },
+  { label: 'Status', value: 'Active', type: 'badge-success' },
   { label: 'Website', value: 'https://example.com', type: 'link' },
-  { label: 'Tags', value: 'admin,editor', type: 'tags' },
+  { label: 'Tags', value: 'admin,editor,viewer', type: 'tags' },
+  { label: 'Progress', value: '75', type: 'progress' },
 ];
 
-function renderValue(item) {
-  if (item.type === 'badge') {
+function renderCustomValue(item) {
+  if (item.type === 'badge-success') {
     const span = document.createElement('span');
-    span.className = 'pdx-badge pdx-badge-success';
+    span.style.cssText = 'display:inline-flex;padding:2px 10px;border-radius:9999px;font-size:0.75rem;font-weight:600;background:var(--pdx-color-success);color:#fff';
     span.textContent = item.value;
     return span;
   }
   if (item.type === 'link') {
     const a = document.createElement('a');
-    a.href = sanitizeUrl(item.value) || '#'; // block javascript:/data: (good practice, in demos too)
+    a.href = '#';
+    a.style.color = 'var(--pdx-color-primary)';
     a.textContent = item.value;
     return a;
   }
   if (item.type === 'tags') {
     const div = document.createElement('div');
-    item.value.split(',').forEach(t => {
+    div.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap';
+    item.value.split(',').forEach(function(tag) {
       const chip = document.createElement('pdx-chip');
-      chip.setAttribute('label', t.trim());
+      chip.setAttribute('label', tag.trim());
       chip.setAttribute('size', 'sm');
       div.appendChild(chip);
     });
     return div;
   }
-  return null; // fallback to default string render
+  if (item.type === 'progress') {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;align-items:center;gap:8px';
+    const bar = document.createElement('div');
+    bar.style.cssText = 'flex:1;height:6px;border-radius:3px;background:var(--pdx-color-inset);max-width:120px';
+    const fill = document.createElement('div');
+    fill.style.cssText = 'height:100%;border-radius:3px;background:var(--pdx-color-primary);width:' + item.value + '%';
+    bar.appendChild(fill);
+    wrap.appendChild(bar);
+    const text = document.createElement('span');
+    text.style.cssText = 'font-size:0.75rem;color:var(--pdx-color-muted)';
+    text.textContent = item.value + '%';
+    wrap.appendChild(text);
+    return wrap;
+  }
+  return null;
 }
 ```
 
-```html
-<pdx-description-list :items="items"
-  :render-value="renderValue">
-</pdx-description-list>
-```
-
-**Sizes** — Small, medium (default), and large. _(from the live demo)_
+**Sizes** — Small, medium (default), and large.
 
 ```html
 <div class="demo-stack">
@@ -171,18 +213,32 @@ function renderValue(item) {
 </div>
 ```
 
+```js
+const sizeItems = [
+  { label: 'Name', value: 'Alice' },
+  { label: 'Role', value: 'Viewer' },
+  { label: 'Status', value: 'Active' },
+];
+```
+
 **Slot Template** — Use the `value` snippet, `value(item, index)`, to customize how each value is rendered. Priority: snippet > renderValue > default.
 
 ```html
-<pdx-description-list :items="items" :columns="2" :bordered="true" label-width="100px">
-  @snippet value(item, index) {
-    <span class="dl-custom-value">{{ item.value }}</span>
-  }
-</pdx-description-list>
+<div class="demo-container">
+  <pdx-description-list :items="slotDlItems" :columns="2" :bordered="true" label-width="100px">
+    @snippet value(item, index) {
+      <span class="dl-custom-value">{{ item.value }}</span>
+    }
+  </pdx-description-list>
+</div>
+```
 
-.dl-custom-value {
-  color: var(--pdx-color-primary-ink);
-  font-weight: 600;
-}
+```js
+const slotDlItems = [
+  { label: 'Status', value: 'Active' },
+  { label: 'Plan', value: 'Enterprise' },
+  { label: 'Region', value: 'EU West' },
+  { label: 'Uptime', value: '99.97%' },
+];
 ```
 

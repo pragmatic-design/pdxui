@@ -41,35 +41,71 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic Confirm** _(from the live demo)_
+**Basic Confirm**
 
 ```html
 <pdx-button variant="outline" @click="openBasic">Delete Item</pdx-button>
+
 <pdx-alert-dialog ::open="basicOpen" title="Delete this item?" message="This action cannot be undone. The item will be permanently removed."
     @pdx-confirm="onBasicConfirm" @pdx-cancel="onBasicCancel"></pdx-alert-dialog>
 ```
 
-**Danger Variant** — Red confirm button for destructive actions. _(from the live demo)_
+```js
+let basicOpen = $signal(false);
+
+function openBasic() { basicOpen = true; }
+function onBasicConfirm() { basicOpen = false; }
+function onBasicCancel() { basicOpen = false; }
+```
+
+**Danger Variant** — Red confirm button for destructive actions.
 
 ```html
 <pdx-button variant="danger" @click="openDanger">Delete Repository</pdx-button>
+
 <pdx-alert-dialog ::open="dangerOpen" variant="danger" title="Delete Repository?" message="All data, issues, and pull requests will be permanently deleted."
     confirmLabel="Delete Forever" @pdx-confirm="onDangerConfirm" @pdx-cancel="onDangerCancel"></pdx-alert-dialog>
 ```
 
-**Type to Confirm** — User must type the exact text to enable confirm. GitHub delete-repo pattern. _(from the live demo)_
+```js
+let dangerOpen = $signal(false);
+
+function openDanger() { dangerOpen = true; }
+function onDangerConfirm() { dangerOpen = false; }
+function onDangerCancel() { dangerOpen = false; }
+```
+
+**Type to Confirm** — User must type the exact text to enable confirm. GitHub delete-repo pattern.
 
 ```html
 <pdx-button variant="danger" @click="openTypeConfirm">Delete Account</pdx-button>
+
 <pdx-alert-dialog ::open="typeOpen" variant="danger" title="Delete your account?" message="This will permanently delete all your data."
     confirmLabel="Delete Account" confirmText="DELETE" @pdx-confirm="onTypeConfirm" @pdx-cancel="onTypeCancel"></pdx-alert-dialog>
 ```
 
-**Timer-Gated Confirm** — Confirm button disabled for N seconds to prevent accidental clicks. _(from the live demo)_
+```js
+let typeOpen = $signal(false);
+
+function openTypeConfirm() { typeOpen = true; }
+function onTypeConfirm() { typeOpen = false; }
+function onTypeCancel() { typeOpen = false; }
+```
+
+**Timer-Gated Confirm** — Confirm button disabled for N seconds to prevent accidental clicks.
 
 ```html
 <pdx-button variant="warning" @click="openTimer">Drop Database</pdx-button>
+
 <pdx-alert-dialog ::open="timerOpen" variant="danger" title="Drop database?" message="All tables and data will be destroyed. This cannot be undone."
     confirmLabel="Drop" confirmDelay="5" @pdx-confirm="onTimerConfirm" @pdx-cancel="onTimerCancel"></pdx-alert-dialog>
+```
+
+```js
+let timerOpen = $signal(false);
+
+function openTimer() { timerOpen = true; }
+function onTimerConfirm() { timerOpen = false; }
+function onTimerCancel() { timerOpen = false; }
 ```
 

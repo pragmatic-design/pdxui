@@ -15,14 +15,6 @@
       </pdx-center>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-center max="sm" pad="md"&gt;
-  &lt;p&gt;Centered content (max 480px)&lt;/p&gt;
-&lt;/pdx-center&gt;
-
-&lt;!-- max: xs(320) sm(480) md(768) lg(1024) xl(1280) 2xl(1536) full --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

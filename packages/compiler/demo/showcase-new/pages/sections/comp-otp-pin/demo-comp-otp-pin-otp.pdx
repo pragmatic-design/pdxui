@@ -24,12 +24,6 @@
       </pdx-form-field>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-otp-input length="6" separator="3"&gt;&lt;/pdx-otp-input&gt;
-
-&lt;!-- Try pasting: 123456 --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

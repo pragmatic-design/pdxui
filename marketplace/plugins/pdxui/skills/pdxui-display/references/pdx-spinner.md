@@ -25,12 +25,14 @@ are checked against the manifest above._
 **Variants** — 3 variants: `spinner` (default SVG circle), `dots` (pulsing), `bar` (indeterminate progress).
 
 ```html
-<pdx-spinner></pdx-spinner>
-<pdx-spinner variant="dots"></pdx-spinner>
-<pdx-spinner variant="bar"></pdx-spinner>
+<div class="demo-row">
+  <div class="demo-item"><pdx-spinner></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Spinner</span></div>
+  <div class="demo-item"><pdx-spinner variant="dots"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Dots</span></div>
+  <div class="demo-item" style="width:100px"><pdx-spinner variant="bar"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Bar</span></div>
+</div>
 ```
 
-**Sizes** — 5 sizes: xs (12px), sm (16px), md (24px), lg (32px), xl (48px). _(from the live demo)_
+**Sizes** — 5 sizes: xs (12px), sm (16px), md (24px), lg (32px), xl (48px).
 
 ```html
 <div class="demo-row">
@@ -42,7 +44,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Color Inheritance** — Spinner inherits `color` from parent via `currentColor`. _(from the live demo)_
+**Color Inheritance** — Spinner inherits `color` from parent via `currentColor`.
 
 ```html
 <div class="demo-row">
@@ -57,22 +59,41 @@ are checked against the manifest above._
 **With Visible Label** — `showLabel` renders the label text below the spinner. Without it, label is aria-only.
 
 ```html
-<pdx-spinner label="Loading..." showLabel></pdx-spinner>
-<pdx-spinner label="Saving..." showLabel size="lg"></pdx-spinner>
+<div class="demo-row">
+  <pdx-spinner label="Loading..." showLabel></pdx-spinner>
+  <pdx-spinner label="Saving..." showLabel size="lg"></pdx-spinner>
+  <pdx-spinner variant="dots" label="Processing..." showLabel></pdx-spinner>
+</div>
 ```
 
 **Custom Speed & Thickness** — CSS variables: `--pdx-spinner-speed` and `--pdx-spinner-thickness`.
 
 ```html
-<span style="--pdx-spinner-speed: 0.5s">
-  <pdx-spinner size="lg"></pdx-spinner>
-</span>
-<span style="--pdx-spinner-thickness: 5">
-  <pdx-spinner size="lg"></pdx-spinner>
-</span>
+<div class="demo-row">
+  <div class="demo-item">
+    <span style="--pdx-spinner-speed:0.5s"><pdx-spinner size="lg"></pdx-spinner></span>
+    <span class="pdx-txt-caption pdx-ink-muted">Fast (0.5s)</span>
+  </div>
+  <div class="demo-item">
+    <pdx-spinner size="lg"></pdx-spinner>
+    <span class="pdx-txt-caption pdx-ink-muted">Default (1s)</span>
+  </div>
+  <div class="demo-item">
+    <span style="--pdx-spinner-speed:2s"><pdx-spinner size="lg"></pdx-spinner></span>
+    <span class="pdx-txt-caption pdx-ink-muted">Slow (2s)</span>
+  </div>
+  <div class="demo-item">
+    <span style="--pdx-spinner-thickness:1"><pdx-spinner size="lg"></pdx-spinner></span>
+    <span class="pdx-txt-caption pdx-ink-muted">Thin (1)</span>
+  </div>
+  <div class="demo-item">
+    <span style="--pdx-spinner-thickness:5"><pdx-spinner size="lg"></pdx-spinner></span>
+    <span class="pdx-txt-caption pdx-ink-muted">Thick (5)</span>
+  </div>
+</div>
 ```
 
-**Inline with Text** _(from the live demo)_
+**Inline with Text**
 
 ```html
 <div class="demo-col">
@@ -81,7 +102,16 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Spinner inside a button for async actions. _(from the live demo)_
+**Loading Overlay (CSS)** — `.pdx-loading-overlay` adds a frosted overlay with spinner on any container.
+
+```html
+<div class="comp-card pdx-loading-overlay" style="min-height:120px">
+  <h3 class="pdx-txt-subheading">Content Below</h3>
+  <p class="pdx-txt-small">This content is covered by the loading overlay.</p>
+</div>
+```
+
+**Composition** — Spinner inside a button for async actions.
 
 ```html
 <div class="comp-card">
@@ -90,8 +120,10 @@ are checked against the manifest above._
     <pdx-spinner size="xl" label="Loading dashboard..." showLabel></pdx-spinner>
   </div>
 </div>
+
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Button Loading</h3>
+  <p class="pdx-txt-small pdx-ink-muted">Spinner inside a button for async actions.</p>
   <div class="demo-row" style="margin-top:var(--pdx-space-sm)">
     <pdx-button variant="primary" loading>Saving...</pdx-button>
     <pdx-button variant="outline"><pdx-spinner size="sm"></pdx-spinner> Loading</pdx-button>

@@ -36,7 +36,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic** — Hover or focus the button to show a tooltip. _(from the live demo)_
+**Basic** — Hover or focus the button to show a tooltip.
 
 ```html
 <div class="demo-row">
@@ -45,7 +45,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Placements** — 12 placement options: top, bottom, left, right + start/end variants. _(from the live demo)_
+**Placements** — 12 placement options: top, bottom, left, right + start/end variants.
 
 ```html
 <div class="placement-grid">
@@ -66,7 +66,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**With Arrow** — Add `arrow` prop for a directional pointer. _(from the live demo)_
+**With Arrow** — Add `arrow` prop for a directional pointer.
 
 ```html
 <div class="demo-row">
@@ -81,7 +81,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Show Delay** — Control how long before the tooltip appears. _(from the live demo)_
+**Show Delay** — Control how long before the tooltip appears.
 
 ```html
 <div class="demo-row">
@@ -94,7 +94,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Overflow Only** — Tooltip only shows when text is truncated. Resize the window to test. _(from the live demo)_
+**Overflow Only** — Tooltip only shows when text is truncated. Resize the window to test.
 
 ```html
 <div class="overflow-demo">
@@ -105,7 +105,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** — Use `disabled` to prevent the tooltip from showing. _(from the live demo)_
+**Disabled** — Use `disabled` to prevent the tooltip from showing.
 
 ```html
 <div class="demo-row">

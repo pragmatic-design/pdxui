@@ -42,12 +42,26 @@ are checked against the manifest above._
 **Standalone Toggle** — Click to toggle on/off.
 
 ```html
-<!-- aria-label names it by what it does: "B" alone is read as the letter -->
-<pdx-toggle :pressed="bold" @pressed-change="onBold" aria-label="Bold"><strong>B</strong></pdx-toggle>
-<pdx-toggle :pressed="italic" @pressed-change="onItalic" aria-label="Italic"><em>I</em></pdx-toggle>
+<div class="demo-row">
+  <pdx-toggle :pressed="bold" @pressed-change="onBold" aria-label="Bold"><strong>B</strong></pdx-toggle>
+  <pdx-toggle :pressed="italic" @pressed-change="onItalic" aria-label="Italic"><em>I</em></pdx-toggle>
+</div>
 ```
 
-**Toggle Group — Multiple** — Multiple toggles can be active simultaneously. _(from the live demo)_
+```js
+let bold = $signal(false);
+let italic = $signal(false);
+
+function onBold(e) {
+  bold = e.detail.value;
+}
+
+function onItalic(e) {
+  italic = e.detail.value;
+}
+```
+
+**Toggle Group — Multiple** — Multiple toggles can be active simultaneously.
 
 ```html
 <div class="demo-row">
@@ -60,7 +74,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Toggle Group — Single** — Only one can be active (exclusive). _(from the live demo)_
+```js
+let formatting = $signal('');
+
+function onFormatting(e) {
+  formatting = e.detail.value;
+}
+```
+
+**Toggle Group — Single** — Only one can be active (exclusive).
 
 ```html
 <div class="demo-row">
@@ -73,7 +95,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Variants** _(from the live demo)_
+```js
+let align = $signal('left');
+
+function onAlign(e) {
+  align = e.detail.value;
+}
+```
+
+**Variants**
 
 ```html
 <div class="demo-stack">
@@ -98,7 +128,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** _(from the live demo)_
+**Disabled**
 
 ```html
 <div class="demo-row">

@@ -5,12 +5,6 @@
     <div class="demo-container">
       <pdx-description-list :items="basicItems" layout="vertical"></pdx-description-list>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-description-list :items="items"
-  layout="vertical"&gt;
-&lt;/pdx-description-list&gt;</code></pre>
-    </details>
   </section>
 </template>
 

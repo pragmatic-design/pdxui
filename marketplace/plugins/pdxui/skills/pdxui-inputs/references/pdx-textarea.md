@@ -51,18 +51,34 @@ are checked against the manifest above._
 **Basic Textarea** — Default 3 rows with vertical resize handle. Wrapper pattern: border on wrapper.
 
 ```html
-<pdx-textarea placeholder="Write your message..."></pdx-textarea>
-<pdx-textarea placeholder="Additional notes..." rows="5"></pdx-textarea>
+<div class="demo-stack">
+  <div class="pdx-field">
+    <pdx-label text="Message" required></pdx-label>
+    <pdx-textarea placeholder="Write your message..."></pdx-textarea>
+  </div>
+  <div class="pdx-field">
+    <pdx-label text="Notes" optional></pdx-label>
+    <pdx-textarea placeholder="Additional notes..." rows="5"></pdx-textarea>
+  </div>
+</div>
 ```
 
 **Auto-resize** — `minRows` and `maxRows` enable auto-resize. Textarea grows as you type, scrolls when maxRows is reached. Resize handle is disabled in auto mode.
 
 ```html
-<pdx-textarea minRows="2" maxRows="8" placeholder="Grows automatically"></pdx-textarea>
-<pdx-textarea minRows="1" placeholder="No max"></pdx-textarea>
+<div class="demo-stack">
+  <div class="pdx-field">
+    <pdx-label text="Auto-grow (min 2, max 8)"></pdx-label>
+    <pdx-textarea placeholder="Start typing... textarea grows automatically" minRows="2" maxRows="8"></pdx-textarea>
+  </div>
+  <div class="pdx-field">
+    <pdx-label text="Unlimited grow (min 1)"></pdx-label>
+    <pdx-textarea placeholder="No max — grows forever" minRows="1"></pdx-textarea>
+  </div>
+</div>
 ```
 
-**Character & Word Count** — `showCount` for character counter. `wordCount` for word counter. Both can be combined. Counter turns red when over `maxlength`. _(from the live demo)_
+**Character & Word Count** — `showCount` for character counter. `wordCount` for word counter. Both can be combined. Counter turns red when over `maxlength`.
 
 ```html
 <div class="demo-stack">
@@ -81,7 +97,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Resize Control** — `resize` prop controls the drag handle: `vertical` (default), `horizontal`, `both`, `none`. _(from the live demo)_
+**Resize Control** — `resize` prop controls the drag handle: `vertical` (default), `horizontal`, `both`, `none`.
 
 ```html
 <div class="demo-stack">
@@ -91,7 +107,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — Same 5 sizes as input — font size and padding change, not the row count. _(from the live demo)_
+**Sizes** — Same 5 sizes as input — font size and padding change, not the row count.
 
 ```html
 <div class="demo-stack">
@@ -103,7 +119,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Validation States** — Same states as input: error, success, warning, disabled, readonly. _(from the live demo)_
+**Validation States** — Same states as input: error, success, warning, disabled, readonly.
 
 ```html
 <div class="demo-stack">
@@ -128,7 +144,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Textarea in a realistic form context. _(from the live demo)_
+**Composition** — Textarea in a realistic form context.
 
 ```html
 <div class="comp-card">

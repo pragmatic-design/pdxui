@@ -8,10 +8,6 @@
       <pdx-color-picker value="#10b981" inline @change="onInlineChange" />
       <p class="pdx-txt-small pdx-ink-muted result">Selected: {{ inlineValue }}</p>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-color-picker
-  value="#10b981"
-  inline
-  @change="onInlineChange" /&gt;</code></pre></details>}
   </section>
 </template>
 

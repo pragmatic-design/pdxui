@@ -12,17 +12,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;button class="pdx-menu-item pdx-menu-check"
-  role="menuitemcheckbox" aria-checked="true"&gt;
-  Show Toolbar
-&lt;/button&gt;
-&lt;button class="pdx-menu-item pdx-menu-check"
-  role="menuitemcheckbox" aria-checked="false"&gt;
-  Show Minimap
-&lt;/button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

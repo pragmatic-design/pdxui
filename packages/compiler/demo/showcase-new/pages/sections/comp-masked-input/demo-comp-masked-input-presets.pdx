@@ -76,20 +76,6 @@
       </dl>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-masked-input mask="phone" value="5551234567"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="card"&gt;&lt;/pdx-masked-input&gt;
-&lt;!-- In the page's order (or locale="it-IT"); the value is ISO --&gt;
-&lt;pdx-masked-input mask="date" value="2026-11-05"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="date-us"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="iban"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="it-cf"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="it-vat"&gt;&lt;/pdx-masked-input&gt;
-&lt;pdx-masked-input mask="eu-vat"&gt;&lt;/pdx-masked-input&gt;
-
-&lt;!-- The display: el.getFormatted() --&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -20,14 +20,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-sparkline data="42,51,48,62,59,71"
-  type="area" width="160px" height="36px" /&gt;
-
-&lt;pdx-sparkline data="80,65,90,70,85,60"
-  type="bar" width="160px" height="36px" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

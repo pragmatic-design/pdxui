@@ -21,20 +21,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;html pdx-theme="neutral" pdx-scheme="light"&gt;
-
-/* CSS tokens — one declaration covers both modes: */
---pdx-color-bg: light-dark(var(--pdx-gray-50), var(--pdx-gray-950));
-
-/* Components use semantic tokens — zero mode-specific code: */
-.my-card {
-  background: var(--pdx-color-surface);
-  color: var(--pdx-color-text);
-  border: 1px solid var(--pdx-color-border);
-}</code></pre>
-    </details>
   </section>
 </template>
 

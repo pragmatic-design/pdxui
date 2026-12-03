@@ -21,20 +21,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-field"&gt;
-  &lt;pdx-label text="Full Name" required&gt;&lt;/pdx-label&gt;
-  &lt;input class="pdx-input" placeholder="John Doe" /&gt;
-&lt;/div&gt;
-
-&lt;!-- Error state: label turns red automatically --&gt;
-&lt;div class="pdx-field"&gt;
-  &lt;pdx-label text="Invalid" required&gt;&lt;/pdx-label&gt;
-  &lt;input class="pdx-input" aria-invalid="true" /&gt;
-  &lt;span class="pdx-field-error"&gt;Error message&lt;/span&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

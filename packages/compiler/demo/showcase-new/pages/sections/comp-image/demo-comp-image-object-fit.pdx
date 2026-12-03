@@ -16,12 +16,6 @@
         <pdx-image src="/demo-images/forest.svg" alt="Fill" width="200px" height="150px" fit="fill" :lazy="false"></pdx-image>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-image src="..." fit="cover" width="200px" height="150px"&gt;&lt;/pdx-image&gt;
-&lt;pdx-image src="..." fit="contain" width="200px" height="150px"&gt;&lt;/pdx-image&gt;
-&lt;pdx-image src="..." fit="fill" width="200px" height="150px"&gt;&lt;/pdx-image&gt;</code></pre>
-    </details>
   </section>
 </template>
 
