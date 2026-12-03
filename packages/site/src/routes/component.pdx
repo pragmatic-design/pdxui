@@ -132,7 +132,7 @@ const hasA11y = $derived(a11yOf(tag).keyboard.length > 0 || !!a11yOf(tag).notes)
 // a real browser; a "HANG" in a headless sweep is an artifact of the sweep, not a page freeze). The
 // runtime 0-section safety net still catches any gallery that genuinely fails to render.
 const _galleryDeny = [];
-const _dataDriven = ['data-grid', 'data-table', 'data-source', 'chart', 'sparkline', 'tree-select', 'transfer', 'cascader', 'filter-builder', 'mention', 'rich-text', 'calendar', 'auto-form', 'breadcrumb', 'list', 'timeline', 'tree', 'wizard', 'carousel', 'pagination', 'tabs', 'accordion', 'menu', 'overlay-stack', 'overlay-outlet', 'affix', 'aspect-ratio', 'button-group', 'checkbox-group', 'radio-group', 'input-group', 'col', 'row', 'masonry', 'scroll-spy', 'scroll-area', 'sidebar', 'navbar', 'toolbar', 'menubar', 'nav-menu', 'bottom-nav', 'app-layout', 'splitter', 'error-boundary', 'provide', 'field-group', 'field-list', 'fieldset', 'form-section', 'form-actions', 'form-template', 'form', 'avatar-group', 'infinite-scroll', 'relation-picker', 'json-editor', 'page-header'];
+const _dataDriven = ['data-grid', 'data-table', 'data-source', 'chart', 'sparkline', 'filter-builder', 'rich-text', 'auto-form', 'list', 'timeline', 'wizard', 'carousel', 'overlay-stack', 'overlay-outlet', 'affix', 'aspect-ratio', 'col', 'row', 'masonry', 'scroll-spy', 'scroll-area', 'app-layout', 'splitter', 'error-boundary', 'provide', 'field-group', 'field-list', 'fieldset', 'form-section', 'form-actions', 'form-template', 'form', 'infinite-scroll', 'relation-picker', 'json-editor'];
 
 const _short = $derived(shortName(tag));
 const _base = $derived(galleryBase(tag));
