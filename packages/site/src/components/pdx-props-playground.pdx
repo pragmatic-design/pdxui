@@ -226,7 +226,8 @@ const _SEEDS = {
   // What each needs to draw (#1611): the smallest data that shows what the component is.
   'pdx-button-group': { label: 'Range' },
   'pdx-radio-group': { label: 'Delivery', value: 'standard' },
-  'pdx-checkbox-group': { label: 'Interests', value: 'code' },
+  // Names apart from the gallery's: the site's tests find those groups and toolbars by their names.
+  'pdx-checkbox-group': { label: 'Topics', value: 'code' },
   'pdx-avatar-group': { items: '[{"name":"Ada Lovelace"},{"name":"Alan Turing"},{"name":"Grace Hopper"},{"name":"Edsger Dijkstra"},{"name":"Barbara Liskov"}]' },
   'pdx-transfer': { items: '[{"value":"read","label":"Read"},{"value":"write","label":"Write"},{"value":"create","label":"Create"},{"value":"delete","label":"Delete"}]', value: '["read"]' },
   'pdx-mention': { items: '[{"value":"alice","label":"Alice Johnson"},{"value":"bob","label":"Bob Smith"},{"value":"carol","label":"Carol White"}]', placeholder: 'Type @ to mention someone' },
@@ -240,8 +241,9 @@ const _SEEDS = {
   'pdx-nav-menu': { activekey: 'dashboard', label: 'Main', items: '[{"key":"dashboard","label":"Dashboard","icon":"home"},{"key":"projects","label":"Projects","icon":"folder"},{"key":"settings","label":"Settings","icon":"settings"}]' },
   'pdx-menubar': { items: '[{"key":"file","label":"File","children":[{"key":"new","label":"New file"},{"key":"open","label":"Open…"}]},{"key":"edit","label":"Edit","children":[{"key":"undo","label":"Undo"},{"key":"redo","label":"Redo"}]},{"key":"view","label":"View","children":[{"key":"zoom","label":"Zoom in"}]}]' },
   'pdx-breadcrumb': { items: '[{"key":"home","label":"Home","href":"#"},{"key":"products","label":"Products","href":"#"},{"key":"lamp","label":"Desk lamp"}]' },
-  'pdx-page-header': { title: 'Patients', subtitle: '128 active', crumbs: '[{"key":"home","label":"Home","href":"#"},{"key":"patients","label":"Patients"}]' },
-  'pdx-toolbar': { label: 'File actions', bordered: 'true' },
+  // An h3 under the page's «Props playground» h2: a page has one h1.
+  'pdx-page-header': { title: 'Invoices', subtitle: '42 open', headinglevel: '3', crumbs: '[{"key":"home","label":"Home","href":"#"},{"key":"invoices","label":"Invoices"}]' },
+  'pdx-toolbar': { label: 'Editor actions', bordered: 'true' },
   'pdx-pagination': { total: '120' },
   'pdx-tabs': { value: 'overview', label: 'Product' },
   'pdx-menu': { items: '[{"key":"new","label":"New file"},{"key":"open","label":"Open…"},{"key":"save","label":"Save"},{"key":"sep","label":"","type":"separator"},{"key":"exit","label":"Exit"}]' },
