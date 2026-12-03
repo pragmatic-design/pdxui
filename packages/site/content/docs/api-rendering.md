@@ -25,7 +25,7 @@ Pre-compile static HTML into a cached template. Faster than html`` for fully sta
 ## `adoptAwait`
 
 ```ts
-import { adoptAwait } from '@pdxui/core';
+import { adoptAwait } from '@pdxui/core/hydrate';
 
 const adoptAwait: BlockAdoption
 ```
@@ -35,7 +35,7 @@ const adoptAwait: BlockAdoption
 ## `adoptBoundary`
 
 ```ts
-import { adoptBoundary } from '@pdxui/core';
+import { adoptBoundary } from '@pdxui/core/hydrate';
 
 const adoptBoundary: BlockAdoption
 ```
@@ -45,7 +45,7 @@ const adoptBoundary: BlockAdoption
 ## `adoptChain`
 
 ```ts
-import { adoptChain } from '@pdxui/core';
+import { adoptChain } from '@pdxui/core/hydrate';
 
 const adoptChain: BlockAdoption
 ```
@@ -55,7 +55,7 @@ const adoptChain: BlockAdoption
 ## `adoptDefer`
 
 ```ts
-import { adoptDefer } from '@pdxui/core';
+import { adoptDefer } from '@pdxui/core/hydrate';
 
 const adoptDefer: BlockAdoption
 ```
@@ -65,7 +65,7 @@ const adoptDefer: BlockAdoption
 ## `adoptDynamic`
 
 ```ts
-import { adoptDynamic } from '@pdxui/core';
+import { adoptDynamic } from '@pdxui/core/hydrate';
 
 const adoptDynamic: BlockAdoption
 ```
@@ -85,7 +85,7 @@ A compiled block's answer once it has taken over `range`.
 ## `adoptHydrateOn`
 
 ```ts
-import { adoptHydrateOn } from '@pdxui/core';
+import { adoptHydrateOn } from '@pdxui/core/hydrate';
 
 const adoptHydrateOn: BlockAdoption
 ```
@@ -95,7 +95,7 @@ A part whose components are taken over when a trigger fires (`@hydrate`).
 ## `adoptList`
 
 ```ts
-import { adoptList } from '@pdxui/core';
+import { adoptList } from '@pdxui/core/hydrate';
 
 const adoptList: BlockAdoption
 ```
@@ -105,7 +105,7 @@ const adoptList: BlockAdoption
 ## `adoptMatch`
 
 ```ts
-import { adoptMatch } from '@pdxui/core';
+import { adoptMatch } from '@pdxui/core/hydrate';
 
 const adoptMatch: BlockAdoption
 ```
@@ -115,7 +115,7 @@ const adoptMatch: BlockAdoption
 ## `adoptPortal`
 
 ```ts
-import { adoptPortal } from '@pdxui/core';
+import { adoptPortal } from '@pdxui/core/hydrate';
 
 const adoptPortal: BlockAdoption
 ```
@@ -125,7 +125,7 @@ const adoptPortal: BlockAdoption
 ## `adoptShow`
 
 ```ts
-import { adoptShow } from '@pdxui/core';
+import { adoptShow } from '@pdxui/core/hydrate';
 
 const adoptShow: BlockAdoption
 ```
@@ -135,7 +135,7 @@ const adoptShow: BlockAdoption
 ## `adoptSnippet`
 
 ```ts
-import { adoptSnippet } from '@pdxui/core';
+import { adoptSnippet } from '@pdxui/core/hydrate';
 
 const adoptSnippet: BlockAdoption
 ```
@@ -145,7 +145,7 @@ A snippet's render: what the snippet renders now.
 ## `adoptVirtualList`
 
 ```ts
-import { adoptVirtualList } from '@pdxui/core';
+import { adoptVirtualList } from '@pdxui/core/hydrate';
 
 const adoptVirtualList: BlockAdoption
 ```
@@ -155,7 +155,7 @@ const adoptVirtualList: BlockAdoption
 ## `adoptWhen`
 
 ```ts
-import { adoptWhen } from '@pdxui/core';
+import { adoptWhen } from '@pdxui/core/hydrate';
 
 const adoptWhen: BlockAdoption
 ```
@@ -1384,7 +1384,7 @@ Usage:
 ## `useAdoption`
 
 ```ts
-import { useAdoption } from '@pdxui/core';
+import { useAdoption } from '@pdxui/core/hydrate';
 
 function useAdoption(...adoptions: BlockAdoption[]): void
 ```

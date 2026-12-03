@@ -87,7 +87,7 @@ export function whenBlock(
     options?: TransitionOptions
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.when(condition, thenFn, elseFn, options), () => whenBlock(condition, thenFn, elseFn, options));
+    if (isDeferring()) return deferredBlock((v) => v.when(condition, thenFn, elseFn, options));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('when');
     const end = blockDocument().createComment('/when');
@@ -295,7 +295,7 @@ export function match<T extends string | number>(
     cases: Record<string, () => Node | DocumentFragment> & { _?: () => Node | DocumentFragment }
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.match(value, cases), () => match(value, cases));
+    if (isDeferring()) return deferredBlock((v) => v.match(value, cases));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('match');
     const end = blockDocument().createComment('/match');
@@ -370,7 +370,7 @@ export function show(
     content: Node | DocumentFragment
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.show(condition, content), (buildNode) => show(condition, buildNode(content)));
+    if (isDeferring()) return deferredBlock((v) => v.show(condition, content));
     const frag = blockDocument().createDocumentFragment();
     const nodes = content instanceof DocumentFragment
         ? Array.from(content.childNodes)
@@ -435,7 +435,7 @@ export function portal(
     options?: PortalOptions,
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.portal(contentFn, target, options), () => portal(contentFn, target, options));
+    if (isDeferring()) return deferredBlock((v) => v.portal(contentFn, target, options));
     const frag = blockDocument().createDocumentFragment();
     const marker = blockDocument().createComment('portal');
     frag.appendChild(marker);

@@ -6,20 +6,23 @@
 // A block that can adopts its markers and the content between them in the state it is in now — the
 // branch the condition picks, the case, the rows — in the scope a mount would give it, and hands what it
 // adopted to the helper's own follow function, which keeps it current from there as a mounted block.
-// The others are built as the client builds them and put in place of the server's copy.
+// The others are built as the client builds them and put in place of the server's copy. Each kind also
+// says how its block is built that way — its helper's call made again —, for a hydration that cannot
+// adopt it.
 
 import { collectDisposers, signal, untracked } from '../reactivity/signal';
-import { portal, followWhen, followMatch, showNodes, caseFor } from '../renderer/helpers';
-import { followChain } from '../renderer/when-chain';
-import { followList, rowIndex, type MappedItem, type RowRenderer, type RowSignals } from '../renderer/list';
-import { followDefer } from '../renderer/defer';
-import { followAwait } from '../renderer/await';
-import { followBoundary } from '../renderer/error-boundary';
+import { whenBlock, match, show, portal, followWhen, followMatch, showNodes, caseFor } from '../renderer/helpers';
+import { whenChain, followChain } from '../renderer/when-chain';
+import { followList, mountList, rowIndex, type MappedItem, type RowRenderer, type RowSignals } from '../renderer/list';
+import { defer, followDefer } from '../renderer/defer';
+import { awaitBlock, followAwait } from '../renderer/await';
+import { errorBoundary, followBoundary } from '../renderer/error-boundary';
 import { pushErrorHandler, popErrorHandler } from '../reactivity/signal';
 import { snippetContent } from '../renderer/snippet';
-import { followSnippet } from '../renderer/render-snippet';
-import { followDynamic } from '../renderer/dynamic';
-import { followVirtual, type VirtualAdopted, type VirtualCall, type VirtualRow } from '../renderer/virtual-list';
+import { renderSnippet, followSnippet } from '../renderer/render-snippet';
+import { dynamic, followDynamic } from '../renderer/dynamic';
+import { hydrateOn } from '../renderer/hydrate-on';
+import { eachVirtual, followVirtual, type VirtualAdopted, type VirtualCall, type VirtualRow } from '../renderer/virtual-list';
 import { listOf, isPaged, type PagedSource } from '../renderer/virtual-set';
 import { withoutHydration, type Adopter } from './mode';
 import { takeOverLater } from './later';
@@ -28,187 +31,226 @@ import type { BlockAdopt, BlockAdoption } from './adoption';
 
 /** `@if` / `@else`: the branch the condition picks now. */
 export const adoptWhen: BlockAdoption = {
-    when: (condition, thenFn, elseFn, options) => (a, parent, at) => {
-        const start = a.expect(at, 'when');
-        const end = a.close(start, 'when', '/when');
-        const shown = !!untracked(condition);
-        const [, dispose] = collectDisposers(() => a.between(() => (shown ? thenFn() : (elseFn?.() ?? null)), parent, start, end));
-        followWhen(start, end, condition, thenFn, elseFn, options, { show: shown, dispose });
-        return end.nextSibling;
-    },
+    when: (condition, thenFn, elseFn, options) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'when');
+            const end = a.close(start, 'when', '/when');
+            const shown = !!untracked(condition);
+            const [, dispose] = collectDisposers(() => a.between(() => (shown ? thenFn() : (elseFn?.() ?? null)), parent, start, end));
+            followWhen(start, end, condition, thenFn, elseFn, options, { show: shown, dispose });
+            return end.nextSibling;
+        },
+        build: () => whenBlock(condition, thenFn, elseFn, options),
+    }),
 };
 
 /** `@if` / `@else if` / `@else`: the branch the chain picks now. */
 export const adoptChain: BlockAdoption = {
-    chain: (select, branches) => (a, parent, at) => {
-        const start = a.expect(at, 'when');
-        const end = a.close(start, 'when', '/when');
-        const index = untracked(select);
-        const branch = branches[index];
-        const [, dispose] = collectDisposers(() => a.between(() => (branch ? branch() : null), parent, start, end));
-        followChain(start, end, select, branches, { index, dispose });
-        return end.nextSibling;
-    },
+    chain: (select, branches) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'when');
+            const end = a.close(start, 'when', '/when');
+            const index = untracked(select);
+            const branch = branches[index];
+            const [, dispose] = collectDisposers(() => a.between(() => (branch ? branch() : null), parent, start, end));
+            followChain(start, end, select, branches, { index, dispose });
+            return end.nextSibling;
+        },
+        build: () => whenChain(select, branches),
+    }),
 };
 
 /** `@switch`: the case its value picks now. */
 export const adoptMatch: BlockAdoption = {
-    match: (value, cases) => (a, parent, at) => {
-        const start = a.expect(at, 'match');
-        const end = a.close(start, 'match', '/match');
-        const key = String(untracked(value));
-        const caseFn = caseFor(cases, key);
-        const [, dispose] = collectDisposers(() => a.between(() => (caseFn ? caseFn() : null), parent, start, end));
-        followMatch(start, end, value, cases, { key, dispose });
-        return end.nextSibling;
-    },
+    match: (value, cases) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'match');
+            const end = a.close(start, 'match', '/match');
+            const key = String(untracked(value));
+            const caseFn = caseFor(cases, key);
+            const [, dispose] = collectDisposers(() => a.between(() => (caseFn ? caseFn() : null), parent, start, end));
+            followMatch(start, end, value, cases, { key, dispose });
+            return end.nextSibling;
+        },
+        build: () => match(value, cases),
+    }),
 };
 
 /** `@show`: its content, shown or hidden as the condition is now. */
 export const adoptShow: BlockAdoption = {
-    show: (condition, content) => (a, parent, at, end) => {
-        // Hidden, the server wrote each top-level text as the `show` comment that keeps its place.
-        const hidden = untracked(condition) ? undefined : new Map<Text, Comment>();
-        const before = at ? at.previousSibling : (end ? end.previousSibling : parent.lastChild);
-        const next = a.value(content, parent, at, end, hidden);
-        // The content's top-level nodes, with each hidden text in the place its comment keeps.
-        const byPlaceholder = new Map<Node, Text>();
-        for (const [text, placeholder] of hidden ?? []) byPlaceholder.set(placeholder, text);
-        const nodes: Node[] = [];
-        for (let n = before ? before.nextSibling : parent.firstChild; n && n !== next; n = n.nextSibling) nodes.push(byPlaceholder.get(n) ?? n);
-        const placeholders = new Map<Text, Comment>(hidden);
-        for (const n of nodes) if (n instanceof Text && !placeholders.has(n)) placeholders.set(n, n.ownerDocument.createComment('show'));
-        showNodes(nodes, condition, placeholders);
-        return next;
-    },
+    show: (condition, content) => ({
+        adopt: (a, parent, at, end) => {
+            // Hidden, the server wrote each top-level text as the `show` comment that keeps its place.
+            const hidden = untracked(condition) ? undefined : new Map<Text, Comment>();
+            const before = at ? at.previousSibling : (end ? end.previousSibling : parent.lastChild);
+            const next = a.value(content, parent, at, end, hidden);
+            // The content's top-level nodes, with each hidden text in the place its comment keeps.
+            const byPlaceholder = new Map<Node, Text>();
+            for (const [text, placeholder] of hidden ?? []) byPlaceholder.set(placeholder, text);
+            const nodes: Node[] = [];
+            for (let n = before ? before.nextSibling : parent.firstChild; n && n !== next; n = n.nextSibling) nodes.push(byPlaceholder.get(n) ?? n);
+            const placeholders = new Map<Text, Comment>(hidden);
+            for (const n of nodes) if (n instanceof Text && !placeholders.has(n)) placeholders.set(n, n.ownerDocument.createComment('show'));
+            showNodes(nodes, condition, placeholders);
+            return next;
+        },
+        build: (buildNode) => show(condition, buildNode(content)),
+    }),
 };
 
 /** `@for`: its rows, each adopted in its own scope. */
 export const adoptList: BlockAdoption = {
-    list: (items, keyFn, renderer, options) => (a, parent, at) => {
-        const start = a.expect(at, 'repeat-start');
-        const end = a.close(start, 'repeat-start', 'repeat-end');
-        const list = untracked(items);
-        const keys = list.map((item, i) => keyFn(item, i));
-        const empty = options?.empty;
-        if (empty && list.length === 0) {
-            // `@empty`, as the server wrote it with no row (#1233): adopted in its own scope, as a
-            // branch of when() is, and handed to its ListEmpty, which the list hides when a row comes.
-            const [, dispose] = collectDisposers(() => a.between(empty.render, parent, start, end));
-            const nodes: Node[] = [];
-            for (let n = start.nextSibling; n && n !== end; n = n.nextSibling) nodes.push(n);
-            empty.adopt(nodes, dispose);
-            followList(start, end, items, keyFn, renderer, options, { mapped: [], keys });
+    list: (items, keyFn, renderer, options) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'repeat-start');
+            const end = a.close(start, 'repeat-start', 'repeat-end');
+            const list = untracked(items);
+            const keys = list.map((item, i) => keyFn(item, i));
+            const empty = options?.empty;
+            if (empty && list.length === 0) {
+                // `@empty`, as the server wrote it with no row (#1233): adopted in its own scope, as a
+                // branch of when() is, and handed to its ListEmpty, which the list hides when a row comes.
+                const [, dispose] = collectDisposers(() => a.between(empty.render, parent, start, end));
+                const nodes: Node[] = [];
+                for (let n = start.nextSibling; n && n !== end; n = n.nextSibling) nodes.push(n);
+                empty.adopt(nodes, dispose);
+                followList(start, end, items, keyFn, renderer, options, { mapped: [], keys });
+                return end.nextSibling;
+            }
+            let next: Node | null = start.nextSibling;
+            const mapped = list.map((item, i) => {
+                const row = adoptRow(a, renderer, keys[i], item, i, parent, next, end);
+                next = row.next;
+                return row.mapped;
+            });
+            if (next !== end) a.fail('the list has markup its rows do not');
+            followList(start, end, items, keyFn, renderer, options, { mapped, keys });
             return end.nextSibling;
-        }
-        let next: Node | null = start.nextSibling;
-        const mapped = list.map((item, i) => {
-            const row = adoptRow(a, renderer, keys[i], item, i, parent, next, end);
-            next = row.next;
-            return row.mapped;
-        });
-        if (next !== end) a.fail('the list has markup its rows do not');
-        followList(start, end, items, keyFn, renderer, options, { mapped, keys });
-        return end.nextSibling;
-    },
+        },
+        build: () => mountList(items, keyFn, renderer, options),
+    }),
 };
 
 /** `@for … @virtual`: the rows of its first window. */
 export const adoptVirtualList: BlockAdoption = {
-    virtual: (call) => (a, parent, at) => adoptVirtual(a, parent, at, call),
+    virtual: (call) => ({
+        adopt: (a, parent, at) => adoptVirtual(a, parent, at, call),
+        build: () => eachVirtual(call.items, call.keyFn, call.render, call.options),
+    }),
 };
 
 /** `@defer`: its markers, and the span a viewport trigger watches; the trigger renders it later. */
 export const adoptDefer: BlockAdoption = {
-    defer: (options, loadFn, renderFn) => (a, parent, at) => {
-        const start = a.expect(at, 'defer');
-        const end = a.close(start, 'defer', '/defer');
-        // The span the server writes for a viewport trigger, first: the trigger takes it.
-        const first = start.nextSibling;
-        const sentinel = first instanceof HTMLElement && first.localName === 'span' && first.style.visibility === 'hidden'
-            && (options.trigger ?? '').split('|').some((t) => t.trim() === 'viewport') ? first : null;
-        followDefer(start, end, options, loadFn, renderFn, { sentinel, adopt: (render) => a.between(render, parent, sentinel ?? start, end) });
-        return end.nextSibling;
-    },
+    defer: (options, loadFn, renderFn) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'defer');
+            const end = a.close(start, 'defer', '/defer');
+            // The span the server writes for a viewport trigger, first: the trigger takes it.
+            const first = start.nextSibling;
+            const sentinel = first instanceof HTMLElement && first.localName === 'span' && first.style.visibility === 'hidden'
+                && (options.trigger ?? '').split('|').some((t) => t.trim() === 'viewport') ? first : null;
+            followDefer(start, end, options, loadFn, renderFn, { sentinel, adopt: (render) => a.between(render, parent, sentinel ?? start, end) });
+            return end.nextSibling;
+        },
+        build: () => defer(options, loadFn, renderFn),
+    }),
 };
 
 /** `@await`: the state the server wrote, followed from there. */
 export const adoptAwait: BlockAdoption = {
-    await: (source, thenFn, loadingFn, errorFn, options) => (a, parent, at) => {
-        const start = a.expect(at, 'await');
-        const end = a.close(start, 'await', '/await');
-        followAwait(start, end, source, thenFn, loadingFn, errorFn, options, (render) => a.between(render, parent, start, end));
-        return end.nextSibling;
-    },
+    await: (source, thenFn, loadingFn, errorFn, options) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'await');
+            const end = a.close(start, 'await', '/await');
+            followAwait(start, end, source, thenFn, loadingFn, errorFn, options, (render) => a.between(render, parent, start, end));
+            return end.nextSibling;
+        },
+        build: () => awaitBlock(source, thenFn, loadingFn, errorFn, options),
+    }),
 };
 
 /** `@try` / `@catch`: the content, or the fallback the server rendered where the content threw. */
 export const adoptBoundary: BlockAdoption = {
-    boundary: (contentFn, fallbackFn, options) => (a, parent, at) => {
-        const start = a.expect(at, 'error-boundary');
-        const end = a.close(start, 'error-boundary', '/error-boundary');
-        // The server marks a fallback `pdx-caught`: the markup would not tell it from the content.
-        const mark = start.nextSibling;
-        let caught: Error | null = null;
-        if (mark && mark.nodeType === 8 && (mark as Comment).data === CAUGHT) {
-            parent.removeChild(mark);
-            caught = errorOf(contentFn);
-            // The content renders here, where it threw on the server: the client renders it afresh.
-            if (!caught) {
-                for (let n = start.nextSibling; n && n !== end; n = start.nextSibling) parent.removeChild(n);
-                withoutHydration(() => followBoundary(start, end, contentFn, fallbackFn, options, null));
-                return end.nextSibling;
+    boundary: (contentFn, fallbackFn, options) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'error-boundary');
+            const end = a.close(start, 'error-boundary', '/error-boundary');
+            // The server marks a fallback `pdx-caught`: the markup would not tell it from the content.
+            const mark = start.nextSibling;
+            let caught: Error | null = null;
+            if (mark && mark.nodeType === 8 && (mark as Comment).data === CAUGHT) {
+                parent.removeChild(mark);
+                caught = errorOf(contentFn);
+                // The content renders here, where it threw on the server: the client renders it afresh.
+                if (!caught) {
+                    for (let n = start.nextSibling; n && n !== end; n = start.nextSibling) parent.removeChild(n);
+                    withoutHydration(() => followBoundary(start, end, contentFn, fallbackFn, options, null));
+                    return end.nextSibling;
+                }
             }
-        }
-        followBoundary(start, end, contentFn, fallbackFn, options, { caught, adopt: (render) => a.between(render, parent, start, end) });
-        return end.nextSibling;
-    },
+            followBoundary(start, end, contentFn, fallbackFn, options, { caught, adopt: (render) => a.between(render, parent, start, end) });
+            return end.nextSibling;
+        },
+        build: () => errorBoundary(contentFn, fallbackFn, options),
+    }),
 };
 
 /** `@portal`: built as the client builds it, in its target, in place of the server's copy. */
 export const adoptPortal: BlockAdoption = {
-    portal: (contentFn, target, options) => built('portal', null, () => portal(contentFn, target, options)),
+    portal: (contentFn, target, options) => ({
+        adopt: built('portal', null, () => portal(contentFn, target, options)),
+        build: () => portal(contentFn, target, options),
+    }),
 };
 
 /** A snippet's render: what the snippet renders now. */
 export const adoptSnippet: BlockAdoption = {
-    snippet: (source, args, fallback) => (a, parent, at) => {
-        const start = a.expect(at, 'snippet');
-        const end = a.close(start, 'snippet', '/snippet');
-        // What the snippet renders now, as the client's first run renders it: a node, or nothing.
-        const [, dispose] = collectDisposers(() => a.between(() => {
-            const content = untracked(() => snippetContent(source(), args(), fallback));
-            return content instanceof Node ? content : null;
-        }, parent, start, end));
-        followSnippet(start, end, source, args, fallback, { dispose });
-        return end.nextSibling;
-    },
+    snippet: (source, args, fallback) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'snippet');
+            const end = a.close(start, 'snippet', '/snippet');
+            // What the snippet renders now, as the client's first run renders it: a node, or nothing.
+            const [, dispose] = collectDisposers(() => a.between(() => {
+                const content = untracked(() => snippetContent(source(), args(), fallback));
+                return content instanceof Node ? content : null;
+            }, parent, start, end));
+            followSnippet(start, end, source, args, fallback, { dispose });
+            return end.nextSibling;
+        },
+        build: () => renderSnippet(source, args, fallback),
+    }),
 };
 
 /** A part whose components are taken over when a trigger fires (`@hydrate`). */
 export const adoptHydrateOn: BlockAdoption = {
-    hydrateOn: (options, renderFn) => (a, parent, at) => {
-        const start = a.expect(at, 'hydrate');
-        const end = a.close(start, 'hydrate', '/hydrate');
-        takeOverLater(start, end, options, renderFn, (render) => a.between(render, parent, start, end));
-        return end.nextSibling;
-    },
+    hydrateOn: (options, renderFn) => ({
+        adopt: (a, parent, at) => {
+            const start = a.expect(at, 'hydrate');
+            const end = a.close(start, 'hydrate', '/hydrate');
+            takeOverLater(start, end, options, renderFn, (render) => a.between(render, parent, start, end));
+            return end.nextSibling;
+        },
+        build: () => hydrateOn(options, renderFn),
+    }),
 };
 
 /** `<component :is>`: the element the server wrote for the tag named now. */
 export const adoptDynamic: BlockAdoption = {
-    dynamic: (tagFn, propsFn, options) => (a, _parent, at) => {
-        const start = a.expect(at, 'dynamic');
-        const end = a.close(start, 'dynamic', '/dynamic');
-        // The element the server wrote for the tag named now, or nothing for no tag.
-        const tag = untracked(tagFn);
-        const el = start.nextSibling;
-        if (tag ? !(el instanceof Element) || el.localName !== tag || el.nextSibling !== end : el !== end) {
-            a.fail(`<component :is> expected ${tag ? `<${tag}>` : 'nothing'} in its place`);
-        }
-        followDynamic(end, tagFn, propsFn, options, tag ? (el as Element) : null);
-        return end.nextSibling;
-    },
+    dynamic: (tagFn, propsFn, options) => ({
+        adopt: (a, _parent, at) => {
+            const start = a.expect(at, 'dynamic');
+            const end = a.close(start, 'dynamic', '/dynamic');
+            // The element the server wrote for the tag named now, or nothing for no tag.
+            const tag = untracked(tagFn);
+            const el = start.nextSibling;
+            if (tag ? !(el instanceof Element) || el.localName !== tag || el.nextSibling !== end : el !== end) {
+                a.fail(`<component :is> expected ${tag ? `<${tag}>` : 'nothing'} in its place`);
+            }
+            followDynamic(end, tagFn, propsFn, options, tag ? (el as Element) : null);
+            return end.nextSibling;
+        },
+        build: () => dynamic(tagFn, propsFn, options),
+    }),
 };
 
 /** Every kind: what `installHydration()` registers, for components the compiler did not write. */

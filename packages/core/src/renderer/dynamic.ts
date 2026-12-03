@@ -40,7 +40,7 @@ export function dynamic(
     options?: DynamicOptions
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.dynamic(tagFn, propsFn, options), () => dynamic(tagFn, propsFn, options));
+    if (isDeferring()) return deferredBlock((v) => v.dynamic(tagFn, propsFn, options));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('dynamic');
     const end = blockDocument().createComment('/dynamic');

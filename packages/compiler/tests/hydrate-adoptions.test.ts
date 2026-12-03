@@ -14,11 +14,13 @@ function compiled(options: { hydrate?: boolean; ssr?: boolean }, template = TEMP
 }
 
 describe('the adoptions a module compiled to hydrate registers', () => {
-    it('registers the kinds of block its template calls, at module level, and imports them from core', () => {
+    it('registers the kinds of block its template calls, at module level, imported from core\'s hydrate entry', () => {
         const code = compiled({ hydrate: true });
         expect(code).toMatch(/^useAdoption\(adoptList,adoptWhen\);$/m);
-        const coreImport = /import \{([^}]*)\} from '@pdxui\/core'/.exec(code)?.[1] ?? '';
-        for (const name of ['useAdoption', 'adoptList', 'adoptWhen']) expect(coreImport).toContain(name);
+        expect(code).toContain("import { useAdoption, adoptList, adoptWhen } from '@pdxui/core/hydrate';");
+        // Not from the barrel: there it changed how a bundler splits core for an app that never hydrates.
+        const barrel = /import \{([^}]*)\} from '@pdxui\/core';/.exec(code)?.[1] ?? '';
+        expect(barrel).not.toMatch(/\b(useAdoption|adoptList|adoptWhen)\b/);
     });
 
     it('registers no kind its template does not call', () => {

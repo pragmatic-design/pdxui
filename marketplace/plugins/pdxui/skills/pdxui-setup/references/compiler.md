@@ -133,12 +133,13 @@ off unless the app is built to hydrate, and then the module is otherwise the sam
 
 A helper's block — a branch, a list, `@defer` — is taken over by the adoption of its kind, and the
 module registers the kinds its template calls, once, at the top:
-`useAdoption(adoptList, adoptWhen)`. The adoptions are `adoptWhen`, `adoptChain`, `adoptMatch`,
-`adoptShow`, `adoptPortal`, `adoptList`, `adoptVirtualList`, `adoptDefer`, `adoptAwait`,
-`adoptBoundary`, `adoptSnippet`, `adoptDynamic` and `adoptHydrateOn`, so an app carries the code of
-the blocks it uses: a hydrated page of one component with an `@if` weighs 11.5 KB gzip, where it
-weighed 23.3 when every kind came with the hydration. A block whose kind no module registered is not
-taken over; its component renders afresh, as on any mismatch.
+`useAdoption(adoptList, adoptWhen)`, imported from `@pdxui/core/hydrate` and not from the barrel, so
+an app that never hydrates is bundled as it would be without them. The adoptions are `adoptWhen`,
+`adoptChain`, `adoptMatch`, `adoptShow`, `adoptPortal`, `adoptList`, `adoptVirtualList`, `adoptDefer`,
+`adoptAwait`, `adoptBoundary`, `adoptSnippet`, `adoptDynamic` and `adoptHydrateOn`, so an app carries
+the code of the blocks it uses: a hydrated page of one component with an `@if` weighs 11.5 KB gzip,
+where it weighed 23.3 when every kind came with the hydration. A block whose kind no module
+registered is not taken over; its component renders afresh, as on any mismatch.
 
 `pdx({ hydrate: true })` builds the app that way, in dev as in a build, so the two render alike. The
 page then runs `installCompiledHydration()` from `@pdxui/core/hydrate` before the app's own script, so

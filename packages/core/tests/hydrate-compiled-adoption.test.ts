@@ -7,6 +7,7 @@ import * as core from '../src/index';
 import { compile } from '../../compiler/src/plugin';
 import { renderToString } from '../src/server/render-string';
 import { installCompiledHydration } from '../src/hydrate/host';
+import * as hydrateEntry from '../src/hydrate/index';
 import { children } from './string-parity';
 
 let seq = 0;
@@ -15,8 +16,9 @@ let seq = 0;
 function define(template: string, script: string, name: string, options: { ssr?: boolean; hydrate?: boolean }): string {
     const src = `<template>${template}</template>\n<script>\n${script}\n</script>\n`;
     const { code } = compile(src, `${name}.pdx`, [], undefined, { production: true, ...options });
-    const body = code.replace(/^\s*import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core';?\s*$/gm, 'const {$1} = __core;');
-    new Function('__core', body)(core);
+    // Its imports from core and from core's hydrate entry, read off the modules here.
+    const body = code.replace(/^\s*import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core(?:\/hydrate)?';?\s*$/gm, 'const {$1} = __core;');
+    new Function('__core', body)({ ...core, ...hydrateEntry });
     return `app-${name}`;
 }
 
