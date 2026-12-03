@@ -63,13 +63,13 @@ are checked against the manifest above._
 </pdx-fab>
 ```
 
-**Circular Layouts** — Actions in circle, semi-circle, or quarter-circle around the FAB. _(from the live demo)_
+**Circular Layouts** — Actions in circle, semi-circle, or quarter-circle around the FAB. A full circle opens on every side, so it is for a FAB the page places itself, in the middle of a card, a map or a toolbar; at a corner of the screen, a semi-circle or a quarter-circle keeps the actions on it. _(from the live demo)_
 
 ```html
 <div class="demo-row-wrap">
   <div>
     <h3 class="pdx-txt-small">type="circle"</h3>
-    <div class="demo-frame" style="width:260px;height:260px">
+    <div class="demo-frame demo-frame-centre" style="width:260px;height:260px">
       <pdx-fab icon="plus" :actions="circleActions" type="circle" position="bottom-right"></pdx-fab>
     </div>
   </div>
