@@ -55,15 +55,20 @@ test('the segmented playground shows its seeded options: an array prop has no co
 // an image its src, a list its items — or that takes its container's width, as a progress bar does,
 // showed an empty stage: 0×0, or 0 wide in a centred flex box. The largest box among the live element
 // and its descendants must be 8×8 or more, on every page that has a playground.
+//
+// And every component page has one (#1611), but for the components that draw nothing outside an app:
+// a provider, the overlay outlet, a data source. A component that needs data gets it from a seed.
+const NO_PLAYGROUND = ['pdx-provide', 'pdx-overlay-outlet', 'pdx-data-source'];
 test.describe('every props playground draws something', () => {
     for (const tag of LIBRARY_TAGS) {
         test(tag, async ({ page }) => {
             await page.goto(`/components/${tag}`, { waitUntil: 'networkidle' });
             const playground = page.locator('app-props-playground');
             if (await playground.count() === 0) {
-                test.skip(true, `${tag}'s page has no props playground`);
+                expect(NO_PLAYGROUND, `${tag}'s page has no props playground`).toContain(tag);
                 return;
             }
+            expect(NO_PLAYGROUND, `${tag} has a playground: take it out of NO_PLAYGROUND`).not.toContain(tag);
             const live = page.locator(`.pp-stage > ${tag}`);
             await live.waitFor({ state: 'attached' });
             // What the stage draws: the live element, and for an overlay the trigger that opens it
@@ -80,12 +85,12 @@ test.describe('every props playground draws something', () => {
             // And it is drawn inside the stage: a board wider than the centred stage spilled out on
             // both sides, its first column cut off where nothing could scroll to it.
             // A host with no box of its own — `display: contents`, as the tooltip, the popover and the
-            // context menu are — is measured by its children that draw, its closed panel left out.
+            // context menu are — is measured by its children that draw. A box that draws nothing, a
+            // closed menu panel at 0×0, cannot spill.
             const spill = await live.evaluate((el) => {
                 const s = el.parentElement!.getBoundingClientRect();
-                const boxes = getComputedStyle(el).display === 'contents'
-                    ? [...el.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
-                    : [el.getBoundingClientRect()];
+                const boxes = (getComputedStyle(el).display === 'contents' ? [...el.children] : [el])
+                    .map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
                 return Math.max(0, ...boxes.map((r) => Math.max(s.left - r.left, r.right - s.right)));
             });
             expect(spill, `${tag} spills ${spill}px out of its playground stage`).toBeLessThanOrEqual(0.5);

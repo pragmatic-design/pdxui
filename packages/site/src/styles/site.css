@@ -211,6 +211,11 @@ a:not([class*="pdx-"]) { color: var(--gold); }
 .cmp-gallery .source-block { margin-top: 1rem; }
 /* What a context menu opens on, or a block covers, in the props playground (#1610): a labelled area of
    its own size. Global: the playground builds it inside the live element, out of its scoped style. */
+/* A labelled cell of a layout component's seeded content (#1611): visible without carrying meaning. */
+.pp-stage .pp-cell {
+  padding: 0.5rem 0.75rem; border: 1px dashed var(--outline); border-radius: 8px;
+  color: var(--ink-muted); font-size: 0.82rem;
+}
 .pp-stage .pp-area {
   display: flex; align-items: center; justify-content: center; width: 16rem; height: 8rem;
   border: 1px dashed var(--outline); border-radius: 10px; color: var(--ink-muted); font-size: 0.85rem;

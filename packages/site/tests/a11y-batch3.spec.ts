@@ -34,7 +34,8 @@ test('OTP and PIN: the cells are a named group', async ({ page }) => {
 
 test('page header: the examples are h3s under the page sections, not more h1s', async ({ page }) => {
     await page.goto('/components/pdx-page-header', { waitUntil: 'networkidle' });
-    await expect(page.locator('pdx-page-header h3')).toHaveCount(2);
+    // The gallery's examples: the props playground below has a page header of its own (#1611).
+    await expect(page.locator('.cmp-gallery pdx-page-header h3')).toHaveCount(2);
     await expect(page.locator('pdx-page-header h1')).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Patients', level: 3 })).toBeVisible();
 });
