@@ -18,8 +18,8 @@ import { isDeferredTemplate } from '../server/mode';
 import { attributeBinding, PH_EXTRACT } from '../renderer/template-plan';
 import { bindAdoptedValue, bindPlannedAttribute, html, interpolationText } from '../renderer/template';
 import { withHydration, withoutHydration, isLateAdoption, type Adopter } from './mode';
-import { hydrationBlocks, builders } from './blocks';
-import { isDeferredBlock } from '../renderer/deferred-block';
+import { adoptionVisitor, type HydrationBlock } from './adoption';
+import { isDeferredBlock, type DeferredBlock } from '../renderer/deferred-block';
 import { offerRange, partClose, isAdoptedRange } from './compiled';
 import { hasRegions, regionsOf, release, type Region } from './regions';
 
@@ -88,8 +88,10 @@ function adoptValue(value: unknown, parent: Node, at: Node | null, end: Node | n
     if (isDeferredTemplate(value)) return adoptNodes(templateTree(value.strings), value.values, parent, at, end, hidden);
     // A compiled block that took over its range itself.
     if (isAdoptedRange(value)) return value.range.next;
-    // A helper's block takes over its own markers, or is built in their place (hydrate/blocks.ts).
-    if (isDeferredBlock(value)) return value.visit(hydrationBlocks)(adopter, parent, at, end);
+    // A helper's block takes over its own markers, or is built in their place (hydrate/blocks.ts) — by
+    // the adoption its module registered (hydrate/adoption.ts). A kind nothing registered, in a module
+    // not compiled to hydrate, is not taken over: the component renders afresh.
+    if (isDeferredBlock(value)) return registeredBlock(value, at).adopt(adopter, parent, at, end);
     if (Array.isArray(value)) {
         let next = at;
         for (const item of value) next = adoptValue(item, parent, next, end, hidden);
@@ -336,8 +338,21 @@ function build(value: unknown): unknown {
 
 function buildNode(node: Node): Node {
     if (isDeferredTemplate(node)) return html(node.strings, ...node.values.map(build));
-    if (isDeferredBlock(node)) return node.visit(builders(buildNode));
+    if (isDeferredBlock(node)) return registeredBlock(node).build(buildNode);
     return node;
+}
+
+/**
+ * What the hydration does with `block`: its kind's, as its module registered it (hydrate/adoption.ts).
+ * `at`, where it is being adopted; none when it is being built.
+ */
+function registeredBlock(block: DeferredBlock, at?: Node | null): HydrationBlock {
+    const registered = block.visit(adoptionVisitor);
+    if (!registered) {
+        const where = at === undefined ? '' : ` at ${describe(at)}`;
+        throw new HydrationMismatch(`a block whose adoption is not registered${where}: its module was not compiled to hydrate`);
+    }
+    return registered;
 }
 
 /** A template's static text as the parser reads it: its character references decoded, once each. */

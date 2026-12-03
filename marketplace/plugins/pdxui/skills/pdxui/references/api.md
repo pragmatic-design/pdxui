@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-508 value exports.
+523 value exports.
 
 ### `__adoptStyles`
 
@@ -297,6 +297,56 @@ Shift an ISO date by whole years, clamping the day the same way {@link addMonths
 2024-02-29 plus one year is 2025-02-28: the only date where this is visible, and the only reason
 this is not `addMonths(iso, years * 12)`.
 
+### `adoptAwait`
+
+```ts
+import { adoptAwait } from '@pdxui/core/hydrate';
+
+const adoptAwait: BlockAdoption
+```
+
+`@await`: the state the server wrote, followed from there.
+
+### `adoptBoundary`
+
+```ts
+import { adoptBoundary } from '@pdxui/core/hydrate';
+
+const adoptBoundary: BlockAdoption
+```
+
+`@try` / `@catch`: the content, or the fallback the server rendered where the content threw.
+
+### `adoptChain`
+
+```ts
+import { adoptChain } from '@pdxui/core/hydrate';
+
+const adoptChain: BlockAdoption
+```
+
+`@if` / `@else if` / `@else`: the branch the chain picks now.
+
+### `adoptDefer`
+
+```ts
+import { adoptDefer } from '@pdxui/core/hydrate';
+
+const adoptDefer: BlockAdoption
+```
+
+`@defer`: its markers, and the span a viewport trigger watches; the trigger renders it later.
+
+### `adoptDynamic`
+
+```ts
+import { adoptDynamic } from '@pdxui/core/hydrate';
+
+const adoptDynamic: BlockAdoption
+```
+
+`<component :is>`: the element the server wrote for the tag named now.
+
 ### `adoptedRange`
 
 ```ts
@@ -306,6 +356,86 @@ function adoptedRange(range: HydrationRange): AdoptedRange
 ```
 
 A compiled block's answer once it has taken over `range`.
+
+### `adoptHydrateOn`
+
+```ts
+import { adoptHydrateOn } from '@pdxui/core/hydrate';
+
+const adoptHydrateOn: BlockAdoption
+```
+
+A part whose components are taken over when a trigger fires (`@hydrate`).
+
+### `adoptList`
+
+```ts
+import { adoptList } from '@pdxui/core/hydrate';
+
+const adoptList: BlockAdoption
+```
+
+`@for`: its rows, each adopted in its own scope.
+
+### `adoptMatch`
+
+```ts
+import { adoptMatch } from '@pdxui/core/hydrate';
+
+const adoptMatch: BlockAdoption
+```
+
+`@switch`: the case its value picks now.
+
+### `adoptPortal`
+
+```ts
+import { adoptPortal } from '@pdxui/core/hydrate';
+
+const adoptPortal: BlockAdoption
+```
+
+`@portal`: built as the client builds it, in its target, in place of the server's copy.
+
+### `adoptShow`
+
+```ts
+import { adoptShow } from '@pdxui/core/hydrate';
+
+const adoptShow: BlockAdoption
+```
+
+`@show`: its content, shown or hidden as the condition is now.
+
+### `adoptSnippet`
+
+```ts
+import { adoptSnippet } from '@pdxui/core/hydrate';
+
+const adoptSnippet: BlockAdoption
+```
+
+A snippet's render: what the snippet renders now.
+
+### `adoptVirtualList`
+
+```ts
+import { adoptVirtualList } from '@pdxui/core/hydrate';
+
+const adoptVirtualList: BlockAdoption
+```
+
+`@for … @virtual`: the rows of its first window.
+
+### `adoptWhen`
+
+```ts
+import { adoptWhen } from '@pdxui/core/hydrate';
+
+const adoptWhen: BlockAdoption
+```
+
+`@if` / `@else`: the branch the condition picks now.
 
 ### `aggregateColumn`
 
@@ -3323,6 +3453,18 @@ function insert(parent: Node, node: Node, before?: Node | null): void
 
 Insert a node before a marker, or append to parent.
 
+### `installCompiledHydration`
+
+```ts
+import { installCompiledHydration } from '@pdxui/core/hydrate';
+
+function installCompiledHydration(): void
+```
+
+Hydrate pre-rendered components from now on, taking over only the kinds of block the modules
+register: what `pdx({ hydrate: true })` calls, each of its modules registering the blocks its
+template uses, so an app carries the adoption of no block it does not have (#1595).
+
 ### `installContextProtocol`
 
 ```ts
@@ -3343,7 +3485,8 @@ import { installHydration } from '@pdxui/core/hydrate';
 function installHydration(): void
 ```
 
-Hydrate pre-rendered components from now on, instead of rendering them over their markup.
+Hydrate pre-rendered components from now on, instead of rendering them over their markup — with
+every kind of helper block taken over: for a page whose components the compiler did not write.
 
 ### `installServerDom`
 
@@ -6192,6 +6335,16 @@ const adaptive = useAdaptive({ breakpoint: 640 });
 } @else {
   <pdx-popover>...</pdx-popover>
 }
+
+### `useAdoption`
+
+```ts
+import { useAdoption } from '@pdxui/core/hydrate';
+
+function useAdoption(...adoptions: BlockAdoption[]): void
+```
+
+Take over the kinds of block `adoptions` name from now on. A module compiled to hydrate calls it.
 
 ### `useBottomSheet`
 

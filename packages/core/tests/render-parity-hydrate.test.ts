@@ -12,6 +12,7 @@ import * as core from '../src/index';
 import { compile } from '../../compiler/src/plugin';
 import { renderToString } from '../src/server/render-string';
 import { installHydration } from '../src/hydrate/host';
+import * as hydrateEntry from '../src/hydrate/index';
 import { ROWS, DEFERRED_MODULE, lazyImport, settle, measured, definePlainElements, type Row } from './render-parity-rows';
 
 beforeAll(() => {
@@ -28,10 +29,11 @@ function define(row: Row, name: string, options: { ssr?: boolean; hydrate?: bool
     const src = `<template>${row.template}</template>\n<script>\n${row.script ?? ''}\n</script>\n`;
     const importPathOf = (tag: string) => (tag === 'pdx-deferred-probe' ? `${DEFERRED_MODULE}?for=${name}` : null);
     const { code } = compile(src, `${name}.pdx`, [], undefined, { production: true, importPathOf, ...options });
+    // Its imports from core and from core's hydrate entry (#1595), read off the modules here.
     const body = code
-        .replace(/^\s*import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core';?\s*$/gm, 'const {$1} = __core;')
+        .replace(/^\s*import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core(?:\/hydrate)?';?\s*$/gm, 'const {$1} = __core;')
         .replace(/\bimport\(/g, '__import(');
-    new Function('__core', '__import', body)(core, lazyImport);
+    new Function('__core', '__import', body)({ ...core, ...hydrateEntry }, lazyImport);
     return `app-${name}`;
 }
 

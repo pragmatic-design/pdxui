@@ -14,6 +14,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { build, type Rollup } from 'vite';
+import { compile } from '../../compiler/src/plugin';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -363,5 +364,43 @@ describe('what each public entry costs an app', () => {
         // path, and the table with it.
         const { text } = await initialKb("import { renderToString } from '@pdxui/core/server'; import { html } from '@pdxui/core'; globalThis.out = renderToString(() => html`<p title=\"a &times; b\"></p>`);");
         expect(text.includes(TABLE_KEY)).toBe(true);
+    }, 120_000);
+});
+
+// What hydration costs an app (#1595). A generated app's entry installs the hydration, and each module
+// is compiled to take over the server's markup: the adoption of a block a module never uses must not
+// come with it. A block's code is told by the comment that closes its place, which its own module
+// writes when it mounts and its adoption reads: an app that uses only `@if` carries none of them.
+describe('what hydration costs an app', () => {
+    /** An app of one component, `template`, compiled as `pdx({ hydrate: true })` compiles it. */
+    const hydratedApp = (template: string): string => {
+        const src = `<template>${template}</template>\n<script>\nlet n = $signal(0);\n</script>\n`;
+        const { code } = compile(src, 'hello.pdx', [], undefined, { production: true, hydrate: true });
+        // The entry the plugin writes for a generated app (compiler/src/hydrate-entry.ts), then the module.
+        return `import { installCompiledHydration } from '@pdxui/core/hydrate';\ninstallCompiledHydration();\n${code}\n`
+            + "globalThis.out = document.createElement('app-hello');\n";
+    };
+    const HELLO = '<h1>Hello</h1><p>{{ n }} clicks</p><button @click="n++">+</button>@if (n > 2) { <p>many</p> }';
+    const BLOCKS: [string, string][] = [
+        ['a list', 'repeat-end'], ['a virtual list', '/virtual'], ['@defer', '/defer'],
+        ['@await', '/await'], ['@try', '/error-boundary'], ['<component :is>', '/dynamic'],
+    ];
+
+    it('an app that uses only @if carries no other block\'s code', async () => {
+        const { text } = await initialKb(hydratedApp(HELLO));
+        const carried = BLOCKS.filter(([, marker]) => text.includes(`"${marker}"`) || text.includes(`'${marker}'`)).map(([name]) => name);
+        expect(carried, 'a hydrated app that uses none of these carries their code').toEqual([]);
+    }, 120_000);
+
+    it('a hydrated app of one component weighs what its blocks need', async () => {
+        // Measured: 11.5 KB gzip, where the same app not hydrated weighs 8.0. Before each module registered
+        // its own blocks (#1595) the entry brought every block's adoption, and the app weighed 23.3.
+        const { kb } = await initialKb(hydratedApp(HELLO));
+        expect(kb).toBeLessThanOrEqual(12);
+    }, 120_000);
+
+    it('the control: an app that uses @defer carries it, so the check above can see a block', async () => {
+        const { text } = await initialKb(hydratedApp(`${HELLO}@defer (idle) { <p>later</p> }`));
+        expect(text.includes('"/defer"') || text.includes("'/defer'")).toBe(true);
     }, 120_000);
 });

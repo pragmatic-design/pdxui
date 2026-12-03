@@ -40,8 +40,12 @@ import { join } from 'node:path';
  * carries the hydration, which takes over each page. Measured at 198.4 kB, 67.15 kB gzip; the budget
  * keeps the same ~25%. Most of the 17.6 kB is the adoption of every kind of block, a virtual list
  * and @defer among them, whether the site uses it or not: #1595, which brings this back down.
+ *
+ * 84 → 77 with #1595: each module compiled to hydrate registers the adoption of the blocks it uses,
+ * and the entry installs none (`installCompiledHydration()`). Measured at 183.1 kB, 61.55 kB gzip,
+ * and no virtual list's code in it; the budget keeps the same ~25%.
  */
-const ENTRY_BUDGET_KB = 84;
+const ENTRY_BUDGET_KB = 77;
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 

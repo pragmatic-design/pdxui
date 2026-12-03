@@ -26,6 +26,7 @@ import { variantsDescriptor } from './variants';
 import { repeatedParts, withScriptSnippets } from './validate-parts';
 import { readParts } from './part-reads';
 import { coreImportSpecifiers } from './core-import-names';
+import { adoptionsFor } from './hydrate-adoptions';
 
 /** Compile using decorator+rune syntax. Auto-return, auto-import, signal mutation rewriting. */
 export function compileNewMode(
@@ -200,6 +201,12 @@ export function compileNewMode(
     if (renderCode.includes('$d(')) imports.add('$d');
     if (renderCode.includes('$r(')) imports.add('$r');
 
+    // Compiled to hydrate, the module registers the adoption of the blocks it calls, and no other's
+    // (#1595): the app's bundle holds the code of the blocks its modules use. They come from
+    // `@pdxui/core/hydrate`, not the barrel, imported below with the script's own imports.
+    const adoptions = ctx.hydrate ? adoptionsFor(imports) : [];
+    if (adoptions.length > 0) templateHoists.lines.push(`useAdoption(${adoptions.join(',')});`);
+
     const tag = analysis.customTag ?? extractTag(filename, ctx.tagPrefix);
 
     // A `@model` is a prop the component writes (#124): the descriptor declares it under `models`. An
@@ -237,6 +244,7 @@ export function compileNewMode(
     // Merge plugin user imports into the user imports list
     const allUserImports = [...analysis.userImports];
     if (runner) allUserImports.push(...runner.extraUserImports);
+    if (adoptions.length > 0) allUserImports.push(`import { useAdoption, ${adoptions.join(', ')} } from '@pdxui/core/hydrate';`);
     // @search: import currentSearch from `@pdxui/router`, the only address of the router that is
     // running. `packages/compiler/tests/p2-plus.test.ts` holds this.
     if (analysis.route.searchParams && analysis.route.searchParams.length > 0) {

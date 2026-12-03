@@ -13,13 +13,15 @@ import * as core from '../src/index';
 import { compile } from '../../compiler/src/plugin';
 import { renderToString } from '../src/server/render-string';
 import { installHydration } from '../src/hydrate/host';
+import * as hydrateEntry from '../src/hydrate/index';
 import { onGlobalError, clearGlobalErrorHandlers } from '../src/component/global-error';
 
 /** A .pdx compiled as a production build compiles it, its component defined under `app-<name>`. */
 function define(src: string, name: string, options: { ssr?: boolean; hydrate?: boolean }): string {
     const { code } = compile(src, `${name}.pdx`, [], undefined, { production: true, ...options });
-    const body = code.replace(/^\s*import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core';?\s*$/gm, 'const {$1} = __core;');
-    new Function('__core', body)(core);
+    // Its imports from core and from core's hydrate entry (#1595), read off the modules here.
+    const body = code.replace(/^\s*import\s*\{([^}]*)\}\s*from\s*'@pdxui\/core(?:\/hydrate)?';?\s*$/gm, 'const {$1} = __core;');
+    new Function('__core', body)({ ...core, ...hydrateEntry });
     return `app-${name}`;
 }
 

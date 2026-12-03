@@ -15,9 +15,24 @@ import { adoptPartValue, hydrateChildren } from './adopt';
 import { regionNodes, regionsOf, release as releaseRegion, takeRegions } from './regions';
 import { installPartAdoption } from './compiled';
 import { replay, waitForTrigger } from './later';
+import { useAdoption } from './adoption';
+import { everyAdoption } from './blocks';
 
-/** Hydrate pre-rendered components from now on, instead of rendering them over their markup. */
+/**
+ * Hydrate pre-rendered components from now on, instead of rendering them over their markup — with
+ * every kind of helper block taken over: for a page whose components the compiler did not write.
+ */
 export function installHydration(): void {
+    installCompiledHydration();
+    useAdoption(...everyAdoption);
+}
+
+/**
+ * Hydrate pre-rendered components from now on, taking over only the kinds of block the modules
+ * register: what `pdx({ hydrate: true })` calls, each of its modules registering the blocks its
+ * template uses, so an app carries the adoption of no block it does not have (#1595).
+ */
+export function installCompiledHydration(): void {
     installHostHydration({ adopt: adoptHost, waits, release });
     installPartAdoption(adoptPartValue);
     // A hydrated host never projects: its children are where the server wrote them (slots.ts).
