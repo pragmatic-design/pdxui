@@ -292,12 +292,15 @@ export class StaticTree {
             return out;
         };
         const decls: string[] = [`r.next=${step('r.at', this.root.kids.length)};`];
-        const reaches = (n: StaticNode): boolean => n.target || n.kids.some(reaches);
+        const isComponent = (n: StaticNode): boolean => n.kind === 'element' && !n.svg && (n.tag ?? '').includes('-');
+        // A component given children is reached even when nothing in them is bound: the walk must say
+        // it is through their regions, or their markers stay in the page (#1625).
+        const reaches = (n: StaticNode): boolean => n.target || (isComponent(n) && n.kids.length > 0) || n.kids.some(reaches);
         // A component's children are where its slots put them in the server's markup: each reached from
         // the region of its slot (core's `projectedNode`), grouped by `slot` as the server groups them.
         const slotOf = (kid: StaticNode): string => (kid.kind === 'element' ? kid.attrs?.find(([name]) => name === 'slot')?.[1] ?? '' : '');
         const visit = (n: StaticNode, expr: string, top: boolean): void => {
-            const projected = n.kind === 'element' && !n.svg && (n.tag ?? '').includes('-');
+            const projected = isComponent(n);
             let prev: string | null = null;
             let prevAt = -1;
             // In a component: the last child reached in each slot's group, and the counts so far.
@@ -333,6 +336,14 @@ export class StaticTree {
                 prevAt = i;
                 visit(kid, kid.v, false);
             });
+            // A slot's group the walk did not reach into: its region is released all the same.
+            if (projected) {
+                for (const group of countIn.keys()) {
+                    if (lastIn.has(group)) continue;
+                    imports.add('releaseProjected');
+                    decls.push(`releaseProjected(${expr},${jsString(group)});`);
+                }
+            }
         };
         visit(this.root, 'r', true);
         return `(r)=>{${decls.join('')}return [${this.targets.join(',')}];}`;

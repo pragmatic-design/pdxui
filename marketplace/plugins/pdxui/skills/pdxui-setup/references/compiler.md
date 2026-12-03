@@ -123,7 +123,9 @@ building its own: that is hydration. Then each block's render starts with `hydra
 part of the page it is handed, if any. With one, it walks those nodes by the same paths as its copy —
 `skipNode` steps over a value's place as one node, `checkNode` checks that an element is the one the
 template has, `partText` makes a value's place the text node the binding follows, and
-`projectedNode` finds a child in the slot of the component it was given to — and it answers
+`projectedNode` finds a child in the slot of the component it was given to, and `releaseProjected`
+says it is through a slot whose children it binds none of, so the server's markers around them go —
+and it answers
 `adoptedRange(range)` instead of a fragment. `placePart` puts a block where its marker is, or has it
 take over what the server wrote there; `offerPart` hands that place to content built before its block
 is, as `@show`'s is. Without a range it copies its markup as above. The option is

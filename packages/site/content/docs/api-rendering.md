@@ -7,7 +7,7 @@ parent: api
 
 # Rendering API
 
-Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 93 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
+Templates, lists, conditional and deferred blocks, error boundaries, portals, transitions, keyframes, springs, tweens, the virtualizer, rendering to a string for static generation, and what a .pdx compiled to hydrate calls. 94 exports, from `@pdxui/core` and `@pdxui/core/hydrate` and `@pdxui/core/server-dom` and `@pdxui/core/server`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -948,6 +948,18 @@ function registerServerElement(tag: string, render: (attributes: ReadonlyMap<str
 
 Render `tag` — a custom element that is not a component — to a string with `render`, given the
 attributes its template wrote. Without one, it renders as a plain element with its template's children.
+
+## `releaseProjected`
+
+```ts
+import { releaseProjected } from '@pdxui/core';
+
+function releaseProjected(host: Element, slot: string): void
+```
+
+The template gives the component `host` children for slot `slot`, and binds none of them: the
+parent's walk is through that region without reaching into it, so it says so — or the region's
+markers would wait for it forever (#1625). A host that is not a pre-rendered component has no region.
 
 ## `remove`
 
