@@ -38,7 +38,7 @@
 </template>
 
 <script>
-import { onMount, onDestroy, effect } from '@pdxui/core';
+import { onMount, onDestroy, effect, createDataSource, createForm } from '@pdxui/core';
 import { getComponent } from '../lib/manifest';
 import { controlsFor } from '../lib/cem-controls';
 
@@ -105,6 +105,8 @@ function buildLive() {
     else if (v !== undefined && v !== '' && v != null) { try { liveEl[c.name] = _coerce(c, v); } catch (_e) { /* ro */ } }
   });
   _extraSeeds().forEach(([k, v]) => { liveEl[k] = _jsonOr(v); });
+  const _objects = _OBJECTS[_ct];
+  if (_objects) Object.assign(liveEl, _objects());
   buildMarkup();
 }
 
@@ -243,6 +245,48 @@ const _SEEDS = {
   'pdx-pagination': { total: '120' },
   'pdx-tabs': { value: 'overview', label: 'Product' },
   'pdx-menu': { items: '[{"key":"new","label":"New file"},{"key":"open","label":"Open…"},{"key":"save","label":"Save"},{"key":"sep","label":"","type":"separator"},{"key":"exit","label":"Exit"}]' },
+  // Layout. A layout takes its size from its container: `style` gives it the height an app's page would.
+  'pdx-app-layout': { headerheight: '40px', navbarwidth: '140px', footerheight: '32px', style: 'height:240px' },
+  'pdx-row': { gutter: 'sm' },
+  'pdx-col': { span: '6' },
+  'pdx-masonry': { columns: '3', gap: '0.5rem' },
+  'pdx-splitter': { panes: '[{"min":15,"max":50,"defaultSize":35},{"min":20}]', style: 'height:160px' },
+  'pdx-scroll-area': { maxheight: '120px', label: 'Release notes' },
+  'pdx-aspect-ratio': { ratio: '16/9', style: 'width:240px' },
+  // Data and forms.
+  'pdx-list': { bordered: 'true', dividers: 'true', items: '[{"id":1,"name":"Alice Johnson"},{"id":2,"name":"Bob Smith"},{"id":3,"name":"Carol White"}]' },
+  'pdx-timeline': { items: '[{"title":"Order placed","description":"Order #12345 was placed.","date":"Apr 1"},{"title":"Payment confirmed","description":"Paid by card.","date":"Apr 1"},{"title":"Shipped","description":"Left the warehouse.","date":"Apr 3"}]' },
+  'pdx-carousel': { label: 'Landscapes', items: '[{"src":"/demo-images/mountains.svg","alt":"Mountains","caption":"Mountain vista"},{"src":"/demo-images/ocean.svg","alt":"Ocean","caption":"Ocean breeze"}]' },
+  'pdx-data-grid': { label: 'Team', data: '[{"name":"Ada Lovelace","role":"Engineer","city":"London"},{"name":"Alan Turing","role":"Researcher","city":"Manchester"},{"name":"Grace Hopper","role":"Admiral","city":"New York"}]' },
+  'pdx-filter-builder': { fields: '[{"field":"name","label":"Name","type":"text"},{"field":"price","label":"Price","type":"number"}]' },
+  'pdx-auto-form': { fields: '[{"field":"name","label":"Full name","type":"text"},{"field":"email","label":"Email","type":"email"}]' },
+  // It draws a form from its schema: the value alone shows nothing.
+  'pdx-json-editor': {
+    schema: '{"label":"Config","fields":[{"k":"name","label":"Name","type":"text"},{"k":"active","label":"Active","type":"bool"},{"k":"tags","label":"Tags","type":"taglist"}]}',
+    value: '{"name":"Acme","active":true,"tags":["vip","eu"]}',
+  },
+  'pdx-chart': { type: 'bar', xfield: 'month', yfield: 'revenue', height: '220px', data: '[{"month":"Jan","revenue":120},{"month":"Feb","revenue":150},{"month":"Mar","revenue":110},{"month":"Apr","revenue":170}]' },
+  'pdx-sparkline': { data: '12,18,15,24,21,32,29,35', width: '160px', height: '40px' },
+  'pdx-rich-text': { label: 'Notes', placeholder: 'Write something…' },
+  'pdx-relation-picker': { columns: '[{"field":"code","header":"Code","width":120},{"field":"name","header":"Name"}]' },
+  'pdx-form-template': { schema: '{"fields":[{"name":"name","type":"text","label":"Name"},{"name":"email","type":"email","label":"Email"}]}' },
+  'pdx-form-section': { label: 'Contact' },
+  'pdx-form-actions': { submitlabel: 'Save', resetlabel: 'Reset' },
+  'pdx-fieldset': { legend: 'Personal information' },
+  'pdx-field-group': { label: 'Contact' },
+  'pdx-field-list': { name: 'contacts', label: 'Contacts', itemFields: '[{"name":"name","type":"text","label":"Name"},{"name":"email","type":"email","label":"Email"}]', itemDefault: '{"name":"","email":""}' },
+};
+/**
+ * Props that are objects an app builds in its script, not JSON: a DataSource, a form (#1611). Built when
+ * the live element is, and bound in the source by the name a script would give them.
+ */
+const _OBJECTS = {
+  'pdx-relation-picker': () => ({
+    source: createDataSource({ data: [{ id: 1, code: 'AMS', name: 'Amsterdam' }, { id: 2, code: 'LON', name: 'London' }, { id: 3, code: 'ROM', name: 'Rome' }], pageSize: 0 }),
+  }),
+  'pdx-field-list': () => ({
+    form: createForm({ initialValues: { contacts: [{ name: 'Ada Lovelace', email: 'ada@example.com' }] } }),
+  }),
 };
 /**
  * A component whose content is its children, not a prop (#1611): the markup an app writes inside it,
@@ -301,6 +345,79 @@ const _SLOT_SEEDS = {
     '  <a href="#">Settings</a>',
     '</nav>',
   ].join('\n'),
+  // Layout: what an app puts in it, each piece a labelled cell.
+  'pdx-app-layout': [
+    '<div data-region="header" class="pp-cell">Header</div>',
+    '<div data-region="navbar" class="pp-cell">Navigation</div>',
+    '<div class="pp-cell">Main content</div>',
+    '<div data-region="footer" class="pp-cell">Footer</div>',
+  ].join('\n'),
+  'pdx-row': [
+    '<pdx-col span="4"><div class="pp-cell">span 4</div></pdx-col>',
+    '<pdx-col span="4"><div class="pp-cell">span 4</div></pdx-col>',
+    '<pdx-col span="4"><div class="pp-cell">span 4</div></pdx-col>',
+  ].join('\n'),
+  'pdx-col': '<div class="pp-cell">span 6</div>',
+  'pdx-masonry': [
+    '<div class="pp-cell" style="height:60px">1</div>',
+    '<div class="pp-cell" style="height:100px">2</div>',
+    '<div class="pp-cell" style="height:80px">3</div>',
+    '<div class="pp-cell" style="height:110px">4</div>',
+    '<div class="pp-cell" style="height:70px">5</div>',
+    '<div class="pp-cell" style="height:90px">6</div>',
+  ].join('\n'),
+  'pdx-splitter': [
+    '<div class="pp-cell">Left pane</div>',
+    '<div class="pp-cell">Right pane</div>',
+  ].join('\n'),
+  'pdx-scroll-area': [
+    '<p>1.4 — The data grid keeps its column widths across reloads.</p>',
+    '<p>1.3 — Dialogs return focus to what opened them.</p>',
+    '<p>1.2 — Thirteen themes, each checked for contrast.</p>',
+    '<p>1.1 — Charts read the theme\'s palette.</p>',
+    '<p>1.0 — First release.</p>',
+  ].join('\n'),
+  'pdx-scroll-spy': [
+    '<nav class="pdx-stack">',
+    '  <a href="#pp-spy-a" data-spy-link data-spy-target="pp-spy-a">Introduction</a>',
+    '  <a href="#pp-spy-b" data-spy-link data-spy-target="pp-spy-b">Usage</a>',
+    '</nav>',
+    '<div style="max-height:120px;overflow:auto">',
+    '  <div data-section="pp-spy-a" id="pp-spy-a" class="pp-cell" style="height:120px">Introduction</div>',
+    '  <div data-section="pp-spy-b" id="pp-spy-b" class="pp-cell" style="height:120px">Usage</div>',
+    '</div>',
+  ].join('\n'),
+  'pdx-affix': '<div class="pp-cell">A toolbar that sticks to the top as the page scrolls</div>',
+  'pdx-aspect-ratio': '<div class="pp-cell">16 : 9</div>',
+  'pdx-error-boundary': '<p>Its content, rendered while nothing in it throws.</p>',
+  'pdx-infinite-scroll': [
+    '<div class="pp-cell">Item 1</div>',
+    '<div class="pp-cell">Item 2</div>',
+    '<div class="pp-cell">Item 3</div>',
+  ].join('\n'),
+  // Forms: the fields an app puts in each.
+  'pdx-form': [
+    '<pdx-form-field label="Name"><pdx-input name="name"></pdx-input></pdx-form-field>',
+    '<pdx-form-field label="Email"><pdx-input name="email" type="email"></pdx-input></pdx-form-field>',
+    '<pdx-form-actions submit-label="Save"></pdx-form-actions>',
+  ].join('\n'),
+  'pdx-form-section': [
+    '<pdx-form-field label="Phone"><pdx-input name="phone"></pdx-input></pdx-form-field>',
+    '<pdx-form-field label="Website"><pdx-input name="website"></pdx-input></pdx-form-field>',
+  ].join('\n'),
+  'pdx-fieldset': [
+    '<pdx-form-field label="First name"><pdx-input name="first"></pdx-input></pdx-form-field>',
+    '<pdx-form-field label="Last name"><pdx-input name="last"></pdx-input></pdx-form-field>',
+  ].join('\n'),
+  'pdx-field-group': [
+    '<pdx-form-field label="Phone"><pdx-input name="contact.phone"></pdx-input></pdx-form-field>',
+    '<pdx-form-field label="Website"><pdx-input name="contact.website"></pdx-input></pdx-form-field>',
+  ].join('\n'),
+  'pdx-wizard': [
+    '<div data-wizard-step data-label="Account"><p>Choose a username.</p></div>',
+    '<div data-wizard-step data-label="Profile"><p>Tell us about yourself.</p></div>',
+    '<div data-wizard-step data-label="Review"><p>Check and submit.</p></div>',
+  ].join('\n'),
 };
 /**
  * How each overlay is opened in the stage, as an app opens it (#1610). It mounts closed, its `open`
@@ -335,7 +452,11 @@ function _overlayFor(t) { return _OVERLAYS[(t && !String(t).startsWith('pdx-')) 
 // none to take and draws 0 wide; a kanban board, which scrolls its columns inside its own width and,
 // left at its content's, spilled out of the stage on both sides. Known, not measured: a heuristic
 // would hide the next one.
-const _FILLS_WIDTH = ['pdx-progress', 'pdx-kanban', 'pdx-navbar', 'pdx-tabs', 'pdx-accordion', 'pdx-page-header', 'pdx-toolbar'];
+const _FILLS_WIDTH = ['pdx-progress', 'pdx-kanban', 'pdx-navbar', 'pdx-tabs', 'pdx-accordion', 'pdx-page-header', 'pdx-toolbar',
+  'pdx-app-layout', 'pdx-row', 'pdx-masonry', 'pdx-splitter', 'pdx-scroll-area', 'pdx-scroll-spy', 'pdx-infinite-scroll',
+  'pdx-list', 'pdx-timeline', 'pdx-carousel', 'pdx-data-grid', 'pdx-filter-builder', 'pdx-auto-form', 'pdx-json-editor',
+  'pdx-chart', 'pdx-rich-text', 'pdx-relation-picker', 'pdx-form', 'pdx-form-template', 'pdx-form-section', 'pdx-fieldset',
+  'pdx-field-group', 'pdx-field-list', 'pdx-wizard'];
 function _seedFor(t) { const _f = (t && !String(t).startsWith('pdx-')) ? 'pdx-' + t : t; return Object.assign({}, _SEEDS[_f] || {}); }
 // Effective control value (seed/override wins over the manifest default) — keeps controls in sync.
 function ctlVal(c) { return Object.prototype.hasOwnProperty.call(applied, c.name) ? applied[c.name] : c.value; }
@@ -359,6 +480,8 @@ function buildMarkup() {
   // JSON in single quotes, as an author writes it: its own double quotes stay readable.
   for (const [k, v] of _extraSeeds()) attrs += _isJson(v) ? ' ' + _attrName(k) + "='" + v + "'" : ' ' + _attrName(k) + '="' + v + '"';
   const _ct = tag.startsWith('pdx-') ? tag : 'pdx-' + tag;
+  // An object built by code is bound by the name an app's script gives it.
+  for (const k of Object.keys(_OBJECTS[_ct] ? _OBJECTS[_ct]() : {})) attrs += ' :' + _attrName(k) + '="' + k + '"';
   const _ov = _overlayFor(_ct);
   if (_ov) { markup = _overlayMarkup(_ov, _ct, attrs); return; }
   // Children seeded as markup are written as they are, a line each, inside the element.

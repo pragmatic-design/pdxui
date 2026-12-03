@@ -132,7 +132,9 @@ const hasA11y = $derived(a11yOf(tag).keyboard.length > 0 || !!a11yOf(tag).notes)
 // a real browser; a "HANG" in a headless sweep is an artifact of the sweep, not a page freeze). The
 // runtime 0-section safety net still catches any gallery that genuinely fails to render.
 const _galleryDeny = [];
-const _dataDriven = ['data-grid', 'data-table', 'data-source', 'chart', 'sparkline', 'filter-builder', 'rich-text', 'auto-form', 'list', 'timeline', 'wizard', 'carousel', 'overlay-stack', 'overlay-outlet', 'affix', 'aspect-ratio', 'col', 'row', 'masonry', 'scroll-spy', 'scroll-area', 'app-layout', 'splitter', 'error-boundary', 'provide', 'field-group', 'field-list', 'fieldset', 'form-section', 'form-actions', 'form-template', 'form', 'infinite-scroll', 'relation-picker', 'json-editor'];
+// The components that draw nothing outside an app: a data source, the overlay outlet, a provider. Every
+// other has a playground, a component that needs data to draw given it by the playground's seeds (#1611).
+const _dataDriven = ['data-source', 'overlay-outlet', 'provide'];
 
 const _short = $derived(shortName(tag));
 const _base = $derived(galleryBase(tag));
@@ -140,7 +142,7 @@ const _base = $derived(galleryBase(tag));
 // the app's router: no live demo, no playground, the API below.
 const _isLibrary = $derived(!_decl || _decl.package === '@pdxui/ui');
 const _isDataDriven = $derived(_dataDriven.includes(_short) || !_isLibrary);
-// No playground for a component that needs data — or a router — to show anything.
+// No playground for a component that draws nothing outside an app — or outside a router.
 const showPlayground = $derived(!_isDataDriven);
 
 const galleryTabs = $derived(featureTabs(_base));
