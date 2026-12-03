@@ -16,6 +16,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { PIXEL_THRESHOLD, pixelTolerance } from '../../responsive/tests/integration/visual-regression/pixel-threshold';
+import { manifests } from '../../responsive/tests/integration/ui-components/contracts/generated/manifests';
+import { slider } from '../../responsive/tests/manifests/slider.manifest';
 
 // playwright-core through the packages that bring it: core depends on @playwright/test, which
 // depends on playwright, which depends on playwright-core.
@@ -83,5 +85,46 @@ describe('the visual runner\'s pixel threshold (#1577)', () => {
     it('still fails a dialog backdrop moved from 0.4 to 0.5 alpha (a grey from 148 to 125)', () => {
         const { expected } = pair(TINTED);
         expect(verdict(tinted(expected, 23), expected)).toMatch(/pixels .* are different/);
+    });
+});
+
+// A count of pixels per scenario, where the cause is (#1641). slider-vertical draws three round thumbs,
+// and a runner's CPU rasterises each one's top and bottom edge differently: 12 pixels, over the global
+// cap, in every run on some runners. The manifest names it, and only it, a count of its own.
+describe('a scenario\'s own pixel count (#1641)', () => {
+    const SLIDER = '2026-12-03-slider-vertical-neutral';
+    const own = slider.visual!.maxDiffPixels?.['slider-vertical'];
+
+    it('the slider manifest gives slider-vertical a count of its own, and slider-basic none', () => {
+        expect(own).toBe(16);
+        expect(slider.visual!.maxDiffPixels?.['slider-basic']).toBeUndefined();
+    });
+
+    it('the runner\'s slider-vertical fails the global cap, and passes its own count', () => {
+        const { expected, actual } = pair(SLIDER);
+        expect(verdict(actual, expected)).toMatch(/12 pixels .* are different/);
+        expect(verdict(actual, expected, { ...pixelTolerance(undefined, own), threshold: PIXEL_THRESHOLD })).toBeNull();
+    });
+
+    it('its own count still fails a tint of 3 over the slider', () => {
+        const { expected } = pair(SLIDER);
+        expect(verdict(tinted(expected, 3), expected, { ...pixelTolerance(undefined, own), threshold: PIXEL_THRESHOLD }))
+            .toMatch(/pixels .* are different/);
+    });
+
+    it('a count and a ratio are not given together: Playwright would take the smaller', () => {
+        expect(() => pixelTolerance(0.02, 16)).toThrow(/ratio or a count/);
+    });
+
+    it('every scenario a manifest counts is one it screenshots, and none also declares a ratio', () => {
+        const wrong: string[] = [];
+        for (const m of manifests) {
+            const counts = m.visual?.maxDiffPixels ?? {};
+            for (const id of Object.keys(counts)) {
+                if (!m.visual!.scenarios.includes(id)) wrong.push(`${m.name}: ${id} is not a visual scenario`);
+                if (m.visual!.maxDiffPixelRatio !== undefined) wrong.push(`${m.name}: ${id} has a count and the manifest a ratio`);
+            }
+        }
+        expect(wrong).toEqual([]);
     });
 });
