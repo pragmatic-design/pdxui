@@ -17,6 +17,8 @@
 
     <app-demo-comp-data-grid-compact class="demo-section"></app-demo-comp-data-grid-compact>
 
+    <app-demo-comp-data-grid-mobile-cards class="demo-section"></app-demo-comp-data-grid-mobile-cards>
+
     <app-demo-comp-data-grid-empty class="demo-section"></app-demo-comp-data-grid-empty>
 
     <app-demo-comp-data-grid-keyboard class="demo-section"></app-demo-comp-data-grid-keyboard>

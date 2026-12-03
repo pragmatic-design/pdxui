@@ -1095,6 +1095,10 @@
         {
           "id": "data-grid-header-names",
           "title": "Data grid — header names: a sortable filterable column, a drawn header, a plain one"
+        },
+        {
+          "id": "data-grid-cards",
+          "title": "Data grid — mobile-layout=\"cards\", at 360px and at 900px"
         }
       ]
     },

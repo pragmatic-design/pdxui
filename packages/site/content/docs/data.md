@@ -668,6 +668,10 @@ here than discovered:
   needs one height, not a measurement per row. A grid whose rows size themselves to their content
   is not a candidate. The reverse is guarded: `row-height` **without** `virtual-scroll` does
   nothing, and the component says so rather than letting you believe otherwise.
+- **Cards are not virtualised.** A grid with `mobile-layout="cards"` that is narrow enough to show
+  cards renders every row: a card is as tall as its fields, which is exactly the varying height a
+  window cannot place. Widen it past `cards-below` and the virtual window comes back. A phone list of
+  thousands of records wants paging, not cards over the whole set.
 - **The browser's Ctrl+F finds only what is rendered.** Fifteen rows, not fifty thousand. If
   finding a row matters, the search has to be the grid's (a filter over the source), not the
   browser's.

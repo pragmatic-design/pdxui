@@ -54,7 +54,7 @@ const DONE: Row[] = [
     // Its looks and its conditions are states of the host; its row events are delegated to its body.
     {
         tag: 'pdx-data-grid', models: [],
-        states: ['striped', 'hover', 'row-clickable', 'compact', 'sticky-header', 'fill-height', 'loading', 'empty', 'editing'],
+        states: ['striped', 'hover', 'row-clickable', 'compact', 'sticky-header', 'fill-height', 'loading', 'empty', 'editing', 'cards'],
         parts: ['toolbar', 'group-bar', 'grid', 'header', 'column-header', 'filter-row', 'body', 'row', 'cell', 'summary', 'footer', 'empty', 'loading'],
         removed: [],
         // What an agent's page card says it can do (library.md, «Accessibility»).

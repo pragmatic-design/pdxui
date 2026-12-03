@@ -19,6 +19,14 @@ semver.
   a new tab. The dialog is named after the image it shows, and the new labels are `image` strings
   (`previous`, `next`, `counter`, `zoomIn`, `zoomOut`, `download`, `newTab`). The viewer is a module of
   its own, loaded by a page that has a lightbox image.
+- `pdx-data-grid` has a card layout for a narrow screen. With `mobile-layout="cards"`, a grid narrower
+  than `cards-below` (600px of its own width, not the viewport's) draws each row as a card: the first
+  column is its title, every other field a line labelled with its column's header, a command column at
+  its foot, the selection checkbox in its corner. The header row goes, and a **Sort** menu in the
+  toolbar lists each sortable column ascending and descending. It is the same DOM restyled, so
+  selection, keyboard and events are the table's. Every body and totals cell now carries `data-label`,
+  its column's header. With `virtual-scroll`, cards render every row; the grid is virtual again once
+  it is wider than `cards-below`. The grid exposes `:state(cards)`.
 
 ### Fixes
 

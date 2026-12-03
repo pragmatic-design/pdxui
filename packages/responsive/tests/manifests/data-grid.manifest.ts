@@ -61,7 +61,21 @@ const QUICK_COLUMNS = `[
     {"field":"city","header":"City","quickFilter":true},
     {"field":"category","header":"Category","quickFilter":true}
 ]`;
+/** Five columns: as a table at 360px they overflow sideways, which is what the cards replace (#1614). */
+const ORDER_COLUMNS = `[
+    {"field":"customer","header":"Customer","sortable":true},
+    {"field":"city","header":"City","width":140},
+    {"field":"status","header":"Status","width":120},
+    {"field":"date","header":"Date","width":130},
+    {"field":"total","header":"Total","type":"currency","sortable":true,"width":120}
+]`;
+const ORDERS = `[
+    {"id":1,"customer":"Ada Lovelace","city":"Torino","status":"Paid","date":"2026-11-02","total":120},
+    {"id":2,"customer":"Grace Hopper","city":"Milano","status":"Open","date":"2026-11-14","total":80},
+    {"id":3,"customer":"Katherine Johnson","city":"Roma","status":"Paid","date":"2026-11-20","total":240}
+]`;
 const DG = 'section:not([hidden]) [data-test="dg"]';
+const DG_WIDE = 'section:not([hidden]) [data-test="dg-wide"]';
 const CODE_TH = `${DG} .pdx-dg-th[data-field="code"]`;
 
 export const dataGrid: ComponentManifest = {
@@ -219,6 +233,21 @@ export const dataGrid: ComponentManifest = {
                 };
                 stage.appendChild(grid);
                 for (let i = 0; i < 30 && !grid.querySelector('[role="columnheader"]'); i++) await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
+            // The card layout (#1614): the same grid, 360px wide and 900px wide. Cards follow the
+            // GRID's width, not the viewport's, so the two widths sit side by side on one page:
+            // below `cards-below` (600) a card per row, above it the table it always was.
+            id: 'data-grid-cards',
+            title: 'Data grid — mobile-layout="cards", at 360px and at 900px',
+            html: `
+                <pdx-data-grid data-test="dg" label="Orders" mobile-layout="cards" selection="multiple" style="width: 360px"
+                    columns='${ORDER_COLUMNS}' data='${ORDERS}'></pdx-data-grid>
+                <pdx-data-grid data-test="dg-wide" label="Orders, wide" mobile-layout="cards" style="width: 900px; margin-top: 24px"
+                    columns='${ORDER_COLUMNS}' data='${ORDERS}'></pdx-data-grid>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                for (let i = 0; i < 40 && !(host && host.matches(':state(cards)') && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r));`,
         },
     ],
 
@@ -382,6 +411,58 @@ export const dataGrid: ComponentManifest = {
                     },
                 ],
             },
+            'data-grid-cards': {
+                standalone: [
+                    {
+                        // The table's five columns would need ~650px; a card per row needs none of that.
+                        selector: `${DG} .pdx-dg-scroll`,
+                        description: 'at 360px the grid does not scroll sideways',
+                        contentOverflowX: { op: '==', value: 0, tolerance: 0.5 },
+                    },
+                    {
+                        selector: `${DG} .pdx-dg-header`,
+                        description: 'at 360px the header row is not displayed',
+                        display: { op: 'is', value: 'none' },
+                    },
+                    {
+                        // 90% of the grid's 360px: a card spans the grid, it is not a column of it.
+                        selector: `${DG} .pdx-dg-body .pdx-dg-row`,
+                        description: 'at 360px each row is a card at least 90% as wide as the grid',
+                        width: { op: '>=', value: 324 },
+                    },
+                    {
+                        // Without the header a reader sorts from here.
+                        selector: `${DG} .pdx-dg-sort-menu-btn`,
+                        description: 'at 360px the Sort menu button is shown',
+                        display: { op: 'isNot', value: 'none' },
+                    },
+                    {
+                        selector: `${DG_WIDE} .pdx-dg-header`,
+                        description: 'at 900px the same grid is still a table, its header shown',
+                        display: { op: 'isNot', value: 'none' },
+                    },
+                    {
+                        selector: `${DG_WIDE} .pdx-dg-sort-menu-btn`,
+                        description: 'and at 900px the header sorts, so the Sort menu button is not shown',
+                        display: { op: 'is', value: 'none' },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'a card stays inside the grid',
+                        parent: `${DG} .pdx-dg-scroll`,
+                        children: {
+                            grid: `${DG} .pdx-dg-scroll`,
+                            card: `${DG} [data-row-id="1"]`,
+                            total: `${DG} [data-row-id="1"] [role="gridcell"][data-field="total"]`,
+                        },
+                        relations: [
+                            { description: 'card right edge within the grid', left: 'card.right', op: '<=', right: 'grid.right', tolerance: 1 },
+                            { description: 'its last field within the card', left: 'total.right', op: '<=', right: 'card.right', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
             'data-grid-row-menu': {
                 standalone: [
                     {
@@ -434,7 +515,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──
@@ -463,7 +544,7 @@ export const dataGrid: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) — the header with its sort button, and a group ──
     visual: {
-        scenarios: ['data-grid-basic', 'data-grid-grouped-toolbar'],
+        scenarios: ['data-grid-basic', 'data-grid-grouped-toolbar', 'data-grid-cards'],
     },
 };
 

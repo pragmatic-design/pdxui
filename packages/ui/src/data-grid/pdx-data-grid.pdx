@@ -24,6 +24,7 @@
  * @cssstate loading - The source is pending; the grid is `aria-busy` meanwhile.
  * @cssstate empty - The source has settled with no row; the empty status says so.
  * @cssstate editing - A cell or a row is being edited.
+ * @cssstate cards - `mobile-layout="cards"`, and the grid is narrower than `cards-below`: its rows are drawn as cards.
  *
  * @csspart toolbar - The toolbar, with `show-toolbar`.
  * @csspart group-bar - The group bar, with `show-group-bar`.
@@ -74,6 +75,8 @@ import type { VirtualScrollState } from './grid-virtual';
 import { buildFooter, updateFooter } from './grid-footer';
 import { buildSummaryRow, hasSummary } from './grid-summary';
 import { buildToolbar, updateToolbar, openAddFilterPopover } from './grid-toolbar';
+import { buildSortMenuButton } from './grid-sort-menu';
+import { i18nMark } from './grid-chrome-strings';
 import { openColumnMenu as openColumnMenuOf, closeColumnMenu as closeColumnMenuOf } from './grid-column-menu';
 import { openFilterPopover as openFilterPopoverOf, closeFilterPopover as closeFilterPopoverOf } from './grid-filter-popover';
 import { buildGroupBar, updateGroupBar } from './grid-group-bar';
@@ -219,6 +222,16 @@ function warnRowHeightIgnored(el: Element): void {
 @prop editMode: string = 'cell';
 /** The grid's accessible name (its aria-label). */
 @prop label: string = '';
+/**
+ * The layout on a narrow screen: `table` keeps the table, which scrolls sideways; `cards` draws each
+ * row as a card while the grid is narrower than `cards-below`. A card shows its first column as its
+ * title and every other cell as «header: value». Cards have no header row: a «Sort» menu sorts them,
+ * and the header's filters are not reachable (the toolbar's are). A virtual grid draws its cards
+ * without virtualisation, since a card's height varies.
+ */
+@prop mobileLayout: string = 'table';
+/** The grid's own width, in px, below which `mobile-layout="cards"` draws cards. */
+@prop cardsBelow: number = 600;
 
 // A parent's `@snippet` sets these (#597): one `cell` and one `header` for every column, rather
 // than a slot per column, since a snippet's name is an identifier and `cell:price` is not one.
@@ -271,6 +284,7 @@ function warnRowHeightIgnored(el: Element): void {
 @state loading as busy;
 @state empty as blank;
 @state editing;
+@state cards = inCards;
 // Every element is built by the script and its sub-modules.
 @part(external) toolbar, group-bar, grid, header, column-header, filter-row, body, row, cell, summary, footer, empty, loading;
 @host host;
@@ -293,6 +307,35 @@ let toolbarEl: HTMLElement | null = null;
 let groupBarEl: HTMLElement | null = null;
 let loadingEl: HTMLElement | null = null;
 let emptyEl: HTMLElement | null = null;
+
+// ─── Cards (#1614) ───────────────────────────
+// Whether the rows are drawn as cards: `mobile-layout="cards"` and the grid narrower than
+// `cards-below`. Measured with a ResizeObserver on the host, not a container query: a breakpoint
+// that is a prop cannot be one (CSS takes no var() in a container condition), and the build must
+// know, since a virtual grid draws its cards without virtualisation. The design CSS draws the
+// cards from the `cards` state; the same rows, so selection, focus, editing and events are the
+// table's.
+let inCards = $signal(false);
+/** What `inCards` holds, read without subscribing: the observer compares against it. */
+let cardsNow = false;
+function measureCards(width: number): void {
+  const next = mobileLayout === 'cards' && width > 0 && width < (cardsBelow as number);
+  if (next === cardsNow) return;
+  cardsNow = next;
+  inCards = next;
+}
+let cardsObserver: ResizeObserver | null = null;
+onMount(() => {
+  if (typeof ResizeObserver === 'undefined') return;
+  cardsObserver = new ResizeObserver((entries) => measureCards(entries[0].contentRect.width));
+  cardsObserver.observe(host);
+});
+// A change of either prop is measured again at once, not at the next resize.
+$effect(() => {
+  void mobileLayout;
+  void cardsBelow;
+  measureCards(host.getBoundingClientRect().width);
+});
 
 /**
  * Show or hide the loading overlay; the first time it is still shown a frame later, load
@@ -606,6 +649,23 @@ function buildGrid(): void {
     wrap.appendChild(toolbarEl);
   }
 
+  // Cards have no header to sort from: a «Sort» menu, in the toolbar after Reload, or in a bar of its
+  // own when the grid has no toolbar. The design CSS shows both only while the grid is cards (#1614).
+  if (mobileLayout === 'cards') {
+    const sortBtn = buildSortMenuButton(gc);
+    if (sortBtn) {
+      if (!toolbarEl) {
+        toolbarEl = document.createElement('div');
+        toolbarEl.className = 'pdx-dg-toolbar pdx-dg-card-bar';
+        toolbarEl.dataset.part = 'toolbar';
+        toolbarEl.setAttribute('role', 'toolbar');
+        i18nMark(toolbarEl, 'toolbar.label', 'label');
+        wrap.appendChild(toolbarEl);
+      }
+      toolbarEl.insertBefore(sortBtn, toolbarEl.querySelector('.pdx-dg-toolbar-chips'));
+    }
+  }
+
   // Group bar (below toolbar, above scroll area)
   groupBarEl = null;
   if (showGroupBar) {
@@ -649,7 +709,8 @@ function buildGrid(): void {
   // Virtual scroll or normal rendering
   virtualState?.dispose();
   virtualState = null;
-  if (virtualScroll) {
+  // In cards the rows are drawn plainly: a card's height varies, and the virtualizer needs one.
+  if (virtualScroll && !cardsNow) {
     const g = gc.grid;
     virtualState = setupVirtualScroll(
       gc, bodyEl,
@@ -663,9 +724,11 @@ function buildGrid(): void {
     // maxHeight caps a plain grid too: the scroll element holds the header and the body,
     // is overflow-y: auto in data-grid.css, and the header stays sticky inside it. Read
     // only by the virtual branch, `:max-height="620"` would cap nothing.
-    const cap = maxHeight as number;
+    // A virtual grid drawn as cards keeps the height it would have had (400 unset): its rows are
+    // all drawn, and they scroll inside it rather than lengthening the page.
+    const cap = (maxHeight as number) || (virtualScroll ? 400 : 0);
     if (cap > 0 && !fillHeight) scrollEl.style.maxHeight = `${cap}px`;
-    if ((rowHeight as number) > 0) warnRowHeightIgnored(host);
+    if ((rowHeight as number) > 0 && !virtualScroll) warnRowHeightIgnored(host);
     renderBody(gc.grid.rows.peek(), gc.grid.columns.peek());
   }
   scrollEl.appendChild(bodyEl);
@@ -857,6 +920,9 @@ $effect(() => {
   void editable;
   void editMode;
   void label;
+  void mobileLayout;
+  // Only a virtual grid is built again when it turns into cards or back: the others are restyled.
+  if (virtualScroll) void inCards;
 
   // The element's frame, as the TypeScript version's `ctx.frame`: a setup a move destroyed does
   // not build again. Not onNextFrame, which is for setup: this one is asked for at every change.
@@ -945,6 +1011,7 @@ function commitBatch() { commitBatchOf(gc); }
 function revertBatch() { revertBatchOf(gc); }
 
 onDestroy(() => {
+  cardsObserver?.disconnect();
   stopModality();
   gridEffect?.();
   virtualState?.dispose();

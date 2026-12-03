@@ -125,6 +125,8 @@ nothing on a narrow viewport.
 | `editable` | `editable` | boolean | `false` | Enables inline cell editing. |
 | `editMode` | `editmode` | string | `'cell'` | Editing granularity: 'cell' or 'row'. |
 | `label` | `label` | string | `''` | The grid's accessible name (its aria-label). |
+| `mobileLayout` | `mobilelayout` | string | `'table'` | The layout on a narrow screen: `table` keeps the table, which scrolls sideways; `cards` draws each row as a card while the grid is narrower than `cards-below`. A card shows its first column as its title and every other cell as «header: value». Cards have no header row: a «Sort» menu sorts them, and the header's filters are not reachable (the toolbar's are). A virtual grid draws its cards without virtualisation, since a card's height varies. |
+| `cardsBelow` | `cardsbelow` | number | `600` | The grid's own width, in px, below which `mobile-layout="cards"` draws cards. |
 
 **API (via `:ref`)**
 
@@ -156,7 +158,7 @@ nothing on a narrow viewport.
 
 **Slot:** `cell` — Draws a cell, one snippet for every column: `cell(row, column, value)`, switching on `column.field`. A column it draws nothing for (no element, no text) is drawn by the grid, so a page writes only the columns it changes.; `header` — Draws a column's header: `header(column)`; a column it draws nothing for keeps its title.; `detail` — Draws an expanded row's detail: `detail(row)`.; `editCell` — Draws the editor of the cell being edited: `editCell(row, column, value, form)`, switching on `column.field`; a column it draws nothing for gets the grid's editor. Enter, Tab and a click outside commit the value of its first control. `form` is null in a cell edit.; `filter` — Draws a column's cell in the filter row: `filter(column)`; a column it draws nothing for keeps the grid's input.; `filterPopover` — Draws a column's filter popover: `filterPopover(column, apply, clear)`. `apply()` applies the grid's filters and closes it, `clear()` drops this column's filter and closes it. A column it draws nothing for gets the grid's popover.; `toolbarStart` — Draws at the start of the toolbar, after Reload: `toolbarStart(grid)`.; `toolbarEnd` — Draws at the end of the toolbar, after the spacer: `toolbarEnd(grid)`.; `empty` — Draws the empty state in place of the grid's icon and title: `empty()`.
 
-**States:** `:state(striped)` — `striped`: every other row is tinted.; `:state(hover)` — `hover`: a row under the pointer is highlighted.; `:state(row-clickable)` — `row-clickable`: the rows open something, and take a pointer.; `:state(compact)` — `compact`: tighter cells.; `:state(sticky-header)` — `sticky-header`: the header stays while the body scrolls.; `:state(fill-height)` — `fill-height`: the grid fills its parent's height and only its body scrolls.; `:state(loading)` — The source is pending; the grid is `aria-busy` meanwhile.; `:state(empty)` — The source has settled with no row; the empty status says so.; `:state(editing)` — A cell or a row is being edited.
+**States:** `:state(striped)` — `striped`: every other row is tinted.; `:state(hover)` — `hover`: a row under the pointer is highlighted.; `:state(row-clickable)` — `row-clickable`: the rows open something, and take a pointer.; `:state(compact)` — `compact`: tighter cells.; `:state(sticky-header)` — `sticky-header`: the header stays while the body scrolls.; `:state(fill-height)` — `fill-height`: the grid fills its parent's height and only its body scrolls.; `:state(loading)` — The source is pending; the grid is `aria-busy` meanwhile.; `:state(empty)` — The source has settled with no row; the empty status says so.; `:state(editing)` — A cell or a row is being edited.; `:state(cards)` — `mobile-layout="cards"`, and the grid is narrower than `cards-below`: its rows are drawn as cards.
 
 **Parts:** `[data-part="toolbar"]` — The toolbar, with `show-toolbar`.; `[data-part="group-bar"]` — The group bar, with `show-group-bar`.; `[data-part="grid"]` — The scroll area that is the `role="grid"`: header, filter row, body, summary.; `[data-part="header"]` — The header row group.; `[data-part="column-header"]` — A column's header cell.; `[data-part="filter-row"]` — The inline filter row, with `filter-mode="row"`.; `[data-part="body"]` — The rows' group.; `[data-part="row"]` — A data row.; `[data-part="cell"]` — A data cell.; `[data-part="summary"]` — The summary row, when a column declares an aggregate.; `[data-part="footer"]` — The footer and its pager; above the grid too with `pagination-position`.; `[data-part="empty"]` — The empty status, while the source has settled with no row.; `[data-part="loading"]` — The loading overlay, while the source is pending.
 
@@ -949,6 +951,37 @@ const compactColumns = [
   { field: 'name', header: 'Name', width: 160 },
   { field: 'email', header: 'Email', width: 200 },
   { field: 'role', header: 'Role', width: 100 },
+];
+```
+
+**Cards on a narrow screen** — `mobile-layout="cards"` turns each row into a card when the grid itself is narrower than `cards-below` (600px by default): the first column is the card's title, every other field a line with its column's name. The header goes, and a Sort button in the toolbar takes its place. It is the same grid, so selection, keyboard and events are the table's. With `virtual-scroll`, cards render every row: a card's height is not fixed.
+
+```html
+<div class="demo-pair">
+  <div class="demo-container demo-narrow">
+    <pdx-data-grid :data="rows" :columns="cardColumns" label="Products, narrow" mobile-layout="cards" selection="multiple"></pdx-data-grid>
+  </div>
+  <div class="demo-container demo-wide">
+    <pdx-data-grid :data="rows" :columns="cardColumns" label="Products, wide" mobile-layout="cards" selection="multiple"></pdx-data-grid>
+  </div>
+</div>
+```
+
+```js
+const rows = [
+  { id: 1, name: 'Desk lamp', category: 'Home', price: 49, stock: 120, inStock: true },
+  { id: 2, name: 'Trail shoes', category: 'Sports', price: 135, stock: 0, inStock: false },
+  { id: 3, name: 'Noise-cancelling headphones', category: 'Electronics', price: 299, stock: 34, inStock: true },
+  { id: 4, name: 'Field notebook', category: 'Books', price: 12, stock: 410, inStock: true },
+];
+
+// ─── Card columns ────────────────────────
+const cardColumns = [
+  { field: 'name', header: 'Name', sortable: true },
+  { field: 'category', header: 'Category', width: 150 },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 130, sortable: true },
+  { field: 'stock', header: 'Stock', type: 'number', width: 120, sortable: true },
+  { field: 'inStock', header: 'Available', type: 'boolean', width: 100 },
 ];
 ```
 

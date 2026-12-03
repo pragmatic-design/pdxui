@@ -1,0 +1,54 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Cards on a narrow screen</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>mobile-layout="cards"</code> turns each row into a card when the grid itself is narrower than
+      <code>cards-below</code> (600px by default): the first column is the card's title, every other field
+      a line with its column's name. The header goes, and a <strong>Sort</strong> button in the toolbar takes
+      its place. It is the same grid, so selection, keyboard and events are the table's. With
+      <code>virtual-scroll</code>, cards render every row: a card's height is not fixed.
+    </p>
+    <div class="demo-pair">
+      <div class="demo-container demo-narrow">
+        <pdx-data-grid :data="rows" :columns="cardColumns" label="Products, narrow" mobile-layout="cards" selection="multiple"></pdx-data-grid>
+      </div>
+      <div class="demo-container demo-wide">
+        <pdx-data-grid :data="rows" :columns="cardColumns" label="Products, wide" mobile-layout="cards" selection="multiple"></pdx-data-grid>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+const rows = [
+  { id: 1, name: 'Desk lamp', category: 'Home', price: 49, stock: 120, inStock: true },
+  { id: 2, name: 'Trail shoes', category: 'Sports', price: 135, stock: 0, inStock: false },
+  { id: 3, name: 'Noise-cancelling headphones', category: 'Electronics', price: 299, stock: 34, inStock: true },
+  { id: 4, name: 'Field notebook', category: 'Books', price: 12, stock: 410, inStock: true },
+];
+
+// ─── Card columns ────────────────────────
+const cardColumns = [
+  { field: 'name', header: 'Name', sortable: true },
+  { field: 'category', header: 'Category', width: 150 },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 130, sortable: true },
+  { field: 'stock', header: 'Stock', type: 'number', width: 120, sortable: true },
+  { field: 'inStock', header: 'Available', type: 'boolean', width: 100 },
+];
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-pair { display: flex; flex-wrap: wrap; gap: var(--pdx-space-md); align-items: flex-start; }
+  .demo-container {
+    padding: var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-bg);
+    overflow: hidden;
+  }
+  /* A phone's width, and a desktop's: the grid follows its own width, not the window's. */
+  .demo-narrow { flex: 0 1 360px; min-width: 0; }
+  .demo-wide { flex: 1 1 640px; min-width: 0; }
+</style>

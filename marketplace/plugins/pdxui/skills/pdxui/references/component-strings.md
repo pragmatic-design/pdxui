@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 586 keys in 82 components.
+> Generated from the sources. 588 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -194,6 +194,7 @@ placeholders, filled at render: keep them in the translation.
 | `data-grid` | `sort.asc` | `Ascending` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `sort.desc` | `Descending` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `sort.hint` | `{column} · Shift+click to add to the sort` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `sort.option` | `{column}, {dir}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `sort.position` | `Sort {n} of {total}, {dir}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `sort.remove` | `Remove sort {column}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `toolbar.columns` | `Columns` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
@@ -206,6 +207,7 @@ placeholders, filled at render: keep them in the translation.
 | `data-grid` | `toolbar.reload` | `Reload` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `toolbar.search` | `Search` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `toolbar.sort` | `Sort` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `toolbar.sortMenu` | `Sort by` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `date-picker` | `apply` | `Apply` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |
 | `date-picker` | `cancel` | `Cancel` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |
 | `date-picker` | `choose` | `Choose date` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |

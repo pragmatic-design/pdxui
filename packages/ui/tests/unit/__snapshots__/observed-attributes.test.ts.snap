@@ -378,6 +378,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "minwidth",
   ],
   "pdx-data-grid": [
+    "cards-below",
+    "cardsbelow",
     "compact",
     "edit-mode",
     "editable",
@@ -398,6 +400,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "label",
     "max-height",
     "maxheight",
+    "mobile-layout",
+    "mobilelayout",
     "pagination-position",
     "paginationposition",
     "row-class",

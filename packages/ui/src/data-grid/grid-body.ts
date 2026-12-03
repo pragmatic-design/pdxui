@@ -73,6 +73,8 @@ export function renderRows(
             applyColSize(td, col);
             td.setAttribute('role', 'gridcell');
             td.setAttribute('data-field', col.field);
+            // What a card draws before the value, where no header is in view (#1614).
+            td.setAttribute('data-label', col.header);
 
             let value: unknown;
             if (col.def.compute) {
