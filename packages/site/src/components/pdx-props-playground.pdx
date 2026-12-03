@@ -84,6 +84,7 @@ function buildLive() {
   if (liveEl) liveEl.remove();
   stageRef.innerHTML = '';
   liveEl = document.createElement(_ct);
+  if (_FILLS_WIDTH.includes(_ct)) liveEl.classList.add('pp-fill');
   if (hasContent) liveEl.textContent = label;
   controls.forEach(c => {
     const v = _effective(c);
@@ -158,7 +159,25 @@ const _SEEDS = {
   'pdx-bulk-actions': { count: '3' },   // hidden at 0, as it says it is
   // `options` is an array: no control, so the seed is all it gets.
   'pdx-segmented': { options: '["Day","Week","Month"]', value: 'Week', label: 'View' },
+  // Each of these draws nothing without its data (#1609): a flag its region, an image its source,
+  // a time its date, a list its items.
+  'pdx-flag': { region: 'IT' },
+  'pdx-image': { src: '/demo-images/mountains.svg', alt: 'Mountains' },
+  // Three days before the page loads, so it reads "3 days ago" whenever it is opened.
+  'pdx-relative-time': { datetime: new Date(Date.now() - 3 * 86400000).toISOString() },
+  'pdx-description-list': { items: '[{"label":"Name","value":"Ada Lovelace"},{"label":"Role","value":"Engineer"},{"label":"City","value":"London"}]' },
+  'pdx-sortable-list': { items: '[{"id":1,"label":"Draft"},{"id":2,"label":"Review"},{"id":3,"label":"Approve"},{"id":4,"label":"Publish"}]' },
+  'pdx-kanban': {
+    columns: '[{"key":"todo","label":"To do"},{"key":"doing","label":"Doing"},{"key":"done","label":"Done"}]',
+    items: '[{"id":1,"title":"Write the brief","status":"todo"},{"id":2,"title":"Book the room","status":"todo"},{"id":3,"title":"Draft the deck","status":"doing"},{"id":4,"title":"Review the budget","status":"doing"},{"id":5,"title":"Send the invite","status":"done"},{"id":6,"title":"Pick a date","status":"done"}]',
+  },
+  'pdx-localized-input': { cultures: '["en","it","de"]', value: '{"en":"Desk lamp","it":"Lampada"}' },
 };
+// Components that take their container's width: a progress bar, which in the centred flex stage has
+// none to take and draws 0 wide; a kanban board, which scrolls its columns inside its own width and,
+// left at its content's, spilled out of the stage on both sides. Known, not measured: a heuristic
+// would hide the next one.
+const _FILLS_WIDTH = ['pdx-progress', 'pdx-kanban'];
 function _seedFor(t) { const _f = (t && !String(t).startsWith('pdx-')) ? 'pdx-' + t : t; return Object.assign({}, _SEEDS[_f] || {}); }
 // Effective control value (seed/override wins over the manifest default) — keeps controls in sync.
 function ctlVal(c) { return Object.prototype.hasOwnProperty.call(applied, c.name) ? applied[c.name] : c.value; }
@@ -192,6 +211,7 @@ function buildMarkup() {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.75rem;
   padding: 2.5rem 1.5rem; min-height: 90px;
 }
+.pp-stage > .pp-fill { width: 100%; }
 .pp-controls-head {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0.6rem 1.5rem; border-top: 1px solid var(--outline); background: color-mix(in srgb, var(--gold-display) 2%, transparent);

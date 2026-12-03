@@ -7,6 +7,7 @@
  * its value, and has no slot to put children in.
  */
 import { test, expect, type Page } from './fixture';
+import { LIBRARY_TAGS } from './library-tags';
 
 const control = (page: Page, name: string) =>
     page.locator('.pp-control').filter({ has: page.locator('.pp-label', { hasText: new RegExp(`^${name}$`) }) });
@@ -48,6 +49,41 @@ test('the segmented playground shows its seeded options: an array prop has no co
     await page.keyboard.press('ArrowRight');
     await expect(group.getByRole('radio', { name: 'Month' })).toHaveAttribute('aria-checked', 'true');
     await expect(source(page)).toContainText(`options='["Day","Week","Month"]'`);
+});
+
+// Every playground draws something (#1609). A component that needs data to draw — a flag its region,
+// an image its src, a list its items — or that takes its container's width, as a progress bar does,
+// showed an empty stage: 0×0, or 0 wide in a centred flex box. The largest box among the live element
+// and its descendants must be 8×8 or more, on every page that has a playground.
+test.describe('every props playground draws something', () => {
+    for (const tag of LIBRARY_TAGS) {
+        test(tag, async ({ page }) => {
+            await page.goto(`/components/${tag}`, { waitUntil: 'networkidle' });
+            const playground = page.locator('app-props-playground');
+            if (await playground.count() === 0) {
+                test.skip(true, `${tag}'s page has no props playground`);
+                return;
+            }
+            const live = page.locator(`.pp-stage > ${tag}`);
+            await live.waitFor({ state: 'attached' });
+            await expect.poll(() => live.evaluate((el) => {
+                let w = 0, h = 0;
+                for (const node of [el, ...el.querySelectorAll('*')]) {
+                    const r = node.getBoundingClientRect();
+                    if (r.width * r.height > w * h) { w = r.width; h = r.height; }
+                }
+                return `${Math.round(w)}x${Math.round(h)}`;
+            }), { message: `${tag}'s playground stage is empty` })
+                .toMatch(/^(?:[89]|\d{2,})x(?:[89]|\d{2,})$/);
+            // And it is drawn inside the stage: a board wider than the centred stage spilled out on
+            // both sides, its first column cut off where nothing could scroll to it.
+            const spill = await live.evaluate((el) => {
+                const r = el.getBoundingClientRect(), s = el.parentElement!.getBoundingClientRect();
+                return Math.max(0, s.left - r.left, r.right - s.right);
+            });
+            expect(spill, `${tag} spills ${spill}px out of its playground stage`).toBeLessThanOrEqual(0.5);
+        });
+    }
 });
 
 test('the source of a component with a default slot keeps its content', async ({ page }) => {
