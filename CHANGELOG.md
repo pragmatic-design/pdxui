@@ -11,6 +11,12 @@ semver.
 
 ### Fixes
 
+- Hovering a filterable `pdx-data-grid` header no longer moves its label or sort caret. The filter
+  funnel took 18px when it appeared, so the caret slid 22px and a right-aligned label with it. It now
+  lies over the header while hovered or focused: just before the caret in a sortable column, at the
+  start of a right-aligned one. A filtered column, and a screen with no hover, keep it in the header
+  with its own room, as before.
+
 - `pdx-image`'s lightbox draws the × of its close button in the middle of the round button. The button
   kept the browser's block layout, so its svg glyph sat in the top-left corner, 8 px off centre.
 

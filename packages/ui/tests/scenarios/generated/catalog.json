@@ -1077,6 +1077,10 @@
           "title": "Data grid — a 100px column, and the filter icon that shares it"
         },
         {
+          "id": "data-grid-header-align",
+          "title": "Data grid — a left- and a right-aligned filterable header"
+        },
+        {
           "id": "data-grid-quick-filters",
           "title": "Data grid — quick-filter chips and the search field"
         },

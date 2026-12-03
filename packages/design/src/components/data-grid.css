@@ -155,10 +155,12 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
 }
 
 .pdx-dg-th {
+    /* The inline padding, named: the overlaid filter funnel is placed from it (#1607). */
+    --pdx-dg-th-pad-x: var(--pdx-space-md);
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 10px var(--pdx-space-md);
+    padding: 10px var(--pdx-dg-th-pad-x);
     font-weight: var(--pdx-weight-semibold);
     color: var(--pdx-color-text);
     font-size: var(--pdx-text-sm);
@@ -298,21 +300,24 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
 
 /* ─── Header filter icon ───────────────────────────────────── */
 
-/* Collapsed while it is not shown: `opacity: 0` alone hides the funnel but keeps its 18px, so a
-   narrow column would spend them on an icon nobody can see and truncate its own header — "Code"
-   becomes "C…" in a 100px column. The negative margin cancels the header's 4px gap, which a
-   zero-width child would still claim. No width transition: the room appears at once, and a
-   measurement of it is not a race. */
+/* While it is only shown for a moment — the pointer on the header, the focus in it — the funnel lies
+   over the cell and takes no room: it neither truncates a narrow header ("Code" stays "Code" in a
+   100px column) nor moves the label and the caret when it appears (#1607). It sits at the cell's
+   inline end; in a sortable column just before the caret (its 10px and 4px margin), so it covers the
+   end of a long label and never the sort; at the start of a right-aligned column, where the label
+   is not. On the header's own background, so it reads over what it covers. */
 .pdx-dg-filter-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 0;
-    margin-inline-start: -4px;
-    overflow: hidden;
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 4px;
+    translate: 0 -50%;
+    width: 18px;
     height: 18px;
     border: none;
-    background: none;
+    background: var(--pdx-color-surface);
     cursor: pointer;
     color: var(--pdx-color-muted);
     opacity: 0;
@@ -322,23 +327,41 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     flex-shrink: 0;
     line-height: 0;
 }
+.pdx-dg-th-sortable > .pdx-dg-filter-icon {
+    inset-inline-end: calc(var(--pdx-dg-th-pad-x) + 14px);
+}
+/* A multi-sort badge follows the caret: the funnel steps past it too (16px and the header's 4px gap). */
+.pdx-dg-th-sortable:has(> .pdx-dg-sort-badge) > .pdx-dg-filter-icon {
+    inset-inline-end: calc(var(--pdx-dg-th-pad-x) + 34px);
+}
+.pdx-dg-td-right > .pdx-dg-filter-icon,
+.pdx-dg-th-sortable.pdx-dg-td-right > .pdx-dg-filter-icon {
+    inset-inline-end: auto;
+    inset-inline-start: 4px;
+}
+.pdx-dg-th-sortable:hover > .pdx-dg-filter-icon {
+    background: var(--pdx-color-inset);
+}
 
-/* Shown — and only then taking its room: pointer on the header, keyboard focus anywhere in it
-   (so a focus ring never surrounds nothing), or a filter active on the column. */
+/* Shown: pointer on the header, or keyboard focus anywhere in it (so a focus ring never surrounds
+   nothing). */
 .pdx-dg-th:hover .pdx-dg-filter-icon,
-.pdx-dg-th:focus-within .pdx-dg-filter-icon,
-.pdx-dg-filter-icon.active {
-    width: 18px;
-    margin-inline-start: 0;
+.pdx-dg-th:focus-within .pdx-dg-filter-icon {
     opacity: 0.6;
 }
 
-/* A screen with no hover never shows it that way: the first tap on the header sorted the column
-   before the funnel could appear. There it always takes its room, at its resting opacity (#1494). */
+/* Shown for good — a filter is on the column, or the screen has no hover, where the first tap on the
+   header sorted it before the funnel could appear (#1494) — it takes its room in the header like the
+   caret does: the label's room changes because a filter is on, never because of a pointer. */
+.pdx-dg-filter-icon.active {
+    position: static;
+    translate: none;
+    opacity: 0.6;
+}
 @media (hover: none) {
     .pdx-dg-filter-icon {
-        width: 18px;
-        margin-inline-start: 0;
+        position: static;
+        translate: none;
         opacity: 0.6;
     }
 }
@@ -575,6 +598,7 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
 
 :where(pdx-data-grid):state(compact) .pdx-dg-th,
 :where(pdx-data-grid):state(compact) .pdx-dg-td {
+    --pdx-dg-th-pad-x: var(--pdx-space-sm);
     padding: 6px var(--pdx-space-sm);
 }
 
