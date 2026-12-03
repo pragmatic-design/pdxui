@@ -35,9 +35,11 @@ for (const theme of THEMES) {
                         `${field}: the ${part}'s ${k} moved on hover (${before[part][k]} → ${during[part][k]})`).toBeLessThanOrEqual(0.5);
                 }
             }
-            // Shown, and not over the caret: the funnel must not hide the sort it sits beside.
-            const shown = await funnel.evaluate((el) => Number(getComputedStyle(el).opacity));
-            expect(shown, `${field}: the funnel shows on hover`).toBeGreaterThan(0);
+            // Shown, and not over the caret: the funnel must not hide the sort it sits beside. Its
+            // opacity is transitioned (0.15s), so it is polled: read once right after the hover it
+            // could still be 0, and was once in CI (editorial, on #1636).
+            await expect.poll(() => funnel.evaluate((el) => Number(getComputedStyle(el).opacity)),
+                { message: `${field}: the funnel shows on hover` }).toBeGreaterThan(0);
             const f = (await funnel.boundingBox()) as Box;
             const c = during.caret;
             const overlap = Math.max(0, Math.min(f.x + f.width, c.x + c.width) - Math.max(f.x, c.x));
