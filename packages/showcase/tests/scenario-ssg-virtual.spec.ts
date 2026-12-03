@@ -13,7 +13,7 @@
  * wrote (the spacers keep its height), a page paints the rows it was written with, and the default count
  * fills the first screen at both sizes.
  */
-import { test, expect, type Page, type Browser } from './fixture';
+import { test, expect, type Page, type Browser, type BrowserContext } from './fixture';
 import type { Server } from 'node:http';
 import { scenarioDist } from './scenarios-build';
 import { serveSite } from './static-site';
@@ -48,6 +48,15 @@ interface Load { fcp: number; lcp: number; filled: number; adopted: number; cls:
 /** One cold load, throttled, with what the page recorded from before its first byte was parsed. */
 async function coldLoad(browser: Browser, route: string, viewport: { width: number; height: number }): Promise<Load> {
     const context = await browser.newContext({ viewport });
+    // Closed however the load ends: a wait that times out does not leave the context open (#1647).
+    try {
+        return await measureLoad(context, route, viewport);
+    } finally {
+        await context.close();
+    }
+}
+
+async function measureLoad(context: BrowserContext, route: string, viewport: { width: number; height: number }): Promise<Load> {
     const page = await context.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -98,7 +107,6 @@ async function coldLoad(browser: Browser, route: string, viewport: { width: numb
     // Settled: a shift or a larger paint after the take-over still counts.
     await page.waitForTimeout(1_000);
     const m = await page.evaluate(() => (window as unknown as { __m: Load }).__m);
-    await context.close();
     expect(errors, `${route}: errors on the page`).toEqual([]);
     return { fcp: Math.round(m.fcp), lcp: Math.round(m.lcp), filled: Math.round(m.filled), adopted: Math.round(m.adopted), cls: Number(m.cls.toFixed(4)), shifts: m.shifts };
 }
@@ -124,12 +132,17 @@ test('each page carries its route\'s stylesheet inline, and the file is fetched 
 
 for (const viewport of VIEWPORTS) {
     test.describe(`at ${viewport.width} × ${viewport.height}`, () => {
-        test('each count: what the file paints, what a cold load measures, and what it costs', async ({ browser }) => {
+        test('each count: what the file paints, what a cold load measures, and what it costs', async ({ browser, request }) => {
             test.setTimeout(10 * 60_000);
+            // Every context this test opens, it closes (#1647): five left open per viewport held a
+            // connection each to the server for minutes, and a request in CI was reset.
+            const openAtStart = browser.contexts().length;
             const rows: Record<string, unknown>[] = [];
             for (const count of COUNTS) {
                 const route = `/rows-${count}`;
-                const bytes = (await (await browser.newContext()).request.get(`${site.url}${route}`).then((r) => r.body())).length;
+                // The test's own request context: a browser context opened for one GET and never closed
+                // held a connection to the server for the rest of the test (#1647).
+                const bytes = (await (await request.get(`${site.url}${route}`)).body()).length;
 
                 // Without JavaScript: what the file alone shows on the first screen.
                 const off = await browser.newContext({ viewport, javaScriptEnabled: false });
@@ -149,6 +162,7 @@ for (const viewport of VIEWPORTS) {
                     adopted: median(loads.map((l) => l.adopted)), clsMax: cls,
                 });
             }
+            expect(browser.contexts().length, 'browser contexts this test opened and left open').toBe(openAtStart);
             console.log(`[ssg-virtual] ${viewport.width}x${viewport.height}`);
             console.table(rows);
             await test.info().attach(`ssg-virtual ${viewport.name}`, { body: JSON.stringify(rows, null, 2), contentType: 'application/json' });
