@@ -49,7 +49,7 @@ describe('a dev server with hydrate', () => {
     it('serves the module the page points at, with its imports resolved', async () => {
         const out = await server.transformRequest(HYDRATE_ENTRY_URL);
         const code = out?.code ?? '';
-        expect(code).toContain('installHydration()');
+        expect(code).toContain('installCompiledHydration()');
         expect(code, 'a bare specifier left for the browser').not.toMatch(/from\s+["']@pdxui\//);
         expect(code, 'an app with no routes imports the router for nothing').not.toContain('installRouteAdoption');
     });

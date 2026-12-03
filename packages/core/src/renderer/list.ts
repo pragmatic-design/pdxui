@@ -152,7 +152,7 @@ export function mountList<T>(
     options?: RepeatOptions
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.list(items, keyFn, renderer, options));
+    if (isDeferring()) return deferredBlock((v) => v.list(items, keyFn, renderer, options), () => mountList(items, keyFn, renderer, options));
     const frag = blockDocument().createDocumentFragment();
     const startMarker = blockDocument().createComment('repeat-start');
     const endMarker = blockDocument().createComment('repeat-end');

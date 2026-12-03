@@ -25,7 +25,7 @@ export function whenChain(
     branches: ReadonlyArray<(() => Node | DocumentFragment | null) | null>,
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.chain(select, branches));
+    if (isDeferring()) return deferredBlock((v) => v.chain(select, branches), () => whenChain(select, branches));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('when');
     const end = blockDocument().createComment('/when');

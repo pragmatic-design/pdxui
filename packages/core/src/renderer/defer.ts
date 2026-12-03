@@ -65,7 +65,7 @@ export function defer(
     renderFn: (module?: unknown) => Node | DocumentFragment
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.defer(options, loadFn, renderFn));
+    if (isDeferring()) return deferredBlock((v) => v.defer(options, loadFn, renderFn), () => defer(options, loadFn, renderFn));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('defer');
     const end = blockDocument().createComment('/defer');

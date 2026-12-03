@@ -1,6 +1,6 @@
 // The route a generated page already holds (#160, part 5a): what the outlet keeps at boot instead of
 // building it again — `@pdxui/router/hydrate`, installed where the app hydrates, beside core's
-// `installHydration()`. An app that is not generated never imports it.
+// `installCompiledHydration()` or `installHydration()`. An app that is not generated never imports it.
 //
 // The server wrote the tree the browser's outlet builds (`server.ts`): each layout a child of the
 // previous layout's host — the outlet for the first — with its own host somewhere inside it, where

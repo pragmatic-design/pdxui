@@ -35,26 +35,40 @@ export interface BlockVisitor<R> {
     hydrateOn(options: HydrateOnOptions, renderFn: () => Content): R;
 }
 
+/**
+ * How a block is built as the client builds it, out of the deferring: the helper's own call made again.
+ * `buildNode` builds a node the call holds already made — `show()`'s content — the same way.
+ */
+export type BuildBlock = (buildNode: (node: Node) => Node) => DocumentFragment;
+
 /** A helper's block not built: a DocumentFragment, as the helpers return, holding its call. */
 export type DeferredBlock = DocumentFragment & {
     visit<R>(visitor: BlockVisitor<R>): R;
+    /**
+     * The block built as the client builds it, for a hydration that cannot adopt it. The helper says
+     * how, so that what builds it need not import every helper (#1595).
+     */
+    readonly build: BuildBlock;
 };
 
 type Visit = <R>(visitor: BlockVisitor<R>) => R;
 
-let DeferredBlockClass: (new (visit: Visit) => DeferredBlock) | null = null;
+let DeferredBlockClass: (new (visit: Visit, build: BuildBlock) => DeferredBlock) | null = null;
 
 /** Whether a helper defers its block: rendering to a string, or hydrating. */
 export function isDeferring(): boolean {
     return isServerRender() || isHydrating();
 }
 
-/** The block a helper returns while it defers: `visit` calls the visitor's method for this call. */
-export function deferredBlock(visit: Visit): DeferredBlock {
+/**
+ * The block a helper returns while it defers: `visit` calls the visitor's method for this call, and
+ * `build` makes the call again as the client makes it — called out of the deferring.
+ */
+export function deferredBlock(visit: Visit, build: BuildBlock): DeferredBlock {
     DeferredBlockClass ??= class extends DocumentFragment {
-        constructor(readonly visit: Visit) { super(); }
+        constructor(readonly visit: Visit, readonly build: BuildBlock) { super(); }
     };
-    return new DeferredBlockClass(visit);
+    return new DeferredBlockClass(visit, build);
 }
 
 /** Whether `value` is a DeferredBlock. */

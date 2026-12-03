@@ -19,11 +19,14 @@ import { injectAfterHeadOpen } from './plugin-utils';
 export const HYDRATE_ENTRY_URL = '/@pdx/hydrate.js';
 const RESOLVED_HYDRATE_ENTRY = '\0pdx-hydrate-entry';
 
-/** The module: hydration, and the outlet's adoption when the app has routes. */
+/**
+ * The module: hydration, and the outlet's adoption when the app has routes. The compiled hydration
+ * (#1595): each module the plugin compiles registers the blocks it takes over, so the entry adds none.
+ */
 export function hydrateEntryModule(hasRoutes: boolean): string {
     return hasRoutes
-        ? `import { installHydration } from '@pdxui/core/hydrate';\nimport { installRouteAdoption } from '@pdxui/router/hydrate';\ninstallHydration();\ninstallRouteAdoption();\n`
-        : `import { installHydration } from '@pdxui/core/hydrate';\ninstallHydration();\n`;
+        ? `import { installCompiledHydration } from '@pdxui/core/hydrate';\nimport { installRouteAdoption } from '@pdxui/router/hydrate';\ninstallCompiledHydration();\ninstallRouteAdoption();\n`
+        : `import { installCompiledHydration } from '@pdxui/core/hydrate';\ninstallCompiledHydration();\n`;
 }
 
 /**

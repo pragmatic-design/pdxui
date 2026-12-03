@@ -23,7 +23,7 @@ export function renderSnippet(
     fallback?: (() => Node | null) | null,
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.snippet(source, args, fallback));
+    if (isDeferring()) return deferredBlock((v) => v.snippet(source, args, fallback), () => renderSnippet(source, args, fallback));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('snippet');
     const end = blockDocument().createComment('/snippet');

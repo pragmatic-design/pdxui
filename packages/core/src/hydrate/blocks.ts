@@ -1,6 +1,7 @@
 // The helpers' blocks while hydrating (#160, part 4): how each takes over what the server wrote for it,
-// read from the call a helper defers (renderer/deferred-block.ts). Only hydrate/adopt.ts reads it, so a
-// page that does not hydrate carries none of it.
+// read from the call a helper defers (renderer/deferred-block.ts). Each kind is a value of its own, which
+// a module registers when it calls that kind's helper (hydrate/adoption.ts, #1595): an app carries the
+// adoption of the blocks it uses, and a page that does not hydrate carries none of it.
 //
 // A block that can adopts its markers and the content between them in the state it is in now — the
 // branch the condition picks, the case, the rows — in the scope a mount would give it, and hands what it
@@ -8,28 +9,25 @@
 // The others are built as the client builds them and put in place of the server's copy.
 
 import { collectDisposers, signal, untracked } from '../reactivity/signal';
-import { whenBlock, match, show, portal, followWhen, followMatch, showNodes, caseFor } from '../renderer/helpers';
-import { whenChain, followChain } from '../renderer/when-chain';
-import { followList, mountList, rowIndex, type MappedItem, type RowRenderer, type RowSignals } from '../renderer/list';
-import { defer, followDefer } from '../renderer/defer';
-import { awaitBlock, followAwait } from '../renderer/await';
-import { errorBoundary, followBoundary } from '../renderer/error-boundary';
+import { portal, followWhen, followMatch, showNodes, caseFor } from '../renderer/helpers';
+import { followChain } from '../renderer/when-chain';
+import { followList, rowIndex, type MappedItem, type RowRenderer, type RowSignals } from '../renderer/list';
+import { followDefer } from '../renderer/defer';
+import { followAwait } from '../renderer/await';
+import { followBoundary } from '../renderer/error-boundary';
 import { pushErrorHandler, popErrorHandler } from '../reactivity/signal';
 import { snippetContent } from '../renderer/snippet';
-import { renderSnippet, followSnippet } from '../renderer/render-snippet';
-import { dynamic, followDynamic } from '../renderer/dynamic';
-import type { BlockVisitor } from '../renderer/deferred-block';
-import { hydrateOn } from '../renderer/hydrate-on';
-import { eachVirtual, followVirtual, type VirtualAdopted, type VirtualCall, type VirtualRow } from '../renderer/virtual-list';
+import { followSnippet } from '../renderer/render-snippet';
+import { followDynamic } from '../renderer/dynamic';
+import { followVirtual, type VirtualAdopted, type VirtualCall, type VirtualRow } from '../renderer/virtual-list';
 import { listOf, isPaged, type PagedSource } from '../renderer/virtual-set';
 import { withoutHydration, type Adopter } from './mode';
 import { takeOverLater } from './later';
 import { offerRange } from './compiled';
+import type { BlockAdopt, BlockAdoption } from './adoption';
 
-/** A block's adoption: from `at` on in `parent`, before `end`; returns the node after what it took. */
-export type BlockAdopt = (a: Adopter, parent: Node, at: Node | null, end: Node | null) => Node | null;
-
-export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
+/** `@if` / `@else`: the branch the condition picks now. */
+export const adoptWhen: BlockAdoption = {
     when: (condition, thenFn, elseFn, options) => (a, parent, at) => {
         const start = a.expect(at, 'when');
         const end = a.close(start, 'when', '/when');
@@ -38,7 +36,10 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         followWhen(start, end, condition, thenFn, elseFn, options, { show: shown, dispose });
         return end.nextSibling;
     },
+};
 
+/** `@if` / `@else if` / `@else`: the branch the chain picks now. */
+export const adoptChain: BlockAdoption = {
     chain: (select, branches) => (a, parent, at) => {
         const start = a.expect(at, 'when');
         const end = a.close(start, 'when', '/when');
@@ -48,7 +49,10 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         followChain(start, end, select, branches, { index, dispose });
         return end.nextSibling;
     },
+};
 
+/** `@switch`: the case its value picks now. */
+export const adoptMatch: BlockAdoption = {
     match: (value, cases) => (a, parent, at) => {
         const start = a.expect(at, 'match');
         const end = a.close(start, 'match', '/match');
@@ -58,7 +62,10 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         followMatch(start, end, value, cases, { key, dispose });
         return end.nextSibling;
     },
+};
 
+/** `@show`: its content, shown or hidden as the condition is now. */
+export const adoptShow: BlockAdoption = {
     show: (condition, content) => (a, parent, at, end) => {
         // Hidden, the server wrote each top-level text as the `show` comment that keeps its place.
         const hidden = untracked(condition) ? undefined : new Map<Text, Comment>();
@@ -74,7 +81,10 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         showNodes(nodes, condition, placeholders);
         return next;
     },
+};
 
+/** `@for`: its rows, each adopted in its own scope. */
+export const adoptList: BlockAdoption = {
     list: (items, keyFn, renderer, options) => (a, parent, at) => {
         const start = a.expect(at, 'repeat-start');
         const end = a.close(start, 'repeat-start', 'repeat-end');
@@ -101,9 +111,15 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         followList(start, end, items, keyFn, renderer, options, { mapped, keys });
         return end.nextSibling;
     },
+};
 
+/** `@for … @virtual`: the rows of its first window. */
+export const adoptVirtualList: BlockAdoption = {
     virtual: (call) => (a, parent, at) => adoptVirtual(a, parent, at, call),
+};
 
+/** `@defer`: its markers, and the span a viewport trigger watches; the trigger renders it later. */
+export const adoptDefer: BlockAdoption = {
     defer: (options, loadFn, renderFn) => (a, parent, at) => {
         const start = a.expect(at, 'defer');
         const end = a.close(start, 'defer', '/defer');
@@ -114,12 +130,20 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         followDefer(start, end, options, loadFn, renderFn, { sentinel, adopt: (render) => a.between(render, parent, sentinel ?? start, end) });
         return end.nextSibling;
     },
+};
+
+/** `@await`: the state the server wrote, followed from there. */
+export const adoptAwait: BlockAdoption = {
     await: (source, thenFn, loadingFn, errorFn, options) => (a, parent, at) => {
         const start = a.expect(at, 'await');
         const end = a.close(start, 'await', '/await');
         followAwait(start, end, source, thenFn, loadingFn, errorFn, options, (render) => a.between(render, parent, start, end));
         return end.nextSibling;
     },
+};
+
+/** `@try` / `@catch`: the content, or the fallback the server rendered where the content threw. */
+export const adoptBoundary: BlockAdoption = {
     boundary: (contentFn, fallbackFn, options) => (a, parent, at) => {
         const start = a.expect(at, 'error-boundary');
         const end = a.close(start, 'error-boundary', '/error-boundary');
@@ -139,7 +163,15 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         followBoundary(start, end, contentFn, fallbackFn, options, { caught, adopt: (render) => a.between(render, parent, start, end) });
         return end.nextSibling;
     },
+};
+
+/** `@portal`: built as the client builds it, in its target, in place of the server's copy. */
+export const adoptPortal: BlockAdoption = {
     portal: (contentFn, target, options) => built('portal', null, () => portal(contentFn, target, options)),
+};
+
+/** A snippet's render: what the snippet renders now. */
+export const adoptSnippet: BlockAdoption = {
     snippet: (source, args, fallback) => (a, parent, at) => {
         const start = a.expect(at, 'snippet');
         const end = a.close(start, 'snippet', '/snippet');
@@ -151,12 +183,20 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
         followSnippet(start, end, source, args, fallback, { dispose });
         return end.nextSibling;
     },
+};
+
+/** A part whose components are taken over when a trigger fires (`@hydrate`). */
+export const adoptHydrateOn: BlockAdoption = {
     hydrateOn: (options, renderFn) => (a, parent, at) => {
         const start = a.expect(at, 'hydrate');
         const end = a.close(start, 'hydrate', '/hydrate');
         takeOverLater(start, end, options, renderFn, (render) => a.between(render, parent, start, end));
         return end.nextSibling;
     },
+};
+
+/** `<component :is>`: the element the server wrote for the tag named now. */
+export const adoptDynamic: BlockAdoption = {
     dynamic: (tagFn, propsFn, options) => (a, _parent, at) => {
         const start = a.expect(at, 'dynamic');
         const end = a.close(start, 'dynamic', '/dynamic');
@@ -171,28 +211,11 @@ export const hydrationBlocks: BlockVisitor<BlockAdopt> = {
     },
 };
 
-/**
- * Each helper's call made as the client makes it, out of a hydration: what a value adopted while
- * hydrating becomes when it has to be built. `build` builds the content a call holds already made —
- * `show()`'s.
- */
-export function builders(build: (node: Node) => Node): BlockVisitor<DocumentFragment> {
-    return {
-        when: (condition, thenFn, elseFn, options) => whenBlock(condition, thenFn, elseFn, options),
-        chain: (select, branches) => whenChain(select, branches),
-        match: (value, cases) => match(value, cases),
-        show: (condition, content) => show(condition, build(content)),
-        list: (items, keyFn, renderer, options) => mountList(items, keyFn, renderer, options),
-        virtual: (call) => eachVirtual(call.items, call.keyFn, call.render, call.options),
-        defer: (options, loadFn, renderFn) => defer(options, loadFn, renderFn),
-        await: (source, thenFn, loadingFn, errorFn, options) => awaitBlock(source, thenFn, loadingFn, errorFn, options),
-        boundary: (contentFn, fallbackFn, options) => errorBoundary(contentFn, fallbackFn, options),
-        portal: (contentFn, target, options) => portal(contentFn, target, options),
-        snippet: (source, args, fallback) => renderSnippet(source, args, fallback),
-        dynamic: (tagFn, propsFn, options) => dynamic(tagFn, propsFn, options),
-        hydrateOn: (options, renderFn) => hydrateOn(options, renderFn),
-    };
-}
+/** Every kind: what `installHydration()` registers, for components the compiler did not write. */
+export const everyAdoption: readonly BlockAdoption[] = [
+    adoptWhen, adoptChain, adoptMatch, adoptShow, adoptList, adoptVirtualList, adoptDefer, adoptAwait,
+    adoptBoundary, adoptPortal, adoptSnippet, adoptHydrateOn, adoptDynamic,
+];
 
 /**
  * A block that does not adopt: built as the client builds it, out of the hydration, and put where the

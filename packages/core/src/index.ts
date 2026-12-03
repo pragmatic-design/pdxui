@@ -144,6 +144,12 @@ export { repeatWithSlot } from './renderer/slot-repeat';
 export { setProp, bindGesture, insert, remove, text, marker, staticBlock, staticMarkup, __staticHTML } from './renderer/dom';
 // What a .pdx compiled to hydrate calls (#160): a block takes over the server's markup it is handed.
 export { hydrationRange, skipNode, checkNode, partText, adoptedRange, placePart, projectedNode, releaseProjected, offerPart } from './hydrate/compiled';
+// And the blocks it takes over (#1595): a module registers the kinds its template uses.
+export { useAdoption, type BlockAdoption } from './hydrate/adoption';
+export {
+    adoptWhen, adoptChain, adoptMatch, adoptShow, adoptList, adoptVirtualList, adoptDefer, adoptAwait,
+    adoptBoundary, adoptPortal, adoptSnippet, adoptHydrateOn, adoptDynamic,
+} from './hydrate/blocks';
 export { delegate } from './renderer/delegate';
 
 // Error Boundary

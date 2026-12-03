@@ -5,4 +5,4 @@
 // What a .pdx compiled to hydrate calls (`hydrationRange`, `placePart`…) stays in the barrel: the
 // compiled module imports it from `@pdxui/core` like the rest of its runtime.
 
-export { installHydration } from './host';
+export { installHydration, installCompiledHydration } from './host';

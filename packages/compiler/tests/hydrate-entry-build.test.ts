@@ -2,7 +2,7 @@
 // routes, the outlet's adoption — before the app's own code runs, and every .pdx is compiled to take
 // over a pre-rendered markup. Without the option, the bundle carries none of it.
 //
-// The order matters: a component whose definition ran before `installHydration()` would render over
+// The order matters: a component whose definition ran before `installCompiledHydration()` would render over
 // the server's markup. Rollup writes the modules in the order they run, so the bundle's text says it.
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
@@ -70,12 +70,12 @@ describe('a build with hydrate', () => {
 
     it('installs hydration and the outlet\'s adoption, bundled — no URL left for the browser to fetch', () => {
         expect(on.html.includes(HYDRATE_ENTRY_URL), 'the page still points at the plugin\'s module').toBe(false);
-        expect(on.js).toMatch(/\binstallHydration\(\);/);
+        expect(on.js).toMatch(/\binstallCompiledHydration\(\);/);
         expect(on.js).toMatch(/\binstallRouteAdoption\(\);/);
     });
 
     it('installs them before the app\'s own code runs', () => {
-        const installed = on.js.search(/\binstallHydration\(\);/);
+        const installed = on.js.search(/\binstallCompiledHydration\(\);/);
         expect(installed, 'not installed').toBeGreaterThan(-1);
         expect(installed, 'a component is defined before hydration is installed').toBeLessThan(on.js.indexOf('defineComponent("app-card"'));
         expect(installed).toBeLessThan(on.js.indexOf('app entry ran'));
@@ -89,7 +89,7 @@ describe('a build with hydrate', () => {
 describe('a build without it', () => {
     it('carries none of it', () => {
         expect(off.js, 'the entry did not run into the bundle').toContain('app entry ran');
-        expect(off.js).not.toMatch(/\binstallHydration\(/);
+        expect(off.js).not.toMatch(/\binstall(Compiled)?Hydration\(/);
         expect(off.js).not.toMatch(/\binstallRouteAdoption\(/);
         expect(off.js).not.toContain('hydrationRange(');
     });

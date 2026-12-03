@@ -135,12 +135,22 @@ take over what the server wrote there; `offerPart` hands that place to content b
 is, as `@show`'s is. Without a range it copies its markup as above. The option is
 off unless the app is built to hydrate, and then the module is otherwise the same.
 
+A helper's block — a branch, a list, `@defer` — is taken over by the adoption of its kind, and the
+module registers the kinds its template calls, once, at the top:
+`useAdoption(adoptList, adoptWhen)`. The adoptions are `adoptWhen`, `adoptChain`, `adoptMatch`,
+`adoptShow`, `adoptPortal`, `adoptList`, `adoptVirtualList`, `adoptDefer`, `adoptAwait`,
+`adoptBoundary`, `adoptSnippet`, `adoptDynamic` and `adoptHydrateOn`, so an app carries the code of
+the blocks it uses: a hydrated page of one component with an `@if` weighs 11.5 KB gzip, where it
+weighed 23.3 when every kind came with the hydration. A block whose kind no module registered is not
+taken over; its component renders afresh, as on any mismatch.
+
 `pdx({ hydrate: true })` builds the app that way, in dev as in a build, so the two render alike. The
-page then runs `installHydration()` from `@pdxui/core/hydrate` before the app's own script, so that a
-pre-rendered component takes over its markup instead of rendering over it. With `@page` routes it
-also runs the outlet's `installRouteAdoption()`, described below. A page with no generated markup
+page then runs `installCompiledHydration()` from `@pdxui/core/hydrate` before the app's own script, so
+that a pre-rendered component takes over its markup instead of rendering over it. With `@page` routes
+it also runs the outlet's `installRouteAdoption()`, described below. A page with no generated markup
 renders as it would without the option. An app built without the plugin calls `installHydration()`
-itself, before anything else.
+itself, before anything else: it registers every kind of block, for components the compiler did not
+write.
 
 That markup comes from `@pdxui/core/server`, kept out of the barrel so a client bundle carries none
 of it. In Node, `installServerDom()` from `@pdxui/core/server-dom` goes first, before anything of

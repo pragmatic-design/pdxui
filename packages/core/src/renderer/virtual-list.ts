@@ -105,7 +105,7 @@ export function eachVirtual<T>(
     const keyFn = typeof key === 'string' ? (item: T) => (item as Record<string, unknown>)[key] : key;
     const call: VirtualCall<T> = { items, keyFn, render, options };
     // Rendered to a string or hydrating (#930): the call, for the block visitor that writes or adopts it.
-    if (isDeferring()) return deferredBlock((v) => v.virtual<T>(call));
+    if (isDeferring()) return deferredBlock((v) => v.virtual<T>(call), () => eachVirtual(items, key, render, options));
     const frag = blockDocument().createDocumentFragment();
     const nodes: VirtualNodes = {
         start: blockDocument().createComment('virtual'),

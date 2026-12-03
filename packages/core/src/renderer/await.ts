@@ -139,7 +139,7 @@ export function awaitBlock<T = unknown>(
     options: AwaitTiming = {},
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.await(source, thenFn, loadingFn, errorFn, options));
+    if (isDeferring()) return deferredBlock((v) => v.await(source, thenFn, loadingFn, errorFn, options), () => awaitBlock(source, thenFn, loadingFn, errorFn, options));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('await');
     const end = blockDocument().createComment('/await');

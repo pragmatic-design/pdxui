@@ -26,6 +26,7 @@ import { variantsDescriptor } from './variants';
 import { repeatedParts, withScriptSnippets } from './validate-parts';
 import { readParts } from './part-reads';
 import { coreImportSpecifiers } from './core-import-names';
+import { adoptionsFor } from './hydrate-adoptions';
 
 /** Compile using decorator+rune syntax. Auto-return, auto-import, signal mutation rewriting. */
 export function compileNewMode(
@@ -199,6 +200,17 @@ export function compileNewMode(
     if (renderCode.includes('$n(')) imports.add('$n');
     if (renderCode.includes('$d(')) imports.add('$d');
     if (renderCode.includes('$r(')) imports.add('$r');
+
+    // Compiled to hydrate, the module registers the adoption of the blocks it calls, and no other's
+    // (#1595): the app's bundle holds the code of the blocks its modules use.
+    if (ctx.hydrate) {
+        const adoptions = adoptionsFor(imports);
+        if (adoptions.length > 0) {
+            imports.add('useAdoption');
+            for (const name of adoptions) imports.add(name);
+            templateHoists.lines.push(`useAdoption(${adoptions.join(',')});`);
+        }
+    }
 
     const tag = analysis.customTag ?? extractTag(filename, ctx.tagPrefix);
 

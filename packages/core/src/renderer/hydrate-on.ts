@@ -21,7 +21,7 @@ export interface HydrateOnOptions {
 /** The content `renderFn` makes, taken over when a trigger in `options` fires if the page was generated. */
 export function hydrateOn(options: HydrateOnOptions, renderFn: () => Node | DocumentFragment): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes or adopts the block.
-    if (isDeferring()) return deferredBlock((v) => v.hydrateOn(options, renderFn));
+    if (isDeferring()) return deferredBlock((v) => v.hydrateOn(options, renderFn), () => hydrateOn(options, renderFn));
     const frag = blockDocument().createDocumentFragment();
     frag.appendChild(blockDocument().createComment('hydrate'));
     frag.appendChild(renderFn());

@@ -86,7 +86,7 @@ export function errorBoundary(
     options?: ErrorBoundaryOptions,
 ): DocumentFragment {
     // Rendered to a string or hydrating (#160): the call, for the code that writes the block.
-    if (isDeferring()) return deferredBlock((v) => v.boundary(contentFn, fallbackFn, options));
+    if (isDeferring()) return deferredBlock((v) => v.boundary(contentFn, fallbackFn, options), () => errorBoundary(contentFn, fallbackFn, options));
     const frag = blockDocument().createDocumentFragment();
     const start = blockDocument().createComment('error-boundary');
     const end = blockDocument().createComment('/error-boundary');

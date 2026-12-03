@@ -31,7 +31,7 @@ count.set(v => v + 1);                  // 4
 | `@pdxui/core/i18n` | Locales, `$t`, plural and ICU messages |
 | `@pdxui/core/testing` | `mount`, `tick`, `fireEvent`, `waitFor`, `cleanup` |
 | `@pdxui/core/devtools` | The development overlay and signal inspector |
-| `@pdxui/core/hydrate` | `installHydration`, for an app whose pages are generated: the client adopts the server's markup |
+| `@pdxui/core/hydrate` | `installHydration`, for an app whose pages are generated: the client adopts the server's markup; `installCompiledHydration`, what `pdx({ hydrate: true })` runs, where each compiled module registers the blocks it takes over |
 | `@pdxui/core/server` | `renderToString`, for static generation in Node |
 | `@pdxui/core/server-dom` | `installServerDom`, the server DOM, installed before anything else of core is imported |
 | `@pdxui/core/boot/theme`, `/boot/splash` | Restore the stored theme on `<html>`, and take a start-up splash down: modules with an effect at load, which the `pdx()` plugin imports where the app has the behaviour (an app built without it imports them itself) |
