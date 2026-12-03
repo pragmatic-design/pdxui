@@ -49,7 +49,8 @@ let markup = $signal('');
 let dirty = $signal(false);   // any control changed from its default?
 let ver = $signal(0);         // bump to remount the controls (reset → back to default values)
 
-const controls = $derived(controlsFor((getComponent(tag) || {}).attributes, tag));
+// An overlay's `open` is not a control: its trigger opens it and its own close closes it (#1610).
+const controls = $derived(controlsFor((getComponent(tag) || {}).attributes, tag).filter(c => !(_overlayFor(tag) && c.name === 'open')));
 // Same controls, but keyed by `ver` so a reset (ver++) remounts them back to their default values.
 const keyedControls = $derived(controls.map(c => Object.assign({}, c, { _k: c.attr + '-' + ver })));
 const label = $derived(((tag || '').replace(/^pdx-/, '').replace(/-/g, ' ') || 'demo'));
@@ -85,13 +86,17 @@ function buildLive() {
   stageRef.innerHTML = '';
   liveEl = document.createElement(_ct);
   if (_FILLS_WIDTH.includes(_ct)) liveEl.classList.add('pp-fill');
-  if (hasContent) liveEl.textContent = label;
+  const _ov = _overlayFor(_ct);
+  if (_ov) _content(_ov);
+  else if (hasContent) liveEl.textContent = label;
   controls.forEach(c => {
     const v = _effective(c);
     if (c.kind === 'boolean') { if (v) liveEl.setAttribute(c.attr, ''); }
     else if (v !== undefined && v !== '' && v != null) liveEl.setAttribute(c.attr, String(v));
   });
   _extraSeeds().forEach(([k, v]) => liveEl.setAttribute(_attrName(k), v));
+  // An overlay's trigger goes before it: the tooltip and the popover take the element before them.
+  if (_ov) { const _t = _trigger(_ov, liveEl); if (_t) stageRef.appendChild(_t); }
   stageRef.appendChild(liveEl);
   controls.forEach(c => {
     const v = _effective(c);
@@ -100,6 +105,33 @@ function buildLive() {
   });
   _extraSeeds().forEach(([k, v]) => { liveEl[k] = _jsonOr(v); });
   buildMarkup();
+}
+
+// What an open overlay holds: its panel text, or the area it opens on.
+function _content(ov) {
+  if (ov.trigger === 'area') {
+    const _area = document.createElement('div');
+    _area.className = 'pp-area';
+    _area.textContent = ov.label;
+    liveEl.appendChild(_area);
+  } else if (ov.content && ov.trigger !== 'call') {
+    liveEl.textContent = ov.content;
+  }
+}
+
+// The element that opens an overlay in the stage, or null for one that draws its own.
+function _trigger(ov, el) {
+  if (ov.trigger !== 'button' && ov.trigger !== 'anchor' && ov.trigger !== 'call') return null;
+  const _b = document.createElement('pdx-button');
+  _b.textContent = ov.trigger === 'button' ? 'Open' : ov.label;
+  if (ov.trigger === 'button') {
+    _b.addEventListener('click', () => { el.open = true; });
+    // An element that asks to be closed: the host closes it, as an app does.
+    for (const _ev of ov.closeOn || []) el.addEventListener(_ev, () => { el.open = false; });
+  } else if (ov.trigger === 'call') {
+    _b.addEventListener('click', () => { import('@pdxui/ui/toast').then((m) => m.toast.info(ov.content)); });
+  }
+  return _b;
 }
 
 // Seeded props that have no control — an array or object prop, like pdx-segmented's `options`. A
@@ -172,7 +204,47 @@ const _SEEDS = {
     items: '[{"id":1,"title":"Write the brief","status":"todo"},{"id":2,"title":"Book the room","status":"todo"},{"id":3,"title":"Draft the deck","status":"doing"},{"id":4,"title":"Review the budget","status":"doing"},{"id":5,"title":"Send the invite","status":"done"},{"id":6,"title":"Pick a date","status":"done"}]',
   },
   'pdx-localized-input': { cultures: '["en","it","de"]', value: '{"en":"Desk lamp","it":"Lampada"}' },
+  // What each overlay needs to show something once it is open (#1610).
+  'pdx-dialog': { title: 'Leave the page?' },
+  'pdx-alert-dialog': { title: 'Delete the project?', message: 'Its tasks and files go with it. This cannot be undone.' },
+  'pdx-drawer': { label: 'Filters' },
+  'pdx-bottom-sheet': { label: 'Share' },
+  'pdx-edit-drawer': {
+    title: 'Edit person',
+    schema: '{"fields":[{"name":"name","type":"text","label":"Name","validators":[{"type":"required"}]},{"name":"role","type":"text","label":"Role"}]}',
+  },
+  'pdx-command': { items: '[{"id":"new","label":"New project","group":"Create"},{"id":"invite","label":"Invite a member","group":"Create"},{"id":"settings","label":"Open settings","group":"Go to"},{"id":"billing","label":"Billing","group":"Go to"}]' },
+  'pdx-tooltip': { text: 'Saved two minutes ago' },
+  'pdx-dropdown-menu': { label: 'Actions', items: '[{"key":"edit","label":"Edit"},{"key":"duplicate","label":"Duplicate"},{"key":"archive","label":"Archive"}]' },
+  'pdx-context-menu': { items: '[{"key":"cut","label":"Cut"},{"key":"copy","label":"Copy"},{"key":"paste","label":"Paste"}]' },
+  'pdx-block-ui': { blocked: 'true', message: 'Saving…' },
 };
+/**
+ * How each overlay is opened in the stage, as an app opens it (#1610). It mounts closed, its `open`
+ * control is not shown, and its own close closes it.
+ *  - `button`: an «Open» button sets its open model — or its `open` prop, for an element that asks to be
+ *    closed with the events in `closeOn` instead of closing itself;
+ *  - `anchor`: a button before it is its trigger, as the tooltip and the popover take the element before them;
+ *  - `own`: it draws its own trigger;
+ *  - `area`: a labelled area inside it is what it opens on, or blocks;
+ *  - `call`: the button calls the toast function, and the element draws the queue.
+ * `content` is the text the open panel holds.
+ */
+const _OVERLAYS = {
+  'pdx-dialog': { trigger: 'button', content: 'Your changes are saved as you type. You can leave and come back to them.' },
+  'pdx-alert-dialog': { trigger: 'button' },
+  'pdx-drawer': { trigger: 'button', content: 'What a drawer holds beside the page: filters, the details of a row, a short form.' },
+  'pdx-bottom-sheet': { trigger: 'button', content: 'Copy the link, or send it to a teammate.' },
+  'pdx-edit-drawer': { trigger: 'button', closeOn: ['pdx-save', 'pdx-cancel'] },
+  'pdx-command': { trigger: 'button' },
+  'pdx-tooltip': { trigger: 'anchor', label: 'Hover me' },
+  'pdx-popover': { trigger: 'anchor', label: 'Open the popover', content: 'A panel anchored to its trigger: click outside or press Escape to close it.' },
+  'pdx-dropdown-menu': { trigger: 'own' },
+  'pdx-context-menu': { trigger: 'area', label: 'Right-click here' },
+  'pdx-block-ui': { trigger: 'area', label: 'The content the block covers' },
+  'pdx-toast': { trigger: 'call', label: 'Show a toast', content: 'Saved — your changes are on the server.' },
+};
+function _overlayFor(t) { return _OVERLAYS[(t && !String(t).startsWith('pdx-')) ? 'pdx-' + t : t] || null; }
 // Components that take their container's width: a progress bar, which in the centred flex stage has
 // none to take and draws 0 wide; a kanban board, which scrolls its columns inside its own width and,
 // left at its content's, spilled out of the stage on both sides. Known, not measured: a heuristic
@@ -201,7 +273,26 @@ function buildMarkup() {
   // JSON in single quotes, as an author writes it: its own double quotes stay readable.
   for (const [k, v] of _extraSeeds()) attrs += _isJson(v) ? ' ' + _attrName(k) + "='" + v + "'" : ' ' + _attrName(k) + '="' + v + '"';
   const _ct = tag.startsWith('pdx-') ? tag : 'pdx-' + tag;
+  const _ov = _overlayFor(_ct);
+  if (_ov) { markup = _overlayMarkup(_ov, _ct, attrs); return; }
   markup = '<' + _ct + attrs + '>' + (hasContent ? label : '') + '</' + _ct + '>';
+}
+
+// An overlay's source shows its trigger with it, as an app writes them (#1610).
+function _overlayMarkup(ov, ct, attrs) {
+  if (ov.trigger === 'button') {
+    // A model is bound both ways; an element that asks to be closed is closed by its host.
+    const _bind = ov.closeOn
+      ? ' :open="open"' + ov.closeOn.map(e => ' @' + e + '="open = false"').join('')
+      : ' ::open="open"';
+    return '<pdx-button @click="open = true">Open</pdx-button>\n<' + ct + _bind + attrs + '>' + (ov.content || '') + '</' + ct + '>';
+  }
+  if (ov.trigger === 'anchor') return '<pdx-button>' + ov.label + '</pdx-button>\n<' + ct + attrs + '>' + (ov.content || '') + '</' + ct + '>';
+  if (ov.trigger === 'area') return '<' + ct + attrs + '>\n  <div class="area">' + ov.label + '</div>\n</' + ct + '>';
+  if (ov.trigger === 'call') {
+    return "<pdx-button @click=\"toast.info('" + ov.content + "')\">" + ov.label + '</pdx-button>\n<' + ct + attrs + '></' + ct + '>';
+  }
+  return '<' + ct + attrs + '></' + ct + '>';
 }
 </script>
 
@@ -210,6 +301,14 @@ function buildMarkup() {
 .pp-stage {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.75rem;
   padding: 2.5rem 1.5rem; min-height: 90px;
+  /* Not .glass's blur: a backdrop-filter makes the stage the containing block of every fixed element
+     inside it, and an overlay opened from the stage — a drawer, a dialog, a tooltip's panel — sat in
+     the playground's box instead of over the page (#1610). */
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  /* The FAB is fixed to the viewport's corner by design: in the stage it is placed in the stage's,
+     through the token the gallery's frames set — a relative box is no containing block for the
+     fixed overlays above. */
+  position: relative; --pdx-fab-position: absolute;
 }
 .pp-stage > .pp-fill { width: 100%; }
 .pp-controls-head {

@@ -209,6 +209,12 @@ a:not([class*="pdx-"]) { color: var(--gold); }
 /* The section description gets room: without it, it sits right on top of the demo. */
 .cmp-gallery section > p { margin: 0 0 1.25rem; }
 .cmp-gallery .source-block { margin-top: 1rem; }
+/* What a context menu opens on, or a block covers, in the props playground (#1610): a labelled area of
+   its own size. Global: the playground builds it inside the live element, out of its scoped style. */
+.pp-stage .pp-area {
+  display: flex; align-items: center; justify-content: center; width: 16rem; height: 8rem;
+  border: 1px dashed var(--outline); border-radius: 10px; color: var(--ink-muted); font-size: 0.85rem;
+}
 
 /* The demo scaffolding — `.demo-row`, `.demo-stack`, the Reference tables, `.demo-grid`, `.comp-card`,
    and the form-field spacing rule — comes from the showcase's showcase-shared.css,
