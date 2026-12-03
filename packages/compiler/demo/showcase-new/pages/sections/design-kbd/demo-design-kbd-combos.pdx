@@ -18,18 +18,6 @@
       </span>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;span class="pdx-kbd-combo"&gt;
-  &lt;kbd class="pdx-kbd"&gt;Ctrl&lt;/kbd&gt;
-  &lt;kbd class="pdx-kbd"&gt;S&lt;/kbd&gt;
-&lt;/span&gt;
-&lt;span class="pdx-kbd-combo"&gt;
-  &lt;kbd class="pdx-kbd"&gt;Ctrl&lt;/kbd&gt;
-  &lt;kbd class="pdx-kbd"&gt;Shift&lt;/kbd&gt;
-  &lt;kbd class="pdx-kbd"&gt;P&lt;/kbd&gt;
-&lt;/span&gt;</code></pre>
-    </details>
   </section>
 </template>
 

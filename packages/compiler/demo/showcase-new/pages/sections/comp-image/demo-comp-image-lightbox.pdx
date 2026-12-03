@@ -6,9 +6,5 @@
       <pdx-image src="/demo-images/mountains.svg" alt="Lightbox" width="250px" height="160px" :lightbox="true" caption="Mountain landscape" :lazy="false"></pdx-image>
       <pdx-image src="/demo-images/ocean.svg" alt="Lightbox 2" width="250px" height="160px" :lightbox="true" caption="Ocean sunset" :lazy="false"></pdx-image>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-image src="..." :lightbox="true" caption="Mountain landscape"&gt;&lt;/pdx-image&gt;</code></pre>
-    </details>
   </section>
 </template>

@@ -9,15 +9,6 @@
       <pdx-menubar :items="fullMenubar" @pdx-select="onSelect" @pdx-check="onCheck"></pdx-menubar>
       <div class="event-log pdx-txt-mono pdx-txt-small" id="menubar-event-log">{{ menubarLog }}</div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-menubar :items="fullMenubar" @pdx-select="onSelect" @pdx-check="onCheck"&gt;&lt;/pdx-menubar&gt;
-
-// Items support: icon, shortcut, type: 'checkbox'|'radio'|'submenu'|'separator'|'label'
-// { key: 'undo', label: 'Undo', icon: 'undo', shortcut: 'Ctrl+Z' }
-// { key: 'sidebar', label: 'Sidebar', type: 'checkbox', checked: true }
-// { key: 'sm', label: 'Small', type: 'radio', radioGroup: 'size' }</code></pre>
-    </details>
   </section>
 </template>
 

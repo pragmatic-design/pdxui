@@ -13,21 +13,6 @@
         <p class="pdx-txt-body">Chosen: <strong>{{ chosen }}</strong></p>
       </pdx-app-shell>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const items = [
-  { key: 'work', label: 'Work', items: [
-    { key: 'tickets', label: 'Tickets', href: '/tickets', icon: 'list', badge: 12 },
-    { key: 'billing', label: 'Billing', href: '/billing', icon: 'credit-card', permission: 'billing.read' },
-  ] },
-];
-
-&lt;pdx-app-shell :items="items" :home="home" :default-favourites="['tickets']"&gt;
-  &lt;strong slot="brand"&gt;PDX&lt;/strong&gt;
-  &lt;span slot="bar"&gt;Service desk&lt;/span&gt;
-  &lt;pdx-router-outlet&gt;&lt;/pdx-router-outlet&gt;
-&lt;/pdx-app-shell&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -16,14 +16,6 @@
       <span class="pdx-txt-caption pdx-ink-muted">Breakpoints: sm=640px, md=768px, lg=1024px, xl=1280px</span>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-row gutter="sm"&gt;
-  &lt;pdx-col span="12" sm="6" md="4" lg="3"&gt;
-    Responsive column
-  &lt;/pdx-col&gt;
-&lt;/pdx-row&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -36,35 +36,34 @@ are checked against the manifest above._
 **Basic** — Simple value + title combinations.
 
 ```html
-<pdx-statistic title="Revenue" prefix="$" value="12345"
-  :precision="0" group-separator=","></pdx-statistic>
-<pdx-statistic title="Active Users" value="8,234"></pdx-statistic>
-<pdx-statistic title="Orders" value="1,234"></pdx-statistic>
+<div class="demo-row">
+  <pdx-statistic title="Revenue" prefix="$" value="12345" :precision="0" group-separator=","></pdx-statistic>
+  <pdx-statistic title="Active Users" value="8,234"></pdx-statistic>
+  <pdx-statistic title="Orders" value="1,234"></pdx-statistic>
+</div>
 ```
 
 **With Trend** — Trend arrows with auto-colored direction indicators.
 
 ```html
-<pdx-statistic title="Revenue" prefix="$" value="48,250"
-  trend="up" trend-value="+12.5%"></pdx-statistic>
-<pdx-statistic title="Bounce Rate" value="24.8" suffix="%"
-  trend="down" trend-value="-3.2%"></pdx-statistic>
-<pdx-statistic title="Conversion" value="3.6" suffix="%"
-  trend="flat" trend-value="0.0%"></pdx-statistic>
+<div class="demo-row">
+  <pdx-statistic title="Revenue" prefix="$" value="48,250" trend="up" trend-value="+12.5%"></pdx-statistic>
+  <pdx-statistic title="Bounce Rate" value="24.8" suffix="%" trend="down" trend-value="-3.2%"></pdx-statistic>
+  <pdx-statistic title="Conversion" value="3.6" suffix="%" trend="flat" trend-value="0.0%"></pdx-statistic>
+</div>
 ```
 
 **With Icons** — Icons provide visual context for each metric.
 
 ```html
-<pdx-statistic icon="users" title="Total Users" value="15,420"
-  trend="up" trend-value="+5.3%"></pdx-statistic>
-<pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$"
-  value="67.50"></pdx-statistic>
-<pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891"
-  trend="down" trend-value="-1.8%"></pdx-statistic>
+<div class="demo-row top">
+  <pdx-statistic icon="users" title="Total Users" value="15,420" trend="up" trend-value="+5.3%"></pdx-statistic>
+  <pdx-statistic icon="dollar-sign" title="Avg. Order" prefix="$" value="67.50"></pdx-statistic>
+  <pdx-statistic icon="shopping-cart" title="Cart Items" value="3,891" trend="down" trend-value="-1.8%"></pdx-statistic>
+</div>
 ```
 
-**Sizes** — Three size variants: sm, md (default), lg. _(from the live demo)_
+**Sizes** — Three size variants: sm, md (default), lg.
 
 ```html
 <div class="demo-row demo-row-align">
@@ -86,21 +85,24 @@ are checked against the manifest above._
 **Loading** — Skeleton placeholders while data loads.
 
 ```html
-<pdx-statistic :loading="true"></pdx-statistic>
+<div class="demo-row">
+  <pdx-statistic :loading="true"></pdx-statistic>
+  <pdx-statistic :loading="true"></pdx-statistic>
+  <pdx-statistic :loading="true"></pdx-statistic>
+</div>
 ```
 
 **Formatted Values** — Automatic number formatting with precision and group separator.
 
 ```html
-<pdx-statistic title="Balance" prefix="$" value="1234567.89"
-  :precision="2" group-separator=","></pdx-statistic>
-<pdx-statistic title="Percentage" value="87.456" suffix="%"
-  :precision="1"></pdx-statistic>
-<pdx-statistic title="Score" value="9876"
-  :precision="0" group-separator="."></pdx-statistic>
+<div class="demo-row">
+  <pdx-statistic title="Balance" prefix="$" value="1234567.89" :precision="2" group-separator=","></pdx-statistic>
+  <pdx-statistic title="Percentage" value="87.456" suffix="%" :precision="1"></pdx-statistic>
+  <pdx-statistic title="Score" value="9876" :precision="0" group-separator="."></pdx-statistic>
+</div>
 ```
 
-**Dashboard Grid** — Statistics in a real dashboard context with card borders. _(from the live demo)_
+**Dashboard Grid** — Statistics in a real dashboard context with card borders.
 
 ```html
 <div class="dashboard-grid">
@@ -119,7 +121,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**With Description** — Extra context below the value. _(from the live demo)_
+**With Description** — Extra context below the value.
 
 ```html
 <div class="demo-row">
@@ -131,15 +133,13 @@ are checked against the manifest above._
 **With Comparison** — Show previous period value for comparison.
 
 ```html
-<pdx-statistic title="Revenue" prefix="$"
-  value="284500" :precision="0"
-  trend="up" trend-value="+18.2%"
-  compare-value="240600"
-  compare-label="vs last month:">
-</pdx-statistic>
+<div class="demo-row">
+  <pdx-statistic title="Revenue" prefix="$" value="284500" :precision="0" group-separator="," trend="up" trend-value="+18.2%" :compare-value="'240600'" :compare-label="'vs last month:'"></pdx-statistic>
+  <pdx-statistic title="Users" value="15420" :precision="0" group-separator="," trend="up" trend-value="+5.3%" :compare-value="'14640'" :compare-label="'vs last month:'"></pdx-statistic>
+</div>
 ```
 
-**No Trend Color** — Disable automatic trend coloring with `:trend-color="false"`. _(from the live demo)_
+**No Trend Color** — Disable automatic trend coloring with `:trend-color="false"`.
 
 ```html
 <div class="demo-row">

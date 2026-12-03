@@ -39,6 +39,8 @@ const UI = argUi > -1 ? process.argv[argUi + 1] : (process.env.PRAGMATIC_UI || j
 const argProject = process.argv.indexOf('--project');
 const PROJECT = argProject > -1 ? process.argv[argProject + 1] : undefined;
 const { discoverComponentPackages } = await import(pathToFileURL(join(UI, 'packages/compiler/src/discover-component-packages.mjs')).href);
+// A section's Source is generated from its file (#1604): the references show the same code as the site.
+const { withSource } = await import(pathToFileURL(join(UI, 'packages/compiler/demo/showcase-new/demo-source.mjs')).href);
 const PACKAGES = discoverComponentPackages(PROJECT, UI);
 const SUMMARIES = join(UI, 'packages/site/src/lib/summaries.ts');
 const UISRC = join(UI, 'packages/ui/src');
@@ -375,7 +377,8 @@ function composedPage(file) {
   return text.replace(/<(app-demo-[\w-]+)\b[^>]*><\/\1>/g, (tag, name) => {
     const section = join(dir, `${name.slice('app-'.length)}.pdx`);
     if (!existsSync(section)) return tag;
-    const src = readFileSync(section, 'utf-8').replace(/\r\n/g, '\n');
+    // With the Source the build gives it, in the references' shape: its markup, then its script's body.
+    const src = withSource(readFileSync(section, 'utf-8').replace(/\r\n/g, '\n'), { file: false });
     return /<template>([\s\S]*?)<\/template>/.exec(src)?.[1] ?? tag;
   });
 }

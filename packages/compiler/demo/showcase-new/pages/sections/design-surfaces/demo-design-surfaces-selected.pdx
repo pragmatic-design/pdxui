@@ -21,12 +21,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-surface-card" interactive selected&gt;
-  &lt;div class="pdx-card-body"&gt;Pro Plan&lt;/div&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

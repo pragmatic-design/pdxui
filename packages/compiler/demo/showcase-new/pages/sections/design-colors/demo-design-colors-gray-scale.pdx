@@ -39,18 +39,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>--pdx-gray-50:  oklch(0.985 0.002 75)
---pdx-gray-100: oklch(0.965 0.004 75)
---pdx-gray-200: oklch(0.905 0.008 75)
-  ...
---pdx-gray-950: oklch(0.13  0.005 75)
-
-/* Themes override with warm/cool tint:
-   pragmatic → hue 80 (warm gold)
-   material  → hue 280 (cool violet) */</code></pre>
-    </details>
   </section>
 </template>
 

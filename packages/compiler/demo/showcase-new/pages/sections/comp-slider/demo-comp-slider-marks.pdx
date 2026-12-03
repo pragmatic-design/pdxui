@@ -18,13 +18,6 @@
       <pdx-slider orientation="vertical" label="Level" value="50" marks="0:Empty,50:Half,100:Full"></pdx-slider>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-slider label="Priority" value="2" min="1" max="4"
-  marks="1:Low,2:Normal,3:High,4:Urgent"&gt;&lt;/pdx-slider&gt;
-&lt;pdx-slider orientation="vertical" label="Level"
-  marks="0:Empty,50:Half,100:Full"&gt;&lt;/pdx-slider&gt;</code></pre>
-    </details>
   </section>
 </template>
 

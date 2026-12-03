@@ -9,11 +9,6 @@
         <pdx-menu :open="shown === 'actions'" :items="actionItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// { key: 'undo', label: 'Undo', icon: 'undo', shortcut: 'Ctrl+Z' }
-// { key: 'find', label: 'Find', icon: 'search', shortcut: 'Ctrl+F' }</code></pre>
-    </details>
   </section>
 </template>
 

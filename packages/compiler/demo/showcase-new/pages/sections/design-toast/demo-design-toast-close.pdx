@@ -14,13 +14,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-toast pdx-toast-warning" data-open&gt;
-  ...content...
-  &lt;button class="pdx-toast-close"&gt;&amp;times;&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

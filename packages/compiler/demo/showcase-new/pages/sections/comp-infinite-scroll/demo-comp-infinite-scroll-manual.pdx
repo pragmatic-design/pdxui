@@ -9,14 +9,6 @@
       </div>
     </div>
     <div class="event-log pdx-txt-mono pdx-txt-small" id="manual-log">{{ manualLog }}</div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// Manual trigger — button inside scroll container
-&lt;div class="scroll-box"&gt;
-  &lt;div id="items"&gt;&lt;/div&gt;
-  &lt;button @click="ds.loadMore()"&gt;Load More&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -9,14 +9,6 @@
     <div class="demo-area">
       <pdx-rich-text :value="doc" aria-label="Code and tables" min-height="auto"></pdx-rich-text>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>{ type: 'codeBlock', attrs: { language: 'ts' }, content: [{ type: 'text', text: '…' }] }
-{ type: 'table', content: [
-  { type: 'tableRow', content: [{ type: 'tableCell', attrs: { header: true }, content: [paragraph] }, …] },
-  …
-] }</code></pre>
-    </details>
   </section>
 </template>
 

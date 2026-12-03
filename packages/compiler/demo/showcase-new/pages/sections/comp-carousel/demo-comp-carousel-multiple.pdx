@@ -5,10 +5,6 @@
     <div class="demo-container demo-container-wide">
       <pdx-carousel :items="cardSlides" :slides-per-view="3" :gap="16" :show-dots="false"></pdx-carousel>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-carousel :items="cards" :slides-per-view="3" :gap="16" :show-dots="false"&gt;&lt;/pdx-carousel&gt;</code></pre>
-    </details>
   </section>
 </template>
 

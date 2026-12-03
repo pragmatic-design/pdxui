@@ -44,14 +44,6 @@
       </pdx-row>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-divider&gt;&lt;/pdx-divider&gt;
-&lt;pdx-divider&gt;OR&lt;/pdx-divider&gt;
-&lt;pdx-divider labelPosition="left"&gt;Section&lt;/pdx-divider&gt;
-&lt;pdx-divider variant="dashed"&gt;Dashed&lt;/pdx-divider&gt;
-&lt;pdx-divider orientation="vertical"&gt;&lt;/pdx-divider&gt;</code></pre>
-    </details>
   </section>
 </template>
 

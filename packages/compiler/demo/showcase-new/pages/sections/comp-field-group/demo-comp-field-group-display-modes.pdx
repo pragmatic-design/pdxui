@@ -47,12 +47,6 @@
       <span class="pdx-txt-small pdx-weight-semibold">getValues()</span>
       <pre class="pdx-txt-mono values-json">{{ valuesJson(profileForm) }}</pre>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-field-group name="contact" label="Contact" display="panel"&gt;…&lt;/pdx-field-group&gt;
-&lt;pdx-field-group name="billing" label="Billing" display="panel" collapsed&gt;…&lt;/pdx-field-group&gt;
-&lt;pdx-field-group name="emergency" label="Emergency contact" display="dialog"&gt;…&lt;/pdx-field-group&gt;</code></pre>
-    </details>
   </section>
 </template>
 

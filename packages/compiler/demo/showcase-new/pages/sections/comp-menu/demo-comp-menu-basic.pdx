@@ -10,16 +10,6 @@
       </div>
       <span class="event-log pdx-txt-mono pdx-txt-small" id="menu-event-log">{{ menuLog }}</span>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-menu :open="shown" :items="fileItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"&gt;&lt;/pdx-menu&gt;
-
-// items = [
-//   { key: 'new', label: 'New File' },
-//   { key: 'sep1', label: '', type: 'separator' },
-//   { key: 'exit', label: 'Exit' },
-// ]</code></pre>
-    </details>
   </section>
 </template>
 

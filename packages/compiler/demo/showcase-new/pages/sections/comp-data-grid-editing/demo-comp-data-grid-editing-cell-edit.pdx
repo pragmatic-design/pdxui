@@ -8,19 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="cellDS" :columns="cellColumns" :editable="true" :edit-mode="'cell'" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"
-  editable edit-mode="cell" hover striped&gt;
-&lt;/pdx-data-grid&gt;
-
-const columns = [
-  { field: 'name', header: 'Name', editable: true },
-  { field: 'email', header: 'Email', type: 'email', editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', editable: true },
-  { field: 'isActive', header: 'Active', type: 'boolean', editable: true },
-];</code></pre>
-    </details>
   </section>
 </template>
 

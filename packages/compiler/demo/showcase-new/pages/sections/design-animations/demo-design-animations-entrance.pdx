@@ -28,14 +28,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-animate-fade-in"&gt;Fades in&lt;/div&gt;
-&lt;div class="pdx-animate-slide-up"&gt;Slides up&lt;/div&gt;
-&lt;div class="pdx-animate-slide-down"&gt;Slides down&lt;/div&gt;
-&lt;div class="pdx-animate-scale-in"&gt;Scales in&lt;/div&gt;
-&lt;div class="pdx-animate-bounce"&gt;Bounces&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

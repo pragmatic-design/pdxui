@@ -22,20 +22,6 @@
       </div>
     </pdx-form>
     <pre class="pdx-txt-mono values-json" :hidden="!taskValues">{{ taskValues }}</pre>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-field-list name="tasks" :itemFields="taskFields" :itemDefault="taskDefault"&gt;
-  &#64;snippet row(item, index) &#123;
-    &lt;pdx-input :value="item.title" @value-change="e =&gt; setTask(index, 'title', e.currentTarget.value)"&gt;&lt;/pdx-input&gt;
-    &lt;pdx-select :options="people" :value="item.assignee"
-      @value-change="e =&gt; setTask(index, 'assignee', e.detail.value)"&gt;&lt;/pdx-select&gt;
-  &#125;
-&lt;/pdx-field-list&gt;
-
-function setTask(index, key, value) {
-  taskForm['tasks.' + index + '.' + key].onChange(value);
-}</code></pre>
-    </details>
   </section>
 </template>
 

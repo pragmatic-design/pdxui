@@ -172,177 +172,297 @@ are checked against the manifest above._
 **Cell Edit** — Double-click a cell to edit. Enter saves, Escape cancels. Editors auto-created from column type (text → input, number → number input, boolean → checkbox).
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  editable edit-mode="cell" hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="cellDS" :columns="cellColumns" :editable="true" :edit-mode="'cell'" hover striped></pdx-data-grid>
+</div>
 ```
 
 ```js
-const columns = [
-  { field: 'name', header: 'Name', editable: true },
-  { field: 'email', header: 'Email', type: 'email', editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', editable: true },
-  { field: 'isActive', header: 'Active', type: 'boolean', editable: true },
+import { data } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+// Cell edit
+const cellColumns = [
+  { field: 'name', header: 'Name', width: 180, editable: true },
+  { field: 'email', header: 'Email', width: 220, editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
+  { field: 'isActive', header: 'Active', type: 'boolean', width: 80, editable: true },
 ];
+
+const cellDS = createDataSource({ data: data.map(function(r) { return Object.assign({}, r); }), pageSize: 0 });
 ```
 
 **Row Edit** — Click the pencil, Edit, in the command column. The entire row becomes editable with Save/Cancel buttons. Validation runs on Save.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  editable edit-mode="row" hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="rowDS" :columns="rowColumns" :editable="true" :edit-mode="'row'" hover></pdx-data-grid>
+</div>
 ```
 
 ```js
-const columns = [
-  { field: 'name', header: 'Name', editable: true,
-    validators: [{ type: 'required' }] },
-  { field: 'role', header: 'Role', editable: true },
-  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', editable: true },
+import { data } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+// Row edit
+const rowColumns = [
+  { field: 'name', header: 'Name', width: 180, editable: true, validators: [{ type: 'required' }] },
+  { field: 'role', header: 'Role', width: 120, editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
+  { field: 'isActive', header: 'Active', type: 'boolean', width: 80, editable: true },
   { field: '_actions', header: '', width: 140, command: true },
 ];
+
+const rowDS = createDataSource({ data: data.map(function(r) { return Object.assign({}, r); }), pageSize: 0 });
 ```
 
 **Dialog Edit** — Click the pencil, Edit, to open a form dialog auto-generated from editable columns. Full form validation, Save/Cancel buttons.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  editable edit-mode="dialog" hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="dialogDS" :columns="dialogColumns" :editable="true" :edit-mode="'dialog'" hover></pdx-data-grid>
+</div>
 ```
 
 ```js
-// Dialog auto-generates a form from editable columns
-// using the same bridge as pdx-form-template
+import { data } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+// Dialog edit
+const dialogColumns = [
+  { field: 'name', header: 'Name', width: 180, editable: true, validators: [{ type: 'required' }] },
+  { field: 'email', header: 'Email', type: 'email', width: 220, editable: true, validators: [{ type: 'email' }] },
+  { field: 'role', header: 'Role', width: 120, editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
+  { field: '_actions', header: '', width: 140, command: true },
+];
+
+const dialogDS = createDataSource({ data: data.map(function(r) { return Object.assign({}, r); }), pageSize: 0 });
 ```
 
 **Batch Edit** — Double-click to edit cells. Changes are buffered (yellow highlight) until Save All. Revert discards all pending changes.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  editable edit-mode="batch" show-toolbar
-  hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="batchDS" :columns="batchColumns" :editable="true" :edit-mode="'batch'" :show-toolbar="true" hover striped></pdx-data-grid>
+</div>
 ```
 
 ```js
-// Batch mode: changes highlighted in yellow
-// Toolbar shows Save All / Revert when changes exist
+import { data } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+// Batch edit
+const batchColumns = [
+  { field: 'name', header: 'Name', width: 180, editable: true },
+  { field: 'email', header: 'Email', width: 220, editable: true },
+  { field: 'role', header: 'Role', width: 120, editable: true },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130, editable: true },
+];
+
+const batchDS = createDataSource({ data: data.map(function(r) { return Object.assign({}, r); }), pageSize: 0 });
 ```
 
 **Inline Filter Row** — `filterable` or `filter-mode="row"` adds a filter input below each header. Type to filter — operators available via the dropdown button.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  filterable hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="filterDS" :columns="filterColumns" :filterable="true" hover striped></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource } from '@pdxui/core';
+import { products, filterColumns } from './state.pdx';
+
+const filterDS = createDataSource({ data: products.slice(), pageSize: 10 });
 ```
 
 **Toolbar Filter Mode** — With `show-toolbar`, filters appear as chips. Click "+" to add a filter, select field, set operator and value. Chips show active filters — click to edit, "x" to remove.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  show-toolbar hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="toolbarFilterDS" :columns="filterColumns" :show-toolbar="true" hover striped></pdx-data-grid>
+</div>
 ```
 
 ```js
-// Toolbar implies filter-mode="toolbar"
+import { createDataSource } from '@pdxui/core';
+import { products, filterColumns } from './state.pdx';
+
+const toolbarFilterDS = createDataSource({ data: products.slice(), pageSize: 10 });
 ```
 
 **Enum Filter (Multi-select)** — Columns of `type: 'enum'` with `filterOptions` render a multi-select (operator `in`) with select-all. Pick several categories at once.
 
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="enumDS" :columns="enumColumns" :filterable="true" hover striped></pdx-data-grid>
+</div>
+```
+
 ```js
-{ field: 'category', header: 'Category', type: 'enum',
-  filterOptions: [
-    { label: 'Electronics', value: 'Electronics' },
-    { label: 'Clothing', value: 'Clothing' },
-    { label: 'Books', value: 'Books' },
-  ] }
-// Multi-select → operator `in` (matches any selected value)
+import { createDataSource } from '@pdxui/core';
+import { products, categories } from './state.pdx';
+
+const enumColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category', type: 'enum', filterOptions: categories.map(function(c) { return { label: c, value: c }; }) },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+];
+
+const enumDS = createDataSource({ data: products.slice(), pageSize: 10 });
 ```
 
 **Enum Filter (Server-side autocomplete)** — With `filterSearchable` + `filterOptionsSource` the options load on demand from the server as the user types — for large or remote value sets (lookup columns).
 
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="serverDS" :columns="serverColumns" :filterable="true" hover striped></pdx-data-grid>
+</div>
+```
+
 ```js
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// Server-side autocomplete: options loaded on demand (qui simulato con un delay).
+const allTags = ['Electronics', 'Clothing', 'Books', 'Home', 'Sports', 'Garden', 'Toys', 'Beauty', 'Automotive', 'Grocery'];
+
 function loadCategories(query) {
-  return fetch('/api/categories?q=' + query).then(r => r.json());
-  // → [{ label, value }, ...]
+  return new Promise(function(resolve) {
+    setTimeout(function() {
+      const q = (query || '').toLowerCase();
+      resolve(allTags.filter(function(c) { return c.toLowerCase().includes(q); }).map(function(c) { return { label: c, value: c }; }));
+    }, 250);
+  });
 }
 
-{ field: 'category', header: 'Category', type: 'enum',
-  filterSearchable: true,
-  filterOptionsSource: loadCategories }
+const serverColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category', type: 'enum', filterSearchable: true, filterOptionsSource: loadCategories },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+];
+
+const serverDS = createDataSource({ data: products.slice(), pageSize: 10 });
 ```
 
 **Set Filter (Excel-style)** — `filterSet: true` builds the checklist from the distinct values in the data (no `filterOptions` to write), with search, select-all and `(Blanks)`. Open the Category column's filter (the funnel icon in its header).
 
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="setDS" :columns="setColumns" show-toolbar hover striped></pdx-data-grid>
+</div>
+```
+
 ```js
-{ field: 'category', header: 'Category', filterSet: true }
-// → checklist of the distinct values (from the data) + search + select-all + (Blanks)
-// Applies the `in` operator. Server-side: DataSource.distinctValues() with pageSize=0.
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// Set/Excel filter: the checklist of distinct values is derived FROM THE DATA (no options by hand).
+const setColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category', filterSet: true },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+];
+
+const setDS = createDataSource({ data: products.slice(), pageSize: 10 });
 ```
 
 **Relative Date Filters** — `type: 'date'` columns offer relative presets, computed from today: `Today`, `Yesterday`, `This week/month/year`, `Last 7/30 days` (besides After/Before and Between). Open the Order Date filter.
 
-```js
-{ field: 'date', header: 'Order Date', type: 'date' }
-// Operators: After / On or after / Before / On or before / Between
-//   + relative: Today, Yesterday, This week/month/year, Last 7/30 days
-// The relative ones are dynamic ranges (recomputed each time they apply), with no value.
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="dateDS" :columns="dateColumns" show-toolbar hover striped></pdx-data-grid>
+</div>
 ```
 
-**Custom Operators** — `filterOperators` on a column limits available operators. Default: text = contains/eq/neq/startswith/endswith, number = eq/neq/gt/gte/lt/lte.
-
 ```js
-{ field: 'price', header: 'Price', type: 'currency', currency: 'EUR',
-  filterOperators: ['gt', 'lt', 'eq'] }
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
 
-// Available operators:
-// Text: contains, eq, neq, startswith, endswith, isnull, isnotnull
-// Number: eq, neq, gt, gte, lt, lte, between, isnull, isnotnull
-// Date:   eq, neq, gt, gte, lt, lte, between, isnull, isnotnull (label: After/Before…)
-// Enum:   in, notin, isnull, isnotnull
-// `between` (range) → two inputs, min and max, in the popover; value [min, max].
+// Relative date filters: today / yesterday / this month / last 7 days …
+const dateColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'date', header: 'Order Date', type: 'date' },
+  { field: 'category', header: 'Category' },
+];
+
+const dateDS = createDataSource({ data: products.slice(), pageSize: 10 });
 ```
 
 **Group Bar (Drag & Drop)** — Enable `show-group-bar` to show a drop zone above the grid. Drag column headers to the bar to group. Remove chips to ungroup.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  show-group-bar show-toolbar
-  hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="groupDS" :columns="columns" :show-group-bar="true" :show-toolbar="true" hover striped></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource } from '@pdxui/core';
+import { products, columns } from './state.pdx';
+
+const groupDS = createDataSource({ data: products.slice(), pageSize: 0 });
 ```
 
 **Programmatic Grouping** — Use the `group-by` prop to set initial grouping. Accepts an array of `{ field, dir? }` descriptors.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  :group-by="[{ field: 'category' }]"
-  show-group-bar hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="progDS" :columns="columns" :group-by="groupByCategory" :show-group-bar="true" hover striped></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource } from '@pdxui/core';
+import { products, columns } from './state.pdx';
+
+const progDS = createDataSource({ data: products.slice(), pageSize: 0 });
+const groupByCategory = [{ field: 'category' }];
 ```
 
 **Multiple Selection** — Checkbox column with select-all header. Hold Shift for range select.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  selection="multiple" hover
-  @pdx-selection-change="onSelect">
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="multiDS" :columns="columns" selection="multiple" hover @pdx-selection-change="onSelect"></pdx-data-grid>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="sel-log">{{ selLog }}</div>
+```
+
+```js
+import { data, columns } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+const multiDS = createDataSource({ data: data.slice(), pageSize: 0 });
+let selLog = $signal('Select rows to see events...');
+
+function onSelect(evt) {
+  const count = evt.detail.count;
+  const ids = evt.detail.selected;
+  selLog = count + ' row' + (count !== 1 ? 's' : '') + ' selected: IDs [' + ids.join(', ') + ']';
+}
 ```
 
 **Single Selection** — Radio-style: only one row can be selected at a time.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  selection="single" hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="singleDS" :columns="columns" selection="single" hover></pdx-data-grid>
+</div>
 ```
 
-**Column Resize** — Drag column borders to resize. Columns are resizable by default. Set `resizable: false` on a column to disable. _(from the live demo)_
+```js
+import { data, columns } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+const singleDS = createDataSource({ data: data.slice(), pageSize: 0 });
+```
+
+**Column Resize** — Drag column borders to resize. Columns are resizable by default. Set `resizable: false` on a column to disable.
 
 ```html
 <div class="demo-container">
@@ -350,7 +470,21 @@ function loadCategories(query) {
 </div>
 ```
 
-**Column Reorder** — Drag column headers to reorder. Also available from the column chooser in the toolbar. Set `reorderable: false` on a column to pin its position. _(from the live demo)_
+```js
+import { data } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+const resizeColumns = [
+  { field: 'name', header: 'Name (resizable)', width: 180 },
+  { field: 'email', header: 'Email (resizable)', width: 220 },
+  { field: 'role', header: 'Role (fixed)', width: 120, resizable: false },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
+];
+
+const resizeDS = createDataSource({ data: data.slice(), pageSize: 0 });
+```
+
+**Column Reorder** — Drag column headers to reorder. Also available from the column chooser in the toolbar. Set `reorderable: false` on a column to pin its position.
 
 ```html
 <div class="demo-container">
@@ -358,237 +492,447 @@ function loadCategories(query) {
 </div>
 ```
 
+```js
+import { data, columns } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+const reorderDS = createDataSource({ data: data.slice(), pageSize: 0 });
+```
+
 **Toolbar** — Toolbar with sort recap chips, reload button, and column chooser. Sort columns then see chips appear. Click chip to toggle direction, ✕ to remove.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  show-toolbar hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="toolbarDS" :columns="toolbarColumns" :show-toolbar="true" hover striped></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource } from '@pdxui/core';
+import { typedData } from './state.pdx';
+
+// ─── Toolbar ────────────────────────────────
+const toolbarColumns = [
+  { field: 'name', header: 'Name', width: 180 },
+  { field: 'role', header: 'Role', width: 120 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
+  { field: 'isActive', header: 'Active', type: 'boolean', width: 80 },
+  { field: 'joinedAt', header: 'Joined', type: 'date', width: 130 },
+];
+
+const toolbarDS = createDataSource({ data: typedData, pageSize: 0 });
 ```
 
 **Toolbar + Paginated** — Toolbar with pagination. Filters are always via chips when toolbar is active. Click "+ Add Filter" to choose a column, set operator and value. No filter icons in headers — all filtering through toolbar.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  show-toolbar hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="toolbarFilterDS" :columns="toolbarFilterColumns" :show-toolbar="true" hover></pdx-data-grid>
+</div>
 ```
 
 ```js
-// show-toolbar implies filter-mode="toolbar"
-// No inline filter row when toolbar is active
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// ─── Toolbar + filter mode ──────────────────
+const toolbarFilterColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+];
+
+const toolbarFilterDS = createDataSource({ data: products.slice(0, 30), pageSize: 10 });
 ```
 
 **Inline Filters** — `filterable` or `filter-mode="row"` — filter row under header. Type-aware: text search, number min, boolean Yes/No, date picker.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  filterable hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="filterDS" :columns="filterColumns" :filterable="true" hover></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// ─── Inline filters ─────────────────────────
+const filterColumns = [
+  { field: 'name', header: 'Name' },
+  { field: 'category', header: 'Category' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+  { field: 'inStock', header: 'Available', type: 'boolean' },
+];
+
+const filterDS = createDataSource({ data: products.slice(0, 30), pageSize: 10 });
 ```
 
 **Enum Filter (filterOptions)** — Columns with `filterOptions` show a predefined dropdown.
 
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="enumFilterDS" :columns="enumFilterColumns" :filterable="true" hover></pdx-data-grid>
+</div>
+```
+
 ```js
-{ field: 'category', filterOptions: [
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// ─── Enum filter ────────────────────────────
+const enumFilterColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category', filterOptions: [
     { label: 'Electronics', value: 'Electronics' },
     { label: 'Clothing', value: 'Clothing' },
-  ]}
+    { label: 'Books', value: 'Books' },
+    { label: 'Home', value: 'Home' },
+    { label: 'Sports', value: 'Sports' },
+  ]},
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+  { field: 'inStock', header: 'Available', type: 'boolean' },
+];
+
+const enumFilterDS = createDataSource({ data: products.slice(0, 30), pageSize: 10 });
 ```
 
 **Group Bar** — Drag column headers to the group bar. Chips show active groupings with ✕ to remove.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  show-group-bar show-toolbar hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="groupBarDS" :columns="groupBarColumns" :show-group-bar="true" :show-toolbar="true" hover></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// ─── Group bar ──────────────────────────────
+const groupBarColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+];
+
+const groupBarDS = createDataSource({ data: products.slice(0, 40), pageSize: 0 });
 ```
 
 **Grouping (Declarative)** — Pre-configured grouping via `group-by` prop with aggregates.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  :group-by="[{ field: 'category',
-    aggregates: [
-      { field: 'price', aggregate: 'sum' },
-      { field: 'stock', aggregate: 'average' }
-    ]}]" hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="groupDS" :columns="groupColumns" :group-by="groupByCategory" hover></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// ─── Grouping declarative ───────────────────
+const groupColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+];
+
+const groupDS = createDataSource({
+  data: products.slice(0, 20),
+  pageSize: 0,
+  group: [{ field: 'category', aggregates: [{ field: 'price', aggregate: 'sum' }, { field: 'stock', aggregate: 'average' }] }],
+});
+
+const groupByCategory = [
+  { field: 'category', aggregates: [
+    { field: 'price', aggregate: 'sum' },
+    { field: 'stock', aggregate: 'average' },
+  ]},
+];
 ```
 
 **Pagination Position** — `pagination-position`: `'bottom'`, `'top'`, or `'both'`. Unset, the pager is at the bottom of a paged grid and absent from an unpaged one; set, it shows even then.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  pagination-position="both" hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="pagPosDS" :columns="pagColumns" :pagination-position="'both'" hover></pdx-data-grid>
+</div>
+```
+
+```js
+import { createDataSource, fakeTransport } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// ─── Pagination position ────────────────────
+const pagColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+];
+
+const pagPosDS = createDataSource({
+  transport: fakeTransport({ data: products, idField: 'id', latency: 200 }),
+  pageSize: 10,
+});
 ```
 
 **Frozen Columns** — `frozen: 'left'` or `'right'` on a column definition makes it sticky. Scroll horizontally to see frozen columns stay in place.
 
+```html
+<div class="demo-container" style="max-width:700px">
+  <pdx-data-grid :source="frozenDS" :columns="frozenColumns" hover striped></pdx-data-grid>
+</div>
+```
+
 ```js
-const columns = [
-  { field: 'id', header: 'ID', width: 60, frozen: 'left' },
+import { createDataSource } from '@pdxui/core';
+import { products } from './state.pdx';
+
+// ─── Frozen columns ────────────────────────
+const frozenColumns = [
+  { field: 'id', header: 'ID', width: 60, type: 'number', frozen: 'left' },
   { field: 'name', header: 'Name', width: 180, frozen: 'left' },
-  { field: 'email', header: 'Email', width: 220 },
-  { field: 'role', header: 'Role', width: 150 },
-  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 130 },
-  { field: 'actions', header: '', width: 80, frozen: 'right', command: true },
+  { field: 'category', header: 'Category', width: 150 },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 130 },
+  { field: 'stock', header: 'Stock', type: 'number', width: 120 },
+  { field: 'inStock', header: 'Available', type: 'boolean', width: 100 },
 ];
+
+const frozenDS = createDataSource({ data: products.slice(0, 15), pageSize: 0 });
 ```
 
 **Virtual Scroll** — `virtual-scroll` renders only visible rows + overscan. Scales to 10K+ rows. Set `max-height` for the scroll container and `row-height` for fixed row size.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  virtual-scroll :max-height="400"
-  hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="virtualDS" :columns="virtualColumns" :virtual-scroll="true" :max-height="400" hover striped></pdx-data-grid>
+</div>
 ```
 
 ```js
-// 1000 rows — only visible rows in DOM
-const ds = createDataSource({ data: bigData, pageSize: 0 });
+import { createDataSource } from '@pdxui/core';
+import { categories } from './state.pdx';
+
+var bigData = [];
+for (var j = 0; j < 1000; j++) {
+  bigData.push({ id: j + 1, name: 'Product ' + (j + 1), category: categories[j % 5], price: Math.round(Math.random() * 500 + 10), stock: Math.floor(Math.random() * 200) });
+}
+
+// ─── Virtual scroll ────────────────────────
+const virtualColumns = [
+  { field: 'id', header: 'ID', type: 'number', width: 60 },
+  { field: 'name', header: 'Name', width: 180 },
+  { field: 'category', header: 'Category', width: 120 },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR', width: 120 },
+  { field: 'stock', header: 'Stock', type: 'number', width: 100 },
+];
+
+const virtualDS = createDataSource({ data: bigData, pageSize: 0 });
 ```
 
 **Row Detail (Master-Detail)** — `expandable` adds a chevron to each row. Click to expand and show a detail panel. Use the `detail(row)` snippet for custom content.
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  expandable hover>
+<div class="demo-container">
+  <pdx-data-grid :source="detailDS" :columns="detailColumns" :expandable="true" hover></pdx-data-grid>
+</div>
+```
 
-  @snippet detail(row) {
-    <div style="padding: 16px">
-      <strong>Details for {{ row.name }}</strong>
-      <p>Role: {{ row.role }}</p>
-    </div>
-  }
+```js
+import { createDataSource } from '@pdxui/core';
+import { typedData } from './state.pdx';
 
-</pdx-data-grid>
+// ─── Row detail ────────────────────────────
+const detailColumns = [
+  { field: 'name', header: 'Name', width: 180 },
+  { field: 'role', header: 'Role', width: 120 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
+];
+
+const detailDS = createDataSource({ data: typedData, pageSize: 0 });
 ```
 
 **Command Column** — `command: true` on a column disables sort/filter/resize/reorder automatically. Draw its action buttons in the `cell(row, column, value)` snippet, for that column's field.
 
-```js
-const columns = [
-  { field: 'name', header: 'Name' },
-  { field: 'role', header: 'Role' },
-  { field: '_actions', header: '', width: 120, command: true },
-];
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="commandDS" :columns="commandColumns" hover></pdx-data-grid>
+</div>
 ```
 
-```html
-<pdx-data-grid :source="ds" :columns="columns" hover>
-  @snippet cell(row, column) {
-    @if (column.field === '_actions') {
-      <pdx-button size="xs" @click="edit(row.id)">Edit</pdx-button>
-      <pdx-button size="xs" variant="danger" @click="remove(row.id)">
-        Delete
-      </pdx-button>
-    }
-  }
-</pdx-data-grid>
+```js
+import { createDataSource } from '@pdxui/core';
+import { typedData } from './state.pdx';
+
+// ─── Command column ───────────────────────
+const commandColumns = [
+  { field: 'name', header: 'Name', width: 180 },
+  { field: 'role', header: 'Role', width: 120 },
+  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
+  { field: '_actions', header: '', width: 140, command: true },
+];
+
+const commandDS = createDataSource({ data: typedData, pageSize: 0 });
 ```
 
 **1K Rows**
 
 ```html
-<pdx-data-grid :source="ds" :columns="columns"
-  virtual-scroll :max-height="500"
-  hover striped>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :source="virtualDS" :columns="columns" :virtual-scroll="true" :max-height="500" hover striped></pdx-data-grid>
+</div>
 ```
 
 ```js
-const ds = createDataSource({ data: bigData, pageSize: 0 });
-// 10,000 rows — only visible rows rendered
+import { createDataSource } from '@pdxui/core';
+
+const columns = [
+  { field: 'id', header: 'ID', type: 'number' },
+  { field: 'name', header: 'Name' },
+  { field: 'email', header: 'Email' },
+  { field: 'score', header: 'Score', type: 'number' },
+  { field: 'active', header: 'Active', type: 'boolean' },
+];
+
+// 1000 rows — enough to demonstrate virtual scroll
+var bigData = [];
+for (var j = 0; j < 1000; j++) {
+  bigData.push({
+    id: j + 1,
+    name: 'User ' + (j + 1),
+    email: 'user' + (j + 1) + '@example.com',
+    score: Math.floor(Math.random() * 1000),
+    active: Math.random() > 0.3,
+  });
+}
+const virtualDS = createDataSource({ data: bigData, pageSize: 0 });
 ```
 
 **Basic (Static Data)** — Simple grid from a static array. Columns auto-detected from data keys.
 
 ```html
-<pdx-data-grid :data="users" label="Team members" striped hover>
-</pdx-data-grid>
+<div class="demo-container">
+  <pdx-data-grid :data="basicData" label="Team members" striped hover></pdx-data-grid>
+</div>
+```
+
+```js
+import { basicData } from './state.pdx';
 ```
 
 **Typed Columns + Sort** — Explicit column definitions with types. Click a header — or press Enter on it — to sort. Hold Shift for multi-sort. Types control alignment and formatting (number=right, boolean=center, date=locale).
 
-```js
-const columns = [
-  { field: 'name', header: 'Name', width: 180 },
-  { field: 'email', header: 'Email', type: 'email', width: 220 },
-  { field: 'role', header: 'Role', width: 120 },
-  { field: 'salary', header: 'Salary', type: 'currency', currency: 'EUR', width: 120 },
-  { field: 'isActive', header: 'Active', type: 'boolean', width: 80 },
-  { field: 'joinedAt', header: 'Joined', type: 'date', width: 120 },
-];
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="typedDS" :columns="typedColumns" label="Employees" striped hover></pdx-data-grid>
+</div>
 ```
 
-```html
-<pdx-data-grid :source="ds" :columns="columns"
-  label="Employees" striped hover>
-</pdx-data-grid>
+```js
+import { createDataSource } from '@pdxui/core';
+
+import { typedColumns } from './state.pdx';
+
+const typedData = [
+  { id: 1, name: 'Alice Johnson', email: 'alice@acme.com', role: 'Engineer', salary: 95000, isActive: true, joinedAt: '2022-03-15' },
+  { id: 2, name: 'Bob Smith', email: 'bob@acme.com', role: 'Designer', salary: 82000, isActive: true, joinedAt: '2021-07-01' },
+  { id: 3, name: 'Carol White', email: 'carol@acme.com', role: 'PM', salary: 105000, isActive: false, joinedAt: '2020-01-10' },
+  { id: 4, name: 'David Brown', email: 'david@acme.com', role: 'Engineer', salary: 98000, isActive: true, joinedAt: '2023-06-20' },
+  { id: 5, name: 'Eve Davis', email: 'eve@acme.com', role: 'DevOps', salary: 91000, isActive: true, joinedAt: '2022-11-05' },
+  { id: 6, name: 'Frank Miller', email: 'frank@acme.com', role: 'QA', salary: 78000, isActive: false, joinedAt: '2019-09-12' },
+  { id: 7, name: 'Grace Lee', email: 'grace@acme.com', role: 'Engineer', salary: 102000, isActive: true, joinedAt: '2021-02-28' },
+  { id: 8, name: 'Henry Wilson', email: 'henry@acme.com', role: 'Designer', salary: 85000, isActive: true, joinedAt: '2023-01-15' },
+];
+
+const typedDS = createDataSource({ data: typedData, pageSize: 0 });
 ```
 
 **Paginated (DataSource)** — Server-simulated pagination with 100 rows, page size 10. Footer shows "1–10 of 100" format with numbered page navigation. The grid tells a screen reader it has 101 rows (the header included), and each row where it sits among them.
 
+```html
+<div class="demo-container">
+  <pdx-data-grid :source="pagedDS" :columns="pagedColumns" label="Products" striped hover></pdx-data-grid>
+</div>
+```
+
 ```js
-const ds = createDataSource({
-  transport: fakeTransport({ data: products, idField: 'id' }),
+import { createDataSource, fakeTransport } from '@pdxui/core';
+
+const products = [];
+const categories = ['Electronics', 'Clothing', 'Books', 'Home', 'Sports'];
+for (let i = 1; i <= 100; i++) {
+  products.push({
+    id: i,
+    name: 'Product ' + i,
+    category: categories[(i - 1) % categories.length],
+    price: Math.round(Math.random() * 500 + 10),
+    stock: Math.floor(Math.random() * 200),
+    inStock: Math.random() > 0.2,
+  });
+}
+
+// ─── Paginated ───────────────────────────────
+// Auto-sized by type — no explicit widths needed
+const pagedColumns = [
+  { field: 'name', header: 'Product' },
+  { field: 'category', header: 'Category' },
+  { field: 'price', header: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', header: 'Stock', type: 'number' },
+  { field: 'inStock', header: 'Available', type: 'boolean' },
+];
+
+const pagedDS = createDataSource({
+  transport: fakeTransport({ data: products, idField: 'id', latency: 200 }),
   pageSize: 10,
 });
 ```
 
-```html
-<pdx-data-grid :source="ds" :columns="columns"
-  striped hover>
-</pdx-data-grid>
-```
-
 **Snippets** — A custom cell with `@snippet cell(row, column, value)`, one for every column: it switches on `column.field`, and the columns it draws nothing for are the grid's. A custom header with `@snippet header(column)`, the empty state with `@snippet empty()`.
+
+```html
+<div class="demo-container">
+  <pdx-data-grid :data="slotData" :columns="slotColumns" label="Users" hover>
+    @snippet cell(row, column, value) {
+      @if (column.field === 'name') {
+        <div class="user-cell">
+          <pdx-avatar size="xs" :alt="row.name"></pdx-avatar>
+          <strong>{{ value }}</strong>
+        </div>
+      }
+    }
+  </pdx-data-grid>
+</div>
+```
 
 ```js
 import { status } from '@pdxui/core';
 
-const columns = [
+// ─── Slot/cell demo — custom cell rendering ───────────
+// The name column renders through the `cell` snippet in the template; the status column through a
+// typed cell renderer — not a `format` function returning markup, which the grid shows as text.
+const slotColumns = [
   { field: 'name', header: 'User', width: 220 },
   { field: 'email', header: 'Email', width: 200 },
   { field: 'role', header: 'Role', width: 120 },
-  // A typed cell renderer: built DOM, no HTML string
-  { field: 'status', header: 'Status', cell: status({ tones: { Active: 'success', Away: 'warning', Offline: 'muted' } }) },
+  { field: 'status', header: 'Status', width: 110, cell: status({ tones: { Active: 'success', Away: 'warning', Offline: 'muted' } }) },
+];
+
+const slotData = [
+  { id: 1, name: 'Alice Johnson', email: 'alice@acme.com', role: 'Engineer', status: 'Active' },
+  { id: 2, name: 'Bob Smith', email: 'bob@acme.com', role: 'Designer', status: 'Away' },
+  { id: 3, name: 'Carol White', email: 'carol@acme.com', role: 'PM', status: 'Active' },
+  { id: 4, name: 'David Brown', email: 'david@acme.com', role: 'Engineer', status: 'Offline' },
 ];
 ```
 
-```html
-<!-- `row` is typed from :data: each row is an element of it -->
-<pdx-data-grid :data="users" :columns="columns" hover>
-
-  <!-- A custom cell for the 'name' column; the others are the grid's -->
-  @snippet cell(row, column, value) {
-    @if (column.field === 'name') {
-      <div class="user-cell">
-        <pdx-avatar size="xs" :alt="row.name"></pdx-avatar>
-        <strong>{{ value }}</strong>
-      </div>
-    }
-  }
-
-  <!-- A custom header -->
-  @snippet header(column) {
-    @if (column.field === 'name') {
-      <pdx-icon name="user" size="14"></pdx-icon> {{ column.header }}
-    }
-  }
-
-  <!-- A custom empty state -->
-  @snippet empty() {
-    <pdx-empty-state title="No results" icon="search"></pdx-empty-state>
-  }
-
-</pdx-data-grid>
-```
-
-**Compact** — Reduced padding for denser data views. Use the `compact` prop. _(from the live demo)_
+**Compact** — Reduced padding for denser data views. Use the `compact` prop.
 
 ```html
 <div class="demo-container">
@@ -596,11 +940,75 @@ const columns = [
 </div>
 ```
 
-**Empty State** — When there is no data, a customizable empty state appears. It is a status, so a filter that leaves nothing is announced; the pager reads "0 of 0" and offers no page. _(from the live demo)_
+```js
+import { basicData } from './state.pdx';
+
+// ─── Compact columns ────────────────────────
+const compactColumns = [
+  { field: 'id', header: 'ID', width: 50, type: 'number' },
+  { field: 'name', header: 'Name', width: 160 },
+  { field: 'email', header: 'Email', width: 200 },
+  { field: 'role', header: 'Role', width: 100 },
+];
+```
+
+**Empty State** — When there is no data, a customizable empty state appears. It is a status, so a filter that leaves nothing is announced; the pager reads "0 of 0" and offers no page.
 
 ```html
 <div class="demo-container">
   <pdx-data-grid :data="emptyData" :columns="typedColumns" label="Archived employees" empty-title="No records found" empty-icon="search"></pdx-data-grid>
+</div>
+```
+
+```js
+import { typedColumns } from './state.pdx';
+
+const emptyData = [];
+```
+
+**Keyboard** — Every grid is one tab stop: Tab enters on the cell it left, header included. A cell with one control — a sort button, a row checkbox, a group or detail toggle — hands the stop to that control.
+
+```html
+<div class="options-table">
+  <table>
+    <thead><tr><th>Key</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move one cell</td></tr>
+      <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last cell of the row</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>Ctrl</kbd>+<kbd>End</kbd></td><td>First / last cell of the grid</td></tr>
+      <tr><td><kbd>PageUp</kbd> / <kbd>PageDown</kbd></td><td>Ten rows up / down</td></tr>
+      <tr><td><kbd>Enter</kbd> / <kbd>Space</kbd></td><td>On a header: sort. On a checkbox or toggle: operate it</td></tr>
+      <tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>Edit the cell (editable grids)</td></tr>
+    </tbody>
+  </table>
+</div>
+```
+
+**Column Definition**
+
+```html
+<div class="options-table">
+  <table>
+    <thead><tr><th>Property</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>field</code></td><td>string</td><td>—</td><td>Data field path (supports 'address.city')</td></tr>
+      <tr><td><code>header</code></td><td>string</td><td>auto</td><td>Display name (auto-humanized from field)</td></tr>
+      <tr><td><code>type</code></td><td>ColumnType</td><td>'text'</td><td>'text'|'number'|'date'|'boolean'|'currency'|'email'|'enum'</td></tr>
+      <tr><td><code>width</code></td><td>number</td><td>150</td><td>Column width in px</td></tr>
+      <tr><td><code>minWidth</code></td><td>number</td><td>50</td><td>Minimum width in px</td></tr>
+      <tr><td><code>sortable</code></td><td>boolean</td><td>true</td><td>Allow sorting</td></tr>
+      <tr><td><code>align</code></td><td>string</td><td>auto</td><td>'left'|'center'|'right' (auto by type)</td></tr>
+      <tr><td><code>format</code></td><td>string | fn</td><td>—</td><td>Value formatter function</td></tr>
+      <tr><td><code>hidden</code></td><td>boolean</td><td>false</td><td>Hidden but available in column chooser</td></tr>
+      <tr><td><code>frozen</code></td><td>string</td><td>—</td><td>'left' or 'right' for sticky columns</td></tr>
+      <tr><td><code>compute</code></td><td>fn</td><td>—</td><td>Client-side computed column: (row) => value</td></tr>
+      <tr><td><code>filterable</code></td><td>boolean</td><td>true</td><td>Allow filtering on this column</td></tr>
+      <tr><td><code>filterOperators</code></td><td>string[]</td><td>auto</td><td>Limit operators: ['contains', 'eq', 'neq', ...]</td></tr>
+      <tr><td><code>filterOptions</code></td><td>{ label, value }[]</td><td>—</td><td>Predefined values for enum filter (checkbox list)</td></tr>
+      <tr><td><code>resizable</code></td><td>boolean</td><td>true</td><td>Allow column resize by dragging</td></tr>
+      <tr><td><code>reorderable</code></td><td>boolean</td><td>true</td><td>Allow column reorder by drag/drop</td></tr>
+    </tbody>
+  </table>
 </div>
 ```
 

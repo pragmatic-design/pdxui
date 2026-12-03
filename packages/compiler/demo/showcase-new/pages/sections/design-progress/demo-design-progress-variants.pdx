@@ -33,18 +33,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-progress"&gt;
-  &lt;div class="pdx-progress-bar" variant="success" style="width: 80%"&gt;&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class="pdx-progress"&gt;
-  &lt;div class="pdx-progress-bar" variant="warning" style="width: 45%"&gt;&lt;/div&gt;
-&lt;/div&gt;
-&lt;div class="pdx-progress"&gt;
-  &lt;div class="pdx-progress-bar" variant="danger" style="width: 90%"&gt;&lt;/div&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

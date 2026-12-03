@@ -22,17 +22,6 @@
         <pdx-form-actions submit-label="Save profile" reset-label="Reset"></pdx-form-actions>
       </pdx-form>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-form :form="profileForm"&gt;
-  &lt;pdx-form-section name="personal" label="Personal"&gt;
-    &lt;pdx-form-field :field="profileForm.first" label="First name"&gt;&lt;pdx-input name="first" ::value="profileForm.first" /&gt;&lt;/pdx-form-field&gt;
-    &lt;pdx-form-field :field="profileForm.last"  label="Last name"&gt;&lt;pdx-input name="last" ::value="profileForm.last" /&gt;&lt;/pdx-form-field&gt;
-  &lt;/pdx-form-section&gt;
-  &lt;pdx-form-section name="contact" label="Contact"&gt; … &lt;/pdx-form-section&gt;
-  &lt;pdx-form-actions submit-label="Save profile" /&gt;
-&lt;/pdx-form&gt;</code></pre>
-    </details>
   </section>
 </template>
 

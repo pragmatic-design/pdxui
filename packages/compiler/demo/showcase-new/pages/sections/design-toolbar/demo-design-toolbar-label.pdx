@@ -10,14 +10,6 @@
       <button class="pdx-ghost">Serif</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-toolbar pdx-toolbar-bordered"&gt;
-  &lt;span class="pdx-toolbar-label"&gt;Font:&lt;/span&gt;
-  &lt;button class="pdx-ghost"&gt;Sans&lt;/button&gt;
-  &lt;button class="pdx-ghost" aria-pressed="true"&gt;Mono&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

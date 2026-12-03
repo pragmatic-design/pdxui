@@ -9,12 +9,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-banner"&gt;
-  &lt;span class="pdx-banner-text"&gt;Welcome to the new dashboard.&lt;/span&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

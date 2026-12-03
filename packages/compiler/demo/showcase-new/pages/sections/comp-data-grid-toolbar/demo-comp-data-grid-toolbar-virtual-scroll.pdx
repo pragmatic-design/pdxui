@@ -8,16 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="virtualDS" :columns="virtualColumns" :virtual-scroll="true" :max-height="400" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"
-  virtual-scroll :max-height="400"
-  hover striped&gt;
-&lt;/pdx-data-grid&gt;
-
-// 1000 rows — only visible rows in DOM
-const ds = createDataSource({ data: bigData, pageSize: 0 });</code></pre>
-    </details>
   </section>
 </template>
 

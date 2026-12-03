@@ -8,25 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="commandDS" :columns="commandColumns" hover></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const columns = [
-  { field: 'name', header: 'Name' },
-  { field: 'role', header: 'Role' },
-  { field: '_actions', header: '', width: 120, command: true },
-];
-
-&lt;pdx-data-grid :source="ds" :columns="columns" hover&gt;
-  &#64;snippet cell(row, column) &#123;
-    &#64;if (column.field === '_actions') &#123;
-      &lt;pdx-button size="xs" @click="edit(row.id)"&gt;Edit&lt;/pdx-button&gt;
-      &lt;pdx-button size="xs" variant="danger" @click="remove(row.id)"&gt;
-        Delete
-      &lt;/pdx-button&gt;
-    &#125;
-  &#125;
-&lt;/pdx-data-grid&gt;</code></pre>
-    </details>
   </section>
 </template>
 

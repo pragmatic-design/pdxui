@@ -29,23 +29,6 @@
       </pdx-form>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const translations = {
-  en: { 'validation.required': '{field} is required', ... },
-  it: { 'validation.required': '{field} è obbligatorio', ... },
-};
-
-function setLang(lang) {
-  const dict = translations[lang];
-  setValidationLocale((key, params) =&gt; {
-    const tmpl = dict[key];
-    if (!tmpl) return undefined;
-    return tmpl.replace(/\{(\w+)\}/g, (_, k) =&gt; params?.[k] ?? k);
-  });
-  form.validate(); // re-run to refresh messages
-}
-
-// Validators use i18n keys as messages:
-validators: { email: [required('validation.required')] }</code></pre></details>}
   </section>
 </template>
 

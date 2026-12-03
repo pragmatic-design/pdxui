@@ -67,25 +67,35 @@ are checked against the manifest above._
 
 ```html
 <pdx-form :form="orderForm" @pdx-submit="submitOrder">
-  <pdx-field-list name="lines" label="Order lines" addLabel="+ Add line"
-    :itemFields="lineFields" :itemDefault="lineDefault"></pdx-field-list>
-  <pdx-form-actions submitLabel="Submit order"></pdx-form-actions>
+  <div class="form-stack">
+    <pdx-field-list name="lines" label="Order lines" addLabel="+ Add line" :itemFields="lineFields" :itemDefault="lineDefault"></pdx-field-list>
+    <pdx-form-actions submitLabel="Submit order"></pdx-form-actions>
+  </div>
 </pdx-form>
+<pre class="pdx-txt-mono values-json" :hidden="!orderValues">{{ orderValues }}</pre>
 ```
 
 ```js
+import { createForm } from '@pdxui/core';
+
 const lineFields = [
-  { name: 'product', type: 'text', label: 'Product' },
+  { name: 'product', type: 'text', label: 'Product', placeholder: 'Product' },
   { name: 'qty', type: 'number', label: 'Qty' },
   { name: 'gift', type: 'checkbox', label: 'Gift wrap' },
 ];
+
 const lineDefault = { product: '', qty: 1, gift: false };
+
 const orderForm = createForm({
   initialValues: { lines: [{ product: 'Notebook', qty: 2, gift: false }, { product: 'Pen', qty: 10, gift: true }] },
 });
+
+let orderValues = $signal('');
+
+function submitOrder(e) { orderValues = JSON.stringify(e.detail.values, null, 2); }
 ```
 
-**Minimum and maximum** — `minItems="1"` hides the remove button on the last row; `maxItems="3"` hides the add button once there are three. _(from the live demo)_
+**Minimum and maximum** — `minItems="1"` hides the remove button on the last row; `maxItems="3"` hides the add button once there are three.
 
 ```html
 <pdx-form :form="contactsForm">
@@ -93,29 +103,90 @@ const orderForm = createForm({
 </pdx-form>
 ```
 
+```js
+import { createForm } from '@pdxui/core';
+
+const contactFields = [
+  { name: 'name', type: 'text', label: 'Name', placeholder: 'Name' },
+  { name: 'email', type: 'email', label: 'Email', placeholder: 'name@example.com' },
+];
+
+const contactDefault = { name: '', email: '' };
+
+const contactsForm = createForm({
+  initialValues: { contacts: [{ name: 'Ada Lovelace', email: 'ada@example.com' }] },
+});
+```
+
 **A row of your own — the row snippet** — `itemFields` builds plain controls. A row that needs a component of its own — here a `<pdx-select>` with options — goes in the `row` snippet, `row(item, index, remove)`: `item` holds that row's values. The snippet writes back through the form's field at `tasks.{index}.assignee`. The list still draws each row's remove button; a row that wants its own calls `remove()`, its third argument.
 
 ```html
-<pdx-field-list name="tasks" :itemFields="taskFields" :itemDefault="taskDefault">
-  @snippet row(item, index) {
-    <pdx-input :value="item.title" @value-change="e => setTask(index, 'title', e.currentTarget.value)"></pdx-input>
-    <pdx-select :options="people" :value="item.assignee"
-      @value-change="e => setTask(index, 'assignee', e.detail.value)"></pdx-select>
-  }
-</pdx-field-list>
+<pdx-form :form="taskForm" @pdx-submit="submitTasks">
+  <div class="form-stack">
+    <pdx-field-list name="tasks" label="Tasks" addLabel="+ Add task" :itemFields="taskFields" :itemDefault="taskDefault">
+      @snippet row(item, index) {
+        <div class="task-row">
+          <pdx-input :value="item.title" aria-label="Task" @value-change="e => setTask(index, 'title', e.currentTarget.value)"></pdx-input>
+          <pdx-select :options="people" :value="item.assignee" placeholder="Assign to…" label="Assignee" @value-change="e => setTask(index, 'assignee', e.detail.value)"></pdx-select>
+        </div>
+      }
+    </pdx-field-list>
+    <pdx-form-actions submitLabel="Save tasks"></pdx-form-actions>
+  </div>
+</pdx-form>
+<pre class="pdx-txt-mono values-json" :hidden="!taskValues">{{ taskValues }}</pre>
 ```
 
 ```js
+import { createForm } from '@pdxui/core';
+
+const people = [
+  { value: 'ada', label: 'Ada Lovelace' },
+  { value: 'grace', label: 'Grace Hopper' },
+  { value: 'alan', label: 'Alan Turing' },
+];
+
+const taskFields = [
+  { name: 'title', type: 'text', label: 'Task' },
+  { name: 'assignee', type: 'text', label: 'Assignee' },
+];
+
+const taskDefault = { title: '', assignee: '' };
+
+const taskForm = createForm({
+  initialValues: { tasks: [{ title: 'Write the release notes', assignee: 'grace' }, { title: 'Review the API', assignee: '' }] },
+});
+
+let taskValues = $signal('');
+
+function submitTasks(e) { taskValues = JSON.stringify(e.detail.values, null, 2); }
+
 function setTask(index, key, value) {
   taskForm['tasks.' + index + '.' + key].onChange(value);
 }
 ```
 
-**Dialog display** — `display="dialog"` shows the rows as a read-only summary; a click on a row, on ✎, or on add opens its fields in a dialog. Escape or Done closes it. _(from the live demo)_
+**Dialog display** — `display="dialog"` shows the rows as a read-only summary; a click on a row, on ✎, or on add opens its fields in a dialog. Escape or Done closes it.
 
 ```html
 <pdx-form :form="addressForm">
   <pdx-field-list name="addresses" label="Addresses" display="dialog" addLabel="+ Add address" :itemFields="addressFields" :itemDefault="addressDefault"></pdx-field-list>
 </pdx-form>
+```
+
+```js
+import { createForm } from '@pdxui/core';
+
+const addressFields = [
+  { name: 'label', type: 'text', label: 'Label' },
+  { name: 'city', type: 'text', label: 'City' },
+  { name: 'zip', type: 'text', label: 'ZIP' },
+];
+
+const addressDefault = { label: '', city: '', zip: '' };
+
+const addressForm = createForm({
+  initialValues: { addresses: [{ label: 'Home', city: 'London', zip: 'NW1 6XE' }, { label: 'Office', city: 'Cambridge', zip: 'CB2 1TN' }] },
+});
 ```
 

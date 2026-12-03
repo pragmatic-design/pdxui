@@ -21,18 +21,6 @@
       <pdx-chart type="bar" :data="jobData" :x-field="'day'" :series-config="statusSeries" :stacked="true" title="Jobs by status" height="260px"></pdx-chart>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- Series in the palette, one after the other --&gt;
-&lt;pdx-chart type="bar" :data="data" :y-field="'north,south,east,west'" /&gt;
-
-&lt;!-- A series that means something takes a semantic colour by name --&gt;
-&lt;pdx-chart type="bar" :data="jobs" :stacked="true"
-  :series-config='[
-    { "field": "done", "name": "Done", "color": "success" },
-    { "field": "failed", "name": "Failed", "color": "danger" }
-  ]' /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

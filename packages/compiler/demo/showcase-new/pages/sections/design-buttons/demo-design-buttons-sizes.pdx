@@ -15,12 +15,6 @@
       <button class="pdx-outline" size="lg">Large</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;button class="pdx-primary" size="sm"&gt;Small&lt;/button&gt;
-&lt;button class="pdx-primary"&gt;Default&lt;/button&gt;
-&lt;button class="pdx-primary" size="lg"&gt;Large&lt;/button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

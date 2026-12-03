@@ -15,12 +15,6 @@
       </pdx-button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-button variant="primary" :loading="isSaving"&gt;
-  Save
-&lt;/pdx-button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

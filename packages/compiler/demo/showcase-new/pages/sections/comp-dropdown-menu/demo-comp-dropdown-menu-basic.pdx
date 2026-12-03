@@ -6,17 +6,6 @@
       <pdx-dropdown-menu label="Actions" :items="basicItems" @pdx-select="onSelect"></pdx-dropdown-menu>
       <span class="pdx-txt-small pdx-ink-muted">Last selected: <strong>{{ lastSelect }}</strong></span>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const items = [
-  { key: 'edit', label: 'Edit', icon: 'pencil', shortcut: 'Ctrl E' },
-  { key: 'dup', label: 'Duplicate', icon: 'copy' },
-  { key: 'd1', label: '', type: 'separator' },
-  { key: 'del', label: 'Delete', icon: 'trash', danger: true },
-];
-
-&lt;pdx-dropdown-menu label="Actions" :items="items" @pdx-select="onSelect" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

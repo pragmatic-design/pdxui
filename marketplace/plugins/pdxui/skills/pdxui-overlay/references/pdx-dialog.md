@@ -45,76 +45,152 @@ are checked against the manifest above._
 **Basic** — Simple informational dialog with title and close button.
 
 ```html
-<pdx-button variant="primary" @click="openBasic">Open Dialog</pdx-button>
-
+<div class="btn-row">
+  <pdx-button variant="primary" size="sm" @click="openBasic">Open Dialog</pdx-button>
+</div>
 <pdx-dialog ::open="basicOpen" title="Welcome">
-  <p>Dialog body content here.</p>
+  <p>This is a simple dialog with a title and close button. Click the backdrop or press Escape to close.</p>
 </pdx-dialog>
+```
+
+```js
+let basicOpen = $signal(false);
+
+function openBasic() { basicOpen = true; }
 ```
 
 **Sizes** — 5 sizes: sm (360px), md (480px, default), lg (640px), xl (800px), full.
 
 ```html
-<pdx-dialog ::open="sizeOpen" title="Dialog" size="sm">
-  <p>Content</p>
+<div class="btn-row">
+  <pdx-button variant="outline" size="sm" @click="openSize" data-size="sm">Small</pdx-button>
+  <pdx-button variant="outline" size="sm" @click="openSize" data-size="md">Medium</pdx-button>
+  <pdx-button variant="outline" size="sm" @click="openSize" data-size="lg">Large</pdx-button>
+  <pdx-button variant="outline" size="sm" @click="openSize" data-size="xl">X-Large</pdx-button>
+  <pdx-button variant="outline" size="sm" @click="openSize" data-size="full">Full</pdx-button>
+</div>
+<pdx-dialog ::open="sizeOpen" :title="sizeTitle" :size="currentSize">
+  <p>This dialog uses the <strong>{{ currentSize }}</strong> size variant.</p>
+  <p class="pdx-txt-small pdx-ink-muted" style="margin-top: var(--pdx-space-sm)">
+    Resize your browser to see how the dialog adapts responsively.
+  </p>
 </pdx-dialog>
+```
 
-<!-- size: sm (360px) | md (480px) | lg (640px) | xl (800px) | full -->
+```js
+let sizeOpen = $signal(false);
+let currentSize = $signal('md');
+const sizeTitle = $derived('Dialog — ' + currentSize);
+
+function openSize(e) {
+  currentSize = e.currentTarget.dataset.size || 'md';
+  sizeOpen = true;
+}
 ```
 
 **With Footer Actions** — Footer slot for action buttons — confirm/cancel pattern.
 
 ```html
+<div class="btn-row">
+  <pdx-button variant="primary" size="sm" @click="openFooter">Edit Profile</pdx-button>
+</div>
 <pdx-dialog ::open="footerOpen" title="Edit Profile" size="md">
   <div class="form-fields">
-    <label>Full Name</label>
+    <label class="pdx-txt-small pdx-ink-muted">Full Name</label>
     <input type="text" class="pdx-input" value="Jane Smith" />
+    <label class="pdx-txt-small pdx-ink-muted">Email</label>
+    <input type="email" class="pdx-input" value="jane@example.com" />
+    <label class="pdx-txt-small pdx-ink-muted">Bio</label>
+    <textarea class="pdx-input" rows="3">Software engineer passionate about UI.</textarea>
   </div>
   <span slot="footer">
-    <pdx-button variant="ghost" @click="closeFooter">Cancel</pdx-button>
-    <pdx-button variant="primary" @click="closeFooter">Save Changes</pdx-button>
+    <pdx-button variant="ghost" size="sm" @click="closeFooter">Cancel</pdx-button>
+    <pdx-button variant="primary" size="sm" @click="closeFooter">Save Changes</pdx-button>
   </span>
 </pdx-dialog>
+```
+
+```js
+let footerOpen = $signal(false);
+
+function openFooter() { footerOpen = true; }
+function closeFooter() { footerOpen = false; }
 ```
 
 **Scrollable Content** — Long content scrolls within the body — header and footer stay fixed. Scroll shadows appear at edges.
 
 ```html
+<pdx-button variant="outline" size="sm" @click="openScroll">Open Scrollable</pdx-button>
 <pdx-dialog ::open="scrollOpen" title="Terms of Service" size="md">
   <div class="long-content">
     <h3>1. Acceptance of Terms</h3>
-    <p>Long scrollable content...</p>
+    <p>By accessing and using this service, you accept and agree to be bound by the terms and provision of this agreement. In addition, when using this service, you shall be subject to any posted guidelines or rules applicable to such services.</p>
+    <h3>2. Description of Service</h3>
+    <p>The service provides users with access to a collection of resources, including various communications tools, forums, shopping services, search services, and personalized content.</p>
+    <h3>3. Registration Obligations</h3>
+    <p>In consideration of your use of the service, you agree to: (a) provide true, accurate, current and complete information about yourself as prompted by the registration form, and (b) maintain and promptly update the registration data to keep it true, accurate, current and complete.</p>
+    <h3>4. Privacy Policy</h3>
+    <p>Registration data and certain other information about you are subject to our applicable privacy policy. For more information, see our full privacy policy.</p>
+    <h3>5. Member Conduct</h3>
+    <p>You understand that all information, data, text, software, music, sound, photographs, graphics, video, messages, tags, or other materials, whether publicly posted or privately transmitted, are the sole responsibility of the person from whom such content originated.</p>
+    <h3>6. Content Submitted</h3>
+    <p>The service does not claim ownership of content you submit or make available for inclusion on the service. However, with respect to content you submit or make available for inclusion on publicly accessible areas, you grant the following worldwide, royalty-free and non-exclusive license(s).</p>
+    <h3>7. Indemnity</h3>
+    <p>You agree to indemnify and hold the service and its subsidiaries, affiliates, officers, agents, employees, partners and licensors harmless from any claim or demand, including reasonable attorneys' fees, made by any third party due to or arising out of content you submit.</p>
+    <h3>8. Modifications to Service</h3>
+    <p>The service reserves the right at any time and from time to time to modify or discontinue, temporarily or permanently, the service (or any part thereof) with or without notice.</p>
   </div>
   <span slot="footer">
-    <pdx-button variant="ghost" @click="closeScroll">Decline</pdx-button>
-    <pdx-button variant="primary" @click="closeScroll">I Agree</pdx-button>
+    <pdx-button variant="ghost" size="sm" @click="closeScroll">Decline</pdx-button>
+    <pdx-button variant="primary" size="sm" @click="closeScroll">I Agree</pdx-button>
   </span>
 </pdx-dialog>
+```
+
+```js
+let scrollOpen = $signal(false);
+
+function openScroll() { scrollOpen = true; }
+function closeScroll() { scrollOpen = false; }
 ```
 
 **Prevent Close** — Use `prevent-close` to intercept close attempts. Useful for unsaved changes confirmation.
 
 ```html
-<pdx-dialog ::open="preventOpen" title="Edit Document" size="md"
-  prevent-close @pdx-before-close="onBeforeClose">
-  <p>Try closing — you'll be asked in the page first.</p>
+<pdx-button variant="warning" size="sm" @click="openPrevent">Edit with Unsaved Warning</pdx-button>
+<pdx-dialog ::open="preventOpen" title="Edit Document" size="md" prevent-close @pdx-before-close="onBeforeClose">
+  <p>Try closing this dialog — you'll be asked in the page first, because <code>prevent-close</code> is enabled.</p>
+  <div style="margin-top: var(--pdx-space-md)">
+    <label class="pdx-txt-small pdx-ink-muted">Document Title</label>
+    <input type="text" class="pdx-input" value="My Important Document" />
+  </div>
   <span slot="footer">
-    <pdx-button variant="ghost" @click="closePrevent">Discard</pdx-button>
-    <pdx-button variant="primary" @click="closePrevent">Save &amp; Close</pdx-button>
+    <pdx-button variant="ghost" size="sm" @click="closePrevent">Discard</pdx-button>
+    <pdx-button variant="primary" size="sm" @click="closePrevent">Save &amp; Close</pdx-button>
   </span>
 </pdx-dialog>
-<!-- once, in the app shell: it draws dialog.confirm() -->
+<!-- Draws the dialog.confirm() question. An app mounts one, once, in its shell. -->
 <pdx-overlay-outlet></pdx-overlay-outlet>
 ```
 
 ```js
 import { dialog } from '@pdxui/ui/dialog';
 
-// prevent-close blocks Escape, the backdrop and ✕; this hears the attempt.
+let preventOpen = $signal(false);
+
+function openPrevent() { preventOpen = true; }
+function closePrevent() { preventOpen = false; }
+
+// prevent-close already blocks Escape, the backdrop and the close button; the event says a close
+// was attempted. Ask in the page, never with window.confirm: the browser's modal stops automated
+// browsers and cannot be translated or themed.
 async function onBeforeClose() {
   const leave = await dialog.confirm({
-    title: 'Discard changes?', message: 'Leave without saving them?',
-    confirmLabel: 'Leave', cancelLabel: 'Stay', variant: 'danger',
+    title: 'Discard changes?',
+    message: 'You have unsaved changes. Leave without saving them?',
+    confirmLabel: 'Leave',
+    cancelLabel: 'Stay',
+    variant: 'danger',
   });
   if (leave) preventOpen = false;
 }
@@ -123,43 +199,76 @@ async function onBeforeClose() {
 **No Close Button** — Hide close button with `show-close="false"`. User must use footer actions.
 
 ```html
-<pdx-dialog :open="noCloseOpen" title="Session Expired" size="sm"
-  :show-close="false" :close-on-backdrop="false" :close-on-escape="false">
-  <p>Your session has expired. Please log in again.</p>
+<pdx-button variant="outline" size="sm" @click="openNoClose">Open Required Action</pdx-button>
+<pdx-dialog :open="noCloseOpen" title="Session Expired" size="sm" :show-close="false" :close-on-backdrop="false" :close-on-escape="false">
+  <p>Your session has expired. Please log in again to continue.</p>
   <span slot="footer">
-    <pdx-button variant="primary" @click="closeNoClose">Log In</pdx-button>
+    <pdx-button variant="primary" size="sm" @click="closeNoClose">Log In</pdx-button>
   </span>
 </pdx-dialog>
+```
+
+```js
+let noCloseOpen = $signal(false);
+
+function openNoClose() { noCloseOpen = true; }
+function closeNoClose() { noCloseOpen = false; }
 ```
 
 **Nested Dialogs** — Dialogs stack via overlayStack — each gets a higher z-index. Escape closes only the topmost.
 
 ```html
+<pdx-button variant="outline" size="sm" @click="openNested1">Open First Dialog</pdx-button>
 <pdx-dialog ::open="nested1Open" title="First Dialog" size="lg">
-  <p>First dialog content.</p>
-  <pdx-button variant="primary" @click="openNested2">Open Nested</pdx-button>
+  <p>This is the first dialog. Click below to open a nested one on top.</p>
+  <div style="margin-top: var(--pdx-space-md)">
+    <pdx-button variant="primary" size="sm" @click="openNested2">Open Nested Dialog</pdx-button>
+  </div>
 </pdx-dialog>
-
 <pdx-dialog ::open="nested2Open" title="Nested Dialog" size="sm">
-  <p>Nested dialog on top. Escape closes only this one.</p>
+  <p>This nested dialog sits on top. Press Escape — only this one closes.</p>
+  <span slot="footer">
+    <pdx-button variant="primary" size="sm" @click="closeNested2">Close Nested</pdx-button>
+  </span>
 </pdx-dialog>
+```
+
+```js
+let nested1Open = $signal(false);
+let nested2Open = $signal(false);
+
+function openNested1() { nested1Open = true; }
+function openNested2() { nested2Open = true; }
+function closeNested2() { nested2Open = false; }
 ```
 
 **Initial Focus** — Control which element receives focus when the dialog opens via `initial-focus` selector.
 
 ```html
-<pdx-dialog ::open="focusOpen" title="Login" size="sm"
-  :initialfocus="'.focus-email'">
-  <input type="text" class="pdx-input" placeholder="username" />
-  <input type="email" class="pdx-input focus-email" placeholder="email" />
+<pdx-button variant="outline" size="sm" @click="openFocus">Open (focus on email)</pdx-button>
+<pdx-dialog ::open="focusOpen" title="Login" size="sm" :initialfocus="focusSelector">
+  <div class="form-fields">
+    <label class="pdx-txt-small pdx-ink-muted">Username</label>
+    <input type="text" class="pdx-input" placeholder="username" />
+    <label class="pdx-txt-small pdx-ink-muted">Email</label>
+    <input type="email" class="pdx-input focus-email" placeholder="email@example.com" />
+  </div>
   <span slot="footer">
-    <pdx-button variant="ghost" @click="closeFocus">Cancel</pdx-button>
-    <pdx-button variant="primary" @click="closeFocus">Login</pdx-button>
+    <pdx-button variant="ghost" size="sm" @click="closeFocus">Cancel</pdx-button>
+    <pdx-button variant="primary" size="sm" @click="closeFocus">Login</pdx-button>
   </span>
 </pdx-dialog>
 ```
 
-**Declarative + Programmatic Mix** — A declarative `<pdx-dialog>` with a programmatic `dialog.confirm()` on top. _(from the live demo)_
+```js
+let focusOpen = $signal(false);
+const focusSelector = '.focus-email';
+
+function openFocus() { focusOpen = true; }
+function closeFocus() { focusOpen = false; }
+```
+
+**Declarative + Programmatic Mix** — A declarative `<pdx-dialog>` with a programmatic `dialog.confirm()` on top.
 
 ```html
 <div class="demo-row">
@@ -173,5 +282,28 @@ async function onBeforeClose() {
     <pdx-button variant="ghost" size="sm" @click="closeDeclarative">Close</pdx-button>
   </span>
 </pdx-dialog>
+```
+
+```js
+import { dialog } from '@pdxui/ui/dialog';
+import { toast } from '@pdxui/ui/toast';
+
+let declOpen = $signal(false);
+
+function openDeclarative() { declOpen = true; }
+function closeDeclarative() { declOpen = false; }
+
+async function onNestedConfirm() {
+    const result = await dialog.confirm({
+        title: 'Delete Item?',
+        message: 'This programmatic confirm sits on top of the declarative dialog.',
+        variant: 'danger',
+        confirmLabel: 'Delete',
+    });
+    if (result) {
+        toast.success('Item deleted!');
+        declOpen = false;
+    }
+}
 ```
 

@@ -10,15 +10,6 @@
       <button class="pdx-tab" role="tab" aria-selected="false" disabled>Billing</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-tabs" role="tablist"&gt;
-  &lt;button class="pdx-tab" role="tab" aria-selected="true"&gt;Account&lt;/button&gt;
-  &lt;button class="pdx-tab" role="tab" aria-selected="false"&gt;Security&lt;/button&gt;
-  &lt;button class="pdx-tab" role="tab" aria-selected="false"&gt;Notifications&lt;/button&gt;
-  &lt;button class="pdx-tab" role="tab" disabled&gt;Billing&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

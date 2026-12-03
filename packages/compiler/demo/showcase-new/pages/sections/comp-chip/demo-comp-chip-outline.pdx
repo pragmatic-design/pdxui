@@ -21,11 +21,6 @@
       <pdx-chip variant="warning" selected>Warning</pdx-chip>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-chip variant="primary"&gt;Primary&lt;/pdx-chip&gt;
-&lt;pdx-chip variant="success" selected&gt;Selected&lt;/pdx-chip&gt;</code></pre>
-    </details>
   </section>
 </template>
 

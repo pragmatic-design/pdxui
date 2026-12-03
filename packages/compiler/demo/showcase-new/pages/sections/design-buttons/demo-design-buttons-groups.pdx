@@ -29,16 +29,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-btn-group"&gt;
-  &lt;button class="pdx-secondary"&gt;Left&lt;/button&gt;
-  &lt;button class="pdx-secondary"&gt;Center&lt;/button&gt;
-  &lt;button class="pdx-secondary"&gt;Right&lt;/button&gt;
-&lt;/div&gt;
-
-&lt;div class="pdx-btn-group-vertical"&gt;...&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

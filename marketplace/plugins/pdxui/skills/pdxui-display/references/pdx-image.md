@@ -52,105 +52,145 @@ are checked against the manifest above._
 **Basic** — Simple image with src and alt.
 
 ```html
-<pdx-image src="/photos/landscape.jpg" alt="Photo" width="400px" height="250px"></pdx-image>
+<div class="demo-row">
+  <pdx-image src="/demo-images/mountains.svg" alt="Basic example" width="400px" height="250px" :lazy="false"></pdx-image>
+</div>
 ```
 
 **Object Fit** — cover, contain, fill side by side.
 
 ```html
-<pdx-image src="..." fit="cover" width="200px" height="150px"></pdx-image>
-<pdx-image src="..." fit="contain" width="200px" height="150px"></pdx-image>
-<pdx-image src="..." fit="fill" width="200px" height="150px"></pdx-image>
+<div class="demo-row fit-demos">
+  <div class="fit-card">
+    <div class="fit-label pdx-txt-small pdx-ink-muted">cover</div>
+    <pdx-image src="/demo-images/forest.svg" alt="Cover" width="200px" height="150px" fit="cover" :lazy="false"></pdx-image>
+  </div>
+  <div class="fit-card">
+    <div class="fit-label pdx-txt-small pdx-ink-muted">contain</div>
+    <pdx-image src="/demo-images/forest.svg" alt="Contain" width="200px" height="150px" fit="contain" :lazy="false"></pdx-image>
+  </div>
+  <div class="fit-card">
+    <div class="fit-label pdx-txt-small pdx-ink-muted">fill</div>
+    <pdx-image src="/demo-images/forest.svg" alt="Fill" width="200px" height="150px" fit="fill" :lazy="false"></pdx-image>
+  </div>
+</div>
 ```
 
 **Aspect Ratio** — 16/9, 4/3, 1/1 aspect ratios with fixed width.
 
 ```html
-<pdx-image src="..." width="200px" ratio="16/9"></pdx-image>
-<pdx-image src="..." width="200px" ratio="4/3"></pdx-image>
-<pdx-image src="..." width="150px" ratio="1/1"></pdx-image>
+<div class="demo-row fit-demos">
+  <div class="fit-card">
+    <div class="fit-label pdx-txt-small pdx-ink-muted">16/9</div>
+    <pdx-image src="/demo-images/ocean.svg" alt="16:9" width="200px" ratio="16/9" :lazy="false"></pdx-image>
+  </div>
+  <div class="fit-card">
+    <div class="fit-label pdx-txt-small pdx-ink-muted">4/3</div>
+    <pdx-image src="/demo-images/desert.svg" alt="4:3" width="200px" ratio="4/3" :lazy="false"></pdx-image>
+  </div>
+  <div class="fit-card">
+    <div class="fit-label pdx-txt-small pdx-ink-muted">1/1</div>
+    <pdx-image src="/demo-images/city.svg" alt="1:1" width="150px" ratio="1/1" :lazy="false"></pdx-image>
+  </div>
+</div>
 ```
 
 **Lazy Loading** — Scroll down to see images load. Uses IntersectionObserver with 200px rootMargin. Notice the skeleton placeholder.
 
 ```html
-<!-- lazy is true by default -->
-<pdx-image src="/photos/landscape.jpg" alt="Lazy" width="100%" height="200px" placeholder="skeleton"></pdx-image>
+<div class="demo-stack lazy-stack">
+  <pdx-image src="/demo-images/mountains.svg" alt="Lazy 1" width="100%" height="200px" placeholder="skeleton"></pdx-image>
+  <pdx-image src="/demo-images/ocean.svg" alt="Lazy 2" width="100%" height="200px" placeholder="skeleton"></pdx-image>
+  <pdx-image src="/demo-images/forest.svg" alt="Lazy 3" width="100%" height="200px" placeholder="skeleton"></pdx-image>
+  <pdx-image src="/demo-images/desert.svg" alt="Lazy 4" width="100%" height="200px" placeholder="skeleton"></pdx-image>
+  <pdx-image src="/demo-images/city.svg" alt="Lazy 5" width="100%" height="200px" placeholder="skeleton"></pdx-image>
+</div>
 ```
 
 **Fallback** — Broken src triggers fallback icon (image-off). Custom fallback icon also supported.
 
 ```html
-<!-- Default fallback icon -->
-<pdx-image src="/missing-image.jpg" alt="Broken" width="200px" height="150px"></pdx-image>
-
-<!-- Custom fallback icon -->
-<pdx-image src="/missing-image.jpg" fallback-icon="alert-triangle"></pdx-image>
+<div class="demo-row">
+  <pdx-image src="/missing-image.jpg" alt="Broken" width="200px" height="150px" :lazy="false"></pdx-image>
+  <pdx-image src="/missing-image.jpg" alt="Custom icon" width="200px" height="150px" fallback-icon="alert-triangle" :lazy="false"></pdx-image>
+</div>
 ```
 
 **Rounded** — Circular avatar-like image with `rounded` prop.
 
 ```html
-<pdx-image src="..." width="80px" height="80px" :rounded="true" ratio="1/1"></pdx-image>
+<div class="demo-row">
+  <pdx-image src="/avatars/person-1.svg" alt="Avatar" width="80px" height="80px" :rounded="true" ratio="1/1" :lazy="false"></pdx-image>
+  <pdx-image src="/avatars/person-2.svg" alt="Avatar" width="120px" height="120px" :rounded="true" ratio="1/1" :lazy="false"></pdx-image>
+  <pdx-image src="/avatars/person-3.svg" alt="Avatar" width="64px" height="64px" :rounded="true" ratio="1/1" :lazy="false"></pdx-image>
+</div>
 ```
 
 **Zoomable** — Click to zoom in (2x), click again to zoom out.
 
 ```html
-<pdx-image src="..." :zoomable="true" width="300px" height="200px"></pdx-image>
+<div class="demo-row">
+  <pdx-image src="/demo-images/mountains.svg" alt="Zoomable" width="300px" height="200px" :zoomable="true" :lazy="false"></pdx-image>
+</div>
 ```
 
 **Lightbox** — Click to open fullscreen overlay. Press Escape or click to close.
 
 ```html
-<pdx-image src="..." :lightbox="true" caption="Mountain landscape"></pdx-image>
+<div class="demo-row">
+  <pdx-image src="/demo-images/mountains.svg" alt="Lightbox" width="250px" height="160px" :lightbox="true" caption="Mountain landscape" :lazy="false"></pdx-image>
+  <pdx-image src="/demo-images/ocean.svg" alt="Lightbox 2" width="250px" height="160px" :lightbox="true" caption="Ocean sunset" :lazy="false"></pdx-image>
+</div>
 ```
 
 **Caption** — Caption text below the image.
 
 ```html
-<pdx-image src="..." caption="A beautiful mountain view"></pdx-image>
+<div class="demo-row">
+  <pdx-image src="/demo-images/mountains.svg" alt="With caption" width="300px" height="200px" caption="A beautiful mountain view taken at dawn" :lazy="false"></pdx-image>
+</div>
 ```
 
 **Authenticated Image** — Uses `:fetch-fn` to load images from protected endpoints. The function adds JWT headers and returns a Blob. Below: simulated auth fetch with a 1s delay (same-origin in production).
 
-```js
-// Production: fetch with JWT headers
-function authFetch(url) {
-  return fetch(url, {
-    headers: { Authorization: 'Bearer ' + getToken() }
-  }).then(r => r.blob());
-}
-```
-
 ```html
-<pdx-image src="/api/images/123"
-  :fetch-fn="authFetch">
-</pdx-image>
+<div class="demo-row">
+  <pdx-image src="/demo-images/city.svg" alt="Authenticated" width="300px" height="200px" :fetch-fn="authFetchFn" :lazy="false"></pdx-image>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="auth-log">{{ authLog }}</div>
 ```
 
 ```js
-// Or use auth-src + auth-provider:
-```
+let authLog = $signal('Waiting for auth fetch...');
 
-```html
-<pdx-image auth-src="/api/images/123"
-  :auth-provider="() => ({ Authorization: 'Bearer ...' })">
-</pdx-image>
+const authFetchFn = function(url) {
+    authLog = 'Fetching with auth: Authorization: Bearer fake-jwt-...';
+    return new Promise(function(resolve) {
+        setTimeout(function() {
+            fetch(url).then(function(r) { return r.blob(); }).then(function(blob) {
+                authLog = 'Auth fetch complete. Token: Bearer fake-jwt-12345';
+                resolve(blob);
+            });
+        }, 1000);
+    });
+};
 ```
 
 **Custom Fetch** — Uses `:fetch-fn` for full control over image fetching. This demo adds a 1.5s simulated delay.
 
 ```html
-<pdx-image src="/photo.jpg"
-  :fetch-fn="customFetch">
-</pdx-image>
+<div class="demo-row">
+  <pdx-image src="/demo-images/desert.svg" alt="Custom fetch" width="300px" height="200px" :fetch-fn="customFetchFn" :lazy="false"></pdx-image>
+</div>
 ```
 
 ```js
-function customFetch(url) {
-  return fetch(url, { headers: getAuth() })
-    .then(r => r.blob());
-}
+const customFetchFn = function(url) {
+    return new Promise(function(resolve) {
+        setTimeout(function() {
+            fetch(url).then(function(r) { return r.blob(); }).then(resolve);
+        }, 1500);
+    });
+};
 ```
 

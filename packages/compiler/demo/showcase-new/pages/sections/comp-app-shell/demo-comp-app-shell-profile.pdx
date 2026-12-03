@@ -15,16 +15,6 @@
         <p class="pdx-txt-body pdx-ink-muted">Scheme: <strong>{{ scheme }}</strong></p>
       </pdx-app-shell>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-app-shell :items="items"&gt;
-  &lt;div slot="bar"&gt;
-    &lt;span&gt;Tickets&lt;/span&gt;
-    &lt;pdx-dropdown-menu label="Ada Lovelace" icon="user" :items="profileItems" @pdx-select="onProfile"&gt;&lt;/pdx-dropdown-menu&gt;
-  &lt;/div&gt;
-  …
-&lt;/pdx-app-shell&gt;</code></pre>
-    </details>
   </section>
 </template>
 

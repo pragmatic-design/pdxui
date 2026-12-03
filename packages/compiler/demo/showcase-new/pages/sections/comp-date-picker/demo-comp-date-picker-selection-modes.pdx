@@ -40,17 +40,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-date-picker mode="date" placeholder="Select date"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker mode="datetime" placeholder="Date + time"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker mode="daterange" placeholder="Start — End"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker mode="time" placeholder="Select time"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker mode="week" placeholder="Select week"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker mode="month" placeholder="Select month"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker mode="year" placeholder="Select year"&gt;&lt;/pdx-date-picker&gt;
-&lt;pdx-date-picker mode="quarter" placeholder="Select quarter"&gt;&lt;/pdx-date-picker&gt;</code></pre>
-    </details>
   </section>
 </template>
 

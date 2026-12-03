@@ -8,19 +8,6 @@
     <div class="demo-row">
       <pdx-select label="User" :source="userDS" labelField="name" valueField="id" searchable clearable placeholder="Search users (DataSource)..." />
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>import { createDataSource } from '@pdxui/core';
-
-const userDS = createDataSource({
-  data: [
-    { id: 1, name: 'Alice Johnson', role: 'Lead' },
-    { id: 2, name: 'Bob Smith', role: 'Developer' },
-    ...
-  ],
-  idField: 'id',
-});
-
-&lt;pdx-select :source="userDS" labelField="name" valueField="id"
-  searchable clearable placeholder="Search users..." /&gt;</code></pre></details>}
   </section>
 </template>
 

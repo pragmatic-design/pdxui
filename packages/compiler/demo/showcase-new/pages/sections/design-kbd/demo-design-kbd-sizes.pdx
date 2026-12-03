@@ -21,12 +21,6 @@
       </span>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;kbd class="pdx-kbd pdx-kbd-sm"&gt;Ctrl&lt;/kbd&gt;
-&lt;kbd class="pdx-kbd"&gt;Ctrl&lt;/kbd&gt;
-&lt;kbd class="pdx-kbd pdx-kbd-lg"&gt;Ctrl&lt;/kbd&gt;</code></pre>
-    </details>
   </section>
 </template>
 

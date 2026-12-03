@@ -5,10 +5,6 @@
     <pdx-json-editor :schema="schema" :value="value" @value-change="onChange"></pdx-json-editor>
     <pre class="pdx-txt-small json-out">{{ output }}</pre>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-json-editor :schema="schema" ::value="config"&gt;&lt;/pdx-json-editor&gt;</code></pre>
-    </details>
   </section>
 </template>
 

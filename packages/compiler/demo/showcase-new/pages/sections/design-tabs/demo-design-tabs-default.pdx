@@ -9,14 +9,6 @@
       <button class="pdx-tab">Pricing</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-tabs"&gt;
-  &lt;button class="pdx-tab active"&gt;Overview&lt;/button&gt;
-  &lt;button class="pdx-tab"&gt;Features&lt;/button&gt;
-  &lt;button class="pdx-tab"&gt;Pricing&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

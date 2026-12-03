@@ -10,10 +10,6 @@
       Current tags: <strong>{{ prefilledTagsStr() }}</strong>
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tag-input :value="['JavaScript', 'TypeScript', 'Rust']" @value-change="onChange" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

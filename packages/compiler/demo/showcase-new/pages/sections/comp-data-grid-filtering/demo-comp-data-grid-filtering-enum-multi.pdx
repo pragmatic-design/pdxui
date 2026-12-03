@@ -8,16 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="enumDS" :columns="enumColumns" :filterable="true" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>{ field: 'category', header: 'Category', type: 'enum',
-  filterOptions: [
-    { label: 'Electronics', value: 'Electronics' },
-    { label: 'Clothing', value: 'Clothing' },
-    { label: 'Books', value: 'Books' },
-  ] }
-// Multi-select → operator `in` (matches any selected value)</code></pre>
-    </details>
   </section>
 </template>
 

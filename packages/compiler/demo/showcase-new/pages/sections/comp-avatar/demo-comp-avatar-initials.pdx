@@ -14,10 +14,5 @@
       JD · AS · ML · BO · ? (no alt — decorative: hidden from screen readers, with no role)
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-avatar alt="Jane Doe"&gt;&lt;/pdx-avatar&gt;
-&lt;pdx-avatar alt="Bob"&gt;&lt;/pdx-avatar&gt;</code></pre>
-    </details>
   </section>
 </template>

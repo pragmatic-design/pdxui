@@ -6,20 +6,6 @@
     <div class="demo-sidebar">
       <pdx-nav-menu :items="nestedItems" activekey="users"></pdx-nav-menu>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-nav-menu :items="items" activekey="users"&gt;&lt;/pdx-nav-menu&gt;
-
-// { key: 'admin', label: 'Administration', icon: 'settings', expanded: true, children: [
-//   { key: 'users', label: 'Users' },
-//   { key: 'roles', label: 'Roles' },
-// ]}
-// { key: 'content', label: 'Content', icon: 'file-text', children: [
-//   { key: 'media', label: 'Media Library', children: [
-//     { key: 'images', label: 'Images' },
-//   ]},
-// ]}</code></pre>
-    </details>
   </section>
 </template>
 

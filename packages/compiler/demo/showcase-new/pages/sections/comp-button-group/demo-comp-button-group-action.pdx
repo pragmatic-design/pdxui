@@ -18,14 +18,6 @@
       </pdx-button-group>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-button-group&gt;
-  &lt;pdx-button variant="secondary"&gt;Left&lt;/pdx-button&gt;
-  &lt;pdx-button variant="secondary"&gt;Center&lt;/pdx-button&gt;
-  &lt;pdx-button variant="secondary"&gt;Right&lt;/pdx-button&gt;
-&lt;/pdx-button-group&gt;</code></pre>
-    </details>
   </section>
 </template>
 

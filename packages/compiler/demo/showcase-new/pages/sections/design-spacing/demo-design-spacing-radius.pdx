@@ -26,16 +26,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>--pdx-radius-sm:   0.25rem;
---pdx-radius-md:   0.5rem;
---pdx-radius-lg:   0.75rem;
---pdx-radius-xl:   1rem;
---pdx-radius-full: 9999px;
-
-border-radius: var(--pdx-radius-md);</code></pre>
-    </details>
   </section>
 </template>
 

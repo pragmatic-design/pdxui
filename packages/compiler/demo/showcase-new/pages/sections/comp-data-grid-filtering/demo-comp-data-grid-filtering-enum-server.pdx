@@ -8,17 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="serverDS" :columns="serverColumns" :filterable="true" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>function loadCategories(query) {
-  return fetch('/api/categories?q=' + query).then(r =&gt; r.json());
-  // → [{ label, value }, ...]
-}
-
-{ field: 'category', header: 'Category', type: 'enum',
-  filterSearchable: true,
-  filterOptionsSource: loadCategories }</code></pre>
-    </details>
   </section>
 </template>
 

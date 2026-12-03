@@ -26,26 +26,6 @@
       <pre class="pdx-txt-mono form-values" :textContent="lineItemsJson()"></pre>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const lineItems = createFieldArray([
-  { product: 'Widget Pro', qty: 2, price: 49.99 },
-]);
-
-function addLineItem() {
-  lineItems.append({ product: '', qty: 1, price: 0 });
-}
-function removeLineItem(idx) {
-  lineItems.remove(idx);
-}
-
-// Reactive total
-function total() {
-  return lineItems.items().reduce(
-    (sum, it) =&gt; sum + it.value.qty * it.value.price, 0
-  );
-}
-
-// API: append, prepend, insert, remove, move, swap
-// Each item has stable .__id for keyed rendering</code></pre></details>}
   </section>
 </template>
 

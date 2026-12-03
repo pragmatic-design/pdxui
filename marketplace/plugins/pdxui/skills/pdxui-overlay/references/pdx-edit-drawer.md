@@ -54,12 +54,39 @@ are checked against the manifest above._
 **Create & Edit** — "New" opens an empty form; "Edit" preloads an entity. Save validates (Name is required) and emits the values.
 
 ```html
-<pdx-edit-drawer :open="drawerOpen" :schema="schema" :value="editing"
-  @pdx-save="onSave" @pdx-cancel="onCancel" />
+<div class="demo-row">
+  <button class="pdx-primary" @click="openNew"><pdx-icon name="plus" size="16"></pdx-icon> New</button>
+  <button class="pdx-secondary" @click="openEdit">Edit Alice</button>
+</div>
+
+@show (lastSaved !== '') {
+  <div class="event-log">
+    <strong class="pdx-txt-small">Last saved</strong>
+    <div class="pdx-txt-mono pdx-txt-small pdx-ink-muted" style="margin-top: 6px;">{{ lastSaved }}</div>
+  </div>
+}
+
+<pdx-edit-drawer
+  :open="drawerOpen"
+  :schema="schema"
+  :value="editing"
+  @pdx-save="onSave"
+  @pdx-cancel="onCancel"></pdx-edit-drawer>
 ```
 
 ```js
-// value = null → create; value = entity → edit
-function onSave(e) { persist(e.detail.values); drawerOpen = false; }
+const schema = { fields: [
+  { name: 'name', type: 'text', label: 'Name', validators: [{ type: 'required' }] },
+  { name: 'role', type: 'text', label: 'Role' },
+] };
+
+let drawerOpen = $signal(false);
+let editing = $signal(null);
+let lastSaved = $signal('');
+
+function openNew() { editing = null; drawerOpen = true; }
+function openEdit() { editing = { id: 1, name: 'Alice Johnson', role: 'Engineer' }; drawerOpen = true; }
+function onSave(e) { lastSaved = e.detail.mode + ': ' + JSON.stringify(e.detail.values); drawerOpen = false; }
+function onCancel() { drawerOpen = false; }
 ```
 

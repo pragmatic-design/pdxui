@@ -9,12 +9,6 @@
       <pdx-json-editor :schema="schema" :value="value"></pdx-json-editor>
     </pdx-form-field>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-form-field label="Shipping profile" hint="Where the order goes" required&gt;
-  &lt;pdx-json-editor :schema="schema" ::value="profile"&gt;&lt;/pdx-json-editor&gt;
-&lt;/pdx-form-field&gt;</code></pre>
-    </details>
   </section>
 </template>
 

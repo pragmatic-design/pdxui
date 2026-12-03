@@ -42,20 +42,36 @@ are checked against the manifest above._
 
 **Pick, or create** — Check rows, then "Add selected": the picker emits them. "New city" asks the page to open its own form. `searchable` puts a filter field under each column header.
 
+```html
+<div class="picker-box">
+  <pdx-relation-picker :source="source" :columns="columns" searchable create-label="New city" @pdx-pick="onPick" @pdx-create="onCreate"></pdx-relation-picker>
+</div>
+
+<div class="event-log">
+  <strong class="pdx-txt-small">Last event</strong>
+  <div class="pdx-txt-mono pdx-txt-small pdx-ink-muted" style="margin-top: 6px;">{{ result }}</div>
+</div>
+```
+
 ```js
+import { createDataSource } from '@pdxui/core';
+
+const rows = [
+  { id: 1, code: 'AMS', name: 'Amsterdam' },
+  { id: 2, code: 'LON', name: 'London' },
+  { id: 3, code: 'PAR', name: 'Paris' },
+  { id: 4, code: 'ROM', name: 'Rome' },
+  { id: 5, code: 'MAD', name: 'Madrid' },
+];
 const source = createDataSource({ data: rows, pageSize: 0 });
 const columns = [
+  // 120, not 100: a header keeps ~60px for its padding, sort and filter icons, and at 100 "Code" shows as "C…".
   { field: 'code', header: 'Code', width: 120 },
   { field: 'name', header: 'Name' },
 ];
-```
 
-```html
-<pdx-relation-picker :source="source" :columns="columns" searchable
-  create-label="New city" @pdx-pick="onPick" @pdx-create="onCreate" />
-```
-
-```js
-function onPick(e) { link(e.detail.items); }   // the rows themselves
+let result = $signal('Nothing picked yet.');
+function onPick(e) { result = 'pdx-pick: ' + e.detail.items.map(i => i.name).join(', '); }
+function onCreate() { result = 'pdx-create'; }
 ```
 

@@ -24,14 +24,6 @@
     </div>
 
     <div class="event-log pdx-txt-mono pdx-txt-small" id="dial-log">{{ dialLog }}</div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-fab icon="plus" :actions="actions" direction="up" :show-tooltip="true"&gt;
-&lt;/pdx-fab&gt;
-
-&lt;pdx-fab icon="plus" :actions="actions" direction="left"&gt;
-&lt;/pdx-fab&gt;</code></pre>
-    </details>
   </section>
 </template>
 

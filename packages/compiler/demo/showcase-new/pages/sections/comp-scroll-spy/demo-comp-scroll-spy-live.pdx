@@ -40,17 +40,6 @@
         </div>
       </pdx-scroll-spy>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-scroll-spy&gt;
-  &lt;nav&gt;
-    &lt;a data-spy-link data-spy-target="intro"&gt;Intro&lt;/a&gt;
-    &lt;a data-spy-link data-spy-target="usage"&gt;Usage&lt;/a&gt;
-  &lt;/nav&gt;
-  &lt;div data-section="intro" id="intro"&gt;...&lt;/div&gt;
-  &lt;div data-section="usage" id="usage"&gt;...&lt;/div&gt;
-&lt;/pdx-scroll-spy&gt;</code></pre>
-    </details>
   </section>
 </template>
 

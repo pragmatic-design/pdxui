@@ -22,14 +22,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-timeline"&gt;
-  &lt;div class="pdx-timeline-item" data-status="done"&gt;...&lt;/div&gt;
-  &lt;div class="pdx-timeline-item" data-status="active"&gt;...&lt;/div&gt;
-  &lt;div class="pdx-timeline-item" data-status="pending"&gt;...&lt;/div&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

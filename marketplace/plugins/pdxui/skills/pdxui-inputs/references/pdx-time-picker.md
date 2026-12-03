@@ -67,15 +67,21 @@ are checked against the manifest above._
 **Basic** — Bound to a signal: the arrows, the wheel and typed digits all write its model, which emits `value-change` with the new value. An empty picker shows `--`, the way the native time input does — not midnight.
 
 ```html
-<pdx-time-picker :value="meeting" format="24h" aria-label="Meeting time"
-  @value-change="e => meeting = e.detail.value"></pdx-time-picker>
+<div class="demo-row">
+  <pdx-time-picker :value="meeting" format="24h" aria-label="Meeting time" @value-change="e => meeting = e.detail.value"></pdx-time-picker>
+  <span class="pdx-txt-small pdx-ink-muted">value: <code class="live-value">{{ meeting || '(empty)' }}</code></span>
+</div>
+<div class="demo-row">
+  <pdx-time-picker format="24h" aria-label="Unset time"></pdx-time-picker>
+  <span class="pdx-txt-small pdx-ink-muted">No value yet</span>
+</div>
 ```
 
 ```js
 let meeting = $signal('09:30');
 ```
 
-**12-hour and 24-hour clock** — `format="auto"` (the default) follows the locale — the page's `lang`, then the browser's. `12h` adds an AM/PM segment; the value stays on the 24-hour clock. _(from the live demo)_
+**12-hour and 24-hour clock** — `format="auto"` (the default) follows the locale — the page's `lang`, then the browser's. `12h` adds an AM/PM segment; the value stays on the 24-hour clock.
 
 ```html
 <div class="demo-grid">
@@ -101,17 +107,37 @@ let meeting = $signal('09:30');
 **Seconds and step** — `showSeconds` adds a seconds segment. `step` is how far one arrow press moves the minutes (and seconds): `15` gives quarter hours.
 
 ```html
-<pdx-time-picker value="08:15:30" format="24h" show-seconds></pdx-time-picker>
-<pdx-time-picker :value="quarter" format="24h" step="15"></pdx-time-picker>
+<div class="demo-grid">
+  <div class="demo-stack">
+    <span class="pdx-txt-small pdx-weight-semibold">show-seconds</span>
+    <pdx-time-picker value="08:15:30" format="24h" show-seconds aria-label="With seconds"></pdx-time-picker>
+  </div>
+  <div class="demo-stack">
+    <span class="pdx-txt-small pdx-weight-semibold">step 15 — press ↑ on the minutes</span>
+    <pdx-time-picker :value="quarter" format="24h" step="15" aria-label="Quarter hours" @value-change="e => quarter = e.detail.value"></pdx-time-picker>
+    <span class="pdx-txt-small pdx-ink-muted">value: <code>{{ quarter }}</code></span>
+  </div>
+</div>
+```
+
+```js
+let quarter = $signal('10:00');
 ```
 
 **Min and max** — Office hours, 09:00 to 18:00: arrows, the wheel and typed digits are all pulled back inside the range. An empty picker starts from `min` on the first arrow press.
 
 ```html
-<pdx-time-picker :value="office" format="24h" min="09:00" max="18:00" step="30"></pdx-time-picker>
+<div class="demo-row">
+  <pdx-time-picker :value="office" format="24h" min="09:00" max="18:00" step="30" aria-label="Office hours" @value-change="e => office = e.detail.value"></pdx-time-picker>
+  <span class="pdx-txt-small pdx-ink-muted">value: <code>{{ office || '(empty)' }}</code> · range 09:00–18:00</span>
+</div>
 ```
 
-**Sizes** — At each size the field is the height of a text input of that size, so the two share a row. _(from the live demo)_
+```js
+let office = $signal('');
+```
+
+**Sizes** — At each size the field is the height of a text input of that size, so the two share a row.
 
 ```html
 <div class="demo-stack">
@@ -130,7 +156,7 @@ let meeting = $signal('09:30');
 </div>
 ```
 
-**Inline** — `inline` draws the arrows above and below each segment, always shown, in a box taller than a text input: for a panel with room for it. `pdx-date-picker` shows its time this way inside the calendar. _(from the live demo)_
+**Inline** — `inline` draws the arrows above and below each segment, always shown, in a box taller than a text input: for a panel with room for it. `pdx-date-picker` shows its time this way inside the calendar.
 
 ```html
 <div class="demo-row">
@@ -139,7 +165,7 @@ let meeting = $signal('09:30');
 </div>
 ```
 
-**Disabled** _(from the live demo)_
+**Disabled**
 
 ```html
 <div class="demo-row">
@@ -147,7 +173,7 @@ let meeting = $signal('09:30');
 </div>
 ```
 
-**Composition — booking a slot** — Inside form fields, with a label and a hint. The end cannot come before the start: its `min` follows the start's value. _(from the live demo)_
+**Composition — booking a slot** — Inside form fields, with a label and a hint. The end cannot come before the start: its `min` follows the start's value.
 
 ```html
 <div class="comp-card">
@@ -161,5 +187,21 @@ let meeting = $signal('09:30');
   </div>
   <p class="pdx-txt-small summary">Booked <strong>{{ start }}</strong> – <strong>{{ end }}</strong> · {{ duration() }}</p>
 </div>
+```
+
+```js
+let start = $signal('10:00');
+let end = $signal('11:30');
+
+function minutes(v) {
+  const [h, m] = (v || '0:0').split(':').map(Number);
+  return h * 60 + m;
+}
+
+function duration() {
+  const d = minutes(end) - minutes(start);
+  if (d <= 0) return 'end before start';
+  return Math.floor(d / 60) + ' h ' + String(d % 60).padStart(2, '0') + ' min';
+}
 ```
 

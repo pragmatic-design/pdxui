@@ -12,15 +12,6 @@
       </nav>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;nav class="pdx-breadcrumb"&gt;
-  &lt;a href="#"&gt;Home&lt;/a&gt;
-  &lt;a href="#"&gt;Projects&lt;/a&gt;
-  &lt;a href="#"&gt;Acme Corp&lt;/a&gt;
-  &lt;span&gt;Settings&lt;/span&gt;
-&lt;/nav&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -18,24 +18,6 @@
         Selected: {{ pickedCountry || '—' }} / {{ pickedCityLabel || '—' }}
       </p>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>let pickedCountry = $signal('');
-let pickedCity = $signal(null);
-
-const filteredCityList = $derived(
-  cities.filter(c => !pickedCountry || c.country === pickedCountry)
-);
-
-function onCountryPick(e) {
-  pickedCountry = e.detail.value ?? e.detail;
-  pickedCity = null; // reset dependent
-}
-
-&lt;pdx-select :options="countryList" clearable
-  @value-change="onCountryPick" /&gt;
-
-&lt;pdx-select :options="filteredCityList" labelField="name"
-  valueField="id" :value="pickedCity"
-  :disabled="!pickedCountry" searchable clearable /&gt;</code></pre></details>}
   </section>
 </template>
 

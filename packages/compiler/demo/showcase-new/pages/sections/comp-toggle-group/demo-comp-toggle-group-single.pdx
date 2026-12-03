@@ -17,16 +17,6 @@
       This paragraph follows the group: the quick brown fox jumps over the lazy dog, and then it does it again,
       so that there are two lines to align.
     </p>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-toggle-group type="single" label="Text alignment"
-  :value="align" @value-change="e =&gt; align = e.detail.value"&gt;
-  &lt;pdx-toggle value="left"&gt;Left&lt;/pdx-toggle&gt;
-  &lt;pdx-toggle value="center"&gt;Center&lt;/pdx-toggle&gt;
-  &lt;pdx-toggle value="right"&gt;Right&lt;/pdx-toggle&gt;
-  &lt;pdx-toggle value="justify"&gt;Justify&lt;/pdx-toggle&gt;
-&lt;/pdx-toggle-group&gt;</code></pre>
-    </details>
   </section>
 </template>
 

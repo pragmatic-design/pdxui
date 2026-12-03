@@ -10,9 +10,5 @@
       </pdx-form-field>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-masked-input mask="AA-###-AA"&gt;&lt;/pdx-masked-input&gt;</code></pre>
-    </details>
   </section>
 </template>

@@ -13,17 +13,6 @@
         }
       </pdx-breadcrumb>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-breadcrumb :items="items" separator="→"&gt;
-  &#64;snippet item(item, _index, isLast) &#123;
-    &lt;span :class="isLast ? 'crumb-custom current' : 'crumb-custom'"&gt;&#123;&#123; item.label &#125;&#125;&lt;/span&gt;
-  &#125;
-&lt;/pdx-breadcrumb&gt;
-
-.crumb-custom { font-weight: 600; color: var(--pdx-color-primary-ink); }
-.crumb-custom.current { color: var(--pdx-color-text); }</code></pre>
-    </details>
   </section>
 </template>
 

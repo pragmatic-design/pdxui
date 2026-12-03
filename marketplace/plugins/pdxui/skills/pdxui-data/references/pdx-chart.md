@@ -62,15 +62,30 @@ are checked against the manifest above._
 **Dual Y-Axis (Mixed Chart)** — Bar for revenue (left, currency) + Line for growth (right, %). Each series has its own scale.
 
 ```html
-<pdx-chart type="bar" :data="data"
-  :series-config='[
-    { "field": "revenue", "type": "bar" },
-    { "field": "growth", "type": "line", "yAxisIndex": 1 }
-  ]'
-  :y-format="'currency'" :y-right-format="'percent'" />
+<div class="demo-area">
+  <pdx-chart type="bar" :data="dualAxisData" :x-field="'month'" :series-config="dualSeriesConfig" title="Revenue vs Growth" :y-axis-name="'Revenue'" :y-axis-right-name="'Growth'" :y-format="'currency'" :y-right-format="'percent'" height="340px"></pdx-chart>
+</div>
 ```
 
-**Zoom & Pan** — Mouse wheel to zoom, drag to pan. Set `zoom="inside"`. _(from the live demo)_
+```js
+const dualAxisData = [
+  { month: 'Jan', revenue: 42000, growth: 5 },
+  { month: 'Feb', revenue: 51000, growth: 8 },
+  { month: 'Mar', revenue: 48000, growth: 12 },
+  { month: 'Apr', revenue: 62000, growth: 18 },
+  { month: 'May', revenue: 59000, growth: 15 },
+  { month: 'Jun', revenue: 71000, growth: 22 },
+  { month: 'Jul', revenue: 68000, growth: 20 },
+  { month: 'Aug', revenue: 74000, growth: 25 },
+];
+
+const dualSeriesConfig = JSON.stringify([
+  { field: 'revenue', name: 'Revenue', type: 'bar' },
+  { field: 'growth', name: 'Growth %', type: 'line', yAxisIndex: 1, smooth: true },
+]);
+```
+
+**Zoom & Pan** — Mouse wheel to zoom, drag to pan. Set `zoom="inside"`.
 
 ```html
 <div class="demo-area">
@@ -78,7 +93,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Legend Positions** — Legend can be placed top (default), bottom, left, or right. _(from the live demo)_
+```js
+const zoomData = Array.from({ length: 90 }, (_, i) => ({
+  day: 'Day ' + (i + 1),
+  value: Math.round(50 + 30 * Math.sin(i / 8) + Math.random() * 15),
+}));
+```
+
+**Legend Positions** — Legend can be placed top (default), bottom, left, or right.
 
 ```html
 <div class="demo-row">
@@ -97,7 +119,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Axis Formatting** — Built-in formatters: `currency`, `percent`, `compact`, or template `{value}%`. _(from the live demo)_
+```js
+import { lineData } from './state.pdx';
+```
+
+**Axis Formatting** — Built-in formatters: `currency`, `percent`, `compact`, or template `{value}%`.
 
 ```html
 <div class="demo-row">
@@ -116,7 +142,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Dynamic Data** — Click "Randomize" to see animated data transitions. _(from the live demo)_
+```js
+import { lineData } from './state.pdx';
+```
+
+**Dynamic Data** — Click "Randomize" to see animated data transitions.
 
 ```html
 <div class="demo-area">
@@ -127,7 +157,22 @@ are checked against the manifest above._
 </div>
 ```
 
-**Theme & Dark Mode** — Charts automatically re-render when theme or color scheme changes. Try switching in the settings panel. _(from the live demo)_
+```js
+let dynamicData = $signal([
+  { category: 'A', value: 42 },
+  { category: 'B', value: 68 },
+  { category: 'C', value: 35 },
+  { category: 'D', value: 91 },
+  { category: 'E', value: 55 },
+  { category: 'F', value: 73 },
+]);
+
+function randomize() {
+  dynamicData = dynamicData.map(d => ({ ...d, value: Math.floor(Math.random() * 100) + 10 }));
+}
+```
+
+**Theme & Dark Mode** — Charts automatically re-render when theme or color scheme changes. Try switching in the settings panel.
 
 ```html
 <div class="demo-area">
@@ -135,7 +180,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Gauge** — KPI gauge with animated arc, tick marks, and value label. _(from the live demo)_
+```js
+import { lineData } from './state.pdx';
+```
+
+**Gauge** — KPI gauge with animated arc, tick marks, and value label.
 
 ```html
 <div class="demo-row">
@@ -157,7 +206,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Radar Chart** — Multi-dimensional comparison. Values auto-normalized. Click legend to toggle. _(from the live demo)_
+**Radar Chart** — Multi-dimensional comparison. Values auto-normalized. Click legend to toggle.
 
 ```html
 <div class="demo-area">
@@ -165,29 +214,62 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+const radarData = [
+  { skill: 'Speed', alice: 85, bob: 70 },
+  { skill: 'Strength', alice: 60, bob: 90 },
+  { skill: 'Defense', alice: 75, bob: 65 },
+  { skill: 'Magic', alice: 95, bob: 40 },
+  { skill: 'Stamina', alice: 70, bob: 80 },
+  { skill: 'Luck', alice: 55, bob: 75 },
+];
+```
+
 **Candlestick (OHLC)** — Financial chart. Green = bullish (close > open), red/yellow = bearish.
 
 ```html
-<pdx-chart type="candlestick" :data="ohlcData"
-  :x-field="'date'" height="320px" />
+<div class="demo-area">
+  <pdx-chart type="candlestick" :data="candleData" :x-field="'date'" height="320px" :legend="false"></pdx-chart>
+</div>
 ```
 
 ```js
-// Data: { date, open, high, low, close }
+const candleData = [
+  { date: 'Mon', open: 120, high: 135, low: 118, close: 130 },
+  { date: 'Tue', open: 130, high: 140, low: 125, close: 128 },
+  { date: 'Wed', open: 128, high: 145, low: 126, close: 142 },
+  { date: 'Thu', open: 142, high: 150, low: 138, close: 145 },
+  { date: 'Fri', open: 145, high: 148, low: 130, close: 132 },
+  { date: 'Sat', open: 132, high: 138, low: 128, close: 136 },
+  { date: 'Sun', open: 136, high: 155, low: 134, close: 152 },
+];
 ```
 
 **Heatmap** — Grid-based intensity. Values mapped to color gradient (light → primary).
 
 ```html
-<pdx-chart type="heatmap" :data="data"
-  :x-field="'hour'" :y-field="'day'" />
+<div class="demo-area">
+  <pdx-chart type="heatmap" :data="heatmapData" :x-field="'hour'" :y-field="'day'" height="280px" :legend="false"></pdx-chart>
+</div>
 ```
 
 ```js
-// Data: { hour, day, visits } (value field auto-detected)
+const heatmapData = buildHeatmap();
+
+function buildHeatmap() {
+  const dList = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const hList = ['9am', '10am', '11am', '12pm', '1pm', '2pm', '3pm', '4pm', '5pm'];
+  const out = [];
+  for (let di = 0; di < dList.length; di++) {
+    for (let hi = 0; hi < hList.length; hi++) {
+      out.push({ hour: hList[hi], day: dList[di], visits: Math.floor(Math.random() * 100) });
+    }
+  }
+  return out;
+}
 ```
 
-**Funnel** — Conversion pipeline. Shows values and percentages relative to first stage. _(from the live demo)_
+**Funnel** — Conversion pipeline. Shows values and percentages relative to first stage.
 
 ```html
 <div class="demo-area">
@@ -195,26 +277,50 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+const funnelData = [
+  { stage: 'Visitors', users: 10000 },
+  { stage: 'Sign-ups', users: 4200 },
+  { stage: 'Trials', users: 2100 },
+  { stage: 'Paid', users: 890 },
+  { stage: 'Enterprise', users: 320 },
+];
+```
+
 **Sparkline** — Inline mini chart for tables, cards, KPIs. Standalone `<pdx-sparkline>` component.
 
 ```html
-<pdx-sparkline data="42,51,48,62,59,71"
-  type="area" width="160px" height="36px" />
-
-<pdx-sparkline data="80,65,90,70,85,60"
-  type="bar" width="160px" height="36px" />
+<div class="demo-area">
+  <div class="spark-grid">
+    <div class="spark-item">
+      <span class="pdx-txt-small">Revenue trend</span>
+      <pdx-sparkline data="42,51,48,62,59,71,68,74,65,78,82,91" type="area" width="160px" height="36px"></pdx-sparkline>
+    </div>
+    <div class="spark-item">
+      <span class="pdx-txt-small">Orders</span>
+      <pdx-sparkline data="12,18,15,24,21,32,29,35,28,38,41,48" type="line" width="160px" height="36px"></pdx-sparkline>
+    </div>
+    <div class="spark-item">
+      <span class="pdx-txt-small">Daily visits</span>
+      <pdx-sparkline data="80,65,90,70,85,60,95,75,88" type="bar" width="160px" height="36px"></pdx-sparkline>
+    </div>
+  </div>
+</div>
 ```
 
 **Line Chart** — Basic line chart with tooltip and legend. Hover for crosshair + values.
 
 ```html
-<pdx-chart type="line" :data="data"
-  :x-field="'month'" :y-field="'revenue,profit'"
-  :series-names="'Revenue,Profit'"
-  title="Monthly Performance" />
+<div class="demo-area">
+  <pdx-chart type="line" :data="lineData" :x-field="'month'" :y-field="'revenue,profit'" :series-names="'Revenue,Profit'" title="Monthly Performance" height="320px"></pdx-chart>
+</div>
 ```
 
-**Area Chart (Smooth)** — Smooth area fill with gradient. Set `smooth` prop. _(from the live demo)_
+```js
+import { lineData } from './state.pdx';
+```
+
+**Area Chart (Smooth)** — Smooth area fill with gradient. Set `smooth` prop.
 
 ```html
 <div class="demo-area">
@@ -222,7 +328,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Bar Chart** — Grouped bars with multiple series. Click legend to toggle visibility. _(from the live demo)_
+```js
+import { lineData } from './state.pdx';
+```
+
+**Bar Chart** — Grouped bars with multiple series. Click legend to toggle visibility.
 
 ```html
 <div class="demo-area">
@@ -230,7 +340,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Stacked Bar** — Set `stacked` prop to stack series. _(from the live demo)_
+```js
+import { barData } from './state.pdx';
+```
+
+**Stacked Bar** — Set `stacked` prop to stack series.
 
 ```html
 <div class="demo-area">
@@ -238,7 +352,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Pie & Doughnut** _(from the live demo)_
+```js
+import { barData } from './state.pdx';
+```
+
+**Pie & Doughnut**
 
 ```html
 <div class="demo-row">
@@ -257,17 +375,52 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+const pieData = [
+  { browser: 'Chrome', share: 64 },
+  { browser: 'Safari', share: 19 },
+  { browser: 'Firefox', share: 4 },
+  { browser: 'Edge', share: 5 },
+  { browser: 'Other', share: 8 },
+];
+```
+
 **Series Colours** — Series take the chart palette, `--pdx-chart-1` … `--pdx-chart-8`: colours that mean nothing but "another series", 3:1 or more on the card in both schemes and apart for the common colour-vision deficiencies. A series that does mean something asks for a semantic colour by name.
 
 ```html
-<!-- Series in the palette, one after the other -->
-<pdx-chart type="bar" :data="data" :y-field="'north,south,east,west'" />
+<div class="palette-pair">
+  <div class="demo-area" pdx-scheme="light">
+    <pdx-chart type="bar" :data="regionData" :x-field="'quarter'" :y-field="'north,south,east,west,centre,islands,abroad,online'" :series-names="'North,South,East,West,Centre,Islands,Abroad,Online'" title="Light" height="260px"></pdx-chart>
+  </div>
+  <div class="demo-area" pdx-scheme="dark">
+    <pdx-chart type="bar" :data="regionData" :x-field="'quarter'" :y-field="'north,south,east,west,centre,islands,abroad,online'" :series-names="'North,South,East,West,Centre,Islands,Abroad,Online'" title="Dark" height="260px"></pdx-chart>
+  </div>
+</div>
 
-<!-- A series that means something takes a semantic colour by name -->
-<pdx-chart type="bar" :data="jobs" :stacked="true"
-  :series-config='[
-    { "field": "done", "name": "Done", "color": "success" },
-    { "field": "failed", "name": "Failed", "color": "danger" }
-  ]' />
+<h3 class="pdx-txt-subheading">A colour chosen for its meaning</h3>
+<div class="demo-area">
+  <pdx-chart type="bar" :data="jobData" :x-field="'day'" :series-config="statusSeries" :stacked="true" title="Jobs by status" height="260px"></pdx-chart>
+</div>
+```
+
+```js
+const regionData = [
+  { quarter: 'Q1', north: 42, south: 35, east: 28, west: 31, centre: 24, islands: 12, abroad: 18, online: 39 },
+  { quarter: 'Q2', north: 48, south: 38, east: 31, west: 29, centre: 27, islands: 14, abroad: 21, online: 44 },
+  { quarter: 'Q3', north: 45, south: 41, east: 34, west: 33, centre: 25, islands: 17, abroad: 19, online: 51 },
+];
+
+const jobData = [
+  { day: 'Mon', done: 120, failed: 4 },
+  { day: 'Tue', done: 134, failed: 9 },
+  { day: 'Wed', done: 128, failed: 2 },
+  { day: 'Thu', done: 141, failed: 6 },
+  { day: 'Fri', done: 117, failed: 11 },
+];
+
+const statusSeries = JSON.stringify([
+  { field: 'done', name: 'Done', type: 'bar', color: 'success' },
+  { field: 'failed', name: 'Failed', type: 'bar', color: 'danger' },
+]);
 ```
 

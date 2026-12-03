@@ -5,14 +5,6 @@
     <div class="demo-container">
       <pdx-timeline :items="statusEvents"></pdx-timeline>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// status: 'success' | 'warning' | 'error' | 'info'
-// icon: any Pragmatic icon name
-{ title: 'Build Passed', status: 'success', icon: 'check-circle' }
-{ title: 'Review Pending', status: 'warning', icon: 'clock' }
-{ title: 'Deploy Failed', status: 'error', icon: 'x-circle' }</code></pre>
-    </details>
   </section>
 </template>
 

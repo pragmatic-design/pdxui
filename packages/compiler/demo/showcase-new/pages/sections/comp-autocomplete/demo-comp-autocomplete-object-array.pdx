@@ -14,18 +14,6 @@
         @value-change="onCityChange" />
       <p class="pdx-txt-small pdx-ink-muted result">City: {{ cityValue }}</p>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-autocomplete
-  placeholder="Search a city..."
-  :suggestions="cities"
-  label-field="name"
-  value-field="code"
-  @value-change="onSelect" /&gt;
-
-const cities = [
-  { name: 'Rome', code: 'FCO' },
-  { name: 'Milan', code: 'MXP' },
-  ...
-];</code></pre></details>}
   </section>
 </template>
 

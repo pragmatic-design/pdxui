@@ -5,14 +5,6 @@
     <div class="demo-container">
       <pdx-carousel :items="testimonialSlides" :render-slide="renderTestimonial"></pdx-carousel>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-carousel :items="testimonials" :render-slide="renderFn"&gt;&lt;/pdx-carousel&gt;
-
-// renderFn = (item, index) =&gt; {
-//   return '&lt;div class="testimonial"&gt;...' + item.content + '&lt;/div&gt;';
-// }</code></pre>
-    </details>
   </section>
 </template>
 

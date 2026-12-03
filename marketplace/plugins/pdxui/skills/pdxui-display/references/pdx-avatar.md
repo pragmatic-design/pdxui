@@ -29,25 +29,49 @@ are checked against the manifest above._
 **Initials Fallback** — When no `src`, extracts initials from `alt`. Full name = first + last, single name = first 2 chars.
 
 ```html
-<pdx-avatar alt="Jane Doe"></pdx-avatar>
-<pdx-avatar alt="Bob"></pdx-avatar>
+<div class="demo-row">
+  <pdx-avatar alt="Jane Doe"></pdx-avatar>
+  <pdx-avatar alt="Alex Smith"></pdx-avatar>
+  <pdx-avatar alt="Mary Kim Lee"></pdx-avatar>
+  <pdx-avatar alt="Bob"></pdx-avatar>
+  <pdx-avatar></pdx-avatar>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">
+  JD · AS · ML · BO · ? (no alt — decorative: hidden from screen readers, with no role)
+</p>
 ```
 
 **Auto Color from Name** — `color="auto"` (default) generates a consistent color from the name hash. Same name = always same color. 10 distinct hues.
 
 ```html
-<pdx-avatar alt="Alice"></pdx-avatar>  <!-- auto color from "Alice" -->
-<pdx-avatar alt="Bob" color="#e91e63"></pdx-avatar>  <!-- explicit color -->
+<div class="demo-row">
+  <pdx-avatar alt="Alice"></pdx-avatar>
+  <pdx-avatar alt="Bob"></pdx-avatar>
+  <pdx-avatar alt="Charlie"></pdx-avatar>
+  <pdx-avatar alt="Diana"></pdx-avatar>
+  <pdx-avatar alt="Eve"></pdx-avatar>
+  <pdx-avatar alt="Frank"></pdx-avatar>
+  <pdx-avatar alt="Grace"></pdx-avatar>
+  <pdx-avatar alt="Henry"></pdx-avatar>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">Each name produces a stable color: the same name always gets the same one.</p>
 ```
 
 **With Image** — `src` for image. Falls back to initials on error.
 
 ```html
-<pdx-avatar src="/avatars/person-1.svg" alt="Jane Doe"></pdx-avatar>
-<pdx-avatar src="/missing-avatar.jpg" alt="Error Fallback"></pdx-avatar>  <!-- shows "EF" -->
+<div class="demo-row">
+  <pdx-avatar src="/avatars/person-1.svg" alt="Jane Doe"></pdx-avatar>
+  <pdx-avatar src="/avatars/person-2.svg" alt="Alex Smith"></pdx-avatar>
+  <pdx-avatar src="/avatars/person-3.svg" alt="Mary Kim"></pdx-avatar>
+  <pdx-avatar src="/missing-avatar.jpg" alt="Error Fallback"></pdx-avatar>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">
+  The last one points at a file this site does not have — falls back to initials with auto color.
+</p>
 ```
 
-**Sizes** — 5 sizes: xs (24px), sm (32px), md (40px), lg (48px), xl (64px). _(from the live demo)_
+**Sizes** — 5 sizes: xs (24px), sm (32px), md (40px), lg (48px), xl (64px).
 
 ```html
 <div class="demo-row">
@@ -66,7 +90,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Shape** — `shape="square"` for rounded rectangle. _(from the live demo)_
+**Shape** — `shape="square"` for rounded rectangle.
 
 ```html
 <div class="demo-row">
@@ -81,26 +105,61 @@ are checked against the manifest above._
 
 ```html
 <div class="avatar-stack">
-  <pdx-avatar src="..." alt="User 1"></pdx-avatar>
-  <pdx-avatar src="..." alt="User 2"></pdx-avatar>
+  <pdx-avatar src="/avatars/person-1.svg" alt="User 1"></pdx-avatar>
+  <pdx-avatar src="/avatars/person-2.svg" alt="User 2"></pdx-avatar>
+  <pdx-avatar src="/avatars/person-3.svg" alt="User 3"></pdx-avatar>
+  <pdx-avatar alt="User 4"></pdx-avatar>
   <span class="avatar-more" role="img" aria-label="5 more">+5</span>
 </div>
+
+<div class="avatar-stack lg" style="margin-top:var(--pdx-space-md)">
+  <pdx-avatar src="/avatars/person-5.svg" alt="Alice" size="lg"></pdx-avatar>
+  <pdx-avatar src="/avatars/person-6.svg" alt="Bob" size="lg"></pdx-avatar>
+  <pdx-avatar alt="Charlie" size="lg"></pdx-avatar>
+  <pdx-avatar alt="Diana" size="lg"></pdx-avatar>
+  <span class="avatar-more lg" role="img" aria-label="12 more">+12</span>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">
+  "+5" alone does not say what it counts: name it. <code>&lt;pdx-avatar-group&gt;</code> builds the stack and the name for you.
+</p>
 ```
 
 **With Status Dot** — Combine with `.pdx-badge-anchor` + `<pdx-badge dot>` for presence indicators. Write the status next to the dot: a colour alone says nothing to a screen reader, or to someone who cannot tell green from red. Offline is `muted`, not `danger` — being away is not an error.
 
 ```html
-<span class="pdx-badge-anchor">
-  <pdx-avatar src="..." alt="Jane Doe"></pdx-avatar>
-  <pdx-badge dot variant="success" label="Online"></pdx-badge>
-</span>
-<span class="pdx-txt-caption">Online</span>
-
-<pdx-badge dot variant="muted"></pdx-badge>          <!-- offline -->
-<pdx-badge dot variant="danger" pulse></pdx-badge>   <!-- busy -->
+<div class="demo-row">
+  <div class="status-item">
+    <span class="pdx-badge-anchor">
+      <pdx-avatar src="/avatars/person-1.svg" alt="Jane Doe"></pdx-avatar>
+      <pdx-badge label="Online" dot variant="success"></pdx-badge>
+    </span>
+    <span class="pdx-txt-caption">Online</span>
+  </div>
+  <div class="status-item">
+    <span class="pdx-badge-anchor">
+      <pdx-avatar src="/avatars/person-2.svg" alt="Alex Smith"></pdx-avatar>
+      <pdx-badge label="Away" dot variant="warning"></pdx-badge>
+    </span>
+    <span class="pdx-txt-caption">Away</span>
+  </div>
+  <div class="status-item">
+    <span class="pdx-badge-anchor">
+      <pdx-avatar alt="Mary Kim"></pdx-avatar>
+      <pdx-badge label="Offline" dot variant="muted"></pdx-badge>
+    </span>
+    <span class="pdx-txt-caption">Offline</span>
+  </div>
+  <div class="status-item">
+    <span class="pdx-badge-anchor">
+      <pdx-avatar alt="Sam Park" size="lg"></pdx-avatar>
+      <pdx-badge label="Busy" dot variant="danger" pulse></pdx-badge>
+    </span>
+    <span class="pdx-txt-caption">Busy</span>
+  </div>
+</div>
 ```
 
-**Composition** _(from the live demo)_
+**Composition**
 
 ```html
 <div class="comp-card">
@@ -113,6 +172,7 @@ are checked against the manifest above._
     </div>
   </div>
 </div>
+
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Team Members</h3>
   <div class="team-list">

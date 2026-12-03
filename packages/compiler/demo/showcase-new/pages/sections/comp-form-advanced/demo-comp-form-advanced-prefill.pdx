@@ -36,22 +36,6 @@
       </pdx-form>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const prefillForm = createForm({
-  initialValues: { name: '', email: '', role: '', department: '', bio: '' },
-  validators: { name: [required(...)], email: [required(...), email(...)] },
-});
-
-// Load data from API or storage
-function loadUser() {
-  const data = await fetchUser(42); // or sessionStorage
-  prefillForm.reset(data); // fills all fields reactively
-}
-
-// Save — form.reset(currentValues) marks new baseline
-function savePrefill() {
-  await saveUser(prefillForm.getValues());
-  prefillForm.reset(prefillForm.getValues());
-}</code></pre></details>}
   </section>
 </template>
 

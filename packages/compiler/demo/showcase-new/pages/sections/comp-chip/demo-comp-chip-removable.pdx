@@ -17,11 +17,6 @@
       <button class="pdx-ghost reset-tags" size="sm" @click="resetTags">Reset</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-chip removable value="react" @pdx-remove="onRemove"&gt;React&lt;/pdx-chip&gt;
-// event.detail = { value: "react", label: "React" }</code></pre>
-    </details>
   </section>
 </template>
 

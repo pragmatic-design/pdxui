@@ -63,14 +63,40 @@ are checked against the manifest above._
 **Basic Wizard** — Linear navigation: must complete steps in order. Click Next to advance.
 
 ```html
-<pdx-wizard>
-  <div data-wizard-step data-label="Account">...</div>
-  <div data-wizard-step data-label="Profile" data-description="Personal details">...</div>
-  <div data-wizard-step data-label="Review">...</div>
-</pdx-wizard>
+<div class="demo-box">
+  <pdx-wizard>
+    <div data-wizard-step data-label="Account">
+      <h3 class="pdx-txt-body" style="margin-bottom: var(--pdx-space-md)">Account Information</h3>
+      <div class="form-fields">
+        <label class="pdx-label">Username</label>
+        <div class="pdx-input-wrap"><input class="pdx-input" placeholder="Enter username" /></div>
+        <label class="pdx-label">Email</label>
+        <div class="pdx-input-wrap"><input class="pdx-input" type="email" placeholder="you@example.com" /></div>
+      </div>
+    </div>
+    <div data-wizard-step data-label="Profile" data-description="Personal details">
+      <h3 class="pdx-txt-body" style="margin-bottom: var(--pdx-space-md)">Profile Details</h3>
+      <div class="form-fields">
+        <label class="pdx-label">Full Name</label>
+        <div class="pdx-input-wrap"><input class="pdx-input" placeholder="John Doe" /></div>
+        <label class="pdx-label">Bio</label>
+        <div class="pdx-input-wrap"><textarea class="pdx-input" rows="3" placeholder="Tell us about yourself..."></textarea></div>
+      </div>
+    </div>
+    <div data-wizard-step data-label="Review">
+      <h3 class="pdx-txt-body" style="margin-bottom: var(--pdx-space-md)">Review & Submit</h3>
+      <p class="pdx-txt-body pdx-ink-muted">Review your information before submitting.</p>
+      <div class="review-card">
+        <div class="review-row"><span class="pdx-ink-muted">Username:</span> <span>johndoe</span></div>
+        <div class="review-row"><span class="pdx-ink-muted">Email:</span> <span>john@example.com</span></div>
+        <div class="review-row"><span class="pdx-ink-muted">Name:</span> <span>John Doe</span></div>
+      </div>
+    </div>
+  </pdx-wizard>
+</div>
 ```
 
-**Free Navigation** — With `linear="false"`, users can jump to any step. _(from the live demo)_
+**Free Navigation** — With `linear="false"`, users can jump to any step.
 
 ```html
 <div class="demo-box">
@@ -91,7 +117,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Vertical Orientation** — Stepper on the left, content on the right. _(from the live demo)_
+**Vertical Orientation** — Stepper on the left, content on the right.
 
 ```html
 <div class="demo-box">
@@ -125,7 +151,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Small Size** — Compact stepper with `size="sm"`. _(from the live demo)_
+**Small Size** — Compact stepper with `size="sm"`.
 
 ```html
 <div class="demo-box">
@@ -143,7 +169,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Custom Navigation** — Hide the built-in footer with `hide-nav` and provide your own buttons. _(from the live demo)_
+**Custom Navigation** — Hide the built-in footer with `hide-nav` and provide your own buttons.
 
 ```html
 <div class="demo-box">
@@ -161,7 +187,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** — No interaction when disabled. _(from the live demo)_
+**Disabled** — No interaction when disabled.
 
 ```html
 <div class="demo-box">
@@ -176,7 +202,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Events** — Listen to `value-change`, the step model's event, and `pdx-complete`. _(from the live demo)_
+**Events** — Listen to `value-change`, the step model's event, and `pdx-complete`.
 
 ```html
 <div class="demo-box">
@@ -195,7 +221,19 @@ are checked against the manifest above._
 </div>
 ```
 
-**Custom Icons** — Use `data-icon` to set an icon on the active step circle. _(from the live demo)_
+```js
+let wizardLog = $signal('No events yet');
+
+function onStepChange(e) {
+  wizardLog = 'value-change: step ' + e.detail.value;
+}
+
+function onComplete(e) {
+  wizardLog = 'pdx-complete: step ' + e.detail.value + ' — Done!';
+}
+```
+
+**Custom Icons** — Use `data-icon` to set an icon on the active step circle.
 
 ```html
 <div class="demo-box">

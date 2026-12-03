@@ -24,13 +24,5 @@
       </pdx-input-group>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-input-group&gt;
-  &lt;span class="pdx-input-addon"&gt;https://&lt;/span&gt;
-  &lt;pdx-input placeholder="your-domain"&gt;&lt;/pdx-input&gt;
-  &lt;span class="pdx-input-addon"&gt;.com&lt;/span&gt;
-&lt;/pdx-input-group&gt;</code></pre>
-    </details>
   </section>
 </template>

@@ -16,11 +16,6 @@
       </pdx-row>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-col span="4" offset="4"&gt;...&lt;/pdx-col&gt;
-&lt;pdx-col span="6" offset="3"&gt;Centered column&lt;/pdx-col&gt;</code></pre>
-    </details>
   </section>
 </template>
 

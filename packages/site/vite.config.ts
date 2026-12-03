@@ -5,12 +5,14 @@ import { defineConfig } from 'vite';
 import { pdx } from '../compiler/src/index';
 import { markdownPlugin } from './src/lib/markdown/vite-markdown';
 import { componentManifestsPlugin } from './src/lib/component-manifests-plugin';
+import { demoSourcePlugin } from '../compiler/demo/showcase-new/demo-source.mjs';
 
 // The PDX showcase site — all-PDX. The pdx() plugin auto-discovers the @pdxui/* packages
 // (@pdxui/design's CSS included) and auto-imports the <pdx-*> components used in the
 // templates. Static output in dist/ (deployment is handled elsewhere).
 export default defineConfig({
-    plugins: [markdownPlugin(), componentManifestsPlugin(), pdx({ devtools: false, hydrate: true })],
+    // demoSourcePlugin(): each ported demo section's Source, generated from its file before pdx() (#1604).
+    plugins: [markdownPlugin(), componentManifestsPlugin(), demoSourcePlugin(), pdx({ devtools: false, hydrate: true })],
     server: { port: 5300 },
     build: {
         outDir: 'dist',

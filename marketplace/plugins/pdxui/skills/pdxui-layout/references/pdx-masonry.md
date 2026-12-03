@@ -21,13 +21,19 @@ are checked against the manifest above._
 
 ```html
 <pdx-masonry :columns="3" gap="1rem">
-  <div style="height:120px">1</div>
-  <div style="height:180px">2</div>
-  ...
+  <div class="masonry-card" style="height:120px">1</div>
+  <div class="masonry-card" style="height:180px">2</div>
+  <div class="masonry-card" style="height:100px">3</div>
+  <div class="masonry-card" style="height:200px">4</div>
+  <div class="masonry-card" style="height:140px">5</div>
+  <div class="masonry-card" style="height:160px">6</div>
+  <div class="masonry-card" style="height:110px">7</div>
+  <div class="masonry-card" style="height:190px">8</div>
+  <div class="masonry-card" style="height:130px">9</div>
 </pdx-masonry>
 ```
 
-**4 Columns, Tighter Gap** _(from the live demo)_
+**4 Columns, Tighter Gap**
 
 ```html
 <pdx-masonry :columns="4" gap="0.5rem">

@@ -44,12 +44,15 @@ are checked against the manifest above._
 **Basic Switch** — Click to toggle. Label is part of the clickable area.
 
 ```html
-<pdx-switch label="Notifications"></pdx-switch>
-<pdx-switch label="Dark mode" checked></pdx-switch>
-<pdx-switch label="Disabled" disabled></pdx-switch>
+<div class="demo-stack">
+  <pdx-switch label="Notifications"></pdx-switch>
+  <pdx-switch label="Dark mode" checked></pdx-switch>
+  <pdx-switch label="Disabled" disabled></pdx-switch>
+  <pdx-switch label="Disabled on" disabled checked></pdx-switch>
+</div>
 ```
 
-**With Description** — Supplemental text below the label. _(from the live demo)_
+**With Description** — Supplemental text below the label.
 
 ```html
 <div class="demo-stack">
@@ -59,7 +62,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — 3 sizes: sm, default, lg. _(from the live demo)_
+**Sizes** — 3 sizes: sm, default, lg.
 
 ```html
 <div class="demo-stack">
@@ -69,7 +72,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Label Position** _(from the live demo)_
+**Label Position**
 
 ```html
 <div class="demo-stack">
@@ -78,7 +81,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Loading State** — Spinner replaces the thumb dot while an async operation completes. Switch is disabled during loading. _(from the live demo)_
+**Loading State** — Spinner replaces the thumb dot while an async operation completes. Switch is disabled during loading.
 
 ```html
 <div class="demo-stack">
@@ -87,7 +90,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Error State** _(from the live demo)_
+**Error State**
 
 ```html
 <div class="demo-stack">
@@ -98,7 +101,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Switches in realistic settings contexts. _(from the live demo)_
+**Composition** — Switches in realistic settings contexts.
 
 ```html
 <div class="comp-card">
@@ -111,6 +114,7 @@ are checked against the manifest above._
     <pdx-switch label="Two-factor authentication" description="Extra security for your account" checked></pdx-switch>
   </div>
 </div>
+
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Feature Flags</h3>
   <div class="comp-form-single">

@@ -49,46 +49,136 @@ are checked against the manifest above._
 **Variants** — 9 semantic variants via `variant` prop. Click any button to see events in the console above.
 
 ```html
-<pdx-button variant="primary">Primary</pdx-button>
-<pdx-button variant="secondary">Secondary</pdx-button>
-<pdx-button variant="outline">Outline</pdx-button>
-<pdx-button variant="ghost">Ghost</pdx-button>
-<pdx-button variant="link">Link</pdx-button>
-<pdx-button variant="danger">Danger</pdx-button>
+<div class="btn-row">
+  <pdx-button variant="primary" @click="log">Primary</pdx-button>
+  <pdx-button variant="secondary" @click="log">Secondary</pdx-button>
+  <pdx-button variant="outline" @click="log">Outline</pdx-button>
+  <pdx-button variant="ghost" @click="log">Ghost</pdx-button>
+  <pdx-button variant="link" @click="log">Link</pdx-button>
+  <pdx-button variant="danger" @click="log">Danger</pdx-button>
+  <pdx-button variant="success" @click="log">Success</pdx-button>
+  <pdx-button variant="warning" @click="log">Warning</pdx-button>
+  <pdx-button variant="info" @click="log">Info</pdx-button>
+</div>
+```
+
+```js
+import { useButtonConsole } from './state.pdx';
+
+const buttonConsole = useButtonConsole();
+
+function log(e) {
+    buttonConsole.log(e);
+}
 ```
 
 **With Icons** — Slot content: combine `<pdx-icon>` + text. Icon inherits button color.
 
 ```html
-<pdx-button variant="primary">
-  <pdx-icon name="plus" size="sm"></pdx-icon> New Project
-</pdx-button>
+<div class="btn-row">
+  <pdx-button variant="primary" @click="log"><pdx-icon name="plus" size="sm"></pdx-icon> New Project</pdx-button>
+  <pdx-button variant="secondary" @click="log"><pdx-icon name="download" size="sm"></pdx-icon> Export</pdx-button>
+  <pdx-button variant="outline" @click="log"><pdx-icon name="filter" size="sm"></pdx-icon> Filter</pdx-button>
+  <pdx-button variant="danger" @click="log"><pdx-icon name="trash" size="sm"></pdx-icon> Delete</pdx-button>
+</div>
 
-<!-- Icon-only: the icon says nothing to a screen reader, aria-label names the button -->
-<pdx-button variant="ghost" aria-label="Settings">
-  <pdx-icon name="settings" size="sm"></pdx-icon>
-</pdx-button>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-md)">Icon-only buttons:</p>
+<div class="btn-row">
+  <pdx-button variant="ghost" aria-label="Settings" @click="log"><pdx-icon name="settings" size="sm"></pdx-icon></pdx-button>
+  <pdx-button variant="ghost" aria-label="Notifications" @click="log"><pdx-icon name="bell" size="sm"></pdx-icon></pdx-button>
+  <pdx-button variant="ghost" aria-label="Search" @click="log"><pdx-icon name="search" size="sm"></pdx-icon></pdx-button>
+  <pdx-button variant="outline" aria-label="More actions" @click="log"><pdx-icon name="more-horizontal" size="sm"></pdx-icon></pdx-button>
+</div>
+```
+
+```js
+import { useButtonConsole } from './state.pdx';
+
+const buttonConsole = useButtonConsole();
+
+function log(e) {
+    buttonConsole.log(e);
+}
 ```
 
 **Sizes** — 5 sizes via the `size` prop: xs, sm, md (the default), lg, xl. Each is the height of a text input of the same size.
 
 ```html
-<pdx-button variant="primary" size="xs">Extra small</pdx-button>
-<pdx-button variant="primary" size="sm">Small</pdx-button>
-<pdx-button variant="primary">Default</pdx-button>
-<pdx-button variant="primary" size="lg">Large</pdx-button>
-<pdx-button variant="primary" size="xl">Extra large</pdx-button>
+<div class="btn-row">
+  <pdx-button variant="primary" size="xs" @click="log">Extra small</pdx-button>
+  <pdx-button variant="primary" size="sm" @click="log">Small</pdx-button>
+  <pdx-button variant="primary" @click="log">Default</pdx-button>
+  <pdx-button variant="primary" size="lg" @click="log">Large</pdx-button>
+  <pdx-button variant="primary" size="xl" @click="log">Extra large</pdx-button>
+</div>
+
+<div class="btn-row">
+  <pdx-button variant="outline" size="xs" @click="log">Extra small</pdx-button>
+  <pdx-button variant="outline" size="sm" @click="log">Small</pdx-button>
+  <pdx-button variant="outline" @click="log">Default</pdx-button>
+  <pdx-button variant="outline" size="lg" @click="log">Large</pdx-button>
+  <pdx-button variant="outline" size="xl" @click="log">Extra large</pdx-button>
+</div>
+```
+
+```js
+import { useButtonConsole } from './state.pdx';
+
+const buttonConsole = useButtonConsole();
+
+function log(e) {
+    buttonConsole.log(e);
+}
 ```
 
 **Loading State** — Set `loading` prop. Button becomes disabled with spinner overlay. `aria-busy="true"` set automatically. Click to toggle.
 
 ```html
-<pdx-button variant="primary" :loading="isSaving">
-  Save
-</pdx-button>
+<div class="btn-row">
+  <pdx-button variant="primary" :loading="loadingPrimary" @click="toggleLoading">
+    @if (loadingPrimary) { Saving... } @else { Save }
+  </pdx-button>
+  <pdx-button variant="secondary" :loading="loadingSecondary" @click="toggleLoadingSec">
+    @if (loadingSecondary) { Loading... } @else { Load Data }
+  </pdx-button>
+  <pdx-button variant="danger" :loading="loadingDanger" @click="toggleLoadingDanger">
+    @if (loadingDanger) { Deleting... } @else { Delete }
+  </pdx-button>
+</div>
 ```
 
-**Disabled** — Set `disabled` prop. Click events are blocked. Try clicking — no console output. _(from the live demo)_
+```js
+import { useButtonConsole } from './state.pdx';
+
+const buttonConsole = useButtonConsole();
+
+let loadingPrimary = $signal(false);
+let loadingSecondary = $signal(false);
+let loadingDanger = $signal(false);
+
+function toggleLoading() {
+    if (loadingPrimary) return;
+    loadingPrimary = true;
+    buttonConsole.log({ target: { closest: () => ({ textContent: 'Save', getAttribute: () => 'primary', className: '' }) } });
+    setTimeout(() => { loadingPrimary = false; }, 2000);
+}
+
+function toggleLoadingSec() {
+    if (loadingSecondary) return;
+    loadingSecondary = true;
+    buttonConsole.log({ target: { closest: () => ({ textContent: 'Load Data', getAttribute: () => 'secondary', className: '' }) } });
+    setTimeout(() => { loadingSecondary = false; }, 2000);
+}
+
+function toggleLoadingDanger() {
+    if (loadingDanger) return;
+    loadingDanger = true;
+    buttonConsole.log({ target: { closest: () => ({ textContent: 'Delete', getAttribute: () => 'danger', className: '' }) } });
+    setTimeout(() => { loadingDanger = false; }, 2000);
+}
+```
+
+**Disabled** — Set `disabled` prop. Click events are blocked. Try clicking — no console output.
 
 ```html
 <div class="btn-row">
@@ -99,7 +189,17 @@ are checked against the manifest above._
 </div>
 ```
 
-**Full Width** — Add `full` prop for block-level buttons. _(from the live demo)_
+```js
+import { useButtonConsole } from './state.pdx';
+
+const buttonConsole = useButtonConsole();
+
+function log(e) {
+    buttonConsole.log(e);
+}
+```
+
+**Full Width** — Add `full` prop for block-level buttons.
 
 ```html
 <div class="full-demo">
@@ -108,7 +208,17 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Buttons in realistic dialog actions. _(from the live demo)_
+```js
+import { useButtonConsole } from './state.pdx';
+
+const buttonConsole = useButtonConsole();
+
+function log(e) {
+    buttonConsole.log(e);
+}
+```
+
+**Composition** — Buttons in realistic dialog actions.
 
 ```html
 <div class="comp-card">
@@ -119,6 +229,7 @@ are checked against the manifest above._
     <pdx-button variant="primary" @click="log"><pdx-icon name="upload" size="sm"></pdx-icon> Deploy</pdx-button>
   </div>
 </div>
+
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Delete Repository</h3>
   <p class="pdx-txt-small pdx-ink-muted">This cannot be undone. All data will be permanently removed.</p>
@@ -127,6 +238,7 @@ are checked against the manifest above._
     <pdx-button variant="danger" @click="log"><pdx-icon name="trash" size="sm"></pdx-icon> Delete Forever</pdx-button>
   </div>
 </div>
+
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Unsaved Changes</h3>
   <p class="pdx-txt-small pdx-ink-muted">You have unsaved changes. What would you like to do?</p>
@@ -138,7 +250,17 @@ are checked against the manifest above._
 </div>
 ```
 
-**Programmatic Confirm** — Returns `true` (Confirm) or `false` (Cancel / Escape). _(from the live demo)_
+```js
+import { useButtonConsole } from './state.pdx';
+
+const buttonConsole = useButtonConsole();
+
+function log(e) {
+    buttonConsole.log(e);
+}
+```
+
+**Programmatic Confirm** — Returns `true` (Confirm) or `false` (Cancel / Escape).
 
 ```html
 <div class="demo-row">
@@ -147,7 +269,23 @@ are checked against the manifest above._
 </div>
 ```
 
-**Programmatic Alert** — Single OK button. Resolves when dismissed. _(from the live demo)_
+```js
+import { dialog } from '@pdxui/ui/dialog';
+
+let confirmResult = $signal('(none)');
+
+async function onConfirm() {
+    const result = await dialog.confirm({
+        title: 'Save Changes?',
+        message: 'You have unsaved changes. Do you want to save before leaving?',
+        confirmLabel: 'Save',
+        cancelLabel: 'Discard',
+    });
+    confirmResult = result ? 'true (confirmed)' : 'false (cancelled)';
+}
+```
+
+**Programmatic Alert** — Single OK button. Resolves when dismissed.
 
 ```html
 <div class="demo-row">
@@ -155,7 +293,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Danger + Type-to-Confirm** — Red variant with type-to-confirm protection. _(from the live demo)_
+```js
+import { dialog } from '@pdxui/ui/dialog';
+
+async function onAlert() {
+    await dialog.alert({ title: 'Saved', message: 'Your changes have been saved successfully.' });
+}
+```
+
+**Danger + Type-to-Confirm** — Red variant with type-to-confirm protection.
 
 ```html
 <div class="demo-row">
@@ -164,7 +310,24 @@ are checked against the manifest above._
 </div>
 ```
 
-**Timer-Gated Confirm** — Confirm button disabled for 3 seconds. _(from the live demo)_
+```js
+import { dialog } from '@pdxui/ui/dialog';
+
+let dangerResult = $signal('(none)');
+
+async function onDangerConfirm() {
+    const result = await dialog.confirm({
+        title: 'Delete Account?',
+        message: 'This action is permanent and cannot be undone.',
+        variant: 'danger',
+        confirmLabel: 'Delete',
+        confirmText: 'delete my account',
+    });
+    dangerResult = result ? 'DELETED' : 'cancelled';
+}
+```
+
+**Timer-Gated Confirm** — Confirm button disabled for 3 seconds.
 
 ```html
 <div class="demo-row">
@@ -172,7 +335,20 @@ are checked against the manifest above._
 </div>
 ```
 
-**Dialog + Toast Coexistence** — Shows confirm + fires toast simultaneously. Both use overlayStack. _(from the live demo)_
+```js
+import { dialog } from '@pdxui/ui/dialog';
+
+async function onTimerConfirm() {
+    await dialog.confirm({
+        title: 'Deploy to Production?',
+        message: 'This will deploy the latest build to all production servers.',
+        confirmLabel: 'Deploy',
+        confirmDelay: 3,
+    });
+}
+```
+
+**Dialog + Toast Coexistence** — Shows confirm + fires toast simultaneously. Both use overlayStack.
 
 ```html
 <div class="demo-row">
@@ -180,7 +356,22 @@ are checked against the manifest above._
 </div>
 ```
 
-**Cascade Close (LIFO)** — Opens 3 dialogs stacked. Press Escape to close them one by one (LIFO order). _(from the live demo)_
+```js
+import { dialog } from '@pdxui/ui/dialog';
+import { toast } from '@pdxui/ui/toast';
+
+async function onDialogPlusToast() {
+    toast.info('A confirm dialog is open...');
+    const result = await dialog.confirm({
+        title: 'Confirm Action',
+        message: 'This demonstrates dialog + toast coexistence.',
+    });
+    if (result) toast.success('Confirmed!');
+    else toast.warning('Cancelled.');
+}
+```
+
+**Cascade Close (LIFO)** — Opens 3 dialogs stacked. Press Escape to close them one by one (LIFO order).
 
 ```html
 <div class="demo-row">
@@ -188,7 +379,21 @@ are checked against the manifest above._
 </div>
 ```
 
-**Declarative + Programmatic Mix** — A declarative `<pdx-dialog>` with a programmatic `dialog.confirm()` on top. _(from the live demo)_
+```js
+import { dialog } from '@pdxui/ui/dialog';
+
+async function onCascade() {
+    dialog.alert({ title: 'Layer 1', message: 'First dialog. Press Escape to close.' });
+    setTimeout(() => {
+        dialog.alert({ title: 'Layer 2', message: 'Second dialog. Press Escape to close.' });
+        setTimeout(() => {
+            dialog.alert({ title: 'Layer 3 (Top)', message: 'Third dialog. Escape closes this first (LIFO).' });
+        }, 100);
+    }, 100);
+}
+```
+
+**Declarative + Programmatic Mix** — A declarative `<pdx-dialog>` with a programmatic `dialog.confirm()` on top.
 
 ```html
 <div class="demo-row">
@@ -202,5 +407,28 @@ are checked against the manifest above._
     <pdx-button variant="ghost" size="sm" @click="closeDeclarative">Close</pdx-button>
   </span>
 </pdx-dialog>
+```
+
+```js
+import { dialog } from '@pdxui/ui/dialog';
+import { toast } from '@pdxui/ui/toast';
+
+let declOpen = $signal(false);
+
+function openDeclarative() { declOpen = true; }
+function closeDeclarative() { declOpen = false; }
+
+async function onNestedConfirm() {
+    const result = await dialog.confirm({
+        title: 'Delete Item?',
+        message: 'This programmatic confirm sits on top of the declarative dialog.',
+        variant: 'danger',
+        confirmLabel: 'Delete',
+    });
+    if (result) {
+        toast.success('Item deleted!');
+        declOpen = false;
+    }
+}
 ```
 

@@ -38,22 +38,33 @@ are checked against the manifest above._
 
 ```html
 <pdx-context-menu :items="menuItems" @pdx-select="onSelect">
-  <!-- focusable, so Shift+F10 and the menu key can reach it -->
-  <div class="target-area" tabindex="0" role="group" aria-label="Document area">Right-click here</div>
+  <div class="ctx-target" tabindex="0" role="group" aria-label="Document area">
+    <p class="pdx-ink-muted">Right-click here for context menu</p>
+  </div>
 </pdx-context-menu>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="ctx-log">{{ ctxLog }}</div>
 ```
 
 ```js
-// menuItems = [
-//   { key: 'cut', label: 'Cut', icon: 'scissors', shortcut: 'Ctrl+X' },
-//   { key: 'copy', label: 'Copy', icon: 'copy', shortcut: 'Ctrl+C' },
-//   { key: 'paste', label: 'Paste', icon: 'clipboard', shortcut: 'Ctrl+V' },
-//   { key: 'sep', type: 'separator' },
-//   { key: 'delete', label: 'Delete', icon: 'trash', danger: true },
-// ]
+import { useContextMenuLog } from './state.pdx';
+
+// Both menus on the page write to this line (state.pdx.ts).
+const contextMenuLog = useContextMenuLog();
+const ctxLog = $derived(contextMenuLog.ctxLog());
+function onSelect(e) { contextMenuLog.onSelect(e); }
+
+const menuItems = [
+  { key: 'cut', label: 'Cut', icon: 'scissors', shortcut: 'Ctrl+X' },
+  { key: 'copy', label: 'Copy', icon: 'copy', shortcut: 'Ctrl+C' },
+  { key: 'paste', label: 'Paste', icon: 'clipboard', shortcut: 'Ctrl+V' },
+  { key: 'sep1', type: 'separator' },
+  { key: 'select-all', label: 'Select All', shortcut: 'Ctrl+A' },
+  { key: 'sep2', type: 'separator' },
+  { key: 'delete', label: 'Delete', icon: 'trash', shortcut: 'Del', danger: true },
+];
 ```
 
-**With Disabled Items** _(from the live demo)_
+**With Disabled Items**
 
 ```html
 <pdx-context-menu :items="disabledItems" @pdx-select="onSelect">
@@ -61,5 +72,20 @@ are checked against the manifest above._
     <p class="pdx-ink-muted">Right-click — some items disabled</p>
   </div>
 </pdx-context-menu>
+```
+
+```js
+import { useContextMenuLog } from './state.pdx';
+
+const contextMenuLog = useContextMenuLog();
+function onSelect(e) { contextMenuLog.onSelect(e); }
+
+const disabledItems = [
+  { key: 'undo', label: 'Undo', icon: 'undo', shortcut: 'Ctrl+Z', disabled: true },
+  { key: 'redo', label: 'Redo', icon: 'redo', shortcut: 'Ctrl+Y', disabled: true },
+  { key: 'sep', type: 'separator' },
+  { key: 'save', label: 'Save', icon: 'save', shortcut: 'Ctrl+S' },
+  { key: 'export', label: 'Export', icon: 'download' },
+];
 ```
 

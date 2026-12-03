@@ -9,25 +9,6 @@
       <pdx-form-template :schema="profileSchema" @pdx-submit="onSubmit"></pdx-form-template>
       <p class="pdx-txt-small pdx-ink-muted submitted">Submitted: <code>{{ submitted }}</code></p>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const schema = {
-  layout: 'grid', columns: 12,
-  fields: [
-    { name: 'fullName', label: 'Full Name', type: 'text', required: true,
-      validators: [{ type: 'required' }], size: 6 },
-    { name: 'email', label: 'Email', type: 'email',
-      validators: [{ type: 'email' }], size: 6 },
-    { name: 'role', label: 'Role', type: 'select', size: 6,
-      options: [{ label: 'Engineer', value: 'eng' }, { label: 'Designer', value: 'design' }] },
-    { name: 'startDate', label: 'Start Date', type: 'date', size: 6 },
-    { name: 'bio', label: 'Bio', type: 'textarea' },
-    { name: 'active', label: 'Active', type: 'switch' },
-  ],
-};
-
-&lt;pdx-form-template :schema="schema" @pdx-submit="onSubmit" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

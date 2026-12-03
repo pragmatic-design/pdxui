@@ -45,7 +45,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic** — Draw with the mouse, a pen or a finger. Ctrl+Z takes the last stroke off, Delete clears it; the value is a PNG data URL. _(from the live demo)_
+**Basic** — Draw with the mouse, a pen or a finger. Ctrl+Z takes the last stroke off, Delete clears it; the value is a PNG data URL.
 
 ```html
 <div class="demo-stack">
@@ -54,7 +54,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Type your name** — The keyboard way to sign: the name is drawn in a script face the package ships, so the image is the same on every system. The face loads only when this mode is used. _(from the live demo)_
+```js
+let signature = $signal('');
+```
+
+**Type your name** — The keyboard way to sign: the name is drawn in a script face the package ships, so the image is the same on every system. The face loads only when this mode is used.
 
 ```html
 <div class="demo-stack">
@@ -62,7 +66,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Form Integration** — Form-associated: the PNG is submitted under its `name`; `required` makes an empty signature `valueMissing`, and a reset clears it. `min-stroke` asks for a stroke of some length before a tap counts. _(from the live demo)_
+**Form Integration** — Form-associated: the PNG is submitted under its `name`; `required` makes an empty signature `valueMissing`, and a reset clears it. `min-stroke` asks for a stroke of some length before a tap counts.
 
 ```html
 <div class="demo-stack">
@@ -79,7 +83,17 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** — Readonly shows a signature already given, with nothing to undo or clear. The thick-pen pad draws at `pen-width="5"`; it starts with a signature of that weight (an image set as its `value`), and what you draw over it comes out the same. _(from the live demo)_
+```js
+let submitted = $signal('');
+
+function onSubmit(e) {
+  e.preventDefault();
+  const value = new FormData(e.target).get('signature');
+  submitted = typeof value === 'string' && value ? 'Submitted a ' + Math.round(value.length / 1024) + ' KB PNG' : 'Nothing submitted';
+}
+```
+
+**States** — Readonly shows a signature already given, with nothing to undo or clear. The thick-pen pad draws at `pen-width="5"`; it starts with a signature of that weight (an image set as its `value`), and what you draw over it comes out the same.
 
 ```html
 <div class="demo-grid">

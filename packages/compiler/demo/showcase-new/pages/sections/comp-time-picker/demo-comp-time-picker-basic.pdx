@@ -13,13 +13,6 @@
       <pdx-time-picker format="24h" aria-label="Unset time"></pdx-time-picker>
       <span class="pdx-txt-small pdx-ink-muted">No value yet</span>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-time-picker :value="meeting" format="24h" aria-label="Meeting time"
-  @value-change="e =&gt; meeting = e.detail.value"&gt;&lt;/pdx-time-picker&gt;
-
-let meeting = $signal('09:30');</code></pre>
-    </details>
   </section>
 </template>
 

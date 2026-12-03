@@ -18,12 +18,6 @@
         </div>
       </pdx-scroll-area>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-scroll-area maxheight="250px" type="auto"&gt;
-  &lt;div&gt;...long content...&lt;/div&gt;
-&lt;/pdx-scroll-area&gt;</code></pre>
-    </details>
   </section>
 </template>
 

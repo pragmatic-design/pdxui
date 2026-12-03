@@ -5,14 +5,6 @@
     <div class="demo-row">
       <pdx-select label="User" :options="users" labelField="name" valueField="id" searchable clearable placeholder="Select user..." />
     </div>
-    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="users" labelField="name" valueField="id"
-  searchable clearable placeholder="Select user..." /&gt;
-
-const users = [
-  { id: 1, name: 'Alice Johnson' },
-  { id: 2, name: 'Bob Smith' },
-  { id: 3, name: 'Charlie Brown' },
-];</code></pre></details>
   </section>
 </template>
 

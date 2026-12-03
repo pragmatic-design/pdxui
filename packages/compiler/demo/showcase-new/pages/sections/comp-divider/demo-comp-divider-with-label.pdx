@@ -8,11 +8,5 @@
       <pdx-divider label="Right aligned" labelPosition="right"></pdx-divider>
       <pdx-divider>Section 2</pdx-divider>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-divider label="OR"&gt;&lt;/pdx-divider&gt;
-&lt;pdx-divider label="Left" labelPosition="left"&gt;&lt;/pdx-divider&gt;
-&lt;pdx-divider&gt;Section 2&lt;/pdx-divider&gt;</code></pre>
-    </details>
   </section>
 </template>

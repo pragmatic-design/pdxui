@@ -8,19 +8,6 @@
     <div class="demo-row">
       <pdx-select :source="remoteDS" labelField="name" valueField="id" searchable clearable placeholder="Click to load (1s)..." />
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>import { createDataSource, arrayTransport, delayTransport } from '@pdxui/core';
-
-const remoteDS = createDataSource({
-  transport: delayTransport({
-    transport: arrayTransport({ data: users, idField: 'id' }),
-    readDelay: 1000,
-  }),
-  idField: 'id',
-  autoLoad: false,
-});
-
-&lt;pdx-select :source="remoteDS" labelField="name" valueField="id"
-  searchable clearable placeholder="Click to load..." /&gt;</code></pre></details>}
   </section>
 </template>
 

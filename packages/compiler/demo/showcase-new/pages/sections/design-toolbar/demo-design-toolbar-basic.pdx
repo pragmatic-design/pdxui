@@ -9,14 +9,6 @@
       <button class="pdx-ghost">Save</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-toolbar"&gt;
-  &lt;button class="pdx-ghost"&gt;New&lt;/button&gt;
-  &lt;button class="pdx-ghost"&gt;Open&lt;/button&gt;
-  &lt;button class="pdx-ghost"&gt;Save&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

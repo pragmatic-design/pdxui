@@ -5,15 +5,6 @@
     <div class="demo-row">
       <pdx-select label="City" :options="cities" groupField="country" labelField="name" valueField="id" searchable placeholder="Select city..." />
     </div>
-    <details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="cities" groupField="country"
-  labelField="name" valueField="id"
-  searchable placeholder="Select city..." /&gt;
-
-const cities = [
-  { id: 1, name: 'New York', country: 'USA' },
-  { id: 4, name: 'London', country: 'UK' },
-  { id: 7, name: 'Rome', country: 'Italy' },
-];</code></pre></details>
   </section>
 </template>
 

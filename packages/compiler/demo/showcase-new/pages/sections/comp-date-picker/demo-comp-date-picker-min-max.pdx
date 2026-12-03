@@ -10,10 +10,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-date-picker min="2024-01-01" max="2024-12-31" placeholder="2024 only"&gt;&lt;/pdx-date-picker&gt;</code></pre>
-    </details>
   </section>
 </template>
 

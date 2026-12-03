@@ -26,17 +26,6 @@
         <p>End of scrollable content.</p>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="scroll-container" id="affix-container"&gt;
-  …
-  &lt;pdx-affix :offsetTop="0" target="#affix-container"
-    @affixed-change="e =&gt; affixed = e.detail.value"&gt;
-    &lt;div class="sticky-bar"&gt;Sticky Toolbar&lt;/div&gt;
-  &lt;/pdx-affix&gt;
-  …
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

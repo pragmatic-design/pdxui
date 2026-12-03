@@ -30,19 +30,6 @@
       </details>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-accordion-group"&gt;
-  &lt;details class="pdx-accordion"&gt;
-    &lt;summary&gt;Getting Started&lt;/summary&gt;
-    &lt;div class="pdx-accordion-body"&gt;...&lt;/div&gt;
-  &lt;/details&gt;
-  &lt;details class="pdx-accordion"&gt;
-    &lt;summary&gt;Component Model&lt;/summary&gt;
-    &lt;div class="pdx-accordion-body"&gt;...&lt;/div&gt;
-  &lt;/details&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

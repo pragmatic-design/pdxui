@@ -9,12 +9,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="setDS" :columns="setColumns" show-toolbar hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>{ field: 'category', header: 'Category', filterSet: true }
-// → checklist of the distinct values (from the data) + search + select-all + (Blanks)
-// Applies the `in` operator. Server-side: DataSource.distinctValues() with pageSize=0.</code></pre>
-    </details>
   </section>
 </template>
 

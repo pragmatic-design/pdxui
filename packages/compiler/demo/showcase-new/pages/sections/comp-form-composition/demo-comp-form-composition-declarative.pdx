@@ -53,35 +53,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-form :form="orderForm"&gt;
-  &lt;pdx-form-field :field="orderForm.orderNumber" label="Order #" required&gt;
-    &lt;pdx-input name="orderNumber" ::value="orderForm.orderNumber" /&gt;
-  &lt;/pdx-form-field&gt;
-
-  &lt;pdx-field-group name="customer" label="Customer"&gt;
-    &lt;pdx-form-field :field="orderForm['customer.name']" label="Name" required&gt;
-      &lt;pdx-input name="customer.name" ::value="orderForm['customer.name']" /&gt;
-    &lt;/pdx-form-field&gt;
-  &lt;/pdx-field-group&gt;
-
-  &lt;pdx-field-group name="shipping" label="Shipping"&gt;
-    &lt;pdx-form-field :field="orderForm['shipping.street']" label="Street"&gt;...&lt;/pdx-form-field&gt;
-    &lt;pdx-form-field :field="orderForm['shipping.city']" label="City"&gt;...&lt;/pdx-form-field&gt;
-  &lt;/pdx-field-group&gt;
-&lt;/pdx-form&gt;
-
-// createForm accepts nested initialValues:
-const orderForm = createForm({
-  initialValues: {
-    orderNumber: 'ORD-042',
-    customer: { name: 'Jane', email: 'jane@test.com' },
-    shipping: { street: '', city: '', zip: '' },
-  },
-  validators: {
-    'customer.name': [required()],  // dotted path validators
-    'customer.email': [required(), email()],
-  },
-});</code></pre></details>}
   </section>
 </template>
 

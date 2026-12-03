@@ -14,15 +14,6 @@
       </details>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;details class="pdx-accordion"&gt;
-  &lt;summary&gt;What is Pragmatic Design?&lt;/summary&gt;
-  &lt;div class="pdx-accordion-body"&gt;
-    Content goes here...
-  &lt;/div&gt;
-&lt;/details&gt;</code></pre>
-    </details>
   </section>
 </template>
 

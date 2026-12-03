@@ -10,12 +10,6 @@
       <input class="pdx-input" type="text" value="Invalid input" aria-invalid="true" />
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;input class="pdx-input" type="text" placeholder="Enter name" /&gt;
-&lt;input class="pdx-input" disabled /&gt;
-&lt;input class="pdx-input" aria-invalid="true" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

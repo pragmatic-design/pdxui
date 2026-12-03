@@ -18,17 +18,6 @@
       </nav>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;nav class="pdx-nav"&gt;
-  &lt;div class="pdx-nav-heading"&gt;General&lt;/div&gt;
-  &lt;a href="#" class="pdx-nav-item active"&gt;Overview&lt;/a&gt;
-  &lt;a href="#" class="pdx-nav-item"&gt;Activity&lt;/a&gt;
-  &lt;div class="pdx-nav-heading"&gt;Management&lt;/div&gt;
-  &lt;a href="#" class="pdx-nav-item"&gt;Users&lt;/a&gt;
-  &lt;a href="#" class="pdx-nav-item"&gt;Roles&lt;/a&gt;
-&lt;/nav&gt;</code></pre>
-    </details>
   </section>
 </template>
 

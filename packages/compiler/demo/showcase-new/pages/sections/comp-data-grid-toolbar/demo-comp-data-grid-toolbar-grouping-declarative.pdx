@@ -7,16 +7,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="groupDS" :columns="groupColumns" :group-by="groupByCategory" hover></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"
-  :group-by="[{ field: 'category',
-    aggregates: [
-      { field: 'price', aggregate: 'sum' },
-      { field: 'stock', aggregate: 'average' }
-    ]}]" hover&gt;
-&lt;/pdx-data-grid&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -21,7 +21,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Single Keys** _(from the live demo)_
+**Single Keys**
 
 ```html
 <div class="demo-row">
@@ -36,26 +36,60 @@ are checked against the manifest above._
 **Key Combinations** — `+` separated modifier combinations.
 
 ```html
-<pdx-kbd keys="Ctrl+C"></pdx-kbd>
-<pdx-kbd keys="Ctrl+Shift+P"></pdx-kbd>
-<pdx-kbd keys="Ctrl+K"></pdx-kbd> then <pdx-kbd keys="Ctrl+S"></pdx-kbd>
+<div class="shortcut-list">
+  <div class="shortcut-row"><pdx-kbd keys="Ctrl+C"></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Copy</span></div>
+  <div class="shortcut-row"><pdx-kbd keys="Ctrl+V"></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Paste</span></div>
+  <div class="shortcut-row"><pdx-kbd keys="Ctrl+Shift+P"></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Command Palette</span></div>
+  <div class="shortcut-row"><pdx-kbd keys="Alt+F4"></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Close Window</span></div>
+  <div class="shortcut-row">
+    <span><pdx-kbd keys="Ctrl+K"></pdx-kbd> then <pdx-kbd keys="Ctrl+S"></pdx-kbd></span>
+    <span class="pdx-txt-small pdx-ink-muted">Save All (sequential)</span>
+  </div>
+</div>
 ```
 
 **Modifier Symbols** — `symbols` prop replaces modifier names with symbols: Cmd→⌘, Alt→⌥, Ctrl→⌃, Shift→⇧.
 
 ```html
-<pdx-kbd keys="Cmd+C" symbols></pdx-kbd>  <!-- shows ⌘ C -->
-<pdx-kbd keys="Cmd+Shift+P" symbols></pdx-kbd>  <!-- shows ⌘ ⇧ P -->
+<div class="shortcut-list">
+  <div class="shortcut-row"><pdx-kbd keys="Cmd+C" symbols></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Copy (macOS)</span></div>
+  <div class="shortcut-row"><pdx-kbd keys="Cmd+Shift+P" symbols></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Command Palette</span></div>
+  <div class="shortcut-row"><pdx-kbd keys="Ctrl+Alt+Delete" symbols></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Task Manager</span></div>
+  <div class="shortcut-row"><pdx-kbd keys="Cmd+Option+Esc" symbols></pdx-kbd><span class="pdx-txt-small pdx-ink-muted">Force Quit</span></div>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">Comparison: text vs symbols</p>
+<div class="demo-row">
+  <pdx-kbd keys="Cmd+Shift+F"></pdx-kbd>
+  <span class="pdx-txt-small pdx-ink-muted">→</span>
+  <pdx-kbd keys="Cmd+Shift+F" symbols></pdx-kbd>
+</div>
 ```
 
-**Inline with Text** _(from the live demo)_
+**CSS Only** — `.pdx-kbd` class on `<kbd>` elements.
+
+```html
+<div class="demo-row">
+  <kbd class="pdx-kbd">Ctrl</kbd>
+  <kbd class="pdx-kbd">Alt</kbd>
+  <kbd class="pdx-kbd">Del</kbd>
+</div>
+<div class="demo-row">
+  <span class="pdx-kbd-combo">
+    <kbd class="pdx-kbd">⌘</kbd>
+    <kbd class="pdx-kbd">⇧</kbd>
+    <kbd class="pdx-kbd">F</kbd>
+  </span>
+</div>
+```
+
+**Inline with Text**
 
 ```html
 <p class="pdx-txt-body">Press <pdx-kbd keys="Ctrl+S"></pdx-kbd> to save, or <pdx-kbd keys="Ctrl+Z"></pdx-kbd> to undo.</p>
 <p class="pdx-txt-body">Use <pdx-kbd keys="Tab"></pdx-kbd> to navigate and <pdx-kbd keys="Enter"></pdx-kbd> to confirm.</p>
 ```
 
-**Composition** _(from the live demo)_
+**Composition**
 
 ```html
 <div class="comp-card" style="max-width:360px">

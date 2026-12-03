@@ -23,21 +23,6 @@
         </pdx-dropdown-menu>
       </pdx-navbar>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-navbar brand="Enterprise" brandicon="zap" :items="appNavItems" @pdx-select="onNav"&gt;
-  &lt;div class="pdx-input-wrap"&gt;
-    &lt;pdx-icon name="search" size="16"&gt;&lt;/pdx-icon&gt;
-    &lt;input class="pdx-input" type="text" placeholder="Search..." aria-label="Search" /&gt;
-  &lt;/div&gt;
-  &lt;button class="pdx-navbar-icon-btn" aria-label="Notifications, 3 unread"&gt;
-    &lt;pdx-icon name="bell" size="18"&gt;&lt;/pdx-icon&gt;
-    &lt;span class="pdx-navbar-badge" aria-hidden="true"&gt;3&lt;/span&gt;
-  &lt;/button&gt;
-  &lt;pdx-dropdown-menu :items="userMenuItems" variant="ghost" size="sm" icon="user" label="John Doe"&gt;
-  &lt;/pdx-dropdown-menu&gt;
-&lt;/pdx-navbar&gt;</code></pre>
-    </details>
     <div class="event-log pdx-txt-mono pdx-txt-small" id="navbar-log">{{ navbarLog }}</div>
   </section>
 </template>

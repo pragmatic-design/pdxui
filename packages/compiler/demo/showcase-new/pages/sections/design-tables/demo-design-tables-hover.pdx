@@ -17,10 +17,6 @@
       </table>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;table class="pdx-table pdx-table-hover"&gt;...&lt;/table&gt;</code></pre>
-    </details>
   </section>
 </template>
 

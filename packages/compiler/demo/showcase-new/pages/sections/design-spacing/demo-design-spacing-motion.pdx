@@ -21,20 +21,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>--pdx-duration-fast: 100ms;
---pdx-duration-base: 200ms;
---pdx-duration-slow: 350ms;
-
---pdx-ease-standard:   cubic-bezier(0.2, 0, 0, 1);
---pdx-ease-decelerate: cubic-bezier(0, 0, 0, 1);
---pdx-ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
-
-/* Shorthand: */
---pdx-transition: var(--pdx-duration) var(--pdx-ease);
-transition: color var(--pdx-transition);</code></pre>
-    </details>
   </section>
 </template>
 

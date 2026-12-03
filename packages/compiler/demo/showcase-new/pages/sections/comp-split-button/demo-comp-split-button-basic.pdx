@@ -6,19 +6,6 @@
       <pdx-split-button label="Save" icon="save" :items="saveItems" @pdx-click="onPrimary" @pdx-select="onSelect"></pdx-split-button>
     </div>
     <div class="event-log pdx-txt-mono pdx-txt-small" id="split-log">{{ splitLog }}</div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-split-button label="Save" icon="save" :items="items"
-  @pdx-click="onSave" @pdx-select="onSelect"&gt;
-&lt;/pdx-split-button&gt;
-
-// items = [
-//   { key: 'save-as', label: 'Save As...', icon: 'file-text' },
-//   { key: 'save-copy', label: 'Save a Copy', icon: 'copy' },
-//   { key: 'sep', type: 'separator' },
-//   { key: 'export', label: 'Export', icon: 'download' },
-// ]</code></pre>
-    </details>
   </section>
 </template>
 

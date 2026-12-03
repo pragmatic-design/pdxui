@@ -33,7 +33,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Variants** _(from the live demo)_
+**Variants**
 
 ```html
 <div class="demo-stack">
@@ -44,7 +44,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Closable** _(from the live demo)_
+**Closable**
 
 ```html
 <div class="demo-stack">
@@ -53,7 +53,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Subtle** _(from the live demo)_
+**Subtle**
 
 ```html
 <div class="demo-stack">
@@ -65,11 +65,21 @@ are checked against the manifest above._
 **Auto-dismiss** — This banner disappears 5 seconds after it is shown. `show()` brings it back and starts the 5 seconds over.
 
 ```html
-<pdx-banner variant="success" autoDismiss="5000" closable :ref="banner">…</pdx-banner>
-<button @click="banner.show()">Show again</button>
+<div class="demo-stack">
+  <pdx-banner variant="success" autoDismiss="5000" closable data-test="auto-dismiss" :ref="autoBanner">Auto-dismiss in 5 seconds...</pdx-banner>
+  <div>
+    <button type="button" class="pdx-outline" @click="showAgain">Show again</button>
+  </div>
+</div>
 ```
 
-**Without Icon** _(from the live demo)_
+```js
+let autoBanner = $signal(null);
+
+function showAgain() { autoBanner?.show(); }
+```
+
+**Without Icon**
 
 ```html
 <div class="demo-stack">

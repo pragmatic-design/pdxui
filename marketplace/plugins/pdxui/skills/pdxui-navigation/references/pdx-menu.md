@@ -43,44 +43,188 @@ are checked against the manifest above._
 **Basic** — Arrow keys move between items, Enter or Space activates, typing jumps to an item.
 
 ```html
-<pdx-menu :open="shown" :items="fileItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
+<div class="demo-row">
+  <div class="menu-demo">
+    <button class="pdx-outline" size="sm" :aria-expanded="shown === 'basic' ? 'true' : 'false'" @click="show('basic')">File</button>
+    <pdx-menu :open="shown === 'basic'" :items="fileItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
+  </div>
+  <span class="event-log pdx-txt-mono pdx-txt-small" id="menu-event-log">{{ menuLog }}</span>
+</div>
 ```
 
 ```js
-// items = [
-//   { key: 'new', label: 'New File' },
-//   { key: 'sep1', label: '', type: 'separator' },
-//   { key: 'exit', label: 'Exit' },
-// ]
+import { useMenuDemo } from './state.pdx';
+
+// One menu open at a time across the sections, and the line every menu writes (state.pdx.ts).
+const menuDemo = useMenuDemo();
+const shown = $derived(menuDemo.shown());
+const menuLog = $derived(menuDemo.menuLog());
+function show(key) { menuDemo.show(key); }
+function hide(e) { menuDemo.hide(e); }
+function onSelect(e) { menuDemo.onSelect(e); }
+
+const fileItems = [
+  { key: 'new', label: 'New File' },
+  { key: 'open', label: 'Open...' },
+  { key: 'save', label: 'Save' },
+  { key: 'saveas', label: 'Save As...' },
+  { key: 'sep1', label: '', type: 'separator' },
+  { key: 'exit', label: 'Exit' },
+];
 ```
 
 **Icons & Keyboard Shortcuts** — Items with leading icons and right-aligned shortcut hints.
 
+```html
+<div class="demo-row">
+  <div class="menu-demo">
+    <button class="pdx-outline" size="sm" :aria-expanded="shown === 'actions' ? 'true' : 'false'" @click="show('actions')">Actions</button>
+    <pdx-menu :open="shown === 'actions'" :items="actionItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
+  </div>
+</div>
+```
+
 ```js
-// { key: 'undo', label: 'Undo', icon: 'undo', shortcut: 'Ctrl+Z' }
-// { key: 'find', label: 'Find', icon: 'search', shortcut: 'Ctrl+F' }
+import { useMenuDemo } from './state.pdx';
+
+// One menu open at a time across the sections (state.pdx.ts).
+const menuDemo = useMenuDemo();
+const shown = $derived(menuDemo.shown());
+function show(key) { menuDemo.show(key); }
+function hide(e) { menuDemo.hide(e); }
+function onSelect(e) { menuDemo.onSelect(e); }
+
+const actionItems = [
+  { key: 'undo', label: 'Undo', icon: 'undo', shortcut: 'Ctrl+Z' },
+  { key: 'redo', label: 'Redo', icon: 'redo', shortcut: 'Ctrl+Y' },
+  { key: 'sep1', label: '', type: 'separator' },
+  { key: 'find', label: 'Find', icon: 'search', shortcut: 'Ctrl+F' },
+  { key: 'replace', label: 'Replace', icon: 'refresh', shortcut: 'Ctrl+H' },
+];
 ```
 
 **Checkbox & Radio Items** — Checkbox items toggle independently. Radio items are mutually exclusive within a group.
 
+```html
+<div class="demo-row">
+  <div class="menu-demo">
+    <button class="pdx-outline" size="sm" :aria-expanded="shown === 'format' ? 'true' : 'false'" @click="show('format')">Format</button>
+    <pdx-menu :open="shown === 'format'" :items="formatItems" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
+  </div>
+  <div class="menu-demo">
+    <button class="pdx-outline" size="sm" :aria-expanded="shown === 'size' ? 'true' : 'false'" @click="show('size')">Text size</button>
+    <pdx-menu :open="shown === 'size'" :items="sizeItems" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
+  </div>
+</div>
+```
+
 ```js
-// { key: 'bold', label: 'Bold', type: 'checkbox', checked: true }
-// { key: 'md', label: 'Medium', type: 'radio', radioGroup: 'size', checked: true }
+import { useMenuDemo } from './state.pdx';
+
+// One menu open at a time across the sections (state.pdx.ts).
+const menuDemo = useMenuDemo();
+const shown = $derived(menuDemo.shown());
+function show(key) { menuDemo.show(key); }
+function hide(e) { menuDemo.hide(e); }
+
+const formatItems = [
+  { key: 'bold', label: 'Bold', type: 'checkbox', checked: true },
+  { key: 'italic', label: 'Italic', type: 'checkbox', checked: false },
+  { key: 'underline', label: 'Underline', type: 'checkbox', checked: false },
+  { key: 'strike', label: 'Strikethrough', type: 'checkbox', checked: false },
+];
+
+const sizeItems = [
+  { key: 'lbl', label: 'Text Size', type: 'label' },
+  { key: 'sm', label: 'Small', type: 'radio', radioGroup: 'size', checked: false },
+  { key: 'md', label: 'Medium', type: 'radio', radioGroup: 'size', checked: true },
+  { key: 'lg', label: 'Large', type: 'radio', radioGroup: 'size', checked: false },
+];
 ```
 
 **Submenus** — Hover or press Arrow Right to open a nested menu. Arrow Left or Escape goes back to its item.
 
+```html
+<div class="demo-row">
+  <div class="menu-demo">
+    <button class="pdx-outline" size="sm" :aria-expanded="shown === 'insert' ? 'true' : 'false'" @click="show('insert')">Insert</button>
+    <pdx-menu :open="shown === 'insert'" :items="insertItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
+  </div>
+</div>
+```
+
 ```js
-// { key: 'shapes', label: 'Shapes', type: 'submenu', children: [
-//   { key: 'rect', label: 'Rectangle' },
-//   { key: 'circle', label: 'Circle' },
-// ]}
+import { useMenuDemo } from './state.pdx';
+
+// One menu open at a time across the sections (state.pdx.ts).
+const menuDemo = useMenuDemo();
+const shown = $derived(menuDemo.shown());
+function show(key) { menuDemo.show(key); }
+function hide(e) { menuDemo.hide(e); }
+function onSelect(e) { menuDemo.onSelect(e); }
+
+const insertItems = [
+  { key: 'image', label: 'Image' },
+  { key: 'table', label: 'Table' },
+  { key: 'sep1', label: '', type: 'separator' },
+  { key: 'shapes', label: 'Shapes', type: 'submenu', children: [
+    { key: 'rect', label: 'Rectangle' },
+    { key: 'circle', label: 'Circle' },
+    { key: 'triangle', label: 'Triangle' },
+  ]},
+  { key: 'charts', label: 'Charts', type: 'submenu', children: [
+    { key: 'bar', label: 'Bar Chart' },
+    { key: 'line', label: 'Line Chart' },
+  ]},
+];
 ```
 
 **Danger & Disabled Items** — Destructive actions in red. Disabled items are skipped by the arrow keys.
 
+```html
+<div class="demo-row">
+  <div class="menu-demo">
+    <button class="pdx-outline" size="sm" :aria-expanded="shown === 'more' ? 'true' : 'false'" @click="show('more')">More</button>
+    <pdx-menu :open="shown === 'more'" :items="dangerItems" @pdx-select="onSelect" @open-change="if ($event.detail.value) return; hide($event)"></pdx-menu>
+  </div>
+</div>
+```
+
 ```js
-// { key: 'delete', label: 'Delete', danger: true }
-// { key: 'unavail', label: 'Not available', disabled: true }
+import { useMenuDemo } from './state.pdx';
+
+// One menu open at a time across the sections (state.pdx.ts).
+const menuDemo = useMenuDemo();
+const shown = $derived(menuDemo.shown());
+function show(key) { menuDemo.show(key); }
+function hide(e) { menuDemo.hide(e); }
+function onSelect(e) { menuDemo.onSelect(e); }
+
+const dangerItems = [
+  { key: 'duplicate', label: 'Duplicate' },
+  { key: 'archive', label: 'Archive' },
+  { key: 'unavail', label: 'Not available', disabled: true },
+  { key: 'sep1', label: '', type: 'separator' },
+  { key: 'delete', label: 'Delete', danger: true },
+];
+```
+
+**Keyboard**
+
+```html
+<div class="options-table">
+  <table>
+    <thead><tr><th>Key</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><kbd>Arrow Down / Up</kbd></td><td>Next / previous item</td></tr>
+      <tr><td><kbd>Arrow Right</kbd></td><td>Open a submenu, on its first item</td></tr>
+      <tr><td><kbd>Arrow Left</kbd></td><td>Close the submenu, back to its item</td></tr>
+      <tr><td><kbd>Enter / Space</kbd></td><td>Activate item</td></tr>
+      <tr><td><kbd>Escape</kbd></td><td>Close the submenu; on the menu, close it (<code>open-change</code>)</td></tr>
+      <tr><td><kbd>Home / End</kbd></td><td>First / last item</td></tr>
+      <tr><td><kbd>Type character</kbd></td><td>Typeahead search</td></tr>
+    </tbody>
+  </table>
+</div>
 ```
 

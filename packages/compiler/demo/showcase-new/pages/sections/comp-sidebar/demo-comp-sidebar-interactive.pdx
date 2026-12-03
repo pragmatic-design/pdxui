@@ -19,12 +19,6 @@
         <p class="pdx-ink-muted">Main content area. Toggle the sidebar with the hamburger button.</p>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-sidebar open :width="240" :collapsedWidth="56" mini&gt;
-  &lt;pdx-nav-menu :items="items" activekey="dashboard"&gt;&lt;/pdx-nav-menu&gt;
-&lt;/pdx-sidebar&gt;</code></pre>
-    </details>
   </section>
 </template>
 

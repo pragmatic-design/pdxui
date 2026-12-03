@@ -19,13 +19,6 @@
         <p class="pdx-txt-small pdx-ink-muted">Created: {{ createdTags.join(', ') }}</p>
       }
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select
-  placeholder="Pick or create a tag..."
-  :options="tags"
-  searchable
-  creatable
-  @pdx-create="onTagCreate"
-  @value-change="onTagChange" /&gt;</code></pre></details>}
   </section>
 </template>
 

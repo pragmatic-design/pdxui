@@ -6,10 +6,6 @@
       Apply <code>.pdx-link</code> to any <code>&lt;a&gt;</code>.
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;a href="/docs" class="pdx-link"&gt;Read the docs&lt;/a&gt;</code></pre>
-    </details>
   </section>
 </template>
 

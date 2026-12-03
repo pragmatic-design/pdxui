@@ -5,18 +5,6 @@
     <div class="demo-container">
       <pdx-timeline :items="basicEvents"></pdx-timeline>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-timeline :items="events"&gt;&lt;/pdx-timeline&gt;
-
-// events = [
-//   { title: 'Order Placed', date: 'Apr 1, 2026' },
-//   { title: 'Payment Confirmed', date: 'Apr 1, 2026' },
-//   { title: 'Shipped', date: 'Apr 3, 2026' },
-//   { title: 'Out for Delivery', date: 'Apr 5, 2026' },
-//   { title: 'Delivered', date: 'Apr 5, 2026' },
-// ]</code></pre>
-    </details>
   </section>
 </template>
 

@@ -40,20 +40,42 @@ are checked against the manifest above._
 
 **Basic** — Press Ctrl+K (or ⌘+K), or click the button. Type to filter, ↑/↓ to move, Enter to run, Esc to close. Items with a `group` are listed under named groups; "Billing" is `disabled` — listed, skipped by the arrows, never run. A `shortcut` is shown and announced as a key shortcut.
 
-```js
-const items = [
-  { id: 'dashboard', label: 'Go to Dashboard', group: 'Navigate', icon: 'home' },
-  { id: 'team', label: 'Manage Team', group: 'Navigate', icon: 'users' },
-  { id: 'settings', label: 'Settings', group: 'Account', icon: 'settings', shortcut: 'Ctrl ,' },
-];
-```
-
 ```html
-<pdx-command ::open="open" :items="items"
-  @pdx-select="onSelect" />
+<div class="demo-container">
+  <button class="pdx-primary" @click="open = true">
+    <pdx-icon name="search" size="14"></pdx-icon> Open command palette
+  </button>
+  <span class="run-note pdx-txt-small pdx-ink-muted">Last run: <strong>{{ lastRun }}</strong></span>
+  <pdx-command
+    ::open="open"
+    :items="commandItems"
+    placeholder="Search commands…"
+    @pdx-select="onSelect">
+  </pdx-command>
+</div>
 ```
 
-**Custom Item and Empty Text** — The `item` snippet, `item(item, index, active)`, draws each command; the option around it keeps its role, id and highlight. `empty-text` replaces "No results found." — type something no file matches. This one sets `:hotkey="false"`, so Ctrl+K stays with the palette above. _(from the live demo)_
+```js
+let open = $signal(false);
+let lastRun = $signal('—');
+
+const commandItems = [
+  { id: 'dashboard', label: 'Go to Dashboard', group: 'Navigate', icon: 'home' },
+  { id: 'analytics', label: 'Open Analytics', group: 'Navigate', icon: 'bar-chart' },
+  { id: 'team', label: 'Manage Team', group: 'Navigate', icon: 'users' },
+  { id: 'search', label: 'Search Projects', group: 'Navigate', icon: 'search', shortcut: 'Ctrl P' },
+  { id: 'profile', label: 'View Profile', group: 'Account', icon: 'user' },
+  { id: 'notifications', label: 'Notifications', group: 'Account', icon: 'bell', shortcut: 'Ctrl Shift N' },
+  { id: 'settings', label: 'Settings', group: 'Account', icon: 'settings', shortcut: 'Ctrl ,' },
+  { id: 'billing', label: 'Billing (admins only)', group: 'Account', icon: 'credit-card', disabled: true },
+];
+
+function onSelect(e) {
+  lastRun = (e.detail && e.detail.label) || '—';
+}
+```
+
+**Custom Item and Empty Text** — The `item` snippet, `item(item, index, active)`, draws each command; the option around it keeps its role, id and highlight. `empty-text` replaces "No results found." — type something no file matches. This one sets `:hotkey="false"`, so Ctrl+K stays with the palette above.
 
 ```html
 <div class="demo-container">
@@ -71,5 +93,20 @@ const items = [
     }
   </pdx-command>
 </div>
+```
+
+```js
+let filesOpen = $signal(false);
+let lastFile = $signal('—');
+
+const fileItems = [
+  { id: 'readme', label: 'README.md', keywords: 'docs · 2 KB' },
+  { id: 'app', label: 'app.pdx', keywords: 'src · 5 KB' },
+  { id: 'theme', label: 'theme.css', keywords: 'styles · 9 KB' },
+];
+
+function onFile(e) {
+  lastFile = (e.detail && e.detail.label) || '—';
+}
 ```
 

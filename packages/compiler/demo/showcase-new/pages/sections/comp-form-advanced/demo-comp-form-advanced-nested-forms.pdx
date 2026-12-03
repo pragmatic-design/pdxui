@@ -46,27 +46,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const coordinator = createFormCoordinator();
-
-const customerForm = createForm({
-  initialValues: { name: '', email: '' },
-  validators: { name: [required(...)], email: [required(...)] },
-});
-const shippingForm = createForm({
-  initialValues: { address: '', city: '', zip: '' },
-  validators: { address: [required(...)], city: [required(...)], zip: [required(...)] },
-});
-
-coordinator.register('customer', customerForm);
-coordinator.register('shipping', shippingForm);
-
-// Validate + submit all at once
-async function submitOrder() {
-  const valid = await coordinator.validateAll();
-  if (!valid) return;
-  const values = coordinator.getValues();
-  // values = { customer: {...}, shipping: {...} }
-}</code></pre></details>}
   </section>
 </template>
 

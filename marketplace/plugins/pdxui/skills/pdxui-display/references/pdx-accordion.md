@@ -56,7 +56,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Single Mode (FAQ)** — Only one section open at a time. Opening a new one closes the previous. _(from the live demo)_
+**Single Mode (FAQ)** — Only one section open at a time. Opening a new one closes the previous.
 
 ```html
 <pdx-accordion>
@@ -87,7 +87,7 @@ are checked against the manifest above._
 </pdx-accordion>
 ```
 
-**Multiple Mode** — Any number of sections can be open simultaneously. _(from the live demo)_
+**Multiple Mode** — Any number of sections can be open simultaneously.
 
 ```html
 <pdx-accordion mode="multiple">
@@ -146,7 +146,7 @@ are checked against the manifest above._
 </pdx-accordion>
 ```
 
-**Single Item (Collapsible)** — An accordion with one item works as a standalone collapsible. Same API, same animation. _(from the live demo)_
+**Single Item (Collapsible)** — An accordion with one item works as a standalone collapsible. Same API, same animation.
 
 ```html
 <pdx-accordion>
@@ -163,5 +163,15 @@ are checked against the manifest above._
     </div>
   </div>
 </pdx-accordion>
+```
+
+**Keyboard**
+
+```html
+<div class="shortcut-list">
+  <div><kbd>Enter</kbd> / <kbd>Space</kbd> Toggle focused section</div>
+  <div><kbd>↑</kbd> / <kbd>↓</kbd> Move focus between triggers</div>
+  <div><kbd>Home</kbd> / <kbd>End</kbd> First / last trigger</div>
+</div>
 ```
 

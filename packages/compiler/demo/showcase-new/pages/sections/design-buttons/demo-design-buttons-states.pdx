@@ -31,12 +31,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;button class="pdx-primary" disabled&gt;Disabled&lt;/button&gt;
-&lt;button class="pdx-primary pdx-loading"&gt;Saving...&lt;/button&gt;
-&lt;button class="pdx-ghost" aria-pressed="true"&gt;Bold&lt;/button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

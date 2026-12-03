@@ -10,9 +10,5 @@
       <pdx-date-picker mode="daterange" :number-of-months="2" placeholder="Select range"></pdx-date-picker>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-date-picker mode="daterange" :number-of-months="2" placeholder="Select range"&gt;&lt;/pdx-date-picker&gt;</code></pre>
-    </details>
   </section>
 </template>

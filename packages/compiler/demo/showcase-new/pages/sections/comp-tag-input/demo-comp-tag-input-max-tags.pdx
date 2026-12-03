@@ -12,10 +12,6 @@
       Tags: <strong>{{ maxTagsStr() }}</strong>
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-tag-input :max-tags="5" placeholder="Max 5 tags..." /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

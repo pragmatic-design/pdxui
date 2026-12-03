@@ -21,15 +21,6 @@
       <p class="pdx-txt-small pdx-ink-muted">No icon's name contains “{{ query }}”.</p>
     }
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- No setup: the compiler imports check and settings --&gt;
-&lt;pdx-icon name="check" size="lg"&gt;&lt;/pdx-icon&gt;
-&lt;pdx-icon name="settings" size="md"&gt;&lt;/pdx-icon&gt;
-
-// The whole set up front, for a gallery like this one:
-registerPragmaticIcons();  // from '@pdxui/ui/icon/pragmatic-icons'</code></pre>
-    </details>
   </section>
 </template>
 

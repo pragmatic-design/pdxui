@@ -10,13 +10,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-banner pdx-banner-subtle"&gt;
-  &lt;span class="pdx-banner-icon"&gt;...&lt;/span&gt;
-  &lt;span class="pdx-banner-text"&gt;You have 3 unread notifications.&lt;/span&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

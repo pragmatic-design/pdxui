@@ -35,12 +35,15 @@ are checked against the manifest above._
 **Basic Checkbox** — Click to toggle. Label is part of the clickable area.
 
 ```html
-<pdx-checkbox label="Accept terms"></pdx-checkbox>
-<pdx-checkbox label="Pre-checked" checked></pdx-checkbox>
-<pdx-checkbox label="Disabled" disabled></pdx-checkbox>
+<div class="demo-stack">
+  <pdx-checkbox label="Accept terms and conditions"></pdx-checkbox>
+  <pdx-checkbox label="Subscribe to newsletter" checked></pdx-checkbox>
+  <pdx-checkbox label="Disabled option" disabled></pdx-checkbox>
+  <pdx-checkbox label="Disabled checked" disabled checked></pdx-checkbox>
+</div>
 ```
 
-**With Description** — Supplemental text below the label for additional context. _(from the live demo)_
+**With Description** — Supplemental text below the label for additional context.
 
 ```html
 <div class="demo-stack">
@@ -53,16 +56,28 @@ are checked against the manifest above._
 **Indeterminate State** — Visual "—" state for a parent checkbox when only some children are selected. The native input has `indeterminate` only as a property; the component takes it as a prop or an attribute and sets it for you. A click settles it. Here the parent follows its children — all, none or some — and clicking it sets them all.
 
 ```html
-<pdx-checkbox label="Select all items"
-  :checked="allOn(items)" :indeterminate="someOn(items)"
-  @checked-change="e => items = setAll(items, e.detail.value)"></pdx-checkbox>
-@for (items as item; track item.label) {
-  <pdx-checkbox :label="item.label" :value="item.label" :checked="item.on"
-    @checked-change="e => items = setOne(items, item.label, e.detail.value)"></pdx-checkbox>
-}
+<div class="demo-stack">
+  <pdx-checkbox label="Select all items" :checked="allOn(items)" :indeterminate="someOn(items)" @checked-change="e => items = setAll(items, e.detail.value)"></pdx-checkbox>
+  @for (items as item; track item.label) {
+    <div style="padding-left:var(--pdx-space-xl)">
+      <pdx-checkbox :label="item.label" :value="item.label" :checked="item.on" @checked-change="e => items = setOne(items, item.label, e.detail.value)"></pdx-checkbox>
+    </div>
+  }
+</div>
 ```
 
-**Tristate** — `tristate` enables 3-state cycling on click: unchecked → checked → indeterminate → unchecked. Event detail includes `state: true | false | null` (null = indeterminate). Useful for filters and bulk operations. _(from the live demo)_
+```js
+import { allOn, someOn, setAll, setOne } from './state.pdx';
+
+// Two "Select all" parents: each follows its children, and sets them all when clicked.
+let items = $signal([
+    { label: 'Item A', on: true },
+    { label: 'Item B', on: false },
+    { label: 'Item C', on: true },
+]);
+```
+
+**Tristate** — `tristate` enables 3-state cycling on click: unchecked → checked → indeterminate → unchecked. Event detail includes `state: true | false | null` (null = indeterminate). Useful for filters and bulk operations.
 
 ```html
 <div class="demo-stack">
@@ -72,7 +87,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — 3 sizes: sm (16px), default (20px), lg (24px). _(from the live demo)_
+**Sizes** — 3 sizes: sm (16px), default (20px), lg (24px).
 
 ```html
 <div class="demo-stack">
@@ -82,7 +97,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Label Position** — Label on right (default) or left. _(from the live demo)_
+**Label Position** — Label on right (default) or left.
 
 ```html
 <div class="demo-stack">
@@ -91,7 +106,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Error State** — Red border to indicate validation error. Pair with error message below. _(from the live demo)_
+**Error State** — Red border to indicate validation error. Pair with error message below.
 
 ```html
 <div class="demo-stack">
@@ -102,7 +117,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Checkboxes in realistic form contexts. _(from the live demo)_
+**Composition** — Checkboxes in realistic form contexts.
 
 ```html
 <div class="comp-card">
@@ -115,6 +130,7 @@ are checked against the manifest above._
     <pdx-checkbox label="Marketing communications" description="Product updates and promotional offers"></pdx-checkbox>
   </div>
 </div>
+
 <div class="comp-card">
   <h3 class="pdx-txt-subheading">Permissions</h3>
   <div class="comp-form-single">
@@ -126,5 +142,16 @@ are checked against the manifest above._
     </div>
   </div>
 </div>
+```
+
+```js
+import { allOn, someOn, setAll, setOne } from './state.pdx';
+
+let perms = $signal([
+    { label: 'Read', description: 'View content', on: true },
+    { label: 'Write', description: 'Create and edit content', on: true },
+    { label: 'Delete', description: 'Remove content permanently', on: false },
+    { label: 'Admin', description: 'Manage users and settings', on: false },
+]);
 ```
 

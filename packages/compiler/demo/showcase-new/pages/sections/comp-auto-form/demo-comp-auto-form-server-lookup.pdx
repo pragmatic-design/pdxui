@@ -9,19 +9,6 @@
     <div class="demo-container">
       <pdx-auto-form :schema="lookupSchema"></pdx-auto-form>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>function loadCities(query) {
-  return fetch('/api/cities?q=' + query).then(r =&gt; r.json()); // [{ label, value }]
-}
-
-const schema = { fields: [
-  { name: 'name', label: 'Name', type: 'text', required: true },
-  { name: 'city', label: 'City', type: 'lookup', optionsSource: loadCities },
-  // many-to-many: multi-value lookup → chips, value is an array
-  { name: 'cities', label: 'Cities', type: 'lookup', multiple: true, optionsSource: loadCities },
-] };</code></pre>
-    </details>
   </section>
 </template>
 

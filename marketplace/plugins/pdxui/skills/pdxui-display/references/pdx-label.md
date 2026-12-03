@@ -27,18 +27,26 @@ are checked against the manifest above._
 **Basic Label** — Simple form label with `text` prop. Associates with input via `for`.
 
 ```html
-<pdx-label text="Username" for="demo-user"></pdx-label>
-<input id="demo-user" class="pdx-input" placeholder="Enter username..." />
+<div class="demo-stack">
+  <pdx-label text="Username" for="demo-user"></pdx-label>
+  <input id="demo-user" class="pdx-input" placeholder="Enter username..." />
+</div>
 ```
 
 **Required & Optional Indicators** — `required` appends a red asterisk. `optional` appends "(optional)" in muted text. Both use CSS pseudo-elements — no extra DOM.
 
 ```html
-<pdx-label text="Email" required></pdx-label>
-<pdx-label text="Nickname" optional></pdx-label>
+<div class="demo-stack">
+  <pdx-label text="Email" required></pdx-label>
+  <input class="pdx-input" placeholder="you@example.com" />
+</div>
+<div class="demo-stack" style="margin-top:var(--pdx-space-md)">
+  <pdx-label text="Nickname" optional></pdx-label>
+  <input class="pdx-input" placeholder="Optional field..." />
+</div>
 ```
 
-**Sizes** — 4 sizes: `xs`, `sm`, default (`md`), `lg`, `xl`. _(from the live demo)_
+**Sizes** — 4 sizes: `xs`, `sm`, default (`md`), `lg`, `xl`.
 
 ```html
 <div class="demo-stack">
@@ -50,7 +58,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled State** — Visually muted, not-allowed cursor. Pairs with disabled inputs. _(from the live demo)_
+**Disabled State** — Visually muted, not-allowed cursor. Pairs with disabled inputs.
 
 ```html
 <div class="demo-stack">
@@ -59,7 +67,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Hint & Description** — `description` renders below the label (supplemental context). `hint` renders below description (helper text for the input). _(from the live demo)_
+**Hint & Description** — `description` renders below the label (supplemental context). `hint` renders below description (helper text for the input).
 
 ```html
 <div class="demo-stack">
@@ -75,20 +83,24 @@ are checked against the manifest above._
 **Field Wrapper Integration** — Inside `.pdx-field` wrapper, labels auto-space with inputs. Error state propagates via `:has([aria-invalid])`.
 
 ```html
-<div class="pdx-field">
-  <pdx-label text="Full Name" required></pdx-label>
-  <input class="pdx-input" placeholder="John Doe" />
-</div>
-
-<!-- Error state: label turns red automatically -->
-<div class="pdx-field">
-  <pdx-label text="Invalid" required></pdx-label>
-  <input class="pdx-input" aria-invalid="true" />
-  <span class="pdx-field-error">Error message</span>
+<div class="demo-fields">
+  <div class="pdx-field">
+    <pdx-label text="Full Name" required></pdx-label>
+    <input class="pdx-input" placeholder="John Doe" />
+  </div>
+  <div class="pdx-field">
+    <pdx-label text="Email Address" required hint="We'll never share this"></pdx-label>
+    <input class="pdx-input" type="email" placeholder="john@example.com" />
+  </div>
+  <div class="pdx-field">
+    <pdx-label text="Invalid Field" required></pdx-label>
+    <input class="pdx-input pdx-input-error" aria-invalid="true" value="bad value" />
+    <span class="pdx-field-error">This field has an error</span>
+  </div>
 </div>
 ```
 
-**Composition** — Labels in a realistic form layout. _(from the live demo)_
+**Composition** — Labels in a realistic form layout.
 
 ```html
 <div class="comp-card">
@@ -117,9 +129,13 @@ are checked against the manifest above._
 **CSS-only (no WC)** — Use `.pdx-field-label` + `.pdx-field-required` classes directly on `<label>` elements.
 
 ```html
-<label class="pdx-field-label">Standard</label>
-<label class="pdx-field-label pdx-field-required">Required</label>
-<label class="pdx-field-label pdx-field-optional">Optional</label>
-<label class="pdx-field-label pdx-field-label-disabled">Disabled</label>
+<div class="demo-stack">
+  <label class="pdx-field-label">Standard label</label>
+  <label class="pdx-field-label pdx-field-required">Required label</label>
+  <label class="pdx-field-label pdx-field-optional">Optional label</label>
+  <label class="pdx-field-label pdx-field-label-disabled">Disabled label</label>
+  <label class="pdx-field-label pdx-field-label-xs">XS size</label>
+  <label class="pdx-field-label pdx-field-label-lg">LG size</label>
+</div>
 ```
 

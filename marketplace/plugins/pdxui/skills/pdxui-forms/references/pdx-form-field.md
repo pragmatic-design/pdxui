@@ -60,25 +60,40 @@ are checked against the manifest above._
 **Basic FormField** — Wraps label + input + hint. Auto-generates IDs and aria-describedby.
 
 ```html
-<pdx-form-field label="Username" required hint="Must be unique">
-  <pdx-input placeholder="Enter username..."></pdx-input>
-</pdx-form-field>
+<div class="demo-stack">
+  <pdx-form-field label="Username" required hint="Must be unique">
+    <pdx-input placeholder="Enter username..."></pdx-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Email" hint="We'll never share your email">
+    <pdx-input type="email" placeholder="you@example.com"></pdx-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Bio" optional description="Tell others about yourself">
+    <pdx-textarea placeholder="Write something..." minRows="2" maxRows="5"></pdx-textarea>
+  </pdx-form-field>
+</div>
 ```
 
 **Error Display (touched-gated)** — Error shows only when `touched=true` (user has interacted). This prevents showing errors on pristine fields. Use `showError` to force display (e.g. on submit).
 
 ```html
-<!-- Error hidden: not touched -->
-<pdx-form-field label="Email" error="Invalid">...</pdx-form-field>
+<div class="demo-stack">
+  <pdx-form-field label="Not touched yet" error="This field is required">
+    <pdx-input placeholder="Error hidden — not touched yet"></pdx-input>
+  </pdx-form-field>
 
-<!-- Error visible: touched -->
-<pdx-form-field label="Email" error="Invalid" touched>...</pdx-form-field>
+  <pdx-form-field label="Touched field" error="Email is invalid" touched>
+    <pdx-input placeholder="Error visible — field was touched" value="bad@"></pdx-input>
+  </pdx-form-field>
 
-<!-- Error forced: on submit -->
-<pdx-form-field label="Email" error="Required" showError>...</pdx-form-field>
+  <pdx-form-field label="Force error" error="Required field" showError>
+    <pdx-input placeholder="Error forced via showError (e.g. on submit)"></pdx-input>
+  </pdx-form-field>
+</div>
 ```
 
-**Success State** _(from the live demo)_
+**Success State**
 
 ```html
 <div class="demo-stack">
@@ -88,25 +103,29 @@ are checked against the manifest above._
 </div>
 ```
 
-**Works With All Inputs** — FormField wraps any input component — the slot-based design is agnostic. _(from the live demo)_
+**Works With All Inputs** — FormField wraps any input component — the slot-based design is agnostic.
 
 ```html
 <div class="demo-stack">
   <pdx-form-field label="Password" required hint="Min 8 characters">
     <pdx-input type="password" placeholder="Enter password..."></pdx-input>
   </pdx-form-field>
+
   <pdx-form-field label="Comments" optional hint="Visible to the whole team">
     <pdx-textarea placeholder="Leave a comment..." showCount maxlength="500" minRows="2" maxRows="6"></pdx-textarea>
   </pdx-form-field>
+
   <pdx-form-field label="Website" hint="Include https://">
     <pdx-input-group>
       <span class="pdx-input-addon">https://</span>
       <pdx-input placeholder="example.com"></pdx-input>
     </pdx-input-group>
   </pdx-form-field>
+
   <pdx-form-field label="Notifications">
     <pdx-switch label="Enable email alerts"></pdx-switch>
   </pdx-form-field>
+
   <pdx-form-field label="Role" required>
     <pdx-radio-group value="editor">
       <pdx-radio label="Viewer" value="viewer"></pdx-radio>
@@ -114,6 +133,7 @@ are checked against the manifest above._
       <pdx-radio label="Admin" value="admin"></pdx-radio>
     </pdx-radio-group>
   </pdx-form-field>
+
   <pdx-form-field label="Skills" hint="Select all that apply">
     <pdx-checkbox-group orientation="horizontal" value="js">
       <pdx-checkbox label="JavaScript" value="js"></pdx-checkbox>
@@ -125,7 +145,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Horizontal Layout** — Label on the left, input on the right. Good for settings pages. _(from the live demo)_
+**Horizontal Layout** — Label on the left, input on the right. Good for settings pages.
 
 ```html
 <div class="demo-stack">
@@ -145,7 +165,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** _(from the live demo)_
+**Disabled**
 
 ```html
 <div class="demo-stack">
@@ -155,7 +175,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Size Propagation** — Set `size` on FormField — propagates to label and input children. _(from the live demo)_
+**Size Propagation** — Set `size` on FormField — propagates to label and input children.
 
 ```html
 <div class="demo-stack">
@@ -171,7 +191,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition: Registration Form** — Complete form using FormField wrappers. Simulates a post-submit state with mixed validation. _(from the live demo)_
+**Composition: Registration Form** — Complete form using FormField wrappers. Simulates a post-submit state with mixed validation.
 
 ```html
 <div class="comp-card">
@@ -200,23 +220,194 @@ are checked against the manifest above._
 </div>
 ```
 
-**PIN Input** — Masked code entry — `mask` shows dots instead of digits. The group is named «PIN» and the browser offers no one-time code. _(from the live demo)_
+**@form Integration Pattern** — When using the PDX `@form` rune, FormField reads validation state from the form object. The form handles all validation — FormField is purely presentational.
+
+```html
+<div class="code-block">
+      <pre class="pdx-txt-mono"><code>@form contact: {
+  name: string { required, minLength: 3 },
+  email: string { required, email },
+}
+
+&lt;pdx-form-field
+```
+
+```js
+label="Name"
+  required
+  :error="contact.name.error()"
+  :touched="contact.name.touched()"&gt;
+  &lt;pdx-input
+    :value="contact.name.value()"
+    @input="contact.name.onChange($event.detail.value)"
+    @blur="contact.name.onBlur()"&gt;
+  &lt;/pdx-input&gt;
+&lt;/pdx-form-field&gt;</code></pre>
+    </div>
+```
+
+**Number Input** — Figma-style: Place cursor on a digit → Arrow Up/Down increments that digit position. Shift×10 multiplier, Ctrl for min/max. Scroll wheel support.
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="Basic (step=1, 0-100)">
+    <pdx-number-input value="42" min="0" max="100"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Decimal (step=0.01)" hint="Try placing cursor on different digits">
+    <pdx-number-input value="1234.56" step="0.01" precision="2"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Scroll Wheel" hint="Focus and scroll mouse wheel">
+    <pdx-number-input value="50" min="0" max="1000" allowWheel></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Free Mode (no steppers)" hint="Arrow keys step by cursor position — place cursor on different digits and try ↑↓">
+    <pdx-number-input value="1234" controls="none"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Free Mode + Sign + Color" hint="Cursor-position step + sign toggle + colored number">
+    <pdx-number-input value="500" controls="none" allowNegative colorBySign precision="2"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Stacked Controls (right)" hint="Both buttons on the right side">
+    <pdx-number-input value="25" min="0" max="100" controls="right"></pdx-number-input>
+  </pdx-form-field>
+</div>
+
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Sign Toggle (allowNegative)</h3>
+<p class="pdx-txt-small pdx-ink-muted">
+```
+
+```js
+Green (+) / red (−) toggle button. Press +/- keys or click. Visually distinct from stepper.
+</p>
+<div class="demo-stack">
+  <pdx-form-field label="Amount" hint="Click the +/− button or press +/- key">
+    <pdx-number-input value="100" allowNegative precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="Negative value">
+    <pdx-number-input value="-50.00" allowNegative precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="With colored number" hint="Number turns green/red based on sign">
+    <pdx-number-input value="250.00" allowNegative colorBySign precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="Colored negative">
+    <pdx-number-input value="-75.50" allowNegative colorBySign precision="2"></pdx-number-input>
+  </pdx-form-field>
+</div>
+```
+
+```html
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Locale Formatting</h3>
+<div class="demo-stack">
+  <pdx-form-field label="US Dollar">
+    <pdx-number-input value="1234.50" locale="en-US" currency="USD" precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="Euro (German)">
+    <pdx-number-input value="1234.50" locale="de-DE" currency="EUR" precision="2"></pdx-number-input>
+  </pdx-form-field>
+</div>
+
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard — Two Modes</h3>
+<div class="shortcut-list">
+  <div><strong>With steppers</strong> (controls="both"/"right"): <kbd>↑</kbd>/<kbd>↓</kbd> = fixed step, <kbd>Shift</kbd> = ×10</div>
+  <div><strong>Free mode</strong> (controls="none"): <kbd>↑</kbd>/<kbd>↓</kbd> = cursor-position step (Figma-style), <kbd>Shift</kbd> = ×10</div>
+  <div><kbd>+</kbd> / <kbd>-</kbd> Toggle sign (when allowNegative)</div>
+  <div><kbd>Scroll wheel</kbd> Step (when allowWheel + focused)</div>
+  <div>Invalid chars blocked — only digits, one decimal separator</div>
+</div>
+```
+
+**Masked Input** — Auto-formats as you type. Built-in presets (phone, card, date) or custom patterns. `#` = digit, `A` = letter, `*` = any.
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="Phone Number">
+    <pdx-masked-input mask="phone"></pdx-masked-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Phone (International)">
+    <pdx-masked-input mask="phone-intl"></pdx-masked-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Credit Card">
+    <pdx-masked-input mask="card"></pdx-masked-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Date (page locale)">
+    <pdx-masked-input mask="date"></pdx-masked-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Time (HH:MM)">
+    <pdx-masked-input mask="time"></pdx-masked-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="SSN">
+    <pdx-masked-input mask="ssn"></pdx-masked-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Custom (License Plate: AA-###-AA)">
+    <pdx-masked-input mask="AA-###-AA"></pdx-masked-input>
+  </pdx-form-field>
+</div>
+```
+
+**OTP Input** — N-cell code entry. Auto-advance on type, paste spreads across cells, backspace navigates back. Fires `pdx-complete` when all cells filled.
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="6-digit code" hint="Check your email for the code">
+    <pdx-otp-input length="6"></pdx-otp-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="4-digit code">
+    <pdx-otp-input length="4"></pdx-otp-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With separator (3-3)">
+    <pdx-otp-input length="6" separator="3"></pdx-otp-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Error state" error="Invalid code. Try again." showError>
+    <pdx-otp-input length="6" error></pdx-otp-input>
+  </pdx-form-field>
+</div>
+```
+
+**PIN Input** — Masked code entry — `mask` shows dots instead of digits. The group is named «PIN» and the browser offers no one-time code.
 
 ```html
 <div class="demo-stack">
   <pdx-form-field label="4-digit PIN">
     <pdx-otp-input mask length="4"></pdx-otp-input>
   </pdx-form-field>
+
   <pdx-form-field label="6-digit PIN">
     <pdx-otp-input mask length="6"></pdx-otp-input>
   </pdx-form-field>
+
   <pdx-form-field label="Error" error="Wrong PIN" showError>
     <pdx-otp-input mask length="4" error></pdx-otp-input>
   </pdx-form-field>
 </div>
 ```
 
-**With Separator** _(from the live demo)_
+**Basic**
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="6-digit code" hint="Check your email for the code">
+    <pdx-otp-input length="6"></pdx-otp-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="4-digit code">
+    <pdx-otp-input length="4"></pdx-otp-input>
+  </pdx-form-field>
+</div>
+```
+
+**With Separator**
 
 ```html
 <div class="demo-stack">
@@ -226,7 +417,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** — A wrong code keeps its digits, so the reader sees what was entered; disabled takes the cells out of the tab order while a code is checked. _(from the live demo)_
+**States** — A wrong code keeps its digits, so the reader sees what was entered; disabled takes the cells out of the tab order while a code is checked.
 
 ```html
 <div class="demo-stack">
@@ -239,7 +430,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Masked PIN** — `mask` shows dots instead of digits, for a PIN. The group is named «PIN» unless `label` says otherwise, and the browser offers no one-time code. _(from the live demo)_
+**Masked PIN** — `mask` shows dots instead of digits, for a PIN. The group is named «PIN» unless `label` says otherwise, and the browser offers no one-time code.
 
 ```html
 <div class="demo-stack">
@@ -249,7 +440,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+**Sizes**
 
 ```html
 <div class="demo-stack">
@@ -259,26 +450,118 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** _(from the live demo)_
+**Password Input** — Toggle visibility button. Optional strength meter.
 
 ```html
 <div class="demo-stack">
+  <pdx-form-field label="Password" required hint="Min 8 characters">
+    <pdx-password-input placeholder="Enter password..."></pdx-password-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Strength Meter" required>
+    <pdx-password-input placeholder="Type to see strength..." showStrength></pdx-password-input>
+  </pdx-form-field>
+
   <pdx-form-field label="Error State" error="Password is too short" touched>
     <pdx-password-input placeholder="Min 8 chars" error></pdx-password-input>
   </pdx-form-field>
+
   <pdx-form-field label="Disabled" disabled>
     <pdx-password-input value="hidden" disabled></pdx-password-input>
   </pdx-form-field>
 </div>
 ```
 
-**States** _(from the live demo)_
+**Search Input** — Search icon prefix, auto-clearable, debounced `pdx-search` event. Press Escape to clear. Enter for immediate search.
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="Basic Search">
+    <pdx-search-input placeholder="Search users..."></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Keyboard Shortcut">
+    <pdx-search-input placeholder="Search commands..." shortcut="Ctrl+K"></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Loading State">
+    <pdx-search-input placeholder="Searching..." loading value="react"></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Custom Debounce (500ms)">
+    <pdx-search-input placeholder="Type slowly..." debounce="500"></pdx-search-input>
+  </pdx-form-field>
+</div>
+
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Sizes</h3>
+<div class="demo-stack">
+  <pdx-search-input size="sm" placeholder="Small search..."></pdx-search-input>
+  <pdx-search-input placeholder="Default search..."></pdx-search-input>
+  <pdx-search-input size="lg" placeholder="Large search..."></pdx-search-input>
+</div>
+```
+
+**Basic** — Toggle visibility button. Optional strength meter.
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="Password" required hint="Min 8 characters">
+    <pdx-password-input placeholder="Enter password..."></pdx-password-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Strength Meter" required>
+    <pdx-password-input placeholder="Type to see strength..." showStrength></pdx-password-input>
+  </pdx-form-field>
+</div>
+```
+
+**Strength levels** — `show-strength` scores what is typed: a point for 8 characters, one for 12, one for upper and lower case, one for a digit, one for a symbol, from weak to strong. Each field below holds a password at one level.
+
+```html
+<div class="form-grid-2">
+  <pdx-form-field label="Weak"><pdx-password-input value="abc" show-strength></pdx-password-input></pdx-form-field>
+  <pdx-form-field label="Fair"><pdx-password-input value="password1" show-strength></pdx-password-input></pdx-form-field>
+  <pdx-form-field label="Good"><pdx-password-input value="Password12" show-strength></pdx-password-input></pdx-form-field>
+  <pdx-form-field label="Strong"><pdx-password-input value="Correct-Horse-9" show-strength></pdx-password-input></pdx-form-field>
+</div>
+```
+
+**States**
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="Error State" error="Password is too short" touched>
+    <pdx-password-input placeholder="Min 8 chars" error></pdx-password-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Disabled" disabled>
+    <pdx-password-input value="hidden" disabled></pdx-password-input>
+  </pdx-form-field>
+</div>
+```
+
+**Basic**
+
+```html
+<div class="demo-stack">
+  <pdx-form-field label="Basic Search">
+    <pdx-search-input placeholder="Search users..."></pdx-search-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Keyboard Shortcut">
+    <pdx-search-input placeholder="Search commands..." shortcut="Ctrl+K"></pdx-search-input>
+  </pdx-form-field>
+</div>
+```
+
+**States**
 
 ```html
 <div class="demo-stack">
   <pdx-form-field label="Loading State">
     <pdx-search-input placeholder="Searching..." loading value="react"></pdx-search-input>
   </pdx-form-field>
+
   <pdx-form-field label="Custom Debounce (500ms)">
     <pdx-search-input placeholder="Type slowly..." debounce="500"></pdx-search-input>
   </pdx-form-field>

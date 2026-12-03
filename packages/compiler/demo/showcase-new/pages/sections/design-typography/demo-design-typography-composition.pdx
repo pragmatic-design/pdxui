@@ -13,15 +13,6 @@
       <p class="pdx-txt-caption pdx-ink-muted">Requires Node.js 20+ and pnpm.</p>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;p class="pdx-txt-label pdx-ink-muted"&gt;GETTING STARTED&lt;/p&gt;
-&lt;h3 class="pdx-txt-heading"&gt;Build your first PDX app&lt;/h3&gt;
-&lt;p class="pdx-txt-body"&gt;PDX is a component framework...&lt;/p&gt;
-&lt;p class="pdx-txt-small pdx-ink-muted"&gt;Updated 2 hours ago&lt;/p&gt;
-&lt;hr /&gt;
-&lt;p class="pdx-txt-caption pdx-ink-muted"&gt;Requires Node.js 20+&lt;/p&gt;</code></pre>
-    </details>
   </section>
 </template>
 

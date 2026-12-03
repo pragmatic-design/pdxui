@@ -24,20 +24,62 @@ are checked against the manifest above._
 **Interactive Toggle** — Click the hamburger to toggle between expanded and mini (icon-only) modes.
 
 ```html
-<pdx-sidebar open :width="240" :collapsedWidth="56" mini>
-  <pdx-nav-menu :items="items" activekey="dashboard"></pdx-nav-menu>
-</pdx-sidebar>
+<div class="demo-layout">
+  <pdx-sidebar :open="open" :width="240" :collapsedWidth="56" mini id="toggle-sidebar">
+    <div :class="open ? 'sidebar-header' : 'sidebar-header collapsed'">
+      <pdx-icon name="package" size="20"></pdx-icon>
+      <strong class="sidebar-title">App</strong>
+      <!-- Named, and saying whether the sidebar is open: an icon alone names nothing (#1534). -->
+      <button type="button" class="toggle-btn" aria-label="Toggle sidebar" :aria-expanded="open ? 'true' : 'false'"
+        aria-controls="toggle-sidebar" @click="open = !open">
+        <pdx-icon name="menu" size="16"></pdx-icon>
+      </button>
+    </div>
+    <pdx-nav-menu :items="sidebarItems" activekey="dashboard"></pdx-nav-menu>
+  </pdx-sidebar>
+  <div class="demo-content">
+    <p class="pdx-ink-muted">Main content area. Toggle the sidebar with the hamburger button.</p>
+  </div>
+</div>
+```
+
+```js
+const sidebarItems = [
+  { key: 'dashboard', label: 'Dashboard', icon: 'home' },
+  { key: 'analytics', label: 'Analytics', icon: 'trending-up' },
+  { key: 'projects', label: 'Projects', icon: 'folder' },
+  { key: 'team', label: 'Team', icon: 'users' },
+  { key: 'sep1', label: '', type: 'separator' },
+  { key: 'settings', label: 'Settings', icon: 'settings' },
+];
+
+/** Expanded, or mini (icons only): the sidebar, the header's layout and the button follow it. */
+let open = $signal(true);
 ```
 
 **Mini Mode (Collapsed)** — Icons only when collapsed. Set `mini` + unset `open`.
 
 ```html
-<pdx-sidebar mini :width="240" :collapsedWidth="56">
-  <pdx-nav-menu :items="items" activekey="dashboard"></pdx-nav-menu>
-</pdx-sidebar>
+<div class="demo-layout">
+  <pdx-sidebar mini :width="240" :collapsedWidth="56">
+    <pdx-nav-menu :items="sidebarItems" activekey="dashboard"></pdx-nav-menu>
+  </pdx-sidebar>
+  <div class="demo-content">Content next to mini sidebar</div>
+</div>
 ```
 
-**Right Position** _(from the live demo)_
+```js
+const sidebarItems = [
+  { key: 'dashboard', label: 'Dashboard', icon: 'home' },
+  { key: 'analytics', label: 'Analytics', icon: 'trending-up' },
+  { key: 'projects', label: 'Projects', icon: 'folder' },
+  { key: 'team', label: 'Team', icon: 'users' },
+  { key: 'sep1', label: '', type: 'separator' },
+  { key: 'settings', label: 'Settings', icon: 'settings' },
+];
+```
+
+**Right Position**
 
 ```html
 <div class="demo-layout">
@@ -46,5 +88,13 @@ are checked against the manifest above._
     <pdx-nav-menu :items="shortItems" activekey="overview"></pdx-nav-menu>
   </pdx-sidebar>
 </div>
+```
+
+```js
+const shortItems = [
+  { key: 'overview', label: 'Overview', icon: 'eye' },
+  { key: 'details', label: 'Details', icon: 'file-text' },
+  { key: 'comments', label: 'Comments', icon: 'message-circle' },
+];
 ```
 

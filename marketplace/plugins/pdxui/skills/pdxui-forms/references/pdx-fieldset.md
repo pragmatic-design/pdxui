@@ -32,14 +32,19 @@ are checked against the manifest above._
 **Bordered (default)**
 
 ```html
-<pdx-fieldset legend="Personal Information" description="Required fields.">
-  <pdx-form-field label="First Name" required>
-    <pdx-input placeholder="John"></pdx-input>
-  </pdx-form-field>
-</pdx-fieldset>
+<div class="demo-block">
+  <pdx-fieldset legend="Personal Information" description="Required fields for registration.">
+    <pdx-form-field label="First Name" required>
+      <pdx-input placeholder="John"></pdx-input>
+    </pdx-form-field>
+    <pdx-form-field label="Last Name" required>
+      <pdx-input placeholder="Doe"></pdx-input>
+    </pdx-form-field>
+  </pdx-fieldset>
+</div>
 ```
 
-**Filled Variant** _(from the live demo)_
+**Filled Variant**
 
 ```html
 <div class="demo-block">
@@ -51,7 +56,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Plain Variant** _(from the live demo)_
+**Plain Variant**
 
 ```html
 <div class="demo-block">
@@ -63,7 +68,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Collapsible** — Click the chevron to expand/collapse. `collapsed` is a model: `::collapsed` follows the chevron. _(from the live demo)_
+**Collapsible** — Click the chevron to expand/collapse. `collapsed` is a model: `::collapsed` follows the chevron.
 
 ```html
 <div class="demo-block">
@@ -75,7 +80,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** _(from the live demo)_
+```js
+let collapsed1 = $signal(false);
+```
+
+**Disabled**
 
 ```html
 <div class="demo-block">
@@ -87,7 +96,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Invalid with Error** _(from the live demo)_
+**Invalid with Error**
 
 ```html
 <div class="demo-block">

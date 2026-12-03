@@ -27,25 +27,29 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Works With All Inputs** — FormField wraps any input component — the slot-based design is agnostic. _(from the live demo)_
+**Works With All Inputs** — FormField wraps any input component — the slot-based design is agnostic.
 
 ```html
 <div class="demo-stack">
   <pdx-form-field label="Password" required hint="Min 8 characters">
     <pdx-input type="password" placeholder="Enter password..."></pdx-input>
   </pdx-form-field>
+
   <pdx-form-field label="Comments" optional hint="Visible to the whole team">
     <pdx-textarea placeholder="Leave a comment..." showCount maxlength="500" minRows="2" maxRows="6"></pdx-textarea>
   </pdx-form-field>
+
   <pdx-form-field label="Website" hint="Include https://">
     <pdx-input-group>
       <span class="pdx-input-addon">https://</span>
       <pdx-input placeholder="example.com"></pdx-input>
     </pdx-input-group>
   </pdx-form-field>
+
   <pdx-form-field label="Notifications">
     <pdx-switch label="Enable email alerts"></pdx-switch>
   </pdx-form-field>
+
   <pdx-form-field label="Role" required>
     <pdx-radio-group value="editor">
       <pdx-radio label="Viewer" value="viewer"></pdx-radio>
@@ -53,6 +57,7 @@ are checked against the manifest above._
       <pdx-radio label="Admin" value="admin"></pdx-radio>
     </pdx-radio-group>
   </pdx-form-field>
+
   <pdx-form-field label="Skills" hint="Select all that apply">
     <pdx-checkbox-group orientation="horizontal" value="js">
       <pdx-checkbox label="JavaScript" value="js"></pdx-checkbox>
@@ -64,7 +69,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Horizontal Layout** — Label on the left, input on the right. Good for settings pages. _(from the live demo)_
+**Horizontal Layout** — Label on the left, input on the right. Good for settings pages.
 
 ```html
 <div class="demo-stack">
@@ -87,14 +92,19 @@ are checked against the manifest above._
 **Radio Group** — `<pdx-radio-group>` manages selection, propagates name/size/disabled, and adds arrow key navigation (roving tabindex).
 
 ```html
-<pdx-radio-group value="standard">
-  <pdx-radio label="Standard (5-7 days)" value="standard"></pdx-radio>
-  <pdx-radio label="Express (2-3 days)" value="express"></pdx-radio>
-  <pdx-radio label="Overnight" value="overnight"></pdx-radio>
-</pdx-radio-group>
+<div class="demo-stack">
+  <div class="pdx-field">
+    <pdx-label text="Shipping Method" required></pdx-label>
+    <pdx-radio-group value="standard">
+      <pdx-radio label="Standard (5-7 days)" value="standard"></pdx-radio>
+      <pdx-radio label="Express (2-3 days)" value="express"></pdx-radio>
+      <pdx-radio label="Overnight (next day)" value="overnight"></pdx-radio>
+    </pdx-radio-group>
+  </div>
+</div>
 ```
 
-**Horizontal Orientation** — Use `orientation="horizontal"` for inline layout. Arrow Left/Right for navigation. _(from the live demo)_
+**Horizontal Orientation** — Use `orientation="horizontal"` for inline layout. Arrow Left/Right for navigation.
 
 ```html
 <div class="demo-stack">
@@ -110,7 +120,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Group Size Propagation** — Set `size` on the group — propagates to all children. _(from the live demo)_
+**Group Size Propagation** — Set `size` on the group — propagates to all children.
 
 ```html
 <div class="demo-stack">
@@ -118,10 +128,12 @@ are checked against the manifest above._
     <pdx-radio label="Small A" value="a"></pdx-radio>
     <pdx-radio label="Small B" value="b"></pdx-radio>
   </pdx-radio-group>
+
   <pdx-radio-group value="a">
     <pdx-radio label="Default A" value="a"></pdx-radio>
     <pdx-radio label="Default B" value="b"></pdx-radio>
   </pdx-radio-group>
+
   <pdx-radio-group size="lg" value="a">
     <pdx-radio label="Large A" value="a"></pdx-radio>
     <pdx-radio label="Large B" value="b"></pdx-radio>
@@ -129,7 +141,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Error State** _(from the live demo)_
+**Error State**
 
 ```html
 <div class="demo-stack">
@@ -145,7 +157,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Composition** — Groups in realistic form contexts. _(from the live demo)_
+**Composition** — Groups in realistic form contexts.
 
 ```html
 <div class="comp-card">
@@ -159,7 +171,9 @@ are checked against the manifest above._
         <pdx-radio label="System" value="system"></pdx-radio>
       </pdx-radio-group>
     </div>
+
     <pdx-divider></pdx-divider>
+
     <div class="pdx-field">
       <pdx-label text="Notifications" size="sm"></pdx-label>
       <pdx-checkbox-group size="sm" value="email,push">
@@ -168,6 +182,7 @@ are checked against the manifest above._
         <pdx-checkbox label="SMS" value="sms" description="Urgent only"></pdx-checkbox>
       </pdx-checkbox-group>
     </div>
+
     <div style="display:flex;justify-content:flex-end;gap:var(--pdx-space-sm);margin-top:var(--pdx-space-sm)">
       <pdx-button variant="ghost" size="sm">Cancel</pdx-button>
       <pdx-button variant="solid" size="sm">Save Settings</pdx-button>

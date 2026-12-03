@@ -25,14 +25,6 @@
       @pdx-save="onSave"
       @pdx-cancel="onCancel"></pdx-edit-drawer>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-edit-drawer :open="drawerOpen" :schema="schema" :value="editing"
-  @pdx-save="onSave" @pdx-cancel="onCancel" /&gt;
-
-// value = null → create; value = entity → edit
-function onSave(e) { persist(e.detail.values); drawerOpen = false; }</code></pre>
-    </details>
   </section>
 </template>
 

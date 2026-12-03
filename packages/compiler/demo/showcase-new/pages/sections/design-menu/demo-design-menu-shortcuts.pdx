@@ -12,15 +12,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;button class="pdx-menu-item"&gt;
-  Cut &lt;span class="pdx-menu-shortcut"&gt;Ctrl+X&lt;/span&gt;
-&lt;/button&gt;
-&lt;button class="pdx-menu-item"&gt;
-  Copy &lt;span class="pdx-menu-shortcut"&gt;Ctrl+C&lt;/span&gt;
-&lt;/button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

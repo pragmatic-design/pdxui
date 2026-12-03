@@ -12,11 +12,6 @@
         @value-change="onFruitChange" />
       <p class="pdx-txt-small pdx-ink-muted result">Selected: {{ fruitValue }}</p>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-autocomplete
-  placeholder="Type a fruit..."
-  :suggestions="['Apple', 'Banana', 'Cherry', ...]"
-  clearable
-  @value-change="onSelect" /&gt;</code></pre></details>}
   </section>
 </template>
 

@@ -83,41 +83,72 @@ are checked against the manifest above._
 
 **Programmatic DataSource** — Create a DataSource in script and bind via `:source` prop.
 
-```js
-import { createDataSource } from '@pdxui/core';
-
-const userDS = createDataSource({
-  data: users,
-  idField: 'id',
-});
+```html
+<div class="demo-row">
+  <pdx-select :source="userDS" labelField="name" valueField="id" searchable clearable placeholder="Select user..." />
+</div>
 ```
 
-```html
-<pdx-select :source="userDS" labelField="name"
-  valueField="id" searchable clearable />
+```js
+import { users } from './state.pdx';
+import { createDataSource } from '@pdxui/core';
+
+const userDS = createDataSource({ data: users, idField: 'id' });
 ```
 
 **`<pdx-data-source>` — Declarative** — Non-rendering component. Pass `:data`, `url`, or `:transport`. Use `:ref` to get the DataSource. It is also provided to the elements inside it, as `DataSourceContext` and, with `:token`, under a context token of your own.
 
 ```html
-<pdx-data-source :data="users" id-field="id" :ref="dsRef" />
-<pdx-select :source="dsRef" labelField="name" valueField="id"
-  searchable clearable />
+<div class="demo-row">
+  <pdx-data-source :data="users" id-field="id" :ref="dsRef" />
+  <pdx-select :source="dsRef" labelField="name" valueField="id" searchable clearable placeholder="From &lt;pdx-data-source&gt;..." />
+</div>
+```
+
+```js
+import { users } from './state.pdx';
+
+let dsRef = $signal(null);
 ```
 
 **Wrapping Children — Provider Pattern** — The core pattern: `<pdx-data-source>` wraps its consumers. The select inside reads data from the parent DataSource automatically. Multiple components can share the same source.
 
 ```html
-<!-- No :source needed — children inject automatically -->
-<pdx-data-source :data="products" id-field="id">
-  <pdx-select labelField="name" valueField="id" />
-  <pdx-select labelField="name" valueField="id" />
-</pdx-data-source>
+<div class="demo-col">
+  <pdx-data-source :data="products" id-field="id">
+    <div class="field">
+      <label class="pdx-txt-small pdx-weight-medium">Pick a product</label>
+      <pdx-select labelField="name" valueField="id" searchable clearable placeholder="Select product..." />
+    </div>
+    <div class="field">
+      <label class="pdx-txt-small pdx-weight-medium">Pick another (same source)</label>
+      <pdx-select labelField="name" valueField="id" placeholder="Same data..." />
+    </div>
+  </pdx-data-source>
+</div>
+```
+
+```js
+// Products for wrapping demo
+const products = [
+  { id: 1, name: 'Widget Pro', price: 29.99 },
+  { id: 2, name: 'Gadget Plus', price: 49.99 },
+  { id: 3, name: 'Thingamajig', price: 19.99 },
+  { id: 4, name: 'Doohickey XL', price: 79.99 },
+  { id: 5, name: 'Whatchamacallit', price: 9.99 },
+];
 ```
 
 **Remote Simulation — delayTransport** — Wraps `arrayTransport` with `delayTransport` for 1s latency. Loading spinner shows on first open (`autoLoad: false`).
 
+```html
+<div class="demo-row">
+  <pdx-select :source="remoteDS" labelField="name" valueField="id" searchable clearable placeholder="Click to load (1s)..." />
+</div>
+```
+
 ```js
+import { users } from './state.pdx';
 import { createDataSource, arrayTransport, delayTransport } from '@pdxui/core';
 
 const remoteDS = createDataSource({
@@ -130,33 +161,50 @@ const remoteDS = createDataSource({
 });
 ```
 
-```html
-<pdx-select :source="remoteDS" labelField="name" valueField="id"
-  searchable clearable placeholder="Click to load..." />
-```
-
 **Cascading DataSources** — Second select filters reactively based on the first. Uses `$derived` to recompute options. Changing country resets the city selection.
 
-```js
-let pickedCountry = $signal('');
-let pickedCity = $signal(null);
-
-const filteredCityList = $derived(
-  cities.filter(c => !pickedCountry || c.country === pickedCountry)
-);
-
-function onCountryPick(e) {
-  pickedCountry = e.detail.value ?? e.detail;
-  pickedCity = null; // reset dependent
-}
+```html
+<div class="demo-col">
+  <div class="field">
+    <label class="pdx-txt-small pdx-weight-medium">Country</label>
+    <pdx-select :options="countryList" clearable placeholder="Select country..." @value-change="onCountryPick" />
+  </div>
+  <div class="field">
+    <label class="pdx-txt-small pdx-weight-medium">City</label>
+    <pdx-select :options="filteredCityList" labelField="name" valueField="id" :value="pickedCity" :disabled="!pickedCountry" searchable clearable placeholder="Select city..." @value-change="onCityPick" />
+  </div>
+  <p class="pdx-txt-small pdx-ink-muted">
+    Selected: {{ pickedCountry || '—' }} / {{ pickedCityLabel || '—' }}
+  </p>
+</div>
 ```
 
-```html
-<pdx-select :options="countryList" clearable
-  @value-change="onCountryPick" />
+```js
+// Cascade
+const cities = [
+  { id: 1, name: 'New York', country: 'USA' },
+  { id: 2, name: 'Los Angeles', country: 'USA' },
+  { id: 3, name: 'Chicago', country: 'USA' },
+  { id: 4, name: 'London', country: 'UK' },
+  { id: 5, name: 'Manchester', country: 'UK' },
+  { id: 6, name: 'Edinburgh', country: 'UK' },
+  { id: 7, name: 'Rome', country: 'Italy' },
+  { id: 8, name: 'Milan', country: 'Italy' },
+  { id: 9, name: 'Florence', country: 'Italy' },
+];
 
-<pdx-select :options="filteredCityList" labelField="name"
-  valueField="id" :value="pickedCity"
-  :disabled="!pickedCountry" searchable clearable />
+const countryList = ['USA', 'UK', 'Italy'];
+let pickedCountry = $signal('');
+let pickedCity = $signal(null);
+const filteredCityList = $derived(cities.filter(c => !pickedCountry || c.country === pickedCountry));
+
+const pickedCityLabel = $derived(() => {
+  if (!pickedCity) return '';
+  const c = cities.find(x => x.id === pickedCity);
+  return c ? c.name : '';
+});
+
+function onCountryPick(e) { pickedCountry = e.detail.value ?? e.detail; pickedCity = null; }
+function onCityPick(e) { pickedCity = e.detail.value ?? e.detail; }
 ```
 

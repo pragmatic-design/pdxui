@@ -6,13 +6,6 @@
     <div class="demo-sidebar">
       <pdx-nav-menu :items="iconItems" activekey="inbox"></pdx-nav-menu>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-nav-menu :items="items" activekey="inbox"&gt;&lt;/pdx-nav-menu&gt;
-
-// { key: 'inbox', label: 'Inbox', icon: 'mail' }
-// { key: 'sent', label: 'Sent', icon: 'send' }</code></pre>
-    </details>
   </section>
 </template>
 

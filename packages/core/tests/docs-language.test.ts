@@ -38,7 +38,13 @@ function publishedMarkdown(): string[] {
 }
 
 const files = publishedMarkdown();
-const italian = files.filter(f => ITALIAN.test(readFileSync(join(REPO, f), 'utf-8')));
+/**
+ * Whether `text` has Italian prose: a line the detector matches, a line declaring the `it` locale of an
+ * i18n demo (`it: { … }`) excepted — data, as the showcase and source checks below already read it. The
+ * skill references carry a demo section's code since #1604, the i18n demo's locales with it.
+ */
+const hasItalian = (text: string): boolean => text.split('\n').some(l => !/\bit:\s*\{/.test(l) && ITALIAN.test(l));
+const italian = files.filter(f => hasItalian(readFileSync(join(REPO, f), 'utf-8')));
 
 describe('the repository publishes in English', () => {
     it('found the published markdown — the list is not empty', () => {
@@ -70,6 +76,12 @@ describe('the repository publishes in English', () => {
             .toBe(true);
         expect(ITALIAN.test('This document is written in English, and these are ordinary words.'))
             .toBe(false);
+    });
+
+    it('the file check passes the it locale of an i18n demo, and only that line', () => {
+        const locale = "const translations = { it: { 'validation.min': 'Deve essere almeno {min}' } };";
+        expect(hasItalian(`# Form\n\n\`\`\`js\n${locale}\n\`\`\``)).toBe(false);
+        expect(hasItalian(`# Form\n\nQuesto esempio mostra la validazione.\n\n\`\`\`js\n${locale}\n\`\`\``)).toBe(true);
     });
 });
 

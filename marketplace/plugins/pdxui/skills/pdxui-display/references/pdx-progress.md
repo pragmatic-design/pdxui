@@ -25,7 +25,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Linear** _(from the live demo)_
+**Linear**
 
 ```html
 <div class="demo-stack">
@@ -44,7 +44,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Color Variants** _(from the live demo)_
+**Color Variants**
 
 ```html
 <div class="demo-stack">
@@ -54,7 +54,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+**Sizes**
 
 ```html
 <div class="demo-stack">
@@ -70,7 +70,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Striped** _(from the live demo)_
+**Striped**
 
 ```html
 <div class="demo-stack">
@@ -80,7 +80,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Circular** _(from the live demo)_
+**Circular**
 
 ```html
 <div class="demo-row">
@@ -101,6 +101,7 @@ are checked against the manifest above._
     <span class="pdx-txt-small pdx-ink-muted">Loading</span>
   </div>
 </div>
+
 <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Circular Sizes</h3>
 <div class="demo-row" style="margin-top:var(--pdx-space-md)">
   <div class="demo-col">

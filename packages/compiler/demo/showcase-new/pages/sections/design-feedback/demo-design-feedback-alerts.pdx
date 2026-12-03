@@ -10,13 +10,6 @@
       <div class="pdx-alert-error">Payment failed. Please update your card.</div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-alert-info"&gt;Info message&lt;/div&gt;
-&lt;div class="pdx-alert-success"&gt;Success message&lt;/div&gt;
-&lt;div class="pdx-alert-warning"&gt;Warning message&lt;/div&gt;
-&lt;div class="pdx-alert-error"&gt;Error message&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

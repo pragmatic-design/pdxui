@@ -35,22 +35,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>@form basicForm: {
-  name: string { required },
-  email: string { required, email },
-  bio?: string,
-  notifications: boolean
-}
-
-// Validates, moves `state` through submitting → success, and rebases the form.
-const saveBasic = basicForm.handleSubmit(async (values) =&gt; { await api.saveProfile(values); });
-
-&lt;pdx-form :form="basicForm" @pdx-submit="saveBasic"&gt;
-  &lt;pdx-form-field :field="basicForm.name" label="Full Name" required&gt;
-    &lt;pdx-input name="name" ::value="basicForm.name"&gt;&lt;/pdx-input&gt;
-  &lt;/pdx-form-field&gt;
-  &lt;!-- ::value binds the field both ways, through value-change --&gt;
-&lt;/pdx-form&gt;</code></pre></details>}
   </section>
 </template>
 

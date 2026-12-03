@@ -19,13 +19,6 @@
       </details>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;details class="pdx-accordion" open&gt;
-  &lt;summary&gt;Open by default&lt;/summary&gt;
-  &lt;div class="pdx-accordion-body"&gt;...&lt;/div&gt;
-&lt;/details&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -66,7 +66,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Single Select** — Click a leaf node to select. Parent nodes expand/collapse. _(from the live demo)_
+**Single Select** — Click a leaf node to select. Parent nodes expand/collapse.
 
 ```html
 <div class="demo-row">
@@ -74,7 +74,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Multi Select** — Check multiple nodes with checkboxes. _(from the live demo)_
+```js
+import { departments } from './state.pdx';
+```
+
+**Multi Select** — Check multiple nodes with checkboxes.
 
 ```html
 <div class="demo-row">
@@ -82,7 +86,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Searchable** _(from the live demo)_
+```js
+import { departments } from './state.pdx';
+```
+
+**Searchable**
 
 ```html
 <div class="demo-row">
@@ -90,7 +98,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Expand All** _(from the live demo)_
+```js
+import { departments } from './state.pdx';
+```
+
+**Expand All**
 
 ```html
 <div class="demo-row">
@@ -98,7 +110,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Pre-selected** _(from the live demo)_
+```js
+import { departments } from './state.pdx';
+```
+
+**Pre-selected**
 
 ```html
 <div class="demo-row">
@@ -106,7 +122,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**The arrow** — The same disclosure arrow as `pdx-tree`, shaped by the theme. Set `--pdx-disclosure-shape` to `chevron`, `triangle` or `plus` on any ancestor, with `--pdx-disclosure-size`, `-stroke`, `-rotation` and `-color`. _(from the live demo)_
+```js
+import { departments } from './state.pdx';
+```
+
+**The arrow** — The same disclosure arrow as `pdx-tree`, shaped by the theme. Set `--pdx-disclosure-shape` to `chevron`, `triangle` or `plus` on any ancestor, with `--pdx-disclosure-size`, `-stroke`, `-rotation` and `-color`.
 
 ```html
 <div class="demo-row">
@@ -120,5 +140,9 @@ are checked against the manifest above._
     <pdx-tree-select label="Plus" expandall :options="departments" placeholder="plus"></pdx-tree-select>
   </div>
 </div>
+```
+
+```js
+import { departments } from './state.pdx';
 ```
 

@@ -19,14 +19,6 @@
       <pdx-button variant="outline" size="xl" @click="log">Extra large</pdx-button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-button variant="primary" size="xs"&gt;Extra small&lt;/pdx-button&gt;
-&lt;pdx-button variant="primary" size="sm"&gt;Small&lt;/pdx-button&gt;
-&lt;pdx-button variant="primary"&gt;Default&lt;/pdx-button&gt;
-&lt;pdx-button variant="primary" size="lg"&gt;Large&lt;/pdx-button&gt;
-&lt;pdx-button variant="primary" size="xl"&gt;Extra large&lt;/pdx-button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -54,49 +54,90 @@ are checked against the manifest above._
 
 **From FieldDefinition[]** — Pass the same field definitions used for the grid. The form auto-generates inputs with labels, types, and validation from the field schema.
 
+```html
+<div class="demo-container">
+  <pdx-auto-form :fields="formFields" layout="grid" :columns="12"></pdx-auto-form>
+</div>
+```
+
 ```js
-const fields = [
-  { field: 'name', label: 'Name', type: 'text', required: true,
-    validators: [{ type: 'required' }] },
-  { field: 'email', label: 'Email', type: 'email',
-    validators: [{ type: 'email' }] },
-  { field: 'role', label: 'Role', type: 'enum',
-    options: [{ label: 'Engineer', value: 'Engineer' }, ...] },
-  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR' },
+const roles = ['Engineer', 'Designer', 'PM', 'DevOps', 'QA'];
+
+const formFields = [
+  { field: 'name', label: 'Full Name', type: 'text', required: true, validators: [{ type: 'required' }] },
+  { field: 'email', label: 'Email', type: 'email', validators: [{ type: 'email' }] },
+  { field: 'role', label: 'Role', type: 'enum', options: roles.map(function(r) { return { label: r, value: r }; }) },
+  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR', editorProps: { min: 0 } },
   { field: 'active', label: 'Active', type: 'boolean' },
 ];
 ```
 
-```html
-<pdx-auto-form :fields="fields" layout="grid" :columns="12">
-</pdx-auto-form>
-```
-
 **Server-side Lookup (autocomplete)** — A `type: 'lookup'` field with `optionsSource` loads its options from the server as you type (a remote autocomplete). Type "ro" in City; the multi-value lookup below it picks several, as chips.
 
+```html
+<div class="demo-container">
+  <pdx-auto-form :schema="lookupSchema"></pdx-auto-form>
+</div>
+```
+
 ```js
+// Server-side lookup field (type: 'lookup') — options loaded on demand while typing.
+const allCities = ['Milano', 'Roma', 'Torino', 'Napoli', 'Bologna', 'Firenze', 'Venezia', 'Genova', 'Palermo', 'Bari', 'Verona'];
+
 function loadCities(query) {
-  return fetch('/api/cities?q=' + query).then(r => r.json()); // [{ label, value }]
+  return new Promise(function(resolve) {
+    setTimeout(function() {
+      const q = (query || '').toLowerCase();
+      resolve(allCities.filter(function(c) { return c.toLowerCase().includes(q); }).map(function(c) { return { label: c, value: c }; }));
+    }, 200);
+  });
 }
 
-const schema = { fields: [
-  { name: 'name', label: 'Name', type: 'text', required: true },
-  { name: 'city', label: 'City', type: 'lookup', optionsSource: loadCities },
-  // many-to-many: multi-value lookup → chips, value is an array
-  { name: 'cities', label: 'Cities', type: 'lookup', multiple: true, optionsSource: loadCities },
-] };
+const lookupSchema = {
+  fields: [
+    { name: 'name', label: 'Name', type: 'text', required: true, validators: [{ type: 'required' }] },
+    { name: 'city', label: 'City (server lookup)', type: 'lookup', optionsSource: loadCities, placeholder: 'Type to search…' },
+    { name: 'cities', label: 'Cities (multi-value)', type: 'lookup', multiple: true, optionsSource: loadCities, placeholder: 'Pick several…' },
+  ],
+  layout: 'grid', columns: 12,
+};
 ```
 
 **One JSON — Grid + Form + Filter** — The same `FieldDefinition[]` drives all three components. Filter the grid, then edit the first record in the form below and save: the grid shows the change.
 
-```js
-// ONE definition → three components
-const fields = [...];
+```html
+<div class="demo-container" style="max-width:100%">
+  <p class="pdx-txt-small pdx-weight-medium">Filter</p>
+  <pdx-filter-builder :fields="triFields" :source="triDS"></pdx-filter-builder>
+  <p class="pdx-txt-small pdx-weight-medium" style="margin-top:var(--pdx-space-md)">Grid</p>
+  <pdx-data-grid :source="triDS" :columns="triColumns" hover striped></pdx-data-grid>
+  <p class="pdx-txt-small pdx-weight-medium" style="margin-top:var(--pdx-space-md)">Form (edit first record)</p>
+  <pdx-auto-form :fields="triFields" :source="triDS" record-id="1" layout="grid" :columns="12"></pdx-auto-form>
+</div>
 ```
 
-```html
-<pdx-filter-builder :fields="fields" :source="ds" />
-<pdx-data-grid :source="ds" :columns="toColumnDefs(fields)" />
-<pdx-auto-form :fields="fields" :source="ds" record-id="1" />
+```js
+import { createDataSource, toColumnDefs, type FieldDefinition } from '@pdxui/core';
+
+const roles = ['Engineer', 'Designer', 'PM', 'DevOps', 'QA'];
+
+// Tri-component demo: same fields drive filter + grid + form
+const triFields: FieldDefinition[] = [
+  { field: 'name', label: 'Name', type: 'text' },
+  { field: 'role', label: 'Role', type: 'enum', options: roles.map(function(r) { return { label: r, value: r }; }) },
+  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR' },
+];
+
+const triColumns = toColumnDefs(triFields);
+
+var triData = [
+  { id: 1, name: 'Alice', role: 'Engineer', salary: 95000 },
+  { id: 2, name: 'Bob', role: 'Designer', salary: 82000 },
+  { id: 3, name: 'Carol', role: 'PM', salary: 105000 },
+  { id: 4, name: 'David', role: 'DevOps', salary: 91000 },
+  { id: 5, name: 'Eve', role: 'QA', salary: 78000 },
+];
+
+const triDS = createDataSource({ data: triData, pageSize: 0 });
 ```
 

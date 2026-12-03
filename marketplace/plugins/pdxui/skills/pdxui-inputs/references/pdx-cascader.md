@@ -50,7 +50,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Basic Cascader** — Click to open, drill down through levels. _(from the live demo)_
+**Basic Cascader** — Click to open, drill down through levels.
 
 ```html
 <div class="demo-row">
@@ -58,7 +58,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Pre-selected Value** _(from the live demo)_
+```js
+import { locations } from './state.pdx';
+```
+
+**Pre-selected Value**
 
 ```html
 <div class="demo-row">
@@ -66,7 +70,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Searchable** — Type to filter across all levels. Shows flattened results with full path. _(from the live demo)_
+```js
+import { locations } from './state.pdx';
+```
+
+**Searchable** — Type to filter across all levels. Shows flattened results with full path.
 
 ```html
 <div class="demo-row">
@@ -74,7 +82,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Change on Select (Non-leaf)** — Allow selecting intermediate nodes, not just leaves. _(from the live demo)_
+```js
+import { locations } from './state.pdx';
+```
+
+**Change on Select (Non-leaf)** — Allow selecting intermediate nodes, not just leaves.
 
 ```html
 <div class="demo-row">
@@ -82,7 +94,11 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled Items** _(from the live demo)_
+```js
+import { locations } from './state.pdx';
+```
+
+**Disabled Items**
 
 ```html
 <div class="demo-row">
@@ -90,24 +106,67 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+const disabledLocations = [
+  {
+    value: 'europe', label: 'Europe', children: [
+      { value: 'italy', label: 'Italy', children: [
+        { value: 'rome', label: 'Rome' },
+        { value: 'milan', label: 'Milan', disabled: true },
+      ]},
+      { value: 'france', label: 'France', disabled: true, children: [
+        { value: 'paris', label: 'Paris' },
+      ]},
+    ]
+  },
+  {
+    value: 'asia', label: 'Asia', children: [
+      { value: 'japan', label: 'Japan', children: [
+        { value: 'tokyo', label: 'Tokyo' },
+      ]},
+    ]
+  },
+];
+```
+
 **Lazy Loading** — `loadChildren` fetches a node's children the first time it is opened; the column says "Loading..." meanwhile. Here each country's regions arrive after 600&nbsp;ms. A node marked `isLeaf: true` is never asked.
 
+```html
+<div class="demo-row">
+  <pdx-cascader :options="lazyCountries" :load-children="loadRegions" placeholder="Pick a region"></pdx-cascader>
+</div>
+```
+
 ```js
-const countries = [{ value: 'it', label: 'Italy', isLeaf: false }, …];
+// Lazy loading: the countries have no children until opened; loadRegions stands in for a server.
+const lazyCountries = [
+  { value: 'it', label: 'Italy', isLeaf: false },
+  { value: 'fr', label: 'France', isLeaf: false },
+  { value: 'jp', label: 'Japan', isLeaf: false },
+];
+
+const REGIONS = {
+  it: ['Lazio', 'Lombardy', 'Tuscany'],
+  fr: ['Brittany', 'Normandy', 'Provence'],
+  jp: ['Hokkaido', 'Kansai', 'Kanto'],
+};
+
 function loadRegions(node) {
-  return fetch('/api/regions?country=' + node.value).then(r => r.json());   // [{ value, label, isLeaf: true }]
+  return new Promise((resolve) => setTimeout(() => resolve(
+    (REGIONS[node.value] || []).map((label) => ({ value: label.toLowerCase(), label, isLeaf: true })),
+  ), 600));
 }
 ```
 
-```html
-<pdx-cascader :options="countries" :load-children="loadRegions"></pdx-cascader>
-```
-
-**Custom Separator** _(from the live demo)_
+**Custom Separator**
 
 ```html
 <div class="demo-row">
   <pdx-cascader :options="locations" :value="['asia', 'japan', 'tokyo']" separator=" → "></pdx-cascader>
 </div>
+```
+
+```js
+import { locations } from './state.pdx';
 ```
 

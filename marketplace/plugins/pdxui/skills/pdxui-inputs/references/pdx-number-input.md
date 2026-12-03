@@ -73,26 +73,37 @@ are checked against the manifest above._
 **Basic** — Arrow Up/Down add or remove one `step`; Shift multiplies by 10. Home/End go to min/max when they are set.
 
 ```html
-<pdx-number-input
-  value="1234.56"
-  step="0.01"
-  precision="2"
-  min="0"
-  max="9999"
-  allowWheel>
-</pdx-number-input>
+<div class="demo-stack">
+  <pdx-form-field label="Basic (step=1, 0-100)">
+    <pdx-number-input value="42" min="0" max="100"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Decimal (step=0.01)" hint="Arrow Up/Down step 0.01">
+    <pdx-number-input value="1234.56" step="0.01" precision="2"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Scroll Wheel" hint="Focus and scroll mouse wheel">
+    <pdx-number-input value="50" min="0" max="1000" allowWheel></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="trim-zeros (precision=3)" hint="29.5 shows as 29.5, not 29.500 — still rounded to 3 decimals">
+    <pdx-number-input value="29.5" step="0.001" precision="3" trim-zeros></pdx-number-input>
+  </pdx-form-field>
+</div>
 ```
 
-**Control Styles** _(from the live demo)_
+**Control Styles**
 
 ```html
 <div class="demo-stack">
   <pdx-form-field label="Both sides (default)">
     <pdx-number-input value="42" min="0" max="100"></pdx-number-input>
   </pdx-form-field>
+
   <pdx-form-field label="Stacked right">
     <pdx-number-input value="25" min="0" max="100" controls="right"></pdx-number-input>
   </pdx-form-field>
+
   <pdx-form-field label="Free mode (no steppers)" hint="Arrow keys step the digit before the cursor">
     <pdx-number-input value="1234" controls="none"></pdx-number-input>
   </pdx-form-field>
@@ -102,19 +113,34 @@ are checked against the manifest above._
 **Sizes and states** — Five sizes, the height of a text input of each. `disabled` takes it out of the form; `readonly` shows the value and keeps it in the form; `error` marks it. At `max` the increase is off, at `min` the decrease: the steppers say where the range ends.
 
 ```html
-<pdx-number-input size="lg" :value="4"></pdx-number-input>
-<pdx-number-input :value="12" disabled></pdx-number-input>
-<pdx-number-input :value="12" readonly></pdx-number-input>
-<pdx-number-input :value="10" :min="0" :max="10"></pdx-number-input>
+<div class="demo-stack sizes">
+  <pdx-number-input size="xs" :value="1" aria-label="Extra small"></pdx-number-input>
+  <pdx-number-input size="sm" :value="2" aria-label="Small"></pdx-number-input>
+  <pdx-number-input :value="3" aria-label="Default"></pdx-number-input>
+  <pdx-number-input size="lg" :value="4" aria-label="Large"></pdx-number-input>
+  <pdx-number-input size="xl" :value="5" aria-label="Extra large"></pdx-number-input>
+</div>
+
+<div class="form-grid-2">
+  <pdx-form-field label="Disabled"><pdx-number-input :value="12" disabled></pdx-number-input></pdx-form-field>
+  <pdx-form-field label="Readonly"><pdx-number-input :value="12" readonly></pdx-number-input></pdx-form-field>
+  <pdx-form-field label="Quantity" error="Order at least 1" show-error><pdx-number-input :value="0" :min="1" error></pdx-number-input></pdx-form-field>
+  <pdx-form-field label="Seats, at its max" hint="0 to 10"><pdx-number-input :value="10" :min="0" :max="10"></pdx-number-input></pdx-form-field>
+  <pdx-form-field label="Seats, at its min" hint="0 to 10"><pdx-number-input :value="0" :min="0" :max="10"></pdx-number-input></pdx-form-field>
+</div>
 ```
 
 **Step on the digit before the cursor** — `step-mode="caret"`: Arrow Up/Down (and the wheel) change the digit before the cursor — `12|3` ↑ is 133, `1.2|5` ↑ is 1.35 — and the cursor stays on that digit, also when the number gains one (99 → 109). `auto`, the default, is this without steppers and one `step` with them; `fixed` is always one `step`.
 
 ```html
-<pdx-number-input value="1234.56" step="0.01" precision="2" step-mode="caret"></pdx-number-input>
+<div class="demo-stack">
+  <pdx-form-field label="Caret mode, with steppers" hint="Put the cursor after a digit and press Arrow Up">
+    <pdx-number-input value="1234.56" step="0.01" precision="2" step-mode="caret"></pdx-number-input>
+  </pdx-form-field>
+</div>
 ```
 
-**Sign Toggle** — Green (+) / red (-) toggle button. Press +/- keys or click. `colorBySign` colors the number. _(from the live demo)_
+**Sign Toggle** — Green (+) / red (-) toggle button. Press +/- keys or click. `colorBySign` colors the number.
 
 ```html
 <div class="demo-stack">
@@ -127,7 +153,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Locale Formatting** _(from the live demo)_
+**Locale Formatting**
 
 ```html
 <div class="demo-stack">
@@ -143,15 +169,73 @@ are checked against the manifest above._
 **Number Input** — Figma-style: Place cursor on a digit → Arrow Up/Down increments that digit position. Shift×10 multiplier, Ctrl for min/max. Scroll wheel support.
 
 ```html
-<pdx-number-input
-  value="1234.56"
-  step="0.01"
-  precision="2"
-  min="0"
-  max="9999"
-  allowWheel
-  locale="en-US"
-  currency="USD">
-</pdx-number-input>
+<div class="demo-stack">
+  <pdx-form-field label="Basic (step=1, 0-100)">
+    <pdx-number-input value="42" min="0" max="100"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Decimal (step=0.01)" hint="Try placing cursor on different digits">
+    <pdx-number-input value="1234.56" step="0.01" precision="2"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="With Scroll Wheel" hint="Focus and scroll mouse wheel">
+    <pdx-number-input value="50" min="0" max="1000" allowWheel></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Free Mode (no steppers)" hint="Arrow keys step by cursor position — place cursor on different digits and try ↑↓">
+    <pdx-number-input value="1234" controls="none"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Free Mode + Sign + Color" hint="Cursor-position step + sign toggle + colored number">
+    <pdx-number-input value="500" controls="none" allowNegative colorBySign precision="2"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Stacked Controls (right)" hint="Both buttons on the right side">
+    <pdx-number-input value="25" min="0" max="100" controls="right"></pdx-number-input>
+  </pdx-form-field>
+</div>
+
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Sign Toggle (allowNegative)</h3>
+<p class="pdx-txt-small pdx-ink-muted">
+```
+
+```js
+Green (+) / red (−) toggle button. Press +/- keys or click. Visually distinct from stepper.
+</p>
+<div class="demo-stack">
+  <pdx-form-field label="Amount" hint="Click the +/− button or press +/- key">
+    <pdx-number-input value="100" allowNegative precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="Negative value">
+    <pdx-number-input value="-50.00" allowNegative precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="With colored number" hint="Number turns green/red based on sign">
+    <pdx-number-input value="250.00" allowNegative colorBySign precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="Colored negative">
+    <pdx-number-input value="-75.50" allowNegative colorBySign precision="2"></pdx-number-input>
+  </pdx-form-field>
+</div>
+```
+
+```html
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Locale Formatting</h3>
+<div class="demo-stack">
+  <pdx-form-field label="US Dollar">
+    <pdx-number-input value="1234.50" locale="en-US" currency="USD" precision="2"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="Euro (German)">
+    <pdx-number-input value="1234.50" locale="de-DE" currency="EUR" precision="2"></pdx-number-input>
+  </pdx-form-field>
+</div>
+
+<h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard — Two Modes</h3>
+<div class="shortcut-list">
+  <div><strong>With steppers</strong> (controls="both"/"right"): <kbd>↑</kbd>/<kbd>↓</kbd> = fixed step, <kbd>Shift</kbd> = ×10</div>
+  <div><strong>Free mode</strong> (controls="none"): <kbd>↑</kbd>/<kbd>↓</kbd> = cursor-position step (Figma-style), <kbd>Shift</kbd> = ×10</div>
+  <div><kbd>+</kbd> / <kbd>-</kbd> Toggle sign (when allowNegative)</div>
+  <div><kbd>Scroll wheel</kbd> Step (when allowWheel + focused)</div>
+  <div>Invalid chars blocked — only digits, one decimal separator</div>
+</div>
 ```
 

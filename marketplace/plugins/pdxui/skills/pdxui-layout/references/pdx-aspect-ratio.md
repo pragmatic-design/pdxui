@@ -16,12 +16,31 @@ are checked against the manifest above._
 **Common Ratios** — 16:9 (Video)
 
 ```html
-<pdx-aspect-ratio ratio="16/9">
-  <img src="..." />
-</pdx-aspect-ratio>
-
-<pdx-aspect-ratio ratio="1/1">
-  <div>Square content</div>
-</pdx-aspect-ratio>
+<div class="demo-grid">
+  <div class="ratio-demo">
+    <p class="pdx-txt-small pdx-ink-muted">16:9 (Video)</p>
+    <pdx-aspect-ratio ratio="16/9">
+      <div class="ratio-content">16:9</div>
+    </pdx-aspect-ratio>
+  </div>
+  <div class="ratio-demo">
+    <p class="pdx-txt-small pdx-ink-muted">4:3 (Photo)</p>
+    <pdx-aspect-ratio ratio="4/3">
+      <div class="ratio-content">4:3</div>
+    </pdx-aspect-ratio>
+  </div>
+  <div class="ratio-demo">
+    <p class="pdx-txt-small pdx-ink-muted">1:1 (Square)</p>
+    <pdx-aspect-ratio ratio="1/1">
+      <div class="ratio-content">1:1</div>
+    </pdx-aspect-ratio>
+  </div>
+  <div class="ratio-demo">
+    <p class="pdx-txt-small pdx-ink-muted">21:9 (Ultra-wide)</p>
+    <pdx-aspect-ratio ratio="21/9">
+      <div class="ratio-content">21:9</div>
+    </pdx-aspect-ratio>
+  </div>
+</div>
 ```
 

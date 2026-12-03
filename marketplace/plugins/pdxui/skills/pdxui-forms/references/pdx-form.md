@@ -51,166 +51,334 @@ are checked against the manifest above._
 
 **1. Prefill / Update Mode** — Simulates loading existing data (e.g. from API) into a form for editing. Click Load User to prefill, edit, then save.
 
+```html
+<div class="demo-block">
+  <div class="demo-toolbar">
+    <button class="pdx-secondary" size="sm" @click="loadUser">Load User #42</button>
+    <span :class="prefillStatusClass()" :textContent="prefillStatusText()"></span>
+  </div>
+
+  <pdx-form :form="prefillForm" @pdx-submit="savePrefill">
+    <div class="form-grid-2">
+      <pdx-form-field :field="prefillForm.name" label="Full Name" required>
+        <pdx-input name="name" ::value="prefillForm.name" placeholder="Name"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="prefillForm.email" label="Email" required>
+        <pdx-input name="email" ::value="prefillForm.email" type="email" placeholder="Email"></pdx-input>
+      </pdx-form-field>
+    </div>
+    <div class="form-grid-2">
+      <pdx-form-field :field="prefillForm.role" label="Role">
+        <pdx-select name="role" ::value="prefillForm.role" :options="roleOptions" placeholder="Select role"></pdx-select>
+      </pdx-form-field>
+      <pdx-form-field :field="prefillForm.department" label="Department">
+        <pdx-input name="department" ::value="prefillForm.department" placeholder="Engineering"></pdx-input>
+      </pdx-form-field>
+    </div>
+    <pdx-form-field :field="prefillForm.bio" label="Bio">
+      <pdx-textarea name="bio" ::value="prefillForm.bio" rows="2" placeholder="Short bio..."></pdx-textarea>
+    </pdx-form-field>
+    <pdx-form-actions submitLabel="Save Changes" resetLabel="Discard"></pdx-form-actions>
+  </pdx-form>
+</div>
+```
+
 ```js
-const prefillForm = createForm({
-  initialValues: { name: '', email: '', role: '', department: '', bio: '' },
-  validators: { name: [required(...)], email: [required(...), email(...)] },
-});
+import { createForm, required, email } from '@pdxui/core';
 
-// Load data from API or storage
-function loadUser() {
-  const data = await fetchUser(42); // or sessionStorage
-  prefillForm.reset(data); // fills all fields reactively
-}
+// ─── 1. Prefill / Update Mode ───
+const roleOptions = ['Admin', 'Editor', 'Viewer', 'Guest'];
 
-// Save — form.reset(currentValues) marks new baseline
-function savePrefill() {
-  await saveUser(prefillForm.getValues());
-  prefillForm.reset(prefillForm.getValues());
-}
+const prefillForm = createForm({ initialValues: { name: '', email: '', role: '', department: '', bio: '' }, validators: { name: [required('Name is required')], email: [required('Email is required'), email('Invalid email')] }, validateOn: 'onBlur' });
+let prefillStatus = $signal('No data loaded');
+
+function loadUser() { try { const saved = sessionStorage.getItem('pdx-demo-user42'); if (saved) { prefillForm.reset(JSON.parse(saved)); prefillStatus = 'Loaded saved data'; return; } } catch {} const mockUser = { name: 'Jane Cooper', email: 'jane.cooper@acme.com', role: 'Editor', department: 'Engineering', bio: 'Senior frontend developer with 8 years of experience.' }; prefillForm.reset(mockUser); prefillStatus = 'Loaded user #42 (mock)'; }
+function savePrefill() { const values = prefillForm.getValues(); sessionStorage.setItem('pdx-demo-user42', JSON.stringify(values)); prefillForm.reset(values); prefillStatus = 'Saved at ' + new Date().toLocaleTimeString(); }
+function prefillStatusText() { return prefillStatus; }
+function prefillStatusClass() { return 'form-status-badge' + (prefillStatus !== 'No data loaded' ? ' active' : ''); }
 ```
 
 **2. Validation i18n** — Switch language to see validation messages change. Uses `setValidationLocale()` with a custom resolver.
 
+```html
+<div class="demo-block">
+  <div class="demo-toolbar">
+    <button size="sm" :class="langBtnEn()" @click="setLang('en')">English</button>
+    <button size="sm" :class="langBtnIt()" @click="setLang('it')">Italiano</button>
+    <button size="sm" :class="langBtnDe()" @click="setLang('de')">Deutsch</button>
+  </div>
+
+  <pdx-form :form="i18nForm">
+    <div class="form-grid-2">
+      <pdx-form-field :field="i18nForm.username" label="Username" required>
+        <pdx-input name="username" ::value="i18nForm.username" placeholder="min 3 chars"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="i18nForm.email" label="Email" required>
+        <pdx-input name="email" ::value="i18nForm.email" type="email" placeholder="name@example.com"></pdx-input>
+      </pdx-form-field>
+    </div>
+    <pdx-form-field :field="i18nForm.age" label="Age" required>
+      <pdx-number-input name="age" ::value="i18nForm.age" :min="0" :max="150"></pdx-number-input>
+    </pdx-form-field>
+    <button type="submit" class="pdx-primary" size="sm">Validate</button>
+  </pdx-form>
+</div>
+```
+
 ```js
-const translations = {
-  en: { 'validation.required': '{field} is required', ... },
-  it: { 'validation.required': '{field} è obbligatorio', ... },
-};
+import { createForm, setValidationLocale, required, minLength, email, min } from '@pdxui/core';
 
-function setLang(lang) {
-  const dict = translations[lang];
-  setValidationLocale((key, params) => {
-    const tmpl = dict[key];
-    if (!tmpl) return undefined;
-    return tmpl.replace(/\{(\w+)\}/g, (_, k) => params?.[k] ?? k);
-  });
-  form.validate(); // re-run to refresh messages
-}
+// ─── 2. Validation i18n ───
+const translations = { en: { 'validation.required': '{field} is required', 'validation.email': 'Invalid email address', 'validation.minLength': 'Must be at least {min} characters', 'validation.min': 'Must be at least {min}' }, it: { 'validation.required': '{field} è obbligatorio', 'validation.email': 'Indirizzo email non valido', 'validation.minLength': 'Minimo {min} caratteri', 'validation.min': 'Deve essere almeno {min}' }, de: { 'validation.required': '{field} ist erforderlich', 'validation.email': 'Ungültige E-Mail-Adresse', 'validation.minLength': 'Mindestens {min} Zeichen', 'validation.min': 'Muss mindestens {min} sein' } };
 
-// Validators use i18n keys as messages:
-validators: { email: [required('validation.required')] }
+let currentLang = $signal('en');
+
+function setLang(lang) { currentLang = lang; const dict = translations[lang] || translations.en; setValidationLocale((key, params) => { const tmpl = dict[key]; if (!tmpl) return undefined; const merged = Object.assign({ field: 'This field' }, params || {}); return tmpl.replace(/\{(\w+)\}/g, (_, k) => String(merged[k] ?? k)); }); i18nForm.validate(); }
+function langBtnEn() { return currentLang === 'en' ? 'pdx-primary' : 'pdx-outline'; }
+function langBtnIt() { return currentLang === 'it' ? 'pdx-primary' : 'pdx-outline'; }
+function langBtnDe() { return currentLang === 'de' ? 'pdx-primary' : 'pdx-outline'; }
+
+const i18nForm = createForm({ initialValues: { username: '', email: '', age: 0 }, validators: { username: [required('validation.required'), minLength(3, 'validation.minLength')], email: [required('validation.required'), email('validation.email')], age: [min(1, 'validation.min')] }, validateOn: 'onChange' });
+
+setLang('en');
 ```
 
 **3. Tab / Wizard Form** — Multi-step form with per-section validation. Must complete each step before advancing.
 
+```html
+<div class="demo-block">
+  <div class="wizard-tabs">
+    <button :class="tabClass0()" @click="goToStep(0)">1. Account</button>
+    <button :class="tabClass1()" @click="goToStep(1)">2. Profile</button>
+    <button :class="tabClass2()" @click="goToStep(2)">3. Confirm</button>
+  </div>
+
+  <pdx-form :form="wizardForm">
+    <div :style="step0Style()">
+      <pdx-form-field :field="wizardForm.username" label="Username" required>
+        <pdx-input name="username" ::value="wizardForm.username" placeholder="Choose username"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="wizardForm.password" label="Password" required>
+        <pdx-password-input name="password" ::value="wizardForm.password" placeholder="Min 6 characters"></pdx-password-input>
+      </pdx-form-field>
+    </div>
+
+    <div :style="step1Style()">
+      <pdx-form-field :field="wizardForm.fullName" label="Full Name" required>
+        <pdx-input name="fullName" ::value="wizardForm.fullName" placeholder="John Doe"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="wizardForm.avatar" label="Avatar URL">
+        <pdx-input name="avatar" ::value="wizardForm.avatar" type="url" placeholder="https://..."></pdx-input>
+      </pdx-form-field>
+    </div>
+
+    <div :style="step2Style()">
+      <div class="confirm-summary">
+        <h4 class="pdx-txt-small pdx-weight-semibold">Review your details:</h4>
+        <pre class="pdx-txt-mono form-values" :textContent="wizardSummary()"></pre>
+      </div>
+    </div>
+  </pdx-form>
+
+  <div class="wizard-nav">
+    <button class="pdx-ghost" size="sm" :disabled="isFirstStep()" @click="prevStep">← Previous</button>
+    <span class="pdx-txt-small pdx-ink-muted" :textContent="stepLabel()"></span>
+    <button size="sm" :class="nextBtnClass()" @click="nextStep" :textContent="nextBtnText()"></button>
+  </div>
+</div>
+```
+
 ```js
+import { createForm, formField, required, minLength } from '@pdxui/core';
+
+// ─── 3. Wizard Form ───
 let wizardStep = $signal(0);
-const wizardForm = createForm({
-  initialValues: { username: '', password: '', fullName: '', avatar: '' },
-  validators: {
-    username: [required(...), minLength(3, ...)],
-    password: [required(...), minLength(6, ...)],
-    fullName: [required(...)],
-  },
-});
 
-// Validate current step fields before advancing
+const wizardForm = createForm({ initialValues: { username: '', password: '', fullName: '', avatar: '' }, validators: { username: [required('Username is required'), minLength(3, 'Min 3 characters')], password: [required('Password is required'), minLength(6, 'Min 6 characters')], fullName: [required('Full name is required')] }, validateOn: 'onBlur' });
 const stepFields = [['username', 'password'], ['fullName', 'avatar'], []];
-function nextStep() {
-  const fields = stepFields[wizardStep];
-  let valid = true;
-  for (const f of fields) {
-    formField(wizardForm, f)?.onBlur();
-    if (formField(wizardForm, f)?.error()) valid = false;
-  }
-  if (valid) wizardStep++;
-}
 
-// Template: :style="stepNStyle()" to show/hide panels
+function goToStep(n) { wizardStep = n; }
+function prevStep() { if (wizardStep > 0) wizardStep = wizardStep - 1; }
+function nextStep() { if (wizardStep >= 2) { wizardForm.validate(); return; } const fields = stepFields[wizardStep]; let valid = true; for (const f of fields) { const field = formField(wizardForm, f); if (field) { field.onBlur(); const err = field.error(); if (err) valid = false; } } if (valid) wizardStep = wizardStep + 1; }
+function wizardSummary() { const v = wizardForm.dirty(); return JSON.stringify({ username: wizardForm.username?.value(), password: wizardForm.password?.value() ? '***' : '', fullName: wizardForm.fullName?.value(), avatar: wizardForm.avatar?.value() }, null, 2); }
+function tabClass0() { return 'wizard-tab' + (wizardStep === 0 ? ' active' : ''); }
+function tabClass1() { return 'wizard-tab' + (wizardStep === 1 ? ' active' : ''); }
+function tabClass2() { return 'wizard-tab' + (wizardStep === 2 ? ' active' : ''); }
+function step0Style() { return wizardStep === 0 ? '' : 'display:none'; }
+function step1Style() { return wizardStep === 1 ? '' : 'display:none'; }
+function step2Style() { return wizardStep === 2 ? '' : 'display:none'; }
+function isFirstStep() { return wizardStep === 0; }
+function stepLabel() { return 'Step ' + (wizardStep + 1) + ' of 3'; }
+function nextBtnClass() { return wizardStep < 2 ? 'pdx-primary' : 'pdx-success'; }
+function nextBtnText() { return wizardStep < 2 ? 'Next →' : 'Submit ✓'; }
 ```
 
 **4. Field Arrays (Dynamic Rows)** — Add/remove line items dynamically. Realistic scenario: invoice with products. Uses `createFieldArray()` with stable keyed items.
 
+```html
+<div class="demo-block">
+  <h4 class="pdx-txt-small pdx-weight-semibold">Invoice Line Items</h4>
+
+  <div class="field-array-header">
+    <span class="fa-col-product">Product</span>
+    <span class="fa-col-qty">Qty</span>
+    <span class="fa-col-price">Price</span>
+    <span class="fa-col-action"></span>
+  </div>
+  <div class="field-array-rows" :ref="lineItemRows"></div>
+
+  <div class="field-array-footer">
+    <button class="pdx-outline" size="sm" :ref="addLineButton" @click="addLineItem">+ Add Line Item</button>
+    <span class="pdx-txt-small pdx-ink-muted" :textContent="lineItemCount()"></span>
+    <span class="fa-total pdx-weight-semibold" :textContent="lineItemTotal()"></span>
+  </div>
+
+  <pre class="pdx-txt-mono form-values" :textContent="lineItemsJson()"></pre>
+</div>
+```
+
 ```js
-const lineItems = createFieldArray([
-  { product: 'Widget Pro', qty: 2, price: 49.99 },
-]);
+import { createFieldArray, onMount } from '@pdxui/core';
 
-function addLineItem() {
-  lineItems.append({ product: '', qty: 1, price: 0 });
-}
-function removeLineItem(idx) {
-  lineItems.remove(idx);
-}
+// ─── 4. Field Arrays (Invoice Line Items) ───
+const lineItems = createFieldArray([{ product: 'Widget Pro', qty: 2, price: 49.99 }, { product: 'Cable USB-C', qty: 5, price: 12.50 }]);
 
-// Reactive total
-function total() {
-  return lineItems.items().reduce(
-    (sum, it) => sum + it.value.qty * it.value.price, 0
-  );
-}
+function addLineItem() { lineItems.append({ product: '', qty: 1, price: 0 }); renderLineItems(); }
 
-// API: append, prepend, insert, remove, move, swap
-// Each item has stable .__id for keyed rendering
+// A row's fields and its remove button are named after its line; after a removal focus goes to the
+// first field of the row now in that place, else of the last row, else to "+ Add Line Item".
+function removeLineItem(idx) { lineItems.remove(idx); renderLineItems(idx); }
+
+let lineItemRows = $signal(null);
+let addLineButton = $signal(null);
+
+function renderLineItems(focusRow?: number) { requestAnimationFrame(() => { const container = lineItemRows; if (!container) return; container.innerHTML = ''; const items = lineItems.items(); items.forEach((item, idx) => { const n = idx + 1; const row = document.createElement('div'); row.className = 'field-array-row'; const pInput = document.createElement('input'); pInput.className = 'pdx-input'; pInput.placeholder = 'Product name'; pInput.setAttribute('aria-label', 'Product, line ' + n); pInput.value = item.value.product || ''; pInput.addEventListener('input', () => { item.value.product = pInput.value; }); const qInput = document.createElement('input'); qInput.className = 'pdx-input'; qInput.type = 'number'; qInput.setAttribute('aria-label', 'Quantity, line ' + n); qInput.value = String(item.value.qty || 1); qInput.style.textAlign = 'center'; qInput.addEventListener('input', () => { item.value.qty = Number(qInput.value) || 0; }); const prInput = document.createElement('input'); prInput.className = 'pdx-input'; prInput.type = 'number'; prInput.step = '0.01'; prInput.setAttribute('aria-label', 'Price, line ' + n); prInput.value = (item.value.price || 0).toFixed(2); prInput.style.textAlign = 'right'; prInput.addEventListener('input', () => { item.value.price = Number(prInput.value) || 0; }); const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pdx-ghost'; btn.setAttribute('size', 'sm'); btn.style.padding = '4px'; btn.textContent = '×'; btn.setAttribute('aria-label', 'Remove line ' + n); btn.addEventListener('click', () => { removeLineItem(idx); }); row.appendChild(pInput); row.appendChild(qInput); row.appendChild(prInput); row.appendChild(btn); container.appendChild(row); }); if (typeof focusRow === 'number') { const rows = container.querySelectorAll('.field-array-row'); const target = rows[Math.min(focusRow, rows.length - 1)]; const first = target ? target.querySelector('input') : addLineButton; if (first) first.focus(); } }); }
+function lineItemCount() { return lineItems.length() + ' item(s)'; }
+function lineItemTotal() { const items = lineItems.items(); let total = 0; for (const it of items) { total += (it.value.qty || 0) * (it.value.price || 0); } return 'Total: ' + new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(total); }
+function lineItemsJson() { const items = lineItems.items(); return JSON.stringify(items.map(i => i.value), null, 2); }
+
+onMount(renderLineItems);
 ```
 
 **5. Async Validation** — Username availability check with debounce. Simulates an API call (500ms delay).
 
+```html
+<div class="demo-block">
+  <pdx-form :form="asyncForm">
+    <pdx-form-field :field="asyncForm.username" label="Username" required>
+      <pdx-input name="username" ::value="asyncForm.username" placeholder="Try 'admin' or 'root'..."></pdx-input>
+    </pdx-form-field>
+    <pdx-form-field :field="asyncForm.email" label="Email" required>
+      <pdx-input name="email" ::value="asyncForm.email" type="email" placeholder="Also async-checked"></pdx-input>
+    </pdx-form-field>
+  </pdx-form>
+  <p class="pdx-txt-small pdx-ink-muted" style="margin-top: var(--pdx-space-sm)">
+    Reserved names: <code>admin</code>, <code>root</code>, <code>test</code>. Try them to see async error.
+  </p>
+</div>
+```
+
 ```js
-const form = createForm({
-  initialValues: { username: '', email: '' },
-  validators: {
-    username: [required(...), minLength(3, ...)],
-    email: [required(...), email(...)],
-  },
-  asyncValidators: {
-    username: async (val) => {
-      await fetch('/api/check-username?q=' + val);
-      // Returns error string or undefined
-      if (taken) return '"' + val + '" is already taken';
-    },
-  },
-  asyncDebounceMs: 500, // debounce async calls
-  validateOn: 'onBlur',
-});
+import { createForm, required, minLength, email } from '@pdxui/core';
+
+// ─── 5. Async Validation ───
+const reservedNames = ['admin', 'root', 'test', 'superuser'];
+
+const asyncForm = createForm({ initialValues: { username: '', email: '' }, validators: { username: [required('Username is required'), minLength(3, 'Min 3 characters')], email: [required('Email is required'), email('Invalid email')] }, asyncValidators: { username: async (val) => { await new Promise(r => setTimeout(r, 500)); if (reservedNames.includes(val.toLowerCase())) return `"${val}" is already taken`; return undefined; } }, validateOn: 'onBlur' });
 ```
 
 **6. Cross-Field Validation** — Password confirmation and date range validation — fields that depend on each other.
 
+```html
+<div class="demo-block">
+  <pdx-form :form="crossForm">
+    <pdx-form-field :field="crossForm.password" label="New Password" required>
+      <pdx-password-input name="password" ::value="crossForm.password" placeholder="Min 6 characters"></pdx-password-input>
+    </pdx-form-field>
+    <pdx-form-field :field="crossForm.confirmPassword" label="Confirm Password" required>
+      <pdx-password-input name="confirmPassword" ::value="crossForm.confirmPassword" placeholder="Must match"></pdx-password-input>
+    </pdx-form-field>
+    <div class="form-grid-2">
+      <pdx-form-field :field="crossForm.startDate" label="Start Date" required>
+        <pdx-date-picker name="startDate" ::value="crossForm.startDate"></pdx-date-picker>
+      </pdx-form-field>
+      <pdx-form-field :field="crossForm.endDate" label="End Date" required>
+        <pdx-date-picker name="endDate" ::value="crossForm.endDate"></pdx-date-picker>
+      </pdx-form-field>
+    </div>
+    <button type="submit" class="pdx-primary" size="sm">Validate All</button>
+  </pdx-form>
+</div>
+```
+
 ```js
-const form = createForm({
-  initialValues: { password: '', confirmPassword: '', startDate: '', endDate: '' },
-  validators: {
-    password: [required(...), minLength(6, ...)],
-    // Cross-field: reads another field's value
-    confirmPassword: [required(...), (val) => {
-      const pw = form.password?.value();
-      return val !== pw ? 'Passwords do not match' : undefined;
-    }],
-    endDate: [required(...), (val) => {
-      const start = form.startDate?.value();
-      if (start && val && val <= start)
-        return 'End date must be after start date';
-    }],
-  },
-});
+import { createForm, required, minLength } from '@pdxui/core';
+
+// ─── 6. Cross-Field Validation ───
+const crossForm = createForm({ initialValues: { password: '', confirmPassword: '', startDate: '', endDate: '' }, validators: { password: [required('Password is required'), minLength(6, 'Min 6 characters')], confirmPassword: [required('Confirm is required'), (val) => { const pw = crossForm.password?.value(); return val !== pw ? 'Passwords do not match' : undefined; }], startDate: [required('Start date is required')], endDate: [required('End date is required'), (val) => { const start = crossForm.startDate?.value(); if (start && val && val <= start) return 'End date must be after start date'; return undefined; }] }, validateOn: 'onBlur' });
 ```
 
 **7. Nested Forms (Coordinator)** — Parent form with child sub-forms. `FormCoordinator` validates and submits all together.
 
+```html
+<div class="demo-block">
+  <div class="nested-header">
+    <h4 class="pdx-txt-small pdx-weight-semibold">Order Form</h4>
+    <div class="demo-toolbar">
+      <button class="pdx-primary" size="sm" @click="submitAllNested">Submit Order</button>
+      <span :class="nestedStatusClass()" :textContent="nestedStatusText()"></span>
+    </div>
+  </div>
+
+  <div class="nested-forms">
+    <div class="nested-card">
+      <h5 class="pdx-txt-small pdx-weight-medium">Customer Info</h5>
+      <pdx-form :form="customerForm" name="customer">
+        <pdx-form-field :field="customerForm.name" label="Name" required>
+          <pdx-input name="name" ::value="customerForm.name" placeholder="Customer name"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-field :field="customerForm.email" label="Email" required>
+          <pdx-input name="email" ::value="customerForm.email" type="email" placeholder="Email"></pdx-input>
+        </pdx-form-field>
+      </pdx-form>
+    </div>
+
+    <div class="nested-card">
+      <h5 class="pdx-txt-small pdx-weight-medium">Shipping</h5>
+      <pdx-form :form="shippingForm" name="shipping">
+        <pdx-form-field :field="shippingForm.address" label="Address" required>
+          <pdx-input name="address" ::value="shippingForm.address" placeholder="Street address"></pdx-input>
+        </pdx-form-field>
+        <div class="form-grid-2">
+          <pdx-form-field :field="shippingForm.city" label="City" required>
+            <pdx-input name="city" ::value="shippingForm.city" placeholder="City"></pdx-input>
+          </pdx-form-field>
+          <pdx-form-field :field="shippingForm.zip" label="ZIP" required>
+            <pdx-input name="zip" ::value="shippingForm.zip" placeholder="ZIP code"></pdx-input>
+          </pdx-form-field>
+        </div>
+      </pdx-form>
+    </div>
+  </div>
+</div>
+```
+
 ```js
+import { createForm, createFormCoordinator, required, email } from '@pdxui/core';
+
+// ─── 7. Nested Forms (Coordinator) ───
 const coordinator = createFormCoordinator();
 
-const customerForm = createForm({
-  initialValues: { name: '', email: '' },
-  validators: { name: [required(...)], email: [required(...)] },
-});
-const shippingForm = createForm({
-  initialValues: { address: '', city: '', zip: '' },
-  validators: { address: [required(...)], city: [required(...)], zip: [required(...)] },
-});
+const customerForm = createForm({ initialValues: { name: '', email: '' }, validators: { name: [required('Name is required')], email: [required('Email is required'), email('Invalid email')] } });
+const shippingForm = createForm({ initialValues: { address: '', city: '', zip: '' }, validators: { address: [required('Address is required')], city: [required('City is required')], zip: [required('ZIP is required')] } });
+let nestedStatus = $signal('Ready');
+
+function submitAllNested() { coordinator.validateAll().then(valid => { nestedStatus = valid ? 'All valid — order submitted!' : 'Fix errors above'; }); }
+function nestedStatusText() { return nestedStatus; }
+function nestedStatusClass() { return 'form-status-badge' + (nestedStatus.includes('submitted') ? ' success' : nestedStatus.includes('Fix') ? ' error' : ''); }
 
 coordinator.register('customer', customerForm);
 coordinator.register('shipping', shippingForm);
-
-// Validate + submit all at once
-async function submitOrder() {
-  const valid = await coordinator.validateAll();
-  if (!valid) return;
-  const values = coordinator.getValues();
-  // values = { customer: {...}, shipping: {...} }
-}
 ```
 
 **1. Order Edit (JSON Schema with Nested DTO)** — 100% generated from JSON. Nested objects (`type: 'group'`), arrays (`type: 'list'`), sections, custom validators (`type: 'custom'`), field descriptions — all declarative. Click Submit to see validation on Customer name/email and the custom "ORD-" check.
@@ -264,43 +432,181 @@ const orderSchema = {
 };
 ```
 
-**2. Declarative Composition (Template)** — Same nested DTO, but composed declaratively in the template with `<pdx-field-group>`. A field inside `<pdx-field-group name="customer">` is bound by its full path, `::value="form['customer.email']"`.
-
 ```html
-<pdx-form :form="orderForm">
-  <pdx-form-field :field="orderForm.orderNumber" label="Order #" required>
-    <pdx-input name="orderNumber" ::value="orderForm.orderNumber" />
-  </pdx-form-field>
+<div class="demo-block">
+      <pdx-form-template :schema="orderSchema"></pdx-form-template>
 
-  <pdx-field-group name="customer" label="Customer">
-    <pdx-form-field :field="orderForm['customer.name']" label="Name" required>
-      <pdx-input name="customer.name" ::value="orderForm['customer.name']" />
-    </pdx-form-field>
-  </pdx-field-group>
+      <div class="form-output">
+        <strong>Schema fields:</strong> 3 flat + 2 groups (customer 4 fields, shipping 4 fields) + 1 list (items 3 columns) + notes
+      </div>
+    </div>
 
-  <pdx-field-group name="shipping" label="Shipping">
-    <pdx-form-field :field="orderForm['shipping.street']" label="Street">...</pdx-form-field>
-    <pdx-form-field :field="orderForm['shipping.city']" label="City">...</pdx-form-field>
-  </pdx-field-group>
-</pdx-form>
+    @raw {<details class="source-block"><summary>JSON Schema</summary><pre class="pdx-txt-mono"><code>const orderSchema = {
+  fields: [
 ```
 
 ```js
-// createForm accepts nested initialValues:
-const orderForm = createForm({
-  initialValues: {
-    orderNumber: 'ORD-042',
-    customer: { name: 'Jane', email: 'jane@test.com' },
-    shipping: { street: '', city: '', zip: '' },
-  },
-  validators: {
-    'customer.name': [required()],  // dotted path validators
-    'customer.email': [required(), email()],
-  },
-});
+// Custom validator: must start with ORD-
+    { name: 'orderNumber', type: 'text', label: 'Order #', required: true, size: 4, section: 'order',
+      validators: [{ type: 'custom', validate: v =&gt; !String(v).startsWith('ORD-') ? 'Must start with ORD-' : undefined }] },
+    { name: 'date', type: 'date', label: 'Date', size: 4, section: 'order', default: '2026-04-07' },
+    { name: 'status', type: 'select', label: 'Status', size: 4, section: 'order',
+      options: ['Draft', 'Confirmed', 'Shipped', 'Delivered'] },
+    // Nested object → type: 'group'
+    { name: 'customer', type: 'group', label: 'Customer', section: 'customer', fields: [
+      { name: 'name', type: 'text', label: 'Name', required: true, size: 6 },
+      { name: 'email', type: 'email', label: 'Email', required: true, size: 6, validators: [{ type: 'email' }] },
+      { name: 'phone', type: 'tel', label: 'Phone', size: 6, description: 'Include country code' },
+      { name: 'company', type: 'text', label: 'Company', size: 6 },
+    ]},
+    // Array of objects → type: 'list'
+    { name: 'items', type: 'list', label: 'Line Items', section: 'items',
+      itemFields: [
+        { name: 'product', type: 'text', label: 'Product' },
+        { name: 'qty', type: 'number', label: 'Qty' },
+        { name: 'price', type: 'number', label: 'Unit Price' },
+      ],
+      itemDefault: { product: '', qty: 1, price: 0 },
+      default: [
+        { product: 'Widget Pro', qty: 2, price: 29.99 },
+        { product: 'Gadget X', qty: 1, price: 49.99 },
+      ],
+    },
+    // Another nested object
+    { name: 'shipping', type: 'group', label: 'Shipping Address', section: 'shipping', fields: [
+      { name: 'street', type: 'text', label: 'Street', size: 12 },
+      { name: 'city', type: 'text', label: 'City', size: 4 },
+      { name: 'state', type: 'text', label: 'State', size: 4 },
+      { name: 'zip', type: 'text', label: 'ZIP', size: 4 },
+    ]},
+    { name: 'notes', type: 'textarea', label: 'Order Notes', section: 'shipping', hint: 'Special instructions' },
+  ],
+  sections: [
+    { name: 'order', label: 'Order Details' },
+    { name: 'customer', label: 'Customer' },
+    { name: 'items', label: 'Line Items' },
+    { name: 'shipping', label: 'Shipping', collapsible: true },
+  ],
+  layout: 'grid',
+  columns: 12,
+};</code></pre></details>}
+
+// ─── 1. Order Schema (JSON-driven) ───
+const orderSchema = {
+  fields: [
+    { name: 'orderNumber', type: 'text', label: 'Order #', required: true, size: 4, section: 'order', default: 'ORD-1001',
+      validators: [{ type: 'custom', validate: (v) => typeof v === 'string' && !v.startsWith('ORD-') ? 'Must start with ORD-' : undefined }] },
+    { name: 'date', type: 'date', label: 'Date', size: 4, section: 'order', default: '2026-04-07' },
+    { name: 'status', type: 'select', label: 'Status', size: 4, section: 'order', options: ['Draft', 'Confirmed', 'Shipped', 'Delivered'], default: 'Draft' },
+    { name: 'customer', type: 'group', label: 'Customer', section: 'customer', fields: [
+      { name: 'name', type: 'text', label: 'Full Name', required: true, size: 6 },
+      { name: 'email', type: 'email', label: 'Email', required: true, size: 6, validators: [{ type: 'email' }] },
+      { name: 'phone', type: 'tel', label: 'Phone', size: 6, placeholder: '+1 (555) 000-0000', description: 'Include country code' },
+      { name: 'company', type: 'text', label: 'Company', size: 6 },
+    ]},
+    { name: 'items', type: 'list', label: 'Line Items', section: 'items', itemFields: [
+      { name: 'product', type: 'text', label: 'Product', required: true },
+      { name: 'qty', type: 'number', label: 'Qty' },
+      { name: 'price', type: 'number', label: 'Unit Price' },
+    ], itemDefault: { product: '', qty: 1, price: 0 }, default: [
+      { product: 'Widget Pro', qty: 2, price: 29.99 },
+      { product: 'Gadget X', qty: 1, price: 49.99 },
+    ]},
+    { name: 'shipping', type: 'group', label: 'Shipping Address', section: 'shipping', fields: [
+      { name: 'street', type: 'text', label: 'Street', size: 12 },
+      { name: 'city', type: 'text', label: 'City', size: 4 },
+      { name: 'state', type: 'text', label: 'State', size: 4 },
+      { name: 'zip', type: 'text', label: 'ZIP', size: 4 },
+    ]},
+    { name: 'notes', type: 'textarea', label: 'Order Notes', section: 'shipping', hint: 'Special delivery instructions' },
+  ],
+  sections: [
+    { name: 'order', label: 'Order Details' },
+    { name: 'customer', label: 'Customer' },
+    { name: 'items', label: 'Line Items' },
+    { name: 'shipping', label: 'Shipping', collapsible: true },
+  ],
+  layout: 'grid',
+  columns: 12,
+};
 ```
 
-**3. Wizard Layout** — `layout: 'wizard'` turns sections into the steps of a `<pdx-wizard>`. Each step validates before advancing; the last step's button submits. Click a completed step to go back, or drive it with `next()`, `prev()` and `goTo(n)`. _(from the live demo)_
+**2. Declarative Composition (Template)** — Same nested DTO, but composed declaratively in the template with `<pdx-field-group>`. A field inside `<pdx-field-group name="customer">` is bound by its full path, `::value="form['customer.email']"`.
+
+```html
+<div class="demo-block">
+  <pdx-form :form="declForm" @pdx-submit="saveDeclForm">
+    <div class="form-grid">
+      <pdx-form-field :field="declForm.orderNumber" label="Order #" required>
+        <pdx-input name="orderNumber" ::value="declForm.orderNumber"></pdx-input>
+      </pdx-form-field>
+    </div>
+
+    <pdx-field-group name="customer" label="Customer">
+      <div class="form-grid">
+        <pdx-form-field :field="declForm['customer.name']" label="Name" required>
+          <pdx-input name="customer.name" ::value="declForm['customer.name']" placeholder="Full name"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-field :field="declForm['customer.email']" label="Email" required>
+          <pdx-input name="customer.email" ::value="declForm['customer.email']" type="email" placeholder="email@company.com"></pdx-input>
+        </pdx-form-field>
+      </div>
+    </pdx-field-group>
+
+    <pdx-field-group name="shipping" label="Shipping Address">
+      <div class="form-grid-3">
+        <pdx-form-field :field="declForm['shipping.street']" label="Street">
+          <pdx-input name="shipping.street" ::value="declForm['shipping.street']"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-field :field="declForm['shipping.city']" label="City">
+          <pdx-input name="shipping.city" ::value="declForm['shipping.city']"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-field :field="declForm['shipping.zip']" label="ZIP">
+          <pdx-input name="shipping.zip" ::value="declForm['shipping.zip']"></pdx-input>
+        </pdx-form-field>
+      </div>
+    </pdx-field-group>
+
+    <pdx-form-actions submitLabel="Save Order" resetLabel="Reset"></pdx-form-actions>
+  </pdx-form>
+
+  <div class="form-output">
+    <div class="form-status">
+      <span :class="declDirtyClass()" :textContent="declDirtyText()"></span>
+      <span :class="declValidClass()" :textContent="declValidText()"></span>
+    </div>
+    <strong>getValues():</strong>
+    <pre class="form-json" :textContent="declValuesJson()"></pre>
+  </div>
+</div>
+```
+
+```js
+import { createForm, required, email } from '@pdxui/core';
+
+// ─── 2. Declarative Composition ───
+const declForm = createForm({
+  initialValues: {
+    orderNumber: 'ORD-042',
+    customer: { name: 'Jane Doe', email: 'jane@acme.com' },
+    shipping: { street: '123 Main St', city: 'New York', zip: '10001' },
+  },
+  validators: {
+    'orderNumber': [required('Order number is required')],
+    'customer.name': [required('Name is required')],
+    'customer.email': [required('Email is required'), email('Invalid email')],
+  },
+});
+
+function saveDeclForm() { declForm.validate(); }
+function declDirtyText() { return 'Dirty: ' + (declForm.dirty() ? 'Yes' : 'No'); }
+function declDirtyClass() { return 'form-status-badge' + (declForm.dirty() ? ' active' : ''); }
+function declValidText() { return 'Valid: ' + (declForm.valid() ? 'Yes' : 'No'); }
+function declValidClass() { return 'form-status-badge' + (declForm.valid() ? ' success' : ' error'); }
+function declValuesJson() { const d = declForm.dirty(); return JSON.stringify(declForm.getValues(), null, 2); }
+```
+
+**3. Wizard Layout** — `layout: 'wizard'` turns sections into the steps of a `<pdx-wizard>`. Each step validates before advancing; the last step's button submits. Click a completed step to go back, or drive it with `next()`, `prev()` and `goTo(n)`.
 
 ```html
 <div class="demo-block">
@@ -308,7 +614,29 @@ const orderForm = createForm({
 </div>
 ```
 
-**4. Display Modes** — Field groups and lists support `display="panel"` (collapsible) and `display="dialog"` (edit in modal). Below: panel groups with collapsible sections. _(from the live demo)_
+```js
+// ─── 3. Wizard Schema ───
+const wizardSchema = {
+  fields: [
+    { name: 'firstName', type: 'text', label: 'First Name', required: true, size: 6, section: 'personal' },
+    { name: 'lastName', type: 'text', label: 'Last Name', required: true, size: 6, section: 'personal' },
+    { name: 'email', type: 'email', label: 'Email', required: true, section: 'personal', validators: [{ type: 'email' }] },
+    { name: 'company', type: 'text', label: 'Company', section: 'work' },
+    { name: 'role', type: 'text', label: 'Role', section: 'work' },
+    { name: 'plan', type: 'select', label: 'Plan', section: 'preferences', options: ['Free', 'Pro', 'Enterprise'], default: 'Free' },
+    { name: 'newsletter', type: 'checkbox', label: 'Subscribe to newsletter', section: 'preferences', default: true },
+  ],
+  sections: [
+    { name: 'personal', label: 'Personal Info' },
+    { name: 'work', label: 'Work Details' },
+    { name: 'preferences', label: 'Preferences' },
+  ],
+  layout: 'wizard',
+  columns: 12,
+};
+```
+
+**4. Display Modes** — Field groups and lists support `display="panel"` (collapsible) and `display="dialog"` (edit in modal). Below: panel groups with collapsible sections.
 
 ```html
 <div class="demo-block">
@@ -316,6 +644,7 @@ const orderForm = createForm({
     <pdx-form-field :field="displayForm.name" label="Full Name" required>
       <pdx-input name="name" ::value="displayForm.name"></pdx-input>
     </pdx-form-field>
+
     <pdx-field-group name="address" label="Address" display="panel">
       <div class="form-grid-3">
         <pdx-form-field :field="displayForm['address.street']" label="Street">
@@ -329,6 +658,7 @@ const orderForm = createForm({
         </pdx-form-field>
       </div>
     </pdx-field-group>
+
     <pdx-field-group name="billing" label="Billing Info" display="panel" collapsed>
       <div class="form-grid">
         <pdx-form-field :field="displayForm['billing.card']" label="Card Number">
@@ -343,9 +673,82 @@ const orderForm = createForm({
 </div>
 ```
 
+```js
+import { createForm, required } from '@pdxui/core';
+
+// ─── 4. Display Modes Form ───
+const displayForm = createForm({
+  initialValues: {
+    name: 'Alex Smith',
+    address: { street: '456 Oak Ave', city: 'Chicago', zip: '60601' },
+    billing: { card: '', expiry: '' },
+  },
+  validators: {
+    'name': [required()],
+  },
+});
+```
+
+**5. JSON vs Declarative**
+
+```html
+<div class="comparison-table">
+  <div class="cmp-header"><span>Aspect</span><span>JSON Schema</span><span>Declarative Template</span></div>
+  <div class="cmp-row"><span>Best for</span><span>Backend-driven, dynamic forms</span><span>Known, static forms</span></div>
+  <div class="cmp-row"><span>Nested objects</span><span><code>type: 'group'</code></span><span><code>&lt;pdx-field-group&gt;</code></span></div>
+  <div class="cmp-row"><span>Arrays</span><span><code>type: 'list'</code></span><span><code>&lt;pdx-field-list&gt;</code></span></div>
+  <div class="cmp-row"><span>Validation</span><span><code>required: true, validators: [...]</code></span><span><code>validators: { 'path': [...] }</code></span></div>
+  <div class="cmp-row"><span>Layout</span><span>Grid columns via <code>size</code></span><span>CSS classes in template</span></div>
+  <div class="cmp-row"><span>Sections</span><span><code>sections: [...]</code></span><span><code>&lt;pdx-form-section&gt;</code></span></div>
+  <div class="cmp-row"><span>Compiler binding</span><span>N/A (runtime)</span><span>Auto (:value, @change, @blur)</span></div>
+  <div class="cmp-row"><span>Wizard</span><span><code>layout: 'wizard'</code></span><span>Manual step logic</span></div>
+  <div class="cmp-row"><span>Display modes</span><span>Planned</span><span><code>display="panel|dialog"</code></span></div>
+</div>
+```
+
 **1. Basic Form (Bound Through the Model)** — Bind each control to its field with `::value="form.field"`: the binding writes the field through the control's `value-change`, marks the control invalid or required, and touches the field when the control is left.
 
+```html
+<div class="demo-block">
+  <pdx-form :form="basicForm" @pdx-submit="saveBasic">
+    <pdx-form-field :field="basicForm.name" label="Full Name" required>
+      <pdx-input name="name" ::value="basicForm.name" placeholder="John Doe"></pdx-input>
+    </pdx-form-field>
+
+    <pdx-form-field :field="basicForm.email" label="Email" required>
+      <pdx-input name="email" ::value="basicForm.email" type="email" placeholder="john@example.com"></pdx-input>
+    </pdx-form-field>
+
+    <pdx-form-field :field="basicForm.bio" label="Bio">
+      <pdx-textarea name="bio" ::value="basicForm.bio" placeholder="Tell us about yourself..." rows="3"></pdx-textarea>
+    </pdx-form-field>
+
+    <pdx-form-field :field="basicForm.notifications" label="">
+      <pdx-switch name="notifications" ::checked="basicForm.notifications" label="Email notifications"></pdx-switch>
+    </pdx-form-field>
+
+    <pdx-form-actions submitLabel="Save Profile" resetLabel="Reset"></pdx-form-actions>
+  </pdx-form>
+
+  <div class="form-status">
+    <span :class="basicDirtyClass()" :textContent="basicDirtyText()"></span>
+    <span :class="basicValidClass()" :textContent="basicValidText()"></span>
+    <span class="form-status-badge" :textContent="basicStateText()"></span>
+  </div>
+</div>
+```
+
 ```js
+// Helper functions for template — :textContent="${fn}" binds reactively via the template engine.
+// Each helper includes the label text so the binding is a simple function reference (no arrow wrapper).
+function basicDirtyText() { return 'Dirty: ' + (basicForm.dirty() ? 'Yes' : 'No'); }
+
+function basicValidText() { return 'Valid: ' + (basicForm.valid() ? 'Yes' : 'No'); }
+function basicStateText() { return 'State: ' + basicForm.state(); }
+function basicDirtyClass() { return 'form-status-badge' + (basicForm.dirty() ? ' active' : ''); }
+function basicValidClass() { return 'form-status-badge' + (basicForm.valid() ? ' success' : ' error'); }
+
+// ─── 1. Basic Form (via @form rune) ───
 @form basicForm: {
   name: string { required },
   email: string { required, email },
@@ -353,136 +756,377 @@ const orderForm = createForm({
   notifications: boolean
 }
 
-// Validates, moves `state` through submitting → success, and rebases the form.
-const saveBasic = basicForm.handleSubmit(async (values) => { await api.saveProfile(values); });
-```
-
-```html
-<pdx-form :form="basicForm" @pdx-submit="saveBasic">
-  <pdx-form-field :field="basicForm.name" label="Full Name" required>
-    <pdx-input name="name" ::value="basicForm.name"></pdx-input>
-  </pdx-form-field>
-  <!-- ::value binds the field both ways, through value-change -->
-</pdx-form>
+// Submit through the form: validates, and the State badge above shows submitting → success.
+// The save is simulated — a real app awaits its API here.
+const saveBasic = basicForm.handleSubmit(async () => {
+  await new Promise((resolve) => setTimeout(resolve, 400));
+});
 ```
 
 **2. Nested DTO (Field Groups)** — `<pdx-field-group name="customer">` scopes child fields to a nested object. A field inside it is bound by its full path, `::value="form['customer.email']"`.
 
-```js
-@form nestedForm: {
-  orderNumber: string { required },
-  customer: {
-    name: string { required },
-    email: string { required, email }
-  },
-  shipping: {
-    street?: string,
-    city?: string,
-    zip?: string
-  }
-}
+```html
+<div class="demo-block">
+  <pdx-form :form="nestedForm" @pdx-submit="saveNestedForm">
+    <pdx-form-field :field="nestedForm.orderNumber" label="Order Number" required>
+      <pdx-input name="orderNumber" ::value="nestedForm.orderNumber" placeholder="ORD-001"></pdx-input>
+    </pdx-form-field>
+
+    <pdx-field-group name="customer" label="Customer">
+      <pdx-form-field :field="nestedForm['customer.name']" label="Name" required>
+        <pdx-input name="customer.name" ::value="nestedForm['customer.name']" placeholder="Jane Doe"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="nestedForm['customer.email']" label="Email" required>
+        <pdx-input name="customer.email" ::value="nestedForm['customer.email']" type="email" placeholder="jane@test.com"></pdx-input>
+      </pdx-form-field>
+    </pdx-field-group>
+
+    <pdx-field-group name="shipping" label="Shipping Address">
+      <pdx-form-field :field="nestedForm['shipping.street']" label="Street">
+        <pdx-input name="shipping.street" ::value="nestedForm['shipping.street']" placeholder="123 Main St"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="nestedForm['shipping.city']" label="City">
+        <pdx-input name="shipping.city" ::value="nestedForm['shipping.city']" placeholder="New York"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="nestedForm['shipping.zip']" label="ZIP">
+        <pdx-input name="shipping.zip" ::value="nestedForm['shipping.zip']" placeholder="10001"></pdx-input>
+      </pdx-form-field>
+    </pdx-field-group>
+
+    <pdx-form-actions submitLabel="Save Order" resetLabel="Reset"></pdx-form-actions>
+  </pdx-form>
+
+  <div class="form-status">
+    <span :class="nestedDirtyClass()" :textContent="nestedDirtyText()"></span>
+    <span :class="nestedValidClass()" :textContent="nestedValidText()"></span>
+  </div>
+
+  <div class="form-values">
+    <strong>getValues():</strong>
+    <pre :textContent="nestedValuesJson()"></pre>
+  </div>
+</div>
 ```
 
-```html
-<pdx-form :form="nestedForm">
-  <pdx-form-field :field="nestedForm.orderNumber" label="Order Number" required>
-    <pdx-input name="orderNumber" ::value="nestedForm.orderNumber" />
-  </pdx-form-field>
+```js
+import { createForm, required, email } from '@pdxui/core';
 
-  <pdx-field-group name="customer" label="Customer">
-    <pdx-form-field :field="nestedForm['customer.name']" label="Name" required>
-      <pdx-input name="customer.name" ::value="nestedForm['customer.name']" />
-    </pdx-form-field>
-  </pdx-field-group>
+// ─── 2. Nested DTO (Field Groups) ───
+const nestedForm = createForm({
+  initialValues: {
+    orderNumber: 'ORD-001',
+    customer: { name: 'Jane Doe', email: 'jane@test.com' },
+    shipping: { street: '', city: '', zip: '' },
+  },
+  validators: {
+    'orderNumber': [required('Order number is required')],
+    'customer.name': [required('Customer name is required')],
+    'customer.email': [required('Email is required'), email('Invalid email')],
+  },
+});
 
-  <pdx-field-group name="shipping" label="Shipping">
-    ...
-  </pdx-field-group>
-</pdx-form>
+function saveNestedForm() { nestedForm.validate(); }
+function nestedDirtyText() { return 'Dirty: ' + (nestedForm.dirty() ? 'Yes' : 'No'); }
+function nestedDirtyClass() { return 'form-status-badge' + (nestedForm.dirty() ? ' active' : ''); }
+function nestedValidText() { return 'Valid: ' + (nestedForm.valid() ? 'Yes' : 'No'); }
+function nestedValidClass() { return 'form-status-badge' + (nestedForm.valid() ? ' success' : ' error'); }
+function nestedValuesJson() { const v = nestedForm.dirty(); return JSON.stringify(nestedForm.getValues(), null, 2); }
 ```
 
 **3. Validation Modes** — `validateOn` controls when validation runs: `onBlur` (default), `onChange`, or `onSubmit`.
 
+```html
+<div class="demo-grid">
+  <div class="demo-card">
+    <h3 class="pdx-txt-small pdx-weight-semibold">onBlur (default)</h3>
+    <pdx-form :form="blurForm">
+      <pdx-form-field :field="blurForm.email" label="Email" required>
+        <pdx-input name="email" ::value="blurForm.email" placeholder="Validate on blur"></pdx-input>
+      </pdx-form-field>
+    </pdx-form>
+  </div>
+
+  <div class="demo-card">
+    <h3 class="pdx-txt-small pdx-weight-semibold">onChange</h3>
+    <pdx-form :form="changeForm">
+      <pdx-form-field :field="changeForm.email" label="Email" required>
+        <pdx-input name="email" ::value="changeForm.email" placeholder="Validate on change"></pdx-input>
+      </pdx-form-field>
+    </pdx-form>
+  </div>
+
+  <div class="demo-card">
+    <h3 class="pdx-txt-small pdx-weight-semibold">onSubmit</h3>
+    <pdx-form :form="submitForm">
+      <pdx-form-field :field="submitForm.email" label="Email" required>
+        <pdx-input name="email" ::value="submitForm.email" placeholder="Validate on submit"></pdx-input>
+      </pdx-form-field>
+      <button type="submit" class="pdx-primary" size="sm">Submit</button>
+    </pdx-form>
+  </div>
+</div>
+```
+
 ```js
+import { createForm, required, email } from '@pdxui/core';
+
+// ─── 3. Validation Modes ───
 const blurForm = createForm({
   initialValues: { email: '' },
-  validators: { email: [required('...'), email('...')] },
-  validateOn: 'onBlur',  // default — validates after field loses focus
+  validators: { email: [required('Email is required'), email('Invalid email')] },
+  validateOn: 'onBlur',
 });
 
-const changeForm = createForm({ ..., validateOn: 'onChange' }); // validates on every keystroke
-const submitForm = createForm({ ..., validateOn: 'onSubmit' }); // validates only on form submit
+const changeForm = createForm({
+  initialValues: { email: '' },
+  validators: { email: [required('Email is required'), email('Invalid email')] },
+  validateOn: 'onChange',
+});
+
+const submitForm = createForm({
+  initialValues: { email: '' },
+  validators: { email: [required('Email is required'), email('Invalid email')] },
+  validateOn: 'onSubmit',
+});
 ```
 
 **4. Warning Rules (Non-Blocking)** — Warnings are yellow hints that don't block submission. Useful for "are you sure?" patterns.
 
+```html
+<div class="demo-block">
+  <pdx-form :form="warningForm">
+    <pdx-form-field :field="warningForm.price" label="Price" required>
+      <pdx-number-input name="price" ::value="warningForm.price" placeholder="Enter price"></pdx-number-input>
+    </pdx-form-field>
+    <pdx-form-actions submitLabel="Save" resetLabel=""></pdx-form-actions>
+  </pdx-form>
+  <p class="pdx-txt-small pdx-ink-muted" style="margin-top: var(--pdx-space-sm)">
+    Try entering a price above 1000 — a warning appears but submit still works.
+  </p>
+</div>
+```
+
 ```js
-const form = createForm({
+import { createForm, required, min } from '@pdxui/core';
+
+// ─── 4. Warning Form ───
+const warningForm = createForm({
   initialValues: { price: 0 },
-  validators: { price: [required('...'), min(1, '...')] },
-  warnings: {
-    price: [(v) => v > 1000 ? 'Price seems high' : undefined],
-  },
+  validators: { price: [required('Price is required'), min(1, 'Must be at least 1')] },
+  warnings: { price: [(v) => typeof v === 'number' && v > 1000 ? 'Price seems high — are you sure?' : undefined] },
 });
-// Warnings are non-blocking: form.valid() stays true even with warnings
 ```
 
 **5. Programmatic Form (Code API)** — Create forms entirely in code with `createForm()`. Full control over fields, validation, and save behavior.
 
-```js
-import { createForm, required, email, minLength } from '@pdxui/core';
+```html
+<div class="demo-block">
+  <pdx-form :form="codeForm">
+    <pdx-form-field :field="codeForm.username" label="Username" required>
+      <pdx-input name="username" ::value="codeForm.username" placeholder="Choose a username"></pdx-input>
+    </pdx-form-field>
 
-const form = createForm({
+    <pdx-form-field :field="codeForm.age" label="Age">
+      <pdx-number-input name="age" ::value="codeForm.age" :min="0" :max="150"></pdx-number-input>
+    </pdx-form-field>
+
+    <pdx-form-field :field="codeForm.role" label="Role">
+      <pdx-select name="role" ::value="codeForm.role" :options="roleOptions" placeholder="Select role"></pdx-select>
+    </pdx-form-field>
+
+    <pdx-form-field :field="codeForm.agree" label="">
+      <pdx-checkbox name="agree" ::checked="codeForm.agree" label="I agree to the terms"></pdx-checkbox>
+    </pdx-form-field>
+
+    <pdx-form-actions submitLabel="Create Account"></pdx-form-actions>
+  </pdx-form>
+
+  <div class="form-output">
+    <h4 class="pdx-txt-small pdx-weight-semibold">Form Values:</h4>
+    <pre class="pdx-txt-mono form-values" :textContent="codeFormValuesText()"></pre>
+  </div>
+</div>
+```
+
+```js
+import { createForm, required, minLength } from '@pdxui/core';
+
+// ─── 4. Programmatic Form ───
+const roleOptions = ['Admin', 'Editor', 'Viewer', 'Guest'];
+
+const codeForm = createForm({
   initialValues: { username: '', age: 0, role: '', agree: false },
   validators: {
-    username: [required('Username is required'), minLength(3, 'Min 3 chars')],
+    username: [required('Username is required'), minLength(3, 'Min 3 characters')],
   },
   validateOn: 'onBlur',
 });
+
+function codeFormValuesText() { const v = codeForm.dirty(); const out = { username: codeForm.username?.value(), age: codeForm.age?.value(), role: codeForm.role?.value(), agree: codeForm.agree?.value() }; return JSON.stringify(out, null, 2); }
 ```
 
 **6. DataSource Integration (SessionStorage)** — Form bound to a DataSource that persists to `sessionStorage`. Changes are saved on submit and survive page refresh.
 
-```js
-const dsForm = createForm({
-  initialValues: loadFromStorage(), // load from sessionStorage
-  validators: { companyName: [required('...')] },
-});
-```
-
 ```html
-<pdx-form :form="dsForm" @pdx-submit="saveDsForm">
-  <pdx-form-field :field="dsForm.companyName" label="Company Name" required>
-    <pdx-input name="companyName" ::value="dsForm.companyName"></pdx-input>
-  </pdx-form-field>
-  <pdx-form-actions submitLabel="Save to Storage" />
-</pdx-form>
+<div class="demo-block">
+  <pdx-form :form="dsForm" @pdx-submit="saveDsForm">
+    <pdx-form-field :field="dsForm.companyName" label="Company Name" required>
+      <pdx-input name="companyName" ::value="dsForm.companyName" placeholder="Acme Inc."></pdx-input>
+    </pdx-form-field>
+
+    <pdx-form-field :field="dsForm.industry" label="Industry">
+      <pdx-select name="industry" ::value="dsForm.industry" :options="industryOptions" placeholder="Select industry"></pdx-select>
+    </pdx-form-field>
+
+    <pdx-form-field :field="dsForm.website" label="Website">
+      <pdx-input name="website" ::value="dsForm.website" type="url" placeholder="https://example.com"></pdx-input>
+    </pdx-form-field>
+
+    <pdx-form-field :field="dsForm.active" label="">
+      <pdx-switch name="active" ::checked="dsForm.active" label="Active account"></pdx-switch>
+    </pdx-form-field>
+
+    <pdx-form-actions submitLabel="Save to Storage" resetLabel="Reset"></pdx-form-actions>
+  </pdx-form>
+
+  <div class="form-status">
+    <span class="form-status-badge active">Storage: sessionStorage</span>
+    <span :class="dsDirtyClass()" :textContent="dsDirtyText()"></span>
+    <span class="form-status-badge" :textContent="dsMessageText()"></span>
+  </div>
+</div>
 ```
 
-**7. Form Template (JSON Schema)** — `<pdx-form-template>` generates an entire form from a JSON schema. Fields, types, validation, layout — all declarative. _(from the live demo)_
+```js
+import { createForm, required } from '@pdxui/core';
+
+// ─── 5. DataSource Form (SessionStorage) ───
+const industryOptions = ['Technology', 'Healthcare', 'Finance', 'Education', 'Manufacturing', 'Retail'];
+
+// Load initial values from sessionStorage, typed as the empty company: the form's fields are its keys.
+const emptyCompany = { companyName: '', industry: '', website: '', active: false };
+function loadFromStorage(): typeof emptyCompany {
+  try {
+    const raw = sessionStorage.getItem('pdx-demo-company');
+    return raw ? JSON.parse(raw) : { ...emptyCompany };
+  } catch { return { ...emptyCompany }; }
+}
+
+const dsForm = createForm({
+  initialValues: loadFromStorage(),
+  validators: { companyName: [required('Company name is required')] },
+  validateOn: 'onBlur',
+});
+
+let dsFormMessage = $signal('Ready');
+
+function saveDsForm() {
+  dsForm.validate().then(valid => {
+    if (!valid) { dsFormMessage = 'Validation failed'; return; }
+    sessionStorage.setItem('pdx-demo-company', JSON.stringify(dsForm.getValues()));
+    dsFormMessage = 'Saved at ' + new Date().toLocaleTimeString();
+    dsForm.reset(dsForm.getValues());
+  });
+}
+
+function dsDirtyText() { return 'Dirty: ' + (dsForm.dirty() ? 'Yes' : 'No'); }
+function dsDirtyClass() { return 'form-status-badge' + (dsForm.dirty() ? ' active' : ''); }
+function dsMessageText() { return dsFormMessage; }
+```
+
+**7. Form Template (JSON Schema)** — `<pdx-form-template>` generates an entire form from a JSON schema. Fields, types, validation, layout — all declarative.
 
 ```html
 <div class="demo-block">
   <pdx-form-template :schema="contactSchema"></pdx-form-template>
 </div>
+
 <details class="source-block">
   <summary>Schema (JSON)</summary>
   <pre class="pdx-txt-mono"><code :textContent="schemaJsonText()"></code></pre>
 </details>
 ```
 
+```js
+// ─── 6. Schema-Driven Form ───
+const contactSchema = {
+  fields: [
+    { name: 'contactType', type: 'select', label: 'Contact Type', required: true, options: ['General', 'Sales', 'Support', 'Partnership'], section: 'info' },
+    { name: 'firstName', type: 'text', label: 'First Name', required: true, size: 6, section: 'info' },
+    { name: 'lastName', type: 'text', label: 'Last Name', required: true, size: 6, section: 'info' },
+    { name: 'email', type: 'email', label: 'Email', required: true, validators: [{ type: 'email' }], section: 'info' },
+    { name: 'company', type: 'text', label: 'Company', visibleWhen: { field: 'contactType', op: 'eq', value: 'Partnership' }, section: 'info' },
+    { name: 'phone', type: 'tel', label: 'Phone', placeholder: '+1 (555) 000-0000', section: 'details' },
+    { name: 'message', type: 'textarea', label: 'Message', hint: 'How can we help you?', section: 'details' },
+    { name: 'priority', type: 'slider', label: 'Priority (1-5)', visibleWhen: { field: 'contactType', op: 'eq', value: 'Support' }, section: 'details' },
+    { name: 'newsletter', type: 'switch', label: 'Subscribe to newsletter', default: true, section: 'prefs' },
+    { name: 'rating', type: 'rating', label: 'Rate your experience', section: 'prefs' },
+  ],
+  sections: [
+    { name: 'info', label: 'Contact Information' },
+    { name: 'details', label: 'Message Details', collapsible: true },
+    { name: 'prefs', label: 'Preferences', collapsible: true, collapsed: true },
+  ],
+  layout: 'grid',
+  columns: 12,
+};
+
+function schemaJsonText() { return JSON.stringify(contactSchema, null, 2); }
+```
+
 **8. All Control Types in Form** — Every pdx-* value control binds a form field through its model.
 
 ```html
-<pdx-form :form="allTypesForm">
-  <pdx-form-field :field="allTypesForm.text" label="Text Input">
-    <pdx-input name="text" ::value="allTypesForm.text"></pdx-input>
-  </pdx-form-field>
-  <pdx-form-field :field="allTypesForm.slider" label="Slider">
-    <pdx-slider name="slider" ::value="allTypesForm.slider" :min="0" :max="100"></pdx-slider>
-  </pdx-form-field>
-  <!-- Every pdx-* value control binds its field through its model: ::value, ::checked -->
-  <pdx-form-actions submitLabel="Submit All" />
-</pdx-form>
+<div class="demo-block">
+  <pdx-form :form="allTypesForm">
+    <div class="form-grid-2">
+      <pdx-form-field :field="allTypesForm.text" label="Text Input">
+        <pdx-input name="text" ::value="allTypesForm.text" placeholder="Text"></pdx-input>
+      </pdx-form-field>
+      <pdx-form-field :field="allTypesForm.password" label="Password">
+        <pdx-password-input name="password" ::value="allTypesForm.password" placeholder="Password"></pdx-password-input>
+      </pdx-form-field>
+      <pdx-form-field :field="allTypesForm.number" label="Number">
+        <pdx-number-input name="number" ::value="allTypesForm.number"></pdx-number-input>
+      </pdx-form-field>
+      <pdx-form-field :field="allTypesForm.slider" label="Slider">
+        <pdx-slider name="slider" ::value="allTypesForm.slider" :min="0" :max="100"></pdx-slider>
+      </pdx-form-field>
+      <pdx-form-field :field="allTypesForm.rating" label="Rating">
+        <pdx-rating name="rating" ::value="allTypesForm.rating"></pdx-rating>
+      </pdx-form-field>
+      <pdx-form-field :field="allTypesForm.color" label="Color">
+        <pdx-color-picker name="color" ::value="allTypesForm.color" inline></pdx-color-picker>
+      </pdx-form-field>
+    </div>
+
+    <pdx-form-field :field="allTypesForm.textarea" label="Textarea">
+      <pdx-textarea name="textarea" ::value="allTypesForm.textarea" rows="2" placeholder="Multi-line text"></pdx-textarea>
+    </pdx-form-field>
+
+    <div class="form-grid-2">
+      <pdx-form-field :field="allTypesForm.checkbox" label="">
+        <pdx-checkbox name="checkbox" ::checked="allTypesForm.checkbox" label="I agree to terms"></pdx-checkbox>
+      </pdx-form-field>
+      <pdx-form-field :field="allTypesForm.switch" label="">
+        <pdx-switch name="switch" ::checked="allTypesForm.switch" label="Enable feature"></pdx-switch>
+      </pdx-form-field>
+    </div>
+
+    <pdx-form-actions submitLabel="Submit All" resetLabel="Reset All"></pdx-form-actions>
+  </pdx-form>
+</div>
+```
+
+```js
+import { createForm } from '@pdxui/core';
+
+// ─── 7. All Types Form ───
+const allTypesForm = createForm({
+  initialValues: {
+    text: '', password: '', number: 0, slider: 50, rating: 3,
+    color: '#3b82f6', textarea: '', checkbox: false, switch: true,
+  },
+});
 ```
 

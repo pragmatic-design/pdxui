@@ -8,10 +8,5 @@
       <input id="demo-user" class="pdx-input" placeholder="Enter username..." />
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-label text="Username" for="demo-user"&gt;&lt;/pdx-label&gt;
-&lt;input id="demo-user" class="pdx-input" placeholder="Enter username..." /&gt;</code></pre>
-    </details>
   </section>
 </template>

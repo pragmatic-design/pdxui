@@ -32,15 +32,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source (code)</summary><pre class="pdx-txt-mono"><code>import { createForm, required, email, minLength } from '@pdxui/core';
-
-const form = createForm({
-  initialValues: { username: '', age: 0, role: '', agree: false },
-  validators: {
-    username: [required('Username is required'), minLength(3, 'Min 3 chars')],
-  },
-  validateOn: 'onBlur',
-});</code></pre></details>}
   </section>
 </template>
 

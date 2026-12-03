@@ -22,14 +22,6 @@
       "+5" alone does not say what it counts: name it. <code>&lt;pdx-avatar-group&gt;</code> builds the stack and the name for you.
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="avatar-stack"&gt;
-  &lt;pdx-avatar src="..." alt="User 1"&gt;&lt;/pdx-avatar&gt;
-  &lt;pdx-avatar src="..." alt="User 2"&gt;&lt;/pdx-avatar&gt;
-  &lt;span class="avatar-more" role="img" aria-label="5 more"&gt;+5&lt;/span&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

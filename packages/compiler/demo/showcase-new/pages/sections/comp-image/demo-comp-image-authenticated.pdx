@@ -6,24 +6,6 @@
       <pdx-image src="/demo-images/city.svg" alt="Authenticated" width="300px" height="200px" :fetch-fn="authFetchFn" :lazy="false"></pdx-image>
     </div>
     <div class="event-log pdx-txt-mono pdx-txt-small" id="auth-log">{{ authLog }}</div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// Production: fetch with JWT headers
-function authFetch(url) {
-  return fetch(url, {
-    headers: { Authorization: 'Bearer ' + getToken() }
-  }).then(r =&gt; r.blob());
-}
-
-&lt;pdx-image src="/api/images/123"
-  :fetch-fn="authFetch"&gt;
-&lt;/pdx-image&gt;
-
-// Or use auth-src + auth-provider:
-&lt;pdx-image auth-src="/api/images/123"
-  :auth-provider="() =&gt; ({ Authorization: 'Bearer ...' })"&gt;
-&lt;/pdx-image&gt;</code></pre>
-    </details>
   </section>
 </template>
 

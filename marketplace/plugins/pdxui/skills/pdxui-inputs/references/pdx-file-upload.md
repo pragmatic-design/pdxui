@@ -49,10 +49,18 @@ are checked against the manifest above._
 **Basic** — Drop files or click the zone to browse. Selected file names shown below.
 
 ```html
-<pdx-file-upload @pdx-select="onSelect" />
+<div class="demo-stack">
+  <pdx-file-upload @pdx-select="onSelect"></pdx-file-upload>
+  <div class="result-box">
+    <span class="pdx-txt-small pdx-ink-muted">Selected: </span>
+    <span class="pdx-txt-small">{{ selectedFiles }}</span>
+  </div>
+</div>
 ```
 
 ```js
+let selectedFiles = $signal('None');
+
 function onSelect(e) {
   const names = e.detail.files.map(f => f.name);
   selectedFiles = names.join(', ') || 'None';
@@ -62,48 +70,105 @@ function onSelect(e) {
 **After a drop** — What the field shows once files are in it: images with their thumbnail, any other file with its type, each with its size and a remove button; and a file the checks refuse, said under the zone and not added. The page puts four files in it as a drop would (`addFiles()`), one over the 1 MB limit. Uploading draws a progress bar on each file while it sends to `action`; this static site has no server to send to.
 
 ```html
-<pdx-file-upload multiple max-size="1048576" action="/api/upload"></pdx-file-upload>
+<pdx-file-upload multiple max-size="1048576" label="Attachments" :ref="zone"></pdx-file-upload>
 ```
 
 ```js
-// The same checks as a drop: a refused file is said, not added
-uploadEl.addFiles([mountainsSvg, sunsetSvg, invoicePdf, bigVideo]);
+import { onMount } from '@pdxui/core';
+
+let zone = $signal(null);
+
+/** A small picture, as a file the reader could have dropped. */
+function picture(name, sky, ground) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48"><rect width="64" height="48" fill="${sky}"/><path d="M0 48 22 20l12 14 8-8 22 22z" fill="${ground}"/></svg>`;
+  return new File([svg], name, { type: 'image/svg+xml' });
+}
+
+onMount(() => {
+  requestAnimationFrame(() => {
+    if (!zone) return;
+    zone.addFiles([
+      picture('mountains.svg', '#bfdbfe', '#475569'),
+      picture('sunset.svg', '#fed7aa', '#7c2d12'),
+      new File(['%PDF-1.4 invoice'], 'invoice-2026-11.pdf', { type: 'application/pdf' }),
+      new File([new Uint8Array(3 * 1024 * 1024)], 'site-visit.mp4', { type: 'video/mp4' }),
+    ]);
+  });
+});
 ```
 
 **Image Only** — Accept only images with `accept="image/*"`. Multiple files allowed. Image thumbnails are generated automatically from file previews.
 
 ```html
-<pdx-file-upload accept="image/*" multiple
-  @pdx-select="onImageSelect" />
+<div class="demo-stack">
+  <pdx-file-upload accept="image/*" multiple @pdx-select="onImageSelect"></pdx-file-upload>
+  <div class="result-box">
+    <span class="pdx-txt-small pdx-ink-muted">Images: </span>
+    <span class="pdx-txt-small">{{ imageFiles }}</span>
+  </div>
+</div>
+```
+
+```js
+let imageFiles = $signal('None');
+
+function onImageSelect(e) {
+  const names = e.detail.files.map(f => f.name);
+  imageFiles = names.join(', ') || 'None';
+}
 ```
 
 **Size Limit** — Max 2 MB per file. A file over the limit is refused: the component lists it under the zone (and announces it), and emits `pdx-error` for your app to react.
 
 ```html
-<pdx-file-upload :max-size="2097152"
-  @pdx-error="onError" />
+<div class="demo-stack">
+  <pdx-file-upload :max-size="2097152" @pdx-error="onError" @pdx-select="onSizeSelect"></pdx-file-upload>
+  @if (errorMsg) {
+    <div class="error-box">
+      <span class="pdx-txt-small pdx-ink-muted">Last pdx-error: </span>
+      <span class="pdx-txt-small">{{ errorMsg }}</span>
+    </div>
+  }
+  @if (sizeFiles) {
+    <div class="result-box">
+      <span class="pdx-txt-small pdx-ink-muted">Accepted: </span>
+      <span class="pdx-txt-small">{{ sizeFiles }}</span>
+    </div>
+  }
+</div>
 ```
 
 ```js
+let errorMsg = $signal('');
+let sizeFiles = $signal('');
+
 function onError(e) {
   errorMsg = e.detail.file.name + ': ' + e.detail.error;
+}
+
+function onSizeSelect(e) {
+  const names = e.detail.files.map(f => f.name);
+  sizeFiles = names.join(', ');
 }
 ```
 
 **Max Files** — Limit to 3 files maximum. Files over the limit are listed under the zone as refused, each with a `pdx-error`. Removing a file moves focus to the next file's remove button.
 
 ```html
-<pdx-file-upload multiple :max-files="3" />
+<div class="demo-stack">
+  <pdx-file-upload multiple :max-files="3"></pdx-file-upload>
+</div>
 ```
 
 **Custom Label** — Custom drop zone text and restricted file types via `accept`.
 
 ```html
-<pdx-file-upload label="Drop your documents here"
-  accept=".pdf,.doc,.docx" />
+<div class="demo-stack">
+  <pdx-file-upload label="Drop your documents here" accept=".pdf,.doc,.docx"></pdx-file-upload>
+</div>
 ```
 
-**Sizes** — 3 drop zone sizes: sm, default, lg. _(from the live demo)_
+**Sizes** — 3 drop zone sizes: sm, default, lg.
 
 ```html
 <div class="demo-stack">
@@ -125,6 +190,8 @@ function onError(e) {
 **Disabled** — Non-interactive state. Drop zone is visually muted and ignores clicks and drops.
 
 ```html
-<pdx-file-upload disabled />
+<div class="demo-stack">
+  <pdx-file-upload disabled></pdx-file-upload>
+</div>
 ```
 

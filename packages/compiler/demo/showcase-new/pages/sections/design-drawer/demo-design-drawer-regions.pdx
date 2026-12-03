@@ -32,21 +32,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-drawer"&gt;
-  &lt;div class="pdx-drawer-header"&gt;
-    &lt;h3&gt;Filters&lt;/h3&gt;
-  &lt;/div&gt;
-  &lt;div class="pdx-drawer-body"&gt;
-    &lt;!-- scrollable filter content --&gt;
-  &lt;/div&gt;
-  &lt;div class="pdx-drawer-footer"&gt;
-    &lt;button class="pdx-ghost"&gt;Reset&lt;/button&gt;
-    &lt;button class="pdx-primary"&gt;Apply&lt;/button&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

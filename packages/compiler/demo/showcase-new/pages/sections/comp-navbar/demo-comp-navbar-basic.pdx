@@ -5,11 +5,6 @@
     <div class="demo-full">
       <pdx-navbar brand="Pragmatic" brandicon="package" label="Site" :items="navItems" @pdx-select="onNav"></pdx-navbar>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-navbar brand="Pragmatic" brandicon="package" :items="navItems" @pdx-select="onNav"&gt;
-&lt;/pdx-navbar&gt;</code></pre>
-    </details>
   </section>
 </template>
 

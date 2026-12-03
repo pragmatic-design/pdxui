@@ -22,15 +22,6 @@
       }
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-file-upload :max-size="2097152"
-  @pdx-error="onError" /&gt;
-
-function onError(e) {
-  errorMsg = e.detail.file.name + ': ' + e.detail.error;
-}</code></pre>
-    </details>
   </section>
 </template>
 

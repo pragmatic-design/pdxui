@@ -9,14 +9,6 @@
       <div class="pdx-empty-description">Try adjusting your search or filter criteria.</div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-empty"&gt;
-  &lt;div class="pdx-empty-icon"&gt;&amp;#128269;&lt;/div&gt;
-  &lt;div class="pdx-empty-title"&gt;No results found&lt;/div&gt;
-  &lt;div class="pdx-empty-description"&gt;Try adjusting your search.&lt;/div&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

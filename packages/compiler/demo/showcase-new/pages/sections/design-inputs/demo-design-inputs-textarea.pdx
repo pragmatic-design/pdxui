@@ -8,10 +8,6 @@
       <textarea class="pdx-input" disabled>Disabled textarea</textarea>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;textarea class="pdx-input" placeholder="Message..."&gt;&lt;/textarea&gt;</code></pre>
-    </details>
   </section>
 </template>
 

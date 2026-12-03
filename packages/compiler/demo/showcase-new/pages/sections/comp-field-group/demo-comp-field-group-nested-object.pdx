@@ -30,33 +30,6 @@
         <span class="pdx-txt-small pdx-ink-muted">{{ submitted }}</span>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-form :form="orderForm" @pdx-submit="submitOrder"&gt;
-  &lt;pdx-form-field :field="orderForm.reference" label="Order reference" required&gt;
-    &lt;pdx-input name="reference" ::value="orderForm.reference"&gt;&lt;/pdx-input&gt;
-  &lt;/pdx-form-field&gt;
-  &lt;pdx-field-group name="customer" label="Customer"&gt;
-    &lt;pdx-form-field :field="orderForm['customer.name']" label="Name" required&gt;
-      &lt;pdx-input name="customer.name" ::value="orderForm['customer.name']"&gt;&lt;/pdx-input&gt;
-    &lt;/pdx-form-field&gt;
-    &lt;pdx-form-field :field="orderForm['customer.email']" label="Email" required&gt;
-      &lt;pdx-input name="customer.email" ::value="orderForm['customer.email']" type="email"&gt;&lt;/pdx-input&gt;
-    &lt;/pdx-form-field&gt;
-  &lt;/pdx-field-group&gt;
-  &lt;pdx-form-actions submitLabel="Place order"&gt;&lt;/pdx-form-actions&gt;
-&lt;/pdx-form&gt;
-
-const orderForm = createForm({
-  initialValues: { reference: 'ORD-1042', customer: { name: 'Ada Lovelace', email: 'ada@example.com' } },
-  validators: {
-    reference: [required()],
-    'customer.name': [required()],
-    'customer.email': [required(), email()],
-  },
-  validateOn: 'onChange',
-});</code></pre>
-    </details>
   </section>
 </template>
 

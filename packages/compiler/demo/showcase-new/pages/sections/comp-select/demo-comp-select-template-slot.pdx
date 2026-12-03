@@ -24,27 +24,6 @@
         }
       </pdx-select>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-select :options="teamMembers"
-  labelField="name" valueField="id"
-  clearable placeholder="Select team member..."&gt;
-
-  @snippet item(option) {
-    &lt;div class="team-option"&gt;
-      &lt;span class="team-avatar"&gt;{{ option.raw.initials }}&lt;/span&gt;
-      &lt;div class="team-info"&gt;
-        &lt;span class="team-name"&gt;{{ option.label }}&lt;/span&gt;
-        &lt;span class="team-role"&gt;{{ option.raw.role }}&lt;/span&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  }
-
-  @snippet selected(option) {
-    &lt;span class="team-selected"&gt;
-      &lt;span class="team-avatar-sm"&gt;{{ option.raw.initials }}&lt;/span&gt; {{ option.label }}
-    &lt;/span&gt;
-  }
-
-&lt;/pdx-select&gt;</code></pre></details>}
   </section>
 </template>
 

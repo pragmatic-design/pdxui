@@ -17,7 +17,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Types** — 4 semantic types with auto-matched icons and colors. Each button wears its toast's colour. _(from the live demo)_
+**Types** — 4 semantic types with auto-matched icons and colors. Each button wears its toast's colour.
 
 ```html
 <div class="btn-row">
@@ -28,7 +28,16 @@ are checked against the manifest above._
 </div>
 ```
 
-**Visual Variants** — 3 styles: filled (colored bg), bordered (left accent), minimal (neutral). _(from the live demo)_
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showSuccess() { toast.success('Changes saved successfully!'); }
+function showError() { toast.error('Failed to connect to server.'); }
+function showWarning() { toast.warning('Your session expires in 5 minutes.'); }
+function showInfo() { toast.info('A new version is available.'); }
+```
+
+**Visual Variants** — 3 styles: filled (colored bg), bordered (left accent), minimal (neutral).
 
 ```html
 <div class="btn-row">
@@ -38,7 +47,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Title + Description** — Add `title` for a bold heading above the message. _(from the live demo)_
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showFilled() { toast.success('Filled variant — colored background.'); }
+function showBordered() { toast.success('Bordered variant — left accent border.', { variant: 'bordered' }); }
+function showMinimal() { toast.success('Minimal variant — neutral style.', { variant: 'minimal' }); }
+```
+
+**Title + Description** — Add `title` for a bold heading above the message.
 
 ```html
 <div class="btn-row">
@@ -48,7 +65,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — 3 sizes: compact, default, large. Affects padding, font size, icon size. _(from the live demo)_
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showRichSuccess() { toast.success('Your changes have been saved to the database.', { title: 'Saved Successfully' }); }
+function showRichError() { toast.error('The server returned a 500 error. Please try again later.', { title: 'Connection Failed' }); }
+function showRichBordered() { toast.info('Click "Update" to install the latest version.', { title: 'Update Available', variant: 'bordered' }); }
+```
+
+**Sizes** — 3 sizes: compact, default, large. Affects padding, font size, icon size.
 
 ```html
 <div class="btn-row">
@@ -58,13 +83,29 @@ are checked against the manifest above._
 </div>
 ```
 
-**With Action** — Toast with an action button (e.g., Undo). _(from the live demo)_
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showCompact() { toast.success('Compact toast.', { size: 'compact' }); }
+function showDefault() { toast.success('Default size toast.'); }
+function showLargeSize() { toast.success('Large toast with more presence.', { size: 'large', title: 'Deployment Complete' }); }
+```
+
+**With Action** — Toast with an action button (e.g., Undo).
 
 ```html
 <pdx-button variant="outline" size="sm" @click="showWithAction">Delete Item (with Undo)</pdx-button>
 ```
 
-**Custom Icon** — Override the default icon per type, or set `icon: null` for no icon. _(from the live demo)_
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showWithAction() {
+  toast.info('Item deleted.', { action: { label: 'Undo', onClick: () => toast.success('Item restored!') } });
+}
+```
+
+**Custom Icon** — Override the default icon per type, or set `icon: null` for no icon.
 
 ```html
 <div class="btn-row">
@@ -73,7 +114,14 @@ are checked against the manifest above._
 </div>
 ```
 
-**Promise API** — `toast.promise()` — loading → success/error automatically. _(from the live demo)_
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showCustomIcon() { toast.add({ message: 'Added to favorites!', type: 'success', icon: 'star' }); }
+function showNoIcon() { toast.add({ message: 'A toast without any icon.', type: 'info', icon: null }); }
+```
+
+**Promise API** — `toast.promise()` — loading → success/error automatically.
 
 ```html
 <div class="btn-row">
@@ -82,12 +130,33 @@ are checked against the manifest above._
 </div>
 ```
 
-**Persistent & Hover Pause** _(from the live demo)_
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showPromiseSuccess() {
+  const p = new Promise(r => setTimeout(r, 2000));
+  toast.promise(p, { loading: 'Saving...', success: 'Saved!', error: 'Failed!' });
+}
+
+function showPromiseFail() {
+  const p = new Promise((_, r) => setTimeout(() => r('err'), 2000));
+  toast.promise(p, { loading: 'Saving...', success: 'Saved!', error: 'Connection failed.' });
+}
+```
+
+**Persistent & Hover Pause**
 
 ```html
 <div class="btn-row">
   <pdx-button variant="outline" size="sm" @click="showPersistent">Persistent (no auto-dismiss)</pdx-button>
   <pdx-button variant="outline" size="sm" @click="showLong">8s Toast (hover to pause)</pdx-button>
 </div>
+```
+
+```js
+import { toast } from '@pdxui/ui/toast';
+
+function showPersistent() { toast.warning('Action required: verify your email.', { duration: 0 }); }
+function showLong() { toast.info('This toast lasts 8 seconds. Hover to pause the progress bar.', { duration: 8000 }); }
 ```
 

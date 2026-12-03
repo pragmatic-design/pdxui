@@ -13,12 +13,6 @@
       }
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-chip avatar="https://..." removable @pdx-remove="onRemove"&gt;
-  Jane Doe
-&lt;/pdx-chip&gt;</code></pre>
-    </details>
   </section>
 </template>
 

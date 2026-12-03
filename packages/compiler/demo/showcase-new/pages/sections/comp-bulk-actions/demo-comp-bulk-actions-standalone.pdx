@@ -29,18 +29,6 @@
       the tab order and a screen reader can reach the reason, which is read as its description.
     </p>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const actions = [
-  { key: 'archive', label: 'Archive', icon: 'archive' },
-  { key: 'export', label: 'Export', icon: 'download',
-    disabled: true, disabledReason: 'Your role cannot export' },
-  { key: 'delete', label: 'Delete', icon: 'trash', tone: 'danger' },
-];
-
-&lt;pdx-bulk-actions :count="count" :actions="actions"
-  @pdx-action="onAction" @pdx-clear="onClear" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

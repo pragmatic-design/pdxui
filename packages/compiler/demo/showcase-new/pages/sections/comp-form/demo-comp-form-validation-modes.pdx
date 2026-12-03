@@ -35,14 +35,6 @@
       </div>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const blurForm = createForm({
-  initialValues: { email: '' },
-  validators: { email: [required('...'), email('...')] },
-  validateOn: 'onBlur',  // default — validates after field loses focus
-});
-
-const changeForm = createForm({ ..., validateOn: 'onChange' }); // validates on every keystroke
-const submitForm = createForm({ ..., validateOn: 'onSubmit' }); // validates only on form submit</code></pre></details>}
   </section>
 </template>
 

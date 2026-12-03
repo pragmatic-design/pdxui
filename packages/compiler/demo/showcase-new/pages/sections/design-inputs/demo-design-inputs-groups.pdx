@@ -21,18 +21,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-input-group"&gt;
-  &lt;span class="pdx-input-addon"&gt;@&lt;/span&gt;
-  &lt;input class="pdx-input" placeholder="username" /&gt;
-&lt;/div&gt;
-
-&lt;div class="pdx-input-group"&gt;
-  &lt;input class="pdx-input" placeholder="Search..." /&gt;
-  &lt;button class="pdx-primary"&gt;Go&lt;/button&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -18,17 +18,6 @@
       <pdx-button variant="outline" aria-label="More actions" @click="log"><pdx-icon name="more-horizontal" size="sm"></pdx-icon></pdx-button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-button variant="primary"&gt;
-  &lt;pdx-icon name="plus" size="sm"&gt;&lt;/pdx-icon&gt; New Project
-&lt;/pdx-button&gt;
-
-&lt;!-- Icon-only: the icon says nothing to a screen reader, aria-label names the button --&gt;
-&lt;pdx-button variant="ghost" aria-label="Settings"&gt;
-  &lt;pdx-icon name="settings" size="sm"&gt;&lt;/pdx-icon&gt;
-&lt;/pdx-button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

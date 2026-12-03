@@ -20,15 +20,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-stepper pdx-stepper-sm"&gt;
-  &lt;div class="pdx-step" data-status="done"&gt;...&lt;/div&gt;
-  &lt;div class="pdx-step-connector" data-status="done"&gt;&lt;/div&gt;
-  &lt;div class="pdx-step" data-status="active"&gt;...&lt;/div&gt;
-  ...
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -13,14 +13,5 @@
         <pdx-toggle value="year">Year</pdx-toggle>
       </pdx-toggle-group>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-toggle-group type="single" label="Calendar view" value="day"&gt;
-  &lt;pdx-toggle value="day"&gt;Day&lt;/pdx-toggle&gt;
-  &lt;pdx-toggle value="week" disabled&gt;Week&lt;/pdx-toggle&gt;
-  &lt;pdx-toggle value="month"&gt;Month&lt;/pdx-toggle&gt;
-  &lt;pdx-toggle value="year"&gt;Year&lt;/pdx-toggle&gt;
-&lt;/pdx-toggle-group&gt;</code></pre>
-    </details>
   </section>
 </template>

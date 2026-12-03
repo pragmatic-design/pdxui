@@ -22,11 +22,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-icon name="heart" weight="thin"&gt;&lt;/pdx-icon&gt;
-&lt;pdx-icon name="heart" weight="bold"&gt;&lt;/pdx-icon&gt;</code></pre>
-    </details>
   </section>
 </template>
 

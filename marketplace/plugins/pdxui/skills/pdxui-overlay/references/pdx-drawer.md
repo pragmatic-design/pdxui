@@ -43,7 +43,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Positions** — 4 positions: left, right (default), top, bottom. Click to open, Escape or backdrop to close. _(from the live demo)_
+**Positions** — 4 positions: left, right (default), top, bottom. Click to open, Escape or backdrop to close.
 
 ```html
 <div class="btn-row">
@@ -52,6 +52,7 @@ are checked against the manifest above._
   <pdx-button variant="outline" @click="openDrawer('top')">Top</pdx-button>
   <pdx-button variant="outline" @click="openDrawer('bottom')">Bottom</pdx-button>
 </div>
+
 <pdx-drawer ::open="drawerOpen" :position="drawerPos" label="Demo drawer">
   <span slot="header">Drawer — {{ drawerPos }}</span>
   <p>This drawer slides in from the <strong>{{ drawerPos }}</strong>.</p>
@@ -66,7 +67,17 @@ are checked against the manifest above._
 </pdx-drawer>
 ```
 
-**Sizes** — sm (280px), md (380px), lg (520px), or custom CSS value. _(from the live demo)_
+```js
+// Position drawer
+let drawerOpen = $signal(false);
+
+let drawerPos = $signal('right');
+
+function openDrawer(pos) { drawerPos = pos; drawerOpen = true; }
+function closeDrawer() { drawerOpen = false; }
+```
+
+**Sizes** — sm (280px), md (380px), lg (520px), or custom CSS value.
 
 ```html
 <div class="btn-row">
@@ -74,6 +85,7 @@ are checked against the manifest above._
   <pdx-button variant="outline" size="sm" @click="openSized('md')">Medium</pdx-button>
   <pdx-button variant="outline" size="sm" @click="openSized('lg')">Large</pdx-button>
 </div>
+
 <pdx-drawer ::open="sizedOpen" :size="sizedSize" label="Sized drawer">
   <span slot="header">Size: {{ sizedSize }}</span>
   <p>This drawer is <strong>{{ sizedSize }}</strong> width.</p>
@@ -83,10 +95,21 @@ are checked against the manifest above._
 </pdx-drawer>
 ```
 
-**Form Drawer** — Real-world example: settings form in a drawer with header, body (scrollable), and footer actions. _(from the live demo)_
+```js
+// Sized drawer
+let sizedOpen = $signal(false);
+
+let sizedSize = $signal('md');
+
+function openSized(s) { sizedSize = s; sizedOpen = true; }
+function closeSized() { sizedOpen = false; }
+```
+
+**Form Drawer** — Real-world example: settings form in a drawer with header, body (scrollable), and footer actions.
 
 ```html
 <pdx-button variant="primary" @click="openForm">Edit Profile</pdx-button>
+
 <pdx-drawer ::open="formOpen" size="md" label="Edit Profile">
   <span slot="header">
     <pdx-icon name="user" size="sm"></pdx-icon> Edit Profile
@@ -113,5 +136,23 @@ are checked against the manifest above._
     <pdx-button variant="primary" size="sm" @click="closeForm">Save Changes</pdx-button>
   </span>
 </pdx-drawer>
+```
+
+```js
+// Form drawer
+let formOpen = $signal(false);
+
+function openForm() { formOpen = true; }
+function closeForm() { formOpen = false; }
+```
+
+**Keyboard**
+
+```html
+<div class="shortcut-list">
+  <div><kbd>Escape</kbd> Close drawer</div>
+  <div><kbd>Tab</kbd> / <kbd>Shift+Tab</kbd> Cycle focus inside (trapped)</div>
+  <div>Swipe in direction of drawer edge to dismiss (mobile)</div>
+</div>
 ```
 

@@ -11,10 +11,6 @@
         <p class="pdx-txt-body pdx-ink-muted">The page.</p>
       </pdx-app-shell>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-app-shell :items="items" ::collapsed="collapsed"&gt;…&lt;/pdx-app-shell&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -16,22 +16,6 @@
         }
       </pdx-timeline>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- PDX components inside a snippet --&gt;
-&lt;pdx-timeline :items="events"&gt;
-  &#64;snippet content(item) &#123;
-    &lt;pdx-card variant="outline" compact&gt;
-      &lt;div class="header"&gt;
-        &lt;strong&gt;&#123;&#123; item.title &#125;&#125;&lt;/strong&gt;
-        &lt;pdx-chip size="sm"&gt;&#123;&#123; item.status &#125;&#125;&lt;/pdx-chip&gt;
-      &lt;/div&gt;
-      &lt;p&gt;&#123;&#123; item.description &#125;&#125;&lt;/p&gt;
-      &lt;small&gt;&#123;&#123; item.date &#125;&#125;&lt;/small&gt;
-    &lt;/pdx-card&gt;
-  &#125;
-&lt;/pdx-timeline&gt;</code></pre>
-    </details>
   </section>
 </template>
 

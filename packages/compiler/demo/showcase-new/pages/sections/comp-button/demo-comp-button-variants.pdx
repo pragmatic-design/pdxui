@@ -15,15 +15,6 @@
       <pdx-button variant="info" @click="log">Info</pdx-button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-button variant="primary"&gt;Primary&lt;/pdx-button&gt;
-&lt;pdx-button variant="secondary"&gt;Secondary&lt;/pdx-button&gt;
-&lt;pdx-button variant="outline"&gt;Outline&lt;/pdx-button&gt;
-&lt;pdx-button variant="ghost"&gt;Ghost&lt;/pdx-button&gt;
-&lt;pdx-button variant="link"&gt;Link&lt;/pdx-button&gt;
-&lt;pdx-button variant="danger"&gt;Danger&lt;/pdx-button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

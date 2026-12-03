@@ -24,15 +24,6 @@
         <span class="pdx-txt-caption pdx-ink-muted">Thick (5)</span>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;span style="--pdx-spinner-speed: 0.5s"&gt;
-  &lt;pdx-spinner size="lg"&gt;&lt;/pdx-spinner&gt;
-&lt;/span&gt;
-&lt;span style="--pdx-spinner-thickness: 5"&gt;
-  &lt;pdx-spinner size="lg"&gt;&lt;/pdx-spinner&gt;
-&lt;/span&gt;</code></pre>
-    </details>
   </section>
 </template>
 

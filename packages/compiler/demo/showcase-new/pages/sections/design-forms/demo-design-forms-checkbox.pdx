@@ -10,17 +10,6 @@
       <label class="control-row"><input type="checkbox" class="pdx-checkbox" checked disabled /><span>Checked disabled</span></label>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;label&gt;
-  &lt;input type="checkbox" class="pdx-checkbox" /&gt;
-  Default
-&lt;/label&gt;
-&lt;label&gt;
-  &lt;input type="checkbox" class="pdx-checkbox" checked /&gt;
-  Checked
-&lt;/label&gt;</code></pre>
-    </details>
   </section>
 </template>
 

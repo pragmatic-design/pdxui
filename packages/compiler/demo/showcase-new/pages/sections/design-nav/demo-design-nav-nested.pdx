@@ -16,18 +16,6 @@
       </nav>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;nav class="pdx-nav"&gt;
-  &lt;a href="#" class="pdx-nav-item"&gt;Dashboard&lt;/a&gt;
-  &lt;a href="#" class="pdx-nav-item active"&gt;Settings&lt;/a&gt;
-  &lt;nav class="pdx-nav"&gt;
-    &lt;a href="#" class="pdx-nav-item"&gt;General&lt;/a&gt;
-    &lt;a href="#" class="pdx-nav-item active"&gt;Security&lt;/a&gt;
-  &lt;/nav&gt;
-  &lt;a href="#" class="pdx-nav-item"&gt;Help&lt;/a&gt;
-&lt;/nav&gt;</code></pre>
-    </details>
   </section>
 </template>
 

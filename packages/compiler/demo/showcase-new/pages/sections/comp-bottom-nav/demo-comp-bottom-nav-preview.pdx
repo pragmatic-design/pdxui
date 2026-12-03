@@ -8,19 +8,6 @@
       </div>
       <pdx-bottom-nav :items="navItems" activekey="home" @pdx-select="onNavSelect"></pdx-bottom-nav>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-bottom-nav :items="navItems" activekey="home" @pdx-select="onSelect"&gt;
-&lt;/pdx-bottom-nav&gt;
-
-// items = [
-//   { key: 'home', label: 'Home', icon: 'home' },
-//   { key: 'search', label: 'Search', icon: 'search' },
-//   { key: 'add', label: 'Create', icon: 'plus-circle' },
-//   { key: 'messages', label: 'Messages', icon: 'message-circle' },
-//   { key: 'profile', label: 'Profile', icon: 'user' },
-// ]</code></pre>
-    </details>
   </section>
 </template>
 

@@ -20,19 +20,6 @@
       </span>
     </pdx-dialog>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-dialog ::open="footerOpen" title="Edit Profile" size="md"&gt;
-  &lt;div class="form-fields"&gt;
-    &lt;label&gt;Full Name&lt;/label&gt;
-    &lt;input type="text" class="pdx-input" value="Jane Smith" /&gt;
-  &lt;/div&gt;
-  &lt;span slot="footer"&gt;
-    &lt;pdx-button variant="ghost" @click="closeFooter"&gt;Cancel&lt;/pdx-button&gt;
-    &lt;pdx-button variant="primary" @click="closeFooter"&gt;Save Changes&lt;/pdx-button&gt;
-  &lt;/span&gt;
-&lt;/pdx-dialog&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -14,16 +14,6 @@
         </div>
       </pdx-provide>
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>// greeting.ts
-export const Greeting = context&lt;string&gt;('greeting');
-
-&lt;pdx-provide :token="Greeting" :value="greetingMsg"&gt;
-  &lt;!-- all descendants can inject(Greeting, el) --&gt;
-  &lt;app-my-widget /&gt;
-&lt;/pdx-provide&gt;
-
-// In app-my-widget setup:
-const greeting = inject(Greeting, ctx.el);</code></pre></details>}
   </section>
 </template>
 

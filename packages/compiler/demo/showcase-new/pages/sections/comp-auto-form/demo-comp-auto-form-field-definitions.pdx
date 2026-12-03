@@ -8,22 +8,6 @@
     <div class="demo-container">
       <pdx-auto-form :fields="formFields" layout="grid" :columns="12"></pdx-auto-form>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const fields = [
-  { field: 'name', label: 'Name', type: 'text', required: true,
-    validators: [{ type: 'required' }] },
-  { field: 'email', label: 'Email', type: 'email',
-    validators: [{ type: 'email' }] },
-  { field: 'role', label: 'Role', type: 'enum',
-    options: [{ label: 'Engineer', value: 'Engineer' }, ...] },
-  { field: 'salary', label: 'Salary', type: 'currency', currency: 'EUR' },
-  { field: 'active', label: 'Active', type: 'boolean' },
-];
-
-&lt;pdx-auto-form :fields="fields" layout="grid" :columns="12"&gt;
-&lt;/pdx-auto-form&gt;</code></pre>
-    </details>
   </section>
 </template>
 

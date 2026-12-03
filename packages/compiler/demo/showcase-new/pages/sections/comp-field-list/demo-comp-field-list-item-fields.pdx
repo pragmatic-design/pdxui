@@ -12,24 +12,6 @@
       </div>
     </pdx-form>
     <pre class="pdx-txt-mono values-json" :hidden="!orderValues">{{ orderValues }}</pre>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-form :form="orderForm" @pdx-submit="submitOrder"&gt;
-  &lt;pdx-field-list name="lines" label="Order lines" addLabel="+ Add line"
-    :itemFields="lineFields" :itemDefault="lineDefault"&gt;&lt;/pdx-field-list&gt;
-  &lt;pdx-form-actions submitLabel="Submit order"&gt;&lt;/pdx-form-actions&gt;
-&lt;/pdx-form&gt;
-
-const lineFields = [
-  { name: 'product', type: 'text', label: 'Product' },
-  { name: 'qty', type: 'number', label: 'Qty' },
-  { name: 'gift', type: 'checkbox', label: 'Gift wrap' },
-];
-const lineDefault = { product: '', qty: 1, gift: false };
-const orderForm = createForm({
-  initialValues: { lines: [{ product: 'Notebook', qty: 2, gift: false }, { product: 'Pen', qty: 10, gift: true }] },
-});</code></pre>
-    </details>
   </section>
 </template>
 

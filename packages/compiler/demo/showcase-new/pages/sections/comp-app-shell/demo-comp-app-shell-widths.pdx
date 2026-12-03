@@ -32,15 +32,6 @@
         <p class="pdx-txt-body pdx-ink-muted">The page.</p>
       </pdx-app-shell>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div style="width: 700px"&gt;
-  &lt;pdx-app-shell :items="items"&gt;…&lt;/pdx-app-shell&gt;
-&lt;/div&gt;
-
-/* The thresholds are tokens on the shell */
-pdx-app-shell .pdx-app-shell { --pdx-app-shell-wide: 1200px; --pdx-app-shell-compact: 720px; }</code></pre>
-    </details>
   </section>
 </template>
 

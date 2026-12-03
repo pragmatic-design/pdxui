@@ -6,12 +6,6 @@
     <div class="demo-box">
       <pdx-menubar :items="disabledMenubar"></pdx-menubar>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-menubar :items="items"&gt;&lt;/pdx-menubar&gt;
-
-// { key: 'edit', label: 'Edit (disabled)', disabled: true, children: [] }</code></pre>
-    </details>
   </section>
 </template>
 

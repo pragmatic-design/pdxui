@@ -22,11 +22,6 @@
         </div>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-relative-time :datetime="date" locale="it"&gt;&lt;/pdx-relative-time&gt;
-&lt;pdx-relative-time :datetime="date" locale="de"&gt;&lt;/pdx-relative-time&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -23,13 +23,6 @@
       <pdx-form-field label="Seats, at its min" hint="0 to 10"><pdx-number-input :value="0" :min="0" :max="10"></pdx-number-input></pdx-form-field>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-number-input size="lg" :value="4"&gt;&lt;/pdx-number-input&gt;
-&lt;pdx-number-input :value="12" disabled&gt;&lt;/pdx-number-input&gt;
-&lt;pdx-number-input :value="12" readonly&gt;&lt;/pdx-number-input&gt;
-&lt;pdx-number-input :value="10" :min="0" :max="10"&gt;&lt;/pdx-number-input&gt;</code></pre>
-    </details>
   </section>
 </template>
 

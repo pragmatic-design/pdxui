@@ -10,13 +10,6 @@
       <div class="shape-row"><div class="pdx-skeleton pdx-skeleton-input" style="max-width:300px"></div><span class="pdx-txt-caption pdx-ink-muted">Input</span></div>
       <div class="shape-row"><div class="pdx-skeleton pdx-skeleton-image" style="max-width:300px"></div><span class="pdx-txt-caption pdx-ink-muted">Image (16:9)</span></div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-skeleton pdx-skeleton-circle"&gt;&lt;/div&gt;
-&lt;div class="pdx-skeleton pdx-skeleton-title"&gt;&lt;/div&gt;
-&lt;div class="pdx-skeleton pdx-skeleton-text"&gt;&lt;/div&gt;
-&lt;div class="pdx-skeleton pdx-skeleton-image"&gt;&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

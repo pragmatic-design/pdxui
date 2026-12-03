@@ -17,16 +17,6 @@
       }
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-checkbox label="Select all items"
-  :checked="allOn(items)" :indeterminate="someOn(items)"
-  @checked-change="e =&gt; items = setAll(items, e.detail.value)"&gt;&lt;/pdx-checkbox&gt;
-&#64;for (items as item; track item.label) {
-  &lt;pdx-checkbox :label="item.label" :value="item.label" :checked="item.on"
-    @checked-change="e =&gt; items = setOne(items, item.label, e.detail.value)"&gt;&lt;/pdx-checkbox&gt;
-}</code></pre>
-    </details>
   </section>
 </template>
 

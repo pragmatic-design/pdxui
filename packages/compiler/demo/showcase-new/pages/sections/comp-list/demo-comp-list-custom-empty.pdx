@@ -12,25 +12,6 @@
         }
       </pdx-list>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;!-- The empty snippet overrides the default empty state --&gt;
-&lt;pdx-list :items="[]"&gt;
-  &#64;snippet empty() &#123;
-    &lt;div class="custom-empty"&gt;
-      &lt;pdx-icon name="search" size="32"&gt;&lt;/pdx-icon&gt;
-      &lt;p&gt;Nothing here yet — try adding some items!&lt;/p&gt;
-    &lt;/div&gt;
-  &#125;
-&lt;/pdx-list&gt;
-
-.custom-empty {
-  display: flex; flex-direction: column;
-  align-items: center; gap: var(--pdx-space-sm);
-  padding: var(--pdx-space-xl);
-  color: var(--pdx-color-muted);
-}</code></pre>
-    </details>
   </section>
 </template>
 

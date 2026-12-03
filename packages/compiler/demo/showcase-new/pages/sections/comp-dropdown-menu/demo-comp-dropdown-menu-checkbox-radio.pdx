@@ -10,18 +10,6 @@
       <pdx-dropdown-menu label="View options" :items="optionItems" @pdx-check="onCheck"></pdx-dropdown-menu>
       <span class="pdx-txt-small pdx-ink-muted">Last toggle: <strong>{{ lastCheck }}</strong></span>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>const items = [
-  { key: 'grid', label: 'Grid view', type: 'radio', radioGroup: 'view', checked: true },
-  { key: 'list', label: 'List view', type: 'radio', radioGroup: 'view' },
-  { key: 'd1', label: '', type: 'separator' },
-  { key: 'compact', label: 'Compact rows', type: 'checkbox', checked: false },
-  { key: 'lines', label: 'Show grid lines', type: 'checkbox', checked: true },
-];
-
-&lt;pdx-dropdown-menu label="View options" :items="items" @pdx-check="onCheck" /&gt;</code></pre>
-    </details>
   </section>
 </template>
 

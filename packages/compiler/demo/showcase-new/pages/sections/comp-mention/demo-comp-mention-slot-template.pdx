@@ -16,22 +16,6 @@
         }
       </pdx-mention>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-mention :items="users"&gt;
-  &#64;snippet suggestion(item, _index, active) &#123;
-    &lt;div class="mention-custom"&gt;
-      &lt;span class="avatar"&gt;&#123;&#123; item.label.charAt(0) &#125;&#125;&lt;/span&gt;
-      &lt;span&gt;&#123;&#123; item.label &#125;&#125;&lt;/span&gt;
-    &lt;/div&gt;
-  &#125;
-&lt;/pdx-mention&gt;
-
-.mention-custom .avatar &#123;
-  background: var(--pdx-color-primary);
-  color: var(--pdx-color-primary-text);
-&#125;</code></pre>
-    </details>
   </section>
 </template>
 

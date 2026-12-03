@@ -53,38 +53,159 @@ are checked against the manifest above._
 **Basic** — Simple tag input. Type a value and press Enter or , to add a tag. Press Backspace on empty input to remove the last tag.
 
 ```html
-<pdx-tag-input placeholder="Add tags..." @value-change="onChange" />
+<div class="demo-stack">
+  <pdx-tag-input placeholder="Add tags..." @value-change="onBasicChange"></pdx-tag-input>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">
+  Current tags: <strong>{{ basicTagsStr() }}</strong>
+</p>
+```
+
+```js
+import { useTagInputLog } from './state.pdx';
+
+// The page's event console (state.pdx.ts).
+const tagInputLog = useTagInputLog();
+function addLog(text) { tagInputLog.addLog(text); }
+
+// Basic
+let basicTags = $signal([]);
+
+function onBasicChange(e) {
+    const tags = e.detail ? e.detail.value : [];
+    basicTags = tags;
+    addLog('basic change: [' + tags.join(', ') + ']');
+}
+
+function basicTagsStr() {
+    return basicTags.length > 0 ? basicTags.join(', ') : 'none';
+}
 ```
 
 **With Initial Values** — Pre-populated tags via the `:value` binding (array of strings).
 
 ```html
-<pdx-tag-input :value="['JavaScript', 'TypeScript', 'Rust']" @value-change="onChange" />
+<div class="demo-stack">
+  <pdx-tag-input :value="initialTags" @value-change="onPrefilledChange"></pdx-tag-input>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">
+  Current tags: <strong>{{ prefilledTagsStr() }}</strong>
+</p>
+```
+
+```js
+import { useTagInputLog } from './state.pdx';
+
+// The page's event console (state.pdx.ts).
+const tagInputLog = useTagInputLog();
+function addLog(text) { tagInputLog.addLog(text); }
+
+// Prefilled
+let initialTags = $signal(['JavaScript', 'TypeScript', 'Rust']);
+
+let prefilledTags = $signal(['JavaScript', 'TypeScript', 'Rust']);
+
+function onPrefilledChange(e) {
+    const tags = e.detail ? e.detail.value : [];
+    prefilledTags = tags;
+    addLog('prefilled change: [' + tags.join(', ') + ']');
+}
+
+function prefilledTagsStr() {
+    return prefilledTags.length > 0 ? prefilledTags.join(', ') : 'none';
+}
 ```
 
 **Max Tags** — Limited to 5 tags. The input field disappears when the limit is reached.
 
 ```html
-<pdx-tag-input :max-tags="5" placeholder="Max 5 tags..." />
+<div class="demo-stack">
+  <pdx-tag-input :max-tags="5" placeholder="Max 5 tags..." @value-change="onMaxChange"></pdx-tag-input>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">
+  Tags: <strong>{{ maxTagsStr() }}</strong>
+</p>
+```
+
+```js
+import { useTagInputLog } from './state.pdx';
+
+// The page's event console (state.pdx.ts).
+const tagInputLog = useTagInputLog();
+function addLog(text) { tagInputLog.addLog(text); }
+
+// Max Tags
+let maxTags = $signal([]);
+
+function onMaxChange(e) {
+    const tags = e.detail ? e.detail.value : [];
+    maxTags = tags;
+    addLog('max-tags change (' + tags.length + '/5): [' + tags.join(', ') + ']');
+}
+
+function maxTagsStr() {
+    return maxTags.length > 0 ? maxTags.join(', ') + ' (' + maxTags.length + '/5)' : 'none';
+}
 ```
 
 **Custom Separator** — Use `separator=";"` to split tags by semicolon instead of comma. Type values separated by ; to add multiple tags at once.
 
 ```html
-<pdx-tag-input separator=";" placeholder="Use ; to separate..." />
+<div class="demo-stack">
+  <pdx-tag-input separator=";" placeholder="Use ; to separate..." @value-change="onSepChange"></pdx-tag-input>
+</div>
+```
+
+```js
+import { useTagInputLog } from './state.pdx';
+
+// The page's event console (state.pdx.ts).
+const tagInputLog = useTagInputLog();
+function addLog(text) { tagInputLog.addLog(text); }
+
+// Custom Separator
+function onSepChange(e) {
+    const tags = e.detail ? e.detail.value : [];
+    addLog('separator change: [' + tags.join('; ') + ']');
+}
 ```
 
 **No Duplicates (Default)** — By default, duplicate tags are rejected. Try adding the same tag twice. Set `allow-duplicates` to override this behavior.
 
 ```html
-<!-- Duplicates rejected (default) -->
-<pdx-tag-input placeholder="Try adding duplicates..." />
-
-<!-- Duplicates allowed -->
-<pdx-tag-input allow-duplicates placeholder="Duplicates OK" />
+<div class="demo-stack">
+  <pdx-tag-input :value="dupeTags" placeholder="Try adding 'hello' twice..." @value-change="onDupeChange"></pdx-tag-input>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">
+  {{ dupeMessage }}
+</p>
 ```
 
-**Sizes** — Three sizes: `sm`, default, and `lg`. _(from the live demo)_
+```js
+import { useTagInputLog } from './state.pdx';
+
+// The page's event console (state.pdx.ts).
+const tagInputLog = useTagInputLog();
+function addLog(text) { tagInputLog.addLog(text); }
+
+// No Duplicates
+let dupeTags = $signal(['hello', 'world']);
+
+let dupeMessage = $signal('Try adding "hello" again — it will be rejected.');
+
+function onDupeChange(e) {
+    const tags = e.detail ? e.detail.value : [];
+    dupeTags = tags;
+    if (tags.length <= 2) {
+        dupeMessage = 'Duplicates rejected. Current: [' + tags.join(', ') + ']';
+    } else {
+        dupeMessage = 'Tags: [' + tags.join(', ') + ']';
+    }
+    addLog('dupe-test change: [' + tags.join(', ') + ']');
+}
+```
+
+**Sizes** — Three sizes: `sm`, default, and `lg`.
 
 ```html
 <div class="demo-stack">
@@ -103,7 +224,12 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** — Disabled, readonly, error, success, and warning states. _(from the live demo)_
+```js
+// Sizes
+let sizeTags = $signal(['Tag A', 'Tag B']);
+```
+
+**States** — Disabled, readonly, error, success, and warning states.
 
 ```html
 <div class="demo-stack">
@@ -133,32 +259,57 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+// States
+let stateTags = $signal(['React', 'Vue']);
+```
+
 **Paste Support** — Paste comma-separated values (or custom separator) to add multiple tags at once. Try copying `React, Vue, Angular, Svelte` and pasting into the input below.
 
 ```html
-<!-- Default: comma separator -->
-<pdx-tag-input placeholder="Paste comma-separated values..." />
+<div class="demo-stack">
+  <pdx-tag-input placeholder="Paste comma-separated values here..." @value-change="onPasteChange"></pdx-tag-input>
+</div>
+<p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">
+  Pasted tags: <strong>{{ pasteTagsStr() }}</strong>
+</p>
+```
 
-<!-- Custom: semicolon separator for paste -->
-<pdx-tag-input separator=";" placeholder="Paste ;-separated values..." />
+```js
+import { useTagInputLog } from './state.pdx';
+
+// The page's event console (state.pdx.ts).
+const tagInputLog = useTagInputLog();
+function addLog(text) { tagInputLog.addLog(text); }
+
+// Paste
+let pasteTags = $signal([]);
+
+function onPasteChange(e) {
+    const tags = e.detail ? e.detail.value : [];
+    pasteTags = tags;
+    addLog('paste change: [' + tags.join(', ') + ']');
+}
+
+function pasteTagsStr() {
+    return pasteTags.length > 0 ? pasteTags.join(', ') : 'none';
+}
 ```
 
 **Slot Template** — Use the `tag` snippet, `tag(tag, index)`, to customize tag chip rendering.
 
 ```html
-<pdx-tag-input :value="tags">
-  @snippet tag(tag) {
-    <span class="tag-colored">{{ tag }}</span>
-  }
-</pdx-tag-input>
+<div class="demo-stack">
+  <pdx-tag-input :value="slotTags">
+    @snippet tag(tag, index) {
+      <span class="tag-colored">{{ tag }}</span>
+    }
+  </pdx-tag-input>
+</div>
+```
 
-.tag-colored {
-  padding: 2px 8px;
-  border-radius: var(--pdx-radius-sm);
-  font-size: var(--pdx-text-xs);
-  font-weight: 600;
-  background: var(--pdx-color-primary);
-  color: var(--pdx-color-primary-text, #fff);
-}
+```js
+// Slot demo
+let slotTags = $signal(['Frontend', 'Backend', 'DevOps']);
 ```
 

@@ -20,15 +20,6 @@
         </tbody>
       </table>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>.tree-look {
-  --pdx-nav-level1-group-weight: 600;
-  --pdx-nav-level1-group-color: var(--pdx-color-text);
-  --pdx-nav-level2-size: 0.76rem;
-  --pdx-nav-level3-size: 0.72rem;
-}</code></pre>
-    </details>
   </section>
 </template>
 

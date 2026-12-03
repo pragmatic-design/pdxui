@@ -10,9 +10,6 @@
       <pdx-data-source :data="users" id-field="id" :ref="dsRef" />
       <pdx-select :source="dsRef" labelField="name" valueField="id" searchable clearable placeholder="From &lt;pdx-data-source&gt;..." />
     </div>
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>&lt;pdx-data-source :data="users" id-field="id" :ref="dsRef" /&gt;
-&lt;pdx-select :source="dsRef" labelField="name" valueField="id"
-  searchable clearable /&gt;</code></pre></details>}
   </section>
 </template>
 

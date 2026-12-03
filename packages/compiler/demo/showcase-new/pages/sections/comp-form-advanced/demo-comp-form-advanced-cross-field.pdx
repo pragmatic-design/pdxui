@@ -25,22 +25,6 @@
       </pdx-form>
     </div>
 
-    @raw {<details class="source-block"><summary>Source</summary><pre class="pdx-txt-mono"><code>const form = createForm({
-  initialValues: { password: '', confirmPassword: '', startDate: '', endDate: '' },
-  validators: {
-    password: [required(...), minLength(6, ...)],
-    // Cross-field: reads another field's value
-    confirmPassword: [required(...), (val) =&gt; {
-      const pw = form.password?.value();
-      return val !== pw ? 'Passwords do not match' : undefined;
-    }],
-    endDate: [required(...), (val) =&gt; {
-      const start = form.startDate?.value();
-      if (start &amp;&amp; val &amp;&amp; val &lt;= start)
-        return 'End date must be after start date';
-    }],
-  },
-});</code></pre></details>}
   </section>
 </template>
 

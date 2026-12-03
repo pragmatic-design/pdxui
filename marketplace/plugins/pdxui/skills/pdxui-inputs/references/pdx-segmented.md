@@ -41,10 +41,20 @@ are checked against the manifest above._
 **Basic** — Select a time period.
 
 ```html
-<pdx-segmented :value="view" options='["day","week","month","year"]' @value-change="onView"></pdx-segmented>
+<div class="demo-row">
+  <pdx-segmented label="Calendar view" :value="view" options='["day","week","month","year"]' @value-change="onView"></pdx-segmented>
+</div>
 ```
 
-**Object Options** — With label/value objects. _(from the live demo)_
+```js
+let view = $signal('day');
+
+function onView(e) {
+  view = e.detail.value;
+}
+```
+
+**Object Options** — With label/value objects.
 
 ```html
 <div class="demo-row">
@@ -52,7 +62,16 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+```js
+import { useSegmentedPeriod } from './state.pdx';
+
+// The form-integration control shows and sets the same period (state.pdx.ts).
+const segmentedPeriod = useSegmentedPeriod();
+const period = $derived(segmentedPeriod.period());
+function onPeriod(e) { segmentedPeriod.onPeriod(e); }
+```
+
+**Sizes**
 
 ```html
 <div class="demo-stack">
@@ -74,11 +93,17 @@ are checked against the manifest above._
 **Vertical**
 
 ```html
-<pdx-segmented orientation="vertical" :value="density"
-  options='["Compact","Normal","Comfortable"]'></pdx-segmented>
+<div class="demo-row">
+  <pdx-segmented orientation="vertical" label="Density" :value="density" options='["Compact","Normal","Comfortable"]'
+    @value-change="e => density = e.detail.value"></pdx-segmented>
+</div>
 ```
 
-**Full Width** — In a flex row, as in a toolbar or a card header, and in a block. _(from the live demo)_
+```js
+let density = $signal('Normal');
+```
+
+**Full Width** — In a flex row, as in a toolbar or a card header, and in a block.
 
 ```html
 <div class="demo-stack">
@@ -91,7 +116,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Disabled** _(from the live demo)_
+```js
+let layout = $signal('grid');
+
+function onLayout(e) {
+  layout = e.detail.value;
+}
+```
+
+**Disabled**
 
 ```html
 <div class="demo-row">
@@ -99,7 +132,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Form Integration** _(from the live demo)_
+**Form Integration**
 
 ```html
 <div class="demo-row">
@@ -110,5 +143,21 @@ are checked against the manifest above._
     <button type="submit" class="pdx-primary" style="margin-top:var(--pdx-space-sm)">Submit</button>
   </form>
 </div>
+```
+
+```js
+import { useSegmentedPeriod } from './state.pdx';
+
+// The object-options control shows and sets the same period (state.pdx.ts).
+const segmentedPeriod = useSegmentedPeriod();
+const period = $derived(segmentedPeriod.period());
+function onPeriod(e) { segmentedPeriod.onPeriod(e); }
+
+// pdx-ignore PDX_REPEATED_LOGIC: each form demo shows its whole submit handler, so a reader copies one page and has it all
+function onSubmit(e) {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  alert('Period: ' + data.get('period'));
+}
 ```
 

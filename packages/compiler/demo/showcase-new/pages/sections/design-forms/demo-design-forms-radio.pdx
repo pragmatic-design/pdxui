@@ -9,17 +9,6 @@
       <label class="control-row"><input type="radio" class="pdx-radio" name="plan" value="ent" disabled /><span>Enterprise (coming soon)</span></label>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;label&gt;
-  &lt;input type="radio" class="pdx-radio" name="plan" /&gt;
-  Free
-&lt;/label&gt;
-&lt;label&gt;
-  &lt;input type="radio" class="pdx-radio" name="plan" checked /&gt;
-  Pro
-&lt;/label&gt;</code></pre>
-    </details>
   </section>
 </template>
 

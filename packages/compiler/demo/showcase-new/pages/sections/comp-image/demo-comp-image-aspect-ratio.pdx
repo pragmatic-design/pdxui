@@ -16,12 +16,6 @@
         <pdx-image src="/demo-images/city.svg" alt="1:1" width="150px" ratio="1/1" :lazy="false"></pdx-image>
       </div>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-image src="..." width="200px" ratio="16/9"&gt;&lt;/pdx-image&gt;
-&lt;pdx-image src="..." width="200px" ratio="4/3"&gt;&lt;/pdx-image&gt;
-&lt;pdx-image src="..." width="150px" ratio="1/1"&gt;&lt;/pdx-image&gt;</code></pre>
-    </details>
   </section>
 </template>
 

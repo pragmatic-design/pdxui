@@ -59,10 +59,16 @@ are checked against the manifest above._
 **Expanding** — Click a branch to open it. A leaf has no twisty, and no `aria-expanded` either — the pattern puts that attribute only where there is something to expand.
 
 ```html
-<pdx-tree label="Project files" :nodes="files"></pdx-tree>
+<div class="demo-stack">
+  <pdx-tree label="Project files" :nodes="files"></pdx-tree>
+</div>
 ```
 
-**Open on arrival** — `default-expand-all` shows the whole hierarchy at once — right for a small tree the user is meant to read rather than explore. _(from the live demo)_
+```js
+import { files } from './state.pdx';
+```
+
+**Open on arrival** — `default-expand-all` shows the whole hierarchy at once — right for a small tree the user is meant to read rather than explore.
 
 ```html
 <div class="demo-stack">
@@ -70,14 +76,30 @@ are checked against the manifest above._
 </div>
 ```
 
+```js
+import { docs } from './state.pdx';
+```
+
 **Selection** — `selection-mode` is `none` (navigate only), `single`, or `multiple` — where Ctrl-click and Space add to the selection.
 
 ```html
-<pdx-tree selection-mode="multiple" :nodes="files"
-          @pdx-select="e => picked = e.detail.selected"></pdx-tree>
+<div class="demo-stack">
+  <div>
+    <h3 class="pdx-txt-subheading">Single</h3>
+    <pdx-tree label="Pick a folder" selection-mode="single" default-expand-all :nodes="files"></pdx-tree>
+  </div>
+  <div>
+    <h3 class="pdx-txt-subheading">Multiple</h3>
+    <pdx-tree label="Pick folders" selection-mode="multiple" default-expand-all :nodes="files"></pdx-tree>
+  </div>
+</div>
 ```
 
-**Checkboxes, and the third state** — Checking a branch checks its subtree; checking some of its children leaves the branch mixed. That third state is the reason a tree is not a list with indents — and it is computed from the subtree, never stored, so it cannot go stale. _(from the live demo)_
+```js
+import { files } from './state.pdx';
+```
+
+**Checkboxes, and the third state** — Checking a branch checks its subtree; checking some of its children leaves the branch mixed. That third state is the reason a tree is not a list with indents — and it is computed from the subtree, never stored, so it cannot go stale.
 
 ```html
 <div class="demo-stack">
@@ -85,24 +107,78 @@ are checked against the manifest above._
 </div>
 ```
 
-**Children fetched when asked for** — `loadChildren` is called the first time a branch opens, and the branch's arrow turns into a spinning ring while it waits. The second server here fails on purpose: the branch stays askable, and `pdx-load-error` fires rather than the tree emptying itself.
-
 ```js
-const fetchChildren = (node) => api.get('/servers/' + node.id + '/disks');
+const permissions = [
+  {
+    id: 'billing', label: 'Billing', children: [
+      { id: 'billing-read', label: 'Read invoices' },
+      { id: 'billing-write', label: 'Issue invoices' },
+      { id: 'billing-refund', label: 'Refund' },
+    ]
+  },
+  {
+    id: 'users', label: 'Users', children: [
+      { id: 'users-read', label: 'See users' },
+      { id: 'users-write', label: 'Edit users' },
+    ]
+  },
+];
 ```
 
+**Children fetched when asked for** — `loadChildren` is called the first time a branch opens, and the branch's arrow turns into a spinning ring while it waits. The second server here fails on purpose: the branch stays askable, and `pdx-load-error` fires rather than the tree emptying itself.
+
 ```html
-<pdx-tree :nodes="servers" :loadChildren="fetchChildren"></pdx-tree>
+<div class="demo-stack">
+  <pdx-tree label="Servers" :nodes="servers" :loadChildren="fetchChildren"></pdx-tree>
+</div>
+```
+
+```js
+// A branch whose children are not in the page yet: `isBranch` is what says "this one opens"
+// before anything is known about what is inside it.
+const servers = [
+  { id: 'web-01', label: 'web-01', isBranch: true },
+  { id: 'db-01', label: 'db-01', isBranch: true },
+  { id: 'cache-01', label: 'cache-01 (this one fails)', isBranch: true },
+];
+
+const fetchChildren = (node) => new Promise((resolve, reject) => {
+  setTimeout(() => {
+    if (node.id === 'cache-01') { reject(new Error('host unreachable')); return; }
+    resolve([
+      { id: node.id + '-sda', label: '/dev/sda — 40 GB' },
+      { id: node.id + '-sdb', label: '/dev/sdb — 200 GB' },
+    ]);
+  }, 600);
+});
 ```
 
 **The fields are yours** — A tree renders the objects the application already has: name the fields with `id-field`, `label-field` and `children-field` instead of converting the data to a shape the component prefers.
 
 ```html
-<pdx-tree id-field="code" label-field="name" children-field="reports"
-          :nodes="org"></pdx-tree>
+<div class="demo-stack">
+  <pdx-tree label="Org chart" default-expand-all id-field="code" label-field="name"
+            children-field="reports" :nodes="org"></pdx-tree>
+</div>
 ```
 
-**Disabled** — Still readable, and out of the tab order. _(from the live demo)_
+```js
+const org = [
+  {
+    code: 'ceo', name: 'Chief Executive', reports: [
+      {
+        code: 'cto', name: 'Chief Technology', reports: [
+          { code: 'eng', name: 'Engineering' },
+          { code: 'inf', name: 'Infrastructure' },
+        ]
+      },
+      { code: 'cfo', name: 'Chief Financial' },
+    ]
+  },
+];
+```
+
+**Disabled** — Still readable, and out of the tab order.
 
 ```html
 <div class="demo-stack">
@@ -110,7 +186,11 @@ const fetchChildren = (node) => api.get('/servers/' + node.id + '/disks');
 </div>
 ```
 
-**The arrow** — The disclosure arrow is the theme's: a chevron in most, the triangle of Apple's outline views in Cupertino. It is the same arrow in `pdx-tree-select`, a nav-menu group, a collapsible fieldset and a grid's group rows. Set `--pdx-disclosure-shape` to `chevron`, `triangle` or `plus` on any ancestor, with `--pdx-disclosure-size`, `-stroke`, `-rotation` and `-color`. _(from the live demo)_
+```js
+import { docs } from './state.pdx';
+```
+
+**The arrow** — The disclosure arrow is the theme's: a chevron in most, the triangle of Apple's outline views in Cupertino. It is the same arrow in `pdx-tree-select`, a nav-menu group, a collapsible fieldset and a grid's group rows. Set `--pdx-disclosure-shape` to `chevron`, `triangle` or `plus` on any ancestor, with `--pdx-disclosure-size`, `-stroke`, `-rotation` and `-color`.
 
 ```html
 <div class="demo-row">
@@ -129,7 +209,11 @@ const fetchChildren = (node) => api.get('/servers/' + node.id + '/disks');
 </div>
 ```
 
-**In a screen** — What the component is for: the pane on the left of an editor, next to what it selects. _(from the live demo)_
+```js
+import { docs } from './state.pdx';
+```
+
+**In a screen** — What the component is for: the pane on the left of an editor, next to what it selects.
 
 ```html
 <div class="explorer">
@@ -140,5 +224,9 @@ const fetchChildren = (node) => api.get('/servers/' + node.id + '/disks');
     <p class="pdx-txt-small pdx-ink-muted">Pick a file on the left.</p>
   </div>
 </div>
+```
+
+```js
+import { files } from './state.pdx';
 ```
 

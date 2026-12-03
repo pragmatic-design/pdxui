@@ -48,10 +48,21 @@ are checked against the manifest above._
 **Basic** — Click to rate. Arrow keys to adjust.
 
 ```html
-<pdx-rating :value="rating1" @value-change="onRating1"></pdx-rating>
+<div class="demo-row">
+  <pdx-rating :value="rating1" @value-change="onRating1"></pdx-rating>
+</div>
 ```
 
-**Half-Star Precision** — precision=0.5 enables half-star selection. _(from the live demo)_
+```js
+import { useRatingDemo } from './state.pdx';
+
+// The form-integration rating shows and sets the same value (state.pdx.ts).
+const ratingDemo = useRatingDemo();
+const rating1 = $derived(ratingDemo.rating1());
+function onRating1(e) { ratingDemo.onRating1(e); }
+```
+
+**Half-Star Precision** — precision=0.5 enables half-star selection.
 
 ```html
 <div class="demo-row">
@@ -59,7 +70,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** _(from the live demo)_
+```js
+let rating2 = $signal(2.5);
+
+function onRating2(e) {
+  rating2 = e.detail.value;
+}
+```
+
+**Sizes**
 
 ```html
 <div class="demo-stack">
@@ -81,12 +100,28 @@ are checked against the manifest above._
 **Custom icon** — `icon` names a `pdx-icon` glyph drawn in place of the star, full, empty and partly filled alike. It takes the rating's size, colour and threshold colours.
 
 ```html
-<pdx-rating label="How much you love it" icon="heart" precision="0.5"
-  ::value="love" color="var(--pdx-color-danger)"></pdx-rating>
-<pdx-rating label="Energy" icon="zap" value="3" size="lg"></pdx-rating>
+<div class="demo-stack">
+  <div>
+    <span class="pdx-txt-small pdx-ink-muted label-w">Hearts</span>
+    <pdx-rating label="How much you love it" icon="heart" precision="0.5" ::value="love" color="var(--pdx-color-danger)"></pdx-rating>
+    <span class="pdx-txt-small">{{ love }}</span>
+  </div>
+  <div>
+    <span class="pdx-txt-small pdx-ink-muted label-w">Energy</span>
+    <pdx-rating label="Energy" icon="zap" value="3" size="lg"></pdx-rating>
+  </div>
+  <div>
+    <span class="pdx-txt-small pdx-ink-muted label-w">Difficulty</span>
+    <pdx-rating label="Difficulty" icon="circle" count="3" value="2" size="sm" readonly></pdx-rating>
+  </div>
+</div>
 ```
 
-**Tooltips** — Hover a star to see the label. _(from the live demo)_
+```js
+let love = $signal(3.5);
+```
+
+**Tooltips** — Hover a star to see the label.
 
 ```html
 <div class="demo-row">
@@ -94,7 +129,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Threshold Colors** — The value's colour fills every selected star: up to 2 in danger, 3 in warning, 4 and 5 in success. Each colour is a theme token, so it follows the theme and the scheme. Click to clear. _(from the live demo)_
+**Threshold Colors** — The value's colour fills every selected star: up to 2 in danger, 3 in warning, 4 and 5 in success. Each colour is a theme token, so it follows the theme and the scheme. Click to clear.
 
 ```html
 <div class="demo-row">
@@ -102,7 +137,15 @@ are checked against the manifest above._
 </div>
 ```
 
-**States** _(from the live demo)_
+```js
+let rating4 = $signal(4);
+
+function onRating4(e) {
+  rating4 = e.detail.value;
+}
+```
+
+**States**
 
 ```html
 <div class="demo-stack">
@@ -121,7 +164,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Form Integration** — Form-associated: the rating is submitted with a native form, under its `name`. _(from the live demo)_
+**Form Integration** — Form-associated: the rating is submitted with a native form, under its `name`.
 
 ```html
 <div class="demo-row">
@@ -132,5 +175,21 @@ are checked against the manifest above._
     <button type="submit" class="pdx-primary" style="margin-top:var(--pdx-space-sm)">Submit</button>
   </form>
 </div>
+```
+
+```js
+import { useRatingDemo } from './state.pdx';
+
+// The basic rating shows and sets the same value (state.pdx.ts).
+const ratingDemo = useRatingDemo();
+const rating1 = $derived(ratingDemo.rating1());
+function onRating1(e) { ratingDemo.onRating1(e); }
+
+// pdx-ignore PDX_REPEATED_LOGIC: each form demo shows its whole submit handler, so a reader copies one page and has it all
+function onSubmit(e) {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  alert('Submitted: ' + data.get('score'));
+}
 ```
 

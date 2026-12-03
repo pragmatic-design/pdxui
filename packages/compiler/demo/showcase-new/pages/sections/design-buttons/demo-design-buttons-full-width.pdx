@@ -8,10 +8,6 @@
       <button class="pdx-outline" full>Full Width Outline</button>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;button class="pdx-primary" full&gt;Full Width&lt;/button&gt;</code></pre>
-    </details>
   </section>
 </template>
 

@@ -25,25 +25,6 @@
       </div>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;div class="pdx-stepper"&gt;
-  &lt;div class="pdx-step" data-status="done"&gt;
-    &lt;span class="pdx-step-number"&gt;&amp;#10003;&lt;/span&gt;
-    &lt;span class="pdx-step-label"&gt;Account&lt;/span&gt;
-  &lt;/div&gt;
-  &lt;div class="pdx-step-connector" data-status="done"&gt;&lt;/div&gt;
-  &lt;div class="pdx-step" data-status="active"&gt;
-    &lt;span class="pdx-step-number"&gt;3&lt;/span&gt;
-    &lt;span class="pdx-step-label"&gt;Payment&lt;/span&gt;
-  &lt;/div&gt;
-  &lt;div class="pdx-step-connector" data-status="pending"&gt;&lt;/div&gt;
-  &lt;div class="pdx-step" data-status="pending"&gt;
-    &lt;span class="pdx-step-number"&gt;4&lt;/span&gt;
-    &lt;span class="pdx-step-label"&gt;Review&lt;/span&gt;
-  &lt;/div&gt;
-&lt;/div&gt;</code></pre>
-    </details>
   </section>
 </template>
 

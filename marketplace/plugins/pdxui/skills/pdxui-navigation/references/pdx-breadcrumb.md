@@ -48,51 +48,91 @@ are checked against the manifest above._
 **Basic**
 
 ```html
-<pdx-breadcrumb :items="items"></pdx-breadcrumb>
+<div class="demo-row">
+  <pdx-breadcrumb :items="basicItems"></pdx-breadcrumb>
+</div>
 ```
 
 ```js
-// items = [
-//   { key: 'home', label: 'Home', href: '#' },
-//   { key: 'products', label: 'Products', href: '#' },
-//   { key: 'phones', label: 'Smartphones' },
-// ]
+const basicItems = [
+  { key: 'home', label: 'Home', href: '#' },
+  { key: 'products', label: 'Products', href: '#' },
+  { key: 'electronics', label: 'Electronics', href: '#' },
+  { key: 'phones', label: 'Smartphones' },
+];
 ```
 
 **With Icons**
 
 ```html
-<pdx-breadcrumb :items="items"></pdx-breadcrumb>
+<div class="demo-row">
+  <pdx-breadcrumb :items="iconItems"></pdx-breadcrumb>
+</div>
 ```
 
 ```js
-// { key: 'home', label: 'Home', icon: 'home', href: '#' }
+const iconItems = [
+  { key: 'home', label: 'Home', icon: 'home', href: '#' },
+  { key: 'settings', label: 'Settings', icon: 'settings', href: '#' },
+  { key: 'profile', label: 'Profile' },
+];
 ```
 
 **Custom Separator**
 
 ```html
-<pdx-breadcrumb :items="items" separator="&gt;"></pdx-breadcrumb>
-<pdx-breadcrumb :items="items" separator="&rsaquo;"></pdx-breadcrumb>
-<pdx-breadcrumb :items="items" separator="&rarr;"></pdx-breadcrumb>
+<div class="demo-stack">
+  <pdx-breadcrumb :items="basicItems" separator=">"></pdx-breadcrumb>
+  <pdx-breadcrumb :items="basicItems" separator="›"></pdx-breadcrumb>
+  <pdx-breadcrumb :items="basicItems" separator="→"></pdx-breadcrumb>
+</div>
+```
+
+```js
+const basicItems = [
+  { key: 'home', label: 'Home', href: '#' },
+  { key: 'products', label: 'Products', href: '#' },
+  { key: 'electronics', label: 'Electronics', href: '#' },
+  { key: 'phones', label: 'Smartphones' },
+];
 ```
 
 **Overflow Collapse** — Long paths collapse to ellipsis. Click … to expand.
 
 ```html
-<pdx-breadcrumb :items="longItems" :maxItems="3"></pdx-breadcrumb>
+<div class="demo-row">
+  <pdx-breadcrumb :items="longItems" :maxItems="3"></pdx-breadcrumb>
+</div>
+```
+
+```js
+const longItems = [
+  { key: 'home', label: 'Home', href: '#' },
+  { key: 'docs', label: 'Documentation', href: '#' },
+  { key: 'api', label: 'API Reference', href: '#' },
+  { key: 'components', label: 'Components', href: '#' },
+  { key: 'navigation', label: 'Navigation', href: '#' },
+  { key: 'breadcrumb', label: 'Breadcrumb' },
+];
 ```
 
 **Slot Template** — Use the `item` snippet, `item(item, index, isLast)`, to customize how each breadcrumb item is rendered. The snippet draws the crumb only: the separator between two crumbs is the trail's own, here `separator="→"`.
 
 ```html
-<pdx-breadcrumb :items="items" separator="→">
-  @snippet item(item, _index, isLast) {
-    <span :class="isLast ? 'crumb-custom current' : 'crumb-custom'">{{ item.label }}</span>
-  }
-</pdx-breadcrumb>
+<div class="demo-row">
+  <pdx-breadcrumb :items="slotCrumbs" separator="→">
+    @snippet item(item, _index, isLast) {
+      <span :class="isLast ? 'crumb-custom current' : 'crumb-custom'">{{ item.label }}</span>
+    }
+  </pdx-breadcrumb>
+</div>
+```
 
-.crumb-custom { font-weight: 600; color: var(--pdx-color-primary-ink); }
-.crumb-custom.current { color: var(--pdx-color-text); }
+```js
+const slotCrumbs = [
+  { key: 'home', label: 'Home', href: '#' },
+  { key: 'docs', label: 'Docs', href: '#' },
+  { key: 'api', label: 'API Reference' },
+];
 ```
 

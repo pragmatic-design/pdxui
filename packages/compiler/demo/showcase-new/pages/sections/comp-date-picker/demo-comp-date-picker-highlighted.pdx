@@ -10,15 +10,6 @@
       <pdx-calendar inline :highlightedDates="highlightFn"></pdx-calendar>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-calendar inline :highlightedDates="highlightFn"&gt;&lt;/pdx-calendar&gt;
-
-// highlightFn = (iso) =&gt; {
-//   const d = parseInt(iso.split('-')[2]);
-//   return d === 5 || d === 15 || d === 25 ? 'event' : false;
-// }</code></pre>
-    </details>
   </section>
 </template>
 

@@ -46,17 +46,25 @@ are checked against the manifest above._
 **Basic** — 10 pages. Click page numbers or arrows to navigate: `::page` follows them.
 
 ```html
-<pdx-pagination :total="100" :pageSize="10" ::page="current">
-</pdx-pagination>
+<div class="demo-row">
+  <pdx-pagination :total="100" :pageSize="10" ::page="current"></pdx-pagination>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="page-event-log">page {{ current }}</div>
+```
+
+```js
+let current = $signal(1);
 ```
 
 **Many Pages (50)** — Ellipsis appears for large ranges. Current page surrounded by neighbors.
 
 ```html
-<pdx-pagination :total="500" :pageSize="10" :page="25"></pdx-pagination>
+<div class="demo-row">
+  <pdx-pagination :total="500" :pageSize="10" :page="25"></pdx-pagination>
+</div>
 ```
 
-**At Start & End** _(from the live demo)_
+**At Start & End**
 
 ```html
 <div class="demo-stack">
@@ -74,16 +82,20 @@ are checked against the manifest above._
 **Simple Mode** — Prev/Next only with page indicator. No numbered buttons.
 
 ```html
-<pdx-pagination :total="100" :pageSize="10" :page="3" simple></pdx-pagination>
+<div class="demo-row">
+  <pdx-pagination :total="100" :pageSize="10" :page="3" simple></pdx-pagination>
+</div>
 ```
 
 **With Total Info** — Shows "X–Y of Z" before the page buttons.
 
 ```html
-<pdx-pagination :total="247" :pageSize="20" :page="2" showtotal></pdx-pagination>
+<div class="demo-row">
+  <pdx-pagination :total="247" :pageSize="20" :page="2" showtotal></pdx-pagination>
+</div>
 ```
 
-**Without First/Last Buttons** _(from the live demo)_
+**Without First/Last Buttons**
 
 ```html
 <div class="demo-row">
@@ -91,11 +103,24 @@ are checked against the manifest above._
 </div>
 ```
 
-**Few Pages (3)** — No ellipsis when all pages fit. _(from the live demo)_
+**Few Pages (3)** — No ellipsis when all pages fit.
 
 ```html
 <div class="demo-row">
   <pdx-pagination :total="30" :pageSize="10" :page="2"></pdx-pagination>
+</div>
+```
+
+**Snippets**
+
+```html
+<div class="options-table">
+  <table>
+    <thead><tr><th>Snippet</th><th>Arguments</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>item</code></td><td><code>(page, active)</code></td><td>Custom page button content; named apart from the <code>page</code> prop</td></tr>
+    </tbody>
+  </table>
 </div>
 ```
 

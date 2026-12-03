@@ -12,10 +12,6 @@
       <span class="pdx-txt-small syncing"><pdx-icon name="refresh" size="sm" spin></pdx-icon> Syncing…</span>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-icon name="loader" spin label="Loading"&gt;&lt;/pdx-icon&gt;</code></pre>
-    </details>
   </section>
 </template>
 

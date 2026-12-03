@@ -8,12 +8,6 @@
     <div class="demo-container">
       <pdx-data-grid :source="toolbarDS" :columns="toolbarColumns" :show-toolbar="true" hover striped></pdx-data-grid>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-data-grid :source="ds" :columns="columns"
-  show-toolbar hover striped&gt;
-&lt;/pdx-data-grid&gt;</code></pre>
-    </details>
   </section>
 </template>
 
