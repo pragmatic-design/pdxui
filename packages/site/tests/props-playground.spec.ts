@@ -66,9 +66,11 @@ test.describe('every props playground draws something', () => {
             }
             const live = page.locator(`.pp-stage > ${tag}`);
             await live.waitFor({ state: 'attached' });
+            // What the stage draws: the live element, and for an overlay the trigger that opens it
+            // (#1610) — a closed dialog is 0×0, and its «Open» button is what the reader sees.
             await expect.poll(() => live.evaluate((el) => {
                 let w = 0, h = 0;
-                for (const node of [el, ...el.querySelectorAll('*')]) {
+                for (const node of [...el.parentElement!.querySelectorAll('*')]) {
                     const r = node.getBoundingClientRect();
                     if (r.width * r.height > w * h) { w = r.width; h = r.height; }
                 }
@@ -77,11 +79,68 @@ test.describe('every props playground draws something', () => {
                 .toMatch(/^(?:[89]|\d{2,})x(?:[89]|\d{2,})$/);
             // And it is drawn inside the stage: a board wider than the centred stage spilled out on
             // both sides, its first column cut off where nothing could scroll to it.
+            // A host with no box of its own — `display: contents`, as the tooltip, the popover and the
+            // context menu are — is measured by its children that draw, its closed panel left out.
             const spill = await live.evaluate((el) => {
-                const r = el.getBoundingClientRect(), s = el.parentElement!.getBoundingClientRect();
-                return Math.max(0, s.left - r.left, r.right - s.right);
+                const s = el.parentElement!.getBoundingClientRect();
+                const boxes = getComputedStyle(el).display === 'contents'
+                    ? [...el.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0)
+                    : [el.getBoundingClientRect()];
+                return Math.max(0, ...boxes.map((r) => Math.max(s.left - r.left, r.right - s.right)));
             });
             expect(spill, `${tag} spills ${spill}px out of its playground stage`).toBeLessThanOrEqual(0.5);
+        });
+    }
+});
+
+// Overlays have a playground in which they behave as in an app (#1610): the stage holds what opens
+// them, the live element starts closed, and opening it moves nothing on the page.
+test('the edit-drawer playground opens its drawer from an Open button, and Escape closes it', async ({ page }) => {
+    await page.goto('/components/pdx-edit-drawer', { waitUntil: 'networkidle' });
+    const stage = page.locator('.pp-stage');
+    const open = stage.getByRole('button', { name: 'Open' });
+    await expect(open).toBeVisible();
+    const drawer = page.getByRole('dialog');
+    await expect(drawer).toHaveCount(0);
+    // The click scrolls its target into view first: what is measured is what opening the drawer moves.
+    await open.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => ({ y: window.scrollY, box: document.querySelector('.pp-stage')!.getBoundingClientRect().toJSON() }));
+    await open.click();
+    await expect(drawer).toBeVisible();
+    // Over the page, as in an app: the viewport's full height from its top — not the playground's box,
+    // which a backdrop-filter on the stage made the drawer's containing block.
+    await drawer.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+    const box = await drawer.evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, height: r.height, vh: innerHeight }; });
+    expect(Math.abs(box.top), 'the drawer does not start at the top of the viewport').toBeLessThanOrEqual(1);
+    expect(Math.abs(box.height - box.vh), 'the drawer is not as tall as the viewport').toBeLessThanOrEqual(1);
+    // Its schema reached it: the form has the seeded field.
+    await expect(drawer.getByRole('textbox', { name: 'Name' })).toBeVisible();
+    const after = await page.evaluate(() => ({ y: window.scrollY, box: document.querySelector('.pp-stage')!.getBoundingClientRect().toJSON() }));
+    expect(Math.abs(after.y - before.y), 'the page scrolled when the drawer opened').toBeLessThanOrEqual(1);
+    for (const k of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(after.box[k] - before.box[k]), `the stage's ${k} moved when the drawer opened`).toBeLessThanOrEqual(1);
+    }
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+});
+
+test('the tooltip playground shows its tooltip when its anchor is hovered', async ({ page }) => {
+    await page.goto('/components/pdx-tooltip', { waitUntil: 'networkidle' });
+    const anchor = page.locator('.pp-stage').getByRole('button', { name: 'Point at me' });
+    await expect(anchor).toBeVisible();
+    await anchor.hover();
+    await expect(page.getByRole('tooltip')).toBeVisible();
+});
+
+test.describe('an overlay playground opens from its trigger, with no open control', () => {
+    for (const tag of ['pdx-dialog', 'pdx-alert-dialog', 'pdx-drawer', 'pdx-edit-drawer', 'pdx-bottom-sheet', 'pdx-command',
+        'pdx-tooltip', 'pdx-popover', 'pdx-dropdown-menu', 'pdx-context-menu', 'pdx-block-ui', 'pdx-toast']) {
+        test(tag, async ({ page }) => {
+            await page.goto(`/components/${tag}`, { waitUntil: 'networkidle' });
+            await expect(page.locator(`.pp-stage > ${tag}`)).toBeAttached();
+            await expect(control(page, 'open'), `${tag} shows an open control`).toHaveCount(0);
+            // The trigger: a button in the stage, or the labelled area a context menu or a block opens on.
+            await expect(page.locator('.pp-stage').locator('button, [role="button"], .pp-area').first()).toBeVisible();
         });
     }
 });
