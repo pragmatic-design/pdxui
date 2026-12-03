@@ -16247,6 +16247,16 @@
             },
             {
               "kind": "field",
+              "name": "lightboxGroup",
+              "description": "Lightbox images with the same group page through one viewer, in document order",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "lightboxgroup"
+            },
+            {
+              "kind": "field",
               "name": "caption",
               "description": "Caption text below image",
               "type": {
@@ -16440,6 +16450,15 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "lightboxgroup",
+              "fieldName": "lightboxGroup",
+              "description": "Lightbox images with the same group page through one viewer, in document order",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
             },
             {
               "name": "caption",

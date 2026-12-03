@@ -52,9 +52,8 @@
  *   presentation would be worth considering, but the component exposes only `alt` (no decorative flag): a
  *   descriptive alt is the right and sufficient choice for WCAG here.
  *
- * keyboard: 'none' — the base image is not interactive (zoom and lightbox are opt-in and
- *   driven by a click plus Escape on the lightbox overlay, not a keyboard focus pattern
- *   on the host). The base scenario = no keyboard navigation.
+ * keyboard: the base image is not interactive; the keyboard contract runs on a lightbox gallery
+ *   (#1612), whose viewer pages and zooms from the keyboard.
  *
  * Selectors ALWAYS scoped `section:not([hidden]) ...`.
  */
@@ -62,8 +61,31 @@ import type { ComponentManifest } from './_types';
 
 // A data-URI SVG: synchronous decoding, no network → deterministic rendering.
 // A solid-colour square or rectangle (no gradient, no unstable antialiasing).
-const SVG_SRC =
-    "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%234a6fa5'/%3E%3C/svg%3E";
+const solid = (hex: string) =>
+    `data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%23${hex}'/%3E%3C/svg%3E`;
+const SVG_SRC = solid('4a6fa5');
+
+// The gallery (#1612): three lightbox images in one group, each its own colour and caption, so a
+// page of the viewer shows which one it is.
+const galleryImage = (n: number, hex: string, caption: string) => `
+                    <pdx-image
+                        data-test="gallery-${n}"
+                        width="200px"
+                        ratio="16/9"
+                        lazy="false"
+                        placeholder="none"
+                        lightbox
+                        lightbox-group="tour"
+                        caption="${caption}"
+                        alt="Placeholder ${n}"
+                        src="${solid(hex)}">
+                    </pdx-image>`;
+const GALLERY = `
+                <div style="display:flex; gap:8px">
+                    ${galleryImage(1, '4a6fa5', 'First of three')}
+                    ${galleryImage(2, 'a5664a', 'Second of three')}
+                    ${galleryImage(3, '4aa56f', 'Third of three')}
+                </div>`;
 
 export const image: ComponentManifest = {
     name: 'image',
@@ -168,6 +190,26 @@ export const image: ComponentManifest = {
             setup: `
                 const w = document.querySelector('section:not([hidden]) [data-test="image-lb-open"] .pdx-img-wrapper');
                 if (w) w.click();
+                // The viewer is a module of its own (#1612): the dialog is there once it has arrived.
+                await new Promise(r => { const seen = () => document.querySelector('.pdx-img-lightbox') ? r() : requestAnimationFrame(seen); seen(); });
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            // A gallery of three (#1612): the keyboard pages and zooms it.
+            id: 'image-gallery',
+            title: 'Image — Lightbox gallery (keyboard)',
+            html: GALLERY,
+        },
+        {
+            // The gallery OPEN on its second image, for axe and the visual: the counter, previous
+            // and next, the toolbar.
+            id: 'image-gallery-open',
+            title: 'Image — Lightbox gallery open',
+            html: GALLERY,
+            setup: `
+                const w = document.querySelector('section:not([hidden]) [data-test="gallery-2"] .pdx-img-wrapper');
+                if (w) w.click();
+                await new Promise(r => { const seen = () => document.querySelector('.pdx-img-lightbox') ? r() : requestAnimationFrame(seen); seen(); });
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
@@ -284,14 +326,46 @@ export const image: ComponentManifest = {
                     },
                 ],
             },
+            'image-gallery-open': {
+                composition: [
+                    {
+                        // #1612: the toolbar over the stage, previous and next at its sides, none on the image.
+                        description: 'the gallery lays out its toolbar above, previous and next beside the stage',
+                        parent: 'body',
+                        children: {
+                            toolbar: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-toolbar',
+                            stage: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-stage',
+                            prev: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-prev',
+                            next: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-next',
+                        },
+                        relations: [
+                            { description: 'toolbar.bottom <= stage.top', left: 'toolbar.bottom', op: '<=', right: 'stage.top', tolerance: 1 },
+                            { description: 'prev.right <= stage.left', left: 'prev.right', op: '<=', right: 'stage.left', tolerance: 1 },
+                            { description: 'stage.right <= next.left', left: 'stage.right', op: '<=', right: 'next.left', tolerance: 1 },
+                            { description: 'prev and next are level', left: 'prev.centerY', op: '==', right: 'next.centerY', tolerance: 1 },
+                        ],
+                    },
+                    {
+                        // The image shown is drawn inside its stage at fit: nothing of it under the toolbar.
+                        description: 'the image fits its stage',
+                        parent: 'body',
+                        children: {
+                            stage: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-stage',
+                            img: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-stage img',
+                        },
+                        relations: [{ description: 'img within stage', left: 'img', op: 'contained-in', right: 'stage' }],
+                    },
+                ],
+            },
         },
     },
 
     // ── Dim. 2: axe-core (WCAG) ──
     a11y: {
         // alt is there on the inner <img> (source line 266) → image-alt is satisfied.
-        // image-lightbox: the trigger is a named role=button; image-lightbox-open: the dialog open.
-        scenarios: ['image-basic', 'image-lightbox', 'image-lightbox-open'],
+        // image-lightbox: the trigger is a named role=button; image-lightbox-open: the dialog open;
+        // image-gallery-open: a gallery's dialog, with its counter, previous, next and toolbar.
+        scenarios: ['image-basic', 'image-lightbox', 'image-lightbox-open', 'image-gallery-open'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -305,16 +379,24 @@ export const image: ComponentManifest = {
         ],
     },
 
-    // ── Dim. 4: keyboard — the lightbox. The base image is not interactive; with `lightbox`
-    // the wrapper is the button: Tab reaches it, Enter opens the dialog with the focus on the close button,
-// Tab stays inside (the trap), Escape closes and returns to the button.
+    // ── Dim. 4: keyboard — the lightbox, as a gallery (#1612). The base image is not interactive;
+    // with `lightbox` the wrapper is the button: Tab reaches it, Enter opens the dialog with the focus
+    // on the close button. ← → Home End page the group, and the dialog is named after the image shown;
+    // + enlarges the image and 0 takes it back to fit. Tab stays inside (the trap), Escape closes and
+    // returns to the image that opened it.
     keyboard: {
-        scenario: 'image-lightbox',
+        scenario: 'image-gallery',
         steps: [
-            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="image-lb"] .pdx-img-wrapper[role="button"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="gallery-1"] .pdx-img-wrapper[role="button"]' },
             { key: 'Enter', expectFocus: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-close' },
+            { key: 'ArrowRight', expectAttr: { selector: '.pdx-img-lightbox[role="dialog"]', name: 'aria-label', value: 'Second of three' } },
+            { key: 'End', expectAttr: { selector: '.pdx-img-lightbox[role="dialog"]', name: 'aria-label', value: 'Third of three' } },
+            { key: 'Home', expectAttr: { selector: '.pdx-img-lightbox[role="dialog"]', name: 'aria-label', value: 'First of three' } },
+            { key: 'ArrowLeft', expectAttr: { selector: '.pdx-img-lightbox[role="dialog"]', name: 'aria-label', value: 'Third of three' } },
+            { key: '+', expectGeometryChange: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-stage img' },
+            { key: '0', expectGeometryChange: '.pdx-img-lightbox[role="dialog"] .pdx-img-lightbox-stage img' },
             { key: 'Tab', expectFocusWithin: '.pdx-img-lightbox[role="dialog"]' },
-            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="image-lb"] .pdx-img-wrapper[role="button"]' },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="gallery-1"] .pdx-img-wrapper[role="button"]' },
         ],
     },
 
@@ -323,9 +405,9 @@ export const image: ComponentManifest = {
         // SVG data-URI + lazy=false + placeholder=none → deterministic rendering.
         // A mask on the skeleton as a safety belt (the pulse animation) — it should
         // never appear with placeholder="none", but it keeps a theme that reintroduced it from causing flake.
-        // image-lightbox-open: the overlay is fixed in the body, shot as the viewport (#714).
-        scenarios: ['image-basic', 'image-lightbox-open'],
-        viewportScenarios: ['image-lightbox-open'],
+        // image-lightbox-open, image-gallery-open: the overlay is fixed in the body, shot as the viewport (#714).
+        scenarios: ['image-basic', 'image-lightbox-open', 'image-gallery-open'],
+        viewportScenarios: ['image-lightbox-open', 'image-gallery-open'],
         mask: ['.pdx-img-skeleton'],
     },
 };

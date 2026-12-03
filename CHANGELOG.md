@@ -9,6 +9,17 @@ semver.
 
 ## Unreleased
 
+### Features
+
+- `pdx-image`'s lightbox is a gallery, with zoom and a toolbar. Images with `lightbox` and the same
+  `lightbox-group` page through one viewer in document order: previous and next at the sides, ← →
+  Home End, a swipe, and a «2 / 5» counter. The image zooms up to 4× with the wheel, a pinch, a
+  double-click or double-tap, `+` `-` `0` and the toolbar, and a zoomed image pans with a drag. The
+  toolbar also downloads what is shown — an `authSrc` image too, from its `blob:` URL — and opens it in
+  a new tab. The dialog is named after the image it shows, and the new labels are `image` strings
+  (`previous`, `next`, `counter`, `zoomIn`, `zoomOut`, `download`, `newTab`). The viewer is a module of
+  its own, loaded by a page that has a lightbox image.
+
 ### Fixes
 
 - A generated page, once hydrated, keeps no `<!--pdx-slot-->` comment where a component's slot was

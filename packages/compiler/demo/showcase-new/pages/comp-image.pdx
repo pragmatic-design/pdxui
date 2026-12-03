@@ -59,6 +59,7 @@
             <tr><td><code>radius</code></td><td>String</td><td>''</td><td>Custom border-radius value</td></tr>
             <tr><td><code>zoomable</code></td><td>Boolean</td><td>false</td><td>Click to toggle 2x zoom</td></tr>
             <tr><td><code>lightbox</code></td><td>Boolean</td><td>false</td><td>Click opens fullscreen overlay</td></tr>
+            <tr><td><code>lightbox-group</code></td><td>String</td><td>''</td><td>Lightbox images with the same group page through one viewer, in document order</td></tr>
             <tr><td><code>caption</code></td><td>String</td><td>''</td><td>Caption text below image</td></tr>
             <tr><td><code>auth-src</code></td><td>String</td><td>''</td><td>URL requiring authentication (fetched via fetch + objectURL)</td></tr>
             <tr><td><code>:auth-provider</code></td><td>Function</td><td>null</td><td>() => Record&lt;string,string&gt; returning HTTP headers</td></tr>

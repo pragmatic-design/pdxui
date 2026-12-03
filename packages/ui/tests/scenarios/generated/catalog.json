@@ -1806,6 +1806,14 @@
         {
           "id": "image-lightbox-open",
           "title": "Image — Lightbox open"
+        },
+        {
+          "id": "image-gallery",
+          "title": "Image — Lightbox gallery (keyboard)"
+        },
+        {
+          "id": "image-gallery-open",
+          "title": "Image — Lightbox gallery open"
         }
       ]
     },

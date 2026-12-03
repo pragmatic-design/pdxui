@@ -121,6 +121,22 @@ test('pdx-image: zoom is a state that draws the image scaled; pdx-zoom stays on 
     expect(await logged(page)).toEqual({ own: 2, parent: 0 });
 });
 
+test('pdx-image: a lightbox gallery pages through the images of its group that are rendered, not a hidden copy', async ({ page }) => {
+    // #1612: three images in a group, and the same three in a hidden section, as a tab not shown.
+    const three = ['Red', 'Green', 'Blue'].map((alt) =>
+        `<pdx-image src="${DOT}" alt="${alt}" width="40px" height="40px" lazy="false" lightbox lightbox-group="g"></pdx-image>`).join('');
+    await mount(page, `<section hidden>${three}</section>${three}`);
+    const shown = page.getByRole('button', { name: 'View Green', exact: true });
+    await expect(shown).toBeVisible();
+    await shown.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toHaveAccessibleName('Green');
+    await expect(dialog.locator('.pdx-img-lightbox-counter')).toHaveText('2 / 3');
+    await page.keyboard.press('End');
+    await expect(dialog).toHaveAccessibleName('Blue');
+    await expect(dialog.locator('.pdx-img-lightbox-counter')).toHaveText('3 / 3');
+});
+
 test('pdx-block-ui: blocked and shown are states; aria-busy and the status only while blocked (A4); no class on the host', async ({ page }) => {
     await mount(page, '<pdx-block-ui class="author-x" delay="0" min-duration="0" message="Saving"><button>Save</button></pdx-block-ui>');
     const host = page.locator('#f pdx-block-ui');

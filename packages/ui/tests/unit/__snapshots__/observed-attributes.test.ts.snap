@@ -726,6 +726,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "height",
     "lazy",
     "lightbox",
+    "lightbox-group",
+    "lightboxgroup",
     "placeholder",
     "radius",
     "ratio",

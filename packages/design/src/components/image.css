@@ -85,17 +85,21 @@
     transition: transform 0.3s ease;
 }
 
-/* Lightbox overlay */
+/* The lightbox (#1612): the toolbar across the top, previous and next at the sides of the stage
+   that holds the image, the caption under it. A grid, so a lightbox with no gallery — no previous,
+   no next — gives the stage the whole width. */
 .pdx-img-lightbox {
     position: fixed;
     inset: 0;
     z-index: 9999;
     background: var(--pdx-color-backdrop-strong);
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: center;
-    cursor: pointer;
+    gap: var(--pdx-space-sm, 8px);
+    padding: var(--pdx-space-md, 12px);
+    box-sizing: border-box;
     animation: pdx-img-lightbox-in 0.2s ease;
 }
 
@@ -104,20 +108,53 @@
     to { opacity: 1; }
 }
 
-.pdx-img-lightbox img {
-    max-width: 90vw;
-    max-height: 85vh;
-    object-fit: contain;
-    cursor: default;
-    border-radius: var(--pdx-radius-md, 6px);
+.pdx-img-lightbox-toolbar {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--pdx-space-xs, 4px);
+    color: white;
 }
 
-/* The lightbox's close button: a way out besides a click anywhere or Escape. Its × is an svg glyph,
-   centred in the round button (#1606): the user agent's block button put it in the top-left corner. */
-.pdx-img-lightbox-close {
-    position: absolute;
-    top: var(--pdx-space-md, 12px);
-    right: var(--pdx-space-md, 12px);
+/* The gallery's «2 / 5», first in the bar and pushed to the start. */
+.pdx-img-lightbox-counter {
+    margin-inline-end: auto;
+    font-size: var(--pdx-text-sm);
+    font-variant-numeric: tabular-nums;
+    padding-inline: var(--pdx-space-sm, 8px);
+}
+
+/* The stage clips the zoomed image, and takes the pointer: no scroll or browser zoom under a drag
+   or a pinch. Its own cursor says the image can be enlarged; a zoomed one, that it can be dragged. */
+.pdx-img-lightbox-stage {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    touch-action: none;
+    cursor: zoom-in;
+}
+.pdx-img-lightbox-zoomed .pdx-img-lightbox-stage { cursor: grab; }
+.pdx-img-lightbox-zoomed .pdx-img-lightbox-stage:active { cursor: grabbing; }
+
+.pdx-img-lightbox-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: var(--pdx-radius-md, 6px);
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: transform 0.15s ease-out;
+}
+
+/* Every control of the lightbox, a link or a button: round, a glyph in its middle. The × is centred
+   in the close button (#1606): the user agent's block button put it in the top-left corner. */
+.pdx-img-lightbox-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -129,14 +166,22 @@
     background: rgba(255, 255, 255, 0.15);
     color: white;
     cursor: pointer;
+    text-decoration: none;
 }
-.pdx-img-lightbox-close:hover { background: rgba(255, 255, 255, 0.25); }
-.pdx-img-lightbox-close:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+.pdx-img-lightbox-btn[hidden] { display: none; }
+.pdx-img-lightbox-btn:hover { background: rgba(255, 255, 255, 0.25); }
+.pdx-img-lightbox-btn:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+
+.pdx-img-lightbox-prev { grid-column: 1; grid-row: 2; }
+.pdx-img-lightbox-next { grid-column: 3; grid-row: 2; }
 
 .pdx-img-lightbox-caption {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: center;
     color: white;
     text-align: center;
-    margin-top: var(--pdx-space-md, 12px);
     font-size: var(--pdx-text-base);
     max-width: 80vw;
 }
+.pdx-img-lightbox-caption[hidden] { display: none; }

@@ -484,6 +484,8 @@ export const scenarioPage: Record<string, string> = {
     "image-lightbox": "tier-7",
     "image-broken": "tier-7",
     "image-lightbox-open": "tier-7",
+    "image-gallery": "tier-7",
+    "image-gallery-open": "tier-7",
     "infinite-scroll-idle": "tier-5b",
     "inline-edit-display": "tier-3",
     "inline-edit-textarea-display": "tier-3",

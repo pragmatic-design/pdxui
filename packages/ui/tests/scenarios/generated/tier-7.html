@@ -56,6 +56,13 @@
         "image-lightbox-open": async function () { 
                 const w = document.querySelector('section:not([hidden]) [data-test="image-lb-open"] .pdx-img-wrapper');
                 if (w) w.click();
+                // The viewer is a module of its own (#1612): the dialog is there once it has arrived.
+                await new Promise(r => { const seen = () => document.querySelector('.pdx-img-lightbox') ? r() : requestAnimationFrame(seen); seen(); });
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "image-gallery-open": async function () { 
+                const w = document.querySelector('section:not([hidden]) [data-test="gallery-2"] .pdx-img-wrapper');
+                if (w) w.click();
+                await new Promise(r => { const seen = () => document.querySelector('.pdx-img-lightbox') ? r() : requestAnimationFrame(seen); seen(); });
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         };
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
@@ -212,6 +219,96 @@
                         lightbox
                         alt="A solid blue placeholder graphic"
                         src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%234a6fa5'/%3E%3C/svg%3E">
+                    </pdx-image>
+                </div>
+    </section>
+
+    <section data-scenario="image-gallery">
+        <h3>Image — Lightbox gallery (keyboard)</h3>
+        <div style="display:flex; gap:8px">
+                    
+                    <pdx-image
+                        data-test="gallery-1"
+                        width="200px"
+                        ratio="16/9"
+                        lazy="false"
+                        placeholder="none"
+                        lightbox
+                        lightbox-group="tour"
+                        caption="First of three"
+                        alt="Placeholder 1"
+                        src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%234a6fa5'/%3E%3C/svg%3E">
+                    </pdx-image>
+                    
+                    <pdx-image
+                        data-test="gallery-2"
+                        width="200px"
+                        ratio="16/9"
+                        lazy="false"
+                        placeholder="none"
+                        lightbox
+                        lightbox-group="tour"
+                        caption="Second of three"
+                        alt="Placeholder 2"
+                        src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%23a5664a'/%3E%3C/svg%3E">
+                    </pdx-image>
+                    
+                    <pdx-image
+                        data-test="gallery-3"
+                        width="200px"
+                        ratio="16/9"
+                        lazy="false"
+                        placeholder="none"
+                        lightbox
+                        lightbox-group="tour"
+                        caption="Third of three"
+                        alt="Placeholder 3"
+                        src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%234aa56f'/%3E%3C/svg%3E">
+                    </pdx-image>
+                </div>
+    </section>
+
+    <section data-scenario="image-gallery-open">
+        <h3>Image — Lightbox gallery open</h3>
+        <div style="display:flex; gap:8px">
+                    
+                    <pdx-image
+                        data-test="gallery-1"
+                        width="200px"
+                        ratio="16/9"
+                        lazy="false"
+                        placeholder="none"
+                        lightbox
+                        lightbox-group="tour"
+                        caption="First of three"
+                        alt="Placeholder 1"
+                        src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%234a6fa5'/%3E%3C/svg%3E">
+                    </pdx-image>
+                    
+                    <pdx-image
+                        data-test="gallery-2"
+                        width="200px"
+                        ratio="16/9"
+                        lazy="false"
+                        placeholder="none"
+                        lightbox
+                        lightbox-group="tour"
+                        caption="Second of three"
+                        alt="Placeholder 2"
+                        src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%23a5664a'/%3E%3C/svg%3E">
+                    </pdx-image>
+                    
+                    <pdx-image
+                        data-test="gallery-3"
+                        width="200px"
+                        ratio="16/9"
+                        lazy="false"
+                        placeholder="none"
+                        lightbox
+                        lightbox-group="tour"
+                        caption="Third of three"
+                        alt="Placeholder 3"
+                        src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='320'%20height='180'%3E%3Crect%20width='320'%20height='180'%20fill='%234aa56f'/%3E%3C/svg%3E">
                     </pdx-image>
                 </div>
     </section>

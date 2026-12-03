@@ -144,8 +144,14 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     },
     fab: { label: 'Actions' },
     // The zoom / lightbox trigger's name, `{alt}` the image's alt, else `image`; `close` is the
-    // lightbox dialog's close button.
-    image: { view: 'View {alt}', zoom: 'Zoom {alt}', image: 'image', close: 'Close' },
+    // lightbox dialog's close button. The rest is the lightbox's (#1612): a gallery's previous and
+    // next buttons and its counter, `{current}` of `{total}`; the toolbar's zoom, download and
+    // new-tab controls.
+    image: {
+        view: 'View {alt}', zoom: 'Zoom {alt}', image: 'image', close: 'Close',
+        previous: 'Previous image', next: 'Next image', counter: '{current} / {total}',
+        zoomIn: 'Zoom in', zoomOut: 'Zoom out', download: 'Download', newTab: 'Open in a new tab',
+    },
     progress: { label: 'Progress' },
     rating: { label: 'Rating' },
     // `selected` is the footer count; `{n}` is the number of rows ticked.
