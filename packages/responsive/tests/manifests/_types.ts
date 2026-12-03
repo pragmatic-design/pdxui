@@ -193,6 +193,12 @@ export interface VisualSpec {
     /** Override the diff threshold (the default comes from the Docker config: 0.01) */
     maxDiffPixelRatio?: number;
     /**
+     * A count of differing pixels of its own, per scenario, in place of the global MAX_DIFF_PIXELS
+     * (pixel-threshold.ts). For a scenario whose subject repeats an edge a runner's CPU rasterises
+     * differently: three round thumbs, each a few pixels off (#1641). Not with `maxDiffPixelRatio`.
+     */
+    maxDiffPixels?: Record<string, number>;
+    /**
      * The scenarios whose subject is drawn against the viewport — `position: fixed`: a modal, a
      * drawer, a sheet, a toast, a popover portalled to <body>, a bar pinned to an edge. They are shot
      * as the whole viewport (1280×800) instead of their section, which the subject lies outside of.

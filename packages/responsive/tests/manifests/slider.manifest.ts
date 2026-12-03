@@ -250,6 +250,10 @@ export const slider: ComponentManifest = {
     // (there is no continuous animation loop in the resting state).
     visual: {
         scenarios: ['slider-basic', 'slider-vertical'],
+        // Three round thumbs, whose top and bottom edges some runners' CPUs rasterise a few pixels
+        // differently: 12 in every run there, over the global 10 (#1641; the pair is in
+        // runner-noise/). 16 takes that, and a tint or a moved edge still fails.
+        maxDiffPixels: { 'slider-vertical': 16 },
     },
 };
 

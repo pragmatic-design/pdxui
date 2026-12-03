@@ -123,7 +123,8 @@ for (const m of manifests) {
                 // about 0.34% of its pixels, so every border, rule, divider, tab indicator and focus ring
                 // would be invisible to this dimension — a magenta shell edge passes with no change
                 // reported. A count of ten does not hide any of them.
-                ...pixelTolerance(m.visual!.maxDiffPixelRatio),
+                // A scenario may carry a count of its own, where the cause is (#1641).
+                ...pixelTolerance(m.visual!.maxDiffPixelRatio, m.visual!.maxDiffPixels?.[scenarioId]),
                 // How far one pixel's colour may move — pixel-threshold.ts, measured.
                 threshold: PIXEL_THRESHOLD,
                 mask: (m.visual!.mask ?? []).map((s) => page.locator(s)),

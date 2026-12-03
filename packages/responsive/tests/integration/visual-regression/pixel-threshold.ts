@@ -39,15 +39,23 @@ export const PIXEL_THRESHOLD = 0.01;
 // 10 lets that through and nothing a design change makes: a tint, a shadow or a backdrop moves
 // thousands of pixels, and a focus ring a pixel wider a few hundred. What it gives up is a change
 // of ten pixels or fewer.
+//
+// A scenario whose subject repeats such an edge can have a count of its own, in its manifest's
+// `visual.maxDiffPixels` (#1641): slider-vertical draws three round thumbs, about 4 pixels each, 12
+// on some runners in every run. The pair is in `runner-noise/`. The bar stays 10 everywhere else.
 export const MAX_DIFF_PIXELS = 10;
 
 /**
- * The pixel tolerance of one screenshot: MAX_DIFF_PIXELS, or the ratio a manifest declares for a
- * scenario that carries state or movement. One or the other, never both — Playwright takes the
- * SMALLER of the two, so a ratio of 0 next to a count would leave nothing.
+ * The pixel tolerance of one screenshot: MAX_DIFF_PIXELS, or the count a manifest declares for that
+ * scenario, or the ratio it declares for a component whose scenarios carry state or movement. A count
+ * or a ratio, never both — Playwright takes the SMALLER of the two, so a ratio of 0 next to a count
+ * would leave nothing.
  */
-export function pixelTolerance(ratio?: number): { maxDiffPixels?: number; maxDiffPixelRatio?: number } {
+export function pixelTolerance(ratio?: number, pixels?: number): { maxDiffPixels?: number; maxDiffPixelRatio?: number } {
+    if (ratio !== undefined && pixels !== undefined) {
+        throw new Error('a screenshot takes a ratio or a count of pixels, not both: Playwright would keep the smaller');
+    }
     return ratio === undefined
-        ? { maxDiffPixels: MAX_DIFF_PIXELS, maxDiffPixelRatio: undefined }
+        ? { maxDiffPixels: pixels ?? MAX_DIFF_PIXELS, maxDiffPixelRatio: undefined }
         : { maxDiffPixels: undefined, maxDiffPixelRatio: ratio };
 }
