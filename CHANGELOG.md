@@ -11,6 +11,12 @@ semver.
 
 ### Fixes
 
+- A generated page, once hydrated, keeps no `<!--pdx-slot-->` comment where a component's slot was
+  given static content only, as `<pdx-button>Open</pdx-button>` is: nothing in it was bound, so the
+  parent's walk never reached the region and its markers stayed (60 of them on the dialog's gallery).
+  The compiled walk now reaches a component given children and releases each slot's region it does
+  not reach into (`releaseProjected`).
+
 - Hovering a filterable `pdx-data-grid` header no longer moves its label or sort caret. The filter
   funnel took 18px when it appeared, so the caret slid 22px and a right-aligned label with it. It now
   lies over the header while hovered or focused: just before the caret in a sortable column, at the

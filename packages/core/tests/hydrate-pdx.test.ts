@@ -81,6 +81,9 @@ const rows: Row[] = [
     { name: ':innerHTML and :textContent', template: '<article :innerHTML="doc"></article><p :textContent="plain"></p><button @click="doc = \'<h3>next</h3>\'">x</button>', script: "let doc = $signal('<h2 id=\"a\">Doc</h2><p>one <em>two</em></p>'); let plain = $signal('<b>text</b>');", change: { act: (h) => h.querySelector('button')!.click(), shows: 'next' } },
     { name: '@show around one element', template: '@show (on) { <p>shown</p> }<button @click="on = !on">x</button>', script: 'let on = $signal(true);' },
     { name: 'a component with a prop and a slot, a binding in its slot', template: '<hy-pdx-card :heading="h"><p>body {{ n }}</p></hy-pdx-card><button @click="n++">+</button>', script: "let h = $signal('Card'); let n = $signal(1);", change: { act: (h) => h.querySelector('button')!.click(), shows: 'body 2' } },
+    // A slot given static text only, as `<pdx-button>Open</pdx-button>` is: nothing in it is bound, so
+    // the parent's walk never reaches the region, and its markers must still go (#1625).
+    { name: 'a component whose slot holds static text only', template: '<hy-pdx-card heading="Card">Open</hy-pdx-card>' },
     // The server's host strips `title` as the client's does; the client, hydrating, must still read it.
     { name: 'a component prop named title, given as an attribute', template: '<hy-pdx-titled title="Revenue"></hy-pdx-titled>' },
     { name: 'SVG', template: '<svg viewBox="0 0 10 10"><path :d="d"></path></svg>', script: "let d = $signal('M0 0L10 10');" },

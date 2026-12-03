@@ -109,6 +109,18 @@ export function projectedNode(host: Element, slot: string, inGroup: number, inAl
     return node;
 }
 
+/**
+ * The template gives the component `host` children for slot `slot`, and binds none of them: the
+ * parent's walk is through that region without reaching into it, so it says so — or the region's
+ * markers would wait for it forever (#1625). A host that is not a pre-rendered component has no region.
+ */
+export function releaseProjected(host: Element, slot: string): void {
+    if (!hasRegions(host) && !host.hasAttribute('data-pdx-ssr')) return;
+    const regions = regionsOf(host);
+    const region = regions.get('*') ?? regions.get(slot);
+    if (region) release(region, 'parent');
+}
+
 /** `node`, which must be the element `tag`: what the walk reaches is what the template binds. */
 export function checkNode(node: Node | null, tag: string): Element {
     if (node === null || node.nodeType !== 1 || (node as Element).localName !== tag) {

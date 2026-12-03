@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-507 value exports.
+508 value exports.
 
 ### `__adoptStyles`
 
@@ -4642,6 +4642,18 @@ const RELATIVE_DATE_OPS: FilterOperator[]
 ```
 
 Relative date presets — a range relative to "now", carrying no value of its own.
+
+### `releaseProjected`
+
+```ts
+import { releaseProjected } from '@pdxui/core';
+
+function releaseProjected(host: Element, slot: string): void
+```
+
+The template gives the component `host` children for slot `slot`, and binds none of them: the
+parent's walk is through that region without reaching into it, so it says so — or the region's
+markers would wait for it forever (#1625). A host that is not a pre-rendered component has no region.
 
 ### `remove`
 

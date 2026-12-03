@@ -9,7 +9,7 @@
  * and canonical. In the browser: a page holds its content with no script at all, and the app takes it
  * over and moves on from it.
  */
-import { test, expect } from './fixture';
+import { test, expect, hydrated } from './fixture';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -70,6 +70,21 @@ test('a component page mounts its gallery once the app has taken the page over',
     await tab.goto('/components/pdx-button');
     await expect(tab.locator('app-comp-button section').first()).toBeVisible();
     await expect(tab.locator('.cmp-toc-link').first()).toBeVisible();
+});
+
+test('a hydrated gallery keeps none of the server\'s slot markers', async ({ page: tab }) => {
+    // A slot given static text only — `<pdx-button>Open Dialog</pdx-button>` — left its
+    // `<!--pdx-slot-->` comments in the page: 60 of them on this one (#1625).
+    await tab.goto('/components/pdx-dialog', { waitUntil: 'domcontentloaded' });
+    await tab.locator('.cmp-gallery section').first().waitFor();
+    await hydrated(tab);
+    const left = await tab.locator('.cmp-gallery').evaluate((root) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
+        let count = 0;
+        for (let c = walker.nextNode(); c; c = walker.nextNode()) if (/^\/?pdx-slot/.test((c as Comment).data)) count++;
+        return count;
+    });
+    expect(left, 'pdx-slot markers left in the hydrated gallery').toBe(0);
 });
 
 test('the app takes a generated page over, with no error, and moves on from it', async ({ page: tab }) => {
