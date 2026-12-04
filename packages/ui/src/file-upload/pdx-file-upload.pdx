@@ -8,12 +8,14 @@
       @dragover="onDragOver"
       @dragleave="onDragLeave"
       @drop="onDrop">
-      <span class="pdx-file-dropzone-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      </span>
-      <span class="pdx-file-dropzone-label">{{ label || uiString('file-upload', 'drop') }}</span>
-      @if (hint) {
-        <span class="pdx-file-dropzone-hint">{{ hint }}</span>
+      @render dropzone?.(dragging, disabled) @else {
+        <span class="pdx-file-dropzone-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </span>
+        <span class="pdx-file-dropzone-label">{{ label || uiString('file-upload', 'drop') }}</span>
+        @if (hint) {
+          <span class="pdx-file-dropzone-hint">{{ hint }}</span>
+        }
       }
     </div>
     <input type="file"
@@ -73,6 +75,9 @@
  * Drag-and-drop file upload with validation, image preview and size and count limits.
  *
  * @slot file - Renders one file in the list: a snippet `file(file, status, progress)`.
+ * @slot dropzone - Renders the drop area's content in place of its icon, label and hint: a snippet
+ *   `dropzone(dragging, disabled)`, drawn again while a file is over the area. The area around it —
+ *   its button role, keyboard, drop handling and the `dropzone` part — stays the component's.
  *
  * @csspart root - The frame: the drop zone, the refusals and the list.
  * @csspart dropzone - The `role="button"` area a file is dropped on, or clicked to browse.
@@ -130,6 +135,8 @@ import '@pdxui/design/components/file-upload.css';
 @prop action: string = '';
 // A parent's `@snippet` sets it, positional arguments; the alpha scoped slot is not read (#492).
 @slot file?: (file: File, status: 'pending' | 'uploading' | 'success' | 'error', progress: number);
+// The drop area's content (#1623): the area itself stays here, so its name is what the snippet shows.
+@slot dropzone?: (dragging: boolean, disabled: boolean);
 
 // The host is the one submitter (#135): its name goes on the host, where the form reads it, and
 // the inner input is kept out of the form, or a picked file would go twice.

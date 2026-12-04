@@ -29,13 +29,13 @@ Drag-and-drop or browse to upload.
 
 **Renders:** roles `button` · `list` · `listitem` · `progressbar` · `status`
 
-**Slot:** `file` — Renders one file in the list: a snippet `file(file, status, progress)`.
+**Slot:** `file` — Renders one file in the list: a snippet `file(file, status, progress)`.; `dropzone` — Renders the drop area's content in place of its icon, label and hint: a snippet `dropzone(dragging, disabled)`, drawn again while a file is over the area. The area around it — its button role, keyboard, drop handling and the `dropzone` part — stays the component's.
 
 **States:** `:state(disabled)` — `disabled` is set.; `:state(dragover)` — A drag is over the drop zone.
 
 **Parts:** `[data-part="root"]` — The frame: the drop zone, the refusals and the list.; `[data-part="dropzone"]` — The `role="button"` area a file is dropped on, or clicked to browse.; `[data-part="list"]` — The `role="list"` of the files it holds; busy while one uploads.; `[data-part="file"]` — A file of the list.; `[data-part="remove"]` — A file's remove button.; `[data-part="progress"]` — A file's `role="progressbar"`, while it uploads.
 
-**Tokens:** `--pdx-file-upload-bg-dragover`; `--pdx-file-upload-border-color-dragover`. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-file-upload-bg`; `--pdx-file-upload-bg-dragover`; `--pdx-file-upload-border-color`; `--pdx-file-upload-border-color-dragover`. Set one at `:root`, on a subtree, or on the element itself.
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
@@ -165,6 +165,25 @@ function onSizeSelect(e) {
 ```html
 <div class="demo-stack">
   <pdx-file-upload label="Drop your documents here" accept=".pdf,.doc,.docx"></pdx-file-upload>
+</div>
+```
+
+**Custom drop area** — The `dropzone(dragging, disabled)` snippet draws what the area shows, in place of its icon, label and hint; it draws again while a file is over the area. The area itself stays the component's: it is still a button, Enter or Space opens the file dialog, a drop still lands, and its name is what the snippet shows. Its colours are tokens set on the host — `--pdx-file-upload-bg`, `--pdx-file-upload-border-color` and their `-dragover` pair — so a page restyles it from its own scoped style. The second upload keeps the default content and changes only the tokens.
+
+```html
+<div class="demo-stack">
+  <pdx-file-upload class="report-upload" accept=".pdf" max-size="10485760">
+    @snippet dropzone(dragging) {
+      <span class="report-area">
+        <svg class="report-art" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+        <strong class="report-title">{{ dragging ? 'Release to add your report' : 'Drop your quarterly report' }}</strong>
+        <span class="report-browse">or <span class="report-link">browse files</span></span>
+        <span class="report-hint">PDF, up to 10 MB</span>
+      </span>
+    }
+  </pdx-file-upload>
+
+  <pdx-file-upload class="invoice-upload" label="Drop invoices here" accept=".pdf,.xml"></pdx-file-upload>
 </div>
 ```
 

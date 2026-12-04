@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-file-upload`'s drop area takes its content from a page: a `dropzone(dragging, disabled)` snippet
+  draws what the area shows in place of its icon, label and hint, and draws again while a file is over
+  it. The area stays the component's — a button that Enter or Space opens, the drop handling, the
+  `dropzone` part — and is named by what the snippet shows. Its fill and border at rest are tokens,
+  `--pdx-file-upload-bg` and `--pdx-file-upload-border-color`, beside the `-dragover` pair, so a page
+  restyles the area from its own scoped style. (#1623)
 - `pdx-image`'s lightbox is a gallery, with zoom and a toolbar. Images with `lightbox` and the same
   `lightbox-group` page through one viewer in document order: previous and next at the sides, ← →
   Home End, a swipe, and a «2 / 5» counter. The image zooms up to 4× with the wheel, a pinch, a

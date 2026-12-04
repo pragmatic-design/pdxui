@@ -271,7 +271,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // (#1621) — the menu, the localStorage adapter and their strings.
     // 333.4 (measured here against 333.1; the owner's OK, +0.3): pdx-color-picker's `shape` (#1622) —
     // the axis, the value's text with its black-or-white ink, and the name that holds it.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 333.4 },
+    // 333.5 (measured here against 333.4; the owner's OK, +0.1): pdx-file-upload's `dropzone` snippet
+    // (#1623) — the area's content drawn by a page, and the two rest-state area tokens.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 333.5 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

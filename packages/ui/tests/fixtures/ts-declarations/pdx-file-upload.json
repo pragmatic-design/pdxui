@@ -337,6 +337,11 @@
       "name": "file",
       "description": "Renders one file in the list: a snippet `file(file, status, progress)`.",
       "signature": "(file: File, status: 'pending' | 'uploading' | 'success' | 'error', progress: number)"
+    },
+    {
+      "name": "dropzone",
+      "description": "Renders the drop area's content in place of its icon, label and hint: a snippet\n`dropzone(dragging, disabled)`, drawn again while a file is over the area. The area around it —\nits button role, keyboard, drop handling and the `dropzone` part — stays the component's.",
+      "signature": "(dragging: boolean, disabled: boolean)"
     }
   ],
   "cssParts": [
@@ -377,7 +382,13 @@
   ],
   "cssProperties": [
     {
+      "name": "--pdx-file-upload-bg"
+    },
+    {
       "name": "--pdx-file-upload-bg-dragover"
+    },
+    {
+      "name": "--pdx-file-upload-border-color"
     },
     {
       "name": "--pdx-file-upload-border-color-dragover"

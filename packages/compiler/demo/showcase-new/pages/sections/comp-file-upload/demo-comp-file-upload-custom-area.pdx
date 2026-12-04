@@ -1,0 +1,49 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Custom drop area</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The <code>dropzone(dragging, disabled)</code> snippet draws what the area shows, in place of its icon, label and
+      hint; it draws again while a file is over the area. The area itself stays the component's: it is still a
+      button, <kbd>Enter</kbd> or <kbd>Space</kbd> opens the file dialog, a drop still lands, and its name is what the
+      snippet shows. Its colours are tokens set on the host — <code>--pdx-file-upload-bg</code>,
+      <code>--pdx-file-upload-border-color</code> and their <code>-dragover</code> pair — so a page restyles it from
+      its own scoped style. The second upload keeps the default content and changes only the tokens.
+    </p>
+
+    <div class="demo-stack">
+      <pdx-file-upload class="report-upload" accept=".pdf" max-size="10485760">
+        @snippet dropzone(dragging) {
+          <span class="report-area">
+            <svg class="report-art" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+            <strong class="report-title">{{ dragging ? 'Release to add your report' : 'Drop your quarterly report' }}</strong>
+            <span class="report-browse">or <span class="report-link">browse files</span></span>
+            <span class="report-hint">PDF, up to 10 MB</span>
+          </span>
+        }
+      </pdx-file-upload>
+
+      <pdx-file-upload class="invoice-upload" label="Drop invoices here" accept=".pdf,.xml"></pdx-file-upload>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+/* The area's tokens, set on each host: the area inside the component is not this page's to select. */
+.report-upload {
+  --pdx-file-upload-bg: var(--pdx-color-primary-soft);
+  --pdx-file-upload-border-color: var(--pdx-color-primary);
+  --pdx-file-upload-bg-dragover: var(--pdx-color-surface);
+}
+.invoice-upload {
+  --pdx-file-upload-bg: var(--pdx-color-surface);
+  --pdx-file-upload-border-color: var(--pdx-color-accent);
+  --pdx-file-upload-border-color-dragover: var(--pdx-color-accent);
+}
+/* The snippet's content is this page's markup, so its scoped style reaches it. */
+.report-area { display: grid; justify-items: center; gap: var(--pdx-space-xs); }
+.report-art { color: var(--pdx-color-primary-ink); }
+.report-title { font-size: var(--pdx-text-base); color: var(--pdx-color-primary-ink); }
+.report-browse { font-size: var(--pdx-text-sm); color: var(--pdx-color-text); }
+.report-link { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+.report-hint { font-size: var(--pdx-text-xs); color: var(--pdx-color-muted); }
+</style>

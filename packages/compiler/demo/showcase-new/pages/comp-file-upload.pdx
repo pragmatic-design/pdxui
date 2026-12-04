@@ -23,6 +23,9 @@
     <!-- ═══ Custom Label ═══ -->
     <app-demo-comp-file-upload-custom-label class="demo-section"></app-demo-comp-file-upload-custom-label>
 
+    <!-- ═══ Custom drop area ═══ -->
+    <app-demo-comp-file-upload-custom-area class="demo-section"></app-demo-comp-file-upload-custom-area>
+
     <!-- ═══ Sizes ═══ -->
     <app-demo-comp-file-upload-sizes class="demo-section"></app-demo-comp-file-upload-sizes>
 
@@ -37,6 +40,7 @@
           <thead><tr><th>Snippet</th><th>Arguments</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>file</code></td><td><code>(file, status, progress)</code></td><td>Custom file item content.</td></tr>
+            <tr><td><code>dropzone</code></td><td><code>(dragging, disabled)</code></td><td>The drop area's content, in place of its icon, label and hint. The area keeps its role, keyboard and drop handling.</td></tr>
           </tbody>
         </table>
       </div>
@@ -96,6 +100,13 @@
         <div class="opt-row-2"><code>[data-part="remove"] / [data-part="progress"]</code><span>A file's remove button; its progress bar while it uploads</span></div>
       </div>
 
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Tokens</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Token</span><span>What it colours</span></div>
+        <div class="opt-row-2"><code>--pdx-file-upload-bg / --pdx-file-upload-border-color</code><span>The drop area's fill and border at rest</span></div>
+        <div class="opt-row-2"><code>--pdx-file-upload-bg-dragover / --pdx-file-upload-border-color-dragover</code><span>The same while a file is dragged over it</span></div>
+      </div>
+
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3>
       <div class="shortcut-list">
         <div><kbd>Enter</kbd> / <kbd>Space</kbd> Open file browser (when drop zone focused)</div>
@@ -104,8 +115,9 @@
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Accessibility</h3>
       <p class="pdx-txt-small pdx-ink-muted">
-        Drop zone has <code>role="button"</code> with <code>tabindex="0"</code> and <code>aria-label</code>
-        matching the label prop. <code>aria-disabled</code> is set when disabled.
+        Drop zone has <code>role="button"</code> with <code>tabindex="0"</code>, named by what it shows: its label and
+        hint, or the <code>dropzone</code> snippet's content — so a custom area needs text, not an image alone.
+        <code>aria-disabled</code> is set when disabled.
         File list uses <code>role="list"</code> with <code>role="listitem"</code> on each entry, and is
         <code>aria-busy="true"</code> while a file uploads. Inside a <code>pdx-form-field</code> the drop zone is named by the
         field's label and described by its hint and error.

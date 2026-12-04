@@ -174,8 +174,8 @@ const DONE: Row[] = [
         popup: false,
         methods: ['addFiles', 'removeFile', 'uploadAll', 'clear'],
         removedMethods: [],
-        // A drag over the drop zone.
-        tokens: ['--pdx-file-upload-border-color-dragover', '--pdx-file-upload-bg-dragover'],
+        // The drop zone at rest (#1623) and under a drag.
+        tokens: ['--pdx-file-upload-border-color', '--pdx-file-upload-bg', '--pdx-file-upload-border-color-dragover', '--pdx-file-upload-bg-dragover'],
     },
 ];
 
