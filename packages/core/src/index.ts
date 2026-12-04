@@ -463,8 +463,8 @@ export type { SwipeDirection, SwipeConfig, LongpressConfig, PinchEvent } from '.
 export { sanitizeUrl, sanitizeMediaUrl, sanitizeBoundUrl } from './security/sanitize-url';
 
 // i18n — Internationalization
-export { $t, formatMessage, $n, $d, $r, getLocale, setLocale, getSupportedLocales, initI18n, loadTranslations, createI18nLoader, validateIcu } from './i18n/index';
-export type { I18nConfig, LoaderConfig, I18nLoader, PdxMessages, PdxMessageKey } from './i18n/index';
+export { $t, formatMessage, $n, $d, $r, getLocale, setLocale, getSupportedLocales, initI18n, loadTranslations, createI18nLoader, validateIcu, defineFormats, numberFormatOptions, dateFormatOptions } from './i18n/index';
+export type { I18nConfig, LoaderConfig, I18nLoader, PdxMessages, PdxMessageKey, NamedFormats } from './i18n/index';
 
 // Calendar Engine (pure math, zero DOM)
 export {

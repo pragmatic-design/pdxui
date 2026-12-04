@@ -40,7 +40,7 @@
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { untracked, usePopover, getComponentString, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import type { PopoverReturn } from '@pdxui/core';
-import { formatWithCalendar, today, parseISO, getMonthNames, getFiscalQuarter, getFiscalYear } from '@pdxui/core';
+import { formatWithCalendar, today, parseISO, getMonthNames, getFiscalQuarter, getFiscalYear, dateFormatOptions } from '@pdxui/core';
 import type { CalendarSystem } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
 import { setOwnProp } from '../shared/own-prop';
@@ -96,6 +96,12 @@ export type { DatePreset } from './date-picker-types';
 @prop mode: string = 'date';
 /** Locale for formatting and i18n. Empty: the page's language (`lang`), then the browser's. */
 @prop locale: string = '';
+/**
+ * A date format's name, registered once in `initI18n({ dateFormats })` or `defineFormats()`: the
+ * date the field shows. Empty, or a name no date format has (a dev warning, `PDX_UNKNOWN_FORMAT`):
+ * the locale's medium date. What a typed date is read as does not change.
+ */
+@prop format: string = '';
 /** Calendar system for display. */
 @prop calendar: string = 'gregory';
 /** Number of calendar months to show (1-3). */
@@ -252,10 +258,9 @@ function displayValue(): string {
 }
 
 function formatDate(iso: string, loc: string, cal: CalendarSystem): string {
-  if (cal !== 'gregory') {
-    return formatWithCalendar(iso, loc, cal, { dateStyle: 'medium' });
-  }
-  return formatWithCalendar(iso, loc, 'gregory', { dateStyle: 'medium' });
+  const name = format as string;
+  const options = (name && dateFormatOptions(name)) || { dateStyle: 'medium' as const };
+  return formatWithCalendar(iso, loc, cal, options);
 }
 
 function getPlaceholder(): string {

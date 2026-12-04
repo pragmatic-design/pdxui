@@ -49,6 +49,16 @@
     },
     {
       "kind": "field",
+      "name": "format",
+      "description": "A date format's name, registered once in `initI18n({ dateFormats })` or `defineFormats()`: the\ndate the field shows. Empty, or a name no date format has (a dev warning, `PDX_UNKNOWN_FORMAT`):\nthe locale's medium date. What a typed date is read as does not change.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "format"
+    },
+    {
+      "kind": "field",
       "name": "calendar",
       "description": "Calendar system for display.",
       "type": {
@@ -489,6 +499,15 @@
       "name": "locale",
       "fieldName": "locale",
       "description": "Locale for formatting and i18n. Empty: the page's language (`lang`), then the browser's.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "format",
+      "fieldName": "format",
+      "description": "A date format's name, registered once in `initI18n({ dateFormats })` or `defineFormats()`: the\ndate the field shows. Empty, or a name no date format has (a dev warning, `PDX_UNKNOWN_FORMAT`):\nthe locale's medium date. What a typed date is read as does not change.",
       "type": {
         "text": "string"
       },

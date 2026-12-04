@@ -629,7 +629,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // baseline-2026 the theme's half becomes its own @container style() block. Measured locally against
 // 68.5 on main built the same day; the js fell 0.4 (no SVG ring, no progress.css), entry and blocking
 // unchanged.
-const BUDGET_KB = { entry: 37.4, js: 491.2, css: 69.2, blocking: 100.4 };
+// entry 37.4 → 37.5 (the owner's OK): named formats (#1619). initI18n, in the entry, registers an
+// app's numberFormats and dateFormats, so the registry and the lookup by name are there; the unknown
+// name's warning is behind DEV and leaves the build. Measured locally against 37.4 on main built the
+// same day; js 491.0 within its budget, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 491.2, css: 69.2, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

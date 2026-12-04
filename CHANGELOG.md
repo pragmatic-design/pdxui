@@ -42,8 +42,19 @@ semver.
   `--pdx-disclosure-shape`, and `createTheme` emits it from the design language. `variant` on a spinner
   keeps its own shape; its default is now unset, the theme's. The bar is the spinner's own, no longer a
   `pdx-progress` track.
+- Named number and date formats. `initI18n` takes `numberFormats` and `dateFormats` (named sets of
+  `Intl` options), and `defineFormats()` registers them without choosing a locale. `$n(x, 'money')` and
+  `$d(d, 'long')` take a name where they took options; `pdx-number-input` and `pdx-date-picker` take
+  `format="money"`, and a grid column's string `format` is a format's name (a date format on a `date`
+  column, a number format on any other — it was a pattern nothing read, and showed the raw value). On
+  the number input, `currency` and `precision` win over the format's. An unknown name is a dev warning,
+  `PDX_UNKNOWN_FORMAT`, and formats with the defaults. A new docs page, «Formatting numbers and dates».
 
 ### Fixes
+
+- `pdx-number-input` with a `currency` and no `precision` keeps the currency's decimals: 1234.5 dollars
+  showed as `$1,235.00`, rounded to the step's decimals (none, at `step="1"`). An amount now takes the
+  decimals its format draws.
 
 - A generated page, once hydrated, keeps no `<!--pdx-slot-->` comment where a component's slot was
   given static content only, as `<pdx-button>Open</pdx-button>` is: nothing in it was bound, so the

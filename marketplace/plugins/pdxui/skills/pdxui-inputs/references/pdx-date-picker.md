@@ -30,6 +30,7 @@ leaves both the field and its panel).
 | `rangeEnd` | `rangeend` | string | `''` | Range end (ISO). |
 | `mode` | `mode` | string | `'date'` | Picker mode. |
 | `locale` | `locale` | string | `''` | Locale for formatting and i18n. Empty: the page's language (`lang`), then the browser's. |
+| `format` | `format` | string | `''` | A date format's name, registered once in `initI18n({ dateFormats })` or `defineFormats()`: the date the field shows. Empty, or a name no date format has (a dev warning, `PDX_UNKNOWN_FORMAT`): the locale's medium date. What a typed date is read as does not change. |
 | `calendar` | `calendar` | string | `'gregory'` | Calendar system for display. |
 | `numberOfMonths` | `numberofmonths` | number | `0` | Number of calendar months to show (1-3). |
 | `weekNumbers` | `weeknumbers` | boolean | `false` | Show week numbers. |

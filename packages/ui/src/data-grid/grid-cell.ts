@@ -1,8 +1,8 @@
 // Rendering of one data-grid cell — the ONE place (used by grid-body and grid-virtual → no drift).
-// Order: 1) the typed cell (safe, textContent) → 2) format (string|fn, rendered as text) → 3) the type's default.
+// Order: 1) the typed cell (safe, textContent) → 2) format (a function, or a named format) → 3) the type's default.
 
 import type { AnyColumn } from './grid-context';
-import { sanitizeUrl, DEV } from '@pdxui/core';
+import { sanitizeUrl, DEV, numberFormatOptions, dateFormatOptions } from '@pdxui/core';
 import type { ColumnDef, CellAction } from '@pdxui/core';
 import { openGridMenu } from './grid-menu';
 import { t } from './grid-i18n';
@@ -29,6 +29,26 @@ function dateFormat(locale: string, options?: Intl.DateTimeFormatOptions): Intl.
     let f = dateFormats.get(key);
     if (!f) { f = new Intl.DateTimeFormat(locale, options); dateFormats.set(key, f); }
     return f;
+}
+
+/**
+ * `value` in the format named `name` — a date format for a `date` column, a number format otherwise —
+ * in the cell's locale; null when no format has that name (said once, PDX_UNKNOWN_FORMAT), so the
+ * column's type formats it.
+ */
+function namedFormat(value: unknown, name: string, type: string): string | null {
+    if (type === 'date') {
+        const options = dateFormatOptions(name);
+        if (!options) return null;
+        if (value == null) return '—';
+        const d = value instanceof Date ? value : new Date(value as string);
+        return Number.isNaN(d.getTime()) ? String(value) : dateFormat(cellLocale(), options).format(d);
+    }
+    const options = numberFormatOptions(name);
+    if (!options) return null;
+    if (value == null) return '—';
+    const n = Number(value);
+    return Number.isNaN(n) ? String(value) : numberFormat(cellLocale(), options).format(n);
 }
 
 // One notice per column with a currency cell that names no currency.
@@ -279,12 +299,18 @@ function renderCellContent(value: unknown, col: AnyColumn, row: Record<string, u
         warnUnknownCell(col, cell as unknown);
     }
 
-    // 2. format (a function, or a string). What it returns is TEXT (#292): the HTML-string formatter
-    // is gone, and markup goes through a typed cell renderer.
-    if (col.def.format) {
-        const formatted = typeof col.def.format === 'function'
-            ? col.def.format(value, row)
-            : String(value ?? '');
+    // 2a. A named format (#1619): a date format for a date column, a number format for any other.
+    // It was a "string pattern" that nothing read, and showed the raw value. An unknown name is said
+    // once (PDX_UNKNOWN_FORMAT) and the type formats as it would with no format.
+    if (typeof col.def.format === 'string') {
+        const named = namedFormat(value, col.def.format, col.type);
+        if (named !== null) return document.createTextNode(named);
+    }
+
+    // 2b. A format function. What it returns is TEXT (#292): the HTML-string formatter is gone, and
+    // markup goes through a typed cell renderer.
+    if (typeof col.def.format === 'function') {
+        const formatted = col.def.format(value, row);
         const text = formatted == null ? '' : String(formatted);
         if (DEV && /<[a-z]/i.test(text) && !_warnedHtmlFormat.has(col.def)) {
             // Said once per column: a page that returned markup sees it written out, and is told why.

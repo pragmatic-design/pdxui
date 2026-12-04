@@ -3,6 +3,7 @@
 // Caches Intl formatters per locale to avoid re-creation.
 
 import { locale } from './locale';
+import { numberFormatOptions, dateFormatOptions } from './named-formats';
 
 // ─── Formatter Cache ────────────────────────────────────────────────
 
@@ -31,9 +32,11 @@ export function clearFormatCache(): void {
  * $n(1234.5)                          // "1,234.5" (en) / "1.234,5" (it)
  * $n(0.75, { style: 'percent' })      // "75%"
  * $n(9.99, { style: 'currency', currency: 'EUR' }) // "9,99 EUR" (it)
+ * $n(9.99, 'money')                   // a format named in initI18n or defineFormats (#1619)
  */
-export function $n(value: number, options?: Intl.NumberFormatOptions): string {
+export function $n(value: number, format?: string | Intl.NumberFormatOptions): string {
     const loc = locale();  // reactive read
+    const options = typeof format === 'string' ? numberFormatOptions(format) : format;
     const key = cacheKey(loc, options);
 
     let fmt = numberCache.get(key);
@@ -54,9 +57,11 @@ export function $n(value: number, options?: Intl.NumberFormatOptions): string {
  * @example
  * $d(new Date())                      // "3/29/2026" (en) / "29/03/2026" (it)
  * $d('2026-03-29', { dateStyle: 'long' })  // "March 29, 2026" (en)
+ * $d('2026-03-29', 'short')                 // a format named in initI18n or defineFormats (#1619)
  */
-export function $d(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string {
+export function $d(value: Date | string | number, format?: string | Intl.DateTimeFormatOptions): string {
     const loc = locale();  // reactive read
+    const options = typeof format === 'string' ? dateFormatOptions(format) : format;
     const key = cacheKey(loc, options);
 
     let fmt = dateCache.get(key);

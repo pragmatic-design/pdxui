@@ -7,7 +7,7 @@ parent: api
 
 # Internationalisation API
 
-Locales and translations, ICU messages, the $t, $d, $n and $r formatters, component strings and right-to-left direction. 33 exports, from `@pdxui/core` and `@pdxui/core/i18n`.
+Locales and translations, ICU messages, the $t, $d, $n and $r formatters, component strings and right-to-left direction. 36 exports, from `@pdxui/core` and `@pdxui/core/i18n`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -16,7 +16,7 @@ Part of the [API reference](/docs/api), generated from the source by `packages/s
 ```ts
 import { $d } from '@pdxui/core';
 
-function $d(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string
+function $d(value: Date | string | number, format?: string | Intl.DateTimeFormatOptions): string
 ```
 
 Format a date according to the current locale.
@@ -25,13 +25,14 @@ Reactive: re-formats when locale changes.
 @example
 $d(new Date())                      // "3/29/2026" (en) / "29/03/2026" (it)
 $d('2026-03-29', { dateStyle: 'long' })  // "March 29, 2026" (en)
+$d('2026-03-29', 'short')                 // a format named in initI18n or defineFormats (#1619)
 
 ## `$n`
 
 ```ts
 import { $n } from '@pdxui/core';
 
-function $n(value: number, options?: Intl.NumberFormatOptions): string
+function $n(value: number, format?: string | Intl.NumberFormatOptions): string
 ```
 
 Format a number according to the current locale.
@@ -41,6 +42,7 @@ Reactive: re-formats when locale changes.
 $n(1234.5)                          // "1,234.5" (en) / "1.234,5" (it)
 $n(0.75, { style: 'percent' })      // "75%"
 $n(9.99, { style: 'currency', currency: 'EUR' }) // "9,99 EUR" (it)
+$n(9.99, 'money')                   // a format named in initI18n or defineFormats (#1619)
 
 ## `$r`
 
@@ -147,6 +149,28 @@ Returns a loader with manual load() and dispose() methods.
 const loader = createI18nLoader({ mode: 'fetch', basePath: '/api/i18n' });
 // Auto-loads when locale changes via effect()
 // Manual: await loader.load('it');
+
+## `dateFormatOptions`
+
+```ts
+import { dateFormatOptions } from '@pdxui/core';
+
+function dateFormatOptions(name: string): Intl.DateTimeFormatOptions | undefined
+```
+
+The options of the date format named `name`, or undefined — said once in development
+(PDX_UNKNOWN_FORMAT) — when no date format has that name.
+
+## `defineFormats`
+
+```ts
+import { defineFormats } from '@pdxui/core';
+
+function defineFormats(formats: NamedFormats): void
+```
+
+Register named number and date formats. Adds to the ones already registered; a name given again
+is replaced. Needs no locale: the format is applied in whatever locale formats it.
 
 ## `direction`
 
@@ -297,6 +321,17 @@ function loadTranslations(loc: string, messages: Record<string, unknown>): void
 
 Load translations for a locale. Flattens nested objects to dot notation.
 Can be called multiple times to merge translations.
+
+## `numberFormatOptions`
+
+```ts
+import { numberFormatOptions } from '@pdxui/core';
+
+function numberFormatOptions(name: string): Intl.NumberFormatOptions | undefined
+```
+
+The options of the number format named `name`, or undefined — said once in development
+(PDX_UNKNOWN_FORMAT) — when no number format has that name.
 
 ## `registerComponentStrings`
 

@@ -26305,12 +26305,13 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-numbe
 "// 0 warning(s)
 
 ============================================================
-import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+import { defineComponent, defineFormats, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Locale Formatting</h2> <div class="demo-stack"><pdx-form-field label="US Dollar"><pdx-number-input value="1234.50" locale="en-US" currency="USD" precision="2"></pdx-number-input></pdx-form-field> <pdx-form-field label="Euro (German)"><pdx-number-input value="1234.50" locale="de-DE" currency="EUR" precision="2"></pdx-number-input></pdx-form-field></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Locale Formatting</h2> <p class="pdx-txt-small pdx-ink-muted">The value is shown and read back in the field\\'s locale: its <code>locale</code>, else the app\\'s, else the\\n      page\\'s <code>lang</code>. An amount takes its currency from <code>currency</code>, or from a format the app\\n      named once with <code>defineFormats</code> (or <code>initI18n</code>) and gives by name with\\n      <code>format</code>; <code>currency</code> and <code>precision</code> win over the format\\'s.</p> <div class="demo-stack"><pdx-form-field label="Named format: money (euros)" hint="format=&quot;money&quot;, in German"><pdx-number-input value="1234.50" locale="de-DE" format="money"></pdx-number-input></pdx-form-field> <pdx-form-field label="The same format, whole euros" hint="format=&quot;money&quot; precision=&quot;0&quot;"><pdx-number-input value="1234" locale="de-DE" format="money" precision="0"></pdx-number-input></pdx-form-field> <pdx-form-field label="US Dollar" hint="currency=&quot;USD&quot;, in American English"><pdx-number-input value="1234.50" locale="en-US" currency="USD"></pdx-number-input></pdx-form-field></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>// Once, at startup (or in initI18n, beside the locales)\\ndefineFormats({ numberFormats: { money: { style: \\'currency\\', currency: \\'EUR\\' } } });\\n\\n&lt;pdx-number-input value="1234.50" locale="de-DE" format="money"&gt;&lt;/pdx-number-input&gt;\\n&lt;pdx-number-input value="1234" locale="de-DE" format="money" precision="0"&gt;&lt;/pdx-number-input&gt;\\n&lt;pdx-number-input value="1234.50" locale="en-US" currency="USD"&gt;&lt;/pdx-number-input&gt;</code></pre></details></section>'));
 defineComponent('app-demo-comp-number-input-locale', {
   props: {},
   setup(ctx) {
+defineFormats({ numberFormats: { money: { style: 'currency', currency: 'EUR' } } });
 
   },
   render: (ctx) => (() => {

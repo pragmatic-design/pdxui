@@ -77,9 +77,9 @@
 // Cursor-position-aware step, sign toggle, locale formatting.
 // Stepper buttons rendered OUTSIDE the input wrap (input-group style).
 import { GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP } from '../shared/glyph-data';
-import { onMount } from '@pdxui/core';
+import { onMount, numberFormatOptions } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
-import { resolveLocale, numberSeparators } from '../shared/locale';
+import { resolveLocale, numberSeparators, numberFormat } from '../shared/locale';
 import { dispatchCommit } from '../shared/commit-change';
 import { placeBeforeCaret, caretAfterPlace } from './caret-digit';
 // Its host's looks are in the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
@@ -146,6 +146,12 @@ import '@pdxui/design/surfaces/inputs.css';
 /** Locale for formatting and for reading a typed value. Empty: the page's language (`lang`), then the browser's. */
 @prop locale: string = '';
 @prop currency: string = '';
+/**
+ * A number format's name, registered once in `initI18n({ numberFormats })` or `defineFormats()`:
+ * its options give the style, the currency and the decimals. `currency` and `precision`, when set,
+ * win over the format's. An unknown name is a dev warning (`PDX_UNKNOWN_FORMAT`).
+ */
+@prop format: string = '';
 /** Color the number green (positive) / red (negative) */
 @prop colorBySign: boolean = false;
 /** Show loading state */
@@ -212,9 +218,32 @@ function clamp(v: number): number {
   return Math.max(mn, Math.min(mx, v));
 }
 
+/**
+ * The Intl options of a value shown as an amount — the named `format`, with `currency` and
+ * `precision` over it — or null for a plain number, whose decimals are `precision`'s or the step's.
+ */
+function amountOptions(): Intl.NumberFormatOptions | null {
+  const name = format as string;
+  const cur = currency as string;
+  const named = name ? numberFormatOptions(name) : undefined;
+  if (!named && !cur) return null;
+  const options: Intl.NumberFormatOptions = { ...named };
+  if (cur) { options.style = 'currency'; options.currency = cur; }
+  const p = precision as number;
+  if (p >= 0) {
+    options.minimumFractionDigits = trimZeros ? 0 : p;
+    options.maximumFractionDigits = p;
+  }
+  return options;
+}
+
 function getPrecision(): number {
   const p = precision as number;
   if (p >= 0) return p;
+  // An amount keeps the decimals its format draws: a value rounded to the step's (none, at step 1)
+  // showed 1234.5 dollars as "$1,235.00".
+  const amount = amountOptions();
+  if (amount) return numberFormat(currentLocale(), amount).resolvedOptions().maximumFractionDigits ?? 0;
   const str = String(step as number);
   const dot = str.indexOf('.');
   return dot >= 0 ? str.length - dot - 1 : 0;
@@ -231,9 +260,9 @@ function currentLocale(): string { return resolveLocale(el, locale as string); }
 
 function formatValue(v: number): string {
   const loc = currentLocale();
-  const cur = currency as string;
+  const amount = amountOptions();
+  if (amount) return numberFormat(loc, amount).format(v);
   const p = getPrecision();
-  if (cur) return new Intl.NumberFormat(loc, { style: 'currency', currency: cur }).format(v);
   // With `trim-zeros` the decimals drawn are the ones the value has; `precision` still
   // caps them, and still rounds.
   const fewest = trimZeros ? 0 : p;
