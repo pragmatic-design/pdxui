@@ -17,6 +17,8 @@
  * @csspart range - The "1–10 of 47" text, with `show-total`.
  * @csspart position - The "3 / 10" text of `simple`.
  * @csspart size - The rows-per-page select, with `show-page-size`.
+ * @csspart start - With `layout`, the group of the parts before its `|` (all of them, without one).
+ * @csspart end - With a `|` in `layout`, the group of the parts after it, pushed to the nav's far end.
  *
  * @alphaevent pdx-change
  * @alphadetail page $event.detail.value
@@ -30,6 +32,7 @@
 // The script's own names are not the parts' names (navEl, gapEl, a size `n`): a part's name read in
 // the script makes it a signal of the part's elements at every mount.
 import { inject } from '@pdxui/core';
+import { parseLayout, placeParts } from './pagination-layout';
 import type { DataSource } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';
 import { uiString, format, uiAttr } from '../shared/i18n';
@@ -52,21 +55,29 @@ type SizedSource = { pageSize?: () => number; setPageSize?: (size: number) => vo
 @prop source: Record<string, unknown> | null = null;
 /** Total number of items (overrides DataSource) */
 @prop total: number = -1;
-/** Show first/last buttons */
+/** Show first/last buttons. Ignored when `layout` is set: the layout names what is drawn. */
 @prop showEdges: boolean = true;
-/** Show page size selector */
+/** Show page size selector. Ignored when `layout` is set: the layout names what is drawn. */
 @prop showPageSize: boolean = false;
 /** Page size options */
 @prop pageSizes: unknown[] = [10, 20, 50, 100];
-/** Simple mode (prev/next only, no page numbers) */
+/** Simple mode (prev/next only, no page numbers). Ignored when `layout` is set: the layout names what is drawn. */
 @prop simple: boolean = false;
-/** Show total info text */
+/** Show total info text. Ignored when `layout` is set: the layout names what is drawn. */
 @prop showTotal: boolean = false;
+/**
+ * Which parts to draw, in what order: `total` (or `range`, the same «1–10 of 47» text), `first`,
+ * `prev`, `pages`, `next`, `last`, `position` («3 / 10») and `size`, separated by spaces. One `|`
+ * splits a start group from an end group, pushed to the nav's two ends:
+ * `layout="size | prev pages next"`. A part the layout does not name is not drawn, and an unknown
+ * name draws nothing (a dev warning says so). Unset, the boolean props above decide, as before.
+ */
+@prop layout: string = '';
 // A parent's `@snippet` sets this, positional arguments; the alpha scoped slot is not read
 // (#492). The snippet is `item`, named apart from the `page` prop above.
 @slot item?: (page: number, active: boolean);
 // Every element is built by the script.
-@part(external) nav, page, first, prev, next, last, ellipsis, range, position, size;
+@part(external) nav, page, first, prev, next, last, ellipsis, range, position, size, start, end;
 @host host;
 
 // The navigation verbs of the library (#289): `next()`, `prev()`, `goTo(n)`, and `first()` /
@@ -159,7 +170,141 @@ function last() { goTo(totalPages()); }
 // component's own reflection of `page` / `pageSize` does not rebuild the buttons a second time.
 let _builtFrom = '';
 function buildInputs(): string {
-  return [shownPage, getTotal(), getPageSize(), simple, showEdges, showTotal, showPageSize].join('|');
+  return [shownPage, getTotal(), getPageSize(), simple, showEdges, showTotal, showPageSize, layout].join('|');
+}
+
+// ─── Layout (#1615) ────────────────────────────
+/** Unknown `layout` names already reported, so a rebuild per page change does not repeat the warning. */
+const warnedTokens = new Set<string>();
+
+/** Without `layout`: the parts the boolean props draw, in the order the pager always drew them. */
+function defaultTokens(): string[] {
+  const isSimple = simple as boolean;
+  const edges = (showEdges as boolean) && !isSimple;
+  return [
+    ...(showTotal as boolean ? ['total'] : []),
+    ...(showPageSize as boolean && !isSimple ? ['size'] : []),
+    ...(edges ? ['first'] : []),
+    'prev',
+    isSimple ? 'position' : 'pages',
+    'next',
+    ...(edges ? ['last'] : []),
+  ];
+}
+
+/** What a build draws from: the page, the count and whether there is anything to page through. */
+type BuildState = { current: number; tp: number; count: number; perPage: number; unpaged: boolean };
+
+/** The elements of one part. The size select is the one kept across builds (see `rebuild`). */
+function partNodes(name: string, s: BuildState): Node[] {
+  // One page, all of it: no buttons to page with, and no position in it (#1523).
+  if (s.unpaged && name !== 'total' && name !== 'range' && name !== 'size') return [];
+  switch (name) {
+    case 'total':
+    case 'range': {
+      const info = document.createElement('span');
+      info.className = 'pdx-pagination-info';
+      info.setAttribute('data-part', 'range');
+      const from = s.unpaged ? 1 : (s.current - 1) * s.perPage + 1;
+      const to = s.unpaged ? s.count : Math.min(s.current * s.perPage, s.count);
+      // Nothing to show is "0 of 0", not "1–0 of 0".
+      info.textContent = s.count > 0
+        ? format(uiString('pagination', 'range'), { from, to, total: s.count })
+        : uiString('pagination', 'none');
+      return [info];
+    }
+    case 'size': {
+      // `pageSizes`, the choices a reader looks for first on a pager.
+      const sizes = (pageSizes as number[]) ?? [];
+      if (!sizes.length) return [];
+      if (!sizeSelect) sizeSelect = createSizeSelect();
+      const options = sizes.map((n) => ({ value: String(n), label: String(n) }));
+      // An unpaged source offers "All", chosen: its 0 is a choice the list can show (#1523).
+      if (s.unpaged && !sizes.includes(0)) options.push({ value: '0', label: uiString('pagination', 'all') });
+      if (JSON.stringify(sizeSelect.options) !== JSON.stringify(options)) sizeSelect.options = options;
+      sizeSelect.value = s.unpaged || sizes.includes(s.perPage) ? String(s.perPage) : null;
+      return [sizeSelect];
+    }
+    case 'first': {
+      const btn = makeBtn('«', () => goTo(1), s.current <= 1, uiString('pagination', 'first'), 'first');
+      btn.setAttribute('data-part', 'first');
+      return [btn];
+    }
+    case 'prev': {
+      const btn = makeBtn('‹', () => goTo(s.current - 1), s.current <= 1, uiString('pagination', 'previous'), 'prev');
+      btn.setAttribute('data-part', 'prev');
+      return [btn];
+    }
+    case 'next': {
+      const btn = makeBtn('›', () => goTo(s.current + 1), s.current >= s.tp, uiString('pagination', 'next'), 'next');
+      btn.setAttribute('data-part', 'next');
+      return [btn];
+    }
+    case 'last': {
+      const btn = makeBtn('»', () => goTo(s.tp), s.current >= s.tp, uiString('pagination', 'last'), 'last');
+      btn.setAttribute('data-part', 'last');
+      return [btn];
+    }
+    case 'position': {
+      const info = document.createElement('span');
+      info.className = 'pdx-pagination-simple-info';
+      info.setAttribute('data-part', 'position');
+      info.textContent = s.count > 0 ? `${s.current} / ${s.tp}` : '0 / 0';
+      return [info];
+    }
+    case 'pages':
+      return pageNodes(s);
+  }
+  return [];
+}
+
+/** The page numbers and their gaps — none when there is nothing to page: no active page "1" over nothing. */
+function pageNodes(s: BuildState): Node[] {
+  const nodes: Node[] = [];
+  const pages = s.count > 0 ? getPageRange(s.current, s.tp) : [];
+  for (const p of pages) {
+    if (p === -1) {
+      const gapEl = document.createElement('span');
+      gapEl.className = 'pdx-page-ellipsis';
+      gapEl.setAttribute('data-part', 'ellipsis');
+      gapEl.textContent = '…';
+      // Drawn, not read: a gap in the numbers, which the page names already say.
+      gapEl.setAttribute('aria-hidden', 'true');
+      nodes.push(gapEl);
+      continue;
+    }
+    const pageSlot = getPageSlot();
+    if (typeof pageSlot === 'function') {
+      const content = (pageSlot as (p: number, active: boolean) => Node | null)(p, p === s.current);
+      const wrapper = document.createElement('span');
+      // The current page is its `aria-current`, which the CSS selects: no class.
+      wrapper.className = 'pdx-page-btn';
+      wrapper.setAttribute('data-part', 'page');
+      if (p === s.current) wrapper.setAttribute('aria-current', 'page');
+      wrapper.addEventListener('click', () => goTo(p));
+      if (content) wrapper.appendChild(content);
+      nodes.push(wrapper);
+    } else {
+      // "Page 2", not the bare number.
+      const btn = makeBtn(String(p), () => goTo(p), false,
+        format(uiString('pagination', 'page'), { n: p }), `page:${p}`);
+      if (p === s.current) btn.setAttribute('aria-current', 'page');
+      nodes.push(btn);
+    }
+  }
+  return nodes;
+}
+
+/** The two groups of a `layout`, kept across builds like the size select they may hold. */
+let startEl: HTMLElement | null = null;
+let endEl: HTMLElement | null = null;
+function groupEl(name: 'start' | 'end'): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'pdx-pagination-group';
+  // A part is written by its literal name, which the compiler checks against @part.
+  if (name === 'start') el.setAttribute('data-part', 'start');
+  else el.setAttribute('data-part', 'end');
+  return el;
 }
 
 function rebuild(): void {
@@ -173,122 +318,51 @@ function rebuild(): void {
   // would fall to <body> on each page change. It goes back to the same control below.
   const active = document.activeElement as HTMLElement | null;
   const focusKey = active && navEl.contains(active) ? active.getAttribute('data-page-key') : null;
-  // Everything but the size select, which stays connected: a pdx-select taken out and put
-  // back is set up again, and would lose its focus and its open list with it.
-  for (const child of [...navEl.childNodes]) if (child !== sizeSelect) child.remove();
 
-  const current = shownPage;
-  const tp = totalPages();
-  const isSimple = simple as boolean;
-  const withEdges = showEdges as boolean;
-  const withTotal = showTotal as boolean;
-  const count = getTotal();
   const perPage = getPageSize();
-  // An unpaged source: one page, all of it, and nothing to page through (#1523).
-  const unpaged = perPage === 0;
+  const state: BuildState = {
+    current: shownPage, tp: totalPages(), count: getTotal(), perPage,
+    // An unpaged source: one page, all of it, and nothing to page through (#1523).
+    unpaged: perPage === 0,
+  };
+  const parsed = parseLayout((layout as string) ?? '', warnedTokens);
 
-  // Total info
-  if (withTotal) {
-    const info = document.createElement('span');
-    info.className = 'pdx-pagination-info';
-    info.setAttribute('data-part', 'range');
-    const start = unpaged ? 1 : (current - 1) * perPage + 1;
-    const end = unpaged ? count : Math.min(current * perPage, count);
-    // Nothing to show is "0 of 0", not "1–0 of 0".
-    info.textContent = count > 0
-      ? format(uiString('pagination', 'range'), { from: start, to: end, total: count })
-      : uiString('pagination', 'none');
-    // Before the size select, which may have stayed from the last build.
-    navEl.insertBefore(info, navEl.firstChild);
+  // The containers this build fills: the nav itself without `layout`, its groups with it.
+  if (parsed) {
+    startEl ??= groupEl('start');
+    if (startEl.parentNode !== navEl) navEl.insertBefore(startEl, navEl.firstChild);
+    if (parsed.end) {
+      endEl ??= groupEl('end');
+      if (endEl.parentNode !== navEl) navEl.appendChild(endEl);
+    } else if (endEl) {
+      endEl.remove();
+      endEl = null;
+    }
+  } else {
+    startEl?.remove();
+    endEl?.remove();
+    startEl = endEl = null;
   }
+  navEl.classList.toggle('pdx-pagination-split', !!parsed?.end);
+  const plan: [Element, string[]][] = parsed
+    ? [[startEl!, parsed.start], ...(parsed.end ? [[endEl!, parsed.end] as [Element, string[]]] : [])]
+    : [[navEl, defaultTokens()]];
 
-  // Page size — `showPageSize` and `pageSizes`, the pair a reader looks for first on a pager.
-  const sizes = showPageSize as boolean && !isSimple ? (pageSizes as number[]) ?? [] : [];
-  if (sizes.length) {
-    if (!sizeSelect) navEl.appendChild(sizeSelect = createSizeSelect());
-    const options = sizes.map((n) => ({ value: String(n), label: String(n) }));
-    // An unpaged source offers "All", chosen: its 0 is a choice the list can show (#1523).
-    if (unpaged && !sizes.includes(0)) options.push({ value: '0', label: uiString('pagination', 'all') });
-    if (JSON.stringify(sizeSelect.options) !== JSON.stringify(options)) sizeSelect.options = options;
-    sizeSelect.value = unpaged || sizes.includes(perPage) ? String(perPage) : null;
-  } else if (sizeSelect) {
+  // Everything but the size select and the groups, which stay connected.
+  for (const container of [navEl, startEl, endEl]) {
+    if (!container) continue;
+    for (const child of [...container.childNodes]) {
+      if (child !== sizeSelect && child !== startEl && child !== endEl) child.remove();
+    }
+  }
+  // A size select no part asks for any more goes.
+  if (sizeSelect && !plan.some(([, names]) => names.includes('size') && ((pageSizes as number[]) ?? []).length)) {
     sizeSelect.remove();
     sizeSelect = null;
   }
 
-  // One page, all of it: no buttons to page with.
-  if (unpaged) {
-    if (!host.contains(navEl)) host.appendChild(navEl);
-    if (focusKey) restoreFocus(navEl, focusKey);
-    return;
-  }
-
-  // First
-  if (withEdges && !isSimple) {
-    const firstBtn = makeBtn('«', () => goTo(1), current <= 1, uiString('pagination', 'first'), 'first');
-    firstBtn.setAttribute('data-part', 'first');
-    navEl.appendChild(firstBtn);
-  }
-
-  // Prev
-  const prevBtn = makeBtn('‹', () => goTo(current - 1), current <= 1, uiString('pagination', 'previous'), 'prev');
-  prevBtn.setAttribute('data-part', 'prev');
-  navEl.appendChild(prevBtn);
-
-  // Page numbers (not in simple mode) — none when there is nothing to page: an empty set does
-  // not show an active page "1".
-  if (!isSimple) {
-    const pages = count > 0 ? getPageRange(current, tp) : [];
-    for (const p of pages) {
-      if (p === -1) {
-        const gapEl = document.createElement('span');
-        gapEl.className = 'pdx-page-ellipsis';
-        gapEl.setAttribute('data-part', 'ellipsis');
-        gapEl.textContent = '…';
-        // Drawn, not read: a gap in the numbers, which the page names already say.
-        gapEl.setAttribute('aria-hidden', 'true');
-        navEl.appendChild(gapEl);
-      } else {
-        const pageSlot = getPageSlot();
-        if (typeof pageSlot === 'function') {
-          const content = (pageSlot as (p: number, active: boolean) => Node | null)(p, p === current);
-          const wrapper = document.createElement('span');
-          // The current page is its `aria-current`, which the CSS selects: no class.
-          wrapper.className = 'pdx-page-btn';
-          wrapper.setAttribute('data-part', 'page');
-          if (p === current) wrapper.setAttribute('aria-current', 'page');
-          wrapper.addEventListener('click', () => goTo(p));
-          if (content) wrapper.appendChild(content);
-          navEl.appendChild(wrapper);
-        } else {
-          // "Page 2", not the bare number.
-          const btn = makeBtn(String(p), () => goTo(p), false,
-            format(uiString('pagination', 'page'), { n: p }), `page:${p}`);
-          if (p === current) btn.setAttribute('aria-current', 'page');
-          navEl.appendChild(btn);
-        }
-      }
-    }
-  } else {
-    // Simple: show "Page X of Y"
-    const info = document.createElement('span');
-    info.className = 'pdx-pagination-simple-info';
-    info.setAttribute('data-part', 'position');
-    info.textContent = count > 0 ? `${current} / ${tp}` : '0 / 0';
-    navEl.appendChild(info);
-  }
-
-  // Next
-  const nextBtn = makeBtn('›', () => goTo(current + 1), current >= tp, uiString('pagination', 'next'), 'next');
-  nextBtn.setAttribute('data-part', 'next');
-  navEl.appendChild(nextBtn);
-
-  // Last
-  if (withEdges && !isSimple) {
-    const lastBtn = makeBtn('»', () => goTo(tp), current >= tp, uiString('pagination', 'last'), 'last');
-    lastBtn.setAttribute('data-part', 'last');
-    navEl.appendChild(lastBtn);
-  }
+  // The size select stays where it is: the parts before it go in before it.
+  for (const [container, names] of plan) placeParts(container, names.flatMap((name) => partNodes(name, state)), sizeSelect);
 
   if (!host.contains(navEl)) host.appendChild(navEl);
   if (focusKey) restoreFocus(navEl, focusKey);
@@ -374,6 +448,7 @@ $effect(() => {
   void simple;
   void showEdges;
   void showTotal;
+  void layout;
   void source;
   // Subscribe to DataSource signals if available
   const ds = resolveDS();

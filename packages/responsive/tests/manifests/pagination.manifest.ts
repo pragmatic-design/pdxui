@@ -57,6 +57,24 @@ export const pagination: ComponentManifest = {
                     <pdx-pagination data-test="pg" total="50" page-size="10" page="3"></pdx-pagination>
                 </div>`,
         },
+        {
+            // `layout` (#1615): the range and the size select on the left, the pages on the right. In a
+            // 640px box, so "the two ends" are a known distance apart. The size select is a lazily
+            // imported pdx-select: the setup waits until it is upgraded and measured.
+            id: 'pagination-layout',
+            title: 'Pagination — layout="total size | prev pages next"',
+            html: `
+                <div data-test="pg-box" style="width: 640px">
+                    <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
+                </div>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
+                for (let i = 0; i < 60; i++) {
+                    const size = host && host.querySelector('[data-part="size"]');
+                    if (size && customElements.get('pdx-select') && size.getBoundingClientRect().width > 0) break;
+                    await new Promise(r => requestAnimationFrame(r));
+                }`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -136,6 +154,36 @@ export const pagination: ComponentManifest = {
                     },
                 ],
             },
+            'pagination-layout': {
+                composition: [
+                    {
+                        description: 'the start group holds the size select, left of the end group\'s prev button',
+                        parent: 'section:not([hidden]) [data-test="pg"] [data-part="nav"]',
+                        children: {
+                            size: 'section:not([hidden]) [data-test="pg"] [data-part="start"] [data-part="size"]',
+                            prev: 'section:not([hidden]) [data-test="pg"] [data-part="end"] [data-part="prev"]',
+                        },
+                        relations: [
+                            { description: 'size.right < prev.left', left: 'size.right', op: '<', right: 'prev.left' },
+                        ],
+                    },
+                    {
+                        // `|` pushes the groups apart: each touches its end of the nav.
+                        description: 'the two groups touch the nav\'s two ends',
+                        parent: 'section:not([hidden]) [data-test="pg"] [data-part="nav"]',
+                        children: {
+                            nav: 'section:not([hidden]) [data-test="pg"] [data-part="nav"]',
+                            start: 'section:not([hidden]) [data-test="pg"] [data-part="start"]',
+                            end: 'section:not([hidden]) [data-test="pg"] [data-part="end"]',
+                        },
+                        relations: [
+                            { description: 'start.left == nav.left', left: 'start.left', op: '==', right: 'nav.left', tolerance: 1 },
+                            { description: 'end.right == nav.right', left: 'end.right', op: '==', right: 'nav.right', tolerance: 1 },
+                            { description: 'the groups are apart: start.right < end.left', left: 'start.right', op: '<', right: 'end.left' },
+                        ],
+                    },
+                ],
+            },
             'pagination-narrow': {
                 composition: [
                     {
@@ -162,7 +210,7 @@ export const pagination: ComponentManifest = {
     a11y: {
         // <nav role="navigation" aria-label="Pagination">; the buttons have aria-labels (prev/next/first/last)
         // and text for the numbers; the active page has aria-current="page". WCAG clean.
-        scenarios: ['pagination-basic'],
+        scenarios: ['pagination-basic', 'pagination-layout'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -186,7 +234,7 @@ export const pagination: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
-        scenarios: ['pagination-basic'],
+        scenarios: ['pagination-basic', 'pagination-layout'],
         // The one focus baseline that gates the focus-width token directly: `.pdx-page:focus-visible`
         // draws a real `outline: var(--pdx-focus-width) solid`, with no component override — unlike
         // the button, whose ring is a box-shadow. Change that token by a pixel and this screenshot

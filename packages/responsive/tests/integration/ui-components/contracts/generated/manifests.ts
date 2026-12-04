@@ -596,6 +596,7 @@ export const scenarioPage: Record<string, string> = {
     "page-header-title": "tier-6",
     "pagination-basic": "tier-6",
     "pagination-narrow": "tier-6",
+    "pagination-layout": "tier-6",
     "password-input-basic": "tier-1c",
     "password-input-disabled": "tier-1c",
     "password-input-sizes": "tier-1c",

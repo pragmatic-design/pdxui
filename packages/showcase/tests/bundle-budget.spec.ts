@@ -618,7 +618,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 490.2 → 490.6 (the owner's OK; 490.5 locally, +0.1 for CI's figure): pdx-data-grid's card layout
 // (#1614) — the width observer and `cards` state, data-label on every cell, the Sort menu. CI measured
 // 490.3 before the observer was made lazy, which added ~0.2; entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 490.6, css: 68.5, blocking: 100.4 };
+// js 490.6 → 491.0 (the owner's OK; 490.9 locally, +0.1 for CI's figure): pdx-pagination's `layout`
+// (#1615), the parser, its per-part builders and the two groups, in every list route's pager. Entry, css
+// and blocking unchanged.
+const BUDGET_KB = { entry: 37.4, js: 491.0, css: 68.5, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

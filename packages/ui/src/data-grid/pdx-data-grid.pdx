@@ -207,6 +207,11 @@ function warnRowHeightIgnored(el: Element): void {
 @prop paginationPosition: string = '';
 /** The rows-per-page choices the footer's pager offers; empty, it offers none. */
 @prop pageSizes: unknown[] = [];
+/**
+ * The pager's `layout`: which of its parts it draws, in what order, split by one `|` into a start and an
+ * end group (`"total | prev pages next size"`). Unset, the pager draws its range, sizes and edges.
+ */
+@prop paginationLayout: string = '';
 @prop expandable: boolean = false;
 @prop rowReorder: boolean = false;
 @prop groupBy: unknown[] | null = null;
@@ -476,6 +481,7 @@ const gc: GridContext = {
   hasToolbar: () => !!showToolbar,
   hasSearch: () => !!search,
   pageSizes: () => (pageSizes as number[] | null) ?? [],
+  paginationLayout: () => (paginationLayout as string) ?? '',
   pagerForced: () => !!(paginationPosition as string),
   filterMode: () => resolveFilterMode(),
   popoverFilters: {},
@@ -936,6 +942,7 @@ $effect(() => {
   void showGroupBar;
   void paginationPosition;
   void pageSizes;
+  void paginationLayout;
   void expandable;
   void groupBy;
   void virtualScroll;

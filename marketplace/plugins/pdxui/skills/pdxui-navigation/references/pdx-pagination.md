@@ -8,11 +8,12 @@ Page through long results.
 |---|---|---|---|---|
 | `source` | — | Record<string, unknown> \| null | `null` | DataSource instance — auto-binds total, page, pageSize |
 | `total` | `total` | number | `-1` | Total number of items (overrides DataSource) |
-| `showEdges` | `showedges` | boolean | `true` | Show first/last buttons |
-| `showPageSize` | `showpagesize` | boolean | `false` | Show page size selector |
+| `showEdges` | `showedges` | boolean | `true` | Show first/last buttons. Ignored when `layout` is set: the layout names what is drawn. |
+| `showPageSize` | `showpagesize` | boolean | `false` | Show page size selector. Ignored when `layout` is set: the layout names what is drawn. |
 | `pageSizes` | — | unknown[] | `[10, 20, 50, 100]` | Page size options |
-| `simple` | `simple` | boolean | `false` | Simple mode (prev/next only, no page numbers) |
-| `showTotal` | `showtotal` | boolean | `false` | Show total info text |
+| `simple` | `simple` | boolean | `false` | Simple mode (prev/next only, no page numbers). Ignored when `layout` is set: the layout names what is drawn. |
+| `showTotal` | `showtotal` | boolean | `false` | Show total info text. Ignored when `layout` is set: the layout names what is drawn. |
+| `layout` | `layout` | string | `''` | Which parts to draw, in what order: `total` (or `range`, the same «1–10 of 47» text), `first`, `prev`, `pages`, `next`, `last`, `position` («3 / 10») and `size`, separated by spaces. One `\|` splits a start group from an end group, pushed to the nav's two ends: `layout="size \| prev pages next"`. A part the layout does not name is not drawn, and an unknown name draws nothing (a dev warning says so). Unset, the boolean props above decide, as before. |
 | `page` | `page` | number | `-1` | Current page 1-based (overrides DataSource) |
 | `pageSize` | `pagesize` | number | `-1` | Items per page (overrides DataSource) |
 
@@ -34,7 +35,7 @@ Page through long results.
 
 **Slot:** `item` — Renders one page button, as a snippet `item(page, active)`: named apart from the `page` prop.
 
-**Parts:** `[data-part="nav"]` — The `role="navigation"` element that holds the controls (`.pdx-pagination`).; `[data-part="page"]` — A page button; the current one is `aria-current="page"`.; `[data-part="first"]` — The button to the first page.; `[data-part="prev"]` — The button to the previous page.; `[data-part="next"]` — The button to the next page.; `[data-part="last"]` — The button to the last page.; `[data-part="ellipsis"]` — The gap drawn for the pages left out of a long range.; `[data-part="range"]` — The "1–10 of 47" text, with `show-total`.; `[data-part="position"]` — The "3 / 10" text of `simple`.; `[data-part="size"]` — The rows-per-page select, with `show-page-size`.
+**Parts:** `[data-part="nav"]` — The `role="navigation"` element that holds the controls (`.pdx-pagination`).; `[data-part="page"]` — A page button; the current one is `aria-current="page"`.; `[data-part="first"]` — The button to the first page.; `[data-part="prev"]` — The button to the previous page.; `[data-part="next"]` — The button to the next page.; `[data-part="last"]` — The button to the last page.; `[data-part="ellipsis"]` — The gap drawn for the pages left out of a long range.; `[data-part="range"]` — The "1–10 of 47" text, with `show-total`.; `[data-part="position"]` — The "3 / 10" text of `simple`.; `[data-part="size"]` — The rows-per-page select, with `show-page-size`.; `[data-part="start"]` — With `layout`, the group of the parts before its `\|` (all of them, without one).; `[data-part="end"]` — With a `\|` in `layout`, the group of the parts after it, pushed to the nav's far end.
 
 
 #### Examples
@@ -108,6 +109,19 @@ let current = $signal(1);
 ```html
 <div class="demo-row">
   <pdx-pagination :total="30" :pageSize="10" :page="2"></pdx-pagination>
+</div>
+```
+
+**Layout** — `layout` names the parts to draw, in order: `total`, `first`, `prev`, `pages`, `next`, `last`, `position` and `size`. One `|` splits them into a group at the start and a group at the end. A part the layout does not name is not drawn; without `layout`, the boolean props decide.
+
+```html
+<div class="demo-stack">
+  <div class="demo-box">
+    <pdx-pagination :total="247" :pageSize="20" :page="2" layout="total size | prev pages next"></pdx-pagination>
+  </div>
+  <div class="demo-box">
+    <pdx-pagination :total="247" :pageSize="20" :page="2" layout="first prev position next last | size"></pdx-pagination>
+  </div>
 </div>
 ```
 

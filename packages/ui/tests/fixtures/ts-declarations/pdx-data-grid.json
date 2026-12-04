@@ -229,6 +229,16 @@
     },
     {
       "kind": "field",
+      "name": "paginationLayout",
+      "description": "The pager's `layout`: which of its parts it draws, in what order, split by one `|` into a start and an\nend group (`\"total | prev pages next size\"`). Unset, the pager draws its range, sizes and edges.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "paginationlayout"
+    },
+    {
+      "kind": "field",
       "name": "expandable",
       "description": "Allows rows to expand into a detail panel.",
       "type": {
@@ -858,6 +868,15 @@
       "default": "''"
     },
     {
+      "name": "paginationlayout",
+      "fieldName": "paginationLayout",
+      "description": "The pager's `layout`: which of its parts it draws, in what order, split by one `|` into a start and an\nend group (`\"total | prev pages next size\"`). Unset, the pager draws its range, sizes and edges.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
       "name": "expandable",
       "fieldName": "expandable",
       "description": "Allows rows to expand into a detail panel.",
@@ -980,6 +999,7 @@
         "hasToolbar: () => boolean",
         "hasSearch: () => boolean",
         "pageSizes: () => number[]",
+        "paginationLayout: () => string",
         "pagerForced: () => boolean",
         "filterMode: () => string",
         "forceUpdate: () => void",

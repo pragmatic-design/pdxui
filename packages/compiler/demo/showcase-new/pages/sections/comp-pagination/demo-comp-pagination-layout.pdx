@@ -1,0 +1,29 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Layout</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>layout</code> names the parts to draw, in order: <code>total</code>, <code>first</code>,
+      <code>prev</code>, <code>pages</code>, <code>next</code>, <code>last</code>, <code>position</code> and
+      <code>size</code>. One <code>|</code> splits them into a group at the start and a group at the end. A part
+      the layout does not name is not drawn; without <code>layout</code>, the boolean props decide.
+    </p>
+    <div class="demo-stack">
+      <div class="demo-box">
+        <pdx-pagination :total="247" :pageSize="20" :page="2" layout="total size | prev pages next"></pdx-pagination>
+      </div>
+      <div class="demo-box">
+        <pdx-pagination :total="247" :pageSize="20" :page="2" layout="first prev position next last | size"></pdx-pagination>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+  /* A box the width of a table footer, so the two ends are visible. */
+  .demo-box {
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+  }
+</style>

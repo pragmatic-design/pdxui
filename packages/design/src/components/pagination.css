@@ -63,6 +63,19 @@
     margin-right: var(--pdx-space-sm);
 }
 
+/* `layout` (#1615): the parts in a start group and, after a `|`, an end group pushed to the far end.
+   Each group lays its parts out as the nav did, and wraps as the nav does on a phone. */
+.pdx-pagination-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-2xs);
+}
+.pdx-pagination-split { justify-content: space-between; }
+/* The range text and the size select keep a margin from the part after them; last in a group, there is
+   none, and the margin would hold the group off the nav's end. */
+.pdx-pagination-group > :last-child { margin-right: 0; }
+
 pdx-pagination { display: block; }
 
 /* Stepper / Wizard */

@@ -27,6 +27,12 @@ semver.
   selection, keyboard and events are the table's. Every body and totals cell now carries `data-label`,
   its column's header. With `virtual-scroll`, cards render every row; the grid is virtual again once
   it is wider than `cards-below`. The grid exposes `:state(cards)`.
+- `pdx-pagination` takes a `layout`: the parts it draws, in order — `total` (or `range`), `first`,
+  `prev`, `pages`, `next`, `last`, `position`, `size` — and one `|` that splits a start group from an end
+  group pushed to the far end: `layout="total size | prev pages next"`. A part the layout does not name is
+  not drawn, and an unknown name is a dev warning. Unset, `show-edges`, `show-page-size`, `show-total` and
+  `simple` decide as before, and the DOM is the same. The groups are the parts `start` and `end`.
+  `pdx-data-grid` passes its `pagination-layout` to its pager.
 
 ### Fixes
 

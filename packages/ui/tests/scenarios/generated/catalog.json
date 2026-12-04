@@ -2498,6 +2498,10 @@
         {
           "id": "pagination-narrow",
           "title": "Pagination — in a box narrower than its row"
+        },
+        {
+          "id": "pagination-layout",
+          "title": "Pagination — layout=\"total size | prev pages next\""
         }
       ]
     },

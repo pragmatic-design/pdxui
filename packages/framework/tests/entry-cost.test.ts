@@ -258,7 +258,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 328.6 (measured here against 328.0; the owner's OK, +0.6): pdx-data-grid's card layout (#1614) —
     // the width observer and `cards` state, data-label on every body and totals cell, and the Sort menu.
     // Loading the menu on demand was measured and saved 0.1 KB, so it stays in the grid's module.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 328.6 },
+    // 329.2 (measured here against 328.6; the owner's OK, +0.6): pdx-pagination's `layout` (#1615) — the
+    // parser, one builder per part instead of one inline build, the start/end groups and the placing that
+    // keeps the size select connected.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 329.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

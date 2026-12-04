@@ -23,6 +23,9 @@ export function buildFooter(gc: GridContext): HTMLElement {
         pagination.setAttribute('show-page-size', '');
         (pagination as HTMLElement & { pageSizes: number[] }).pageSizes = sizes;
     }
+    // The pager's own order of parts, when the grid is given one (#1615).
+    const layout = gc.paginationLayout();
+    if (layout) (pagination as HTMLElement & { layout: string }).layout = layout;
     if (gc.grid) {
         // Set source via JS property (next frame, after CE upgrades)
         requestAnimationFrame(() => {
