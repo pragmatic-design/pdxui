@@ -1594,6 +1594,10 @@
         {
           "id": "filter-builder-empty",
           "title": "Filter Builder — Empty bar (Add Filter button)"
+        },
+        {
+          "id": "filter-builder-saved",
+          "title": "Filter Builder — saved filters"
         }
       ]
     },

@@ -45,7 +45,8 @@ const DONE: Row[] = [
     // Row listeners delegated to the tree; a lazy branch loading is a state and aria-busy (A4).
     { tag: 'pdx-tree', models: [], states: ['loading', 'disabled'], parts: ['root', 'item', 'group', 'twisty', 'check', 'label'], removed: [] },
     // It writes its own `value`, so it is a model, and `logic` with it; `pdx-filter-change` is gone.
-    { tag: 'pdx-filter-builder', models: ['value', 'logic'], states: [], parts: ['root', 'chip', 'label', 'remove', 'add', 'clear'], removed: ['pdx-filter-change'], alpha: ['pdx-filter-change'] },
+    // `saved`: the «Saved filters» menu button (#1621).
+    { tag: 'pdx-filter-builder', models: ['value', 'logic'], states: [], parts: ['root', 'chip', 'label', 'remove', 'add', 'clear', 'saved'], removed: ['pdx-filter-change'], alpha: ['pdx-filter-change'] },
     // A figure whose role, name, focus and keys are declared on the host; the legend and the canvas are parts,
     // and since #1527 the title above them and the body that holds them.
     // The selection is a model (#1620): selection-change.

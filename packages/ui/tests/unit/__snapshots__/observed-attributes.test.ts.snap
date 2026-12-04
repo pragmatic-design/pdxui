@@ -651,6 +651,8 @@ exports[`observed attributes > are the ones each component has always observed 1
   ],
   "pdx-filter-builder": [
     "logic",
+    "saved-key",
+    "savedkey",
   ],
   "pdx-flag": [
     "decorative",

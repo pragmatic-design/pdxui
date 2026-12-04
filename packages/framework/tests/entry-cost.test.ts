@@ -267,7 +267,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 331.7 (measured here against 329.3; the owner's OK, +2.4): pdx-chart's point click and selection
     // (#1620) — a hit-test per kind of mark (marks.ts), the selection model and its drawing, the engine's
     // pointAt/pointInfo, and the keyboard's two axes.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 331.7 },
+    // 333.1 (measured here against 331.7; the owner's OK, +1.4): pdx-filter-builder's saved filters
+    // (#1621) — the menu, the localStorage adapter and their strings.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 333.1 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

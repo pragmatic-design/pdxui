@@ -5620,7 +5620,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n@scope ([data-pdx-c5xuf4]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Filter Builder</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-filter-builder&gt;</code> — Notion-style chip-based filter bar.\\n      Standalone: works with DataSource, DataGrid, or any list. Driven by <code>FieldDefinition[]</code>.</p>  <app-demo-comp-filter-builder-basic class="demo-section"></app-demo-comp-filter-builder-basic>  <app-demo-comp-filter-builder-same-json class="demo-section"></app-demo-comp-filter-builder-same-json>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>fields</code><span>array</span><span>FieldDefinition[] or FilterField[]</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>Auto-bind: filters applied to DataSource</span></div> <div class="opt-row"><code>value</code><span>array (model)</span><span>The FilterDescriptor[] of the chips: an edit writes it, setting it restores a saved view; <code>::value</code> follows it</span></div> <div class="opt-row"><code>logic</code><span>string (model)</span><span>\\'and\\' (default) or \\'or\\' between chips</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span></div> <div class="opt-row"><code>value-change</code><span>{ value: FilterDescriptor[] } — an edit of the chips</span></div> <div class="opt-row"><code>logic-change</code><span>{ value: \\'and\\' | \\'or\\' }</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Filter Builder</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-filter-builder&gt;</code> — Notion-style chip-based filter bar.\\n      Standalone: works with DataSource, DataGrid, or any list. Driven by <code>FieldDefinition[]</code>.</p>  <app-demo-comp-filter-builder-basic class="demo-section"></app-demo-comp-filter-builder-basic>  <app-demo-comp-filter-builder-same-json class="demo-section"></app-demo-comp-filter-builder-same-json>  <app-demo-comp-filter-builder-saved class="demo-section"></app-demo-comp-filter-builder-saved>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>fields</code><span>array</span><span>FieldDefinition[] or FilterField[]</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>Auto-bind: filters applied to DataSource</span></div> <div class="opt-row"><code>value</code><span>array (model)</span><span>The FilterDescriptor[] of the chips: an edit writes it, setting it restores a saved view; <code>::value</code> follows it</span></div> <div class="opt-row"><code>logic</code><span>string (model)</span><span>\\'and\\' (default) or \\'or\\' between chips</span></div> <div class="opt-row"><code>saved-key</code><span>string</span><span>Keep filters under a name: a «Saved filters» menu, kept under this key</span></div> <div class="opt-row"><code>saved-store</code><span>SavedFiltersStore</span><span>Where they are kept: <code>list</code>, <code>save</code>, <code>remove</code>. None: localStorage, <code>pdx-filters:&lt;saved-key&gt;</code></span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span></div> <div class="opt-row"><code>value-change</code><span>{ value: FilterDescriptor[] } — an edit of the chips</span></div> <div class="opt-row"><code>logic-change</code><span>{ value: \\'and\\' | \\'or\\' }</span></div> <div class="opt-row"><code>pdx-filter-save</code><span>{ name } — a filter saved, overwritten or renamed</span></div> <div class="opt-row"><code>pdx-filter-delete</code><span>{ name } — a saved filter deleted</span></div></div></section></div>'));
 defineComponent('app-comp-filter-builder', {
   props: {},
   setup(ctx) {
@@ -13271,7 +13271,7 @@ import { bindComponentProp, bindInterpolation, bindTwoWay, computed, defineCompo
 
 const __blk0=staticBlock(staticMarkup('<li><span>#<!----></span><span><!----></span><span class="pdx-ink-muted"><!----></span></li>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild.nextSibling;const n3=n1.nextSibling;const n4=n3.firstChild;const n5=n3.nextSibling;const n6=n5.firstChild;return [n2,n4,n6];};
-const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Selection</h2> <p class="pdx-txt-small pdx-ink-muted">Click a bar — or reach one with the arrow keys and press Space — to select it; click it again to deselect.\\n      With <code>selectable="multiple"</code> several stay selected, outlined, and the others fade. The\\n      <code>selection</code> model filters the orders below; <code>pdx-point-click</code> reports every click\\n      (and Enter) with the bar\\'s series, index, value and record.</p> <div class="demo-area"><pdx-chart type="bar" x-field="region" y-field="orders" series-names="Orders" title="Orders by region" height="260px" selectable="multiple"></pdx-chart> <p class="pdx-txt-small pdx-ink-muted">Last click: <!----></p> <ul class="order-list"><!----></ul></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-chart type="bar" :data="regions" x-field="region" y-field="orders"\\n           selectable="multiple" ::selection="picked"\\n           @pdx-point-click="e =&gt; lastClick = e.detail.datum.region"&gt;&lt;/pdx-chart&gt;\\n\\n// The selected bars\\' regions; none selected shows every order.\\nconst shown = $derived(picked.length\\n  ? orders.filter(o =&gt; picked.some(p =&gt; regions[p.index].region === o.region))\\n  : orders);</code></pre></details></section>'));
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Selection</h2> <p class="pdx-txt-small pdx-ink-muted">Click a bar — or reach one with the arrow keys and press Space — to select it; click it again to deselect.\\n      With <code>selectable="multiple"</code> several stay selected, outlined, and the others fade. The\\n      <code>selection</code> model filters the orders below; <code>pdx-point-click</code> reports every click\\n      (and Enter) with the bar\\'s series, index, value and record.</p> <div class="demo-area"><pdx-chart type="bar" x-field="region" y-field="orders" series-names="Orders" title="Orders by region" height="260px" selectable="multiple"></pdx-chart> <p class="pdx-txt-small pdx-ink-muted">Last click: <!----></p> <ul class="order-list"><!----></ul></div></section>'));
 const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling;const n5=n3.nextSibling.nextSibling;const n6=n5.firstChild;return [n2,n4,n6];};
 defineComponent('app-demo-comp-chart-selection', {
   props: {},
@@ -19935,6 +19935,54 @@ defineComponent('app-demo-comp-filter-builder-same-json', {
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-filter-builder/demo-comp-filter-builder-saved.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindInterpolation, createDataSource, defineComponent, eventHandler, signal, staticBlock, staticMarkup, toColumnDefs } from '@pdxui/core';
+import { categories, products } from './state.pdx';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-eizxj8");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-eizxj8"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-eizxj8]) to ([data-pdx-root] \\u003E *) {:scope .demo-container { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Saved Filters</h2> <p class="pdx-txt-small pdx-ink-muted">With <code>saved-key</code> the bar gets a <strong>Saved filters</strong> menu: <strong>Save as…</strong> keeps the\\n      filter on screen under a name (asking before it replaces one), and choosing a name puts its chips and\\n      its join back. Here they are kept in this browser, in <code>localStorage</code>; reload the page and they are\\n      still there. An app that keeps them on its server passes its own adapter as <code>saved-store</code>.</p> <div class="demo-container"><pdx-filter-builder saved-key="showcase-products"></pdx-filter-builder> <p class="pdx-txt-small pdx-ink-muted">Last saved: <!----></p> <pdx-data-grid hover striped></pdx-data-grid></div> <details class="source-block"><summary>A server adapter</summary> <pre class="pdx-txt-mono"><code>// Kept on the server instead of in the browser: an adapter with list, save and remove.\\nconst serverFilters: SavedFiltersStore = {\\n  list: (key) =&gt; fetch(\`/api/filters/\${key}\`).then(r =&gt; r.json()),\\n  save: (key, filter) =&gt; fetch(\`/api/filters/\${key}\`, { method: \\'PUT\\', body: JSON.stringify(filter) }).then(() =&gt; {}),\\n  remove: (key, name) =&gt; fetch(\`/api/filters/\${key}/\${encodeURIComponent(name)}\`, { method: \\'DELETE\\' }).then(() =&gt; {}),\\n};\\n\\n&lt;pdx-filter-builder :fields="fields" saved-key="products" :saved-store="serverFilters"&gt;&lt;/pdx-filter-builder&gt;</code></pre></details></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling;const n5=n3.nextSibling.nextSibling;return [n2,n4,n5];};
+defineComponent('app-demo-comp-filter-builder-saved', {
+  props: {},
+  setup(ctx) {
+    const __lastSaved = signal('', { name: 'demo-comp-filter-builder-saved:lastSaved' });
+const fields                    = [
+      { field: 'name', label: 'Name', type: 'text' },
+      { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
+      { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
+      { field: 'stock', label: 'Stock', type: 'number' },
+    ];
+    
+    
+    const columns = toColumnDefs(fields);
+    
+    const ds = createDataSource({ data: products, pageSize: 5 });
+    ctx.el.setAttribute('data-pdx-eizxj8', '');
+    return { fields, columns, ds, lastSaved: __lastSaved };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el9,__t11,__el12]=__walk0(__frag);
+    bindComponentProp(__el9, "fields", ()=>ctx.fields);
+    bindComponentProp(__el9, "source", ()=>ctx.ds);
+    __el9.addEventListener('pdx-filter-save', eventHandler(e => ctx.lastSaved.setRaw(e.detail.name), ctx.el, 'pdx-filter-save'));
+    bindInterpolation(__t11,()=>ctx.lastSaved() || 'none yet');
+    bindComponentProp(__el12, "source", ()=>ctx.ds);
+    bindComponentProp(__el12, "columns", ()=>ctx.columns);
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-flag/demo-comp-flag-decorative.pdx 1`] = `
 "// 0 warning(s)
 
@@ -26370,7 +26418,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-numbe
 ============================================================
 import { defineComponent, defineFormats, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Locale Formatting</h2> <p class="pdx-txt-small pdx-ink-muted">The value is shown and read back in the field\\'s locale: its <code>locale</code>, else the app\\'s, else the\\n      page\\'s <code>lang</code>. An amount takes its currency from <code>currency</code>, or from a format the app\\n      named once with <code>defineFormats</code> (or <code>initI18n</code>) and gives by name with\\n      <code>format</code>; <code>currency</code> and <code>precision</code> win over the format\\'s.</p> <div class="demo-stack"><pdx-form-field label="Named format: money (euros)" hint="format=&quot;money&quot;, in German"><pdx-number-input value="1234.50" locale="de-DE" format="money"></pdx-number-input></pdx-form-field> <pdx-form-field label="The same format, whole euros" hint="format=&quot;money&quot; precision=&quot;0&quot;"><pdx-number-input value="1234" locale="de-DE" format="money" precision="0"></pdx-number-input></pdx-form-field> <pdx-form-field label="US Dollar" hint="currency=&quot;USD&quot;, in American English"><pdx-number-input value="1234.50" locale="en-US" currency="USD"></pdx-number-input></pdx-form-field></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>// Once, at startup (or in initI18n, beside the locales)\\ndefineFormats({ numberFormats: { money: { style: \\'currency\\', currency: \\'EUR\\' } } });\\n\\n&lt;pdx-number-input value="1234.50" locale="de-DE" format="money"&gt;&lt;/pdx-number-input&gt;\\n&lt;pdx-number-input value="1234" locale="de-DE" format="money" precision="0"&gt;&lt;/pdx-number-input&gt;\\n&lt;pdx-number-input value="1234.50" locale="en-US" currency="USD"&gt;&lt;/pdx-number-input&gt;</code></pre></details></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Locale Formatting</h2> <p class="pdx-txt-small pdx-ink-muted">The value is shown and read back in the field\\'s locale: its <code>locale</code>, else the app\\'s, else the\\n      page\\'s <code>lang</code>. An amount takes its currency from <code>currency</code>, or from a format the app\\n      named once with <code>defineFormats</code> (or <code>initI18n</code>) and gives by name with\\n      <code>format</code>; <code>currency</code> and <code>precision</code> win over the format\\'s.</p> <div class="demo-stack"><pdx-form-field label="Named format: money (euros)" hint="format=&quot;money&quot;, in German"><pdx-number-input value="1234.50" locale="de-DE" format="money"></pdx-number-input></pdx-form-field> <pdx-form-field label="The same format, whole euros" hint="format=&quot;money&quot; precision=&quot;0&quot;"><pdx-number-input value="1234" locale="de-DE" format="money" precision="0"></pdx-number-input></pdx-form-field> <pdx-form-field label="US Dollar" hint="currency=&quot;USD&quot;, in American English"><pdx-number-input value="1234.50" locale="en-US" currency="USD"></pdx-number-input></pdx-form-field></div></section>'));
 defineComponent('app-demo-comp-number-input-locale', {
   props: {},
   setup(ctx) {

@@ -14672,6 +14672,25 @@
             },
             {
               "kind": "field",
+              "name": "savedKey",
+              "description": "Keep filters under a name: a «Saved filters» menu lists them, saves the current one,\nrenames and deletes them, and choosing one sets `value` and `logic`. The key they are kept under.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "savedkey"
+            },
+            {
+              "kind": "field",
+              "name": "savedStore",
+              "description": "Where saved filters are kept: an app's adapter (its server). None: localStorage, under `pdx-filters:<saved-key>`.",
+              "type": {
+                "text": "SavedFiltersStore | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
               "name": "value",
               "description": "The current value.",
               "type": {
@@ -14702,6 +14721,22 @@
           },
           "events": [
             {
+              "name": "pdx-filter-save",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "A filter was saved under a name — new, overwritten or renamed.",
+              "detail": "{ name: string }"
+            },
+            {
+              "name": "pdx-filter-delete",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "A saved filter was deleted.",
+              "detail": "{ name: string }"
+            },
+            {
               "name": "value-change",
               "type": {
                 "text": "CustomEvent"
@@ -14718,7 +14753,19 @@
               "detail": "{ value: 'and' | 'or' }"
             }
           ],
+          "roles": [
+            "alert"
+          ],
           "attributes": [
+            {
+              "name": "savedkey",
+              "fieldName": "savedKey",
+              "description": "Keep filters under a name: a «Saved filters» menu lists them, saves the current one,\nrenames and deletes them, and choosing one sets `value` and `logic`. The key they are kept under.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
             {
               "name": "logic",
               "fieldName": "logic",
@@ -14726,6 +14773,17 @@
                 "text": "'and' | 'or'"
               },
               "default": "'and'"
+            }
+          ],
+          "shapes": [
+            {
+              "name": "SavedFilter",
+              "fields": [
+                "name: string",
+                "value: (FilterDescriptor | CompositeFilter)[]",
+                "logic: 'and' | 'or'",
+                "savedAt: string"
+              ]
             }
           ],
           "cssParts": [
@@ -14752,6 +14810,10 @@
             {
               "name": "clear",
               "description": "The \"Clear all\" button, while there is a filter."
+            },
+            {
+              "name": "saved",
+              "description": "The \"Saved filters\" menu button, with `saved-key`."
             }
           ]
         }

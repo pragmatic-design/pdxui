@@ -453,6 +453,7 @@ export const scenarioPage: Record<string, string> = {
     "file-upload-size-sm": "tier-3",
     "file-upload-size-lg": "tier-3",
     "filter-builder-empty": "tier-3",
+    "filter-builder-saved": "tier-3",
     "flag-named": "tier-1a",
     "flag-decorative": "tier-1a",
     "flag-sizes": "tier-1a",

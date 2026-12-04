@@ -120,6 +120,21 @@
                     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
                 }
              },
+        "filter-builder-saved": async function () { 
+                localStorage.setItem('pdx-filters:cert-orders', JSON.stringify([
+                    { name: 'Open orders', value: [{ field: 'status', operator: 'eq', value: 'open' }], logic: 'and', savedAt: '2026-12-01T09:00:00Z' },
+                    { name: 'Large', value: [{ field: 'age', operator: 'gt', value: 40 }], logic: 'and', savedAt: '2026-12-02T09:00:00Z' },
+                ]));
+                const fb = document.querySelector('section:not([hidden]) [data-test="filter-builder-saved"]');
+                if (fb) {
+                    fb.fields = [
+                        { field: 'name',   label: 'Name',   type: 'string' },
+                        { field: 'status', label: 'Status', type: 'string' },
+                        { field: 'age',    label: 'Age',    type: 'number' },
+                    ];
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                }
+             },
         "inline-edit-editing": async function () { 
                 (function () {
                     const host = document.querySelector('section:not([hidden]) [data-test="ie"]');
@@ -598,6 +613,13 @@
         <h3>Filter Builder — Empty bar (Add Filter button)</h3>
         <div style="max-width: 640px;">
                     <pdx-filter-builder data-test="filter-builder"></pdx-filter-builder>
+                </div>
+    </section>
+
+    <section data-scenario="filter-builder-saved">
+        <h3>Filter Builder — saved filters</h3>
+        <div style="max-width: 640px;">
+                    <pdx-filter-builder data-test="filter-builder-saved" saved-key="cert-orders"></pdx-filter-builder>
                 </div>
     </section>
 
