@@ -183,5 +183,6 @@ function copyOf(e: Event): Event {
     if (e instanceof MouseEvent) return new MouseEvent(e.type, e);
     if (e instanceof KeyboardEvent) return new KeyboardEvent(e.type, e);
     if (e instanceof InputEvent) return new InputEvent(e.type, e);
+    if (e instanceof FocusEvent) return new FocusEvent(e.type, e);
     return new Event(e.type, e);
 }

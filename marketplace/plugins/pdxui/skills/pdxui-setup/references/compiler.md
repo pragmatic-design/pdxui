@@ -149,6 +149,13 @@ renders as it would without the option. An app built without the plugin calls `i
 itself, before anything else: it registers every kind of block, for components the compiler did not
 write.
 
+A pre-rendered component waits, unmounted, until its definition runs — its route's chunk may still be
+loading. A click, a submit, a key, typing or a focus on it in that time is not lost: once the
+hydration has been installed, it is held and dispatched again on the same element when the component
+is live, so «Open Dialog» clicked at once opens the dialog as soon as the page is ready. A click on a
+link is left to the browser. What happens before the app's script has run reaches nothing yet: the
+script is a module of the page, not inline.
+
 That markup comes from `@pdxui/core/server`, kept out of the barrel so a client bundle carries none
 of it. In Node, `installServerDom()` from `@pdxui/core/server-dom` goes first, before anything of
 core or of the app is imported: a component's class extends the `HTMLElement` it finds when its
