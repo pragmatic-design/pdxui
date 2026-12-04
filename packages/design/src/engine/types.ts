@@ -50,6 +50,8 @@ export type InputStyle = 'outlined' | 'filled' | 'underlined';
 export type ButtonShape = 'sharp' | 'rounded' | 'pill';
 export type TabIndicator = 'underline' | 'pill';
 export type CardStyle = 'bordered' | 'elevated' | 'flat';
+/** The loading indicator's shape (#1618): a ring, three dots, a bar, a pulse, three bars, an orbit or Material's arc. */
+export type SpinnerShape = 'spinner' | 'dots' | 'bar' | 'pulse' | 'bars' | 'orbit' | 'arc';
 export type FocusStyle = 'ring' | 'outline' | 'underline';
 
 /**
@@ -91,6 +93,8 @@ export interface BehaviorTokens {
     tabIndicator: TabIndicator;
     tabIndicatorSize: string;
     cardStyle: CardStyle;
+    /** The shape every pdx-spinner draws when it is given no `variant`. */
+    spinnerShape: SpinnerShape;
     accordionIcon: 'plus' | 'chevron' | 'arrow';
     /** Raw breadcrumb separator glyph (e.g. '›', '/', '·'). Emitted as --pdx-breadcrumb-separator. */
     breadcrumbSeparator?: string;

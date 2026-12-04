@@ -27,6 +27,7 @@ const material: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '3px',
         cardStyle: 'elevated',
+        spinnerShape: 'arc',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '·',
         tableHeader: {
@@ -73,6 +74,7 @@ const fluent: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
+        spinnerShape: 'spinner',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '/',
         tableHeader: {
@@ -120,6 +122,7 @@ const cupertino: DesignLanguage = {
         tabIndicator: 'pill',
         tabIndicatorSize: '2px',
         cardStyle: 'bordered',
+        spinnerShape: 'spinner',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '›',
         tableHeader: {
@@ -167,6 +170,7 @@ const metro: DesignLanguage = {
         // compact 32px with a 3px tab rule, and its tiles are BORDERED-flat, not borderless.
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
+        spinnerShape: 'bars',
         accordionIcon: 'arrow',
         breadcrumbSeparator: '\\',
         tableHeader: {
@@ -211,6 +215,7 @@ const neutral: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '1px',
         cardStyle: 'bordered',
+        spinnerShape: 'spinner',
         accordionIcon: 'plus',
         breadcrumbSeparator: '/',
         focusStyle: 'ring',
@@ -250,6 +255,7 @@ const corporate: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
+        spinnerShape: 'spinner',
         accordionIcon: 'arrow',
         breadcrumbSeparator: '|',
         tableHeader: {
@@ -293,6 +299,7 @@ const playful: DesignLanguage = {
         tabIndicator: 'pill',
         tabIndicatorSize: '0',
         cardStyle: 'elevated',
+        spinnerShape: 'dots',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '→',
         tableHeader: {
@@ -335,6 +342,7 @@ const cyberpunk: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
+        spinnerShape: 'orbit',
         accordionIcon: 'arrow',
         breadcrumbSeparator: '>>',
         tableHeader: {
@@ -381,6 +389,7 @@ const editorial: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '1px',
         cardStyle: 'flat',
+        spinnerShape: 'bar',
         accordionIcon: 'plus',
         breadcrumbSeparator: '—',
         tableHeader: {
@@ -428,6 +437,7 @@ const neumorphic: DesignLanguage = {
         tabIndicator: 'pill',
         tabIndicatorSize: '2px',
         cardStyle: 'flat',
+        spinnerShape: 'pulse',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '•',
         tableHeader: {
@@ -484,6 +494,7 @@ const glass: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '2px',
         cardStyle: 'bordered',
+        spinnerShape: 'pulse',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '›',
         focusStyle: 'ring',
@@ -523,6 +534,7 @@ const pragmatic: DesignLanguage = {
         tabIndicator: 'pill',
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
+        spinnerShape: 'arc',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '›',
         tableHeader: {

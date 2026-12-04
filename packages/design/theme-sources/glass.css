@@ -60,6 +60,7 @@
     --pdx-input-border-color: var(--pdx-color-border-control);
     --pdx-input-focus-ring: 0 0 0 2px oklch(from var(--pdx-color-primary) l c h / 0.2), 0 0 12px oklch(from var(--pdx-color-primary) l c h / 0.15);
     --pdx-card-style: bordered;
+    --pdx-spinner-shape: pulse;
     --pdx-tab-indicator: underline;
     --pdx-opacity-hover: 0.08;
 }

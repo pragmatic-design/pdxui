@@ -80,6 +80,7 @@ describe('archetype × any brand', () => {
 const BEHAVIOUR_TOKEN: Record<string, string> = {
     'pdx-input-style': '--pdx-input-style', 'pdx-input-focus': '--pdx-input-focus',
     'pdx-tab-style': '--pdx-tab-indicator', 'pdx-card-style': '--pdx-card-style',
+    'pdx-spinner-shape': '--pdx-spinner-shape',
 };
 
 describe('behaviour tokens', () => {

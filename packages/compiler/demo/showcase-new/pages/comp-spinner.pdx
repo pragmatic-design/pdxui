@@ -2,7 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">Spinner</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      <code>&lt;pdx-spinner&gt;</code> — loading indicator with spinner, dots, and bar variants. Customizable speed and thickness via CSS variables.
+      <code>&lt;pdx-spinner&gt;</code> — loading indicator in seven shapes, the theme's by default. Customizable speed and thickness via CSS variables.
     </p>
 
     <!-- ═══ Variants ═══ -->
@@ -34,7 +34,7 @@
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
-        <div class="opt-row"><code>variant</code><span>string</span><span>spinner (default), dots, bar</span></div>
+        <div class="opt-row"><code>variant</code><span>string</span><span>unset (the theme's <code>--pdx-spinner-shape</code>), or spinner, arc, dots, pulse, bars, orbit, bar</span></div>
         <div class="opt-row"><code>size</code><span>string</span><span>xs (12px), sm (16px), md (24px), lg (32px), xl (48px)</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>Accessible label (default "Loading")</span></div>
         <div class="opt-row"><code>showLabel</code><span>boolean</span><span>Render label text visually below spinner</span></div>

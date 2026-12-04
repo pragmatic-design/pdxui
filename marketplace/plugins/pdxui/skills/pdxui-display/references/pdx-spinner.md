@@ -4,16 +4,16 @@ A lightweight loading indicator.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `variant` | `variant` | string | `'spinner'` | spinner (the default, a ring), dots or bar. A prop, not a variant: it picks what the component renders, and spinner.css has nothing to key by it (decision 51's reasoning for pdx-button-group's own props). |
+| `variant` | `variant` | string | `''` | The shape, over the theme's: spinner (a ring), dots, bar, pulse, bars, orbit or arc. Unset, the theme's `--pdx-spinner-shape` decides, as it does for every spinner the library draws (#1618). A prop, not a `@variants` axis: an axis has a default, and the default here is "the theme's". |
 | `label` | `label` | string | `''` | The accessible name. Empty means "use the translated default" — a prop default cannot be a literal here, because the spinners the LIBRARY builds have no author to pass one: a pdx-list puts a pdx-block-ui over itself while its source loads, and nothing on that path reaches the spinner inside it. An app in Italian would be left with an English "Loading" it could not override. |
 | `showLabel` | `showlabel` | boolean | `false` | Shows a text label beside the spinner. |
 | `size` | `size` | 'md' \| 'xs' \| 'sm' \| 'lg' \| 'xl' | `'md'` | xs (12px), sm (16px), md (24px, the default), lg (32px) or xl (48px). |
 
 **Renders:** roles `status`
 
-**Parts:** `[data-part="root"]` — The status (`role="status"`), named by the label.; `[data-part="indicator"]` — The ring, the dots or the bar.; `[data-part="label"]` — The visible label, with `show-label`.
+**Parts:** `[data-part="root"]` — The status (`role="status"`), named by the label.; `[data-part="indicator"]` — The shape: three pieces the stylesheet draws.; `[data-part="label"]` — The visible label, with `show-label`.
 
-**Tokens:** `--pdx-spinner-size`; `--pdx-spinner-speed`. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-spinner-color`; `--pdx-spinner-size`; `--pdx-spinner-speed`; `--pdx-spinner-thickness`. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
@@ -22,13 +22,18 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Variants** — 3 variants: `spinner` (default SVG circle), `dots` (pulsing), `bar` (indeterminate progress).
+**Shapes** — Seven shapes, all drawn by CSS over one DOM. With no `variant` a spinner takes the theme's shape, `--pdx-spinner-shape`: switch the theme and the first one, like every spinner the library draws for itself, changes with it. `variant` gives one spinner a shape of its own.
 
 ```html
 <div class="demo-row">
-  <div class="demo-item"><pdx-spinner></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Spinner</span></div>
-  <div class="demo-item"><pdx-spinner variant="dots"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Dots</span></div>
-  <div class="demo-item" style="width:100px"><pdx-spinner variant="bar"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Bar</span></div>
+  <div class="demo-item"><pdx-spinner></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">The theme's</span></div>
+  <div class="demo-item"><pdx-spinner variant="spinner"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">spinner</span></div>
+  <div class="demo-item"><pdx-spinner variant="arc"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">arc</span></div>
+  <div class="demo-item"><pdx-spinner variant="dots"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">dots</span></div>
+  <div class="demo-item"><pdx-spinner variant="pulse"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">pulse</span></div>
+  <div class="demo-item"><pdx-spinner variant="bars"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">bars</span></div>
+  <div class="demo-item"><pdx-spinner variant="orbit"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">orbit</span></div>
+  <div class="demo-item"><pdx-spinner variant="bar"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">bar</span></div>
 </div>
 ```
 

@@ -82,6 +82,7 @@
     --pdx-input-border-color: var(--pdx-color-border-strong);   /* sharp, strong border */
     --pdx-input-min-height: calc(2rem / 0.9);         /* 32px — match buttons */
     --pdx-card-style: bordered;
+    --pdx-spinner-shape: bars;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 3px;
 }

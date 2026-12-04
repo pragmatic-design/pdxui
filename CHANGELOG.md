@@ -33,6 +33,15 @@ semver.
   not drawn, and an unknown name is a dev warning. Unset, `show-edges`, `show-page-size`, `show-total` and
   `simple` decide as before, and the DOM is the same. The groups are the parts `start` and `end`.
   `pdx-data-grid` passes its `pagination-layout` to its pager.
+- `pdx-spinner` draws seven shapes, and the theme chooses the default one. Besides `spinner` (a ring),
+  `dots` and `bar` there are `pulse`, `bars`, `orbit` and `arc` (Material's), all drawn by CSS over one
+  DOM: the status, the indicator and three pieces. The theme's `--pdx-spinner-shape` decides the shape of
+  every spinner with no `variant`, the library's own included (data grid, list, block-ui): Material and
+  the two Pragmatic themes draw `arc`, Metro `bars`, Playful `dots`, Editorial `bar`, Cyberpunk `orbit`,
+  Glass and Neumorphic `pulse`, the others the ring. It is a behaviour token like
+  `--pdx-disclosure-shape`, and `createTheme` emits it from the design language. `variant` on a spinner
+  keeps its own shape; its default is now unset, the theme's. The bar is the spinner's own, no longer a
+  `pdx-progress` track.
 
 ### Fixes
 

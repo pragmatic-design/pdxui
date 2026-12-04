@@ -69,6 +69,7 @@
     --pdx-input-style: underlined;
     --pdx-input-border-color-focus: var(--pdx-color-text);   /* an ink underline, not the brand */
     --pdx-card-style: flat;
+    --pdx-spinner-shape: bar;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 1px;
 }

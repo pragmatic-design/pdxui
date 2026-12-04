@@ -292,6 +292,8 @@ export const BEHAVIOR_TOKEN_MAP: [string, string][] = [
     ['--pdx-card-style', 'pdx-card-style'],
     // The disclosure arrow's shape, chevron, triangle or plus (#1491).
     ['--pdx-disclosure-shape', 'pdx-disclosure-shape'],
+    // The loading indicator's shape: spinner, dots, bar, pulse, bars, orbit or arc (#1618).
+    ['--pdx-spinner-shape', 'pdx-spinner-shape'],
 ];
 
 /** Read behavior CSS custom properties and mirror as HTML attributes on <html>. */

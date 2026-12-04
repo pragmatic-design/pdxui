@@ -66,6 +66,7 @@
     --pdx-input-border-color: var(--pdx-color-border-control);   /* 3:1, as a control's boundary (#1511) */
     --pdx-input-focus-ring: 0 0 0 1px var(--pdx-color-primary);
     --pdx-card-style: bordered;
+    --pdx-spinner-shape: spinner;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 3px;
     --pdx-border-width: 1px;

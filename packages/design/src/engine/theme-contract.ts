@@ -49,6 +49,7 @@ export const THEME_CONTRACT: readonly string[] = [
     '--pdx-shadow-md',
     '--pdx-shadow-sm',
     '--pdx-shadow-xl',
+    '--pdx-spinner-shape',
     '--pdx-tab-indicator',
     '--pdx-tab-indicator-size',
     '--pdx-table-header-border-color',

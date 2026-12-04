@@ -64,6 +64,7 @@
     --pdx-button-radius: 9999px;
     --pdx-input-style: outlined;
     --pdx-card-style: elevated;
+    --pdx-spinner-shape: dots;
     --pdx-tab-indicator: pill;
 }
 

@@ -73,6 +73,7 @@
     --pdx-input-style: outlined;
     --pdx-tab-indicator: pill;
     --pdx-card-style: bordered;
+    --pdx-spinner-shape: arc;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

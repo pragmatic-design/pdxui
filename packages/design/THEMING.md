@@ -633,6 +633,14 @@ The arrow of everything that expands, one primitive (#1491, disclosure.css).
 | `--pdx-disclosure-stroke` | `2px` |
 | `--pdx-disclosure-rotation` | `90deg` |
 
+### Spinner
+
+The loading indicator's shape, a behaviour like the disclosure's (#1618, spinner.css).
+
+| Token | Default |
+|---|---|
+| `--pdx-spinner-shape` | `spinner` |
+
 ### Cards
 
 `--pdx-card-style` picks the STRUCTURE; these three carry the VALUES.

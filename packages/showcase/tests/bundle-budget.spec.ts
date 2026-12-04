@@ -624,7 +624,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 491.0 → 491.2 (the owner's OK; CI's figure): pdx-number-input with no steppers by default (#1617) —
 // the field a spinbutton with or without them, its value said always, and the caret rule read from
 // the resolved controls. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 491.2, css: 68.5, blocking: 100.4 };
+// css 68.5 → 69.2 (the owner's OK): pdx-spinner's seven shapes, chosen by the theme (#1618). Each
+// shape's rule is written twice, for a `variant` and for the theme's `--pdx-spinner-shape`, and under
+// baseline-2026 the theme's half becomes its own @container style() block. Measured locally against
+// 68.5 on main built the same day; the js fell 0.4 (no SVG ring, no progress.css), entry and blocking
+// unchanged.
+const BUDGET_KB = { entry: 37.4, js: 491.2, css: 69.2, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

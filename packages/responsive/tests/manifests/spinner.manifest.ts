@@ -5,10 +5,13 @@
  *
  * The source (ui/src/spinner/pdx-spinner.pdx):
  *   - Sizes px: xs(12) sm(16) md(24) lg(32) xl(48). default 'md'.
- *   - The `variant` prop: 'spinner' (SVG), 'dots' (.pdx-dot), 'bar' (.pdx-progress). default 'spinner'.
- *   - DOM: <span data-part="root" role="status" aria-live="polite" :aria-label> > <span data-part="indicator">
- *     > the graphic. spinner.css (#291) sizes the indicator from the host's `size` variant.
- *   - The SVG animates (@keyframes pdx-spin) but its SIZE is fixed (the indicator's) → stable to measure.
+ *   - The shape (#1618): with no `variant`, the theme's `--pdx-spinner-shape`; `variant` (spinner, arc,
+ *     dots, pulse, bars, orbit, bar) overrides it, written on the root as `data-shape`.
+ *   - DOM, one for every shape: <span data-part="root" role="status" aria-live="polite" :aria-label>
+ *     > <span data-part="indicator"> > three <span class="pdx-spinner-piece">. spinner.css draws them,
+ *     and sizes the indicator from the host's `size` variant. Which shape each theme draws is
+ *     spinner-shape.spec.ts's.
+ *   - The pieces animate, but the indicator's SIZE is fixed → stable to measure.
  *
  * Conservative contracts (true on all 13 themes): no theme redefines the spinner's width and height
  * (spinner.css draws them; they were an inline style before #291), so the geometry is independent of
@@ -28,12 +31,18 @@ export const spinner: ComponentManifest = {
     // ── Scenarios ──
     scenarios: [
         {
+            // The theme's shape first (no variant), then each shape by name.
             id: 'spinner-variants',
-            title: 'Spinner — Variants',
+            title: 'Spinner — the theme\'s shape, then the seven by name',
             html: `
                 <div class="row">
                     <pdx-spinner data-test="spin-default" label="Loading content"></pdx-spinner>
+                    <pdx-spinner data-test="spin-ring" variant="spinner" label="Loading content"></pdx-spinner>
+                    <pdx-spinner data-test="spin-arc" variant="arc" label="Loading content"></pdx-spinner>
                     <pdx-spinner data-test="spin-dots" variant="dots" label="Loading content"></pdx-spinner>
+                    <pdx-spinner data-test="spin-pulse" variant="pulse" label="Loading content"></pdx-spinner>
+                    <pdx-spinner data-test="spin-bars" variant="bars" label="Loading content"></pdx-spinner>
+                    <pdx-spinner data-test="spin-orbit" variant="orbit" label="Loading content"></pdx-spinner>
                     <pdx-spinner data-test="spin-bar" variant="bar" label="Loading content"></pdx-spinner>
                 </div>`,
         },
@@ -62,41 +71,51 @@ export const spinner: ComponentManifest = {
                     },
                     {
                         // md container span: width/height = 24px (size 'md' default)
-                        selector: 'section:not([hidden]) [data-test="spin-default"] [data-part="indicator"]',
+                        // The ring by name: the theme's shape may be a bar, 4px tall (#1618).
+                        selector: 'section:not([hidden]) [data-test="spin-ring"] [data-part="indicator"]',
                         description: 'spinner (md) container height >= 16px',
                         height: { op: '>=', value: 16 },
                     },
                     {
-                        selector: 'section:not([hidden]) [data-test="spin-default"] [data-part="indicator"]',
+                        selector: 'section:not([hidden]) [data-test="spin-ring"] [data-part="indicator"]',
                         description: 'spinner (md) container width >= 16px',
                         width: { op: '>=', value: 16 },
                     },
-                    // The bar variant is painted by progress.css, which the spinner must import:
-                    // without it, alone on a page it renders nothing. The track is the visible part.
+                    // The bar is spinner.css's own, a track (the second piece) and a segment (the first).
                     {
-                        selector: 'section:not([hidden]) [data-test="spin-bar"] .pdx-progress',
-                        description: 'bar variant: the track has a height',
+                        selector: 'section:not([hidden]) [data-test="spin-bar"] .pdx-spinner-piece:nth-child(2)',
+                        description: 'bar shape: the track has a height',
                         height: { op: '>', value: 0 },
                     },
                     {
-                        selector: 'section:not([hidden]) [data-test="spin-bar"] .pdx-progress',
-                        description: 'bar variant: the track is painted',
+                        selector: 'section:not([hidden]) [data-test="spin-bar"] .pdx-spinner-piece:first-child',
+                        description: 'bar shape: the segment is painted',
                         backgroundColor: { op: 'isNot', value: 'rgba(0, 0, 0, 0)' },
+                    },
+                    // Three pieces drawn: the dots and the bars use all three.
+                    {
+                        selector: 'section:not([hidden]) [data-test="spin-dots"] .pdx-spinner-piece:nth-child(3)',
+                        description: 'dots shape: the third dot is drawn',
+                        width: { op: '>', value: 0 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="spin-bars"] .pdx-spinner-piece:nth-child(3)',
+                        description: 'bars shape: the third bar is drawn',
+                        height: { op: '>', value: 0 },
                     },
                 ],
                 composition: [
                     {
-                        // Indeterminate is a SLICE of the track that slides. The class belongs on the
-                        // track, not the bar: progress.css selects the track's descendant, and on the bar
-                        // it fills the track or nothing at all, and never slides.
-                        description: 'bar variant: the indeterminate bar is a slice of its track',
+                        // A bar, not a square: wider than tall, and the segment a slice of its track.
+                        description: 'bar shape: the segment is a slice of a track wider than tall',
                         parent: 'section:not([hidden]) [data-test="spin-bar"]',
                         children: {
-                            track: 'section:not([hidden]) [data-test="spin-bar"] .pdx-progress',
-                            bar: 'section:not([hidden]) [data-test="spin-bar"] .pdx-progress-bar',
+                            track: 'section:not([hidden]) [data-test="spin-bar"] [data-part="indicator"]',
+                            bar: 'section:not([hidden]) [data-test="spin-bar"] .pdx-spinner-piece:first-child',
                         },
                         relations: [
-                            { description: 'bar is narrower than its track', left: 'bar.width', op: '<', right: 'track.width' },
+                            { description: 'the track is wider than tall', left: 'track.width', op: '>', right: 'track.height' },
+                            { description: 'the segment is narrower than its track', left: 'bar.width', op: '<', right: 'track.width' },
                         ],
                     },
                 ],
@@ -135,7 +154,7 @@ export const spinner: ComponentManifest = {
         scenario: 'spinner-variants',
         targets: [
             // The size is spinner.css's (24px, inline before #291) → it must resist hostile global CSS.
-            { selector: 'section:not([hidden]) [data-test="spin-default"] [data-part="indicator"]', tolerancePx: 8 },
+            { selector: 'section:not([hidden]) [data-test="spin-ring"] [data-part="indicator"]', tolerancePx: 8 },
         ],
     },
 
@@ -143,10 +162,10 @@ export const spinner: ComponentManifest = {
     // A spinner is NOT interactive → no keyboard pattern (the keyboard block is omitted).
 
     // ── Dim. 5: visual regression (Docker) ──
-    // The runner freezes the animation; the wrapper's mask is a safety net.
+    // The runner freezes the animations. No mask (#1618): the first spinner IS the theme's shape, which
+    // each theme's baseline is there to show.
     visual: {
         scenarios: ['spinner-variants'],
-        mask: ['section:not([hidden]) [data-test="spin-default"] [data-part="indicator"]'],
     },
 };
 
