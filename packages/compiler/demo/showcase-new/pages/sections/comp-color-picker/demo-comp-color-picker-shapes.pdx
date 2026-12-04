@@ -10,28 +10,32 @@
         <pdx-color-picker value="#3b82f6" label="Square"></pdx-color-picker>
         <pdx-color-picker value="#10b981" shape="circle" label="Circle"></pdx-color-picker>
       </div>
-      <pdx-form-field label="Name">
-        <pdx-input value="Northwind"></pdx-input>
-      </pdx-form-field>
-      <pdx-form-field label="Brand colour">
-        <pdx-color-picker value="#1e40af" shape="input"></pdx-color-picker>
-      </pdx-form-field>
-      <pdx-form-field label="Highlight (rgb)">
-        <pdx-color-picker value="#fde68a" shape="input" format="rgb"></pdx-color-picker>
-      </pdx-form-field>
+      <div class="shape-fields">
+        <pdx-form-field label="Name">
+          <pdx-input value="Northwind"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-field label="Brand colour">
+          <pdx-color-picker value="#1e40af" shape="input"></pdx-color-picker>
+        </pdx-form-field>
+        <pdx-form-field label="Highlight (rgb)">
+          <pdx-color-picker value="#fde68a" shape="input" format="rgb"></pdx-color-picker>
+        </pdx-form-field>
+      </div>
     </div>
   </section>
 </template>
 
 <style scoped>
 .shapes {
-  display: grid;
-  gap: var(--pdx-space-md);
   max-width: 420px;
 }
 .shape-row {
   display: flex;
   gap: var(--pdx-space-lg);
   align-items: center;
+}
+/* The form fields space themselves (their own margin): their box is a block, with no gap to add. */
+.shape-fields {
+  display: block;
 }
 </style>

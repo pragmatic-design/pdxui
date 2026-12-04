@@ -168,15 +168,17 @@ let hslOutput = $signal('hsl(258, 90%, 66%)');
     <pdx-color-picker value="#3b82f6" label="Square"></pdx-color-picker>
     <pdx-color-picker value="#10b981" shape="circle" label="Circle"></pdx-color-picker>
   </div>
-  <pdx-form-field label="Name">
-    <pdx-input value="Northwind"></pdx-input>
-  </pdx-form-field>
-  <pdx-form-field label="Brand colour">
-    <pdx-color-picker value="#1e40af" shape="input"></pdx-color-picker>
-  </pdx-form-field>
-  <pdx-form-field label="Highlight (rgb)">
-    <pdx-color-picker value="#fde68a" shape="input" format="rgb"></pdx-color-picker>
-  </pdx-form-field>
+  <div class="shape-fields">
+    <pdx-form-field label="Name">
+      <pdx-input value="Northwind"></pdx-input>
+    </pdx-form-field>
+    <pdx-form-field label="Brand colour">
+      <pdx-color-picker value="#1e40af" shape="input"></pdx-color-picker>
+    </pdx-form-field>
+    <pdx-form-field label="Highlight (rgb)">
+      <pdx-color-picker value="#fde68a" shape="input" format="rgb"></pdx-color-picker>
+    </pdx-form-field>
+  </div>
 </div>
 ```
 
