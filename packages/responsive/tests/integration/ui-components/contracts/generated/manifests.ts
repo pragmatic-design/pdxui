@@ -375,6 +375,7 @@ export const scenarioPage: Record<string, string> = {
     "data-grid-empty": "tier-6",
     "data-grid-row-menu": "tier-6",
     "data-grid-header-names": "tier-6",
+    "data-grid-cards": "tier-6",
     "data-source-list": "tier-5b",
     "date-picker-closed": "tier-3",
     "date-picker-open": "tier-3",

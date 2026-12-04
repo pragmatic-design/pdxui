@@ -1464,3 +1464,113 @@ pdx-data-grid[edge-fade]:state(fill-height) :where(.pdx-dg)::after {
 .pdx-dg-row-draggable { cursor: grab; }
 .pdx-dg-row-dragging { opacity: 0.5; cursor: grabbing; }
 .pdx-dg-row-dragover { box-shadow: inset 0 2px 0 0 var(--pdx-color-primary); }
+
+/* ─── Cards (#1614) ────────────────────────────────────────────
+   `mobile-layout="cards"`: while the grid is narrower than `cards-below`, the host is :state(cards) and
+   each row is drawn as a card — the same rows, restyled, so selection, focus and editing are the
+   table's. The first data cell is the card's title; every other is «header: value», the header being
+   the cell's `data-label`; the command column goes to the foot; the checkbox to the corner.
+   The table's sizes are inline styles the script writes on every cell (applyColSize, the least
+   widths), and an inline style beats any rule: inside cards alone, !important takes them back. */
+
+/* Off the cards, the «Sort» menu and the bar that holds it are not drawn: the header sorts. */
+pdx-data-grid:not(:state(cards)) :is(.pdx-dg-card-bar, .pdx-dg-sort-menu-btn) { display: none; }
+/* An icon AND a word: the toolbar's button is a 28px square for an icon alone, which squeezed the icon
+   to nothing. Neutral, not the primary-tinted text button: sorting is a view control, not an action. */
+.pdx-dg-sort-menu-btn {
+    width: auto;
+    gap: var(--pdx-space-xs);
+    padding: 0 var(--pdx-space-sm);
+    font-size: var(--pdx-text-xs);
+    font-weight: var(--pdx-weight-medium);
+}
+.pdx-dg-sort-menu-btn svg { flex-shrink: 0; }
+
+pdx-data-grid:state(cards) :is(.pdx-dg-header, .pdx-dg-filter-row) { display: none; }
+pdx-data-grid:state(cards) .pdx-dg-scroll { overflow-x: hidden; }
+
+pdx-data-grid:state(cards) .pdx-dg-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+    padding: var(--pdx-space-sm);
+}
+
+pdx-data-grid:state(cards) :is(.pdx-dg-row, .pdx-dg-summary) {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+}
+pdx-data-grid:state(cards) .pdx-dg-row:last-child { border-bottom: 1px solid var(--pdx-color-border); }
+pdx-data-grid:state(cards) .pdx-dg-summary {
+    position: static;
+    margin: 0 var(--pdx-space-sm) var(--pdx-space-sm);
+}
+
+/* A line: the header on the start, the value on the end, wrapping rather than cut. Frozen columns are
+   not frozen in a card. */
+pdx-data-grid:state(cards) :is(.pdx-dg-row > .pdx-dg-td, .pdx-dg-summary-cell) {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: none !important;
+    position: static;
+    min-height: 0;
+    padding: 3px 0;
+    justify-content: space-between;
+    gap: var(--pdx-space-md);
+    text-align: end;
+    white-space: normal;
+}
+pdx-data-grid:state(cards) :is(.pdx-dg-row > .pdx-dg-td, .pdx-dg-summary-cell)[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 50%;
+    color: var(--pdx-color-muted);
+    text-align: start;
+    font-weight: var(--pdx-weight-normal, 400);
+}
+pdx-data-grid:state(cards) .pdx-dg-row .pdx-dg-td-text { white-space: normal; }
+/* A summary card shows the totals it has, not a line per column. */
+pdx-data-grid:state(cards) .pdx-dg-summary-cell:empty { display: none; }
+
+/* The title: the row's first data cell, larger, unlabelled, clear of the checkbox in the corner. */
+pdx-data-grid:state(cards) .pdx-dg-row > .pdx-dg-td:nth-child(1 of .pdx-dg-td[data-label]) {
+    justify-content: flex-start;
+    text-align: start;
+    font-size: var(--pdx-text-base);
+    font-weight: var(--pdx-weight-semibold);
+    padding-inline-end: 36px;
+}
+pdx-data-grid:state(cards) .pdx-dg-row > .pdx-dg-td:nth-child(1 of .pdx-dg-td[data-label])::before { content: none; }
+
+/* The command column at the foot, its actions to the end. */
+pdx-data-grid:state(cards) .pdx-dg-row > .pdx-dg-td-command {
+    order: 1;
+    justify-content: flex-end;
+    margin-top: var(--pdx-space-xs);
+    padding-top: var(--pdx-space-xs);
+    border-top: 1px solid var(--pdx-color-border);
+}
+pdx-data-grid:state(cards) .pdx-dg-row > .pdx-dg-td-command::before { content: none; }
+
+/* The checkbox (or radio) in the card's top corner, the expand toggle in the other. */
+pdx-data-grid:state(cards) .pdx-dg-row > .pdx-dg-checkbox {
+    position: absolute;
+    inset-block-start: var(--pdx-space-xs);
+    inset-inline-end: var(--pdx-space-xs);
+    width: auto !important;
+    min-width: 0 !important;
+    padding: 6px;
+}
+pdx-data-grid:state(cards) .pdx-dg-row > .pdx-dg-expand-cell {
+    order: 1;
+    width: auto !important;
+    min-width: 0 !important;
+    justify-content: flex-start;
+    padding: 0;
+}

@@ -17,6 +17,8 @@
 
     <app-demo-comp-data-grid-compact class="demo-section"></app-demo-comp-data-grid-compact>
 
+    <app-demo-comp-data-grid-mobile-cards class="demo-section"></app-demo-comp-data-grid-mobile-cards>
+
     <app-demo-comp-data-grid-empty class="demo-section"></app-demo-comp-data-grid-empty>
 
     <app-demo-comp-data-grid-keyboard class="demo-section"></app-demo-comp-data-grid-keyboard>
@@ -50,6 +52,8 @@
             <tr><td><code>virtual-scroll</code></td><td>Boolean</td><td>false</td><td>Enable virtual scrolling for large datasets</td></tr>
             <tr><td><code>row-height</code></td><td>Number</td><td>42</td><td>Row height for virtual scroll (px)</td></tr>
             <tr><td><code>max-height</code></td><td>Number</td><td>400</td><td>Max height for virtual scroll container (px)</td></tr>
+            <tr><td><code>mobile-layout</code></td><td>String</td><td>'table'</td><td>'table' | 'cards' — cards draw each row as a card while the grid is narrower than <code>cards-below</code></td></tr>
+            <tr><td><code>cards-below</code></td><td>Number</td><td>600</td><td>The grid's own width (px) below which <code>mobile-layout="cards"</code> draws cards</td></tr>
           </tbody>
         </table>
       </div>

@@ -168,6 +168,7 @@ export function setupVirtualScroll(
                 applyColSize(td, col);
                 td.setAttribute('role', 'gridcell');
                 td.setAttribute('data-field', col.field);
+                td.setAttribute('data-label', col.header);
 
                 let value: unknown;
                 if (col.def.compute) {

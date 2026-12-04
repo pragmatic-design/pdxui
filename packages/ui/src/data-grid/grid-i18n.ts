@@ -71,6 +71,10 @@ registerComponentStrings('data-grid', {
     'pagination.row': '{count} row',
     'sort.asc': 'Ascending',
     'sort.desc': 'Descending',
+    // The card layout's sort menu (#1614): its name, and an entry, `{column}` its header and `{dir}`
+    // one of the two above.
+    'toolbar.sortMenu': 'Sort by',
+    'sort.option': '{column}, {dir}',
     'columns.title': 'Columns',
     'selectAll': 'Select all',
     'edit.save': 'Save',

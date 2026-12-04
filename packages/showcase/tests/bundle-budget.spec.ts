@@ -615,7 +615,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // pdx-rating's icon (#1552) and pdx-mention reading its markup back (#1555); css and blocking are the
 // marks' label rules and the rating's painted glyph. Measured locally against 489.8 / 68.4 / 100.3, the
 // figures main was merged at today; the entry unchanged.
-const BUDGET_KB = { entry: 37.4, js: 490.2, css: 68.5, blocking: 100.4 };
+// js 490.2 → 490.6 (the owner's OK; 490.5 locally, +0.1 for CI's figure): pdx-data-grid's card layout
+// (#1614) — the width observer and `cards` state, data-label on every cell, the Sort menu. CI measured
+// 490.3 before the observer was made lazy, which added ~0.2; entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.4, js: 490.6, css: 68.5, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

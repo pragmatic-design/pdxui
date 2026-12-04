@@ -121,6 +121,9 @@
                 };
                 stage.appendChild(grid);
                 for (let i = 0; i < 30 && !grid.querySelector('[role="columnheader"]'); i++) await new Promise(r => requestAnimationFrame(r)); },
+        "data-grid-cards": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                for (let i = 0; i < 40 && !(host && host.matches(':state(cards)') && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r)); },
         "error-boundary-fallback": async function () { 
                 const { component, html, signal, computed } = await import('@pdxui/core');
                 const broken = signal(false);
@@ -376,6 +379,34 @@
     <section data-scenario="data-grid-header-names">
         <h3>Data grid — header names: a sortable filterable column, a drawn header, a plain one</h3>
         <div data-test="dg-host"></div>
+    </section>
+
+    <section data-scenario="data-grid-cards">
+        <h3>Data grid — mobile-layout="cards", at 360px and at 900px</h3>
+        <pdx-data-grid data-test="dg" label="Orders" mobile-layout="cards" selection="multiple" style="width: 360px"
+                    columns='[
+    {"field":"customer","header":"Customer","sortable":true},
+    {"field":"city","header":"City","width":140},
+    {"field":"status","header":"Status","width":120},
+    {"field":"date","header":"Date","width":130},
+    {"field":"total","header":"Total","type":"currency","sortable":true,"width":120}
+]' data='[
+    {"id":1,"customer":"Ada Lovelace","city":"Torino","status":"Paid","date":"2026-11-02","total":120},
+    {"id":2,"customer":"Grace Hopper","city":"Milano","status":"Open","date":"2026-11-14","total":80},
+    {"id":3,"customer":"Katherine Johnson","city":"Roma","status":"Paid","date":"2026-11-20","total":240}
+]'></pdx-data-grid>
+                <pdx-data-grid data-test="dg-wide" label="Orders, wide" mobile-layout="cards" style="width: 900px; margin-top: 24px"
+                    columns='[
+    {"field":"customer","header":"Customer","sortable":true},
+    {"field":"city","header":"City","width":140},
+    {"field":"status","header":"Status","width":120},
+    {"field":"date","header":"Date","width":130},
+    {"field":"total","header":"Total","type":"currency","sortable":true,"width":120}
+]' data='[
+    {"id":1,"customer":"Ada Lovelace","city":"Torino","status":"Paid","date":"2026-11-02","total":120},
+    {"id":2,"customer":"Grace Hopper","city":"Milano","status":"Open","date":"2026-11-14","total":80},
+    {"id":3,"customer":"Katherine Johnson","city":"Roma","status":"Paid","date":"2026-11-20","total":240}
+]'></pdx-data-grid>
     </section>
 
     <section data-scenario="error-boundary-fallback">

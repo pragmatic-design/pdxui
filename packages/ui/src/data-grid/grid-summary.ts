@@ -56,6 +56,8 @@ export function buildSummaryRow(gc: GridContext, cols: AnyColumn[]): HTMLElement
         applyColSize(cell, col);
         cell.setAttribute('role', 'gridcell');
         cell.setAttribute('data-field', col.field);
+        // In cards the summary is a card too, its totals labelled as the rows' values are (#1614).
+        cell.setAttribute('data-label', col.header);
 
         const spec = col.def.aggregate;
         if (spec != null) {

@@ -327,6 +327,26 @@
     },
     {
       "kind": "field",
+      "name": "mobileLayout",
+      "description": "The layout on a narrow screen: `table` keeps the table, which scrolls sideways; `cards` draws each\nrow as a card while the grid is narrower than `cards-below`. A card shows its first column as its\ntitle and every other cell as «header: value». Cards have no header row: a «Sort» menu sorts them,\nand the header's filters are not reachable (the toolbar's are). A virtual grid draws its cards\nwithout virtualisation, since a card's height varies.",
+      "type": {
+        "text": "string"
+      },
+      "default": "'table'",
+      "attribute": "mobilelayout"
+    },
+    {
+      "kind": "field",
+      "name": "cardsBelow",
+      "description": "The grid's own width, in px, below which `mobile-layout=\"cards\"` draws cards.",
+      "type": {
+        "text": "number"
+      },
+      "default": "600",
+      "attribute": "cardsbelow"
+    },
+    {
+      "kind": "field",
       "name": "grid",
       "readonly": true,
       "description": "Read-only, via a ref: `el.grid`."
@@ -916,6 +936,24 @@
         "text": "string"
       },
       "default": "''"
+    },
+    {
+      "name": "mobilelayout",
+      "fieldName": "mobileLayout",
+      "description": "The layout on a narrow screen: `table` keeps the table, which scrolls sideways; `cards` draws each\nrow as a card while the grid is narrower than `cards-below`. A card shows its first column as its\ntitle and every other cell as «header: value». Cards have no header row: a «Sort» menu sorts them,\nand the header's filters are not reachable (the toolbar's are). A virtual grid draws its cards\nwithout virtualisation, since a card's height varies.",
+      "type": {
+        "text": "string"
+      },
+      "default": "'table'"
+    },
+    {
+      "name": "cardsbelow",
+      "fieldName": "cardsBelow",
+      "description": "The grid's own width, in px, below which `mobile-layout=\"cards\"` draws cards.",
+      "type": {
+        "text": "number"
+      },
+      "default": "600"
     }
   ],
   "shapes": [
@@ -1108,6 +1146,10 @@
     {
       "name": "editing",
       "description": "A cell or a row is being edited."
+    },
+    {
+      "name": "cards",
+      "description": "`mobile-layout=\"cards\"`, and the grid is narrower than `cards-below`: its rows are drawn as cards."
     }
   ],
   "capabilities": [
