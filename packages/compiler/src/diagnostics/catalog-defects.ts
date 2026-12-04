@@ -738,6 +738,13 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         fix: "Use one of `keepAlive`, `preload`, `prefetch`, `label`, `transition`, `meta`; a guard, a loader or a layout is a declaration of its own: `@guard 'name';`.",
         example: { bad: pdx('<p>x</p>', "@page '/users' { guard: 'admin' };"), good: pdx('<p>x</p>', "@page '/users';\n@guard 'admin';") },
     },
+    PDX_I18N_UNKNOWN_OPTION: {
+        severity: 'warn', category: 'defect',
+        summary: 'An `@i18n` block with a key the block does not take (#1655).',
+        explanation: 'The key is ignored: a misspelt `numberFormat` leaves `$n(x, \'money\')` a plain number, with no format of that name.',
+        fix: 'Use one of `locales`, `default`, `translations`, `detect`, `persist`, `numberFormats`, `dateFormats`.',
+        reproducedIn: `${T}i18n-rune-formats.test.ts`,
+    },
     PDX_PAGE_INVALID_CONSTRAINT: {
         severity: 'warn', category: 'defect',
         summary: 'A route param constraint that is not a known type.',

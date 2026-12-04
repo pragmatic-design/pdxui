@@ -11,6 +11,7 @@ import type {
     ScriptSnippet, ActionInfo,
 } from './script-analyzer-types';
 import { parseHostBlock } from './host-block';
+import { parseI18nBlock, I18N_KEYS } from './i18n-block';
 import { parseVariantsBlock, variantProps, type VariantAxis } from './variants';
 import { DEFAULT_TAG_PREFIX, RESERVED_TAG_PREFIX } from './tag-prefix';
 import {
@@ -1154,7 +1155,18 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         // Match start: @i18n {
         if (trimmed.startsWith('@i18n') && (trimmed.includes('{') || (i + 1 < lines.length && lines[i + 1].trim().startsWith('{')))) {
             const block = extractBlock(lines, i);
-            i18nInfo = parseI18nBlock(block.content);
+            const parsed = parseI18nBlock(block.content);
+            i18nInfo = parsed.info;
+            // A key the block does not take was dropped without a word (#1655): a misspelt
+            // `numberFormat` left `$n(x, 'money')` a plain number.
+            for (const key of parsed.unknown) {
+                warnings.push({
+                    code: 'PDX_I18N_UNKNOWN_OPTION',
+                    severity: 'warn' as const,
+                    message: `\`${key}\` is not an option of @i18n: it is ignored.`,
+                    hint: `@i18n takes ${I18N_KEYS.join(', ')}.`,
+                });
+            }
             i = block.endLine;
             continue;
         }
@@ -1855,47 +1867,6 @@ function placeDerivedsOnBody(joined: string, deriveds: DerivedDecl[]): void {
         const k = from.findIndex((line) => line !== null && line >= d.bodyLine!);
         d.bodyLine = k === -1 ? from.length : k;
     }
-}
-
-// ─── i18n Block Parser ──────────────────────────────────────────────
-
-/**
- * Parse @i18n { ... } block content into I18nInfo.
- * Supports: locales (array), default (string), translations (path), detect, persist.
- */
-function parseI18nBlock(content: string): I18nInfo {
-    const info: I18nInfo = { locales: [], default: 'en', translationsPath: './translations' };
-
-    // Extract locales: ['en', 'it', 'de']
-    const localesMatch = content.match(/locales\s*:\s*\[([^\]]+)\]/);
-    if (localesMatch) {
-        info.locales = localesMatch[1].split(',')
-            .map(s => s.trim().replace(/['"]/g, ''))
-            .filter(Boolean);
-    }
-
-    // Extract default: 'en'
-    const defaultMatch = content.match(/default\s*:\s*['"]([^'"]+)['"]/);
-    if (defaultMatch) info.default = defaultMatch[1];
-
-    // Extract translations: './translations'
-    const transMatch = content.match(/translations\s*:\s*['"]([^'"]+)['"]/);
-    if (transMatch) info.translationsPath = transMatch[1];
-
-    // Extract detect: true/false
-    const detectMatch = content.match(/detect\s*:\s*(true|false)/);
-    if (detectMatch) info.detect = detectMatch[1] === 'true';
-
-    // Extract persist: true/false/'session'/expression
-    const persistMatch = content.match(/persist\s*:\s*(true|false|'session'|"session")/);
-    if (persistMatch) {
-        const val = persistMatch[1];
-        if (val === 'true') info.persist = true;
-        else if (val === 'false') info.persist = false;
-        else info.persist = 'session';
-    }
-
-    return info;
 }
 
 /**

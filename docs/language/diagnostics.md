@@ -172,6 +172,7 @@ written as `<!-- … -->` in the template, `/* … */` in a style and `// …` i
 | Code | Severity | Meaning | Raised by |
 |---|---|---|---|
 | `PDX_TS` | error | A TypeScript error in the script or a template expression (`pdx check --types`). | `pdx check --types` |
+| `PDX_I18N_UNKNOWN_OPTION` | warn | An `@i18n` block with a key the block does not take (#1655). | `@i18n`, [script.md](script.md) |
 | `PDX_I18N_MISSING_KEY` | warn | A translation key present in one locale and missing in another (`pdx check --i18n`). | `pdx check --i18n` |
 | `PDX_UNKNOWN_FORMAT` | warn | A number or date format named where none of that name is registered: `$n(x, 'mony')`, `format="mony"` on a number input, a date picker or a grid column (#1619). Said in the browser, in development. | `$n`, `$d`, a component's `format` |
 | `PDX_REPEATED_LOGIC` | warn | The same logic written in the same shape in several files (CD-L1, `pdx check --design`). *(design)* | `pdx check --design` |

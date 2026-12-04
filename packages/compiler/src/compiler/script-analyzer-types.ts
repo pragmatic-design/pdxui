@@ -246,6 +246,10 @@ export interface I18nInfo {
     translationsPath: string;
     detect?: boolean;
     persist?: boolean | 'session' | string;
+    /** The named number formats, the object literal as written (#1655). */
+    numberFormats?: string;
+    /** The named date formats, the object literal as written (#1655). */
+    dateFormats?: string;
 }
 
 /** Single search param declaration from @search schema. */

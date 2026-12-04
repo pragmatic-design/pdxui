@@ -8,7 +8,7 @@ order: 25
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 130 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 131 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
@@ -773,6 +773,14 @@ write:
 The screen in that locale shows the key, or the fallback language, where a translation was meant.
 
 **Fix.** Add the key to the locale file the message names.
+
+### PDX_I18N_UNKNOWN_OPTION
+
+*warn* — An `@i18n` block with a key the block does not take (#1655).
+
+The key is ignored: a misspelt `numberFormat` leaves `$n(x, 'money')` a plain number, with no format of that name.
+
+**Fix.** Use one of `locales`, `default`, `translations`, `detect`, `persist`, `numberFormats`, `dateFormats`.
 
 ### PDX_IGNORE_UNUSED
 

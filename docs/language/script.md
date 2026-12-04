@@ -1137,6 +1137,8 @@ I18nOption  ::= "locales" S? ":" S? "[" StringLiteral ( S? "," S? StringLiteral 
               | "translations" S? ":" S? StringLiteral
               | "detect" S? ":" S? ( "true" | "false" )
               | "persist" S? ":" S? ( "true" | "false" | "'session'" )
+              | "numberFormats" S? ":" S? ObjectLiteral
+              | "dateFormats" S? ":" S? ObjectLiteral
 ```
 
 The analyzer's form: `@i18n { locales: ['en', 'it'], default: 'en' }`
@@ -1144,14 +1146,17 @@ The analyzer's form: `@i18n { locales: ['en', 'it'], default: 'en' }`
 #### Semantics
 
 Configures internationalisation for the app. The setup starts with
-`initI18n({ locales: […], default: '…', detect?, persist? })` and
+`initI18n({ locales: […], default: '…', detect?, persist?, numberFormats?, dateFormats? })` and
 `createI18nLoader({ mode: 'static', basePath: translations })`, which loads a locale's dictionary when
 it becomes active. Without `default` it is `'en'`; without `translations` it is `'./translations'`.
+`numberFormats` and `dateFormats` are the named formats `$n(x, 'money')` and `$d(x, 'short')` use, and
+a component's `format` (#1619): each object literal goes to `initI18n` as written (#1655).
 
 #### Rules
 
-- Each option is read by its own pattern; an unknown option, or a value not in the grammar, is ignored
-  — not checked today.
+- The block's keys are read as a set, at the top level of its braces, separated by `,` or `;`. A key
+  that is not one of the seven is `PDX_I18N_UNKNOWN_OPTION` (warn), naming it, and is ignored (#1655).
+  A value not in the grammar is ignored — not checked today.
 - It belongs in one component that is set up before the others read a translation (the app's root) —
   not checked today.
 
@@ -1167,13 +1172,14 @@ it becomes active. Without `default` it is `'en'`; without `translations` it is 
   locales: ['en', 'it'],
   default: 'en',
   translations: './locales',
+  numberFormats: { money: { style: 'currency', currency: 'EUR' } },
 }
 </script>
 ```
 
 #### Since
 
-alpha
+alpha; `numberFormats` and `dateFormats`, beta (#1655)
 
 ### @raw
 

@@ -93,6 +93,7 @@ const ROWS: Record<string, Row> = {
     PDX_FETCH_NO_ERROR_UI: { src: pdx('<p>{{ users.data() }}</p>', "@fetch users: 'GET /api/users' as string[];"), at: '@fetch users' },
     PDX_PREFETCH_POLICY: { src: pdx('<p>x</p>', "let a = 1;\n@page '/x' { prefetch: 'visible' };"), at: "@page '/x'" },
     PDX_PAGE_UNKNOWN_OPTION: { src: pdx('<p>x</p>', "let a = 1;\n@page '/x' { guard: 'admin' };"), at: "@page '/x'" },
+    PDX_I18N_UNKNOWN_OPTION: { src: pdx('<p>x</p>', "let a = 1;\n@i18n {\n  locales: ['en'];\n  numberFormat: {};\n}"), at: 'numberFormat:' },
     PDX_SETUP_REDUNDANT: { src: '<template>\n  <p>{{ a }}</p>\n</template>\n<script setup>\nlet a = $signal(1);\n</script>\n', at: '<script setup>' },
     PDX_REMOVED_FORM: { src: pdx('<p>{{ label }}</p>', "const props = defineProps({ label: { type: String, default: 'a' } });"), at: 'defineProps' },
     PDX_FETCH_METHOD: { src: pdx('<p>{{ hits }}</p>', "let a = $signal(1);\n@fetch hits: 'POST /api/search';"), at: '@fetch hits' },

@@ -132,6 +132,9 @@ export function buildSetupBody(
         if (cfg.persist !== undefined) {
             opts.push(`persist: ${typeof cfg.persist === 'string' ? jsString(cfg.persist) : cfg.persist}`);
         }
+        // The named formats (#1655), the block's object literals as the author wrote them.
+        if (cfg.numberFormats) opts.push(`numberFormats: ${cfg.numberFormats}`);
+        if (cfg.dateFormats) opts.push(`dateFormats: ${cfg.dateFormats}`);
         parts.push(`    initI18n({ ${opts.join(', ')} });`);
         parts.push(`    const __i18nLoader = createI18nLoader({ mode: 'static', basePath: ${jsQuote(cfg.translationsPath)} });`);
     }
