@@ -621,7 +621,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 490.6 → 491.0 (the owner's OK; 490.9 locally, +0.1 for CI's figure): pdx-pagination's `layout`
 // (#1615), the parser, its per-part builders and the two groups, in every list route's pager. Entry, css
 // and blocking unchanged.
-const BUDGET_KB = { entry: 37.4, js: 491.0, css: 68.5, blocking: 100.4 };
+// js 491.0 → 491.2 (the owner's OK; CI's figure): pdx-number-input with no steppers by default (#1617) —
+// the field a spinbutton with or without them, its value said always, and the caret rule read from
+// the resolved controls. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.4, js: 491.2, css: 68.5, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
