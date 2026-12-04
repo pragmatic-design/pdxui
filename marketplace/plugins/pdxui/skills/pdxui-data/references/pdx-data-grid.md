@@ -959,10 +959,10 @@ const compactColumns = [
 ```html
 <div class="demo-pair">
   <div class="demo-container demo-narrow">
-    <pdx-data-grid :data="rows" :columns="cardColumns" label="Products, narrow" mobile-layout="cards" selection="multiple"></pdx-data-grid>
+    <pdx-data-grid :data="rows" :columns="cardColumns" label="Catalogue on a phone" mobile-layout="cards" selection="multiple"></pdx-data-grid>
   </div>
   <div class="demo-container demo-wide">
-    <pdx-data-grid :data="rows" :columns="cardColumns" label="Products, wide" mobile-layout="cards" selection="multiple"></pdx-data-grid>
+    <pdx-data-grid :data="rows" :columns="cardColumns" label="Catalogue on a desktop" mobile-layout="cards" selection="multiple"></pdx-data-grid>
   </div>
 </div>
 ```

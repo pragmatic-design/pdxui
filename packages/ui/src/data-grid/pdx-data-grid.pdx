@@ -315,26 +315,51 @@ let emptyEl: HTMLElement | null = null;
 // know, since a virtual grid draws its cards without virtualisation. The design CSS draws the
 // cards from the `cards` state; the same rows, so selection, focus, editing and events are the
 // table's.
+//
+// Nothing here reads the layout synchronously: a table grid (the default) creates no observer and
+// measures nothing, so it mounts at the table's cost; on the server, where a static build runs the
+// effect once, there is no host geometry to read at all. The first width comes from the observer's
+// own first notification, which every ResizeObserver delivers when it starts observing.
 let inCards = $signal(false);
 /** What `inCards` holds, read without subscribing: the observer compares against it. */
 let cardsNow = false;
-function measureCards(width: number): void {
-  const next = mobileLayout === 'cards' && width > 0 && width < (cardsBelow as number);
+/** The host's last observed width; 0 until the observer has reported. */
+let cardsWidth = 0;
+let cardsMounted = false;
+let cardsObserver: ResizeObserver | null = null;
+function setCards(next: boolean): void {
   if (next === cardsNow) return;
   cardsNow = next;
   inCards = next;
 }
-let cardsObserver: ResizeObserver | null = null;
+/** Start or stop watching the width as `mobile-layout` asks, and re-decide with the last width. */
+function syncCards(): void {
+  if (mobileLayout !== 'cards' || !cardsMounted || typeof ResizeObserver === 'undefined') {
+    cardsObserver?.disconnect();
+    cardsObserver = null;
+    cardsWidth = 0;
+    setCards(false);
+    return;
+  }
+  if (!cardsObserver) {
+    cardsObserver = new ResizeObserver((entries) => {
+      cardsWidth = entries[0].contentRect.width;
+      setCards(cardsWidth > 0 && cardsWidth < (cardsBelow as number));
+    });
+    cardsObserver.observe(host);
+    return;
+  }
+  setCards(cardsWidth > 0 && cardsWidth < (cardsBelow as number));
+}
 onMount(() => {
-  if (typeof ResizeObserver === 'undefined') return;
-  cardsObserver = new ResizeObserver((entries) => measureCards(entries[0].contentRect.width));
-  cardsObserver.observe(host);
+  cardsMounted = true;
+  syncCards();
 });
-// A change of either prop is measured again at once, not at the next resize.
+// A change of either prop is decided again at once, with the width already observed.
 $effect(() => {
   void mobileLayout;
   void cardsBelow;
-  measureCards(host.getBoundingClientRect().width);
+  syncCards();
 });
 
 /**

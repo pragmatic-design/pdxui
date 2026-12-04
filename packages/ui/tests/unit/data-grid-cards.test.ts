@@ -37,6 +37,10 @@ const sortButton = (el: Element) => el.querySelector('button.pdx-dg-sort-menu-bt
 const menuItems = () => [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')].map((i) => i.textContent?.trim());
 
 beforeAll(() => import('../../src/data-grid/grid-menu'));
+async function waitForSortButton(el: Element): Promise<HTMLButtonElement> {
+    await vi.waitFor(() => expect(sortButton(el), 'no sort button').not.toBeNull());
+    return sortButton(el)!;
+}
 beforeEach(cleanup);
 
 describe('data-grid cards', () => {
@@ -56,6 +60,23 @@ describe('data-grid cards', () => {
         expect(cell?.getAttribute('data-label')).toBe('Total');
     });
 
+    it('a table grid never reads its own geometry: it mounts on a server, and at the table\'s cost', async () => {
+        // A static build runs the effects once on the server, where the host has no
+        // getBoundingClientRect; and a synchronous read on mount forces a layout in every grid.
+        // Only `mobile-layout="cards"` watches the width, through a ResizeObserver.
+        const el = document.createElement('pdx-data-grid') as Grid;
+        const read = vi.fn(() => { throw new TypeError('host.getBoundingClientRect is not a function'); });
+        Object.defineProperty(el, 'getBoundingClientRect', { value: read, configurable: true });
+        el.data = ROWS;
+        el.columns = COLS;
+        document.body.appendChild(el);
+        await tick(40);
+        await vi.waitFor(() => expect(el.querySelector('.pdx-dg-body [role="gridcell"]')).not.toBeNull());
+        el.cardsBelow = 900;
+        await tick();
+        expect(read).not.toHaveBeenCalled();
+    });
+
     it('a table grid offers no sort menu', async () => {
         const el = await mountGrid({ showToolbar: true });
         expect(sortButton(el)).toBeNull();
@@ -63,8 +84,7 @@ describe('data-grid cards', () => {
 
     it('with mobile-layout="cards", a Sort menu lists the sortable columns, ascending and descending', async () => {
         const el = await mountGrid({ mobileLayout: 'cards' });
-        const btn = sortButton(el)!;
-        expect(btn, 'no sort button').not.toBeNull();
+        const btn = await waitForSortButton(el);
         expect(btn.getAttribute('aria-haspopup')).toBe('menu');
         expect(btn.textContent?.trim()).toBe('Sort');
         btn.click();
@@ -75,7 +95,7 @@ describe('data-grid cards', () => {
 
     it('choosing an entry sorts the grid by it', async () => {
         const el = await mountGrid({ mobileLayout: 'cards', showToolbar: true });
-        sortButton(el)!.click();
+        (await waitForSortButton(el)).click();
         await tick();
         const item = [...document.querySelectorAll('[role="menu"] [role^="menuitem"]')]
             .find((i) => i.textContent?.trim() === 'Total, Descending') as HTMLElement;
