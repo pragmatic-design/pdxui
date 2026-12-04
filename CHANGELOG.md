@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- On a generated page, an event on a component that is not live yet is replayed, not lost. Once the
+  hydration is installed, a `click`, `submit`, `input`, `change`, `keydown` or `focusin` on a host
+  still waiting for its definition is held or queued, and dispatched again on its element when the
+  host is live: «Open Dialog» clicked while the page's chunks load opens the dialog once they have. A
+  click on a link is left to the browser. (#1626)
 - `pdx-file-upload`'s drop area takes its content from a page: a `dropzone(dragging, disabled)` snippet
   draws what the area shows in place of its icon, label and hint, and draws again while a file is over
   it. The area stays the component's — a button that Enter or Space opens, the drop handling, the

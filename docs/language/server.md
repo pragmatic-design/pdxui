@@ -54,6 +54,14 @@ with no second render and no external dependency.
   without the server's markup (`core/src/hydrate/adopt.ts`).
 - `@hydrate (trigger) { … }`, and `@hydrate trigger;` in a script, put the takeover of a block or a
   whole component off until its trigger, with `@defer`'s vocabulary.
+- **An event on a host not live yet is replayed, not lost** (#1626). A rendered host waits, unmounted,
+  until its component's definition runs — a route chunk still loading. Once the hydrating app has run,
+  a `click`, `submit`, `input`, `change`, `keydown` or `focusin` on such a host is heard on the document
+  and dispatched again on its element once every host around it is live; a click and a submit are held
+  until then, so their default runs with the replay. A replayed event arrives late: a dialog opens when
+  its component is ready, not at the click. A click on a link is left to the browser, a host waiting for
+  its own `@hydrate` trigger takes its first event itself, and an event before the app's script has run
+  has nothing to hear it: that script is not inline in the page (`core/src/hydrate/early-events.ts`).
 
 ### Rules
 

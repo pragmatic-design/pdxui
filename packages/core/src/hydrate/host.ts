@@ -15,6 +15,7 @@ import { adoptPartValue, hydrateChildren } from './adopt';
 import { regionNodes, regionsOf, release as releaseRegion, takeRegions } from './regions';
 import { installPartAdoption } from './compiled';
 import { replay, waitForTrigger } from './later';
+import { listenBeforeHydration, replayEarlyEvents } from './early-events';
 import { useAdoption } from './adoption';
 import { everyAdoption } from './blocks';
 
@@ -37,6 +38,8 @@ export function installCompiledHydration(): void {
     installPartAdoption(adoptPartValue);
     // A hydrated host never projects: its children are where the server wrote them (slots.ts).
     installProjectedResolver();
+    // A click on a host not live yet is dispatched again once it is (#1626).
+    listenBeforeHydration((host) => armed.has(host as HydratingHost));
 }
 
 /** The pre-rendered hosts waiting for an ancestor, by that ancestor. */
@@ -90,9 +93,12 @@ function waitsForTrigger(host: HydratingHost): boolean {
 /** `host` has mounted: the hosts that waited for it connect again, now that it has bound them. */
 function release(host: HydratingHost): void {
     const list = waiting.get(host);
-    if (!list) return;
-    waiting.delete(host);
-    for (const child of list) if (child.isConnected) child.connectedCallback();
+    if (list) {
+        waiting.delete(host);
+        for (const child of list) if (child.isConnected) child.connectedCallback();
+    }
+    // Live, with what waited for it: the events made on it before are dispatched again (#1626).
+    replayEarlyEvents();
 }
 
 function adoptHost(host: Element, render: () => unknown): { light: Node[]; slots: Element[] } | null {
