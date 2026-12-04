@@ -20,7 +20,7 @@
         :readonly="readonly"
         :aria-label="ariaLabel || null"
         :aria-invalid="error ? 'true' : null"
-        :role="isSpin() ? 'spinbutton' : null"
+        role="spinbutton"
         :aria-valuemin="isFinite(min) ? String(min) : null"
         :aria-valuemax="isFinite(max) ? String(max) : null"
         :aria-valuenow="ariaValueNow()"
@@ -129,8 +129,12 @@ import '@pdxui/design/surfaces/inputs.css';
 @prop placeholder: string = '';
 @prop name: string = '';
 @prop ariaLabel: string = '';
-/** 'both'=−left +right, 'right'=stacked on right, 'none'=hidden */
-@prop controls: 'both' | 'right' | 'none' = 'both';
+/**
+ * The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);
+ * `both` puts − on the left and + on the right; `right` stacks them on the right. Without them the
+ * arrow keys still step, by the digit before the caret (see `stepMode`).
+ */
+@prop controls: 'both' | 'right' | 'none' = 'none';
 /**
  * What the arrow keys and the wheel step. `fixed`: one `step`. `caret`: the digit
  * before the caret — `12|3` ↑ is 133, `1.2|5` ↑ is 1.35 — and the caret stays on that digit.
@@ -190,7 +194,7 @@ function inputOf(): HTMLInputElement | null { return inputEl as HTMLInputElement
 /** Whether the arrows and the wheel step the digit before the caret. */
 function caretMode(): boolean {
   const mode = stepMode as string;
-  return mode === 'caret' || (mode !== 'fixed' && (controls as string) === 'none');
+  return mode === 'caret' || (mode !== 'fixed' && controlsLayout() === 'none');
 }
 
 // The prop, not the attribute's spellings `allownegative`/`allowNegative`: read from those
@@ -388,8 +392,8 @@ function toggleSign() {
 
 function onKeydown(e: KeyboardEvent) {
   // The rest of the spinbutton keys: PageUp/PageDown step ten steps, Home/End go
-  // to min/max when there is one. As a spinbutton only: with controls="none" the field is a
-  // text box, and its Home/End move the caret.
+  // to min/max when there is one. With the steppers only: without them the field reads as text
+  // to edit, and its Home/End move the caret.
   if (isSpin() && !readonly) {
     if (e.key === 'PageUp' || e.key === 'PageDown') {
       e.preventDefault();
@@ -468,20 +472,25 @@ function inputWrapClass(): string {
   return allowNegative ? 'pdx-input-wrap pdx-has-sign' : 'pdx-input-wrap';
 }
 
-/** A spinbutton: every layout with stepper controls. controls="none" is a plain text field. */
-function isSpin(): boolean { return (controls as string || 'both') !== 'none'; }
+/**
+ * Whether the steppers are shown. The field is a spinbutton either way — the arrow keys step it, and
+ * its value has to be said with its sign, which `allow-negative` keeps out of the text (#1617). What
+ * the steppers add are the keys of one: PageUp/PageDown, and Home/End to the bounds; without them
+ * Home/End keep moving the caret.
+ */
+function isSpin(): boolean { return (controls as string || 'none') !== 'none'; }
 
 /** The value to assistive technology: the signed number, and its formatted text. */
 function ariaValueNow(): string | null {
   const v = liveValue as number | null;
-  return isSpin() && v !== null ? String(v) : null;
+  return v !== null ? String(v) : null;
 }
 function ariaValueText(): string | null {
   const v = liveValue as number | null;
-  return isSpin() && v !== null ? formatValue(v) : null;
+  return v !== null ? formatValue(v) : null;
 }
 
-function controlsLayout(): string { return controls as string || 'both'; }
+function controlsLayout(): string { return controls as string || 'none'; }
 function isNeg(): boolean { return current !== null && current < 0; }
 
 /** Said once, in the field's description: the arrows change the digit before the caret. */

@@ -33,7 +33,7 @@ Test for empty with `el.value === null`, never with a falsy check: `0` is a valu
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `ariaLabel` | `arialabel` | string | `''` | Accessible name when there is no visible label. |
-| `controls` | `controls` | 'both' \| 'right' \| 'none' | `'both'` | 'both'=−left +right, 'right'=stacked on right, 'none'=hidden |
+| `controls` | `controls` | 'both' \| 'right' \| 'none' | `'none'` | The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617); `both` puts − on the left and + on the right; `right` stacks them on the right. Without them the arrow keys still step, by the digit before the caret (see `stepMode`). |
 | `stepMode` | `stepmode` | 'auto' \| 'fixed' \| 'caret' | `'auto'` | What the arrow keys and the wheel step. `fixed`: one `step`. `caret`: the digit before the caret — `12\|3` ↑ is 133, `1.2\|5` ↑ is 1.35 — and the caret stays on that digit. `auto`, the default: `caret` with `controls="none"`, `fixed` with steppers shown. |
 | `allowWheel` | `allowwheel` | boolean | `false` | Allow the mouse wheel to change the value when focused. |
 | `allowNegative` | `allownegative` | boolean | `false` | Allow negative values (adds a sign toggle). |
@@ -92,25 +92,25 @@ are checked against the manifest above._
 </div>
 ```
 
-**Control Styles**
+**Control Styles** — The default is a plain field that formats the number: no buttons, the arrow keys step the digit before the cursor. `controls="both"` or `controls="right"` add the − and + steppers, and the arrows then step by `step`.
 
 ```html
 <div class="demo-stack">
-  <pdx-form-field label="Both sides (default)">
-    <pdx-number-input value="42" min="0" max="100"></pdx-number-input>
+  <pdx-form-field label="No steppers (default)" hint="Arrow keys step the digit before the cursor">
+    <pdx-number-input value="1234"></pdx-number-input>
+  </pdx-form-field>
+
+  <pdx-form-field label="Both sides">
+    <pdx-number-input value="42" min="0" max="100" controls="both"></pdx-number-input>
   </pdx-form-field>
 
   <pdx-form-field label="Stacked right">
     <pdx-number-input value="25" min="0" max="100" controls="right"></pdx-number-input>
   </pdx-form-field>
-
-  <pdx-form-field label="Free mode (no steppers)" hint="Arrow keys step the digit before the cursor">
-    <pdx-number-input value="1234" controls="none"></pdx-number-input>
-  </pdx-form-field>
 </div>
 ```
 
-**Sizes and states** — Five sizes, the height of a text input of each. `disabled` takes it out of the form; `readonly` shows the value and keeps it in the form; `error` marks it. At `max` the increase is off, at `min` the decrease: the steppers say where the range ends.
+**Sizes and states** — Five sizes, the height of a text input of each. `disabled` takes it out of the form; `readonly` shows the value and keeps it in the form; `error` marks it. With the steppers shown, at `max` the increase is off, at `min` the decrease: they say where the range ends.
 
 ```html
 <div class="demo-stack sizes">
@@ -125,8 +125,8 @@ are checked against the manifest above._
   <pdx-form-field label="Disabled"><pdx-number-input :value="12" disabled></pdx-number-input></pdx-form-field>
   <pdx-form-field label="Readonly"><pdx-number-input :value="12" readonly></pdx-number-input></pdx-form-field>
   <pdx-form-field label="Quantity" error="Order at least 1" show-error><pdx-number-input :value="0" :min="1" error></pdx-number-input></pdx-form-field>
-  <pdx-form-field label="Seats, at its max" hint="0 to 10"><pdx-number-input :value="10" :min="0" :max="10"></pdx-number-input></pdx-form-field>
-  <pdx-form-field label="Seats, at its min" hint="0 to 10"><pdx-number-input :value="0" :min="0" :max="10"></pdx-number-input></pdx-form-field>
+  <pdx-form-field label="Seats, at its max" hint="0 to 10"><pdx-number-input :value="10" :min="0" :max="10" controls="both"></pdx-number-input></pdx-form-field>
+  <pdx-form-field label="Seats, at its min" hint="0 to 10"><pdx-number-input :value="0" :min="0" :max="10" controls="both"></pdx-number-input></pdx-form-field>
 </div>
 ```
 

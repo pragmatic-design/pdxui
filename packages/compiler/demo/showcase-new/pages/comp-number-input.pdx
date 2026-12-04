@@ -36,7 +36,7 @@
         <div class="opt-row"><code>step-mode</code><span>string</span><span>'auto' (default: caret without steppers, fixed with them), 'fixed', 'caret'</span></div>
         <div class="opt-row"><code>precision</code><span>number</span><span>Decimal places (-1 = auto from step)</span></div>
         <div class="opt-row"><code>trim-zeros</code><span>boolean</span><span>Show only the decimals the value has, up to <code>precision</code> (still rounded to it)</span></div>
-        <div class="opt-row"><code>controls</code><span>string</span><span>'both' (default), 'right' (stacked), 'none' (free mode)</span></div>
+        <div class="opt-row"><code>controls</code><span>string</span><span>'none' (default: no steppers), 'both', 'right' (stacked)</span></div>
         <div class="opt-row"><code>allowNegative</code><span>boolean</span><span>Enable sign toggle button (+/-)</span></div>
         <div class="opt-row"><code>colorBySign</code><span>boolean</span><span>Green for positive, red for negative</span></div>
         <div class="opt-row"><code>allowWheel</code><span>boolean</span><span>Enable scroll wheel when focused</span></div>

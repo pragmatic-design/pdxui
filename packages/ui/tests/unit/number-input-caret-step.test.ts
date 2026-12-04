@@ -100,12 +100,12 @@ describe('the mode is said, and the wheel follows it', () => {
         const { input: caret } = await mount({ value: '1', 'step-mode': 'caret' });
         expect(caret.getAttribute('aria-description')).toBe('The arrow keys change the digit before the cursor');
         document.body.innerHTML = '';
-        const { input: fixed } = await mount({ value: '1' });
+        const { input: fixed } = await mount({ value: '1', controls: 'both' });
         expect(fixed.hasAttribute('aria-description')).toBe(false);
     });
 
     it('with steppers and no step-mode, the wheel steps by `step` like the arrows, not by the caret', async () => {
-        const { el, input } = await mount({ value: '123', 'allow-wheel': '' });
+        const { el, input } = await mount({ value: '123', 'allow-wheel': '', controls: 'both' });
         input.focus();
         input.setSelectionRange(1, 1);              // 1|23: the hundreds, were the caret read
         input.dispatchEvent(new WheelEvent('wheel', { deltaY: -1, bubbles: true, cancelable: true }));
@@ -121,11 +121,17 @@ describe('the mode is said, and the wheel follows it', () => {
     });
 });
 
-describe('the default is unchanged', () => {
+describe('step-mode="auto" follows the steppers', () => {
     it('control — with the steppers and no step-mode, ↑ adds `step` wherever the caret is', async () => {
-        const { el, input } = await mount({ value: '123' });
+        const { el, input } = await mount({ value: '123', controls: 'both' });
         press(input, 1, 'ArrowUp');                 // 1|23: the caret says nothing
         expect(el.value).toBe(124);
+    });
+
+    it('with no controls, the default since #1617, ↑ steps the digit before the caret', async () => {
+        const { el, input } = await mount({ value: '123' });
+        press(input, 1, 'ArrowUp');                 // 1|23: the hundreds
+        expect(el.value).toBe(223);
     });
 
     it('control — step-mode="fixed" steps by `step` even without steppers', async () => {
