@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Built-in Pragmatic Icons</h2>
-    <p class="pdx-txt-small pdx-ink-muted">{{ iconCount }} icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does. Search by name; a click copies the icon's tag.</p>
+    <p class="pdx-txt-small pdx-ink-muted">{{ iconCount }} icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does. Search by name; a click shows the icon at every size, with the snippets that use it.</p>
 
     <pdx-search-input class="icon-search" aria-label="Search the icons" :placeholder="'Search ' + iconCount + ' icons'"
       :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
@@ -10,7 +10,7 @@
       <h3 class="pdx-txt-subheading icon-group" :data-group="g.key">{{ g.key }} <span class="pdx-ink-muted">{{ g.names.length }}</span></h3>
       <div class="icon-grid">
         @for (g.names as name; track name) {
-          <button type="button" class="icon-cell" :data-icon="name" :title="name" :aria-label="'Copy ' + name" @click="copy(name)">
+          <button type="button" class="icon-cell" :data-icon="name" :title="name" :aria-label="'Show ' + name" @click="show(name)">
             <pdx-icon :name="name" size="lg"></pdx-icon>
             <span class="pdx-txt-caption icon-name">{{ name }}</span>
           </button>
@@ -20,6 +20,36 @@
     @if (groups.length === 0) {
       <p class="pdx-txt-small pdx-ink-muted">No icon's name contains “{{ query }}”.</p>
     }
+
+    <!-- One icon, explained: its sizes, and the snippets that use it. Closing returns focus to its cell. -->
+    <pdx-dialog ::open="detailOpen" :title="shown">
+      <p class="pdx-txt-small pdx-ink-muted">The five sizes, on the surface and on the primary colour.</p>
+      <div class="icon-sizes">
+        @for (SIZES as s; track s) {
+          <span class="icon-size"><pdx-icon :name="shown" :size="s"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">{{ s }}</span></span>
+        }
+      </div>
+      <div class="icon-on-primary">
+        @for (SIZES as s; track s) {
+          <pdx-icon :name="shown" :size="s"></pdx-icon>
+        }
+      </div>
+      <ul class="icon-snippets">
+        @for (snippets as snip; track snip.what) {
+          <li>
+            <div class="icon-snippet-head">
+              <span class="pdx-txt-small">{{ snip.what }}</span>
+              <pdx-button size="sm" variant="ghost" :aria-label="'Copy ' + snip.what" @click="copy(snip.code)">Copy</pdx-button>
+            </div>
+            <pre class="icon-snippet"><code>{{ snip.code }}</code></pre>
+            @if (snip.note) {
+              <p class="pdx-txt-caption pdx-ink-muted">{{ snip.note }}</p>
+            }
+          </li>
+        }
+      </ul>
+      <p class="pdx-txt-small pdx-ink-muted">A name written in a template is imported by the compiler, so the page ships that icon and no other. A name computed at runtime loads on demand, the first time it is drawn.</p>
+    </pdx-dialog>
 
   </section>
 </template>
@@ -56,14 +86,35 @@ function grouped(names) {
 
 const groups = $derived(grouped(allNames.filter((n) => n.includes(query.trim().toLowerCase()))));
 
-/** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
-async function copy(name) {
-  const tag = `<pdx-icon name="${name}"></pdx-icon>`;
+// ─── The icon's dialog ───────────────────────
+/** pdx-icon's named sizes, smallest first: 12, 16, 20, 24 and 32px. */
+const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
+let shown = $signal('');
+let detailOpen = $signal(false);
+
+/** Open the dialog on one icon. */
+function show(name) {
+  shown = name;
+  detailOpen = true;
+}
+
+/** The ways to use the icon shown, each a snippet to copy. */
+const snippets = $derived(shown ? [
+  { what: 'The icon', code: `<pdx-icon name="${shown}"></pdx-icon>` },
+  { what: 'Sized, with a meaning', code: `<pdx-icon name="${shown}" size="lg" label="…"></pdx-icon>`,
+    note: 'Without label the icon is decorative: hidden from assistive technology. Give it one when it is the only thing that says what it means.' },
+  { what: 'In a button', code: `<pdx-button><pdx-icon name="${shown}"></pdx-icon>Label</pdx-button>` },
+  { what: 'Through a component\'s icon prop', code: `<pdx-empty-state icon="${shown}" title="Nothing here yet"></pdx-empty-state>`,
+    note: 'Every icon prop takes a name: the compiler imports the icon as it does for pdx-icon.' },
+] : []);
+
+/** A snippet on the clipboard, and a toast that says so — or that the browser refused it. */
+async function copy(text) {
   try {
-    await navigator.clipboard.writeText(tag);
-    toast.success(`Copied ${tag}`);
+    await navigator.clipboard.writeText(text);
+    toast.success(`Copied ${text}`);
   } catch {
-    toast.warning(`The browser did not allow the copy: ${tag}`);
+    toast.warning(`The browser did not allow the copy: ${text}`);
   }
 }
 </script>
@@ -94,6 +145,32 @@ async function copy(name) {
   .icon-cell:hover, .icon-cell:focus-visible { background: var(--pdx-color-inset); }
   /* A long name stays on one line: cut with an ellipsis, the whole name in the tooltip. */
   .icon-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* The dialog: the sizes in a row, the same row on the primary colour, then the snippets. */
+  .icon-sizes, .icon-on-primary {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--pdx-space-lg);
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    border-radius: var(--pdx-radius-md);
+  }
+  .icon-sizes { background: var(--pdx-color-inset); }
+  .icon-on-primary {
+    margin-top: var(--pdx-space-xs);
+    background: var(--pdx-color-primary);
+    color: var(--pdx-color-primary-text);
+  }
+  .icon-size { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-2xs); }
+  .icon-snippets { list-style: none; margin: var(--pdx-space-md) 0; padding: 0; display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+  .icon-snippet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); }
+  .icon-snippet {
+    margin: var(--pdx-space-2xs) 0 0;
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    background: var(--pdx-color-inset);
+    border-radius: var(--pdx-radius-sm);
+    font-size: var(--pdx-text-xs);
+    overflow-x: auto;
+  }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .page { }

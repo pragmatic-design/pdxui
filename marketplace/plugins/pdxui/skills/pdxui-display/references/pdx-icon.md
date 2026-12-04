@@ -69,7 +69,7 @@ are checked against the manifest above._
   <h3 class="pdx-txt-subheading icon-group" :data-group="g.key">{{ g.key }} <span class="pdx-ink-muted">{{ g.names.length }}</span></h3>
   <div class="icon-grid">
     @for (g.names as name; track name) {
-      <button type="button" class="icon-cell" :data-icon="name" :title="name" :aria-label="'Copy ' + name" @click="copy(name)">
+      <button type="button" class="icon-cell" :data-icon="name" :title="name" :aria-label="'Show ' + name" @click="show(name)">
         <pdx-icon :name="name" size="lg"></pdx-icon>
         <span class="pdx-txt-caption icon-name">{{ name }}</span>
       </button>
@@ -79,6 +79,36 @@ are checked against the manifest above._
 @if (groups.length === 0) {
   <p class="pdx-txt-small pdx-ink-muted">No icon's name contains “{{ query }}”.</p>
 }
+
+<!-- One icon, explained: its sizes, and the snippets that use it. Closing returns focus to its cell. -->
+<pdx-dialog ::open="detailOpen" :title="shown">
+  <p class="pdx-txt-small pdx-ink-muted">The five sizes, on the surface and on the primary colour.</p>
+  <div class="icon-sizes">
+    @for (SIZES as s; track s) {
+      <span class="icon-size"><pdx-icon :name="shown" :size="s"></pdx-icon><span class="pdx-txt-caption pdx-ink-muted">{{ s }}</span></span>
+    }
+  </div>
+  <div class="icon-on-primary">
+    @for (SIZES as s; track s) {
+      <pdx-icon :name="shown" :size="s"></pdx-icon>
+    }
+  </div>
+  <ul class="icon-snippets">
+    @for (snippets as snip; track snip.what) {
+      <li>
+        <div class="icon-snippet-head">
+          <span class="pdx-txt-small">{{ snip.what }}</span>
+          <pdx-button size="sm" variant="ghost" :aria-label="'Copy ' + snip.what" @click="copy(snip.code)">Copy</pdx-button>
+        </div>
+        <pre class="icon-snippet"><code>{{ snip.code }}</code></pre>
+        @if (snip.note) {
+          <p class="pdx-txt-caption pdx-ink-muted">{{ snip.note }}</p>
+        }
+      </li>
+    }
+  </ul>
+  <p class="pdx-txt-small pdx-ink-muted">A name written in a template is imported by the compiler, so the page ships that icon and no other. A name computed at runtime loads on demand, the first time it is drawn.</p>
+</pdx-dialog>
 ```
 
 ```js
@@ -113,14 +143,35 @@ function grouped(names) {
 
 const groups = $derived(grouped(allNames.filter((n) => n.includes(query.trim().toLowerCase()))));
 
-/** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
-async function copy(name) {
-  const tag = `<pdx-icon name="${name}"></pdx-icon>`;
+// ─── The icon's dialog ───────────────────────
+/** pdx-icon's named sizes, smallest first: 12, 16, 20, 24 and 32px. */
+const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
+let shown = $signal('');
+let detailOpen = $signal(false);
+
+/** Open the dialog on one icon. */
+function show(name) {
+  shown = name;
+  detailOpen = true;
+}
+
+/** The ways to use the icon shown, each a snippet to copy. */
+const snippets = $derived(shown ? [
+  { what: 'The icon', code: `<pdx-icon name="${shown}"></pdx-icon>` },
+  { what: 'Sized, with a meaning', code: `<pdx-icon name="${shown}" size="lg" label="…"></pdx-icon>`,
+    note: 'Without label the icon is decorative: hidden from assistive technology. Give it one when it is the only thing that says what it means.' },
+  { what: 'In a button', code: `<pdx-button><pdx-icon name="${shown}"></pdx-icon>Label</pdx-button>` },
+  { what: 'Through a component\'s icon prop', code: `<pdx-empty-state icon="${shown}" title="Nothing here yet"></pdx-empty-state>`,
+    note: 'Every icon prop takes a name: the compiler imports the icon as it does for pdx-icon.' },
+] : []);
+
+/** A snippet on the clipboard, and a toast that says so — or that the browser refused it. */
+async function copy(text) {
   try {
-    await navigator.clipboard.writeText(tag);
-    toast.success(`Copied ${tag}`);
+    await navigator.clipboard.writeText(text);
+    toast.success(`Copied ${text}`);
   } catch {
-    toast.warning(`The browser did not allow the copy: ${tag}`);
+    toast.warning(`The browser did not allow the copy: ${text}`);
   }
 }
 ```

@@ -24,11 +24,27 @@ test('typing "arrow" in the search leaves only the icons whose name contains it'
     expect(names.filter((n) => !n.includes('arrow')), 'a name without "arrow" is still shown').toEqual([]);
 });
 
-test('clicking an icon puts its tag on the clipboard', async ({ page, context }) => {
+test('clicking an icon opens a dialog with its sizes and snippets to copy, and Escape returns to it', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await gallery(page);
-    await page.getByRole('button', { name: 'Copy home', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('<pdx-icon name="home"></pdx-icon>');
+    const cell = page.getByRole('button', { name: 'Show check', exact: true });
+    await cell.click();
+    const dialog = page.getByRole('dialog', { name: 'check' });
+    await expect(dialog).toBeVisible();
+    // The five sizes, xs to xl, each the icon clicked (`:name` sets the property, not the attribute).
+    const sizes = dialog.locator('.icon-sizes pdx-icon');
+    await expect(sizes).toHaveCount(5);
+    expect(await sizes.evaluateAll((els) => els.map((e) => [(e as HTMLElement & { name: string }).name, (e as HTMLElement & { size: string }).size])))
+        .toEqual([['check', 'xs'], ['check', 'sm'], ['check', 'md'], ['check', 'lg'], ['check', 'xl']]);
+    // One Copy per snippet: plain, sized and named, in a button, through another component's icon prop.
+    const copies = dialog.getByRole('button', { name: /^Copy / });
+    await expect(copies).toHaveCount(4);
+    await expect(copies.first()).toHaveAccessibleName('Copy The icon');
+    await copies.first().click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('<pdx-icon name="check"></pdx-icon>');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(cell).toBeFocused();
 });
 
 test('the icons are grouped by the first word of their names, and a long name stays on one line', async ({ page }) => {
