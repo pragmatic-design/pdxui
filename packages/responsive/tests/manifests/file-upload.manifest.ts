@@ -86,12 +86,43 @@ export const fileUpload: ComponentManifest = {
                 <div style="display: grid; gap: 12px; width: 360px;">
                     <pdx-file-upload data-test="tok" style="--pdx-file-upload-border-color-dragover: rgb(14, 24, 34); --pdx-file-upload-bg-dragover: rgb(15, 25, 35)"></pdx-file-upload>
                     <pdx-file-upload data-test="tok-plain"></pdx-file-upload>
+                    <pdx-file-upload data-test="rest-tok" style="--pdx-file-upload-border-color: rgb(17, 27, 37); --pdx-file-upload-bg: rgb(16, 26, 36)"></pdx-file-upload>
+                    <pdx-file-upload data-test="rest-plain"></pdx-file-upload>
                 </div>`,
             setup: `
                 for (const zone of document.querySelectorAll('section:not([hidden]) [data-test^="tok"] .pdx-file-dropzone')) {
                     zone.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true }));
                 }
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            // The `dropzone` snippet (#1623): the area's content is the page's — a title, a «browse» line and
+            // a hint — and the area around it stays the component's: the same button, border and size. Built
+            // from JS: the snippet is a function on the element, set before it connects (#492).
+            id: 'file-upload-snippet',
+            title: 'File Upload — The drop area drawn by a dropzone snippet',
+            html: `
+                <div data-test="fu-snippet-host" style="max-width: 480px;"></div>`,
+            setup: `
+                const stage = document.querySelector('section:not([hidden]) [data-test="fu-snippet-host"]');
+                const upload = document.createElement('pdx-file-upload');
+                upload.setAttribute('data-test', 'fu-snippet');
+                upload.dropzone = (dragging) => {
+                    const box = document.createElement('span');
+                    box.setAttribute('data-test', 'fu-snippet-content');
+                    box.style.display = 'grid';
+                    box.style.gap = '4px';
+                    const title = document.createElement('strong');
+                    title.textContent = dragging ? 'Release to add the report' : 'Drop your quarterly report';
+                    const line = document.createElement('span');
+                    line.textContent = 'or browse files';
+                    const hint = document.createElement('small');
+                    hint.textContent = 'PDF, up to 10 MB';
+                    box.append(title, line, hint);
+                    return box;
+                };
+                stage.appendChild(upload);
+                for (let i = 0; i < 30 && !upload.querySelector('[data-test="fu-snippet-content"]'); i++) await new Promise(r => requestAnimationFrame(r));`,
         },
     ],
 
@@ -103,6 +134,10 @@ export const fileUpload: ComponentManifest = {
                     { selector: 'section:not([hidden]) [data-test="tok"] .pdx-file-dropzone', description: '--pdx-file-upload-bg-dragover on the element is the drop zone\'s fill under a drag', backgroundColor: { op: 'is', value: 'rgb(15, 25, 35)' } },
                     { selector: 'section:not([hidden]) [data-test="tok"] .pdx-file-dropzone', description: '--pdx-file-upload-border-color-dragover on the element is the drop zone\'s border under a drag', border: { top: { color: { op: 'is', value: 'rgb(14, 24, 34)' } } } },
                     { selector: 'section:not([hidden]) [data-test="tok-plain"] .pdx-file-dropzone', description: 'control: an upload under a drag without the token keeps the theme\'s fill', backgroundColor: { op: 'isNot', value: 'rgb(15, 25, 35)' } },
+                    // The area at rest (#1623): the tokens a page sets on the host from its scoped style.
+                    { selector: 'section:not([hidden]) [data-test="rest-tok"] [data-part="dropzone"]', description: '--pdx-file-upload-bg on the element is the drop zone\'s fill at rest', backgroundColor: { op: 'is', value: 'rgb(16, 26, 36)' } },
+                    { selector: 'section:not([hidden]) [data-test="rest-tok"] [data-part="dropzone"]', description: '--pdx-file-upload-border-color on the element is the drop zone\'s border at rest', border: { top: { color: { op: 'is', value: 'rgb(17, 27, 37)' } } } },
+                    { selector: 'section:not([hidden]) [data-test="rest-plain"] [data-part="dropzone"]', description: 'control: an upload at rest without the token keeps the theme\'s fill', backgroundColor: { op: 'isNot', value: 'rgb(16, 26, 36)' } },
                 ],
             },
             'file-upload-empty': {
@@ -172,6 +207,26 @@ export const fileUpload: ComponentManifest = {
                     },
                 ],
             },
+            'file-upload-snippet': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="fu-snippet"] [data-part="dropzone"]', description: 'with a snippet, the area keeps its drop size (min-height honored)', height: { op: '>=', value: 100 } },
+                    { selector: 'section:not([hidden]) [data-test="fu-snippet"] [data-part="dropzone"]', description: 'with a snippet, the area keeps its visible border', border: { all: { width: { op: '>', value: 0 } } } },
+                    { selector: 'section:not([hidden]) [data-test="fu-snippet"] [data-part="dropzone"]', description: 'with a snippet, the area still invites clicking', cursor: { op: 'is', value: 'pointer' } },
+                ],
+                composition: [
+                    {
+                        description: 'the snippet\'s content sits inside the drop area',
+                        parent: 'section:not([hidden]) [data-test="fu-snippet"] [data-part="dropzone"]',
+                        children: {
+                            zone: 'section:not([hidden]) [data-test="fu-snippet"] [data-part="dropzone"]',
+                            content: 'section:not([hidden]) [data-test="fu-snippet-content"]',
+                        },
+                        relations: [
+                            { description: 'snippet content within the drop area', left: 'content', op: 'contained-in', right: 'zone' },
+                        ],
+                    },
+                ],
+            },
             'file-upload-disabled': {
                 standalone: [
                     {
@@ -208,7 +263,7 @@ export const fileUpload: ComponentManifest = {
     // The dropzone is role="button" with an aria-label → its accessible name is there. The file input is
     // hidden (out of the a11y tree, ignored by axe). No disableRule is needed.
     a11y: {
-        scenarios: ['file-upload-empty', 'file-upload-disabled'],
+        scenarios: ['file-upload-empty', 'file-upload-disabled', 'file-upload-snippet'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -236,7 +291,7 @@ export const fileUpload: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
-        scenarios: ['file-upload-empty', 'file-upload-disabled'],
+        scenarios: ['file-upload-empty', 'file-upload-disabled', 'file-upload-snippet'],
     },
 };
 

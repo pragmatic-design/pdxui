@@ -1585,6 +1585,10 @@
           "title": "File Upload — Component tokens on one element, a drag over it"
         },
         {
+          "id": "file-upload-snippet",
+          "title": "File Upload — The drop area drawn by a dropzone snippet"
+        },
+        {
           "id": "file-upload-size-md",
           "title": "pdx-file-upload — size=\"md\""
         },

@@ -13,9 +13,12 @@ pdx-file-upload { display: block; }
     min-height: 120px;
     padding: var(--pdx-space-lg);
     box-sizing: border-box;
-    border: 2px dashed var(--pdx-color-border);
+    /* The area at rest is the component's tokens too (#1623), as its drag colours are (#761): set on the
+       host, a page restyles the area from its own scoped style, which does not reach inside the
+       component. Each defaults to the colour the rule drew before. */
+    border: 2px dashed var(--pdx-file-upload-border-color, var(--pdx-color-border));
     border-radius: var(--pdx-radius-lg);
-    background: var(--pdx-color-inset);
+    background: var(--pdx-file-upload-bg, var(--pdx-color-inset));
     cursor: pointer;
     transition: border-color var(--pdx-transition), background var(--pdx-transition);
     text-align: center;
