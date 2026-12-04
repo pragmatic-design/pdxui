@@ -110,7 +110,9 @@ describe('pdx-chart keyboard', () => {
         key(el, 'ArrowRight');
         await tick(20);
         expect(calls.focus).toEqual([0]);
-        expect(live.textContent).toBe(`Q1: Desktop ${(4500).toLocaleString(navigator.language)}, Mobile ${(3200).toLocaleString(navigator.language)}`);
+        // Two series: ←/→ walk the first one's points, ↑/↓ the series (#1620), and the point is
+        // that series' value (chart-selection.test walks them).
+        expect(live.textContent).toBe(`Q1: Desktop ${(4500).toLocaleString(navigator.language)}`);
         key(el, 'ArrowRight');
         key(el, 'End');
         await tick(20);

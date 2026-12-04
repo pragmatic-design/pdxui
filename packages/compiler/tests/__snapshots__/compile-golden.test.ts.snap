@@ -4563,7 +4563,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-51qrgw]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .options-table { margin-top: var(--pdx-space-sm); }\\n  :scope .options-table { --opt-cols-4: 120px 90px 80px 1fr; }\\n  :scope .opt-header { font-weight: var(--pdx-weight-semibold); border-bottom: 2px solid var(--pdx-color-border); color: var(--pdx-color-muted); font-size: var(--pdx-text-xs); text-transform: uppercase; }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted intro">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div> <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Chart</h1> <p class="pdx-txt-body pdx-ink-muted intro">Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.\\n      11 chart types, dual Y-axis, zoom, dark mode, export.</p>  <app-demo-comp-chart-line class="demo-section"></app-demo-comp-chart-line>  <app-demo-comp-chart-area class="demo-section"></app-demo-comp-chart-area>  <app-demo-comp-chart-bar class="demo-section"></app-demo-comp-chart-bar>  <app-demo-comp-chart-stacked-bar class="demo-section"></app-demo-comp-chart-stacked-bar>  <app-demo-comp-chart-pie class="demo-section"></app-demo-comp-chart-pie>  <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>  <app-demo-comp-chart-selection class="demo-section"></app-demo-comp-chart-selection>  <section><h2 class="pdx-txt-heading">Props Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div> <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel</span></div> <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div> <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div> <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div> <div class="opt-row"><code>series-names</code><span>string</span><span>field names</span><span>Display names, comma-separated</span></div> <div class="opt-row"><code>title</code><span>string</span><span>""</span><span>Chart title</span></div> <div class="opt-row"><code>smooth</code><span>boolean</span><span>false</span><span>Smooth line interpolation</span></div> <div class="opt-row"><code>stacked</code><span>boolean</span><span>false</span><span>Stack series</span></div> <div class="opt-row"><code>legend</code><span>boolean</span><span>true</span><span>Show interactive legend</span></div> <div class="opt-row"><code>legend-position</code><span>string</span><span>"top"</span><span>top, bottom, left, right</span></div> <div class="opt-row"><code>height</code><span>string</span><span>16:9</span><span>Chart height (CSS value)</span></div> <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div> <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div> <div class="opt-row"><code>selectable</code><span>string</span><span>"none"</span><span>none, single, multiple: a click (or Space) selects a bar, slice, stage or point</span></div> <div class="opt-row"><code>selection</code><span>model</span><span>[]</span><span>The selected marks, <code>{ series, index }</code>; <code>selection-change</code> on a change</span></div> <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div></div></section></div>'));
 defineComponent('app-comp-chart', {
   props: {},
   setup(ctx) {
@@ -13251,6 +13251,69 @@ const pieData = [
     { assignBoundProperty(__el10, "xField", 'browser'); }
     { assignBoundProperty(__el10, "yField", 'share'); }
     { assignBoundProperty(__el10, "legend", false); }
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-chart/demo-comp-chart-selection.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindInterpolation, bindTwoWay, computed, defineComponent, eachStatic, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-w37vx3");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-w37vx3"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-w37vx3]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }\\n  :scope .order-list { list-style: none; margin: var(--pdx-space-sm) 0 0; padding: 0; display: grid; gap: var(--pdx-space-2xs); }\\n  :scope .order-list li { display: grid; grid-template-columns: 5rem 1fr 5rem; gap: var(--pdx-space-sm); padding: var(--pdx-space-2xs) 0; border-bottom: 1px solid var(--pdx-color-border); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<li><span>#<!----></span><span><!----></span><span class="pdx-ink-muted"><!----></span></li>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild.nextSibling;const n3=n1.nextSibling;const n4=n3.firstChild;const n5=n3.nextSibling;const n6=n5.firstChild;return [n2,n4,n6];};
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Selection</h2> <p class="pdx-txt-small pdx-ink-muted">Click a bar — or reach one with the arrow keys and press Space — to select it; click it again to deselect.\\n      With <code>selectable="multiple"</code> several stay selected, outlined, and the others fade. The\\n      <code>selection</code> model filters the orders below; <code>pdx-point-click</code> reports every click\\n      (and Enter) with the bar\\'s series, index, value and record.</p> <div class="demo-area"><pdx-chart type="bar" x-field="region" y-field="orders" series-names="Orders" title="Orders by region" height="260px" selectable="multiple"></pdx-chart> <p class="pdx-txt-small pdx-ink-muted">Last click: <!----></p> <ul class="order-list"><!----></ul></div> <details class="source-block"><summary>Source</summary> <pre class="pdx-txt-mono"><code>&lt;pdx-chart type="bar" :data="regions" x-field="region" y-field="orders"\\n           selectable="multiple" ::selection="picked"\\n           @pdx-point-click="e =&gt; lastClick = e.detail.datum.region"&gt;&lt;/pdx-chart&gt;\\n\\n// The selected bars\\' regions; none selected shows every order.\\nconst shown = $derived(picked.length\\n  ? orders.filter(o =&gt; picked.some(p =&gt; regions[p.index].region === o.region))\\n  : orders);</code></pre></details></section>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling;const n5=n3.nextSibling.nextSibling;const n6=n5.firstChild;return [n2,n4,n6];};
+defineComponent('app-demo-comp-chart-selection', {
+  props: {},
+  setup(ctx) {
+    const __picked = signal([], { name: 'demo-comp-chart-selection:picked' });
+    const __lastClick = signal('', { name: 'demo-comp-chart-selection:lastClick' });
+const regions = [
+      { region: 'North', orders: 3 },
+      { region: 'South', orders: 2 },
+      { region: 'East', orders: 4 },
+      { region: 'West', orders: 1 },
+    ];
+    
+    const orders = [
+      { id: 1041, customer: 'Rossi & Figli', region: 'North' },
+      { id: 1042, customer: 'Bianchi Srl', region: 'East' },
+      { id: 1043, customer: 'Verdi SpA', region: 'South' },
+      { id: 1044, customer: 'Neri Logistica', region: 'East' },
+      { id: 1045, customer: 'Gallo Foods', region: 'North' },
+      { id: 1046, customer: 'Conti Studio', region: 'West' },
+      { id: 1047, customer: 'Marino Tech', region: 'East' },
+      { id: 1048, customer: 'Greco Design', region: 'South' },
+      { id: 1049, customer: 'Bruno Auto', region: 'North' },
+      { id: 1050, customer: 'Romano Casa', region: 'East' },
+    ];
+    
+    
+    
+    // The selected bars' regions; none selected shows every order.
+    const shown = computed(() => __picked().length ? orders.filter(o => __picked().some(p => regions[p.index].region === o.region)) : orders, { name: 'demo-comp-chart-selection:shown' });
+    ctx.el.setAttribute('data-pdx-w37vx3', '');
+    return { regions, orders, picked: __picked, lastClick: __lastClick, shown };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk1();
+    const [__el7,__t9,__m19]=__walk1(__frag);
+    bindComponentProp(__el7, "data", ()=>ctx.regions);
+    bindTwoWay(__el7, 'selection', ctx.picked);
+    __el7.addEventListener('pdx-point-click', eventHandler(e => ctx.lastClick.setRaw(e.detail.datum.region + ': ' + e.detail.value), ctx.el, 'pdx-point-click'));
+    bindInterpolation(__t9,()=>ctx.lastClick() || 'none yet');
+    const __cf18=eachStatic(()=>ctx.shown(),'id',(order)=>{const __frag=__blk0();const [__t13,__t15,__t17]=__walk0(__frag);bindInterpolation(__t13,()=>order().id,true);bindInterpolation(__t15,()=>order().customer);bindInterpolation(__t17,()=>order().region);return __frag;});
+    __m19.replaceWith(__cf18);
     return __frag;
   })(),
 });

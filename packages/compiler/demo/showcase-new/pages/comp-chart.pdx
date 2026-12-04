@@ -24,6 +24,9 @@
     <!-- ═══ Series Colours ═══ -->
     <app-demo-comp-chart-palette class="demo-section"></app-demo-comp-chart-palette>
 
+    <!-- ═══ Selection ═══ -->
+    <app-demo-comp-chart-selection class="demo-section"></app-demo-comp-chart-selection>
+
     <!-- ═══ Props Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading">Props Reference</h2>
@@ -43,6 +46,8 @@
         <div class="opt-row"><code>zoom</code><span>string</span><span>""</span><span>"inside" for mouse wheel + drag</span></div>
         <div class="opt-row"><code>y-format</code><span>string</span><span>auto</span><span>currency, percent, compact, or template</span></div>
         <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>Bind to DataSource for auto-update</span></div>
+        <div class="opt-row"><code>selectable</code><span>string</span><span>"none"</span><span>none, single, multiple: a click (or Space) selects a bar, slice, stage or point</span></div>
+        <div class="opt-row"><code>selection</code><span>model</span><span>[]</span><span>The selected marks, <code>{ series, index }</code>; <code>selection-change</code> on a change</span></div>
         <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div>
       </div>
     </section>

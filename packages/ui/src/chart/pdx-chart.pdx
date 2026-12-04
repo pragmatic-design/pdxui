@@ -24,9 +24,11 @@
 // pdx-chart — Declarative chart Web Component.
 // Zero dependencies. Canvas-rendered. Design-token native.
 // Auto-resize, animated transitions, DataSource binding.
-import { generatedId, onDestroy } from '@pdxui/core';
+import { generatedId, onDestroy, untracked } from '@pdxui/core';
 import { ChartEngine, type ChartConfig } from './core/engine';
-import { chartDataTable, chartSeries, gaugeReading, pointText, type ChartDataTable } from './core/describe';
+import { chartDataTable, chartSeries, gaugeReading, navigableSeries, markText, type ChartDataTable } from './core/describe';
+import { toggleMark, isSelected, SELECTABLE_TYPES, type Selectable } from './core/selection';
+import type { MarkRef, PointHit } from './core/types';
 import { chartNumbers } from './core/numbers';
 // `format` is a prop of the chart, the gauge's value format: the string formatter is imported by
 // another name.
@@ -97,6 +99,16 @@ type RowSource = {
 @prop format: string = '';
 /** DataSource binding (duck-typed) */
 @prop source: Record<string, unknown> | null = null;
+/**
+ * Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the
+ * selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and
+ * the points of a line, an area or a scatter.
+ */
+@prop selectable: 'none' | 'single' | 'multiple' = 'none';
+/** The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. */
+@model selection: { series: string; index: number }[] = [];
+/** A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record. */
+@event 'pdx-point-click': { series: string; index: number; value: unknown; datum: unknown };
 @part title, body, legend, canvas;
 // The legend's buttons are built by the script.
 @part(external) legend-item, swatch;
@@ -116,8 +128,9 @@ const dataId = generatedId('pdx-chart-data');
 /** Series the legend has hidden: out of the drawing and out of the data table. */
 const hiddenSeries = new Set<string>();
 let table: ChartDataTable | null = null;
-/** The point the keyboard is on; -1 for none. */
+/** The point the keyboard is on — a row of the data table; -1 for none — and the series it is in. */
 let focusIndex = -1;
+let focusSeries = 0;
 // A frame asked for by a setup a move destroyed draws nothing, as `ctx.frame` did not: it would
 // find the new render's canvas host in the same element and draw a second chart into it.
 let alive = true;
@@ -147,15 +160,20 @@ function renderTable(config: ChartConfig): void {
     head.appendChild(th);
   }
   const body = t.createTBody();
-  for (const row of table.rows) {
+  const chosen = (selection as MarkRef[]) ?? [];
+  const single = navigableSeries(config, hiddenSeries).length === 1 ? navigableSeries(config, hiddenSeries)[0] : null;
+  table.rows.forEach((row, r) => {
     const tr = body.insertRow();
     row.forEach((cell, i) => {
       const td = document.createElement(i === 0 ? 'th' : 'td');
       if (i === 0) (td as HTMLTableCellElement).scope = 'row';
-      td.textContent = cell;
+      // A selected mark says so after its value (#1620): its series' column, or a one-series chart's.
+      const series = single ?? table!.columns[i];
+      const marked = i > 0 && isSelected(chosen, series, table!.indices[r]);
+      td.textContent = marked ? `${cell} (${uiString('chart', 'selected')})` : cell;
       tr.appendChild(td);
     });
-  }
+  });
   holder.appendChild(t);
   host.setAttribute('aria-describedby', dataId);
 }
@@ -196,24 +214,86 @@ function announce(text: string): void {
   if (live) live.textContent = text;
 }
 
+// ─── Points: click and selection (#1620) ─────────
+
+/** Whether this chart's marks can be selected now. */
+function canSelect(): boolean {
+  return (selectable as Selectable) !== 'none' && SELECTABLE_TYPES.has((type as string) || 'line');
+}
+
+/** Toggle a mark in the selection; false when the chart does not select. */
+function toggle(ref: MarkRef): boolean {
+  if (!canSelect()) return false;
+  const next = toggleMark((selection as MarkRef[]) ?? [], ref, selectable as Selectable);
+  if (!next) return false;
+  selection = next;
+  return true;
+}
+
+/** A mark clicked, or entered: said with `pdx-point-click`, and selected when the chart selects. */
+function pointClicked(hit: PointHit): void {
+  pdxPointClick({ series: hit.series, index: hit.index, value: hit.value, datum: hit.datum });
+  toggle(hit);
+}
+
+/** What the keyboard is on, read aloud: the point, and whether it is selected. */
+function announceFocus(names: string[]): void {
+  if (!table || focusIndex < 0) return;
+  const series = names[focusSeries] ?? '';
+  const selected = isSelected((selection as MarkRef[]) ?? [], series, table.indices[focusIndex]);
+  announce(markText(table, focusIndex, series, names.length > 1, selected ? uiString('chart', 'selected') : null));
+}
+
+// The selection drawn, and said in the table: set by a click or from outside, through the model.
+$effect(() => {
+  const marks = (selection as MarkRef[]) ?? [];
+  const multiple = (selectable as Selectable) === 'multiple';
+  engine?.setSelection?.(marks, multiple);
+  // The table reads every prop: untracked, or this effect would run on each of them.
+  if (engine) untracked(() => renderTable(buildConfig()));
+});
+
+/**
+ * The arrow keys walk the points: ←/→ along a series, ↑/↓ from series to series where there are
+ * several (where there is one, they walk its points too). Home/End, Escape; Enter clicks the point,
+ * Space toggles its selection (#1620).
+ */
 function onKeydown(e: KeyboardEvent): void {
   if (e.target !== host || !table) return;
+  const names = navigableSeries(buildConfig(), hiddenSeries);
+  const several = names.length > 1;
   const last = table.rows.length - 1;
+  const from = Math.max(0, focusIndex);
   let next: number | null = null;
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = Math.min(last, focusIndex + 1);
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, focusIndex - 1);
+  if (e.key === 'ArrowRight' || (e.key === 'ArrowDown' && !several)) next = Math.min(last, focusIndex + 1);
+  else if (e.key === 'ArrowLeft' || (e.key === 'ArrowUp' && !several)) next = Math.max(0, focusIndex - 1);
+  else if (e.key === 'ArrowDown') { focusSeries = Math.min(names.length - 1, focusSeries + 1); next = from; }
+  else if (e.key === 'ArrowUp') { focusSeries = Math.max(0, focusSeries - 1); next = from; }
   else if (e.key === 'Home') next = 0;
   else if (e.key === 'End') next = last;
   else if (e.key === 'Escape' && focusIndex >= 0) { e.preventDefault(); clearFocus(); return; }
+  else if (e.key === 'Enter' && focusIndex >= 0) {
+    e.preventDefault();
+    const hit = engine?.pointInfo?.(names[focusSeries] ?? '', table.indices[focusIndex]);
+    if (hit) { pointClicked(hit); announceFocus(names); }
+    return;
+  } else if (e.key === ' ' && focusIndex >= 0 && canSelect()) {
+    e.preventDefault();
+    toggle({ series: names[focusSeries] ?? '', index: table.indices[focusIndex] });
+    announceFocus(names);
+    return;
+  }
   if (next === null) return;
   e.preventDefault();
   focusIndex = next;
+  focusSeries = Math.min(focusSeries, names.length - 1);
   engine?.focusPoint?.(focusIndex);
-  announce(pointText(table, focusIndex));
+  announceFocus(names);
 }
 
 function clearFocus(): void {
   focusIndex = -1;
+  focusSeries = 0;
   engine?.focusPoint?.(null);
   announce('');
 }
@@ -272,6 +352,7 @@ function buildConfig(): ChartConfig {
     // would print "24.500".
     locale: resolveLocale(host, locale as string),
     currency: (currency as string) || undefined,
+    selectable: canSelect() ? (selectable as Selectable) : 'none',
   };
   if (chartType === 'gauge') {
     config.gauge = {
@@ -348,6 +429,7 @@ $effect(() => {
   void currency;
   void seriesConfig;
   void zoom;
+  void selectable;
   void min;
   void max;
   void value;
@@ -380,11 +462,13 @@ $effect(() => {
 
     if (!engine) {
       engine = new ChartEngine(canvasHost);
+      engine.onPointClick = pointClicked;
     }
 
     // The legend is the DOM one: the canvas neither draws nor reserves one.
     const config = buildConfig();
     engine.update({ ...config, legend: false });
+    engine.setSelection?.((selection as MarkRef[]) ?? [], (selectable as Selectable) === 'multiple');
     // An update rebuilds the series, all visible: the legend's choices are reapplied.
     for (const name of hiddenSeries) engine.setSeriesVisible?.(name, false);
     renderLegend(config);

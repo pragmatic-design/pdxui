@@ -11,6 +11,8 @@ export interface ChartDataTable {
     columns: string[];
     /** One row per category (or record): its label, then each value, formatted. */
     rows: string[][];
+    /** Each row's record, by its index in the data: a pie's hidden slices leave no row (#1620). */
+    indices: number[];
 }
 
 /** The series the chart draws, by field and name, as buildSeries derives them. */
@@ -41,17 +43,18 @@ export function chartDataTable(config: ChartConfig, hidden: ReadonlySet<string>,
     const fmt = formatNumber(config);
     if (config.type === 'heatmap' || config.type === 'candlestick') {
         const columns = Object.keys(data[0]);
-        return { columns, rows: data.map(r => columns.map(c => fmt(r[c]))) };
+        return { columns, rows: data.map(r => columns.map(c => fmt(r[c]))), indices: data.map((_, i) => i) };
     }
     const xKey = config.xField || Object.keys(data[0])[0];
     // A pie's legend switches CATEGORIES off, not series: the rows go, as the slices do,
     // and a row's index stays the index of the slice the keyboard lands on.
     const isPie = config.type === 'pie' || config.type === 'doughnut';
     const series = isPie ? chartSeries(config) : chartSeries(config).filter(s => !hidden.has(s.name));
-    const rows = isPie ? data.filter(r => !hidden.has(String(r[xKey] ?? ''))) : data;
+    const indices = data.map((_, i) => i).filter(i => !isPie || !hidden.has(String(data[i][xKey] ?? '')));
     return {
         columns: [config.xAxisName || categoryHeader, ...series.map(s => s.name)],
-        rows: rows.map(r => [String(r[xKey] ?? ''), ...series.map(s => fmt(r[s.field]))]),
+        rows: indices.map(i => [String(data[i][xKey] ?? ''), ...series.map(s => fmt(data[i][s.field]))]),
+        indices,
     };
 }
 
@@ -60,6 +63,30 @@ export function pointText(table: ChartDataTable, index: number): string {
     const row = table.rows[index];
     if (!row) return '';
     return `${row[0]}: ${row.slice(1).map((v, i) => `${table.columns[i + 1]} ${v}`).join(', ')}`;
+}
+
+/**
+ * The series the keyboard walks (#1620), ↑/↓ from one to the next: the visible ones of a chart that
+ * draws several; the one series of a pie or a funnel; '' for a heatmap or a candlestick, whose records
+ * are walked as they are listed.
+ */
+export function navigableSeries(config: ChartConfig, hidden: ReadonlySet<string>): string[] {
+    if (config.type === 'heatmap' || config.type === 'candlestick') return [''];
+    const all = chartSeries(config);
+    if (config.type === 'pie' || config.type === 'doughnut' || config.type === 'funnel') return [all[0]?.name ?? ''];
+    return all.filter(s => !hidden.has(s.name)).map(s => s.name);
+}
+
+/**
+ * The point the keyboard is on, read aloud: one series' value where the chart has several
+ * ("Q2: Mobile 3,800"), the whole row where it has one, then `selected` when it is.
+ */
+export function markText(table: ChartDataTable, row: number, series: string, several: boolean, selectedWord: string | null): string {
+    const values = table.rows[row];
+    if (!values) return '';
+    const col = table.columns.indexOf(series);
+    const text = several && col > 0 ? `${values[0]}: ${series} ${values[col]}` : pointText(table, row);
+    return selectedWord ? `${text}, ${selectedWord}` : text;
 }
 
 /** A gauge's reading: the value as the gauge shows it ("72%"), and its range as numbers ("0", "100"). */

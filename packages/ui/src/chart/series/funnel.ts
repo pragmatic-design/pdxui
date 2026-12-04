@@ -6,7 +6,38 @@ import type { CanvasRenderer } from '../core/renderer';
 import { chartNumbers, type ChartNumbers } from '../core/numbers';
 import { mostReadableOn } from '../core/color';
 
-/** Draw funnel chart. */
+/** One stage of a funnel: its record, its top edge and height, and its widths at the top and bottom. */
+export interface FunnelStage {
+    point: DataPoint;
+    y: number;
+    height: number;
+    topW: number;
+    botW: number;
+    /** The funnel's centre line. */
+    cx: number;
+}
+
+const FUNNEL_GAP = 3;
+
+/** Where each stage of a funnel is: what it draws, and what a click on it hits (#1620). */
+export function funnelLayout(data: DataPoint[], area: ChartArea, ascending = false, animProgress = 1): FunnelStage[] {
+    const sorted = ascending ? [...data].reverse() : [...data];
+    const maxVal = Math.max(...sorted.map(d => Math.abs(d.y)), 1);
+    const count = sorted.length;
+    const sliceH = (area.height - FUNNEL_GAP * (count - 1)) / count;
+    const maxWidth = area.width * 0.85;
+    const cx = area.x + area.width / 2;
+    return sorted.map((d, i) => {
+        const nextD = sorted[i + 1];
+        const topW = (Math.abs(d.y) / maxVal) * maxWidth * animProgress;
+        const botW = nextD
+            ? (Math.abs(nextD.y) / maxVal) * maxWidth * animProgress
+            : topW * 0.3 * animProgress; // last slice tapers
+        return { point: d, y: area.y + i * (sliceH + FUNNEL_GAP), height: sliceH, topW, botW, cx };
+    });
+}
+
+/** Draw funnel chart. `alpha` dims a stage that is not selected, `outline` rings one that is (#1620). */
 export function drawFunnel(
     r: CanvasRenderer,
     data: DataPoint[],
@@ -16,30 +47,22 @@ export function drawFunnel(
     ascending = false,
     animProgress = 1,
     nf: ChartNumbers = chartNumbers(),
+    mark?: { alpha(index: number): number; outlined(index: number): boolean; color: string },
 ): void {
     if (!data.length) return;
 
-    const sorted = ascending ? [...data].reverse() : [...data];
-    const maxVal = Math.max(...sorted.map(d => Math.abs(d.y)), 1);
-    const count = sorted.length;
-    const gap = 3;
-    const totalGap = gap * (count - 1);
-    const sliceH = (area.height - totalGap) / count;
-    const maxWidth = area.width * 0.85;
-    const cx = area.x + area.width / 2;
+    const stages = funnelLayout(data, area, ascending, animProgress);
+    const sorted = stages.map(s => s.point);
+    const count = stages.length;
+    const gap = FUNNEL_GAP;
+    const sliceH = stages[0].height;
+    const cx = stages[0].cx;
     const c = r.ctx;
     const font = `${theme.fontSize}px ${theme.fontFamily}`;
     const boldFont = `600 ${theme.fontSize}px ${theme.fontFamily}`;
 
     for (let i = 0; i < count; i++) {
-        const d = sorted[i];
-        const nextD = sorted[i + 1];
-        const topW = (Math.abs(d.y) / maxVal) * maxWidth * animProgress;
-        const botW = nextD
-            ? (Math.abs(nextD.y) / maxVal) * maxWidth * animProgress
-            : topW * 0.3 * animProgress; // last slice tapers
-
-        const y = area.y + i * (sliceH + gap);
+        const { point: d, topW, botW, y } = stages[i];
         const color = palette[i % palette.length];
 
         // Trapezoid
@@ -49,8 +72,15 @@ export function drawFunnel(
         c.lineTo(cx + botW / 2, y + sliceH);
         c.lineTo(cx - botW / 2, y + sliceH);
         c.closePath();
+        if (mark) c.globalAlpha = mark.alpha(d.index);
         c.fillStyle = color;
         c.fill();
+        if (mark) c.globalAlpha = 1;
+        if (mark?.outlined(d.index)) {
+            c.strokeStyle = mark.color;
+            c.lineWidth = 2;
+            c.stroke();
+        }
 
         // Separator
         if (i > 0) {

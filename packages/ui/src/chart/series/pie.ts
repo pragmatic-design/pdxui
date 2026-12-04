@@ -44,7 +44,7 @@ export function computeSlices(
     });
 }
 
-/** Draw pie/doughnut chart. */
+/** Draw pie/doughnut chart. `mark` dims a slice that is not selected and rings one that is (#1620). */
 export function drawPie(
     r: CanvasRenderer,
     slices: PieSlice[],
@@ -53,6 +53,7 @@ export function drawPie(
     doughnut = false,
     animProgress = 1,
     nf: ChartNumbers = chartNumbers(),
+    mark?: { alpha(index: number): number; outlined(index: number): boolean; color: string },
 ): void {
     const cx = area.x + area.width / 2;
     const cy = area.y + area.height / 2;
@@ -85,8 +86,15 @@ export function drawPie(
             c.arc(cx, cy, radius, start, end);
             c.closePath();
         }
+        if (mark) c.globalAlpha = mark.alpha(slice.point.index);
         c.fillStyle = slice.color;
         c.fill();
+        if (mark) c.globalAlpha = 1;
+        if (mark?.outlined(slice.point.index)) {
+            c.strokeStyle = mark.color;
+            c.lineWidth = 2;
+            c.stroke();
+        }
     }
 
     // Labels

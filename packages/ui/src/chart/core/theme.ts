@@ -77,6 +77,7 @@ export function resolveTheme(el: Element): ChartTheme {
         gridColor: readColor(el, '--pdx-color-border', '#e0e0e0'),
         bgColor: readColor(el, '--pdx-color-surface', '#fff'),
         insetColor: readColor(el, '--pdx-color-inset', ''),
+        focusColor: readColor(el, '--pdx-color-focus', ''),
         fontFamily: readVar(el, '--pdx-font-sans', 'system-ui, sans-serif'),
         fontSize: parseFloat(readVar(el, '--pdx-text-sm', '13')) || 13,
     };

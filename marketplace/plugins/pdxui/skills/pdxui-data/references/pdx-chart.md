@@ -47,6 +47,10 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 | `value` | `value` | number | `0` | Gauge: current value (alternative to data) |
 | `format` | `format` | string | `''` | Gauge: value format (e.g. "{value}%") |
 | `source` | — | Record<string, unknown> \| null | `null` | DataSource binding (duck-typed) |
+| `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and the points of a line, an area or a scatter. |
+| `selection` | — | { series: string; index: number }[] | `[]` | The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. |
+
+**Events:** `pdx-point-click` → `detail: { series: string; index: number; value: unknown; datum: unknown }` — A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.; `selection-change` → `detail: { value: { series: string; index: number }[] }` — Fired when the component writes `selection`. Does not bubble.
 
 **Renders:** roles `figure` · `group`
 
@@ -422,5 +426,44 @@ const statusSeries = JSON.stringify([
   { field: 'done', name: 'Done', type: 'bar', color: 'success' },
   { field: 'failed', name: 'Failed', type: 'bar', color: 'danger' },
 ]);
+```
+
+**Selection** — Click a bar — or reach one with the arrow keys and press Space — to select it; click it again to deselect. With `selectable="multiple"` several stay selected, outlined, and the others fade. The `selection` model filters the orders below; `pdx-point-click` reports every click (and Enter) with the bar's series, index, value and record.
+
+```html
+<div class="demo-area">
+  <pdx-chart type="bar" :data="regions" x-field="region" y-field="orders" series-names="Orders" title="Orders by region" height="260px" selectable="multiple" ::selection="picked" @pdx-point-click="e => lastClick = e.detail.datum.region + ': ' + e.detail.value"></pdx-chart>
+  <p class="pdx-txt-small pdx-ink-muted">Last click: {{ lastClick || 'none yet' }}</p>
+  <ul class="order-list">
+    @for (shown as order; track order.id) {
+      <li><span>#{{ order.id }}</span><span>{{ order.customer }}</span><span class="pdx-ink-muted">{{ order.region }}</span></li>
+    }
+  </ul>
+</div>
+```
+
+```js
+const regions = [
+  { region: 'North', orders: 3 },
+  { region: 'South', orders: 2 },
+  { region: 'East', orders: 4 },
+  { region: 'West', orders: 1 },
+];
+const orders = [
+  { id: 1041, customer: 'Rossi & Figli', region: 'North' },
+  { id: 1042, customer: 'Bianchi Srl', region: 'East' },
+  { id: 1043, customer: 'Verdi SpA', region: 'South' },
+  { id: 1044, customer: 'Neri Logistica', region: 'East' },
+  { id: 1045, customer: 'Gallo Foods', region: 'North' },
+  { id: 1046, customer: 'Conti Studio', region: 'West' },
+  { id: 1047, customer: 'Marino Tech', region: 'East' },
+  { id: 1048, customer: 'Greco Design', region: 'South' },
+  { id: 1049, customer: 'Bruno Auto', region: 'North' },
+  { id: 1050, customer: 'Romano Casa', region: 'East' },
+];
+let picked = $signal([]);
+let lastClick = $signal('');
+// The selected bars' regions; none selected shows every order.
+const shown = $derived(picked.length ? orders.filter(o => picked.some(p => regions[p.index].region === o.region)) : orders);
 ```
 

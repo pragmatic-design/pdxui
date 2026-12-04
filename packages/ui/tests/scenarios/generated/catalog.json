@@ -788,7 +788,7 @@
         },
         {
           "id": "chart-two-series",
-          "title": "Chart — two series, legend as buttons"
+          "title": "Chart — two series, legend as buttons, bars selectable"
         },
         {
           "id": "chart-doughnut",

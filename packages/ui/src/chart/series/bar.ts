@@ -3,6 +3,7 @@
 import type { ChartArea, Series } from '../core/types';
 import type { Scale } from '../core/scales';
 import type { CanvasRenderer } from '../core/renderer';
+import type { Emphasis } from '../core/selection';
 
 /**
  * Where a grouped bar sits, given the centre of its category.
@@ -26,7 +27,10 @@ export function barSlot(
     return { left, width, centre: left + width / 2 };
 }
 
-/** Draw bar series. Supports grouped bars (multiple series side by side). */
+/**
+ * Draw bar series. Supports grouped bars (multiple series side by side). With a selection (#1620),
+ * `emph` dims the bars that are not selected and outlines, in `ring`, those that are.
+ */
 export function drawBars(
     r: CanvasRenderer,
     allSeries: Series[],
@@ -37,6 +41,8 @@ export function drawBars(
     area: ChartArea,
     stacked: boolean,
     animProgress = 1,
+    emph: Emphasis | null = null,
+    ring = '',
 ): void {
     const series = allSeries[seriesIndex];
     if (!series.data.length) return;
@@ -79,7 +85,14 @@ export function drawBars(
         const h = yBottom - yTop;
 
         if (Math.abs(h) > 0.5) {
+            if (emph) r.ctx.globalAlpha = emph.alpha(series.name, p.index);
             r.rect(x, Math.min(yTop, yBottom), w, Math.abs(h), series.color, radius);
+            if (emph) r.ctx.globalAlpha = 1;
+            if (emph?.outlined(series.name, p.index)) {
+                r.ctx.strokeStyle = ring;
+                r.ctx.lineWidth = 2;
+                r.ctx.strokeRect(x - 1, Math.min(yTop, yBottom) - 1, w + 2, Math.abs(h) + 2);
+            }
         }
     }
 
