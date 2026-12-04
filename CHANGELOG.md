@@ -49,6 +49,15 @@ semver.
   column, a number format on any other — it was a pattern nothing read, and showed the raw value). On
   the number input, `currency` and `precision` win over the format's. An unknown name is a dev warning,
   `PDX_UNKNOWN_FORMAT`, and formats with the defaults. A new docs page, «Formatting numbers and dates».
+- `pdx-chart` reports a click on a mark and can select marks. A click on a bar, a slice, a funnel stage,
+  a line's point, a heatmap cell, a candle or a radar vertex dispatches `pdx-point-click` with
+  `{ series, index, value, datum }` — the record's index in `data` and the record itself — and so does
+  Enter on the point the keyboard is on. `selectable="single"` or `"multiple"` makes a click (or Space)
+  select bars, slices, stages and line points: the `selection` model, `{ series, index }[]`, with
+  `selection-change`; a selected mark is deselected by a click, the others are drawn at 40 %, and in
+  `multiple` the selected ones are outlined in the focus colour. On a chart with several series the
+  arrow keys now walk one series' points with ←/→ and change series with ↑/↓, and a point is announced
+  with that series' value (it was the whole row); the data table says which points are selected.
 
 ### Fixes
 

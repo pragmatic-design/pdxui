@@ -281,6 +281,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "locale",
     "max",
     "min",
+    "selectable",
     "series-config",
     "series-names",
     "seriesconfig",

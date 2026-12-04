@@ -116,7 +116,7 @@
     </section>
 
     <section data-scenario="chart-two-series">
-        <h3>Chart — two series, legend as buttons</h3>
+        <h3>Chart — two series, legend as buttons, bars selectable</h3>
         <div style="width:400px;height:300px">
                     <pdx-chart
                         data-test="chart2"
@@ -124,6 +124,7 @@
                         x-field="quarter"
                         y-field="desktop,mobile"
                         series-names="Desktop,Mobile"
+                        selectable="single"
                         tooltip="false"
                         data='[{"quarter":"Q1","desktop":4500,"mobile":3200},{"quarter":"Q2","desktop":5200,"mobile":3800}]'>
                     </pdx-chart>

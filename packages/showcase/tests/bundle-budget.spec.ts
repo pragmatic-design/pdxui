@@ -633,7 +633,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // app's numberFormats and dateFormats, so the registry and the lookup by name are there; the unknown
 // name's warning is behind DEV and leaves the build. Measured locally against 37.4 on main built the
 // same day; js 491.0 within its budget, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 491.2, css: 69.2, blocking: 100.4 };
+// js 491.2 → 493.1 (the owner's OK): pdx-chart's point click and selection (#1620), in the chart's
+// chunk — a hit-test per kind of mark, the selection model and its drawing, the keyboard's two axes.
+// Measured locally against 491.0 on main built the same day; entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 493.1, css: 69.2, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

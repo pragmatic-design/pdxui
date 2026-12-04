@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 588 keys in 82 components.
+> Generated from the sources. 589 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -86,6 +86,7 @@ placeholders, filled at render: keep them in the translation.
 | `chart` | `gaugeLabel` | `Gauge` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `legend` | `Legend` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `points` | `, {n} data points` | `@pdxui/ui/src/shared/i18n.ts` |
+| `chart` | `selected` | `selected` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `summary` | `{type} chart` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chip` | `remove` | `Remove {label}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `color-picker` | `area` | `Saturation {s}%, brightness {v}%, {color}` | `@pdxui/ui/src/shared/i18n.ts` |

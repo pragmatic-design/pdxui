@@ -274,6 +274,46 @@
         "text": "Record<string, unknown> | null"
       },
       "default": "null"
+    },
+    {
+      "kind": "field",
+      "name": "selectable",
+      "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and\nthe points of a line, an area or a scatter.",
+      "type": {
+        "text": "'none' | 'single' | 'multiple'"
+      },
+      "default": "'none'",
+      "attribute": "selectable"
+    },
+    {
+      "kind": "field",
+      "name": "selection",
+      "description": "The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined.",
+      "type": {
+        "text": "{ series: string; index: number }[]"
+      },
+      "default": "[]"
+    }
+  ],
+  "models": [
+    "selection"
+  ],
+  "events": [
+    {
+      "name": "pdx-point-click",
+      "type": {
+        "text": "CustomEvent"
+      },
+      "description": "A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.",
+      "detail": "{ series: string; index: number; value: unknown; datum: unknown }"
+    },
+    {
+      "name": "selection-change",
+      "type": {
+        "text": "CustomEvent"
+      },
+      "description": "Fired when the component writes `selection`. Does not bubble.",
+      "detail": "{ value: { series: string; index: number }[] }"
     }
   ],
   "roles": [
@@ -505,6 +545,15 @@
         "text": "string"
       },
       "default": "''"
+    },
+    {
+      "name": "selectable",
+      "fieldName": "selectable",
+      "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and\nthe points of a line, an area or a scatter.",
+      "type": {
+        "text": "'none' | 'single' | 'multiple'"
+      },
+      "default": "'none'"
     }
   ],
   "cssParts": [

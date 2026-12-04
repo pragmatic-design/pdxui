@@ -48,7 +48,8 @@ const DONE: Row[] = [
     { tag: 'pdx-filter-builder', models: ['value', 'logic'], states: [], parts: ['root', 'chip', 'label', 'remove', 'add', 'clear'], removed: ['pdx-filter-change'], alpha: ['pdx-filter-change'] },
     // A figure whose role, name, focus and keys are declared on the host; the legend and the canvas are parts,
     // and since #1527 the title above them and the body that holds them.
-    { tag: 'pdx-chart', models: [], states: [], parts: ['title', 'body', 'legend', 'legend-item', 'swatch', 'canvas'], removed: [] },
+    // The selection is a model (#1620): selection-change.
+    { tag: 'pdx-chart', models: ['selection'], states: [], parts: ['title', 'body', 'legend', 'legend-item', 'swatch', 'canvas'], removed: [] },
     // An image named by its data, declared on the host; its canvas is a part.
     { tag: 'pdx-sparkline', models: [], states: [], parts: ['canvas'], removed: [] },
     // Its looks and its conditions are states of the host; its row events are delegated to its body.

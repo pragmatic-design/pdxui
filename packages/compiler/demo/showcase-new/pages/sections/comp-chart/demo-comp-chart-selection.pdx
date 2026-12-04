@@ -1,0 +1,65 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Selection</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Click a bar — or reach one with the arrow keys and press Space — to select it; click it again to deselect.
+      With <code>selectable="multiple"</code> several stay selected, outlined, and the others fade. The
+      <code>selection</code> model filters the orders below; <code>pdx-point-click</code> reports every click
+      (and Enter) with the bar's series, index, value and record.
+    </p>
+
+    <div class="demo-area">
+      <pdx-chart type="bar" :data="regions" x-field="region" y-field="orders" series-names="Orders" title="Orders by region" height="260px" selectable="multiple" ::selection="picked" @pdx-point-click="e => lastClick = e.detail.datum.region + ': ' + e.detail.value"></pdx-chart>
+      <p class="pdx-txt-small pdx-ink-muted">Last click: {{ lastClick || 'none yet' }}</p>
+      <ul class="order-list">
+        @for (shown as order; track order.id) {
+          <li><span>#{{ order.id }}</span><span>{{ order.customer }}</span><span class="pdx-ink-muted">{{ order.region }}</span></li>
+        }
+      </ul>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-chart type="bar" :data="regions" x-field="region" y-field="orders"
+           selectable="multiple" ::selection="picked"
+           @pdx-point-click="e =&gt; lastClick = e.detail.datum.region"&gt;&lt;/pdx-chart&gt;
+
+// The selected bars' regions; none selected shows every order.
+const shown = $derived(picked.length
+  ? orders.filter(o =&gt; picked.some(p =&gt; regions[p.index].region === o.region))
+  : orders);</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+const regions = [
+  { region: 'North', orders: 3 },
+  { region: 'South', orders: 2 },
+  { region: 'East', orders: 4 },
+  { region: 'West', orders: 1 },
+];
+const orders = [
+  { id: 1041, customer: 'Rossi & Figli', region: 'North' },
+  { id: 1042, customer: 'Bianchi Srl', region: 'East' },
+  { id: 1043, customer: 'Verdi SpA', region: 'South' },
+  { id: 1044, customer: 'Neri Logistica', region: 'East' },
+  { id: 1045, customer: 'Gallo Foods', region: 'North' },
+  { id: 1046, customer: 'Conti Studio', region: 'West' },
+  { id: 1047, customer: 'Marino Tech', region: 'East' },
+  { id: 1048, customer: 'Greco Design', region: 'South' },
+  { id: 1049, customer: 'Bruno Auto', region: 'North' },
+  { id: 1050, customer: 'Romano Casa', region: 'East' },
+];
+let picked = $signal([]);
+let lastClick = $signal('');
+// The selected bars' regions; none selected shows every order.
+const shown = $derived(picked.length ? orders.filter(o => picked.some(p => regions[p.index].region === o.region)) : orders);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }
+  .order-list { list-style: none; margin: var(--pdx-space-sm) 0 0; padding: 0; display: grid; gap: var(--pdx-space-2xs); }
+  .order-list li { display: grid; grid-template-columns: 5rem 1fr 5rem; gap: var(--pdx-space-sm); padding: var(--pdx-space-2xs) 0; border-bottom: 1px solid var(--pdx-color-border); }
+</style>

@@ -77,9 +77,10 @@ export const chart: ComponentManifest = {
         },
         {
             // Two series → the legend is made of DOM buttons (aria-pressed), and the host is a
-            // focusable figure described by a hidden data table.
+            // focusable figure described by a hidden data table. Selectable (#1620): Space selects the
+            // point the keyboard is on, Enter clicks it.
             id: 'chart-two-series',
-            title: 'Chart — two series, legend as buttons',
+            title: 'Chart — two series, legend as buttons, bars selectable',
             html: `
                 <div style="width:400px;height:300px">
                     <pdx-chart
@@ -88,6 +89,7 @@ export const chart: ComponentManifest = {
                         x-field="quarter"
                         y-field="desktop,mobile"
                         series-names="Desktop,Mobile"
+                        selectable="single"
                         tooltip="false"
                         data='[{"quarter":"Q1","desktop":4500,"mobile":3200},{"quarter":"Q2","desktop":5200,"mobile":3800}]'>
                     </pdx-chart>
@@ -224,11 +226,14 @@ export const chart: ComponentManifest = {
     // Not mouse-only (hover→tooltip, a click on a legend drawn on the canvas): the host is
     // focusable (the arrows walk the points, announced by a live region — covered by the unit
     // test) and the legend is made of buttons: Tab reaches the chart, Tab the first button, Enter hides
-    // the series (aria-pressed="false").
+    // the series (aria-pressed="false"). On a point (#1620): Space selects it, Enter clicks it.
     keyboard: {
         scenario: 'chart-two-series',
         steps: [
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="chart2"]' },
+            { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="chart2"]' },
+            { key: 'Space', expectEvent: { selector: 'section:not([hidden]) [data-test="chart2"]', name: 'selection-change' } },
+            { key: 'Enter', expectEvent: { selector: 'section:not([hidden]) [data-test="chart2"]', name: 'pdx-point-click' } },
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="chart2"] [data-part="legend-item"]:nth-child(1)' },
             {
                 key: 'Enter',

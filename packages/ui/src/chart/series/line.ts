@@ -3,6 +3,7 @@
 import type { ChartArea, Series, DataPoint } from '../core/types';
 import type { Scale } from '../core/scales';
 import type { CanvasRenderer } from '../core/renderer';
+import type { Emphasis } from '../core/selection';
 
 export interface LinePx { x: number; y: number; point: DataPoint }
 
@@ -15,13 +16,19 @@ export function mapPoints(series: Series, xScale: Scale, yScale: Scale): LinePx[
     }));
 }
 
-/** Draw a line series (with optional area fill and markers). */
+/**
+ * Draw a line series (with optional area fill and markers). With a selection (#1620) the points carry
+ * it: a selected point is drawn larger (and outlined in `ring` when several may be), the other markers
+ * dimmed; a selected point is drawn even where a long series draws no markers.
+ */
 export function drawLine(
     r: CanvasRenderer,
     series: Series,
     pixels: LinePx[],
     area: ChartArea,
     _animProgress = 1,
+    emph: Emphasis | null = null,
+    ring = '',
 ): void {
     if (pixels.length < 2) return;
 
@@ -51,9 +58,21 @@ export function drawLine(
     }
 
     // Markers
-    if (series.markers !== false && pixels.length <= 50) {
-        for (const p of pts) {
-            r.circle(p.x, p.y, 3.5, '#fff', series.color);
+    const markers = series.markers !== false && pixels.length <= 50;
+    for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const index = pixels[i].point.index;
+        const selected = !!emph && emph.alpha(series.name, index) === 1;
+        if (!markers && !selected) continue;
+        if (emph) r.ctx.globalAlpha = selected ? 1 : 0.4;
+        r.circle(p.x, p.y, selected ? 5.5 : 3.5, selected ? series.color : '#fff', series.color);
+        if (emph) r.ctx.globalAlpha = 1;
+        if (emph?.outlined(series.name, index)) {
+            r.ctx.beginPath();
+            r.ctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+            r.ctx.strokeStyle = ring;
+            r.ctx.lineWidth = 2;
+            r.ctx.stroke();
         }
     }
 

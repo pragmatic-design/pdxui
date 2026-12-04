@@ -1,7 +1,9 @@
 // Chart engine — orchestrates rendering, layout, interaction, animation.
 // Supports dual Y-axis, mixed chart types, legend positioning, axis formatters.
 
-import type { ChartArea, ChartTheme, Series, DataPoint, TooltipInfo } from './types';
+import type { ChartArea, ChartTheme, Series, DataPoint, TooltipInfo, MarkRef, PointHit } from './types';
+import { barAt, sliceAt, funnelAt, nearestPoint, heatCellAt, categoryAt, radarPointAt } from './marks';
+import { emphasis, type Selectable } from './selection';
 import type { Scale } from './scales';
 import { linearScale, categoryScale, timeScale, numericDomain, seriesYDomain } from './scales';
 import { CanvasRenderer } from './renderer';
@@ -17,7 +19,7 @@ import { drawGauge, type GaugeConfig } from '../series/gauge';
 import { drawRadarGrid, drawRadarSeries } from '../series/radar';
 import { parseCandleData, drawCandlesticks, candleDomain, type CandlePoint } from '../series/candlestick';
 import { parseHeatmapData, drawHeatmap, type HeatmapCell } from '../series/heatmap';
-import { drawFunnel } from '../series/funnel';
+import { drawFunnel, funnelLayout } from '../series/funnel';
 import { createZoom, type ZoomController } from './zoom';
 import { exportPng, toPngDataUrl, copyToClipboard } from './export';
 import { chartNumbers, type ChartNumbers } from './numbers';
@@ -70,6 +72,8 @@ export interface ChartConfig {
     locale?: string;
     /** ISO 4217 code for the 'currency' format. Default: 'USD'. */
     currency?: string;
+    /** Whether a click selects a mark (#1620): the pointer over a mark says so. */
+    selectable?: Selectable;
 }
 
 // ─── Engine ────────────────────────────────────────
@@ -100,6 +104,13 @@ export class ChartEngine {
     private seriesAxisIndex: number[] = [];
     private candleData: CandlePoint[] = [];
     private heatmapData: { cells: HeatmapCell[]; xLabels: string[]; yLabels: string[]; min: number; max: number } | null = null;
+    /** A heatmap's value field: the series its cells' clicks name. */
+    private heatmapValueField = '';
+    /** The marks drawn selected (#1620), and whether several may be: then they are outlined. */
+    private selection: MarkRef[] = [];
+    private multiple = false;
+    /** Called with the mark a click lands on (#1620); pdx-chart dispatches `pdx-point-click`. */
+    onPointClick: ((hit: PointHit) => void) | null = null;
     private zoom: ZoomController | null = null;
     private zoomCleanup: (() => void) | null = null;
     private themeObs: MutationObserver | null = null;
@@ -261,6 +272,7 @@ export class ChartEngine {
             const yKeys = Array.isArray(this.config.yField) ? this.config.yField : [this.config.yField || keys[1]];
             const valField = keys.find(k => k !== xKey && !yKeys.includes(k) && typeof data[0][k] === 'number') || keys[2];
             this.heatmapData = parseHeatmapData(data, xKey, yKeys[0], valField);
+            this.heatmapValueField = valField;
         }
     }
 
@@ -453,9 +465,17 @@ export class ChartEngine {
             return;
         }
 
+        // The selection's drawing (#1620): null while nothing is selected.
+        const emph = emphasis(this.selection, this.multiple);
+        const ring = this.theme.focusColor || this.theme.textColor;
+        const single = this.series[0]?.name ?? '';
+        const singleMark = emph ? {
+            alpha: (i: number) => emph.alpha(single, i), outlined: (i: number) => emph.outlined(single, i), color: ring,
+        } : undefined;
+
         // Pie / Doughnut
         if (isPie) {
-            drawPie(r, this.pieSlices, this.area, this.theme, this.config.type === 'doughnut', animProgress, this.numbers);
+            drawPie(r, this.pieSlices, this.area, this.theme, this.config.type === 'doughnut', animProgress, this.numbers, singleMark);
             return;
         }
 
@@ -481,7 +501,7 @@ export class ChartEngine {
 
         // Funnel
         if (this.config.type === 'funnel' && this.series.length > 0) {
-            drawFunnel(r, this.series[0].data, this.area, this.theme, this.theme.palette, false, animProgress, this.numbers);
+            drawFunnel(r, this.series[0].data, this.area, this.theme, this.theme.palette, false, animProgress, this.numbers, singleMark);
             return;
         }
 
@@ -515,7 +535,7 @@ export class ChartEngine {
                 const s = barSeries[bi];
                 const origIdx = this.series.findIndex(os => os.name === s.name);
                 const yS = this.seriesAxisIndex[origIdx] === 1 && this.yScaleRight ? this.yScaleRight : this.yScale;
-                drawBars(r, barSeries, bi, barSeries.length, this.xScale, yS, this.area, !!this.config.stacked, animProgress);
+                drawBars(r, barSeries, bi, barSeries.length, this.xScale, yS, this.area, !!this.config.stacked, animProgress, emph, ring);
             }
         }
 
@@ -525,8 +545,58 @@ export class ChartEngine {
             const yS = this.seriesAxisIndex[origIdx] === 1 && this.yScaleRight ? this.yScaleRight : this.yScale;
             const px = mapPoints(s, this.xScale, yS);
             this.pixelCache.set(s.name, px);
-            drawLine(r, s, px, this.area, animProgress);
+            drawLine(r, s, px, this.area, animProgress, emph, ring);
         }
+    }
+
+    // ─── Marks (#1620) ─────────────────────────────
+
+    /** The mark under (mx, my), by what this chart type draws: one hit-test per kind (marks.ts). */
+    private pointAt(mx: number, my: number): PointHit | null {
+        const type = this.config?.type;
+        if (!this.area || !type || type === 'gauge') return null;
+        const single = this.series[0]?.name ?? '';
+        if (type === 'pie' || type === 'doughnut') return sliceAt(this.pieSlices, this.area, type === 'doughnut', single, mx, my);
+        if (type === 'funnel') return this.series[0] ? funnelAt(funnelLayout(this.series[0].data, this.area), single, mx, my) : null;
+        if (type === 'heatmap' && this.heatmapData) {
+            const h = this.heatmapData;
+            return heatCellAt(h.cells, h.xLabels, h.yLabels, this.area, this.config.data, this.heatmapValueField, mx, my);
+        }
+        if (type === 'candlestick') {
+            const i = categoryAt(this.candleData.length, this.area, mx);
+            return i === null ? null : this.pointInfo('', this.candleData[i].index);
+        }
+        const visible = this.series.filter(s => this.legendItems.find(l => l.name === s.name)?.visible);
+        if (type === 'radar') {
+            const maxVal = Math.max(...visible.flatMap(s => s.data.map(p => p.y)), 1);
+            const hit = radarPointAt(visible.map(s => ({ ...s, data: s.data.map(p => ({ ...p, y: p.y / maxVal })) })), this.area, mx, my);
+            return hit && this.pointInfo(hit.series, hit.index);
+        }
+        const bars = visible.filter(s => s.type === 'bar');
+        const yScaleOf = (s: Series) => (this.seriesAxisIndex[this.series.indexOf(s)] === 1 && this.yScaleRight ? this.yScaleRight : this.yScale);
+        return nearestPoint([...this.pixelCache.entries()], mx, my)
+            ?? (bars.length && this.xScale ? barAt(bars, yScaleOf, this.xScale, this.area, !!this.config.stacked, mx, my) : null);
+    }
+
+    /** The mark `series`/`index` as a click on it reports it: its value and its record; null when there is none. */
+    pointInfo(series: string, index: number): PointHit | null {
+        const datum = this.config?.data?.[index];
+        if (!datum) return null;
+        if (this.config.type === 'candlestick') {
+            const c = this.candleData.find(k => k.index === index);
+            return c ? { series: '', index, value: { open: c.open, high: c.high, low: c.low, close: c.close }, datum } : null;
+        }
+        if (this.config.type === 'heatmap') return { series: this.heatmapValueField, index, value: datum[this.heatmapValueField], datum };
+        const s = this.series.find(k => k.name === series);
+        const p = s?.data.find(k => k.index === index);
+        return s && p ? { series: s.name, index, value: p.y, datum } : null;
+    }
+
+    /** Draw these marks selected — the others dimmed, and outlined when `multiple` — or none (#1620). */
+    setSelection(marks: readonly MarkRef[], multiple: boolean): void {
+        this.selection = marks.map(m => ({ series: m.series, index: m.index }));
+        this.multiple = multiple;
+        if (this.config && this.animProgress >= 1) this.draw(1);
     }
 
     private getLegendOrigin(pos: LegendPosition): { x: number; y: number } {
@@ -537,7 +607,12 @@ export class ChartEngine {
 
     private onMouseMove = (e: MouseEvent): void => {
         const rect = this.renderer.canvas.getBoundingClientRect();
-        this.hoverAt(e.clientX - rect.left, e.clientY - rect.top);
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        // A selectable chart says which marks take a click (#1620).
+        const selectable = !!this.config?.selectable && this.config.selectable !== 'none';
+        this.renderer.canvas.style.cursor = selectable && this.pointAt(mx, my) ? 'pointer' : '';
+        this.hoverAt(mx, my);
     };
 
     /** Highlight the points under (mx, my) and show their tooltip: the mouse's path, and the keyboard's. */
@@ -643,6 +718,8 @@ export class ChartEngine {
                 return;
             }
         }
+        const hit = this.pointAt(mx, my);
+        if (hit) this.onPointClick?.(hit);
     };
 
     // ─── Public API ─────────────────────────────────

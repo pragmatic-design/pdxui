@@ -313,6 +313,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     chart: {
         summary: '{type} chart', points: ', {n} data points',
         category: 'Category', legend: 'Legend', gauge: '{label}: {value} of {min}–{max}', gaugeLabel: 'Gauge',
+        // A selected point (#1620): after its value in the data table and in what the keyboard announces.
+        selected: 'selected',
     },
     // The sparkline's text alternative. A short series is read out; a long one is
     // summarised. The separator is a string too: with a decimal comma, "4,1, 4,3" reads badly.
