@@ -21597,14 +21597,14 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-icon/
 "// 0 warning(s)
 
 ============================================================
-import { assignBoundProperty, bindComponentProp, bindGroup, bindInterpolation, clearBoundProperty, computed, defineComponent, delegate, eachRow, eachStatic, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { assignBoundProperty, bindComponentProp, bindGroup, bindInterpolation, bindTwoWay, clearBoundProperty, computed, defineComponent, delegate, eachRow, eachStatic, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 import { getPragmaticIconNames, PRAGMATIC_ICON_COUNT } from '@pdxui/ui/icon/pragmatic-icons';
 import { toast } from '@pdxui/ui/toast';
 
 {
   let __pdx_style = document.getElementById("pdx-s-yrkjpn");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-yrkjpn"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n  @scope ([data-pdx-yrkjpn]) to ([data-pdx-root] \\u003E *) {:scope .icon-search { display: block; max-width: 360px; margin-top: var(--pdx-space-md); }\\n  :scope .icon-group { margin: var(--pdx-space-lg) 0 var(--pdx-space-xs); text-transform: capitalize; }\\n  :scope .icon-grid {\\n    display: grid;\\n    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));\\n    gap: var(--pdx-space-xs);\\n  }\\n  :scope .icon-cell {\\n    display: flex;\\n    flex-direction: column;\\n    align-items: center;\\n    gap: var(--pdx-space-2xs);\\n    min-width: 0;\\n    padding: var(--pdx-space-sm) var(--pdx-space-2xs);\\n    border: 0;\\n    border-radius: var(--pdx-radius-md);\\n    background: transparent;\\n    color: var(--pdx-color-text);\\n    font: inherit;\\n    cursor: pointer;\\n    transition: background var(--pdx-transition);\\n  }\\n  :scope .icon-cell:hover, :scope .icon-cell:focus-visible { background: var(--pdx-color-inset); }\\n  \\n  :scope .icon-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\\n\\n  \\n  :scope .page { }\\n}";
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-yrkjpn], [data-pdx-yrkjpn-in]) to ([data-pdx-root] \\u003E *) {:scope .icon-search, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-search) { display: block; max-width: 360px; margin-top: var(--pdx-space-md); }\\n  :scope .icon-group, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-group) { margin: var(--pdx-space-lg) 0 var(--pdx-space-xs); text-transform: capitalize; }\\n  :scope .icon-grid, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-grid) {\\n    display: grid;\\n    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));\\n    gap: var(--pdx-space-xs);\\n  }\\n  :scope .icon-cell, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-cell) {\\n    display: flex;\\n    flex-direction: column;\\n    align-items: center;\\n    gap: var(--pdx-space-2xs);\\n    min-width: 0;\\n    padding: var(--pdx-space-sm) var(--pdx-space-2xs);\\n    border: 0;\\n    border-radius: var(--pdx-radius-md);\\n    background: transparent;\\n    color: var(--pdx-color-text);\\n    font: inherit;\\n    cursor: pointer;\\n    transition: background var(--pdx-transition);\\n  }\\n  :scope .icon-cell:hover, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-cell:hover), :scope .icon-cell:focus-visible, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-cell:focus-visible) { background: var(--pdx-color-inset); }\\n  \\n  :scope .icon-name, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-name) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\\n\\n  \\n  :scope .icon-sizes, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-sizes), :scope .icon-on-primary, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-on-primary) {\\n    display: flex;\\n    align-items: flex-end;\\n    gap: var(--pdx-space-lg);\\n    padding: var(--pdx-space-sm) var(--pdx-space-md);\\n    border-radius: var(--pdx-radius-md);\\n  }\\n  :scope .icon-sizes, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-sizes) { background: var(--pdx-color-inset); }\\n  :scope .icon-on-primary, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-on-primary) {\\n    margin-top: var(--pdx-space-xs);\\n    background: var(--pdx-color-primary);\\n    color: var(--pdx-color-primary-text);\\n  }\\n  :scope .icon-size, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-size) { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-2xs); }\\n  :scope .icon-snippets, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-snippets) { list-style: none; margin: var(--pdx-space-md) 0; padding: 0; display: flex; flex-direction: column; gap: var(--pdx-space-sm); }\\n  :scope .icon-snippet-head, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-snippet-head) { display: flex; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); }\\n  :scope .icon-snippet, :where(:not([data-pdx-yrkjpn])):scope:is(.icon-snippet) {\\n    margin: var(--pdx-space-2xs) 0 0;\\n    padding: var(--pdx-space-xs) var(--pdx-space-sm);\\n    background: var(--pdx-color-inset);\\n    border-radius: var(--pdx-radius-sm);\\n    font-size: var(--pdx-text-xs);\\n    overflow-x: auto;\\n  }\\n\\n  \\n  :scope .page, :where(:not([data-pdx-yrkjpn])):scope:is(.page) { }\\n}";
 }
 
 const __blk0=staticBlock(staticMarkup('<button class="icon-cell" type="button"><pdx-icon size="lg"></pdx-icon> <span class="pdx-txt-caption icon-name"><!----></span></button>'));
@@ -21613,13 +21613,23 @@ const __blk1=staticBlock(staticMarkup('<h3 class="pdx-txt-subheading icon-group"
 const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling.nextSibling;const n3=n2.firstChild;const n4=n0.nextSibling.nextSibling;const n5=n4.firstChild;return [n0,n1,n3,n5];};
 const __blk2=staticBlock(staticMarkup('<p class="pdx-txt-small pdx-ink-muted">No icon\\'s name contains “<!---->”.</p>'));
 const __walk2=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling;return [n1];};
-const __blk3=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Built-in Pragmatic Icons</h2> <p class="pdx-txt-small pdx-ink-muted"><!----> icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does. Search by name; a click copies the icon\\'s tag.</p> <pdx-search-input class="icon-search" aria-label="Search the icons"></pdx-search-input> <!----> <!----></section>'));
-const __walk3=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n1.nextSibling.nextSibling;const n4=n3.nextSibling.nextSibling;const n5=n4.nextSibling.nextSibling;return [n2,n3,n4,n5];};
+const __blk3=staticBlock(staticMarkup('<span class="icon-size" data-pdx-yrkjpn-in><pdx-icon data-pdx-yrkjpn-in></pdx-icon><span class="pdx-txt-caption pdx-ink-muted" data-pdx-yrkjpn-in><!----></span></span>'));
+const __walk3=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling;const n3=n2.firstChild;return [n1,n3];};
+const __blk4=staticBlock(staticMarkup('<pdx-icon data-pdx-yrkjpn-in></pdx-icon>'));
+const __walk4=(r)=>{const n0=r.firstChild;return [n0];};
+const __blk5=staticBlock(staticMarkup('<p class="pdx-txt-caption pdx-ink-muted" data-pdx-yrkjpn-in><!----></p>'));
+const __walk5=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n1];};
+const __blk6=staticBlock(staticMarkup('<li data-pdx-yrkjpn-in><div class="icon-snippet-head" data-pdx-yrkjpn-in><span class="pdx-txt-small" data-pdx-yrkjpn-in><!----></span> <pdx-button size="sm" variant="ghost" data-pdx-yrkjpn-in>Copy</pdx-button></div> <pre class="icon-snippet" data-pdx-yrkjpn-in><code data-pdx-yrkjpn-in><!----></code></pre> <!----></li>'));
+const __walk6=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n2.nextSibling.nextSibling;const n5=n1.nextSibling.nextSibling;const n6=n5.firstChild;const n7=n6.firstChild;const n8=n5.nextSibling.nextSibling;return [n3,n4,n7,n8];};
+const __blk7=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Built-in Pragmatic Icons</h2> <p class="pdx-txt-small pdx-ink-muted"><!----> icons included. Zero dependencies. A page ships the icons it names: the compiler imports each one a template or a script names, and any other name loads on demand. <code>registerPragmaticIcons()</code> puts the whole set on the page, as this gallery does. Search by name; a click shows the icon at every size, with the snippets that use it.</p> <pdx-search-input class="icon-search" aria-label="Search the icons"></pdx-search-input> <!----> <!---->  <pdx-dialog><p class="pdx-txt-small pdx-ink-muted" data-pdx-yrkjpn-in>The five sizes, on the surface and on the primary colour.</p> <div class="icon-sizes" data-pdx-yrkjpn-in><!----></div> <div class="icon-on-primary" data-pdx-yrkjpn-in><!----></div> <ul class="icon-snippets" data-pdx-yrkjpn-in><!----></ul> <p class="pdx-txt-small pdx-ink-muted" data-pdx-yrkjpn-in>A name written in a template is imported by the compiler, so the page ships that icon and no other. A name computed at runtime loads on demand, the first time it is drawn.</p></pdx-dialog></section>'));
+const __walk7=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n1.nextSibling.nextSibling;const n4=n3.nextSibling.nextSibling;const n5=n4.nextSibling.nextSibling;const n6=n5.nextSibling.nextSibling;const n7=n6.firstChild.nextSibling.nextSibling;const n8=n7.firstChild;const n9=n7.nextSibling.nextSibling;const n10=n9.firstChild;const n11=n9.nextSibling.nextSibling;const n12=n11.firstChild;return [n2,n3,n4,n5,n6,n8,n10,n12];};
 defineComponent('app-demo-comp-icon-built-in', {
   props: {},
   setup(ctx) {
     const __iconCount = signal(PRAGMATIC_ICON_COUNT, { name: 'demo-comp-icon-built-in:iconCount' });
     const __query = signal('', { name: 'demo-comp-icon-built-in:query' });
+    const __shown = signal('', { name: 'demo-comp-icon-built-in:shown' });
+    const __detailOpen = signal(false, { name: 'demo-comp-icon-built-in:detailOpen' });
 const allNames = getPragmaticIconNames();
     
     
@@ -21650,32 +21660,63 @@ const allNames = getPragmaticIconNames();
     
     const groups = computed(() => grouped(allNames.filter((n) => n.includes(__query().trim().toLowerCase()))), { name: 'demo-comp-icon-built-in:groups' });
     
-    /** The icon's tag on the clipboard, and a toast that says so — or that the browser refused it. */
-    async function copy(name) {
-      const tag = \`<pdx-icon name="\${name}"></pdx-icon>\`;
+    // ─── The icon's dialog ───────────────────────
+    /** pdx-icon's named sizes, smallest first: 12, 16, 20, 24 and 32px. */
+    const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'];
+    
+    
+    
+    
+    /** Open the dialog on one icon. */
+    function show(name) {
+      __shown.setRaw(name);
+      __detailOpen.setRaw(true);
+    }
+    
+    /** The ways to use the icon shown, each a snippet to copy. */
+    
+    const snippets = computed(() => __shown() ? [
+  { what: 'The icon', code: \`<pdx-icon name="\${__shown()}"></pdx-icon>\` },
+  { what: 'Sized, with a meaning', code: \`<pdx-icon name="\${__shown()}" size="lg" label="…"></pdx-icon>\`,
+    note: 'Without label the icon is decorative: hidden from assistive technology. Give it one when it is the only thing that says what it means.' },
+  { what: 'In a button', code: \`<pdx-button><pdx-icon name="\${__shown()}"></pdx-icon>Label</pdx-button>\` },
+  { what: 'Through a component\\'s icon prop', code: \`<pdx-empty-state icon="\${__shown()}" title="Nothing here yet"></pdx-empty-state>\`,
+    note: 'Every icon prop takes a name: the compiler imports the icon as it does for pdx-icon.' },
+] : [], { name: 'demo-comp-icon-built-in:snippets' });
+    
+    /** A snippet on the clipboard, and a toast that says so — or that the browser refused it. */
+    async function copy(text) {
       try {
-        await navigator.clipboard.writeText(tag);
-        toast.success(\`Copied \${tag}\`);
+        await navigator.clipboard.writeText(text);
+        toast.success(\`Copied \${text}\`);
       } catch {
-        toast.warning(\`The browser did not allow the copy: \${tag}\`);
+        toast.warning(\`The browser did not allow the copy: \${text}\`);
       }
     }
     ctx.el.setAttribute('data-pdx-yrkjpn', '');
-    return { allNames, iconCount: __iconCount, query: __query, grouped, groups, copy };
+    return { allNames, iconCount: __iconCount, query: __query, grouped, groups, SIZES, shown: __shown, detailOpen: __detailOpen, show, snippets, copy };
   },
   render: (ctx) => (() => {
-    const __frag=__blk3();
-    const [__t3,__el5,__m19,__m23]=__walk3(__frag);
+    const __frag=__blk7();
+    const [__t3,__el5,__m19,__m23,__el24,__m32,__m36,__m51]=__walk7(__frag);
     const __g=[];
     bindInterpolation(__t3,()=>ctx.iconCount());
     bindComponentProp(__el5, "placeholder", ()=>'Search ' + ctx.iconCount() + ' icons', __g);
     bindComponentProp(__el5, "value", ()=>ctx.query(), __g);
     __el5.addEventListener('value-change', eventHandler(e => ctx.query.setRaw(e.detail.value), ctx.el, 'value-change'));
-    const __rh12=eventHandler((__e,[g,name])=>(() => ctx.copy(name()))(__e), ctx.el, 'click');
-    const __cf18=eachRow(()=>ctx.groups(),'key',(g)=>{const __frag=__blk1();const [__el6,__t7,__t9,__m17]=__walk1(__frag);{ const __v = g().key; if (__v == null || __v === false) __el6.removeAttribute("data-group"); else { __el6.setAttribute("data-group", __v === true ? '' : String(__v)); } }bindInterpolation(__t7,()=>g().key,true);bindInterpolation(__t9,()=>g().names.length);const __cf16=eachStatic(()=>g().names,(name) => name,(name)=>{const __frag=__blk0();const [__el11,__el13,__t15]=__walk0(__frag);{ const __v = name(); if (__v == null || __v === false) __el11.removeAttribute("data-icon"); else { __el11.setAttribute("data-icon", __v === true ? '' : String(__v)); } }{ const __v = name(); if (__v == null) clearBoundProperty(__el11, "title", "title"); else __el11["title"] = __v; }{ const __v = 'Copy ' + name(); if (__v == null || __v === false) __el11.removeAttribute("aria-label"); else { __el11.setAttribute("aria-label", __v === true ? '' : String(__v)); } }delegate(ctx.el,__el11,'click',__rh12,[g,name]);{ assignBoundProperty(__el13, "name", name()); }bindInterpolation(__t15,()=>name(),true);return __frag;});__m17.replaceWith(__cf16);return __frag;});
+    const __rh12=eventHandler((__e,[g,name])=>(() => ctx.show(name()))(__e), ctx.el, 'click');
+    const __cf18=eachRow(()=>ctx.groups(),'key',(g)=>{const __frag=__blk1();const [__el6,__t7,__t9,__m17]=__walk1(__frag);{ const __v = g().key; if (__v == null || __v === false) __el6.removeAttribute("data-group"); else { __el6.setAttribute("data-group", __v === true ? '' : String(__v)); } }bindInterpolation(__t7,()=>g().key,true);bindInterpolation(__t9,()=>g().names.length);const __cf16=eachStatic(()=>g().names,(name) => name,(name)=>{const __frag=__blk0();const [__el11,__el13,__t15]=__walk0(__frag);{ const __v = name(); if (__v == null || __v === false) __el11.removeAttribute("data-icon"); else { __el11.setAttribute("data-icon", __v === true ? '' : String(__v)); } }{ const __v = name(); if (__v == null) clearBoundProperty(__el11, "title", "title"); else __el11["title"] = __v; }{ const __v = 'Show ' + name(); if (__v == null || __v === false) __el11.removeAttribute("aria-label"); else { __el11.setAttribute("aria-label", __v === true ? '' : String(__v)); } }delegate(ctx.el,__el11,'click',__rh12,[g,name]);{ assignBoundProperty(__el13, "name", name()); }bindInterpolation(__t15,()=>name(),true);return __frag;});__m17.replaceWith(__cf16);return __frag;});
     __m19.replaceWith(__cf18);
     const __cf22=whenBlock(()=>ctx.groups().length === 0,()=>{const __frag=__blk2();const [__t21]=__walk2(__frag);bindInterpolation(__t21,()=>ctx.query());return __frag;},null);
     __m23.replaceWith(__cf22);
+    bindTwoWay(__el24, 'open', ctx.detailOpen);
+    bindComponentProp(__el24, "title", ()=>ctx.shown(), __g);
+    const __cf31=eachStatic(()=>ctx.SIZES,(s) => s,(s)=>{const __frag=__blk3();const [__el28,__t30]=__walk3(__frag);bindComponentProp(__el28, "name", ()=>ctx.shown());{ assignBoundProperty(__el28, "size", s()); }bindInterpolation(__t30,()=>s(),true);return __frag;});
+    __m32.replaceWith(__cf31);
+    const __cf35=eachStatic(()=>ctx.SIZES,(s) => s,(s)=>{const __frag=__blk4();const [__el34]=__walk4(__frag);bindComponentProp(__el34, "name", ()=>ctx.shown());{ assignBoundProperty(__el34, "size", s()); }return __frag;});
+    __m36.replaceWith(__cf35);
+    const __cf50=eachRow(()=>ctx.snippets(),'what',(snip)=>{const __frag=__blk6();const [__t41,__el42,__t45,__m49]=__walk6(__frag);bindInterpolation(__t41,()=>snip().what,true);{ const __v = 'Copy ' + snip().what; if (__v == null || __v === false) __el42.removeAttribute("aria-label"); else { __el42.setAttribute("aria-label", __v === true ? '' : String(__v)); } }__el42.addEventListener('click', eventHandler(() => ctx.copy(snip().code), ctx.el, 'click'));bindInterpolation(__t45,()=>snip().code);const __cf48=whenBlock(()=>snip().note,()=>{const __frag=__blk5();const [__t47]=__walk5(__frag);bindInterpolation(__t47,()=>snip().note);return __frag;},null);__m49.replaceWith(__cf48);return __frag;});
+    __m51.replaceWith(__cf50);
     bindGroup(__g);
     return __frag;
   })(),
