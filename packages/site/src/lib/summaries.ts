@@ -27,7 +27,7 @@ export const summaries: Record<string, string> = {
     'pdx-signature-pad': 'Draw or type a signature; the form gets a PNG.',
     'pdx-kanban': 'Columns of cards, moved by pointer, keyboard or menu.',
     'pdx-scheduler': 'Events in time: day, week, month, year, agenda and timeline views, by resource.',
-    'pdx-localized-input': 'One text in several languages, a tab each.',
+    'pdx-localized-input': 'One text in several languages, a tab each, and a dialog to edit them all at once.',
     'pdx-segmented': 'A compact set of exclusive options.',
     'pdx-toggle': 'A pressable on/off button.',
     'pdx-toggle-group': 'Exclusive or multi-select set of toggles.',

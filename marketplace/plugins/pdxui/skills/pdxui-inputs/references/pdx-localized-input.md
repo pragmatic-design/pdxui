@@ -1,6 +1,6 @@
 ### `<pdx-localized-input>`
 
-One text in several languages, a tab each.
+One text in several languages, a tab each, and a dialog to edit them all at once.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
@@ -53,6 +53,23 @@ const cultures = ['en', 'it', 'de', 'fr'];
 let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
 ```
 
+**Edit every language at once** — With `expandable`, the «All languages» button in the field's suffix opens every culture side by side in a dialog: one labelled field each, with its flag, its `lang` and `dir`, the missing ones marked. It is the place to paste one text into several languages, or to compare them. The flag is for switching the culture being edited in the field itself; it does not open the dialog. An edit in the dialog is the value at once; Escape or the close button closes it, and the focus goes back to the button.
+
+```html
+<div class="demo-stack">
+  <pdx-localized-input label="Product name" layout="flag" expandable :cultures="cultures" :regions="regions" ::value="name"></pdx-localized-input>
+  <p class="pdx-txt-small pdx-ink-muted">value: <code>{{ JSON.stringify(name) }}</code></p>
+  <pdx-localized-input label="Description" expandable flags multiline :cultures="cultures" :regions="regions" :value="description"></pdx-localized-input>
+</div>
+```
+
+```js
+const cultures = ['en', 'it', 'de-DE', 'ar'];
+const regions = { en: 'GB', it: 'IT' };
+let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
+const description = { en: 'A lamp for the desk, with a dimmer.' };
+```
+
 **Stacked and multi-line** — `layout="stacked"` shows every culture at once, for side-by-side translation; `multiline` makes each a textarea. Each field carries its culture's `lang` and `dir`: Arabic is written right to left.
 
 ```html
@@ -93,23 +110,6 @@ const name = { en: 'Desk lamp', it: 'Lampada da scrivania' };
 
 ```js
 const cultures = ['en', 'it', 'de-DE', 'eo'];
-const regions = { en: 'GB', it: 'IT' };
-let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
-const description = { en: 'A lamp for the desk, with a dimmer.' };
-```
-
-**All languages** — `expandable` puts a button in the field's suffix that opens every culture in a dialog: one labelled field each, with its flag when `flags` is set, its `lang` and `dir`, the missing ones marked. An edit there is the value at once; Escape or the close button closes it, and the focus goes back to the button.
-
-```html
-<div class="demo-stack">
-  <pdx-localized-input label="Product name" expandable flags :cultures="cultures" :regions="regions" ::value="name"></pdx-localized-input>
-  <pdx-localized-input label="Description" layout="flag" expandable multiline :cultures="cultures" :regions="regions" :value="description"></pdx-localized-input>
-  <p class="pdx-txt-small pdx-ink-muted">value: <code>{{ JSON.stringify(name) }}</code></p>
-</div>
-```
-
-```js
-const cultures = ['en', 'it', 'de-DE', 'ar'];
 const regions = { en: 'GB', it: 'IT' };
 let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
 const description = { en: 'A lamp for the desk, with a dimmer.' };

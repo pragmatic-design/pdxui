@@ -10,6 +10,9 @@
     <!-- ═══ Basic ═══ -->
     <app-demo-comp-localized-input-basic class="demo-section"></app-demo-comp-localized-input-basic>
 
+    <!-- ═══ Edit every language at once ═══ -->
+    <app-demo-comp-localized-input-expand class="demo-section"></app-demo-comp-localized-input-expand>
+
     <!-- ═══ Stacked ═══ -->
     <app-demo-comp-localized-input-stacked class="demo-section"></app-demo-comp-localized-input-stacked>
 
@@ -18,9 +21,6 @@
 
     <!-- ═══ Flag layout ═══ -->
     <app-demo-comp-localized-input-flag-layout class="demo-section"></app-demo-comp-localized-input-flag-layout>
-
-    <!-- ═══ All languages ═══ -->
-    <app-demo-comp-localized-input-expandable class="demo-section"></app-demo-comp-localized-input-expandable>
 
     <!-- ═══ Form ═══ -->
     <app-demo-comp-localized-input-form class="demo-section"></app-demo-comp-localized-input-form>
