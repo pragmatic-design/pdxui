@@ -988,6 +988,10 @@
           "title": "Color Picker — Component token on native markup"
         },
         {
+          "id": "cp-shapes",
+          "title": "Color Picker — shapes: input beside a pdx-input, circle"
+        },
+        {
           "id": "color-picker-size-md",
           "title": "pdx-color-picker — size=\"md\""
         },
@@ -998,6 +1002,18 @@
         {
           "id": "color-picker-size-lg",
           "title": "pdx-color-picker — size=\"lg\""
+        },
+        {
+          "id": "color-picker-shape-square",
+          "title": "pdx-color-picker — shape=\"square\""
+        },
+        {
+          "id": "color-picker-shape-circle",
+          "title": "pdx-color-picker — shape=\"circle\""
+        },
+        {
+          "id": "color-picker-shape-input",
+          "title": "pdx-color-picker — shape=\"input\""
         }
       ]
     },

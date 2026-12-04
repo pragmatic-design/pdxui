@@ -22,8 +22,11 @@
 
 /* ===== Host ===== */
 
+/* The display and width a shape may change (`input` is a block as wide as its container): set by the
+   `@variant`, read here, so a variant weighing nothing still reaches the host's own rule. */
 pdx-color-picker {
-    display: inline-block;
+    display: var(--_pdx-cp-display, inline-block);
+    width: var(--_pdx-cp-width, auto);
     position: relative;
 }
 
@@ -70,6 +73,54 @@ pdx-color-picker {
 /* Sizes, keyed on the host's `size` (#628); on native markup `.pdx-color-swatch-{size}`. */
 :where(pdx-color-picker[size="sm"]) > [data-part="root"], .pdx-color-swatch-sm { width: 24px; height: 24px; }
 :where(pdx-color-picker[size="lg"]) > [data-part="root"], .pdx-color-swatch-lg { width: 40px; height: 40px; }
+
+/* Shapes (#1622), keyed on the host's `shape`; on native markup `.pdx-color-swatch-{shape}`. `square`
+   is the swatch above. `circle` rounds it. `input` is a field: an input's height at the same `size`
+   (inputs.css), its border and radius, the container's width, filled with the colour and showing the
+   value in black or white (the component picks the one that reads); emptied, the field's placeholder. */
+:where(pdx-color-picker[shape="circle"]) > [data-part="root"], .pdx-color-swatch-circle { border-radius: 50%; }
+:where(pdx-color-picker[shape="input"]) { --_pdx-cp-display: block; --_pdx-cp-width: 100%; }
+    :where(pdx-color-picker[shape="input"]) > [data-part="root"], .pdx-color-swatch-input {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: calc(var(--pdx-input-min-height) * var(--pdx-density-factor, 1));
+        min-height: calc(var(--pdx-input-min-height) * var(--pdx-density-factor, 1));
+        padding: 0 var(--pdx-space-sm);
+        border-color: var(--pdx-input-border-color, var(--pdx-color-border-control));
+        border-radius: var(--pdx-radius-md);
+        font-family: var(--pdx-font-sans);
+        font-size: var(--pdx-text-base);
+        line-height: var(--pdx-line-normal);
+        text-align: start;
+        /* The colour is the field's own background, not the swatch's layer over a checkerboard: the
+           text is measured against what it is drawn on. */
+        background: var(--pdx-cp-current, var(--pdx-color-surface));
+    }
+    :where(pdx-color-picker[shape="input"]) > [data-part="root"]::after, .pdx-color-swatch-input::after { display: none; }
+    :where(pdx-color-picker[shape="input"]) > [data-part="root"] > [data-part="text"] {
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    /* Empty: the field's own surface, and the placeholder's colour. */
+    :where(pdx-color-picker[shape="input"]) > [data-part="root"][data-empty], .pdx-color-swatch-input[data-empty] { background: var(--pdx-color-surface); }
+    :where(pdx-color-picker[shape="input"]) > [data-part="root"][data-empty] > [data-part="text"] { color: var(--pdx-color-muted); }
+/* The field's height at each size, as inputs.css gives it; after the swatch's sizes, which it replaces. */
+:where(pdx-color-picker[shape="input"][size="sm"]) > [data-part="root"], .pdx-color-swatch-input.pdx-color-swatch-sm {
+        width: 100%;
+        height: calc((var(--pdx-input-min-height) - 0.375rem) * var(--pdx-density-factor, 1));
+        min-height: calc((var(--pdx-input-min-height) - 0.375rem) * var(--pdx-density-factor, 1));
+        font-size: var(--pdx-text-sm);
+    }
+:where(pdx-color-picker[shape="input"][size="lg"]) > [data-part="root"], .pdx-color-swatch-input.pdx-color-swatch-lg {
+        width: 100%;
+        height: calc((var(--pdx-input-min-height) + 0.5rem) * var(--pdx-density-factor, 1));
+        min-height: calc((var(--pdx-input-min-height) + 0.5rem) * var(--pdx-density-factor, 1));
+    }
 
 /* Disabled: the component marks it with the host's :state(disabled) (#287); the class and the
    attribute are native markup's. */

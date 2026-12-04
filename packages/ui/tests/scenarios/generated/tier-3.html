@@ -30,6 +30,7 @@
         // A barrel import here would register every component and load every stylesheet, and a
         // scenario could then rely on a neighbour's import without anything noticing.
         import '@pdxui/design/surfaces/buttons.css';
+        import '@pdxui/design/surfaces/inputs.css';
         import '@pdxui/ui/block-ui';
         import '@pdxui/ui/calendar';
         import '@pdxui/ui/carousel';
@@ -41,6 +42,7 @@
         import '@pdxui/ui/file-upload';
         import '@pdxui/ui/filter-builder';
         import '@pdxui/ui/inline-edit';
+        import '@pdxui/ui/input';
         import '@pdxui/ui/json-editor';
         import '@pdxui/ui/masonry';
         import '@pdxui/ui/menubar';
@@ -211,7 +213,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-block-ui","pdx-calendar","pdx-carousel","pdx-cascader","pdx-col","pdx-color-picker","pdx-command","pdx-date-picker","pdx-file-upload","pdx-filter-builder","pdx-inline-edit","pdx-json-editor","pdx-masonry","pdx-menubar","pdx-rich-text","pdx-row","pdx-select","pdx-splitter","pdx-tabs","pdx-toolbar","pdx-tree-select","pdx-wizard"];
+        const __tags = ["pdx-block-ui","pdx-calendar","pdx-carousel","pdx-cascader","pdx-col","pdx-color-picker","pdx-command","pdx-date-picker","pdx-file-upload","pdx-filter-builder","pdx-inline-edit","pdx-input","pdx-json-editor","pdx-masonry","pdx-menubar","pdx-rich-text","pdx-row","pdx-select","pdx-splitter","pdx-tabs","pdx-toolbar","pdx-tree-select","pdx-wizard"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -455,6 +457,21 @@
                 </div>
     </section>
 
+    <section data-scenario="cp-shapes">
+        <h3>Color Picker — shapes: input beside a pdx-input, circle</h3>
+        <div style="display: grid; gap: 12px; width: 420px; padding: 8px;">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <pdx-input data-test="field-md" aria-label="Name" value="Ada" style="flex: 1"></pdx-input>
+                        <pdx-color-picker data-test="cp-input-dark" shape="input" label="Brand colour" value="#1e40af" style="flex: 1"></pdx-color-picker>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <pdx-input data-test="field-sm" size="sm" aria-label="Name" value="Ada" style="flex: 1"></pdx-input>
+                        <pdx-color-picker data-test="cp-input-light" shape="input" size="sm" label="Highlight" value="#fde68a" style="flex: 1"></pdx-color-picker>
+                    </div>
+                    <pdx-color-picker data-test="cp-circle" shape="circle" label="Accent" value="#10b981"></pdx-color-picker>
+                </div>
+    </section>
+
     <section data-scenario="color-picker-size-md">
         <h3>pdx-color-picker — size="md"</h3>
         <pdx-color-picker data-test="variant" size="md"></pdx-color-picker>
@@ -468,6 +485,21 @@
     <section data-scenario="color-picker-size-lg">
         <h3>pdx-color-picker — size="lg"</h3>
         <pdx-color-picker data-test="variant" size="lg"></pdx-color-picker>
+    </section>
+
+    <section data-scenario="color-picker-shape-square">
+        <h3>pdx-color-picker — shape="square"</h3>
+        <pdx-color-picker data-test="variant" shape="square"></pdx-color-picker>
+    </section>
+
+    <section data-scenario="color-picker-shape-circle">
+        <h3>pdx-color-picker — shape="circle"</h3>
+        <pdx-color-picker data-test="variant" shape="circle"></pdx-color-picker>
+    </section>
+
+    <section data-scenario="color-picker-shape-input">
+        <h3>pdx-color-picker — shape="input"</h3>
+        <pdx-color-picker data-test="variant" shape="input"></pdx-color-picker>
     </section>
 
     <section data-scenario="command-open">

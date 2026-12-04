@@ -361,6 +361,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "label",
     "name",
     "readonly",
+    "shape",
     "show-alpha",
     "showalpha",
     "size",

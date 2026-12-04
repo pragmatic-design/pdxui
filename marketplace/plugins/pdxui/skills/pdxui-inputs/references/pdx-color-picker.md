@@ -13,7 +13,8 @@ Choose a color visually.
 | `label` | `label` | string | `''` | Visible label text. |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `clearable` | `clearable` | boolean | `false` | Shows a clear button to reset the value. |
-| `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the swatch's size. |
+| `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the swatch's size; with `shape="input"`, the size of an input's. |
+| `shape` | `shape` | 'square' \| 'circle' \| 'input' | `'square'` | square (the default), circle, or input: a field as tall as the inputs beside it and as wide as its container, filled with the colour and showing the value in `format`, in black or white. |
 | `value` | `value` | string | `'#000000'` | The colour. A form submits it, and an empty entry when it is empty, as a text input does (#135). |
 
 **API (via `:ref`)**
@@ -36,7 +37,7 @@ Choose a color visually.
 
 **States:** `:state(open)` — The popup is open.; `:state(disabled)` — `disabled` is set.; `:state(readonly)` — `readonly` is set.
 
-**Parts:** `[data-part="root"]` — The swatch, the button that opens the popup; absent when `inline`.; `[data-part="popup"]` — The panel: a floating `role="dialog"`, or in place when `inline`.; `[data-part="area"]` — The colour area, a two-dimensional `role="slider"`: saturation and brightness.; `[data-part="hue"]` — The hue slider.; `[data-part="alpha"]` — The opacity slider, while `showAlpha`.; `[data-part="input"]` — The text field that reads and writes the colour.; `[data-part="clear"]` — The clear button, while `clearable`.; `[data-part="preset"]` — A preset colour's button.
+**Parts:** `[data-part="root"]` — The swatch, the button that opens the popup; absent when `inline`.; `[data-part="popup"]` — The panel: a floating `role="dialog"`, or in place when `inline`.; `[data-part="area"]` — The colour area, a two-dimensional `role="slider"`: saturation and brightness.; `[data-part="hue"]` — The hue slider.; `[data-part="alpha"]` — The opacity slider, while `showAlpha`.; `[data-part="input"]` — The text field that reads and writes the colour.; `[data-part="clear"]` — The clear button, while `clearable`.; `[data-part="preset"]` — A preset colour's button.; `[data-part="text"]` — The element reached as `[data-part="text"]`.
 
 **Tokens:** `--pdx-color-picker-preset-ring-active`. Set one at `:root`, on a subtree, or on the element itself.
 
@@ -155,6 +156,28 @@ let hslOutput = $signal('hsl(258, 90%, 66%)');
   <div class="size-col">
     <p class="pdx-txt-small pdx-ink-muted">lg</p>
     <pdx-color-picker value="#ef4444" size="lg" />
+  </div>
+</div>
+```
+
+**Shapes — square / circle / input** — `shape` chooses the trigger: the square swatch (the default), a round one, or `input` — a field as tall as the inputs beside it, filled with the colour and showing its value in black or white, whichever reads.
+
+```html
+<div class="demo-box shapes">
+  <div class="shape-row">
+    <pdx-color-picker value="#3b82f6" label="Square"></pdx-color-picker>
+    <pdx-color-picker value="#10b981" shape="circle" label="Circle"></pdx-color-picker>
+  </div>
+  <div class="shape-fields">
+    <pdx-form-field label="Name">
+      <pdx-input value="Northwind"></pdx-input>
+    </pdx-form-field>
+    <pdx-form-field label="Brand colour">
+      <pdx-color-picker value="#1e40af" shape="input"></pdx-color-picker>
+    </pdx-form-field>
+    <pdx-form-field label="Highlight (rgb)">
+      <pdx-color-picker value="#fde68a" shape="input" format="rgb"></pdx-color-picker>
+    </pdx-form-field>
   </div>
 </div>
 ```

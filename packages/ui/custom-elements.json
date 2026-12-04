@@ -8033,12 +8033,22 @@
             {
               "kind": "field",
               "name": "size",
-              "description": "sm, md (the default) or lg: the swatch's size.",
+              "description": "sm, md (the default) or lg: the swatch's size; with `shape=\"input\"`, the size of an input's.",
               "type": {
                 "text": "'md' | 'sm' | 'lg'"
               },
               "default": "'md'",
               "attribute": "size"
+            },
+            {
+              "kind": "field",
+              "name": "shape",
+              "description": "square (the default), circle, or input: a field as tall as the inputs beside it and as wide as its\ncontainer, filled with the colour and showing the value in `format`, in black or white.",
+              "type": {
+                "text": "'square' | 'circle' | 'input'"
+              },
+              "default": "'square'",
+              "attribute": "shape"
             },
             {
               "kind": "field",
@@ -8122,6 +8132,20 @@
                 "md": ".pdx-color-swatch-md",
                 "sm": ".pdx-color-swatch-sm",
                 "lg": ".pdx-color-swatch-lg"
+              }
+            },
+            {
+              "name": "shape",
+              "values": [
+                "square",
+                "circle",
+                "input"
+              ],
+              "default": "square",
+              "native": {
+                "square": ".pdx-color-swatch-square",
+                "circle": ".pdx-color-swatch-circle",
+                "input": ".pdx-color-swatch-input"
               }
             }
           ],
@@ -8235,11 +8259,20 @@
             {
               "name": "size",
               "fieldName": "size",
-              "description": "sm, md (the default) or lg: the swatch's size.",
+              "description": "sm, md (the default) or lg: the swatch's size; with `shape=\"input\"`, the size of an input's.",
               "type": {
                 "text": "'md' | 'sm' | 'lg'"
               },
               "default": "'md'"
+            },
+            {
+              "name": "shape",
+              "fieldName": "shape",
+              "description": "square (the default), circle, or input: a field as tall as the inputs beside it and as wide as its\ncontainer, filled with the colour and showing the value in `format`, in black or white.",
+              "type": {
+                "text": "'square' | 'circle' | 'input'"
+              },
+              "default": "'square'"
             },
             {
               "name": "value",
@@ -8283,6 +8316,10 @@
             {
               "name": "preset",
               "description": "A preset colour's button."
+            },
+            {
+              "name": "text",
+              "description": "The element reached as `[data-part=\"text\"]`."
             }
           ],
           "cssStates": [

@@ -1,0 +1,41 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Shapes — square / circle / input</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>shape</code> chooses the trigger: the square swatch (the default), a round one, or <code>input</code> — a field
+      as tall as the inputs beside it, filled with the colour and showing its value in black or white, whichever reads.
+    </p>
+    <div class="demo-box shapes">
+      <div class="shape-row">
+        <pdx-color-picker value="#3b82f6" label="Square"></pdx-color-picker>
+        <pdx-color-picker value="#10b981" shape="circle" label="Circle"></pdx-color-picker>
+      </div>
+      <div class="shape-fields">
+        <pdx-form-field label="Name">
+          <pdx-input value="Northwind"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-field label="Brand colour">
+          <pdx-color-picker value="#1e40af" shape="input"></pdx-color-picker>
+        </pdx-form-field>
+        <pdx-form-field label="Highlight (rgb)">
+          <pdx-color-picker value="#fde68a" shape="input" format="rgb"></pdx-color-picker>
+        </pdx-form-field>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.shapes {
+  max-width: 420px;
+}
+.shape-row {
+  display: flex;
+  gap: var(--pdx-space-lg);
+  align-items: center;
+}
+/* The form fields space themselves (their own margin): their box is a block, with no gap to add. */
+.shape-fields {
+  display: block;
+}
+</style>
