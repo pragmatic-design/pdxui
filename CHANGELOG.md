@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- The `@i18n` rune takes the named formats: `numberFormats` and `dateFormats` in the block reach
+  `initI18n` as written, so `$n(x, 'money')` formats with them and no `defineFormats` call is needed
+  beside the rune. A key the block does not take is a compile warning, `PDX_I18N_UNKNOWN_OPTION`,
+  naming it; before, any key it did not know was dropped without a word. (#1655)
 - On a generated page, an event on a component that is not live yet is replayed, not lost. Once the
   hydration is installed, a `click`, `submit`, `input`, `change`, `keydown` or `focusin` on a host
   still waiting for its definition is held or queued, and dispatched again on its element when the

@@ -77,10 +77,23 @@ initI18n({
 A format holds no locale: `money` is euros in every language, written the way each language writes them.
 Changing the currency is one line.
 
+An app that declares its locales with the `@i18n` rune names its formats there, in the same block:
+
+```pdx
+@i18n {
+  locales: ['en', 'it'];
+  default: 'en';
+  numberFormats: { money: { style: 'currency', currency: 'EUR' } };
+  dateFormats: { long: { dateStyle: 'long' } };
+}
+```
+
+A key the block does not take — a misspelt `numberFormat` — is a compile warning,
+[`PDX_I18N_UNKNOWN_OPTION`](/docs/diagnostics#pdx_i18n_unknown_option), naming it.
+
 **Formatting without translating.** `initI18n` also fixes the app's locales, and from then on every
 component formats in the app's locale rather than the page's `lang`. An app that only wants named
-formats — or that declares its locales with the `@i18n` rune, which takes no formats — registers them
-with `defineFormats`:
+formats registers them with `defineFormats`:
 
 ```ts
 import { defineFormats } from '@pdxui/core';

@@ -290,6 +290,12 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
             const found = template ? re.exec(source.slice(template.from, template.to)) : null;
             return found ? template!.from + found.index + found[1].length : undefined;
         }
+        case 'PDX_I18N_UNKNOWN_OPTION': {
+            // Match: the key the message names in backticks, written as a key (`numberFormat:`) after
+            // the `@i18n` that holds it.
+            const option = /^`([\w$]+)`/.exec(w.message)?.[1];
+            return option ? find(source, script, new RegExp(`(?<=@i18n\\b[\\s\\S]*)(?<![\\w$])${escape(option)}(?=\\s*:)`)) : undefined;
+        }
         case 'PDX_LOADER_UNKNOWN_OPTION': {
             // Match: "`@loader user` …" — the declaration the message names.
             const loader = /^`@loader ([\w$]+)`/.exec(w.message)?.[1];
