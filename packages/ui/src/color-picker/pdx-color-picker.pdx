@@ -2,11 +2,16 @@
   @if (!inline) {
     <button class="pdx-color-swatch" data-part="root" :ref="swatchEl"
       type="button" aria-haspopup="dialog"
-      :aria-label="label || uiString('color-picker', 'pick')"
+      :aria-label="swatchName()"
       :aria-expanded="String(isOpen)"
       :aria-disabled="disabled ? 'true' : null"
       :style="`--pdx-cp-current: ${hexColor}`"
-      @click="togglePopup"></button>
+      :data-empty="isEmpty() ? '' : null"
+      @click="togglePopup">
+      @if (shape === 'input') {
+        <span class="pdx-color-swatch-text" data-part="text" :style="isEmpty() ? '' : `color: ${inkColor()}`">{{ isEmpty() ? uiString('color-picker', 'pick') : displayValue() }}</span>
+      }
+    </button>
   }
   <div class="pdx-color-panel" :class="{ 'pdx-color-panel-inline': inline }" data-part="popup" :ref="panelEl"
     :role="inline ? null : 'dialog'"
@@ -105,7 +110,7 @@ import { effect, generatedId, onDestroy, untracked, usePopover, overlayStack } f
 // `formatText`: the component's `format` prop has the name of i18n's function.
 import { uiString, format as formatText } from '../shared/i18n';
 import { dispatchCommit } from '../shared/commit-change';
-import { clamp, hsvToHex, hsvToHsl, hsvToRgb, parseColor } from './color-picker-math';
+import { clamp, hsvToHex, hsvToHsl, hsvToRgb, inkOn, parseColor } from './color-picker-math';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/color-picker.css';
@@ -124,12 +129,17 @@ import '@pdxui/design/components/color-picker.css';
 @state disabled = !!disabled;
 @state readonly = !!readonly;
 // pdx-ignore PDX_PART_NAME_TAKEN: `clear` is the theme's part on the clear button; the script's `clear` is the exposed method
-@part root, popup, area, hue, alpha, input, clear, preset;
+@part root, text, popup, area, hue, alpha, input, clear, preset;
 // The axis its stylesheet keys by (#628), reflected on the host; each value maps the class that
 // draws the same size on native markup. `md` is the base look, which no class adds to.
 @variants {
-  /** sm, md (the default) or lg: the swatch's size. */
+  /** sm, md (the default) or lg: the swatch's size; with `shape="input"`, the size of an input's. */
   size: { md: '.pdx-color-swatch-md', sm: '.pdx-color-swatch-sm', lg: '.pdx-color-swatch-lg' } = md;
+  /**
+   * square (the default), circle, or input: a field as tall as the inputs beside it and as wide as its
+   * container, filled with the colour and showing the value in `format`, in black or white.
+   */
+  shape: { square: '.pdx-color-swatch-square', circle: '.pdx-color-swatch-circle', input: '.pdx-color-swatch-input' } = square;
 }
 @prop format: string = 'hex';
 @prop showAlpha: boolean = false;
@@ -187,6 +197,20 @@ const hexColor = $derived(hsvToHex(hueDeg, sat, val));
 // Plain functions, read where they are bound, as the TypeScript version's computeds were read: one
 // $derived each would be a computed made at every mount. The hex is read by three bindings, and kept.
 function rgbColor() { return hsvToRgb(hueDeg, sat, val); }
+/** No colour chosen: `value` emptied by Clear. The `input` shape then shows its placeholder look. */
+function isEmpty(): boolean { return (value as string) === ''; }
+/**
+ * The trigger's accessible name: its label. The `input` shape shows the value, and a name must hold the
+ * text it shows (WCAG 2.5.3): «Brand colour, #1e40af».
+ */
+function swatchName(): string {
+  const name = (label as string) || uiString('color-picker', 'pick');
+  if (shape !== 'input') return name;
+  const shown = isEmpty() ? uiString('color-picker', 'pick') : displayValue();
+  return shown === name ? name : `${name}, ${shown}`;
+}
+/** The text on the `input` shape: black or white, whichever reads on the colour (WCAG, ≥ 4.5:1). */
+function inkColor(): string { const c = rgbColor(); return inkOn(c.r, c.g, c.b); }
 function hslColor() { return hsvToHsl(hueDeg, sat, val); }
 
 function displayValue(): string {

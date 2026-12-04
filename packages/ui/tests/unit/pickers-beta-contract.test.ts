@@ -156,8 +156,8 @@ const DONE: Row[] = [
         tag: 'pdx-color-picker',
         model: 'value',
         states: ['open', 'disabled', 'readonly'],
-        // The popup is the panel in place when `inline`.
-        parts: ['root', 'popup', 'area', 'hue', 'alpha', 'input', 'clear', 'preset'],
+        // The popup is the panel in place when `inline`. `text`: the value the `input` shape shows (#1622).
+        parts: ['root', 'text', 'popup', 'area', 'hue', 'alpha', 'input', 'clear', 'preset'],
         popup: true,
         methods: ['focus', 'blur', 'clear', 'getHex', 'getRgb', 'getHsl', 'show', 'close', 'toggle'],
         // `open()` was set on the element undeclared, and is the overlay verb `show()`; `close()` stays.

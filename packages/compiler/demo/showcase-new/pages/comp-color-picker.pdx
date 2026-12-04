@@ -24,6 +24,9 @@
     <!-- ═══ Sizes ═══ -->
     <app-demo-comp-color-picker-sizes class="demo-section"></app-demo-comp-color-picker-sizes>
 
+    <!-- ═══ Shapes ═══ -->
+    <app-demo-comp-color-picker-shapes class="demo-section"></app-demo-comp-color-picker-shapes>
+
     <!-- ═══ Disabled & Readonly ═══ -->
     <app-demo-comp-color-picker-disabled class="demo-section"></app-demo-comp-color-picker-disabled>
 
@@ -40,6 +43,7 @@
             <tr><td><code>inline</code></td><td>Boolean</td><td>false</td><td>Show the panel inline (no popup).</td></tr>
             <tr><td><code>presets</code></td><td>Array</td><td>[]</td><td>Array of preset color strings for quick selection.</td></tr>
             <tr><td><code>size</code></td><td>String</td><td>md</td><td>Swatch trigger size: <code>sm</code>, <code>md</code>, or <code>lg</code>.</td></tr>
+            <tr><td><code>shape</code></td><td>String</td><td>square</td><td>The trigger: <code>square</code>, <code>circle</code>, or <code>input</code> (a field as tall as an input of the same size, showing the value).</td></tr>
             <tr><td><code>disabled</code></td><td>Boolean</td><td>false</td><td>Disable interaction entirely.</td></tr>
             <tr><td><code>readonly</code></td><td>Boolean</td><td>false</td><td>Display color but prevent editing.</td></tr>
             <tr><td><code>clearable</code></td><td>Boolean</td><td>false</td><td>Allow clearing the selected color.</td></tr>

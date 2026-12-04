@@ -74,3 +74,13 @@ export function parseColor(input: string): { h: number; s: number; v: number; a:
     }
     return null;
 }
+
+/**
+ * Black or white, whichever reads on the colour `r`,`g`,`b` (0–255): the one of higher WCAG contrast.
+ * One of the two always reaches 4.5:1 — at the luminance where they tie, both are about 4.58:1.
+ */
+export function inkOn(r: number, g: number, b: number): '#000000' | '#ffffff' {
+    const lin = (c: number) => { const s = c / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+    const l = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    return (l + 0.05) / 0.05 >= 1.05 / (l + 0.05) ? '#000000' : '#ffffff';
+}

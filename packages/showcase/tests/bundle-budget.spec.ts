@@ -639,7 +639,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 493.1 → 493.3 (the owner's OK; 493.2 locally, +0.1 for CI's figure): the filter builder's
 // saved-filters strings (#1621), in the shared strings every component loads; the showcase does not use
 // the filter builder. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 493.3, css: 69.2, blocking: 100.4 };
+// js 493.3 → 493.8 (the owner's OK; 493.7 locally, +0.1 for CI's figure) and css 69.2 → 69.5 (the
+// owner's OK): pdx-color-picker's `shape` (#1622) — the value's text and its ink in the picker's chunk,
+// the circle and field rules with their size combinations in its stylesheet. Entry and blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 493.8, css: 69.5, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

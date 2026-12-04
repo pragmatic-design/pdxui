@@ -77,7 +77,7 @@ export const colorPicker: ComponentManifest = {
     tag: 'pdx-color-picker',
     tier: '3',
     status: 'wip',
-    imports: ['@pdxui/ui/color-picker'],
+    imports: ['@pdxui/ui/color-picker', '@pdxui/ui/input'],
 
     // ── Scenarios ──
     scenarios: [
@@ -128,11 +128,60 @@ export const colorPicker: ComponentManifest = {
                     <button class="pdx-color-preset active" data-test="tok-plain" type="button" aria-label="Blue" style="background: #3b82f6"></button>
                 </div>`,
         },
+        {
+            // The shapes (#1622): `input` beside a pdx-input of the same size, on a dark and on a light
+            // colour; `circle` alone.
+            id: 'cp-shapes',
+            title: 'Color Picker — shapes: input beside a pdx-input, circle',
+            html: `
+                <div style="display: grid; gap: 12px; width: 420px; padding: 8px;">
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <pdx-input data-test="field-md" aria-label="Name" value="Ada" style="flex: 1"></pdx-input>
+                        <pdx-color-picker data-test="cp-input-dark" shape="input" label="Brand colour" value="#1e40af" style="flex: 1"></pdx-color-picker>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <pdx-input data-test="field-sm" size="sm" aria-label="Name" value="Ada" style="flex: 1"></pdx-input>
+                        <pdx-color-picker data-test="cp-input-light" shape="input" size="sm" label="Highlight" value="#fde68a" style="flex: 1"></pdx-color-picker>
+                    </div>
+                    <pdx-color-picker data-test="cp-circle" shape="circle" label="Accent" value="#10b981"></pdx-color-picker>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
     contracts: {
         scenarios: {
+            'cp-shapes': {
+                standalone: [
+                    // The value is drawn in black or white, whichever reads on the colour (#1622).
+                    { selector: 'section:not([hidden]) [data-test="cp-input-dark"] [data-part="text"]', description: 'input shape: the value reads on a dark colour (AA)', contrast: { op: '>=', value: 4.5 } },
+                    { selector: 'section:not([hidden]) [data-test="cp-input-light"] [data-part="text"]', description: 'input shape: the value reads on a light colour (AA)', contrast: { op: '>=', value: 4.5 } },
+                ],
+                composition: [
+                    {
+                        description: 'input shape: as tall as the pdx-input beside it, at md and at sm',
+                        parent: 'section:not([hidden])',
+                        children: {
+                            md: 'section:not([hidden]) [data-test="cp-input-dark"] > [data-part="root"]',
+                            fieldMd: 'section:not([hidden]) [data-test="field-md"] [data-part="root"]',
+                            sm: 'section:not([hidden]) [data-test="cp-input-light"] > [data-part="root"]',
+                            fieldSm: 'section:not([hidden]) [data-test="field-sm"] [data-part="root"]',
+                        },
+                        relations: [
+                            { description: 'md picker height = md input height', left: 'md.height', op: '==', right: 'fieldMd.height', tolerance: 0.5 },
+                            { description: 'sm picker height = sm input height', left: 'sm.height', op: '==', right: 'fieldSm.height', tolerance: 0.5 },
+                        ],
+                    },
+                    {
+                        description: 'circle shape: a round swatch, as wide as tall',
+                        parent: 'section:not([hidden])',
+                        children: { circle: 'section:not([hidden]) [data-test="cp-circle"] > [data-part="root"]' },
+                        relations: [
+                            { description: 'width = height', left: 'circle.width', op: '==', right: 'circle.height', tolerance: 0.5 },
+                        ],
+                    },
+                ],
+            },
             'cp-tokens': {
                 standalone: [
                     { selector: 'section:not([hidden]) [data-test="tok-preset"]', description: '--pdx-color-picker-preset-ring-active is the chosen preset\'s ring', boxShadow: { op: 'contains', value: 'rgb(22, 32, 42)' } },
@@ -273,7 +322,7 @@ export const colorPicker: ComponentManifest = {
     // The hex input is named by its aria-label. The axe rules are NOT disabled: if axe reports an unnamed
     //   field (label/aria-input-field-name) it must fail. No disableRule, so no real bug is masked.
     a11y: {
-        scenarios: ['cp-closed', 'cp-open'],
+        scenarios: ['cp-closed', 'cp-open', 'cp-shapes'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -309,7 +358,8 @@ export const colorPicker: ComponentManifest = {
     // ── Dim. 5: visual regression (Docker) — one scenario (the open one) ──
     // A fixed value (#4a6fa5) → a deterministic swatch and spectrum gradient. The hex input is masked (it may show a caret).
     visual: {
-        scenarios: ['cp-open'],
+        // cp-shapes (#1622): the three shapes, the input one beside a pdx-input.
+        scenarios: ['cp-open', 'cp-shapes'],
         // Drawn position: fixed, outside its section: shot as the viewport (#714).
         viewportScenarios: ['cp-open'],
         mask: ['section:not([hidden]) [data-test="cp-open"] [data-part="input"]'],

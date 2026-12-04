@@ -64,6 +64,11 @@ semver.
   kept in `localStorage` under `pdx-filters:<saved-key>`, or by an app's own adapter, `saved-store`
   (`{ list, save, remove }`, the `SavedFiltersStore` type exported from `@pdxui/ui/filter-builder`).
   `pdx-filter-save` and `pdx-filter-delete` carry `{ name }`.
+- `pdx-color-picker` takes a `shape`: `square` (the swatch, the default), `circle`, or `input` — a field
+  as tall as a `pdx-input` of the same `size` and as wide as its container, filled with the colour and
+  showing the value in the picker's `format`, in black or white, whichever reaches 4.5:1 on it; emptied,
+  it shows the field's placeholder look. With `input` the trigger's accessible name holds the value it
+  shows («Brand colour, #1e40af»). The popup is unchanged.
 
 ### Fixes
 
