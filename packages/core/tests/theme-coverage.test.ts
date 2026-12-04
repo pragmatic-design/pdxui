@@ -32,7 +32,9 @@ describe('the theme contract', () => {
         // control height is a design decision and not an implementation detail.
         expect(coverage.contract).toContain('--pdx-button-min-height');
         expect(coverage.contract).toContain('--pdx-input-min-height');
-        expect(coverage.contract.length).toBe(49);
+        // 50 since #1618: every theme but the base declares its spinner shape.
+        expect(coverage.contract).toContain('--pdx-spinner-shape');
+        expect(coverage.contract.length).toBe(50);
     });
 
     it('excludes the base theme from the report, and only the base', () => {

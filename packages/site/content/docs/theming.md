@@ -150,6 +150,7 @@ decisions that change *shape*:
 | `--pdx-card-style` | `bordered` / `elevated` / `flat` |
 | `--pdx-accordion-glyph` / `-transform-open` | The glyph, and how it moves when open (the old `--pdx-accordion-open-transform` still applies) |
 | `--pdx-disclosure-shape` / `-size` / `-stroke` / `-rotation` | The arrow every expandable row draws (tree, data grid, nav menu, fieldset): `chevron`, `triangle` (Cupertino) or `plus`, its size and stroke, and its turn when open |
+| `--pdx-spinner-shape` | The loading indicator every spinner draws, the library's own (data grid, list, block-ui) included: `spinner` (a ring), `arc` (Material, Pragmatic), `dots` (Playful), `pulse` (Glass, Neumorphic), `bars` (Metro), `orbit` (Cyberpunk) or `bar` (Editorial). A `pdx-spinner` with a `variant` keeps its own |
 | `--pdx-breadcrumb-separator` | The separator character |
 | `--pdx-table-header-*` | Transform, tracking, weight, size, color, rules |
 | `--pdx-opacity-disabled` | How far a disabled control fades |

@@ -189,7 +189,9 @@ a hardcoded `rgb(255,255,255)` expectation breaks in dark mode.
   and the tag input read them first, then their own token). The disclosure arrow every expandable row
   draws (tree, tree-select, data grid, nav menu, fieldset) is `--pdx-disclosure-shape`
   (`chevron|triangle|plus`; Cupertino's is `triangle`), `--pdx-disclosure-size`, `-stroke` and
-  `-rotation`.
+  `-rotation`. The loading indicator every spinner draws, the library's own included, is
+  `--pdx-spinner-shape` (`spinner|arc|dots|pulse|bars|orbit|bar`); a `pdx-spinner` with a `variant`
+  keeps its own.
 - **The chart palette**, `--pdx-chart-1` … `--pdx-chart-8`: the series colours of `pdx-chart`, derived
   from the theme's primary (its hue first, then round the wheel, lighter in dark), so no series is
   drawn in the colour of an error. A theme may declare its own.

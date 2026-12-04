@@ -58,6 +58,7 @@
     --pdx-input-focus-ring: inset 2px 2px 5px oklch(0 0 0 / 0.07), inset -2px -2px 4px oklch(1 0 0 / 0.6),
                             0 0 0 3px oklch(from var(--pdx-color-primary) l c h / 0.15);
     --pdx-card-style: flat;
+    --pdx-spinner-shape: pulse;
     --pdx-tab-indicator: pill;
 }
 

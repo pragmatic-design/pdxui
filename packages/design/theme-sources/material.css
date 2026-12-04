@@ -88,6 +88,7 @@
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 3px;
     --pdx-card-style: elevated;
+    --pdx-spinner-shape: arc;
     --pdx-toggle-width: 3.25rem;
     --pdx-toggle-height: 2rem;
     --pdx-opacity-hover: 0.08;

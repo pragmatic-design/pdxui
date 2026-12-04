@@ -83,6 +83,7 @@
     --pdx-disclosure-shape: triangle;
     --pdx-tab-indicator-size: 2px;
     --pdx-card-style: bordered;
+    --pdx-spinner-shape: spinner;
     --pdx-toggle-width: 3rem;
     --pdx-toggle-height: 1.75rem;      /* iOS toggle is taller */
     --pdx-border-width: 1px;

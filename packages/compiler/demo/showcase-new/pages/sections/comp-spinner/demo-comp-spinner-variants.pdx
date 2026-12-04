@@ -1,18 +1,26 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">Variants</h2>
-    <p class="pdx-txt-small pdx-ink-muted">3 variants: <code>spinner</code> (default SVG circle), <code>dots</code> (pulsing), <code>bar</code> (indeterminate progress).</p>
+    <h2 class="pdx-txt-heading section-heading">Shapes</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Seven shapes, all drawn by CSS over one DOM. With no <code>variant</code> a spinner takes the theme's shape,
+      <code>--pdx-spinner-shape</code>: switch the theme and the first one, like every spinner the library draws
+      for itself, changes with it. <code>variant</code> gives one spinner a shape of its own.
+    </p>
     <div class="demo-row">
-      <div class="demo-item"><pdx-spinner></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Spinner</span></div>
-      <div class="demo-item"><pdx-spinner variant="dots"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Dots</span></div>
-      <div class="demo-item" style="width:100px"><pdx-spinner variant="bar"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">Bar</span></div>
+      <div class="demo-item"><pdx-spinner></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">The theme's</span></div>
+      <div class="demo-item"><pdx-spinner variant="spinner"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">spinner</span></div>
+      <div class="demo-item"><pdx-spinner variant="arc"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">arc</span></div>
+      <div class="demo-item"><pdx-spinner variant="dots"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">dots</span></div>
+      <div class="demo-item"><pdx-spinner variant="pulse"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">pulse</span></div>
+      <div class="demo-item"><pdx-spinner variant="bars"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">bars</span></div>
+      <div class="demo-item"><pdx-spinner variant="orbit"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">orbit</span></div>
+      <div class="demo-item"><pdx-spinner variant="bar"></pdx-spinner><span class="pdx-txt-caption pdx-ink-muted">bar</span></div>
     </div>
   </section>
 </template>
 
 <style scoped>
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
-  .demo-row { gap: var(--pdx-space-lg); }
+  .demo-row { gap: var(--pdx-space-lg); flex-wrap: wrap; align-items: flex-end; }
   .demo-item { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-xs); }
-  .comp-card p { margin: 0; }
 </style>

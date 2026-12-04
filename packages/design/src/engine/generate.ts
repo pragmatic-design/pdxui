@@ -193,6 +193,7 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     tokens['--pdx-tab-indicator'] = behaviors.tabIndicator;
     tokens['--pdx-tab-indicator-size'] = behaviors.tabIndicatorSize;
     tokens['--pdx-card-style'] = behaviors.cardStyle;
+    tokens['--pdx-spinner-shape'] = behaviors.spinnerShape;
     // accordionIcon (semantic enum) → live glyph + open-transform tokens the base CSS reads.
     const accordionGlyph = { plus: "'+'", chevron: "'▾'", arrow: "'▸'" } as const;
     const accordionOpen = { plus: 'rotate(45deg)', chevron: 'rotate(180deg)', arrow: 'rotate(90deg)' } as const;
@@ -247,6 +248,8 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     if (behaviors.tabIndicator === 'pill') attributes['pdx-tab-style'] = 'pill';
     if (behaviors.cardStyle === 'elevated') attributes['pdx-card-style'] = 'elevated';
     else if (behaviors.cardStyle === 'flat') attributes['pdx-card-style'] = 'flat';
+    // The ring is the stylesheet's own drawing: only another shape needs the attribute.
+    if (behaviors.spinnerShape !== 'spinner') attributes['pdx-spinner-shape'] = behaviors.spinnerShape;
 
     return {
         name: input.name,
@@ -298,7 +301,7 @@ function applyToDocument(
         root.setAttribute(attr, value);
     }
     // Clean up attributes not in this theme
-    for (const attr of ['pdx-input-style', 'pdx-input-focus', 'pdx-tab-style', 'pdx-card-style']) {
+    for (const attr of ['pdx-input-style', 'pdx-input-focus', 'pdx-tab-style', 'pdx-card-style', 'pdx-spinner-shape']) {
         if (!attributes[attr]) root.removeAttribute(attr);
     }
 }

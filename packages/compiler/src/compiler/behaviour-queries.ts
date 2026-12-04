@@ -26,12 +26,14 @@ export const BEHAVIOUR_TOKENS: Readonly<Record<string, string>> = {
     'pdx-card-style': '--pdx-card-style',
     // The disclosure arrow's shape, chevron, triangle or plus (#1491).
     'pdx-disclosure-shape': '--pdx-disclosure-shape',
+    // The loading indicator's shape (#1618).
+    'pdx-spinner-shape': '--pdx-spinner-shape',
 };
 
 // Match: a behaviour attribute selector, `[pdx-card-style="elevated"]`, quoted or not. Groups: [1]=attribute [2]=value
-const BEHAVIOUR_ATTR = /\[(pdx-(?:input-style|input-focus|tab-style|card-style|disclosure-shape))=["']?([\w-]+)["']?\]/y;
+const BEHAVIOUR_ATTR = /\[(pdx-(?:input-style|input-focus|tab-style|card-style|disclosure-shape|spinner-shape))=["']?([\w-]+)["']?\]/y;
 // Match: a behaviour attribute name inside a selector, anywhere. Groups: [1]=attribute
-const ANY_BEHAVIOUR = /\[(pdx-(?:input-style|input-focus|tab-style|card-style|disclosure-shape))\b/;
+const ANY_BEHAVIOUR = /\[(pdx-(?:input-style|input-focus|tab-style|card-style|disclosure-shape|spinner-shape))\b/;
 
 /** What stands where a behaviour attribute stood: any element, with the weight of one attribute. */
 const ANY_ELEMENT = ':is(:root, *)';

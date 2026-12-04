@@ -87,16 +87,21 @@ test('pdx-spinner: size is a reflected variant, each kind drawn at the same size
     expect(await page.locator('#a').evaluate((h) => h.getAttribute('size'))).toBe('md');
     expect(await ind('a')).toEqual({ w: 24, h: 24 });
     expect(await ind('b')).toEqual({ w: 48, h: 48 });
-    // Its laid-out size, not its bounding box: the ring rotates, and a rotated box is wider.
-    expect(await page.locator('#a svg').evaluate((s) => {
+    // One DOM for every shape since #1618: three pieces the stylesheet draws.
+    await expect(page.locator('#f .pdx-spinner-piece')).toHaveCount(12);
+    // The ring (this theme's shape): its laid-out size, not its bounding box — it rotates, and a
+    // rotated box is wider.
+    expect(await page.locator('#a .pdx-spinner-piece').first().evaluate((s) => {
         const cs = getComputedStyle(s);
         return { spin: cs.animationName, w: cs.width, h: cs.height };
     })).toEqual({ spin: 'pdx-spin', w: '24px', h: '24px' });
-    expect(await page.locator('#c .pdx-progress').evaluate((p) => p.getBoundingClientRect().width)).toBe(24);
-    await expect(page.locator('#d .pdx-dot')).toHaveCount(3);
-    const dots = await page.locator('#d .pdx-dot').evaluateAll((d) => d.map((e) => e.getBoundingClientRect()).map((r, i, a) =>
-        ({ top: r.top === a[0].top, gap: i ? Math.round(r.left - a[i - 1].right) : 0 })));
-    expect(dots, 'three dots in a row, 3px apart').toEqual([{ top: true, gap: 0 }, { top: true, gap: 3 }, { top: true, gap: 3 }]);
+    // The bar: a track two and a half times the size, wider than tall.
+    expect(await ind('c')).toEqual({ w: 60, h: 4 });
+    // Laid out, not painted: each dot is scaled by its own phase of the beat, which a bounding box includes.
+    const dots = await page.locator('#d .pdx-spinner-piece').evaluateAll((d) => (d as HTMLElement[])
+        .map((e) => ({ top: e.offsetTop, left: e.offsetLeft, right: e.offsetLeft + e.offsetWidth }))
+        .map((r, i, a) => ({ top: r.top === a[0].top, gap: i ? Math.round(r.left - a[i - 1].right) : 0 })));
+    expect(dots, 'three dots in a row, 2px apart').toEqual([{ top: true, gap: 0 }, { top: true, gap: 2 }, { top: true, gap: 2 }]);
     expect(await inlineStyles(page, '#f')).toEqual([]);
     expect(await page.evaluate(() => document.getElementById('pdx-spin-kf')), 'no keyframe written into the head').toBeNull();
 });

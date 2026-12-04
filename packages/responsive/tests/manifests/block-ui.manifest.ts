@@ -24,7 +24,7 @@
  *                                                  ← absolute, inset:0, z-index:10, border-radius:inherit
  *                                                  ← opacity 0 → :state(shown): opacity 0.7 + pointer-events auto
  *       <div class="pdx-block-ui-spinner">         ← a flex column, there only when variant !== 'none'
- *         <pdx-spinner size="md">                  ← an SVG with the CSS @keyframes pdx-spin animation (IT SPINS → see visual/mask)
+ *         <pdx-spinner size="md">                  ← the theme's spinner shape, animated (IT MOVES → see visual/mask)
  *         <span class="pdx-block-ui-message">{message}</span>   ← there only when message is not empty
  *
  * SELECTORS VERIFIED in the CSS:
@@ -32,7 +32,7 @@
  *
  * DETERMINISM: the overlay is built in requestAnimationFrame AFTER the setup; the scenario starts
  * already `blocked` so the overlay is visible and measurable at once (deterministic geometry:
- * inset:0 ⇒ it covers exactly the host). The SVG spinner rotates forever (the pdx-spin animation)
+ * inset:0 ⇒ it covers exactly the host). The spinner moves forever (its shape's animation)
  * ⇒ its pixels are NOT deterministic ⇒ it is masked in the visual dimension (a mask on .pdx-block-ui-spinner).
  *
  * A11Y: the host is aria-busy="true" while blocked and carries no aria-busy otherwise; the message is
@@ -264,8 +264,8 @@ export const blockUi: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
-        // One scenario; the SVG spinner rotates forever (@keyframes pdx-spin) → masked, for
-        // determinism. The overlay, the background and the message are still measured and compared.
+        // One scenario; the spinner moves forever → masked, for determinism. The mask is the size of
+        // the theme's shape (#1618), so it differs by theme. The overlay, the background and the message are still measured and compared.
         scenarios: ['block-ui-blocked'],
         // Only the rotating spinner. Masking the whole .pdx-block-ui-spinner group would hide the
         // message from the comparison too — and that group is as tall as the block (the sticky band

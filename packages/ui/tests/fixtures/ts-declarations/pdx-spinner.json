@@ -5,16 +5,16 @@
   "tagName": "pdx-spinner",
   "category": "Atoms",
   "order": 8,
-  "description": "A loading indicator, drawn as a spinner, dots or a bar.",
+  "description": "A loading indicator in the theme's shape, or one of its own: a ring, dots, a bar, a pulse, bars, an\norbit or an arc.",
   "members": [
     {
       "kind": "field",
       "name": "variant",
-      "description": "spinner (the default, a ring), dots or bar. A prop, not a variant: it picks what the\ncomponent renders, and spinner.css has nothing to key by it (decision 51's reasoning for\npdx-button-group's own props).",
+      "description": "The shape, over the theme's: spinner (a ring), dots, bar, pulse, bars, orbit or arc. Unset, the\ntheme's `--pdx-spinner-shape` decides, as it does for every spinner the library draws (#1618). A\nprop, not a `@variants` axis: an axis has a default, and the default here is \"the theme's\".",
       "type": {
         "text": "string"
       },
-      "default": "'spinner'",
+      "default": "''",
       "attribute": "variant"
     },
     {
@@ -68,11 +68,11 @@
     {
       "name": "variant",
       "fieldName": "variant",
-      "description": "spinner (the default, a ring), dots or bar. A prop, not a variant: it picks what the\ncomponent renders, and spinner.css has nothing to key by it (decision 51's reasoning for\npdx-button-group's own props).",
+      "description": "The shape, over the theme's: spinner (a ring), dots, bar, pulse, bars, orbit or arc. Unset, the\ntheme's `--pdx-spinner-shape` decides, as it does for every spinner the library draws (#1618). A\nprop, not a `@variants` axis: an axis has a default, and the default here is \"the theme's\".",
       "type": {
         "text": "string"
       },
-      "default": "'spinner'"
+      "default": "''"
     },
     {
       "name": "label",
@@ -109,7 +109,7 @@
     },
     {
       "name": "indicator",
-      "description": "The ring, the dots or the bar."
+      "description": "The shape: three pieces the stylesheet draws."
     },
     {
       "name": "label",
@@ -118,10 +118,16 @@
   ],
   "cssProperties": [
     {
+      "name": "--pdx-spinner-color"
+    },
+    {
       "name": "--pdx-spinner-size"
     },
     {
       "name": "--pdx-spinner-speed"
+    },
+    {
+      "name": "--pdx-spinner-thickness"
     }
   ]
 }

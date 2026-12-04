@@ -477,6 +477,10 @@
     --pdx-disclosure-stroke:   2px;
     --pdx-disclosure-rotation: 90deg;      /* the turn when open; plus swaps to a minus instead */
 
+    /* Spinner — the loading indicator's shape, a behaviour like the disclosure's (#1618, spinner.css).
+       A pdx-spinner's `variant` overrides it; the library's own spinners pass none. */
+    --pdx-spinner-shape:       spinner;    /* spinner | dots | bar | pulse | bars | orbit | arc */
+
     /* Cards — `--pdx-card-style` picks the STRUCTURE; these three carry the VALUES. */
     --pdx-card-style:        bordered;     /* bordered | elevated | flat */
     --pdx-card-radius:       var(--pdx-radius-lg);

@@ -91,6 +91,7 @@
     --pdx-input-min-height: calc(2rem / 0.9);      /* the same, so a row of both aligns */
     --pdx-tab-indicator-size: 3px;     /* strokeWidthThicker */
     --pdx-card-style: bordered;
+    --pdx-spinner-shape: spinner;
     --pdx-border-width: 1px;
     --pdx-opacity-hover: 0.04;
 }

@@ -27,6 +27,12 @@ describe('behaviourQueries', () => {
             .toBe('@container style(--pdx-disclosure-shape: triangle) { :is(:root, *) .pdx-disclosure::before { border: 0; } }');
     });
 
+    // #1618: the spinner's shape is a theme behaviour too.
+    it('reads spinner-shape from --pdx-spinner-shape', () => {
+        expect(flat(behaviourQueries('[pdx-spinner-shape="arc"] .pdx-spinner-piece { opacity: 1; }')))
+            .toBe('@container style(--pdx-spinner-shape: arc) { :is(:root, *) .pdx-spinner-piece { opacity: 1; } }');
+    });
+
     it('maps the same attributes to the same tokens as core\'s setTheme, which copies them under baseline-2024', async () => {
         const { BEHAVIOR_TOKEN_MAP } = await import('../../core/src/component/style');
         const { BEHAVIOUR_TOKENS } = await import('../src/compiler/behaviour-queries');
