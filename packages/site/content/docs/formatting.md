@@ -91,7 +91,10 @@ defineFormats({
 });
 ```
 
-`defineFormats` adds to what is registered, and a name given again replaces the earlier one. A name no
+`defineFormats` adds to what is registered, and a name given again replaces the earlier one. Code of
+your own that takes a format's name — a component that formats with its own `Intl` formatter — reads
+the options with `numberFormatOptions(name)` and `dateFormatOptions(name)`, the lookup the library's
+components use. A name no
 format has is a dev warning, [`PDX_UNKNOWN_FORMAT`](/docs/diagnostics#pdx_unknown_format), said once per
 name, and the value is formatted with the defaults.
 

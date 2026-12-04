@@ -142,6 +142,7 @@ const ROWS: Record<string, Row> = {
  * position is measured instead. A code in neither list fails the guard below.
  */
 const ELSEWHERE: Record<string, string> = {
+    PDX_UNKNOWN_FORMAT: 'a runtime warning in development, in the browser console: no source position — i18n-named-formats.test.ts',
     PDX_RAW_INTERPOLATION_IN_BINDING: 'stops the compile; the position is in the error — raw-interpolation-in-binding.test.ts',
     PDX_TS_UNSUPPORTED: 'stops the compile; the construct is quoted in the message — erase-types.test.ts',
     PDX_DUPLICATE_SCRIPT: 'a parse error: stops the compile, its line is in the message — duplicate-blocks.test.ts',
