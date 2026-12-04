@@ -4,10 +4,13 @@
 
 import { signal, computed } from '../reactivity/signal';
 import type { ReadonlySignal } from '../utils/types';
+import { defineFormats, clearNamedFormats } from './named-formats';
+import type { NamedFormats } from './named-formats';
 
 // ─── Types ─────────────────────────────────────────────────────────
 
-export interface I18nConfig {
+/** The app's locales, how one is chosen, and the formats it names (`numberFormats`, `dateFormats`). */
+export interface I18nConfig extends NamedFormats {
     /** Supported locale codes: ['en', 'it', 'de'] */
     locales: string[];
     /** Default locale when no detection matches */
@@ -53,6 +56,7 @@ export function initI18n(config: I18nConfig): void {
     supportedLocales = [...config.locales];
     defaultLocale = config.default;
     persistMode = config.persist ?? false;
+    defineFormats(config);
 
     const detected = detectLocale(config);
     _locale.set(detected);
@@ -64,6 +68,7 @@ export function resetI18n(): void {
     defaultLocale = 'en';
     persistMode = false;
     _locale.set('en');
+    clearNamedFormats();
 }
 
 // ─── Internal ──────────────────────────────────────────────────────

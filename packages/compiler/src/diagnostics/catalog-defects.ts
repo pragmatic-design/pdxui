@@ -895,6 +895,13 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         fix: 'Add the key to the locale file the message names.',
         reproducedIn: 'packages/cli/tests/check-command.test.ts',
     },
+    PDX_UNKNOWN_FORMAT: {
+        severity: 'warn', category: 'defect',
+        summary: 'A number or date format named where none of that name is registered: `$n(x, \'mony\')`, `format="mony"` on a number input, a date picker or a grid column (#1619). Said in the browser, in development.',
+        explanation: 'The value is formatted with the defaults — a plain number, a medium date — so a price shows with no currency and nothing else says why.',
+        fix: 'Name the format in `initI18n({ numberFormats, dateFormats })` or `defineFormats({ … })`, or correct the name; the message lists the formats of that kind.',
+        reproducedIn: 'packages/core/tests/i18n-named-formats.test.ts',
+    },
     PDX_TS: {
         severity: 'error', category: 'defect',
         summary: 'A TypeScript error in the script or a template expression (`pdx check --types`).',

@@ -64,8 +64,10 @@ export interface ColumnDef<T = unknown> {
      */
     currency?: string;
     /**
-     * Value formatter — string pattern or function. What it returns is shown as TEXT: markup in it is
-     * written out, not parsed (#292). Markup goes through a typed `cell` renderer
+     * Value formatter — a function, or the name of a format registered in `initI18n` /
+     * `defineFormats` (#1619): a date format for a `date` column, a number format for any other; an
+     * unknown name is a dev warning and the type formats the value. What a function returns is shown
+     * as TEXT: markup in it is written out, not parsed (#292). Markup goes through a typed `cell` renderer
      * (badge/status/link/currency/date/booleanIcon/actions) or the grid's `cell` snippet.
      */
     format?: string | ((value: unknown, row: T) => string);

@@ -30,7 +30,7 @@ const TOPICS = [
   { id: 'data-layer', pages: ['data', 'store', 'provide-inject'] },
   { id: 'validation', pages: ['forms'] },
   { id: 'routing', pages: ['router', 'head-scroll'] },
-  { id: 'i18n', pages: ['i18n'] },
+  { id: 'i18n', pages: ['i18n', 'formatting'] },
   // `diagnostics` is generated from the compiler's catalog: what an agent reads after `pdx check`.
   { id: 'setup', pages: ['getting-started', 'cli', 'agents', 'compiler', 'diagnostics', 'integration', 'devtools'] },
   { id: 'testing', pages: ['testing', 'permissions'] },

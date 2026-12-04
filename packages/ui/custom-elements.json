@@ -10135,6 +10135,16 @@
             },
             {
               "kind": "field",
+              "name": "format",
+              "description": "A date format's name, registered once in `initI18n({ dateFormats })` or `defineFormats()`: the\ndate the field shows. Empty, or a name no date format has (a dev warning, `PDX_UNKNOWN_FORMAT`):\nthe locale's medium date. What a typed date is read as does not change.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "format"
+            },
+            {
+              "kind": "field",
               "name": "calendar",
               "description": "Calendar system for display.",
               "type": {
@@ -10575,6 +10585,15 @@
               "name": "locale",
               "fieldName": "locale",
               "description": "Locale for formatting and i18n. Empty: the page's language (`lang`), then the browser's.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "format",
+              "fieldName": "format",
+              "description": "A date format's name, registered once in `initI18n({ dateFormats })` or `defineFormats()`: the\ndate the field shows. Empty, or a name no date format has (a dev warning, `PDX_UNKNOWN_FORMAT`):\nthe locale's medium date. What a typed date is read as does not change.",
               "type": {
                 "text": "string"
               },
@@ -21322,6 +21341,16 @@
             },
             {
               "kind": "field",
+              "name": "format",
+              "description": "A number format's name, registered once in `initI18n({ numberFormats })` or `defineFormats()`:\nits options give the style, the currency and the decimals. `currency` and `precision`, when set,\nwin over the format's. An unknown name is a dev warning (`PDX_UNKNOWN_FORMAT`).",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "format"
+            },
+            {
+              "kind": "field",
               "name": "colorBySign",
               "description": "Color the number green (positive) / red (negative)",
               "type": {
@@ -21593,6 +21622,15 @@
               "name": "currency",
               "fieldName": "currency",
               "description": "ISO currency code for currency formatting (e.g. EUR).",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "format",
+              "fieldName": "format",
+              "description": "A number format's name, registered once in `initI18n({ numberFormats })` or `defineFormats()`:\nits options give the style, the currency and the decimals. `currency` and `precision`, when set,\nwin over the format's. An unknown name is a dev warning (`PDX_UNKNOWN_FORMAT`).",
               "type": {
                 "text": "string"
               },

@@ -25,10 +25,13 @@ function walk(dir: string): string[] {
     });
 }
 
-/** Code → the source files that emit it: a quoted literal, or the `PDX_X:` a thrown message starts with. */
+/**
+ * Code → the source files that emit it: a quoted literal, or the `PDX_X:` a thrown message starts with.
+ * Core is read too: a runtime warning in development is an emitter (PDX_UNKNOWN_FORMAT, #1619).
+ */
 function emitted(): Map<string, string[]> {
     const out = new Map<string, string[]>();
-    for (const pkg of ['compiler', 'cli', 'lsp']) {
+    for (const pkg of ['compiler', 'cli', 'lsp', 'core']) {
         for (const file of walk(join(REPO, 'packages', pkg, 'src')).filter((f) => f.endsWith('.ts') && !f.startsWith(CATALOG_DIR))) {
             for (const m of readFileSync(file, 'utf8').matchAll(/(?<![A-Za-z_])(PDX_[A-Z0-9]+(?:_[A-Z0-9]+)*)(?=['"`:])/g)) {
                 out.set(m[1], [...(out.get(m[1]) ?? []), relative(REPO, file).replace(/\\/g, '/')]);
@@ -43,7 +46,7 @@ const entries = Object.entries(DIAGNOSTICS);
 
 describe('the catalog and the emitters agree', () => {
     it('found the emitters, so the assertions below are not vacuous', () => {
-        expect(codes.size, 'no PDX_* literal found under compiler/cli/lsp src').toBeGreaterThan(40);
+        expect(codes.size, 'no PDX_* literal found under compiler/cli/lsp/core src').toBeGreaterThan(40);
     });
 
     it('every code emitted is in the catalog', () => {

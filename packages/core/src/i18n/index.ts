@@ -13,6 +13,8 @@ export { validateIcu } from './validate-icu';
 
 // Formatting
 export { $n, $d, $r, clearFormatCache } from './format';
+export { defineFormats, numberFormatOptions, dateFormatOptions } from './named-formats';
+export type { NamedFormats } from './named-formats';
 
 // Loader
 export { createI18nLoader, isLocaleLoaded, clearLoadedLocales } from './loader';

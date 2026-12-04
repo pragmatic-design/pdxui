@@ -66,7 +66,7 @@ export interface FieldDefinition {
     // ─── Display ───
     /** Cell alignment. */
     align?: 'left' | 'center' | 'right';
-    /** Format pattern (string only — no functions in JSON). */
+    /** A named format, registered in `initI18n` / `defineFormats` (#1619); the grid column takes it. */
     format?: string;
     /**
      * The ISO 4217 currency of a `currency` field: the grid's cell and the form's number input show

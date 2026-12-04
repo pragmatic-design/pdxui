@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-523 value exports.
+526 value exports.
 
 ### `__adoptStyles`
 
@@ -126,7 +126,7 @@ Pre-compile static HTML into a cached template. Faster than html`` for fully sta
 ```ts
 import { $d } from '@pdxui/core';
 
-function $d(value: Date | string | number, options?: Intl.DateTimeFormatOptions): string
+function $d(value: Date | string | number, format?: string | Intl.DateTimeFormatOptions): string
 ```
 
 Format a date according to the current locale.
@@ -135,13 +135,14 @@ Reactive: re-formats when locale changes.
 @example
 $d(new Date())                      // "3/29/2026" (en) / "29/03/2026" (it)
 $d('2026-03-29', { dateStyle: 'long' })  // "March 29, 2026" (en)
+$d('2026-03-29', 'short')                 // a format named in initI18n or defineFormats (#1619)
 
 ### `$n`
 
 ```ts
 import { $n } from '@pdxui/core';
 
-function $n(value: number, options?: Intl.NumberFormatOptions): string
+function $n(value: number, format?: string | Intl.NumberFormatOptions): string
 ```
 
 Format a number according to the current locale.
@@ -151,6 +152,7 @@ Reactive: re-formats when locale changes.
 $n(1234.5)                          // "1,234.5" (en) / "1.234,5" (it)
 $n(0.75, { style: 'percent' })      // "75%"
 $n(9.99, { style: 'currency', currency: 'EUR' }) // "9,99 EUR" (it)
+$n(9.99, 'money')                   // a format named in initI18n or defineFormats (#1619)
 
 ### `$r`
 
@@ -1879,6 +1881,17 @@ Render the cell as a formatted date, via `Intl.DateTimeFormat`.
 Named `dateCell` rather than `date` because `date` is a word a consumer is likely to have already;
 the other builders keep their obvious names.
 
+### `dateFormatOptions`
+
+```ts
+import { dateFormatOptions } from '@pdxui/core';
+
+function dateFormatOptions(name: string): Intl.DateTimeFormatOptions | undefined
+```
+
+The options of the date format named `name`, or undefined — said once in development
+(PDX_UNKNOWN_FORMAT) — when no date format has that name.
+
 ### `dayOfWeek`
 
 ```ts
@@ -1997,6 +2010,17 @@ Define a component with the features given and no other (#1246): the definition 
 emits, naming the features its declarations use. A descriptor written by hand is defined with
 {@link component}, which carries every feature; given a declaration whose feature it was not given,
 this throws in development.
+
+### `defineFormats`
+
+```ts
+import { defineFormats } from '@pdxui/core';
+
+function defineFormats(formats: NamedFormats): void
+```
+
+Register named number and date formats. Adds to the ones already registered; a name given again
+is replaced. Needs no locale: the format is applied in whatever locale formats it.
 
 ### `delayTransport`
 
@@ -4037,6 +4061,17 @@ function navigateTo(href: string): boolean
 Follow `href` with the router, when one has named itself; `false` when none has, and the caller lets
 its link do the browser's work. A component that draws links (`<pdx-app-shell>`) calls it on a
 click: where the Navigation API does not hand the click to the router, the link would reload the page.
+
+### `numberFormatOptions`
+
+```ts
+import { numberFormatOptions } from '@pdxui/core';
+
+function numberFormatOptions(name: string): Intl.NumberFormatOptions | undefined
+```
+
+The options of the number format named `name`, or undefined — said once in development
+(PDX_UNKNOWN_FORMAT) — when no number format has that name.
 
 ### `offerPart`
 

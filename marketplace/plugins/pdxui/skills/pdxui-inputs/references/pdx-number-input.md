@@ -39,6 +39,7 @@ Test for empty with `el.value === null`, never with a falsy check: `0` is a valu
 | `allowNegative` | `allownegative` | boolean | `false` | Allow negative values (adds a sign toggle). |
 | `locale` | `locale` | string | `''` | Locale for formatting and for reading a typed value. Empty: the page's language (`lang`), then the browser's. |
 | `currency` | `currency` | string | `''` | ISO currency code for currency formatting (e.g. EUR). |
+| `format` | `format` | string | `''` | A number format's name, registered once in `initI18n({ numberFormats })` or `defineFormats()`: its options give the style, the currency and the decimals. `currency` and `precision`, when set, win over the format's. An unknown name is a dev warning (`PDX_UNKNOWN_FORMAT`). |
 | `colorBySign` | `colorbysign` | boolean | `false` | Color the number green (positive) / red (negative) |
 | `loading` | `loading` | boolean | `false` | Show loading state |
 | `size` | `size` | 'md' \| 'xs' \| 'sm' \| 'lg' \| 'xl' | `'md'` | xs, sm, md (the default), lg or xl — the same scale as pdx-input. |
@@ -153,17 +154,26 @@ are checked against the manifest above._
 </div>
 ```
 
-**Locale Formatting**
+**Locale Formatting** — The value is shown and read back in the field's locale: its `locale`, else the app's, else the page's `lang`. An amount takes its currency from `currency`, or from a format the app named once with `defineFormats` (or `initI18n`) and gives by name with `format`; `currency` and `precision` win over the format's.
 
 ```html
 <div class="demo-stack">
-  <pdx-form-field label="US Dollar">
-    <pdx-number-input value="1234.50" locale="en-US" currency="USD" precision="2"></pdx-number-input>
+  <pdx-form-field label="Named format: money (euros)" hint="format=&quot;money&quot;, in German">
+    <pdx-number-input value="1234.50" locale="de-DE" format="money"></pdx-number-input>
   </pdx-form-field>
-  <pdx-form-field label="Euro (German)">
-    <pdx-number-input value="1234.50" locale="de-DE" currency="EUR" precision="2"></pdx-number-input>
+  <pdx-form-field label="The same format, whole euros" hint="format=&quot;money&quot; precision=&quot;0&quot;">
+    <pdx-number-input value="1234" locale="de-DE" format="money" precision="0"></pdx-number-input>
+  </pdx-form-field>
+  <pdx-form-field label="US Dollar" hint="currency=&quot;USD&quot;, in American English">
+    <pdx-number-input value="1234.50" locale="en-US" currency="USD"></pdx-number-input>
   </pdx-form-field>
 </div>
+```
+
+```js
+import { defineFormats } from '@pdxui/core';
+
+defineFormats({ numberFormats: { money: { style: 'currency', currency: 'EUR' } } });
 ```
 
 **Number Input** — Figma-style: Place cursor on a digit → Arrow Up/Down increments that digit position. Shift×10 multiplier, Ctrl for min/max. Scroll wheel support.
