@@ -14590,7 +14590,7 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 {
   let __pdx_style = document.getElementById("pdx-s-h69heb");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-h69heb"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n@scope ([data-pdx-h69heb]) to ([data-pdx-root] \\u003E *) {:scope .states-row {\\n  display: flex;\\n  gap: var(--pdx-space-lg);\\n  align-items: flex-end;\\n}\\n:scope .state-col {\\n  text-align: center;\\n}\\n}";
+  __pdx_style.textContent = "\\n\\n@scope ([data-pdx-h69heb]) to ([data-pdx-root] \\u003E *) {:scope .states-row {\\n  display: flex;\\n  flex-direction: row;\\n  gap: var(--pdx-space-lg);\\n  align-items: flex-end;\\n}\\n:scope .state-col {\\n  text-align: center;\\n}\\n}";
 }
 
 const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Disabled &amp; Readonly</h2> <p class="pdx-txt-small pdx-ink-muted">Non-interactive states. <code>disabled</code> greys out the swatch; <code>readonly</code> shows the color but prevents changes.</p> <div class="demo-box states-row"><div class="state-col"><p class="pdx-txt-small pdx-ink-muted">disabled</p> <pdx-color-picker value="#64748b" disabled></pdx-color-picker></div> <div class="state-col"><p class="pdx-txt-small pdx-ink-muted">readonly</p> <pdx-color-picker value="#8b5cf6" readonly></pdx-color-picker></div></div></section>'));
@@ -14617,7 +14617,7 @@ import { bindComponentProp, bindGroup, bindText, defineComponent, eventHandler, 
 {
   let __pdx_style = document.getElementById("pdx-s-mn8i27");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-mn8i27"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n@scope ([data-pdx-mn8i27]) to ([data-pdx-root] \\u003E *) {:scope .formats-row {\\n  display: flex;\\n  gap: var(--pdx-space-lg);\\n  flex-wrap: wrap;\\n  max-width: 600px;\\n}\\n:scope .format-col {\\n  flex: 1;\\n  min-width: 140px;\\n}\\n}";
+  __pdx_style.textContent = "\\n\\n@scope ([data-pdx-mn8i27]) to ([data-pdx-root] \\u003E *) {:scope .formats-row {\\n  display: flex;\\n  flex-direction: row;\\n  gap: var(--pdx-space-lg);\\n  flex-wrap: wrap;\\n  max-width: 600px;\\n}\\n:scope .format-col {\\n  flex: 1;\\n  min-width: 140px;\\n}\\n}";
 }
 
 const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Formats — hex / rgb / hsl</h2> <p class="pdx-txt-small pdx-ink-muted">The <code>format</code> prop decides the string the value is written in. The same violet in each: pick another\\n      colour in one, and its value below changes in that format.</p> <div class="demo-box formats-row"><div class="format-col"><p class="pdx-txt-small"><strong>hex</strong></p> <pdx-color-picker format="hex" label="Hex colour"></pdx-color-picker> <p class="pdx-txt-small result"><code><!----></code></p></div> <div class="format-col"><p class="pdx-txt-small"><strong>rgb</strong></p> <pdx-color-picker format="rgb" label="RGB colour"></pdx-color-picker> <p class="pdx-txt-small result"><code><!----></code></p></div> <div class="format-col"><p class="pdx-txt-small"><strong>hsl</strong></p> <pdx-color-picker format="hsl" label="HSL colour"></pdx-color-picker> <p class="pdx-txt-small result"><code><!----></code></p></div></div></section>'));
@@ -14746,7 +14746,7 @@ import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 {
   let __pdx_style = document.getElementById("pdx-s-42rjif");
   if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-42rjif"; document.head.appendChild(__pdx_style); }
-  __pdx_style.textContent = "\\n@scope ([data-pdx-42rjif]) to ([data-pdx-root] \\u003E *) {:scope .sizes-row {\\n  display: flex;\\n  gap: var(--pdx-space-lg);\\n  align-items: flex-end;\\n}\\n\\n:scope .size-col {\\n  display: flex;\\n  flex-direction: column;\\n  align-items: center;\\n  gap: var(--pdx-space-xs);\\n}\\n:scope .size-col p { margin: 0; }\\n}";
+  __pdx_style.textContent = "\\n\\n@scope ([data-pdx-42rjif]) to ([data-pdx-root] \\u003E *) {:scope .sizes-row {\\n  display: flex;\\n  flex-direction: row;\\n  gap: var(--pdx-space-lg);\\n  align-items: flex-end;\\n}\\n\\n:scope .size-col {\\n  display: flex;\\n  flex-direction: column;\\n  align-items: center;\\n  gap: var(--pdx-space-xs);\\n}\\n:scope .size-col p { margin: 0; }\\n}";
 }
 
 const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Sizes — sm / default / lg</h2> <p class="pdx-txt-small pdx-ink-muted">Control the swatch trigger size with the <code>size</code> prop.</p> <div class="demo-box sizes-row"><div class="size-col"><p class="pdx-txt-small pdx-ink-muted">sm</p> <pdx-color-picker value="#3b82f6" size="sm"></pdx-color-picker></div> <div class="size-col"><p class="pdx-txt-small pdx-ink-muted">default</p> <pdx-color-picker value="#10b981"></pdx-color-picker></div> <div class="size-col"><p class="pdx-txt-small pdx-ink-muted">lg</p> <pdx-color-picker value="#ef4444" size="lg"></pdx-color-picker></div></div></section>'));

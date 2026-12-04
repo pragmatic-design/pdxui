@@ -32,8 +32,10 @@ let hslOutput = $signal('hsl(258, 90%, 66%)');
 </script>
 
 <style scoped>
+/* A row, said: the shared demo box is a column (#1660). */
 .formats-row {
   display: flex;
+  flex-direction: row;
   gap: var(--pdx-space-lg);
   flex-wrap: wrap;
   max-width: 600px;

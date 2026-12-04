@@ -22,8 +22,10 @@
 </template>
 
 <style scoped>
+/* A row, said: the shared demo box is a column (#1660). */
 .sizes-row {
   display: flex;
+  flex-direction: row;
   gap: var(--pdx-space-lg);
   align-items: flex-end;
 }
