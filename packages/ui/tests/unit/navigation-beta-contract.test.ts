@@ -42,7 +42,8 @@ const DONE: Row[] = [
         models: ['page', 'pageSize'],
         // The current page is marked on its button (`aria-current`), not on the host.
         states: [],
-        parts: ['nav', 'page', 'first', 'prev', 'next', 'last', 'ellipsis', 'range', 'position', 'size'],
+        // `start` and `end`: the two groups of a `layout` (#1615).
+        parts: ['nav', 'page', 'first', 'prev', 'next', 'last', 'ellipsis', 'range', 'position', 'size', 'start', 'end'],
         verbs: ['next', 'prev', 'goTo', 'first', 'last'],
         // `currentPage` stood in for `page`, which the model now is.
         removed: ['pdx-change', 'goto', 'currentPage'],

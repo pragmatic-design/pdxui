@@ -48,6 +48,7 @@
             <tr><td><code>show-group-bar</code></td><td>Boolean</td><td>false</td><td>Show drag-to-group bar</td></tr>
             <tr><td><code>pagination-position</code></td><td>String</td><td>'bottom'</td><td>'bottom' | 'top' | 'both'</td></tr>
             <tr><td><code>page-sizes</code></td><td>Array</td><td>[]</td><td>Rows-per-page choices in the pager, e.g. [10, 20, 50]; empty offers none</td></tr>
+            <tr><td><code>pagination-layout</code></td><td>String</td><td>''</td><td>The pager's <code>layout</code>: its parts in order, one <code>|</code> splitting start and end, e.g. <code>"total | prev pages next size"</code></td></tr>
             <tr><td><code>selection</code></td><td>String</td><td>'none'</td><td>'none' | 'single' | 'multiple'</td></tr>
             <tr><td><code>virtual-scroll</code></td><td>Boolean</td><td>false</td><td>Enable virtual scrolling for large datasets</td></tr>
             <tr><td><code>row-height</code></td><td>Number</td><td>42</td><td>Row height for virtual scroll (px)</td></tr>

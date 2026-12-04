@@ -8929,6 +8929,16 @@
             },
             {
               "kind": "field",
+              "name": "paginationLayout",
+              "description": "The pager's `layout`: which of its parts it draws, in what order, split by one `|` into a start and an\nend group (`\"total | prev pages next size\"`). Unset, the pager draws its range, sizes and edges.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "paginationlayout"
+            },
+            {
+              "kind": "field",
               "name": "expandable",
               "description": "Allows rows to expand into a detail panel.",
               "type": {
@@ -9558,6 +9568,15 @@
               "default": "''"
             },
             {
+              "name": "paginationlayout",
+              "fieldName": "paginationLayout",
+              "description": "The pager's `layout`: which of its parts it draws, in what order, split by one `|` into a start and an\nend group (`\"total | prev pages next size\"`). Unset, the pager draws its range, sizes and edges.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
               "name": "expandable",
               "fieldName": "expandable",
               "description": "Allows rows to expand into a detail panel.",
@@ -9680,6 +9699,7 @@
                 "hasToolbar: () => boolean",
                 "hasSearch: () => boolean",
                 "pageSizes: () => number[]",
+                "paginationLayout: () => string",
                 "pagerForced: () => boolean",
                 "filterMode: () => string",
                 "forceUpdate: () => void",
@@ -22245,7 +22265,7 @@
             {
               "kind": "field",
               "name": "showEdges",
-              "description": "Show first/last buttons",
+              "description": "Show first/last buttons. Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
@@ -22255,7 +22275,7 @@
             {
               "kind": "field",
               "name": "showPageSize",
-              "description": "Show page size selector",
+              "description": "Show page size selector. Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
@@ -22274,7 +22294,7 @@
             {
               "kind": "field",
               "name": "simple",
-              "description": "Simple mode (prev/next only, no page numbers)",
+              "description": "Simple mode (prev/next only, no page numbers). Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
@@ -22284,12 +22304,22 @@
             {
               "kind": "field",
               "name": "showTotal",
-              "description": "Show total info text",
+              "description": "Show total info text. Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
               "attribute": "showtotal"
+            },
+            {
+              "kind": "field",
+              "name": "layout",
+              "description": "Which parts to draw, in what order: `total` (or `range`, the same «1–10 of 47» text), `first`,\n`prev`, `pages`, `next`, `last`, `position` («3 / 10») and `size`, separated by spaces. One `|`\nsplits a start group from an end group, pushed to the nav's two ends:\n`layout=\"size | prev pages next\"`. A part the layout does not name is not drawn, and an unknown\nname draws nothing (a dev warning says so). Unset, the boolean props above decide, as before.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "layout"
             },
             {
               "kind": "field",
@@ -22394,7 +22424,7 @@
             {
               "name": "showedges",
               "fieldName": "showEdges",
-              "description": "Show first/last buttons",
+              "description": "Show first/last buttons. Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
@@ -22403,7 +22433,7 @@
             {
               "name": "showpagesize",
               "fieldName": "showPageSize",
-              "description": "Show page size selector",
+              "description": "Show page size selector. Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
@@ -22412,7 +22442,7 @@
             {
               "name": "simple",
               "fieldName": "simple",
-              "description": "Simple mode (prev/next only, no page numbers)",
+              "description": "Simple mode (prev/next only, no page numbers). Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
@@ -22421,11 +22451,20 @@
             {
               "name": "showtotal",
               "fieldName": "showTotal",
-              "description": "Show total info text",
+              "description": "Show total info text. Ignored when `layout` is set: the layout names what is drawn.",
               "type": {
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "layout",
+              "fieldName": "layout",
+              "description": "Which parts to draw, in what order: `total` (or `range`, the same «1–10 of 47» text), `first`,\n`prev`, `pages`, `next`, `last`, `position` («3 / 10») and `size`, separated by spaces. One `|`\nsplits a start group from an end group, pushed to the nav's two ends:\n`layout=\"size | prev pages next\"`. A part the layout does not name is not drawn, and an unknown\nname draws nothing (a dev warning says so). Unset, the boolean props above decide, as before.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
             },
             {
               "name": "page",
@@ -22493,6 +22532,14 @@
             {
               "name": "size",
               "description": "The rows-per-page select, with `show-page-size`."
+            },
+            {
+              "name": "start",
+              "description": "With `layout`, the group of the parts before its `|` (all of them, without one)."
+            },
+            {
+              "name": "end",
+              "description": "With a `|` in `layout`, the group of the parts after it, pushed to the nav's far end."
             }
           ],
           "x-pdx-context": {

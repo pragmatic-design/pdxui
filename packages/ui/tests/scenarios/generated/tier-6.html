@@ -143,6 +143,13 @@
                 for (let i = 0; i < 30 && !wrap.querySelector('[data-part="fallback"]'); i++) {
                     await new Promise((r) => requestAnimationFrame(r));
                 } },
+        "pagination-layout": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
+                for (let i = 0; i < 60; i++) {
+                    const size = host && host.querySelector('[data-part="size"]');
+                    if (size && customElements.get('pdx-select') && size.getBoundingClientRect().width > 0) break;
+                    await new Promise(r => requestAnimationFrame(r));
+                } },
         "provide-consumer": async function () { 
                 const { component, html, context, inject } = await import('@pdxui/core');
                 const Theme = context('scenario-theme');
@@ -598,6 +605,13 @@
         <h3>Pagination — in a box narrower than its row</h3>
         <div data-test="pg-box" style="width: 220px">
                     <pdx-pagination data-test="pg" total="50" page-size="10" page="3"></pdx-pagination>
+                </div>
+    </section>
+
+    <section data-scenario="pagination-layout">
+        <h3>Pagination — layout="total size | prev pages next"</h3>
+        <div data-test="pg-box" style="width: 640px">
+                    <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
                 </div>
     </section>
 

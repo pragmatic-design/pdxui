@@ -402,7 +402,9 @@ exports[`observed attributes > are the ones each component has always observed 1
     "maxheight",
     "mobile-layout",
     "mobilelayout",
+    "pagination-layout",
     "pagination-position",
+    "paginationlayout",
     "paginationposition",
     "row-class",
     "row-clickable",
@@ -984,6 +986,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "title",
   ],
   "pdx-pagination": [
+    "layout",
     "page",
     "page-size",
     "pagesize",

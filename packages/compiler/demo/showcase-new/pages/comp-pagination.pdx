@@ -27,6 +27,9 @@
     <!-- ═══ Few Pages ═══ -->
     <app-demo-comp-pagination-few-pages class="demo-section"></app-demo-comp-pagination-few-pages>
 
+    <!-- ═══ Layout ═══ -->
+    <app-demo-comp-pagination-layout class="demo-section"></app-demo-comp-pagination-layout>
+
     <!-- ═══ Snippets ═══ -->
     <app-demo-comp-pagination-slots class="demo-section"></app-demo-comp-pagination-slots>
 
@@ -43,6 +46,7 @@
             <tr><td><code>showedges</code></td><td>Boolean</td><td>true</td><td>Show « » first/last buttons</td></tr>
             <tr><td><code>simple</code></td><td>Boolean</td><td>false</td><td>Simple ‹ X/Y › mode</td></tr>
             <tr><td><code>showtotal</code></td><td>Boolean</td><td>false</td><td>Show "X–Y of Z" info text</td></tr>
+            <tr><td><code>layout</code></td><td>String</td><td>''</td><td>The parts to draw, in order, one <code>|</code> splitting a start and an end group: <code>"total size | prev pages next"</code>. Set, it replaces <code>showedges</code>, <code>simple</code>, <code>showtotal</code> and <code>show-page-size</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -71,7 +75,7 @@
           <tbody>
             <tr><td><code>goTo(n)</code></td><td>Go to page n, clamped to the pages there are</td></tr>
             <tr><td><code>next() / prev() / first() / last()</code></td><td>Also as <code>command="--next"</code> on a button</td></tr>
-            <tr><td><code>[data-part]</code></td><td><code>nav</code>, <code>page</code>, <code>first</code>, <code>prev</code>, <code>next</code>, <code>last</code>, <code>ellipsis</code>, <code>range</code>, <code>position</code>, <code>size</code></td></tr>
+            <tr><td><code>[data-part]</code></td><td><code>nav</code>, <code>page</code>, <code>first</code>, <code>prev</code>, <code>next</code>, <code>last</code>, <code>ellipsis</code>, <code>range</code>, <code>position</code>, <code>size</code>, and with <code>layout</code> the groups <code>start</code> and <code>end</code></td></tr>
           </tbody>
         </table>
       </div>
