@@ -1,0 +1,47 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Saved Filters</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>saved-key</code> the bar gets a <strong>Saved filters</strong> menu: <strong>Save as…</strong> keeps the
+      filter on screen under a name (asking before it replaces one), and choosing a name puts its chips and
+      its join back. Here they are kept in this browser, in <code>localStorage</code>; reload the page and they are
+      still there. An app that keeps them on its server passes its own adapter as <code>saved-store</code>.
+    </p>
+    <div class="demo-container">
+      <pdx-filter-builder :fields="fields" :source="ds" saved-key="showcase-products" @pdx-filter-save="e => lastSaved = e.detail.name"></pdx-filter-builder>
+      <p class="pdx-txt-small pdx-ink-muted">Last saved: {{ lastSaved || 'none yet' }}</p>
+      <pdx-data-grid :source="ds" :columns="columns" hover striped></pdx-data-grid>
+    </div>
+    <details class="source-block">
+      <summary>A server adapter</summary>
+      <pre class="pdx-txt-mono"><code>// Kept on the server instead of in the browser: an adapter with list, save and remove.
+const serverFilters: SavedFiltersStore = &#123;
+  list: (key) =&gt; fetch(`/api/filters/$&#123;key&#125;`).then(r =&gt; r.json()),
+  save: (key, filter) =&gt; fetch(`/api/filters/$&#123;key&#125;`, &#123; method: 'PUT', body: JSON.stringify(filter) &#125;).then(() =&gt; &#123;&#125;),
+  remove: (key, name) =&gt; fetch(`/api/filters/$&#123;key&#125;/$&#123;encodeURIComponent(name)&#125;`, &#123; method: 'DELETE' &#125;).then(() =&gt; &#123;&#125;),
+&#125;;
+
+&lt;pdx-filter-builder :fields="fields" saved-key="products" :saved-store="serverFilters"&gt;&lt;/pdx-filter-builder&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<script>
+import { createDataSource, toColumnDefs, type FieldDefinition } from '@pdxui/core';
+import { categories, products } from './state.pdx';
+
+const fields: FieldDefinition[] = [
+  { field: 'name', label: 'Name', type: 'text' },
+  { field: 'category', label: 'Category', type: 'enum', options: categories.map(function(c) { return { label: c, value: c }; }) },
+  { field: 'price', label: 'Price', type: 'currency', currency: 'EUR' },
+  { field: 'stock', label: 'Stock', type: 'number' },
+];
+
+const columns = toColumnDefs(fields);
+const ds = createDataSource({ data: products, pageSize: 5 });
+let lastSaved = $signal('');
+</script>
+
+<style scoped>
+  .demo-container { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); }
+</style>

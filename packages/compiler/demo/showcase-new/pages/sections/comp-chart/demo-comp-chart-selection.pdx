@@ -18,17 +18,6 @@
       </ul>
     </div>
 
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>&lt;pdx-chart type="bar" :data="regions" x-field="region" y-field="orders"
-           selectable="multiple" ::selection="picked"
-           @pdx-point-click="e =&gt; lastClick = e.detail.datum.region"&gt;&lt;/pdx-chart&gt;
-
-// The selected bars' regions; none selected shows every order.
-const shown = $derived(picked.length
-  ? orders.filter(o =&gt; picked.some(p =&gt; regions[p.index].region === o.region))
-  : orders);</code></pre>
-    </details>
   </section>
 </template>
 

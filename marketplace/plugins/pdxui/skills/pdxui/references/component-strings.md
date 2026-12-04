@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 589 keys in 82 components.
+> Generated from the sources. 601 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -272,10 +272,22 @@ placeholders, filled at render: keep them in the translation.
 | `file-upload` | `tooMany` | `Too many files (max {n})` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `uploadFailed` | `Upload failed ({status})` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `addFilter` | `+ Add Filter` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `clearAll` | `Clear all` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `delete` | `Delete {name}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `deleteShort` | `Delete` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `dialog` | `Add filter` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `editFilter` | `Edit filter: {filter}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `name` | `Filter name` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `overwrite` | `“{name}” already exists. Overwrite it?` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `overwriteYes` | `Overwrite` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `removeFilter` | `Remove filter: {filter}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `rename` | `Rename {name}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `renameShort` | `Rename` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `save` | `Save` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `saveAs` | `Save as…` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `saved` | `Saved filters` | `@pdxui/ui/src/shared/i18n.ts` |
+| `filter-builder` | `savedEmpty` | `No saved filters` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `selectField` | `Select field...` | `@pdxui/ui/src/shared/i18n.ts` |
 | `form-actions` | `reset` | `Reset` | `@pdxui/ui/src/shared/i18n.ts` |
 | `form-actions` | `submit` | `Submit` | `@pdxui/ui/src/shared/i18n.ts` |

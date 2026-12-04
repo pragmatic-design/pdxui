@@ -100,6 +100,114 @@ pdx-filter-builder { display: block; }
     color: var(--pdx-color-danger-ink);
 }
 
+/* ─── Saved filters (#1621) ─── */
+.pdx-fb-saved-btn {
+    margin-inline-start: auto;
+    padding: 4px 10px;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-full);
+    background: transparent;
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-xs);
+    cursor: pointer;
+}
+
+.pdx-fb-saved-btn:hover,
+.pdx-fb-saved-btn[aria-expanded="true"] {
+    border-color: var(--pdx-color-primary);
+}
+
+.pdx-fb-saved-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.pdx-fb-saved-row .pdx-fb-saved-item {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The filter on screen. */
+.pdx-fb-saved-item[aria-current="true"] {
+    font-weight: var(--pdx-weight-semibold);
+    color: var(--pdx-color-primary-ink);
+}
+
+.pdx-fb-saved-rename,
+.pdx-fb-saved-delete,
+.pdx-fb-saved-cancel {
+    padding: 4px 6px;
+    border: none;
+    border-radius: var(--pdx-radius-sm);
+    background: transparent;
+    color: var(--pdx-color-muted);
+    font-size: var(--pdx-text-xs);
+    cursor: pointer;
+}
+
+.pdx-fb-saved-rename:hover,
+.pdx-fb-saved-cancel:hover {
+    background: var(--pdx-color-inset);
+    color: var(--pdx-color-text);
+}
+
+.pdx-fb-saved-delete:hover {
+    color: var(--pdx-color-danger-ink);
+}
+
+.pdx-fb-saved-save,
+.pdx-fb-saved-ok {
+    padding: 4px 10px;
+    border: 1px solid var(--pdx-color-primary);
+    border-radius: var(--pdx-radius-sm);
+    background: transparent;
+    color: var(--pdx-color-primary-ink);
+    font-size: var(--pdx-text-xs);
+    cursor: pointer;
+}
+
+.pdx-fb-saved-empty {
+    padding: 4px;
+    color: var(--pdx-color-muted);
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-fb-saved-form,
+.pdx-fb-saved-overwrite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    width: 100%;
+    font-size: var(--pdx-text-xs);
+}
+
+.pdx-fb-saved-name {
+    flex: 1 1 120px;
+    min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-sm);
+    background: var(--pdx-color-bg);
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-fb-saved-btn:focus-visible,
+.pdx-fb-saved-rename:focus-visible,
+.pdx-fb-saved-delete:focus-visible,
+.pdx-fb-saved-save:focus-visible,
+.pdx-fb-saved-ok:focus-visible,
+.pdx-fb-saved-cancel:focus-visible,
+.pdx-fb-saved-name:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
+    outline-offset: 2px;
+}
+
 /* ─── Popover ─── */
 .pdx-fb-popover {
     min-width: 200px;

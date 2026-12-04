@@ -58,6 +58,12 @@ semver.
   `multiple` the selected ones are outlined in the focus colour. On a chart with several series the
   arrow keys now walk one series' points with ←/→ and change series with ↑/↓, and a point is announced
   with that series' value (it was the whole row); the data table says which points are selected.
+- `pdx-filter-builder` keeps filters under a name. With `saved-key`, a «Saved filters» menu in its bar
+  lists them, saves the filter on screen («Save as…», asking before it replaces a name in use), renames
+  and deletes them; choosing one sets `value` and `logic`, and the one on screen is marked. They are
+  kept in `localStorage` under `pdx-filters:<saved-key>`, or by an app's own adapter, `saved-store`
+  (`{ list, save, remove }`, the `SavedFiltersStore` type exported from `@pdxui/ui/filter-builder`).
+  `pdx-filter-save` and `pdx-filter-delete` carry `{ name }`.
 
 ### Fixes
 

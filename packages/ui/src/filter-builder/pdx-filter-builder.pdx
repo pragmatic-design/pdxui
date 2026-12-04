@@ -10,6 +10,7 @@
  * @csspart remove - A chip's remove button.
  * @csspart add - The "+ Add Filter" button.
  * @csspart clear - The "Clear all" button, while there is a filter.
+ * @csspart saved - The "Saved filters" menu button, with `saved-key`.
  *
  * @alphaevent pdx-filter-change
  * @alphadetail filters $event.detail.value
@@ -35,6 +36,10 @@ import { filterToState, filterField } from '../shared/filter-state';
 // and no more.
 import '@pdxui/design/components/filter-builder.css';
 import '../auto-form/pdx-auto-form.pdx'; // rendered by this component, and registered by nobody else
+import { savedFiltersMenu, localSavedFilters } from './saved-filters';
+import type { SavedFilter, SavedFiltersStore } from './saved-filters';
+export type { SavedFilter, SavedFiltersStore } from './saved-filters';
+export { localSavedFilters } from './saved-filters';
 
 // ─── Per-field filter state ────────────────────────────────
 
@@ -56,8 +61,19 @@ type FilterableSource = { setFilter?: (filters: (FilterDescriptor | CompositeFil
 // view. `logic` joins them, `and` or `or`; a write re-applies the filters already there.
 @model value: (FilterDescriptor | CompositeFilter)[] = [];
 @model logic: 'and' | 'or' = 'and';
+/**
+ * Keep filters under a name: a «Saved filters» menu lists them, saves the current one,
+ * renames and deletes them, and choosing one sets `value` and `logic`. The key they are kept under.
+ */
+@prop savedKey: string = '';
+/** Where saved filters are kept: an app's adapter (its server). None: localStorage, under `pdx-filters:<saved-key>`. */
+@prop savedStore: SavedFiltersStore | null = null;
+/** A filter was saved under a name — new, overwritten or renamed. */
+@event 'pdx-filter-save': { name: string };
+/** A saved filter was deleted. */
+@event 'pdx-filter-delete': { name: string };
 // Every element is built by the script.
-@part(external) root, chip, label, remove, add, clear;
+@part(external) root, chip, label, remove, add, clear, saved;
 @host host;
 
 let _built = false;
@@ -358,7 +374,31 @@ function rebuildChips(): void {
     clearBtn.addEventListener('click', clearAll);
     _barEl.appendChild(clearBtn);
   }
+
+  // Saved filters, with a key (#1621). The menu is made once: a rebuild of the chips keeps it, open or not.
+  if (savedKey as string) {
+    savedMenu ??= savedFiltersMenu({
+      key: () => savedKey as string,
+      store: () => (savedStore as SavedFiltersStore | null) ?? builtInStore,
+      current: () => ({ value: currentFilters(), logic: (logic as string) === 'or' ? 'or' : 'and' }),
+      choose: (f: SavedFilter) => { logic = f.logic; value = f.value; },
+      saved: (name: string) => pdxFilterSave({ name }),
+      deleted: (name: string) => pdxFilterDelete({ name }),
+    });
+    _barEl.appendChild(savedMenu.button);
+  }
 }
+
+// A `saved-key` set after the bar was built puts the menu in it (or takes it out).
+$effect(() => {
+  void savedKey;
+  if (_barEl) rebuildChips();
+});
+
+/** The «Saved filters» menu, made on the first build with a `saved-key`. */
+let savedMenu: ReturnType<typeof savedFiltersMenu> | null = null;
+const builtInStore = localSavedFilters();
+onDestroy(() => savedMenu?.close());
 
 // ─── Saved view ────────────────────────────────────
 // `value` seeds the builder, so a saved view can be restored into it rather than the

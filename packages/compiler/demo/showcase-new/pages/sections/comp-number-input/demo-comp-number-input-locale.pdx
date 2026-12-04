@@ -18,15 +18,6 @@
         <pdx-number-input value="1234.50" locale="en-US" currency="USD"></pdx-number-input>
       </pdx-form-field>
     </div>
-    <details class="source-block">
-      <summary>Source</summary>
-      <pre class="pdx-txt-mono"><code>// Once, at startup (or in initI18n, beside the locales)
-defineFormats({ numberFormats: { money: { style: 'currency', currency: 'EUR' } } });
-
-&lt;pdx-number-input value="1234.50" locale="de-DE" format="money"&gt;&lt;/pdx-number-input&gt;
-&lt;pdx-number-input value="1234" locale="de-DE" format="money" precision="0"&gt;&lt;/pdx-number-input&gt;
-&lt;pdx-number-input value="1234.50" locale="en-US" currency="USD"&gt;&lt;/pdx-number-input&gt;</code></pre>
-    </details>
   </section>
 </template>
 

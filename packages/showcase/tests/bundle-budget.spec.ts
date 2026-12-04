@@ -636,7 +636,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 491.2 → 493.1 (the owner's OK): pdx-chart's point click and selection (#1620), in the chart's
 // chunk — a hit-test per kind of mark, the selection model and its drawing, the keyboard's two axes.
 // Measured locally against 491.0 on main built the same day; entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 493.1, css: 69.2, blocking: 100.4 };
+// js 493.1 → 493.3 (the owner's OK; 493.2 locally, +0.1 for CI's figure): the filter builder's
+// saved-filters strings (#1621), in the shared strings every component loads; the showcase does not use
+// the filter builder. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 493.3, css: 69.2, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

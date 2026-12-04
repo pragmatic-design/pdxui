@@ -12,6 +12,9 @@
     <!-- Same JSON for Grid + Filter -->
     <app-demo-comp-filter-builder-same-json class="demo-section"></app-demo-comp-filter-builder-same-json>
 
+    <!-- Saved filters -->
+    <app-demo-comp-filter-builder-saved class="demo-section"></app-demo-comp-filter-builder-saved>
+
     <!-- Reference -->
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
@@ -21,6 +24,8 @@
         <div class="opt-row"><code>source</code><span>DataSource</span><span>Auto-bind: filters applied to DataSource</span></div>
         <div class="opt-row"><code>value</code><span>array (model)</span><span>The FilterDescriptor[] of the chips: an edit writes it, setting it restores a saved view; <code>::value</code> follows it</span></div>
         <div class="opt-row"><code>logic</code><span>string (model)</span><span>'and' (default) or 'or' between chips</span></div>
+        <div class="opt-row"><code>saved-key</code><span>string</span><span>Keep filters under a name: a «Saved filters» menu, kept under this key</span></div>
+        <div class="opt-row"><code>saved-store</code><span>SavedFiltersStore</span><span>Where they are kept: <code>list</code>, <code>save</code>, <code>remove</code>. None: localStorage, <code>pdx-filters:&lt;saved-key&gt;</code></span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3>
@@ -28,6 +33,8 @@
         <div class="opt-header"><span>Event</span><span>Detail</span></div>
         <div class="opt-row"><code>value-change</code><span>{ value: FilterDescriptor[] } — an edit of the chips</span></div>
         <div class="opt-row"><code>logic-change</code><span>{ value: 'and' | 'or' }</span></div>
+        <div class="opt-row"><code>pdx-filter-save</code><span>{ name } — a filter saved, overwritten or renamed</span></div>
+        <div class="opt-row"><code>pdx-filter-delete</code><span>{ name } — a saved filter deleted</span></div>
       </div>
     </section>
   </div>

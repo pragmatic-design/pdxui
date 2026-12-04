@@ -88,6 +88,31 @@ export const filterBuilder: ComponentManifest = {
                 }
             `,
         },
+        {
+            // Saved filters (#1621): two kept under the key, in localStorage as the built-in adapter
+            // keeps them; the bar gains its «Saved filters» button.
+            id: 'filter-builder-saved',
+            title: 'Filter Builder — saved filters',
+            html: `
+                <div style="max-width: 640px;">
+                    <pdx-filter-builder data-test="filter-builder-saved" saved-key="cert-orders"></pdx-filter-builder>
+                </div>`,
+            setup: `
+                localStorage.setItem('pdx-filters:cert-orders', JSON.stringify([
+                    { name: 'Open orders', value: [{ field: 'status', operator: 'eq', value: 'open' }], logic: 'and', savedAt: '2026-12-01T09:00:00Z' },
+                    { name: 'Large', value: [{ field: 'age', operator: 'gt', value: 40 }], logic: 'and', savedAt: '2026-12-02T09:00:00Z' },
+                ]));
+                const fb = document.querySelector('section:not([hidden]) [data-test="filter-builder-saved"]');
+                if (fb) {
+                    fb.fields = [
+                        { field: 'name',   label: 'Name',   type: 'string' },
+                        { field: 'status', label: 'Status', type: 'string' },
+                        { field: 'age',    label: 'Age',    type: 'number' },
+                    ];
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                }
+            `,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -159,6 +184,35 @@ export const filterBuilder: ComponentManifest = {
                     },
                 ],
             },
+            'filter-builder-saved': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="saved"]',
+                        description: 'saved-filters button is a click target with a pointer',
+                        cursor: { op: 'is', value: 'pointer' },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="saved"]',
+                        description: 'saved-filters button is tall enough to be a click target',
+                        height: { op: '>=', value: 20 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'saved-filters button sits in the bar, on the add button\'s row',
+                        parent: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="root"]',
+                        children: {
+                            bar: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="root"]',
+                            add: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="add"]',
+                            saved: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="saved"]',
+                        },
+                        relations: [
+                            { description: 'saved button within the bar', left: 'saved', op: 'contained-in', right: 'bar' },
+                            { description: 'saved button right of the add button', left: 'saved.left', op: '>=', right: 'add.right' },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -167,7 +221,7 @@ export const filterBuilder: ComponentManifest = {
     // name (no disableRule needed). The ICON-ONLY chip remove button (see the header) appears ONLY
     // with at least one chip — a state that is not deterministic, outside this file.
     a11y: {
-        scenarios: ['filter-builder-empty'],
+        scenarios: ['filter-builder-empty', 'filter-builder-saved'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -183,21 +237,32 @@ export const filterBuilder: ComponentManifest = {
     },
 
     // ── Dim. 4: keyboard (WAI-ARIA) ──
-    // It is not a composite widget (no roving, menu or trap in the source): the only control in the empty
-    // state is the native Add button. Tab must put the focus on it. (The field-picker popover that opens
-    // on a click would use a menu or listbox pattern, but it is transient and not part of the certified state.)
+    // It is not a composite widget: its controls are native buttons. Tab reaches "+ Add Filter", then
+    // «Saved filters» (#1621), whose Enter opens a named dialog with the first saved filter focused;
+    // Escape closes it and gives the focus back to its button.
     keyboard: {
-        scenario: 'filter-builder-empty',
+        scenario: 'filter-builder-saved',
         steps: [
-            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="filter-builder"] [data-part="add"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="add"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="saved"]' },
+            {
+                key: 'Enter',
+                expectFocus: '.pdx-fb-saved .pdx-fb-saved-item',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="saved"]', name: 'aria-expanded', value: 'true' },
+            },
+            {
+                key: 'Escape',
+                expectFocus: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="saved"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="filter-builder-saved"] [data-part="saved"]', name: 'aria-expanded', value: 'false' },
+            },
         ],
     },
 
     // ── Dim. 5: visual regression (Docker) ──
-    // One scenario: the empty bar with its "+ Add Filter" button (the maths does not catch the
-    // text, the icon or the dashed button's colour per theme).
+    // The empty bar with its "+ Add Filter" button (the maths does not catch the text, the icon or
+    // the dashed button's colour per theme), and the bar with its «Saved filters» button (#1621).
     visual: {
-        scenarios: ['filter-builder-empty'],
+        scenarios: ['filter-builder-empty', 'filter-builder-saved'],
     },
 };
 
