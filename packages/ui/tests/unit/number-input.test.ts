@@ -163,7 +163,7 @@ describe('pdx-number-input can be empty', () => {
     });
 
     it('the stepper on an empty field with no min starts from 0: + gives 1', async () => {
-        const { el } = await mountNumber();
+        const { el } = await mountNumber({ controls: 'both' });
         const changes = record(el, 'value-change');
         const plus = el.querySelector<HTMLButtonElement>('button[aria-label="Increase"]')!;
         plus.click();

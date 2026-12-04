@@ -108,7 +108,8 @@ describe('a commit no typing produced dispatches the native change, after the mo
     });
 
     it('pdx-number-input: a stepper', async () => {
-        const el = await mount<HTMLElement & { value: number }>('<pdx-number-input value="1"></pdx-number-input>');
+        // The steppers are drawn on request since #1617.
+        const el = await mount<HTMLElement & { value: number }>('<pdx-number-input value="1" controls="both"></pdx-number-input>');
         const seen = record(el);
         (el.querySelector('button[aria-label]') as HTMLButtonElement).click();
         await tick();

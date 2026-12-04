@@ -42,7 +42,8 @@ for (const controls of ['both', 'right']) {
 }
 
 test('a readonly field draws both steppers off', async ({ page }) => {
-    await mount(page, '<pdx-number-input value="12" readonly aria-label="Seats"></pdx-number-input>');
+    // The steppers are drawn on request since #1617.
+    await mount(page, '<pdx-number-input value="12" readonly controls="both" aria-label="Seats"></pdx-number-input>');
     expect(await opacity(page, 'increment')).toBeLessThan(1);
     expect(await opacity(page, 'decrement')).toBeLessThan(1);
 });

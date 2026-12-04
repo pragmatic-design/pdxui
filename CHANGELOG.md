@@ -120,6 +120,17 @@ semver.
   taken, Vite moved to the next free one and the CLI still printed the requested port, so the link it
   showed opened whatever held that port.
 
+### Changed
+
+- `pdx-number-input` draws no stepper buttons unless asked: `controls` defaults to `none`, a plain
+  field that formats the number, which is what a form and a cell editor want. Add `controls="both"` (or
+  `"right"`) where the − and + buttons are wanted. Without them the arrow keys step the digit before
+  the caret (`step-mode="auto"`, as `controls="none"` always did); `step-mode="fixed"` steps by `step`
+  instead. The editors `pdx-data-grid`, `pdx-inline-edit`, `pdx-form-template` and `pdx-json-editor`
+  draw a number input with no steppers too. The field is now a spinbutton with or without them, so its
+  value is said with its sign, which `allow-negative` keeps out of the text; PageUp/PageDown and
+  Home/End to the bounds stay the steppers' keys.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features

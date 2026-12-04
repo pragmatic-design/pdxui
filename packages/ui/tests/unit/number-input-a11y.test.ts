@@ -24,6 +24,7 @@ function key(el: Element, k: string): KeyboardEvent {
     return e;
 }
 
+// Without the steppers too, the default since #1617: the field is a spinbutton either way.
 describe('pdx-number-input value to assistive technology', () => {
     beforeEach(cleanup);
 
@@ -153,13 +154,13 @@ describe('pdx-number-input steppers at the ends of the range', () => {
     }
 
     it('a readonly field has both off', async () => {
-        const el = await mountHtml('<pdx-number-input value="12" readonly aria-label="Seats"></pdx-number-input>');
+        const el = await mountHtml('<pdx-number-input value="12" readonly controls="both" aria-label="Seats"></pdx-number-input>');
         expect(off(el, 'increment')).toBe('true');
         expect(off(el, 'decrement')).toBe('true');
     });
 
     it('control — inside the range, with no bound, both are on', async () => {
-        const el = await mountHtml('<pdx-number-input value="5" aria-label="Seats"></pdx-number-input>');
+        const el = await mountHtml('<pdx-number-input value="5" controls="both" aria-label="Seats"></pdx-number-input>');
         expect(off(el, 'increment')).toBeNull();
         expect(off(el, 'decrement')).toBeNull();
     });

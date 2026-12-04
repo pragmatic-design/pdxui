@@ -74,7 +74,8 @@ const ROWS: Row[] = [
     {
         tag: 'pdx-number-input',
         states: [['error', 'invalid'], ['disabled', 'disabled'], ['loading', 'loading']],
-        full: '<pdx-number-input allow-negative value="3"></pdx-number-input>',
+        // Every part: the steppers are drawn on request since #1617.
+        full: '<pdx-number-input allow-negative controls="both" value="3"></pdx-number-input>',
         parts: ['decrement', 'field', 'increment', 'input', 'root', 'sign'],
         ownError: true,
         loading: true,

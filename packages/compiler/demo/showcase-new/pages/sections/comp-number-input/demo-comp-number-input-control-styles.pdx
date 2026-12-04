@@ -1,17 +1,22 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Control Styles</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The default is a plain field that formats the number: no buttons, the arrow keys step the digit before
+      the cursor. <code>controls="both"</code> or <code>controls="right"</code> add the − and + steppers, and
+      the arrows then step by <code>step</code>.
+    </p>
     <div class="demo-stack">
-      <pdx-form-field label="Both sides (default)">
-        <pdx-number-input value="42" min="0" max="100"></pdx-number-input>
+      <pdx-form-field label="No steppers (default)" hint="Arrow keys step the digit before the cursor">
+        <pdx-number-input value="1234"></pdx-number-input>
+      </pdx-form-field>
+
+      <pdx-form-field label="Both sides">
+        <pdx-number-input value="42" min="0" max="100" controls="both"></pdx-number-input>
       </pdx-form-field>
 
       <pdx-form-field label="Stacked right">
         <pdx-number-input value="25" min="0" max="100" controls="right"></pdx-number-input>
-      </pdx-form-field>
-
-      <pdx-form-field label="Free mode (no steppers)" hint="Arrow keys step the digit before the cursor">
-        <pdx-number-input value="1234" controls="none"></pdx-number-input>
       </pdx-form-field>
     </div>
   </section>

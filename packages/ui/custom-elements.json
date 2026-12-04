@@ -21263,11 +21263,11 @@
             {
               "kind": "field",
               "name": "controls",
-              "description": "'both'=−left +right, 'right'=stacked on right, 'none'=hidden",
+              "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`).",
               "type": {
                 "text": "'both' | 'right' | 'none'"
               },
-              "default": "'both'",
+              "default": "'none'",
               "attribute": "controls"
             },
             {
@@ -21547,11 +21547,11 @@
             {
               "name": "controls",
               "fieldName": "controls",
-              "description": "'both'=−left +right, 'right'=stacked on right, 'none'=hidden",
+              "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`).",
               "type": {
                 "text": "'both' | 'right' | 'none'"
               },
-              "default": "'both'"
+              "default": "'none'"
             },
             {
               "name": "stepmode",
