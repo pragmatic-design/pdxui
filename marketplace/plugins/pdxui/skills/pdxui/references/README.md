@@ -106,7 +106,7 @@ Every input and selection control.
 - `<pdx-date-picker>` — Pick a date from a calendar.
 - `<pdx-file-upload>` — Drag-and-drop or browse to upload.
 - `<pdx-input>` — Text field with sizes, states and addons.
-- `<pdx-localized-input>` — One text in several languages, a tab each.
+- `<pdx-localized-input>` — One text in several languages, a tab each, and a dialog to edit them all at once.
 - `<pdx-masked-input>` — Input that enforces a fixed format.
 - `<pdx-mention>` — Type @ to mention people.
 - `<pdx-number-input>` — Numeric field with steppers and formatting.

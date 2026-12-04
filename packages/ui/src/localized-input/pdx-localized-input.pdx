@@ -55,9 +55,10 @@
 
 <script>
 /**
- * One text in several cultures, `{ [culture]: string }` — the shape of Pragmatic's LocalizedString. The
- * cultures are tabs named in their own language, the current one first, a culture with no text marked
- * in its tab's name; or, `layout="stacked"`, every culture a labelled field; or, `layout="flag"`, one
+ * One text in several cultures, `{ [culture]: string }` — the shape of Pragmatic's LocalizedString —
+ * and, with `expandable`, an «All languages» dialog that opens every culture side by side, to paste or
+ * compare a text across them. The cultures are tabs named in their own language, the current one
+ * first, a culture with no text marked in its tab's name; or, `layout="stacked"`, every culture a labelled field; or, `layout="flag"`, one
  * field whose prefix, the active culture's flag, opens a menu of the cultures. `flags` draws a culture's
  * flag beside its name, decorative: the region is the culture's subtag or `regions`' entry, and a bare
  * language with neither shows none. Each field carries its culture's `lang` and `dir`. `required` asks

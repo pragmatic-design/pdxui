@@ -1,0 +1,28 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Edit every language at once</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>expandable</code>, the «All languages» button in the field's suffix opens every culture side by side in a
+      dialog: one labelled field each, with its flag, its <code>lang</code> and <code>dir</code>, the missing ones marked.
+      It is the place to paste one text into several languages, or to compare them. The flag is for switching the
+      culture being edited in the field itself; it does not open the dialog. An edit in the dialog is the value at once;
+      Escape or the close button closes it, and the focus goes back to the button.
+    </p>
+    <div class="demo-stack">
+      <pdx-localized-input label="Product name" layout="flag" expandable :cultures="cultures" :regions="regions" ::value="name"></pdx-localized-input>
+      <p class="pdx-txt-small pdx-ink-muted">value: <code>{{ JSON.stringify(name) }}</code></p>
+      <pdx-localized-input label="Description" expandable flags multiline :cultures="cultures" :regions="regions" :value="description"></pdx-localized-input>
+    </div>
+  </section>
+</template>
+
+<script>
+const cultures = ['en', 'it', 'de-DE', 'ar'];
+const regions = { en: 'GB', it: 'IT' };
+let name = $signal({ en: 'Desk lamp', it: 'Lampada da scrivania' });
+const description = { en: 'A lamp for the desk, with a dimmer.' };
+</script>
+
+<style scoped>
+  .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-lg); max-width: 440px; }
+</style>

@@ -23,7 +23,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-date-picker>`](references/pdx-date-picker.md) — Pick a date from a calendar.
 - [`<pdx-file-upload>`](references/pdx-file-upload.md) — Drag-and-drop or browse to upload.
 - [`<pdx-input>`](references/pdx-input.md) — Text field with sizes, states and addons.
-- [`<pdx-localized-input>`](references/pdx-localized-input.md) — One text in several languages, a tab each.
+- [`<pdx-localized-input>`](references/pdx-localized-input.md) — One text in several languages, a tab each, and a dialog to edit them all at once.
 - [`<pdx-masked-input>`](references/pdx-masked-input.md) — Input that enforces a fixed format.
 - [`<pdx-mention>`](references/pdx-mention.md) — Type @ to mention people.
 - [`<pdx-number-input>`](references/pdx-number-input.md) — Numeric field with steppers and formatting.
