@@ -662,7 +662,9 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // blocking unchanged (37.4, 98.9).
 // js 499.7 → 499.9 (the owner's OK; CI's figure): pdx-listbox (#1673), its showcase page and three
 // demos. Entry, css and blocking unchanged (37.4, 69.9, 98.9).
-const BUDGET_KB = { entry: 37.5, js: 499.9, css: 69.9, blocking: 100.4 };
+// js 499.9 → 502.2 (the owner's OK; CI's figure): the sankey type of pdx-chart (#1674), its layout
+// and drawing, and its demo section. Entry, css and blocking unchanged (37.4, 69.9, 98.9).
+const BUDGET_KB = { entry: 37.5, js: 502.2, css: 69.9, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
