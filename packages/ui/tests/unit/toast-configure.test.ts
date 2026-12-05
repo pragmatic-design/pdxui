@@ -1,28 +1,22 @@
 // `configureToasts()` sets the global toast queue's options (#1703). The service used to create the
-// queue with no options, so `maxVisible` could never be anything but 5. Each test takes a fresh
-// service module: the queue is a module singleton, created once.
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-
-type ToastModule = typeof import('../../src/toast/toast-service');
-
-let service: ToastModule;
-
-beforeEach(async () => {
-    vi.resetModules();
-    service = await import('../../src/toast/toast-service');
-});
+// queue with no options, so `maxVisible` could never be anything but 5.
+//
+// The queue is a module singleton. Vitest gives each test file its own module graph, so this file
+// starts with no queue; the two steps are one test because the second depends on the first having
+// created it. (A fresh import per test, with resetModules, reloaded core each time: over 10 s under
+// the pre-push's load.)
+import { describe, it, expect } from 'vitest';
+import { configureToasts, getToastQueue, toast } from '../../src/toast/toast-service';
 
 describe('configureToasts (#1703)', () => {
-    it("sets the global queue's maxVisible", () => {
-        service.configureToasts({ maxVisible: 2 });
-        for (const m of ['A', 'B', 'C']) service.toast.info(m);
-        const q = service.getToastQueue();
+    it("sets the global queue's maxVisible, then refuses to configure the queue in use", () => {
+        configureToasts({ maxVisible: 2 });
+        for (const m of ['A', 'B', 'C']) toast.info(m, { duration: 0 });
+        const q = getToastQueue();
         expect(q.count()).toBe(2);
         expect(q.waiting()).toBe(1);
-    });
 
-    it('refuses to configure a queue that is already in use', () => {
-        service.toast.info('first');
-        expect(() => service.configureToasts({ maxVisible: 3 })).toThrow(/before the first toast/);
+        expect(() => configureToasts({ maxVisible: 3 })).toThrow(/before the first toast/);
+        toast.clear();
     });
 });
