@@ -24,26 +24,20 @@
 // pdx-chart — Declarative chart Web Component.
 // Zero dependencies. Canvas-rendered. Design-token native.
 // Auto-resize, animated transitions, DataSource binding.
+// The engine draws on the canvas (core/); the accessible layer's DOM is built in chart-a11y.ts and
+// the config in chart-config.ts (#1657). The component holds the props, the state and the effects.
 import { generatedId, onDestroy, untracked } from '@pdxui/core';
 import { ChartEngine, type ChartConfig } from './core/engine';
-import { chartDataTable, chartSeries, gaugeReading, navigableSeries, markText, type ChartDataTable } from './core/describe';
+import { chartDataTable, chartSeries, navigableSeries, markText, type ChartDataTable } from './core/describe';
 import { toggleMark, isSelected, SELECTABLE_TYPES, type Selectable } from './core/selection';
 import type { MarkRef, PointHit } from './core/types';
-import { chartNumbers } from './core/numbers';
-// `format` is a prop of the chart, the gauge's value format: the string formatter is imported by
-// another name.
-import { uiString, format as formatString } from '../shared/i18n';
+import { dataTable, legendButton, keyStep, figureName, placeLegend as placeLegendIn } from './chart-a11y';
+import { chartConfig, rowsOf, type RowSource } from './chart-config';
+import { uiString } from '../shared/i18n';
 import { resolveLocale, appLocale } from '../shared/locale';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/chart.css';
-
-/** What the chart reads rows from: a DataSource's `data` signal, legacy `rows`, a `subscribe`, or an array. */
-type RowSource = {
-  data?: unknown[] | (() => unknown[]);
-  rows?: unknown[] | (() => unknown[]);
-  subscribe?: (fn: () => void) => () => void;
-};
 
 /** Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar */
 @prop type: string = 'line';
@@ -149,32 +143,9 @@ function renderTable(config: ChartConfig): void {
   table = chartDataTable(config, hiddenSeries, uiString('chart', 'category'));
   holder.replaceChildren();
   if (!table) { host.removeAttribute('aria-describedby'); return; }
-  const t = document.createElement('table');
-  // The prop, not config.title: the canvas no longer draws the title of a chart that is not a gauge.
-  if (title) t.createCaption().textContent = title as string;
-  const head = t.createTHead().insertRow();
-  for (const c of table.columns) {
-    const th = document.createElement('th');
-    th.scope = 'col';
-    th.textContent = c;
-    head.appendChild(th);
-  }
-  const body = t.createTBody();
-  const chosen = (selection as MarkRef[]) ?? [];
-  const single = navigableSeries(config, hiddenSeries).length === 1 ? navigableSeries(config, hiddenSeries)[0] : null;
-  table.rows.forEach((row, r) => {
-    const tr = body.insertRow();
-    row.forEach((cell, i) => {
-      const td = document.createElement(i === 0 ? 'th' : 'td');
-      if (i === 0) (td as HTMLTableCellElement).scope = 'row';
-      // A selected mark says so after its value (#1620): its series' column, or a one-series chart's.
-      const series = single ?? table!.columns[i];
-      const marked = i > 0 && isSelected(chosen, series, table!.indices[r]);
-      td.textContent = marked ? `${cell} (${uiString('chart', 'selected')})` : cell;
-      tr.appendChild(td);
-    });
-  });
-  holder.appendChild(t);
+  const walked = navigableSeries(config, hiddenSeries);
+  // The caption is the prop, not config.title: the canvas no longer draws the title of a chart that is not a gauge.
+  holder.appendChild(dataTable(table, (title as string) || '', (selection as MarkRef[]) ?? [], walked.length === 1 ? walked[0] : null));
   host.setAttribute('aria-describedby', dataId);
 }
 
@@ -187,25 +158,13 @@ function renderLegend(config: ChartConfig): void {
   legendEl.replaceChildren();
   if (!show) return;
   for (const item of items) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'pdx-chart-legend-item';
-    btn.dataset.part = 'legend-item';
-    btn.setAttribute('aria-pressed', String(!hiddenSeries.has(item.name)));
-    const swatchEl = document.createElement('span');
-    swatchEl.className = 'pdx-chart-legend-swatch';
-    swatchEl.dataset.part = 'swatch';
-    swatchEl.setAttribute('aria-hidden', 'true');
-    if (item.color) swatchEl.style.background = item.color;
-    btn.append(swatchEl, document.createTextNode(item.name));
-    btn.addEventListener('click', () => {
+    legendEl.appendChild(legendButton(item, !hiddenSeries.has(item.name), (btn) => {
       const nowHidden = !hiddenSeries.has(item.name);
       if (nowHidden) hiddenSeries.add(item.name); else hiddenSeries.delete(item.name);
       btn.setAttribute('aria-pressed', String(!nowHidden));
       engine?.setSeriesVisible?.(item.name, !nowHidden);
       renderTable(buildConfig());
-    });
-    legendEl.appendChild(btn);
+    }));
   }
 }
 
@@ -261,32 +220,23 @@ $effect(() => {
 function onKeydown(e: KeyboardEvent): void {
   if (e.target !== host || !table) return;
   const names = navigableSeries(buildConfig(), hiddenSeries);
-  const several = names.length > 1;
-  const last = table.rows.length - 1;
-  const from = Math.max(0, focusIndex);
-  let next: number | null = null;
-  if (e.key === 'ArrowRight' || (e.key === 'ArrowDown' && !several)) next = Math.min(last, focusIndex + 1);
-  else if (e.key === 'ArrowLeft' || (e.key === 'ArrowUp' && !several)) next = Math.max(0, focusIndex - 1);
-  else if (e.key === 'ArrowDown') { focusSeries = Math.min(names.length - 1, focusSeries + 1); next = from; }
-  else if (e.key === 'ArrowUp') { focusSeries = Math.max(0, focusSeries - 1); next = from; }
-  else if (e.key === 'Home') next = 0;
-  else if (e.key === 'End') next = last;
-  else if (e.key === 'Escape' && focusIndex >= 0) { e.preventDefault(); clearFocus(); return; }
-  else if (e.key === 'Enter' && focusIndex >= 0) {
-    e.preventDefault();
-    const hit = engine?.pointInfo?.(names[focusSeries] ?? '', table.indices[focusIndex]);
-    if (hit) { pointClicked(hit); announceFocus(names); }
-    return;
-  } else if (e.key === ' ' && focusIndex >= 0 && canSelect()) {
-    e.preventDefault();
-    toggle({ series: names[focusSeries] ?? '', index: table.indices[focusIndex] });
-    announceFocus(names);
+  const step = keyStep(e.key, focusIndex, focusSeries, table.rows.length - 1, names.length);
+  if (!step) {
+    if (e.key === 'Escape' && focusIndex >= 0) { e.preventDefault(); clearFocus(); }
+    else if (e.key === 'Enter' && focusIndex >= 0) {
+      e.preventDefault();
+      const hit = engine?.pointInfo?.(names[focusSeries] ?? '', table.indices[focusIndex]);
+      if (hit) { pointClicked(hit); announceFocus(names); }
+    } else if (e.key === ' ' && focusIndex >= 0 && canSelect()) {
+      e.preventDefault();
+      toggle({ series: names[focusSeries] ?? '', index: table.indices[focusIndex] });
+      announceFocus(names);
+    }
     return;
   }
-  if (next === null) return;
   e.preventDefault();
-  focusIndex = next;
-  focusSeries = Math.min(focusSeries, names.length - 1);
+  focusIndex = step.index;
+  focusSeries = Math.min(step.series, names.length - 1);
   engine?.focusPoint?.(focusIndex);
   announceFocus(names);
 }
@@ -303,85 +253,37 @@ function clearFocus(): void {
  * reading. The data itself is in the table that describes it (renderTable, above).
  */
 function figureLabel(): string {
-  const heading = (title as string) || '';
   const kind = (type as string) || 'line';
-  if (kind === 'gauge') {
-    const nf = chartNumbers(resolveLocale(host, locale as string));
-    const r = gaugeReading(value as number, min as number, max as number, (format as string) || undefined, nf);
-    return formatString(uiString('chart', 'gauge'), { label: heading || uiString('chart', 'gaugeLabel'), ...r });
-  }
-  const n = Array.isArray(data) ? (data as unknown[]).length : 0;
-  return (heading ? heading + ' — ' : '') + formatString(uiString('chart', 'summary'), { type: kind }) + (n ? formatString(uiString('chart', 'points'), { n }) : '');
+  // A gauge reads its reading, any other type its number of records: neither reads the other's props.
+  return kind === 'gauge'
+    ? figureName({ title: (title as string) || '', type: kind, points: 0, gauge: {
+        value: value as number, min: min as number, max: max as number,
+        format: (format as string) || undefined, locale: resolveLocale(host, locale as string),
+      } })
+    : figureName({ title: (title as string) || '', type: kind, points: Array.isArray(data) ? (data as unknown[]).length : 0, gauge: null });
 }
 
+/** The engine's config, from the props (chart-config.ts): the page's locale, not the browser's. */
 function buildConfig(): ChartConfig {
-  const rows = (data as Record<string, unknown>[]) || [];
-  const yFields = yField as string;
-  const names = seriesNames as string;
-
-  const chartType = (type as ChartConfig['type']) || 'line';
-  const seriesConfigStr = seriesConfig as string;
-  let seriesConfigParsed: ChartConfig['series'] | undefined;
-  if (seriesConfigStr) {
-    // Not JSON: drawn without it, from the other props, as the TypeScript version did.
-    try { seriesConfigParsed = JSON.parse(seriesConfigStr); } catch { seriesConfigParsed = undefined; }
-  }
-
-  const config: ChartConfig = {
-    type: chartType,
-    data: rows,
-    xField: (xField as string) || undefined,
-    yField: yFields ? yFields.split(',').map(s => s.trim()) : undefined,
-    series: seriesConfigParsed,
-    seriesNames: names ? names.split(',').map(s => s.trim()) : undefined,
-    // The title is the DOM one above the legend (#1527); the canvas draws it only for a gauge, as its label.
-    title: chartType === 'gauge' ? (title as string) || undefined : undefined,
-    smooth: smooth as boolean,
-    stacked: stacked as boolean,
-    tooltip: tooltip as boolean,
-    legend: legend as boolean,
-    legendPosition: (legendPosition as ChartConfig['legendPosition']) || undefined,
-    xAxisName: (xAxisName as string) || undefined,
-    yAxisName: (yAxisName as string) || undefined,
-    yAxisRightName: (yAxisRightName as string) || undefined,
-    xFormat: (xFormat as string) || undefined,
-    yFormat: (yFormat as string) || undefined,
-    yRightFormat: (yRightFormat as string) || undefined,
-    zoom: (zoom as string) === 'inside' ? 'inside' : undefined,
-    // The page's locale, not the browser's: an English page in an Italian browser
-    // would print "24.500".
-    locale: resolveLocale(host, locale as string),
-    currency: (currency as string) || undefined,
-    selectable: canSelect() ? (selectable as Selectable) : 'none',
-  };
-  if (chartType === 'gauge') {
-    config.gauge = {
-      value: value as number,
-      min: min as number,
-      max: max as number,
-      format: (format as string) || undefined,
-      label: (title as string) || undefined,
-    };
-  }
-  return config;
+  return chartConfig({
+    type: type as string, data: data as unknown[], xField: xField as string, yField: yField as string,
+    seriesNames: seriesNames as string, seriesConfig: seriesConfig as string,
+    gauge: () => ({ title: title as string, min: min as number, max: max as number, value: value as number, format: format as string }),
+    smooth: smooth as boolean, stacked: stacked as boolean, tooltip: tooltip as boolean, legend: legend as boolean,
+    legendPosition: legendPosition as string, xAxisName: xAxisName as string, yAxisName: yAxisName as string,
+    yAxisRightName: yAxisRightName as string, xFormat: xFormat as string, yFormat: yFormat as string,
+    yRightFormat: yRightFormat as string, zoom: zoom as string, locale: resolveLocale(host, locale as string),
+    currency: currency as string, selectable: canSelect() ? (selectable as Selectable) : 'none',
+  });
 }
 
-// DataSource integration. createDataSource exposes `data` as a reactive signal (like
-// pdx-data-grid reads) — it has NO `rows` and NO `subscribe`, so checking only those would
-// leave the chart without rows. Support: DataSource `.data` signal,
-// legacy `.rows` (fn or array), `.subscribe`, and a plain static array.
+// DataSource integration: a DataSource `.data` signal, legacy `.rows` (fn or array), `.subscribe`,
+// and a plain static array (rowsOf, chart-config.ts).
 $effect(() => {
   const src = source as RowSource | unknown[] | null;
   if (!src) return;
 
-  const readRows = (): unknown[] => {
-    if (Array.isArray(src)) return src;
-    if (typeof src.data === 'function') return src.data(); // DataSource signal
-    if (Array.isArray(src.data)) return src.data;
-    if (typeof src.rows === 'function') return src.rows();
-    if (Array.isArray(src.rows)) return src.rows;
-    return [];
-  };
+  const readRows = (): unknown[] => rowsOf(src);
 
   const apply = (rows: unknown[]) => {
     if (!engine) return;
@@ -404,36 +306,11 @@ $effect(() => {
 
 // Main reactive effect: rebuild chart on any prop change
 $effect(() => {
-  // Read all props to create subscriptions
-  void type;
-  void data;
-  void xField;
-  void yField;
-  void seriesNames;
-  void title;
-  void smooth;
-  void stacked;
-  void tooltip;
-  void legend;
-  void height;
-  void xAxisName;
-  void yAxisName;
-  void yAxisRightName;
-  void legendPosition;
-  void xFormat;
-  void yFormat;
-  void yRightFormat;
-  void locale;
-  // The app's locale (#1524): an app's `setLocale` draws the chart's numbers again.
-  void appLocale();
-  void currency;
-  void seriesConfig;
-  void zoom;
-  void selectable;
-  void min;
-  void max;
-  void value;
-  void format;
+  // Read all props to create subscriptions. The app's locale too (#1524): an app's `setLocale` draws
+  // the chart's numbers again.
+  void [type, data, xField, yField, seriesNames, title, smooth, stacked, tooltip, legend, height,
+    xAxisName, yAxisName, yAxisRightName, legendPosition, xFormat, yFormat, yRightFormat, locale,
+    appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format];
 
   requestAnimationFrame(() => {
     if (!alive) return;
@@ -488,28 +365,10 @@ let legendPos = 'top';
 /** Places the legend again when the chart's width changes. */
 let hostResize: ResizeObserver | null = null;
 
-/**
- * Put the legend where `legend-position` asks: above or below the plot, or beside it as a column of
- * items. Beside it, it moves under the plot where the plot would keep less than half the width: a
- * 340px chart drew its two series in a 70px strip beside a legend wider than the plot (#1529).
- */
+/** Put the legend where `legend-position` asks (chart-a11y.ts): beside the plot only where the plot keeps half the width (#1529). */
 function placeLegend(): void {
-  const legendEl = q('.pdx-chart-legend');
   const body = q('.pdx-chart-body');
-  if (!body) return;
-  const apply = (beside: boolean) => {
-    body.style.flexDirection = beside ? 'row' : 'column';
-    if (legendEl) {
-      legendEl.style.order = legendPos === 'bottom' || legendPos === 'right' ? '2' : '';
-      legendEl.style.flexDirection = beside ? 'column' : '';
-    }
-  };
-  const side = legendPos === 'left' || legendPos === 'right';
-  apply(side);
-  if (side && canvasHost && body.clientWidth > 0
-      && canvasHost.getBoundingClientRect().width < body.clientWidth * 0.5) {
-    apply(false);
-  }
+  if (body) placeLegendIn(body, q('.pdx-chart-legend'), canvasHost, legendPos);
 }
 
 // destroy() on unmount: otherwise a ResizeObserver + a MutationObserver

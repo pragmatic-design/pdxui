@@ -1,0 +1,108 @@
+// pdx-chart's config, from the values of its props (#1657, out of the component), and the rows a
+// `source` holds.
+
+import type { ChartConfig } from './core/config';
+import type { Selectable } from './core/selection';
+
+/**
+ * The props the config is read from, as values; `locale` resolved, `selectable` already 'none' where
+ * the chart cannot select. What only a gauge reads is a function, called for a gauge alone: inside an
+ * effect, a chart that is not a gauge then does not depend on its title or its gauge props.
+ */
+export interface ChartProps {
+    type: string;
+    data: unknown[];
+    xField: string;
+    yField: string;
+    seriesNames: string;
+    seriesConfig: string;
+    /** The gauge's title and its reading. */
+    gauge(): { title: string; min: number; max: number; value: number; format: string };
+    smooth: boolean;
+    stacked: boolean;
+    tooltip: boolean;
+    legend: boolean;
+    legendPosition: string;
+    xAxisName: string;
+    yAxisName: string;
+    yAxisRightName: string;
+    xFormat: string;
+    yFormat: string;
+    yRightFormat: string;
+    zoom: string;
+    locale: string;
+    currency: string;
+    selectable: Selectable;
+}
+
+/** The engine's config for these props. */
+export function chartConfig(p: ChartProps): ChartConfig {
+    const rows = (p.data as Record<string, unknown>[]) || [];
+    const chartType = (p.type as ChartConfig['type']) || 'line';
+    let seriesConfigParsed: ChartConfig['series'] | undefined;
+    if (p.seriesConfig) {
+        // Not JSON: drawn without it, from the other props, as the TypeScript version did.
+        try { seriesConfigParsed = JSON.parse(p.seriesConfig); } catch { seriesConfigParsed = undefined; }
+    }
+
+    const gauge = chartType === 'gauge' ? p.gauge() : null;
+    const config: ChartConfig = {
+        type: chartType,
+        data: rows,
+        xField: p.xField || undefined,
+        yField: p.yField ? p.yField.split(',').map(s => s.trim()) : undefined,
+        series: seriesConfigParsed,
+        seriesNames: p.seriesNames ? p.seriesNames.split(',').map(s => s.trim()) : undefined,
+        // The title is the DOM one above the legend (#1527); the canvas draws it only for a gauge, as its label.
+        title: gauge ? gauge.title || undefined : undefined,
+        smooth: p.smooth,
+        stacked: p.stacked,
+        tooltip: p.tooltip,
+        legend: p.legend,
+        legendPosition: (p.legendPosition as ChartConfig['legendPosition']) || undefined,
+        xAxisName: p.xAxisName || undefined,
+        yAxisName: p.yAxisName || undefined,
+        yAxisRightName: p.yAxisRightName || undefined,
+        xFormat: p.xFormat || undefined,
+        yFormat: p.yFormat || undefined,
+        yRightFormat: p.yRightFormat || undefined,
+        zoom: p.zoom === 'inside' ? 'inside' : undefined,
+        // The page's locale, not the browser's: an English page in an Italian browser
+        // would print "24.500".
+        locale: p.locale,
+        currency: p.currency || undefined,
+        selectable: p.selectable,
+    };
+    if (gauge) {
+        config.gauge = {
+            value: gauge.value,
+            min: gauge.min,
+            max: gauge.max,
+            format: gauge.format || undefined,
+            label: gauge.title || undefined,
+        };
+    }
+    return config;
+}
+
+/** What the chart reads rows from: a DataSource's `data` signal, legacy `rows`, a `subscribe`, or an array. */
+export type RowSource = {
+    data?: unknown[] | (() => unknown[]);
+    rows?: unknown[] | (() => unknown[]);
+    subscribe?: (fn: () => void) => () => void;
+};
+
+/**
+ * The rows `src` holds now. Read inside an effect, a DataSource's `data` signal subscribes it, so the
+ * chart repaints on a change of data. createDataSource exposes `data` as a reactive signal (like
+ * pdx-data-grid reads) — it has NO `rows` and NO `subscribe`, so checking only those would leave the
+ * chart without rows.
+ */
+export function rowsOf(src: RowSource | unknown[]): unknown[] {
+    if (Array.isArray(src)) return src;
+    if (typeof src.data === 'function') return src.data(); // DataSource signal
+    if (Array.isArray(src.data)) return src.data;
+    if (typeof src.rows === 'function') return src.rows();
+    if (Array.isArray(src.rows)) return src.rows;
+    return [];
+}
