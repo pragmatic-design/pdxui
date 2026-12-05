@@ -173,6 +173,24 @@ export const colorPicker: ComponentManifest = {
                         ],
                     },
                     {
+                        // The theme's pdx-input-style (#1661): filled and underlined draw no side or top
+                        // border, only the bottom line, and filled rounds the top corners alone. The picker
+                        // follows it as the input beside it does, in every theme.
+                        description: 'input shape: the borders and corners of the pdx-input beside it',
+                        parent: 'section:not([hidden])',
+                        children: {
+                            md: 'section:not([hidden]) [data-test="cp-input-dark"] > [data-part="root"]',
+                            fieldMd: 'section:not([hidden]) [data-test="field-md"] [data-part="root"]',
+                        },
+                        relations: [
+                            { description: 'top border as wide as the input\'s', left: 'md.borderTopWidth', op: '==', right: 'fieldMd.borderTopWidth', tolerance: 0.1 },
+                            { description: 'left border as wide as the input\'s', left: 'md.borderLeftWidth', op: '==', right: 'fieldMd.borderLeftWidth', tolerance: 0.1 },
+                            { description: 'bottom border as wide as the input\'s', left: 'md.borderBottomWidth', op: '==', right: 'fieldMd.borderBottomWidth', tolerance: 0.1 },
+                            { description: 'top-left corner as round as the input\'s', left: 'md.borderTopLeftRadius', op: '==', right: 'fieldMd.borderTopLeftRadius', tolerance: 0.5 },
+                            { description: 'bottom-left corner as round as the input\'s', left: 'md.borderBottomLeftRadius', op: '==', right: 'fieldMd.borderBottomLeftRadius', tolerance: 0.5 },
+                        ],
+                    },
+                    {
                         description: 'circle shape: a round swatch, as wide as tall',
                         parent: 'section:not([hidden])',
                         children: { circle: 'section:not([hidden]) [data-test="cp-circle"] > [data-part="root"]' },

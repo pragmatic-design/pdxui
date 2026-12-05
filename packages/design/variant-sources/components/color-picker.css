@@ -109,6 +109,22 @@ pdx-color-picker {
     /* Empty: the field's own surface, and the placeholder's colour. */
     :scope > [data-part="root"][data-empty] { background: var(--pdx-color-surface); }
     :scope > [data-part="root"][data-empty] > [data-part="text"] { color: var(--pdx-color-muted); }
+    /* The theme's input style (#1661), as `.pdx-input-wrap` takes it (surfaces/inputs.css): filled
+       and underlined draw the bottom line alone; filled rounds the top corners. The colour stays the
+       field's fill; empty, the field is the input's own empty surface. Behaviour attributes, which
+       the pdx() plugin turns into style queries on --pdx-input-style under baseline-2026. */
+    [pdx-input-style="filled"] :scope > [data-part="root"] {
+        border: none;
+        border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
+        border-radius: var(--pdx-radius-sm) var(--pdx-radius-sm) 0 0;
+    }
+    [pdx-input-style="filled"] :scope > [data-part="root"][data-empty] { background: var(--pdx-color-inset); }
+    [pdx-input-style="underlined"] :scope > [data-part="root"] {
+        border: none;
+        border-bottom: var(--pdx-input-border-width) solid var(--pdx-color-border-control);
+        border-radius: 0;
+    }
+    [pdx-input-style="underlined"] :scope > [data-part="root"][data-empty] { background: transparent; }
 }
 /* The field's height at each size, as inputs.css gives it; after the swatch's sizes, which it replaces. */
 @variant shape(input) and size(sm) {
