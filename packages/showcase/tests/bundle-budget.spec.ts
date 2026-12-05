@@ -652,7 +652,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // instead of being dropped, configureToasts, and swipe to dismiss (#1703) — the queue's waiting list,
 // onSwipe's move/release callbacks, pdx-toast's swipe, and the touch-action rule. Entry and blocking
 // unchanged (37.5, 98.9).
-const BUDGET_KB = { entry: 37.5, js: 495.4, css: 69.7, blocking: 100.4 };
+// js 495.4 → 497.7 and css 69.7 → 69.8 (the owner's OK; CI's figures): tree data in pdx-data-grid
+// (#1670) — grid-tree.ts, core's flattenTree, the tree cell's styles, and the grid page's new demo
+// section. Entry and blocking unchanged (37.4, 98.9).
+const BUDGET_KB = { entry: 37.5, js: 497.7, css: 69.8, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
