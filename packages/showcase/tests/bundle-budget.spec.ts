@@ -666,7 +666,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // and drawing, and its demo section. Entry, css and blocking unchanged (37.4, 69.9, 98.9).
 // js 502.2 → 504.1 (the owner's OK; CI's figure): the bullet type of pdx-chart (#1675), its layout,
 // drawing and description, and its demo section. Entry, css and blocking within theirs (37.4, 69.9, 99).
-const BUDGET_KB = { entry: 37.5, js: 504.1, css: 69.9, blocking: 100.4 };
+// js 504.1 → 506.1 and css 69.9 → 70.0 (the owner's OK; CI's figures): the treemap type of pdx-chart
+// (#1676), its layout, drawing and drill-down, the breadcrumb's styles, and its demo section. Entry
+// and blocking within theirs (37.5, 99).
+const BUDGET_KB = { entry: 37.5, js: 506.1, css: 70.0, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
