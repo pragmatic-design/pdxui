@@ -367,6 +367,16 @@
     },
     {
       "kind": "field",
+      "name": "cellSelection",
+      "description": "A rectangle of cells can be selected: a drag across cells, Shift+click, Shift+Arrow, Shift+Home/End\nand Ctrl+A. Ctrl+C copies it as tab-separated cells, without a header. Independent of `selection`.",
+      "type": {
+        "text": "boolean"
+      },
+      "default": "false",
+      "attribute": "cellselection"
+    },
+    {
+      "kind": "field",
       "name": "treeChildren",
       "description": "Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows\nas a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.",
       "type": {
@@ -649,6 +659,18 @@
       "name": "getExpandedIds",
       "parameters": [],
       "description": "The ids of the tree rows that are open."
+    },
+    {
+      "kind": "method",
+      "name": "getRange",
+      "parameters": [],
+      "description": "The selected rectangle of cells (`cell-selection`): its top-left and bottom-right cells, or null."
+    },
+    {
+      "kind": "method",
+      "name": "clearRange",
+      "parameters": [],
+      "description": "Clear the selected rectangle of cells."
     }
   ],
   "events": [
@@ -786,6 +808,14 @@
       },
       "description": "Ctrl+C copied the selected rows, or the focused cell (one row, one column).",
       "detail": "{ rows: number; columns: number }"
+    },
+    {
+      "name": "pdx-range-change",
+      "type": {
+        "text": "CustomEvent"
+      },
+      "description": "The selected rectangle of cells changed, with `cell-selection`: its top-left and bottom-right cells.",
+      "detail": "{ start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } }"
     },
     {
       "name": "pdx-column-reorder",
@@ -1105,6 +1135,15 @@
       "default": "true"
     },
     {
+      "name": "cellselection",
+      "fieldName": "cellSelection",
+      "description": "A rectangle of cells can be selected: a drag across cells, Shift+click, Shift+Arrow, Shift+Home/End\nand Ctrl+A. Ctrl+C copies it as tab-separated cells, without a header. Independent of `selection`.",
+      "type": {
+        "text": "boolean"
+      },
+      "default": "false"
+    },
+    {
       "name": "treechildren",
       "fieldName": "treeChildren",
       "description": "Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows\nas a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.",
@@ -1186,7 +1225,10 @@
         "navFocused: boolean",
         "afterRender?: () => void",
         "tree: GridTree | null",
-        "isCopyable: () => boolean"
+        "isCopyable: () => boolean",
+        "isCellSelection: () => boolean",
+        "range: GridRange | null",
+        "bodyRows: () => Record<string, unknown>[]"
       ]
     },
     {

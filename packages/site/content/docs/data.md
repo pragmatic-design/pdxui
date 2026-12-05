@@ -535,6 +535,12 @@ text, which a spreadsheet pastes as cells, and an HTML table for a mail editor. 
 made with the mouse is left to the browser, and `copyable="false"` turns the keystroke off.
 `pdx-copy` says how many rows and columns went.
 
+With `cell-selection` a reader selects a **rectangle of cells**, as in a spreadsheet: a drag across
+cells, Shift+click from the first, Shift+Arrow and Shift+Home/End from the focused cell, Ctrl+A for
+every cell. The cells are marked `aria-selected` and outlined, and Ctrl+C copies them as a block of
+tab-separated cells, with no header. `pdx-range-change` reports the top-left and bottom-right cells,
+and `getRange()` / `clearRange()` read and clear it. A plain arrow collapses the range.
+
 The file is UTF-8 with a BOM (without it Excel shows accented text as mojibake) and CRLF line
 endings, which is what RFC 4180 says.
 

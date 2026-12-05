@@ -283,7 +283,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // grid-tree.ts (expanded state, lazy children, the tree cell, the keys) and core's flattenTree.
     // 338.2 (measured here on rebuilt dists against 337.3; the owner's OK, +0.9): Ctrl+C in
     // pdx-data-grid (#1671) — grid-copy.ts, useClipboard's HTML flavour and the key.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 338.2 },
+    // 339.4 (measured here on rebuilt dists against 338.2; the owner's OK, +1.2): the cell range in
+    // pdx-data-grid (#1672) — grid-range.ts, its keys and its drag.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 339.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

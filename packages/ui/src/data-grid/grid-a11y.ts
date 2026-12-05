@@ -21,6 +21,7 @@ import { startCellEdit } from './grid-edit';
 import { getFieldValue } from '@pdxui/core';
 import { treeKey } from './grid-tree';
 import { copyFromGrid } from './grid-copy';
+import { rangeKey, bindRangePointer } from './grid-range';
 
 /** A tree row's id from its `data-row-id`, which spells it as a string. */
 function treeIdOf(gc: GridContext, attr: string | null): unknown {
@@ -153,6 +154,8 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
         target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     }
 
+    bindRangePointer(gc, grid);
+
     grid.addEventListener('focusin', (e) => {
         const cell = cellOfTarget(grid, e.target as Element);
         // Focus on a filter input, or elsewhere outside a cell: a rebuild must not pull it back.
@@ -203,6 +206,9 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
             void copyFromGrid(gc, row.getAttribute('data-row-id'), cell.getAttribute('data-field'));
             return;
         }
+        // A rectangle of cells (#1672): Shift+Arrow, Shift+Home/End and Ctrl+A are the range's. The
+        // focus it moves updates the tab stop through `focusin`, as any focus does.
+        if (rangeKey(gc, grid, e, cell)) return;
         // A tree row (#1670): Right opens it, Left closes it or goes to its parent, on the tree column.
         if (gc.tree && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
             const id = treeIdOf(gc, row.getAttribute('data-row-id'));

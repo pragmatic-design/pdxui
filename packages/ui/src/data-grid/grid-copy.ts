@@ -7,6 +7,7 @@
 import { getFieldValue, useClipboard } from '@pdxui/core';
 import type { CsvColumn } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
+import { rangeBox } from './grid-range';
 
 /** The visible columns, with their header and the formatter the cell renderer reads (`col.def`). */
 export function shownColumns(gc: GridContext): CsvColumn[] {
@@ -73,21 +74,28 @@ export async function copyFromGrid(gc: GridContext, rowId: string | null, field:
     const columns = shownColumns(gc);
     let rows: Record<string, unknown>[];
     let cols: CsvColumn[];
-    if (gc.selectedIds.size > 0) {
+    let header = false;
+    const range = rangeBox(gc);
+    if (range) {
+        // A rectangle of cells (#1672): its cells, no header — a block to paste into a sheet.
+        rows = range.rows;
+        cols = range.fields.map(f => columns.find(c => c.field === f)).filter((c): c is CsvColumn => !!c);
+    } else if (gc.selectedIds.size > 0) {
+        // Selected rows are a table and carry their header.
         const all = await gc.grid.source.getAllRows() as Record<string, unknown>[];
         rows = all.filter(r => gc.selectedIds.has(r[idField]));
         cols = columns;
+        header = true;
     } else {
+        // One cell is a value, and has no header.
         const col = columns.find(c => c.field === field);
-        const row = (gc.grid.rows.peek() as Record<string, unknown>[]).find(r => String(r[idField]) === rowId)
-            ?? gc.tree?.info.get([...gc.tree.info.keys()].find(k => String(k) === rowId))?.row;
+        const row = gc.bodyRows().find(r => String(r[idField]) === rowId);
         if (!col || !row) return;
         rows = [row];
         cols = [col];
     }
-    if (rows.length === 0) return;
-    // Selected rows are a table and carry their header; one cell is a value and does not.
-    const { text, html } = clipboardTable(rows, cols, gc.selectedIds.size > 0);
+    if (rows.length === 0 || cols.length === 0) return;
+    const { text, html } = clipboardTable(rows, cols, header);
     await useClipboard().copy(text, html);
     gc.emit('pdx-copy', { rows: rows.length, columns: cols.length });
 }

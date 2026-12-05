@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-data-grid cell-selection`: a rectangle of cells, selected by a drag, Shift+click,
+  Shift+Arrow, Shift+Home/End or Ctrl+A, marked `aria-selected` and outlined
+  (`--pdx-grid-range-bg`, `--pdx-grid-range-border`). Ctrl+C copies it as tab-separated cells without
+  a header. `pdx-range-change`, `getRange()` and `clearRange()` report and clear it; a plain arrow
+  collapses it. (#1672)
+
 - Ctrl+C (Cmd+C) on `pdx-data-grid` copies the selected rows with their header, or else the focused
   cell, formatted as the cells show them: tab-separated text for a spreadsheet and an HTML table for
   a mail, in one clipboard write. A live text selection is left to the browser; `copyable="false"`

@@ -85,6 +85,7 @@ import { toggleRowDetail as toggleRowDetailOf } from './grid-detail';
 import { addRow as addRowOf, deleteRow as deleteRowOf, openEditDialog, startRowEdit, commitBatch as commitBatchOf, revertBatch as revertBatchOf, setupGridKeyboard } from './grid-edit';
 import { applyGridAria, applyRoving, setupGridNav } from './grid-a11y';
 import { createGridTree, isTreeConfigured } from './grid-tree';
+import { rangeBox, applyRangeMarks } from './grid-range';
 import { trackInputModality } from './grid-input-modality';
 import { t, gridStringsChanged } from './grid-i18n'; // also registers the default strings
 import { appLocale } from '../shared/locale';
@@ -259,6 +260,11 @@ function warnTreeAndGroupBy(el: Element): void {
  */
 @prop copyable: boolean = true;
 /**
+ * A rectangle of cells can be selected: a drag across cells, Shift+click, Shift+Arrow, Shift+Home/End
+ * and Ctrl+A. Ctrl+C copies it as tab-separated cells, without a header. Independent of `selection`.
+ */
+@prop cellSelection: boolean = false;
+/**
  * Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows
  * as a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.
  */
@@ -309,6 +315,8 @@ function warnTreeAndGroupBy(el: Element): void {
 @event 'pdx-grid-export': { rows: number; columns: number; format: string };
 /** Ctrl+C copied the selected rows, or the focused cell (one row, one column). */
 @event 'pdx-copy': { rows: number; columns: number };
+/** The selected rectangle of cells changed, with `cell-selection`: its top-left and bottom-right cells. */
+@event 'pdx-range-change': { start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } };
 // What a reader did to the columns, one name per action. Emitted by the TypeScript version under a
 // name it chose at run time, which left the three out of its declaration.
 @event 'pdx-column-reorder': { field: string; columnOrder: string[] };
@@ -337,6 +345,7 @@ function warnTreeAndGroupBy(el: Element): void {
 @expose whenReady, openColumnMenu, closeColumnMenu, openFilterPopover, closeFilterPopover, openAddFilter, clearAllFilters, toggleRowDetail;
 @expose startEdit, cancelEdit, addRow, deleteRow, clearSelection, getSelectedIds, setSelectedIds, applyState, commitBatch, revertBatch;
 @expose expandRow, collapseRow, expandAll, collapseAll, getExpandedIds;
+@expose getRange, clearRange;
 
 let rootEl: HTMLElement | null = null;
 /** The role="grid" element (the scroll area), once the build has put it in the page. */
@@ -471,6 +480,7 @@ const emitters: { [K in keyof GridEmits]: (detail: GridEmits[K]) => void } = {
   'pdx-selection-change': pdxSelectionChange,
   'pdx-grid-export': pdxGridExport,
   'pdx-copy': pdxCopy,
+  'pdx-range-change': pdxRangeChange,
   '__select-all': () => selectAll(gc),
   '__toggle-select': (d) => toggleSelect(gc, d.id, d.shiftKey),
   // A group opened or closed, or a detail row: the body is drawn again.
@@ -542,6 +552,9 @@ const gc: GridContext = {
   afterRender: () => refreshA11y(),
   tree: null,
   isCopyable: () => copyable !== false,
+  isCellSelection: () => !!cellSelection,
+  range: null,
+  bodyRows: () => bodyRows(),
   forceUpdate: () => {
     requestAnimationFrame(() => {
       if (!gc.grid) return;
@@ -573,6 +586,8 @@ function refreshA11y(): void {
   if (!gridEl) return;
   applyGridAria(gc, gridEl);
   applyRoving(gc, gridEl);
+  // The rows were drawn again: the selected rectangle is marked on the new cells (#1672).
+  if (gc.range) applyRangeMarks(gc, gridEl);
   const pending = !!gc.grid?.isLoading.peek();
   if (pending) gridEl.setAttribute('aria-busy', 'true');
   else gridEl.removeAttribute('aria-busy');
@@ -659,6 +674,22 @@ function expandAll() { gc.tree?.expandAll(); }
 function collapseAll() { gc.tree?.collapseAll(); }
 /** The ids of the tree rows that are open. */
 function getExpandedIds(): unknown[] { return gc.tree?.expandedIds() ?? []; }
+
+/** The selected rectangle of cells (`cell-selection`): its top-left and bottom-right cells, or null. */
+function getRange(): { start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } } | null {
+  const box = rangeBox(gc);
+  if (!box) return null;
+  const idField = gc.getIdField();
+  return {
+    start: { rowId: box.rows[0][idField], field: box.fields[0] },
+    end: { rowId: box.rows[box.rows.length - 1][idField], field: box.fields[box.fields.length - 1] },
+  };
+}
+/** Clear the selected rectangle of cells. */
+function clearRange() {
+  gc.range = null;
+  if (gridEl) applyRangeMarks(gc, gridEl);
+}
 
 // ─── DataSource resolution ───────────────────
 function resolveSource(): DataSource<Record<string, unknown>> {

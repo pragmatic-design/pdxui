@@ -382,6 +382,8 @@ exports[`observed attributes > are the ones each component has always observed 1
   "pdx-data-grid": [
     "cards-below",
     "cardsbelow",
+    "cell-selection",
+    "cellselection",
     "compact",
     "copyable",
     "edit-mode",
