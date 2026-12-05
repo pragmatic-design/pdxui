@@ -70,6 +70,14 @@
         // The per-scenario setup scripts (state markup cannot express). Run after the CEs upgrade
         // and after their initial render, before signalling ready.
         const __setups = {
+        "data-grid-cell-range": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r));
+                const at = (id, f) => host.querySelector('.pdx-dg-row[data-row-id="' + id + '"] [data-field="' + f + '"]');
+                at(1, 'name').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+                at(2, 'city').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, buttons: 1 }));
+                document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+                await new Promise(r => requestAnimationFrame(r)); },
         "data-grid-filtered-toolbar": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
                 for (let i = 0; i < 30 && !(host && host.grid); i++) await new Promise(r => requestAnimationFrame(r));
@@ -308,6 +316,20 @@
     <section data-scenario="data-grid-grouped-toolbar">
         <h3>Data grid — grouped by category, with the toolbar</h3>
         <pdx-data-grid data-test="dg" label="People" show-toolbar group-by='[{"field":"category"}]'
+                    columns='[
+    {"field":"name","header":"Name","sortable":true},
+    {"field":"city","header":"City","sortable":false},
+    {"field":"category","header":"Category","sortable":false}
+]' data='[
+    {"id":1,"name":"Ada","city":"Torino","category":"Books"},
+    {"id":2,"name":"Grace","city":"Milano","category":"Books"},
+    {"id":3,"name":"Katherine","city":"Torino","category":"Music"}
+]'></pdx-data-grid>
+    </section>
+
+    <section data-scenario="data-grid-cell-range">
+        <h3>Data grid — a rectangle of cells selected (cell-selection)</h3>
+        <pdx-data-grid data-test="dg" label="People" cell-selection
                     columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},

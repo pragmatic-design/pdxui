@@ -996,6 +996,31 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     padding: var(--pdx-space-md) var(--pdx-space-lg);
 }
 
+/* ─── Cell range (#1672) ──────────────────────────────────── */
+
+/* The selected rectangle: a tint on its cells, and one outline along its border, drawn by the edge
+   cells' inset shadows so it follows the cells through a resize or a scroll. */
+.pdx-dg-in-range {
+    background: var(--pdx-grid-range-bg, color-mix(in oklab, var(--pdx-color-primary) 10%, transparent));
+    --pdx-dg-range-line: var(--pdx-grid-range-border, var(--pdx-color-primary));
+    --pdx-dg-range-t: 0px;
+    --pdx-dg-range-b: 0px;
+    --pdx-dg-range-l: 0px;
+    --pdx-dg-range-r: 0px;
+    box-shadow:
+        inset 0 var(--pdx-dg-range-t) 0 0 var(--pdx-dg-range-line),
+        inset 0 calc(-1 * var(--pdx-dg-range-b)) 0 0 var(--pdx-dg-range-line),
+        inset var(--pdx-dg-range-l) 0 0 0 var(--pdx-dg-range-line),
+        inset calc(-1 * var(--pdx-dg-range-r)) 0 0 0 var(--pdx-dg-range-line);
+}
+.pdx-dg-in-range.pdx-dg-range-top { --pdx-dg-range-t: 2px; }
+.pdx-dg-in-range.pdx-dg-range-bottom { --pdx-dg-range-b: 2px; }
+.pdx-dg-in-range.pdx-dg-range-left { --pdx-dg-range-l: 2px; }
+.pdx-dg-in-range.pdx-dg-range-right { --pdx-dg-range-r: 2px; }
+
+/* While a range is dragged, the pointer selects cells, not their text. */
+.pdx-dg-scroll[data-ranging] { user-select: none; }
+
 /* ─── Tree rows (#1670) ───────────────────────────────────── */
 
 /* The tree column's cell: an indent for the row's level, then the toggle (or its empty place), then

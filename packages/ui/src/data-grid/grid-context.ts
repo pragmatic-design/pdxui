@@ -5,6 +5,7 @@ import type { ResolvedColumn } from '@pdxui/core';
 import type { Form } from '@pdxui/core';
 import type { EditCellState } from './grid-edit';
 import type { GridTree } from './grid-tree';
+import type { GridRange } from './grid-range';
 
 export type AnyColumn = ResolvedColumn<any>;
 
@@ -29,6 +30,7 @@ export interface GridEventDetails {
     'pdx-selection-change': { selected: unknown[]; count: number };
     'pdx-grid-export': { rows: number; columns: number; format: string };
     'pdx-copy': { rows: number; columns: number };
+    'pdx-range-change': { start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } };
 }
 
 /**
@@ -150,6 +152,12 @@ export interface GridContext {
     tree: GridTree | null;
     /** Whether Ctrl+C copies the selected rows or the focused cell (the `copyable` prop, #1671). */
     isCopyable: () => boolean;
+    /** Whether a rectangle of cells can be selected (the `cell-selection` prop, #1672). */
+    isCellSelection: () => boolean;
+    /** The selected rectangle of cells: an anchor and a focus; null when there is none (#1672). */
+    range: GridRange | null;
+    /** The rows the body draws, in order: a tree's visible rows, else the source's. */
+    bodyRows: () => Record<string, unknown>[];
 }
 
 /** Marks a cell's single control (a checkbox, a sort button, a toggle): it takes the cell's roving

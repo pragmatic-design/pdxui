@@ -137,6 +137,23 @@ export const dataGrid: ComponentManifest = {
                     columns='${COLUMNS}' data='${PEOPLE}'></pdx-data-grid>`,
         },
         {
+            // A rectangle of cells (#1672): Name and City of the first two rows, selected by a drag in
+            // the setup, so axe and the baseline see the marked cells and their outline.
+            id: 'data-grid-cell-range',
+            title: 'Data grid — a rectangle of cells selected (cell-selection)',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" cell-selection
+                    columns='${COLUMNS}' data='${PEOPLE}'></pdx-data-grid>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r));
+                const at = (id, f) => host.querySelector('.pdx-dg-row[data-row-id="' + id + '"] [data-field="' + f + '"]');
+                at(1, 'name').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+                at(2, 'city').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, buttons: 1 }));
+                document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+                await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
             // Tree data (#1670): nested rows, two levels open — a treegrid, its rows with their level,
             // the toggles in the first column, indented by depth.
             id: 'data-grid-tree',
@@ -417,6 +434,25 @@ export const dataGrid: ComponentManifest = {
                       width: { op: '>', value: 0 } },
                 ],
             },
+            'data-grid-cell-range': {
+                composition: [
+                    {
+                        description: 'the outlined corners span the selected columns, Name to City',
+                        parent: `${DG} .pdx-dg-scroll`,
+                        children: {
+                            topLeft: `${DG} .pdx-dg-in-range.pdx-dg-range-top.pdx-dg-range-left`,
+                            bottomRight: `${DG} .pdx-dg-in-range.pdx-dg-range-bottom.pdx-dg-range-right`,
+                            nameHead: `${DG} [role="columnheader"][data-field="name"]`,
+                            cityHead: `${DG} [role="columnheader"][data-field="city"]`,
+                        },
+                        relations: [
+                            { description: 'top-left corner under Name', left: 'topLeft.left', op: '==', right: 'nameHead.left', tolerance: 1 },
+                            { description: 'bottom-right corner under City', left: 'bottomRight.right', op: '==', right: 'cityHead.right', tolerance: 1 },
+                            { description: 'two rows tall', left: 'bottomRight.top', op: '>', right: 'topLeft.top' },
+                        ],
+                    },
+                ],
+            },
             'data-grid-tree': {
                 composition: [
                     {
@@ -555,7 +591,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──
@@ -584,7 +620,7 @@ export const dataGrid: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) — the header with its sort button, and a group ──
     visual: {
-        scenarios: ['data-grid-basic', 'data-grid-grouped-toolbar', 'data-grid-cards', 'data-grid-tree'],
+        scenarios: ['data-grid-basic', 'data-grid-grouped-toolbar', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range'],
     },
 };
 
