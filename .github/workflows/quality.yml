@@ -1,4 +1,4 @@
-name: Quality (every package with a suite)
+name: Quality
 
 # The gate that runs the tests. Complements certify.yml (UI components, 5 dimensions):
 # this enforces a successful build, typecheck, lint (0 explicit-any), THE SUITES, and coverage

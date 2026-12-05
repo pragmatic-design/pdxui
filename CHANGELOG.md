@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `pdx-color-picker shape="input"` follows the theme's input style, as the `pdx-input` beside it does:
+  in a filled theme (Material) only the bottom line and the top corners rounded, in an underlined one
+  (Editorial, Cyberpunk) only the bottom line. The colour stays the field's fill; empty, the field takes
+  the input's own empty surface. (#1661)
 - The `@i18n` rune takes the named formats: `numberFormats` and `dateFormats` in the block reach
   `initI18n` as written, so `$n(x, 'money')` formats with them and no `defineFormats` call is needed
   beside the rune. A key the block does not take is a compile warning, `PDX_I18N_UNKNOWN_OPTION`,

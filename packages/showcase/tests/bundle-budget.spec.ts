@@ -645,7 +645,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 493.9 → 494.4 (the owner's OK; CI's figure): pdx-chart split by responsibility (#1657), no
 // behaviour changed — the modules' boundaries and the geometry the engine hands its interaction and plot
 // modules, in the chart's chunk. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 494.4, css: 69.5, blocking: 100.4 };
+// css 69.5 → 69.6 (the owner's OK; CI's figure): pdx-color-picker's input shape follows the theme's
+// pdx-input-style (#1661) — the filled and underlined rules in the picker's stylesheet. Entry, js and
+// blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 494.4, css: 69.6, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
