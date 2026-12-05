@@ -121,6 +121,13 @@
     transform: translateX(0);
 }
 
+/* A toast swiped away on a touch screen (#1703): the browser keeps the other axis for scrolling and
+   hands the swipe's axis to the component. */
+.pdx-toast[data-swipe="left"],
+.pdx-toast[data-swipe="right"] { touch-action: pan-y; }
+.pdx-toast[data-swipe="up"],
+.pdx-toast[data-swipe="down"] { touch-action: pan-x; }
+
 /* Slide direction based on the position */
 @variant position(top-left) {
     :scope > [data-part="root"] .pdx-toast { transform: translateX(-100%); }

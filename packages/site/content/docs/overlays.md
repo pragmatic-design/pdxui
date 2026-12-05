@@ -132,7 +132,12 @@ into their components:
   `getDialogQueue()` returns the shared one, which the dialog service (`dialog.confirm()`,
   `dialog.alert()`, `dialog.open()`) pushes to and `<pdx-overlay-outlet>` renders;
 - **`createToastQueue(options?)`** — toasts, with a cap and a dismissal policy, behind
-  `<pdx-toast>`.
+  `<pdx-toast>`. At most `maxVisible` (5) show at once; the ones past it wait in order, and each
+  starts its timer when it takes a place, so none times out unread. The global queue behind
+  `toast.success()` and the others is set once, at startup, with
+  `configureToasts({ maxVisible, defaultDuration })` from `@pdxui/ui/toast`. A late call throws,
+  because the queue already exists. On a touch screen a toast is swiped away toward the edge its
+  stack sits on; `<pdx-toast swipe-direction="none">` turns it off.
 
 ## The checklist
 

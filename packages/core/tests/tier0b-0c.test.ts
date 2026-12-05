@@ -54,8 +54,10 @@ describe('ToastQueue', () => {
         q.add({ message: 'A' });
         q.add({ message: 'B' });
         q.add({ message: 'C' });
+        // The cap holds and the overflow waits its turn (#1703), not the oldest dropped.
         expect(q.count()).toBe(2);
-        expect(q.items()[0].message).toBe('B');
+        expect(q.items()[0].message).toBe('A');
+        expect(q.waiting()).toBe(1);
     });
 
     it('convenience methods set type', () => {

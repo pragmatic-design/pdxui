@@ -12,6 +12,21 @@ export interface SwipeConfig {
     threshold?: number;
     /** Maximum time in ms for the swipe gesture. Default: 300 */
     timeout?: number;
+    /** Only these pointer types take part (e.g. `['touch', 'pen']`). Default: all. */
+    pointerTypes?: string[];
+    /**
+     * Called on every move while the pointer is down, with the offset from where it went down. With
+     * it set, the pointer is captured, so a finger that leaves the element keeps reporting.
+     */
+    onMove?: (dx: number, dy: number) => void;
+    /**
+     * Called when the pointer is released, before the callback: the final offset, and whether this
+     * release is a swipe in `direction` (a fast flick past `threshold`). Lets a component that follows
+     * the finger decide to snap back or leave — a slow drag far enough can count as a dismiss too.
+     */
+    onRelease?: (dx: number, dy: number, swiped: boolean) => void;
+    /** Called when the browser cancels the gesture (a scroll took over, the pointer was lost). */
+    onCancel?: () => void;
 }
 
 export interface LongpressConfig {
@@ -47,42 +62,65 @@ export function onSwipe(
     const threshold = config?.threshold ?? 50;
     const timeout = config?.timeout ?? 300;
 
+    const types = config?.pointerTypes;
+
     let startX = 0;
     let startY = 0;
     let startTime = 0;
+    let down = false;
+
+    const accepts = (e: PointerEvent) => !types || types.includes(e.pointerType);
 
     const onDown = (e: PointerEvent) => {
+        if (!accepts(e)) return;
+        down = true;
         startX = e.clientX;
         startY = e.clientY;
         startTime = Date.now();
+        if (config?.onMove) el.setPointerCapture?.(e.pointerId);
     };
 
-    const onUp = (e: PointerEvent) => {
-        if (Date.now() - startTime > timeout) return;
+    const onMove = (e: PointerEvent) => {
+        if (!down || !accepts(e)) return;
+        config!.onMove!(e.clientX - startX, e.clientY - startY);
+    };
 
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
+    /** Whether a release at this offset, this long after the press, is a swipe in `direction`. */
+    function isSwipe(dx: number, dy: number): boolean {
+        if (Date.now() - startTime > timeout) return false;
         const absDx = Math.abs(dx);
         const absDy = Math.abs(dy);
-
         // Determine dominant axis
-        const isHorizontal = absDx > absDy;
+        if (absDx > absDy) return absDx >= threshold && (dx < 0 ? 'left' : 'right') === direction;
+        return absDy >= threshold && (dy < 0 ? 'up' : 'down') === direction;
+    }
 
-        if (isHorizontal && absDx >= threshold) {
-            const detected = dx < 0 ? 'left' : 'right';
-            if (detected === direction) callback();
-        } else if (!isHorizontal && absDy >= threshold) {
-            const detected = dy < 0 ? 'up' : 'down';
-            if (detected === direction) callback();
-        }
+    const onUp = (e: PointerEvent) => {
+        if (!down || !accepts(e)) return;
+        down = false;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        const swiped = isSwipe(dx, dy);
+        config?.onRelease?.(dx, dy, swiped);
+        if (swiped) callback();
+    };
+
+    const onCancelled = () => {
+        if (!down) return;
+        down = false;
+        config?.onCancel?.();
     };
 
     el.addEventListener('pointerdown', onDown);
     el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onCancelled);
+    if (config?.onMove) el.addEventListener('pointermove', onMove);
 
     return () => {
         el.removeEventListener('pointerdown', onDown);
         el.removeEventListener('pointerup', onUp);
+        el.removeEventListener('pointercancel', onCancelled);
+        el.removeEventListener('pointermove', onMove);
     };
 }
 

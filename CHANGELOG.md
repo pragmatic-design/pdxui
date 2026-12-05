@@ -91,6 +91,13 @@ semver.
 
 ### Fixes
 
+- A toast pushed past `maxVisible` waits for a place instead of pushing the oldest one out unread: at
+  most `maxVisible` (5) show, the rest are shown in order as places free up, and each starts its timer
+  when it is shown. The queue has a `waiting` count. `configureToasts({ maxVisible, defaultDuration })`
+  from `@pdxui/ui/toast` sets the global queue's options, which could not be set before, and throws
+  when called after the queue exists. On a touch screen a toast follows the finger and is swiped away
+  toward its stack's edge; `<pdx-toast swipe-direction="none">` turns it off. `onSwipe` takes
+  `pointerTypes`, `onMove`, `onRelease` and `onCancel`. (#1703)
 - `pdx-number-input` with a `currency` and no `precision` keeps the currency's decimals: 1234.5 dollars
   showed as `$1,235.00`, rounded to the step's decimals (none, at `step="1"`). An amount now takes the
   decimals its format draws.

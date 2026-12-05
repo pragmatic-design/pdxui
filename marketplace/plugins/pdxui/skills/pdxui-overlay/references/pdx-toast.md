@@ -4,6 +4,7 @@ Transient, stacked notifications.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
+| `swipeDirection` | `swipedirection` | string | `'auto'` | Which way a toast is swiped away on a touch screen: `auto` (toward the screen edge the stack sits on: right for a right stack, left for a left one, up for top-center, down for bottom-center), `left`, `right`, `up`, `down`, or `none`. |
 | `position` | `position` | 'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left' \| 'top-center' \| 'bottom-center' | `'top-right'` | Where the stack sits on the screen: top-right (the default), top-left, bottom-right, bottom-left, top-center or bottom-center. |
 
 **Renders:** roles `alert` · `status`

@@ -4,13 +4,29 @@
 // and the entry re-exports both from here (#1352).
 
 import { createToastQueue } from '@pdxui/core';
-import type { ToastQueue } from '@pdxui/core';
+import type { ToastQueue, ToastQueueOptions } from '@pdxui/core';
 
 let _globalQueue: ToastQueue | null = null;
 
 export function getToastQueue(): ToastQueue {
     if (!_globalQueue) _globalQueue = createToastQueue();
     return _globalQueue;
+}
+
+/** The global queue's options an app may set: how many show at once, and the default duration. */
+export type ToastConfig = Pick<ToastQueueOptions, 'maxVisible' | 'defaultDuration'>;
+
+/**
+ * Configure the global toast queue. Call it once, at startup, before the first toast: the queue is
+ * created by the first toast or the first `<pdx-toast>`, and options given after that would apply to
+ * nothing, so a late call throws instead of being ignored (#1703). Where the stack sits and which way
+ * a toast swipes away are the `<pdx-toast>` element's (`position`, `swipe-direction`).
+ */
+export function configureToasts(config: ToastConfig): void {
+    if (_globalQueue) {
+        throw new Error('[pdx-toast] configureToasts() must run before the first toast or <pdx-toast> is created.');
+    }
+    _globalQueue = createToastQueue(config);
 }
 
 /** Global toast API. */
