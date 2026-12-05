@@ -281,6 +281,9 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         // A chip's remove button, and the summary chip when `maxTagCount` is 0.
         remove: 'Remove {label}', selected: '{n} selected',
     },
+    // pdx-listbox (#1673): its filter field's name and placeholder, its empty state, and its name
+    // when the page gives it none.
+    listbox: { search: 'Filter options', noResults: 'No options', listbox: 'Options' },
     // Shared popovers over the grid and the filter builder.
     shared: {
         columns: 'Columns', and: 'AND', or: 'OR', apply: 'Apply', clear: 'Clear', selectAll: 'Select all',

@@ -68,6 +68,7 @@ export const LOADERS = new Map([
     ['pdx-kbd', () => import('@pdxui/ui/kbd')],
     ['pdx-label', () => import('@pdxui/ui/label')],
     ['pdx-list', () => import('@pdxui/ui/list')],
+    ['pdx-listbox', () => import('@pdxui/ui/listbox')],
     ['pdx-localized-input', () => import('@pdxui/ui/localized-input')],
     ['pdx-masked-input', () => import('@pdxui/ui/masked-input')],
     ['pdx-masonry', () => import('@pdxui/ui/masonry')],

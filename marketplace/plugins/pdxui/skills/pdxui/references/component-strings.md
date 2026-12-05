@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 603 keys in 82 components.
+> Generated from the sources. 606 keys in 83 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -344,6 +344,9 @@ placeholders, filled at render: keep them in the translation.
 | `kanban` | `top` | `Move to top` | `@pdxui/ui/src/shared/i18n.ts` |
 | `kanban` | `up` | `Move up` | `@pdxui/ui/src/shared/i18n.ts` |
 | `list` | `empty` | `No items` | `@pdxui/ui/src/shared/i18n.ts` |
+| `listbox` | `listbox` | `Options` | `@pdxui/ui/src/shared/i18n.ts` |
+| `listbox` | `noResults` | `No options` | `@pdxui/ui/src/shared/i18n.ts` |
+| `listbox` | `search` | `Filter options` | `@pdxui/ui/src/shared/i18n.ts` |
 | `localized-input` | `allLanguages` | `All languages` | `@pdxui/ui/src/shared/i18n.ts` |
 | `localized-input` | `field` | `{label} ({language})` | `@pdxui/ui/src/shared/i18n.ts` |
 | `localized-input` | `label` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |

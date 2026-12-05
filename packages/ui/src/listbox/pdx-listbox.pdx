@@ -1,0 +1,359 @@
+<template>
+  <div class="pdx-listbox" data-part="root">
+    @if (filterable) {
+      <input type="search" class="pdx-listbox-search" data-part="search"
+        ::value="query"
+        :placeholder="uiString('listbox', 'search')"
+        :aria-label="uiString('listbox', 'search')"
+        :aria-controls="listId"
+        :disabled="disabled"
+        @input="onSearch"
+        @keydown="onSearchKeydown">
+    }
+    <div class="pdx-listbox-list" data-part="list" role="listbox" :ref="listEl"
+      :id="listId"
+      :tabindex="disabled ? '-1' : '0'"
+      :aria-label="(label as string) || uiString('listbox', 'listbox')"
+      :aria-multiselectable="multiple ? 'true' : null"
+      :aria-disabled="disabled ? 'true' : null"
+      :aria-required="required ? 'true' : null"
+      :aria-activedescendant="activeId"
+      @keydown="onKeydown"
+      @focus="onListFocus">
+      @if (shown.length === 0) {
+        <div class="pdx-listbox-empty" role="presentation">{{ uiString('listbox', 'noResults') }}</div>
+      }
+      @for (sections as s; track s.key) {
+        @if (s.name !== null) {
+          <div class="pdx-listbox-group" role="group" data-part="group" :aria-labelledby="s.headId">
+            <div class="pdx-listbox-group-header" role="presentation" :id="s.headId">{{ s.name }}</div>
+            @for (s.items as o; track o.key) { @render optionRow(o) }
+          </div>
+        } @else {
+          @for (s.items as o; track o.key) { @render optionRow(o) }
+        }
+      }
+    </div>
+  </div>
+</template>
+
+<script>
+/**
+ * An inline list to pick one option, or several with `multiple`, that a form submits: a listbox
+ * that stays on the page, where `pdx-select` opens one in a popup.
+ *
+ * @csspart root - The frame: the filter field and the list.
+ * @csspart search - The filter field, with `filterable`.
+ * @csspart list - The `listbox`.
+ * @csspart option - One option; the chosen ones are `aria-selected`.
+ * @csspart group - A group of options with its heading, with `group-field`.
+ *
+ * @cssstate disabled - `disabled` is set: nothing can be chosen.
+ * @cssstate multiple - `multiple` is set: several options can be chosen.
+ */
+// pdx-listbox (#1673) — the WAI-ARIA listbox, inline. The focus stays on the list and
+// aria-activedescendant names the active option, so a filter field above it and the options' own
+// rendering stay independent of the keyboard. Single: the arrows move and choose (selection follows
+// focus, as a native <select size>). Multiple: Space toggles the active option, Shift+Arrow adds as it
+// moves, Ctrl+A chooses every enabled option. Type-ahead moves to the next option whose label starts
+// with what was typed in the last half second.
+import { generatedId, isDataSource, DEV } from '@pdxui/core';
+import type { DataSource } from '@pdxui/core';
+import { uiString } from '../shared/i18n';
+// This component's styles travel with it, so an app ships the CSS of what it renders and no more.
+import '@pdxui/design/components/listbox.css';
+
+@generic T;
+
+/**
+ * The chosen value: one value, or with `multiple` an array of values. A choice writes it and the
+ * write dispatches `value-change`; a form submits it, one entry per value, and resets it.
+ */
+@model value: unknown = null { attribute: string, form: () => formEntry() };
+@state disabled = !!disabled;
+@state multiple = !!multiple;
+@part root, search, list, option, group;
+
+/** The options: strings, or objects read with `label-field`, `value-field`, `disabled-field`, `group-field`. */
+@prop items: T[] = null;
+/** A DataSource whose rows are the options (its current page); `items` wins when both are set. */
+@prop source: DataSource<T> | null = null;
+@prop labelField: string = 'label';
+@prop valueField: string = 'value';
+/** The field that marks an option that cannot be chosen. */
+@prop disabledField: string = 'disabled';
+/** The field to group the options by: each group gets a heading and a `role="group"`. */
+@prop groupField: string = '';
+/** Several options can be chosen; the value is an array. */
+@prop multiple: boolean = false;
+/** A field above the list that narrows the options to those whose label contains what is typed. */
+@prop filterable: boolean = false;
+/** With `multiple`, a check box drawn in each option. */
+@prop checkmarks: boolean = false;
+@prop disabled: boolean = false;
+@prop required: boolean = false;
+@prop name: string = '';
+/** The list's accessible name. */
+@prop label: string = '';
+
+/** One option as the page draws it: `item(option, selected)`; `option.raw` is the original item. */
+@slot item?: (option: { label: string; value: unknown; raw: T }, selected: boolean);
+
+// The host is the one submitter.
+@host el { :name="name || null" }
+
+@expose focus, clear;
+
+interface Opt { key: string; label: string; value: unknown; disabled: boolean; group: string | null; raw: unknown; id: string }
+
+const uid = generatedId('pdx-lb');
+const listId = uid + '-list';
+let listEl = $signal<HTMLElement | null>(null);
+let query = $signal('');
+let activeKey = $signal<string | null>(null);
+
+let warnedItems = false;
+/** Every option, from `items` (or the source's rows), in order. */
+const all = $derived(readOptions());
+function readOptions(): Opt[] {
+  let raw: unknown = items as unknown;
+  if (raw == null && source && isDataSource(source)) raw = (source as DataSource<unknown>).data();
+  if (raw == null || raw === '') return [];
+  if (!Array.isArray(raw)) {
+    if (DEV && !warnedItems) {
+      warnedItems = true;
+      console.warn(`[pdx-listbox] items is not an array: ${JSON.stringify(raw)}. Bind an array (:items="list").`);
+    }
+    return [];
+  }
+  const lf = labelField as string, vf = valueField as string, df = disabledField as string, gf = groupField as string;
+  return raw.map((item: unknown, i: number): Opt => {
+    if (typeof item !== 'object' || item === null) {
+      return { key: String(i), label: String(item), value: item, disabled: false, group: null, raw: item, id: `${uid}-o${i}` };
+    }
+    const rec = item as Record<string, unknown>;
+    return {
+      key: String(i),
+      label: String(rec[lf] ?? ''),
+      value: rec[vf] ?? rec[lf],
+      disabled: rec[df] === true,
+      group: gf ? String(rec[gf] ?? '') : null,
+      raw: item,
+      id: `${uid}-o${i}`,
+    };
+  });
+}
+
+/** The options the filter keeps. */
+const shown = $derived(filterOptions(all, query));
+function filterOptions(opts: Opt[], q: string): Opt[] {
+  const needle = q.trim().toLocaleLowerCase();
+  return needle ? opts.filter(o => o.label.toLocaleLowerCase().includes(needle)) : opts;
+}
+
+/** The shown options in sections: one per group, in the order groups first appear, or one unnamed. */
+const sections = $derived(toSections(shown));
+function toSections(opts: Opt[]): { key: string; name: string | null; headId: string; items: Opt[] }[] {
+  if (!(groupField as string)) return [{ key: '_', name: null, headId: '', items: opts }];
+  const order: string[] = [];
+  const by = new Map<string, Opt[]>();
+  for (const o of opts) {
+    const g = o.group ?? '';
+    if (!by.has(g)) { by.set(g, []); order.push(g); }
+    by.get(g)!.push(o);
+  }
+  return order.map((g, i) => ({ key: 'g' + i + g, name: g, headId: `${uid}-g${i}`, items: by.get(g)! }));
+}
+
+/** The options in the order the keys walk them, groups flattened. */
+const walk = $derived(sections.flatMap(s => s.items));
+
+let warnedValue = false;
+/**
+ * The chosen values. With `multiple` the value is an array when bound, and a string when written as
+ * an attribute: a JSON array (`value='["a","k"]'`) or a comma list (`value="a,k"`), as the other
+ * multi-value fields take it.
+ */
+function chosenValues(): unknown[] {
+  const v = value as unknown;
+  if (v == null || v === '') return [];
+  if (!multiple) return [v];
+  if (Array.isArray(v)) return v;
+  if (typeof v !== 'string') return [v];
+  const text = v.trim();
+  // An attribute spells every value as text: each is read back as its option's own value, so a
+  // numeric id written in the attribute still chooses its option.
+  const asOptionValue = (s: unknown) => all.find(o => String(o.value) === String(s))?.value ?? s;
+  if (text.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(text);
+      if (Array.isArray(parsed)) return parsed.map(asOptionValue);
+    } catch (err) {
+      if (DEV && !warnedValue) {
+        warnedValue = true;
+        console.warn(`[pdx-listbox] value "${text}" is not a JSON array: write value='["a","b"]' or value="a,b".`, err);
+      }
+      return [];
+    }
+  }
+  return text.split(',').map(s => s.trim()).filter(Boolean).map(asOptionValue);
+}
+function isChosen(o: Opt): boolean {
+  return chosenValues().some(v => v === o.value);
+}
+
+const activeId = $derived(walk.find(o => o.key === activeKey)?.id ?? null);
+
+/** What a form submits: the value, or one entry per value with `multiple`. */
+function formEntry(): unknown {
+  const vals = chosenValues().map(v => String(v));
+  if (multiple) return vals;
+  return vals.length ? vals[0] : null;
+}
+
+function choose(o: Opt, mode: 'replace' | 'toggle' | 'add'): void {
+  if (disabled || o.disabled) return;
+  if (!multiple) {
+    if (value !== o.value) value = o.value;
+    return;
+  }
+  const cur = chosenValues();
+  const has = cur.some(v => v === o.value);
+  if (mode === 'toggle') value = has ? cur.filter(v => v !== o.value) : [...cur, o.value];
+  else if (mode === 'add' && !has) value = [...cur, o.value];
+  else if (mode === 'replace') value = [o.value];
+}
+
+function onOptionClick(e: MouseEvent, o: Opt): void {
+  if (disabled || o.disabled) return;
+  activeKey = o.key;
+  choose(o, multiple ? 'toggle' : 'replace');
+  if (!e.defaultPrevented) listEl?.focus({ preventScroll: true });
+}
+
+/** Bring the active option into the list's view, on the next frame, when it has been drawn. */
+function scrollActive(): void {
+  requestAnimationFrame(() => {
+    const id = activeId;
+    if (id) listEl?.querySelector<HTMLElement>(`[id="${id}"]`)?.scrollIntoView?.({ block: 'nearest' });
+  });
+}
+
+/**
+ * True while the active option is the one focus put there and no key has moved it yet: the first
+ * arrow then lands on it, as a native <select size> does, rather than skipping it.
+ */
+let pristine = false;
+
+/** Move the active option among the enabled ones, one step or to the first or last. */
+function move(to: 'next' | 'prev' | 'first' | 'last'): Opt | null {
+  const enabled = walk.filter(o => !o.disabled);
+  if (enabled.length === 0) return null;
+  const at = enabled.findIndex(o => o.key === activeKey);
+  const stay = pristine && at >= 0;
+  pristine = false;
+  let i = at;
+  if (to === 'first') i = 0;
+  else if (to === 'last') i = enabled.length - 1;
+  else if (stay) i = at;
+  else if (to === 'next') i = at < 0 ? 0 : Math.min(at + 1, enabled.length - 1);
+  else i = at < 0 ? 0 : Math.max(at - 1, 0);
+  activeKey = enabled[i].key;
+  scrollActive();
+  return enabled[i];
+}
+
+let typed = '';
+let typedAt = 0;
+/** Type-ahead: the next enabled option whose label starts with what was typed in the last 500 ms. */
+function typeAhead(ch: string): Opt | null {
+  const now = Date.now();
+  typed = now - typedAt > 500 ? ch : typed + ch;
+  typedAt = now;
+  const enabled = walk.filter(o => !o.disabled);
+  const at = enabled.findIndex(o => o.key === activeKey);
+  const lower = typed.toLocaleLowerCase();
+  // One letter looks from the next option, so typing it again cycles; a longer prefix keeps the
+  // active option if it still matches.
+  const start = typed.length > 1 ? Math.max(at, 0) : at + 1;
+  const order = [...enabled.slice(start), ...enabled.slice(0, start)];
+  const hit = order.find(o => o.label.toLocaleLowerCase().startsWith(lower));
+  if (!hit) return null;
+  activeKey = hit.key;
+  scrollActive();
+  return hit;
+}
+
+function onKeydown(e: KeyboardEvent): void {
+  if (disabled) return;
+  const step = (to: 'next' | 'prev' | 'first' | 'last') => {
+    e.preventDefault();
+    const o = move(to);
+    if (!o) return;
+    if (!multiple) choose(o, 'replace');
+    else if (e.shiftKey) choose(o, 'add');
+  };
+  switch (e.key) {
+    case 'ArrowDown': step('next'); return;
+    case 'ArrowUp': step('prev'); return;
+    case 'Home': step('first'); return;
+    case 'End': step('last'); return;
+    case ' ':
+    case 'Enter': {
+      const o = walk.find(x => x.key === activeKey);
+      if (!o) return;
+      e.preventDefault();
+      choose(o, multiple ? 'toggle' : 'replace');
+      return;
+    }
+  }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+    if (!multiple) return;
+    e.preventDefault();
+    value = walk.filter(o => !o.disabled).map(o => o.value);
+    return;
+  }
+  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && e.key !== ' ') {
+    const o = typeAhead(e.key);
+    if (o && !multiple) choose(o, 'replace');
+  }
+}
+
+/** Focus on the list makes the chosen option (or the first enabled one) active. */
+function onListFocus(): void {
+  if (activeKey && walk.some(o => o.key === activeKey)) return;
+  const chosen = walk.find(o => isChosen(o) && !o.disabled);
+  activeKey = (chosen ?? walk.find(o => !o.disabled))?.key ?? null;
+  pristine = !chosen;
+}
+
+/** The field writes `query` (two-way); the active option stays only if the filter kept it. */
+function onSearch(): void {
+  if (activeKey && !filterOptions(all, query).some(o => o.key === activeKey)) activeKey = null;
+}
+
+/** From the filter field, Down moves into the list. */
+function onSearchKeydown(e: KeyboardEvent): void {
+  if (e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  listEl?.focus();
+  move('first');
+}
+
+function focus() { listEl?.focus(); }
+function clear() { value = multiple ? [] : null; }
+
+@snippet optionRow(o) {
+  <div class="pdx-listbox-option" data-part="option" role="option"
+    :id="o.id"
+    :class="{ active: activeKey === o.key }"
+    :aria-selected="isChosen(o) ? 'true' : 'false'"
+    :aria-disabled="o.disabled ? 'true' : null"
+    @click="onOptionClick($event, o)">
+    @if (multiple && checkmarks) {
+      <span class="pdx-listbox-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"></polyline></svg></span>
+    }
+    @render item?.({ label: o.label, value: o.value, raw: o.raw as T }, isChosen(o)) @else {{{ o.label }}}
+  </div>
+}
+</script>

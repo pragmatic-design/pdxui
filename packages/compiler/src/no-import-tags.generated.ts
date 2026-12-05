@@ -60,6 +60,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-label',
     'pdx-link',
     'pdx-list',
+    'pdx-listbox',
     'pdx-masked-input',
     'pdx-masonry',
     'pdx-mention',

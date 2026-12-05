@@ -1,0 +1,140 @@
+/* pdx-listbox (#1673) — an inline list to pick options from: a filter field, then the listbox.
+   The options look like pdx-select's, so a list on the page and one in a popup read the same. */
+
+pdx-listbox {
+    display: block;
+}
+
+.pdx-listbox {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-xs);
+    border: var(--pdx-border-width) solid var(--pdx-listbox-border-color, var(--pdx-color-border-control));
+    border-radius: var(--pdx-listbox-radius, var(--pdx-radius-md));
+    background: var(--pdx-listbox-bg, var(--pdx-color-surface));
+    padding: var(--pdx-space-xs);
+}
+
+.pdx-listbox-search {
+    font: inherit;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-text);
+    background: var(--pdx-color-bg);
+    border: var(--pdx-border-width) solid var(--pdx-color-border-control);
+    border-radius: var(--pdx-radius-sm);
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    min-height: var(--pdx-target-min, 2rem);
+}
+
+.pdx-listbox-search:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 1px;
+}
+
+.pdx-listbox-list {
+    max-height: var(--pdx-listbox-max-height, 16rem);
+    overflow-y: auto;
+    border-radius: var(--pdx-radius-sm);
+}
+
+.pdx-listbox-list:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 1px;
+}
+
+/* ── Option ── */
+.pdx-listbox-option {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-sm);
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    cursor: pointer;
+    font-size: var(--pdx-text-sm);
+    line-height: 1.25;
+    color: var(--pdx-color-text);
+    border-radius: var(--pdx-radius-sm);
+    min-height: max(2rem, var(--pdx-target-min));
+    transition: background var(--pdx-transition);
+}
+
+.pdx-listbox-option:hover {
+    background: var(--pdx-color-inset);
+}
+
+/* The active option, which the keyboard moves: a ring, since the focus stays on the list. */
+.pdx-listbox-list:focus-visible .pdx-listbox-option.active {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: -2px;
+}
+
+.pdx-listbox-option[aria-selected="true"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    font-weight: var(--pdx-weight-medium);
+}
+
+.pdx-listbox-option[aria-disabled="true"] {
+    opacity: var(--pdx-opacity-disabled);
+    cursor: not-allowed;
+}
+
+/* The check box of `checkmarks`, with `multiple`. */
+.pdx-listbox-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    border: 1.5px solid var(--pdx-color-border-control);
+    border-radius: var(--pdx-radius-sm);
+    background: var(--pdx-color-surface);
+}
+
+.pdx-listbox-option[aria-selected="true"] .pdx-listbox-check {
+    background: var(--pdx-color-primary);
+    border-color: var(--pdx-color-primary);
+    color: var(--pdx-color-primary-text);
+}
+
+.pdx-listbox-check svg {
+    width: 0.7rem;
+    height: 0.7rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+}
+
+.pdx-listbox-option[aria-selected="true"] .pdx-listbox-check svg {
+    opacity: 1;
+}
+
+/* ── Group heading ── */
+.pdx-listbox-group-header {
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    font-size: var(--pdx-text-xs);
+    font-weight: var(--pdx-weight-semibold);
+    color: var(--pdx-color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.pdx-listbox-group:not(:first-child) {
+    margin-top: var(--pdx-space-xs);
+    border-top: var(--pdx-border-width) solid var(--pdx-color-border);
+    padding-top: var(--pdx-space-xs);
+}
+
+.pdx-listbox-empty {
+    padding: var(--pdx-space-md);
+    text-align: center;
+    color: var(--pdx-color-muted);
+    font-size: var(--pdx-text-sm);
+}
+
+pdx-listbox:state(disabled) .pdx-listbox {
+    opacity: var(--pdx-opacity-disabled);
+}

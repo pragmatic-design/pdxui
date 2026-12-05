@@ -1,0 +1,33 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">In a form</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The listbox is a form field: a form submits its <code>name</code> once per chosen value, and
+      a reset clears it.
+    </p>
+    <form class="demo-form" @submit="onSubmit">
+      <pdx-listbox class="demo-box" label="Reviewers" name="reviewers" multiple :items="people"
+        label-field="name" value-field="id" disabled-field="away"></pdx-listbox>
+      <button type="submit" class="pdx-primary">Submit</button>
+    </form>
+    <p class="pdx-txt-small">Submitted: <strong>{{ submitted || '—' }}</strong></p>
+  </section>
+</template>
+
+<script>
+import { people } from './state.pdx';
+
+let submitted = $signal('');
+
+function onSubmit(e) {
+  e.preventDefault();
+  submitted = new FormData(e.target).getAll('reviewers').join(', ');
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-form { display: flex; flex-direction: column; gap: var(--pdx-space-sm); align-items: flex-start; }
+  .demo-box { width: 18rem; }
+</style>

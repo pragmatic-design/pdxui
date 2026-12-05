@@ -6272,6 +6272,39 @@ __pdx_pushRoute({path:"/components/list",tag:"app-comp-list",title:"List — PDX
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/comp-listbox.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-vf2v1b");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-vf2v1b"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-vf2v1b]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Listbox</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-listbox&gt;</code> — an inline list to pick one option, or several, that a form\\n      submits. Where <code>pdx-select</code> opens its list in a popup, this one stays on the page.\\n      Uses <code>role="listbox"</code>.</p> <app-demo-comp-listbox-basic class="demo-section"></app-demo-comp-listbox-basic> <app-demo-comp-listbox-multiple class="demo-section"></app-demo-comp-listbox-multiple> <app-demo-comp-listbox-form class="demo-section"></app-demo-comp-listbox-form> <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>unknown | unknown[]</span><span>The chosen value; an array with <code>multiple</code></span></div> <div class="opt-row"><code>items</code><span>array</span><span>The options: strings, or objects read with the fields below</span></div> <div class="opt-row"><code>source</code><span>DataSource</span><span>Its rows are the options when no <code>items</code> is given</span></div> <div class="opt-row"><code>label-field</code> / <code>value-field</code><span>string</span><span>Which field is shown and which is the value (label, value)</span></div> <div class="opt-row"><code>disabled-field</code><span>string</span><span>The field that marks an option that cannot be chosen</span></div> <div class="opt-row"><code>group-field</code><span>string</span><span>The field to group by, a heading and a <code>role="group"</code> each</span></div> <div class="opt-row"><code>multiple</code><span>boolean</span><span>Several options can be chosen</span></div> <div class="opt-row"><code>checkmarks</code><span>boolean</span><span>With <code>multiple</code>, a check box in each option</span></div> <div class="opt-row"><code>filterable</code><span>boolean</span><span>A field above the list that narrows the options</span></div> <div class="opt-row"><code>name</code> / <code>required</code> / <code>disabled</code><span>—</span><span>As on any form field</span></div> <div class="opt-row"><code>label</code><span>string</span><span>The list\\'s accessible name</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and snippets</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Detail</span><span>Description</span></div> <div class="opt-row"><code>value-change</code><span>{ value }</span><span>A choice wrote <code>value</code>; <code>::value</code> binds it both ways</span></div> <div class="opt-row"><code>@snippet item(option, selected)</code><span>—</span><span>Draws one option; <code>option.raw</code> is the original item</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3> <div class="options-table"><div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div> <div class="opt-row"><code>↓ ↑ Home End</code><span></span><span>Move the active option; with one choice, choose it</span></div> <div class="opt-row"><code>Space / Enter</code><span></span><span>Choose the active option; with <code>multiple</code>, toggle it</span></div> <div class="opt-row"><code>Shift+↓ ↑</code><span></span><span>With <code>multiple</code>, add each option the move reaches</span></div> <div class="opt-row"><code>Ctrl+A</code><span></span><span>With <code>multiple</code>, choose every enabled option</span></div> <div class="opt-row"><code>a letter</code><span></span><span>Jump to the next option whose label starts with what was typed</span></div></div></section></div>'));
+defineComponent('app-comp-listbox', {
+  props: {},
+  setup(ctx) {
+    useHead({ title: "Listbox" });
+    ctx.el.setAttribute('data-pdx-vf2v1b', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/components/listbox'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/components/listbox",tag:"app-comp-listbox",title:"Listbox",lazy:true,file:'./comp-listbox.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-localized-input.pdx 1`] = `
 "// 0 warning(s)
 
@@ -24571,6 +24604,112 @@ const slotItems = [
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-listbox/demo-comp-listbox-basic.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindInterpolation, bindTwoWay, defineComponent, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { people } from './state.pdx';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-lhu0if");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-lhu0if"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-lhu0if]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: flex-start; flex-wrap: wrap; }\\n  :scope .demo-box { width: 16rem; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">One choice</h2> <p class="pdx-txt-small pdx-ink-muted">The list stays on the page. Click an option, or focus the list and use the arrows: the choice\\n      follows them. Type a letter to jump to an option. A disabled option is skipped.</p> <div class="demo-row"><pdx-listbox class="demo-box" label="Owner" label-field="name" value-field="id" disabled-field="away"></pdx-listbox> <p class="pdx-txt-small">Owner: <strong><!----></strong></p></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling;const n5=n4.firstChild;return [n2,n5];};
+defineComponent('app-demo-comp-listbox-basic', {
+  props: {},
+  setup(ctx) {
+    const __owner = signal('g', { name: 'demo-comp-listbox-basic:owner' });
+    ctx.el.setAttribute('data-pdx-lhu0if', '');
+    return { owner: __owner };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el4,__t7]=__walk0(__frag);
+    bindComponentProp(__el4, "items", ()=>people);
+    bindTwoWay(__el4, 'value', ctx.owner);
+    bindInterpolation(__t7,()=>ctx.owner() ?? '—');
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-listbox/demo-comp-listbox-form.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindInterpolation, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { people } from './state.pdx';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-gafesn");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-gafesn"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-gafesn]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-form { display: flex; flex-direction: column; gap: var(--pdx-space-sm); align-items: flex-start; }\\n  :scope .demo-box { width: 18rem; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">In a form</h2> <p class="pdx-txt-small pdx-ink-muted">The listbox is a form field: a form submits its <code>name</code> once per chosen value, and\\n      a reset clears it.</p> <form class="demo-form"><pdx-listbox class="demo-box" label="Reviewers" name="reviewers" multiple label-field="name" value-field="id" disabled-field="away"></pdx-listbox> <button class="pdx-primary" type="submit">Submit</button></form> <p class="pdx-txt-small">Submitted: <strong><!----></strong></p></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n1.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling;const n5=n4.firstChild;return [n1,n2,n5];};
+defineComponent('app-demo-comp-listbox-form', {
+  props: {},
+  setup(ctx) {
+    const __submitted = signal('', { name: 'demo-comp-listbox-form:submitted' });
+function onSubmit(e) {
+      e.preventDefault();
+      __submitted.setRaw(new FormData(e.target).getAll('reviewers').join(', '));
+    }
+    ctx.el.setAttribute('data-pdx-gafesn', '');
+    return { submitted: __submitted, onSubmit };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el4,__el5,__t9]=__walk0(__frag);
+    __el4.addEventListener('submit', eventHandler(ctx.onSubmit, ctx.el, 'submit'));
+    bindComponentProp(__el5, "items", ()=>people);
+    bindInterpolation(__t9,()=>ctx.submitted() || '—');
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-listbox/demo-comp-listbox-multiple.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindInterpolation, bindTwoWay, defineComponent, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { people } from './state.pdx';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-3yrj3n");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-3yrj3n"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-3yrj3n]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: flex-start; flex-wrap: wrap; }\\n  :scope .demo-box { width: 18rem; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Several choices, grouped, with a filter</h2> <p class="pdx-txt-small pdx-ink-muted">With <code>multiple</code> a click or Space toggles an option, Shift+Arrow adds as it moves and\\n      Ctrl+A chooses every enabled one; <code>checkmarks</code> draws a check box in each.\\n      <code>group-field</code> groups the options under a heading, and <code>filterable</code> adds a\\n      field above that narrows them.</p> <div class="demo-row"><pdx-listbox class="demo-box" label="Reviewers" multiple checkmarks filterable label-field="name" value-field="id" disabled-field="away" group-field="team"></pdx-listbox> <p class="pdx-txt-small">Reviewers: <strong><!----></strong></p></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling;const n5=n4.firstChild;return [n2,n5];};
+defineComponent('app-demo-comp-listbox-multiple', {
+  props: {},
+  setup(ctx) {
+    const __reviewers = signal(['a', 'k'], { name: 'demo-comp-listbox-multiple:reviewers' });
+    ctx.el.setAttribute('data-pdx-3yrj3n', '');
+    return { reviewers: __reviewers };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el8,__t11]=__walk0(__frag);
+    bindComponentProp(__el8, "items", ()=>people);
+    bindTwoWay(__el8, 'value', ctx.reviewers);
+    bindInterpolation(__t11,()=>ctx.reviewers().join(', ') || '—');
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-localized-input/demo-comp-localized-input-basic.pdx 1`] = `
 "// 0 warning(s)
 
@@ -32332,7 +32471,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 120 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 121 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
 defineComponent('app-demo-comp-tabs-basic', {
   props: {},
   setup(ctx) {

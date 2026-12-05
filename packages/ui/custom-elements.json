@@ -12,7 +12,7 @@
           "name": "PdxAccordion",
           "tagName": "pdx-accordion",
           "category": "Overlay + Containers",
-          "order": 98,
+          "order": 99,
           "description": "Expandable sections with animated height, opened one at a time or several together, and navigated\nwith the arrow keys, Home and End.",
           "members": [
             {
@@ -329,7 +329,7 @@
           "name": "PdxAlertDialog",
           "tagName": "pdx-alert-dialog",
           "category": "Overlay + Containers",
-          "order": 94,
+          "order": 95,
           "description": "A confirmation dialog that requires the user to act: the backdrop and Escape do not close it, and\nCancel takes the focus first.",
           "members": [
             {
@@ -1374,7 +1374,7 @@
           "name": "PdxAutoForm",
           "tagName": "pdx-auto-form",
           "category": "Data-bound",
-          "order": 108,
+          "order": 109,
           "description": "A form generated from field definitions or a form schema, so the same JSON that drives a data grid\nalso produces its edit form.",
           "members": [
             {
@@ -1604,7 +1604,7 @@
           "name": "PdxAutocomplete",
           "tagName": "pdx-autocomplete",
           "category": "Data-bound",
-          "order": 104,
+          "order": 105,
           "description": "A text input with suggestions whose value is free text: the user can type anything, or pick a\nsuggestion from a local list or a remote data source.",
           "generics": [
             "T"
@@ -2925,7 +2925,7 @@
           "name": "PdxBanner",
           "tagName": "pdx-banner",
           "category": "Overlay + Containers",
-          "order": 100,
+          "order": 101,
           "description": "An inline alert banner with an icon matched to its variant and slots for actions, which the user\ncan close or which dismisses itself.",
           "members": [
             {
@@ -3432,7 +3432,7 @@
           "name": "PdxBottomSheet",
           "tagName": "pdx-bottom-sheet",
           "category": "Overlay + Containers",
-          "order": 101,
+          "order": 102,
           "description": "A sheet that rises from the bottom edge and snaps to set heights: the user drags its handle to\nresize it and swipes down to dismiss it.",
           "members": [
             {
@@ -3910,7 +3910,7 @@
           "name": "PdxBulkActions",
           "tagName": "pdx-bulk-actions",
           "category": "Data-bound",
-          "order": 109,
+          "order": 110,
           "description": "A contextual action bar for a multi-selection: while items are selected it shows how many, a\nbutton per action and a clear button.",
           "members": [
             {
@@ -5016,7 +5016,7 @@
           "name": "PdxCard",
           "tagName": "pdx-card",
           "category": "Overlay + Containers",
-          "order": 99,
+          "order": 100,
           "description": "A structured card with header, body, footer and media slots, which can show a loading skeleton\nand be clickable or selectable.",
           "members": [
             {
@@ -5326,7 +5326,7 @@
           "name": "PdxCarousel",
           "tagName": "pdx-carousel",
           "category": "Data Display",
-          "order": 88,
+          "order": 89,
           "description": "A carousel for images, cards or any content, with slide or fade animation, autoplay and touch swipe.",
           "generics": [
             "T"
@@ -6153,7 +6153,7 @@
           "name": "PdxChart",
           "tagName": "pdx-chart",
           "category": "Data-bound",
-          "order": 114,
+          "order": 115,
           "description": "A zero-dependency chart drawn on a canvas, styled by the design tokens, that resizes itself.",
           "members": [
             {
@@ -6754,7 +6754,7 @@
           "name": "PdxSparkline",
           "tagName": "pdx-sparkline",
           "category": "Data-bound",
-          "order": 115,
+          "order": 116,
           "description": "A tiny inline trend chart for tables, cards and KPIs: a line, area or bar with no axes, tooltip\nor legend.",
           "members": [
             {
@@ -8364,7 +8364,7 @@
           "name": "PdxCommand",
           "tagName": "pdx-command",
           "category": "Overlay + Containers",
-          "order": 102,
+          "order": 103,
           "description": "A command palette: a modal dialog with a search combobox over a listbox of commands. Open it with\n`show()`, close it with `close()` (or `toggle()`). Focus stays in the input, and the highlighted\ncommand is its `aria-activedescendant`; a disabled command is shown and skipped; a `shortcut` is\nannounced as `aria-keyshortcuts`.",
           "generics": [
             "T extends { label: string }"
@@ -8790,7 +8790,7 @@
           "name": "PdxDataGrid",
           "tagName": "pdx-data-grid",
           "category": "Data-bound",
-          "order": 106,
+          "order": 107,
           "description": "A data grid with sorting, pagination and type-aware cell rendering, whose cells and headers can be\nreplaced with slot templates.",
           "generics": [
             "T"
@@ -10213,7 +10213,7 @@
           "name": "PdxDataSource",
           "tagName": "pdx-data-source",
           "category": "Data-bound",
-          "order": 105,
+          "order": 106,
           "description": "A non-rendering element that creates a DataSource declaratively: the reactive data layer for lists,\ntables and selects.",
           "members": [
             {
@@ -11219,7 +11219,7 @@
           "name": "PdxDescriptionList",
           "tagName": "pdx-description-list",
           "category": "Data Display",
-          "order": 83,
+          "order": 84,
           "description": "Key-value pairs in a structured layout, horizontal or vertical and in one or more columns, with\nvalues as plain text or custom HTML.",
           "generics": [
             "T extends { label: string }"
@@ -11442,7 +11442,7 @@
           "name": "PdxDialog",
           "tagName": "pdx-dialog",
           "category": "Overlay + Containers",
-          "order": 93,
+          "order": 94,
           "summary": "Modal window: overlay with focus trap, z-index managed via overlayStack, Escape-to-close.",
           "description": "Modal dialog with backdrop, focus trap and Escape-to-close.",
           "members": [
@@ -11944,7 +11944,7 @@
           "name": "PdxDrawer",
           "tagName": "pdx-drawer",
           "category": "Overlay + Containers",
-          "order": 95,
+          "order": 96,
           "description": "A panel that slides in from any edge, over the page or pushing it, with swipe-to-close and a focus\ntrap.",
           "members": [
             {
@@ -12520,7 +12520,7 @@
           "name": "PdxEditDrawer",
           "tagName": "pdx-edit-drawer",
           "category": "Data-bound",
-          "order": 110,
+          "order": 111,
           "description": "A drawer hosting a schema-driven form to create or edit one entity: on Save it validates and emits\n`pdx-save` with the values.",
           "members": [
             {
@@ -12761,7 +12761,7 @@
           "name": "PdxEmptyState",
           "tagName": "pdx-empty-state",
           "category": "Data Display",
-          "order": 86,
+          "order": 87,
           "description": "A placeholder for an empty data view: an icon, a title and a description, with an optional action\nbutton.",
           "members": [
             {
@@ -12941,7 +12941,7 @@
           "name": "PdxEntityGrid",
           "tagName": "pdx-entity-grid",
           "category": "Data-bound",
-          "order": 111,
+          "order": 112,
           "description": "A CRUD surface over a data grid: the user creates, edits and deletes rows in a local optimistic copy,\nand `pdx-create`, `pdx-update` and `pdx-delete` let the app persist them.",
           "members": [
             {
@@ -13225,7 +13225,7 @@
           "name": "PdxErrorBoundary",
           "tagName": "pdx-error-boundary",
           "category": "Infrastructure",
-          "order": 118,
+          "order": 119,
           "description": "Catches render errors and effect failures from its children and shows a fallback UI with retry.",
           "members": [
             {
@@ -14911,7 +14911,7 @@
           "name": "PdxFilterBuilder",
           "tagName": "pdx-filter-builder",
           "category": "Data-bound",
-          "order": 107,
+          "order": 108,
           "description": "A chip-based filter bar driven by field definitions, for a DataSource, a data grid or any list.",
           "members": [
             {
@@ -16555,7 +16555,7 @@
           "name": "PdxImage",
           "tagName": "pdx-image",
           "category": "Data Display",
-          "order": 87,
+          "order": 88,
           "description": "An image with lazy loading, a fallback and zoom into a lightbox, that can also load from a source\nbehind authentication.",
           "members": [
             {
@@ -16992,7 +16992,7 @@
           "name": "PdxInfiniteScroll",
           "tagName": "pdx-infinite-scroll",
           "category": "Data Display",
-          "order": 89,
+          "order": 90,
           "description": "Loads more data as the user scrolls to the bottom, paging a DataSource or firing\n`pdx-load-more` for manual control.",
           "members": [
             {
@@ -18291,7 +18291,7 @@
           "name": "PdxJsonEditor",
           "tagName": "pdx-json-editor",
           "category": "Data-bound",
-          "order": 112,
+          "order": 113,
           "description": "A form, drawn from a schema, for editing a nested JSON value: scalars are edited inline, and each\nobject or list of objects in a sub-modal of its own.",
           "members": [
             {
@@ -18374,7 +18374,7 @@
           "name": "PdxKanban",
           "tagName": "pdx-kanban",
           "category": "Data Display",
-          "order": 81,
+          "order": 82,
           "description": "A board of columns of cards. The column an item is in is its `column-field`, and the order inside a\ncolumn is the order of `items`. A card moves by the pointer, by the keyboard — Space or Enter picks it\nup, the arrows carry it, Space or Enter drops it, Escape cancels, each step announced — or by its Move\nmenu; each way asks `before-move` first, which the app can refuse with `preventDefault()`.",
           "generics": [
             "T extends { [field: string]: unknown }"
@@ -19286,6 +19286,365 @@
           "declaration": {
             "name": "PdxList",
             "module": "src/list/pdx-list.pdx"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/listbox/pdx-listbox.pdx",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "PdxListbox",
+          "tagName": "pdx-listbox",
+          "category": "Data Display",
+          "order": 80,
+          "description": "An inline list to pick one option, or several with `multiple`, that a form submits: a listbox\nthat stays on the page, where `pdx-select` opens one in a popup.",
+          "generics": [
+            "T"
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "items",
+              "description": "The options: strings, or objects read with `label-field`, `value-field`, `disabled-field`, `group-field`.",
+              "type": {
+                "text": "T[]"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "source",
+              "description": "A DataSource whose rows are the options (its current page); `items` wins when both are set.",
+              "type": {
+                "text": "import('@pdxui/core').DataSource<T> | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "labelField",
+              "type": {
+                "text": "string"
+              },
+              "default": "'label'",
+              "attribute": "labelfield"
+            },
+            {
+              "kind": "field",
+              "name": "valueField",
+              "type": {
+                "text": "string"
+              },
+              "default": "'value'",
+              "attribute": "valuefield"
+            },
+            {
+              "kind": "field",
+              "name": "disabledField",
+              "description": "The field that marks an option that cannot be chosen.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'disabled'",
+              "attribute": "disabledfield"
+            },
+            {
+              "kind": "field",
+              "name": "groupField",
+              "description": "The field to group the options by: each group gets a heading and a `role=\"group\"`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "groupfield"
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "description": "Several options can be chosen; the value is an array.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "multiple"
+            },
+            {
+              "kind": "field",
+              "name": "filterable",
+              "description": "A field above the list that narrows the options to those whose label contains what is typed.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "filterable"
+            },
+            {
+              "kind": "field",
+              "name": "checkmarks",
+              "description": "With `multiple`, a check box drawn in each option.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "checkmarks"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Disables interaction and dims the control.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "description": "Marks the field as required.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "required"
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "description": "Form field name, submitted with the form.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "description": "The list's accessible name.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "The chosen value: one value, or with `multiple` an array of values. A choice writes it and the\nwrite dispatches `value-change`; a form submits it, one entry per value, and resets it.",
+              "type": {
+                "text": "unknown"
+              },
+              "default": "null",
+              "attribute": "value"
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "parameters": [],
+              "description": "Moves focus to it."
+            },
+            {
+              "kind": "method",
+              "name": "clear",
+              "parameters": [],
+              "description": "Clears the value."
+            }
+          ],
+          "models": [
+            "value"
+          ],
+          "formAssociated": true,
+          "events": [
+            {
+              "name": "value-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `value`. Does not bubble.",
+              "detail": "{ value: unknown }"
+            }
+          ],
+          "roles": [
+            "group",
+            "listbox",
+            "option",
+            "presentation"
+          ],
+          "attributes": [
+            {
+              "name": "labelfield",
+              "fieldName": "labelField",
+              "type": {
+                "text": "string"
+              },
+              "default": "'label'"
+            },
+            {
+              "name": "valuefield",
+              "fieldName": "valueField",
+              "type": {
+                "text": "string"
+              },
+              "default": "'value'"
+            },
+            {
+              "name": "disabledfield",
+              "fieldName": "disabledField",
+              "description": "The field that marks an option that cannot be chosen.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'disabled'"
+            },
+            {
+              "name": "groupfield",
+              "fieldName": "groupField",
+              "description": "The field to group the options by: each group gets a heading and a `role=\"group\"`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "multiple",
+              "fieldName": "multiple",
+              "description": "Several options can be chosen; the value is an array.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "filterable",
+              "fieldName": "filterable",
+              "description": "A field above the list that narrows the options to those whose label contains what is typed.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "checkmarks",
+              "fieldName": "checkmarks",
+              "description": "With `multiple`, a check box drawn in each option.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "disabled",
+              "fieldName": "disabled",
+              "description": "Disables interaction and dims the control.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "required",
+              "fieldName": "required",
+              "description": "Marks the field as required.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "name",
+              "fieldName": "name",
+              "description": "Form field name, submitted with the form.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "description": "The list's accessible name.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "value",
+              "fieldName": "value",
+              "description": "The chosen value: one value, or with `multiple` an array of values. A choice writes it and the\nwrite dispatches `value-change`; a form submits it, one entry per value, and resets it.",
+              "type": {
+                "text": "unknown"
+              },
+              "default": "null"
+            }
+          ],
+          "slots": [
+            {
+              "name": "item",
+              "description": "One option as the page draws it: `item(option, selected)`; `option.raw` is the original item.",
+              "signature": "(option: { label: string; value: unknown; raw: T }, selected: boolean)"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "root",
+              "description": "The frame: the filter field and the list."
+            },
+            {
+              "name": "search",
+              "description": "The filter field, with `filterable`."
+            },
+            {
+              "name": "list",
+              "description": "The `listbox`."
+            },
+            {
+              "name": "option",
+              "description": "One option; the chosen ones are `aria-selected`."
+            },
+            {
+              "name": "group",
+              "description": "A group of options with its heading, with `group-field`."
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "disabled",
+              "description": "`disabled` is set: nothing can be chosen."
+            },
+            {
+              "name": "multiple",
+              "description": "`multiple` is set: several options can be chosen."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-listbox-bg"
+            },
+            {
+              "name": "--pdx-listbox-border-color"
+            },
+            {
+              "name": "--pdx-listbox-max-height"
+            },
+            {
+              "name": "--pdx-listbox-radius"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "pdx-listbox",
+          "declaration": {
+            "name": "PdxListbox",
+            "module": "src/listbox/pdx-listbox.pdx"
           }
         }
       ]
@@ -22425,7 +22784,7 @@
           "name": "PdxOverlayOutlet",
           "tagName": "pdx-overlay-outlet",
           "category": "Infrastructure",
-          "order": 119,
+          "order": 120,
           "description": "Where the dialogs opened from code appear: it draws the page's dialog queue, stacking each dialog\nabove the last, trapping focus inside and closing the top one on Escape.",
           "members": [],
           "roles": [
@@ -23334,7 +23693,7 @@
           "name": "PdxPopover",
           "tagName": "pdx-popover",
           "category": "Overlay + Containers",
-          "order": 92,
+          "order": 93,
           "description": "A floating panel anchored to a trigger, opened by click, hover or manually, and closed by a click\noutside or Escape.",
           "members": [
             {
@@ -23791,7 +24150,7 @@
           "name": "PdxProvide",
           "tagName": "pdx-provide",
           "category": "Infrastructure",
-          "order": 117,
+          "order": 118,
           "description": "Makes a value available to everything it wraps, like Blazor's CascadingValue, under a context\ntoken; when two provide the same token, the nearest ancestor wins.",
           "members": [
             {
@@ -24712,7 +25071,7 @@
           "name": "PdxRelationPicker",
           "tagName": "pdx-relation-picker",
           "category": "Data-bound",
-          "order": 113,
+          "order": 114,
           "description": "Picks one or more existing rows for a many-to-many relation from a grid, and can ask for a new\none to be created.",
           "members": [
             {
@@ -24869,7 +25228,7 @@
           "name": "PdxRelativeTime",
           "tagName": "pdx-relative-time",
           "category": "Data Display",
-          "order": 90,
+          "order": 91,
           "description": "Shows a time relative to now (\"3 hours ago\", \"in 2 days\"), locale-aware and kept up to date.",
           "members": [
             {
@@ -25018,7 +25377,7 @@
           "name": "PdxRichText",
           "tagName": "pdx-rich-text",
           "category": "Data-bound",
-          "order": 116,
+          "order": 117,
           "description": "A rich text editor with no dependencies, with Markdown shortcuts, syntax highlighting and tables.",
           "members": [
             {
@@ -25615,7 +25974,7 @@
           "name": "PdxScheduler",
           "tagName": "pdx-scheduler",
           "category": "Data Display",
-          "order": 82,
+          "order": 83,
           "description": "A calendar of events in time, by day and by resource. The day, week and N-days views are a grid of\ntime slots, with an all-day row, the current time and the working hours marked, and each resource\n(a room, a technician) can have its own columns. The month view is a grid of days with the events\nstacked in each and a «+N» where they do not fit; the year view, twelve months with the days that\nhave events marked; the agenda, a list of the period's events by day. The timeline puts each\nresource on a row, its children under it and collapsible, along the period's slots, days or months,\nand draws only the rows and columns in view: a thousand resources cost what a screenful does. The\ngrids are WAI-ARIA grids (a treegrid when resources nest):\none tab stop, the arrows from cell to cell, Enter into a cell's events and Escape back out, PageUp and\nPageDown through periods. A click or Enter on an event emits `event-open`; on an empty slot or day,\n`slot-open`; on the «+N» or a day of the year, it opens that day. With the mouse or a pen an event\nis dragged to another time, day or resource and resized by its edges, and a drag over empty slots\ncreates one; each asks `before-move`, `before-resize` or `before-create` first, which the app can\nrefuse, then writes `events`. From the keyboard, Space picks a focused event up: the arrows move it\na slot, a day or a resource, Shift and the arrows move its end, Alt, Shift and the arrows its start,\nSpace or Enter drops it, asking the same, and Escape puts it back, each step announced. Shift and the\narrows on an empty cell select slots or days, drawn as a drag over them draws them, and Enter creates\nan event there, asking `before-create`; Escape, or an arrow without Shift, drops the selection.\nWith a single pointer, an event's ⋯ offers «Move» and «Resize»: the event is picked up, and a click\non a slot puts it there, or ends it there, asking the same.\n`prevent-overlap` refuses a place that overlaps another event of the same resource, and says why in\n`rejected`.",
           "members": [
             {
@@ -27467,7 +27826,7 @@
           "name": "PdxSelect",
           "tagName": "pdx-select",
           "category": "Data-bound",
-          "order": 103,
+          "order": 104,
           "description": "One control that is a select, a combobox or a multi-select, chosen by the searchable and multiple\nprops, fed by an array or a DataSource.",
           "generics": [
             "T"
@@ -29233,7 +29592,7 @@
           "name": "PdxSortableList",
           "tagName": "pdx-sortable-list",
           "category": "Data Display",
-          "order": 80,
+          "order": 81,
           "description": "A list the user can put in another order, by dragging a row's handle or from the keyboard alone.\n\nIt emits `pdx-reorder` with the indices and never writes to `items`: the application applies the\nmove, so the array it owns stays the one source of truth.",
           "generics": [
             "T"
@@ -30050,7 +30409,7 @@
           "name": "PdxStatistic",
           "tagName": "pdx-statistic",
           "category": "Data Display",
-          "order": 85,
+          "order": 86,
           "description": "Displays a numeric KPI value with its label, trend and icon, for dashboard cards and stat panels.",
           "members": [
             {
@@ -30780,7 +31139,7 @@
           "name": "PdxTabs",
           "tagName": "pdx-tabs",
           "category": "Overlay + Containers",
-          "order": 97,
+          "order": 98,
           "description": "Tabs the user switches between, each showing its own panel, with keyboard navigation, lazy\nmounting and closable tabs.",
           "members": [
             {
@@ -32466,7 +32825,7 @@
           "name": "PdxTimeline",
           "tagName": "pdx-timeline",
           "category": "Data Display",
-          "order": 84,
+          "order": 85,
           "description": "A vertical or horizontal sequence of events, with status colors, icons and clickable items.",
           "generics": [
             "T extends { title: string }"
@@ -32753,7 +33112,7 @@
           "name": "PdxToast",
           "tagName": "pdx-toast",
           "category": "Overlay + Containers",
-          "order": 96,
+          "order": 97,
           "description": "A container that shows notification toasts from a global queue, in one of six screen positions,\npausing on hover and offering action buttons.",
           "members": [
             {
@@ -33489,7 +33848,7 @@
           "name": "PdxTooltip",
           "tagName": "pdx-tooltip",
           "category": "Overlay + Containers",
-          "order": 91,
+          "order": 92,
           "description": "A tooltip that describes its trigger on hover or focus, in one of 12 placements, with show and\nhide delays.",
           "members": [
             {
