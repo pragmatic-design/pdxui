@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-chart`: `type="bullet"`, a measure against its target over qualitative ranges. Each row is one
+  bullet: `x-field` its label, `y-field` its measure (a bar), `target-field` its target (a line across
+  the bar) and `ranges-field` its thresholds (bands in steps of the muted colour). Horizontal by
+  default, `orientation="vertical"` for columns; bullets share one scale unless `independent-scales`.
+  The tooltip names the band the measure is in; the data table lists measure, target and band, and
+  the arrow keys read each bullet as "Revenue: 60 of target 80, in band 50–75". (#1675)
+
 - `pdx-chart`: `type="sankey"`, flows between stages. Each row is a link (`source`, `target`,
   `value`, or the fields `source-field`, `target-field` and `value-field` name); the nodes are derived
   from the links, stand in columns by their longest path from a source and are as tall as their

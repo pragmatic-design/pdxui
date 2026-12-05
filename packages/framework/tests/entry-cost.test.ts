@@ -289,7 +289,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // component (#1673), registered by the entry with the others, and its stylesheet.
     // 344.4 (measured here on rebuilt dists against 341.8; the owner's OK, +2.6): the sankey type of
     // pdx-chart (#1674), its layout, hit-test and drawing.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 344.4 },
+    // 346.4 (measured here on a rebuilt dist against 344.4; the owner's OK, +2.0): the bullet type of
+    // pdx-chart (#1675), its layout, drawing, tooltip and description.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 346.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

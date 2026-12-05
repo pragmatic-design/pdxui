@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 608 keys in 83 components.
+> Generated from the sources. 610 keys in 83 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -81,11 +81,13 @@ placeholders, filled at render: keep them in the translation.
 | `cascader` | `results` | `Search results` | `@pdxui/ui/src/shared/i18n.ts` |
 | `cascader` | `search` | `Search...` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
 | `cascader` | `searchLabel` | `Search options` | `@pdxui/ui/src/shared/i18n.ts` |
+| `chart` | `bullet` | `{label}: {measure} of target {target}, in band {band}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `category` | `Category` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `gauge` | `{label}: {value} of {min}–{max}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `gaugeLabel` | `Gauge` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `incoming` | `in` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `legend` | `Legend` | `@pdxui/ui/src/shared/i18n.ts` |
+| `chart` | `noTarget` | `none` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `outgoing` | `out` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `points` | `, {n} data points` | `@pdxui/ui/src/shared/i18n.ts` |
 | `chart` | `selected` | `selected` | `@pdxui/ui/src/shared/i18n.ts` |

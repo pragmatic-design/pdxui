@@ -2,7 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">Chart — Specialized Types</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      Gauge, radar, candlestick, heatmap, funnel, sankey, sparkline.
+      Gauge, radar, candlestick, heatmap, funnel, sankey, bullet, sparkline.
     </p>
 
     <!-- ═══ Gauge ═══ -->
@@ -22,6 +22,9 @@
 
     <!-- ═══ Sankey ═══ -->
     <app-demo-comp-chart-specialized-sankey class="demo-section"></app-demo-comp-chart-specialized-sankey>
+
+    <!-- ═══ Bullet ═══ -->
+    <app-demo-comp-chart-specialized-bullet class="demo-section"></app-demo-comp-chart-specialized-bullet>
 
     <!-- ═══ Sparkline ═══ -->
     <app-demo-comp-chart-specialized-sparkline class="demo-section"></app-demo-comp-chart-specialized-sparkline>

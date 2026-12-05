@@ -38,7 +38,7 @@ export function showTooltip(info: TooltipInfo, theme: ChartTheme, container: HTM
     }
     for (const p of info.points) {
         const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${escColor(p.series.color)};margin-right:6px"></span>`;
-        const val = typeof p.point.y === 'number' ? nf.number(p.point.y) : String(p.point.y);
+        const val = p.text ? p.text(nf) : typeof p.point.y === 'number' ? nf.number(p.point.y) : String(p.point.y);
         html += `<div>${dot}${esc(p.series.name)}: <strong>${esc(val)}</strong></div>`;
     }
     el.innerHTML = html;

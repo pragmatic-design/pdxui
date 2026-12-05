@@ -302,7 +302,7 @@ export class ChartEngine {
         if (!this.area || mx < this.area.x || mx > this.area.x + this.area.width) { hideTooltip(); return; }
 
         const type = this.config.type;
-        if (type === 'pie' || type === 'doughnut' || type === 'sankey') { this.markHoverAt(mx, my); return; }
+        if (type === 'pie' || type === 'doughnut' || type === 'sankey' || type === 'bullet') { this.markHoverAt(mx, my); return; }
         if (type === 'gauge' || type === 'radar') return;
 
         const info: TooltipInfo | null = cartesianHover(this.geometry(), mx, my);

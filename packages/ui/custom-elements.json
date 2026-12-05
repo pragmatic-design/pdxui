@@ -6159,7 +6159,7 @@
             {
               "kind": "field",
               "name": "type",
-              "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey",
+              "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet",
               "type": {
                 "text": "string"
               },
@@ -6428,7 +6428,7 @@
             {
               "kind": "field",
               "name": "targetField",
-              "description": "Sankey: the field a link's target node is read from. Empty: `target`.",
+              "description": "Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`.",
               "type": {
                 "text": "string"
               },
@@ -6447,6 +6447,36 @@
             },
             {
               "kind": "field",
+              "name": "rangesField",
+              "description": "Bullet: the field a bullet's ranges are read from, an array of thresholds (e.g. [50, 75, 100]). Empty: `ranges`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "rangesfield"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "description": "Bullet: horizontal bars, or vertical columns.",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'",
+              "attribute": "orientation"
+            },
+            {
+              "kind": "field",
+              "name": "independentScales",
+              "description": "Bullet: each bullet on its own maximum, rather than one scale for all.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "independentscales"
+            },
+            {
+              "kind": "field",
               "name": "source",
               "description": "DataSource binding (duck-typed)",
               "type": {
@@ -6457,7 +6487,7 @@
             {
               "kind": "field",
               "name": "selectable",
-              "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,\nsankey nodes and the points of a line, an area or a scatter.",
+              "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,\nsankey nodes, bullets and the points of a line, an area or a scatter.",
               "type": {
                 "text": "'none' | 'single' | 'multiple'"
               },
@@ -6503,7 +6533,7 @@
             {
               "name": "type",
               "fieldName": "type",
-              "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey",
+              "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet",
               "type": {
                 "text": "string"
               },
@@ -6737,7 +6767,7 @@
             {
               "name": "targetfield",
               "fieldName": "targetField",
-              "description": "Sankey: the field a link's target node is read from. Empty: `target`.",
+              "description": "Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`.",
               "type": {
                 "text": "string"
               },
@@ -6753,9 +6783,36 @@
               "default": "''"
             },
             {
+              "name": "rangesfield",
+              "fieldName": "rangesField",
+              "description": "Bullet: the field a bullet's ranges are read from, an array of thresholds (e.g. [50, 75, 100]). Empty: `ranges`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "orientation",
+              "fieldName": "orientation",
+              "description": "Bullet: horizontal bars, or vertical columns.",
+              "type": {
+                "text": "'horizontal' | 'vertical'"
+              },
+              "default": "'horizontal'"
+            },
+            {
+              "name": "independentscales",
+              "fieldName": "independentScales",
+              "description": "Bullet: each bullet on its own maximum, rather than one scale for all.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
               "name": "selectable",
               "fieldName": "selectable",
-              "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,\nsankey nodes and the points of a line, an area or a scatter.",
+              "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,\nsankey nodes, bullets and the points of a line, an area or a scatter.",
               "type": {
                 "text": "'none' | 'single' | 'multiple'"
               },

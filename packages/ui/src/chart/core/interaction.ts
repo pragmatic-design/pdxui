@@ -16,6 +16,7 @@ import { barSlot } from '../series/bar';
 import { funnelLayout } from '../series/funnel';
 import { sankeyOf, sankeyAt, sankeyKeyOrder, type SankeyNode } from '../series/sankey';
 import { drawSankeyHover, sankeyColour } from '../series/sankey-draw';
+import { bulletOf, bulletAt, bulletBand, bulletFieldsOf } from '../series/bullet';
 
 /** What the engine drew last: the plot, its series and scales, and where each mark is. */
 export interface ChartGeometry {
@@ -55,6 +56,11 @@ export function pointAt(g: ChartGeometry, mx: number, my: number): PointHit | nu
         const layout = sankeyOf(g.config, area);
         const hit = layout && sankeyAt(layout, mx, my);
         return hit?.kind === 'node' ? nodeHit(g, hit.node) : null;
+    }
+    if (type === 'bullet') {
+        const layout = bulletOf(g.config, area);
+        const hit = layout && bulletAt(layout, mx, my);
+        return hit ? pointInfo(g, single, hit.row.index) : null;
     }
     if (type === 'heatmap' && g.heatmapData) {
         const h = g.heatmapData;
@@ -113,6 +119,7 @@ export interface MarkHover {
  * ("Budget: 80") or link ("Salary → Budget: 60"). Null off every mark.
  */
 export function markHover(g: ChartGeometry, mx: number, my: number, palette: readonly string[]): MarkHover | null {
+    if (g.config.type === 'bullet') return bulletHover(g, mx, my);
     if (g.config.type !== 'sankey') {
         const info = pieHover(g, mx, my);
         return info && { info };
@@ -128,6 +135,28 @@ export function markHover(g: ChartGeometry, mx: number, my: number, palette: rea
         info: { x: mx, y: my, label: '', points: [{ series, point: { x: name, y: value, raw: {}, index: from.index }, px: mx, py: my }] },
         overlay: (r, theme) => drawSankeyHover(r, layout, hit, theme),
     };
+}
+
+/** A bullet's tooltip (#1675): its label, its measure, its target and the band the measure is in. */
+function bulletHover(g: ChartGeometry, mx: number, my: number): MarkHover | null {
+    const layout = g.area ? bulletOf(g.config, g.area) : null;
+    const hit = layout && bulletAt(layout, mx, my);
+    const series = g.series[0];
+    if (!hit || !series) return null;
+    const f = bulletFieldsOf(g.config);
+    const point = series.data.find(p => p.index === hit.row.index);
+    if (!point) return null;
+    const plain = { data: [], color: 'currentColor' };
+    const band = bulletBand(hit.row);
+    const points: TooltipInfo['points'] = [{ series, point, px: mx, py: my }];
+    if (hit.row.target !== null) points.push({ series: { ...plain, name: f.target }, point: { ...point, y: hit.row.target }, px: mx, py: my });
+    if (band) {
+        points.push({
+            series: { ...plain, name: f.ranges }, point, px: mx, py: my,
+            text: (nf) => (band.to === null ? `> ${nf.number(band.from)}` : `${nf.number(band.from)}–${nf.number(band.to)}`),
+        });
+    }
+    return { info: { x: mx, y: my, label: hit.row.label, points } };
 }
 
 /**
@@ -230,6 +259,12 @@ export function focusTarget(g: ChartGeometry, index: number): { mark: boolean; x
         const layout = sankeyOf(g.config, area);
         const node = layout?.nodes[sankeyKeyOrder(layout)[index]];
         return node ? { mark: true, x: node.x + node.width / 2, y: node.y + node.height / 2 } : null;
+    }
+    if (g.config.type === 'bullet') {
+        // On the bullet's band, past its label: where the pointer would show its tooltip.
+        const m = bulletOf(g.config, area)?.[index];
+        const band = m?.bands[0] ?? m?.bar;
+        return m && band ? { mark: true, x: band.x + band.width / 2, y: band.y + band.height / 2 } : null;
     }
     const series = g.series.find(s => visibleIn(g, s));
     const point = series?.data[index];

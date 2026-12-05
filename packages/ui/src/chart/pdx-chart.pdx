@@ -28,7 +28,7 @@
 // the config in chart-config.ts (#1657). The component holds the props, the state and the effects.
 import { generatedId, onDestroy, untracked } from '@pdxui/core';
 import { ChartEngine, type ChartConfig } from './core/engine';
-import { chartDataTable, chartSeries, navigableSeries, markText, sankeyNodeTable, type ChartDataTable } from './core/describe';
+import { chartDataTable, chartSeries, navigableSeries, markText, sankeyNodeTable, bulletSentence, type ChartDataTable } from './core/describe';
 import { toggleMark, isSelected, SELECTABLE_TYPES, type Selectable } from './core/selection';
 import type { MarkRef, PointHit } from './core/types';
 import { dataTable, legendButton, keyStep, figureName, placeLegend as placeLegendIn } from './chart-a11y';
@@ -39,7 +39,7 @@ import { resolveLocale, appLocale } from '../shared/locale';
 // and no more.
 import '@pdxui/design/components/chart.css';
 
-/** Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey */
+/** Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet */
 @prop type: string = 'line';
 /** Data array (array of objects) */
 @prop data: unknown[] = [];
@@ -93,16 +93,22 @@ import '@pdxui/design/components/chart.css';
 @prop format: string = '';
 /** Sankey: the field a link's source node is read from. Empty: `source`. */
 @prop sourceField: string = '';
-/** Sankey: the field a link's target node is read from. Empty: `target`. */
+/** Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`. */
 @prop targetField: string = '';
 /** Sankey: the field a link's value is read from. Empty: `value`. */
 @prop valueField: string = '';
+/** Bullet: the field a bullet's ranges are read from, an array of thresholds (e.g. [50, 75, 100]). Empty: `ranges`. */
+@prop rangesField: string = '';
+/** Bullet: horizontal bars, or vertical columns. */
+@prop orientation: 'horizontal' | 'vertical' = 'horizontal';
+/** Bullet: each bullet on its own maximum, rather than one scale for all. */
+@prop independentScales: boolean = false;
 /** DataSource binding (duck-typed) */
 @prop source: Record<string, unknown> | null = null;
 /**
  * Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the
  * selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,
- * sankey nodes and the points of a line, an area or a scatter.
+ * sankey nodes, bullets and the points of a line, an area or a scatter.
  */
 @prop selectable: 'none' | 'single' | 'multiple' = 'none';
 /** The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. */
@@ -211,7 +217,14 @@ function announceFocus(names: string[]): void {
   if (!stops || focusIndex < 0) return;
   const series = names[focusSeries] ?? '';
   const selected = isSelected((selection as MarkRef[]) ?? [], series, stops.indices[focusIndex]);
-  announce(markText(stops, focusIndex, series, names.length > 1, selected ? uiString('chart', 'selected') : null));
+  const selectedWord = selected ? uiString('chart', 'selected') : null;
+  // A bullet reads as a sentence (#1675): "Revenue: 60 of target 80, in band 50–75".
+  if ((type as string) === 'bullet') {
+    const text = bulletSentence(buildConfig(), focusIndex, uiString('chart', 'bullet'), uiString('chart', 'noTarget'));
+    announce(selectedWord ? `${text}, ${selectedWord}` : text);
+    return;
+  }
+  announce(markText(stops, focusIndex, series, names.length > 1, selectedWord));
 }
 
 // The selection drawn, and said in the table: set by a click or from outside, through the model.
@@ -281,6 +294,10 @@ function buildConfig(): ChartConfig {
     seriesNames: seriesNames as string, seriesConfig: seriesConfig as string,
     gauge: () => ({ title: title as string, min: min as number, max: max as number, value: value as number, format: format as string }),
     sankey: () => ({ sourceField: sourceField as string, targetField: targetField as string, valueField: valueField as string }),
+    bullet: () => ({
+      targetField: targetField as string, rangesField: rangesField as string,
+      orientation: orientation as 'horizontal' | 'vertical', independentScales: independentScales as boolean,
+    }),
     smooth: smooth as boolean, stacked: stacked as boolean, tooltip: tooltip as boolean, legend: legend as boolean,
     legendPosition: legendPosition as string, xAxisName: xAxisName as string, yAxisName: yAxisName as string,
     yAxisRightName: yAxisRightName as string, xFormat: xFormat as string, yFormat: yFormat as string,
@@ -322,7 +339,7 @@ $effect(() => {
   // the chart's numbers again.
   void [type, data, xField, yField, seriesNames, title, smooth, stacked, tooltip, legend, height,
     xAxisName, yAxisName, yAxisRightName, legendPosition, xFormat, yFormat, yRightFormat, locale,
-    appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format, sourceField, targetField, valueField];
+    appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format, sourceField, targetField, valueField, rangesField, orientation, independentScales];
 
   requestAnimationFrame(() => {
     if (!alive) return;

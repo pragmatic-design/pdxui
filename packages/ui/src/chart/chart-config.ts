@@ -20,6 +20,8 @@ export interface ChartProps {
     gauge(): { title: string; min: number; max: number; value: number; format: string };
     /** A sankey's link fields, read for a sankey alone. */
     sankey(): { sourceField: string; targetField: string; valueField: string };
+    /** A bullet's fields and shape, read for a bullet alone. */
+    bullet(): { targetField: string; rangesField: string; orientation: 'horizontal' | 'vertical'; independentScales: boolean };
     smooth: boolean;
     stacked: boolean;
     tooltip: boolean;
@@ -78,6 +80,13 @@ export function chartConfig(p: ChartProps): ChartConfig {
     if (chartType === 'sankey') {
         const f = p.sankey();
         config.sankey = { sourceField: f.sourceField || undefined, targetField: f.targetField || undefined, valueField: f.valueField || undefined };
+    }
+    if (chartType === 'bullet') {
+        const b = p.bullet();
+        config.bullet = {
+            targetField: b.targetField || undefined, rangesField: b.rangesField || undefined,
+            orientation: b.orientation === 'vertical' ? 'vertical' : 'horizontal', independentScales: b.independentScales,
+        };
     }
     if (gauge) {
         config.gauge = {

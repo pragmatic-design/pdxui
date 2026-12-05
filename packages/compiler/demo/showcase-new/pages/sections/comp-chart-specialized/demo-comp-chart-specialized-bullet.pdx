@@ -1,0 +1,32 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Bullet</h2>
+    <p class="pdx-txt-small pdx-ink-muted">A measure against its target over qualitative ranges: the compact form of a KPI. Each row is
+      one bullet — <code>x-field</code> its label, <code>y-field</code> its measure, <code>target-field</code> its target line and
+      <code>ranges-field</code> its bands. Bullets share one scale; these measures are in different units, so
+      <code>independent-scales</code> gives each its own maximum. Hover a bullet for the band its measure is in.</p>
+
+    <div class="demo-area">
+      <pdx-chart type="bullet" :data="kpis" x-field="kpi" y-field="actual" ranges-field="bands" independent-scales title="Quarter, against plan" height="220px"></pdx-chart>
+    </div>
+
+    <p class="pdx-txt-small pdx-ink-muted"><code>orientation="vertical"</code> draws columns.</p>
+    <div class="demo-area">
+      <pdx-chart type="bullet" :data="kpis" x-field="kpi" y-field="actual" ranges-field="bands" orientation="vertical" independent-scales height="280px"></pdx-chart>
+    </div>
+  </section>
+</template>
+
+<script>
+const kpis = [
+  { kpi: 'Revenue (k€)', actual: 270, target: 250, bands: [150, 225, 300] },
+  { kpi: 'Margin (%)', actual: 22, target: 26, bands: [20, 25, 30] },
+  { kpi: 'New customers', actual: 1550, target: 2100, bands: [1400, 2000, 2500] },
+  { kpi: 'Satisfaction', actual: 4.1, target: 4.5, bands: [3.5, 4.25, 5] },
+];
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }
+</style>

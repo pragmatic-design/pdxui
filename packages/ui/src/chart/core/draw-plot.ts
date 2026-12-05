@@ -1,5 +1,6 @@
 // The plot of each chart type, drawn in the area the layout left (#1657, out of the engine): a gauge,
-// a pie, a radar, a heatmap, a funnel, a sankey, or the cartesian axes and their candlesticks, bars and lines.
+// a pie, a radar, a heatmap, a funnel, a sankey, bullets, or the cartesian axes and their candlesticks,
+// bars and lines.
 // The engine lays the chart out and draws its title and legend; this draws what is inside.
 
 import type { ChartArea, ChartTheme, MarkRef, Series, TooltipInfo } from './types';
@@ -19,6 +20,8 @@ import { drawHeatmap } from '../series/heatmap';
 import { drawFunnel } from '../series/funnel';
 import { sankeyOf } from '../series/sankey';
 import { drawSankey } from '../series/sankey-draw';
+import { bulletOf, bulletFieldsOf } from '../series/bullet';
+import { drawBullets } from '../series/bullet-draw';
 
 /** What the plot is drawn from: the geometry, and how it looks. */
 export interface PlotState extends ChartGeometry {
@@ -109,6 +112,18 @@ export function drawPlot(r: CanvasRenderer, s: PlotState, pixelCache: Map<string
     if (config.type === 'sankey') {
         const layout = sankeyOf(config, area);
         if (layout) drawSankey(r, layout, theme, animProgress, singleMark);
+        return;
+    }
+
+    // Bullet (#1675): the labels measured here, so the value axes start after the widest one.
+    if (config.type === 'bullet') {
+        const vertical = config.bullet?.orientation === 'vertical';
+        const font = `${theme.fontSize}px ${theme.fontFamily}`;
+        const label = bulletFieldsOf(config).label;
+        const widest = Math.max(0, ...(config.data ?? []).map(row => r.measureText(String(row[label] ?? ''), font)));
+        const labelSpace = vertical ? theme.fontSize + 10 : Math.min(area.width * 0.4, widest + 12);
+        const layout = bulletOf(config, area, labelSpace);
+        if (layout) drawBullets(r, layout, theme, s.series[0]?.color || theme.palette[0], animProgress, singleMark);
         return;
     }
 
