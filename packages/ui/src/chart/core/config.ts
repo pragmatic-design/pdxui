@@ -18,7 +18,7 @@ export interface SeriesConfig {
 }
 
 export interface ChartConfig {
-    type: 'line' | 'bar' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'gauge' | 'radar' | 'candlestick' | 'heatmap' | 'funnel';
+    type: 'line' | 'bar' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'gauge' | 'radar' | 'candlestick' | 'heatmap' | 'funnel' | 'sankey';
     data: Record<string, unknown>[];
     xField?: string;
     yField?: string | string[];
@@ -46,6 +46,8 @@ export interface ChartConfig {
     zoom?: 'inside' | false;
     /** Gauge-specific config. */
     gauge?: Partial<GaugeConfig>;
+    /** A sankey's link fields (#1674): each row is a link. Defaults: `source`, `target`, `value`. */
+    sankey?: { sourceField?: string; targetField?: string; valueField?: string };
     /** The locale numbers are printed in (BCP 47). Default: the runtime's. */
     locale?: string;
     /** ISO 4217 code for the 'currency' format. Default: 'USD'. */

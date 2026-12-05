@@ -18,6 +18,8 @@ export interface ChartProps {
     seriesConfig: string;
     /** The gauge's title and its reading. */
     gauge(): { title: string; min: number; max: number; value: number; format: string };
+    /** A sankey's link fields, read for a sankey alone. */
+    sankey(): { sourceField: string; targetField: string; valueField: string };
     smooth: boolean;
     stacked: boolean;
     tooltip: boolean;
@@ -73,6 +75,10 @@ export function chartConfig(p: ChartProps): ChartConfig {
         currency: p.currency || undefined,
         selectable: p.selectable,
     };
+    if (chartType === 'sankey') {
+        const f = p.sankey();
+        config.sankey = { sourceField: f.sourceField || undefined, targetField: f.targetField || undefined, valueField: f.valueField || undefined };
+    }
     if (gauge) {
         config.gauge = {
             value: gauge.value,

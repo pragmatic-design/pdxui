@@ -123,4 +123,33 @@ describe('pdx-chart keyboard', () => {
         expect(calls.focus[calls.focus.length - 1]).toBeNull();
         expect(live.textContent).toBe('');
     });
+
+    it('a sankey (#1674): the table lists its links, the arrows walk its nodes by column with their in and out totals', async () => {
+        const el = document.createElement('pdx-chart') as HTMLElement & Record<string, unknown>;
+        el.setAttribute('type', 'sankey');
+        el.setAttribute('title', 'Budget');
+        el.setAttribute('source-field', 'from');
+        el.data = [
+            { from: 'Salary', target: 'Budget', value: 60 },
+            { from: 'Freelance', target: 'Budget', value: 20 },
+            { from: 'Budget', target: 'Rent', value: 30 },
+        ];
+        document.body.appendChild(el);
+        await tick(60);
+        const rows = [...describedTable(el)!.querySelectorAll('tbody tr')].map(r => r.textContent);
+        expect(rows).toEqual(['SalaryBudget60', 'FreelanceBudget20', 'BudgetRent30']);
+        const live = el.querySelector('[aria-live="polite"]')!;
+        el.focus();
+        key(el, 'ArrowRight');
+        key(el, 'ArrowRight');
+        await tick(20);
+        expect(live.textContent).toBe('Freelance: in 0, out 20');
+        key(el, 'ArrowRight');
+        await tick(20);
+        expect(live.textContent).toBe('Budget: in 80, out 30');
+        key(el, 'End');
+        await tick(20);
+        expect(live.textContent).toBe('Rent: in 30, out 0');
+        expect(calls.focus).toEqual([0, 1, 2, 3]);
+    });
 });

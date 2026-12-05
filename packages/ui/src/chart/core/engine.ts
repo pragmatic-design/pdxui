@@ -13,7 +13,7 @@ import { drawLegend, type LegendItem, type LegendHit } from './legend';
 import { showTooltip, hideTooltip } from './tooltip';
 import { buildSeries, pieSlicesOf, type HeatmapData } from './build-series';
 import { buildScales } from './build-scales';
-import { pointAt, pointInfo, cartesianHover, pieHover, legendHitAt, focusTarget, type ChartGeometry } from './interaction';
+import { pointAt, pointInfo, cartesianHover, markHover, legendHitAt, focusTarget, type ChartGeometry } from './interaction';
 import { drawPlot, drawHoverMarks } from './draw-plot';
 import type { LinePx } from '../series/line';
 import type { PieSlice } from '../series/pie';
@@ -301,9 +301,9 @@ export class ChartEngine {
         if (this.config?.tooltip === false) return;
         if (!this.area || mx < this.area.x || mx > this.area.x + this.area.width) { hideTooltip(); return; }
 
-        const isPie = this.config.type === 'pie' || this.config.type === 'doughnut';
-        if (isPie) { this.handlePieHover(mx, my); return; }
-        if (this.config.type === 'gauge' || this.config.type === 'radar') return;
+        const type = this.config.type;
+        if (type === 'pie' || type === 'doughnut' || type === 'sankey') { this.markHoverAt(mx, my); return; }
+        if (type === 'gauge' || type === 'radar') return;
 
         const info: TooltipInfo | null = cartesianHover(this.geometry(), mx, my);
         if (info) {
@@ -313,9 +313,12 @@ export class ChartEngine {
         }
     }
 
-    private handlePieHover(mx: number, my: number): void {
-        const info = pieHover(this.geometry(), mx, my);
-        if (info) showTooltip(info, this.theme, this.container, this.numbers);
+    /** The tooltip of the slice, or the sankey's node or link, under (mx, my); a sankey draws its flows over the plot. */
+    private markHoverAt(mx: number, my: number): void {
+        const hover = markHover(this.geometry(), mx, my, this.theme.palette);
+        if (this.config.type === 'sankey' && this.animProgress >= 1) this.draw(1);
+        hover?.overlay?.(this.renderer, this.theme);
+        if (hover) showTooltip(hover.info, this.theme, this.container, this.numbers);
         else hideTooltip();
     }
 
@@ -371,7 +374,7 @@ export class ChartEngine {
         }
         const target = focusTarget(this.geometry(), index);
         if (!target) return;
-        if (target.pie) this.handlePieHover(target.x, target.y);
+        if (target.mark) this.markHoverAt(target.x, target.y);
         else this.hoverAt(target.x, target.y);
     }
 

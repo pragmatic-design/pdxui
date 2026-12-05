@@ -28,7 +28,7 @@
 // the config in chart-config.ts (#1657). The component holds the props, the state and the effects.
 import { generatedId, onDestroy, untracked } from '@pdxui/core';
 import { ChartEngine, type ChartConfig } from './core/engine';
-import { chartDataTable, chartSeries, navigableSeries, markText, type ChartDataTable } from './core/describe';
+import { chartDataTable, chartSeries, navigableSeries, markText, sankeyNodeTable, type ChartDataTable } from './core/describe';
 import { toggleMark, isSelected, SELECTABLE_TYPES, type Selectable } from './core/selection';
 import type { MarkRef, PointHit } from './core/types';
 import { dataTable, legendButton, keyStep, figureName, placeLegend as placeLegendIn } from './chart-a11y';
@@ -39,7 +39,7 @@ import { resolveLocale, appLocale } from '../shared/locale';
 // and no more.
 import '@pdxui/design/components/chart.css';
 
-/** Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar */
+/** Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey */
 @prop type: string = 'line';
 /** Data array (array of objects) */
 @prop data: unknown[] = [];
@@ -91,12 +91,18 @@ import '@pdxui/design/components/chart.css';
 @prop value: number = 0;
 /** Gauge: value format (e.g. "{value}%") */
 @prop format: string = '';
+/** Sankey: the field a link's source node is read from. Empty: `source`. */
+@prop sourceField: string = '';
+/** Sankey: the field a link's target node is read from. Empty: `target`. */
+@prop targetField: string = '';
+/** Sankey: the field a link's value is read from. Empty: `value`. */
+@prop valueField: string = '';
 /** DataSource binding (duck-typed) */
 @prop source: Record<string, unknown> | null = null;
 /**
  * Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the
- * selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and
- * the points of a line, an area or a scatter.
+ * selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,
+ * sankey nodes and the points of a line, an area or a scatter.
  */
 @prop selectable: 'none' | 'single' | 'multiple' = 'none';
 /** The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. */
@@ -122,7 +128,9 @@ const dataId = generatedId('pdx-chart-data');
 /** Series the legend has hidden: out of the drawing and out of the data table. */
 const hiddenSeries = new Set<string>();
 let table: ChartDataTable | null = null;
-/** The point the keyboard is on — a row of the data table; -1 for none — and the series it is in. */
+/** What the keyboard walks: the data table's rows, or a sankey's nodes, whose table lists its links (#1674). */
+let stops: ChartDataTable | null = null;
+/** The point the keyboard is on — a row of `stops`; -1 for none — and the series it is in. */
 let focusIndex = -1;
 let focusSeries = 0;
 // A frame asked for by a setup a move destroyed draws nothing, as `ctx.frame` did not: it would
@@ -141,11 +149,14 @@ function renderTable(config: ChartConfig): void {
   const holder = q('.pdx-chart-data');
   if (!holder) return;
   table = chartDataTable(config, hiddenSeries, uiString('chart', 'category'));
+  const sankey = config.type === 'sankey';
+  stops = sankey ? sankeyNodeTable(config, { incoming: uiString('chart', 'incoming'), outgoing: uiString('chart', 'outgoing') }) : table;
   holder.replaceChildren();
   if (!table) { host.removeAttribute('aria-describedby'); return; }
   const walked = navigableSeries(config, hiddenSeries);
   // The caption is the prop, not config.title: the canvas no longer draws the title of a chart that is not a gauge.
-  holder.appendChild(dataTable(table, (title as string) || '', (selection as MarkRef[]) ?? [], walked.length === 1 ? walked[0] : null));
+  // A sankey's rows are links and its marks nodes: no row says a selected node (the keyboard does).
+  holder.appendChild(dataTable(table, (title as string) || '', (selection as MarkRef[]) ?? [], walked.length === 1 && !sankey ? walked[0] : null));
   host.setAttribute('aria-describedby', dataId);
 }
 
@@ -197,10 +208,10 @@ function pointClicked(hit: PointHit): void {
 
 /** What the keyboard is on, read aloud: the point, and whether it is selected. */
 function announceFocus(names: string[]): void {
-  if (!table || focusIndex < 0) return;
+  if (!stops || focusIndex < 0) return;
   const series = names[focusSeries] ?? '';
-  const selected = isSelected((selection as MarkRef[]) ?? [], series, table.indices[focusIndex]);
-  announce(markText(table, focusIndex, series, names.length > 1, selected ? uiString('chart', 'selected') : null));
+  const selected = isSelected((selection as MarkRef[]) ?? [], series, stops.indices[focusIndex]);
+  announce(markText(stops, focusIndex, series, names.length > 1, selected ? uiString('chart', 'selected') : null));
 }
 
 // The selection drawn, and said in the table: set by a click or from outside, through the model.
@@ -218,18 +229,18 @@ $effect(() => {
  * Space toggles its selection (#1620).
  */
 function onKeydown(e: KeyboardEvent): void {
-  if (e.target !== host || !table) return;
+  if (e.target !== host || !stops) return;
   const names = navigableSeries(buildConfig(), hiddenSeries);
-  const step = keyStep(e.key, focusIndex, focusSeries, table.rows.length - 1, names.length);
+  const step = keyStep(e.key, focusIndex, focusSeries, stops.rows.length - 1, names.length);
   if (!step) {
     if (e.key === 'Escape' && focusIndex >= 0) { e.preventDefault(); clearFocus(); }
     else if (e.key === 'Enter' && focusIndex >= 0) {
       e.preventDefault();
-      const hit = engine?.pointInfo?.(names[focusSeries] ?? '', table.indices[focusIndex]);
+      const hit = engine?.pointInfo?.(names[focusSeries] ?? '', stops.indices[focusIndex]);
       if (hit) { pointClicked(hit); announceFocus(names); }
     } else if (e.key === ' ' && focusIndex >= 0 && canSelect()) {
       e.preventDefault();
-      toggle({ series: names[focusSeries] ?? '', index: table.indices[focusIndex] });
+      toggle({ series: names[focusSeries] ?? '', index: stops.indices[focusIndex] });
       announceFocus(names);
     }
     return;
@@ -269,6 +280,7 @@ function buildConfig(): ChartConfig {
     type: type as string, data: data as unknown[], xField: xField as string, yField: yField as string,
     seriesNames: seriesNames as string, seriesConfig: seriesConfig as string,
     gauge: () => ({ title: title as string, min: min as number, max: max as number, value: value as number, format: format as string }),
+    sankey: () => ({ sourceField: sourceField as string, targetField: targetField as string, valueField: valueField as string }),
     smooth: smooth as boolean, stacked: stacked as boolean, tooltip: tooltip as boolean, legend: legend as boolean,
     legendPosition: legendPosition as string, xAxisName: xAxisName as string, yAxisName: yAxisName as string,
     yAxisRightName: yAxisRightName as string, xFormat: xFormat as string, yFormat: yFormat as string,
@@ -310,7 +322,7 @@ $effect(() => {
   // the chart's numbers again.
   void [type, data, xField, yField, seriesNames, title, smooth, stacked, tooltip, legend, height,
     xAxisName, yAxisName, yAxisRightName, legendPosition, xFormat, yFormat, yRightFormat, locale,
-    appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format];
+    appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format, sourceField, targetField, valueField];
 
   requestAnimationFrame(() => {
     if (!alive) return;
@@ -356,7 +368,7 @@ $effect(() => {
       hostResize.observe(host);
     }
     renderTable(config);
-    if (focusIndex > (table?.rows.length ?? 0) - 1) clearFocus();
+    if (focusIndex > (stops?.rows.length ?? 0) - 1) clearFocus();
   });
 });
 
