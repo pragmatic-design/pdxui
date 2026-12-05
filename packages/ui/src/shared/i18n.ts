@@ -324,6 +324,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         selected: 'selected',
         // A sankey's node, as the keyboard reads it (#1674): "Budget: in 80, out 80".
         incoming: 'in', outgoing: 'out',
+        // A bullet, as the keyboard reads it (#1675); `noTarget` stands for a bullet without one.
+        bullet: '{label}: {measure} of target {target}, in band {band}', noTarget: 'none',
     },
     // The sparkline's text alternative. A short series is read out; a long one is
     // summarised. The separator is a string too: with a decimal comma, "4,1, 4,3" reads badly.

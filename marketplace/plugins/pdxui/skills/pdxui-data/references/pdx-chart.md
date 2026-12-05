@@ -20,7 +20,7 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `type` | `type` | string | `'line'` | Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey |
+| `type` | `type` | string | `'line'` | Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey, bullet |
 | `data` | — | unknown[] | `[]` | Data array (array of objects) |
 | `xField` | `xfield` | string | `''` | X-axis field name (auto-detected if omitted) |
 | `yField` | `yfield` | string | `''` | Y-axis field name(s) — string or comma-separated |
@@ -47,10 +47,13 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 | `value` | `value` | number | `0` | Gauge: current value (alternative to data) |
 | `format` | `format` | string | `''` | Gauge: value format (e.g. "{value}%") |
 | `sourceField` | `sourcefield` | string | `''` | Sankey: the field a link's source node is read from. Empty: `source`. |
-| `targetField` | `targetfield` | string | `''` | Sankey: the field a link's target node is read from. Empty: `target`. |
+| `targetField` | `targetfield` | string | `''` | Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`. |
 | `valueField` | `valuefield` | string | `''` | Sankey: the field a link's value is read from. Empty: `value`. |
+| `rangesField` | `rangesfield` | string | `''` | Bullet: the field a bullet's ranges are read from, an array of thresholds (e.g. [50, 75, 100]). Empty: `ranges`. |
+| `orientation` | `orientation` | 'horizontal' \| 'vertical' | `'horizontal'` | Bullet: horizontal bars, or vertical columns. |
+| `independentScales` | `independentscales` | boolean | `false` | Bullet: each bullet on its own maximum, rather than one scale for all. |
 | `source` | — | Record<string, unknown> \| null | `null` | DataSource binding (duck-typed) |
-| `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages, sankey nodes and the points of a line, an area or a scatter. |
+| `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages, sankey nodes, bullets and the points of a line, an area or a scatter. |
 | `selection` | — | { series: string; index: number }[] | `[]` | The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. |
 
 **Events:** `pdx-point-click` → `detail: { series: string; index: number; value: unknown; datum: unknown }` — A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.; `selection-change` → `detail: { value: { series: string; index: number }[] }` — Fired when the component writes `selection`. Does not bubble.
@@ -314,6 +317,28 @@ const budget = [
   { source: 'Living', target: 'Leisure', value: 300 },
   { source: 'Savings', target: 'Pension', value: 900 },
   { source: 'Savings', target: 'Emergency fund', value: 1100 },
+];
+```
+
+**Bullet** — A measure against its target over qualitative ranges: the compact form of a KPI. Each row is one bullet — `x-field` its label, `y-field` its measure, `target-field` its target line and `ranges-field` its bands. Bullets share one scale; these measures are in different units, so `independent-scales` gives each its own maximum. Hover a bullet for the band its measure is in.
+
+```html
+<div class="demo-area">
+  <pdx-chart type="bullet" :data="kpis" x-field="kpi" y-field="actual" ranges-field="bands" independent-scales title="Quarter, against plan" height="220px"></pdx-chart>
+</div>
+
+<p class="pdx-txt-small pdx-ink-muted"><code>orientation="vertical"</code> draws columns.</p>
+<div class="demo-area">
+  <pdx-chart type="bullet" :data="kpis" x-field="kpi" y-field="actual" ranges-field="bands" orientation="vertical" independent-scales height="280px"></pdx-chart>
+</div>
+```
+
+```js
+const kpis = [
+  { kpi: 'Revenue (k€)', actual: 270, target: 250, bands: [150, 225, 300] },
+  { kpi: 'Margin (%)', actual: 22, target: 26, bands: [20, 25, 30] },
+  { kpi: 'New customers', actual: 1550, target: 2100, bands: [1400, 2000, 2500] },
+  { kpi: 'Satisfaction', actual: 4.1, target: 4.5, bands: [3.5, 4.25, 5] },
 ];
 ```
 

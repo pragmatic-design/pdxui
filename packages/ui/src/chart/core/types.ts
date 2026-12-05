@@ -1,5 +1,7 @@
 // Chart core types — shared across all chart modules.
 
+import type { ChartNumbers } from './numbers';
+
 export interface ChartPadding {
     top: number;
     right: number;
@@ -69,8 +71,11 @@ export interface TooltipInfo {
     x: number;
     /** Screen y. */
     y: number;
-    /** Matched data points (one per series). */
-    points: { series: Series; point: DataPoint; px: number; py: number }[];
+    /**
+     * Matched data points (one per series). `text`, when given, is the value shown instead of the
+     * point's number, in the chart's numbers: a bullet's band, "50–75".
+     */
+    points: { series: Series; point: DataPoint; px: number; py: number; text?: (nf: ChartNumbers) => string }[];
     /** Category label (axis trigger). */
     label: string;
 }

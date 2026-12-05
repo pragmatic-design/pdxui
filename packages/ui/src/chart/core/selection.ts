@@ -6,8 +6,8 @@ import type { MarkRef } from './types';
 /** `selectable`: no selection, one mark, or any number. */
 export type Selectable = 'none' | 'single' | 'multiple';
 
-/** The chart types whose marks can be selected: a bar, a slice, a stage, a line's point, a sankey's node. */
-export const SELECTABLE_TYPES: ReadonlySet<string> = new Set(['bar', 'pie', 'doughnut', 'funnel', 'line', 'area', 'scatter', 'sankey']);
+/** The chart types whose marks can be selected: a bar, a slice, a stage, a line's point, a sankey's node, a bullet. */
+export const SELECTABLE_TYPES: ReadonlySet<string> = new Set(['bar', 'pie', 'doughnut', 'funnel', 'line', 'area', 'scatter', 'sankey', 'bullet']);
 
 const same = (a: MarkRef, b: MarkRef): boolean => a.series === b.series && a.index === b.index;
 

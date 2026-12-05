@@ -6,6 +6,7 @@ import type { ChartConfig } from './engine';
 import { resolveFormatter } from './axis';
 import { chartNumbers, type ChartNumbers } from './numbers';
 import { sankeyFieldsOf, sankeyGraph, sankeyKeyOrder } from '../series/sankey';
+import { bulletFieldsOf, bulletRows, bulletBand, type BulletRow } from '../series/bullet';
 
 export interface ChartDataTable {
     /** Column headers: the category, then one per visible series (or the record's fields). */
@@ -20,6 +21,11 @@ export interface ChartDataTable {
 export function chartSeries(config: ChartConfig): { field: string; name: string }[] {
     const data = config.data ?? [];
     const xKey = config.xField || Object.keys(data[0] ?? {})[0];
+    // A bullet draws one series, its measure (#1675): the target and the ranges are not series.
+    if (config.type === 'bullet') {
+        const measure = bulletFieldsOf(config).measure;
+        return [{ field: measure, name: config.seriesNames?.[0] || measure }];
+    }
     if (config.series?.length) return config.series.map(sc => ({ field: sc.field, name: sc.name || sc.field }));
     const keys = Array.isArray(config.yField) ? config.yField
         : config.yField ? [config.yField]
@@ -46,6 +52,16 @@ export function chartDataTable(config: ChartConfig, hidden: ReadonlySet<string>,
         const columns = Object.keys(data[0]);
         return { columns, rows: data.map(r => columns.map(c => fmt(r[c]))), indices: data.map((_, i) => i) };
     }
+    // A bullet's three (#1675), one row each: measure, target, the band the measure is in.
+    if (config.type === 'bullet') {
+        const f = bulletFieldsOf(config);
+        const rows = bulletRows(data, f);
+        return {
+            columns: [config.xAxisName || categoryHeader, chartSeries(config)[0].name, f.target, f.ranges],
+            rows: rows.map(r => [r.label, fmt(r.measure), r.target === null ? '' : fmt(r.target), bandText(r, fmt)]),
+            indices: rows.map(r => r.index),
+        };
+    }
     // A sankey's links (#1674), one row each: source, target, value. A cycle draws nothing, and lists nothing.
     if (config.type === 'sankey') {
         const f = sankeyFieldsOf(config);
@@ -68,6 +84,27 @@ export function chartDataTable(config: ChartConfig, hidden: ReadonlySet<string>,
         rows: indices.map(i => [String(data[i][xKey] ?? ''), ...series.map(s => fmt(data[i][s.field]))]),
         indices,
     };
+}
+
+/** The band a bullet's measure is in, as its bounds: "50–75", or "> 100" past the last range; '' with none. */
+export function bandText(row: BulletRow, fmt: (v: unknown) => string): string {
+    const band = bulletBand(row);
+    if (!band) return '';
+    return band.to === null ? `> ${fmt(band.from)}` : `${fmt(band.from)}–${fmt(band.to)}`;
+}
+
+/**
+ * The `row`-th bullet read aloud (#1675), from `template` and its `{label}`, `{measure}`, `{target}`
+ * and `{band}`: "Revenue: 60 of target 80, in band 50–75". `none` stands for a missing target.
+ */
+export function bulletSentence(config: ChartConfig, row: number, template: string, none: string): string {
+    const fmt = formatNumber(config);
+    const r = bulletRows(config.data ?? [], bulletFieldsOf(config))[row];
+    if (!r) return '';
+    const values: Record<string, string> = {
+        label: r.label, measure: fmt(r.measure), target: r.target === null ? none : fmt(r.target), band: bandText(r, fmt) || none,
+    };
+    return template.replace(/\{(\w+)\}/g, (all, k: string) => values[k] ?? all);
 }
 
 /**

@@ -152,4 +152,30 @@ describe('pdx-chart keyboard', () => {
         expect(live.textContent).toBe('Rent: in 30, out 0');
         expect(calls.focus).toEqual([0, 1, 2, 3]);
     });
+
+    it('a bullet (#1675): the table lists measure, target and band; each bullet reads as a sentence', async () => {
+        const el = document.createElement('pdx-chart') as HTMLElement & Record<string, unknown>;
+        el.setAttribute('type', 'bullet');
+        el.setAttribute('x-field', 'kpi');
+        el.setAttribute('y-field', 'value');
+        el.setAttribute('ranges-field', 'bands');
+        el.data = [
+            { kpi: 'Revenue', value: 60, target: 80, bands: [50, 75, 100] },
+            { kpi: 'Margin', value: 30, bands: [50, 75, 100] },
+        ];
+        document.body.appendChild(el);
+        await tick(60);
+        const head = [...describedTable(el)!.querySelectorAll('thead th')].map(c => c.textContent);
+        expect(head).toEqual(['Category', 'value', 'target', 'bands']);
+        const rows = [...describedTable(el)!.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent));
+        expect(rows).toEqual([['Revenue', '60', '80', '50–75'], ['Margin', '30', '', '0–50']]);
+        const live = el.querySelector('[aria-live="polite"]')!;
+        el.focus();
+        key(el, 'ArrowRight');
+        await tick(20);
+        expect(live.textContent).toBe('Revenue: 60 of target 80, in band 50–75');
+        key(el, 'ArrowRight');
+        await tick(20);
+        expect(live.textContent).toBe('Margin: 30 of target none, in band 0–50');
+    });
 });

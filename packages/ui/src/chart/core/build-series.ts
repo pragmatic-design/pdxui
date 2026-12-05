@@ -9,6 +9,7 @@ import { seriesColor } from './theme';
 import { computeSlices, type PieSlice } from '../series/pie';
 import { parseCandleData, type CandlePoint } from '../series/candlestick';
 import { parseHeatmapData, type HeatmapCell } from '../series/heatmap';
+import { bulletFieldsOf, bulletRows } from '../series/bullet';
 
 /** A heatmap's grid: its cells, its labels and its value range. */
 export interface HeatmapData { cells: HeatmapCell[]; xLabels: string[]; yLabels: string[]; min: number; max: number }
@@ -35,6 +36,14 @@ export function buildSeries(config: ChartConfig, theme: ChartTheme, previousLege
     // A sankey's rows are links, not points of series (#1674): one series, named '' as its node marks
     // are, and no legend. The layout is series/sankey.ts's.
     if (type === 'sankey') return { series: [{ name: '', data: [], color: '', type }], seriesAxisIndex: [0], legendItems: [] };
+    // A bullet's one series is its measure (#1675), its points one per row; the target and the ranges
+    // are read by series/bullet.ts. No legend: there is one series.
+    if (type === 'bullet') {
+        const f = bulletFieldsOf(config);
+        const points = bulletRows(data, f).map(r => ({ x: r.label, y: r.measure, raw: data[r.index], index: r.index }));
+        const name = config.seriesNames?.[0] || f.measure;
+        return { series: [{ name, data: points, color: seriesColor(theme, 0), type }], seriesAxisIndex: [0], legendItems: [] };
+    }
 
     const xKey = xField || Object.keys(data[0] ?? {})[0];
     const isPie = type === 'pie' || type === 'doughnut';
