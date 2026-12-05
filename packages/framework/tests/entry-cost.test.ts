@@ -273,7 +273,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // the axis, the value's text with its black-or-white ink, and the name that holds it.
     // 333.5 (measured here against 333.4; the owner's OK, +0.1): pdx-file-upload's `dropzone` snippet
     // (#1623) — the area's content drawn by a page, and the two rest-state area tokens.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 333.5 },
+    // 334.1 (measured here against 333.5; the owner's OK, +0.6): pdx-chart split by responsibility
+    // (#1657), no behaviour changed — the modules' boundaries, the geometry the engine hands its
+    // interaction and plot modules, and the props handed to chart-config.ts (that one +0.2).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 334.1 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

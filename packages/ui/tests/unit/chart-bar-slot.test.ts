@@ -69,15 +69,17 @@ describe('the hover marker uses that geometry and not its own', () => {
     // a caller that does not use it. The chart draws to a
     // canvas, so the marker's x cannot be read from the DOM — this reads the source instead, which is
     // weaker than a measurement and is the honest ceiling here.
-    const engine = readFileSync(join(__dirname, '../../src/chart/core/engine.ts'), 'utf-8');
+    // The hover's points are read in interaction.ts since the engine was split (#1657).
+    const hover = readFileSync(join(__dirname, '../../src/chart/core/interaction.ts'), 'utf-8');
 
     it('imports the shared geometry', () => {
-        expect(engine).toMatch(/import \{[^}]*barSlot[^}]*\} from '\.\.\/series\/bar'/);
+        expect(hover).toMatch(/import \{[^}]*barSlot[^}]*\} from '\.\.\/series\/bar'/);
     });
 
     it('no longer takes the category centre as the marker x', () => {
-        // The defect, verbatim: `px: this.xScale.map(point.x)` in the bar branch of the hover handler.
-        expect(engine).not.toMatch(/px:\s*this\.xScale\.map\(point\.x\)/);
-        expect(engine).toMatch(/px:\s*slot\.centre/);
+        // The defect, verbatim: `px: this.xScale.map(point.x)` in the bar branch of the hover handler —
+        // or, over the geometry, `px: g.xScale!.map(point.x)`.
+        expect(hover).not.toMatch(/px:\s*(?:this|g)\.xScale!?\.map\(point\.x\)/);
+        expect(hover).toMatch(/px:\s*slot\.centre/);
     });
 });
