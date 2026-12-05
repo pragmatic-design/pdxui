@@ -648,7 +648,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // css 69.5 → 69.6 (the owner's OK; CI's figure): pdx-color-picker's input shape follows the theme's
 // pdx-input-style (#1661) — the filled and underlined rules in the picker's stylesheet. Entry, js and
 // blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 494.4, css: 69.6, blocking: 100.4 };
+// js 494.4 → 495.4 and css 69.6 → 69.7 (the owner's OK; CI's figures): toasts past maxVisible wait
+// instead of being dropped, configureToasts, and swipe to dismiss (#1703) — the queue's waiting list,
+// onSwipe's move/release callbacks, pdx-toast's swipe, and the touch-action rule. Entry and blocking
+// unchanged (37.5, 98.9).
+const BUDGET_KB = { entry: 37.5, js: 495.4, css: 69.7, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
