@@ -253,6 +253,12 @@ function warnTreeAndGroupBy(el: Element): void {
 /** The grid's own width, in px, below which `mobile-layout="cards"` draws cards. */
 @prop cardsBelow: number = 600;
 /**
+ * Ctrl+C (Cmd+C) copies the selected rows, with their header, or else the focused cell, as the cells
+ * show them: tab-separated text for a spreadsheet and an HTML table for a mail. Off, the keystroke
+ * is the browser's.
+ */
+@prop copyable: boolean = true;
+/**
  * Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows
  * as a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.
  */
@@ -301,6 +307,8 @@ function warnTreeAndGroupBy(el: Element): void {
 @event 'pdx-row-delete': { rowId: unknown; row: T };
 @event 'pdx-selection-change': { selected: unknown[]; count: number };
 @event 'pdx-grid-export': { rows: number; columns: number; format: string };
+/** Ctrl+C copied the selected rows, or the focused cell (one row, one column). */
+@event 'pdx-copy': { rows: number; columns: number };
 // What a reader did to the columns, one name per action. Emitted by the TypeScript version under a
 // name it chose at run time, which left the three out of its declaration.
 @event 'pdx-column-reorder': { field: string; columnOrder: string[] };
@@ -462,6 +470,7 @@ const emitters: { [K in keyof GridEmits]: (detail: GridEmits[K]) => void } = {
   'pdx-row-delete': (d) => pdxRowDelete(d as { rowId: unknown; row: T }),
   'pdx-selection-change': pdxSelectionChange,
   'pdx-grid-export': pdxGridExport,
+  'pdx-copy': pdxCopy,
   '__select-all': () => selectAll(gc),
   '__toggle-select': (d) => toggleSelect(gc, d.id, d.shiftKey),
   // A group opened or closed, or a detail row: the body is drawn again.
@@ -532,6 +541,7 @@ const gc: GridContext = {
   navFocused: false,
   afterRender: () => refreshA11y(),
   tree: null,
+  isCopyable: () => copyable !== false,
   forceUpdate: () => {
     requestAnimationFrame(() => {
       if (!gc.grid) return;

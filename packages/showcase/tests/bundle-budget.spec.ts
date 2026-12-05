@@ -655,7 +655,9 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 495.4 → 497.7 and css 69.7 → 69.8 (the owner's OK; CI's figures): tree data in pdx-data-grid
 // (#1670) — grid-tree.ts, core's flattenTree, the tree cell's styles, and the grid page's new demo
 // section. Entry and blocking unchanged (37.4, 98.9).
-const BUDGET_KB = { entry: 37.5, js: 497.7, css: 69.8, blocking: 100.4 };
+// js 497.7 → 498.6 (the owner's OK; CI's figure): Ctrl+C in pdx-data-grid (#1671) — grid-copy.ts,
+// useClipboard's HTML flavour and the key. Entry, css and blocking unchanged (37.4, 69.8, 98.9).
+const BUDGET_KB = { entry: 37.5, js: 498.6, css: 69.8, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

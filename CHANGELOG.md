@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- Ctrl+C (Cmd+C) on `pdx-data-grid` copies the selected rows with their header, or else the focused
+  cell, formatted as the cells show them: tab-separated text for a spreadsheet and an HTML table for
+  a mail, in one clipboard write. A live text selection is left to the browser; `copyable="false"`
+  turns it off; `pdx-copy` reports the rows and columns. `useClipboard().copy(text, html)` takes the
+  HTML flavour. The copy and the CSV/XLSX export share their column list, which no longer includes a
+  command (row actions) column. (#1671)
+
 - `pdx-data-grid` draws hierarchical rows: `tree-children` names the field that holds a row's
   children, or `tree-parent` the field that names its parent. The rows are a `treegrid` with their
   level and place; the toggle in the tree column (`tree-column`, the first by default) opens a row,
