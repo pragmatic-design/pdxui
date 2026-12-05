@@ -20,6 +20,7 @@ import { GRID_WIDGET, NAV_SKIP } from './grid-context';
 import { startCellEdit } from './grid-edit';
 import { getFieldValue } from '@pdxui/core';
 import { treeKey } from './grid-tree';
+import { copyFromGrid } from './grid-copy';
 
 /** A tree row's id from its `data-row-id`, which spells it as a string. */
 function treeIdOf(gc: GridContext, attr: string | null): unknown {
@@ -194,6 +195,14 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
         const c = cellsOf(row).indexOf(cell);
         const want = gc.nav?.col ?? c;
         const last = rows.length - 1;
+        // Ctrl+C / Cmd+C (#1671): the selected rows, else this cell. Text the reader selected with the
+        // mouse is theirs to copy, so a live text selection leaves the keystroke to the browser.
+        if ((e.key === 'c' || e.key === 'C') && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey
+            && gc.isCopyable() && !window.getSelection()?.toString()) {
+            e.preventDefault();
+            void copyFromGrid(gc, row.getAttribute('data-row-id'), cell.getAttribute('data-field'));
+            return;
+        }
         // A tree row (#1670): Right opens it, Left closes it or goes to its parent, on the tree column.
         if (gc.tree && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
             const id = treeIdOf(gc, row.getAttribute('data-row-id'));

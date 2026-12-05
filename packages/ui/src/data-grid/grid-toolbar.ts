@@ -13,6 +13,7 @@ import { t } from './grid-i18n';
 import { operatorLabel } from '../shared/filter-strings';
 import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { openGridMenu } from './grid-menu';
+import { shownColumns } from './grid-copy';
 import { buildGroupButton, buildGroupChips } from './grid-group-menu';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
@@ -220,9 +221,8 @@ export function buildToolbar(gc: GridContext): HTMLElement {
  */
 async function exportRows(gc: GridContext, format: 'csv' | 'xlsx'): Promise<void> {
     if (!gc.grid) return;
-    // `visible` is the resolved column's own flag — the column chooser writes it, so an export
-    // follows what the user turned off.
-    const columns = (gc.grid.columns.peek() as AnyColumn[]).filter(c => c.visible !== false);
+    // The visible columns with their formatters: the same list a copy uses (grid-copy.ts).
+    const exportColumns = shownColumns(gc);
 
     const selected = gc.selectedIds;
     let rows: Record<string, unknown>[];
@@ -234,24 +234,10 @@ async function exportRows(gc: GridContext, format: 'csv' | 'xlsx'): Promise<void
         rows = await gc.grid.source.getAllRows() as Record<string, unknown>[];
     }
 
-    const exportColumns = columns.map(c => {
-        // `col.def` is where a resolved column keeps what the author wrote — which is where the
-        // cell renderer reads the formatter from too (`grid-cell.ts:115`). Read off `c.format`
-        // first and the export would write `closed` and `high` while the screen says «Closed» and
-        // «High»: the same data, a different file.
-        const def = (c as { def?: { format?: unknown } }).def ?? c;
-        const format = (def as { format?: unknown }).format;
-        return {
-            field: String(c.field),
-            header: c.header ?? String(c.field),
-            format: typeof format === 'function' ? (format as (v: unknown, row?: Record<string, unknown>) => unknown) : undefined,
-        };
-    });
-
     const stamp = new Date().toISOString().slice(0, 10);
     if (format === 'xlsx') saveBlob(toXlsx(rows, exportColumns), `export-${stamp}.xlsx`);
     else saveBlob(new Blob([toCsv(rows, exportColumns)], { type: 'text/csv;charset=utf-8' }), `export-${stamp}.csv`);
-    gc.emit('pdx-grid-export', { rows: rows.length, columns: columns.length, format });
+    gc.emit('pdx-grid-export', { rows: rows.length, columns: exportColumns.length, format });
 }
 
 // ─── Update toolbar (called from reactive effect) ───────────

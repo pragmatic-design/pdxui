@@ -28,6 +28,7 @@ export interface GridEventDetails {
     'pdx-row-delete': { rowId: unknown; row: Record<string, unknown> };
     'pdx-selection-change': { selected: unknown[]; count: number };
     'pdx-grid-export': { rows: number; columns: number; format: string };
+    'pdx-copy': { rows: number; columns: number };
 }
 
 /**
@@ -147,6 +148,8 @@ export interface GridContext {
     afterRender?: () => void;
     /** Tree mode (#1670): the rows' tree facts and their toggle; null on a flat grid. */
     tree: GridTree | null;
+    /** Whether Ctrl+C copies the selected rows or the focused cell (the `copyable` prop, #1671). */
+    isCopyable: () => boolean;
 }
 
 /** Marks a cell's single control (a checkbox, a sort button, a toggle): it takes the cell's roving
