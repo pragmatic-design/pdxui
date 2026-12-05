@@ -10,7 +10,7 @@
     {
       "kind": "field",
       "name": "type",
-      "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar",
+      "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey",
       "type": {
         "text": "string"
       },
@@ -268,6 +268,36 @@
     },
     {
       "kind": "field",
+      "name": "sourceField",
+      "description": "Sankey: the field a link's source node is read from. Empty: `source`.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "sourcefield"
+    },
+    {
+      "kind": "field",
+      "name": "targetField",
+      "description": "Sankey: the field a link's target node is read from. Empty: `target`.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "targetfield"
+    },
+    {
+      "kind": "field",
+      "name": "valueField",
+      "description": "Sankey: the field a link's value is read from. Empty: `value`.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "valuefield"
+    },
+    {
+      "kind": "field",
       "name": "source",
       "description": "DataSource binding (duck-typed)",
       "type": {
@@ -278,7 +308,7 @@
     {
       "kind": "field",
       "name": "selectable",
-      "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and\nthe points of a line, an area or a scatter.",
+      "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,\nsankey nodes and the points of a line, an area or a scatter.",
       "type": {
         "text": "'none' | 'single' | 'multiple'"
       },
@@ -324,7 +354,7 @@
     {
       "name": "type",
       "fieldName": "type",
-      "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar",
+      "description": "Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey",
       "type": {
         "text": "string"
       },
@@ -547,9 +577,36 @@
       "default": "''"
     },
     {
+      "name": "sourcefield",
+      "fieldName": "sourceField",
+      "description": "Sankey: the field a link's source node is read from. Empty: `source`.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "targetfield",
+      "fieldName": "targetField",
+      "description": "Sankey: the field a link's target node is read from. Empty: `target`.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "valuefield",
+      "fieldName": "valueField",
+      "description": "Sankey: the field a link's value is read from. Empty: `value`.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
       "name": "selectable",
       "fieldName": "selectable",
-      "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and\nthe points of a line, an area or a scatter.",
+      "description": "Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the\nselection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages,\nsankey nodes and the points of a line, an area or a scatter.",
       "type": {
         "text": "'none' | 'single' | 'multiple'"
       },

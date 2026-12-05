@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx-chart`: `type="sankey"`, flows between stages. Each row is a link (`source`, `target`,
+  `value`, or the fields `source-field`, `target-field` and `value-field` name); the nodes are derived
+  from the links, stand in columns by their longest path from a source and are as tall as their
+  throughput. Hovering a node or a link draws its flows stronger and shows `source → target: value`;
+  a click selects a node. The hidden data table lists the links, and the arrow keys walk the nodes by
+  column, reading each one's in and out totals. Links that make a cycle are rejected with a dev
+  warning. (#1674)
+
 - `pdx-listbox`: an inline, form-associated list to pick one option or, with `multiple`, several.
   Options from `items` or a `source`, read with `label-field`, `value-field` and `disabled-field`;
   `group-field` groups them under headings, `filterable` adds a filter field, `checkmarks` draws a

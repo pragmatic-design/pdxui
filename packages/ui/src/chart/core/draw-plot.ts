@@ -1,5 +1,5 @@
 // The plot of each chart type, drawn in the area the layout left (#1657, out of the engine): a gauge,
-// a pie, a radar, a heatmap, a funnel, or the cartesian axes and their candlesticks, bars and lines.
+// a pie, a radar, a heatmap, a funnel, a sankey, or the cartesian axes and their candlesticks, bars and lines.
 // The engine lays the chart out and draws its title and legend; this draws what is inside.
 
 import type { ChartArea, ChartTheme, MarkRef, Series, TooltipInfo } from './types';
@@ -17,6 +17,8 @@ import { drawRadarGrid, drawRadarSeries } from '../series/radar';
 import { drawCandlesticks } from '../series/candlestick';
 import { drawHeatmap } from '../series/heatmap';
 import { drawFunnel } from '../series/funnel';
+import { sankeyOf } from '../series/sankey';
+import { drawSankey } from '../series/sankey-draw';
 
 /** What the plot is drawn from: the geometry, and how it looks. */
 export interface PlotState extends ChartGeometry {
@@ -100,6 +102,13 @@ export function drawPlot(r: CanvasRenderer, s: PlotState, pixelCache: Map<string
     // Funnel
     if (config.type === 'funnel' && s.series.length > 0) {
         drawFunnel(r, s.series[0].data, area, theme, theme.palette, false, animProgress, numbers, singleMark);
+        return;
+    }
+
+    // Sankey (#1674): nothing when its links make a cycle.
+    if (config.type === 'sankey') {
+        const layout = sankeyOf(config, area);
+        if (layout) drawSankey(r, layout, theme, animProgress, singleMark);
         return;
     }
 

@@ -1,0 +1,31 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Sankey</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Flows between stages. Each row is a link: <code>source</code>, <code>target</code>, <code>value</code> (or the fields
+      <code>source-field</code>, <code>target-field</code>, <code>value-field</code> name). Hover a node or a link to see its flow; click a node to select it.</p>
+
+    <div class="demo-area">
+      <pdx-chart type="sankey" :data="budget" title="Monthly budget" selectable="single" height="320px"></pdx-chart>
+    </div>
+  </section>
+</template>
+
+<script>
+const budget = [
+  { source: 'Salary', target: 'Budget', value: 4200 },
+  { source: 'Freelance', target: 'Budget', value: 900 },
+  { source: 'Budget', target: 'Housing', value: 1600 },
+  { source: 'Budget', target: 'Living', value: 1500 },
+  { source: 'Budget', target: 'Savings', value: 2000 },
+  { source: 'Living', target: 'Groceries', value: 800 },
+  { source: 'Living', target: 'Transport', value: 400 },
+  { source: 'Living', target: 'Leisure', value: 300 },
+  { source: 'Savings', target: 'Pension', value: 900 },
+  { source: 'Savings', target: 'Emergency fund', value: 1100 },
+];
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }
+</style>

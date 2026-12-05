@@ -5,6 +5,7 @@
 import type { ChartConfig } from './engine';
 import { resolveFormatter } from './axis';
 import { chartNumbers, type ChartNumbers } from './numbers';
+import { sankeyFieldsOf, sankeyGraph, sankeyKeyOrder } from '../series/sankey';
 
 export interface ChartDataTable {
     /** Column headers: the category, then one per visible series (or the record's fields). */
@@ -45,6 +46,17 @@ export function chartDataTable(config: ChartConfig, hidden: ReadonlySet<string>,
         const columns = Object.keys(data[0]);
         return { columns, rows: data.map(r => columns.map(c => fmt(r[c]))), indices: data.map((_, i) => i) };
     }
+    // A sankey's links (#1674), one row each: source, target, value. A cycle draws nothing, and lists nothing.
+    if (config.type === 'sankey') {
+        const f = sankeyFieldsOf(config);
+        const graph = sankeyGraph(data, f);
+        if (!graph) return null;
+        return {
+            columns: [f.source, f.target, f.value],
+            rows: graph.links.map(l => [l.source.name, l.target.name, fmt(l.value)]),
+            indices: graph.links.map(l => l.index),
+        };
+    }
     const xKey = config.xField || Object.keys(data[0])[0];
     // A pie's legend switches CATEGORIES off, not series: the rows go, as the slices do,
     // and a row's index stays the index of the slice the keyboard lands on.
@@ -54,6 +66,22 @@ export function chartDataTable(config: ChartConfig, hidden: ReadonlySet<string>,
     return {
         columns: [config.xAxisName || categoryHeader, ...series.map(s => s.name)],
         rows: indices.map(i => [String(data[i][xKey] ?? ''), ...series.map(s => fmt(data[i][s.field]))]),
+        indices,
+    };
+}
+
+/**
+ * What the keyboard walks on a sankey (#1674): its nodes, by column, each with its in and out totals
+ * ("Budget: in 80, out 80"). A row's index is its node's: the mark a click on the node reports.
+ */
+export function sankeyNodeTable(config: ChartConfig, words: { incoming: string; outgoing: string }): ChartDataTable | null {
+    const graph = sankeyGraph(config.data ?? [], sankeyFieldsOf(config));
+    if (!graph) return null;
+    const fmt = formatNumber(config);
+    const indices = sankeyKeyOrder(graph);
+    return {
+        columns: ['', words.incoming, words.outgoing],
+        rows: indices.map(i => [graph.nodes[i].name, fmt(graph.nodes[i].incoming), fmt(graph.nodes[i].outgoing)]),
         indices,
     };
 }
@@ -68,10 +96,10 @@ export function pointText(table: ChartDataTable, index: number): string {
 /**
  * The series the keyboard walks (#1620), ↑/↓ from one to the next: the visible ones of a chart that
  * draws several; the one series of a pie or a funnel; '' for a heatmap or a candlestick, whose records
- * are walked as they are listed.
+ * are walked as they are listed, and for a sankey, whose nodes are.
  */
 export function navigableSeries(config: ChartConfig, hidden: ReadonlySet<string>): string[] {
-    if (config.type === 'heatmap' || config.type === 'candlestick') return [''];
+    if (config.type === 'heatmap' || config.type === 'candlestick' || config.type === 'sankey') return [''];
     const all = chartSeries(config);
     if (config.type === 'pie' || config.type === 'doughnut' || config.type === 'funnel') return [all[0]?.name ?? ''];
     return all.filter(s => !hidden.has(s.name)).map(s => s.name);

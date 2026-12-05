@@ -32,6 +32,10 @@ export function buildSeries(config: ChartConfig, theme: ChartTheme, previousLege
     const { type, data, xField, series: seriesConfigs } = config;
     if (!data?.length && type !== 'gauge') return null;
 
+    // A sankey's rows are links, not points of series (#1674): one series, named '' as its node marks
+    // are, and no legend. The layout is series/sankey.ts's.
+    if (type === 'sankey') return { series: [{ name: '', data: [], color: '', type }], seriesAxisIndex: [0], legendItems: [] };
+
     const xKey = xField || Object.keys(data[0] ?? {})[0];
     const isPie = type === 'pie' || type === 'doughnut';
     const seriesAxisIndex: number[] = [];

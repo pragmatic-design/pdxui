@@ -20,7 +20,7 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `type` | `type` | string | `'line'` | Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar |
+| `type` | `type` | string | `'line'` | Chart type: line, bar, area, pie, doughnut, scatter, gauge, radar, candlestick, heatmap, funnel, sankey |
 | `data` | — | unknown[] | `[]` | Data array (array of objects) |
 | `xField` | `xfield` | string | `''` | X-axis field name (auto-detected if omitted) |
 | `yField` | `yfield` | string | `''` | Y-axis field name(s) — string or comma-separated |
@@ -46,8 +46,11 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 | `max` | `max` | number | `100` | Gauge: maximum value |
 | `value` | `value` | number | `0` | Gauge: current value (alternative to data) |
 | `format` | `format` | string | `''` | Gauge: value format (e.g. "{value}%") |
+| `sourceField` | `sourcefield` | string | `''` | Sankey: the field a link's source node is read from. Empty: `source`. |
+| `targetField` | `targetfield` | string | `''` | Sankey: the field a link's target node is read from. Empty: `target`. |
+| `valueField` | `valuefield` | string | `''` | Sankey: the field a link's value is read from. Empty: `value`. |
 | `source` | — | Record<string, unknown> \| null | `null` | DataSource binding (duck-typed) |
-| `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages and the points of a line, an area or a scatter. |
+| `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages, sankey nodes and the points of a line, an area or a scatter. |
 | `selection` | — | { series: string; index: number }[] | `[]` | The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. |
 
 **Events:** `pdx-point-click` → `detail: { series: string; index: number; value: unknown; datum: unknown }` — A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.; `selection-change` → `detail: { value: { series: string; index: number }[] }` — Fired when the component writes `selection`. Does not bubble.
@@ -288,6 +291,29 @@ const funnelData = [
   { stage: 'Trials', users: 2100 },
   { stage: 'Paid', users: 890 },
   { stage: 'Enterprise', users: 320 },
+];
+```
+
+**Sankey** — Flows between stages. Each row is a link: `source`, `target`, `value` (or the fields `source-field`, `target-field`, `value-field` name). Hover a node or a link to see its flow; click a node to select it.
+
+```html
+<div class="demo-area">
+  <pdx-chart type="sankey" :data="budget" title="Monthly budget" selectable="single" height="320px"></pdx-chart>
+</div>
+```
+
+```js
+const budget = [
+  { source: 'Salary', target: 'Budget', value: 4200 },
+  { source: 'Freelance', target: 'Budget', value: 900 },
+  { source: 'Budget', target: 'Housing', value: 1600 },
+  { source: 'Budget', target: 'Living', value: 1500 },
+  { source: 'Budget', target: 'Savings', value: 2000 },
+  { source: 'Living', target: 'Groceries', value: 800 },
+  { source: 'Living', target: 'Transport', value: 400 },
+  { source: 'Living', target: 'Leisure', value: 300 },
+  { source: 'Savings', target: 'Pension', value: 900 },
+  { source: 'Savings', target: 'Emergency fund', value: 1100 },
 ];
 ```
 

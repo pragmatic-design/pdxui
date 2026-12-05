@@ -2,7 +2,8 @@
 // which legend item a click lands on, and where the keyboard's point is. Functions over a snapshot of
 // what the engine drew — its geometry — as marks.ts is; the engine draws and shows what they find.
 
-import type { ChartArea, PointHit, Series, TooltipInfo } from './types';
+import type { ChartArea, ChartTheme, PointHit, Series, TooltipInfo } from './types';
+import type { CanvasRenderer } from './renderer';
 import type { ChartConfig } from './config';
 import type { LegendHit, LegendItem } from './legend';
 import type { Scale } from './scales';
@@ -13,6 +14,8 @@ import type { CandlePoint } from '../series/candlestick';
 import { barAt, sliceAt, funnelAt, nearestPoint, heatCellAt, categoryAt, radarPointAt } from './marks';
 import { barSlot } from '../series/bar';
 import { funnelLayout } from '../series/funnel';
+import { sankeyOf, sankeyAt, sankeyKeyOrder, type SankeyNode } from '../series/sankey';
+import { drawSankeyHover, sankeyColour } from '../series/sankey-draw';
 
 /** What the engine drew last: the plot, its series and scales, and where each mark is. */
 export interface ChartGeometry {
@@ -47,6 +50,12 @@ export function pointAt(g: ChartGeometry, mx: number, my: number): PointHit | nu
     const single = g.series[0]?.name ?? '';
     if (type === 'pie' || type === 'doughnut') return sliceAt(g.pieSlices, area, type === 'doughnut', single, mx, my);
     if (type === 'funnel') return g.series[0] ? funnelAt(funnelLayout(g.series[0].data, area), single, mx, my) : null;
+    if (type === 'sankey') {
+        // A click selects a node; a link only shows its flow on the hover.
+        const layout = sankeyOf(g.config, area);
+        const hit = layout && sankeyAt(layout, mx, my);
+        return hit?.kind === 'node' ? nodeHit(g, hit.node) : null;
+    }
     if (type === 'heatmap' && g.heatmapData) {
         const h = g.heatmapData;
         return heatCellAt(h.cells, h.xLabels, h.yLabels, area, g.config.data, g.heatmapValueField, mx, my);
@@ -68,6 +77,10 @@ export function pointAt(g: ChartGeometry, mx: number, my: number): PointHit | nu
 
 /** The mark `series`/`index` as a click on it reports it: its value and its record; null when there is none. */
 export function pointInfo(g: ChartGeometry, series: string, index: number): PointHit | null {
+    if (g.config?.type === 'sankey') {
+        const node = g.area ? sankeyOf(g.config, g.area)?.nodes[index] : undefined;
+        return node ? nodeHit(g, node) : null;
+    }
     const datum = g.config?.data?.[index];
     if (!datum) return null;
     if (g.config.type === 'candlestick') {
@@ -78,6 +91,43 @@ export function pointInfo(g: ChartGeometry, series: string, index: number): Poin
     const s = g.series.find(k => k.name === series);
     const p = s?.data.find(k => k.index === index);
     return s && p ? { series: s.name, index, value: p.y, datum } : null;
+}
+
+/**
+ * A sankey's node as a click reports it (#1674): its index among the nodes, its throughput, and as its
+ * datum its name and its in and out totals — a node is no record of the data, its links are.
+ */
+function nodeHit(g: ChartGeometry, node: SankeyNode): PointHit {
+    return { series: g.series[0]?.name ?? '', index: node.index, value: node.value, datum: { name: node.name, incoming: node.incoming, outgoing: node.outgoing } };
+}
+
+/** The tooltip of a mark under the pointer, and what to draw over the plot for it. */
+export interface MarkHover {
+    info: TooltipInfo;
+    /** Drawn over the plot, drawn again first: a sankey's flows through what the pointer is on. */
+    overlay?: (r: CanvasRenderer, theme: ChartTheme) => void;
+}
+
+/**
+ * The hover of a chart drawn as marks, not over a category axis: a pie's slice, or a sankey's node
+ * ("Budget: 80") or link ("Salary → Budget: 60"). Null off every mark.
+ */
+export function markHover(g: ChartGeometry, mx: number, my: number, palette: readonly string[]): MarkHover | null {
+    if (g.config.type !== 'sankey') {
+        const info = pieHover(g, mx, my);
+        return info && { info };
+    }
+    const layout = g.area ? sankeyOf(g.config, g.area) : null;
+    const hit = layout && sankeyAt(layout, mx, my);
+    if (!layout || !hit) return null;
+    const [name, value, from] = hit.kind === 'node'
+        ? [hit.node.name, hit.node.value, hit.node]
+        : [`${hit.link.source.name} → ${hit.link.target.name}`, hit.link.value, hit.link.source];
+    const series = { name, data: [], color: sankeyColour(from, palette) };
+    return {
+        info: { x: mx, y: my, label: '', points: [{ series, point: { x: name, y: value, raw: {}, index: from.index }, px: mx, py: my }] },
+        overlay: (r, theme) => drawSankeyHover(r, layout, hit, theme),
+    };
 }
 
 /**
@@ -163,20 +213,26 @@ export function legendHitAt(hits: readonly LegendHit[], mx: number, my: number):
 }
 
 /**
- * Where the keyboard's index-th point is, for the hover to show it: inside a pie's slice, or on a
- * category of the first visible series. Null when there is no such point.
+ * Where the keyboard's index-th point is, for the hover to show it: inside a pie's slice, on a
+ * sankey's node (in the order the keyboard walks them), or on a category of the first visible series.
+ * `mark` when it is on a mark, not a category. Null when there is no such point.
  */
-export function focusTarget(g: ChartGeometry, index: number): { pie: boolean; x: number; y: number } | null {
+export function focusTarget(g: ChartGeometry, index: number): { mark: boolean; x: number; y: number } | null {
     const area = g.area!;
     if (isPieType(g)) {
         const slice = g.pieSlices[index];
         if (!slice) return null;
         const mid = (slice.startAngle + slice.endAngle) / 2;
         const radius = Math.min(area.width, area.height) / 2 * 0.5;
-        return { pie: true, x: area.x + area.width / 2 + Math.cos(mid) * radius, y: area.y + area.height / 2 + Math.sin(mid) * radius };
+        return { mark: true, x: area.x + area.width / 2 + Math.cos(mid) * radius, y: area.y + area.height / 2 + Math.sin(mid) * radius };
+    }
+    if (g.config.type === 'sankey') {
+        const layout = sankeyOf(g.config, area);
+        const node = layout?.nodes[sankeyKeyOrder(layout)[index]];
+        return node ? { mark: true, x: node.x + node.width / 2, y: node.y + node.height / 2 } : null;
     }
     const series = g.series.find(s => visibleIn(g, s));
     const point = series?.data[index];
     if (!point || !g.xScale) return null;
-    return { pie: false, x: g.xScale.map(point.x), y: area.y + area.height / 2 };
+    return { mark: false, x: g.xScale.map(point.x), y: area.y + area.height / 2 };
 }
