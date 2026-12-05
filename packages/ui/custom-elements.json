@@ -9143,6 +9143,16 @@
             },
             {
               "kind": "field",
+              "name": "copyable",
+              "description": "Ctrl+C (Cmd+C) copies the selected rows, with their header, or else the focused cell, as the cells\nshow them: tab-separated text for a spreadsheet and an HTML table for a mail. Off, the keystroke\nis the browser's.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "copyable"
+            },
+            {
+              "kind": "field",
               "name": "treeChildren",
               "description": "Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows\nas a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.",
               "type": {
@@ -9556,6 +9566,14 @@
               "detail": "{ rows: number; columns: number; format: string }"
             },
             {
+              "name": "pdx-copy",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Ctrl+C copied the selected rows, or the focused cell (one row, one column).",
+              "detail": "{ rows: number; columns: number }"
+            },
+            {
               "name": "pdx-column-reorder",
               "type": {
                 "text": "CustomEvent"
@@ -9864,6 +9882,15 @@
               "default": "600"
             },
             {
+              "name": "copyable",
+              "fieldName": "copyable",
+              "description": "Ctrl+C (Cmd+C) copies the selected rows, with their header, or else the focused cell, as the cells\nshow them: tab-separated text for a spreadsheet and an HTML table for a mail. Off, the keystroke\nis the browser's.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
               "name": "treechildren",
               "fieldName": "treeChildren",
               "description": "Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows\nas a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.",
@@ -9944,7 +9971,8 @@
                 "nav: { key: string; index: number; col: number; pending?: boolean } | null",
                 "navFocused: boolean",
                 "afterRender?: () => void",
-                "tree: GridTree | null"
+                "tree: GridTree | null",
+                "isCopyable: () => boolean"
               ]
             },
             {

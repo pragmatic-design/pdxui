@@ -281,7 +281,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // onSwipe's move/release callbacks and pdx-toast's swipe.
     // 337.3 (CI's figure against 335.0; the owner's OK, +2.3): tree data in pdx-data-grid (#1670) —
     // grid-tree.ts (expanded state, lazy children, the tree cell, the keys) and core's flattenTree.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 337.3 },
+    // 338.2 (measured here on rebuilt dists against 337.3; the owner's OK, +0.9): Ctrl+C in
+    // pdx-data-grid (#1671) — grid-copy.ts, useClipboard's HTML flavour and the key.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 338.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

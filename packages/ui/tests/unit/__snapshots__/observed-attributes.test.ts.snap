@@ -383,6 +383,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "cards-below",
     "cardsbelow",
     "compact",
+    "copyable",
     "edit-mode",
     "editable",
     "editmode",

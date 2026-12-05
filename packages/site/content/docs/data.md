@@ -529,6 +529,12 @@ either file holds what the user is looking at:
 - **the columns on screen**, in their order, under the header the user reads, through each column's
   own `format` — so a coded value exports as «Closed» and not as `closed`.
 
+**Ctrl+C** (Cmd+C) on the grid copies the same way, with no file: the selected rows, with their
+header, or else the focused cell, formatted as the cells show them. The clipboard gets tab-separated
+text, which a spreadsheet pastes as cells, and an HTML table for a mail editor. A text selection
+made with the mouse is left to the browser, and `copyable="false"` turns the keystroke off.
+`pdx-copy` says how many rows and columns went.
+
 The file is UTF-8 with a BOM (without it Excel shows accented text as mojibake) and CRLF line
 endings, which is what RFC 4180 says.
 
