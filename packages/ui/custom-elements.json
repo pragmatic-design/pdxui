@@ -32544,6 +32544,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "swipeDirection",
+              "description": "Which way a toast is swiped away on a touch screen: `auto` (toward the screen edge the stack sits\non: right for a right stack, left for a left one, up for top-center, down for bottom-center),\n`left`, `right`, `up`, `down`, or `none`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'auto'",
+              "attribute": "swipedirection"
+            },
+            {
+              "kind": "field",
               "name": "position",
               "description": "Where the stack sits on the screen: top-right (the default), top-left, bottom-right, bottom-left, top-center or bottom-center.",
               "type": {
@@ -32580,6 +32590,15 @@
             "status"
           ],
           "attributes": [
+            {
+              "name": "swipedirection",
+              "fieldName": "swipeDirection",
+              "description": "Which way a toast is swiped away on a touch screen: `auto` (toward the screen edge the stack sits\non: right for a right stack, left for a left one, up for top-center, down for bottom-center),\n`left`, `right`, `up`, `down`, or `none`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'auto'"
+            },
             {
               "name": "position",
               "fieldName": "position",

@@ -276,7 +276,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 334.1 (measured here against 333.5; the owner's OK, +0.6): pdx-chart split by responsibility
     // (#1657), no behaviour changed — the modules' boundaries, the geometry the engine hands its
     // interaction and plot modules, and the props handed to chart-config.ts (that one +0.2).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 334.1 },
+    // 335.0 (CI's figure against 334.1; the owner's OK, +0.9): toasts past maxVisible wait instead of
+    // being dropped, configureToasts, and swipe to dismiss (#1703) — the queue's waiting list,
+    // onSwipe's move/release callbacks and pdx-toast's swipe.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 335.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

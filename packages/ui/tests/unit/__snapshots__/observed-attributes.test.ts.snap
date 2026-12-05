@@ -1451,6 +1451,8 @@ exports[`observed attributes > are the ones each component has always observed 1
   ],
   "pdx-toast": [
     "position",
+    "swipe-direction",
+    "swipedirection",
   ],
   "pdx-toggle": [
     "aria-label",

@@ -50,7 +50,7 @@ export interface Toast extends Required<Pick<ToastData, 'id' | 'message' | 'type
 export interface ToastQueueOptions {
     /** Screen position for the toast stack. Default: 'top-right'. */
     position?: ToastPosition;
-    /** Max visible toasts. Older ones are removed. Default: 5. */
+    /** Max visible toasts; the ones past it wait, in order, and are shown as places free up. Default: 5. */
     maxVisible?: number;
     /** Default auto-dismiss duration in ms. Default: 4000. */
     defaultDuration?: number;
@@ -63,8 +63,10 @@ export interface ToastQueueOptions {
 export interface ToastQueue {
     /** All visible toasts (reactive, newest last). */
     items: ReadonlySignal<Toast[]>;
-    /** Number of toasts (reactive). */
+    /** Number of visible toasts (reactive). */
     count: ReadonlySignal<number>;
+    /** Number of toasts waiting for a place past `maxVisible` (reactive). */
+    waiting: ReadonlySignal<number>;
     /** Queue position setting. */
     position: ToastPosition;
     /** Add a toast. Returns its ID. */
@@ -96,7 +98,9 @@ let _nextId = 1;
  * The state behind a toast stack: a capped list, per-toast auto-dismiss timers, and pause/resume.
  *
  * `maxVisible` (5) is a cap, not a limit on what you may push — the overflow waits its turn, because
- * twenty stacked toasts communicate less than five.
+ * twenty stacked toasts communicate less than five. A waiting toast is not shown and its timer does
+ * not run: it starts when the toast takes a place, so a message is never timed out unread (#1703;
+ * the oldest one used to be dropped instead).
  *
  * `pause`/`resume` exist for hover: a message that disappears while it is being read is a message
  * that was not delivered. A component using this should pause on pointer-enter and on focus.
@@ -107,10 +111,30 @@ export function createToastQueue(options?: ToastQueueOptions): ToastQueue {
     const position = options?.position ?? 'top-right';
 
     const _items = signal<Toast[]>([]);
+    const _waiting = signal<Toast[]>([]);
     const _count = computed(() => _items().length);
+    const _waitingCount = computed(() => _waiting().length);
     const _timers = new Map<string, ReturnType<typeof setTimeout>>();
     const _startTimes = new Map<string, number>(); // when the current timer started
     const _remaining = new Map<string, number>();   // remaining ms when paused
+
+    function startTimer(id: string, duration: number): void {
+        if (duration <= 0) return;
+        _timers.set(id, setTimeout(() => dismiss(id), duration));
+        _startTimes.set(id, Date.now());
+        _remaining.set(id, duration);
+    }
+
+    /** Move waiting toasts into the free places, oldest first, each starting its own timer. */
+    function promote(): void {
+        const free = maxVisible - _items.peek().length;
+        const waiting = _waiting.peek();
+        if (free <= 0 || waiting.length === 0) return;
+        const shown = waiting.slice(0, free);
+        _waiting.set(waiting.slice(free));
+        _items.set([..._items.peek(), ...shown]);
+        for (const t of shown) startTimer(t.id, t.duration);
+    }
 
     function add(data: ToastData): string {
         const id = data.id ?? `toast-${_nextId++}`;
@@ -131,27 +155,30 @@ export function createToastQueue(options?: ToastQueueOptions): ToastQueue {
             createdAt: Date.now(),
         };
 
-        _items.set(prev => {
-            const next = [...prev, toast];
-            // Evict oldest if over max
-            return next.length > maxVisible ? next.slice(next.length - maxVisible) : next;
-        });
-
-        options?.onAdd?.(toast);
-
-        // Auto-dismiss
-        if (duration > 0) {
-            _timers.set(id, setTimeout(() => dismiss(id), duration));
-            _startTimes.set(id, Date.now());
-            _remaining.set(id, duration);
+        if (_items.peek().length < maxVisible) {
+            _items.set([..._items.peek(), toast]);
+            startTimer(id, duration);
+        } else {
+            _waiting.set([..._waiting.peek(), toast]);
         }
 
+        options?.onAdd?.(toast);
         return id;
     }
 
     function dismiss(id: string): void {
         const timer = _timers.get(id);
         if (timer) { clearTimeout(timer); _timers.delete(id); }
+        _startTimes.delete(id);
+        _remaining.delete(id);
+
+        const waiting = _waiting.peek();
+        const queued = waiting.find(t => t.id === id);
+        if (queued) {
+            _waiting.set(waiting.filter(t => t.id !== id));
+            options?.onDismiss?.(queued);
+            return;
+        }
 
         const current = _items.peek();
         const toast = current.find(t => t.id === id);
@@ -159,17 +186,26 @@ export function createToastQueue(options?: ToastQueueOptions): ToastQueue {
 
         _items.set(current.filter(t => t.id !== id));
         options?.onDismiss?.(toast);
+        promote();
     }
 
     function clear(): void {
         for (const timer of _timers.values()) clearTimeout(timer);
         _timers.clear();
-        const all = _items.peek();
+        _startTimes.clear();
+        _remaining.clear();
+        const all = [..._items.peek(), ..._waiting.peek()];
         _items.set([]);
+        _waiting.set([]);
         for (const t of all) options?.onDismiss?.(t);
     }
 
     function update(id: string, data: Partial<Pick<ToastData, 'message' | 'type' | 'duration'>>): void {
+        // A waiting toast takes the new values and starts its timer only when it is shown.
+        if (_waiting.peek().some(t => t.id === id)) {
+            _waiting.set(_waiting.peek().map(t => (t.id === id ? { ...t, ...data } : t)));
+            return;
+        }
         _items.set(prev => prev.map(t => {
             if (t.id !== id) return t;
             const updated = { ...t, ...data };
@@ -246,6 +282,7 @@ export function createToastQueue(options?: ToastQueueOptions): ToastQueue {
     return {
         items: _items as ReadonlySignal<Toast[]>,
         count: _count,
+        waiting: _waitingCount,
         position,
         add,
         success: withType('success'),

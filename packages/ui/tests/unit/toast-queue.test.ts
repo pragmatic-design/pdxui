@@ -40,12 +40,14 @@ describe('createToastQueue()', () => {
         expect(q.count()).toBe(0);
     });
 
-    it('respects maxVisible and evicts oldest', () => {
+    it('respects maxVisible and keeps the overflow waiting (#1703)', () => {
         const q = createToastQueue({ maxVisible: 2 });
-        q.add({ message: 'A' });
+        const a = q.add({ message: 'A' });
         q.add({ message: 'B' });
         q.add({ message: 'C' });
         expect(q.count()).toBe(2);
+        expect(q.items().map(t => t.message)).toEqual(['A', 'B']);
+        q.dismiss(a);
         expect(q.items().map(t => t.message)).toEqual(['B', 'C']);
     });
 

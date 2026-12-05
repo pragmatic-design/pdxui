@@ -9,8 +9,8 @@
 // Renders toasts from a global queue. Supports 6 positions, 3 variants,
 // title+description, progress bar, pause on hover, action buttons, promise API.
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
-import { onNextFrame } from '@pdxui/core';
-import type { Toast } from '@pdxui/core';
+import { onNextFrame, onSwipe } from '@pdxui/core';
+import type { Toast, SwipeDirection } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import { getToastQueue } from './toast-service';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -19,7 +19,7 @@ import '@pdxui/design/components/toast.css';
 import '../icon/pdx-icon.pdx'; // rendered by this component, and registered by nobody else
 import './toast-icons';
 // The entry `@pdxui/ui/toast` gives the queue and the API as well as the element (#1352).
-export { getToastQueue, toast } from './toast-service';
+export { getToastQueue, toast, configureToasts } from './toast-service';
 
 // The stack, and each toast with its pieces (#288). A toast's own state stays on the toast — its
 // type class and `data-open` while it shows — as an option's does: the host holds many toasts and
@@ -34,6 +34,26 @@ export { getToastQueue, toast } from './toast-service';
   position: { top-right: '.pdx-toast-container[position="top-right"]', top-left: '.pdx-toast-container[position="top-left"]', bottom-right: '.pdx-toast-container[position="bottom-right"]', bottom-left: '.pdx-toast-container[position="bottom-left"]', top-center: '.pdx-toast-container[position="top-center"]', bottom-center: '.pdx-toast-container[position="bottom-center"]' } = top-right;
 }
 @host host;
+/**
+ * Which way a toast is swiped away on a touch screen: `auto` (toward the screen edge the stack sits
+ * on: right for a right stack, left for a left one, up for top-center, down for bottom-center),
+ * `left`, `right`, `up`, `down`, or `none`.
+ */
+@prop swipeDirection: string = 'auto';
+
+// The share of a toast's size a slow drag must cover to dismiss it; a fast flick needs less (#1703).
+const SWIPE_DISMISS_SHARE = 0.4;
+
+function resolvedSwipe(): SwipeDirection | null {
+  const dir = swipeDirection;
+  if (dir === 'none') return null;
+  if (dir === 'left' || dir === 'right' || dir === 'up' || dir === 'down') return dir;
+  const position = host.getAttribute('position') ?? 'top-right';
+  if (position.endsWith('-left')) return 'left';
+  if (position === 'top-center') return 'up';
+  if (position === 'bottom-center') return 'down';
+  return 'right';
+}
 
 const ICON_MAP: Record<string, string> = {
   success: 'check-circle',
@@ -212,6 +232,72 @@ function createToastElement(t: Toast): HTMLElement {
     if (p) p.style.animationPlayState = 'running';
   });
 
+  if (t.dismissible) bindSwipe(el, t);
+
   return el;
+}
+
+/**
+ * Swipe to dismiss on a touch screen (#1703): the toast follows the finger along its direction only,
+ * fading with the distance, and leaves past SWIPE_DISMISS_SHARE of its size or on a fast flick;
+ * otherwise it returns. The offset is inline because it is the finger's geometry, frame by frame;
+ * the stylesheet keeps the open and exit transitions, which take over when the inline values go.
+ */
+function bindSwipe(el: HTMLElement, t: Toast): void {
+  const dir = resolvedSwipe();
+  if (!dir) return;
+  el.dataset.swipe = dir;
+  const horizontal = dir === 'left' || dir === 'right';
+  const sign = dir === 'right' || dir === 'down' ? 1 : -1;
+  let dragging = false;
+
+  /** The offset along the swipe direction: never against it. */
+  const along = (dx: number, dy: number) => Math.max(0, (horizontal ? dx : dy) * sign);
+  const size = () => {
+    const r = el.getBoundingClientRect();
+    return horizontal ? r.width : r.height;
+  };
+  const place = (d: number) => {
+    const s = size();
+    el.style.transition = 'none';
+    el.style.transform = horizontal ? `translateX(${d * sign}px)` : `translateY(${d * sign}px)`;
+    el.style.opacity = String(s > 0 ? Math.max(0, 1 - d / s) : 1);
+  };
+  const reset = () => {
+    el.style.transition = '';
+    el.style.transform = '';
+    el.style.opacity = '';
+    if (dragging) queue.resume(t.id);
+    dragging = false;
+  };
+
+  onSwipe(el, dir, () => queue.dismiss(t.id), {
+    pointerTypes: ['touch', 'pen'],
+    onMove(dx, dy) {
+      const d = along(dx, dy);
+      if (d === 0) {
+        if (el.style.transform) place(0);
+        return;
+      }
+      if (!dragging) { dragging = true; queue.pause(t.id); }
+      place(d);
+    },
+    onRelease(dx, dy, swiped) {
+      const d = along(dx, dy);
+      if (swiped || d >= size() * SWIPE_DISMISS_SHARE) {
+        // Leave from where the finger let go, on to the edge: the inline offset outranks the
+        // stylesheet's exit rule, so the exit is written here, with the stylesheet's transition.
+        el.style.transition = '';
+        const out = size() * sign;
+        el.style.transform = horizontal ? `translateX(${out}px)` : `translateY(${out}px)`;
+        el.style.opacity = '0';
+        dragging = false;
+        queue.dismiss(t.id);
+      } else {
+        reset();
+      }
+    },
+    onCancel: reset,
+  });
 }
 </script>

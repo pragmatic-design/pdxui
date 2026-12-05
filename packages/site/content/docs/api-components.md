@@ -359,7 +359,9 @@ function createToastQueue(options?: ToastQueueOptions): ToastQueue
 The state behind a toast stack: a capped list, per-toast auto-dismiss timers, and pause/resume.
 
 `maxVisible` (5) is a cap, not a limit on what you may push — the overflow waits its turn, because
-twenty stacked toasts communicate less than five.
+twenty stacked toasts communicate less than five. A waiting toast is not shown and its timer does
+not run: it starts when the toast takes a place, so a message is never timed out unread (#1703;
+the oldest one used to be dropped instead).
 
 `pause`/`resume` exist for hover: a message that disappears while it is being read is a message
 that was not delivered. A component using this should pause on pointer-enter and on focus.
