@@ -48,7 +48,9 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 | `format` | `format` | string | `''` | Gauge: value format (e.g. "{value}%") |
 | `sourceField` | `sourcefield` | string | `''` | Sankey: the field a link's source node is read from. Empty: `source`. |
 | `targetField` | `targetfield` | string | `''` | Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`. |
-| `valueField` | `valuefield` | string | `''` | Sankey: the field a link's value is read from. Empty: `value`. |
+| `valueField` | `valuefield` | string | `''` | Sankey: the field a link's value is read from; treemap: a leaf's value. Empty: `value`. |
+| `childrenField` | `childrenfield` | string | `''` | Treemap: the field a node's children are read from. Empty: `children`. |
+| `depth` | `depth` | number | `2` | Treemap: how many levels are drawn, nested, from the one shown down. |
 | `rangesField` | `rangesfield` | string | `''` | Bullet: the field a bullet's ranges are read from, an array of thresholds (e.g. [50, 75, 100]). Empty: `ranges`. |
 | `orientation` | `orientation` | 'horizontal' \| 'vertical' | `'horizontal'` | Bullet: horizontal bars, or vertical columns. |
 | `independentScales` | `independentscales` | boolean | `false` | Bullet: each bullet on its own maximum, rather than one scale for all. |
@@ -56,11 +58,13 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 | `selectable` | `selectable` | 'none' \| 'single' \| 'multiple' | `'none'` | Whether a click — or Space on the point the keyboard is on — selects a mark: `single` replaces the selection, `multiple` adds to it, and a selected mark is deselected. Bars, slices, funnel stages, sankey nodes, bullets and the points of a line, an area or a scatter. |
 | `selection` | — | { series: string; index: number }[] | `[]` | The selected marks, by series and record index. The others are drawn at 40 %; in `multiple` the selected are outlined. |
 
-**Events:** `pdx-point-click` → `detail: { series: string; index: number; value: unknown; datum: unknown }` — A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.; `selection-change` → `detail: { value: { series: string; index: number }[] }` — Fired when the component writes `selection`. Does not bubble.
+**Events:** `pdx-drill` → `detail: { path: string[] }` — A treemap zoomed into a node (a click or Enter on it), or back out (its path): the names from the top level to the one shown, [] for the top.; `pdx-point-click` → `detail: { series: string; index: number; value: unknown; datum: unknown }` — A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.; `selection-change` → `detail: { value: { series: string; index: number }[] }` — Fired when the component writes `selection`. Does not bubble.
 
 **Renders:** roles `figure` · `group`
 
-**Parts:** `[data-part="title"]` — The title, above the legend and the plot, from `title` (a gauge's is drawn in it).; `[data-part="body"]` — The legend and the plot, in a row or a column by `legend-position`.; `[data-part="legend"]` — The legend, a group of buttons, while there is more than one series or slice.; `[data-part="legend-item"]` — A legend button: pressed while its series is shown.; `[data-part="swatch"]` — A legend button's colour.; `[data-part="canvas"]` — The box the chart is drawn in.
+**Parts:** `[data-part="title"]` — The title, above the legend and the plot, from `title` (a gauge's is drawn in it).; `[data-part="breadcrumb"]` — A treemap's drill-down path, above the plot, while it is below the top level.; `[data-part="crumb"]` — A level of that path: a button back to it, or the level shown (`aria-current`).; `[data-part="body"]` — The legend and the plot, in a row or a column by `legend-position`.; `[data-part="legend"]` — The legend, a group of buttons, while there is more than one series or slice.; `[data-part="legend-item"]` — A legend button: pressed while its series is shown.; `[data-part="swatch"]` — A legend button's colour.; `[data-part="canvas"]` — The box the chart is drawn in.
+
+**Tokens:** `--pdx-chart-crumb-separator`. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
@@ -339,6 +343,37 @@ const kpis = [
   { kpi: 'Margin (%)', actual: 22, target: 26, bands: [20, 25, 30] },
   { kpi: 'New customers', actual: 1550, target: 2100, bands: [1400, 2000, 2500] },
   { kpi: 'Satisfaction', actual: 4.1, target: 4.5, bands: [3.5, 4.25, 5] },
+];
+```
+
+**Treemap** — Part-to-whole over a hierarchy. Rows nest by `children` (or the `children-field`); a leaf's value is its `value`, a parent's the sum of its children. `depth` levels are drawn nested. Click a region — or focus the chart, an arrow, Enter — to zoom into it; the path above the plot goes back.
+
+```html
+<div class="demo-area">
+  <pdx-chart type="treemap" :data="sales" title="Sales by region (k€)" height="340px" @pdx-drill="e => path = e.detail.path"></pdx-chart>
+  <p class="pdx-txt-small pdx-ink-muted">Shown: <strong>{{ path.length ? path.join(' › ') : 'all regions' }}</strong></p>
+</div>
+```
+
+```js
+let path = $signal<string[]>([]);
+const sales = [
+  { name: 'Europe', children: [
+    { name: 'Italy', children: [{ name: 'Milan', value: 120 }, { name: 'Rome', value: 95 }, { name: 'Turin', value: 40 }] },
+    { name: 'Germany', children: [{ name: 'Berlin', value: 110 }, { name: 'Munich', value: 90 }] },
+    { name: 'France', children: [{ name: 'Paris', value: 130 }, { name: 'Lyon', value: 35 }] },
+    { name: 'Spain', value: 70 },
+  ] },
+  { name: 'Americas', children: [
+    { name: 'United States', children: [{ name: 'New York', value: 160 }, { name: 'Chicago', value: 75 }, { name: 'Austin', value: 50 }] },
+    { name: 'Brazil', value: 60 },
+    { name: 'Canada', value: 55 },
+  ] },
+  { name: 'Asia', children: [
+    { name: 'Japan', value: 140 },
+    { name: 'India', value: 85 },
+    { name: 'Singapore', value: 45 },
+  ] },
 ];
 ```
 

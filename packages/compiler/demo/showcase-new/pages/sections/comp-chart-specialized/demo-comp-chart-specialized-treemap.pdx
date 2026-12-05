@@ -1,0 +1,41 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Treemap</h2>
+    <p class="pdx-txt-small pdx-ink-muted">Part-to-whole over a hierarchy. Rows nest by <code>children</code> (or the
+      <code>children-field</code>); a leaf's value is its <code>value</code>, a parent's the sum of its children. <code>depth</code>
+      levels are drawn nested. Click a region — or focus the chart, an arrow, Enter — to zoom into it; the path above
+      the plot goes back.</p>
+
+    <div class="demo-area">
+      <pdx-chart type="treemap" :data="sales" title="Sales by region (k€)" height="340px" @pdx-drill="e => path = e.detail.path"></pdx-chart>
+      <p class="pdx-txt-small pdx-ink-muted">Shown: <strong>{{ path.length ? path.join(' › ') : 'all regions' }}</strong></p>
+    </div>
+  </section>
+</template>
+
+<script>
+let path = $signal<string[]>([]);
+const sales = [
+  { name: 'Europe', children: [
+    { name: 'Italy', children: [{ name: 'Milan', value: 120 }, { name: 'Rome', value: 95 }, { name: 'Turin', value: 40 }] },
+    { name: 'Germany', children: [{ name: 'Berlin', value: 110 }, { name: 'Munich', value: 90 }] },
+    { name: 'France', children: [{ name: 'Paris', value: 130 }, { name: 'Lyon', value: 35 }] },
+    { name: 'Spain', value: 70 },
+  ] },
+  { name: 'Americas', children: [
+    { name: 'United States', children: [{ name: 'New York', value: 160 }, { name: 'Chicago', value: 75 }, { name: 'Austin', value: 50 }] },
+    { name: 'Brazil', value: 60 },
+    { name: 'Canada', value: 55 },
+  ] },
+  { name: 'Asia', children: [
+    { name: 'Japan', value: 140 },
+    { name: 'India', value: 85 },
+    { name: 'Singapore', value: 45 },
+  ] },
+];
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-surface); }
+</style>

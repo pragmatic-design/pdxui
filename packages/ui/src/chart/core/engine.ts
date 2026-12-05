@@ -302,7 +302,7 @@ export class ChartEngine {
         if (!this.area || mx < this.area.x || mx > this.area.x + this.area.width) { hideTooltip(); return; }
 
         const type = this.config.type;
-        if (type === 'pie' || type === 'doughnut' || type === 'sankey' || type === 'bullet') { this.markHoverAt(mx, my); return; }
+        if (type === 'pie' || type === 'doughnut' || type === 'sankey' || type === 'bullet' || type === 'treemap') { this.markHoverAt(mx, my); return; }
         if (type === 'gauge' || type === 'radar') return;
 
         const info: TooltipInfo | null = cartesianHover(this.geometry(), mx, my);
@@ -315,7 +315,7 @@ export class ChartEngine {
 
     /** The tooltip of the slice, or the sankey's node or link, under (mx, my); a sankey draws its flows over the plot. */
     private markHoverAt(mx: number, my: number): void {
-        const hover = markHover(this.geometry(), mx, my, this.theme.palette);
+        const hover = markHover(this.geometry(), mx, my, this.theme);
         if (this.config.type === 'sankey' && this.animProgress >= 1) this.draw(1);
         hover?.overlay?.(this.renderer, this.theme);
         if (hover) showTooltip(hover.info, this.theme, this.container, this.numbers);

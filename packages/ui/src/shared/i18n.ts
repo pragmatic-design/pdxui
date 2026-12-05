@@ -326,6 +326,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         incoming: 'in', outgoing: 'out',
         // A bullet, as the keyboard reads it (#1675); `noTarget` stands for a bullet without one.
         bullet: '{label}: {measure} of target {target}, in band {band}', noTarget: 'none',
+        // A treemap's drill-down path (#1676): its name, and its top level's.
+        treemapPath: 'Treemap levels', treemapRoot: 'All',
     },
     // The sparkline's text alternative. A short series is read out; a long one is
     // summarised. The separator is a string too: with a decimal comma, "4,1, 4,3" reads badly.

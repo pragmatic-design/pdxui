@@ -33,9 +33,10 @@ export function buildSeries(config: ChartConfig, theme: ChartTheme, previousLege
     const { type, data, xField, series: seriesConfigs } = config;
     if (!data?.length && type !== 'gauge') return null;
 
-    // A sankey's rows are links, not points of series (#1674): one series, named '' as its node marks
-    // are, and no legend. The layout is series/sankey.ts's.
-    if (type === 'sankey') return { series: [{ name: '', data: [], color: '', type }], seriesAxisIndex: [0], legendItems: [] };
+    // A sankey's and a treemap's rows are links and nested nodes, not points (#1674, #1676): one
+    // series, named '' as their marks are, and no legend. Their layouts are series/sankey.ts's and
+    // series/treemap.ts's.
+    if (type === 'sankey' || type === 'treemap') return { series: [{ name: '', data: [], color: '', type }], seriesAxisIndex: [0], legendItems: [] };
     // A bullet's one series is its measure (#1675), its points one per row; the target and the ranges
     // are read by series/bullet.ts. No legend: there is one series.
     if (type === 'bullet') {

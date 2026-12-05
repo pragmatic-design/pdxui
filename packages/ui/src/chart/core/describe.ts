@@ -7,6 +7,7 @@ import { resolveFormatter } from './axis';
 import { chartNumbers, type ChartNumbers } from './numbers';
 import { sankeyFieldsOf, sankeyGraph, sankeyKeyOrder } from '../series/sankey';
 import { bulletFieldsOf, bulletRows, bulletBand, type BulletRow } from '../series/bullet';
+import { treemapFieldsOf, treemapTree, treemapFocus, treemapVisible } from '../series/treemap';
 
 export interface ChartDataTable {
     /** Column headers: the category, then one per visible series (or the record's fields). */
@@ -51,6 +52,23 @@ export function chartDataTable(config: ChartConfig, hidden: ReadonlySet<string>,
     if (config.type === 'heatmap' || config.type === 'candlestick') {
         const columns = Object.keys(data[0]);
         return { columns, rows: data.map(r => columns.map(c => fmt(r[c]))), indices: data.map((_, i) => i) };
+    }
+    // A treemap's visible level (#1676): the drill-down focus's children, largest first, each with its
+    // value and its share of the focus. A row's index is its place in that order: what the keyboard
+    // walks and a click reports.
+    if (config.type === 'treemap') {
+        const f = treemapFieldsOf(config);
+        const root = treemapTree(data, f);
+        const path = config.treemap?.path ?? [];
+        const focus = treemapFocus(root, path);
+        const visible = treemapVisible(root, path);
+        if (!visible.length) return null;
+        const pct = chartNumbers(config.locale, config.currency).percent;
+        return {
+            columns: [config.xAxisName || categoryHeader, f.value, '%'],
+            rows: visible.map(n => [n.name, fmt(n.value), pct(n.value / focus.value)]),
+            indices: visible.map((_, i) => i),
+        };
     }
     // A bullet's three (#1675), one row each: measure, target, the band the measure is in.
     if (config.type === 'bullet') {
@@ -136,7 +154,7 @@ export function pointText(table: ChartDataTable, index: number): string {
  * are walked as they are listed, and for a sankey, whose nodes are.
  */
 export function navigableSeries(config: ChartConfig, hidden: ReadonlySet<string>): string[] {
-    if (config.type === 'heatmap' || config.type === 'candlestick' || config.type === 'sankey') return [''];
+    if (config.type === 'heatmap' || config.type === 'candlestick' || config.type === 'sankey' || config.type === 'treemap') return [''];
     const all = chartSeries(config);
     if (config.type === 'pie' || config.type === 'doughnut' || config.type === 'funnel') return [all[0]?.name ?? ''];
     return all.filter(s => !hidden.has(s.name)).map(s => s.name);

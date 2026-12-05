@@ -11,6 +11,7 @@ import { sankeyOf } from '../../src/chart/series/sankey';
 
 const FIELDS = { source: 'source', target: 'target', value: 'value' };
 const AREA = { x: 0, y: 0, width: 600, height: 300 };
+const THEME = { palette: ['#111111', '#222222'], textColor: '#000000', mutedColor: '#666666', gridColor: '#cccccc', bgColor: '#ffffff', fontFamily: 'x', fontSize: 12 };
 
 // Three stages: two sources feed a middle node, which splits in two.
 const FLOW = [
@@ -150,12 +151,12 @@ describe('the sankey under the pointer and the keyboard', () => {
 
     it('the tooltip says a link as "source → target" with its value, a node with its throughput', () => {
         const link = layout.links.find(l => l.source.name === 'Salary')!;
-        const onLink = markHover(geometry, (link.source.x + link.source.width + link.target.x) / 2, (link.y0 + link.y1) / 2, ['#111', '#222'])!;
+        const onLink = markHover(geometry, (link.source.x + link.source.width + link.target.x) / 2, (link.y0 + link.y1) / 2, THEME)!;
         expect(onLink.info.points.map(p => [p.series.name, p.point.y])).toEqual([['Salary → Budget', 60]]);
         expect(onLink.overlay).toBeTypeOf('function');
-        const onNode = markHover(geometry, ...centreOf('Savings'), ['#111', '#222'])!;
+        const onNode = markHover(geometry, ...centreOf('Savings'), THEME)!;
         expect(onNode.info.points.map(p => [p.series.name, p.point.y])).toEqual([['Savings', 50]]);
-        expect(markHover(geometry, AREA.width / 2, AREA.height + 40, ['#111'])).toBeNull();
+        expect(markHover(geometry, AREA.width / 2, AREA.height + 40, THEME)).toBeNull();
     });
 
     it('the keyboard lands on the nodes in column order', () => {

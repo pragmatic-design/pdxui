@@ -2,6 +2,8 @@
   <!-- The title above the legend and the plot (#1527): drawn on the canvas, it sat under a legend at
        the top. aria-hidden: the figure is already named by it. A gauge's title is its label, drawn in it. -->
   <div class="pdx-chart-title" data-part="title" aria-hidden="true" :hidden="!title || type === 'gauge'">{{ title }}</div>
+  <!-- A treemap's drill-down path (#1676), built by the script; hidden at the top level. -->
+  <nav class="pdx-chart-breadcrumb" data-part="breadcrumb" :aria-label="uiString('chart', 'treemapPath')" hidden></nav>
   <div class="pdx-chart-body" data-part="body" style="display:flex;flex-direction:column;flex:1 1 auto;min-width:0;min-height:0">
     <div class="pdx-chart-legend" data-part="legend" role="group" :aria-label="uiString('chart', 'legend')" hidden></div>
     <div class="pdx-chart-canvas" data-part="canvas" aria-hidden="true" style="position:relative;flex:1 1 auto;width:100%;min-height:200px"></div>
@@ -15,6 +17,8 @@
  * A zero-dependency chart drawn on a canvas, styled by the design tokens, that resizes itself.
  *
  * @csspart title - The title, above the legend and the plot, from `title` (a gauge's is drawn in it).
+ * @csspart breadcrumb - A treemap's drill-down path, above the plot, while it is below the top level.
+ * @csspart crumb - A level of that path: a button back to it, or the level shown (`aria-current`).
  * @csspart body - The legend and the plot, in a row or a column by `legend-position`.
  * @csspart legend - The legend, a group of buttons, while there is more than one series or slice.
  * @csspart legend-item - A legend button: pressed while its series is shown.
@@ -31,7 +35,8 @@ import { ChartEngine, type ChartConfig } from './core/engine';
 import { chartDataTable, chartSeries, navigableSeries, markText, sankeyNodeTable, bulletSentence, type ChartDataTable } from './core/describe';
 import { toggleMark, isSelected, SELECTABLE_TYPES, type Selectable } from './core/selection';
 import type { MarkRef, PointHit } from './core/types';
-import { dataTable, legendButton, keyStep, figureName, placeLegend as placeLegendIn } from './chart-a11y';
+import { dataTable, legendButton, keyStep, figureName, renderBreadcrumb, placeLegend as placeLegendIn } from './chart-a11y';
+import { treemapTree, treemapVisible, treemapFieldsOf } from './series/treemap';
 import { chartConfig, rowsOf, type RowSource } from './chart-config';
 import { uiString } from '../shared/i18n';
 import { resolveLocale, appLocale } from '../shared/locale';
@@ -95,8 +100,12 @@ import '@pdxui/design/components/chart.css';
 @prop sourceField: string = '';
 /** Sankey: the field a link's target node is read from; bullet: the field a bullet's target is. Empty: `target`. */
 @prop targetField: string = '';
-/** Sankey: the field a link's value is read from. Empty: `value`. */
+/** Sankey: the field a link's value is read from; treemap: a leaf's value. Empty: `value`. */
 @prop valueField: string = '';
+/** Treemap: the field a node's children are read from. Empty: `children`. */
+@prop childrenField: string = '';
+/** Treemap: how many levels are drawn, nested, from the one shown down. */
+@prop depth: number = 2;
 /** Bullet: the field a bullet's ranges are read from, an array of thresholds (e.g. [50, 75, 100]). Empty: `ranges`. */
 @prop rangesField: string = '';
 /** Bullet: horizontal bars, or vertical columns. */
@@ -115,9 +124,11 @@ import '@pdxui/design/components/chart.css';
 @model selection: { series: string; index: number }[] = [];
 /** A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record. */
 @event 'pdx-point-click': { series: string; index: number; value: unknown; datum: unknown };
-@part title, body, legend, canvas;
-// The legend's buttons are built by the script.
-@part(external) legend-item, swatch;
+/** A treemap zoomed into a node (a click or Enter on it), or back out (its path): the names from the top level to the one shown, [] for the top. */
+@event 'pdx-drill': { path: string[] };
+@part title, breadcrumb, body, legend, canvas;
+// The legend's and the breadcrumb's buttons are built by the script.
+@part(external) legend-item, swatch, crumb;
 // A figure, named; not role="img", whose children are presentational. Focusable unless it is a
 // gauge, which has no points: the arrow keys walk them, and leaving the chart drops the point.
 @host host {
@@ -206,10 +217,29 @@ function toggle(ref: MarkRef): boolean {
   return true;
 }
 
-/** A mark clicked, or entered: said with `pdx-point-click`, and selected when the chart selects. */
+/**
+ * A mark clicked, or entered: said with `pdx-point-click`, and selected when the chart selects. On a
+ * treemap, a node with children is zoomed into (#1676).
+ */
 function pointClicked(hit: PointHit): void {
   pdxPointClick({ series: hit.series, index: hit.index, value: hit.value, datum: hit.datum });
+  if ((type as string) === 'treemap') {
+    const config = buildConfig();
+    const node = treemapVisible(treemapTree(config.data, treemapFieldsOf(config)), drillPath)[hit.index];
+    if (node?.children.length) drill(node.path);
+    return;
+  }
   toggle(hit);
+}
+
+/** The treemap's drill-down (#1676): the names from the top level to the node shown. */
+let drillPath = $signal<string[]>([]);
+
+/** Show the treemap at `path`, said with `pdx-drill`; the keyboard starts again from the first rectangle. */
+function drill(path: string[]): void {
+  drillPath = path;
+  clearFocus();
+  pdxDrill({ path });
 }
 
 /** What the keyboard is on, read aloud: the point, and whether it is selected. */
@@ -294,6 +324,7 @@ function buildConfig(): ChartConfig {
     seriesNames: seriesNames as string, seriesConfig: seriesConfig as string,
     gauge: () => ({ title: title as string, min: min as number, max: max as number, value: value as number, format: format as string }),
     sankey: () => ({ sourceField: sourceField as string, targetField: targetField as string, valueField: valueField as string }),
+    treemap: () => ({ childrenField: childrenField as string, valueField: valueField as string, depth: depth as number, path: drillPath }),
     bullet: () => ({
       targetField: targetField as string, rangesField: rangesField as string,
       orientation: orientation as 'horizontal' | 'vertical', independentScales: independentScales as boolean,
@@ -339,7 +370,8 @@ $effect(() => {
   // the chart's numbers again.
   void [type, data, xField, yField, seriesNames, title, smooth, stacked, tooltip, legend, height,
     xAxisName, yAxisName, yAxisRightName, legendPosition, xFormat, yFormat, yRightFormat, locale,
-    appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format, sourceField, targetField, valueField, rangesField, orientation, independentScales];
+    appLocale(), currency, seriesConfig, zoom, selectable, min, max, value, format, sourceField, targetField, valueField, rangesField, orientation, independentScales,
+    childrenField, depth, drillPath];
 
   requestAnimationFrame(() => {
     if (!alive) return;
@@ -378,6 +410,8 @@ $effect(() => {
     // An update rebuilds the series, all visible: the legend's choices are reapplied.
     for (const name of hiddenSeries) engine.setSeriesVisible?.(name, false);
     renderLegend(config);
+    const crumbs = q('.pdx-chart-breadcrumb');
+    if (crumbs) renderBreadcrumb(crumbs, config.type === 'treemap' ? config.treemap?.path ?? [] : [], uiString('chart', 'treemapRoot'), drill);
     // The legend's items are in now: whether it fits beside the plot is measured on them.
     placeLegend();
     if (!hostResize) {

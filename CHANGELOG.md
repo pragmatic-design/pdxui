@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-chart`: `type="treemap"`, part-to-whole over a hierarchy. Rows nest by `children` (or
+  `children-field`); a leaf's value is its `value` (or `value-field`), a parent's the sum of its
+  children. Laid out squarified, one level at a time with `depth` levels drawn nested (default 2),
+  top-level nodes in the palette and their descendants in lighter steps. A click or Enter on a parent
+  zooms into it, a breadcrumb above the plot goes back, and `pdx-drill` says the path. The data table
+  lists the level shown with values and shares; the tooltip names what a small rectangle cannot. (#1676)
+
 - `pdx-chart`: `type="bullet"`, a measure against its target over qualitative ranges. Each row is one
   bullet: `x-field` its label, `y-field` its measure (a bar), `target-field` its target (a line across
   the bar) and `ranges-field` its thresholds (bands in steps of the muted colour). Horizontal by

@@ -18,7 +18,7 @@ export interface SeriesConfig {
 }
 
 export interface ChartConfig {
-    type: 'line' | 'bar' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'gauge' | 'radar' | 'candlestick' | 'heatmap' | 'funnel' | 'sankey' | 'bullet';
+    type: 'line' | 'bar' | 'area' | 'pie' | 'doughnut' | 'scatter' | 'gauge' | 'radar' | 'candlestick' | 'heatmap' | 'funnel' | 'sankey' | 'bullet' | 'treemap';
     data: Record<string, unknown>[];
     xField?: string;
     yField?: string | string[];
@@ -53,6 +53,12 @@ export interface ChartConfig {
      * measure. Defaults: `target`, `ranges` (an array of thresholds), horizontal, one shared scale.
      */
     bullet?: { targetField?: string; rangesField?: string; orientation?: 'horizontal' | 'vertical'; independentScales?: boolean };
+    /**
+     * A treemap's fields and view (#1676): rows nest by `childrenField` (default `children`), a leaf's
+     * value is `valueField` (default `value`), `xField` names a node. `depth` levels are drawn nested
+     * (default 2), under the node `path` names — the drill-down, `[]` for the root.
+     */
+    treemap?: { childrenField?: string; valueField?: string; depth?: number; path?: string[] };
     /** The locale numbers are printed in (BCP 47). Default: the runtime's. */
     locale?: string;
     /** ISO 4217 code for the 'currency' format. Default: 'USD'. */

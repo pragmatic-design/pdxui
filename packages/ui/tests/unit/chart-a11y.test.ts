@@ -22,6 +22,8 @@ vi.mock('../../src/chart/core/engine', () => ({
         }
         setSeriesVisible(name: string, visible: boolean) { calls.visible.push([name, visible]); }
         focusPoint(i: number | null) { calls.focus.push(i); }
+        // The mark Enter acts on, as the real engine reports it: by series and index.
+        pointInfo(series: string, index: number) { return { series, index, value: 0, datum: null }; }
     },
 }));
 
@@ -151,6 +153,46 @@ describe('pdx-chart keyboard', () => {
         await tick(20);
         expect(live.textContent).toBe('Rent: in 30, out 0');
         expect(calls.focus).toEqual([0, 1, 2, 3]);
+    });
+
+    it('a treemap (#1676): the table lists the level shown; Enter zooms into a parent, the breadcrumb goes back', async () => {
+        const el = document.createElement('pdx-chart') as HTMLElement & Record<string, unknown>;
+        el.setAttribute('type', 'treemap');
+        el.data = [
+            { name: 'Europe', children: [{ name: 'Italy', value: 30 }, { name: 'France', value: 20 }] },
+            { name: 'Oceania', value: 10 },
+        ];
+        const drills: string[][] = [];
+        el.addEventListener('pdx-drill', (e) => drills.push((e as CustomEvent).detail.path));
+        document.body.appendChild(el);
+        await tick(60);
+        const rows = () => [...describedTable(el)!.querySelectorAll('tbody tr')].map(r => [...r.children].map(c => c.textContent));
+        const crumbs = el.querySelector('[data-part="breadcrumb"]') as HTMLElement;
+        expect(rows()).toEqual([['Europe', '50', '83%'], ['Oceania', '10', '17%']]);
+        expect(crumbs.hidden).toBe(true);
+
+        el.focus();
+        key(el, 'ArrowRight');
+        key(el, 'Enter');
+        await tick(60);
+        expect(drills).toEqual([['Europe']]);
+        expect(rows()).toEqual([['Italy', '30', '60%'], ['France', '20', '40%']]);
+        expect(crumbs.hidden).toBe(false);
+        expect([...crumbs.querySelectorAll('[data-part="crumb"]')].map(c => [c.tagName, c.textContent, c.getAttribute('aria-current')]))
+            .toEqual([['BUTTON', 'All', null], ['SPAN', 'Europe', 'location']]);
+
+        // A leaf has nothing to zoom into.
+        el.focus();
+        key(el, 'ArrowRight');
+        key(el, 'Enter');
+        await tick(60);
+        expect(drills).toEqual([['Europe']]);
+
+        (crumbs.querySelector('button') as HTMLButtonElement).click();
+        await tick(60);
+        expect(drills).toEqual([['Europe'], []]);
+        expect(rows()).toEqual([['Europe', '50', '83%'], ['Oceania', '10', '17%']]);
+        expect(crumbs.hidden).toBe(true);
     });
 
     it('a bullet (#1675): the table lists measure, target and band; each bullet reads as a sentence', async () => {
