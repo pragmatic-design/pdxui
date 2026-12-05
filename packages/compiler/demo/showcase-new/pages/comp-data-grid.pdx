@@ -17,6 +17,8 @@
 
     <app-demo-comp-data-grid-compact class="demo-section"></app-demo-comp-data-grid-compact>
 
+    <app-demo-comp-data-grid-tree class="demo-section"></app-demo-comp-data-grid-tree>
+
     <app-demo-comp-data-grid-mobile-cards class="demo-section"></app-demo-comp-data-grid-mobile-cards>
 
     <app-demo-comp-data-grid-empty class="demo-section"></app-demo-comp-data-grid-empty>
@@ -55,6 +57,12 @@
             <tr><td><code>max-height</code></td><td>Number</td><td>400</td><td>Max height for virtual scroll container (px)</td></tr>
             <tr><td><code>mobile-layout</code></td><td>String</td><td>'table'</td><td>'table' | 'cards' — cards draw each row as a card while the grid is narrower than <code>cards-below</code></td></tr>
             <tr><td><code>cards-below</code></td><td>Number</td><td>600</td><td>The grid's own width (px) below which <code>mobile-layout="cards"</code> draws cards</td></tr>
+            <tr><td><code>tree-children</code></td><td>String</td><td>''</td><td>Tree data, nested: the field holding a row's children</td></tr>
+            <tr><td><code>tree-parent</code></td><td>String</td><td>''</td><td>Tree data, flat: the field holding a row's parent id</td></tr>
+            <tr><td><code>tree-column</code></td><td>String</td><td>''</td><td>The column with the indent and the toggle; the first column when unset</td></tr>
+            <tr><td><code>tree-has-children</code></td><td>String</td><td>''</td><td>A field true on a row whose children <code>loadChildren</code> loads on first open</td></tr>
+            <tr><td><code>loadChildren</code></td><td>(row) =&gt; Promise&lt;T[]&gt;</td><td>null</td><td>Loads a flagged row's children, once</td></tr>
+            <tr><td><code>tree-expanded</code></td><td>Array</td><td>null</td><td>The ids open at first; with <code>state-key</code> the ones left open win</td></tr>
           </tbody>
         </table>
       </div>

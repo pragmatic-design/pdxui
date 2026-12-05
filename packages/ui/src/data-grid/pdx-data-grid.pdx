@@ -28,7 +28,7 @@
  *
  * @csspart toolbar - The toolbar, with `show-toolbar`.
  * @csspart group-bar - The group bar, with `show-group-bar`.
- * @csspart grid - The scroll area that is the `role="grid"`: header, filter row, body, summary.
+ * @csspart grid - The scroll area that is the `role="grid"` (a `treegrid` with tree data): header, filter row, body, summary.
  * @csspart header - The header row group.
  * @csspart column-header - A column's header cell.
  * @csspart filter-row - The inline filter row, with `filter-mode="row"`.
@@ -39,6 +39,7 @@
  * @csspart footer - The footer and its pager; above the grid too with `pagination-position`.
  * @csspart empty - The empty status, while the source has settled with no row.
  * @csspart loading - The loading overlay, while the source is pending.
+ * @csspart tree-toggle - A tree row's toggle, which shows or hides its children, in the tree column.
  *
  * @capability sortable - A column declared `sortable` sorts on its header; the header carries `aria-sort`.
  * @capability filterable - The rows filter, with `filterable`: by column, in a row, a popover or the toolbar (`filter-mode`).
@@ -83,6 +84,7 @@ import { buildGroupBar, updateGroupBar } from './grid-group-bar';
 import { toggleRowDetail as toggleRowDetailOf } from './grid-detail';
 import { addRow as addRowOf, deleteRow as deleteRowOf, openEditDialog, startRowEdit, commitBatch as commitBatchOf, revertBatch as revertBatchOf, setupGridKeyboard } from './grid-edit';
 import { applyGridAria, applyRoving, setupGridNav } from './grid-a11y';
+import { createGridTree, isTreeConfigured } from './grid-tree';
 import { trackInputModality } from './grid-input-modality';
 import { t, gridStringsChanged } from './grid-i18n'; // also registers the default strings
 import { appLocale } from '../shared/locale';
@@ -156,6 +158,19 @@ function warnRowHeightIgnored(el: Element): void {
   console.warn(
     '[pdx-data-grid] rowHeight is set, but it applies only with virtualScroll: a plain grid sizes ' +
     'its rows by their content. Add virtual-scroll, or remove row-height.',
+  );
+}
+
+/** Grids already told that a tree ignores groupBy: once per element. */
+const _warnedTreeGroup = new WeakSet<Element>();
+
+/** A tree orders its rows by their parents; grouping would cut across them. The tree wins, and says so. */
+function warnTreeAndGroupBy(el: Element): void {
+  if (!DEV || _warnedTreeGroup.has(el)) return;
+  _warnedTreeGroup.add(el);
+  console.warn(
+    '[pdx-data-grid] tree-children / tree-parent and group-by are both set: a tree is drawn by its ' +
+    'parents, so group-by is ignored. Remove one of them.',
   );
 }
 
@@ -237,6 +252,21 @@ function warnRowHeightIgnored(el: Element): void {
 @prop mobileLayout: string = 'table';
 /** The grid's own width, in px, below which `mobile-layout="cards"` draws cards. */
 @prop cardsBelow: number = 600;
+/**
+ * Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows
+ * as a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.
+ */
+@prop treeChildren: string = '';
+/** Tree data, flat: the field holding the id of a row's parent; a row with no known parent is a root. */
+@prop treeParent: string = '';
+/** The column that draws the indent and the toggle; unset, the first column. */
+@prop treeColumn: string = '';
+/** A field true on a row whose children `loadChildren` loads when it is first opened. */
+@prop treeHasChildren: string = '';
+/** Loads a row's children the first time it is opened (a row flagged by `tree-has-children`). */
+@prop loadChildren: ((row: T) => Promise<T[]>) | null = null;
+/** The ids open when the grid is built; with `state-key`, the ids last left open win. */
+@prop treeExpanded: unknown[] | null = null;
 
 // A parent's `@snippet` sets these (#597): one `cell` and one `header` for every column, rather
 // than a slot per column, since a snippet's name is an identifier and `cell:price` is not one.
@@ -291,13 +321,14 @@ function warnRowHeightIgnored(el: Element): void {
 @state editing;
 @state cards = inCards;
 // Every element is built by the script and its sub-modules.
-@part(external) toolbar, group-bar, grid, header, column-header, filter-row, body, row, cell, summary, footer, empty, loading;
+@part(external) toolbar, group-bar, grid, header, column-header, filter-row, body, row, cell, summary, footer, empty, loading, tree-toggle;
 @host host;
 // The imperative API flattened on the host element: e.g.
 // document.querySelector('pdx-data-grid').openColumnMenu(...) / .getSelectedIds().
 @expose get grid;
 @expose whenReady, openColumnMenu, closeColumnMenu, openFilterPopover, closeFilterPopover, openAddFilter, clearAllFilters, toggleRowDetail;
 @expose startEdit, cancelEdit, addRow, deleteRow, clearSelection, getSelectedIds, setSelectedIds, applyState, commitBatch, revertBatch;
+@expose expandRow, collapseRow, expandAll, collapseAll, getExpandedIds;
 
 let rootEl: HTMLElement | null = null;
 /** The role="grid" element (the scroll area), once the build has put it in the page. */
@@ -500,11 +531,12 @@ const gc: GridContext = {
   nav: null,
   navFocused: false,
   afterRender: () => refreshA11y(),
+  tree: null,
   forceUpdate: () => {
     requestAnimationFrame(() => {
       if (!gc.grid) return;
       const cols = gc.grid.columns.peek();
-      const rows = gc.grid.rows.peek();
+      const rows = bodyRows();
       if (headerEl?.parentElement) {
         const newHeader = buildHeader(gc, cols);
         replaceHeader(headerEl, newHeader);
@@ -578,10 +610,45 @@ onMount(() => { stopModality = trackInputModality(host); });
 
 function redrawBody(): void {
   if (bodyEl && gc.grid) {
-    renderBody(gc.grid.rows.peek(), gc.grid.columns.peek());
+    renderBody(bodyRows(), gc.grid.columns.peek());
     refreshA11y();
   }
 }
+
+// ─── Tree mode (#1670) ───────────────────────
+/** A tree's rows on screen, from the last compute; the virtualizer reads them on every scroll. */
+let treeRows: Record<string, unknown>[] = [];
+
+/** The rows the body draws: a tree's visible rows, else the source's. */
+function bodyRows(): Record<string, unknown>[] {
+  if (!gc.grid) return [];
+  return gc.tree ? treeRows : gc.grid.rows.peek();
+}
+
+/**
+ * Compute a tree's rows on screen. Its input is the whole tree, not the source's filtered rows: given
+ * `data`, the rows as given, since a filter must keep the ancestors of a match, which the flat filter
+ * drops; given a `source`, its rows, and a server tree answers the filter with the ancestors itself.
+ */
+function computeTreeRows(sourceRows: Record<string, unknown>[]): Record<string, unknown>[] {
+  const g = gc.grid;
+  if (!g || !gc.tree) return sourceRows;
+  const own = source && isDataSource(source);
+  const raw = own ? sourceRows : ((data ?? []) as unknown as Record<string, unknown>[]);
+  treeRows = gc.tree.compute(raw, g.source.sort.peek(), g.source.effectiveFilter());
+  return treeRows;
+}
+
+/** Show a tree row's children (loading them first with `loadChildren` when it is flagged). */
+function expandRow(id: unknown) { gc.tree?.toggle(id, true); }
+/** Hide a tree row's children. */
+function collapseRow(id: unknown) { gc.tree?.toggle(id, false); }
+/** Open every tree row that has children, at every level. */
+function expandAll() { gc.tree?.expandAll(); }
+/** Close every tree row. */
+function collapseAll() { gc.tree?.collapseAll(); }
+/** The ids of the tree rows that are open. */
+function getExpandedIds(): unknown[] { return gc.tree?.expandedIds() ?? []; }
 
 // ─── DataSource resolution ───────────────────
 function resolveSource(): DataSource<Record<string, unknown>> {
@@ -654,11 +721,27 @@ function buildGrid(): void {
     },
   });
 
-  // Apply grouping if specified
+  // Tree mode (#1670): rows nested by `tree-children` or linked by `tree-parent`.
+  const treeOn = isTreeConfigured(treeChildren as string, treeParent as string);
+  gc.tree = treeOn ? createGridTree({
+    idField: gc.getIdField(),
+    childrenField: (treeChildren as string) || '',
+    parentField: (treeParent as string) || '',
+    hasChildrenField: (treeHasChildren as string) || '',
+    column: (treeColumn as string) || cols.find(c => !(c as { command?: boolean }).command)?.field || '',
+    loadChildren: (loadChildren as ((row: Record<string, unknown>) => Promise<Record<string, unknown>[]>) | null) ?? null,
+    stateKey: (stateKey as string) || '',
+    initialExpanded: (treeExpanded as unknown[] | null) ?? null,
+    onToggle: (id, open) => gc.emit(open ? 'pdx-row-expand' : 'pdx-row-collapse', { id }),
+  }) : null;
+
+  // Apply grouping if specified. A tree has its own order: the two together, the tree wins.
   const groups = groupBy as { field: string; dir?: 'asc' | 'desc'; aggregates?: { field: string; aggregate: string }[] }[] | null;
   if (groups && groups.length > 0) {
-    gc.grid.source.setGroup(groups as any);
+    if (treeOn) warnTreeAndGroupBy(host);
+    else gc.grid.source.setGroup(groups as any);
   }
+  if (treeOn) computeTreeRows(gc.grid.rows.peek());
 
   const wrap = document.createElement('div');
   // Its looks are states of the host (the @state lines above), not classes here.
@@ -747,7 +830,7 @@ function buildGrid(): void {
       gc, bodyEl,
       (rowHeight as number) || 42,
       (maxHeight as number) || 400,
-      () => g.rows.peek(),
+      () => bodyRows(),
       () => g.columns.peek(),
       fillHeight as boolean,
     );
@@ -760,7 +843,7 @@ function buildGrid(): void {
     const cap = (maxHeight as number) || (virtualScroll ? 400 : 0);
     if (cap > 0 && !fillHeight) scrollEl.style.maxHeight = `${cap}px`;
     if ((rowHeight as number) > 0 && !virtualScroll) warnRowHeightIgnored(host);
-    renderBody(gc.grid.rows.peek(), gc.grid.columns.peek());
+    renderBody(bodyRows(), gc.grid.columns.peek());
   }
   scrollEl.appendChild(bodyEl);
 
@@ -776,7 +859,7 @@ function buildGrid(): void {
 
   // Empty state
   emptyEl = buildEmptyState();
-  const rows = gc.grid.rows.peek();
+  const rows = bodyRows();
   const pending = gc.grid.isLoading.peek();
   showEmpty(rows.length === 0 && !pending);
   wrap.appendChild(emptyEl);
@@ -824,14 +907,19 @@ function buildGrid(): void {
     const strings = gridStringsChanged();
     // The app's locale (#1524): its numbers and dates are in it, and an app's `setLocale` draws them again.
     const locale = appLocale();
-    const newRows = g.rows();
+    // A tree (#1670) draws its rows on screen: what the source holds, opened and closed, sorted and
+    // filtered by parent. Its version, the sort, the filter and the search are read here so a toggle
+    // or a new sort draws it again.
+    const sourceRows = g.rows();
+    const treeReads = gc.tree ? [gc.tree.version(), g.source.sort(), g.source.filter(), g.source.search(), data] : [];
+    const newRows = gc.tree ? computeTreeRows(sourceRows) : sourceRows;
     const newCols = g.columns();
     const newLoading = g.isLoading();
     // Read groups inside effect (tracked) — pass to rAF as snapshot
     const groupsFn = g.source.groups;
     const newGroups = typeof groupsFn === 'function' ? groupsFn() : undefined;
     const reads: unknown[] = [strings, locale, newRows, newLoading, g.total(), g.page(), g.totalPages(),
-      g.sortState(), g.source.filter(), g.source.group() /* group descriptors, for the group bar */, newGroups];
+      g.sortState(), g.source.filter(), g.source.group() /* group descriptors, for the group bar */, newGroups, ...treeReads];
     const leastWidthsOnly = lastReads !== null && reads.every((v, i) => Object.is(v, lastReads![i]))
       && onlyLeastWidthsChanged(lastCols, newCols);
     lastReads = reads;
@@ -953,6 +1041,10 @@ $effect(() => {
   void editMode;
   void label;
   void mobileLayout;
+  void treeChildren;
+  void treeParent;
+  void treeColumn;
+  void treeHasChildren;
   // Only a virtual grid is built again when it turns into cards or back: the others are restyled.
   if (virtualScroll) void inCards;
 

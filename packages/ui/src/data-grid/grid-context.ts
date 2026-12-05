@@ -4,6 +4,7 @@
 import type { ResolvedColumn } from '@pdxui/core';
 import type { Form } from '@pdxui/core';
 import type { EditCellState } from './grid-edit';
+import type { GridTree } from './grid-tree';
 
 export type AnyColumn = ResolvedColumn<any>;
 
@@ -144,6 +145,8 @@ export interface GridContext {
     navFocused: boolean;
     /** Called after every body render — the virtual window included — to re-apply ARIA and the tab stop. */
     afterRender?: () => void;
+    /** Tree mode (#1670): the rows' tree facts and their toggle; null on a flat grid. */
+    tree: GridTree | null;
 }
 
 /** Marks a cell's single control (a checkbox, a sort button, a toggle): it takes the cell's roving

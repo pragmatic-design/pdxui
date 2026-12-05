@@ -74,6 +74,19 @@ const ORDERS = `[
     {"id":2,"customer":"Grace Hopper","city":"Milano","status":"Open","date":"2026-11-14","total":80},
     {"id":3,"customer":"Katherine Johnson","city":"Roma","status":"Paid","date":"2026-11-20","total":240}
 ]`;
+/** A folder tree, nested (#1670): `src` holds two files and `lib`, which holds one. */
+const TREE_COLUMNS = `[
+    {"field":"name","header":"Name"},
+    {"field":"size","header":"Size (KB)","type":"number","width":120}
+]`;
+const TREE_FILES = `[
+    {"id":1,"name":"src","size":30,"children":[
+        {"id":2,"name":"index.ts","size":10},
+        {"id":3,"name":"util.ts","size":15},
+        {"id":4,"name":"lib","size":5,"children":[{"id":5,"name":"format.ts","size":5}]}
+    ]},
+    {"id":6,"name":"README.md","size":1}
+]`;
 const DG = 'section:not([hidden]) [data-test="dg"]';
 const DG_WIDE = 'section:not([hidden]) [data-test="dg-wide"]';
 const CODE_TH = `${DG} .pdx-dg-th[data-field="code"]`;
@@ -122,6 +135,15 @@ export const dataGrid: ComponentManifest = {
             html: `
                 <pdx-data-grid data-test="dg" label="People" show-toolbar group-by='[{"field":"category"}]'
                     columns='${COLUMNS}' data='${PEOPLE}'></pdx-data-grid>`,
+        },
+        {
+            // Tree data (#1670): nested rows, two levels open — a treegrid, its rows with their level,
+            // the toggles in the first column, indented by depth.
+            id: 'data-grid-tree',
+            title: 'Data grid — tree data, nested rows, two levels open',
+            html: `
+                <pdx-data-grid data-test="dg" label="Files" tree-children="children" tree-expanded='[1,4]'
+                    columns='${TREE_COLUMNS}' data='${TREE_FILES}'></pdx-data-grid>`,
         },
         {
             // The toolbar with an active filter: its chip and the clear-all button exist only then, so
@@ -395,6 +417,24 @@ export const dataGrid: ComponentManifest = {
                       width: { op: '>', value: 0 } },
                 ],
             },
+            'data-grid-tree': {
+                composition: [
+                    {
+                        description: 'a child row is indented under its parent, its toggle within its row',
+                        parent: `${DG} .pdx-dg-body`,
+                        children: {
+                            parentToggle: `${DG} .pdx-dg-row[data-row-id="1"] .pdx-dg-tree-toggle`,
+                            childToggle: `${DG} .pdx-dg-row[data-row-id="4"] .pdx-dg-tree-toggle`,
+                            childRow: `${DG} .pdx-dg-row[data-row-id="4"]`,
+                        },
+                        relations: [
+                            { description: 'one level in, at least 10px', left: 'childToggle.left', op: '>=', right: 'parentToggle.left + 10' },
+                            { description: 'toggle top within the row', left: 'childToggle.top', op: '>=', right: 'childRow.top' },
+                            { description: 'toggle bottom within the row', left: 'childToggle.bottom', op: '<=', right: 'childRow.bottom' },
+                        ],
+                    },
+                ],
+            },
             'data-grid-grouped-toolbar': {
                 composition: [
                     {
@@ -515,7 +555,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──
@@ -544,7 +584,7 @@ export const dataGrid: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) — the header with its sort button, and a group ──
     visual: {
-        scenarios: ['data-grid-basic', 'data-grid-grouped-toolbar', 'data-grid-cards'],
+        scenarios: ['data-grid-basic', 'data-grid-grouped-toolbar', 'data-grid-cards', 'data-grid-tree'],
     },
 };
 

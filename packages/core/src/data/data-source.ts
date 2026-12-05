@@ -106,6 +106,12 @@ export interface DataSource<T> {
      * adapter already sends. A blank term clears it.
      */
     setSearch(term: string, fields: string[]): void;
+    /**
+     * The filter a request carries: `filter` plus the quick search as one OR of `contains` over its
+     * fields. For a view that filters the rows itself and must agree with what a request would select
+     * (a tree, which keeps the ancestors of a match).
+     */
+    effectiveFilter(): (FilterDescriptor | CompositeFilter)[];
     setPage(page: number): void;
     setPageSize(size: number): void;
     setGroup(group: GroupDescriptor[]): void;
@@ -1023,6 +1029,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         totalPages: _totalPages,
         groups: _groups as ReadonlySignal<GroupResult<T>[] | undefined>,
         setSort, setFilter, setSearch, setPage, setPageSize, setGroup, refresh,
+        effectiveFilter: requestFilter,
         loadMore, hasMore: _hasMore, loadedCount: _loadedCount, reset,
         getAllIds,
         getAllRows,

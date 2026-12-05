@@ -84,3 +84,8 @@ const columns = [
 
 ⚠️ **A FLEX column needs a `minWidth`** (≥120 if it is filterable), or the column can collapse to
 nothing on a narrow viewport.
+
+**Rows with children: tree data.** `tree-children="children"` (nested rows) or `tree-parent="parentId"`
+(flat rows) draws a treegrid with a toggle in the first column (`tree-column` to choose). A sort orders
+siblings, a filter keeps the ancestors of a match open. `tree-has-children` + `loadChildren(row)` load
+children on first open; `tree-expanded` and `state-key` keep what is open. Not with `group-by`.

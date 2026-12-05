@@ -91,6 +91,11 @@ const columns = [
 ⚠️ **A FLEX column needs a `minWidth`** (≥120 if it is filterable), or the column can collapse to
 nothing on a narrow viewport.
 
+**Rows with children: tree data.** `tree-children="children"` (nested rows) or `tree-parent="parentId"`
+(flat rows) draws a treegrid with a toggle in the first column (`tree-column` to choose). A sort orders
+siblings, a filter keeps the ancestors of a match open. `tree-has-children` + `loadChildren(row)` load
+children on first open; `tree-expanded` and `state-key` keep what is open. Not with `group-by`.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `source` | — | import('@pdxui/core').DataSource<T> \| null | `null` | The data source to render from. |
@@ -128,6 +133,12 @@ nothing on a narrow viewport.
 | `label` | `label` | string | `''` | The grid's accessible name (its aria-label). |
 | `mobileLayout` | `mobilelayout` | string | `'table'` | The layout on a narrow screen: `table` keeps the table, which scrolls sideways; `cards` draws each row as a card while the grid is narrower than `cards-below`. A card shows its first column as its title and every other cell as «header: value». Cards have no header row: a «Sort» menu sorts them, and the header's filters are not reachable (the toolbar's are). A virtual grid draws its cards without virtualisation, since a card's height varies. |
 | `cardsBelow` | `cardsbelow` | number | `600` | The grid's own width, in px, below which `mobile-layout="cards"` draws cards. |
+| `treeChildren` | `treechildren` | string | `''` | Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows as a tree: a sort orders siblings, a filter keeps the ancestors of a match, open. |
+| `treeParent` | `treeparent` | string | `''` | Tree data, flat: the field holding the id of a row's parent; a row with no known parent is a root. |
+| `treeColumn` | `treecolumn` | string | `''` | The column that draws the indent and the toggle; unset, the first column. |
+| `treeHasChildren` | `treehaschildren` | string | `''` | A field true on a row whose children `loadChildren` loads when it is first opened. |
+| `loadChildren` | — | ((row: T) => Promise<T[]>) \| null | `null` | Loads a row's children the first time it is opened (a row flagged by `tree-has-children`). |
+| `treeExpanded` | — | unknown[] \| null | `null` | The ids open when the grid is built; with `state-key`, the ids last left open win. |
 
 **API (via `:ref`)**
 
@@ -152,18 +163,23 @@ nothing on a narrow viewport.
 | `applyState(state)` | Put an arrangement back — filter, sort, column order, widths, visibility, page size — and show it.  `grid.loadState()` is the same thing without the repaint: an application that reaches for it gets a grid whose model has moved and whose header has not. It raises no column event either, and that is deliberate: restoring a saved view is not a reader rearranging anything. |
 | `commitBatch()` | Send every change a batch edit is holding, then sync the source. |
 | `revertBatch()` | Throw away every change a batch edit is holding. |
+| `expandRow(id)` | Show a tree row's children (loading them first with `loadChildren` when it is flagged). |
+| `collapseRow(id)` | Hide a tree row's children. |
+| `expandAll()` | Open every tree row that has children, at every level. |
+| `collapseAll()` | Close every tree row. |
+| `getExpandedIds()` | The ids of the tree rows that are open. |
 
 **Events:** `pdx-batch-commit` → `detail: { count: number }` — Fired on `pdx-batch-commit`.; `pdx-batch-revert` → `detail: Record<string, never>` — Fired on `pdx-batch-revert`.; `pdx-cell-edit-cancel` → `detail: { rowId: unknown; field: string }` — Fired on `pdx-cell-edit-cancel`.; `pdx-cell-edit-end` → `detail: { rowId: unknown; field: string; oldValue: unknown; newValue: unknown }` — Fired on `pdx-cell-edit-end`.; `pdx-cell-edit-start` → `detail: { rowId: unknown; field: string; value: unknown }` — Fired on `pdx-cell-edit-start`.; `pdx-column-reorder` → `detail: { field: string; columnOrder: string[] }` — Fired on `pdx-column-reorder`.; `pdx-column-resize` → `detail: { field: string; width: number; columnWidths: Record<string, number> }` — Fired on `pdx-column-resize`.; `pdx-column-visibility-change` → `detail: { field: string; visible: boolean; columnVisibility: Record<string, boolean> }` — Fired when the column visibility changes.; `pdx-grid-export` → `detail: { rows: number; columns: number; format: string }` — Fired on `pdx-grid-export`.; `pdx-ready` — Fired on `pdx-ready`.; `pdx-row-click` → `detail: { row: T; index: number; id: unknown }` — Fired when the row is clicked.; `pdx-row-collapse` → `detail: { id: unknown }` — Fired on `pdx-row-collapse`.; `pdx-row-delete` → `detail: { rowId: unknown; row: T }` — Fired on `pdx-row-delete`.; `pdx-row-edit-cancel` → `detail: { rowId: unknown }` — Fired on `pdx-row-edit-cancel`.; `pdx-row-edit-end` → `detail: { rowId: unknown; values: Record<string, unknown> }` — Fired on `pdx-row-edit-end`.; `pdx-row-edit-start` → `detail: { rowId: unknown; row: T }` — Fired on `pdx-row-edit-start`.; `pdx-row-expand` → `detail: { id: unknown }` — Fired on `pdx-row-expand`.; `pdx-row-reorder` → `detail: { from: number; to: number; fromId: unknown; toId: unknown }` — Fired on `pdx-row-reorder`.; `pdx-selection-change` → `detail: { selected: unknown[]; count: number }` — Fired when the selection changes.
 
-**Renders:** roles `columnheader` · `grid` · `gridcell` · `menu` · `menuitem` · `menuitemradio` · `row` · `rowgroup` · `status` · `toolbar`
+**Renders:** roles `columnheader` · `grid` · `gridcell` · `menu` · `menuitem` · `menuitemradio` · `row` · `rowgroup` · `status` · `toolbar` · `treegrid`
 
 **Slot:** `cell` — Draws a cell, one snippet for every column: `cell(row, column, value)`, switching on `column.field`. A column it draws nothing for (no element, no text) is drawn by the grid, so a page writes only the columns it changes.; `header` — Draws a column's header: `header(column)`; a column it draws nothing for keeps its title.; `detail` — Draws an expanded row's detail: `detail(row)`.; `editCell` — Draws the editor of the cell being edited: `editCell(row, column, value, form)`, switching on `column.field`; a column it draws nothing for gets the grid's editor. Enter, Tab and a click outside commit the value of its first control. `form` is null in a cell edit.; `filter` — Draws a column's cell in the filter row: `filter(column)`; a column it draws nothing for keeps the grid's input.; `filterPopover` — Draws a column's filter popover: `filterPopover(column, apply, clear)`. `apply()` applies the grid's filters and closes it, `clear()` drops this column's filter and closes it. A column it draws nothing for gets the grid's popover.; `toolbarStart` — Draws at the start of the toolbar, after Reload: `toolbarStart(grid)`.; `toolbarEnd` — Draws at the end of the toolbar, after the spacer: `toolbarEnd(grid)`.; `empty` — Draws the empty state in place of the grid's icon and title: `empty()`.
 
 **States:** `:state(striped)` — `striped`: every other row is tinted.; `:state(hover)` — `hover`: a row under the pointer is highlighted.; `:state(row-clickable)` — `row-clickable`: the rows open something, and take a pointer.; `:state(compact)` — `compact`: tighter cells.; `:state(sticky-header)` — `sticky-header`: the header stays while the body scrolls.; `:state(fill-height)` — `fill-height`: the grid fills its parent's height and only its body scrolls.; `:state(loading)` — The source is pending; the grid is `aria-busy` meanwhile.; `:state(empty)` — The source has settled with no row; the empty status says so.; `:state(editing)` — A cell or a row is being edited.; `:state(cards)` — `mobile-layout="cards"`, and the grid is narrower than `cards-below`: its rows are drawn as cards.
 
-**Parts:** `[data-part="toolbar"]` — The toolbar, with `show-toolbar`.; `[data-part="group-bar"]` — The group bar, with `show-group-bar`.; `[data-part="grid"]` — The scroll area that is the `role="grid"`: header, filter row, body, summary.; `[data-part="header"]` — The header row group.; `[data-part="column-header"]` — A column's header cell.; `[data-part="filter-row"]` — The inline filter row, with `filter-mode="row"`.; `[data-part="body"]` — The rows' group.; `[data-part="row"]` — A data row.; `[data-part="cell"]` — A data cell.; `[data-part="summary"]` — The summary row, when a column declares an aggregate.; `[data-part="footer"]` — The footer and its pager; above the grid too with `pagination-position`.; `[data-part="empty"]` — The empty status, while the source has settled with no row.; `[data-part="loading"]` — The loading overlay, while the source is pending.
+**Parts:** `[data-part="toolbar"]` — The toolbar, with `show-toolbar`.; `[data-part="group-bar"]` — The group bar, with `show-group-bar`.; `[data-part="grid"]` — The scroll area that is the `role="grid"` (a `treegrid` with tree data): header, filter row, body, summary.; `[data-part="header"]` — The header row group.; `[data-part="column-header"]` — A column's header cell.; `[data-part="filter-row"]` — The inline filter row, with `filter-mode="row"`.; `[data-part="body"]` — The rows' group.; `[data-part="row"]` — A data row.; `[data-part="cell"]` — A data cell.; `[data-part="summary"]` — The summary row, when a column declares an aggregate.; `[data-part="footer"]` — The footer and its pager; above the grid too with `pagination-position`.; `[data-part="empty"]` — The empty status, while the source has settled with no row.; `[data-part="loading"]` — The loading overlay, while the source is pending.; `[data-part="tree-toggle"]` — A tree row's toggle, which shows or hides its children, in the tree column.
 
-**Shapes:** `GridContext { grid: { sort: Function; resize: Function; resetWidth: (field: string) => void; fitMinWidth: (field: string, width: number) => void; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null; customCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown, index: number) => Node | null; customHeader: (col: AnyColumn) => Node | null; customDetail: (row: Record<string, unknown>, index: number, id: unknown) => Node | null; customEditCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown) => Node | null; customFilter: (col: AnyColumn) => Node | null; customFilterPopover: (col: AnyColumn) => ((apply: () => void, clear: () => void) => Node | null) | null; customToolbar: (side: 'start' | 'end') => Node | null; customEmpty: () => Node | null; getSelectionMode: () => string; getRowClass: (row: Record<string, unknown>, index: number) => string; getIdField: () => string; selectedIds: Set<unknown>; getHeaderEl?: () => HTMLElement | null; getBodyEl?: () => HTMLElement | null; emit: <K extends keyof GridEmits>(name: K, detail: GridEmits[K]) => void; hasFilterRow: () => boolean; hasToolbar: () => boolean; hasSearch: () => boolean; pageSizes: () => number[]; paginationLayout: () => string; pagerForced: () => boolean; filterMode: () => string; forceUpdate: () => void; popoverFilters: Record<string, { op1: string; val1: string; logic: 'and' | 'or'; op2: string; val2: string }>; inlineFilterValues: Record<string, unknown>; inlineFilterOps: Record<string, string>; isExpandable: () => boolean; isRowReorder: () => boolean; expandedRows: Set<unknown>; collapsedGroups: Set<string>; editMode: () => string; editingCell: EditCellState | null; editingRowId: unknown | null; editForm: Form<Record<string, unknown>> | null; batchChanges: Map<unknown, Record<string, unknown>>; getLabel?: () => string; nav: { key: string; index: number; col: number; pending?: boolean } | null; navFocused: boolean; afterRender?: () => void }` · `VirtualScrollState { update: () => void; dispose: () => void }`
+**Shapes:** `GridContext { grid: { sort: Function; resize: Function; resetWidth: (field: string) => void; fitMinWidth: (field: string, width: number) => void; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null; customCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown, index: number) => Node | null; customHeader: (col: AnyColumn) => Node | null; customDetail: (row: Record<string, unknown>, index: number, id: unknown) => Node | null; customEditCell: (row: Record<string, unknown>, col: AnyColumn, value: unknown) => Node | null; customFilter: (col: AnyColumn) => Node | null; customFilterPopover: (col: AnyColumn) => ((apply: () => void, clear: () => void) => Node | null) | null; customToolbar: (side: 'start' | 'end') => Node | null; customEmpty: () => Node | null; getSelectionMode: () => string; getRowClass: (row: Record<string, unknown>, index: number) => string; getIdField: () => string; selectedIds: Set<unknown>; getHeaderEl?: () => HTMLElement | null; getBodyEl?: () => HTMLElement | null; emit: <K extends keyof GridEmits>(name: K, detail: GridEmits[K]) => void; hasFilterRow: () => boolean; hasToolbar: () => boolean; hasSearch: () => boolean; pageSizes: () => number[]; paginationLayout: () => string; pagerForced: () => boolean; filterMode: () => string; forceUpdate: () => void; popoverFilters: Record<string, { op1: string; val1: string; logic: 'and' | 'or'; op2: string; val2: string }>; inlineFilterValues: Record<string, unknown>; inlineFilterOps: Record<string, string>; isExpandable: () => boolean; isRowReorder: () => boolean; expandedRows: Set<unknown>; collapsedGroups: Set<string>; editMode: () => string; editingCell: EditCellState | null; editingRowId: unknown | null; editForm: Form<Record<string, unknown>> | null; batchChanges: Map<unknown, Record<string, unknown>>; getLabel?: () => string; nav: { key: string; index: number; col: number; pending?: boolean } | null; navFocused: boolean; afterRender?: () => void; tree: GridTree | null }` · `VirtualScrollState { update: () => void; dispose: () => void }`
 
 
 #### Examples
@@ -953,6 +969,47 @@ const compactColumns = [
   { field: 'email', header: 'Email', width: 200 },
   { field: 'role', header: 'Role', width: 100 },
 ];
+```
+
+**Tree data** — Rows with children: `tree-children` names the field that holds them (or `tree-parent`, for flat rows that name their parent). The toggle opens a row, Right and Left open and close it from the keyboard, a sort orders siblings, and a search keeps the ancestors of a match open. `Archive` loads its children the first time it opens.
+
+```html
+<div class="demo-container">
+  <pdx-data-grid :data="folders" :columns="treeColumns" :load-children="loadChildren"
+    tree-children="children" tree-has-children="lazy" :tree-expanded="[1]"
+    label="Project files" show-toolbar search></pdx-data-grid>
+</div>
+```
+
+```js
+// ─── A folder tree ──────────────────────────
+const treeColumns = [
+  { field: 'name', header: 'Name', sortable: true, searchable: true },
+  { field: 'kind', header: 'Kind', width: 120 },
+  { field: 'size', header: 'Size (KB)', type: 'number', width: 120, sortable: true },
+];
+
+const folders = [
+  { id: 1, name: 'src', kind: 'Folder', size: 64, children: [
+    { id: 2, name: 'main.ts', kind: 'TypeScript', size: 4 },
+    { id: 3, name: 'components', kind: 'Folder', size: 48, children: [
+      { id: 4, name: 'invoice-list.pdx', kind: 'Component', size: 18 },
+      { id: 5, name: 'invoice-form.pdx', kind: 'Component', size: 22 },
+      { id: 6, name: 'totals.pdx', kind: 'Component', size: 8 },
+    ] },
+    { id: 7, name: 'api.ts', kind: 'TypeScript', size: 12 },
+  ] },
+  { id: 8, name: 'Archive', kind: 'Folder', size: 120, lazy: true },
+  { id: 9, name: 'README.md', kind: 'Markdown', size: 2 },
+];
+
+/** Stands for a request to the server: the archive's children, after a short wait. */
+function loadChildren(row) {
+  return new Promise((resolve) => setTimeout(() => resolve([
+    { id: 100 + row.id, name: '2025-report.pdf', kind: 'PDF', size: 80 },
+    { id: 200 + row.id, name: '2024-report.pdf', kind: 'PDF', size: 40 },
+  ]), 400));
+}
 ```
 
 **Cards on a narrow screen** — `mobile-layout="cards"` turns each row into a card when the grid itself is narrower than `cards-below` (600px by default): the first column is the card's title, every other field a line with its column's name. The header goes, and a Sort button in the toolbar takes its place. It is the same grid, so selection, keyboard and events are the table's. With `virtual-scroll`, cards render every row: a card's height is not fixed.

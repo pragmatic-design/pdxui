@@ -996,6 +996,53 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     padding: var(--pdx-space-md) var(--pdx-space-lg);
 }
 
+/* ─── Tree rows (#1670) ───────────────────────────────────── */
+
+/* The tree column's cell: an indent for the row's level, then the toggle (or its empty place), then
+   the value. The indent is a token; the depth comes from the row. */
+.pdx-dg-td-tree {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+}
+
+.pdx-dg-tree-lead {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding-inline-start: calc(var(--pdx-dg-tree-depth, 0) * var(--pdx-grid-tree-indent, 20px));
+}
+
+.pdx-dg-tree-toggle,
+.pdx-dg-tree-spacer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.pdx-dg-tree-toggle {
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--pdx-color-muted);
+    cursor: pointer;
+    border-radius: var(--pdx-radius-sm);
+}
+
+.pdx-dg-tree-toggle:hover {
+    color: var(--pdx-color-text);
+    background: var(--pdx-color-inset);
+}
+
+.pdx-dg-tree-toggle:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
+    outline-offset: -2px;
+}
+
 /* ─── Command column ──────────────────────────────────────── */
 
 .pdx-dg-td-command {

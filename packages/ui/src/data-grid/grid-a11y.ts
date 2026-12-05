@@ -19,6 +19,14 @@ import type { GridContext, AnyColumn } from './grid-context';
 import { GRID_WIDGET, NAV_SKIP } from './grid-context';
 import { startCellEdit } from './grid-edit';
 import { getFieldValue } from '@pdxui/core';
+import { treeKey } from './grid-tree';
+
+/** A tree row's id from its `data-row-id`, which spells it as a string. */
+function treeIdOf(gc: GridContext, attr: string | null): unknown {
+    if (attr == null || !gc.tree) return undefined;
+    for (const id of gc.tree.info.keys()) if (String(id) === attr) return id;
+    return undefined;
+}
 
 const CELL_ROLES = new Set(['gridcell', 'columnheader', 'rowheader']);
 
@@ -79,12 +87,14 @@ export function applyGridAria(gc: GridContext, grid: HTMLElement): void {
     const grouped = !!body?.querySelector('.pdx-dg-group-row');
     const summary = grid.querySelector<HTMLElement>('.pdx-dg-summary[role="row"]');
     const g = gc.grid;
+    // A tree is a treegrid (#1670): its rows carry their level, and the count is the rows on screen.
+    grid.setAttribute('role', gc.tree ? 'treegrid' : 'grid');
     if (g && !grouped) {
         // Every row counted, the header included: a paginated or virtual grid holds only some in the
-        // DOM, and a row's index says where it sits in the whole set.
+        // DOM, and a row's index says where it sits in the whole set. A tree's set is its visible rows.
         const total = g.total.peek() as number;
-        const count = total >= 0 ? total : (g.rows.peek() as unknown[]).length;
-        const pageSize = (g.source?.pageSize?.peek?.() as number | undefined) ?? 0;
+        const count = gc.tree ? gc.tree.info.size : total >= 0 ? total : (g.rows.peek() as unknown[]).length;
+        const pageSize = gc.tree ? 0 : (g.source?.pageSize?.peek?.() as number | undefined) ?? 0;
         const page = (g.page.peek() as number) || 1;
         const offset = pageSize > 0 ? (page - 1) * pageSize : 0;
         const rowCount = top.length + count + (summary ? 1 : 0);
@@ -184,6 +194,22 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
         const c = cellsOf(row).indexOf(cell);
         const want = gc.nav?.col ?? c;
         const last = rows.length - 1;
+        // A tree row (#1670): Right opens it, Left closes it or goes to its parent, on the tree column.
+        if (gc.tree && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+            const id = treeIdOf(gc, row.getAttribute('data-row-id'));
+            const result = treeKey(gc, e.key, id, cell.getAttribute('data-field') ?? '');
+            if (result.kind === 'handled') { e.preventDefault(); return; }
+            if (result.kind === 'parent') {
+                const p = rows.findIndex(x => x.getAttribute('data-row-id') === String(result.id));
+                if (p >= 0) {
+                    e.preventDefault();
+                    gc.nav = { key: rowKey(rows[p], p), index: p, col: c, pending: true };
+                    moveTo(rows, p, c);
+                    if (gc.nav) gc.nav.pending = false;
+                    return;
+                }
+            }
+        }
         let move: [row: number, col: number, keepCol: boolean];
         switch (e.key) {
             case 'ArrowRight': move = [r, c + 1, false]; break;

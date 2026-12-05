@@ -48,7 +48,9 @@ export function updateFooter(gc: GridContext, footer: HTMLElement): void {
     if (info) {
         const total = gc.grid.total.peek();
         const rows = gc.grid.rows.peek();
-        const count = total < 0 ? rows.length : total;
+        // A tree counts every record it holds, at every level: the source sees only the roots of
+        // nested data, and "2 rows" under six files reads as two (#1670).
+        const count = gc.tree ? gc.tree.count() : total < 0 ? rows.length : total;
         const key = count === 1 ? 'pagination.row' : 'pagination.rows';
         info.textContent = t(key).replace('{count}', String(count));
     }
