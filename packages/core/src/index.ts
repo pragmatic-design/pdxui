@@ -331,6 +331,8 @@ export { fakeTransport } from './data/fake-transport';
 export type { FakeTransportOptions, FakeOperation } from './data/fake-transport';
 export { matchesFilters, clientSort, clientGroup, computeDiff, aggregateColumn } from './data/data-utils';
 export type { GroupDescriptor, AggregateDescriptor, GroupResult, AggregateSpec } from './data/data-utils';
+export { flattenTree } from './data/tree-rows';
+export type { TreeShape, TreeView, TreeRow } from './data/tree-rows';
 
 // Data Grid composable (headless grid logic)
 export { useDataGrid } from './data/data-grid';

@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-526 value exports.
+527 value exports.
 
 ### `__adoptStyles`
 
@@ -2483,6 +2483,17 @@ function fireEvent(el: Element, eventName: string, detail?: unknown): void
 
 Dispatch a DOM event on an element with optional detail payload.
 Supports standard events (click, input) and CustomEvents.
+
+### `flattenTree`
+
+```ts
+import { flattenTree } from '@pdxui/core';
+
+function flattenTree(rows: T[], view: TreeView<T>): TreeRow<T>[]
+```
+
+The rows on screen, in order. `expanded` decides which children show; an active filter opens the
+ancestors of its matches on its own.
 
 ### `flattenValues`
 

@@ -7,7 +7,7 @@ parent: api
 
 # Data and HTTP API
 
-The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 55 exports, from `@pdxui/core`.
+The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 56 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -392,6 +392,17 @@ visible loading spinner, an error branch, a race between two requests. `errorRat
 call in ten, which is how you find out whether the error path was ever written.
 
 `onOperation` and `getData()` are the test surface: what was asked, and what the store holds now.
+
+## `flattenTree`
+
+```ts
+import { flattenTree } from '@pdxui/core';
+
+function flattenTree(rows: T[], view: TreeView<T>): TreeRow<T>[]
+```
+
+The rows on screen, in order. `expanded` decides which children show; an active filter opens the
+ancestors of its matches on its own.
 
 ## `getDefaultClient`
 

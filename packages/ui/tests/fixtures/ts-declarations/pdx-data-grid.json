@@ -357,6 +357,64 @@
     },
     {
       "kind": "field",
+      "name": "treeChildren",
+      "description": "Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows\nas a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "treechildren"
+    },
+    {
+      "kind": "field",
+      "name": "treeParent",
+      "description": "Tree data, flat: the field holding the id of a row's parent; a row with no known parent is a root.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "treeparent"
+    },
+    {
+      "kind": "field",
+      "name": "treeColumn",
+      "description": "The column that draws the indent and the toggle; unset, the first column.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "treecolumn"
+    },
+    {
+      "kind": "field",
+      "name": "treeHasChildren",
+      "description": "A field true on a row whose children `loadChildren` loads when it is first opened.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "treehaschildren"
+    },
+    {
+      "kind": "field",
+      "name": "loadChildren",
+      "description": "Loads a row's children the first time it is opened (a row flagged by `tree-has-children`).",
+      "type": {
+        "text": "((row: T) => Promise<T[]>) | null"
+      },
+      "default": "null"
+    },
+    {
+      "kind": "field",
+      "name": "treeExpanded",
+      "description": "The ids open when the grid is built; with `state-key`, the ids last left open win.",
+      "type": {
+        "text": "unknown[] | null"
+      },
+      "default": "null"
+    },
+    {
+      "kind": "field",
       "name": "grid",
       "readonly": true,
       "description": "Read-only, via a ref: `el.grid`."
@@ -537,6 +595,50 @@
       "name": "revertBatch",
       "parameters": [],
       "description": "Throw away every change a batch edit is holding."
+    },
+    {
+      "kind": "method",
+      "name": "expandRow",
+      "parameters": [
+        {
+          "name": "id",
+          "type": {
+            "text": "unknown"
+          }
+        }
+      ],
+      "description": "Show a tree row's children (loading them first with `loadChildren` when it is flagged)."
+    },
+    {
+      "kind": "method",
+      "name": "collapseRow",
+      "parameters": [
+        {
+          "name": "id",
+          "type": {
+            "text": "unknown"
+          }
+        }
+      ],
+      "description": "Hide a tree row's children."
+    },
+    {
+      "kind": "method",
+      "name": "expandAll",
+      "parameters": [],
+      "description": "Open every tree row that has children, at every level."
+    },
+    {
+      "kind": "method",
+      "name": "collapseAll",
+      "parameters": [],
+      "description": "Close every tree row."
+    },
+    {
+      "kind": "method",
+      "name": "getExpandedIds",
+      "parameters": [],
+      "description": "The ids of the tree rows that are open."
     }
   ],
   "events": [
@@ -702,7 +804,8 @@
     "row",
     "rowgroup",
     "status",
-    "toolbar"
+    "toolbar",
+    "treegrid"
   ],
   "attributes": [
     {
@@ -973,6 +1076,42 @@
         "text": "number"
       },
       "default": "600"
+    },
+    {
+      "name": "treechildren",
+      "fieldName": "treeChildren",
+      "description": "Tree data, nested: the field holding a row's children. Setting it (or `tree-parent`) draws the rows\nas a tree: a sort orders siblings, a filter keeps the ancestors of a match, open.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "treeparent",
+      "fieldName": "treeParent",
+      "description": "Tree data, flat: the field holding the id of a row's parent; a row with no known parent is a root.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "treecolumn",
+      "fieldName": "treeColumn",
+      "description": "The column that draws the indent and the toggle; unset, the first column.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "treehaschildren",
+      "fieldName": "treeHasChildren",
+      "description": "A field true on a row whose children `loadChildren` loads when it is first opened.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
     }
   ],
   "shapes": [
@@ -1018,7 +1157,8 @@
         "getLabel?: () => string",
         "nav: { key: string; index: number; col: number; pending?: boolean } | null",
         "navFocused: boolean",
-        "afterRender?: () => void"
+        "afterRender?: () => void",
+        "tree: GridTree | null"
       ]
     },
     {
@@ -1087,7 +1227,7 @@
     },
     {
       "name": "grid",
-      "description": "The scroll area that is the `role=\"grid\"`: header, filter row, body, summary."
+      "description": "The scroll area that is the `role=\"grid\"` (a `treegrid` with tree data): header, filter row, body, summary."
     },
     {
       "name": "header",
@@ -1128,6 +1268,10 @@
     {
       "name": "loading",
       "description": "The loading overlay, while the source is pending."
+    },
+    {
+      "name": "tree-toggle",
+      "description": "A tree row's toggle, which shows or hides its children, in the tree column."
     }
   ],
   "cssStates": [

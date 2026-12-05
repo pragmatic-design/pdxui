@@ -1085,6 +1085,10 @@
           "title": "Data grid — grouped by category, with the toolbar"
         },
         {
+          "id": "data-grid-tree",
+          "title": "Data grid — tree data, nested rows, two levels open"
+        },
+        {
           "id": "data-grid-filtered-toolbar",
           "title": "Data grid — the toolbar with an active filter"
         },

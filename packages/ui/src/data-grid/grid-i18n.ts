@@ -22,6 +22,9 @@ registerComponentStrings('data-grid', {
     // The detail row's toggle.
     'detail.expand': 'Expand row',
     'detail.collapse': 'Collapse row',
+    // A tree row's toggle (#1670): it shows or hides the row's children.
+    'tree.expand': 'Show child rows',
+    'tree.collapse': 'Hide child rows',
     // The names of the two header cells that have no text: the detail toggles' and a single
     // selection's.
     'detail.column': 'Details',

@@ -11,6 +11,16 @@ semver.
 
 ### Features
 
+- `pdx-data-grid` draws hierarchical rows: `tree-children` names the field that holds a row's
+  children, or `tree-parent` the field that names its parent. The rows are a `treegrid` with their
+  level and place; the toggle in the tree column (`tree-column`, the first by default) opens a row,
+  and Right and Left open, close and climb. A sort orders siblings; a filter, the quick search
+  included, keeps a match's ancestors, open. `tree-has-children` with `loadChildren(row)` loads
+  children on first open; `tree-expanded` and `state-key` keep what is open; `expandRow`,
+  `collapseRow`, `expandAll`, `collapseAll` and `getExpandedIds` do it from a script. The footer
+  counts every record of the tree. Core exports `flattenTree`, the pure function behind it, and a
+  data source's `effectiveFilter()`, the filter its requests carry. (#1670)
+
 - `pdx-color-picker shape="input"` follows the theme's input style, as the `pdx-input` beside it does:
   in a filled theme (Material) only the bottom line and the top corners rounded, in an underlined one
   (Editorial, Cyberpunk) only the bottom line. The colour stays the field's fill; empty, the field takes

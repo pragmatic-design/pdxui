@@ -57,7 +57,7 @@ const DONE: Row[] = [
     {
         tag: 'pdx-data-grid', models: [],
         states: ['striped', 'hover', 'row-clickable', 'compact', 'sticky-header', 'fill-height', 'loading', 'empty', 'editing', 'cards'],
-        parts: ['toolbar', 'group-bar', 'grid', 'header', 'column-header', 'filter-row', 'body', 'row', 'cell', 'summary', 'footer', 'empty', 'loading'],
+        parts: ['toolbar', 'group-bar', 'grid', 'header', 'column-header', 'filter-row', 'body', 'row', 'cell', 'summary', 'footer', 'empty', 'loading', 'tree-toggle'],
         removed: [],
         // What an agent's page card says it can do (library.md, «Accessibility»).
         capabilities: ['sortable', 'filterable', 'selectable', 'editable'],

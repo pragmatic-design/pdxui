@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 601 keys in 82 components.
+> Generated from the sources. 603 keys in 82 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -209,6 +209,8 @@ placeholders, filled at render: keep them in the translation.
 | `data-grid` | `toolbar.search` | `Search` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `toolbar.sort` | `Sort` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `toolbar.sortMenu` | `Sort by` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `tree.collapse` | `Hide child rows` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `tree.expand` | `Show child rows` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `date-picker` | `apply` | `Apply` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |
 | `date-picker` | `cancel` | `Cancel` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |
 | `date-picker` | `choose` | `Choose date` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |

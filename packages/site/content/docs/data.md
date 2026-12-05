@@ -718,6 +718,43 @@ call `measureElement`*, and jump if you do not. **Horizontal virtualisation is t
 columns is not something this handles today. And `dispose()` is not optional — the observers and
 the scroll listener outlive the component that made them.
 
+## Tree data: rows with children
+
+A bill of materials, a chart of accounts, a folder listing: `pdx-data-grid` draws hierarchical rows
+when it is told which field links them. Two shapes, one prop each:
+
+```html
+<!-- nested: each row holds its children -->
+<pdx-data-grid :data="folders" :columns="cols" tree-children="children"></pdx-data-grid>
+
+<!-- flat: each row names its parent; a row whose parent is not in the data is a root -->
+<pdx-data-grid :data="accounts" :columns="cols" tree-parent="parentId"></pdx-data-grid>
+```
+
+The rows are a `treegrid`: each carries its level and its place among its siblings, and the toggle
+in the tree column (`tree-column`, the first column when unset) opens and closes it. Right opens a
+row, Left closes it or moves to its parent, and `pdx-row-expand` / `pdx-row-collapse` say which. A
+sort orders **siblings** and never moves a row out of its parent. A filter, the quick search
+included, keeps every match **and its ancestors**, open, so a match is never hidden in a closed
+parent. Given `data`, the grid filters the whole tree itself; given a server `source`, it draws what
+the server returns, so a server tree answers a filter with the ancestors too.
+
+Children can arrive later. A row whose `tree-has-children` field is true shows the toggle before
+it has children, and `loadChildren(row)` is called once, the first time it is opened:
+
+```js
+grid.loadChildren = (row) => fetch(`/api/folders/${row.id}/children`).then(r => r.json());
+```
+
+`tree-expanded` lists the ids open at first; with `state-key` the rows the reader left open are open
+again next time. `expandRow(id)`, `collapseRow(id)`, `expandAll()`, `collapseAll()` and
+`getExpandedIds()` do the same from a script. A tree and `group-by` do not combine: the tree wins,
+and the console says so.
+
+The flattening is `flattenTree(rows, view)` from `@pdxui/core`, a pure function: the rows on
+screen, in order, with their depth, parent, place among siblings and open state, for a list or a
+tree view that draws its own.
+
 ## The primitives underneath
 
 `@fetch` is a declaration over `resource()`, and the same is true one level up: the data-bound

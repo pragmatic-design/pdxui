@@ -10,6 +10,7 @@ import { t } from './grid-i18n';
 import { loadTag, type LazyTag } from '../shared/lazy-tags';
 import { startCellEdit, commitCellEdit, cancelCellEdit, createDefaultEditor, startRowEdit, commitRowEdit, cancelRowEdit, deleteRow, openEditDialog, readCellEditorValue } from './grid-edit';
 import { recordRow, onActivate, onDoubleActivate } from './grid-delegate';
+import { decorateTreeCell, applyTreeRowAria } from './grid-tree';
 
 export function renderRows(
     gc: GridContext,
@@ -47,6 +48,10 @@ export function renderRows(
             rowEl.setAttribute('draggable', 'true');
             rowEl.classList.add('pdx-dg-row-draggable');
         }
+
+        // A tree row's level, place and open state (#1670).
+        const treeRow = gc.tree?.info.get(rowId);
+        if (treeRow) applyTreeRowAria(rowEl, treeRow);
 
         // Selection highlight, and the state a screen reader reads
         if (gc.getSelectionMode() !== 'none') {
@@ -187,6 +192,8 @@ export function renderRows(
                     : col.def.cellClass;
                 if (cls) td.classList.add(...cls.split(' '));
             }
+
+            if (treeRow && col.field === gc.tree!.column) decorateTreeCell(gc, td, treeRow);
 
             rowEl.appendChild(td);
         }
