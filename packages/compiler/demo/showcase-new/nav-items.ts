@@ -92,6 +92,7 @@ const componentList: NavItem[] = [
       { key: '/components/toggle', label: 'Toggle' },
       { key: '/components/toggle-group', label: 'ToggleGroup' },
       { key: '/components/segmented', label: 'Segmented' },
+      { key: '/components/listbox', label: 'Listbox' },
     ]},
     { key: 'pickers', label: 'Pickers', icon: 'list-filter', children: [
       { key: '/components/select', label: 'Select' },

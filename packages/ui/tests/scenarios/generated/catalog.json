@@ -2113,6 +2113,29 @@
       ]
     },
     {
+      "name": "listbox",
+      "tags": [
+        "pdx-listbox"
+      ],
+      "tier": "6",
+      "status": "wip",
+      "page": "tier-6",
+      "scenarios": [
+        {
+          "id": "listbox-basic",
+          "title": "Listbox — single choice, one option disabled"
+        },
+        {
+          "id": "listbox-multiple-groups",
+          "title": "Listbox — several choices, grouped, with check boxes"
+        },
+        {
+          "id": "listbox-filterable",
+          "title": "Listbox — with a filter field"
+        }
+      ]
+    },
+    {
       "name": "localized-input",
       "tags": [
         "pdx-localized-input"

@@ -679,6 +679,11 @@
       "types": "./dist/toolbar/pdx-toolbar.d.ts",
       "import": "./dist/toolbar/pdx-toolbar.js"
     },
+    "./listbox": {
+      "development": "./src/listbox/pdx-listbox.pdx",
+      "types": "./dist/listbox/pdx-listbox.d.ts",
+      "import": "./dist/listbox/pdx-listbox.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

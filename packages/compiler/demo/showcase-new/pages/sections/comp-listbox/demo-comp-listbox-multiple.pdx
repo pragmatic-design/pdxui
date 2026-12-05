@@ -1,0 +1,30 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Several choices, grouped, with a filter</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>multiple</code> a click or Space toggles an option, Shift+Arrow adds as it moves and
+      Ctrl+A chooses every enabled one; <code>checkmarks</code> draws a check box in each.
+      <code>group-field</code> groups the options under a heading, and <code>filterable</code> adds a
+      field above that narrows them.
+    </p>
+    <div class="demo-row">
+      <pdx-listbox class="demo-box" label="Reviewers" multiple checkmarks filterable :items="people"
+        label-field="name" value-field="id" disabled-field="away" group-field="team"
+        ::value="reviewers"></pdx-listbox>
+      <p class="pdx-txt-small">Reviewers: <strong>{{ reviewers.join(', ') || '—' }}</strong></p>
+    </div>
+  </section>
+</template>
+
+<script>
+import { people } from './state.pdx';
+
+let reviewers = $signal(['a', 'k']);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: flex-start; flex-wrap: wrap; }
+  .demo-box { width: 18rem; }
+</style>

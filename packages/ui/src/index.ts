@@ -95,6 +95,7 @@ import './block-ui/pdx-block-ui.pdx';
 
 // Tier 1F: Data Display
 import './list/pdx-list.pdx';
+import './listbox/pdx-listbox.pdx';
 import './sortable-list/pdx-sortable-list.pdx';
 import './kanban/pdx-kanban.pdx';
 import './scheduler/pdx-scheduler.pdx';

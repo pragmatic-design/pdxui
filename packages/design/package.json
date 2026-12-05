@@ -335,6 +335,14 @@
       "development": "./src/components/layered/list.css",
       "default": "./dist/components/list.css"
     },
+    "./components/listbox": {
+      "development": "./src/components/layered/listbox.css",
+      "default": "./dist/components/listbox.css"
+    },
+    "./components/listbox.css": {
+      "development": "./src/components/layered/listbox.css",
+      "default": "./dist/components/listbox.css"
+    },
     "./components/masonry": {
       "development": "./src/components/layered/masonry.css",
       "default": "./dist/components/masonry.css"

@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-listbox`: an inline, form-associated list to pick one option or, with `multiple`, several.
+  Options from `items` or a `source`, read with `label-field`, `value-field` and `disabled-field`;
+  `group-field` groups them under headings, `filterable` adds a filter field, `checkmarks` draws a
+  check box per option, and an `item(option, selected)` snippet draws one. The WAI-ARIA listbox
+  keys: arrows, Home/End and type-ahead, Space to toggle, Shift+Arrow and Ctrl+A with `multiple`.
+  A form submits one entry per chosen value. (#1673)
+
 - `pdx-data-grid cell-selection`: a rectangle of cells, selected by a drag, Shift+click,
   Shift+Arrow, Shift+Home/End or Ctrl+A, marked `aria-selected` and outlined
   (`--pdx-grid-range-bg`, `--pdx-grid-range-border`). Ctrl+C copies it as tab-separated cells without

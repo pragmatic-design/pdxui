@@ -4,7 +4,7 @@
   "name": "PdxStatistic",
   "tagName": "pdx-statistic",
   "category": "Data Display",
-  "order": 85,
+  "order": 86,
   "description": "Displays a numeric KPI value with its label, trend and icon, for dashboard cards and stat panels.",
   "members": [
     {

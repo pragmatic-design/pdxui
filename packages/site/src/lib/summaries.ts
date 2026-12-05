@@ -61,6 +61,7 @@ export const summaries: Record<string, string> = {
     'pdx-statistic': 'A big number with label and trend.',
     'pdx-relative-time': 'Auto-updating “3 days ago”.',
     'pdx-list': 'Data-driven list with custom rows.',
+    'pdx-listbox': 'An inline list to pick one option or several, for a form: groups, a filter, type-ahead.',
     'pdx-description-list': 'Key/value pairs, neatly aligned.',
     'pdx-timeline': 'A vertical sequence of events.',
     'pdx-pagination': 'Page through long results.',

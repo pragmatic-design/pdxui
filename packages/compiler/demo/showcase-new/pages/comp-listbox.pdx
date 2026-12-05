@@ -1,0 +1,60 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Listbox</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-listbox&gt;</code> — an inline list to pick one option, or several, that a form
+      submits. Where <code>pdx-select</code> opens its list in a popup, this one stays on the page.
+      Uses <code>role="listbox"</code>.
+    </p>
+
+    <app-demo-comp-listbox-basic class="demo-section"></app-demo-comp-listbox-basic>
+
+    <app-demo-comp-listbox-multiple class="demo-section"></app-demo-comp-listbox-multiple>
+
+    <app-demo-comp-listbox-form class="demo-section"></app-demo-comp-listbox-form>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>value</code><span>unknown | unknown[]</span><span>The chosen value; an array with <code>multiple</code></span></div>
+        <div class="opt-row"><code>items</code><span>array</span><span>The options: strings, or objects read with the fields below</span></div>
+        <div class="opt-row"><code>source</code><span>DataSource</span><span>Its rows are the options when no <code>items</code> is given</span></div>
+        <div class="opt-row"><code>label-field / value-field</code><span>string</span><span>Which field is shown and which is the value (label, value)</span></div>
+        <div class="opt-row"><code>disabled-field</code><span>string</span><span>The field that marks an option that cannot be chosen</span></div>
+        <div class="opt-row"><code>group-field</code><span>string</span><span>The field to group by, a heading and a <code>role="group"</code> each</span></div>
+        <div class="opt-row"><code>multiple</code><span>boolean</span><span>Several options can be chosen</span></div>
+        <div class="opt-row"><code>checkmarks</code><span>boolean</span><span>With <code>multiple</code>, a check box in each option</span></div>
+        <div class="opt-row"><code>filterable</code><span>boolean</span><span>A field above the list that narrows the options</span></div>
+        <div class="opt-row"><code>name / required / disabled</code><span>—</span><span>As on any form field</span></div>
+        <div class="opt-row"><code>label</code><span>string</span><span>The list's accessible name</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and snippets</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Name</span><span>Detail</span><span>Description</span></div>
+        <div class="opt-row"><code>value-change</code><span>{ value }</span><span>A choice wrote <code>value</code>; <code>::value</code> binds it both ways</span></div>
+        <div class="opt-row"><code>&#64;snippet item(option, selected)</code><span>—</span><span>Draws one option; <code>option.raw</code> is the original item</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div>
+        <div class="opt-row"><code>↓ ↑ Home End</code><span></span><span>Move the active option; with one choice, choose it</span></div>
+        <div class="opt-row"><code>Space / Enter</code><span></span><span>Choose the active option; with <code>multiple</code>, toggle it</span></div>
+        <div class="opt-row"><code>Shift+↓ ↑</code><span></span><span>With <code>multiple</code>, add each option the move reaches</span></div>
+        <div class="opt-row"><code>Ctrl+A</code><span></span><span>With <code>multiple</code>, choose every enabled option</span></div>
+        <div class="opt-row"><code>a letter</code><span></span><span>Jump to the next option whose label starts with what was typed</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/listbox';
+@title 'Listbox';
+</script>
+
+<style scoped>
+  .page { }
+</style>

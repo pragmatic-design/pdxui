@@ -1,0 +1,27 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">One choice</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The list stays on the page. Click an option, or focus the list and use the arrows: the choice
+      follows them. Type a letter to jump to an option. A disabled option is skipped.
+    </p>
+    <div class="demo-row">
+      <pdx-listbox class="demo-box" label="Owner" :items="people" label-field="name" value-field="id"
+        disabled-field="away" ::value="owner"></pdx-listbox>
+      <p class="pdx-txt-small">Owner: <strong>{{ owner ?? '—' }}</strong></p>
+    </div>
+  </section>
+</template>
+
+<script>
+import { people } from './state.pdx';
+
+let owner = $signal('g');
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: flex-start; flex-wrap: wrap; }
+  .demo-box { width: 16rem; }
+</style>

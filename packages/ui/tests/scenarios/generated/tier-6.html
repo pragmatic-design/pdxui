@@ -41,6 +41,7 @@
         import '@pdxui/ui/data-grid';
         import '@pdxui/ui/error-boundary';
         import '@pdxui/ui/fab';
+        import '@pdxui/ui/listbox';
         import '@pdxui/ui/nav-menu';
         import '@pdxui/ui/navbar';
         import '@pdxui/ui/page-header';
@@ -151,6 +152,10 @@
                 for (let i = 0; i < 30 && !wrap.querySelector('[data-part="fallback"]'); i++) {
                     await new Promise((r) => requestAnimationFrame(r));
                 } },
+        "listbox-basic": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="lb"]');
+                for (let i = 0; i < 40 && !(host && host.querySelector('[role="option"]')); i++) await new Promise(r => requestAnimationFrame(r));
+                for (const o of host.querySelectorAll('[role="option"]')) o.setAttribute('data-test-label', o.textContent.trim()); },
         "pagination-layout": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
                 for (let i = 0; i < 60; i++) {
@@ -185,7 +190,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-affix","pdx-app-layout","pdx-bottom-nav","pdx-breadcrumb","pdx-button","pdx-data-grid","pdx-error-boundary","pdx-fab","pdx-nav-menu","pdx-navbar","pdx-page-header","pdx-pagination","pdx-provide","pdx-scroll-area","pdx-scroll-spy","pdx-segmented","pdx-sidebar"];
+        const __tags = ["pdx-affix","pdx-app-layout","pdx-bottom-nav","pdx-breadcrumb","pdx-button","pdx-data-grid","pdx-error-boundary","pdx-fab","pdx-listbox","pdx-nav-menu","pdx-navbar","pdx-page-header","pdx-pagination","pdx-provide","pdx-scroll-area","pdx-scroll-spy","pdx-segmented","pdx-sidebar"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -525,6 +530,39 @@
     <section data-scenario="fab-position-top-left">
         <h3>pdx-fab — position="top-left"</h3>
         <pdx-fab data-test="variant" position="top-left"></pdx-fab>
+    </section>
+
+    <section data-scenario="listbox-basic">
+        <h3>Listbox — single choice, one option disabled</h3>
+        <pdx-listbox data-test="lb" label="Owner" name="owner" value="g" label-field="name" value-field="id"
+                disabled-field="off" items='[
+    {"id":"a","name":"Ada","team":"Core"},
+    {"id":"g","name":"Grace","team":"Core"},
+    {"id":"k","name":"Katherine","team":"Data"},
+    {"id":"m","name":"Margaret","team":"Data","off":true}
+]'></pdx-listbox>
+    </section>
+
+    <section data-scenario="listbox-multiple-groups">
+        <h3>Listbox — several choices, grouped, with check boxes</h3>
+        <pdx-listbox data-test="lb" label="Reviewers" multiple checkmarks value='["a","k"]' label-field="name"
+                value-field="id" disabled-field="off" group-field="team" items='[
+    {"id":"a","name":"Ada","team":"Core"},
+    {"id":"g","name":"Grace","team":"Core"},
+    {"id":"k","name":"Katherine","team":"Data"},
+    {"id":"m","name":"Margaret","team":"Data","off":true}
+]'></pdx-listbox>
+    </section>
+
+    <section data-scenario="listbox-filterable">
+        <h3>Listbox — with a filter field</h3>
+        <pdx-listbox data-test="lb" label="Owner" filterable label-field="name" value-field="id"
+                disabled-field="off" items='[
+    {"id":"a","name":"Ada","team":"Core"},
+    {"id":"g","name":"Grace","team":"Core"},
+    {"id":"k","name":"Katherine","team":"Data"},
+    {"id":"m","name":"Margaret","team":"Data","off":true}
+]'></pdx-listbox>
     </section>
 
     <section data-scenario="nav-menu-basic">

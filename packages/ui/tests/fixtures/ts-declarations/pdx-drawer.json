@@ -4,7 +4,7 @@
   "name": "PdxDrawer",
   "tagName": "pdx-drawer",
   "category": "Overlay + Containers",
-  "order": 95,
+  "order": 96,
   "description": "A panel that slides in from any edge, over the page or pushing it, with swipe-to-close and a focus\ntrap.",
   "members": [
     {
