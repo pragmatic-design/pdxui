@@ -280,7 +280,9 @@ describe('no test waits for a duration and then asserts', () => {
         // A ratchet on the escape hatch, the same one the stopwatch check uses. Nine when this was
         // written, out of 58 sites: three "did NOT fire inside the debounce window", two "a disposed
         // or double-clicked form did not write at all", and the rest of that family. It may fall; it
-        // may not rise without someone choosing to.
+        // may not rise without someone choosing to. Ten since #1724, by the owner's choice:
+        // gate-no-bail's "pnpm does not exit while the other package runs", whose window can only
+        // miss a regression on a slow machine, never fail a pnpm that waits.
         //
         // This file is skipped because it is where the marker is defined: counting the definition is
         // how a ratchet starts lying about its own number.
@@ -291,7 +293,7 @@ describe('no test waits for a duration and then asserts', () => {
                 .map(({ l, i }) => ({ where: `${f}:${i + 1}`, reason: l.split('SLEEP-OK:')[1].trim() })));
 
         expect(marked.length, `declared sleeps:\n  ${marked.map(m => m.where).join('\n  ')}`)
-            .toBeLessThanOrEqual(9);
+            .toBeLessThanOrEqual(10);
         expect(marked.filter(m => m.reason.length < 20).map(m => m.where),
             'an exemption with no reason is an exemption nobody can review').toEqual([]);
     });
