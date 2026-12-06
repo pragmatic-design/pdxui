@@ -104,15 +104,22 @@ function main(argv) {
         console.error('usage: node scripts/sync-skills.mjs <skills repository> [--check]');
         process.exit(2);
     }
+    // After output, an exit code and a return, never process.exit(): it can drop what stdout has not
+    // written yet, and the last lines — the ones that say why — went missing in CI (#1749).
     if (argv.includes('--check')) {
         const problems = drift(target);
         for (const p of problems) console.log(`  ${p}`);
         console.log(problems.length ? `skills out of date there: ${problems.length} differences` : 'skills current there');
-        process.exit(problems.length ? 1 : 0);
+        process.exitCode = problems.length ? 1 : 0;
+        return;
     }
     write(target);
     const left = drift(target);
-    if (left.length) { for (const p of left) console.log(`  ${p}`); process.exit(1); }
+    if (left.length) {
+        for (const p of left) console.log(`  ${p}`);
+        process.exitCode = 1;
+        return;
+    }
     console.log(`copied plugin ${PLUGIN} (${pluginFiles(join(MARKETPLACE, 'plugins', PLUGIN)).length} files) to ${target}`);
 }
 
