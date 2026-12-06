@@ -28,8 +28,8 @@ which components it composes, never behaviour that the library would otherwise f
 ```
 packages/blocks/result-404/
 ├── block.json        name, title, category, description, files, requires, components
-├── result-404.pdx    the file(s) `pdx add` copies — listed in block.json's `files`
-└── preview.pdx       the block as an app shows it, for the catalogue; not copied
+└── result-404.pdx    the block's entry, `<name>.pdx`, and any other file `pdx add` copies — listed
+                      in block.json's `files`
 ```
 
 `block.json`:
@@ -61,9 +61,35 @@ block compares. The prefix is written in the call, so `pdx i18n` reads every key
 An app with no translations works; a translated app translates the block by adding
 `blocks.result-404.title` and its siblings to its dictionaries.
 
+## Certification
+
+Light, because a block adds layout and not behaviour, and the components inside it are certified in
+all 13 themes already. The certification generator (`packages/responsive/tests/tooling/generate.ts`)
+reads `packages/blocks` and gives each block one scenario, on `tier-blocks.html`, in three themes —
+`neutral`, `material`, `pragmatic` — where:
+
+- axe scans it (Dim 2);
+- Tab must reach every interactive element it holds (Dim 4, the `tabReachesAll` rule of the keyboard
+  runner);
+- the visual runner keeps a baseline of it (Dim 5).
+
+No geometry rules and no hostile CSS: those belong to its components. `pnpm certify` and
+`pnpm certify:visual` run them with everything else; the block manifests are `blockManifests` in the
+generated registry, apart from the components' `manifests`.
+
+## The gallery
+
+`node packages/blocks/scripts/gen-gallery.mjs` writes a showcase page per category,
+`pages/blocks-<category>.pdx`, each block rendered live with its `pdx add` line and its files, and the
+sidebar's "Blocks" group, `blocks-nav.generated.ts`. The site ports the pages as it ports the component
+pages and serves them under `/blocks`. The showcase and the site list `packages/blocks` among their
+component folders (`pdx({ components })`), so a gallery's `<app-<block>>` resolves to the block's file
+as an app's copy under `src/` would. The pages are generated: change the block and run the script.
+
 ## What holds it
 
 `packages/cli/tests/blocks-registry.test.ts` reads every block: its `block.json` is complete and its
-files exist, each `.pdx` compiles without a warning, `components` names exactly the `pdx-*` tags the
-files use, and every `$t` starts with `blocks.<name>.`. `packages/cli/tests/add.test.ts` runs the
-command on a temporary app.
+files exist, each `.pdx` compiles without a warning, uses only tags the library has and `components`
+names exactly them, every `$t` starts with `blocks.<name>.`, and the gallery on disk is what
+`gen-gallery.mjs` writes. `packages/cli/tests/add.test.ts` runs the command on a temporary app.
+`packages/site/tests/blocks-gallery.spec.ts` opens each block's gallery page on the built site.

@@ -14,7 +14,10 @@
 import { test, expect } from './contracts/fixture';
 import { goToScenario } from './contracts/measure';
 import { settle } from './contracts/assertions';
-import { manifests, scenarioPage } from './contracts/generated/manifests';
+import { manifests as componentManifests, blockManifests, scenarioPage } from './contracts/generated/manifests';
+
+// The library's components, and the blocks `pdx add` copies (#1683).
+const manifests = [...componentManifests, ...blockManifests];
 
 /** How many times the trap check presses Tab, then Shift+Tab: more than any trapped panel's tab stops. */
 const TRAP_PRESSES = 10;
@@ -54,7 +57,7 @@ test('keyboard: every step field a manifest writes is one this runner checks', (
  * The KeyboardSpec fields this runner reads, and the only ones a manifest may write — the same
  * guard one level up: a spec field the runner does not read is a promise nothing keeps.
  */
-const HANDLED_SPEC_FIELDS = new Set<string>(['scenario', 'initialFocus', 'steps', 'trapContainer']);
+const HANDLED_SPEC_FIELDS = new Set<string>(['scenario', 'initialFocus', 'steps', 'trapContainer', 'tabReachesAll']);
 
 test('keyboard: every spec field a manifest writes is one this runner reads', () => {
     const unread: string[] = [];
@@ -179,5 +182,39 @@ for (const m of manifests) {
                 }
             }
         }
+
+        // Tab reach (#1683): from the top of the page, Tab must give the focus to every interactive
+        // element the container holds.
+        if (k.tabReachesAll) await expectTabReachesAll(page, k.tabReachesAll);
     });
+}
+
+/**
+ * Presses Tab from the top of the page, one press more than the page has interactive elements, and
+ * fails naming each interactive element of `container` that never took the focus. An element counts
+ * as interactive when the browser puts it in the tab order on its own (a link with an href, a button,
+ * a field that is not disabled) or when it says so (`tabindex` ≥ 0), and when it is rendered.
+ */
+async function expectTabReachesAll(page: any, container: string): Promise<void> {
+    const marked = await page.evaluate((sel: string) => {
+        const root = document.querySelector(sel);
+        if (!root) throw new Error(`tabReachesAll: ${sel} matches nothing`);
+        // Match: what the tab order takes without a tabindex, or with a tabindex that is not negative.
+        const interactive = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex^="-"])';
+        const rendered = (el: Element) => (el as HTMLElement).getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        const inPage = [...document.querySelectorAll(interactive)].filter(rendered);
+        const targets = [...root.querySelectorAll(interactive)].filter(rendered);
+        targets.forEach((el, i) => el.setAttribute('data-pdx-tab-target', String(i)));
+        (document.activeElement as HTMLElement | null)?.blur();
+        return { targets: targets.map((el) => el.outerHTML.slice(0, 100)), presses: inPage.length + 1 };
+    }, container);
+    expect(marked.targets.length, `tabReachesAll: ${container} has no interactive element to reach`).toBeGreaterThan(0);
+    const reached = new Set<string>();
+    for (let n = 0; n < marked.presses; n++) {
+        await page.keyboard.press('Tab');
+        const at = await page.evaluate(() => document.activeElement?.closest('[data-pdx-tab-target]')?.getAttribute('data-pdx-tab-target') ?? null);
+        if (at !== null) reached.add(at);
+    }
+    const missed = marked.targets.filter((_: string, i: number) => !reached.has(String(i)));
+    expect(missed, `tabReachesAll: Tab never reached these in ${container}`).toEqual([]);
 }

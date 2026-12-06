@@ -11,7 +11,7 @@
 import { test, expect, type Page, type BrowserContext, type PageAssertionsToHaveScreenshotOptions } from '@playwright/test';
 import { goToScenario, applyTheme, iconsDrawn } from '../ui-components/contracts/measure';
 import { freezeAnimations } from '../ui-components/contracts/assertions';
-import { manifests, scenarioPage } from '../ui-components/contracts/generated/manifests';
+import { manifests, blockManifests, scenarioPage } from '../ui-components/contracts/generated/manifests';
 import { THEMES, schemeFor } from '../../manifests/_themes';
 import { PIXEL_THRESHOLD, pixelTolerance } from './pixel-threshold';
 import { overlaysOutsideShot } from './overlay-shot-area';
@@ -39,7 +39,8 @@ async function shootArea(page: Page, viewport: boolean, name: string, options: P
         : expect(section).toHaveScreenshot(name, options);
 }
 
-for (const m of manifests) {
+// The library's components, and the blocks `pdx add` copies (#1683).
+for (const m of [...manifests, ...blockManifests]) {
     if (!m.visual) continue;
     const themes = m.themes ?? THEMES;
     for (const id of m.visual.viewportScenarios ?? []) {

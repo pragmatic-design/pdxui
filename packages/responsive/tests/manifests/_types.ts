@@ -181,6 +181,13 @@ export interface KeyboardSpec {
     trapContainer?: string;
     /** The steps, in order */
     steps?: KeyStep[];
+    /**
+     * A container every interactive element of which Tab must reach (#1683): from the top of the page
+     * the runner presses Tab and records what takes the focus, and every visible link, button, field
+     * and positive-tabindex element inside must be among them. For a composition (a block) whose own
+     * keys are its components': what it can break is the order and the reach, not the keys.
+     */
+    tabReachesAll?: string;
 }
 
 // ── Dimension 5: visual regression (Docker) ──

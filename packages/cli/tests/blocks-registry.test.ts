@@ -3,13 +3,21 @@
 // components it uses, and its text is in the app's dictionary under `blocks.<name>.`.
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compile } from '@pdxui/compiler';
 import { scanBlocks, compareVersions } from '../src/blocks/registry';
+import { renderGallery } from '../../blocks/scripts/gen-gallery.mjs';
 
 const BLOCKS = join(__dirname, '..', '..', 'blocks');
 const blocks = scanBlocks(BLOCKS);
+
+/** Every tag `@pdxui/ui` registers, from its generated manifest. */
+const LIBRARY_TAGS = new Set(
+    (JSON.parse(readFileSync(join(__dirname, '..', '..', 'ui', 'custom-elements.json'), 'utf-8')) as {
+        modules: { declarations?: { tagName?: string }[] }[];
+    }).modules.flatMap((m) => (m.declarations ?? []).flatMap((d) => (d.tagName ? [d.tagName] : []))),
+);
 
 describe('the block registry', () => {
     it('has blocks, each read and checked', () => {
@@ -30,6 +38,16 @@ describe('the block registry', () => {
                     }
                 }
                 expect(found).toEqual([]);
+            });
+
+            it('uses only components the library has', () => {
+                // A misspelled tag compiles: it is an unknown element, which renders nothing. The
+                // library's manifest is the list of tags there are.
+                const unknown: string[] = [];
+                for (const { file, source } of pdx) {
+                    for (const m of source.matchAll(/<(pdx-[a-z0-9-]+)/g)) if (!LIBRARY_TAGS.has(m[1])) unknown.push(`${file}: <${m[1]}>`);
+                }
+                expect(unknown).toEqual([]);
             });
 
             it('names exactly the components its files use', () => {
@@ -55,6 +73,17 @@ describe('the block registry', () => {
             });
         });
     }
+});
+
+describe('the blocks gallery', () => {
+    it('is what gen-gallery writes from the registry', () => {
+        // Generated, never written by hand (#1683): a block added, renamed or edited without running
+        // the generator leaves the showcase and the site showing a stale copy.
+        const stale = Object.entries(renderGallery())
+            .filter(([path, content]) => !existsSync(path) || readFileSync(path, 'utf-8').replace(/\r\n/g, '\n') !== content)
+            .map(([path]) => path);
+        expect(stale, 'run node packages/blocks/scripts/gen-gallery.mjs').toEqual([]);
+    });
 });
 
 describe('compareVersions', () => {

@@ -34,12 +34,14 @@ export default defineBuildConfig({
 
             // `pdx add`'s registry (#1682): the blocks of this version, copied beside the CLI with the
             // index the command reads. Each block's folder whole — `pdx add` copies only the files its
-            // `block.json` names — and without the package's own package.json. `writeIndex` checks
-            // every block, so a block whose metadata is wrong fails the build, not the user's add.
+            // `block.json` names — and not the package's own files: its package.json, its
+            // node_modules, the gallery's generator in scripts/ (#1683). `writeIndex` checks every
+            // block, so a block whose metadata is wrong fails the build, not the user's add.
             const blocks = join(ctx.options.rootDir, '..', 'blocks');
             const registry = join(ctx.options.outDir, 'blocks');
+            const packageOwn = new Set(['package.json', 'node_modules', 'scripts'].map((name) => join(blocks, name)));
             rmSync(registry, { recursive: true, force: true });
-            cpSync(blocks, registry, { recursive: true, filter: (src) => !/[\\/](package\.json|node_modules)$/.test(src) });
+            cpSync(blocks, registry, { recursive: true, filter: (src) => !packageOwn.has(src) });
             if (writeIndex(registry).length === 0) throw new Error(`${blocks} has no block: \`pdx add\` would ship an empty registry`);
 
             // The type-check, built by lsp (which the workspace builds first, as a dependency of this

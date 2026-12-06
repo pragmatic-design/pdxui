@@ -7,7 +7,7 @@
 import { test, expect, type Page } from './contracts/fixture';
 import AxeBuilder from '@axe-core/playwright';
 import { goToScenario, applyTheme } from './contracts/measure';
-import { manifests, scenarioPage } from './contracts/generated/manifests';
+import { manifests, blockManifests, scenarioPage } from './contracts/generated/manifests';
 import { THEMES, schemeFor } from '../../manifests/_themes';
 
 const DEFAULT_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -31,7 +31,8 @@ const DEFAULT_DISABLE = ['color-contrast'];
  */
 const REVIEW_ON_FAIL_AS_VIOLATION = ['duplicate-id-aria'];
 
-for (const m of manifests) {
+// The library's components, and the blocks `pdx add` copies (#1683).
+for (const m of [...manifests, ...blockManifests]) {
     if (!m.a11y) continue;
     const themes = m.themes ?? THEMES;
 

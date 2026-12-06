@@ -144,6 +144,9 @@ export default defineConfig({
             // being exported — which the component workflow already requires.
             ...uiSubpathAliases(),
             ...coreSubpathAliases(),
+            // The blocks `pdx add` copies (#1683): the generated `tier-blocks.html` imports each block's
+            // `.pdx`, compiled here as an app would compile its copy.
+            { find: /^@pdxui\/blocks\/(.*)$/, replacement: `${resolve(here, '../../../blocks')}/$1` },
             { find: /^@pdxui\/router\/outlet$/, replacement: resolve(router, 'outlet.ts') },
             { find: /^@pdxui\/router$/, replacement: resolve(router, 'index.ts') },
             ...Object.entries({
