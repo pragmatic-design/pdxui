@@ -14,7 +14,7 @@
  */
 
 import { effect } from '../reactivity/signal';
-import { sanitizeBoundUrl } from '../security/sanitize-url';
+import { isComponentValue, sanitizeBoundUrl } from '../security/sanitize-url';
 import { assignBoundProperty, clearBoundProperty, interpolationText } from './template';
 import { keepsServerMarkup } from '../hydrate/mode';
 
@@ -209,6 +209,7 @@ const groupedUrl: GroupWrite = (g, at, v) => writeUrl(g[at + 1] as Element, g[at
 /** Write a URL as `bindUrl` describes; the same writes the compiled module spelled out before. */
 function writeUrl(el: Element, attr: string, prop: string | null, value: unknown): void {
     if (prop !== null && (el.localName.includes('-') || prop in el)) {
+        if (isComponentValue(el, value)) { assignBoundProperty(el, prop, value); return; }
         const safe = sanitizeBoundUrl(el, prop, value);
         if (safe == null) el.removeAttribute(prop);
         else assignBoundProperty(el, prop, safe);
