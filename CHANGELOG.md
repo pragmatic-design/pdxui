@@ -195,6 +195,10 @@ semver.
 
 ### Fixes
 
+- A static `@title` and an `@meta` value are read as the JavaScript string literals they are:
+  `@title 'It\'s here'` titles the page `It's here`, where it kept the backslash, and
+  `@meta description: 'Don\'t'` writes `Don't`. The route table carries the same text. (#1745)
+
 - `pdx check` resolves a project's components where its build does. When the Vite config registers
   `pdx()`, it reads that call's `components` and `prefix`. Before, it read only `pdx.config.ts`, so a
   folder named in `pdx({ components })` alone had its tags reported `PDX_UNRESOLVED_COMPONENT`, and the

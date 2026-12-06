@@ -752,7 +752,8 @@ expression — a template literal in backticks, a concatenation, a call — is a
 
 #### Semantics
 
-A static title compiles to `useHead({ title: 'Dashboard' })`. A reactive one compiles to
+A static title compiles to `useHead({ title: 'Dashboard' })`. The literal is read as JavaScript reads
+it: `'It\'s here'` is the title `It's here`, and the route table carries the same text. A reactive one compiles to
 `ctx.track(() => { document.title = … })`, with the script's signals rewritten into reads, so the
 title follows them. On a page with `keepAlive` the title is written again in `onShow`.
 
@@ -805,6 +806,7 @@ The analyzer's form: `@meta description: 'text';`. The property form is
 `@meta` writes a tag to the document head: `@meta description: 'text'` compiles to
 `useHead({ meta: [{ name: "description", content: "text" }] })` and the `property` form to
 `{ property: "og:title", content: … }`; all the `@meta` lines of a script go into one `useHead` call.
+The content is read as JavaScript reads the literal, either quote kind, escapes included.
 Route data, which the alpha also wrote with this keyword (`@meta { … }`), is `@page`'s `meta` option.
 
 #### Rules

@@ -730,13 +730,12 @@ function skipRegexLiteral(s: string, start: number): number {
 /**
  * A page's `@title` as data a route table can carry (#389), or nothing when reading it needs the
  * page: `$t('key')` with a literal key and no params is `titleKey`, one string literal is `title`.
- * `$t('ticket.title', { id })`, `record?.name` and a concatenation stay in the page's module. A string
- * with a backslash is left there too: what it holds is the source between the quotes, escapes
- * included, not the text it reads as.
+ * `$t('ticket.title', { id })`, `record?.name` and a concatenation stay in the page's module. A static
+ * title is already the text its literal reads as, escapes read (#1745).
  */
 export function routeTitleOf(title: HeadInfo['title']): { title?: string; titleKey?: string } {
     if (!title) return {};
-    if (!title.isDynamic) return title.value.includes('\\') ? {} : { title: title.value };
+    if (!title.isDynamic) return { title: title.value };
     // Match: $t( 'key' ) or $t( "key" ) — the key alone, as a crumb's labelKey is read.
     // Groups: [1]=quote [2]=key
     const keyCall = title.value.match(/^\$t\(\s*(['"])([^'"]+)\1\s*\)$/);
@@ -749,6 +748,19 @@ export function routeTitleOf(title: HeadInfo['title']): { title?: string; titleK
  * `:` inside URLs/values (e.g. `url: 'https://x'`) is preserved. Returns undefined on parse failure.
  */
 const SIMPLE_ESCAPES: Record<string, string> = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' };
+
+/**
+ * The value of `source` when it is one JavaScript string literal, `'…'` or `"…"`, its escapes read as
+ * the language reads them; null when it is anything else (#1745). A static `@title` and an `@meta`
+ * value are literals: `'It\'s'` is the text `It's`.
+ */
+export function stringLiteralValue(source: string): string | null {
+    // TypeScript's own scanner reads the literal: the escapes are the language's, not a copy of them.
+    const scanner = ts.createScanner(ts.ScriptTarget.Latest, /* skipTrivia */ false, ts.LanguageVariant.Standard, source);
+    if (scanner.scan() !== ts.SyntaxKind.StringLiteral || scanner.isUnterminated()) return null;
+    if (scanner.getTokenEnd() !== source.length) return null; // `'A' + x` is not one literal
+    return scanner.getTokenValue();
+}
 
 /** The value of a single-quoted JavaScript string literal's body: its escapes read, as the language reads them. */
 function decodeSingleQuoted(body: string): string {

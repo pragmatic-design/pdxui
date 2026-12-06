@@ -223,3 +223,36 @@ describe('head directives — no warnings', () => {
         expect(warnings).toEqual([]);
     });
 });
+
+// A static @title or @meta value is a JavaScript string literal, and it means what JavaScript reads
+// (#1745). The text between the quotes was taken as written: `'It\'s'` titled the page `It\'s`.
+describe('head directives — a static value is read as a string literal', () => {
+    /** The page's script with `lines`, compiled. */
+    const page = (lines: string) => compileHead(`<template><div>Page</div></template>\n<script>\n${lines}\n</script>\n`).code;
+    /** The value of `key` in the code's first `useHead({ … })`, as JavaScript reads it. */
+    const head = (code: string, key: string): string | undefined => {
+        const literal = new RegExp(`${key}: ("(?:[^"\\\\]|\\\\.)*")`).exec(code)?.[1];
+        return literal === undefined ? undefined : JSON.parse(literal);
+    };
+
+    it('reads the escapes of a single-quoted title', () => {
+        expect(head(page(String.raw`@title 'It\'s here';`), 'title')).toBe("It's here");
+        expect(head(page(String.raw`@title 'a \\ b';`), 'title')).toBe('a \\ b');
+        expect(head(page(String.raw`@title 'caf\u00e9';`), 'title')).toBe('café');
+    });
+
+    it('reads the escapes of a double-quoted title', () => {
+        expect(head(page(String.raw`@title "say \"hi\"";`), 'title')).toBe('say "hi"');
+    });
+
+    it('reads a @meta value the same way, its other quote kind included', () => {
+        expect(head(page(String.raw`@meta description: 'Don\'t miss it';`), 'content')).toBe("Don't miss it");
+        expect(head(page(`@meta description: "it's here";`), 'content')).toBe("it's here");
+        expect(head(page(String.raw`@meta property og:title: 'a \\ b';`), 'content')).toBe('a \\ b');
+    });
+
+    it('keeps a value with no escape as written', () => {
+        expect(head(page("@title 'Plain';"), 'title')).toBe('Plain');
+        expect(head(page("@meta description: 'Plain';"), 'content')).toBe('Plain');
+    });
+});

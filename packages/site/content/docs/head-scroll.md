@@ -37,7 +37,8 @@ let user = $signal({ name: '' });
 
 The distinction matters and it is easy to miss: a value in **quotes is taken literally**. `@title
 'Profile of ${user.name}'` puts those sixteen characters in the tab, `${…}` included — single quotes
-are not template literals in JavaScript either. Backticks give you the interpolation, and the compiler
+are not template literals in JavaScript either. It is still a JavaScript string, so its escapes are read
+as JavaScript reads them: `@title 'It\'s here'` titles the tab `It's here`. Backticks give you the interpolation, and the compiler
 turns the whole thing into a tracked effect, so the tab re-titles itself when the signal changes.
 
 `@meta` handles meta tags, including the Open Graph ones for social previews. The shape is
