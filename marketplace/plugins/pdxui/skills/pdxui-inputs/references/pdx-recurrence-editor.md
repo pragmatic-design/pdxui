@@ -46,7 +46,7 @@ let rule = $signal('FREQ=MONTHLY;BYDAY=3TU;COUNT=12');
 **In a form** — A form submits the rule under the editor's `name`. A rule the fields cannot say — several months, say — is kept as it was and shown as a custom rule.
 
 ```html
-<form class="demo-stack" @submit.prevent="e => submitted = String(new FormData(e.target).get('repeat') ?? '')">
+<form class="demo-stack" @submit.prevent="onSubmit">
   <pdx-recurrence-editor name="repeat" value="FREQ=YEARLY;BYMONTH=6,7"></pdx-recurrence-editor>
   <pdx-button type="submit">Submit</pdx-button>
   <p class="pdx-txt-small">Submitted: <code>{{ submitted || '—' }}</code></p>
@@ -55,5 +55,10 @@ let rule = $signal('FREQ=MONTHLY;BYDAY=3TU;COUNT=12');
 
 ```js
 let submitted = $signal('');
+
+/** What the form submits under the editor's name. */
+function onSubmit(e: SubmitEvent) {
+  submitted = String(new FormData(e.target as HTMLFormElement).get('repeat') ?? '');
+}
 ```
 
