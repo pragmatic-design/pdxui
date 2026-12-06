@@ -1,0 +1,136 @@
+<template>
+  <slot></slot>
+  <!-- pdx-popover anchors to the trigger this wraps, given once it is projected, and gives this its
+       placement, its outside click, Escape with focus back to the trigger, and the overlay stack. -->
+  <pdx-popover class="pdx-popconfirm" data-part="popover" ::open="open" :placement="placement" :anchor="triggerEl"
+    :trigger="disabled ? 'manual' : 'click'" dialog-role="alertdialog" :labelled-by="titleId"
+    :described-by="description ? descId : ''">
+    <div class="pdx-popconfirm-panel" data-part="root">
+      <p class="pdx-popconfirm-title" data-part="title" :id="titleId">{{ resolvedTitle() }}</p>
+      @if (description) {
+        <p class="pdx-popconfirm-description" data-part="description" :id="descId">{{ description }}</p>
+      }
+      <div class="pdx-popconfirm-actions" data-part="actions">
+        <button class="pdx-ghost pdx-popconfirm-cancel" data-part="cancel" type="button" @click="cancel()">{{ cancelLabel || uiString('popconfirm', 'cancel') }}</button>
+        <button :class="tone === 'danger' ? 'pdx-danger pdx-popconfirm-confirm' : 'pdx-primary pdx-popconfirm-confirm'"
+          data-part="confirm" type="button" :disabled="pending" :aria-busy="pending ? 'true' : null"
+          @click="confirm()">{{ confirmLabel || uiString('popconfirm', 'confirm') }}</button>
+      </div>
+    </div>
+  </pdx-popover>
+</template>
+
+<script>
+/**
+ * A confirmation anchored to its trigger, for a destructive action in a list: the question opens
+ * beside the button, the row stays in view. Cancel takes the focus first; Escape and a click outside
+ * cancel. An `action` keeps it open, its confirm button busy, until its promise settles.
+ */
+// The anchoring, the outside click, Escape and its focus back to the trigger, and the overlay stack
+// are pdx-popover's: this is the question and its answers around it.
+import { focusTrap, generatedId, onMount, onDestroy } from '@pdxui/core';
+import type { Dispose } from '@pdxui/core';
+import { uiString } from '../shared/i18n';
+// This component's styles travel with it, so an app ships the CSS of what it renders and no more.
+import '@pdxui/design/components/popconfirm.css';
+
+// `open` is a model: the trigger, Confirm, Cancel, Escape and a click outside write it, and its own
+// writes announce `open-change` `{ value }`.
+@model open: boolean = false;
+/** The user confirmed: once per question, before `action` runs. */
+@event 'pdx-confirm': void;
+/** The user cancelled: Cancel, Escape, or a click outside. */
+@event 'pdx-cancel': void;
+@state open = !!open;
+@state pending = !!pending;
+// pdx-ignore PDX_PART_NAME_TAKEN: `cancel` and `confirm` are the buttons' parts; the script's are the exposed methods
+@part popover, root, title, description, actions, cancel, confirm;
+/** The question. Empty: the popconfirm.title component string, «Are you sure?». */
+@prop title: string = '';
+/** A line under the question: what confirming does. */
+@prop description: string = '';
+/** The confirm button's label. Empty: the popconfirm.confirm component string, «Confirm». */
+@prop confirmLabel: string = '';
+/** The cancel button's label. Empty: the popconfirm.cancel component string, «Cancel». */
+@prop cancelLabel: string = '';
+/** `danger` draws the confirm button as a destructive action. */
+@prop tone: 'default' | 'danger' = 'default';
+/** Where the question opens, as pdx-popover's placement. */
+@prop placement: string = 'bottom';
+/** The trigger opens nothing. */
+@prop disabled: boolean = false;
+/** Run on confirm: the question stays open, its confirm button busy, until the promise settles, then closes. */
+@prop action: (() => Promise<unknown> | unknown) | null = null;
+@host host;
+
+@expose confirm, cancel;
+
+/**
+ * The trigger this wraps: its first element that is neither the emptied slot nor the popover. Handed
+ * to pdx-popover as its `anchor`; until it is there the popover binds nothing.
+ */
+let triggerEl = $signal<HTMLElement | null>(null);
+const findTrigger = (): HTMLElement | null =>
+  ([...host.children].find((c) => c.tagName !== 'SLOT' && c.tagName !== 'PDX-POPOVER') as HTMLElement | undefined) ?? null;
+// Found at mount when the children were there at connect, and again when they arrive later: a framework
+// that appends them after connect (or a test that sets innerHTML) has them placed by the late-slot
+// projection after the mount callbacks ran.
+onMount(() => {
+  const update = () => { const t = findTrigger(); if (t !== triggerEl.peek()) triggerEl = t; };
+  update();
+  const watcher = new MutationObserver(update);
+  watcher.observe(host, { childList: true });
+  onDestroy(() => watcher.disconnect());
+});
+
+const titleId = generatedId('pdx-popconfirm-title');
+const descId = generatedId('pdx-popconfirm-desc');
+/** An action is running: the confirm button is busy, and the question stays open. */
+let pending = $signal(false);
+/** Answered this time: a close that follows is not a cancel. */
+let answered = false;
+let trapDispose: Dispose | null = null;
+
+const resolvedTitle = (): string => (title as string) || uiString('popconfirm', 'title');
+const panel = () => host.querySelector('.pdx-popconfirm-panel') as HTMLElement | null;
+
+/** Confirm, as the confirm button does: emit `pdx-confirm`, run `action`, and close when it settles. Nothing while one runs. */
+function confirm(): void {
+  if (pending.peek()) return;
+  answered = true;
+  pdxConfirm();
+  const run = action.peek() as (() => Promise<unknown> | unknown) | null;
+  if (!run) { open = false; return; }
+  pending = true;
+  // Closed whether it resolved or rejected; a rejection is not swallowed: it reaches the caller's
+  // promise handling as an unhandled rejection would.
+  void Promise.resolve(run()).finally(() => { pending = false; open = false; });
+}
+
+/** Cancel, as the cancel button does: emit `pdx-cancel` and close. */
+function cancel(): void {
+  if (pending.peek()) return;
+  answered = true;
+  open = false;
+  pdxCancel();
+}
+
+// Opened: focus stays inside the question, starting on Cancel, the safe answer, and returns to the
+// trigger when it closes. Closed without an answer — Escape, a click outside — is a cancel.
+$effect(() => {
+  const isOpen = open as boolean;
+  if (isOpen) {
+    answered = false;
+    requestAnimationFrame(() => {
+      const p = panel();
+      if (!p || !open.peek() || trapDispose) return;
+      const cancelBtn = p.querySelector('[data-part="cancel"]') as HTMLElement | null;
+      // Not modal: the page and the trigger stay usable and readable, so nothing outside is hidden.
+      trapDispose = focusTrap(p, { initialFocus: cancelBtn ?? 'first', restoreFocus: true, hideOutside: false });
+    });
+    return;
+  }
+  if (trapDispose) { trapDispose(); trapDispose = null; }
+  if (!answered) { answered = true; pdxCancel(); }
+});
+</script>

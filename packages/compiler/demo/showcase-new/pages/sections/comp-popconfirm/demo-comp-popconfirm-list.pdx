@@ -1,0 +1,43 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">In a list</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Deleting a row asks beside its button: the row stays in view. Focus goes to Cancel, the safe
+      answer; Escape or a click outside cancels and gives the focus back to the button.
+    </p>
+    <ul class="rows">
+      @for (rows as row; track row.id) {
+        <li class="row">
+          <span>{{ row.name }}</span>
+          <pdx-popconfirm title="Delete this invoice?" description="It is removed for every user." confirm-label="Delete"
+            tone="danger" placement="bottom-end" @pdx-confirm="remove(row.id)">
+            <pdx-button variant="ghost" size="sm">Delete</pdx-button>
+          </pdx-popconfirm>
+        </li>
+      }
+    </ul>
+    @if (rows.length === 0) {
+      <p class="pdx-txt-small pdx-ink-muted">All deleted. <button type="button" class="pdx-ghost" @click="reset()">Restore</button></p>
+    }
+  </section>
+</template>
+
+<script>
+const start = [
+  { id: 1, name: 'Invoice 2026-041 — Acme' },
+  { id: 2, name: 'Invoice 2026-042 — Globex' },
+  { id: 3, name: 'Invoice 2026-043 — Initech' },
+];
+let rows = $signal(start);
+
+function remove(id: number) { rows = rows.filter((r) => r.id !== id); }
+function reset() { rows = start; }
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .rows { list-style: none; margin: 0; padding: 0; max-width: 32rem; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: var(--pdx-space-xs) 0;
+    border-bottom: 1px solid var(--pdx-color-border); }
+</style>

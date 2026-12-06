@@ -4,7 +4,7 @@
   "name": "PdxDialog",
   "tagName": "pdx-dialog",
   "category": "Overlay + Containers",
-  "order": 94,
+  "order": 95,
   "summary": "Modal window: overlay with focus trap, z-index managed via overlayStack, Escape-to-close.",
   "description": "Modal dialog with backdrop, focus trap and Escape-to-close.",
   "members": [

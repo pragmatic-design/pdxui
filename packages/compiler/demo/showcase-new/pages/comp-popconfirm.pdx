@@ -1,0 +1,53 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Popconfirm</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-popconfirm&gt;</code> — a confirmation anchored to its trigger. Where
+      <code>pdx-alert-dialog</code> asks in a modal, this one asks beside the button: the row the user
+      was looking at stays in view. Uses <code>role="alertdialog"</code>, on <code>pdx-popover</code>.
+    </p>
+
+    <app-demo-comp-popconfirm-list class="demo-section"></app-demo-comp-popconfirm-list>
+
+    <app-demo-comp-popconfirm-action class="demo-section"></app-demo-comp-popconfirm-action>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>title</code><span>string</span><span>The question; empty, the component string «Are you sure?»</span></div>
+        <div class="opt-row"><code>description</code><span>string</span><span>A line under it: what confirming does</span></div>
+        <div class="opt-row"><code>confirm-label / cancel-label</code><span>string</span><span>The answers; empty, the component strings</span></div>
+        <div class="opt-row"><code>tone</code><span>default | danger</span><span><code>danger</code> draws confirm as a destructive action</span></div>
+        <div class="opt-row"><code>placement</code><span>string</span><span>Where it opens, as <code>pdx-popover</code></span></div>
+        <div class="opt-row"><code>disabled</code><span>boolean</span><span>The trigger opens nothing</span></div>
+        <div class="opt-row"><code>action</code><span>() =&gt; Promise</span><span>Run on confirm; open and busy until it settles</span></div>
+        <div class="opt-row"><code>open</code><span>model</span><span>Whether it is open; <code>open-change</code> on a change</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div>
+        <div class="opt-row"><code>pdx-confirm</code><span>—</span><span>Confirm was chosen, once, before <code>action</code> runs</span></div>
+        <div class="opt-row"><code>pdx-cancel</code><span>—</span><span>Cancel, Escape or a click outside</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div>
+        <div class="opt-row"><code>Enter / Space</code><span></span><span>On the trigger, open; focus goes to Cancel</span></div>
+        <div class="opt-row"><code>Tab / Shift+Tab</code><span></span><span>Move between the answers, staying inside</span></div>
+        <div class="opt-row"><code>Escape</code><span></span><span>Cancel, and give the focus back to the trigger</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/popconfirm';
+@title 'Popconfirm';
+</script>
+
+<style scoped>
+  .page { }
+</style>

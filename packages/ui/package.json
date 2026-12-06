@@ -684,6 +684,11 @@
       "types": "./dist/listbox/pdx-listbox.d.ts",
       "import": "./dist/listbox/pdx-listbox.js"
     },
+    "./popconfirm": {
+      "development": "./src/popconfirm/pdx-popconfirm.pdx",
+      "types": "./dist/popconfirm/pdx-popconfirm.d.ts",
+      "import": "./dist/popconfirm/pdx-popconfirm.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

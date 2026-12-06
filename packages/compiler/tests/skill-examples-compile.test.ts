@@ -54,7 +54,9 @@ describe('the .pdx examples in the skills', () => {
         // (#1604): where the hand-written copy left out the section's @if/@for, the generated one keeps
         // it, and the block becomes a .pdx example.
         // + pdx-chart's «Selection» section (#1620): a bar chart whose selection filters a @for list.
-        expect(COMPILED.map(e => e.where)).toHaveLength(44);
+        // + pdx-popconfirm's «In a list» section (#1677): a @for of rows, each with its own question,
+        // and an @if for the empty list.
+        expect(COMPILED.map(e => e.where)).toHaveLength(45);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

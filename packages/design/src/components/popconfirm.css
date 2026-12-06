@@ -1,0 +1,40 @@
+/* ==========================================================================
+   pdx-popconfirm — a confirmation anchored to its trigger (#1677)
+   The panel is pdx-popover's (popover.css): this is the question and its two answers inside it.
+   ========================================================================== */
+
+pdx-popconfirm {
+    display: inline-block;
+}
+
+.pdx-popconfirm-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-xs);
+    max-width: 18rem;
+}
+
+.pdx-popconfirm-title {
+    margin: 0;
+    font-weight: var(--pdx-weight-semibold);
+    color: var(--pdx-color-text);
+}
+
+.pdx-popconfirm-description {
+    margin: 0;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-muted);
+}
+
+.pdx-popconfirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--pdx-space-xs);
+    margin-top: var(--pdx-space-xs);
+}
+
+/* A running action: the confirm button stays its colour, dimmed, and says so with aria-busy. */
+.pdx-popconfirm-confirm[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.7;
+}

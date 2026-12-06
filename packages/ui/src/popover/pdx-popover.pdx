@@ -1,6 +1,6 @@
 <template>
-  <div class="pdx-popover-float" data-part="root" role="dialog" tabindex="-1" :id="floatId"
-    :style="open ? '' : 'display:none'">
+  <div class="pdx-popover-float" data-part="root" :role="dialogRole === 'alertdialog' ? 'alertdialog' : 'dialog'" tabindex="-1" :id="floatId"
+    :aria-describedby="describedBy || null" :style="open ? '' : 'display:none'">
     <slot></slot>
   </div>
 </template>
@@ -36,6 +36,18 @@ import '@pdxui/design/components/popover.css';
 @prop placement: string = 'bottom';
 /** The dialog's name. Empty: its first heading, else the popover.label component string. */
 @prop ariaLabel: string = '';
+/** The id of the element inside the panel that names it, its aria-labelledby; over `aria-label` and a heading (#1677). */
+@prop labelledBy: string = '';
+/** The id of the element inside the panel that describes it, its aria-describedby (#1677). */
+@prop describedBy: string = '';
+/** The panel's role: `dialog`, or `alertdialog` for a question to answer, as pdx-popconfirm's (#1677). */
+@prop dialogRole: 'dialog' | 'alertdialog' = 'dialog';
+/**
+ * The trigger, given by the component that renders this popover around it (pdx-popconfirm, #1677):
+ * read when it is set, so it can come after the popover mounted. Null: `[data-pdx-trigger]` in the
+ * parent, else the element before the popover.
+ */
+@prop anchor: HTMLElement | null = null;
 @prop closeOnOutside: boolean = true;
 @prop closeOnEscape: boolean = true;
 // null, not 8: a numeric default is always passed, and a value that is always passed
@@ -56,6 +68,8 @@ let popover: ReturnType<typeof usePopover> | null = null;
 const floatId = generatedId('pdx-popover-float');
 
 function getTrigger(): HTMLElement | null {
+  const given = anchor as HTMLElement | null;
+  if (given) return given;
   const parent = host.parentElement;
   if (parent) {
     const explicit = parent.querySelector('[data-pdx-trigger]') as HTMLElement;
@@ -67,12 +81,18 @@ function getTrigger(): HTMLElement | null {
 const floating = () => host.querySelector('.pdx-popover-float') as HTMLElement | null;
 
 /**
- * The dialog's name: the aria-label prop, else its first heading, else the generic string,
- * so not every popover is "Popover".
+ * The dialog's name: the element `labelledBy` names, else the aria-label prop, else its first
+ * heading, else the generic string, so not every popover is "Popover".
  */
 function nameDialog(): void {
   const float = floating();
   if (!float) return;
+  const by = labelledBy.peek() as string;
+  if (by) {
+    float.setAttribute('aria-labelledby', by);
+    float.removeAttribute('aria-label');
+    return;
+  }
   const own = ariaLabel.peek() as string;
   const heading = own ? null : float.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6, [role="heading"]');
   if (heading) {
@@ -179,6 +199,7 @@ $effect(() => {
 // projected, after setup, and again on each open.
 $effect(() => {
   void ariaLabel;
+  void labelledBy;
   nameDialog();
   requestAnimationFrame(nameDialog);
 });

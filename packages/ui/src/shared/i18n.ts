@@ -310,6 +310,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     // `added` / `removed` are announced politely as tags come and go.
     'tag-input': { label: 'Tag input', add: 'Add tag', remove: 'Remove {tag}', added: '{tag} added', removed: '{tag} removed' },
     popover: { label: 'Popover' },
+    // pdx-popconfirm's question and its two answers (#1677), when the props leave them empty.
+    popconfirm: { title: 'Are you sure?', confirm: 'Confirm', cancel: 'Cancel' },
     // `back`, `next`, `complete` and `stepOf` are registered by the component itself
     // (`wizard/wizard-strings.ts`) and are NOT repeated here: two defaults for one key means whichever
     // module loads last wins, which is not a thing anyone should have to reason about.

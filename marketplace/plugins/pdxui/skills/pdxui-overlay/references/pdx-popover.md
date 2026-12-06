@@ -7,6 +7,10 @@ Floating content anchored to a trigger.
 | `trigger` | `trigger` | string | `'click'` | How it opens: 'click', 'hover', 'focus' or 'manual'. |
 | `placement` | `placement` | string | `'bottom'` | Position relative to the anchor element. |
 | `ariaLabel` | `arialabel` | string | `''` | The dialog's name. Empty: its first heading, else the popover.label component string. |
+| `labelledBy` | `labelledby` | string | `''` | The id of the element inside the panel that names it, its aria-labelledby; over `aria-label` and a heading (#1677). |
+| `describedBy` | `describedby` | string | `''` | The id of the element inside the panel that describes it, its aria-describedby (#1677). |
+| `dialogRole` | `dialogrole` | 'dialog' \| 'alertdialog' | `'dialog'` | The panel's role: `dialog`, or `alertdialog` for a question to answer, as pdx-popconfirm's (#1677). |
+| `anchor` | — | HTMLElement \| null | `null` | The trigger, given by the component that renders this popover around it (pdx-popconfirm, #1677): read when it is set, so it can come after the popover mounted. Null: `[data-pdx-trigger]` in the parent, else the element before the popover. |
 | `closeOnOutside` | `closeonoutside` | boolean | `true` | Close when clicking outside. |
 | `closeOnEscape` | `closeonescape` | boolean | `true` | Close when the Escape key is pressed. |
 | `offsetPx` | `offsetpx` | number \| null | `null` | Gap in px between the popover and its anchor. |
@@ -23,7 +27,7 @@ Floating content anchored to a trigger.
 
 **Events:** `open-change` → `detail: { value: boolean }` — Fired when the component writes `open`. Does not bubble.
 
-**Renders:** roles `dialog`
+**Renders:** roles `alertdialog` · `dialog`
 
 **States:** `:state(open)` — Matched with `:state(open)`.
 

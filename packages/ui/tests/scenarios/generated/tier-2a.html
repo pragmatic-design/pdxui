@@ -35,6 +35,7 @@
         import '@pdxui/ui/dialog';
         import '@pdxui/ui/drawer';
         import '@pdxui/ui/overlay-outlet';
+        import '@pdxui/ui/popconfirm';
         import '@pdxui/ui/popover';
         import '@pdxui/ui/tooltip';
 
@@ -76,7 +77,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-alert-dialog","pdx-bottom-sheet","pdx-dialog","pdx-drawer","pdx-overlay-outlet","pdx-popover","pdx-tooltip"];
+        const __tags = ["pdx-alert-dialog","pdx-bottom-sheet","pdx-dialog","pdx-drawer","pdx-overlay-outlet","pdx-popconfirm","pdx-popover","pdx-tooltip"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -181,6 +182,26 @@
     <section data-scenario="outlet-confirm-alert">
         <h3>Overlay Outlet — a confirm and an alert opened from code</h3>
         <pdx-overlay-outlet data-test="outlet"></pdx-overlay-outlet>
+    </section>
+
+    <section data-scenario="popconfirm-bottom">
+        <h3>Popconfirm — a destructive action, opened by a click</h3>
+        <div style="padding: 8px 8px 160px 8px;">
+                    <pdx-popconfirm data-test="pc" title="Delete this row?" description="It cannot be undone."
+                        confirm-label="Delete" tone="danger" placement="bottom-start">
+                        <button data-test="trigger" type="button">Delete</button>
+                    </pdx-popconfirm>
+                </div>
+    </section>
+
+    <section data-scenario="popconfirm-open">
+        <h3>Popconfirm — open</h3>
+        <div style="padding: 8px 8px 160px 8px;">
+                    <pdx-popconfirm data-test="pc" title="Delete this row?" description="It cannot be undone."
+                        confirm-label="Delete" tone="danger" placement="bottom-start" open>
+                        <button data-test="trigger" type="button">Delete</button>
+                    </pdx-popconfirm>
+                </div>
     </section>
 
     <section data-scenario="popover-bottom">

@@ -15,6 +15,12 @@ export interface FocusTrapOptions {
      * Escape — passes false (#1160).
      */
     escapeDeactivates?: boolean;
+    /**
+     * Hide everything outside the container from screen readers, as a modal does. Default: true. A
+     * panel anchored to a control the page keeps usable — pdx-popconfirm's (#1677) — passes false: Tab
+     * still cycles inside it, and the control it hid would stay focusable (axe: aria-hidden-focus).
+     */
+    hideOutside?: boolean;
 }
 
 /**
@@ -29,12 +35,16 @@ export function focusTrap(container: HTMLElement, options?: FocusTrapOptions): D
 
     const restoreFocus = options?.restoreFocus ?? true;
     const escapeDeactivates = options?.escapeDeactivates ?? true;
+    const hideOutside = options?.hideOutside ?? true;
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
-    // Hide everything but this container from screen readers: it is now the top trap
+    // Hide everything but this container from screen readers: it is now the top trap. A non-modal trap
+    // joins no stack and hides nothing.
     const entry: TrapEntry = { container };
-    activeTraps.push(entry);
-    exposeTopTrap();
+    if (hideOutside) {
+        activeTraps.push(entry);
+        exposeTopTrap();
+    }
 
     // Set initial focus
     const initialFocus = options?.initialFocus ?? 'first';

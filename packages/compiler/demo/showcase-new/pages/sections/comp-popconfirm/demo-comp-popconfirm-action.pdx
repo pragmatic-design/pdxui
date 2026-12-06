@@ -1,0 +1,33 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">With an action</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>action</code> runs on confirm: the question stays open, its confirm button busy, until the
+      promise settles. Here it takes a second and a half.
+    </p>
+    <div class="demo-row">
+      <pdx-popconfirm title="Publish this release?" confirm-label="Publish" :action="publish">
+        <pdx-button>Publish</pdx-button>
+      </pdx-popconfirm>
+      <pdx-popconfirm title="Archive the project?" disabled>
+        <pdx-button variant="outline" disabled>Archive (disabled)</pdx-button>
+      </pdx-popconfirm>
+      <p class="pdx-txt-small">Published: <strong>{{ published }}</strong></p>
+    </div>
+  </section>
+</template>
+
+<script>
+let published = $signal(0);
+
+/** A release that takes a moment to publish. */
+function publish(): Promise<void> {
+  return new Promise((resolve) => setTimeout(() => { published = published + 1; resolve(); }, 1500));
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: center; flex-wrap: wrap; }
+</style>
