@@ -3810,6 +3810,55 @@ defineComponent('app-app', {
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/blocks-results.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { $t, bindInterpolation, defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-p88bof");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-p88bof"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-p88bof]) to ([data-pdx-root] \\u003E *) {:scope .block-frame { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); overflow: hidden; margin-block: var(--pdx-space-md); }\\n  :scope .block-add { margin: 0 0 var(--pdx-space-md); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Blocks: Results</h1> <p class="pdx-txt-body pdx-ink-muted intro">Ready compositions of components, copied into an app as source with <code>pdx add</code>: once\\n      copied, the files are the app\\'s to change.</p> <section class="block-entry" data-block="result-404"><h2 class="pdx-txt-heading section-heading">Page not found</h2> <p class="pdx-txt-small pdx-ink-muted">The page for an address with no route: a title, a line that says so, a way back.</p> <div class="block-frame"><app-result-404></app-result-404></div> <pre class="pdx-txt-mono block-add"><code>npx pdx add result-404</code></pre> <details class="source-block"><summary>result-404/result-404.pdx</summary> <pre class="pdx-txt-mono"><code><!----></code></pre></details></section></div>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild.nextSibling.nextSibling.nextSibling.nextSibling.nextSibling.nextSibling.nextSibling.nextSibling;const n3=n2.firstChild.nextSibling.nextSibling;const n4=n3.firstChild;const n5=n4.firstChild;return [n5];};
+defineComponent('app-blocks-results', {
+  props: {},
+  setup(ctx) {
+// Each <app-NAME> above is the block's own file, resolved as a component of the showcase and of the
+    // site: both list packages/blocks among their component folders, pdx({ components }).
+    
+    /**
+     * Each block's files, in the order its block.json lists them, shown as the reader copies them. A \`<\`
+     * is written as a unicode escape: the closing script tag of a block's own file would otherwise close
+     * this script.
+     */
+    const sources                           = {
+      "result-404": [
+        "\\u003ctemplate>\\n  \\u003csection class=\\"result-404\\">\\n    \\u003cpdx-empty-state icon=\\"compass\\" :headingLevel=\\"1\\" :title=\\"title\\" :description=\\"description\\"\\n      :actionLabel=\\"back\\" @pdx-action=\\"goHome\\">\\u003c/pdx-empty-state>\\n  \\u003c/section>\\n\\u003c/template>\\n\\n\\u003cscript>\\n/**\\n * The page an app shows for an address it has no route for: a title, a line that says so, and a way\\n * back to the start. A block from \`pdx add result-404\`: the app owns this file and changes it freely.\\n * Its text is \`blocks.result-404.*\` in the app's dictionary, with the English below when the app has\\n * none.\\n */\\nimport { navigate } from '@pdxui/router';\\n\\n/** Where the action goes. */\\n@prop home: string = '/';\\n\\n/**\\n * The app's text for \`blocks.result-404.\\u003ckey>\`, or the English this block was written in when the app\\n * has none: \`$t\` answers a missing key with the key. The prefix is written in the call, so\\n * \`pdx i18n\` reads every key under it as used.\\n */\\nfunction text(key: string, english: string): string {\\n  const translated = $t('blocks.result-404.' + key);\\n  return translated === 'blocks.result-404.' + key ? english : translated;\\n}\\n\\nconst title = $derived(text('title', 'Page not found'));\\nconst description = $derived(text('description', 'The address may be mistyped, or the page has moved.'));\\nconst back = $derived(text('back', 'Back to the start'));\\n\\nfunction goHome() {\\n  navigate(home);\\n}\\n\\u003c/script>\\n\\n\\u003cstyle scoped>\\n  .result-404 { display: grid; place-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }\\n\\u003c/style>\\n"
+      ]
+    };
+    useHead({ title: "Blocks: Results" });
+    ctx.el.setAttribute('data-pdx-p88bof', '');
+    return { sources };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__t15]=__walk0(__frag);
+    bindInterpolation(__t15,()=>ctx.sources["result-404"][0]);
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/blocks/results'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/blocks/results",tag:"app-blocks-results",title:"Blocks: Results",lazy:true,file:'./blocks-results.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-accordion.pdx 1`] = `
 "// 0 warning(s)
 

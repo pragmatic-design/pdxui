@@ -15,6 +15,7 @@
         <nav class="site-nav">
           <a class="nav-link" href="/docs" @click="goFromMenu">Docs</a>
           <a class="nav-link" href="/components" @click="goFromMenu">Components</a>
+          <a class="nav-link" href="/blocks" @click="goFromMenu">Blocks</a>
           <a class="nav-link" href="/design" @click="goFromMenu">Design</a>
           <a class="nav-link" href="/playground" @click="goFromMenu">Playground</a>
           <a class="nav-link" href="/integrations" @click="goFromMenu">Integration</a>

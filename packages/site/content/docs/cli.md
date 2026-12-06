@@ -295,7 +295,7 @@ A block is a ready composition of components — a page for an address with no r
 login page — handed to the app as source: once copied, the files are the app's, to change as it likes.
 It is written with the library's components, markup, CSS and public APIs only, so it needs nothing the
 app does not already install. The registry is part of the CLI, so the blocks are always those of the
-CLI's version.
+CLI's version. Every block is shown live, with its source, in the [Blocks gallery](/blocks).
 
 - `--dir` puts the block's folder somewhere other than `src/blocks`.
 - A file that already exists is not overwritten: the command writes nothing and says which files are

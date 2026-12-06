@@ -28,6 +28,13 @@ const components = manifest.modules
 const topics = (JSON.parse(readFileSync(join(here, 'src', 'demos', 'design-index.json'), 'utf8')) as string[])
     .map((t) => `/design/${t}`);
 
+/** `/blocks/:category`: the blocks' gallery pages port-demos wrote (#1683). */
+const blocks = (JSON.parse(readFileSync(join(here, 'src', 'demos', 'blocks-index.json'), 'utf8')) as { slug: string }[])
+    .map((c) => `/blocks/${c.slug}`);
+
 export default {
-    ssg: { routes: [...docs, ...components, ...topics] },
+    // The blocks `pdx add` copies, a component folder besides src/ (#1683): the gallery renders them.
+    // vite.config.ts gives pdx() the same folder; `pdx check` and the editor read it from here.
+    components: '../blocks',
+    ssg: { routes: [...docs, ...components, ...topics, ...blocks] },
 };

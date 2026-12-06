@@ -12,7 +12,9 @@ import { demoSourcePlugin } from '../compiler/demo/showcase-new/demo-source.mjs'
 // templates. Static output in dist/ (deployment is handled elsewhere).
 export default defineConfig({
     // demoSourcePlugin(): each ported demo section's Source, generated from its file before pdx() (#1604).
-    plugins: [markdownPlugin(), componentManifestsPlugin(), demoSourcePlugin(), pdx({ devtools: false, hydrate: true })],
+    // components: the blocks `pdx add` copies (#1683), so the blocks gallery's <app-*> tags resolve to
+    // their files as an app's copies under src/ would.
+    plugins: [markdownPlugin(), componentManifestsPlugin(), demoSourcePlugin(), pdx({ devtools: false, hydrate: true, components: ['../blocks'] })],
     server: { port: 5300 },
     build: {
         outDir: 'dist',

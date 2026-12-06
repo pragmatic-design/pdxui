@@ -1,0 +1,95 @@
+<template>
+  <div class="blocks shell-wrap">
+    <nav class="cmp-nav">
+      <span class="cmp-nav-cat">Blocks</span>
+      @for (categories as c; track c.slug) {
+        <a :class="c.slug === category ? 'cmp-nav-link active' : 'cmp-nav-link'" :href="'/blocks/' + c.slug" @click="followLink">{{ c.title }}</a>
+      }
+    </nav>
+
+    <article class="cmp-body">
+      @if (showIndex) {
+        <header class="cmp-head">
+          <span class="cmp-kicker">Blocks</span>
+          <h1 class="cmp-title metal-gradient">Screens to start from</h1>
+          <p class="cmp-summary">Ready compositions of the components — a page for an address with no route,
+            a sidebar, a sign-in — copied into your app as source with <code>npx pdx add &lt;block&gt;</code>.
+            Once copied, the files are yours: change the layout, the text, which components it uses.
+            The blocks are those of the CLI you run; <code>npx pdx add</code> alone lists them.</p>
+        </header>
+        <div class="blocks-grid">
+          @for (categories as c; track c.slug) {
+            <a class="blocks-card glass" :href="'/blocks/' + c.slug" @click="followLink">
+              <span class="blocks-card-title">{{ c.title }}</span>
+            </a>
+          }
+        </div>
+      }
+      @if (showCategory) {
+        <a class="cmp-nav-back" href="/blocks" @click="followLink">← Blocks</a>
+        <div class="blocks-gallery">
+          @if (categoryTag) {
+            <component :is="categoryTag" />
+          }
+        </div>
+      }
+    </article>
+  </div>
+</template>
+
+<script>
+@page '/blocks', '/blocks/:category';
+@loader page: loadPage;
+@title `${category ? titleOf(category) + ' — Blocks' : 'Blocks'} — PDX`;
+import { currentParams } from '@pdxui/router';
+import { followLink } from '../lib/follow-link';
+import { loadBlocksPage } from '../lib/blocks-pages';
+import _categories from '../demos/blocks-index.json';
+
+// The category's ported gallery (<app-blocks-SLUG>), imported before the page shows, so the template
+// renders it and a generated page holds it (lib/blocks-pages.ts).
+async function loadPage({ params }) {
+  return loadBlocksPage(params.category);
+}
+// Local const so the template recognises it as a (non-signal) iterable, not a callable signal.
+const categories: { slug: string; title: string }[] = _categories;
+function titleOf(slug: string): string {
+  return categories.find((c) => c.slug === slug)?.title ?? slug;
+}
+
+const category = $derived(currentParams().category || '');
+const showIndex = $derived(!currentParams().category);
+const showCategory = $derived(!!currentParams().category);
+// The category whose gallery the loader imported: its tag is defined by the time this renders it.
+const categoryTag = $derived(page.data()?.category ? 'app-blocks-' + page.data().category : '');
+</script>
+
+<style scoped>
+.blocks {
+  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 2.5rem;
+  padding-top: 2.5rem; padding-bottom: 4rem; align-items: start;
+}
+.cmp-nav { display: flex; flex-direction: column; gap: 0.08rem; position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; }
+.cmp-nav-cat { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); font-weight: 700; margin: 0 0 0.4rem; }
+.cmp-nav-link { color: var(--ink-muted); text-decoration: none; font-size: 0.85rem; padding: 0.22rem 0.6rem; border-radius: 7px; border-left: 2px solid transparent; }
+.cmp-nav-link:hover { color: var(--ink); background: color-mix(in srgb, var(--gold-display) 5%, transparent); }
+.cmp-nav-link.active { color: var(--gold); border-left-color: var(--gold); background: color-mix(in srgb, var(--gold-display) 7%, transparent); }
+
+.cmp-head { margin-bottom: 1.5rem; }
+.cmp-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 600; }
+.cmp-title { font-family: var(--font-heading); font-size: 2rem; margin: 0.2rem 0 0; }
+.cmp-summary { margin-top: 0.5rem; color: var(--ink-variant); font-size: 1.05rem; max-width: 60ch; overflow-wrap: anywhere; }
+.cmp-nav-back { display: inline-block; color: var(--ink-muted); text-decoration: none; font-size: 0.82rem; margin-bottom: 1rem; }
+.cmp-nav-back:hover { color: var(--gold); }
+
+.blocks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.8rem; }
+.blocks-card { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.1rem; border-radius: 14px; text-decoration: none; border: 1px solid var(--outline); transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+.blocks-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--glow-gold); }
+.blocks-card-title { font-family: var(--font-heading); font-weight: 700; color: var(--ink); }
+
+@media (max-width: 1000px) {
+  /* minmax(0, 1fr): a bare 1fr grows to its widest child's min-content. */
+  .blocks { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .cmp-nav { position: static; max-height: none; flex-direction: row; flex-wrap: wrap; gap: 0.4rem; }
+}
+</style>

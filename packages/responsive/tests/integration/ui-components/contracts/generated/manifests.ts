@@ -194,6 +194,48 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 /** Every component manifest, with the scenarios its variants generate. */
 export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
+/**
+ * The blocks of `packages/blocks` (#1683), each as one scenario: axe, Tab reach and visual, in three
+ * themes. Apart from `manifests`, which the component checks read as the library's components.
+ */
+export const blockManifests: ComponentManifest[] = [
+    {
+        "name": "block-result-404",
+        "tag": "pdx-result-404",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/result-404/result-404.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-result-404",
+                "title": "Block: Page not found",
+                "html": "<div data-test=\"block\"><pdx-result-404></pdx-result-404></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-result-404"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-result-404",
+            "tabReachesAll": "[data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-result-404"
+            ]
+        }
+    }
+];
+
 /** The map from scenario id to the HTML page (slug) that holds it. */
 export const scenarioPage: Record<string, string> = {
     "accordion-two-instances": "tier-2b",
@@ -873,4 +915,5 @@ export const scenarioPage: Record<string, string> = {
     "wizard-vertical-narrow": "tier-3",
     "wizard-size-md": "tier-3",
     "wizard-size-sm": "tier-3",
+    "block-result-404": "tier-blocks",
 };

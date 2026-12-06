@@ -31,6 +31,10 @@ const COMPONENTS = discoverComponentPackages(SITE, SITE)
 const DESIGN_TOPICS = readdirSync(fileURLToPath(new URL('../../compiler/demo/showcase-new/pages/', import.meta.url)))
     .filter((f) => /^design-[a-z-]+\.pdx$/.test(f))
     .map((f) => f.slice('design-'.length, -'.pdx'.length));
+// The blocks' gallery pages, generated in the showcase from packages/blocks (#1683).
+const BLOCK_CATEGORIES = readdirSync(fileURLToPath(new URL('../../compiler/demo/showcase-new/pages/', import.meta.url)))
+    .filter((f) => /^blocks-[a-z0-9-]+\.pdx$/.test(f))
+    .map((f) => f.slice('blocks-'.length, -'.pdx'.length));
 
 type Route = { path: string; title: string; gallery?: string };
 const PAGES: Route[] = [
@@ -45,9 +49,11 @@ const PAGES: Route[] = [
     ...COMPONENTS.filter((tag) => !LIBRARY_TAGS.includes(tag))
         .map((tag) => ({ path: `/components/${tag}`, title: '.cmp-title', gallery: '.cmp-gallery' })),
     ...DESIGN_TOPICS.map((t) => ({ path: `/design/${t}`, title: 'main h1', gallery: '.design-gallery' })),
+    { path: '/blocks', title: 'main h1' },
+    ...BLOCK_CATEGORIES.map((c) => ({ path: `/blocks/${c}`, title: 'main h1', gallery: '.blocks-gallery' })),
 ];
 
-const HEADER_LINKS = ['/docs', '/components', '/design', '/playground', '/integrations', '/search', 'https://themebuilder.pdxui.com/'];
+const HEADER_LINKS = ['/docs', '/components', '/blocks', '/design', '/playground', '/integrations', '/search', 'https://themebuilder.pdxui.com/'];
 
 async function open(page: Page, path: string, gallery?: string): Promise<void> {
     await page.setViewportSize(PHONE);
@@ -69,6 +75,7 @@ test('the route list covers the site', () => {
     expect(COMPONENTS.length, 'component tags from the component packages\' manifests').toBeGreaterThan(100);
     expect(COMPONENTS, 'the router\'s elements have pages too').toEqual(expect.arrayContaining(['pdx-router-outlet', 'pdx-link']));
     expect(DESIGN_TOPICS.length, 'design-*.pdx pages').toBeGreaterThan(20);
+    expect(BLOCK_CATEGORIES.length, 'blocks-*.pdx pages').toBeGreaterThan(0);
 });
 
 // One page load per route, three measures on it. The library's component pages get the same three

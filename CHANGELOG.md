@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- Blocks have a gallery: pdxui.com/blocks, a page per category with each block rendered live, its
+  `pdx add` line and its source, and the same pages in the showcase. A block is certified in three
+  themes (neutral, material, pragmatic): axe, every interactive element reachable by Tab, and a visual
+  baseline. The skill lists the blocks in `references/blocks.md`, so an agent copies a block instead of
+  re-composing the screen. (#1683)
+
 - `pdx add <block>`: copies a block — a ready composition of components, here the first one,
   `result-404`, the page for an address with no route — into the app as source, under `src/blocks/`
   (`--dir`). It writes nothing over an existing file without `--force`, and nothing at all when the

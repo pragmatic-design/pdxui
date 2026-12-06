@@ -4,6 +4,8 @@
 // with an href as a link, so it opens in a new tab, copies as a link and is announced as the current page.
 // Without one it drew a button, and the shell navigated on pdx-select. A group's key is only a name.
 
+import { blocksNav } from './blocks-nav.generated';
+
 /** One entry: a group when it has children, else a link to the page its key names. */
 export interface NavItem {
   key: string;
@@ -226,6 +228,8 @@ const componentList: NavItem[] = [
     { key: '/components/error-boundary', label: 'ErrorBoundary', icon: 'shield-check' },
     { key: '/components/provide', label: 'Provide', icon: 'share-2' },
   ]},
+  // ─── Blocks: generated from packages/blocks (#1683) ───
+  ...blocksNav,
   // ─── Infrastructure (7) ───
   { key: 'infra', label: 'Infrastructure', icon: 'cpu', expanded: true, children: [
     { key: '/infra/overlay', label: 'Overlay System', icon: 'layers' },

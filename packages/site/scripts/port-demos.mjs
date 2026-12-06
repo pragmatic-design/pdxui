@@ -23,14 +23,23 @@ if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
 const OUT_SECTIONS = join(OUT, 'sections');
 rmSync(OUT_SECTIONS, { recursive: true, force: true });
 
-// Port both component galleries (comp-*) and the pure-CSS design pages (design-*).
-const files = readdirSync(SRC).filter(f => (f.startsWith('comp-') || f.startsWith('design-')) && f.endsWith('.pdx'));
+// Port the component galleries (comp-*), the pure-CSS design pages (design-*) and the blocks' gallery
+// (blocks-*, generated from packages/blocks by its gen-gallery.mjs, #1683).
+const files = readdirSync(SRC).filter(f => (f.startsWith('comp-') || f.startsWith('design-') || f.startsWith('blocks-')) && f.endsWith('.pdx'));
 let ported = 0;
 const index = [];
 const designIndex = [];
+/** The blocks' categories: `{ slug, title }`, the title read from the page's `@title`. */
+const blocksIndex = [];
 
 for (const f of files) {
     let code = readFileSync(join(SRC, f), 'utf8');
+    if (f.startsWith('blocks-')) {
+        // Match: `@title 'Blocks: <category>';`. Groups: [1]=the category
+        const title = /^[ \t]*@title\s+'Blocks: (.*)';\s*$/m.exec(code);
+        if (!title) throw new Error(`${f}: no @title 'Blocks: …' to name its category`);
+        blocksIndex.push({ slug: f.replace(/^blocks-|\.pdx$/g, ''), title: title[1] });
+    }
     // Strip route metadata so importing the file does NOT register a route.
     code = code.replace(/^[ \t]*@page\b.*$\n?/gm, '');
     code = code.replace(/^[ \t]*@title\b.*$\n?/gm, '');
@@ -56,7 +65,7 @@ for (const f of files) {
         }
     }
     if (f.startsWith('design-')) designIndex.push(f.replace(/^design-|\.pdx$/g, ''));
-    else index.push(f.replace(/^comp-|\.pdx$/g, ''));
+    else if (f.startsWith('comp-')) index.push(f.replace(/^comp-|\.pdx$/g, ''));
     ported++;
 }
 
@@ -76,7 +85,9 @@ if (existsSync(AUTHORED)) {
 
 writeFileSync(join(OUT, 'index.json'), JSON.stringify(index.sort(), null, 0), 'utf8');
 writeFileSync(join(OUT, 'design-index.json'), JSON.stringify(designIndex.sort(), null, 0), 'utf8');
+blocksIndex.sort((a, b) => a.title.localeCompare(b.title));
+writeFileSync(join(OUT, 'blocks-index.json'), JSON.stringify(blocksIndex, null, 0), 'utf8');
 console.log(
     `Ported ${ported} pages -> src/demos/, ${authored} site-authored in src/demos-authored/ `
-    + `(${index.length} comp, ${designIndex.length} design)`,
+    + `(${index.length} comp, ${designIndex.length} design, ${blocksIndex.length} blocks)`,
 );

@@ -38,7 +38,9 @@ Knowledge + playbook for building UIs on **PDX UI**: the `.pdx` language (SFC:
    where the pieces live, and [`references/component-design.md`](references/component-design.md) for
    how to cut them: where a component's edge goes, who owns each piece of state, how logic is shared,
    what its API and its styles look like, and the anti-patterns with how to recognise each.
-3. **Assemble the screen** — follow [`references/recipes.md`](references/recipes.md) for the common screens
+3. **Assemble the screen** — when a ready block fits it (a not-found page and others, by category in
+   [`references/blocks.md`](references/blocks.md)), copy it with `npx pdx add <block>` and change the copy.
+   Otherwise follow [`references/recipes.md`](references/recipes.md) for the common screens
    (app shell, list/grid, dashboard, auth, CRUD/form) **and the at-scale admin patterns** (descriptor →
    `createCrud`/`createDetail`, master-detail + relation tabs, JSON-editor, idiomatic grid transport).
    ⚠️ Recipes that point at `Pragmatic.Design.Builder/golden` or `/profiler` are pointing at a repository
