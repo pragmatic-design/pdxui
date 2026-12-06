@@ -188,11 +188,6 @@
         "treemapPath": "Livelli della mappa",
         "treemapRoot": "Tutto"
     },
-    "listbox": {
-        "search": "Filtra le opzioni",
-        "noResults": "Nessuna opzione",
-        "listbox": "Opzioni"
-    },
     "data-grid": {
         "filter.contains": "Contiene",
         "filter.eq": "Uguale a",

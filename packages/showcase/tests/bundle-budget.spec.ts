@@ -668,8 +668,8 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // drawing and description, and its demo section. Entry, css and blocking within theirs (37.4, 69.9, 99).
 // js 504.1 → 506.1 and css 69.9 → 70.0 (the owner's OK; CI's figures): the treemap type of pdx-chart
 // (#1676), its layout, drawing and drill-down, the breadcrumb's styles, and its demo section. Entry
-// and blocking within theirs (37.5, 99).
-const BUDGET_KB = { entry: 37.5, js: 506.1, css: 70.0, blocking: 100.4 };
+// and blocking within theirs (37.5, 99). js 506.2 with the chart's Italian strings (CI's figure).
+const BUDGET_KB = { entry: 37.5, js: 506.2, css: 70.0, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
