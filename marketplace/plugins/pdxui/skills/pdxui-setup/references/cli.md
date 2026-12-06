@@ -19,6 +19,7 @@ npx pdx build     # compiled, optimized build — for production
 npx pdx check     # validation + PDX_* diagnostics (no build)
 npx pdx explain   # what a PDX_* code means, and what to write instead
 npx pdx new       # scaffold a component/project
+npx pdx add       # copy a block (a 404 page, a sidebar…) into the app, which then owns it
 npx pdx analyze   # the project manifest: components, their API, the routes
 npx pdx mcp       # the CLI as an MCP server, for an agent
 npx pdx builder   # component tester + theme builder, on your own components
@@ -278,6 +279,31 @@ declares with `@tag 'app-root'`; each component brings its
 own CSS when the compiler imports it. To use another theme, import it instead of neutral and set
 `pdx-theme` on `<html>` ([Theming](https://pdxui.com/docs/theming#shipping-one-instead-of-thirteen)). Start it from a folder with no project yet with
 `npx @pdxui/cli new project shop`, then `npm install` and `npm run dev`.
+
+## pdx add — copy a block
+
+```bash
+npx pdx add                 # the catalogue, by category (same as --list)
+npx pdx add result-404      # copy the block into src/blocks/result-404/
+```
+
+A block is a ready composition of components — a page for an address with no route, a sidebar, a
+login page — handed to the app as source: once copied, the files are the app's, to change as it likes.
+It is written with the library's components, markup, CSS and public APIs only, so it needs nothing the
+app does not already install. The registry is part of the CLI, so the blocks are always those of the
+CLI's version.
+
+- `--dir` puts the block's folder somewhere other than `src/blocks`.
+- A file that already exists is not overwritten: the command writes nothing and says which files are
+  in the way. `--force` overwrites them.
+- Each block names the minimum version of the `@pdxui/*` packages it uses. When the app's are older,
+  or not installed, the command says which and writes nothing.
+- It prints the files it wrote and the components the block uses.
+- `--list` prints the catalogue; `pdx add` with no block does the same.
+
+A block's text goes through the app's dictionary under `blocks.<block>.` — `blocks.result-404.title` —
+and is English when the app has no translation for it, so an app with no translations works and a
+translated one translates it ([Internationalization](../../pdxui-i18n/references/i18n.md)).
 
 ## pdx analyze — the project manifest
 

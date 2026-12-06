@@ -48,6 +48,8 @@ importers:
         specifier: '>=6.4.3 <7'
         version: 6.4.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)
 
+  packages/blocks: {}
+
   packages/builder:
     dependencies:
       '@pdxui/core':

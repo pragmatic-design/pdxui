@@ -1,0 +1,13 @@
+{
+  "name": "result-404",
+  "title": "Page not found",
+  "category": "Results",
+  "description": "The page for an address with no route: a title, a line that says so, a way back.",
+  "files": ["result-404.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/router": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-empty-state"]
+}
