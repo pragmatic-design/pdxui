@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-highlight`: a text with the matches of a query marked — a search result, a grid cell, a menu
+  entry. `text`, `query` (a term or several), `match-all`, `ignore-case`, `locale`. Matching is case-
+  and accent-insensitive by the locale's collation (`Intl.Collator`), so «cafe» marks «Café»;
+  overlapping terms merge. The mark is the rich-text editor's highlighter. The matcher is a shared
+  module, and `pdx-autocomplete` now filters and marks its suggestions with it: «cafe» finds «Café»,
+  which `toLowerCase` left out, and every occurrence in a label is marked, not only the first. (#1680)
+
 - `pdx-meter`: a level within a known range — disk space, a quota, a score — announced as
   `role="meter"`, where `pdx-progress` says a task is in progress. `value`, `min`, `max`; with `low`,
   `high` and `optimum` the fill takes the success, warning or danger fill by the region the value is

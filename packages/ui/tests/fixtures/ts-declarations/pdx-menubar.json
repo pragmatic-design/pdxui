@@ -4,7 +4,7 @@
   "name": "PdxMenubar",
   "tagName": "pdx-menubar",
   "category": "Navigation",
-  "order": 60,
+  "order": 61,
   "description": "A horizontal menu bar whose entries open dropdown submenus, as in File, Edit, View.",
   "members": [
     {

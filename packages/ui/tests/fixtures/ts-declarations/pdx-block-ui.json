@@ -4,7 +4,7 @@
   "name": "PdxBlockUi",
   "tagName": "pdx-block-ui",
   "category": "Layout",
-  "order": 80,
+  "order": 81,
   "description": "A loading overlay that wraps content and, while blocked, stops interaction with it and covers it\nwith a semi-transparent overlay and a spinner.",
   "members": [
     {

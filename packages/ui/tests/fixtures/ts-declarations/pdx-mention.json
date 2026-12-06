@@ -4,7 +4,7 @@
   "name": "PdxMention",
   "tagName": "pdx-mention",
   "category": "Specialized Inputs",
-  "order": 42,
+  "order": 43,
   "description": "A textarea where typing a trigger such as @ opens floating suggestions, to insert a mention.",
   "members": [
     {

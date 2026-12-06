@@ -1,0 +1,36 @@
+<template>
+  <span class="pdx-highlight" data-part="root">@for (parts() as part, i; track i) {@if (part.match) {<mark data-part="mark">{{ part.text }}</mark>} @else {{{ part.text }}}}</span>
+</template>
+
+<script>
+/**
+ * A text with the matches of a query marked: a search result, a grid cell, a menu entry. Every
+ * occurrence is wrapped in `<mark>`, case- and accent-insensitive by the locale's collation, so
+ * "cafe" marks "Café". The text is text, never markup.
+ *
+ * @csspart root - The text.
+ * @csspart mark - One matched part, a `<mark>`.
+ */
+// The matcher is shared with pdx-autocomplete (#1680): shared/text-match.ts.
+import { highlightParts } from '../shared/text-match';
+import { resolveLocale } from '../shared/locale';
+import '@pdxui/design/components/highlight.css';
+
+@part root, mark;
+/** The text to show. */
+@prop text: string = '';
+/** What to mark: one term, or several. */
+@prop query: string | string[] = '' { attribute: string };
+/** Mark every occurrence; false marks the first only. */
+@prop matchAll: boolean = true;
+/** Ignore case; accents are ignored either way. */
+@prop ignoreCase: boolean = true;
+/** The locale whose collation folds the letters; empty is the app's, then the page's `lang`, then the browser's. */
+@prop locale: string = '';
+
+@host el;
+
+function parts() {
+  return highlightParts(text, query, { matchAll, ignoreCase, locale: resolveLocale(el, locale) });
+}
+</script>

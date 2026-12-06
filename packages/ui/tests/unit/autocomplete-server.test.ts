@@ -19,7 +19,9 @@ describe('pdx-autocomplete on the server', () => {
         const { html: markup, skipped } = renderToStringWithReport(() =>
             html`<pdx-autocomplete value="mil" :suggestions=${['Milan', 'Rome']}></pdx-autocomplete>`);
         expect(skipped).toEqual([]);
-        expect(markup).toContain('<mark>');
-        expect(markup).toContain('Mil');
+        // The matched part inside a <mark>, the comments the renderer leaves around a binding allowed;
+        // since #1680 the mark is a row of the matcher's parts, with its row attribute.
+        expect(markup).toMatch(/<mark\b[^>]*>(?:<!--[^>]*-->)*Mil(?:<!--[^>]*-->)*<\/mark>/);
+        expect(markup).not.toMatch(/<mark\b[^>]*>(?:<!--[^>]*-->)*Rome/);
     });
 });

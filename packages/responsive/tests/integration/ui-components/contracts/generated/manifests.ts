@@ -57,6 +57,7 @@ import { formField } from '../../../../manifests/form-field.manifest';
 import { formSection } from '../../../../manifests/form-section.manifest';
 import { formTemplate } from '../../../../manifests/form-template.manifest';
 import { form } from '../../../../manifests/form.manifest';
+import { highlight } from '../../../../manifests/highlight.manifest';
 import { icon } from '../../../../manifests/icon.manifest';
 import { image } from '../../../../manifests/image.manifest';
 import { infiniteScroll } from '../../../../manifests/infinite-scroll.manifest';
@@ -190,7 +191,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 };
 
 /** Every component manifest, with the scenarios its variants generate. */
-export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
+export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
 /** The map from scenario id to the HTML page (slug) that holds it. */
 export const scenarioPage: Record<string, string> = {
@@ -491,6 +492,7 @@ export const scenarioPage: Record<string, string> = {
     "form-template-wizard": "tier-2",
     "form-template-sections": "tier-2",
     "form-basic": "tier-2",
+    "highlight-text": "tier-1a",
     "icon-decorative": "tier-1a",
     "icon-semantic": "tier-1a",
     "icon-sizes": "tier-1a",

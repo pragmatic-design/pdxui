@@ -699,6 +699,11 @@
       "types": "./dist/meter/pdx-meter.d.ts",
       "import": "./dist/meter/pdx-meter.js"
     },
+    "./highlight": {
+      "development": "./src/highlight/pdx-highlight.pdx",
+      "types": "./dist/highlight/pdx-highlight.d.ts",
+      "import": "./dist/highlight/pdx-highlight.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

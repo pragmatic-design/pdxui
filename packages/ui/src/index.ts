@@ -18,6 +18,7 @@ import './avatar-group/pdx-avatar-group.pdx';
 import './spinner/pdx-spinner.pdx';
 import './divider/pdx-divider.pdx';
 import './kbd/pdx-kbd.pdx';
+import './highlight/pdx-highlight.pdx';
 import './label/pdx-label.pdx';
 import './input/pdx-input.pdx';
 import './checkbox/pdx-checkbox.pdx';

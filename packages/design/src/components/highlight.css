@@ -1,0 +1,14 @@
+/* pdx-highlight (#1680): a text with a query's matches marked. The mark is the highlighter pen of
+   #1521 — a fixed yellow with a fixed dark text, which reads in both schemes — not a new colour. Its
+   two tokens fall back to the same values as the rich-text editor's. */
+
+pdx-highlight {
+    display: inline;
+}
+
+.pdx-highlight mark {
+    background-color: var(--pdx-highlight-mark-bg, oklch(0.92 0.12 95));
+    color: var(--pdx-highlight-mark-text, oklch(0.22 0.02 95));
+    padding: 0.1em 0;
+    border-radius: 2px;
+}

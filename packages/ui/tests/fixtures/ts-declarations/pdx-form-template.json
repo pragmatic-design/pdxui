@@ -4,7 +4,7 @@
   "name": "PdxFormTemplate",
   "tagName": "pdx-form-template",
   "category": "Forms",
-  "order": 48,
+  "order": 49,
   "description": "Renders a complete form from a FormSchema: each field type gets its control, validators run from\nthe schema and sections become fieldsets. With `layout: 'wizard'` the sections are the steps of a\n`pdx-wizard`, and a step with an error is not left.",
   "members": [
     {

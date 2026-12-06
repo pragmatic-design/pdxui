@@ -48,6 +48,16 @@ describe('pdx-autocomplete highlight', () => {
         expect(options[1].querySelector('b'), 'a label is text, never markup').toBeNull();
         expect(options[1].textContent?.trim()).toBe('a <b>bold</b> mile');
     });
+
+    it('finds and marks a label whatever its accents: "cafe" is "Café" (#1680)', async () => {
+        // The shared matcher folds by the locale's collation; toLowerCase left "Café" out of the list.
+        const { ac, input } = await autocomplete({}, ['Café Nero', 'Cafeteria', 'Bar']);
+        type(input, 'cafe');
+        await tick(20);
+        const options = [...ac.querySelectorAll('[role="option"]')];
+        expect(options.map((o) => o.textContent?.trim())).toEqual(['Café Nero', 'Cafeteria']);
+        expect(options.map((o) => o.querySelector('mark')?.textContent)).toEqual(['Café', 'Cafe']);
+    });
 });
 
 describe('pdx-autocomplete value field', () => {

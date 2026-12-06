@@ -4,7 +4,7 @@
   "name": "PdxTagInput",
   "tagName": "pdx-tag-input",
   "category": "Specialized Inputs",
-  "order": 28,
+  "order": 29,
   "description": "A text field where the user enters several tags, shown as chips, with paste support and\nduplicates prevented.",
   "members": [
     {

@@ -1,0 +1,35 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Highlight</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-highlight&gt;</code> — a text with the matches of a query marked: a search result, a
+      grid cell, a menu entry. The matcher is the one <code>pdx-autocomplete</code> uses, and the mark is
+      the highlighter of the rich-text editor.
+    </p>
+
+    <app-demo-comp-highlight-search class="demo-section"></app-demo-comp-highlight-search>
+
+    <app-demo-comp-highlight-options class="demo-section"></app-demo-comp-highlight-options>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>text</code><span>string</span><span>The text to show; text, never markup</span></div>
+        <div class="opt-row"><code>query</code><span>string | string[]</span><span>One term, or several</span></div>
+        <div class="opt-row"><code>match-all</code><span>boolean</span><span>Every occurrence (true), or the first only</span></div>
+        <div class="opt-row"><code>ignore-case</code><span>boolean</span><span>Ignore case (true); accents are ignored either way</span></div>
+        <div class="opt-row"><code>locale</code><span>string</span><span>The locale whose collation folds the letters</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/highlight';
+@title 'Highlight';
+</script>
+
+<style scoped>
+  .page { }
+</style>

@@ -4,7 +4,7 @@
   "name": "PdxInlineEdit",
   "tagName": "pdx-inline-edit",
   "category": "Specialized Inputs",
-  "order": 46,
+  "order": 47,
   "description": "A value the user clicks to edit in place, in the editor its `type` calls for.",
   "members": [
     {

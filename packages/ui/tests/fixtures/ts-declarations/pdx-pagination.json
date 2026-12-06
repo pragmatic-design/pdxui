@@ -4,7 +4,7 @@
   "name": "PdxPagination",
   "tagName": "pdx-pagination",
   "category": "Navigation",
-  "order": 67,
+  "order": 68,
   "description": "Page navigation with numbered buttons, previous/next and first/last, collapsing large ranges\nbehind an ellipsis.",
   "members": [
     {

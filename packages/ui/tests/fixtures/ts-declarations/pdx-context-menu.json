@@ -4,7 +4,7 @@
   "name": "PdxContextMenu",
   "tagName": "pdx-context-menu",
   "category": "Navigation",
-  "order": 63,
+  "order": 64,
   "description": "A right-click menu that opens at the cursor, and also on a long press on mobile or Shift+F10 from\nthe keyboard.",
   "generics": [
     "T extends { key?: string; label?: string; type?: string }"

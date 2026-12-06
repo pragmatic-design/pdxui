@@ -4,7 +4,7 @@
   "name": "PdxPopover",
   "tagName": "pdx-popover",
   "category": "Overlay + Containers",
-  "order": 95,
+  "order": 96,
   "description": "A floating panel anchored to a trigger, opened by click, hover or manually, and closed by a click\noutside or Escape.",
   "members": [
     {

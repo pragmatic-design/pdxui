@@ -755,6 +755,15 @@ exports[`observed attributes > are the ones each component has always observed 1
     "show-actions",
     "showactions",
   ],
+  "pdx-highlight": [
+    "ignore-case",
+    "ignorecase",
+    "locale",
+    "match-all",
+    "matchall",
+    "query",
+    "text",
+  ],
   "pdx-icon": [
     "label",
     "name",

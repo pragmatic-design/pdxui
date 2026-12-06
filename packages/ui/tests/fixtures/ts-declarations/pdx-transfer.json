@@ -4,7 +4,7 @@
   "name": "PdxTransfer",
   "tagName": "pdx-transfer",
   "category": "Specialized Inputs",
-  "order": 41,
+  "order": 42,
   "description": "A dual-list shuttle: the user moves items between a source list and a target list, with search,\nselect-all and disabled items, and the chosen values take part in a form.",
   "members": [
     {

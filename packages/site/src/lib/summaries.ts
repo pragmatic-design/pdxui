@@ -18,6 +18,7 @@ export const summaries: Record<string, string> = {
     'pdx-avatar-group': 'Stacked avatars with an overflow count.',
     'pdx-divider': 'A plain or labeled separating line.',
     'pdx-kbd': 'Render keyboard keys and shortcuts.',
+    'pdx-highlight': 'Mark the matches of a query in a text, case- and accent-insensitive.',
     'pdx-label': 'A form label tied to its control.',
     'pdx-progress': 'Linear progress, determinate or not.',
     'pdx-meter': 'A level within a known range, coloured by how it reads; parts of a whole with a legend.',

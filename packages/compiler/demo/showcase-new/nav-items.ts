@@ -65,6 +65,7 @@ const componentList: NavItem[] = [
     { key: '/components/skeleton', label: 'Skeleton', icon: 'scan-line' },
     { key: '/components/divider', label: 'Divider', icon: 'minus' },
     { key: '/components/kbd', label: 'Kbd', icon: 'keyboard' },
+    { key: '/components/highlight', label: 'Highlight', icon: 'highlighter' },
   ]},
   // ─── Form Inputs (5 sub-groups) ───
   { key: 'form-inputs', label: 'Form Inputs', icon: 'text-cursor-input', expanded: true, children: [

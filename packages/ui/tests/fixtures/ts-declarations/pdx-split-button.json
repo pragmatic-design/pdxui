@@ -4,7 +4,7 @@
   "name": "PdxSplitButton",
   "tagName": "pdx-split-button",
   "category": "Navigation",
-  "order": 69,
+  "order": 70,
   "description": "A primary action button with a dropdown arrow that opens the secondary actions.",
   "members": [
     {

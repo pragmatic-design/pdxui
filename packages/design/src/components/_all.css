@@ -4,6 +4,7 @@
    the surfaces (#1564). So `base` + `native` + this is the complete set, with nothing counted twice. */
 @import "./progress.css";
 @import "./meter.css";
+@import "./highlight.css";
 @import "./pagination.css";
 @import "./tabs.css";
 @import "./accordion.css";
