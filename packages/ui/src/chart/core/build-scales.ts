@@ -34,7 +34,7 @@ export interface ChartScales {
 /** The scales for `input`'s chart, in its plot area. */
 export function buildScales(input: ScaleInput): ChartScales {
     const { config, series, area, numbers } = input;
-    const noAxes = ['pie', 'doughnut', 'gauge', 'radar', 'heatmap', 'funnel', 'sankey', 'bullet'].includes(config.type);
+    const noAxes = ['pie', 'doughnut', 'gauge', 'radar', 'heatmap', 'funnel', 'sankey', 'bullet', 'treemap'].includes(config.type);
     if (noAxes) return {};
     if (!series.length && config.type !== 'candlestick') return {};
 

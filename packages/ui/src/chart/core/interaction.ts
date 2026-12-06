@@ -17,6 +17,8 @@ import { funnelLayout } from '../series/funnel';
 import { sankeyOf, sankeyAt, sankeyKeyOrder, type SankeyNode } from '../series/sankey';
 import { drawSankeyHover, sankeyColour } from '../series/sankey-draw';
 import { bulletOf, bulletAt, bulletBand, bulletFieldsOf } from '../series/bullet';
+import { treemapOf, treemapAt, treemapTree, treemapFocus, treemapVisible, treemapFieldsOf } from '../series/treemap';
+import { treemapColour } from '../series/treemap-draw';
 
 /** What the engine drew last: the plot, its series and scales, and where each mark is. */
 export interface ChartGeometry {
@@ -62,6 +64,13 @@ export function pointAt(g: ChartGeometry, mx: number, my: number): PointHit | nu
         const hit = layout && bulletAt(layout, mx, my);
         return hit ? pointInfo(g, single, hit.row.index) : null;
     }
+    if (type === 'treemap') {
+        // A click anywhere in a shown rectangle, nested children included, is a click on it: what a
+        // drill-down zooms into.
+        const layout = treemapOf(g.config, area);
+        const hit = layout && treemapAt(layout, mx, my);
+        return hit ? pointInfo(g, '', hit.top) : null;
+    }
     if (type === 'heatmap' && g.heatmapData) {
         const h = g.heatmapData;
         return heatCellAt(h.cells, h.xLabels, h.yLabels, area, g.config.data, g.heatmapValueField, mx, my);
@@ -86,6 +95,12 @@ export function pointInfo(g: ChartGeometry, series: string, index: number): Poin
     if (g.config?.type === 'sankey') {
         const node = g.area ? sankeyOf(g.config, g.area)?.nodes[index] : undefined;
         return node ? nodeHit(g, node) : null;
+    }
+    // A treemap's mark is the index-th node of the level shown (#1676), its datum the row it was read from.
+    if (g.config?.type === 'treemap') {
+        const root = treemapTree(g.config.data ?? [], treemapFieldsOf(g.config));
+        const node = treemapVisible(root, g.config.treemap?.path ?? [])[index];
+        return node ? { series: '', index, value: node.value, datum: node.raw } : null;
     }
     const datum = g.config?.data?.[index];
     if (!datum) return null;
@@ -118,8 +133,9 @@ export interface MarkHover {
  * The hover of a chart drawn as marks, not over a category axis: a pie's slice, or a sankey's node
  * ("Budget: 80") or link ("Salary → Budget: 60"). Null off every mark.
  */
-export function markHover(g: ChartGeometry, mx: number, my: number, palette: readonly string[]): MarkHover | null {
+export function markHover(g: ChartGeometry, mx: number, my: number, theme: ChartTheme): MarkHover | null {
     if (g.config.type === 'bullet') return bulletHover(g, mx, my);
+    if (g.config.type === 'treemap') return treemapHover(g, mx, my, theme);
     if (g.config.type !== 'sankey') {
         const info = pieHover(g, mx, my);
         return info && { info };
@@ -130,10 +146,34 @@ export function markHover(g: ChartGeometry, mx: number, my: number, palette: rea
     const [name, value, from] = hit.kind === 'node'
         ? [hit.node.name, hit.node.value, hit.node]
         : [`${hit.link.source.name} → ${hit.link.target.name}`, hit.link.value, hit.link.source];
-    const series = { name, data: [], color: sankeyColour(from, palette) };
+    const series = { name, data: [], color: sankeyColour(from, theme.palette) };
     return {
         info: { x: mx, y: my, label: '', points: [{ series, point: { x: name, y: value, raw: {}, index: from.index }, px: mx, py: my }] },
         overlay: (r, theme) => drawSankeyHover(r, layout, hit, theme),
+    };
+}
+
+/**
+ * A treemap's tooltip (#1676): the deepest rectangle under the pointer, its path from the level shown
+ * as the label, and its value with its share of the focus ("Paris: 15 (30%)"). It names what a
+ * rectangle too small for its label does not.
+ */
+function treemapHover(g: ChartGeometry, mx: number, my: number, theme: ChartTheme): MarkHover | null {
+    const layout = g.area ? treemapOf(g.config, g.area) : null;
+    const hit = layout && treemapAt(layout, mx, my);
+    if (!hit) return null;
+    const path = g.config.treemap?.path ?? [];
+    const focus = treemapFocus(treemapTree(g.config.data ?? [], treemapFieldsOf(g.config)), path);
+    const share = focus.value ? hit.node.value / focus.value : 0;
+    const colour = treemapColour(hit, theme);
+    return {
+        info: {
+            x: mx, y: my, label: hit.node.path.slice(path.length).join(' › '),
+            points: [{
+                series: { name: hit.node.name, data: [], color: colour }, point: { x: hit.node.name, y: hit.node.value, raw: hit.node.raw, index: hit.top },
+                px: mx, py: my, text: (nf) => `${nf.number(hit.node.value)} (${nf.percent(share)})`,
+            }],
+        },
     };
 }
 
@@ -259,6 +299,11 @@ export function focusTarget(g: ChartGeometry, index: number): { mark: boolean; x
         const layout = sankeyOf(g.config, area);
         const node = layout?.nodes[sankeyKeyOrder(layout)[index]];
         return node ? { mark: true, x: node.x + node.width / 2, y: node.y + node.height / 2 } : null;
+    }
+    if (g.config.type === 'treemap') {
+        // The index-th rectangle of the level shown, at its top left (its own, not a nested child's).
+        const m = treemapOf(g.config, area)?.find(k => k.level === 1 && k.top === index);
+        return m ? { mark: true, x: m.rect.x + Math.min(4, m.rect.width / 2), y: m.rect.y + Math.min(4, m.rect.height / 2) } : null;
     }
     if (g.config.type === 'bullet') {
         // On the bullet's band, past its label: where the pointer would show its tooltip.

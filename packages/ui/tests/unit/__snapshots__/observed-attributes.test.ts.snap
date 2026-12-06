@@ -272,7 +272,10 @@ exports[`observed attributes > are the ones each component has always observed 1
     "size",
   ],
   "pdx-chart": [
+    "children-field",
+    "childrenfield",
     "currency",
+    "depth",
     "format",
     "height",
     "independent-scales",

@@ -179,7 +179,14 @@
         "category": "Categoria",
         "legend": "Legenda",
         "gauge": "{label}: {value} su {min}–{max}",
-        "gaugeLabel": "Indicatore"
+        "gaugeLabel": "Indicatore",
+        "selected": "selezionato",
+        "incoming": "in entrata",
+        "outgoing": "in uscita",
+        "bullet": "{label}: {measure} su obiettivo {target}, nella fascia {band}",
+        "noTarget": "nessuno",
+        "treemapPath": "Livelli della mappa",
+        "treemapRoot": "Tutto"
     },
     "data-grid": {
         "filter.contains": "Contiene",

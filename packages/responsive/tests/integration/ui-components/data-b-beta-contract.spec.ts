@@ -130,7 +130,8 @@ test.describe('pdx-chart', () => {
         await page.keyboard.press('ArrowRight');
         await expect(chart.locator('.pdx-chart-live')).toContainText('Jan');
         // `title` and `body` since #1527: the title is above the legend, which sits with the plot in the body.
-        expect(await parts(page, '#c')).toEqual(['body', 'canvas', 'legend', 'legend-item', 'swatch', 'title']);
+        // `breadcrumb` since #1676: a treemap's drill-down path, in every chart's template, hidden until it drills.
+        expect(await parts(page, '#c')).toEqual(['body', 'breadcrumb', 'canvas', 'legend', 'legend-item', 'swatch', 'title']);
     });
 
     test('a gauge is named by its reading and is not a tab stop', async ({ page }) => {

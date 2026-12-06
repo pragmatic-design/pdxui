@@ -138,7 +138,7 @@ describe('the bullet under the pointer and the keyboard', () => {
     });
 
     it('the tooltip lists the measure, the target and the band', () => {
-        const hover = markHover(geometry, 300, 50, theme.palette)!;
+        const hover = markHover(geometry, 300, 50, theme)!;
         expect(hover.info.label).toBe('Revenue');
         const nf = chartNumbers('en');
         expect(hover.info.points.map(p => [p.series.name, p.text ? p.text(nf) : p.point.y])).toEqual([

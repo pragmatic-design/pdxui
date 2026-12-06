@@ -1,6 +1,6 @@
 // The plot of each chart type, drawn in the area the layout left (#1657, out of the engine): a gauge,
-// a pie, a radar, a heatmap, a funnel, a sankey, bullets, or the cartesian axes and their candlesticks,
-// bars and lines.
+// a pie, a radar, a heatmap, a funnel, a sankey, bullets, a treemap, or the cartesian axes and their
+// candlesticks, bars and lines.
 // The engine lays the chart out and draws its title and legend; this draws what is inside.
 
 import type { ChartArea, ChartTheme, MarkRef, Series, TooltipInfo } from './types';
@@ -22,6 +22,8 @@ import { sankeyOf } from '../series/sankey';
 import { drawSankey } from '../series/sankey-draw';
 import { bulletOf, bulletFieldsOf } from '../series/bullet';
 import { drawBullets } from '../series/bullet-draw';
+import { treemapOf } from '../series/treemap';
+import { drawTreemap } from '../series/treemap-draw';
 
 /** What the plot is drawn from: the geometry, and how it looks. */
 export interface PlotState extends ChartGeometry {
@@ -112,6 +114,14 @@ export function drawPlot(r: CanvasRenderer, s: PlotState, pixelCache: Map<string
     if (config.type === 'sankey') {
         const layout = sankeyOf(config, area);
         if (layout) drawSankey(r, layout, theme, animProgress, singleMark);
+        return;
+    }
+
+    // Treemap (#1676): a parent's header strip fits one line of its name.
+    if (config.type === 'treemap') {
+        const header = theme.fontSize + 10;
+        const layout = treemapOf(config, area, header);
+        if (layout) drawTreemap(r, layout, theme, header, animProgress);
         return;
     }
 

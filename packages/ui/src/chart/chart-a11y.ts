@@ -75,6 +75,38 @@ export function keyStep(key: string, index: number, series: number, last: number
     return null;
 }
 
+/**
+ * A treemap's drill-down path (#1676), into `nav`: the top level, then each node of `path`, a button
+ * back to each level above the one shown; the one shown last, as text marked `aria-current`. Hidden
+ * at the top level, where there is nowhere to go back to. `go` gets the path to go to.
+ */
+export function renderBreadcrumb(nav: HTMLElement, path: readonly string[], rootLabel: string, go: (path: string[]) => void): void {
+    nav.replaceChildren();
+    nav.hidden = path.length === 0;
+    if (!path.length) return;
+    const levels = [rootLabel, ...path];
+    levels.forEach((label, i) => {
+        if (i > 0) {
+            // Empty: the glyph is the theme's breadcrumb separator, drawn by chart.css as pdx-breadcrumb's is.
+            const sep = document.createElement('span');
+            sep.className = 'pdx-chart-crumb-sep';
+            sep.setAttribute('aria-hidden', 'true');
+            nav.appendChild(sep);
+        }
+        const last = i === levels.length - 1;
+        const crumb = document.createElement(last ? 'span' : 'button');
+        crumb.className = 'pdx-chart-crumb';
+        crumb.dataset.part = 'crumb';
+        crumb.textContent = label;
+        if (last) crumb.setAttribute('aria-current', 'location');
+        else {
+            (crumb as HTMLButtonElement).type = 'button';
+            crumb.addEventListener('click', () => go(path.slice(0, i)));
+        }
+        nav.appendChild(crumb);
+    });
+}
+
 /** What the figure's name is built from. */
 export interface FigureFacts {
     title: string;

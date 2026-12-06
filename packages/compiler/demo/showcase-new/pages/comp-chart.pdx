@@ -3,7 +3,7 @@
     <h1 class="pdx-txt-title">Chart</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
       Zero-dependency chart component. Canvas-rendered, design-token native, auto-resize.
-      13 chart types, dual Y-axis, zoom, dark mode, export.
+      14 chart types, dual Y-axis, zoom, dark mode, export.
     </p>
 
     <!-- ═══ Line Chart ═══ -->
@@ -32,7 +32,7 @@
       <h2 class="pdx-txt-heading">Props Reference</h2>
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div>
-        <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel, sankey, bullet</span></div>
+        <div class="opt-row"><code>type</code><span>string</span><span>"line"</span><span>line, bar, area, pie, doughnut, gauge, radar, candlestick, heatmap, funnel, sankey, bullet, treemap</span></div>
         <div class="opt-row"><code>data</code><span>array</span><span>[]</span><span>Array of objects</span></div>
         <div class="opt-row"><code>x-field</code><span>string</span><span>auto</span><span>X-axis field name</span></div>
         <div class="opt-row"><code>y-field</code><span>string</span><span>auto</span><span>Y-axis field(s), comma-separated</span></div>
@@ -50,6 +50,7 @@
         <div class="opt-row"><code>source-field / target-field / value-field</code><span>string</span><span>source, target, value</span><span>Sankey: the fields of a link, one row each</span></div>
         <div class="opt-row"><code>ranges-field / orientation</code><span>string</span><span>ranges, horizontal</span><span>Bullet: the thresholds of the bands (with <code>target-field</code> for the target line); horizontal or vertical</span></div>
         <div class="opt-row"><code>independent-scales</code><span>boolean</span><span>false</span><span>Bullet: each bullet on its own maximum</span></div>
+        <div class="opt-row"><code>children-field / depth</code><span>string, number</span><span>children, 2</span><span>Treemap: the field nodes nest by, and how many levels are drawn; a click (or Enter) on a parent zooms in, <code>pdx-drill</code> says the path</span></div>
         <div class="opt-row"><code>selection</code><span>model</span><span>[]</span><span>The selected marks, <code>{ series, index }</code>; <code>selection-change</code> on a change</span></div>
         <div class="opt-row"><code>series-config</code><span>JSON</span><span>""</span><span>Per series: field, name, type, yAxisIndex, and <code>color</code> — a semantic name (success, danger…) or a CSS colour; with none, the chart palette</span></div>
       </div>

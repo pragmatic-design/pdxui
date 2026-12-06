@@ -20,6 +20,8 @@ export interface ChartProps {
     gauge(): { title: string; min: number; max: number; value: number; format: string };
     /** A sankey's link fields, read for a sankey alone. */
     sankey(): { sourceField: string; targetField: string; valueField: string };
+    /** A treemap's fields, its nested depth and its drill-down path, read for a treemap alone. */
+    treemap(): { childrenField: string; valueField: string; depth: number; path: string[] };
     /** A bullet's fields and shape, read for a bullet alone. */
     bullet(): { targetField: string; rangesField: string; orientation: 'horizontal' | 'vertical'; independentScales: boolean };
     smooth: boolean;
@@ -80,6 +82,13 @@ export function chartConfig(p: ChartProps): ChartConfig {
     if (chartType === 'sankey') {
         const f = p.sankey();
         config.sankey = { sourceField: f.sourceField || undefined, targetField: f.targetField || undefined, valueField: f.valueField || undefined };
+    }
+    if (chartType === 'treemap') {
+        const t = p.treemap();
+        config.treemap = {
+            childrenField: t.childrenField || undefined, valueField: t.valueField || undefined,
+            depth: Number.isFinite(t.depth) && t.depth >= 1 ? Math.floor(t.depth) : 2, path: [...t.path],
+        };
     }
     if (chartType === 'bullet') {
         const b = p.bullet();

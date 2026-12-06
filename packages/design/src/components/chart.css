@@ -85,3 +85,44 @@ pdx-chart .pdx-chart-canvas > canvas {
 .pdx-chart-legend-item[aria-pressed="false"] .pdx-chart-legend-swatch {
     opacity: 0.35;
 }
+
+/* A treemap's drill-down path (#1676): the levels above the one shown, as buttons back to them, then
+   the one shown, as text. */
+.pdx-chart-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-2xs);
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-muted);
+}
+
+.pdx-chart-crumb {
+    padding: 2px var(--pdx-space-xs);
+    border: 0;
+    border-radius: var(--pdx-radius-sm);
+    background: transparent;
+    color: var(--pdx-color-primary-ink);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pdx-chart-crumb:hover {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-chart-crumb:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 1px;
+}
+
+/* The separator: the chart's own token, which falls back to the theme's breadcrumb glyph, as
+   pdx-breadcrumb's (nav.css). A component reads its own tokens; another's only as a fallback (#514). */
+.pdx-chart-crumb-sep::before {
+    content: var(--pdx-chart-crumb-separator, var(--pdx-breadcrumb-separator));
+}
+
+.pdx-chart-crumb[aria-current] {
+    color: var(--pdx-color-text);
+    cursor: default;
+}

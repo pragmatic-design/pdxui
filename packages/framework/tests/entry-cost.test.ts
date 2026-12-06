@@ -291,7 +291,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // pdx-chart (#1674), its layout, hit-test and drawing.
     // 346.4 (measured here on a rebuilt dist against 344.4; the owner's OK, +2.0): the bullet type of
     // pdx-chart (#1675), its layout, drawing, tooltip and description.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 346.4 },
+    // 348.3 (measured here on a rebuilt dist against 346.4; the owner's OK, +1.9): the treemap type of
+    // pdx-chart (#1676), its squarified layout, drawing, drill-down and breadcrumb.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 348.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

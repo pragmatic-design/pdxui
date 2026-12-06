@@ -6438,12 +6438,32 @@
             {
               "kind": "field",
               "name": "valueField",
-              "description": "Sankey: the field a link's value is read from. Empty: `value`.",
+              "description": "Sankey: the field a link's value is read from; treemap: a leaf's value. Empty: `value`.",
               "type": {
                 "text": "string"
               },
               "default": "''",
               "attribute": "valuefield"
+            },
+            {
+              "kind": "field",
+              "name": "childrenField",
+              "description": "Treemap: the field a node's children are read from. Empty: `children`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "childrenfield"
+            },
+            {
+              "kind": "field",
+              "name": "depth",
+              "description": "Treemap: how many levels are drawn, nested, from the one shown down.",
+              "type": {
+                "text": "number"
+              },
+              "default": "2",
+              "attribute": "depth"
             },
             {
               "kind": "field",
@@ -6515,6 +6535,14 @@
               },
               "description": "A mark was clicked, or Enter was pressed on the point the keyboard is on: its series, its record's index, its value and the record.",
               "detail": "{ series: string; index: number; value: unknown; datum: unknown }"
+            },
+            {
+              "name": "pdx-drill",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "A treemap zoomed into a node (a click or Enter on it), or back out (its path): the names from the top level to the one shown, [] for the top.",
+              "detail": "{ path: string[] }"
             },
             {
               "name": "selection-change",
@@ -6776,11 +6804,29 @@
             {
               "name": "valuefield",
               "fieldName": "valueField",
-              "description": "Sankey: the field a link's value is read from. Empty: `value`.",
+              "description": "Sankey: the field a link's value is read from; treemap: a leaf's value. Empty: `value`.",
               "type": {
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "childrenfield",
+              "fieldName": "childrenField",
+              "description": "Treemap: the field a node's children are read from. Empty: `children`.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "depth",
+              "fieldName": "depth",
+              "description": "Treemap: how many levels are drawn, nested, from the one shown down.",
+              "type": {
+                "text": "number"
+              },
+              "default": "2"
             },
             {
               "name": "rangesfield",
@@ -6825,6 +6871,14 @@
               "description": "The title, above the legend and the plot, from `title` (a gauge's is drawn in it)."
             },
             {
+              "name": "breadcrumb",
+              "description": "A treemap's drill-down path, above the plot, while it is below the top level."
+            },
+            {
+              "name": "crumb",
+              "description": "A level of that path: a button back to it, or the level shown (`aria-current`)."
+            },
+            {
               "name": "body",
               "description": "The legend and the plot, in a row or a column by `legend-position`."
             },
@@ -6843,6 +6897,11 @@
             {
               "name": "canvas",
               "description": "The box the chart is drawn in."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-chart-crumb-separator"
             }
           ]
         }
