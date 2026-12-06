@@ -9,6 +9,7 @@ export const examples: Record<string, string> = {
     'pdx-kbd': '<pdx-kbd>Ctrl</pdx-kbd> <pdx-kbd>K</pdx-kbd>',
     'pdx-spinner': '<pdx-spinner></pdx-spinner>',
     'pdx-progress': '<pdx-progress value="62" striped style="width:280px"></pdx-progress>',
+    'pdx-meter': '<pdx-meter value="62" label="Disk used" low="50" high="80" optimum="20" style="width:280px"></pdx-meter>',
     'pdx-switch': '<pdx-switch label="Enable notifications"></pdx-switch>',
     'pdx-slider': '<pdx-slider value="40" style="width:280px"></pdx-slider>',
     'pdx-rating': '<pdx-rating value="3"></pdx-rating>',
