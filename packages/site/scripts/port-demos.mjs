@@ -38,7 +38,7 @@ for (const f of files) {
         // Match: `@title 'Blocks: <category>';`. Groups: [1]=the category
         const title = /^[ \t]*@title\s+'Blocks: (.*)';\s*$/m.exec(code);
         if (!title) throw new Error(`${f}: no @title 'Blocks: …' to name its category`);
-        blocksIndex.push({ slug: f.replace(/^blocks-|\.pdx$/g, ''), title: title[1].replace(/\\'/g, "'") });
+        blocksIndex.push({ slug: f.replace(/^blocks-|\.pdx$/g, ''), title: title[1] });
     }
     // Strip route metadata so importing the file does NOT register a route.
     code = code.replace(/^[ \t]*@page\b.*$\n?/gm, '');

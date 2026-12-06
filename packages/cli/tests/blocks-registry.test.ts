@@ -84,6 +84,21 @@ describe('the blocks gallery', () => {
             .map(([path]) => path);
         expect(stale, 'run node packages/blocks/scripts/gen-gallery.mjs').toEqual([]);
     });
+
+    it('titles a category page with the category as written', () => {
+        const page = (category: string) => Object.values(renderGallery([{
+            ...blocks[0], category, sources: [{ file: 'x.pdx', text: '<template></template>' }],
+        }]))[0];
+        const { code, warnings } = compile(page('Sign in & up'), 'blocks-sign-in-up.pdx');
+        expect(warnings).toEqual([]);
+        const title = /useHead\(\{ title: ("(?:[^"\\]|\\.)*") \}\)/.exec(code)?.[1];
+        expect(title && JSON.parse(title)).toBe('Blocks: Sign in & up');
+        // A static @title keeps its escapes (#1745), so a quote or a backslash could not reach the
+        // title as written: the generator refuses the category instead.
+        for (const odd of ["Users' pages", 'A "quoted" one', String.raw`back\slash`]) {
+            expect(() => page(odd), odd).toThrow(/quote or a backslash/);
+        }
+    });
 });
 
 describe('compareVersions', () => {

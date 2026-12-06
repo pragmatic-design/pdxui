@@ -46,6 +46,11 @@ function escapeText(text) {
 
 /** The showcase page of one category. */
 function renderPage(category, blocks) {
+    // The category is written into a single-quoted `@title`, which the compiler takes as written,
+    // escapes and all (#1745): a quote or a backslash would reach the page's title.
+    if (/['"\\]/.test(category)) {
+        throw new Error(`category "${category}": a quote or a backslash cannot be in a category name`);
+    }
     const slug = categorySlug(category);
     const sections = blocks.map((b) => {
         const sources = b.sources.map((s, i) => `
@@ -80,7 +85,7 @@ ${sections}
 
 <script>
 @page '/blocks/${slug}';
-@title 'Blocks: ${category.replace(/'/g, "\\'")}';
+@title 'Blocks: ${category}';
 // Each <app-NAME> above is the block's own file, resolved as a component of the showcase and of the
 // site: both list packages/blocks among their component folders, pdx({ components }).
 
