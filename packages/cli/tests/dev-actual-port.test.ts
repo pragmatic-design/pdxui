@@ -6,24 +6,17 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdirSync, writeFileSync } from 'fs';
-import { createServer, type Server, type AddressInfo } from 'net';
+import type { Server, AddressInfo } from 'net';
 import { join } from 'path';
 import type { ViteDevServer } from 'vite';
 import devCmd from '../src/commands/dev';
 import { logger } from '../src/utils/logger';
 import { removeTree } from './remove-tree';
+import { occupyBeforeFree } from './occupy-port';
 
 // Inside packages/cli, so the project resolves @pdxui/compiler the way an installed one does.
 const tmpRoot = (name: string): string =>
     join(__dirname, `.tmp-${name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}`);
-
-/** Holds a port on `host`, the way another dev server would. */
-const occupy = (host: string): Promise<Server> =>
-    new Promise((resolve, reject) => {
-        const blocker = createServer();
-        blocker.once('error', reject);
-        blocker.listen(0, host, () => resolve(blocker));
-    });
 
 describe('pdx dev', () => {
     let root: string;
@@ -50,7 +43,9 @@ describe('pdx dev', () => {
     });
 
     it('prints the port Vite took when the requested one is in use', async () => {
-        blocker = await occupy('localhost');
+        // Held the way another dev server would, with a free port after it: a reserved one would make
+        // Vite fail instead of moving (#1729).
+        blocker = await occupyBeforeFree('localhost');
         const taken = (blocker.address() as AddressInfo).port;
         const success = vi.spyOn(logger, 'success').mockImplementation(() => undefined);
 
