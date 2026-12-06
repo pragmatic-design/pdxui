@@ -1,7 +1,7 @@
 // @pdxui/compiler — Vite plugin for .pdx Single File Components
 
 export { pdx, compile } from './plugin';
-export type { PdxPluginOptions, CompileResult, CompileOptions } from './plugin';
+export type { PdxPluginOptions, PdxPluginApi, CompileResult, CompileOptions } from './plugin';
 export type { HydrateApi } from './hydrate-entry';
 export type { BrowserTarget } from './compiler/compile-context';
 

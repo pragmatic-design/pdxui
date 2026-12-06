@@ -1,5 +1,5 @@
 {
-  "check": { "maxRatio": 1.15, "history": "Absolute until #593: 2700 ms, from 2026-10-14's three CI medians (2127, 1860, 2236 ms) + 20%. A runner 19-24% slower failed it with an unchanged tree (2975 ms on #592)." },
+  "check": { "maxRatio": 1.35, "history": "Absolute until #593: 2700 ms, from 2026-10-14's three CI medians (2127, 1860, 2236 ms) + 20%. A runner 19-24% slower failed it with an unchanged tree (2975 ms on #592). 1.15 -> 1.35 in #1743 (owner's decision): the check loads the project's Vite config to read pdx()'s components and prefix, as the build does; import('vite') plus bundling the config costs ~350 ms on the showcase (CI 2241 -> 2592 ms; locally 1200 -> 1540 ms). Back to 1.15 once main carries the cost: #1748." },
   "analyze": { "maxRatio": 1.15, "history": "Absolute until #593: 1000 ms, from 2026-10-14's three CI medians (741, 686, 773 ms) + 20%." },
   "build": { "maxRatio": 1.15, "history": "Absolute until #593: 7500 ms, from 2026-10-14's three CI medians (5957, 5239, 6248 ms) + 20%. A runner 19-24% slower failed it with an unchanged tree (8479 ms on #592)." }
 }

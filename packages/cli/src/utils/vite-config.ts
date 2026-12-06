@@ -5,7 +5,9 @@
 // transform the same module, and the build emits `component("app-root", …)` with `component` bound to
 // nothing: a page that throws at load (#197). The CLI adds its plugin only when the config has none.
 
+import { resolve } from 'pathe';
 import type { ConfigEnv, PluginOption } from 'vite';
+import type { PdxPluginApi } from '@pdxui/compiler';
 
 /** The name the compiler's Vite plugin registers under (packages/compiler/src/plugin.ts). */
 export const PDX_PLUGIN_NAME ='pragmatic-pdx';
@@ -37,4 +39,22 @@ export async function configPluginNames(vite: typeof import('vite'), root: strin
     const loaded = await vite.loadConfigFromFile(env, configFile, root, 'silent');
     if (!loaded) return [];
     return (await flatten(loaded.config.plugins)).flatMap((p) => (p?.name ? [p.name] : []));
+}
+
+/**
+ * The component folders and the tag prefix of the pdx plugin the Vite config at `root` registers, the
+ * folders made absolute against that config's Vite root; null when there is no config file or it
+ * registers no pdx plugin (#1743).
+ */
+export async function configPdxComponents(
+    vite: typeof import('vite'),
+    root: string,
+    env: ConfigEnv,
+): Promise<{ dirs: string[]; prefix: string } | null> {
+    const loaded = await vite.loadConfigFromFile(env, undefined, root, 'silent');
+    if (!loaded) return null;
+    const plugin = (await flatten(loaded.config.plugins)).find((p) => p?.name === PDX_PLUGIN_NAME) as { api?: PdxPluginApi } | undefined;
+    if (!plugin?.api) return null;
+    const viteRoot = resolve(root, loaded.config.root ?? '.');
+    return { dirs: plugin.api.components.map((d) => resolve(viteRoot, d)), prefix: plugin.api.prefix };
 }

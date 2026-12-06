@@ -195,6 +195,12 @@ semver.
 
 ### Fixes
 
+- `pdx check` resolves a project's components where its build does. When the Vite config registers
+  `pdx()`, it reads that call's `components` and `prefix`. Before, it read only `pdx.config.ts`, so a
+  folder named in `pdx({ components })` alone had its tags reported `PDX_UNRESOLVED_COMPONENT`, and the
+  folder had to be declared twice. `pdx check` and `pdx dev` also apply `pdx.config.ts`'s `prefix` now,
+  as `pdx build` did: dev served `app-*` where the build registered the prefix. (#1743)
+
 - A toast pushed past `maxVisible` waits for a place instead of pushing the oldest one out unread: at
   most `maxVisible` (5) show, the rest are shown in order as places free up, and each starts its timer
   when it is shown. The queue has a `waiting` count. `configureToasts({ maxVisible, defaultDuration })`

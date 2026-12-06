@@ -82,6 +82,17 @@ const RESOLVED_ROUTES_DEV_ID = '\0virtual:pdx-routes-dev';
 const VIRTUAL_DEVTOOLS_ID = 'virtual:pdx-devtools';
 const RESOLVED_DEVTOOLS_ID = '\0virtual:pdx-devtools';
 
+/**
+ * What the `pragmatic-pdx` plugin tells the tools that read a project's Vite config, on its `api`:
+ * the component folders and the tag prefix it was given (#1743).
+ */
+export interface PdxPluginApi {
+    /** `components` as given to pdx(), relative to the Vite root or absolute. */
+    components: readonly string[];
+    /** The project's tag prefix. */
+    prefix: string;
+}
+
 export interface PdxPluginOptions {
     /** File extensions to process. Default: ['.pdx'] */
     extensions?: string[];
@@ -91,8 +102,9 @@ export interface PdxPluginOptions {
     minify?: boolean;
     /**
      * More folders whose .pdx files are auto-importable components, relative to the Vite root or
-     * absolute — scanned IN ADDITION to `src/` and `pages/`, the same rule `pdx check` and the
-     * editor follow.
+     * absolute — scanned IN ADDITION to `src/` and `pages/`. `pdx check` reads them from here when
+     * the project's Vite config registers this plugin (#1743); pdx.config.ts's `components` is then
+     * not read.
      */
     components?: string[];
     /** Enable DevTools overlay in dev mode. Default: true. */
@@ -257,6 +269,9 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     const main: Plugin = {
         name: 'pragmatic-pdx',
         enforce: 'pre',
+        // Where this plugin finds the project's components, for `pdx check` (#1743): a project whose
+        // Vite config registers pdx() is built by it, so the check resolves tags from the same place.
+        api: { components: componentDirs, prefix } satisfies PdxPluginApi,
 
         // Auto-configure @pdxui/* aliases and .pdx.ts handling
         config(_config: UserConfig, { command }: { command: string }) {
