@@ -673,7 +673,9 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // object as it is (#1731), in core's bindUrl. Entry, css and blocking unchanged.
 // js 506.4 → 506.5 (the owner's OK; CI's figure): a @for row whose root is a block answers its nodes
 // from the live range between its markers (#1736), in core's list. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 506.5, css: 70.0, blocking: 100.4 };
+// js 506.5 → 506.7 (the owner's OK; CI's figure): pdx-highlight (#1680), its showcase page and two
+// demos, and the collation matcher the autocomplete now shares. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 506.7, css: 70.0, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
