@@ -114,6 +114,23 @@ test.describe('every component page loads', () => {
             await page.goto(`/components/${tag}`, { waitUntil: 'networkidle' });
             await settledAtPhone(page, '.cmp-gallery');
             await expectFitsPhone(page, '.cmp-title', `${short} at 390 × 844`);
+            // The header's summary is often the component's description, written in Markdown: its
+            // inline code is rendered as code, and a long unbroken token (an RRULE, a URL) wraps
+            // instead of widening the page (#1740). The token is put there by the test, at phone
+            // width, so every page proves the wrap whether or not its own text has one.
+            expect(await page.locator('.cmp-summary').textContent() ?? '',
+                `${short}: the header summary shows a literal backtick`).not.toContain('`');
+            const tokenFits = await page.evaluate(() => {
+                const p = document.querySelector('.cmp-summary');
+                if (!p) return true;
+                const code = document.createElement('code');
+                code.textContent = 'FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=20270331T235959Z;WKST=MO;COUNT=12';
+                p.append(code);
+                const fits = document.body.scrollWidth <= window.innerWidth;
+                code.remove();
+                return fits;
+            });
+            expect(tokenFits, `${short}: a long code token in the header summary widens the page at 390px`).toBe(true);
             await page.setViewportSize(desktop);
 
             // The gallery, which mounts lazily, is in the DOM: settledAtPhone waited for its first
