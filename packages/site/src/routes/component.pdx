@@ -21,7 +21,7 @@
         <span class="cmp-kicker">Component</span>
         <h1 class="cmp-title metal-gradient">{{ displayName }}</h1>
         <code class="cmp-tag">&lt;{{ tag }}&gt;</code>
-        <p class="cmp-summary" :style="summary ? '' : 'display:none'">{{ summary }}</p>
+        <p class="cmp-summary" :style="summary ? '' : 'display:none'"><app-api-desc :text="summary"></app-api-desc></p>
       </header>
 
       <!-- Gallery: full showcase demos (when a ported page exists for this component) -->
@@ -258,7 +258,7 @@ $effect(() => {
 .cmp-kicker { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 600; }
 .cmp-title { font-family: var(--font-heading); font-size: 2rem; margin: 0.2rem 0 0; }
 .cmp-tag { display: inline-block; margin-top: 0.3rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-muted); }
-.cmp-summary { margin-top: 0.5rem; color: var(--ink-variant); font-size: 1.05rem; max-width: 60ch; }
+.cmp-summary { margin-top: 0.5rem; color: var(--ink-variant); font-size: 1.05rem; max-width: 60ch; overflow-wrap: anywhere; }
 .cmp-section { margin-top: 2.6rem; }
 .cmp-h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
 .cmp-lead { color: var(--ink-muted); font-size: 0.92rem; margin: 0 0 0.4rem; }
