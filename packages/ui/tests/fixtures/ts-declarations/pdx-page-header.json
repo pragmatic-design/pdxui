@@ -4,7 +4,7 @@
   "name": "PdxPageHeader",
   "tagName": "pdx-page-header",
   "category": "Navigation",
-  "order": 64,
+  "order": 65,
   "description": "The standard header of a page: a breadcrumb, the title with an optional subtitle, and an area for\nthe page's actions.",
   "members": [
     {

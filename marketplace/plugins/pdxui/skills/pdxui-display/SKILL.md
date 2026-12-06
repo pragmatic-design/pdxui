@@ -1,11 +1,11 @@
 ---
 name: pdxui-display
-description: "PDX (@pdxui/ui) display atoms — button, button-group, copy-button, icon, badge, chip, avatar, divider, kbd, label, progress, spinner, image, card, accordion, carousel — with props and events. Use when placing a basic visual element in a .pdx app."
+description: "PDX (@pdxui/ui) display atoms — button, button-group, copy-button, icon, badge, chip, avatar, divider, kbd, label, progress, meter, spinner, image, card, accordion, carousel — with props and events. Use when placing a basic visual element in a .pdx app."
 ---
 
 # UI · Atoms & display
 
-> Visual primitives and simple containers.  (18 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Visual primitives and simple containers.  (19 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -34,5 +34,6 @@ for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-fla
 - [`<pdx-image>`](references/pdx-image.md) — Lazy, responsive image with placeholder.
 - [`<pdx-kbd>`](references/pdx-kbd.md) — Render keyboard keys and shortcuts.
 - [`<pdx-label>`](references/pdx-label.md) — A form label tied to its control.
+- [`<pdx-meter>`](references/pdx-meter.md) — A level within a known range, coloured by how it reads; parts of a whole with a legend.
 - [`<pdx-progress>`](references/pdx-progress.md) — Linear progress, determinate or not.
 - [`<pdx-spinner>`](references/pdx-spinner.md) — A lightweight loading indicator.

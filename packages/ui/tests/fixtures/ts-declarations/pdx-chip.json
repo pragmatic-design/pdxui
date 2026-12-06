@@ -4,7 +4,7 @@
   "name": "PdxChip",
   "tagName": "pdx-chip",
   "category": "Atoms",
-  "order": 6,
+  "order": 7,
   "description": "A small tag that can be selectable or removable, with variants, an avatar and group support.",
   "members": [
     {

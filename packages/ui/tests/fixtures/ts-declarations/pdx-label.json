@@ -4,7 +4,7 @@
   "name": "PdxLabel",
   "tagName": "pdx-label",
   "category": "Atoms",
-  "order": 12,
+  "order": 13,
   "description": "An accessible form label, with a required or optional indicator, a hint and a description.",
   "members": [
     {

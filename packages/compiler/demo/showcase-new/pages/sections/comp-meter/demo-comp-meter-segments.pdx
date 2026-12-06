@@ -1,0 +1,26 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Parts of one whole</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>segments</code> draws several parts of one total, with a legend: one meter whose value is
+      their sum, and whose spoken value names each part.
+    </p>
+    <div class="demo-stack">
+      <pdx-meter label="Storage (GB)" max="512" :segments="storage" show-value></pdx-meter>
+    </div>
+  </section>
+</template>
+
+<script>
+const storage = [
+  { value: 180, label: 'Apps' },
+  { value: 96, label: 'Photos' },
+  { value: 42, label: 'Mail' },
+];
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-stack { max-width: 28rem; }
+</style>

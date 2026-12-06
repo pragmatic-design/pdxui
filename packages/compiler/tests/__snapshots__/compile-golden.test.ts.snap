@@ -6536,6 +6536,39 @@ __pdx_pushRoute({path:"/components/menubar",tag:"app-comp-menubar",title:"Menuba
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/comp-meter.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-yety9n");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-yety9n"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-yety9n]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Meter</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-meter&gt;</code> — a level within a known range: disk space, a quota, a score. Uses\\n      <code>role="meter"</code>; for a task that is going on, use <code>pdx-progress</code>.</p> <app-demo-comp-meter-basic class="demo-section"></app-demo-comp-meter-basic> <app-demo-comp-meter-segments class="demo-section"></app-demo-comp-meter-segments> <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>number</span><span>The level</span></div> <div class="opt-row"><code>min / max</code><span>number</span><span>The range; 0 and 100</span></div> <div class="opt-row"><code>low / high</code><span>number</span><span>Where the low third ends and the high third starts</span></div> <div class="opt-row"><code>optimum</code><span>number</span><span>The best value: its third is success, the far one danger</span></div> <div class="opt-row"><code>label</code><span>string</span><span>The visible name of the meter</span></div> <div class="opt-row"><code>value-text</code><span>string</span><span>The value in words; empty, the formatted number</span></div> <div class="opt-row"><code>show-value</code><span>boolean</span><span>Show the value beside the label</span></div> <div class="opt-row"><code>segments</code><span>{ value, label, color? }[]</span><span>Parts of one whole, with a legend</span></div> <div class="opt-row"><code>size</code><span>sm | md | lg</span><span>The track\\'s thickness</span></div> <div class="opt-row"><code>locale</code><span>string</span><span>The locale the value is formatted in</span></div></div></section></div>'));
+defineComponent('app-comp-meter', {
+  props: {},
+  setup(ctx) {
+    useHead({ title: "Meter" });
+    ctx.el.setAttribute('data-pdx-yety9n', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/components/meter'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/components/meter",tag:"app-comp-meter",title:"Meter",lazy:true,file:'./comp-meter.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-nav-menu.pdx 1`] = `
 "// 0 warning(s)
 
@@ -26206,6 +26239,80 @@ const megaMenubar = [
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-meter/demo-comp-meter-basic.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindGroup, bindTwoWay, defineComponent, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-8m2clr");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-8m2clr"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-8m2clr]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-lg); max-width: 28rem; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">A level, and how it reads</h2> <p class="pdx-txt-small pdx-ink-muted">A meter is a measurement within a known range, not a task in progress: a screen reader says\\n      «meter», where <code>pdx-progress</code> says «progress bar». With <code>low</code>,\\n      <code>high</code> and <code>optimum</code> the fill tells good from poor, as the HTML\\n      <code>&lt;meter&gt;</code> does. Move the slider.</p> <div class="demo-stack"><pdx-meter label="Disk used" max="512" show-value></pdx-meter> <pdx-meter label="Battery" low="20" high="60" optimum="100" show-value></pdx-meter> <pdx-meter label="Response time (ms)" max="1000" low="200" high="600" optimum="0" show-value size="lg"></pdx-meter> <label class="pdx-txt-small">Battery <input type="range" min="0" max="100"></label></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.nextSibling.nextSibling;const n5=n4.nextSibling.nextSibling;const n6=n5.firstChild.nextSibling;return [n2,n3,n4,n6];};
+defineComponent('app-demo-comp-meter-basic', {
+  props: {},
+  setup(ctx) {
+    const __disk = signal(318, { name: 'demo-comp-meter-basic:disk' });
+    const __battery = signal(45, { name: 'demo-comp-meter-basic:battery' });
+    const __latency = signal(420, { name: 'demo-comp-meter-basic:latency' });
+    ctx.el.setAttribute('data-pdx-8m2clr', '');
+    return { disk: __disk, battery: __battery, latency: __latency };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el9,__el10,__el11,__el13]=__walk0(__frag);
+    const __g=[];
+    bindComponentProp(__el9, "value", ()=>ctx.disk(), __g);
+    bindComponentProp(__el9, "valueText", ()=>ctx.disk() + ' GB of 512 GB', __g);
+    bindComponentProp(__el10, "value", ()=>Number(ctx.battery()), __g);
+    bindComponentProp(__el11, "value", ()=>ctx.latency(), __g);
+    bindTwoWay(__el13, 'value', ctx.battery);
+    bindGroup(__g);
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-meter/demo-comp-meter-segments.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-7l0qff");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-7l0qff"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-7l0qff]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-stack { max-width: 28rem; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Parts of one whole</h2> <p class="pdx-txt-small pdx-ink-muted"><code>segments</code> draws several parts of one total, with a legend: one meter whose value is\\n      their sum, and whose spoken value names each part.</p> <div class="demo-stack"><pdx-meter label="Storage (GB)" max="512" show-value></pdx-meter></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
+defineComponent('app-demo-comp-meter-segments', {
+  props: {},
+  setup(ctx) {
+const storage = [
+      { value: 180, label: 'Apps' },
+      { value: 96, label: 'Photos' },
+      { value: 42, label: 'Mail' },
+    ];
+    ctx.el.setAttribute('data-pdx-7l0qff', '');
+    return { storage };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el5]=__walk0(__frag);
+    bindComponentProp(__el5, "segments", ()=>ctx.storage);
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-nav-menu/demo-comp-nav-menu-badges.pdx 1`] = `
 "// 0 warning(s)
 
@@ -32812,7 +32919,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 123 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 124 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
 defineComponent('app-demo-comp-tabs-basic', {
   props: {},
   setup(ctx) {

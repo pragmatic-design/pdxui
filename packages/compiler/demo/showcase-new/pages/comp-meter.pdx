@@ -1,0 +1,39 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Meter</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-meter&gt;</code> — a level within a known range: disk space, a quota, a score. Uses
+      <code>role="meter"</code>; for a task that is going on, use <code>pdx-progress</code>.
+    </p>
+
+    <app-demo-comp-meter-basic class="demo-section"></app-demo-comp-meter-basic>
+
+    <app-demo-comp-meter-segments class="demo-section"></app-demo-comp-meter-segments>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>value</code><span>number</span><span>The level</span></div>
+        <div class="opt-row"><code>min / max</code><span>number</span><span>The range; 0 and 100</span></div>
+        <div class="opt-row"><code>low / high</code><span>number</span><span>Where the low third ends and the high third starts</span></div>
+        <div class="opt-row"><code>optimum</code><span>number</span><span>The best value: its third is success, the far one danger</span></div>
+        <div class="opt-row"><code>label</code><span>string</span><span>The visible name of the meter</span></div>
+        <div class="opt-row"><code>value-text</code><span>string</span><span>The value in words; empty, the formatted number</span></div>
+        <div class="opt-row"><code>show-value</code><span>boolean</span><span>Show the value beside the label</span></div>
+        <div class="opt-row"><code>segments</code><span>{ value, label, color? }[]</span><span>Parts of one whole, with a legend</span></div>
+        <div class="opt-row"><code>size</code><span>sm | md | lg</span><span>The track's thickness</span></div>
+        <div class="opt-row"><code>locale</code><span>string</span><span>The locale the value is formatted in</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/meter';
+@title 'Meter';
+</script>
+
+<style scoped>
+  .page { }
+</style>

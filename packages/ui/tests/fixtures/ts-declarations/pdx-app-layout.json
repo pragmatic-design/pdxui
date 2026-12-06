@@ -4,7 +4,7 @@
   "name": "PdxAppLayout",
   "tagName": "pdx-app-layout",
   "category": "Layout",
-  "order": 69,
+  "order": 70,
   "description": "An application shell that places a header, side bars, main content and a footer on a CSS grid that\ncollapses responsively.",
   "members": [
     {

@@ -4,7 +4,7 @@
   "name": "PdxColorPicker",
   "tagName": "pdx-color-picker",
   "category": "Specialized Inputs",
-  "order": 29,
+  "order": 30,
   "description": "Colour selection from a swatch trigger or an inline panel, with alpha channel and preset palettes,\noutput as hex, rgb or hsl.",
   "members": [
     {

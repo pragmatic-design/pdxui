@@ -66,6 +66,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-masonry',
     'pdx-mention',
     'pdx-menubar',
+    'pdx-meter',
     'pdx-nav-menu',
     'pdx-navbar',
     'pdx-number-input',

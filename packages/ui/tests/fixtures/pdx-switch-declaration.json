@@ -4,7 +4,7 @@
   "name": "PdxSwitch",
   "tagName": "pdx-switch",
   "category": "Atoms",
-  "order": 16,
+  "order": 17,
   "description": "A toggle switch (role=\"switch\") the user turns on and off, with a label, a description and a\nloading state.",
   "members": [
     {

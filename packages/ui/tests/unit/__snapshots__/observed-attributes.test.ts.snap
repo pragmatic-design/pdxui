@@ -980,6 +980,23 @@ exports[`observed attributes > are the ones each component has always observed 1
   "pdx-menubar": [
     "trigger",
   ],
+  "pdx-meter": [
+    "aria-label",
+    "arialabel",
+    "high",
+    "label",
+    "locale",
+    "low",
+    "max",
+    "min",
+    "optimum",
+    "show-value",
+    "showvalue",
+    "size",
+    "value",
+    "value-text",
+    "valuetext",
+  ],
   "pdx-nav-menu": [
     "actions",
     "active-key",

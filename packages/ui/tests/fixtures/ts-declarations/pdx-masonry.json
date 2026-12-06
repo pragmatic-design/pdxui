@@ -4,7 +4,7 @@
   "name": "PdxMasonry",
   "tagName": "pdx-masonry",
   "category": "Layout",
-  "order": 73,
+  "order": 74,
   "description": "A masonry grid: items of different heights flow top to bottom down each column.",
   "members": [
     {

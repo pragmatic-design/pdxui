@@ -4,7 +4,7 @@
   "name": "PdxDivider",
   "tagName": "pdx-divider",
   "category": "Atoms",
-  "order": 10,
+  "order": 11,
   "description": "A separator, horizontal or vertical, with an optional label.",
   "members": [
     {

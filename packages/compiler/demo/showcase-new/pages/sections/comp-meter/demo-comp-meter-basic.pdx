@@ -1,0 +1,29 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A level, and how it reads</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A meter is a measurement within a known range, not a task in progress: a screen reader says
+      «meter», where <code>pdx-progress</code> says «progress bar». With <code>low</code>,
+      <code>high</code> and <code>optimum</code> the fill tells good from poor, as the HTML
+      <code>&lt;meter&gt;</code> does. Move the slider.
+    </p>
+    <div class="demo-stack">
+      <pdx-meter label="Disk used" :value="disk" max="512" :value-text="disk + ' GB of 512 GB'" show-value></pdx-meter>
+      <pdx-meter label="Battery" :value="Number(battery)" low="20" high="60" optimum="100" show-value></pdx-meter>
+      <pdx-meter label="Response time (ms)" :value="latency" max="1000" low="200" high="600" optimum="0" show-value size="lg"></pdx-meter>
+      <label class="pdx-txt-small">Battery <input type="range" min="0" max="100" ::value="battery" /></label>
+    </div>
+  </section>
+</template>
+
+<script>
+let disk = $signal(318);
+let battery = $signal(45);
+let latency = $signal(420);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-lg); max-width: 28rem; }
+</style>

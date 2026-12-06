@@ -4,7 +4,7 @@
   "name": "PdxInfiniteScroll",
   "tagName": "pdx-infinite-scroll",
   "category": "Data Display",
-  "order": 91,
+  "order": 92,
   "description": "Loads more data as the user scrolls to the bottom, paging a DataSource or firing\n`pdx-load-more` for manual control.",
   "members": [
     {

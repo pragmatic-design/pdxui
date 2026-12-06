@@ -6,7 +6,7 @@
  * animate (hover→shadow), the transitions are turned off and a couple of rAFs are awaited.
  */
 import { expect, type Page } from '@playwright/test';
-import { measureElement, measureMultiple, measureTextContrast, measureMark, measureColorVar } from './measure';
+import { measureElement, measureMultiple, measureTextContrast, measureMark, measureColorVar, measureBackgroundVar } from './measure';
 import { checkRelation } from './relations';
 import type {
     NumericRule, StringRule, BorderSideRule, StandaloneRule,
@@ -115,6 +115,14 @@ export async function assertColorVar(page: Page, rule: StandaloneRule): Promise<
     const c = await measureColorVar(page, rule.selector, rule.colorVar);
     expect(c, `Element not found: ${rule.selector} (${rule.description})`).not.toBeNull();
     expect(c!.color, `${rule.description}: text colour is ${rule.colorVar} (${c!.expected})`).toBe(c!.expected);
+}
+
+/** A standalone rule's `backgroundVar`: the element is filled with the named token's colour. */
+export async function assertBackgroundVar(page: Page, rule: StandaloneRule): Promise<void> {
+    if (!rule.backgroundVar) return;
+    const c = await measureBackgroundVar(page, rule.selector, rule.backgroundVar);
+    expect(c, `Element not found: ${rule.selector} (${rule.description})`).not.toBeNull();
+    expect(c!.background, `${rule.description}: background is ${rule.backgroundVar} (${c!.expected})`).toBe(c!.expected);
 }
 
 /** A standalone rule's `mark`: what is painted inside the element, read from its pixels. */

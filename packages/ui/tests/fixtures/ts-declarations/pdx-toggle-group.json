@@ -4,7 +4,7 @@
   "name": "PdxToggleGroup",
   "tagName": "pdx-toggle-group",
   "category": "Specialized Inputs",
-  "order": 36,
+  "order": 37,
   "description": "A set of toggle buttons that share one value, keeping at most one pressed or any number as a\ncomma-separated value, with the arrow keys moving between them.",
   "members": [
     {

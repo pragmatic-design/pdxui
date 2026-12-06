@@ -75,6 +75,7 @@ import { masonry } from '../../../../manifests/masonry.manifest';
 import { mention } from '../../../../manifests/mention.manifest';
 import { menu } from '../../../../manifests/menu.manifest';
 import { menubar } from '../../../../manifests/menubar.manifest';
+import { meter } from '../../../../manifests/meter.manifest';
 import { navMenu } from '../../../../manifests/nav-menu.manifest';
 import { navbar } from '../../../../manifests/navbar.manifest';
 import { numberInput } from '../../../../manifests/number-input.manifest';
@@ -155,6 +156,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
     "kbd": [{"name":"size","values":["md","sm","lg"],"default":"md","native":{"md":".pdx-kbd-md","sm":".pdx-kbd-sm","lg":".pdx-kbd-lg"}}],
     "label": [{"name":"size","values":["md","xs","sm","lg","xl"],"default":"md","native":{"md":".pdx-field-label-md","xs":".pdx-field-label-xs","sm":".pdx-field-label-sm","lg":".pdx-field-label-lg","xl":".pdx-field-label-xl"}}],
     "masked-input": [{"name":"size","values":["md","xs","sm","lg","xl"],"default":"md","native":{"md":".pdx-input-md","xs":".pdx-input-xs","sm":".pdx-input-sm","lg":".pdx-input-lg","xl":".pdx-input-xl"}}],
+    "meter": [{"name":"size","values":["md","sm","lg"],"default":"md","native":{"md":".pdx-meter-md","sm":".pdx-meter-sm","lg":".pdx-meter-lg"}}],
     "nav-menu": [{"name":"size","values":["md","sm"],"default":"md"},{"name":"indicator","values":["fill","border"],"default":"fill"},{"name":"chevron","values":["start","end"],"default":"start"},{"name":"actions","values":["inline","overlay"],"default":"inline"}],
     "number-input": [{"name":"size","values":["md","xs","sm","lg","xl"],"default":"md","native":{"md":".pdx-input-md","xs":".pdx-input-xs","sm":".pdx-input-sm","lg":".pdx-input-lg","xl":".pdx-input-xl"}}],
     "otp-input": [{"name":"size","values":["md","sm","lg"],"default":"md","native":{"md":".pdx-otp-md","sm":".pdx-otp-sm","lg":".pdx-otp-lg"}}],
@@ -188,7 +190,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 };
 
 /** Every component manifest, with the scenarios its variants generate. */
-export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, navMenu, navbar, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
+export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
 /** The map from scenario id to the HTML page (slug) that holds it. */
 export const scenarioPage: Record<string, string> = {
@@ -567,6 +569,11 @@ export const scenarioPage: Record<string, string> = {
     "menu-submenu": "tier-2",
     "menubar-closed": "tier-3",
     "menubar-open": "tier-3",
+    "meter-regions": "tier-1a",
+    "meter-segments": "tier-1a",
+    "meter-size-md": "tier-1a",
+    "meter-size-sm": "tier-1a",
+    "meter-size-lg": "tier-1a",
     "nav-menu-basic": "tier-6",
     "nav-menu-heading": "tier-6",
     "nav-menu-folding": "tier-6",

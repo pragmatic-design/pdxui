@@ -4,7 +4,7 @@
   "name": "PdxCarousel",
   "tagName": "pdx-carousel",
   "category": "Data Display",
-  "order": 90,
+  "order": 91,
   "description": "A carousel for images, cards or any content, with slide or fade animation, autoplay and touch swipe.",
   "generics": [
     "T"

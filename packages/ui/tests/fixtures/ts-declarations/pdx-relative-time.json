@@ -4,7 +4,7 @@
   "name": "PdxRelativeTime",
   "tagName": "pdx-relative-time",
   "category": "Data Display",
-  "order": 92,
+  "order": 93,
   "description": "Shows a time relative to now (\"3 hours ago\", \"in 2 days\"), locale-aware and kept up to date.",
   "members": [
     {

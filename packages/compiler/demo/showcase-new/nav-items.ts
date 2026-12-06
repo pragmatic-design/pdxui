@@ -132,6 +132,7 @@ const componentList: NavItem[] = [
       { key: '/components/infinite-scroll', label: 'InfiniteScroll' },
       { key: '/components/block-ui', label: 'BlockUI' },
       { key: '/components/progress', label: 'Progress' },
+      { key: '/components/meter', label: 'Meter' },
     ]},
     { key: '/components/data-source', label: 'DataSource', icon: 'database' },
     { key: 'data-grid', label: 'DataGrid', icon: 'table', children: [

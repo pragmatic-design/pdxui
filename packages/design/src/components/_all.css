@@ -3,6 +3,7 @@
    developer applies to plain HTML, they belong to no component, and they are in `native.css` with
    the surfaces (#1564). So `base` + `native` + this is the complete set, with nothing counted twice. */
 @import "./progress.css";
+@import "./meter.css";
 @import "./pagination.css";
 @import "./tabs.css";
 @import "./accordion.css";

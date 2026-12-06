@@ -1,0 +1,134 @@
+<template>
+  <div class="pdx-meter" data-part="root">
+    @if (label || showValue) {
+      <div class="pdx-meter-header">
+        @if (label) {<span class="pdx-meter-label" data-part="label" :id="labelId">{{ label }}</span>}
+        @if (showValue) {<span class="pdx-meter-value" data-part="value" aria-hidden="true">{{ shownValue() }}</span>}
+      </div>
+    }
+    <div class="pdx-meter-track" data-part="track" role="meter"
+      :aria-labelledby="label ? labelId : null" :aria-label="label ? null : (ariaLabel || null)"
+      :aria-valuemin="String(min)" :aria-valuemax="String(max)" :aria-valuenow="String(now())" :aria-valuetext="spoken()">
+      @if (segments.length > 0) {
+        @for (parts() as part; track part.key) {
+          <div class="pdx-meter-segment" data-part="segment" :style="{ width: part.width, background: part.color }"></div>
+        }
+      } @else {
+        <div class="pdx-meter-fill" data-part="fill" :data-region="region()" :style="{ width: fillWidth() }"></div>
+      }
+    </div>
+    @if (segments.length > 0) {
+      <ul class="pdx-meter-legend" data-part="legend">
+        @for (parts() as part; track part.key) {
+          <li><span class="pdx-meter-swatch" aria-hidden="true" :style="{ background: part.color }"></span>{{ part.label }} <span class="pdx-meter-legend-value">{{ part.text }}</span></li>
+        }
+      </ul>
+    }
+  </div>
+</template>
+
+<script>
+/**
+ * A level within a known range — disk space, a quota, a score — announced as a meter, not as a task
+ * in progress. With `low`, `high` and `optimum` the fill is coloured by how the value reads, as the
+ * HTML `<meter>` does; with `segments` it draws several parts of one whole, with a legend.
+ *
+ * @csspart root - The whole meter: header, track and legend.
+ * @csspart label - The `label`, which names the meter.
+ * @csspart value - The formatted value, with `show-value`.
+ * @csspart track - The element with `role="meter"`.
+ * @csspart fill - The fill, with `data-region` success, warning, danger or default.
+ * @csspart segment - One part of the whole, with `segments`.
+ * @csspart legend - The segments' legend.
+ */
+// The level's role is meter (#1679): pdx-progress announces a task in progress. The fill's geometry
+// is progress-math's, shared with pdx-progress.
+import { generatedId } from '@pdxui/core';
+import { percentIn } from '../progress/progress-math';
+import { meterRegion } from './meter-math';
+import type { MeterSegment } from './meter-math';
+import { resolveLocale, numberFormat } from '../shared/locale';
+import '@pdxui/design/components/meter.css';
+
+@part root, label, value, track, fill, segment, legend;
+// The axis meter.css keys by, reflected on the host; each value maps the class that draws the same
+// track on native markup. `md` is the base look.
+@variants {
+  /** sm, md (the default) or lg. */
+  size: { md: '.pdx-meter-md', sm: '.pdx-meter-sm', lg: '.pdx-meter-lg' } = md;
+}
+/** The level. */
+@prop value: number = 0;
+/** The bottom of the range. */
+@prop min: number = 0;
+/** The top of the range. */
+@prop max: number = 100;
+/** Where the low third ends; with `high` and `optimum`, how the value reads (HTML `<meter>`). */
+@prop low: number | null = null;
+/** Where the high third starts. */
+@prop high: number | null = null;
+/** The best value: the third that holds it is good, the far one poor. */
+@prop optimum: number | null = null;
+/** The visible name of the meter. */
+@prop label: string = '';
+/** The value in words for assistive technology ("1.2 GB of 5 GB"); empty, the formatted number. */
+@prop valueText: string = '';
+/** Show the value beside the label: `value-text`, else the formatted number. */
+@prop showValue: boolean = false;
+/** Several parts of one whole, each `{ value, label, color? }`; drawn instead of one fill, with a legend. */
+@prop segments: MeterSegment[] = [];
+/** The locale the value is formatted in; empty is the app's, then the page's `lang`, then the browser's. */
+@prop locale: string = '';
+/** The accessible name when there is no `label`. */
+@prop ariaLabel: string = '';
+
+@host el;
+
+const labelId = generatedId('pdx-meter-label');
+
+/** The palette a segment with no colour takes, in order: the semantic fills. */
+const PALETTE = ['var(--pdx-color-primary)', 'var(--pdx-color-accent)', 'var(--pdx-color-info)',
+  'var(--pdx-color-success)', 'var(--pdx-color-warning)', 'var(--pdx-color-danger)'];
+
+/** A number in the meter's locale. */
+function format(n: number): string {
+  return numberFormat(resolveLocale(el, locale)).format(n);
+}
+
+/** The value the meter announces: the clamped value, or the sum of its segments. */
+function now(): number {
+  const raw = segments.length > 0 ? segments.reduce((sum, s) => sum + (Number(s.value) || 0), 0) : value;
+  return Math.max(min, Math.min(max, raw));
+}
+
+/** The parts of the whole, each with its width, colour and formatted value. */
+function parts() {
+  return segments.map((s, i) => ({
+    key: i,
+    label: s.label,
+    text: format(Number(s.value) || 0),
+    width: percentIn(min + (Number(s.value) || 0), min, max) + '%',
+    color: s.color || PALETTE[i % PALETTE.length],
+  }));
+}
+
+/** What a screen reader hears for the value. */
+function spoken(): string {
+  if (valueText) return valueText;
+  if (segments.length > 0) return parts().map((p) => `${p.label} ${p.text}`).join(', ');
+  return format(now());
+}
+
+/** What `show-value` shows. */
+function shownValue(): string {
+  return valueText || format(now());
+}
+
+function fillWidth(): string {
+  return percentIn(value, min, max) + '%';
+}
+
+function region(): string {
+  return meterRegion(value, min, max, low, high, optimum);
+}
+</script>

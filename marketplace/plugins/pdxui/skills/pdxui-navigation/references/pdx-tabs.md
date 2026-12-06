@@ -53,7 +53,7 @@ are checked against the manifest above._
   </div>
   <div data-tab-panel="features" style="padding:var(--pdx-space-lg)">
     <h3 class="pdx-txt-subheading">Features</h3>
-    <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 123 components.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 124 components.</p>
   </div>
   <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)">
     <h3 class="pdx-txt-subheading">Pricing</h3>

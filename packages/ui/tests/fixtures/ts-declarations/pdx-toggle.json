@@ -4,7 +4,7 @@
   "name": "PdxToggle",
   "tagName": "pdx-toggle",
   "category": "Specialized Inputs",
-  "order": 35,
+  "order": 36,
   "description": "A button the user presses on and off, its state exposed with `aria-pressed`.",
   "members": [
     {

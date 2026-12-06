@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 125 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 126 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -172,6 +172,7 @@ for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-fla
 - `<pdx-image>` — Lazy, responsive image with placeholder.
 - `<pdx-kbd>` — Render keyboard keys and shortcuts.
 - `<pdx-label>` — A form label tied to its control.
+- `<pdx-meter>` — A level within a known range, coloured by how it reads; parts of a whole with a legend.
 - `<pdx-progress>` — Linear progress, determinate or not.
 - `<pdx-spinner>` — A lightweight loading indicator.
 
