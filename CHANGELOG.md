@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx-recurrence-editor`: how often something repeats, edited through fields and kept as an RFC 5545
+  RRULE — a recurring job, an invoice, a reminder. How often (never, every day, week, month, year), every
+  how many, the weekdays of a weekly rule, the day of a monthly one (a day of the month, or the nth
+  weekday, new), and the end (never, after N times, on a date); a line under the fields says the rule in
+  words, in the locale. `value` is a model a form submits; `start` gives the weekday and the day a rule
+  leaves to it; a rule the fields cannot say is kept as it was. These are `pdx-scheduler`'s repetition
+  fields, which its editor now renders; the RRULE parser is shared between the two. (#1681)
+
 - `pdx-highlight`: a text with the matches of a query marked — a search result, a grid cell, a menu
   entry. `text`, `query` (a term or several), `match-all`, `ignore-case`, `locale`. Matching is case-
   and accent-insensitive by the locale's collation (`Intl.Collator`), so «cafe» marks «Café»;
@@ -269,6 +277,12 @@ semver.
   showed opened whatever held that port.
 
 ### Changed
+
+- The strings of an event's repetition fields moved from the `scheduler` namespace to
+  `recurrence-editor`, the component that now renders them (#1681): `repeats`, `repeatNever`,
+  `everyDay`, `everyWeek`, `everyMonth`, `everyYear`, `customRule`, `every`, `unitDays`, `unitWeeks`,
+  `unitMonths`, `unitYears`, `onDays`, `repeatEnds`, `endsAfter`, `endsOn`, `times`, `repeatUntil`. An
+  app that translated `scheduler.repeats` translates `recurrence-editor.repeats`.
 
 - `pdx-number-input` draws no stepper buttons unless asked: `controls` defaults to `none`, a plain
   field that formats the number, which is what a form and a cell editor want. Add `controls="both"` (or

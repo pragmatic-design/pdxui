@@ -4,7 +4,7 @@
   "name": "PdxEditDrawer",
   "tagName": "pdx-edit-drawer",
   "category": "Data-bound",
-  "order": 115,
+  "order": 116,
   "description": "A drawer hosting a schema-driven form to create or edit one entity: on Save it validates and emits\n`pdx-save` with the values.",
   "members": [
     {

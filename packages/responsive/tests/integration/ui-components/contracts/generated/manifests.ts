@@ -92,6 +92,7 @@ import { provide } from '../../../../manifests/provide.manifest';
 import { radioGroup } from '../../../../manifests/radio-group.manifest';
 import { radio } from '../../../../manifests/radio.manifest';
 import { rating } from '../../../../manifests/rating.manifest';
+import { recurrenceEditor } from '../../../../manifests/recurrence-editor.manifest';
 import { relationPicker } from '../../../../manifests/relation-picker.manifest';
 import { relativeTime } from '../../../../manifests/relative-time.manifest';
 import { richText } from '../../../../manifests/rich-text.manifest';
@@ -191,7 +192,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 };
 
 /** Every component manifest, with the scenarios its variants generate. */
-export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
+export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
 /** The map from scenario id to the HTML page (slug) that holds it. */
 export const scenarioPage: Record<string, string> = {
@@ -656,6 +657,7 @@ export const scenarioPage: Record<string, string> = {
     "rating-size-md": "tier-3c",
     "rating-size-sm": "tier-3c",
     "rating-size-lg": "tier-3c",
+    "recurrence-editor-weekly": "tier-1b",
     "relation-picker-basic": "tier-5b",
     "relation-picker-searchable": "tier-5b",
     "relative-time-past": "tier-5b",

@@ -4,7 +4,7 @@
   "name": "PdxDescriptionList",
   "tagName": "pdx-description-list",
   "category": "Data Display",
-  "order": 87,
+  "order": 88,
   "description": "Key-value pairs in a structured layout, horizontal or vertical and in one or more columns, with\nvalues as plain text or custom HTML.",
   "generics": [
     "T extends { label: string }"

@@ -4,7 +4,7 @@
   "name": "PdxFormSection",
   "tagName": "pdx-form-section",
   "category": "Forms",
-  "order": 50,
+  "order": 51,
   "description": "Groups related fields of a form under a labelled heading, and can scope validation to its own\nfields.",
   "members": [
     {

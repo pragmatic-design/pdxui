@@ -4,7 +4,7 @@
   "name": "PdxProvide",
   "tagName": "pdx-provide",
   "category": "Infrastructure",
-  "order": 122,
+  "order": 123,
   "description": "Makes a value available to everything it wraps, like Blazor's CascadingValue, under a context\ntoken; when two provide the same token, the nearest ancestor wins.",
   "members": [
     {

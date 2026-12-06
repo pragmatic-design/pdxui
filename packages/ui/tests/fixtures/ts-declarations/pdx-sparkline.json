@@ -4,7 +4,7 @@
   "name": "PdxSparkline",
   "tagName": "pdx-sparkline",
   "category": "Data-bound",
-  "order": 120,
+  "order": 121,
   "description": "A tiny inline trend chart for tables, cards and KPIs: a line, area or bar with no axes, tooltip\nor legend.",
   "members": [
     {

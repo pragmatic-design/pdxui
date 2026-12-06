@@ -42,6 +42,7 @@ export const summaries: Record<string, string> = {
     'pdx-tag-input': 'Type to add removable tags.',
     'pdx-time-picker': 'Set hours and minutes.',
     'pdx-date-picker': 'Pick a date from a calendar.',
+    'pdx-recurrence-editor': 'Edit how often something repeats, as an RFC 5545 RRULE, with a summary in words.',
     'pdx-calendar': 'A month calendar surface.',
     'pdx-color-picker': 'Choose a color visually.',
     'pdx-file-upload': 'Drag-and-drop or browse to upload.',

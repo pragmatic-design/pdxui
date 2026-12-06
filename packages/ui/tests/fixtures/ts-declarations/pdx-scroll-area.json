@@ -4,7 +4,7 @@
   "name": "PdxScrollArea",
   "tagName": "pdx-scroll-area",
   "category": "Layout",
-  "order": 77,
+  "order": 78,
   "description": "A scrollable container that replaces the native scrollbars with styled, auto-hiding overlay\nscrollbars, vertical, horizontal or on both axes.",
   "members": [
     {

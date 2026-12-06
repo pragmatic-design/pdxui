@@ -704,6 +704,11 @@
       "types": "./dist/highlight/pdx-highlight.d.ts",
       "import": "./dist/highlight/pdx-highlight.js"
     },
+    "./recurrence-editor": {
+      "development": "./src/recurrence-editor/pdx-recurrence-editor.pdx",
+      "types": "./dist/recurrence-editor/pdx-recurrence-editor.d.ts",
+      "import": "./dist/recurrence-editor/pdx-recurrence-editor.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

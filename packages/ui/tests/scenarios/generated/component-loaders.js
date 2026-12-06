@@ -93,6 +93,7 @@ export const LOADERS = new Map([
     ['pdx-radio', () => import('@pdxui/ui/radio')],
     ['pdx-radio-group', () => import('@pdxui/ui/radio-group')],
     ['pdx-rating', () => import('@pdxui/ui/rating')],
+    ['pdx-recurrence-editor', () => import('@pdxui/ui/recurrence-editor')],
     ['pdx-relation-picker', () => import('@pdxui/ui/relation-picker')],
     ['pdx-relative-time', () => import('@pdxui/ui/relative-time')],
     ['pdx-rich-text', () => import('@pdxui/ui/rich-text')],

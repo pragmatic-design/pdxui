@@ -4,7 +4,7 @@
   "name": "PdxRelationPicker",
   "tagName": "pdx-relation-picker",
   "category": "Data-bound",
-  "order": 118,
+  "order": 119,
   "description": "Picks one or more existing rows for a many-to-many relation from a grid, and can ask for a new\none to be created.",
   "members": [
     {

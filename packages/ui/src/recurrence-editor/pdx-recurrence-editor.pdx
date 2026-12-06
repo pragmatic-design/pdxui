@@ -1,0 +1,156 @@
+<template>
+  <div class="pdx-recurrence-editor" data-part="root" role="group" :aria-label="label || uiString(NS, 'label')">
+    <pdx-form-field :label="uiString(NS, 'repeats')">
+      <pdx-select :options="freqOptions" ::value="freq" :disabled="disabled"></pdx-select>
+    </pdx-form-field>
+    @if (freq !== 'none' && freq !== 'custom') {
+      <div class="pdx-recurrence-editor-row" data-part="every">
+        <span aria-hidden="true">{{ uiString(NS, 'every') }}</span>
+        <pdx-number-input ::value="interval" :min="1" :disabled="disabled" :ariaLabel="uiString(NS, 'every')"></pdx-number-input>
+        <span>{{ unitOf(freq) }}</span>
+      </div>
+      @if (freq === 'WEEKLY') {
+        <pdx-toggle-group type="multiple" ::value="days" :disabled="disabled" :label="uiString(NS, 'onDays')">
+          @for (weekdays as w; track w.code) { <pdx-toggle :value="w.code"><span aria-hidden="true">{{ w.short }}</span><span class="pdx-sr-only">{{ w.long }}</span></pdx-toggle> }
+        </pdx-toggle-group>
+      }
+      @if (freq === 'MONTHLY') {
+        <pdx-form-field :label="uiString(NS, 'monthlyOn')">
+          <pdx-select :options="monthOptions" :value="monthBy === 'start' ? 'day' : monthBy" :disabled="disabled"
+            @value-change="e => monthBy = e.detail.value"></pdx-select>
+        </pdx-form-field>
+      }
+      <div class="pdx-recurrence-editor-row" data-part="end">
+        <pdx-form-field :label="uiString(NS, 'repeatEnds')">
+          <pdx-select :options="endOptions" ::value="ends" :disabled="disabled"></pdx-select>
+        </pdx-form-field>
+        @if (ends === 'count') { <pdx-number-input ::value="count" :min="1" :disabled="disabled" :ariaLabel="uiString(NS, 'times')"></pdx-number-input> }
+        @if (ends === 'until') { <pdx-date-picker ::value="until" :locale="locale" :disabled="disabled" :ariaLabel="uiString(NS, 'repeatUntil')" :clearable="false"></pdx-date-picker> }
+      </div>
+    }
+    <p class="pdx-recurrence-editor-summary" data-part="summary" aria-live="polite">{{ summaryText }}</p>
+  </div>
+</template>
+
+<script>
+/**
+ * A recurrence rule edited through fields, never typed: how often, every how many, on which weekdays
+ * or which day of the month, and until when; a line under them says it in words. Its value is an
+ * RFC 5545 RRULE, which a form submits. A rule the fields cannot say is kept as it was, shown as a
+ * custom rule.
+ *
+ * @csspart root - The group of fields.
+ * @csspart every - The «every N days, weeks…» row.
+ * @csspart end - The «ends never, after N times, on a date» row.
+ * @csspart summary - The rule in words, announced politely when it changes.
+ */
+// Formerly pdx-scheduler's repetition fields (#1681): the scheduler's editor renders this. The fields
+// are repeat-form.ts's; the summary is summary.ts's; the rule is read by shared/rrule.ts.
+import { uiString, format } from '../shared/i18n';
+import { resolveLocale } from '../shared/locale';
+import { repeatOf, ruleOf, anchorOf, type RepeatForm } from './repeat-form';
+import { summaryOf, weekdayName, nthWord } from './summary';
+import '@pdxui/design/components/recurrence-editor.css';
+
+/** The rule, an RFC 5545 RRULE such as `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE`; empty does not repeat. Written on each edit, with `value-change`. */
+@model value: string = '' { form };
+@part root, every, end, summary;
+/** The first occurrence, `YYYY-MM-DD`: the weekday and the day of the month a rule leaves to it. */
+@prop start: string = '';
+/** The group's accessible name; empty, the component string «Repeat». */
+@prop label: string = '';
+@prop disabled: boolean = false;
+/** The locale the weekdays, the dates and the summary are written in; empty is the app's, then the page's `lang`, then the browser's. */
+@prop locale: string = '';
+
+@host el;
+
+const NS = 'recurrence-editor';
+/** The weekdays from Monday, as RFC 5545 names them. */
+const CODES = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+
+let freq = $signal<RepeatForm['freq']>('none');
+let interval = $signal<number | null>(1);
+let days = $signal('');
+let monthBy = $signal<RepeatForm['monthBy']>('start');
+let monthDay = $signal(1);
+let nth = $signal(1);
+let nthDay = $signal('MO');
+let ends = $signal<RepeatForm['ends']>('never');
+let count = $signal<number | null>(1);
+let until = $signal('');
+let raw = $signal('');
+/** The rule the fields made when they were last read from `value`: an edit is a rule other than it. */
+let loaded = '';
+/** The rule last written to `value`: a value that is it is not read back into the fields. */
+let written: string | null = null;
+
+const resolved = $derived(resolveLocale(el, locale));
+/** The fields as one form. */
+const fields = $derived<RepeatForm>({ freq, interval: interval ?? 1, days, monthBy, monthDay, nth, nthDay, ends, count: count ?? 1, until, raw });
+const summaryText = $derived(summaryOf(fields, resolved, start || undefined));
+
+const freqOptions = $derived([
+  { value: 'none', label: uiString(NS, 'repeatNever') },
+  { value: 'DAILY', label: uiString(NS, 'everyDay') },
+  { value: 'WEEKLY', label: uiString(NS, 'everyWeek') },
+  { value: 'MONTHLY', label: uiString(NS, 'everyMonth') },
+  { value: 'YEARLY', label: uiString(NS, 'everyYear') },
+  ...(freq === 'custom' ? [{ value: 'custom', label: uiString(NS, 'customRule') }] : []),
+]);
+const endOptions = $derived([
+  { value: 'never', label: uiString(NS, 'repeatNever') },
+  { value: 'count', label: uiString(NS, 'endsAfter') },
+  { value: 'until', label: uiString(NS, 'endsOn') },
+]);
+/** A monthly rule's day: the day of the month, or the nth weekday, each said as it will repeat. */
+const monthOptions = $derived([
+  { value: 'day', label: monthDay === -1 ? uiString(NS, 'onLastMonthDay') : format(uiString(NS, 'onMonthDay'), { day: monthDay }) },
+  { value: 'weekday', label: format(uiString(NS, 'onNthWeekday'), { nth: nthWord(nth), weekday: weekdayName(nthDay, resolved) }) },
+]);
+/** The weekday toggles, Monday first, named in the locale. */
+const weekdays = $derived(CODES.map((code) => ({ code, short: weekdayName(code, resolved, 'short'), long: weekdayName(code, resolved) })));
+
+function unitOf(f: RepeatForm['freq']): string {
+  return uiString(NS, f === 'DAILY' ? 'unitDays' : f === 'WEEKLY' ? 'unitWeeks' : f === 'MONTHLY' ? 'unitMonths' : 'unitYears');
+}
+
+/** The fields from rule `rule`, anchored at the start. */
+function load(rule: string): void {
+  const f = repeatOf(rule || undefined, start || undefined);
+  freq = f.freq;
+  interval = f.interval;
+  days = f.days;
+  monthBy = f.monthBy;
+  monthDay = f.monthDay;
+  nth = f.nth;
+  nthDay = f.nthDay;
+  ends = f.ends;
+  count = f.count;
+  until = f.until;
+  raw = f.raw;
+  loaded = ruleOf(f) ?? '';
+}
+
+// The fields from the value, when it is set from outside: not the rule they just wrote.
+$watch(value, (v) => { if (v !== written) load(v); }, { immediate: true });
+
+// A rule the fields have not changed since they were read from the value is not written back: a rule
+// read and written again could differ in its text alone (an RRULE: prefix, the order of its parts).
+$effect(() => {
+  const next = ruleOf(fields) ?? '';
+  if (next === loaded) return;
+  loaded = next;
+  written = next;
+  value = next;
+});
+
+// A monthly rule left to the start takes the start's day as its anchor moves.
+$watch(start, (s) => {
+  if (monthBy !== 'start') return;
+  const a = anchorOf(s || undefined);
+  monthDay = a.monthDay;
+  nth = a.nth;
+  nthDay = a.nthDay;
+});
+</script>

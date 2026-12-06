@@ -75,10 +75,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     // `editEvent` names the built-in editor's dialog (`newEvent` a new one's); the `…Field`, `startDate`
     // and the like label its controls; `titleRequired` and `endBeforeStart` are its errors; `saved` and
     // `deleted` are said when a save or a delete is done. `applyTo` asks, on an occurrence of a series,
-    // how far a change goes (`thisOccurrence`, `wholeSeries`); `repeats` and the `every…` labels name how
-    // often an event repeats, `customRule` a rule the fields cannot say, `every` with a `unit…` every how
-    // many, `onDays` a weekly rule's weekdays, `repeatEnds` / `endsAfter` / `endsOn` / `times` /
-    // `repeatUntil` when it stops. `export` names the bar's menu and `exportCsv` / `exportXlsx` /
+    // how far a change goes (`thisOccurrence`, `wholeSeries`); how an event repeats is
+    // pdx-recurrence-editor's, and its strings are its own (#1681). `export` names the bar's menu and `exportCsv` / `exportXlsx` /
     // `exportIcs` its formats, `print` its last item; `startColumn` and `endColumn` head an exported
     // file's columns. `viewMenu` names the narrow bar's menu of views by the view on screen.
     scheduler: {
@@ -102,10 +100,6 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         titleRequired: 'Give the event a title.', endBeforeStart: 'The end must come after the start.',
         saved: '{title} saved', deleted: '{title} deleted',
         applyTo: 'Apply to', thisOccurrence: 'This occurrence', wholeSeries: 'The whole series',
-        repeats: 'Repeats', repeatNever: 'Never', everyDay: 'Every day', everyWeek: 'Every week', everyMonth: 'Every month',
-        everyYear: 'Every year', customRule: 'Custom rule', every: 'Every',
-        unitDays: 'days', unitWeeks: 'weeks', unitMonths: 'months', unitYears: 'years', onDays: 'On',
-        repeatEnds: 'Ends', endsAfter: 'After', endsOn: 'On', times: 'Times', repeatUntil: 'End repeat',
         export: 'Export', exportCsv: 'CSV (.csv)', exportXlsx: 'Excel (.xlsx)', exportIcs: 'iCalendar (.ics)',
         startColumn: 'Start', endColumn: 'End', print: 'Print', viewMenu: 'View: {view}',
     },
@@ -312,6 +306,29 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     popover: { label: 'Popover' },
     // pdx-popconfirm's question and its two answers (#1677), when the props leave them empty.
     popconfirm: { title: 'Are you sure?', confirm: 'Confirm', cancel: 'Cancel' },
+    // pdx-recurrence-editor (#1681), formerly pdx-scheduler's: `repeats` and the `every…` labels name how
+    // often it repeats, `customRule` a rule the fields cannot say, `every` with a `unit…` every how many,
+    // `onDays` a weekly rule's weekdays, `monthlyOn` a monthly rule's day — `onMonthDay`, `onLastMonthDay`
+    // or `onNthWeekday`, its `nth…` the ordinal — and `repeatEnds` / `endsAfter` / `endsOn` / `times` /
+    // `repeatUntil` when it stops. The `summary…` strings make the line under the fields, each wrapping
+    // the `{rule}` before it: «Every 2 weeks on Monday and Wednesday, until March 31, 2027».
+    'recurrence-editor': {
+        label: 'Repeat',
+        repeats: 'Repeats', repeatNever: 'Never', everyDay: 'Every day', everyWeek: 'Every week', everyMonth: 'Every month',
+        everyYear: 'Every year', customRule: 'Custom rule', every: 'Every',
+        unitDays: 'days', unitWeeks: 'weeks', unitMonths: 'months', unitYears: 'years', onDays: 'On',
+        monthlyOn: 'On', onMonthDay: 'Day {day}', onLastMonthDay: 'The last day', onNthWeekday: 'The {nth} {weekday}',
+        nth1: 'first', nth2: 'second', nth3: 'third', nth4: 'fourth', nthLast: 'last',
+        repeatEnds: 'Ends', endsAfter: 'After', endsOn: 'On', times: 'Times', repeatUntil: 'End repeat',
+        summaryNone: 'Does not repeat', summaryCustom: 'Custom rule',
+        summaryDaily: '{n, plural, one {Every day} other {Every # days}}',
+        summaryWeekly: '{n, plural, one {Every week} other {Every # weeks}}',
+        summaryMonthly: '{n, plural, one {Every month} other {Every # months}}',
+        summaryYearly: '{n, plural, one {Every year} other {Every # years}}',
+        summaryOnDays: '{rule} on {days}', summaryOnMonthDay: '{rule} on day {day}',
+        summaryOnLastMonthDay: '{rule} on the last day', summaryOnNthWeekday: '{rule} on the {nth} {weekday}',
+        summaryCount: '{rule}, {n, plural, one {once} other {# times}}', summaryUntil: '{rule}, until {date}',
+    },
     // pdx-copy-button's label in its three states (#1678), when the props leave them empty.
     'copy-button': { copy: 'Copy', copied: 'Copied', failed: 'Copy failed' },
     // `back`, `next`, `complete` and `stepOf` are registered by the component itself
