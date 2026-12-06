@@ -49,6 +49,7 @@ const main = defineCommand({
         builder: () => import('./commands/builder').then(m => m.default),
         build: () => import('./commands/build').then(m => m.default),
         new: () => import('./commands/new').then(m => m.default),
+        add: () => import('./commands/add').then(m => m.default),
         check: () => import('./commands/check').then(m => m.default),
         explain: () => import('./commands/explain').then(m => m.default),
         analyze: () => import('./commands/analyze').then(m => m.default),

@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx add <block>`: copies a block — a ready composition of components, here the first one,
+  `result-404`, the page for an address with no route — into the app as source, under `src/blocks/`
+  (`--dir`). It writes nothing over an existing file without `--force`, and nothing at all when the
+  app's `@pdxui/*` packages are missing or older than the block needs. `pdx add` alone, or `--list`,
+  prints the catalogue by category. The registry ships inside `@pdxui/cli`, so the blocks are those of
+  the CLI's version. A block's text is `blocks.<block>.*` in the app's dictionary, English when the app
+  has none. (#1682)
+
 - `pdx-recurrence-editor`: how often something repeats, edited through fields and kept as an RFC 5545
   RRULE — a recurring job, an invoice, a reminder. How often (never, every day, week, month, year), every
   how many, the weekdays of a weekly rule, the day of a monthly one (a day of the month, or the nth

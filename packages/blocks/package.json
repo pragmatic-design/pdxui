@@ -1,0 +1,7 @@
+{
+  "name": "@pdxui/blocks",
+  "version": "1.0.0-beta.2",
+  "private": true,
+  "description": "The blocks `pdx add` copies into an app: ready compositions of PDX components, as source. Shipped inside @pdxui/cli, not published on its own.",
+  "license": "MIT"
+}

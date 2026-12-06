@@ -1,7 +1,8 @@
 import { defineBuildConfig } from 'unbuild';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { writeIndex } from './src/blocks/registry';
 
 /** Every `.mjs` the build wrote, at any depth. */
 function builtModules(dir: string): string[] {
@@ -30,6 +31,16 @@ export default defineBuildConfig({
             const site = join(ctx.options.rootDir, '..', 'site');
             execFileSync(process.execPath, [join(site, 'scripts', 'gen-llms.mjs')], { cwd: site, stdio: 'inherit' });
             copyFileSync(join(site, 'public', 'llms-full.txt'), join(ctx.options.outDir, 'llms-full.txt'));
+
+            // `pdx add`'s registry (#1682): the blocks of this version, copied beside the CLI with the
+            // index the command reads. Each block's folder whole — `pdx add` copies only the files its
+            // `block.json` names — and without the package's own package.json. `writeIndex` checks
+            // every block, so a block whose metadata is wrong fails the build, not the user's add.
+            const blocks = join(ctx.options.rootDir, '..', 'blocks');
+            const registry = join(ctx.options.outDir, 'blocks');
+            rmSync(registry, { recursive: true, force: true });
+            cpSync(blocks, registry, { recursive: true, filter: (src) => !/[\\/](package\.json|node_modules)$/.test(src) });
+            if (writeIndex(registry).length === 0) throw new Error(`${blocks} has no block: \`pdx add\` would ship an empty registry`);
 
             // The type-check, built by lsp (which the workspace builds first, as a dependency of this
             // package). Self-contained: the compiler is bundled into it, and TypeScript is required

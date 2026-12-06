@@ -1,0 +1,11 @@
+<template>
+  <app-result-404></app-result-404>
+</template>
+
+<script>
+/**
+ * The block as an app shows it, for the catalogue's preview: the block's file is `result-404.pdx`,
+ * so in an app its tag is `app-result-404`. Not copied by `pdx add`.
+ */
+import './result-404.pdx';
+</script>

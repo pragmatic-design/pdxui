@@ -1,0 +1,41 @@
+<template>
+  <section class="result-404">
+    <pdx-empty-state icon="compass" :headingLevel="1" :title="title" :description="description"
+      :actionLabel="back" @pdx-action="goHome"></pdx-empty-state>
+  </section>
+</template>
+
+<script>
+/**
+ * The page an app shows for an address it has no route for: a title, a line that says so, and a way
+ * back to the start. A block from `pdx add result-404`: the app owns this file and changes it freely.
+ * Its text is `blocks.result-404.*` in the app's dictionary, with the English below when the app has
+ * none.
+ */
+import { navigate } from '@pdxui/router';
+
+/** Where the action goes. */
+@prop home: string = '/';
+
+/**
+ * The app's text for `blocks.result-404.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.result-404.' + key);
+  return translated === 'blocks.result-404.' + key ? english : translated;
+}
+
+const title = $derived(text('title', 'Page not found'));
+const description = $derived(text('description', 'The address may be mistyped, or the page has moved.'));
+const back = $derived(text('back', 'Back to the start'));
+
+function goHome() {
+  navigate(home);
+}
+</script>
+
+<style scoped>
+  .result-404 { display: grid; place-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
+</style>
