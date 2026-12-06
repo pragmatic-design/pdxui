@@ -309,7 +309,26 @@ export function createRow<T>(renderer: RowRenderer<T>, key: unknown, item: T, i:
     // of a list, which the outline may summarise — controls that merely share a role are not.
     // Development only: a production row carries no marker.
     if (DEV) for (const n of nodes) if (n.nodeType === 1) (n as Element).setAttribute('data-pdx-item', '');
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    // A row whose root is a block (`@for (…) { @if (…) {…} }`) starts and ends with the block's
+    // markers, and its branch changes between them after the row is built (#1736): the row answers its
+    // nodes from the live range, so removing or moving it takes the branch it shows now. A row whose
+    // root is an element keeps the array it was built with.
+    if (nodes.length > 1 && first.nodeType === 8 && last.nodeType === 8) {
+        return { key, item, get nodes() { return nodesBetween(first, last); }, dispose: dispose ?? null, row, cell };
+    }
     return { key, item, nodes, dispose: dispose ?? null, row, cell };
+}
+
+/** `first`, `last`, and the siblings between them: a block row's nodes as they are now. */
+function nodesBetween(first: Node, last: Node): Node[] {
+    const out: Node[] = [];
+    for (let n: Node | null = first; n; n = n.nextSibling) {
+        out.push(n);
+        if (n === last) break;
+    }
+    return out;
 }
 
 /**
