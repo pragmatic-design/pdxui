@@ -4,7 +4,7 @@
   "name": "PdxErrorBoundary",
   "tagName": "pdx-error-boundary",
   "category": "Infrastructure",
-  "order": 119,
+  "order": 120,
   "description": "Catches render errors and effect failures from its children and shows a fallback UI with retry.",
   "members": [
     {

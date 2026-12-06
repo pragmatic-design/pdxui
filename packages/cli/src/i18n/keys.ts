@@ -46,7 +46,7 @@ export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
     'filter-builder', 'form', 'form-actions', 'form-template', 'image', 'infinite-scroll',
     'inline-edit', 'input', 'json-editor', 'kanban', 'list', 'listbox', 'localized-input', 'mention',
     'menubar', 'nav-menu', 'navbar', 'number-input', 'otp-input', 'overlay', 'page-header',
-    'pagination', 'password-input', 'popover', 'progress', 'rating', 'relation-picker', 'rich-text',
+    'pagination', 'password-input', 'popconfirm', 'popover', 'progress', 'rating', 'relation-picker', 'rich-text',
     'router', 'scheduler', 'search-input', 'select', 'shared', 'sidebar', 'signature-pad', 'slider',
     'sortable-list', 'sparkline', 'spinner', 'split-button', 'splitter', 'switch', 'tag-input',
     'time-picker', 'timeline', 'toast', 'toolbar', 'transfer', 'tree-select', 'wizard',

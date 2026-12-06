@@ -105,6 +105,7 @@ export const summaries: Record<string, string> = {
     'pdx-alert-dialog': 'A confirm / cancel modal.',
     'pdx-drawer': 'A panel that slides in from an edge.',
     'pdx-bottom-sheet': 'A panel that rises from the bottom.',
+    'pdx-popconfirm': 'A confirmation beside its trigger, for a destructive action: the row stays in view.',
     'pdx-popover': 'Floating content anchored to a trigger.',
     'pdx-tooltip': 'A hint on hover or focus.',
     'pdx-toast': 'Transient, stacked notifications.',

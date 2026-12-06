@@ -2604,6 +2604,25 @@
       ]
     },
     {
+      "name": "popconfirm",
+      "tags": [
+        "pdx-popconfirm"
+      ],
+      "tier": "2A",
+      "status": "wip",
+      "page": "tier-2a",
+      "scenarios": [
+        {
+          "id": "popconfirm-bottom",
+          "title": "Popconfirm — a destructive action, opened by a click"
+        },
+        {
+          "id": "popconfirm-open",
+          "title": "Popconfirm — open"
+        }
+      ]
+    },
+    {
       "name": "popover",
       "tags": [
         "pdx-popover"

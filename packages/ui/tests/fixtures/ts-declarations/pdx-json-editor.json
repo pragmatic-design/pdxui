@@ -4,7 +4,7 @@
   "name": "PdxJsonEditor",
   "tagName": "pdx-json-editor",
   "category": "Data-bound",
-  "order": 113,
+  "order": 114,
   "description": "A form, drawn from a schema, for editing a nested JSON value: scalars are edited inline, and each\nobject or list of objects in a sub-modal of its own.",
   "members": [
     {

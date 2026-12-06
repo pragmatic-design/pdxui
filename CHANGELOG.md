@@ -11,6 +11,15 @@ semver.
 
 ### Features
 
+- `pdx-popconfirm`: a confirmation anchored to its trigger, for a destructive action in a list: the
+  question opens beside the button and the row stays in view. `title`, `description`,
+  `confirm-label`, `cancel-label`, `tone="danger"`, `placement`, `disabled`; `pdx-confirm` and
+  `pdx-cancel`; an `action` returning a promise keeps it open, its confirm button busy, until it
+  settles. A `role="alertdialog"` named by its title and described by its line; focus goes to Cancel,
+  Tab stays inside, Escape cancels and gives the focus back to the trigger. Built on `pdx-popover`,
+  which gains `dialog-role`, `labelled-by`, `described-by` and an `anchor` property; `focusTrap` gains
+  `hideOutside: false` for a panel that is not modal. (#1677)
+
 - `pdx-chart`: `type="treemap"`, part-to-whole over a hierarchy. Rows nest by `children` (or
   `children-field`); a leaf's value is its `value` (or `value-field`), a parent's the sum of its
   children. Laid out squarified, one level at a time with `depth` levels drawn nested (default 2),

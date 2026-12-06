@@ -391,6 +391,14 @@
       "development": "./src/components/layered/pagination.css",
       "default": "./dist/components/pagination.css"
     },
+    "./components/popconfirm": {
+      "development": "./src/components/layered/popconfirm.css",
+      "default": "./dist/components/popconfirm.css"
+    },
+    "./components/popconfirm.css": {
+      "development": "./src/components/layered/popconfirm.css",
+      "default": "./dist/components/popconfirm.css"
+    },
     "./components/popover": {
       "development": "./src/components/layered/popover.css",
       "default": "./dist/components/popover.css"

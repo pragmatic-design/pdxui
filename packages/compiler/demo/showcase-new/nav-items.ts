@@ -176,6 +176,7 @@ const componentList: NavItem[] = [
     { key: '/components/banner', label: 'Banner', icon: 'flag' },
     { key: '/components/tooltip', label: 'Tooltip', icon: 'message-circle' },
     { key: '/components/popover', label: 'Popover', icon: 'info' },
+    { key: '/components/popconfirm', label: 'Popconfirm', icon: 'circle-help' },
     { key: '/components/overlay-stack', label: 'OverlayStack', icon: 'layers' },
     { key: '/components/overlay-outlet', label: 'OverlayOutlet', icon: 'layers' },
   ]},

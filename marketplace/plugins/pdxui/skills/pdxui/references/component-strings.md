@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 612 keys in 83 components.
+> Generated from the sources. 615 keys in 84 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -395,6 +395,9 @@ placeholders, filled at render: keep them in the translation.
 | `password-input` | `show` | `Show password` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `strong` | `Strong` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `weak` | `Weak` | `@pdxui/ui/src/shared/i18n.ts` |
+| `popconfirm` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
+| `popconfirm` | `confirm` | `Confirm` | `@pdxui/ui/src/shared/i18n.ts` |
+| `popconfirm` | `title` | `Are you sure?` | `@pdxui/ui/src/shared/i18n.ts` |
 | `popover` | `label` | `Popover` | `@pdxui/ui/src/shared/i18n.ts` |
 | `progress` | `label` | `Progress` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rating` | `label` | `Rating` | `@pdxui/ui/src/shared/i18n.ts` |

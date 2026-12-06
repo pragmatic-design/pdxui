@@ -39,6 +39,45 @@
     },
     {
       "kind": "field",
+      "name": "labelledBy",
+      "description": "The id of the element inside the panel that names it, its aria-labelledby; over `aria-label` and a heading (#1677).",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "labelledby"
+    },
+    {
+      "kind": "field",
+      "name": "describedBy",
+      "description": "The id of the element inside the panel that describes it, its aria-describedby (#1677).",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "describedby"
+    },
+    {
+      "kind": "field",
+      "name": "dialogRole",
+      "description": "The panel's role: `dialog`, or `alertdialog` for a question to answer, as pdx-popconfirm's (#1677).",
+      "type": {
+        "text": "'dialog' | 'alertdialog'"
+      },
+      "default": "'dialog'",
+      "attribute": "dialogrole"
+    },
+    {
+      "kind": "field",
+      "name": "anchor",
+      "description": "The trigger, given by the component that renders this popover around it (pdx-popconfirm, #1677):\nread when it is set, so it can come after the popover mounted. Null: `[data-pdx-trigger]` in the\nparent, else the element before the popover.",
+      "type": {
+        "text": "HTMLElement | null"
+      },
+      "default": "null"
+    },
+    {
+      "kind": "field",
       "name": "closeOnOutside",
       "description": "Close when clicking outside.",
       "type": {
@@ -116,6 +155,7 @@
     }
   ],
   "roles": [
+    "alertdialog",
     "dialog"
   ],
   "attributes": [
@@ -145,6 +185,33 @@
         "text": "string"
       },
       "default": "''"
+    },
+    {
+      "name": "labelledby",
+      "fieldName": "labelledBy",
+      "description": "The id of the element inside the panel that names it, its aria-labelledby; over `aria-label` and a heading (#1677).",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "describedby",
+      "fieldName": "describedBy",
+      "description": "The id of the element inside the panel that describes it, its aria-describedby (#1677).",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "dialogrole",
+      "fieldName": "dialogRole",
+      "description": "The panel's role: `dialog`, or `alertdialog` for a question to answer, as pdx-popconfirm's (#1677).",
+      "type": {
+        "text": "'dialog' | 'alertdialog'"
+      },
+      "default": "'dialog'"
     },
     {
       "name": "closeonoutside",
