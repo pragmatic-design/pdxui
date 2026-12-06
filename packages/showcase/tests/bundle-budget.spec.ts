@@ -671,7 +671,9 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // and blocking within theirs (37.5, 99). js 506.3 with the chart's Italian strings (CI's figure).
 // js 506.3 → 506.4 (the owner's OK; CI's figure): a component's URL-named prop given a function or an
 // object as it is (#1731), in core's bindUrl. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 506.4, css: 70.0, blocking: 100.4 };
+// js 506.4 → 506.5 (the owner's OK; CI's figure): a @for row whose root is a block answers its nodes
+// from the live range between its markers (#1736), in core's list. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 506.5, css: 70.0, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
