@@ -4,7 +4,7 @@
   "name": "PdxImage",
   "tagName": "pdx-image",
   "category": "Data Display",
-  "order": 91,
+  "order": 92,
   "description": "An image with lazy loading, a fallback and zoom into a lightbox, that can also load from a source\nbehind authentication.",
   "members": [
     {

@@ -2850,6 +2850,21 @@
       ]
     },
     {
+      "name": "recurrence-editor",
+      "tags": [
+        "pdx-recurrence-editor"
+      ],
+      "tier": "1B",
+      "status": "wip",
+      "page": "tier-1b",
+      "scenarios": [
+        {
+          "id": "recurrence-editor-weekly",
+          "title": "Recurrence editor — every 2 weeks on Monday and Wednesday, 6 times"
+        }
+      ]
+    },
+    {
       "name": "relation-picker",
       "tags": [
         "pdx-relation-picker"

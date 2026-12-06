@@ -10,7 +10,7 @@
 // came before a wall time gives its offset.
 
 import { offsetAt } from './time';
-import { parseRRule } from './recurrence';
+import { parseRRule } from '../shared/rrule';
 
 const MIN = 60_000;
 const DAY = 86_400_000;

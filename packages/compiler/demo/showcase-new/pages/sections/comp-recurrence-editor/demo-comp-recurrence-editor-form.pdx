@@ -1,0 +1,29 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">In a form</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A form submits the rule under the editor's <code>name</code>. A rule the fields cannot say —
+      several months, say — is kept as it was and shown as a custom rule.
+    </p>
+    <form class="demo-stack" @submit.prevent="onSubmit">
+      <pdx-recurrence-editor name="repeat" value="FREQ=YEARLY;BYMONTH=6,7"></pdx-recurrence-editor>
+      <pdx-button type="submit">Submit</pdx-button>
+      <p class="pdx-txt-small">Submitted: <code>{{ submitted || '—' }}</code></p>
+    </form>
+  </section>
+</template>
+
+<script>
+let submitted = $signal('');
+
+/** What the form submits under the editor's name. */
+function onSubmit(e: SubmitEvent) {
+  submitted = String(new FormData(e.target as HTMLFormElement).get('repeat') ?? '');
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-md); align-items: flex-start; max-width: 26rem; }
+</style>

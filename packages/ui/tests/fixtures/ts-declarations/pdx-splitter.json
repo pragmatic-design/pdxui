@@ -4,7 +4,7 @@
   "name": "PdxSplitter",
   "tagName": "pdx-splitter",
   "category": "Layout",
-  "order": 76,
+  "order": 77,
   "description": "A layout of resizable panes the user resizes by dragging the handles between them or from the\nkeyboard, with collapsible and nested panes.",
   "members": [
     {

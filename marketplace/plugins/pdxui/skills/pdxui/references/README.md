@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 127 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 128 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -116,6 +116,7 @@ Every input and selection control.
 - `<pdx-radio>` — Pick a single option from a set.
 - `<pdx-radio-group>` — A managed set of radios.
 - `<pdx-rating>` — Star rating with halves and tooltips.
+- `<pdx-recurrence-editor>` — Edit how often something repeats, as an RFC 5545 RRULE, with a summary in words.
 - `<pdx-rich-text>` — A WYSIWYG editor.
 - `<pdx-search-input>` — Search box with clear and shortcuts.
 - `<pdx-segmented>` — A compact set of exclusive options.

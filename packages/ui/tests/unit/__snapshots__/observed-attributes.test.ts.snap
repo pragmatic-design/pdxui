@@ -1186,6 +1186,13 @@ exports[`observed attributes > are the ones each component has always observed 1
     "tooltips",
     "value",
   ],
+  "pdx-recurrence-editor": [
+    "disabled",
+    "label",
+    "locale",
+    "start",
+    "value",
+  ],
   "pdx-relation-picker": [
     "add-label",
     "addlabel",

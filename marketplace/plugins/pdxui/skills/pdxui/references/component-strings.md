@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 618 keys in 85 components.
+> Generated from the sources. 640 keys in 86 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -404,6 +404,46 @@ placeholders, filled at render: keep them in the translation.
 | `popover` | `label` | `Popover` | `@pdxui/ui/src/shared/i18n.ts` |
 | `progress` | `label` | `Progress` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rating` | `label` | `Rating` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `customRule` | `Custom rule` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `endsAfter` | `After` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `endsOn` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `every` | `Every` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `everyDay` | `Every day` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `everyMonth` | `Every month` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `everyWeek` | `Every week` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `everyYear` | `Every year` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `label` | `Repeat` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `monthlyOn` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `nth1` | `first` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `nth2` | `second` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `nth3` | `third` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `nth4` | `fourth` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `nthLast` | `last` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `onDays` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `onLastMonthDay` | `The last day` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `onMonthDay` | `Day {day}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `onNthWeekday` | `The {nth} {weekday}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `repeatEnds` | `Ends` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `repeatNever` | `Never` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `repeats` | `Repeats` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `repeatUntil` | `End repeat` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryCount` | `{rule}, {n, plural, one {once} other {# times}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryCustom` | `Custom rule` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryDaily` | `{n, plural, one {Every day} other {Every # days}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryMonthly` | `{n, plural, one {Every month} other {Every # months}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryNone` | `Does not repeat` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryOnDays` | `{rule} on {days}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryOnLastMonthDay` | `{rule} on the last day` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryOnMonthDay` | `{rule} on day {day}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryOnNthWeekday` | `{rule} on the {nth} {weekday}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryUntil` | `{rule}, until {date}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryWeekly` | `{n, plural, one {Every week} other {Every # weeks}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `summaryYearly` | `{n, plural, one {Every year} other {Every # years}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `times` | `Times` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `unitDays` | `days` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `unitMonths` | `months` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `unitWeeks` | `weeks` | `@pdxui/ui/src/shared/i18n.ts` |
+| `recurrence-editor` | `unitYears` | `years` | `@pdxui/ui/src/shared/i18n.ts` |
 | `relation-picker` | `add` | `Add selected` | `@pdxui/ui/src/shared/i18n.ts` |
 | `relation-picker` | `selected` | `{n} selected` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignCenter` | `Align center` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -452,7 +492,6 @@ placeholders, filled at render: keep them in the translation.
 | `scheduler` | `cancelled` | `Move cancelled. {title} is back.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `created` | `{title} created` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `createInstructions` | `Shift and the arrow keys select empty slots, Enter creates an event over them, and Escape cancels.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `customRule` | `Custom rule` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `day` | `Day` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `dayName` | `{date}, {count, plural, =0 {no events} one {# event} other {# events}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `daysView` | `{count} days` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -462,17 +501,10 @@ placeholders, filled at render: keep them in the translation.
 | `scheduler` | `endBeforeStart` | `The end must come after the start.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `endColumn` | `End` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `endDate` | `End date` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `endsAfter` | `After` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `endsField` | `Ends` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `endsOn` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `endTime` | `End time` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `eventName` | `{title}, {when}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `eventNameTimeFirst` | `{time} {title}, {when}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `every` | `Every` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `everyDay` | `Every day` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `everyMonth` | `Every month` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `everyWeek` | `Every week` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `everyYear` | `Every year` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `export` | `Export` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `exportCsv` | `CSV (.csv)` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `exportIcs` | `iCalendar (.ics)` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -490,17 +522,12 @@ placeholders, filled at render: keep them in the translation.
 | `scheduler` | `next` | `Next period` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `noEvents` | `No events in this period` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `notesField` | `Notes` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `onDays` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `overlapRefused` | `{title} not changed: it would overlap {count, plural, one {# event} other {# events}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `picked` | `{title} picked up. Choose the slot to move it to, or press Escape.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `pickedResize` | `{title} picked up. Choose the slot it should end in, or press Escape.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `previous` | `Previous period` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `print` | `Print` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `refused` | `{title} not changed` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `repeatEnds` | `Ends` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `repeatNever` | `Never` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `repeats` | `Repeats` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `repeatUntil` | `End repeat` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `resized` | `{title} resized` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `resizeItem` | `Resize` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `resource` | `Resource` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -515,15 +542,10 @@ placeholders, filled at render: keep them in the translation.
 | `scheduler` | `thisOccurrence` | `This occurrence` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `time` | `Time` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `timeline` | `Timeline` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `times` | `Times` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `titleField` | `Title` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `titleRequired` | `Give the event a title.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `today` | `Today` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `toolbar` | `Calendar` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `unitDays` | `days` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `unitMonths` | `months` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `unitWeeks` | `weeks` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `unitYears` | `years` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `viewMenu` | `View: {view}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `views` | `View` | `@pdxui/ui/src/shared/i18n.ts` |
 | `scheduler` | `week` | `Week` | `@pdxui/ui/src/shared/i18n.ts` |

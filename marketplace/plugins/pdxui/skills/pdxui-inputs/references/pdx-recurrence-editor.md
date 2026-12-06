@@ -1,0 +1,59 @@
+### `<pdx-recurrence-editor>`
+
+Edit how often something repeats, as an RFC 5545 RRULE, with a summary in words.
+
+| Prop | Attr | Type | Default | Notes |
+|---|---|---|---|---|
+| `start` | `start` | string | `''` | The first occurrence, `YYYY-MM-DD`: the weekday and the day of the month a rule leaves to it. |
+| `label` | `label` | string | `''` | The group's accessible name; empty, the component string «Repeat». |
+| `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
+| `locale` | `locale` | string | `''` | The locale the weekdays, the dates and the summary are written in; empty is the app's, then the page's `lang`, then the browser's. |
+| `value` | `value` | string | `''` | The rule, an RFC 5545 RRULE; empty does not repeat. Written on each edit, with `value-change`. |
+
+**Events:** `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
+
+**Renders:** roles `group`
+
+**Parts:** `[data-part="root"]` — The group of fields.; `[data-part="every"]` — The «every N days, weeks…» row.; `[data-part="end"]` — The «ends never, after N times, on a date» row.; `[data-part="summary"]` — The rule in words, announced politely when it changes.
+
+**Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
+
+**Shapes:** `RepeatForm { freq: 'none' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY' | 'custom'; interval: number; days: string; monthBy: 'start' | 'day' | 'weekday'; monthDay: number; nth: number; nthDay: string; ends: 'never' | 'count' | 'until'; count: number; until: string; raw: string }`
+
+
+#### Examples
+
+_From the component's demo, one per section. They illustrate the markup and the calls: `...` marks
+code left out, and a script is the part that matters, not a whole file. The props and events they use
+are checked against the manifest above._
+
+**A recurring invoice** — The rule is edited through fields, never typed. The value is an RFC 5545 RRULE, shown under the editor as it changes; the line under the fields says it in words. `start` gives the weekday and the day of the month a rule leaves to it.
+
+```html
+<div class="demo-grid">
+  <pdx-recurrence-editor ::value="rule" start="2026-03-17"></pdx-recurrence-editor>
+  <div>
+    <p class="pdx-txt-small pdx-ink-muted">Value</p>
+    <code class="rule">{{ rule || '(empty: does not repeat)' }}</code>
+  </div>
+</div>
+```
+
+```js
+let rule = $signal('FREQ=MONTHLY;BYDAY=3TU;COUNT=12');
+```
+
+**In a form** — A form submits the rule under the editor's `name`. A rule the fields cannot say — several months, say — is kept as it was and shown as a custom rule.
+
+```html
+<form class="demo-stack" @submit.prevent="e => submitted = String(new FormData(e.target).get('repeat') ?? '')">
+  <pdx-recurrence-editor name="repeat" value="FREQ=YEARLY;BYMONTH=6,7"></pdx-recurrence-editor>
+  <pdx-button type="submit">Submit</pdx-button>
+  <p class="pdx-txt-small">Submitted: <code>{{ submitted || '—' }}</code></p>
+</form>
+```
+
+```js
+let submitted = $signal('');
+```
+

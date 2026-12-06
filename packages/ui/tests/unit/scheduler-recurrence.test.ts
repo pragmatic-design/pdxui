@@ -2,7 +2,8 @@
 // against the examples of RFC 5545 §3.8.5.3, which are written in America/New_York from
 // 1997-09-02 09:00. The occurrences come out in the form the event's start is written in.
 import { describe, it, expect } from 'vitest';
-import { expandSeries, parseRRule } from '../../src/scheduler/recurrence';
+import { expandSeries } from '../../src/scheduler/recurrence';
+import { parseRRule } from '../../src/shared/rrule';
 import { zonedInstant } from '../../src/scheduler/time';
 
 const NY = 'America/New_York';

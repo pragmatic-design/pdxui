@@ -4,7 +4,7 @@
   "name": "PdxAffix",
   "tagName": "pdx-affix",
   "category": "Layout",
-  "order": 79,
+  "order": 80,
   "description": "Makes an element sticky once the user scrolls past a threshold, and reports when it is.",
   "members": [
     {

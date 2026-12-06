@@ -1,0 +1,35 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">RecurrenceEditor</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-recurrence-editor&gt;</code> — how often something repeats, as an RFC 5545 RRULE: a
+      recurring job, an invoice, a reminder. The same fields edit a series in <code>pdx-scheduler</code>.
+    </p>
+
+    <app-demo-comp-recurrence-editor-basic class="demo-section"></app-demo-comp-recurrence-editor-basic>
+
+    <app-demo-comp-recurrence-editor-form class="demo-section"></app-demo-comp-recurrence-editor-form>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>value</code><span>string (model)</span><span>The RRULE; empty does not repeat. <code>value-change</code> on each edit</span></div>
+        <div class="opt-row"><code>start</code><span>YYYY-MM-DD</span><span>The first occurrence: the weekday and day of the month a rule leaves to it</span></div>
+        <div class="opt-row"><code>name</code><span>string</span><span>The name a form submits the rule under</span></div>
+        <div class="opt-row"><code>label</code><span>string</span><span>The group's name; empty, «Repeat»</span></div>
+        <div class="opt-row"><code>locale</code><span>string</span><span>The weekdays, dates and summary's locale</span></div>
+        <div class="opt-row"><code>disabled</code><span>boolean</span><span>The fields cannot be changed</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/recurrence-editor';
+@title 'RecurrenceEditor';
+</script>
+
+<style scoped>
+  .page { }
+</style>

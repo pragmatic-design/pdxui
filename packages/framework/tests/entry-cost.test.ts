@@ -305,7 +305,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // root is a block answers its nodes from the live range between its markers (#1736).
     // 352.0 (measured here on rebuilt dists against 351.3; the owner's OK, +0.7): pdx-highlight
     // (#1680), its stylesheet, and the collation matcher it shares with pdx-autocomplete.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 352.0 },
+    // 355.1 (measured here on rebuilt dists against 352.0; the owner's OK, +3.1): pdx-recurrence-editor
+    // (#1681) — the scheduler's repetition fields made a component, plus a monthly rule on the nth
+    // weekday, the rule said in words through Intl, their strings with ICU plurals, and its stylesheet.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 355.1 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

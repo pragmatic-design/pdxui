@@ -1,0 +1,35 @@
+/* pdx-recurrence-editor (#1681): a rule's fields, one under the other, a row for «every N units» and
+   one for the end, and the summary under them. The fields are the form controls' own. */
+
+pdx-recurrence-editor {
+    display: block;
+}
+
+.pdx-recurrence-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+}
+
+.pdx-recurrence-editor-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--pdx-space-sm);
+}
+
+.pdx-recurrence-editor-row > span {
+    align-self: center;
+}
+
+/* Its own type, all of it: a host's bare `p` rule would otherwise give it a border, a family, a
+   leading and a tracking (isolation dimension). */
+.pdx-recurrence-editor-summary {
+    margin: 0;
+    border: 0;
+    font-family: var(--pdx-font-sans);
+    font-size: var(--pdx-text-sm);
+    line-height: var(--pdx-line-normal);
+    letter-spacing: normal;
+    color: var(--pdx-color-muted);
+}

@@ -14,7 +14,7 @@
 import { addDays } from '@pdxui/core';
 import type { SchedulerEvent } from './grid-model';
 import { eventInstant, zonedInstant } from './time';
-import { parseRRule } from './recurrence';
+import { parseRRule } from '../shared/rrule';
 import { vtimezone, fileZone, fileZoneInstant, wallOf, type FileZone } from './ics-timezone';
 
 /** An event the file had that the scheduler cannot draw, and why. */

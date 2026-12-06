@@ -191,6 +191,14 @@
       "development": "./src/components/layered/highlight.css",
       "default": "./dist/components/highlight.css"
     },
+    "./components/recurrence-editor": {
+      "development": "./src/components/layered/recurrence-editor.css",
+      "default": "./dist/components/recurrence-editor.css"
+    },
+    "./components/recurrence-editor.css": {
+      "development": "./src/components/layered/recurrence-editor.css",
+      "default": "./dist/components/recurrence-editor.css"
+    },
     "./components/meter": {
       "development": "./src/components/layered/meter.css",
       "default": "./dist/components/meter.css"

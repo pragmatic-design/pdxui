@@ -1,0 +1,29 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A recurring invoice</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The rule is edited through fields, never typed. The value is an RFC 5545 RRULE, shown under the
+      editor as it changes; the line under the fields says it in words. <code>start</code> gives the
+      weekday and the day of the month a rule leaves to it.
+    </p>
+    <div class="demo-grid">
+      <pdx-recurrence-editor ::value="rule" start="2026-03-17"></pdx-recurrence-editor>
+      <div>
+        <p class="pdx-txt-small pdx-ink-muted">Value</p>
+        <code class="rule">{{ rule || '(empty: does not repeat)' }}</code>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+let rule = $signal('FREQ=MONTHLY;BYDAY=3TU;COUNT=12');
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-grid { display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: var(--pdx-space-xl); align-items: start; }
+  .rule { font-family: var(--pdx-font-mono); word-break: break-all; }
+  @media (max-width: 640px) { .demo-grid { grid-template-columns: 1fr; } }
+</style>

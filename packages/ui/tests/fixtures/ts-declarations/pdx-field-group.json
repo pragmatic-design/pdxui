@@ -4,7 +4,7 @@
   "name": "PdxFieldGroup",
   "tagName": "pdx-field-group",
   "category": "Forms",
-  "order": 54,
+  "order": 55,
   "description": "Scopes the fields inside it to a nested object of the form, rendered inline, as a collapsible\npanel or behind a dialog.",
   "members": [
     {

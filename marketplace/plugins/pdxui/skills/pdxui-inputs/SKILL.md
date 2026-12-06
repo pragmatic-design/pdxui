@@ -1,11 +1,11 @@
 ---
 name: pdxui-inputs
-description: "PDX (@pdxui/ui) input controls — text, number, masked, password, search and rich-text inputs, checkbox, radio, switch, toggle, segmented, select, listbox, autocomplete, tree-select, cascader, date/time/color pickers, slider, rating, tags, file upload. Use when adding a form control to a .pdx app."
+description: "PDX (@pdxui/ui) input controls — text, number, masked, password, search, rich-text, checkbox, radio, switch, toggle, segmented, select, listbox, autocomplete, tree-select, cascader, date/time/color pickers, recurrence, slider, rating, tags, file upload. Use when adding a form control to a .pdx app."
 ---
 
 # UI · Inputs (form controls)
 
-> Every input and selection control.  (32 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Every input and selection control.  (33 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -33,6 +33,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-radio>`](references/pdx-radio.md) — Pick a single option from a set.
 - [`<pdx-radio-group>`](references/pdx-radio-group.md) — A managed set of radios.
 - [`<pdx-rating>`](references/pdx-rating.md) — Star rating with halves and tooltips.
+- [`<pdx-recurrence-editor>`](references/pdx-recurrence-editor.md) — Edit how often something repeats, as an RFC 5545 RRULE, with a summary in words.
 - [`<pdx-rich-text>`](references/pdx-rich-text.md) — A WYSIWYG editor.
 - [`<pdx-search-input>`](references/pdx-search-input.md) — Search box with clear and shortcuts.
 - [`<pdx-segmented>`](references/pdx-segmented.md) — A compact set of exclusive options.

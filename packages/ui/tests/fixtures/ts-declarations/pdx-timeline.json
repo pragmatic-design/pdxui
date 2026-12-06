@@ -4,7 +4,7 @@
   "name": "PdxTimeline",
   "tagName": "pdx-timeline",
   "category": "Data Display",
-  "order": 88,
+  "order": 89,
   "description": "A vertical or horizontal sequence of events, with status colors, icons and clickable items.",
   "generics": [
     "T extends { title: string }"

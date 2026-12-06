@@ -81,6 +81,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-radio',
     'pdx-radio-group',
     'pdx-rating',
+    'pdx-recurrence-editor',
     'pdx-relation-picker',
     'pdx-relative-time',
     'pdx-rich-text',

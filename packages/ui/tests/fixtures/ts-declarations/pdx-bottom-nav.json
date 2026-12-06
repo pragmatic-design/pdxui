@@ -4,7 +4,7 @@
   "name": "PdxBottomNav",
   "tagName": "pdx-bottom-nav",
   "category": "Navigation",
-  "order": 59,
+  "order": 60,
   "description": "A mobile tab bar fixed at the bottom of the screen, with three to five items that carry icons and\noptional badges.",
   "members": [
     {

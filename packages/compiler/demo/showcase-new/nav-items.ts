@@ -101,6 +101,7 @@ const componentList: NavItem[] = [
       { key: '/components/autocomplete', label: 'Autocomplete' },
       { key: '/components/date-picker', label: 'DatePicker' },
       { key: '/components/time-picker', label: 'TimePicker' },
+      { key: '/components/recurrence-editor', label: 'RecurrenceEditor' },
       { key: '/components/color-picker', label: 'ColorPicker' },
       { key: '/components/tag-input', label: 'TagInput' },
       { key: '/components/localized-input', label: 'LocalizedInput' },
