@@ -33,8 +33,5 @@ const blocks = (JSON.parse(readFileSync(join(here, 'src', 'demos', 'blocks-index
     .map((c) => `/blocks/${c.slug}`);
 
 export default {
-    // The blocks `pdx add` copies, a component folder besides src/ (#1683): the gallery renders them.
-    // vite.config.ts gives pdx() the same folder; `pdx check` and the editor read it from here.
-    components: '../blocks',
     ssg: { routes: [...docs, ...components, ...topics, ...blocks] },
 };

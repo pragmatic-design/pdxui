@@ -11,6 +11,7 @@ import {
 } from '@pdxui/compiler';
 import { scanPdxFiles } from '../manifest/scanner';
 import type { ResolvedConfig } from '../config/schema';
+import { projectComponents } from '../config/components';
 import { inspectFile, categoryOf, type InspectOptions } from './check-inspect';
 import { applyFixes, reportFix, type ReportedFix } from './check-fix';
 
@@ -113,6 +114,9 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
     let requiredSlotsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
     // Whether the project's templates listen to an event above a component (#138).
     let eventHeardAbove: ((event: string, tag: string) => boolean) | undefined;
+    // Before the resolver's try, whose catch is silent: a Vite config that does not load fails the
+    // check here as it fails the build, instead of turning the unresolved-component check off.
+    const components = await projectComponents(resolved);
     try {
         const resolver = new ComponentResolver();
         // The component packages the PROJECT depends on, read from its package.json — the
@@ -125,8 +129,9 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
         // reported PDX_UNRESOLVED_COMPONENT, "will not be registered", on apps where it does
         // register. The Vite plugin passes the project root here too (plugin.ts:195), so both
         // resolve the same components. The i18n dictionaries avoid the same doubled path, below.
-        // The build's scan rule: src/ and pages/ plus the config's components folder.
-        resolver.registerProjectComponents(resolved.cwd, [resolved.components]);
+        // The build's scan rule: src/ and pages/ plus the folders and the prefix of the config the
+        // build reads (#1743).
+        resolver.registerProjectComponents(resolved.cwd, components.dirs, components.prefix);
         // `knownWithoutImport`, not `resolve`. The question this diagnostic asks is "will this
         // element work?", and there are two ways for the answer to be yes with nothing to
         // import: the design system STYLES the tag (pdx-stack, pdx-row …), or another

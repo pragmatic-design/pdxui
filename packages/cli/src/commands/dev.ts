@@ -38,7 +38,9 @@ export default defineCommand({
 
         const server = await vite.createServer({
             root: cwd,
-            plugins: own ? [] : [pdx({ plugins: resolved.plugins, components: [resolved.components] })],
+            // The prefix as `pdx build` gives it (#1743): without it dev served app-* where the build
+            // registered the prefix pdx.config.ts names.
+            plugins: own ? [] : [pdx({ plugins: resolved.plugins, components: [resolved.components], prefix: resolved.prefix })],
             server: {
                 port,
                 host: args.host as string,
