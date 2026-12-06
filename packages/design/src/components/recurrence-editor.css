@@ -18,6 +18,12 @@ pdx-recurrence-editor {
     gap: var(--pdx-space-sm);
 }
 
+/* The column and the rows space their fields with a gap: a field's own margin would double it, and in
+   the end row lift the select above the count beside it. :where() keeps an app's margin winning. */
+:where(.pdx-recurrence-editor, .pdx-recurrence-editor-row) > pdx-form-field {
+    margin-block-end: 0;
+}
+
 .pdx-recurrence-editor-row > span {
     align-self: center;
 }

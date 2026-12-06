@@ -675,7 +675,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // from the live range between its markers (#1736), in core's list. Entry, css and blocking unchanged.
 // js 506.5 → 506.7 (the owner's OK; CI's figure): pdx-highlight (#1680), its showcase page and two
 // demos, and the collation matcher the autocomplete now shares. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 506.7, css: 70.0, blocking: 100.4 };
+// js 506.7 → 507.2 (the owner's OK; CI's figure): pdx-recurrence-editor (#1681), its showcase page
+// and two demos; the scheduler's editor renders it instead of its own fields. Entry, css and
+// blocking unchanged.
+const BUDGET_KB = { entry: 37.5, js: 507.2, css: 70.0, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

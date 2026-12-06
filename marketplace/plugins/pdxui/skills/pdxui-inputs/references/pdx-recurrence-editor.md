@@ -8,7 +8,7 @@ Edit how often something repeats, as an RFC 5545 RRULE, with a summary in words.
 | `label` | `label` | string | `''` | The group's accessible name; empty, the component string «Repeat». |
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
 | `locale` | `locale` | string | `''` | The locale the weekdays, the dates and the summary are written in; empty is the app's, then the page's `lang`, then the browser's. |
-| `value` | `value` | string | `''` | The rule, an RFC 5545 RRULE; empty does not repeat. Written on each edit, with `value-change`. |
+| `value` | `value` | string | `''` | The rule, an RFC 5545 RRULE such as `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE`; empty does not repeat. Written on each edit, with `value-change`. |
 
 **Events:** `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
 

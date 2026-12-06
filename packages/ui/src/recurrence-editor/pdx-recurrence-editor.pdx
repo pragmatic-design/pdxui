@@ -36,8 +36,8 @@
 /**
  * A recurrence rule edited through fields, never typed: how often, every how many, on which weekdays
  * or which day of the month, and until when; a line under them says it in words. Its value is an
- * RFC 5545 RRULE (`FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;UNTIL=20270331`), which a form submits. A rule
- * the fields cannot say is kept as it was, shown as a custom rule.
+ * RFC 5545 RRULE, which a form submits. A rule the fields cannot say is kept as it was, shown as a
+ * custom rule.
  *
  * @csspart root - The group of fields.
  * @csspart every - The «every N days, weeks…» row.
@@ -52,7 +52,7 @@ import { repeatOf, ruleOf, anchorOf, type RepeatForm } from './repeat-form';
 import { summaryOf, weekdayName, nthWord } from './summary';
 import '@pdxui/design/components/recurrence-editor.css';
 
-/** The rule, an RFC 5545 RRULE; empty does not repeat. Written on each edit, with `value-change`. */
+/** The rule, an RFC 5545 RRULE such as `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE`; empty does not repeat. Written on each edit, with `value-change`. */
 @model value: string = '' { form };
 @part root, every, end, summary;
 /** The first occurrence, `YYYY-MM-DD`: the weekday and the day of the month a rule leaves to it. */
