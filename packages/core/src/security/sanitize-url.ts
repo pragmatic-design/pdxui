@@ -67,6 +67,17 @@ export function sanitizeBoundUrl(el: Element, attr: string, raw: unknown): strin
 }
 
 /**
+ * Whether `raw`, bound to a URL-named prop of `el`, is a value the component takes rather than a URL
+ * (#1731): a function or an object on a custom element — `pdx-popconfirm`'s `action` callback,
+ * `pdx-button`'s `action` command. Such a value is assigned as it is. The binding cannot navigate to
+ * it, and the element that finally loads a URL sanitises it again; stringified here, the function
+ * arrived null and the object as "[object Object]". A string, and every native element, keep the policy.
+ */
+export function isComponentValue(el: Element, raw: unknown): boolean {
+    return raw !== null && (typeof raw === 'function' || typeof raw === 'object') && el.localName.includes('-');
+}
+
+/**
  * The same policy for an element known only by its tag name: the server renderer (#160), which has no
  * element to warn about. A dropped value is reported by the client's render of the same binding.
  */

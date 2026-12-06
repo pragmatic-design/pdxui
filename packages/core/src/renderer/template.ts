@@ -6,7 +6,7 @@
 import { collectDisposers, effect, onDispose, signal, untracked } from '../reactivity/signal';
 import { setProp, bindGesture } from './dom';
 import { placePartNode } from './part-nodes';
-import { sanitizeBoundUrl } from '../security/sanitize-url';
+import { isComponentValue, sanitizeBoundUrl } from '../security/sanitize-url';
 import type { Signal } from '../utils/types';
 import { modelEvent } from '../utils/model-event';
 import { parseTwoWay, twoWayAccessor, twoWayWriter, bindGroup, type TwoWayField } from './two-way-value';
@@ -588,7 +588,7 @@ function bindProperty(el: Element, prop: string, value: TemplateValue): void {
                     // upgrade reads the attributes anyway.
                     el.removeAttribute(prop);
                 }
-            } else if (URL_PROPS.has(resolved.toLowerCase())) {
+            } else if (URL_PROPS.has(resolved.toLowerCase()) && !isComponentValue(el, v)) {
                 const safe = sanitizeBoundUrl(el, resolved, v);
                 if (safe == null) el.removeAttribute(prop);
                 else assignBoundProperty(el, resolved, safe);
@@ -605,7 +605,7 @@ function bindProperty(el: Element, prop: string, value: TemplateValue): void {
             else el.setAttribute(prop, value === true ? '' : String(value));
         } else if (value == null) {
             el.removeAttribute(prop);
-        } else if (URL_PROPS.has(resolved.toLowerCase())) {
+        } else if (URL_PROPS.has(resolved.toLowerCase()) && !isComponentValue(el, value)) {
             const safe = sanitizeBoundUrl(el, resolved, value);
             if (safe == null) el.removeAttribute(prop);
             else assignBoundProperty(el, resolved, safe);
