@@ -4,7 +4,7 @@
   "name": "PdxEntityGrid",
   "tagName": "pdx-entity-grid",
   "category": "Data-bound",
-  "order": 113,
+  "order": 114,
   "description": "A CRUD surface over a data grid: the user creates, edits and deletes rows in a local optimistic copy,\nand `pdx-create`, `pdx-update` and `pdx-delete` let the app persist them.",
   "members": [
     {

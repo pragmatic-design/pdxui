@@ -8,6 +8,7 @@
 import './icon/pdx-icon.pdx';
 import './button/pdx-button.pdx';
 import './button-group/pdx-button-group.pdx';
+import './copy-button/pdx-copy-button.pdx';
 import './progress/pdx-progress.pdx';
 import './badge/pdx-badge.pdx';
 import './chip/pdx-chip.pdx';

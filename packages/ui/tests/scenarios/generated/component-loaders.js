@@ -33,6 +33,7 @@ export const LOADERS = new Map([
     ['pdx-color-picker', () => import('@pdxui/ui/color-picker')],
     ['pdx-command', () => import('@pdxui/ui/command')],
     ['pdx-context-menu', () => import('@pdxui/ui/context-menu')],
+    ['pdx-copy-button', () => import('@pdxui/ui/copy-button')],
     ['pdx-data-grid', () => import('@pdxui/ui/data-grid')],
     ['pdx-data-source', () => import('@pdxui/ui/data-source')],
     ['pdx-date-picker', () => import('@pdxui/ui/date-picker')],

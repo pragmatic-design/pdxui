@@ -4,7 +4,7 @@
   "name": "PdxTextarea",
   "tagName": "pdx-textarea",
   "category": "Specialized Inputs",
-  "order": 20,
+  "order": 21,
   "description": "A multi-line text input with auto-resize, a character or word count and validation states.",
   "members": [
     {

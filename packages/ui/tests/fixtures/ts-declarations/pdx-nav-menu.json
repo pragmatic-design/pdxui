@@ -4,7 +4,7 @@
   "name": "PdxNavMenu",
   "tagName": "pdx-nav-menu",
   "category": "Navigation",
-  "order": 57,
+  "order": 58,
   "description": "A vertical navigation menu for sidebars, with nested collapsible groups, an active entry and a\ncollapsed icon-only mode.",
   "generics": [
     "T extends { key: string; label: string }"

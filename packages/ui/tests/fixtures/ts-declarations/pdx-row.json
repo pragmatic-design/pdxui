@@ -4,7 +4,7 @@
   "name": "PdxRow",
   "tagName": "pdx-row",
   "category": "Layout",
-  "order": 70,
+  "order": 71,
   "description": "A responsive row that lays out pdx-col columns on a 12-column grid, with gutter, column count and\nalignment.",
   "members": [
     {

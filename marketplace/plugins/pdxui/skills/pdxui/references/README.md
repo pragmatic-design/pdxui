@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 124 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 125 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -65,7 +65,6 @@ Grids, charts, lists and data sources.
 - `<pdx-infinite-scroll>` — Load more as you scroll.
 - `<pdx-kanban>` — Columns of cards, moved by pointer, keyboard or menu.
 - `<pdx-list>` — Data-driven list with custom rows.
-- `<pdx-listbox>` — An inline list to pick one option or several, for a form: groups, a filter, type-ahead.
 - `<pdx-relative-time>` — Auto-updating “3 days ago”.
 - `<pdx-scheduler>` — Events in time: day, week, month, year, agenda and timeline views, by resource.
 - `<pdx-sortable-list>` — A list the user can put in another order, by dragging a row's handle or from the keyboard alone.
@@ -107,6 +106,7 @@ Every input and selection control.
 - `<pdx-date-picker>` — Pick a date from a calendar.
 - `<pdx-file-upload>` — Drag-and-drop or browse to upload.
 - `<pdx-input>` — Text field with sizes, states and addons.
+- `<pdx-listbox>` — An inline list to pick one option or several, for a form: groups, a filter, type-ahead.
 - `<pdx-localized-input>` — One text in several languages, a tab each, and a dialog to edit them all at once.
 - `<pdx-masked-input>` — Input that enforces a fixed format.
 - `<pdx-mention>` — Type @ to mention people.
@@ -162,6 +162,7 @@ Visual primitives and simple containers.
 - `<pdx-card>` — A surface for grouped content.
 - `<pdx-carousel>` — A swipeable slideshow.
 - `<pdx-chip>` — Compact, optionally removable tag.
+- `<pdx-copy-button>` — Copy a value to the clipboard, with a copied state a screen reader hears.
 - `<pdx-divider>` — A plain or labeled separating line.
 - `<pdx-flag>` — A country's or region's flag, 4:3, drawn as an image from its own SVG: a page loads the flags it
 shows, one small module each, not the set. Named by the region in the page's language, or hidden

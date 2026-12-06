@@ -4,7 +4,7 @@
   "name": "PdxRichText",
   "tagName": "pdx-rich-text",
   "category": "Data-bound",
-  "order": 118,
+  "order": 119,
   "description": "A rich text editor with no dependencies, with Markdown shortcuts, syntax highlighting and tables.",
   "members": [
     {

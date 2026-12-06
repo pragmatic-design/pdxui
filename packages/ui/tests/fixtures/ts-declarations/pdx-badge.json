@@ -4,7 +4,7 @@
   "name": "PdxBadge",
   "tagName": "pdx-badge",
   "category": "Atoms",
-  "order": 4,
+  "order": 5,
   "description": "A notification badge that shows a count or a dot, on its own or overlaid on another element.",
   "members": [
     {

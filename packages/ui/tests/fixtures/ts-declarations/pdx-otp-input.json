@@ -4,7 +4,7 @@
   "name": "PdxOtpInput",
   "tagName": "pdx-otp-input",
   "category": "Specialized Inputs",
-  "order": 23,
+  "order": 24,
   "description": "A one-time code input, one character per cell, that advances as the user types, spreads a pasted\ncode across the cells and steps back on Backspace.",
   "members": [
     {

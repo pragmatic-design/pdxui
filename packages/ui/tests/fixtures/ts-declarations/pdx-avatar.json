@@ -4,7 +4,7 @@
   "name": "PdxAvatar",
   "tagName": "pdx-avatar",
   "category": "Atoms",
-  "order": 6,
+  "order": 7,
   "description": "A user avatar that shows an image, or falls back to initials colored from the name.",
   "members": [
     {

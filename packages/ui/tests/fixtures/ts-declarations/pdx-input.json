@@ -4,7 +4,7 @@
   "name": "PdxInput",
   "tagName": "pdx-input",
   "category": "Atoms",
-  "order": 12,
+  "order": 13,
   "description": "A text input with prefix and suffix content, a clear button and loading and validation states,\nand the base of the specialized inputs.",
   "members": [
     {

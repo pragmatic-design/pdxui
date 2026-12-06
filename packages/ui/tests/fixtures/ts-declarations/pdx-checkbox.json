@@ -4,7 +4,7 @@
   "name": "PdxCheckbox",
   "tagName": "pdx-checkbox",
   "category": "Atoms",
-  "order": 13,
+  "order": 14,
   "description": "A checkbox with a label and a description, which can be indeterminate or, as a tristate, cycle\nthrough unchecked, checked and indeterminate.",
   "members": [
     {

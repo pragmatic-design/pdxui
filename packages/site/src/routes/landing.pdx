@@ -9,7 +9,7 @@
         </h1>
         <p class="hero-sub">
           <strong>PDX UI</strong> is a full frontend framework: compiler, signal runtime, router,
-          122 components, 13 themes, CLI, language server and agent skills. A person or an agent
+          123 components, 13 themes, CLI, language server and agent skills. A person or an agent
           declares what a screen does in <code>.pdx</code>; the compiler writes the rest, as standard
           Web Components — and this page is built with PDX.
         </p>

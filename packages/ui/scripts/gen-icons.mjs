@@ -43,6 +43,8 @@ const GLYPHS = {
     CHEVRON_DOWN: 'chevron-down', MENU: 'menu', MORE: 'more-horizontal', CHECK: 'check', EYE: 'eye', EYE_OFF: 'eye-off',
     // The image lightbox's toolbar (#1612).
     PLUS: 'plus', MINUS: 'minus', DOWNLOAD: 'download', EXTERNAL_LINK: 'external-link',
+    // pdx-copy-button's three states (#1678).
+    COPY: 'copy', ALERT: 'alert-circle',
 };
 
 /** An icon's SVG as a glyph: the class that sizes and strokes it (reset.css), hidden from assistive technology. */

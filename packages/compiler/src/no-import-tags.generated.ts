@@ -31,6 +31,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-color-picker',
     'pdx-command',
     'pdx-container',
+    'pdx-copy-button',
     'pdx-data-grid',
     'pdx-date-picker',
     'pdx-description-list',

@@ -4,7 +4,7 @@
   "name": "PdxFilterBuilder",
   "tagName": "pdx-filter-builder",
   "category": "Data-bound",
-  "order": 109,
+  "order": 110,
   "description": "A chip-based filter bar driven by field definitions, for a DataSource, a data grid or any list.",
   "members": [
     {

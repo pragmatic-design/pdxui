@@ -4,7 +4,7 @@
   "name": "PdxRadio",
   "tagName": "pdx-radio",
   "category": "Atoms",
-  "order": 14,
+  "order": 15,
   "description": "A radio button: one option of a single selection, grouped by `<pdx-radio-group>` and navigated\nwith the arrow keys.",
   "members": [
     {

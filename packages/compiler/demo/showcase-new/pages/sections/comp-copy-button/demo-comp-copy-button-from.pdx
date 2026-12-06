@@ -1,0 +1,27 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Beside what it copies</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>from</code> names an element whose text is copied at the click: the value shown and the
+      value copied cannot drift apart. <code>pdx-copy</code> says what was copied.
+    </p>
+    <div class="key-row">
+      <code id="demo-copy-token" class="token">pdx_tok_3b81e0c5d4</code>
+      <pdx-copy-button from="#demo-copy-token" icon-only size="sm" variant="ghost" label="Copy the token"
+        @pdx-copy="e => last = e.detail.value"></pdx-copy-button>
+    </div>
+    <p class="pdx-txt-small">Last copied: <strong>{{ last || '—' }}</strong></p>
+  </section>
+</template>
+
+<script>
+let last = $signal('');
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .key-row { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); }
+  .token { font-family: var(--pdx-font-mono); }
+</style>

@@ -1,0 +1,45 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">CopyButton</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-copy-button&gt;</code> — a button that copies a value and says so: an API key, an
+      id, a code sample. It renders a <code>pdx-button</code> over the clipboard API.
+    </p>
+
+    <app-demo-comp-copy-button-basic class="demo-section"></app-demo-comp-copy-button-basic>
+
+    <app-demo-comp-copy-button-from class="demo-section"></app-demo-comp-copy-button-from>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>value</code><span>string</span><span>The text to copy</span></div>
+        <div class="opt-row"><code>from</code><span>string</span><span>A selector whose element's text is copied; <code>value</code> wins</span></div>
+        <div class="opt-row"><code>label</code><span>string</span><span>The label; empty, the component string «Copy»</span></div>
+        <div class="opt-row"><code>copied-label</code><span>string</span><span>The label once copied; empty, «Copied»</span></div>
+        <div class="opt-row"><code>error-label</code><span>string</span><span>The label when the copy failed; empty, «Copy failed»</span></div>
+        <div class="opt-row"><code>feedback-ms</code><span>number</span><span>How long the copied or failed state lasts; 1500</span></div>
+        <div class="opt-row"><code>variant / size</code><span>string</span><span>As <code>pdx-button</code>; outline and md</span></div>
+        <div class="opt-row"><code>icon-only</code><span>boolean</span><span>Only the icon; the label names the button</span></div>
+        <div class="opt-row"><code>disabled</code><span>boolean</span><span>Copies nothing</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div>
+        <div class="opt-row"><code>pdx-copy</code><span>{ value }</span><span>The value was written to the clipboard</span></div>
+        <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The clipboard refused: no permission, or no secure context</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/copy-button';
+@title 'CopyButton';
+</script>
+
+<style scoped>
+  .page { }
+</style>

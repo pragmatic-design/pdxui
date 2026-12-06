@@ -5,6 +5,7 @@ export const summaries: Record<string, string> = {
     // ── Atoms ──────────────────────────────────────────────
     'pdx-button': 'Clickable action — 9 variants, sizes, loading and icons.',
     'pdx-button-group': 'Joined buttons that read as one control.',
+    'pdx-copy-button': 'Copy a value to the clipboard, with a copied state a screen reader hears.',
     'pdx-icon': 'Crisp SVG icons from a shared set.',
     'pdx-input': 'Text field with sizes, states and addons.',
     'pdx-textarea': 'Multi-line text input that can auto-grow.',

@@ -4,7 +4,7 @@
   "name": "PdxProgress",
   "tagName": "pdx-progress",
   "category": "Atoms",
-  "order": 3,
+  "order": 4,
   "description": "A linear or circular progress indicator, determinate with a value or indeterminate and animated.",
   "members": [
     {

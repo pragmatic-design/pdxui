@@ -37,6 +37,7 @@
         import '@pdxui/ui/button';
         import '@pdxui/ui/button-group';
         import '@pdxui/ui/chip';
+        import '@pdxui/ui/copy-button';
         import '@pdxui/ui/divider';
         import '@pdxui/ui/dropdown-menu';
         import '@pdxui/ui/flag';
@@ -86,7 +87,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-avatar","pdx-avatar-group","pdx-badge","pdx-button","pdx-button-group","pdx-chip","pdx-divider","pdx-dropdown-menu","pdx-flag","pdx-icon","pdx-kbd","pdx-spinner","pdx-split-button"];
+        const __tags = ["pdx-avatar","pdx-avatar-group","pdx-badge","pdx-button","pdx-button-group","pdx-chip","pdx-copy-button","pdx-divider","pdx-dropdown-menu","pdx-flag","pdx-icon","pdx-kbd","pdx-spinner","pdx-split-button"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -591,6 +592,17 @@
     <section data-scenario="chip-size-lg">
         <h3>pdx-chip — size="lg"</h3>
         <pdx-chip data-test="variant" size="lg"></pdx-chip>
+    </section>
+
+    <section data-scenario="copy-button-variants">
+        <h3>Copy button — variants, sizes and icon-only</h3>
+        <div style="display:flex; gap:12px; align-items:center; padding:8px;">
+                    <pdx-copy-button data-test="outline" value="sk-123"></pdx-copy-button>
+                    <pdx-copy-button data-test="ghost" variant="ghost" value="sk-123"></pdx-copy-button>
+                    <pdx-copy-button data-test="sm" size="sm" value="sk-123"></pdx-copy-button>
+                    <pdx-copy-button data-test="lg" size="lg" value="sk-123"></pdx-copy-button>
+                    <pdx-copy-button data-test="icon" icon-only value="sk-123"></pdx-copy-button>
+                </div>
     </section>
 
     <section data-scenario="divider-orientation">

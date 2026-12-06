@@ -56,6 +56,7 @@ const componentList: NavItem[] = [
     { key: '/components/flag', label: 'Flag', icon: 'flag' },
     { key: '/components/button', label: 'Button', icon: 'rectangle-horizontal' },
     { key: '/components/button-group', label: 'ButtonGroup', icon: 'group' },
+    { key: '/components/copy-button', label: 'CopyButton', icon: 'copy' },
     { key: '/components/badge', label: 'Badge', icon: 'circle-dot' },
     { key: '/components/chip', label: 'Chip', icon: 'tag' },
     { key: '/components/avatar', label: 'Avatar', icon: 'circle-user' },

@@ -689,6 +689,11 @@
       "types": "./dist/popconfirm/pdx-popconfirm.d.ts",
       "import": "./dist/popconfirm/pdx-popconfirm.js"
     },
+    "./copy-button": {
+      "development": "./src/copy-button/pdx-copy-button.pdx",
+      "types": "./dist/copy-button/pdx-copy-button.d.ts",
+      "import": "./dist/copy-button/pdx-copy-button.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

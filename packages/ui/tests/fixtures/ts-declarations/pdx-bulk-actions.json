@@ -4,7 +4,7 @@
   "name": "PdxBulkActions",
   "tagName": "pdx-bulk-actions",
   "category": "Data-bound",
-  "order": 111,
+  "order": 112,
   "description": "A contextual action bar for a multi-selection: while items are selected it shows how many, a\nbutton per action and a clear button.",
   "members": [
     {

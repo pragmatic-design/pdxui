@@ -1,0 +1,22 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Copy a value</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A click copies <code>value</code>: the icon turns to a check and the label to «Copied» for a
+      moment, and a screen reader hears it. Variants and sizes are <code>pdx-button</code>'s.
+    </p>
+    <div class="demo-row">
+      <pdx-copy-button value="sk-live-7f3a9c"></pdx-copy-button>
+      <pdx-copy-button value="sk-live-7f3a9c" variant="ghost" size="sm"></pdx-copy-button>
+      <pdx-copy-button value="sk-live-7f3a9c" label="Copy key" copied-label="Key copied" variant="primary"></pdx-copy-button>
+      <pdx-copy-button value="sk-live-7f3a9c" icon-only label="Copy the API key"></pdx-copy-button>
+      <pdx-copy-button value="sk-live-7f3a9c" disabled></pdx-copy-button>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: center; flex-wrap: wrap; }
+</style>
