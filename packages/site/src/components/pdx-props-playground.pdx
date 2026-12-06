@@ -190,6 +190,7 @@ function reset() { applied = _seedFor(tag); dirty = false; ver = ver + 1; buildL
 const _SEEDS = {
   'pdx-badge': { value: '5' },
   'pdx-progress': { value: '60' },
+  'pdx-meter': { value: '60', label: 'Disk used' },
   'pdx-avatar': { alt: 'Ada Lovelace' },   // `alt`: the avatar has no `name` prop, and a `name` seed reaches nothing
   'pdx-rating': { value: '3' },
   'pdx-statistic': { value: '1284', label: 'Revenue' },
@@ -454,7 +455,7 @@ function _overlayFor(t) { return _OVERLAYS[(t && !String(t).startsWith('pdx-')) 
 // none to take and draws 0 wide; a kanban board, which scrolls its columns inside its own width and,
 // left at its content's, spilled out of the stage on both sides. Known, not measured: a heuristic
 // would hide the next one.
-const _FILLS_WIDTH = ['pdx-progress', 'pdx-kanban', 'pdx-navbar', 'pdx-tabs', 'pdx-accordion', 'pdx-page-header', 'pdx-toolbar',
+const _FILLS_WIDTH = ['pdx-progress', 'pdx-meter', 'pdx-kanban', 'pdx-navbar', 'pdx-tabs', 'pdx-accordion', 'pdx-page-header', 'pdx-toolbar',
   'pdx-app-layout', 'pdx-row', 'pdx-masonry', 'pdx-splitter', 'pdx-scroll-area', 'pdx-scroll-spy', 'pdx-infinite-scroll',
   'pdx-list', 'pdx-timeline', 'pdx-carousel', 'pdx-data-grid', 'pdx-filter-builder', 'pdx-auto-form', 'pdx-json-editor',
   'pdx-chart', 'pdx-rich-text', 'pdx-relation-picker', 'pdx-form', 'pdx-form-template', 'pdx-form-section', 'pdx-fieldset',

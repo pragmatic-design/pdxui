@@ -214,6 +214,26 @@ export async function measureColorVar(
     }, { sel: selector, name: varName });
 }
 
+/**
+ * An element's computed background colour, and the colour `varName` resolves to beside it: a probe
+ * in the same parent takes the token as its background, so a theme's value and the element's are
+ * compared as the browser computes both.
+ */
+export async function measureBackgroundVar(
+    page: Page, selector: string, varName: string,
+): Promise<{ background: string; expected: string } | null> {
+    return page.evaluate(({ sel, name }) => {
+        const el = document.querySelector(sel) as HTMLElement | null;
+        if (!el || !el.parentElement) return null;
+        const probe = document.createElement('span');
+        probe.style.backgroundColor = `var(${name})`;
+        el.parentElement.appendChild(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { background: getComputedStyle(el).backgroundColor, expected };
+    }, { sel: selector, name: varName });
+}
+
 /** What {@link measureTextContrast} found: the ratio, and the two colours it compared. */
 export interface TextContrast {
     ratio: number;

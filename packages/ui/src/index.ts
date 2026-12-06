@@ -10,6 +10,7 @@ import './button/pdx-button.pdx';
 import './button-group/pdx-button-group.pdx';
 import './copy-button/pdx-copy-button.pdx';
 import './progress/pdx-progress.pdx';
+import './meter/pdx-meter.pdx';
 import './badge/pdx-badge.pdx';
 import './chip/pdx-chip.pdx';
 import './avatar/pdx-avatar.pdx';

@@ -4,7 +4,7 @@
   "name": "PdxEmptyState",
   "tagName": "pdx-empty-state",
   "category": "Data Display",
-  "order": 88,
+  "order": 89,
   "description": "A placeholder for an empty data view: an icon, a title and a description, with an optional action\nbutton.",
   "members": [
     {

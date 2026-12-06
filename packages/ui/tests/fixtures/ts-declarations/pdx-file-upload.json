@@ -4,7 +4,7 @@
   "name": "PdxFileUpload",
   "tagName": "pdx-file-upload",
   "category": "Specialized Inputs",
-  "order": 30,
+  "order": 31,
   "description": "Drag-and-drop file upload with validation, image preview and size and count limits.",
   "members": [
     {

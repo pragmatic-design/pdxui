@@ -4,7 +4,7 @@
   "name": "PdxAvatarGroup",
   "tagName": "pdx-avatar-group",
   "category": "Atoms",
-  "order": 8,
+  "order": 9,
   "description": "Stacked, overlapping avatars, up to a maximum count, with an overflow counter for the rest.",
   "members": [
     {

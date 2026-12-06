@@ -1,0 +1,92 @@
+/* pdx-meter (#1679): a level within a known range. The track and fill are drawn like the progress
+   bar's; the fill takes a semantic fill colour by the region the value is in — a fill colour, never a
+   text ink. */
+
+pdx-meter {
+    display: block;
+}
+
+.pdx-meter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-xs);
+}
+
+.pdx-meter-header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--pdx-space-sm);
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-meter-label {
+    color: var(--pdx-color-text);
+}
+
+.pdx-meter-value {
+    color: var(--pdx-color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.pdx-meter-track {
+    display: flex;
+    width: 100%;
+    height: 0.5rem;
+    background: var(--pdx-color-inset);
+    border-radius: var(--pdx-radius-full);
+    overflow: hidden;
+}
+
+.pdx-meter-fill,
+.pdx-meter-segment {
+    display: block;
+    height: 100%;
+    background: var(--pdx-color-primary);
+    transition: width 0.3s var(--pdx-ease);
+}
+
+.pdx-meter-fill {
+    border-radius: var(--pdx-radius-full);
+}
+
+.pdx-meter-fill[data-region="success"] { background: var(--pdx-color-success); }
+.pdx-meter-fill[data-region="warning"] { background: var(--pdx-color-warning); }
+.pdx-meter-fill[data-region="danger"]  { background: var(--pdx-color-danger); }
+
+/* A hairline between two parts of a group, in the track's colour, so two parts of similar colours
+   stay two. */
+.pdx-meter-segment + .pdx-meter-segment {
+    box-shadow: inset 1px 0 0 var(--pdx-color-inset);
+}
+
+.pdx-meter-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-xs) var(--pdx-space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-text);
+}
+
+.pdx-meter-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+}
+
+.pdx-meter-swatch {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: var(--pdx-radius-sm);
+}
+
+.pdx-meter-legend-value {
+    color: var(--pdx-color-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Sizes, keyed on the host's `size`; on native markup `.pdx-meter-sm`. */
+@variant size(sm) { :scope .pdx-meter-track { height: 0.25rem; } }
+@variant size(lg) { :scope .pdx-meter-track { height: 0.75rem; } }

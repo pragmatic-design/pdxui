@@ -4,7 +4,7 @@
   "name": "PdxFieldset",
   "tagName": "pdx-fieldset",
   "category": "Forms",
-  "order": 51,
+  "order": 52,
   "description": "A semantic form group on the native fieldset and legend, collapsible, with disabled propagation\nand an error state.",
   "members": [
     {

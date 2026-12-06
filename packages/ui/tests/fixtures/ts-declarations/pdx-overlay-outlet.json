@@ -4,7 +4,7 @@
   "name": "PdxOverlayOutlet",
   "tagName": "pdx-overlay-outlet",
   "category": "Infrastructure",
-  "order": 122,
+  "order": 123,
   "description": "Where the dialogs opened from code appear: it draws the page's dialog queue, stacking each dialog\nabove the last, trapping focus inside and closing the top one on Escape.",
   "members": [],
   "roles": [

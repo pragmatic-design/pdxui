@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-meter`: a level within a known range — disk space, a quota, a score — announced as
+  `role="meter"`, where `pdx-progress` says a task is in progress. `value`, `min`, `max`; with `low`,
+  `high` and `optimum` the fill takes the success, warning or danger fill by the region the value is
+  in, as the HTML `<meter>` does, and without them the default fill. `label`, `value-text` (the value
+  in words, else the number formatted in the locale), `show-value`, `size`. `segments` draws several
+  parts of one whole with a legend. The fill's geometry is `pdx-progress`'s. (#1679)
+
 - `pdx-copy-button`: a button that copies a value and says so — an API key, an id, a code sample.
   `value`, or `from` (a selector whose element's text is copied); `label`, `copied-label` and
   `error-label` from the string registry; `feedback-ms`; `variant` and `size` as `pdx-button`, which it

@@ -4,7 +4,7 @@
   "name": "PdxNumberInput",
   "tagName": "pdx-number-input",
   "category": "Specialized Inputs",
-  "order": 20,
+  "order": 21,
   "description": "A number input the user steps by a step, or on the digit before the caret, with a sign toggle\nand locale formatting.",
   "members": [
     {

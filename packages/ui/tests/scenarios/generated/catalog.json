@@ -2319,6 +2319,37 @@
       ]
     },
     {
+      "name": "meter",
+      "tags": [
+        "pdx-meter"
+      ],
+      "tier": "1A",
+      "status": "wip",
+      "page": "tier-1a",
+      "scenarios": [
+        {
+          "id": "meter-regions",
+          "title": "Meter — a level, and how it reads"
+        },
+        {
+          "id": "meter-segments",
+          "title": "Meter — parts of one whole"
+        },
+        {
+          "id": "meter-size-md",
+          "title": "pdx-meter — size=\"md\""
+        },
+        {
+          "id": "meter-size-sm",
+          "title": "pdx-meter — size=\"sm\""
+        },
+        {
+          "id": "meter-size-lg",
+          "title": "pdx-meter — size=\"lg\""
+        }
+      ]
+    },
+    {
       "name": "nav-menu",
       "tags": [
         "pdx-nav-menu"

@@ -76,6 +76,7 @@ export const LOADERS = new Map([
     ['pdx-mention', () => import('@pdxui/ui/mention')],
     ['pdx-menu', () => import('@pdxui/ui/menu')],
     ['pdx-menubar', () => import('@pdxui/ui/menubar')],
+    ['pdx-meter', () => import('@pdxui/ui/meter')],
     ['pdx-nav-menu', () => import('@pdxui/ui/nav-menu')],
     ['pdx-navbar', () => import('@pdxui/ui/navbar')],
     ['pdx-number-input', () => import('@pdxui/ui/number-input')],

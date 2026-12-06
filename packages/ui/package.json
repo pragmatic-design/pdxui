@@ -694,6 +694,11 @@
       "types": "./dist/copy-button/pdx-copy-button.d.ts",
       "import": "./dist/copy-button/pdx-copy-button.js"
     },
+    "./meter": {
+      "development": "./src/meter/pdx-meter.pdx",
+      "types": "./dist/meter/pdx-meter.d.ts",
+      "import": "./dist/meter/pdx-meter.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

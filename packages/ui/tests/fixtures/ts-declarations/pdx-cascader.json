@@ -4,7 +4,7 @@
   "name": "PdxCascader",
   "tagName": "pdx-cascader",
   "category": "Specialized Inputs",
-  "order": 42,
+  "order": 43,
   "description": "A multi-level drill-down selector: each choice opens the next column of children, as in Country,\nthen Region, then City.",
   "generics": [
     "T extends { value: string; label: string }"

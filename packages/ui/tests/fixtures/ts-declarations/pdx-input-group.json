@@ -4,7 +4,7 @@
   "name": "PdxInputGroup",
   "tagName": "pdx-input-group",
   "category": "Specialized Inputs",
-  "order": 22,
+  "order": 23,
   "description": "Groups inputs, buttons and addons into one control with joined borders, passing its size and\ndisabled state to its children.",
   "members": [
     {

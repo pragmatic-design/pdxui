@@ -4,7 +4,7 @@
   "name": "PdxTimePicker",
   "tagName": "pdx-time-picker",
   "category": "Specialized Inputs",
-  "order": 38,
+  "order": 39,
   "description": "A segmented time input: the user sets the hour, minute, optional seconds and AM/PM with the\nkeyboard, the mouse wheel or typed digits, and the value is always `HH:mm` on the 24-hour clock.\nIt is a field the height of a text input, its arrows in a popup the clock button or Alt+Down\nopens (#1517); `inline` draws the arrows above and below the segments, always shown.",
   "members": [
     {

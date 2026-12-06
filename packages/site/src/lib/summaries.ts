@@ -20,6 +20,7 @@ export const summaries: Record<string, string> = {
     'pdx-kbd': 'Render keyboard keys and shortcuts.',
     'pdx-label': 'A form label tied to its control.',
     'pdx-progress': 'Linear progress, determinate or not.',
+    'pdx-meter': 'A level within a known range, coloured by how it reads; parts of a whole with a legend.',
     'pdx-spinner': 'A lightweight loading indicator.',
 
     // ── Forms & specialized inputs ─────────────────────────

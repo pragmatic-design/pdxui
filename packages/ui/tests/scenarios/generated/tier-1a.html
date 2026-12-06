@@ -43,6 +43,7 @@
         import '@pdxui/ui/flag';
         import '@pdxui/ui/icon/pdx-icon';
         import '@pdxui/ui/kbd';
+        import '@pdxui/ui/meter';
         import '@pdxui/ui/spinner';
         import '@pdxui/ui/split-button';
 
@@ -80,6 +81,9 @@
         "icon-decorative": async function () { await new Promise((r) => { let n = 0; const c = () => { const icons = Array.from(document.querySelectorAll('section:not([hidden]) pdx-icon')); if ((icons.length && icons.every((i) => i.querySelector('svg'))) || n++ > 60) r(); else requestAnimationFrame(c); }; c(); }); },
         "icon-semantic": async function () { await new Promise((r) => { let n = 0; const c = () => { const icons = Array.from(document.querySelectorAll('section:not([hidden]) pdx-icon')); if ((icons.length && icons.every((i) => i.querySelector('svg'))) || n++ > 60) r(); else requestAnimationFrame(c); }; c(); }); },
         "icon-sizes": async function () { await new Promise((r) => { let n = 0; const c = () => { const icons = Array.from(document.querySelectorAll('section:not([hidden]) pdx-icon')); if ((icons.length && icons.every((i) => i.querySelector('svg'))) || n++ > 60) r(); else requestAnimationFrame(c); }; c(); }); },
+        "meter-segments": async function () { document.querySelector('section:not([hidden]) [data-test="group"]').segments = [
+                { value: 30, label: 'Apps' }, { value: 20, label: 'Photos' }, { value: 10, label: 'Mail' },
+            ]; },
         "split-open": async function () { 
                 const arrow = document.querySelector('section:not([hidden]) [data-test="sb-open"] [data-part="trigger"]');
                 if (arrow) arrow.click(); },
@@ -87,7 +91,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-avatar","pdx-avatar-group","pdx-badge","pdx-button","pdx-button-group","pdx-chip","pdx-copy-button","pdx-divider","pdx-dropdown-menu","pdx-flag","pdx-icon","pdx-kbd","pdx-spinner","pdx-split-button"];
+        const __tags = ["pdx-avatar","pdx-avatar-group","pdx-badge","pdx-button","pdx-button-group","pdx-chip","pdx-copy-button","pdx-divider","pdx-dropdown-menu","pdx-flag","pdx-icon","pdx-kbd","pdx-meter","pdx-spinner","pdx-split-button"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -784,6 +788,41 @@
     <section data-scenario="kbd-size-lg">
         <h3>pdx-kbd — size="lg"</h3>
         <pdx-kbd data-test="variant" size="lg"></pdx-kbd>
+    </section>
+
+    <section data-scenario="meter-regions">
+        <h3>Meter — a level, and how it reads</h3>
+        <div style="padding: 16px;"><div style="width: 400px; display: flex; flex-direction: column; gap: 16px;">
+                    <pdx-meter data-test="plain" label="Disk used" value="25" show-value></pdx-meter>
+                    <pdx-meter data-test="range" label="Seats" value="30" min="10" max="50" show-value></pdx-meter>
+                    <pdx-meter data-test="poor" label="Battery" value="10" low="30" high="70" optimum="90"></pdx-meter>
+                    <pdx-meter data-test="fair" label="Battery" value="50" low="30" high="70" optimum="90"></pdx-meter>
+                    <pdx-meter data-test="good" label="Battery" value="85" low="30" high="70" optimum="90"></pdx-meter>
+                    <pdx-meter data-test="sm" label="Small" value="50" size="sm"></pdx-meter>
+                    <pdx-meter data-test="lg" label="Large" value="50" size="lg"></pdx-meter>
+                </div></div>
+    </section>
+
+    <section data-scenario="meter-segments">
+        <h3>Meter — parts of one whole</h3>
+        <div style="padding: 16px;"><div style="width: 400px;">
+                    <pdx-meter data-test="group" label="Storage" max="100"></pdx-meter>
+                </div></div>
+    </section>
+
+    <section data-scenario="meter-size-md">
+        <h3>pdx-meter — size="md"</h3>
+        <pdx-meter data-test="variant" size="md"></pdx-meter>
+    </section>
+
+    <section data-scenario="meter-size-sm">
+        <h3>pdx-meter — size="sm"</h3>
+        <pdx-meter data-test="variant" size="sm"></pdx-meter>
+    </section>
+
+    <section data-scenario="meter-size-lg">
+        <h3>pdx-meter — size="lg"</h3>
+        <pdx-meter data-test="variant" size="lg"></pdx-meter>
     </section>
 
     <section data-scenario="spinner-variants">

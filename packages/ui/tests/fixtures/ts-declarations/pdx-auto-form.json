@@ -4,7 +4,7 @@
   "name": "PdxAutoForm",
   "tagName": "pdx-auto-form",
   "category": "Data-bound",
-  "order": 111,
+  "order": 112,
   "description": "A form generated from field definitions or a form schema, so the same JSON that drives a data grid\nalso produces its edit form.",
   "members": [
     {

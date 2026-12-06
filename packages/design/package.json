@@ -183,6 +183,14 @@
       "development": "./src/components/layered/copy-button.css",
       "default": "./dist/components/copy-button.css"
     },
+    "./components/meter": {
+      "development": "./src/components/layered/meter.css",
+      "default": "./dist/components/meter.css"
+    },
+    "./components/meter.css": {
+      "development": "./src/components/layered/meter.css",
+      "default": "./dist/components/meter.css"
+    },
     "./components/data-grid": {
       "development": "./src/components/layered/data-grid.css",
       "default": "./dist/components/data-grid.css"

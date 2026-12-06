@@ -8,7 +8,7 @@
 import { test, expect, type Page } from './contracts/fixture';
 import { goToScenario, applyTheme, measureElement } from './contracts/measure';
 import {
-    assertStandaloneRule, assertContrast, assertMark, assertColorVar, assertComposition, assertState,
+    assertStandaloneRule, assertContrast, assertMark, assertColorVar, assertBackgroundVar, assertComposition, assertState,
     assertPositioning, assertOverlay, freezeAnimations, assertNumeric,
 } from './contracts/assertions';
 import { buildContractUnits } from './contracts/from-manifests';
@@ -70,6 +70,7 @@ async function runUnit(page: Page, unit: (typeof UNITS)[number]): Promise<void> 
             await assertContrast(page, r);
             await assertMark(page, r);
             await assertColorVar(page, r);
+            await assertBackgroundVar(page, r);
         }
         for (const r of b.composition ?? []) await assertComposition(page, r);
         for (const r of b.positioning ?? []) await assertPositioning(page, r);

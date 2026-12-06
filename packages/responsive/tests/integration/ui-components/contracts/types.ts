@@ -175,6 +175,12 @@ export interface StandaloneRule {
      */
     colorVar?: string;
     /**
+     * The element's background colour is the colour this custom property resolves to beside it — a
+     * fill token, whatever value each theme gives it (pdx-meter's fill in its danger region is
+     * `--pdx-color-danger`). Both colours are read as the browser computes them.
+     */
+    backgroundVar?: string;
+    /**
      * A mark painted inside the element — a checkbox's check or dash — read from a screenshot of
      * it, decoded in the page. Only the central 60% of the box is read, clear of the
      * border and the rounded corners; its most common colour is the fill.

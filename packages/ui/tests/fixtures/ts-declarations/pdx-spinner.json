@@ -4,7 +4,7 @@
   "name": "PdxSpinner",
   "tagName": "pdx-spinner",
   "category": "Atoms",
-  "order": 9,
+  "order": 10,
   "description": "A loading indicator in the theme's shape, or one of its own: a ring, dots, a bar, a pulse, bars, an\norbit or an arc.",
   "members": [
     {
