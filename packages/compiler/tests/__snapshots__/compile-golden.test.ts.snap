@@ -5939,6 +5939,39 @@ __pdx_pushRoute({path:"/components/form-template",tag:"app-comp-form-template",t
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/comp-highlight.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-ao97ja");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-ao97ja"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-ao97ja]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Highlight</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-highlight&gt;</code> — a text with the matches of a query marked: a search result, a\\n      grid cell, a menu entry. The matcher is the one <code>pdx-autocomplete</code> uses, and the mark is\\n      the highlighter of the rich-text editor.</p> <app-demo-comp-highlight-search class="demo-section"></app-demo-comp-highlight-search> <app-demo-comp-highlight-options class="demo-section"></app-demo-comp-highlight-options> <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>text</code><span>string</span><span>The text to show; text, never markup</span></div> <div class="opt-row"><code>query</code><span>string | string[]</span><span>One term, or several</span></div> <div class="opt-row"><code>match-all</code><span>boolean</span><span>Every occurrence (true), or the first only</span></div> <div class="opt-row"><code>ignore-case</code><span>boolean</span><span>Ignore case (true); accents are ignored either way</span></div> <div class="opt-row"><code>locale</code><span>string</span><span>The locale whose collation folds the letters</span></div></div></section></div>'));
+defineComponent('app-comp-highlight', {
+  props: {},
+  setup(ctx) {
+    useHead({ title: "Highlight" });
+    ctx.el.setAttribute('data-pdx-ao97ja', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/components/highlight'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/components/highlight",tag:"app-comp-highlight",title:"Highlight",lazy:true,file:'./comp-highlight.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-icon.pdx 1`] = `
 "// 0 warning(s)
 
@@ -22120,6 +22153,76 @@ const sectionedSchema = {
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-highlight/demo-comp-highlight-options.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-kpc0r9");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-kpc0r9"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-kpc0r9]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-sm); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">First match, and case</h2> <p class="pdx-txt-small pdx-ink-muted"><code>match-all="false"</code> marks the first occurrence only; <code>ignore-case="false"</code>\\n      keeps case apart, and still folds accents.</p> <div class="demo-stack"><p class="pdx-txt-small">Every match: <pdx-highlight text="Milan, Milano and the Milanese" query="milan"></pdx-highlight></p> <p class="pdx-txt-small">First only: <pdx-highlight text="Milan, Milano and the Milanese" query="milan" match-all="false"></pdx-highlight></p> <p class="pdx-txt-small">Case kept: <pdx-highlight text="Rome, rome and ROME" query="rome" ignore-case="false"></pdx-highlight></p></div></section>'));
+defineComponent('app-demo-comp-highlight-options', {
+  props: {},
+  setup(ctx) {
+    ctx.el.setAttribute('data-pdx-kpc0r9', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-highlight/demo-comp-highlight-search.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { assignBoundProperty, bindComponentProp, bindTwoWay, computed, defineComponent, eachStatic, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-41l94z");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-41l94z"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-41l94z]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-md); max-width: 28rem; }\\n  :scope .results { margin: 0; padding-left: var(--pdx-space-lg); display: flex; flex-direction: column; gap: var(--pdx-space-xs); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<li><pdx-highlight></pdx-highlight></li>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n1];};
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Search results</h2> <p class="pdx-txt-small pdx-ink-muted">Type to mark the query in each result. Case and accents fold by the locale\\'s collation:\\n      «cafe» marks «Café» and «CAFÉ». Several words, separated by spaces, are each marked.</p> <div class="demo-stack"><input class="pdx-input search" type="search" placeholder="Search…" aria-label="Search the places"> <ul class="results"><!----></ul></div></section>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.firstChild;return [n2,n4];};
+defineComponent('app-demo-comp-highlight-search', {
+  props: {},
+  setup(ctx) {
+    const __query = signal('cafe creme', { name: 'demo-comp-highlight-search:query' });
+const places = [
+      'Café de Flore, Paris',
+      'CAFÉ CENTRAL, Vienna',
+      'Caffè Florian, Venice',
+      'The Crème de la Crème bakery',
+      'Cafeteria of the Museo del Prado',
+    ];
+    const terms = computed(() => __query().split(/\\s+/).filter((t) => t.length > 0), { name: 'demo-comp-highlight-search:terms' });
+    ctx.el.setAttribute('data-pdx-41l94z', '');
+    return { places, query: __query, terms };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk1();
+    const [__el4,__m9]=__walk1(__frag);
+    bindTwoWay(__el4, 'value', ctx.query);
+    const __cf8=eachStatic(()=>ctx.places,(place) => place,(place)=>{const __frag=__blk0();const [__el7]=__walk0(__frag);{ assignBoundProperty(__el7, "text", place()); }bindComponentProp(__el7, "query", ()=>ctx.terms());return __frag;});
+    __m9.replaceWith(__cf8);
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-icon/demo-comp-icon-accessibility.pdx 1`] = `
 "// 0 warning(s)
 
@@ -32919,7 +33022,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 124 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 125 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
 defineComponent('app-demo-comp-tabs-basic', {
   props: {},
   setup(ctx) {

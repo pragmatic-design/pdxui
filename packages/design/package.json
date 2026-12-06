@@ -183,6 +183,14 @@
       "development": "./src/components/layered/copy-button.css",
       "default": "./dist/components/copy-button.css"
     },
+    "./components/highlight": {
+      "development": "./src/components/layered/highlight.css",
+      "default": "./dist/components/highlight.css"
+    },
+    "./components/highlight.css": {
+      "development": "./src/components/layered/highlight.css",
+      "default": "./dist/components/highlight.css"
+    },
     "./components/meter": {
       "development": "./src/components/layered/meter.css",
       "default": "./dist/components/meter.css"

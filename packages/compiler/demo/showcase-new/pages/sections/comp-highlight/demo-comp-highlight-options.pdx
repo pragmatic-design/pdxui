@@ -1,0 +1,20 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">First match, and case</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>match-all="false"</code> marks the first occurrence only; <code>ignore-case="false"</code>
+      keeps case apart, and still folds accents.
+    </p>
+    <div class="demo-stack">
+      <p class="pdx-txt-small">Every match: <pdx-highlight text="Milan, Milano and the Milanese" query="milan"></pdx-highlight></p>
+      <p class="pdx-txt-small">First only: <pdx-highlight text="Milan, Milano and the Milanese" query="milan" match-all="false"></pdx-highlight></p>
+      <p class="pdx-txt-small">Case kept: <pdx-highlight text="Rome, rome and ROME" query="rome" ignore-case="false"></pdx-highlight></p>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+</style>

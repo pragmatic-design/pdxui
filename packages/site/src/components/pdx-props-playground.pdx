@@ -190,6 +190,7 @@ function reset() { applied = _seedFor(tag); dirty = false; ver = ver + 1; buildL
 const _SEEDS = {
   'pdx-badge': { value: '5' },
   'pdx-progress': { value: '60' },
+  'pdx-highlight': { text: 'Café au lait and a café crème', query: 'cafe' },
   'pdx-meter': { value: '60', label: 'Disk used' },
   'pdx-avatar': { alt: 'Ada Lovelace' },   // `alt`: the avatar has no `name` prop, and a `name` seed reaches nothing
   'pdx-rating': { value: '3' },

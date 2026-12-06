@@ -4,7 +4,7 @@
   "name": "PdxList",
   "tagName": "pdx-list",
   "category": "Data Display",
-  "order": 81,
+  "order": 82,
   "description": "A list bound to data, an array or a DataSource, with custom item templates, a loading overlay\nand an empty state.",
   "generics": [
     "T"

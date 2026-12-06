@@ -58,6 +58,7 @@ export const LOADERS = new Map([
     ['pdx-form-field', () => import('@pdxui/ui/form-field')],
     ['pdx-form-section', () => import('@pdxui/ui/form-section')],
     ['pdx-form-template', () => import('@pdxui/ui/form-template')],
+    ['pdx-highlight', () => import('@pdxui/ui/highlight')],
     ['pdx-icon', () => import('@pdxui/ui/icon/pdx-icon')],
     ['pdx-image', () => import('@pdxui/ui/image')],
     ['pdx-infinite-scroll', () => import('@pdxui/ui/infinite-scroll')],

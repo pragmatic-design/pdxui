@@ -51,6 +51,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-form-field',
     'pdx-form-section',
     'pdx-grid',
+    'pdx-highlight',
     'pdx-icon',
     'pdx-image',
     'pdx-infinite-scroll',

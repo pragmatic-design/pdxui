@@ -4,7 +4,7 @@
   "name": "PdxRadioGroup",
   "tagName": "pdx-radio-group",
   "category": "Specialized Inputs",
-  "order": 26,
+  "order": 27,
   "description": "Single selection across the `<pdx-radio>` elements it holds, with one tab stop and arrow keys that\nmove and check, and the chosen value takes part in a form.",
   "members": [
     {

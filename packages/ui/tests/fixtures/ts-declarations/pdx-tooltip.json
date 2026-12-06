@@ -4,7 +4,7 @@
   "name": "PdxTooltip",
   "tagName": "pdx-tooltip",
   "category": "Overlay + Containers",
-  "order": 94,
+  "order": 95,
   "description": "A tooltip that describes its trigger on hover or focus, in one of 12 placements, with show and\nhide delays.",
   "members": [
     {

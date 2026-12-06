@@ -4,7 +4,7 @@
   "name": "PdxWizard",
   "tagName": "pdx-wizard",
   "category": "Forms",
-  "order": 55,
+  "order": 56,
   "description": "A multi-step wizard with a stepper header, back/next navigation in linear or free mode, and a\nvalidation guard before moving on.",
   "members": [
     {

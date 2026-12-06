@@ -54,10 +54,8 @@
             @mousedown.prevent="selectSuggestion(opt)"
             @mouseenter="activeIndex = idx">
             @render option?.({ label: opt.label, value: opt.value, raw: opt._raw as T }, idx, !!query.trim()) @else {
-              @if (highlight && query.trim() && matchAt(opt.label) >= 0) {
-                <span>{{ opt.label.slice(0, matchAt(opt.label)) }}<mark>{{ opt.label.slice(matchAt(opt.label), matchAt(opt.label) + query.trim().length) }}</mark>{{ opt.label.slice(matchAt(opt.label) + query.trim().length) }}</span>
-              } @else if (highlight && query.trim()) {
-                <span>{{ opt.label }}</span>
+              @if (highlight && query.trim()) {
+                <span>@for (highlightParts(opt.label, query) as part, pi; track pi) {@if (part.match) {<mark>{{ part.text }}</mark>} @else {{{ part.text }}}}</span>
               } @else {
                 {{ opt.label }}
               }
@@ -111,6 +109,7 @@
 // pdx-autocomplete — Text input with suggestions.
 // Value is FREE TEXT. Supports local array, DataSource, debounce, forceSelection, highlight.
 import { GLYPH_CLOSE } from '../shared/glyph-data';
+import { highlightParts, textMatches } from '../shared/text-match';
 import { isDataSource, inject, untracked, generatedId, usePopover, overlayStack, effect, onDestroy } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';
@@ -325,15 +324,11 @@ function readMatches(): NormalisedOption[] {
     return all;
   }
   // Default: client-side filter
-  return all.filter(i => i.label.toLowerCase().includes(q));
+  // with the highlight's folding (#1680): "cafe" keeps "Café" in the list, and marks it.
+  return all.filter(i => textMatches(i.label, q));
 }
 const matches = $derived(readMatches());
 const filteredItems = $derived(matches.slice(0, maxItems as number));
-
-/** Where the query starts in a label, for the highlight; -1 when it is not in it. */
-function matchAt(text: string): number {
-  return text.toLowerCase().indexOf(query.trim().toLowerCase());
-}
 
 // ── Actions ──
 function openPopup() {

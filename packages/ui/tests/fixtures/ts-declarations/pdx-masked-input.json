@@ -4,7 +4,7 @@
   "name": "PdxMaskedInput",
   "tagName": "pdx-masked-input",
   "category": "Specialized Inputs",
-  "order": 24,
+  "order": 25,
   "description": "An input that formats what the user types to a pattern, a built-in preset such as phone, card or\ndate, or a custom one.",
   "members": [
     {

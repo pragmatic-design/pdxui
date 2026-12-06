@@ -4,7 +4,7 @@
   "name": "PdxDatePicker",
   "tagName": "pdx-date-picker",
   "category": "Specialized Inputs",
-  "order": 40,
+  "order": 41,
   "description": "A date picker composed of a calendar and a time picker, with several selection modes, calendar\nsystems and presets.",
   "members": [
     {

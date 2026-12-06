@@ -4,7 +4,7 @@
   "name": "PdxSearchInput",
   "tagName": "pdx-search-input",
   "category": "Specialized Inputs",
-  "order": 20,
+  "order": 21,
   "description": "A search field with a search icon, a clear button and Escape to clear, that emits the search after\na debounce or on Enter.",
   "members": [
     {

@@ -1,0 +1,36 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Search results</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Type to mark the query in each result. Case and accents fold by the locale's collation:
+      «cafe» marks «Café» and «CAFÉ». Several words, separated by spaces, are each marked.
+    </p>
+    <div class="demo-stack">
+      <input class="pdx-input search" type="search" placeholder="Search…" aria-label="Search the places" ::value="query" />
+      <ul class="results">
+        @for (places as place; track place) {
+          <li><pdx-highlight :text="place" :query="terms"></pdx-highlight></li>
+        }
+      </ul>
+    </div>
+  </section>
+</template>
+
+<script>
+const places = [
+  'Café de Flore, Paris',
+  'CAFÉ CENTRAL, Vienna',
+  'Caffè Florian, Venice',
+  'The Crème de la Crème bakery',
+  'Cafeteria of the Museo del Prado',
+];
+let query = $signal('cafe creme');
+const terms = $derived(query.split(/\s+/).filter((t) => t.length > 0));
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-stack { display: flex; flex-direction: column; gap: var(--pdx-space-md); max-width: 28rem; }
+  .results { margin: 0; padding-left: var(--pdx-space-lg); display: flex; flex-direction: column; gap: var(--pdx-space-xs); }
+</style>

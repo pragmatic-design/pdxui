@@ -4,7 +4,7 @@
   "name": "PdxToast",
   "tagName": "pdx-toast",
   "category": "Overlay + Containers",
-  "order": 100,
+  "order": 101,
   "description": "A container that shows notification toasts from a global queue, in one of six screen positions,\npausing on hover and offering action buttons.",
   "members": [
     {

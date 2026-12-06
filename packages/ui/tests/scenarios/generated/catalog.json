@@ -1807,6 +1807,21 @@
       ]
     },
     {
+      "name": "highlight",
+      "tags": [
+        "pdx-highlight"
+      ],
+      "tier": "1A",
+      "status": "wip",
+      "page": "tier-1a",
+      "scenarios": [
+        {
+          "id": "highlight-text",
+          "title": "Highlight — a query marked in a text"
+        }
+      ]
+    },
+    {
       "name": "icon",
       "tags": [
         "pdx-icon"

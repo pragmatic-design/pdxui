@@ -1,11 +1,11 @@
 ---
 name: pdxui-display
-description: "PDX (@pdxui/ui) display atoms — button, button-group, copy-button, icon, badge, chip, avatar, divider, kbd, label, progress, meter, spinner, image, card, accordion, carousel — with props and events. Use when placing a basic visual element in a .pdx app."
+description: "PDX (@pdxui/ui) display atoms — button, button-group, copy-button, icon, badge, chip, avatar, divider, kbd, label, highlight, progress, meter, spinner, image, card, accordion, carousel — with props and events. Use when placing a basic visual element in a .pdx app."
 ---
 
 # UI · Atoms & display
 
-> Visual primitives and simple containers.  (19 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Visual primitives and simple containers.  (20 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -30,6 +30,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 shows, one small module each, not the set. Named by the region in the page's language, or hidden
 from assistive technology when `decorative` (the name is said beside it). A region it has no flag
 for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-flags.mjs`.
+- [`<pdx-highlight>`](references/pdx-highlight.md) — Mark the matches of a query in a text, case- and accent-insensitive.
 - [`<pdx-icon>`](references/pdx-icon.md) — Crisp SVG icons from a shared set.
 - [`<pdx-image>`](references/pdx-image.md) — Lazy, responsive image with placeholder.
 - [`<pdx-kbd>`](references/pdx-kbd.md) — Render keyboard keys and shortcuts.

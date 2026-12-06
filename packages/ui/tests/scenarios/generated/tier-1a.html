@@ -41,6 +41,7 @@
         import '@pdxui/ui/divider';
         import '@pdxui/ui/dropdown-menu';
         import '@pdxui/ui/flag';
+        import '@pdxui/ui/highlight';
         import '@pdxui/ui/icon/pdx-icon';
         import '@pdxui/ui/kbd';
         import '@pdxui/ui/meter';
@@ -91,7 +92,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-avatar","pdx-avatar-group","pdx-badge","pdx-button","pdx-button-group","pdx-chip","pdx-copy-button","pdx-divider","pdx-dropdown-menu","pdx-flag","pdx-icon","pdx-kbd","pdx-meter","pdx-spinner","pdx-split-button"];
+        const __tags = ["pdx-avatar","pdx-avatar-group","pdx-badge","pdx-button","pdx-button-group","pdx-chip","pdx-copy-button","pdx-divider","pdx-dropdown-menu","pdx-flag","pdx-highlight","pdx-icon","pdx-kbd","pdx-meter","pdx-spinner","pdx-split-button"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -727,6 +728,13 @@
                     <pdx-flag data-test="flag-md" region="FR" size="md" locale="en"></pdx-flag>
                     <pdx-flag data-test="flag-lg" region="FR" size="lg" locale="en"></pdx-flag>
                 </div>
+    </section>
+
+    <section data-scenario="highlight-text">
+        <h3>Highlight — a query marked in a text</h3>
+        <p data-test="para" style="max-width: 360px; padding: 8px;">
+                    <pdx-highlight data-test="hl" text="Café au lait, café crème and a cafeteria" query="cafe"></pdx-highlight>
+                </p>
     </section>
 
     <section data-scenario="icon-decorative">

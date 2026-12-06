@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 126 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 127 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -168,6 +168,7 @@ Visual primitives and simple containers.
 shows, one small module each, not the set. Named by the region in the page's language, or hidden
 from assistive technology when `decorative` (the name is said beside it). A region it has no flag
 for draws nothing. The drawings are flag-icons' (MIT), taken by `scripts/gen-flags.mjs`.
+- `<pdx-highlight>` — Mark the matches of a query in a text, case- and accent-insensitive.
 - `<pdx-icon>` — Crisp SVG icons from a shared set.
 - `<pdx-image>` — Lazy, responsive image with placeholder.
 - `<pdx-kbd>` — Render keyboard keys and shortcuts.

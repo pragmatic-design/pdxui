@@ -4,7 +4,7 @@
   "name": "PdxCheckboxGroup",
   "tagName": "pdx-checkbox-group",
   "category": "Specialized Inputs",
-  "order": 27,
+  "order": 28,
   "description": "A multi-selection across child `pdx-checkbox` elements, with one value for the form.",
   "members": [
     {

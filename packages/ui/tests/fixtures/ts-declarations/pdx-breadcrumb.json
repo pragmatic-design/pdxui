@@ -4,7 +4,7 @@
   "name": "PdxBreadcrumb",
   "tagName": "pdx-breadcrumb",
   "category": "Navigation",
-  "order": 64,
+  "order": 65,
   "description": "Navigation breadcrumbs, with overflow collapse and custom separators.",
   "generics": [
     "T extends { key: string; label: string }"

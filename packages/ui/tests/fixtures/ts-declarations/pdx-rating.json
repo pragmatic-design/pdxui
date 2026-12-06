@@ -4,7 +4,7 @@
   "name": "PdxRating",
   "tagName": "pdx-rating",
   "category": "Specialized Inputs",
-  "order": 33,
+  "order": 34,
   "description": "A star rating the user sets with the pointer or the keyboard, with a hover preview, and the value\ntakes part in a form.",
   "members": [
     {

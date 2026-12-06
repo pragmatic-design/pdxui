@@ -4,7 +4,7 @@
   "name": "PdxTreeSelect",
   "tagName": "pdx-tree-select",
   "category": "Specialized Inputs",
-  "order": 45,
+  "order": 46,
   "description": "A select whose dropdown is a tree the user can search and expand, picking one node or several,\nwith children loaded lazily.",
   "generics": [
     "T extends { value: string; label: string }"
