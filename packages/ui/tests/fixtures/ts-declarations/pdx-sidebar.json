@@ -4,7 +4,7 @@
   "name": "PdxSidebar",
   "tagName": "pdx-sidebar",
   "category": "Navigation",
-  "order": 55,
+  "order": 56,
   "description": "A collapsible sidebar container for a pdx-nav-menu or any content, expanded, collapsed or mini\n(icon-only).",
   "members": [
     {

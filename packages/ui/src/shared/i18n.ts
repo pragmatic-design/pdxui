@@ -312,6 +312,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     popover: { label: 'Popover' },
     // pdx-popconfirm's question and its two answers (#1677), when the props leave them empty.
     popconfirm: { title: 'Are you sure?', confirm: 'Confirm', cancel: 'Cancel' },
+    // pdx-copy-button's label in its three states (#1678), when the props leave them empty.
+    'copy-button': { copy: 'Copy', copied: 'Copied', failed: 'Copy failed' },
     // `back`, `next`, `complete` and `stepOf` are registered by the component itself
     // (`wizard/wizard-strings.ts`) and are NOT repeated here: two defaults for one key means whichever
     // module loads last wins, which is not a thing anyone should have to reason about.

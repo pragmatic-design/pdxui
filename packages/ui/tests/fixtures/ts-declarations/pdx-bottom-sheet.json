@@ -4,7 +4,7 @@
   "name": "PdxBottomSheet",
   "tagName": "pdx-bottom-sheet",
   "category": "Overlay + Containers",
-  "order": 103,
+  "order": 104,
   "description": "A sheet that rises from the bottom edge and snaps to set heights: the user drags its handle to\nresize it and swipes down to dismiss it.",
   "members": [
     {

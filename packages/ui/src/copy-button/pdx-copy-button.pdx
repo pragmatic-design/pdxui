@@ -1,0 +1,94 @@
+<template>
+  <pdx-button data-part="button" :variant="variant" :size="size" :disabled="disabled"
+    :aria-label="iconOnly ? text() : ''" @click="copy()">
+    <span class="pdx-copy-button-icon" data-part="icon" aria-hidden="true"
+      :innerHTML="phase === 'copied' ? GLYPH_CHECK : phase === 'error' ? GLYPH_ALERT : GLYPH_COPY"></span>
+    @if (!iconOnly) {<span data-part="label">{{ text() }}</span>}
+  </pdx-button>
+  <span class="pdx-sr-only" aria-live="polite">{{ phase === 'idle' ? '' : text() }}</span>
+</template>
+
+<script>
+/**
+ * A button that copies a value to the clipboard, and says so: its icon and label turn to "Copied" for
+ * a moment, and a live region announces it.
+ *
+ * @csspart button - The `pdx-button` it renders.
+ * @csspart icon - The copy icon; a check once copied, an alert when the copy failed.
+ * @csspart label - The text, without `icon-only`.
+ *
+ * @cssstate copied - The value was copied, for `feedback-ms`.
+ * @cssstate error - The last copy failed, for `feedback-ms`.
+ */
+// Composes core's useClipboard and pdx-button (#1678): it renders a pdx-button, it does not restyle one.
+import { useClipboard, onDestroy } from '@pdxui/core';
+import { uiString } from '../shared/i18n';
+import { GLYPH_COPY, GLYPH_CHECK, GLYPH_ALERT } from '../shared/glyph-data';
+import '@pdxui/design/components/copy-button.css';
+
+/** The value was written to the clipboard. */
+@event 'pdx-copy': { value: string };
+/** The clipboard refused the write: no permission, or no secure context. */
+@event 'pdx-error': { error: Error };
+@state copied = phase === 'copied';
+@state error = phase === 'error';
+@part button, icon, label;
+
+/** The text to copy. */
+@prop value: string = '';
+/** A selector of an element whose text is copied, read at the click; `value` wins when both are set. */
+@prop from: string = '';
+/** The label; empty, the component string «Copy». */
+@prop label: string = '';
+/** The label once copied; empty, the component string «Copied». */
+@prop copiedLabel: string = '';
+/** The label when the copy failed; empty, the component string «Copy failed». */
+@prop errorLabel: string = '';
+/** How long the copied or failed state lasts, in milliseconds. */
+@prop feedbackMs: number = 1500;
+/** The pdx-button variant. */
+@prop variant: 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' = 'outline';
+/** The pdx-button size. */
+@prop size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md';
+/** Only the icon: the label becomes the button's accessible name. */
+@prop iconOnly: boolean = false;
+@prop disabled: boolean = false;
+
+@host el;
+
+let phase = $signal<'idle' | 'copied' | 'error'>('idle');
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+/** The label for the current state. */
+function text(): string {
+  if (phase === 'copied') return copiedLabel || uiString('copy-button', 'copied');
+  if (phase === 'error') return errorLabel || uiString('copy-button', 'failed');
+  return label || uiString('copy-button', 'copy');
+}
+
+/** Show a state for `feedbackMs`, then go back to idle. */
+function show(next: 'copied' | 'error') {
+  phase = next;
+  clearTimeout(timer);
+  timer = setTimeout(() => { phase = 'idle'; }, feedbackMs);
+}
+
+const clipboard = useClipboard({
+  onCopy: (copiedValue) => { show('copied'); pdxCopy({ value: copiedValue }); },
+  onError: (failure) => { show('error'); pdxError({ error: failure }); },
+});
+
+/** The text a click copies: `value`, or the text of the element `from` names. */
+function source(): string {
+  if (value) return value;
+  if (!from) return '';
+  return el.ownerDocument.querySelector(from)?.textContent ?? '';
+}
+
+function copy() {
+  if (disabled) return;
+  void clipboard.copy(source());
+}
+
+onDestroy(() => clearTimeout(timer));
+</script>

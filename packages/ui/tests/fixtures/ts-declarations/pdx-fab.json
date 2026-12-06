@@ -4,7 +4,7 @@
   "name": "PdxFab",
   "tagName": "pdx-fab",
   "category": "Navigation",
-  "order": 66,
+  "order": 67,
   "description": "A floating action button that can open a speed dial of actions, in four directions and four layouts.",
   "members": [
     {

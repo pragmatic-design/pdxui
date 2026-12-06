@@ -4,7 +4,7 @@
   "name": "PdxDataGrid",
   "tagName": "pdx-data-grid",
   "category": "Data-bound",
-  "order": 108,
+  "order": 109,
   "description": "A data grid with sorting, pagination and type-aware cell rendering, whose cells and headers can be\nreplaced with slot templates.",
   "generics": [
     "T"

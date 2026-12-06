@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 615 keys in 84 components.
+> Generated from the sources. 618 keys in 85 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -115,6 +115,9 @@ placeholders, filled at render: keep them in the translation.
 | `command` | `search` | `Search commands` | `@pdxui/ui/src/shared/i18n.ts` |
 | `command` | `select` | `Select` | `@pdxui/ui/src/shared/i18n.ts` |
 | `context-menu` | `label` | `Context menu` | `@pdxui/ui/src/shared/i18n.ts` |
+| `copy-button` | `copied` | `Copied` | `@pdxui/ui/src/shared/i18n.ts` |
+| `copy-button` | `copy` | `Copy` | `@pdxui/ui/src/shared/i18n.ts` |
+| `copy-button` | `failed` | `Copy failed` | `@pdxui/ui/src/shared/i18n.ts` |
 | `data-grid` | `columns.title` | `Columns` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `detail.collapse` | `Collapse row` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `detail.column` | `Details` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |

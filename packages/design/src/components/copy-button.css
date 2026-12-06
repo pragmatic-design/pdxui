@@ -1,0 +1,18 @@
+/* pdx-copy-button (#1678): a pdx-button with a copy icon that turns to a check, or an alert. The
+   button's looks are pdx-button's; this sheet only lays out the icon beside the label. The icon keeps
+   the button's text colour in every state: a success or danger ink is a colour for the page, and on a
+   filled variant it would sit on the fill — the shape says the state. */
+
+pdx-copy-button {
+    display: inline-flex;
+}
+
+pdx-copy-button .pdx-copy-button-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
+pdx-copy-button .pdx-copy-button-icon .pdx-glyph {
+    width: 1em;
+    height: 1em;
+}

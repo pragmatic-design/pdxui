@@ -4,7 +4,7 @@
   "name": "PdxSlider",
   "tagName": "pdx-slider",
   "category": "Specialized Inputs",
-  "order": 30,
+  "order": 31,
   "description": "A slider the user drags or moves from the keyboard to pick a value, or a range with two thumbs,\nwith marks and value labels.",
   "members": [
     {

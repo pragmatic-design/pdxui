@@ -4,7 +4,7 @@
   "name": "PdxNavbar",
   "tagName": "pdx-navbar",
   "category": "Navigation",
-  "order": 54,
+  "order": 55,
   "description": "A responsive app header holding the brand, the navigation links and the user's avatar with its\ndropdown.",
   "members": [
     {

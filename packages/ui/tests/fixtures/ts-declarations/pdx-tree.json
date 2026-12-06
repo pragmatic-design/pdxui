@@ -4,7 +4,7 @@
   "name": "PdxTree",
   "tagName": "pdx-tree",
   "category": "Specialized Inputs",
-  "order": 42,
+  "order": 43,
   "description": "A hierarchy the user navigates.",
   "generics": [
     "T"

@@ -1,11 +1,11 @@
 ---
 name: pdxui-display
-description: "PDX (@pdxui/ui) display atoms — button, button-group, icon, badge, chip, avatar, divider, kbd, label, progress, spinner, image, card, accordion, carousel — with props and events. Use when placing a basic visual element in a .pdx app."
+description: "PDX (@pdxui/ui) display atoms — button, button-group, copy-button, icon, badge, chip, avatar, divider, kbd, label, progress, spinner, image, card, accordion, carousel — with props and events. Use when placing a basic visual element in a .pdx app."
 ---
 
 # UI · Atoms & display
 
-> Visual primitives and simple containers.  (17 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Visual primitives and simple containers.  (18 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -24,6 +24,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-card>`](references/pdx-card.md) — A surface for grouped content.
 - [`<pdx-carousel>`](references/pdx-carousel.md) — A swipeable slideshow.
 - [`<pdx-chip>`](references/pdx-chip.md) — Compact, optionally removable tag.
+- [`<pdx-copy-button>`](references/pdx-copy-button.md) — Copy a value to the clipboard, with a copied state a screen reader hears.
 - [`<pdx-divider>`](references/pdx-divider.md) — A plain or labeled separating line.
 - [`<pdx-flag>`](references/pdx-flag.md) — A country's or region's flag, 4:3, drawn as an image from its own SVG: a page loads the flags it
 shows, one small module each, not the set. Named by the region in the page's language, or hidden

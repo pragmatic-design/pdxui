@@ -4,7 +4,7 @@
   "name": "PdxScrollSpy",
   "tagName": "pdx-scroll-spy",
   "category": "Layout",
-  "order": 75,
+  "order": 76,
   "description": "Highlights the navigation link of the section currently visible, as the user scrolls.",
   "members": [
     {

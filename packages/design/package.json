@@ -175,6 +175,14 @@
       "development": "./src/components/layered/command.css",
       "default": "./dist/components/command.css"
     },
+    "./components/copy-button": {
+      "development": "./src/components/layered/copy-button.css",
+      "default": "./dist/components/copy-button.css"
+    },
+    "./components/copy-button.css": {
+      "development": "./src/components/layered/copy-button.css",
+      "default": "./dist/components/copy-button.css"
+    },
     "./components/data-grid": {
       "development": "./src/components/layered/data-grid.css",
       "default": "./dist/components/data-grid.css"

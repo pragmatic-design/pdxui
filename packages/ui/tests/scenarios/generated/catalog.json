@@ -1056,6 +1056,21 @@
       ]
     },
     {
+      "name": "copy-button",
+      "tags": [
+        "pdx-copy-button"
+      ],
+      "tier": "1A",
+      "status": "wip",
+      "page": "tier-1a",
+      "scenarios": [
+        {
+          "id": "copy-button-variants",
+          "title": "Copy button — variants, sizes and icon-only"
+        }
+      ]
+    },
+    {
       "name": "data-grid",
       "tags": [
         "pdx-data-grid"

@@ -4,7 +4,7 @@
   "name": "PdxKbd",
   "tagName": "pdx-kbd",
   "category": "Atoms",
-  "order": 10,
+  "order": 11,
   "description": "Shows a keyboard shortcut, written as keys joined by +, optionally with modifier symbols.",
   "members": [
     {

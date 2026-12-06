@@ -4,7 +4,7 @@
   "name": "PdxMenu",
   "tagName": "pdx-menu",
   "category": "Navigation",
-  "order": 59,
+  "order": 60,
   "description": "A menu drawn in place from a list of items, with checkbox and radio items, submenus and keyboard\nnavigation, shown while it is open.",
   "generics": [
     "T extends { key?: string; label?: string; type?: string }"

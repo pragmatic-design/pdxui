@@ -4,7 +4,7 @@
   "name": "PdxSegmented",
   "tagName": "pdx-segmented",
   "category": "Specialized Inputs",
-  "order": 33,
+  "order": 34,
   "description": "A radio-group style selector: the user picks one of its segments, marked by a sliding indicator.",
   "members": [
     {

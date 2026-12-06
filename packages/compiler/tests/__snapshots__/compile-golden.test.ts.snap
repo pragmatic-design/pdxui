@@ -4858,6 +4858,39 @@ __pdx_pushRoute({path:"/components/context-menu",tag:"app-comp-context-menu",tit
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/comp-copy-button.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-4sncn8");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-4sncn8"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-4sncn8]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">CopyButton</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-copy-button&gt;</code> — a button that copies a value and says so: an API key, an\\n      id, a code sample. It renders a <code>pdx-button</code> over the clipboard API.</p> <app-demo-comp-copy-button-basic class="demo-section"></app-demo-comp-copy-button-basic> <app-demo-comp-copy-button-from class="demo-section"></app-demo-comp-copy-button-from> <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>string</span><span>The text to copy</span></div> <div class="opt-row"><code>from</code><span>string</span><span>A selector whose element\\'s text is copied; <code>value</code> wins</span></div> <div class="opt-row"><code>label</code><span>string</span><span>The label; empty, the component string «Copy»</span></div> <div class="opt-row"><code>copied-label</code><span>string</span><span>The label once copied; empty, «Copied»</span></div> <div class="opt-row"><code>error-label</code><span>string</span><span>The label when the copy failed; empty, «Copy failed»</span></div> <div class="opt-row"><code>feedback-ms</code><span>number</span><span>How long the copied or failed state lasts; 1500</span></div> <div class="opt-row"><code>variant / size</code><span>string</span><span>As <code>pdx-button</code>; outline and md</span></div> <div class="opt-row"><code>icon-only</code><span>boolean</span><span>Only the icon; the label names the button</span></div> <div class="opt-row"><code>disabled</code><span>boolean</span><span>Copies nothing</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div> <div class="opt-row"><code>pdx-copy</code><span>{ value }</span><span>The value was written to the clipboard</span></div> <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The clipboard refused: no permission, or no secure context</span></div></div></section></div>'));
+defineComponent('app-comp-copy-button', {
+  props: {},
+  setup(ctx) {
+    useHead({ title: "CopyButton" });
+    ctx.el.setAttribute('data-pdx-4sncn8', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/components/copy-button'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/components/copy-button",tag:"app-comp-copy-button",title:"CopyButton",lazy:true,file:'./comp-copy-button.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-data-grid.pdx 1`] = `
 "// 0 warning(s)
 
@@ -15147,6 +15180,65 @@ defineComponent('app-demo-comp-context-menu-right-click', {
     bindComponentProp(__el3, "items", ()=>ctx.menuItems);
     __el3.addEventListener('pdx-select', eventHandler(ctx.onSelect, ctx.el, 'pdx-select'));
     bindInterpolation(__t7,()=>ctx.ctxLog());
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-copy-button/demo-comp-copy-button-basic.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-fdfz81");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-fdfz81"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-fdfz81]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .demo-row { display: flex; gap: var(--pdx-space-lg); align-items: center; flex-wrap: wrap; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Copy a value</h2> <p class="pdx-txt-small pdx-ink-muted">A click copies <code>value</code>: the icon turns to a check and the label to «Copied» for a\\n      moment, and a screen reader hears it. Variants and sizes are <code>pdx-button</code>\\'s.</p> <div class="demo-row"><pdx-copy-button value="sk-live-7f3a9c"></pdx-copy-button> <pdx-copy-button value="sk-live-7f3a9c" variant="ghost" size="sm"></pdx-copy-button> <pdx-copy-button value="sk-live-7f3a9c" label="Copy key" copied-label="Key copied" variant="primary"></pdx-copy-button> <pdx-copy-button value="sk-live-7f3a9c" icon-only label="Copy the API key"></pdx-copy-button> <pdx-copy-button value="sk-live-7f3a9c" disabled></pdx-copy-button></div></section>'));
+defineComponent('app-demo-comp-copy-button-basic', {
+  props: {},
+  setup(ctx) {
+    ctx.el.setAttribute('data-pdx-fdfz81', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-copy-button/demo-comp-copy-button-from.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindInterpolation, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-jr33v7");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-jr33v7"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-jr33v7]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .key-row { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); padding: var(--pdx-space-xs) var(--pdx-space-sm);\\n    border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); }\\n  :scope .token { font-family: var(--pdx-font-mono); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Beside what it copies</h2> <p class="pdx-txt-small pdx-ink-muted"><code>from</code> names an element whose text is copied at the click: the value shown and the\\n      value copied cannot drift apart. <code>pdx-copy</code> says what was copied.</p> <div class="key-row"><code class="token" id="demo-copy-token">pdx_tok_3b81e0c5d4</code> <pdx-copy-button from="#demo-copy-token" icon-only size="sm" variant="ghost" label="Copy the token"></pdx-copy-button></div> <p class="pdx-txt-small">Last copied: <strong><!----></strong></p></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild.nextSibling.nextSibling;const n3=n1.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling;const n5=n4.firstChild;return [n2,n5];};
+defineComponent('app-demo-comp-copy-button-from', {
+  props: {},
+  setup(ctx) {
+    const __last = signal('', { name: 'demo-comp-copy-button-from:last' });
+    ctx.el.setAttribute('data-pdx-jr33v7', '');
+    return { last: __last };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el7,__t10]=__walk0(__frag);
+    __el7.addEventListener('pdx-copy', eventHandler(e => ctx.last.setRaw(e.detail.value), ctx.el, 'pdx-copy'));
+    bindInterpolation(__t10,()=>ctx.last() || '—');
     return __frag;
   })(),
 });
@@ -32720,7 +32812,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 122 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 123 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
 defineComponent('app-demo-comp-tabs-basic', {
   props: {},
   setup(ctx) {

@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-copy-button`: a button that copies a value and says so — an API key, an id, a code sample.
+  `value`, or `from` (a selector whose element's text is copied); `label`, `copied-label` and
+  `error-label` from the string registry; `feedback-ms`; `variant` and `size` as `pdx-button`, which it
+  renders; `icon-only`. The icon turns to a check for the copied state and to an alert for a failed
+  one, a live region announces both, and it emits `pdx-copy` `{ value }` or `pdx-error` `{ error }`. The
+  site's code blocks use it. (#1678)
+
 - `pdx-popconfirm`: a confirmation anchored to its trigger, for a destructive action in a list: the
   question opens beside the button and the row stays in view. `title`, `description`,
   `confirm-label`, `cancel-label`, `tone="danger"`, `placement`, `disabled`; `pdx-confirm` and
