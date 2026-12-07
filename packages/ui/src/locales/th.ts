@@ -161,7 +161,7 @@ const th: UiLocale = {
             suggestions: 'คำแนะนำ {n} รายการ',
         },
         menubar: { label: 'เมนู' },
-        'nav-menu': { label: 'การนำทาง', badge: '{label}, ใหม่ {badge} รายการ' },
+        'nav-menu': { label: 'การนำทาง', badge: '{label}, ใหม่ {badge} รายการ', noResults: 'ไม่พบผลลัพธ์', resultsAvailable: 'มีผลลัพธ์ {n} รายการ' },
         'otp-input': { digit: 'หลักที่ {n} จาก {total}', label: 'รหัสยืนยัน', maskedLabel: 'PIN' },
         navbar: { mainNav: 'การนำทางหลัก', toggle: 'เปิดหรือปิดเมนู' },
         'number-input': { increase: 'เพิ่ม', decrease: 'ลด', negative: 'ค่าลบ', caretHint: 'ลูกศรจะเปลี่ยนหลักที่อยู่หน้าเคอร์เซอร์' },

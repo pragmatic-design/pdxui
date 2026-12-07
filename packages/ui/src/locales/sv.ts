@@ -159,7 +159,7 @@ const sv: UiLocale = {
             suggestions: '{n, plural, one {# förslag} other {# förslag}}',
         },
         menubar: { label: 'Meny' },
-        'nav-menu': { label: 'Navigering', badge: '{label}, {badge} nya' },
+        'nav-menu': { label: 'Navigering', badge: '{label}, {badge} nya', noResults: 'Inga resultat', resultsAvailable: '{n, plural, one {# resultat tillgängligt} other {# resultat tillgängliga}}' },
         'otp-input': { digit: 'Siffra {n} av {total}', label: 'Verifieringskod', maskedLabel: 'PIN-kod' },
         navbar: { mainNav: 'Huvudnavigering', toggle: 'Visa eller dölj menyn' },
         'number-input': { increase: 'Öka', decrease: 'Minska', negative: 'Negativt', caretHint: 'Piltangenterna ändrar siffran före markören' },

@@ -169,7 +169,7 @@ const pl: UiLocale = {
             suggestions: '{n, plural, one {# sugestia} few {# sugestie} many {# sugestii} other {# sugestii}}',
         },
         menubar: { label: 'Menu' },
-        'nav-menu': { label: 'Nawigacja', badge: '{label}, nowe: {badge}' },
+        'nav-menu': { label: 'Nawigacja', badge: '{label}, nowe: {badge}', noResults: 'Brak wyników', resultsAvailable: '{n, plural, one {# dostępny wynik} few {# dostępne wyniki} many {# dostępnych wyników} other {# dostępnego wyniku}}' },
         'otp-input': { digit: 'Cyfra {n} z {total}', label: 'Kod weryfikacyjny', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Nawigacja główna', toggle: 'Przełącz menu' },
         'number-input': { increase: 'Zwiększ', decrease: 'Zmniejsz', negative: 'Ujemna', caretHint: 'Strzałki zmieniają cyfrę przed kursorem' },

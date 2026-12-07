@@ -18,6 +18,9 @@
     <!-- ═══ Nested Groups ═══ -->
     <app-demo-comp-nav-menu-nested-groups class="demo-section"></app-demo-comp-nav-menu-nested-groups>
 
+    <!-- ═══ Filter ═══ -->
+    <app-demo-comp-nav-menu-filter class="demo-section"></app-demo-comp-nav-menu-filter>
+
     <!-- ═══ Section Headers ═══ -->
     <app-demo-comp-nav-menu-headers-separators class="demo-section"></app-demo-comp-nav-menu-headers-separators>
 
@@ -76,6 +79,7 @@
             <tr><td><code>activekey</code></td><td>String</td><td>''</td><td>Currently active item key</td></tr>
             <tr><td><code>collapsed</code></td><td>Boolean</td><td>false</td><td>Icon-only collapsed mode</td></tr>
             <tr><td><code>indent</code></td><td>Number</td><td>36</td><td>Indent per nesting level (px)</td></tr>
+            <tr><td><code>filter</code></td><td>String</td><td>''</td><td>Show only the entries that match, their groups open, the match marked</td></tr>
             <tr><td><code>size</code></td><td>'md' | 'sm'</td><td>'md'</td><td>A compact menu for a dense sidebar</td></tr>
             <tr><td><code>indicator</code></td><td>'fill' | 'border'</td><td>'fill'</td><td>How the current entry is marked: a tint, or a tint and a start-edge bar</td></tr>
             <tr><td><code>chevron</code></td><td>'start' | 'end'</td><td>'start'</td><td>Where a group's chevron sits</td></tr>

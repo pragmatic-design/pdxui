@@ -160,7 +160,7 @@ const id: UiLocale = {
             suggestions: '{n, plural, other {# saran}}',
         },
         menubar: { label: 'Menu' },
-        'nav-menu': { label: 'Navigasi', badge: '{label}, {badge} baru' },
+        'nav-menu': { label: 'Navigasi', badge: '{label}, {badge} baru', noResults: 'Tidak ada hasil', resultsAvailable: '{n, plural, other {# hasil tersedia}}' },
         'otp-input': { digit: 'Digit {n} dari {total}', label: 'Kode verifikasi', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Navigasi utama', toggle: 'Buka atau tutup menu' },
         'number-input': { increase: 'Tambah', decrease: 'Kurangi', negative: 'Negatif', caretHint: 'Tombol panah mengubah digit sebelum kursor' },

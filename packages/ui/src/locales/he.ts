@@ -170,7 +170,7 @@ const he: UiLocale = {
             suggestions: '{n, plural, one {הצעה אחת} two {שתי הצעות} other {# הצעות}}',
         },
         menubar: { label: 'תפריט' },
-        'nav-menu': { label: 'ניווט', badge: '{label}, {badge} חדשים' },
+        'nav-menu': { label: 'ניווט', badge: '{label}, {badge} חדשים', noResults: 'אין תוצאות', resultsAvailable: '{n, plural, one {תוצאה אחת זמינה} two {שתי תוצאות זמינות} other {# תוצאות זמינות}}' },
         'otp-input': { digit: 'ספרה {n} מתוך {total}', label: 'קוד אימות', maskedLabel: 'PIN' },
         navbar: { mainNav: 'ניווט ראשי', toggle: 'פתיחה או סגירה של התפריט' },
         'number-input': { increase: 'הגדלה', decrease: 'הקטנה', negative: 'שלילי', caretHint: 'החצים משנים את הספרה שלפני הסמן' },

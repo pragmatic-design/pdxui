@@ -162,7 +162,7 @@ const zhHant: UiLocale = {
             suggestions: '{n, plural, other {# 個建議}}',
         },
         menubar: { label: '選單' },
-        'nav-menu': { label: '導覽', badge: '{label}，{badge} 則新內容' },
+        'nav-menu': { label: '導覽', badge: '{label}，{badge} 則新內容', noResults: '沒有結果', resultsAvailable: '{n, plural, other {有 # 個結果}}' },
         'otp-input': { digit: '第 {n} 位，共 {total} 位', label: '驗證碼', maskedLabel: 'PIN 碼' },
         navbar: { mainNav: '主要導覽', toggle: '開啟或關閉選單' },
         'number-input': { increase: '增加', decrease: '減少', negative: '負數', caretHint: '方向鍵可變更游標前的數字' },

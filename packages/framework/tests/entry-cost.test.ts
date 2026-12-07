@@ -315,7 +315,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 355.4 (measured here on rebuilt dists, 363778 → 363917 B, +139 B; the owner's standing OK for
     // #1756): what is built when something opens — filter popovers, menus, dialogs, editors, list
     // rows — does the same, about fifty writes and the operators' names through `uiProp`.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 355.4 },
+    // 356.0 (the owner's OK; 355.9 here on rebuilt dists, CI's figure 356.0): pdx-nav-menu's `filter`
+    // (#1689) — the tree walk, the mark and empty-state rules, the two strings. The walk and the
+    // matcher are imported when the filter is first set, which an app pays for only then; this entry
+    // registers every component, so it counts them anyway.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 356.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

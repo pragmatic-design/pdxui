@@ -157,6 +157,24 @@ async function copy(text) {
 }
 ```
 
+**Filter** — Bind a search box to `filter`: the menu keeps the entries whose label matches, case and accents aside, and the groups above them, open, with the match marked. Clear it and the groups open before are open again. A screen reader hears how many entries matched.
+
+```html
+<div class="demo-stack">
+  <pdx-search-input aria-label="Filter the menu" placeholder="Filter the menu"
+    :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
+  <div class="demo-sidebar">
+    <pdx-nav-menu :items="nestedItems" :filter="query" activekey="users"></pdx-nav-menu>
+  </div>
+</div>
+```
+
+```js
+import { nestedItems } from './state.pdx';
+
+let query = $signal('');
+```
+
 **Search Input** — Search icon prefix, auto-clearable, debounced `pdx-search` event. Press Escape to clear. Enter for immediate search.
 
 ```html

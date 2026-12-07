@@ -1012,6 +1012,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "activekey",
     "chevron",
     "collapsed",
+    "filter",
     "icon-set",
     "iconset",
     "indent",

@@ -233,7 +233,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     },
     mention: { label: 'Mentions' },
     menubar: { label: 'Menu' },
-    'nav-menu': { label: 'Navigation', badge: '{label}, {badge} new' },
+    'nav-menu': { label: 'Navigation', badge: '{label}, {badge} new', noResults: 'No results', resultsAvailable: '{n, plural, one {# result available} other {# results available}}' },
     // `label` names the group of cells; a cell says its place in it. A masked entry is a PIN, not a
     // one-time code: its own group name, `maskedLabel`.
     'otp-input': { digit: 'Digit {n} of {total}', label: 'Verification code', maskedLabel: 'PIN' },

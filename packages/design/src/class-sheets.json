@@ -489,6 +489,9 @@
     "pdx-nav-chevron": [
       "@pdxui/design/components/nav.css"
     ],
+    "pdx-nav-empty": [
+      "@pdxui/design/components/nav.css"
+    ],
     "pdx-nav-flyout": [
       "@pdxui/design/components/nav.css"
     ],

@@ -161,7 +161,7 @@ const fr: UiLocale = {
             suggestions: '{n, plural, one {# suggestion} other {# suggestions}}',
         },
         menubar: { label: 'Menu' },
-        'nav-menu': { label: 'Navigation', badge: '{label}, {badge} nouveaux' },
+        'nav-menu': { label: 'Navigation', badge: '{label}, {badge} nouveaux', noResults: 'Aucun résultat', resultsAvailable: '{n, plural, one {# résultat disponible} other {# résultats disponibles}}' },
         'otp-input': { digit: 'Chiffre {n} sur {total}', label: 'Code de vérification', maskedLabel: 'Code PIN' },
         navbar: { mainNav: 'Navigation principale', toggle: 'Ouvrir ou fermer le menu' },
         'number-input': { increase: 'Augmenter', decrease: 'Diminuer', negative: 'Négatif', caretHint: 'Les flèches modifient le chiffre avant le curseur' },

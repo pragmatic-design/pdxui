@@ -162,7 +162,7 @@ const tr: UiLocale = {
             suggestions: '{n, plural, one {# öneri} other {# öneri}}',
         },
         menubar: { label: 'Menü' },
-        'nav-menu': { label: 'Gezinme', badge: '{label}, {badge} yeni' },
+        'nav-menu': { label: 'Gezinme', badge: '{label}, {badge} yeni', noResults: 'Sonuç yok', resultsAvailable: '{n, plural, one {# sonuç var} other {# sonuç var}}' },
         'otp-input': { digit: 'Hane {n}/{total}', label: 'Doğrulama kodu', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Ana gezinme', toggle: 'Menüyü aç veya kapat' },
         'number-input': { increase: 'Artır', decrease: 'Azalt', negative: 'Negatif', caretHint: 'Ok tuşları imlecin önündeki basamağı değiştirir' },

@@ -157,7 +157,7 @@ const it: UiLocale = {
             suggestions: '{n, plural, one {# suggerimento} other {# suggerimenti}}',
         },
         menubar: { label: 'Menu' },
-        'nav-menu': { label: 'Navigazione', badge: '{label}, {badge} nuovi' },
+        'nav-menu': { label: 'Navigazione', badge: '{label}, {badge} nuovi', noResults: 'Nessun risultato', resultsAvailable: '{n, plural, one {# risultato disponibile} other {# risultati disponibili}}' },
         'otp-input': { digit: 'Cifra {n} di {total}', label: 'Codice di verifica', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Navigazione principale', toggle: 'Apri o chiudi il menu' },
         'number-input': { increase: 'Aumenta', decrease: 'Diminuisci', negative: 'Negativo', caretHint: 'Le frecce cambiano la cifra prima del cursore' },

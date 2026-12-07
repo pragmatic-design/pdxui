@@ -629,6 +629,7 @@ export const scenarioPage: Record<string, string> = {
     "nav-menu-sm": "tier-6",
     "nav-menu-border": "tier-6",
     "nav-menu-chevron": "tier-6",
+    "nav-menu-filter": "tier-6",
     "nav-menu-size-md": "tier-6",
     "nav-menu-size-sm": "tier-6",
     "nav-menu-indicator-fill": "tier-6",

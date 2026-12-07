@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-nav-menu` takes a `filter`: a search over its entries. It keeps the entries whose label
+  matches, case and accents aside, and the groups above them, open, with the match in a `<mark>`; a
+  group that matches keeps its entries. Nothing found shows «No results», a live region says how
+  many matched, and clearing the filter opens again the groups that were open before. Two strings,
+  `nav-menu.noResults` and `nav-menu.resultsAvailable`, in every shipped language. The showcase's
+  sidebar search now binds to it instead of flattening the menu by hand. (#1689)
+
 - The library's strings in Japanese, Korean, Simplified and Traditional Chinese, Hindi, Indonesian,
   Vietnamese and Thai, machine drafts. Chinese is chosen by script from an explicit table: `zh-CN` and
   `zh-SG` read `zh-Hans`, `zh-TW`, `zh-HK` and `zh-MO` read `zh-Hant`, a bare `zh` reads Simplified.

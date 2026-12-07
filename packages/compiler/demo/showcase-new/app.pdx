@@ -23,7 +23,7 @@
         <input type="text" class="sidebar-search-input" placeholder="Search..." @input="onSearch" id="sidebar-search" />
         <button class="sidebar-close" @click="toggleMenu"><pdx-icon name="x" size="16"></pdx-icon></button>
       </div>
-      <pdx-nav-menu :items="filteredItems" :active-key="activeKey" :indent="24" size="sm" indicator="border" @pdx-select="onNavSelect"></pdx-nav-menu>
+      <pdx-nav-menu :items="currentItems" :filter="searchQuery" :active-key="activeKey" :indent="24" size="sm" indicator="border" @pdx-select="onNavSelect"></pdx-nav-menu>
     </div>
 
     <main class="content" id="page-content" :ref="pageContent">
@@ -49,33 +49,13 @@ const path = $derived(currentPath());
 const section = $derived(path.startsWith('/components') || path.startsWith('/infra') ? 'components' : 'design');
 const activeKey = $derived(path);
 const currentItems = $derived(section === 'design' ? designItems : componentItems);
+// The sidebar's search: pdx-nav-menu filters its own entries by it (#1689).
 let searchQuery = $signal('');
-const filteredItems = $derived(_filterNavItems(currentItems, searchQuery));
 
 function toggleMenu() { menuOpen = !menuOpen; }
 
 function onSearch(evt) {
     searchQuery = evt.target.value;
-}
-
-// Filter nav items by search query — returns flat list when searching
-function _filterNavItems(items, query) {
-    if (!query || !query.trim()) return items;
-    const lowerQ = query.toLowerCase().trim();
-    const results = [];
-    for (const group of items) {
-        if (group.children) {
-            for (const child of group.children) {
-                if (child.label && child.label.toLowerCase().includes(lowerQ)) {
-                    results.push(child);
-                }
-            }
-        }
-        if (group.label && group.label.toLowerCase().includes(lowerQ) && !group.children) {
-            results.push(group);
-        }
-    }
-    return results;
 }
 
 /** An entry is a link to its page (nav-items.ts): the router follows it, with no page load. */

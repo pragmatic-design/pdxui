@@ -161,7 +161,7 @@ const vi: UiLocale = {
             suggestions: '{n, plural, other {# gợi ý}}',
         },
         menubar: { label: 'Menu' },
-        'nav-menu': { label: 'Điều hướng', badge: '{label}, {badge} mới' },
+        'nav-menu': { label: 'Điều hướng', badge: '{label}, {badge} mới', noResults: 'Không có kết quả', resultsAvailable: '{n, plural, other {Có # kết quả}}' },
         'otp-input': { digit: 'Chữ số {n} trên {total}', label: 'Mã xác minh', maskedLabel: 'Mã PIN' },
         navbar: { mainNav: 'Điều hướng chính', toggle: 'Mở hoặc đóng menu' },
         'number-input': { increase: 'Tăng', decrease: 'Giảm', negative: 'Âm', caretHint: 'Các phím mũi tên thay đổi chữ số trước con trỏ' },

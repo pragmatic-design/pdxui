@@ -10,6 +10,7 @@ A multi-level navigation menu.
 | `indent` | `indent` | number | `36` | Indent per nesting level (px) |
 | `iconSet` | `iconset` | string | `''` | Icon set name (for pdx-icon set attribute) |
 | `label` | `label` | string | `''` | The navigation landmark's accessible name. Empty: «Navigation». Two menus on a page need two names, or a screen-reader user cannot tell the landmarks apart (#1023). |
+| `filter` | `filter` | string | `''` | A search over the entries. Not empty: only the entries whose label matches (case and accents aside) and the groups above them, open, with the match marked; a group that matches keeps its entries. Empty again: the groups open before the search are open again. |
 | `size` | `size` | 'md' \| 'sm' | `'md'` | `sm`: a compact menu — smaller type, icons, chevrons and row padding, for a dense sidebar. |
 | `indicator` | `indicator` | 'fill' \| 'border' | `'fill'` | How the current entry is marked: `fill` tints it; `border` also draws a bar on its start edge. |
 | `chevron` | `chevron` | 'start' \| 'end' | `'start'` | Where a group's chevron sits: before its icon, or at the end of its row. |
@@ -25,13 +26,15 @@ A multi-level navigation menu.
 
 **Events:** `pdx-select` → `detail: { key: string; item: T; href?: string }` — An entry was chosen; cancellable, so an app under the router navigates itself.; `pdx-toggle` → `detail: { key: string; expanded: boolean }` — A group was folded or unfolded: its `key` and whether it is open now. Does not bubble.
 
-**Renders:** roles `group` · `navigation`
+**Renders:** roles `group` · `navigation` · `status`
 
 **Slot:** `item` — Renders one navigation entry, a group's included: a snippet `item(item, level, expanded, active)`.; `itemActions` — Controls BESIDE a leaf entry (a pin, an «open in a new tab»), in a `.pdx-nav-row` with its link, never inside it: a link may hold no interactive content. A snippet `itemActions(item, level, active)`, named apart from the `actions` prop.
 
 **States:** `:state(ready)` — Its entries are drawn.; `:state(collapsed)` — `collapsed` is set: icons only, a group in a flyout.
 
 **Parts:** `[data-part="nav"]` — The `role="navigation"` element that holds the entries (`.pdx-nav`).; `[data-part="item"]` — An entry, a link or a button; the current one is `aria-current="page"`, an open group's `aria-expanded="true"`.; `[data-part="group"]` — The entries of an open group, or of a heading that folds (`role="group"`).; `[data-part="heading"]` — A section heading, text or the button that folds its group.; `[data-part="separator"]` — The rule between two sections.; `[data-part="actions"]` — The `actions` slot's controls beside a leaf entry.; `[data-part="flyout"]` — A collapsed menu's group, opened beside its icon (on `<body>`).
+
+**Tokens:** `--pdx-nav-menu-mark-bg`; `--pdx-nav-menu-mark-text`. Set one at `:root`, on a subtree, or on the element itself.
 
 **Shapes:** `NavMenuItem { key: string; label: string; icon?: string; badge?: string; badgeVariant?: 'default' | 'primary' | 'danger' | 'success'; children?: NavMenuItem[]; type?: 'item' | 'header' | 'separator'; href?: string; disabled?: boolean; expanded?: boolean; collapsed?: boolean; data?: Record<string, string> }`
 
@@ -100,6 +103,24 @@ const badgeItems = [
 
 ```js
 import { nestedItems } from './state.pdx';
+```
+
+**Filter** — Bind a search box to `filter`: the menu keeps the entries whose label matches, case and accents aside, and the groups above them, open, with the match marked. Clear it and the groups open before are open again. A screen reader hears how many entries matched.
+
+```html
+<div class="demo-stack">
+  <pdx-search-input aria-label="Filter the menu" placeholder="Filter the menu"
+    :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
+  <div class="demo-sidebar">
+    <pdx-nav-menu :items="nestedItems" :filter="query" activekey="users"></pdx-nav-menu>
+  </div>
+</div>
+```
+
+```js
+import { nestedItems } from './state.pdx';
+
+let query = $signal('');
 ```
 
 **Section Headers & Separators** — Organize items into visual sections.
