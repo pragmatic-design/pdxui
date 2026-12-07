@@ -13,6 +13,7 @@ import { moduleDir } from './module-dir';
 import { jsQuote } from './compiler/js-literal';
 import { elementContent, findOpenTag, removeHtmlComments } from './text-scan';
 import { iconImportLines } from './icon-imports';
+import { uiLocaleInstallLines } from './ui-locale-install';
 import { classSheetImportLines, classSheetUse } from './class-sheet-imports';
 
 /**
@@ -647,12 +648,14 @@ export function injectComponentImports(
 ): string {
     // Use resolved template if available (for <template src="..."> external files),
     // otherwise extract from original source
+    // The library's languages, for a module that initialises i18n (#1684): with or without a template.
+    const localeLines = uiLocaleInstallLines(compiledCode, resolver);
     let templateContent: string;
     if (resolvedTemplate) {
         templateContent = resolvedTemplate;
     } else {
         const content = elementContent(originalSource, 'template');
-        if (content === null) return compiledCode;
+        if (content === null) return insertAfterImports(compiledCode, localeLines, onInsert);
         templateContent = content;
     }
     // A tag named in a comment is not a tag used.
@@ -693,7 +696,13 @@ export function injectComponentImports(
     const imports = [
         ...(resolver.size === 0 || usedTags.size === 0 ? [] : tagImportLines(resolver, usedTags, outsideDefer, scriptContent, compiledCode, currentFile)),
         ...sheetImports,
+        ...localeLines,
     ];
+    return insertAfterImports(compiledCode, imports, onInsert);
+}
+
+/** `imports` put in after the last import line of `compiledCode`, or at its top when it has none. */
+function insertAfterImports(compiledCode: string, imports: string[], onInsert?: (line: number, count: number) => void): string {
     if (imports.length === 0) return compiledCode;
 
     // Inject after the last existing import line
