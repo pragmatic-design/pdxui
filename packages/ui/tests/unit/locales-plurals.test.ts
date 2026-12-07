@@ -13,26 +13,39 @@ import { resetI18n } from '@pdxui/core/i18n';
 import type { ComponentStrings } from '@pdxui/core';
 import { LANGUAGE_MODULES } from './locales-modules';
 
+/** The categories of 1, 2, 5, 21 and 22, in that order: what every language is rendered for. */
+function counts(one: string, two: string, five: string, twentyOne: string, twentyTwo: string): Record<number, string> {
+    return { 1: one, 2: two, 5: five, 21: twentyOne, 22: twentyTwo };
+}
+
 /**
  * The numbers the issues name, and the category each takes, per language (CLDR cardinal rules). 21 is
  * there for Russian and Ukrainian (#1686), where it is `one` like 1, and Polish, where it is `many`.
+ * Arabic adds the numbers its issue names (#1687), one for each of its six categories.
  */
-const CATEGORIES: Record<string, [one: string, two: string, five: string, twentyOne: string, twentyTwo: string]> = {
-    it: ['one', 'other', 'other', 'other', 'other'],
-    de: ['one', 'other', 'other', 'other', 'other'],
-    fr: ['one', 'other', 'other', 'other', 'other'],
-    es: ['one', 'other', 'other', 'other', 'other'],
-    pt: ['one', 'other', 'other', 'other', 'other'],
-    'pt-PT': ['one', 'other', 'other', 'other', 'other'],
-    nl: ['one', 'other', 'other', 'other', 'other'],
-    sv: ['one', 'other', 'other', 'other', 'other'],
-    tr: ['one', 'other', 'other', 'other', 'other'],
-    pl: ['one', 'few', 'many', 'many', 'few'],
-    cs: ['one', 'few', 'other', 'other', 'other'],
-    ru: ['one', 'few', 'many', 'one', 'few'],
-    uk: ['one', 'few', 'many', 'one', 'few'],
+const CATEGORIES: Record<string, Record<number, string>> = {
+    it: counts('one', 'other', 'other', 'other', 'other'),
+    de: counts('one', 'other', 'other', 'other', 'other'),
+    fr: counts('one', 'other', 'other', 'other', 'other'),
+    es: counts('one', 'other', 'other', 'other', 'other'),
+    pt: counts('one', 'other', 'other', 'other', 'other'),
+    'pt-PT': counts('one', 'other', 'other', 'other', 'other'),
+    nl: counts('one', 'other', 'other', 'other', 'other'),
+    sv: counts('one', 'other', 'other', 'other', 'other'),
+    tr: counts('one', 'other', 'other', 'other', 'other'),
+    pl: counts('one', 'few', 'many', 'many', 'few'),
+    cs: counts('one', 'few', 'other', 'other', 'other'),
+    ru: counts('one', 'few', 'many', 'one', 'few'),
+    uk: counts('one', 'few', 'many', 'one', 'few'),
+    he: counts('one', 'two', 'other', 'other', 'other'),
+    ar: { ...counts('one', 'two', 'few', 'many', 'many'), 0: 'zero', 3: 'few', 11: 'many', 100: 'other' },
 };
-const NUMBERS = [1, 2, 5, 21, 22] as const;
+
+/**
+ * Categories that hold one number only, where the branch may say it in words: Arabic and Hebrew's
+ * `two` is 2 and nothing else, the dual ("يومان", two days), and Arabic's `zero` is 0.
+ */
+const SINGLE_NUMBER = new Set(['zero', 'two']);
 
 // Match: `{n, plural, ` and the variable it counts. Groups: [1]=the variable
 const PLURAL = /\{(\w+),\s*plural,/g;
@@ -88,7 +101,7 @@ describe('every shipped language counts in its own grammar', () => {
     });
 
     for (const [tag, load] of Object.entries(LANGUAGE_MODULES)) {
-        it(`${tag}: 1, 2, 5, 21 and 22 each take a branch of their own category`, async () => {
+        it(`${tag}: ${Object.keys(CATEGORIES[tag] ?? {}).join(', ')} each take a branch of their own category`, async () => {
             const { default: language } = await load();
             const messages = pluralMessages(language.strings as Record<string, ComponentStrings>);
             expect(messages.length, `${tag} has no plural message: the check below would be vacuous`).toBeGreaterThan(5);
@@ -99,12 +112,11 @@ describe('every shipped language counts in its own grammar', () => {
             for (const { key, message, vars } of messages) {
                 for (const variable of vars) {
                     const branches = branchesOf(message, variable);
-                    NUMBERS.forEach((n, i) => {
-                        const category = CATEGORIES[tag][i];
+                    for (const [n, category] of Object.entries(CATEGORIES[tag])) {
                         if (!branches.has(`=${n}`) && !branches.has(category)) {
                             gaps.push(`${key}: ${n} is "${category}" in ${tag}, and the message has no such branch`);
                         }
-                    });
+                    }
                 }
                 // It renders: every count filled, no ICU left in the text.
                 const values = Object.fromEntries(vars.map(v => [v, 5]));
@@ -112,8 +124,9 @@ describe('every shipped language counts in its own grammar', () => {
                 if (/plural,|#/.test(rendered)) gaps.push(`${key}: rendered as ${JSON.stringify(rendered)}`);
                 // A count above one says its number. Only 1 may be a word ("Every day"), and only in a
                 // branch of its own: Russian and Ukrainian put 21 in `one` too (#1686), so a `one`
-                // that drops the `#` reads "every day" for 21 days. That wording goes in `=1`.
-                for (const n of NUMBERS.filter(k => k > 1)) {
+                // that drops the `#` reads "every day" for 21 days. That wording goes in `=1`. A
+                // category that holds one number only (the dual) may say it in words too.
+                for (const n of Object.entries(CATEGORIES[tag]).filter(([k, c]) => Number(k) > 1 && !SINGLE_NUMBER.has(c)).map(([k]) => Number(k))) {
                     const text = formatMessage(message, { ...Object.fromEntries(vars.map(v => [v, n])), date: 'D', rule: 'R', title: 'T' });
                     if (!text.includes(String(n))) gaps.push(`${key}: ${n} renders as ${JSON.stringify(text)}, without the number`);
                 }

@@ -197,6 +197,17 @@ export const dataGrid: ComponentManifest = {
                     data='[{"id":1,"customer":"Ada","amount":120},{"id":2,"customer":"Grace","amount":80}]'></pdx-data-grid>`,
         },
         {
+            // Right to left, in Arabic (#1687): the first column starts at the grid's right, the
+            // second follows it to the left.
+            id: 'data-grid-rtl',
+            title: 'Data grid — right to left, in Arabic',
+            rtl: { locale: 'ar' },
+            html: `
+                <pdx-data-grid data-test="dg" label="الطلبات" style="max-width: 520px"
+                    columns='[{"field":"customer","header":"العميل","sortable":true},{"field":"city","header":"المدينة"}]'
+                    data='[{"id":1,"customer":"Ada","city":"Torino"},{"id":2,"customer":"Grace","city":"Milano"}]'></pdx-data-grid>`,
+        },
+        {
             // The filters a list is narrowed by, on screen before any is set, and a search field:
             // the empty chips and the field are surfaces of their own in the toolbar.
             id: 'data-grid-quick-filters',
@@ -393,6 +404,23 @@ export const dataGrid: ComponentManifest = {
                             { description: 'chip within the bar, vertically', left: 'chip.bottom', op: '<=', right: 'bar.bottom' },
                             { description: 'search field within the bar, on the right', left: 'search.right', op: '<=', right: 'bar.right' },
                             { description: 'search field within the bar, vertically', left: 'search.bottom', op: '<=', right: 'bar.bottom' },
+                        ],
+                    },
+                ],
+            },
+            'data-grid-rtl': {
+                composition: [
+                    {
+                        description: 'right to left: the first column starts at the grid\'s right, the second is left of it',
+                        parent: DG,
+                        children: {
+                            grid: DG,
+                            first: `${DG} .pdx-dg-th[data-field="customer"]`,
+                            second: `${DG} .pdx-dg-th[data-field="city"]`,
+                        },
+                        relations: [
+                            { description: 'the first column is nearer the right edge than the left', left: 'grid.right - first.right', op: '<', right: 'first.left - grid.left' },
+                            { description: 'the second column is left of the first', left: 'second.right', op: '<=', right: 'first.left', tolerance: 1 },
                         ],
                     },
                 ],

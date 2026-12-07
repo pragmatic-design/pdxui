@@ -16,7 +16,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import type { ComponentManifest } from '../manifests/_types';
+import type { ComponentManifest, ScenarioDef } from '../manifests/_types';
 import { sharedRadioNames } from './radio-names.ts';
 import { withVariantScenarios, type ManifestVariantAxis } from './variant-scenarios.ts';
 
@@ -202,6 +202,27 @@ function pageImports(items: Loaded[], source: string): { specifiers: string[]; t
 }
 
 /**
+ * The wiring of a right-to-left scenario (#1687), run before its own `setup`: the document's direction
+ * through core's `setDirection` (the signal the components read, and `<html dir>`), its `lang`, the app
+ * locale, and the library's strings in that language. The language module is imported by its literal
+ * sub-path, so Vite resolves it like any other import of the page.
+ */
+function rtlSetup(s: ScenarioDef): string {
+    if (!s.rtl) return '';
+    const tag = s.rtl.locale;
+    return [
+        `const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core');`,
+        `const { default: language } = await import('@pdxui/ui/locales/${tag}');`,
+        `setDirection('rtl');`,
+        `document.documentElement.lang = ${JSON.stringify(tag)};`,
+        `initI18n({ locales: ['en', ${JSON.stringify(tag)}], default: 'en' });`,
+        `setLocale(${JSON.stringify(tag)});`,
+        `setLibraryLocale(language.strings);`,
+        '',
+    ].join(' ');
+}
+
+/**
  * Generates the HTML of a tier page, with every section of its components. `ownTags` are the tags the
  * page's own modules define (a block's, #1683), which no `@pdxui/ui` sub-path registers: the page
  * waits for them too before it says it is ready.
@@ -223,9 +244,9 @@ function renderTierHtml(tier: string, items: Loaded[], ownTags: string[] = []): 
     // It is there to bring a component into a state markup cannot express (a boolean prop whose
     // default is true → sb.open=false): the property can only be set once the custom element upgrades.
     const setupEntries = items
-        .flatMap(({ manifest }) => manifest.scenarios.filter((s) => s.setup))
+        .flatMap(({ manifest }) => manifest.scenarios.filter((s) => s.setup || s.rtl))
         // async: a setup may use `await` (waiting for a rAF before the measurement, for one).
-        .map((s) => `        ${JSON.stringify(s.id)}: async function () { ${s.setup} },`)
+        .map((s) => `        ${JSON.stringify(s.id)}: async function () { ${rtlSetup(s)}${s.setup ?? ''} },`)
         .join('\n');
 
     const { specifiers, tags } = pageImports(items, sections + setupEntries);

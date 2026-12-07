@@ -38,6 +38,9 @@ export const uiLocales: Readonly<Record<string, () => Promise<{ default: UiLocal
     ru: () => import('./ru'),
     uk: () => import('./uk'),
     tr: () => import('./tr'),
+    // Right to left: every placeholder of these two sits between Unicode isolates (shared/bidi-isolate.ts).
+    ar: () => import('./ar'),
+    he: () => import('./he'),
 };
 
 /**

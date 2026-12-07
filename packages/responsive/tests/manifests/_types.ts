@@ -41,6 +41,12 @@ export interface ScenarioDef {
      */
     setup?: string;
     /**
+     * A right-to-left scenario (#1687): the page is set to `dir="rtl"` with core's `setDirection`, its
+     * `lang` and the app locale to `locale`, and the library's strings of that language installed, before
+     * `setup` runs. The generator writes that wiring; a manifest only names the language.
+     */
+    rtl?: { locale: 'ar' | 'he' };
+    /**
      * Certified on this browser target only, and why (#509): a scenario that asserts what one
      * target provides and the other does not. Dim 1 leaves it out of the other target's run.
      */

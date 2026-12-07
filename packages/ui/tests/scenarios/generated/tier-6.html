@@ -84,6 +84,7 @@
                 for (let i = 0; i < 30 && !(host && host.grid); i++) await new Promise(r => requestAnimationFrame(r));
                 host.grid.source.setFilter([{ field: 'city', operator: 'eq', value: 'Torino' }]);
                 await new Promise(r => requestAnimationFrame(r)); },
+        "data-grid-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); const { default: language } = await import('@pdxui/ui/locales/ar'); setDirection('rtl'); document.documentElement.lang = "ar"; initI18n({ locales: ['en', "ar"], default: 'en' }); setLocale("ar"); setLibraryLocale(language.strings);  },
         "data-grid-row-menu": async function () { 
                 const { rowMenu } = await import('@pdxui/core');
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
@@ -157,6 +158,13 @@
                 for (let i = 0; i < 40 && !(host && host.querySelector('[role="option"]')); i++) await new Promise(r => requestAnimationFrame(r));
                 for (const o of host.querySelectorAll('[role="option"]')) o.setAttribute('data-test-label', o.textContent.trim()); },
         "pagination-layout": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
+                for (let i = 0; i < 60; i++) {
+                    const size = host && host.querySelector('[data-part="size"]');
+                    if (size && customElements.get('pdx-select') && size.getBoundingClientRect().width > 0) break;
+                    await new Promise(r => requestAnimationFrame(r));
+                } },
+        "pagination-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); const { default: language } = await import('@pdxui/ui/locales/ar'); setDirection('rtl'); document.documentElement.lang = "ar"; initI18n({ locales: ['en', "ar"], default: 'en' }); setLocale("ar"); setLibraryLocale(language.strings); 
                 const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
                 for (let i = 0; i < 60; i++) {
                     const size = host && host.querySelector('[data-part="size"]');
@@ -392,6 +400,13 @@
         <pdx-data-grid data-test="dg" label="Orders" style="max-width: 520px"
                     columns='[{"field":"customer","header":"Customer","sortable":true},{"field":"amount","header":"Amount","sortable":true,"align":"right"}]'
                     data='[{"id":1,"customer":"Ada","amount":120},{"id":2,"customer":"Grace","amount":80}]'></pdx-data-grid>
+    </section>
+
+    <section data-scenario="data-grid-rtl">
+        <h3>Data grid — right to left, in Arabic</h3>
+        <pdx-data-grid data-test="dg" label="الطلبات" style="max-width: 520px"
+                    columns='[{"field":"customer","header":"العميل","sortable":true},{"field":"city","header":"المدينة"}]'
+                    data='[{"id":1,"customer":"Ada","city":"Torino"},{"id":2,"customer":"Grace","city":"Milano"}]'></pdx-data-grid>
     </section>
 
     <section data-scenario="data-grid-quick-filters">
@@ -686,6 +701,13 @@
 
     <section data-scenario="pagination-layout">
         <h3>Pagination — layout="total size | prev pages next"</h3>
+        <div data-test="pg-box" style="width: 640px">
+                    <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
+                </div>
+    </section>
+
+    <section data-scenario="pagination-rtl">
+        <h3>Pagination — right to left, in Arabic</h3>
         <div data-test="pg-box" style="width: 640px">
                     <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
                 </div>
