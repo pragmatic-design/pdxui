@@ -41,7 +41,9 @@ describe('the languages the library ships', () => {
         expect(libraryShipsLocale('en')).toBe(true);
         expect(libraryShipsLocale('en-GB')).toBe(true);
         expect(libraryShipsLocale('ja')).toBe(false);
-        expect(libraryShipsLocale('fr-FR')).toBe(false);
+        expect(libraryShipsLocale('fr-FR')).toBe(true);
+        expect(libraryShipsLocale('pt-BR')).toBe(true);
+        expect(libraryShipsLocale('ja-JP')).toBe(false);
     });
 });
 

@@ -24,6 +24,17 @@ export interface UiLocale {
 /** Every shipped language, by tag, as the import that loads it. */
 export const uiLocales: Readonly<Record<string, () => Promise<{ default: UiLocale }>>> = {
     it: () => import('./it'),
+    de: () => import('./de'),
+    fr: () => import('./fr'),
+    es: () => import('./es'),
+    pt: () => import('./pt'),
+    // European Portuguese: Brazilian Portuguese with the strings that differ. `pt-PT` reads it by its exact
+    // tag; every other `pt-*` reads `pt`.
+    'pt-PT': () => import('./pt-PT'),
+    nl: () => import('./nl'),
+    pl: () => import('./pl'),
+    sv: () => import('./sv'),
+    cs: () => import('./cs'),
 };
 
 /**

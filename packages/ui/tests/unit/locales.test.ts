@@ -15,6 +15,7 @@ import {
 import { resetI18n } from '@pdxui/core/i18n';
 import type { ComponentStrings } from '@pdxui/core';
 import { uiLocales, uiLocaleFor, installUiLocales } from '../../src/locales/index';
+import { LANGUAGE_MODULES } from './locales-modules';
 
 // Every module that registers strings: the shared table and each component's own. A new
 // `*-strings.ts` is read without touching this file.
@@ -138,14 +139,21 @@ describe('the shipped languages', () => {
         expect(registered.form?.unsavedTitle, 'core\'s unsaved-work dialog').toBe('Unsaved changes');
     });
 
-    for (const tag of Object.keys(uiLocales)) {
+    // Every module of the folder, listed in `uiLocales` or not: a language is checked from the moment it
+    // is written, and the test below says when the map forgot it.
+    for (const [tag, load] of Object.entries(LANGUAGE_MODULES)) {
         it(`${tag}: every key, the same placeholders, valid ICU, nothing else`, async () => {
-            const { default: language } = await uiLocales[tag]();
+            const { default: language } = await load();
             expect(language.tag).toBe(tag);
             expect(typeof language.draft).toBe('boolean');
             expect(localeGaps(registered, language.strings)).toEqual([]);
         });
     }
+
+    it('every language module is in uiLocales, and every entry of uiLocales has its module', () => {
+        expect(Object.keys(uiLocales).sort(), 'a module of src/locales/ is not loaded by uiLocales, or an entry names no module')
+            .toEqual(Object.keys(LANGUAGE_MODULES).sort());
+    });
 });
 
 describe('installUiLocales follows the app\'s locale', () => {
@@ -164,7 +172,10 @@ describe('installUiLocales follows the app\'s locale', () => {
         expect(uiLocaleFor('it')).toBe('it');
         expect(uiLocaleFor('it-IT')).toBe('it');
         expect(uiLocaleFor('en')).toBeNull();
-        expect(uiLocaleFor('fr-FR')).toBeNull();
+        expect(uiLocaleFor('fr-FR')).toBe('fr');
+        expect(uiLocaleFor('pt-PT'), 'European Portuguese has a module of its own').toBe('pt-PT');
+        expect(uiLocaleFor('pt-BR'), 'every other Portuguese reads pt').toBe('pt');
+        expect(uiLocaleFor('ja-JP')).toBeNull();
     });
 
     it('switching to Italian installs it, and back to English removes it', async () => {
