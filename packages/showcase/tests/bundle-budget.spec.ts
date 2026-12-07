@@ -681,7 +681,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // entry 37.5 → 37.6 (the owner's OK): the library's shipped language is a layer of the component
 // strings registry, between an app's override and the English default (#1684), and the router puts
 // that registry in the entry. Measured +17 bytes gzip (38435 → 38452). js, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.6, js: 507.2, css: 70.0, blocking: 100.4 };
+// js 507.2 → 507.3 (the owner's OK; CI's figure): core counts Hindi in its own plural categories, 0
+// with one (#1688), a row of the plural table every app with `$t` carries. The showcase loads none of
+// the library's language modules, so the eight languages of #1688 weigh nothing here. Entry, css and
+// blocking unchanged.
+const BUDGET_KB = { entry: 37.6, js: 507.3, css: 70.0, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
