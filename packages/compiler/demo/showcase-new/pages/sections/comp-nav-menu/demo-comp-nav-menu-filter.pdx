@@ -1,0 +1,39 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Filter</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Bind a search box to <code>filter</code>: the menu keeps the entries whose label matches, case and
+      accents aside, and the groups above them, open, with the match marked. Clear it and the groups open
+      before are open again. A screen reader hears how many entries matched.
+    </p>
+
+    <div class="demo-stack">
+      <pdx-search-input aria-label="Filter the menu" placeholder="Filter the menu"
+        :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
+      <div class="demo-sidebar">
+        <pdx-nav-menu :items="nestedItems" :filter="query" activekey="users"></pdx-nav-menu>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+import { nestedItems } from './state.pdx';
+
+let query = $signal('');
+</script>
+
+<style scoped>
+  .demo-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+    width: 260px;
+  }
+  .demo-sidebar {
+    padding: var(--pdx-space-sm);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+  }
+</style>

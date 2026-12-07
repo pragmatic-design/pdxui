@@ -615,6 +615,11 @@
         <div style="display: flex; gap: 24px; width: 560px"><div style="flex: 1"><pdx-nav-menu data-test="nav-chev-start" items='[{"key":"tickets","label":"Tickets","children":[{"key":"all","label":"All tickets"}]}]'></pdx-nav-menu></div><div style="flex: 1"><pdx-nav-menu data-test="nav-chev-end" chevron="end" items='[{"key":"tickets","label":"Tickets","children":[{"key":"all","label":"All tickets"}]}]'></pdx-nav-menu></div></div>
     </section>
 
+    <section data-scenario="nav-menu-filter">
+        <h3>Nav Menu — filter: a match marked, and no match</h3>
+        <div style="display: flex; gap: 24px; width: 560px"><div style="flex: 1"><pdx-nav-menu data-test="nav-filter" filter="sel" items='[{"key":"forms","label":"Forms","children":[{"key":"input","label":"Input"},{"key":"select","label":"Select"}]},{"key":"home","label":"Home"}]'></pdx-nav-menu></div><div style="flex: 1"><pdx-nav-menu data-test="nav-filter-none" filter="zzz" items='[{"key":"home","label":"Home"}]'></pdx-nav-menu></div></div>
+    </section>
+
     <section data-scenario="nav-menu-size-md">
         <h3>pdx-nav-menu — size="md"</h3>
         <pdx-nav-menu data-test="variant" size="md"></pdx-nav-menu>

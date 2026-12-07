@@ -121,6 +121,22 @@ pdx-nav-menu {
     text-align: left;
 }
 
+/* pdx-nav-menu's `filter` (#1689): what matched is marked with pdx-highlight's highlighter pen —
+   the menu's own two tokens, the same fallback — and a filter that left nothing says so in the
+   menu's muted text. */
+.pdx-nav mark {
+    background-color: var(--pdx-nav-menu-mark-bg, oklch(0.92 0.12 95));
+    color: var(--pdx-nav-menu-mark-text, oklch(0.22 0.02 95));
+    padding: 0.1em 0;
+    border-radius: 2px;
+}
+
+.pdx-nav-empty {
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    color: var(--pdx-color-muted);
+    font-size: var(--pdx-text-sm);
+}
+
 /* Badge */
 .pdx-nav-badge {
     font-size: var(--pdx-text-xs);

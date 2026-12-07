@@ -160,7 +160,7 @@ const nl: UiLocale = {
             suggestions: '{n, plural, one {# suggestie} other {# suggesties}}',
         },
         menubar: { label: 'Menu' },
-        'nav-menu': { label: 'Navigatie', badge: '{label}, {badge} nieuw' },
+        'nav-menu': { label: 'Navigatie', badge: '{label}, {badge} nieuw', noResults: 'Geen resultaten', resultsAvailable: '{n, plural, one {# resultaat beschikbaar} other {# resultaten beschikbaar}}' },
         'otp-input': { digit: 'Cijfer {n} van {total}', label: 'Verificatiecode', maskedLabel: 'Pincode' },
         navbar: { mainNav: 'Hoofdnavigatie', toggle: 'Menu openen of sluiten' },
         'number-input': { increase: 'Verhogen', decrease: 'Verlagen', negative: 'Negatief', caretHint: 'De pijltoetsen wijzigen het cijfer vóór de cursor' },

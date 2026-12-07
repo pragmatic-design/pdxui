@@ -91,6 +91,13 @@ export const navMenu: ComponentManifest = {
             title: 'Nav Menu — chevron="start" and chevron="end"',
             html: `<div style="display: flex; gap: 24px; width: 560px"><div style="flex: 1"><pdx-nav-menu data-test="nav-chev-start" items='[{"key":"tickets","label":"Tickets","children":[{"key":"all","label":"All tickets"}]}]'></pdx-nav-menu></div><div style="flex: 1"><pdx-nav-menu data-test="nav-chev-end" chevron="end" items='[{"key":"tickets","label":"Tickets","children":[{"key":"all","label":"All tickets"}]}]'></pdx-nav-menu></div></div>`,
         },
+        {
+            // `filter` (#1689): a match inside a closed group, its group drawn open and the match marked;
+            // beside it, a filter that matched nothing and says so.
+            id: 'nav-menu-filter',
+            title: 'Nav Menu — filter: a match marked, and no match',
+            html: `<div style="display: flex; gap: 24px; width: 560px"><div style="flex: 1"><pdx-nav-menu data-test="nav-filter" filter="sel" items='[{"key":"forms","label":"Forms","children":[{"key":"input","label":"Input"},{"key":"select","label":"Select"}]},{"key":"home","label":"Home"}]'></pdx-nav-menu></div><div style="flex: 1"><pdx-nav-menu data-test="nav-filter-none" filter="zzz" items='[{"key":"home","label":"Home"}]'></pdx-nav-menu></div></div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, derived from nav.css) ──
@@ -316,6 +323,38 @@ export const navMenu: ComponentManifest = {
                     },
                 ],
             },
+            // A filtered menu marks the match with the highlighter, readable in every theme, inside its
+            // entry; a filter with nothing found says so in text that reads.
+            'nav-menu-filter': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="nav-filter"] mark',
+                        description: 'one mark: the «Sel» of Select',
+                        count: { op: '==', value: 1 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="nav-filter"] mark',
+                        description: 'a marked match reads on the highlighter (AA)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="nav-filter-none"] .pdx-nav-empty',
+                        description: 'the no-results text is legible (AA)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the mark sits inside its entry',
+                        parent: 'section:not([hidden]) [data-test="nav-filter"] .pdx-nav-item[data-nav-key="select"]',
+                        children: { mark: 'section:not([hidden]) [data-test="nav-filter"] mark' },
+                        relations: [
+                            { description: 'mark inside the entry (left)', left: 'mark.left', op: '>=', right: 'parent.left', tolerance: 1 },
+                            { description: 'mark inside the entry (right)', left: 'mark.right', op: '<=', right: 'parent.right', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -325,7 +364,7 @@ export const navMenu: ComponentManifest = {
     a11y: {
         // The folding one too: a button heading with aria-expanded and an aria-controls that must
         // point at an element that exists.
-        scenarios: ['nav-menu-basic', 'nav-menu-folding'],
+        scenarios: ['nav-menu-basic', 'nav-menu-folding', 'nav-menu-filter'],
     },
 
     // ── Dim. 3: style isolation ──

@@ -22282,6 +22282,16 @@
             },
             {
               "kind": "field",
+              "name": "filter",
+              "description": "A search over the entries. Not empty: only the entries whose label matches (case and accents\naside) and the groups above them, open, with the match marked; a group that matches keeps its\nentries. Empty again: the groups open before the search are open again.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "filter"
+            },
+            {
+              "kind": "field",
               "name": "size",
               "description": "`sm`: a compact menu — smaller type, icons, chevrons and row padding, for a dense sidebar.",
               "type": {
@@ -22400,7 +22410,8 @@
           ],
           "roles": [
             "group",
-            "navigation"
+            "navigation",
+            "status"
           ],
           "attributes": [
             {
@@ -22443,6 +22454,15 @@
               "name": "label",
               "fieldName": "label",
               "description": "The navigation landmark's accessible name. Empty: «Navigation». Two menus on a page need\ntwo names, or a screen-reader user cannot tell the landmarks apart (#1023).",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "filter",
+              "fieldName": "filter",
+              "description": "A search over the entries. Not empty: only the entries whose label matches (case and accents\naside) and the groups above them, open, with the match marked; a group that matches keeps its\nentries. Empty again: the groups open before the search are open again.",
               "type": {
                 "text": "string"
               },
@@ -22554,6 +22574,14 @@
             {
               "name": "collapsed",
               "description": "`collapsed` is set: icons only, a group in a flyout."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-nav-menu-mark-bg"
+            },
+            {
+              "name": "--pdx-nav-menu-mark-text"
             }
           ]
         }

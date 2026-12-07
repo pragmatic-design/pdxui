@@ -172,7 +172,7 @@ const cs: UiLocale = {
             suggestions: '{n, plural, one {# návrh} few {# návrhy} other {# návrhů}}',
         },
         menubar: { label: 'Nabídka' },
-        'nav-menu': { label: 'Navigace', badge: '{label}, nové: {badge}' },
+        'nav-menu': { label: 'Navigace', badge: '{label}, nové: {badge}', noResults: 'Žádné výsledky', resultsAvailable: '{n, plural, one {K dispozici je # výsledek} few {K dispozici jsou # výsledky} other {K dispozici je # výsledků}}' },
         'otp-input': { digit: 'Číslice {n} z {total}', label: 'Ověřovací kód', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Hlavní navigace', toggle: 'Otevřít nebo zavřít nabídku' },
         'number-input': { increase: 'Zvýšit', decrease: 'Snížit', negative: 'Záporné', caretHint: 'Šipky mění číslici před kurzorem' },

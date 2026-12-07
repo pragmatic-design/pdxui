@@ -171,7 +171,7 @@ const uk: UiLocale = {
             suggestions: '{n, plural, one {# пропозиція} few {# пропозиції} many {# пропозицій} other {# пропозиції}}',
         },
         menubar: { label: 'Меню' },
-        'nav-menu': { label: 'Навігація', badge: '{label}, нових: {badge}' },
+        'nav-menu': { label: 'Навігація', badge: '{label}, нових: {badge}', noResults: 'Немає результатів', resultsAvailable: '{n, plural, one {# доступний результат} few {# доступні результати} many {# доступних результатів} other {# доступного результату}}' },
         'otp-input': { digit: 'Цифра {n} з {total}', label: 'Код підтвердження', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Головна навігація', toggle: 'Відкрити або закрити меню' },
         'number-input': { increase: 'Збільшити', decrease: 'Зменшити', negative: 'Від’ємне', caretHint: 'Стрілки змінюють цифру перед курсором' },

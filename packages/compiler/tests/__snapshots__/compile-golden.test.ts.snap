@@ -3669,32 +3669,14 @@ defineComponent('app-app', {
 
     const activeKey = computed(() => path(), { name: 'app:activeKey' });
     const currentItems = computed(() => section() === 'design' ? designItems : componentItems, { name: 'app:currentItems' });
+    // The sidebar's search: pdx-nav-menu filters its own entries by it (#1689).
+    
+    
     function toggleMenu() { __menuOpen.setRaw(!__menuOpen.peek()); }
     
     function onSearch(evt) {
         __searchQuery.setRaw(evt.target.value);
     }
-    
-    // Filter nav items by search query — returns flat list when searching
-    function _filterNavItems(items, query) {
-        if (!query || !query.trim()) return items;
-        const lowerQ = query.toLowerCase().trim();
-        const results = [];
-        for (const group of items) {
-            if (group.children) {
-                for (const child of group.children) {
-                    if (child.label && child.label.toLowerCase().includes(lowerQ)) {
-                        results.push(child);
-                    }
-                }
-            }
-            if (group.label && group.label.toLowerCase().includes(lowerQ) && !group.children) {
-                results.push(group);
-            }
-        }
-        return results;
-    }
-    const filteredItems = computed(() => _filterNavItems(currentItems(), __searchQuery()), { name: 'app:filteredItems' });
     
     /** An entry is a link to its page (nav-items.ts): the router follows it, with no page load. */
     function onNavSelect(e) {
@@ -3781,9 +3763,9 @@ defineComponent('app-app', {
     if (sidebar) requestAnimationFrame(() => { sidebar.scrollTop = sidebarScroll; });
     // Rebuild right TOC after route change (delay for page render)
     setTimeout(() => rebuildToc(), 150);
-}, { name: "app.pdx:99" });
+}, { name: "app.pdx:79" });
     ctx.el.setAttribute('data-pdx-luqdaw', '');
-    return { menuOpen: __menuOpen, path, section, activeKey, currentItems, searchQuery: __searchQuery, filteredItems, toggleMenu, onSearch, onNavSelect, goDesign, goComponents, sidebarEl: __sidebarEl, pageContent: __pageContent, pageToc: __pageToc, tocNavEl: __tocNavEl, tocObserverRef, rebuildToc };
+    return { menuOpen: __menuOpen, path, section, activeKey, currentItems, searchQuery: __searchQuery, toggleMenu, onSearch, onNavSelect, goDesign, goComponents, sidebarEl: __sidebarEl, pageContent: __pageContent, pageToc: __pageToc, tocNavEl: __tocNavEl, tocObserverRef, rebuildToc };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
@@ -3797,7 +3779,8 @@ defineComponent('app-app', {
     bindRef(__el17,ctx.sidebarEl);
     __el20.addEventListener('input', eventHandler(ctx.onSearch, ctx.el, 'input'));
     __el21.addEventListener('click', eventHandler(ctx.toggleMenu, ctx.el, 'click'));
-    bindComponentProp(__el23, "items", ()=>ctx.filteredItems());
+    bindComponentProp(__el23, "items", ()=>ctx.currentItems());
+    bindComponentProp(__el23, "filter", ()=>ctx.searchQuery());
     bindComponentProp(__el23, "activeKey", ()=>ctx.activeKey());
     { assignBoundProperty(__el23, "indent", 24); }
     __el23.addEventListener('pdx-select', eventHandler(ctx.onNavSelect, ctx.el, 'pdx-select'));
@@ -6663,7 +6646,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n@scope ([data-pdx-enry2r]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">NavMenu</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-nav-menu&gt;</code> — vertical navigation menu for sidebars.\\n      Supports icons, badges, nested collapsible groups, active state, collapsed icon-only mode.</p>  <app-demo-comp-nav-menu-basic class="demo-section"></app-demo-comp-nav-menu-basic>  <app-demo-comp-nav-menu-icons class="demo-section"></app-demo-comp-nav-menu-icons>  <app-demo-comp-nav-menu-badges class="demo-section"></app-demo-comp-nav-menu-badges>  <app-demo-comp-nav-menu-nested-groups class="demo-section"></app-demo-comp-nav-menu-nested-groups>  <app-demo-comp-nav-menu-headers-separators class="demo-section"></app-demo-comp-nav-menu-headers-separators>  <app-demo-comp-nav-menu-collapsed class="demo-section"></app-demo-comp-nav-menu-collapsed>  <app-demo-comp-nav-menu-compact-bar class="demo-section"></app-demo-comp-nav-menu-compact-bar> <app-demo-comp-nav-menu-row-actions class="demo-section"></app-demo-comp-nav-menu-row-actions> <app-demo-comp-nav-menu-type-per-level class="demo-section"></app-demo-comp-nav-menu-type-per-level>  <app-demo-comp-nav-menu-full-sidebar class="demo-section"></app-demo-comp-nav-menu-full-sidebar>  <app-demo-comp-nav-menu-router class="demo-section"></app-demo-comp-nav-menu-router>  <section><h2 class="pdx-txt-heading section-heading">Events</h2> <div class="options-table"><table><thead><tr><th>Event</th><th>Detail</th><th>Description</th></tr></thead><tbody><tr><td><code>pdx-select</code></td><td><code>{ key, item, href }</code></td><td>An entry was chosen. Cancelable: <code>preventDefault()</code> stops the link.</td></tr><tr><td><code>pdx-toggle</code></td><td><code>{ key, expanded }</code></td><td>A group opened or closed, for the app to keep. Does not bubble.</td></tr></tbody></table></div></section>  <section><h2 class="pdx-txt-heading section-heading">Snippets</h2> <div class="options-table"><table><thead><tr><th>Snippet</th><th>Arguments</th><th>Description</th></tr></thead><tbody><tr><td><code>item</code></td><td><code>(item, level, expanded, active)</code></td><td>Custom entry content, a group\\'s included — <code>expanded</code> is the group\\'s state. The chevron stays the menu\\'s</td></tr><tr><td><code>itemActions</code></td><td><code>(item, level, active)</code></td><td>Controls beside a leaf entry\\'s link, in a row with it — never inside it</td></tr></tbody></table></div></section>  <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code></td><td>NavMenuItem[]</td><td>[]</td><td>Navigation items</td></tr><tr><td><code>activekey</code></td><td>String</td><td>\\'\\'</td><td>Currently active item key</td></tr><tr><td><code>collapsed</code></td><td>Boolean</td><td>false</td><td>Icon-only collapsed mode</td></tr><tr><td><code>indent</code></td><td>Number</td><td>36</td><td>Indent per nesting level (px)</td></tr><tr><td><code>size</code></td><td>\\'md\\' | \\'sm\\'</td><td>\\'md\\'</td><td>A compact menu for a dense sidebar</td></tr><tr><td><code>indicator</code></td><td>\\'fill\\' | \\'border\\'</td><td>\\'fill\\'</td><td>How the current entry is marked: a tint, or a tint and a start-edge bar</td></tr><tr><td><code>chevron</code></td><td>\\'start\\' | \\'end\\'</td><td>\\'start\\'</td><td>Where a group\\'s chevron sits</td></tr><tr><td><code>actions</code></td><td>\\'inline\\' | \\'overlay\\'</td><td>\\'inline\\'</td><td>The <code>itemActions</code> snippet beside the link, or laid over the row\\'s end on hover and focus</td></tr></tbody></table></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><table><thead><tr><th>Name</th><th>Description</th></tr></thead><tbody><tr><td><code>:state(ready)</code>, <code>:state(collapsed)</code></td><td>Its entries are drawn; <code>collapsed</code> is set</td></tr><tr><td><code>[aria-current="page"]</code>, <code>[aria-expanded]</code></td><td>The current entry, and an open group, on the entry itself</td></tr><tr><td><code>[data-part]</code></td><td><code>nav</code>, <code>item</code>, <code>group</code>, <code>heading</code>, <code>separator</code>, <code>actions</code>, <code>flyout</code></td></tr></tbody></table></div></section>  <app-demo-comp-nav-menu-item-interface class="demo-section"></app-demo-comp-nav-menu-item-interface></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">NavMenu</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-nav-menu&gt;</code> — vertical navigation menu for sidebars.\\n      Supports icons, badges, nested collapsible groups, active state, collapsed icon-only mode.</p>  <app-demo-comp-nav-menu-basic class="demo-section"></app-demo-comp-nav-menu-basic>  <app-demo-comp-nav-menu-icons class="demo-section"></app-demo-comp-nav-menu-icons>  <app-demo-comp-nav-menu-badges class="demo-section"></app-demo-comp-nav-menu-badges>  <app-demo-comp-nav-menu-nested-groups class="demo-section"></app-demo-comp-nav-menu-nested-groups>  <app-demo-comp-nav-menu-filter class="demo-section"></app-demo-comp-nav-menu-filter>  <app-demo-comp-nav-menu-headers-separators class="demo-section"></app-demo-comp-nav-menu-headers-separators>  <app-demo-comp-nav-menu-collapsed class="demo-section"></app-demo-comp-nav-menu-collapsed>  <app-demo-comp-nav-menu-compact-bar class="demo-section"></app-demo-comp-nav-menu-compact-bar> <app-demo-comp-nav-menu-row-actions class="demo-section"></app-demo-comp-nav-menu-row-actions> <app-demo-comp-nav-menu-type-per-level class="demo-section"></app-demo-comp-nav-menu-type-per-level>  <app-demo-comp-nav-menu-full-sidebar class="demo-section"></app-demo-comp-nav-menu-full-sidebar>  <app-demo-comp-nav-menu-router class="demo-section"></app-demo-comp-nav-menu-router>  <section><h2 class="pdx-txt-heading section-heading">Events</h2> <div class="options-table"><table><thead><tr><th>Event</th><th>Detail</th><th>Description</th></tr></thead><tbody><tr><td><code>pdx-select</code></td><td><code>{ key, item, href }</code></td><td>An entry was chosen. Cancelable: <code>preventDefault()</code> stops the link.</td></tr><tr><td><code>pdx-toggle</code></td><td><code>{ key, expanded }</code></td><td>A group opened or closed, for the app to keep. Does not bubble.</td></tr></tbody></table></div></section>  <section><h2 class="pdx-txt-heading section-heading">Snippets</h2> <div class="options-table"><table><thead><tr><th>Snippet</th><th>Arguments</th><th>Description</th></tr></thead><tbody><tr><td><code>item</code></td><td><code>(item, level, expanded, active)</code></td><td>Custom entry content, a group\\'s included — <code>expanded</code> is the group\\'s state. The chevron stays the menu\\'s</td></tr><tr><td><code>itemActions</code></td><td><code>(item, level, active)</code></td><td>Controls beside a leaf entry\\'s link, in a row with it — never inside it</td></tr></tbody></table></div></section>  <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code></td><td>NavMenuItem[]</td><td>[]</td><td>Navigation items</td></tr><tr><td><code>activekey</code></td><td>String</td><td>\\'\\'</td><td>Currently active item key</td></tr><tr><td><code>collapsed</code></td><td>Boolean</td><td>false</td><td>Icon-only collapsed mode</td></tr><tr><td><code>indent</code></td><td>Number</td><td>36</td><td>Indent per nesting level (px)</td></tr><tr><td><code>filter</code></td><td>String</td><td>\\'\\'</td><td>Show only the entries that match, their groups open, the match marked</td></tr><tr><td><code>size</code></td><td>\\'md\\' | \\'sm\\'</td><td>\\'md\\'</td><td>A compact menu for a dense sidebar</td></tr><tr><td><code>indicator</code></td><td>\\'fill\\' | \\'border\\'</td><td>\\'fill\\'</td><td>How the current entry is marked: a tint, or a tint and a start-edge bar</td></tr><tr><td><code>chevron</code></td><td>\\'start\\' | \\'end\\'</td><td>\\'start\\'</td><td>Where a group\\'s chevron sits</td></tr><tr><td><code>actions</code></td><td>\\'inline\\' | \\'overlay\\'</td><td>\\'inline\\'</td><td>The <code>itemActions</code> snippet beside the link, or laid over the row\\'s end on hover and focus</td></tr></tbody></table></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><table><thead><tr><th>Name</th><th>Description</th></tr></thead><tbody><tr><td><code>:state(ready)</code>, <code>:state(collapsed)</code></td><td>Its entries are drawn; <code>collapsed</code> is set</td></tr><tr><td><code>[aria-current="page"]</code>, <code>[aria-expanded]</code></td><td>The current entry, and an open group, on the entry itself</td></tr><tr><td><code>[data-part]</code></td><td><code>nav</code>, <code>item</code>, <code>group</code>, <code>heading</code>, <code>separator</code>, <code>actions</code>, <code>flyout</code></td></tr></tbody></table></div></section>  <app-demo-comp-nav-menu-item-interface class="demo-section"></app-demo-comp-nav-menu-item-interface></div>'));
 defineComponent('app-comp-nav-menu', {
   props: {},
   setup(ctx) {
@@ -26630,6 +26613,43 @@ defineComponent('app-demo-comp-nav-menu-compact-bar', {
     const [__el8,__el10]=__walk0(__frag);
     bindComponentProp(__el8, "items", ()=>nestedItems);
     bindComponentProp(__el10, "items", ()=>nestedItems);
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-nav-menu/demo-comp-nav-menu-filter.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindGroup, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { nestedItems } from './state.pdx';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-v7bgdr");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-v7bgdr"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-v7bgdr]) to ([data-pdx-root] \\u003E *) {:scope .demo-stack {\\n    display: flex;\\n    flex-direction: column;\\n    gap: var(--pdx-space-sm);\\n    width: 260px;\\n  }\\n  :scope .demo-sidebar {\\n    padding: var(--pdx-space-sm);\\n    border: 1px solid var(--pdx-color-border);\\n    border-radius: var(--pdx-radius-md);\\n    background: var(--pdx-color-surface);\\n  }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Filter</h2> <p class="pdx-txt-small pdx-ink-muted">Bind a search box to <code>filter</code>: the menu keeps the entries whose label matches, case and\\n      accents aside, and the groups above them, open, with the match marked. Clear it and the groups open\\n      before are open again. A screen reader hears how many entries matched.</p> <div class="demo-stack"><pdx-search-input aria-label="Filter the menu" placeholder="Filter the menu"></pdx-search-input> <div class="demo-sidebar"><pdx-nav-menu activekey="users"></pdx-nav-menu></div></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n3.firstChild;return [n2,n4];};
+defineComponent('app-demo-comp-nav-menu-filter', {
+  props: {},
+  setup(ctx) {
+    const __query = signal('', { name: 'demo-comp-nav-menu-filter:query' });
+    ctx.el.setAttribute('data-pdx-v7bgdr', '');
+    return { query: __query };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el5,__el7]=__walk0(__frag);
+    const __g=[];
+    bindComponentProp(__el5, "value", ()=>ctx.query(), __g);
+    __el5.addEventListener('value-change', eventHandler(e => ctx.query.setRaw(e.detail.value), ctx.el, 'value-change'));
+    bindComponentProp(__el7, "items", ()=>nestedItems);
+    bindComponentProp(__el7, "filter", ()=>ctx.query(), __g);
+    bindGroup(__g);
     return __frag;
   })(),
 });

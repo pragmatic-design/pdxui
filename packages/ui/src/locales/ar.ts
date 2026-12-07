@@ -179,7 +179,7 @@ const ar: UiLocale = {
             suggestions: '{n, plural, zero {لا توجد اقتراحات} one {اقتراح واحد} two {اقتراحان} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}}',
         },
         menubar: { label: 'القائمة' },
-        'nav-menu': { label: 'التنقل', badge: '{label}، جديدة: {badge}' },
+        'nav-menu': { label: 'التنقل', badge: '{label}، جديدة: {badge}', noResults: 'لا توجد نتائج', resultsAvailable: '{n, plural, zero {لا توجد نتائج متاحة} one {نتيجة واحدة متاحة} two {نتيجتان متاحتان} few {# نتائج متاحة} many {# نتيجة متاحة} other {# نتيجة متاحة}}' },
         'otp-input': { digit: 'الرقم {n} من {total}', label: 'رمز التحقق', maskedLabel: 'رمز PIN' },
         navbar: { mainNav: 'التنقل الرئيسي', toggle: 'فتح القائمة أو إغلاقها' },
         'number-input': { increase: 'زيادة', decrease: 'إنقاص', negative: 'سالب', caretHint: 'تغيّر الأسهم الرقم الذي يسبق المؤشر' },

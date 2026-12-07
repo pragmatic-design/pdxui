@@ -160,7 +160,7 @@ const ja: UiLocale = {
             suggestions: '{n, plural, other {# 件の候補}}',
         },
         menubar: { label: 'メニュー' },
-        'nav-menu': { label: 'ナビゲーション', badge: '{label}、新着 {badge} 件' },
+        'nav-menu': { label: 'ナビゲーション', badge: '{label}、新着 {badge} 件', noResults: '結果がありません', resultsAvailable: '{n, plural, other {# 件の結果があります}}' },
         'otp-input': { digit: '{total} 桁中 {n} 桁目', label: '確認コード', maskedLabel: 'PIN' },
         navbar: { mainNav: 'メインナビゲーション', toggle: 'メニューの開閉' },
         'number-input': { increase: '増やす', decrease: '減らす', negative: '負の値', caretHint: '矢印キーでカーソルの前の桁を変更します' },

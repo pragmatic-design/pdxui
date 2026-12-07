@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 643 keys in 86 components.
+> Generated from the sources. 645 keys in 86 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -373,6 +373,8 @@ placeholders, filled at render: keep them in the translation.
 | `menubar` | `label` | `Menu` | `@pdxui/ui/src/shared/i18n.ts` |
 | `nav-menu` | `badge` | `{label}, {badge} new` | `@pdxui/ui/src/shared/i18n.ts` |
 | `nav-menu` | `label` | `Navigation` | `@pdxui/ui/src/shared/i18n.ts` |
+| `nav-menu` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
+| `nav-menu` | `resultsAvailable` | `{n, plural, one {# result available} other {# results available}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `navbar` | `mainNav` | `Main navigation` | `@pdxui/ui/src/shared/i18n.ts` |
 | `navbar` | `toggle` | `Toggle menu` | `@pdxui/ui/src/shared/i18n.ts` |
 | `number-input` | `caretHint` | `The arrow keys change the digit before the cursor` | `@pdxui/ui/src/shared/i18n.ts` |

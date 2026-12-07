@@ -161,7 +161,7 @@ const zhHans: UiLocale = {
             suggestions: '{n, plural, other {# 条建议}}',
         },
         menubar: { label: '菜单' },
-        'nav-menu': { label: '导航', badge: '{label}，{badge} 条新内容' },
+        'nav-menu': { label: '导航', badge: '{label}，{badge} 条新内容', noResults: '无结果', resultsAvailable: '{n, plural, other {有 # 个结果}}' },
         'otp-input': { digit: '第 {n} 位，共 {total} 位', label: '验证码', maskedLabel: 'PIN 码' },
         navbar: { mainNav: '主导航', toggle: '打开或关闭菜单' },
         'number-input': { increase: '增加', decrease: '减少', negative: '负数', caretHint: '方向键可更改光标前的数字' },

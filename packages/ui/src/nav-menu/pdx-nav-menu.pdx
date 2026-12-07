@@ -1,4 +1,7 @@
-<template></template>
+<template>
+  <!-- How many entries a filter found, as pdx-autocomplete says it (#1689); empty without a filter. -->
+  <span class="pdx-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ statusText() }}</span>
+</template>
 
 <script>
 /**
@@ -26,9 +29,11 @@
 // change, as the TypeScript version built them.
 import { sanitizeUrl, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import { sanitizeSVG } from '../shared/sanitize';
-import { uiString, format, uiAttr } from '../shared/i18n';
+import { uiString, format, uiAttr, uiText } from '../shared/i18n';
+import { highlightParts } from '../shared/text-match';
 import { createNavKeys, NAV_ENTRY } from './nav-keys';
 import { createNavFlyout } from './nav-flyout';
+import { filterNav } from './nav-filter';
 import type { NavMenuItem } from './nav-menu-types';
 // A group's arrow (#1491).
 import '@pdxui/design/components/disclosure.css';
@@ -77,6 +82,12 @@ function applyData(el: HTMLElement, data: Record<string, string> | undefined): v
  * two names, or a screen-reader user cannot tell the landmarks apart (#1023).
  */
 @prop label: string = '';
+/**
+ * A search over the entries. Not empty: only the entries whose label matches (case and accents
+ * aside) and the groups above them, open, with the match marked; a group that matches keeps its
+ * entries. Empty again: the groups open before the search are open again.
+ */
+@prop filter: string = '';
 // The looks nav.css keys by (#632), reflected on the host and drawn from it; the host is the
 // element the old `.pdx-nav-{look}-{value}` classes went on, so no native class is kept. A value
 // outside a list is the default, as an unknown attribute value is in HTML.
@@ -110,6 +121,66 @@ const uid = generatedId('pdx-nav');
 /** The open groups. Nothing reads them reactively: the entries are built from them. */
 let expandedKeys = new Set<string>();
 let navEl: HTMLElement | null = null;
+
+// ─── Filter (#1689) ──────────────────────────────────
+/** What the filter leaves, or null without one: the entries are then `items` as given. */
+let filtered: ReturnType<typeof filterNav> | null = null;
+/** The open groups from before the filter, given back when it is cleared. */
+let savedExpanded: Set<string> | null = null;
+/** The matches the live region announces. */
+let matchCount = $signal(0);
+
+/** The entries to draw: the filter's, or all of them. */
+function visibleItems(): NavMenuItem[] {
+  return filtered ? filtered.items : (items as unknown as NavMenuItem[]);
+}
+
+/** Filter by `query`, or clear the filter; the groups the filter opens replace the open ones until then. */
+function applyFilter(query: string): void {
+  if (!query) {
+    if (savedExpanded) expandedKeys = savedExpanded;
+    savedExpanded = null;
+    filtered = null;
+    matchCount = 0;
+    return;
+  }
+  savedExpanded ??= expandedKeys;
+  filtered = filterNav(items as unknown as NavMenuItem[], query);
+  expandedKeys = filtered.open;
+  matchCount = filtered.matches;
+}
+
+/** The live region's text: nothing without a filter, «No results» or how many matched with one. */
+function statusText(): string {
+  if (!(filter as string).trim()) return '';
+  return matchCount === 0 ? uiString('nav-menu', 'noResults') : format(uiString('nav-menu', 'resultsAvailable'), { n: matchCount });
+}
+
+/** A label's text, with what the filter matched in `<mark>`. */
+function writeLabel(el: HTMLElement, text: string): void {
+  const query = filtered ? (filter as string).trim() : '';
+  if (!query) { el.textContent = text; return; }
+  for (const part of highlightParts(text, query)) {
+    if (part.match) {
+      const mark = document.createElement('mark');
+      mark.textContent = part.text;
+      el.appendChild(mark);
+    } else {
+      el.appendChild(document.createTextNode(part.text));
+    }
+  }
+}
+
+/** Draw the entries into the <nav>, and say so when a filter left none. */
+function drawEntries(nav: HTMLElement): void {
+  buildItems(visibleItems(), nav, 0);
+  if (filtered && filtered.items.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'pdx-nav-empty';
+    uiText(empty, () => uiString('nav-menu', 'noResults'));
+    nav.appendChild(empty);
+  }
+}
 
 /** Expand or collapse one group by key. It selects nothing. */
 function toggleGroup(key: string): void {
@@ -213,7 +284,7 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
         hdr.setAttribute('aria-expanded', String(isOpen));
         hdr.setAttribute('aria-controls', section.id);
         const text = document.createElement('span');
-        text.textContent = entry.label;
+        writeLabel(text, entry.label);
         hdr.appendChild(text);
         const chev = document.createElement('span');
         // The disclosure arrow (#1491), turned by the heading's aria-expanded, not a class (#289).
@@ -323,7 +394,7 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
       if (!isCollapsed) {
         const labelSpan = document.createElement('span');
         labelSpan.className = 'pdx-nav-label';
-        labelSpan.textContent = entry.label;
+        writeLabel(labelSpan, entry.label);
         el.appendChild(labelSpan);
       }
     }
@@ -423,7 +494,7 @@ function rebuildItems(): void {
   flyout.close(false);
   navEl.innerHTML = '';
   const list = items as unknown as NavMenuItem[];
-  buildItems(list, navEl, 0);
+  drawEntries(navEl);
   keys.applyRoving();
 
   if (inFlyout) {
@@ -468,12 +539,15 @@ $effect(() => {
 
 // ─── Build ───────────────────────────────────────────
 let prevItemsRef: NavMenuItem[] | null = null;
+/** The query the entries were last filtered by: another prop's change keeps the groups as they are. */
+let prevQuery = '';
 // The first run reads the props and the expanded keys; the menu is built a frame after mount,
 // below. Every later run rebuilds it a frame later.
 let started = false;
 $effect(() => {
   const list = items as unknown as NavMenuItem[];
   const isCollapsedNow = collapsed as boolean;
+  const query = (filter as string).trim();
   void activeKey;
   void iconSet;
 
@@ -482,6 +556,12 @@ $effect(() => {
   if (itemsChanged && list.length) {
     prevItemsRef = list;
     initExpanded(list);
+    // New entries: the groups to give back after a filter are theirs, not the old ones'.
+    savedExpanded = null;
+  }
+  if (itemsChanged || query !== prevQuery) {
+    prevQuery = query;
+    applyFilter(query);
   }
 
   if (!started) { started = true; return; }
@@ -505,7 +585,7 @@ onNextFrame(() => {
   navEl.setAttribute('role', 'navigation');
   uiAttr(navEl, 'aria-label', () => (label as string) || uiString('nav-menu', 'label'));
 
-  buildItems(items as unknown as NavMenuItem[], navEl, 0);
+  drawEntries(navEl);
   keys.applyRoving();
   navEl.addEventListener('keydown', keys.onKeydown);
   navEl.addEventListener('focusin', keys.onFocusin);

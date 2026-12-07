@@ -2414,6 +2414,10 @@
           "title": "Nav Menu — chevron=\"start\" and chevron=\"end\""
         },
         {
+          "id": "nav-menu-filter",
+          "title": "Nav Menu — filter: a match marked, and no match"
+        },
+        {
           "id": "nav-menu-size-md",
           "title": "pdx-nav-menu — size=\"md\""
         },

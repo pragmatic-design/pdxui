@@ -162,7 +162,7 @@ const hi: UiLocale = {
             suggestions: '{n} सुझाव',
         },
         menubar: { label: 'मेनू' },
-        'nav-menu': { label: 'नेविगेशन', badge: '{label}, {badge} नए' },
+        'nav-menu': { label: 'नेविगेशन', badge: '{label}, {badge} नए', noResults: 'कोई परिणाम नहीं', resultsAvailable: '{n} परिणाम उपलब्ध' },
         'otp-input': { digit: '{total} में से अंक {n}', label: 'सत्यापन कोड', maskedLabel: 'PIN' },
         navbar: { mainNav: 'मुख्य नेविगेशन', toggle: 'मेनू खोलें या बंद करें' },
         'number-input': { increase: 'बढ़ाएँ', decrease: 'घटाएँ', negative: 'ऋणात्मक', caretHint: 'तीर कुंजियाँ कर्सर से पहले वाला अंक बदलती हैं' },
