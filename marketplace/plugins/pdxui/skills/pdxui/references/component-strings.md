@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 640 keys in 86 components.
+> Generated from the sources. 643 keys in 86 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -334,7 +334,10 @@ placeholders, filled at render: keep them in the translation.
 | `json-editor` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
 | `json-editor` | `edit` | `Edit…` | `@pdxui/ui/src/shared/i18n.ts` |
 | `json-editor` | `empty` | `No items — use "＋ Add item" below.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `json-editor` | `items` | `{n, plural, one {# item} other {# items}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `json-editor` | `none` | `empty` | `@pdxui/ui/src/shared/i18n.ts` |
 | `json-editor` | `removeItem` | `Remove item {n}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `json-editor` | `set` | `set` | `@pdxui/ui/src/shared/i18n.ts` |
 | `kanban` | `bottom` | `Move to bottom` | `@pdxui/ui/src/shared/i18n.ts` |
 | `kanban` | `cancelled` | `Move cancelled. {title} is back in {column}.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `kanban` | `count` | `{count}` | `@pdxui/ui/src/shared/i18n.ts` |

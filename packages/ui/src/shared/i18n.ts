@@ -228,6 +228,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     'json-editor': {
         apply: 'Apply', cancel: 'Cancel', edit: 'Edit…', empty: 'No items — use "＋ Add item" below.',
         addItem: '＋ Add item', removeItem: 'Remove item {n}',
+        // The summary beside a complex field: a list's rows, and an object that has a value or not.
+        items: '{n, plural, one {# item} other {# items}}', none: 'empty', set: 'set',
     },
     mention: { label: 'Mentions' },
     menubar: { label: 'Menu' },

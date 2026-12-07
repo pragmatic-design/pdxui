@@ -150,6 +150,7 @@ const it: UiLocale = {
         'json-editor': {
             apply: 'Applica', cancel: 'Annulla', edit: 'Modifica…', empty: 'Nessun elemento: usa "＋ Aggiungi elemento" qui sotto.',
             addItem: '＋ Aggiungi elemento', removeItem: 'Rimuovi l\'elemento {n}',
+            items: '{n, plural, one {# elemento} other {# elementi}}', none: 'vuoto', set: 'impostato',
         },
         mention: {
             label: 'Menzioni', loading: 'Caricamento...', noResults: 'Nessun risultato', placeholder: 'Digita @ per menzionare qualcuno',
