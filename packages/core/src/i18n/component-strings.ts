@@ -14,10 +14,12 @@ type StringRegistry = Map<string, ComponentStrings>;
 
 // ─── Global registry ──────────────────────────────────────────
 
-// Two maps, never merged: the defaults each component registers when its module is imported, and the
-// overrides an app installs. A lookup reads the override first. With one map, whoever wrote last would
-// win — and a component imported after `setLocaleStrings` would put its English back.
+// Three maps, never merged: the defaults each component registers when its module is imported, the
+// language the library ships for the app's locale (#1684), and the overrides an app installs. A lookup
+// reads the override, then the language, then the default. With one map, whoever wrote last would win —
+// and a component imported after `setLocaleStrings` would put its English back.
 const _defaults = signal<StringRegistry>(new Map());
+const _locale = signal<StringRegistry>(new Map());
 const _overrides = signal<StringRegistry>(new Map());
 
 function mergeInto(registry: typeof _defaults, component: string, strings: ComponentStrings): void {
@@ -82,6 +84,7 @@ export function getComponentString(component: string, key: string, fallback?: st
         // In a scope of its own, never disposed: created in the scope of the component that first asks,
         // it would be disposed with that component and handed, dead, to the next reader.
         [string] = collectDisposers(() => computed(() => _overrides().get(component)?.[key]
+            ?? _locale().get(component)?.[key]
             ?? _defaults().get(component)?.[key]
             ?? fallback
             ?? key));
@@ -101,16 +104,38 @@ export function getComponentString(component: string, key: string, fallback?: st
  * The VALUE is not meant to be read; the subscription is the point. A fresh array each time, so a
  * reader is notified whether a key changed, was added, or a whole locale was installed.
  */
-export const componentStringsChanged: ReadonlySignal<unknown> = computed(() => [_defaults(), _overrides()]);
+export const componentStringsChanged: ReadonlySignal<unknown> = computed(() => [_defaults(), _locale(), _overrides()]);
 
 /**
- * Get all strings for a component (reactive): the defaults, with the overrides over them.
+ * Get all strings for a component (reactive): the defaults, the shipped language over them, and the
+ * overrides over both.
  */
 export function getComponentStrings(component: string): ReadonlySignal<ComponentStrings> {
     return computed(() => ({
         ...(_defaults().get(component) ?? {}),
+        ...(_locale().get(component) ?? {}),
         ...(_overrides().get(component) ?? {}),
     }));
+}
+
+/**
+ * Install the library's strings in the app's language (#1684), or remove them with `null`, which is
+ * what English is. The whole layer is replaced: a second language does not keep the first one's keys.
+ *
+ * It sits between the defaults and an app's overrides: what the app set with `setLocaleStrings` or
+ * `setComponentStrings` wins over it, and `clearComponentStrings()` leaves it in place. The modules
+ * that call it are `@pdxui/ui/locales/<tag>`, loaded for the active locale; an app does not call it.
+ */
+export function setLibraryLocale(strings: Record<string, ComponentStrings> | null): void {
+    _locale.set(new Map(Object.entries(strings ?? {}).map(([component, s]) => [component, { ...s }])));
+}
+
+/**
+ * Every default registered so far, as a copy: component → key → English. For a check that a language
+ * has every key the library registers — the modules register on import, so it reads what is imported.
+ */
+export function componentStringDefaults(): Record<string, ComponentStrings> {
+    return Object.fromEntries([..._defaults()].map(([component, s]) => [component, { ...s }]));
 }
 
 /**

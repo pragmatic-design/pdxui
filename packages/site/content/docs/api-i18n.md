@@ -7,7 +7,7 @@ parent: api
 
 # Internationalisation API
 
-Locales and translations, ICU messages, the $t, $d, $n and $r formatters, component strings and right-to-left direction. 36 exports, from `@pdxui/core` and `@pdxui/core/i18n`.
+Locales and translations, ICU messages, the $t, $d, $n and $r formatters, component strings and right-to-left direction. 38 exports, from `@pdxui/core` and `@pdxui/core/i18n`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -115,6 +115,17 @@ function clearTranslations(): void
 ```
 
 Clear all loaded translations (for testing).
+
+## `componentStringDefaults`
+
+```ts
+import { componentStringDefaults } from '@pdxui/core';
+
+function componentStringDefaults(): Record<string, ComponentStrings>
+```
+
+Every default registered so far, as a copy: component → key → English. For a check that a language
+has every key the library registers — the modules register on import, so it reads what is imported.
 
 ## `componentStringsChanged`
 
@@ -229,7 +240,8 @@ import { getComponentStrings } from '@pdxui/core';
 function getComponentStrings(component: string): ReadonlySignal<ComponentStrings>
 ```
 
-Get all strings for a component (reactive): the defaults, with the overrides over them.
+Get all strings for a component (reactive): the defaults, the shipped language over them, and the
+overrides over both.
 
 ## `getLocale`
 
@@ -410,6 +422,21 @@ function setFallbackLocale(loc: string): void
 ```
 
 Set the fallback locale for missing keys.
+
+## `setLibraryLocale`
+
+```ts
+import { setLibraryLocale } from '@pdxui/core';
+
+function setLibraryLocale(strings: Record<string, ComponentStrings> | null): void
+```
+
+Install the library's strings in the app's language (#1684), or remove them with `null`, which is
+what English is. The whole layer is replaced: a second language does not keep the first one's keys.
+
+It sits between the defaults and an app's overrides: what the app set with `setLocaleStrings` or
+`setComponentStrings` wins over it, and `clearComponentStrings()` leaves it in place. The modules
+that call it are `@pdxui/ui/locales/<tag>`, loaded for the active locale; an app does not call it.
 
 ## `setLocale`
 

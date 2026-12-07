@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- The component strings have a layer for the library's own translation, between an app's overrides
+  and the English defaults: `setLibraryLocale(strings | null)` installs it, and it is what the
+  library's shipped languages will use. `setLocaleStrings` still wins over it, and
+  `clearComponentStrings()` leaves it in place. `componentStringDefaults()` returns a copy of every
+  registered default. (Part of #1684)
+
 - Blocks have a gallery: pdxui.com/blocks, a page per category with each block rendered live, its
   `pdx add` line and its source, and the same pages in the showcase. A block is certified in three
   themes (neutral, material, pragmatic): axe, every interactive element reachable by Tab, and a visual
