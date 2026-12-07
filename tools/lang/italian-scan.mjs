@@ -72,10 +72,14 @@ export function isItalian(prose) {
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|zip|gz|tgz|mp4|webm|wasm|vsix)$/i;
 
 /**
- * The Italian locale is data, not prose: the showcase's and the demo's `it` dictionaries are what an
- * Italian user reads, and translating them would break the feature they exist for.
+ * The Italian locale is data, not prose: the showcase's and the demo's `it` dictionaries, and the
+ * library's own Italian, `packages/ui/src/locales/it.ts` (#1684), are what an Italian user reads, and
+ * translating them would break the feature they exist for.
  */
-const ITALIAN_LOCALE = /(^|\/)(locales|translations)\/it[\w.-]*\.json$/;
+// Match: an `it` dictionary (`locales/it.json`, `translations/it.json`, `it.components.json`), or one of
+// the library's Italian modules (`packages/ui/src/locales/it.ts`, `it-CH.ts`) — not any `.ts` under a
+// `locales/` folder, where a loader is code and is read.
+export const ITALIAN_LOCALE = /(^|\/)(locales|translations)\/it[\w.-]*\.json$|^packages\/ui\/src\/locales\/it(-\w+)?\.ts$/;
 
 /**
  * What the language guard scans: every text file the repository publishes, minus generated output,

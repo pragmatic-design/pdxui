@@ -134,7 +134,7 @@ const SOURCE_EXT = /\.(ts|pdx|mjs|css)$/;
 const sourceFiles = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', 'packages'], { cwd: REPO, encoding: 'utf-8' })
     .split('\n').map(s => s.trim())
     .filter(f => SOURCE_EXT.test(f) && !f.includes('/__snapshots__/') && !f.includes('/generated/')
-        && f !== 'packages/core/tests/docs-language.test.ts');
+        && f !== 'packages/core/tests/docs-language.test.ts' && !ITALIAN_LOCALE.test(f));
 
 /** Lines with Italian prose, per file: the page detector, `it: { … }` locale lines excepted. */
 function italianSourceLines(): Map<string, number> {
@@ -185,6 +185,15 @@ describe('the tracked source carries no COMMON Italian', () => {
         expect(named, 'these tracked source files carry Italian').toEqual([]);
     });
 
+    it('skips the Italian dictionaries and the library\'s Italian, and nothing else under locales/', () => {
+        // The language is the point of these files (#1684); the code beside them is read.
+        expect(ITALIAN_LOCALE.test('packages/ui/src/locales/it.ts')).toBe(true);
+        expect(ITALIAN_LOCALE.test('packages/showcase/src/locales/it.json')).toBe(true);
+        expect(ITALIAN_LOCALE.test('packages/ui/src/locales/index.ts')).toBe(false);
+        expect(ITALIAN_LOCALE.test('packages/showcase/src/locales/it.ts'), 'a loader is code').toBe(false);
+        expect(ITALIAN_LOCALE.test('packages/ui/src/locales/items.ts')).toBe(false);
+    });
+
     it('the source detector finds an Italian comment', () => {
         expect(ITALIAN_PAGE.test('// gBCR a ogni evento di scroll senza throttle')).toBe(true);
         expect(ITALIAN_PAGE.test('// getBoundingClientRect on every scroll event, without a throttle')).toBe(false);
@@ -205,7 +214,7 @@ describe('the tracked source carries no COMMON Italian', () => {
  * "significant"), each removed or given a trailing boundary until every hit is real Italian. That
  * is the price of a strict list, and the reason the short one stays short.
  */
-import { scan as strictScan, trackedSource, proseOf, ITALIAN_STRICT as STRICT } from '../../../tools/lang/italian-scan.mjs';
+import { scan as strictScan, trackedSource, proseOf, ITALIAN_STRICT as STRICT, ITALIAN_LOCALE } from '../../../tools/lang/italian-scan.mjs';
 
 describe('and no uncommon Italian either', () => {
     // Scanned while the suite is collected, as the scans above are, not inside the test: it reads
