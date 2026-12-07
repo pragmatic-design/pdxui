@@ -53,6 +53,19 @@ describe('the library\'s languages are installed for an @i18n app', () => {
         expect(code).not.toMatch(/installUiLocales/);
     });
 
+    // The date picker's and the number input's docs name `initI18n({ dateFormats })`: read as the
+    // call, every one of them carried the languages into the library's own bundle (+275 B).
+    it('a comment that names initI18n({ … }) installs nothing', () => {
+        const code = compiled([
+            '/**',
+            " * A format's name, registered once in `initI18n({ dateFormats })` or `defineFormats()`.",
+            ' */',
+            "@prop format: string = '';",
+            '// initI18n({ locales }) is the app\'s, not this component\'s.',
+        ].join('\n'));
+        expect(code).not.toMatch(/installUiLocales/);
+    });
+
     it('nothing is installed when no package publishes the languages', () => {
         const code = compiled(I18N, '<p>hi</p>', new ComponentResolver());
         expect(code).toMatch(/initI18n\(\{/);

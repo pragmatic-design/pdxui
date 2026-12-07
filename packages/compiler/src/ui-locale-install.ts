@@ -7,8 +7,11 @@
 
 import type { ComponentResolver } from './component-resolver';
 
-// Match: the call the compiler generates for an `@i18n` block, `initI18n({ … })` (codegen-setup.ts).
-const INIT_I18N = /\binitI18n\(\{/;
+// Match: the call the compiler generates for an `@i18n` block (codegen-setup.ts), a line of its own that
+// starts `initI18n({ locales: [`. Anchored at the line's start: a component's docs that name
+// `initI18n({ dateFormats })` in a comment are not the call, and once carried the languages into the
+// library's own bundle.
+const INIT_I18N = /^[ \t]*initI18n\(\{ locales: \[/m;
 
 /**
  * The lines that install the library's languages in a module that initialises i18n, or none: when the
