@@ -207,6 +207,10 @@ semver.
 
 ### Fixes
 
+- The data grid, the entity grid, the list, the pagination and the rich-text toolbar follow a language
+  that arrives after they rendered: the empty title, the range ("0 of 0"), the page buttons' names and
+  the toolbar buttons' names and tooltips kept the English they were built with. (Part of #1756)
+
 - The cascader, the tree select, the mention, the transfer and the filter builder follow a language
   that arrives after they rendered: their names, placeholders, panel titles, move buttons and the
   filter bar's buttons kept the English they were built with. (Part of #1756)

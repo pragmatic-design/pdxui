@@ -88,6 +88,7 @@ import { createGridTree, isTreeConfigured } from './grid-tree';
 import { rangeBox, applyRangeMarks } from './grid-range';
 import { trackInputModality } from './grid-input-modality';
 import { t, gridStringsChanged } from './grid-i18n'; // also registers the default strings
+import { uiText } from '../shared/i18n';
 import { appLocale } from '../shared/locale';
 import { defineIcons } from '../icon/icon-map';
 import iconInbox from '../icon/pragmatic/inbox';
@@ -1051,7 +1052,9 @@ function fillEmptyState(el: HTMLElement): void {
   el.appendChild(icon);
   const txt = document.createElement('div');
   txt.className = 'pdx-dg-empty-text';
-  txt.textContent = (emptyTitle as string) || t('empty.title');
+  // The default title follows the language; an emptyTitle of the app's is written as given.
+  const ownTitle = emptyTitle as string;
+  uiText(txt, () => ownTitle || t('empty.title'));
   el.appendChild(txt);
 }
 
