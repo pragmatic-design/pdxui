@@ -43,9 +43,10 @@ describe('a page title the route table can carry', () => {
         }
     });
 
-    it('a string with an escape is left to the page: its text is not the source between the quotes', () => {
-        const route = routeOf("@page '/a';\n@title 'It\\'s';");
-        expect(route.title).toBeUndefined();
+    // It was left to the page while the value was the source between the quotes (#1745).
+    it('a string with an escape is carried as the text it reads as', () => {
+        expect(routeOf("@page '/a';\n@title 'It\\'s';").title).toBe("It's");
+        expect(routeOf("@page '/a';\n@title 'a \\\\ b';").title).toBe('a \\ b');
     });
 
     it('the page registers it', () => {

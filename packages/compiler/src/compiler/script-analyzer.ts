@@ -19,7 +19,7 @@ import {
     parseInlineFormSchema, parseFormOptions, parsePageOptions, parseSearchParams, normalizeStatementsWithOrigins,
     extractTypeAnnotation, parseFetchDecl, fetchOptionKeys, FETCH_OPTION_KEYS, PREFETCH_POLICIES, extractSearchBlock,
     parseRouteParams, splitAtTopLevelCommas, invalidRouteFields, PAGE_OPTIONS,
-    routeTitleOf,
+    routeTitleOf, stringLiteralValue,
 } from './script-analyzer-helpers';
 import { readLoaderOptions } from './loader-options';
 import { readModelOptions, propOptionsOf, attributeReadingIsAmbiguous, ATTRIBUTE_READINGS } from './model-options';
@@ -1200,24 +1200,26 @@ export function analyzeScript(script: string, _filename: string, options: { orig
             const val = titleMatch[1].trim();
             // Static ONLY if the whole value is one string literal — i.e. the closing quote
             // is the LAST char. `'A' + x` (concatenation) or `'A'.toUpperCase()` are dynamic.
-            const q = val[0];
-            const isStatic = (q === "'" || q === '"') &&
-                skipNonCode(val, 0) === val.length;
-            head.title = { value: isStatic ? val.slice(1, -1) : val, isDynamic: !isStatic };
+            // A static title is the text the literal reads as, escapes read (#1745).
+            const literal = stringLiteralValue(val);
+            head.title = literal === null ? { value: val, isDynamic: true } : { value: literal, isDynamic: false };
             continue;
         }
 
         // ─── @meta name: 'content'; or @meta property og:title: 'content'; ───
-        // Match: @meta description: 'Browse products';
-        // Match: @meta property og:title: 'My Site';
-        const metaPropMatch = trimmed.match(/^@meta\s+property\s+([\w:-]+)\s*:\s*['"](.+?)['"]\s*;?\s*$/);
-        if (metaPropMatch) {
-            head.meta.push({ property: metaPropMatch[1], content: metaPropMatch[2] });
+        // The content is one string literal, read as JavaScript reads it (#1745).
+        // Match: @meta property og:title: 'My Site';   Groups: [1]=property [2]=the literal
+        const metaPropMatch = trimmed.match(/^@meta\s+property\s+([\w:-]+)\s*:\s*(['"].*?)\s*;?\s*$/);
+        const metaPropContent = metaPropMatch ? stringLiteralValue(metaPropMatch[2]) : null;
+        if (metaPropMatch && metaPropContent !== null) {
+            head.meta.push({ property: metaPropMatch[1], content: metaPropContent });
             continue;
         }
-        const metaNameMatch = trimmed.match(/^@meta\s+([\w-]+)\s*:\s*['"](.+?)['"]\s*;?\s*$/);
-        if (metaNameMatch) {
-            head.meta.push({ name: metaNameMatch[1], content: metaNameMatch[2] });
+        // Match: @meta description: 'Browse products';   Groups: [1]=name [2]=the literal
+        const metaNameMatch = trimmed.match(/^@meta\s+([\w-]+)\s*:\s*(['"].*?)\s*;?\s*$/);
+        const metaNameContent = metaNameMatch ? stringLiteralValue(metaNameMatch[2]) : null;
+        if (metaNameMatch && metaNameContent !== null) {
+            head.meta.push({ name: metaNameMatch[1], content: metaNameContent });
             continue;
         }
 
