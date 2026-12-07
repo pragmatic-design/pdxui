@@ -308,7 +308,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 355.1 (measured here on rebuilt dists against 352.0; the owner's OK, +3.1): pdx-recurrence-editor
     // (#1681) — the scheduler's repetition fields made a component, plus a monthly rule on the nth
     // weekday, the rule said in words through Intl, their strings with ICU plurals, and its stylesheet.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 355.1 },
+    // 355.2 (measured here on rebuilt dists, 363671 → 363754 B, +83 B; the owner's OK): the selection
+    // components write their library strings where a later language reaches them (#1756).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 355.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
