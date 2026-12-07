@@ -113,9 +113,13 @@ function makeComplex(f: FieldDef, val: unknown, onEdit: OnEdit): Ctrl {
     const lab = document.createElement('span'); lab.className = 'jcomplex-l'; lab.textContent = f.label;
     const summary = document.createElement('span'); summary.className = 'jcomplex-s';
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jcomplex-b'; uiText(btn, () => uiString('json-editor', 'edit'));
+    // Library strings, read again when the language changes; the state is read now, and each edit
+    // binds again.
     const refresh = () => {
-        if (f.type === 'objectList') summary.textContent = (state as unknown[]).length ? `${(state as unknown[]).length} item(s)` : 'empty';
-        else summary.textContent = !isEmpty(state) ? 'set' : 'empty';
+        const n = f.type === 'objectList' ? (state as unknown[]).length : -1;
+        const filled = n < 0 && !isEmpty(state);
+        uiText(summary, () => n > 0 ? format(uiString('json-editor', 'items'), { n })
+            : uiString('json-editor', filled ? 'set' : 'none'));
     };
     refresh();
     btn.onclick = async () => {

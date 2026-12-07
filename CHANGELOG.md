@@ -207,6 +207,10 @@ semver.
 
 ### Fixes
 
+- The json editor's summary beside a list or an object field is translatable: it read "2 item(s)",
+  "empty" and "set" in English whatever the language. It is now `json-editor.items` (an ICU plural,
+  "2 items", "1 item"), `json-editor.none` and `json-editor.set`, in Italian too. (#1761)
+
 - What a component builds when it opens follows a language that arrives later: the filter popovers
   (operators, placeholders, buttons), the filter builder's field picker and saved-filters menu, the
   column chooser, the confirm and alert dialogs, the wizard's footer, the json editor's dialog, the

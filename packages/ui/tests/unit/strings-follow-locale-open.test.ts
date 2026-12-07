@@ -135,13 +135,12 @@ const SCENARIOS: [string, () => Promise<void>][] = [
         void dialog.alert({ title: 'Fatto' });
         await tick(50);
     }],
-    // With a row: the summary of an empty list is an English literal, not a library string (#1761).
-    ['the json editor\'s list dialog', async () => {
+    ['the json editor\'s list dialog, empty', async () => {
         document.body.innerHTML = '<pdx-json-editor></pdx-json-editor>';
         const el = document.body.firstElementChild as HTMLElement & { schema: unknown; value: unknown };
         el.schema = { label: 'Config', fields: [{ k: 'contacts', label: 'Contacts', type: 'objectList', fields: [
             { k: 'label', label: 'Label', type: 'text' }] }] };
-        el.value = { contacts: [{ label: 'Casa' }] };
+        el.value = { contacts: [] };
         await tick(100);
         click('.jcomplex-b', el);
         await tick(100);
