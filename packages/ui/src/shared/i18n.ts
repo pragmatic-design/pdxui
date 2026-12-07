@@ -412,6 +412,14 @@ const _bound: BoundAttr[] = [];
 const _readers = new WeakMap<Element, Map<string, () => string>>();
 let _watching = false;
 
+/** The key `uiText` binds under: not a valid attribute name, so it cannot collide with one. */
+const TEXT = '#text';
+
+function write(el: Element, attr: string, value: string): void {
+    if (attr === TEXT) el.textContent = value;
+    else el.setAttribute(attr, value);
+}
+
 /** Re-apply every live binding and forget the collected ones. */
 function reapplyUiAttrs(): void {
     let live = 0;
@@ -419,14 +427,30 @@ function reapplyUiAttrs(): void {
         const el = entry.ref.deref();
         const read = el && _readers.get(el)?.get(entry.attr);
         if (!el || !read) continue;
-        el.setAttribute(entry.attr, read());
+        write(el, entry.attr, read());
         _bound[live++] = entry;
     }
     _bound.length = live;
 }
 
 export function uiAttr(el: Element, attr: string, read: () => string): void {
-    el.setAttribute(attr, read());
+    bind(el, attr, read);
+}
+
+/**
+ * Write an element's text from a library string, and keep it right when the locale changes: what
+ * `uiAttr()` does for an attribute, for a button or a label built imperatively. It replaces the
+ * element's children, so it is for an element whose whole content is that string.
+ *
+ *     todayBtn.textContent = uiString('date-picker', 'today');           // captured at build time
+ *     uiText(todayBtn, () => uiString('date-picker', 'today'));          // and kept
+ */
+export function uiText(el: Element, read: () => string): void {
+    bind(el, TEXT, read);
+}
+
+function bind(el: Element, attr: string, read: () => string): void {
+    write(el, attr, read());
     let readers = _readers.get(el);
     if (!readers) {
         readers = new Map();

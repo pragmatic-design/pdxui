@@ -33,6 +33,7 @@ import { GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP, glyphElement } from '../shared/gl
 import iconClock from '../icon/pragmatic/clock';
 import { effect, generatedId, getComponentString, is12HourClock, onDestroy, onNextFrame, overlayStack, untracked, usePopover } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
+import { uiAttr, uiString } from '../shared/i18n';
 import './time-picker-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -333,8 +334,8 @@ onNextFrame(() => {
   const popup = field ? buildPopup() : null;
 
   /** A segment, in the frame; inline between its arrows, in the field with its arrows in the popup. */
-  const add = (which: string, display: string, label: string): HTMLElement => {
-    const seg = buildValue(which, display, label);
+  const add = (which: string, display: string): HTMLElement => {
+    const seg = buildValue(which, display);
     if (field) {
       wrap.appendChild(seg);
       popup!.appendChild(buildColumn(which, buildReadout(which, display)));
@@ -342,16 +343,16 @@ onNextFrame(() => {
     return seg;
   };
 
-  _hourEl = add('hour', '00', getComponentString('time-picker', 'hour')());
+  _hourEl = add('hour', '00');
   wrap.appendChild(buildSeparator(':'));
   if (popup) popup.appendChild(buildSeparator(':'));
-  _minuteEl = add('minute', '00', getComponentString('time-picker', 'minute')());
+  _minuteEl = add('minute', '00');
   if (showSec) {
     wrap.appendChild(buildSeparator(':'));
     if (popup) popup.appendChild(buildSeparator(':'));
-    _secondEl = add('second', '00', getComponentString('time-picker', 'second')());
+    _secondEl = add('second', '00');
   }
-  if (use12h_) _periodEl = add('period', 'AM', getComponentString('time-picker', 'period')());
+  if (use12h_) _periodEl = add('period', 'AM');
   if (field) {
     _toggleEl = buildToggle();
     wrap.appendChild(_toggleEl);
@@ -531,7 +532,7 @@ function buildToggle(): HTMLButtonElement {
   btn.className = 'pdx-time-toggle';
   btn.setAttribute('data-part', 'toggle');
   btn.setAttribute('tabindex', '-1');
-  btn.setAttribute('aria-label', getComponentString('time-picker', 'choose')());
+  uiAttr(btn, 'aria-label', () => uiString('time-picker', 'choose'));
   btn.setAttribute('aria-haspopup', 'true');
   btn.setAttribute('aria-expanded', 'false');
   const glyph = glyphElement(iconClock);
@@ -544,13 +545,14 @@ function buildToggle(): HTMLButtonElement {
 }
 
 /** A segment: the `role="spinbutton"` the keys, the wheel and typed digits set. */
-function buildValue(which: string, display: string, label: string): HTMLElement {
+/** A segment; its name is the time-picker string of the same key (hour, minute, second, period). */
+function buildValue(which: string, display: string): HTMLElement {
   const val = document.createElement('div');
   val.className = 'pdx-time-value' + (which === 'period' ? ' pdx-time-period' : '');
   val.setAttribute('role', 'spinbutton');
   val.setAttribute('data-part', 'segment');
   val.setAttribute('tabindex', disabled ? '-1' : '0');
-  val.setAttribute('aria-label', label);
+  uiAttr(val, 'aria-label', () => uiString('time-picker', which));
   // The segment's value and range for the WAI-ARIA spinbutton pattern, numbers all: AM/PM is 0
   // or 1, its word in aria-valuetext.
   if (which === 'period') {
