@@ -207,6 +207,12 @@ semver.
 
 ### Fixes
 
+- What a component builds when it opens follows a language that arrives later: the filter popovers
+  (operators, placeholders, buttons), the filter builder's field picker and saved-filters menu, the
+  column chooser, the confirm and alert dialogs, the wizard's footer, the json editor's dialog, the
+  inline editor's buttons and the rows of the field lists kept the English they were opened with. A
+  second test opens each of them, changes the strings and fails on any English left. (#1756)
+
 - The data grid, the entity grid, the list, the pagination and the rich-text toolbar follow a language
   that arrives after they rendered: the empty title, the range ("0 of 0"), the page buttons' names and
   the toolbar buttons' names and tooltips kept the English they were built with. (Part of #1756)

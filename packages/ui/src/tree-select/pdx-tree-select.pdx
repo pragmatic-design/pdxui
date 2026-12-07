@@ -38,7 +38,7 @@
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it
 // (tree-select-dom.ts draws the open tree).
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
-import { uiString, uiAttr } from '../shared/i18n';
+import { uiString, uiAttr, uiText } from '../shared/i18n';
 import { generatedId, getComponentString, usePopover, onNextFrame, onDestroy } from '@pdxui/core';
 import { onPressOutside } from '../shared/press-outside';
 import { createCaret } from '../shared/caret';
@@ -634,7 +634,7 @@ $effect(() => {
   if (opts.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'pdx-tree-select-empty';
-    empty.textContent = getComponentString('tree-select', 'noData')();
+    uiText(empty, getComponentString('tree-select', 'noData'));
     treeContainerEl.appendChild(empty);
   } else {
     const snippet = node;

@@ -3,7 +3,7 @@
 
 // ─── Types ─────────────────────────────────────────────────
 
-import { uiString } from './i18n';
+import { uiString, uiText } from './i18n';
 import { onPressOutside } from './press-outside';
 
 export interface ColumnChooserItem {
@@ -48,7 +48,7 @@ export function openColumnChooser(
     // Title
     const title = document.createElement('div');
     title.className = 'pdx-dg-col-menu-title';
-    title.textContent = uiString('shared', 'columns');
+    uiText(title, () => uiString('shared', 'columns'));
     menu.appendChild(title);
 
     // Column list

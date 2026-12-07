@@ -13,7 +13,7 @@ import {
     glyphElement,
 } from '../shared/glyph-data';
 import { focusTrap } from '@pdxui/core';
-import { uiString, format, uiAttr } from '../shared/i18n';
+import { uiString, format, uiAttr, uiText } from '../shared/i18n';
 
 /** One image the viewer shows. */
 export interface LightboxItem {
@@ -160,7 +160,7 @@ export function openLightbox(
         cap.textContent = item.caption;
         cap.hidden = !item.caption;
         overlay.setAttribute('aria-label', item.caption || item.alt || imageName);
-        if (counter) counter.textContent = format(uiString('image', 'counter'), { current: index + 1, total: items.length });
+        if (counter) uiText(counter, () => format(uiString('image', 'counter'), { current: index + 1, total: items.length }));
         download.href = item.src;
         newTab.href = item.src;
         // A new tab cannot open another origin's blob: URL: the button would open a blank page.

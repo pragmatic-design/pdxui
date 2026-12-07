@@ -261,12 +261,12 @@ function openFieldPicker(anchorEl: HTMLElement): void {
   pop.style.position = 'fixed';
   pop.style.zIndex = '1000';
   // A named dialog, Escape back to the button.
-  const dialog = makeFilterDialog(pop, uiString('filter-builder', 'dialog'), anchorEl,
+  const dialog = makeFilterDialog(pop, () => uiString('filter-builder', 'dialog'), anchorEl,
     () => dialog.closing(() => closePickerPopover()));
 
   const title = document.createElement('div');
   title.className = 'pdx-fb-popover-title';
-  title.textContent = uiString('filter-builder', 'selectField');
+  uiText(title, () => uiString('filter-builder', 'selectField'));
   pop.appendChild(title);
 
   for (const field of available) {

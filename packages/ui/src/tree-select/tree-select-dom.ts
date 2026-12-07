@@ -4,7 +4,7 @@
 // drawn are collected in `rows`, which the keyboard walks.
 
 import type { TreeSelectNode } from './tree-select-types';
-import { uiString, format } from '../shared/i18n';
+import { uiString, uiAttr, format } from '../shared/i18n';
 
 /** A row the tree shows, in order, as of its last render. */
 export type VisibleRow = {
@@ -88,7 +88,7 @@ export function renderNodes(
         toggle.setAttribute('tabindex', '-1');
         if (expandable) {
             // Its name: the arrow is drawn, not text (it was the character ›, which named it).
-            toggle.setAttribute('aria-label', format(uiString('tree-select', isExpanded ? 'collapse' : 'expand'), { label: node.label }));
+            uiAttr(toggle, 'aria-label', () => format(uiString('tree-select', isExpanded ? 'collapse' : 'expand'), { label: node.label }));
             toggle.addEventListener('click', (e) => { e.stopPropagation(); v.onToggle(node); });
         }
         row.appendChild(toggle);

@@ -15,7 +15,7 @@
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { effect, overlayStack, focusTrap, getDialogQueue, onDestroy, onNextFrame } from '@pdxui/core';
 import type { DialogInstance, Dispose } from '@pdxui/core';
-import { uiString, aroundPlaceholder, uiAttr } from '../shared/i18n';
+import { uiString, aroundPlaceholder, uiAttr, uiText } from '../shared/i18n';
 import { holdModalFocus } from '../shared/modal-focus';
 // The modals it draws are the dialog's — `.pdx-dialog-backdrop`, `-panel`, `-header` — so the dialog's
 // stylesheet travels with it. Without it they are styled only where another component has brought
@@ -266,7 +266,7 @@ function createDialogElement(entry: DialogInstance, onClose: (result: unknown) =
     cancelBtn.className = 'pdx-alert-cancel pdx-ghost';
     cancelBtn.dataset.part = 'cancel';
     cancelBtn.type = 'button';
-    cancelBtn.textContent = entry.cancelLabel || uiString('alert-dialog', 'cancel');
+    uiText(cancelBtn, () => entry.cancelLabel || uiString('alert-dialog', 'cancel'));
     cancelBtn.onclick = () => onClose(false);
     footerEl.appendChild(cancelBtn);
 
@@ -280,20 +280,19 @@ function createDialogElement(entry: DialogInstance, onClose: (result: unknown) =
     let countdown = entry.confirmDelay || 0;
     let countdownInterval: ReturnType<typeof setInterval> | null = null;
 
+    // Read when the strings change too, with the countdown as it stands then.
+    const confirmText = (): string => {
+      const text = entry.confirmLabel || uiString('alert-dialog', 'confirm');
+      return countdown > 0 ? `${text} (${countdown}s)` : text;
+    };
     const updateConfirmState = (): void => {
-      let enabled = true;
-      let text = entry.confirmLabel || uiString('alert-dialog', 'confirm');
-
-      if (countdown > 0) {
-        enabled = false;
-        text = `${text} (${countdown}s)`;
-      }
+      let enabled = countdown <= 0;
       if (entry.confirmText && typeInput && typeInput.value !== entry.confirmText) {
         enabled = false;
       }
 
       confirmBtn.disabled = !enabled;
-      confirmBtn.textContent = text;
+      uiText(confirmBtn, confirmText);
     };
 
     if (countdown > 0) {
@@ -322,7 +321,7 @@ function createDialogElement(entry: DialogInstance, onClose: (result: unknown) =
     okBtn.className = 'pdx-alert-ok pdx-primary';
     okBtn.dataset.part = 'ok';
     okBtn.type = 'button';
-    okBtn.textContent = uiString('overlay', 'ok');
+    uiText(okBtn, () => uiString('overlay', 'ok'));
     okBtn.onclick = () => onClose(undefined);
     footerEl.appendChild(okBtn);
   }

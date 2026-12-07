@@ -95,7 +95,7 @@ function show(
     const opener: FilterPopoverOpener = options.opener !== undefined ? options.opener
         : anchorEl instanceof HTMLElement ? anchorEl : (document.activeElement as HTMLElement | null);
     const dismiss = () => dialog.closing(() => { closeFilterPopover(); callbacks.onClose(); });
-    const dialog = makeFilterDialog(popover, field.label, opener, dismiss);
+    const dialog = makeFilterDialog(popover, () => field.label, opener, dismiss);
 
     popover.style.position = 'fixed';
     popover.style.zIndex = '1000';

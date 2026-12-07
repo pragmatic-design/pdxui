@@ -4,7 +4,7 @@
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { effect, FORM_INTERNALS, required, email, minLength, maxLength, min, max, integer, url, pattern, getFieldTypeTag, getComponentString, formField } from '@pdxui/core';
 import type { Form, FormFieldSchema, FormInternals, Validator, ValidatorSchema } from '@pdxui/core';
-import { format } from '../shared/i18n';
+import { format, uiAttr, uiText } from '../shared/i18n';
 import { onControlValue } from '../shared/model-event';
 import { TYPE_TAG } from './form-template-controls';
 // The DOM it builds draws with the CSS-only tier's buttons sheet, which base.css does not carry (#1564).
@@ -68,7 +68,7 @@ export function createListElement(
             addBtn.type = 'button';
             addBtn.className = 'pdx-outline';
             addBtn.setAttribute('size', 'sm');
-            addBtn.textContent = getComponentString('form-template', 'list.add')();
+            uiText(addBtn, getComponentString('form-template', 'list.add'));
             addBtn.addEventListener('click', () => {
                 if (!internals) return;
                 const idx = getItemCount();
@@ -170,8 +170,8 @@ export function createListElement(
                 rmBtn.className = 'pdx-ghost pdx-danger';
                 rmBtn.setAttribute('size', 'sm');
                 rmBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
-                rmBtn.title = getComponentString('form-template', 'list.remove')();
-                rmBtn.setAttribute('aria-label', format(getComponentString('form-template', 'list.removeLine')(), { n: i + 1 }));
+                uiAttr(rmBtn, 'title', getComponentString('form-template', 'list.remove'));
+                uiAttr(rmBtn, 'aria-label', () => format(getComponentString('form-template', 'list.removeLine')(), { n: i + 1 }));
                 const idx = i;
                 rmBtn.addEventListener('click', () => {
                     if (!internals) return;
@@ -197,7 +197,7 @@ export function createListElement(
         if (count === 0) {
             const empty = document.createElement('div');
             empty.className = 'pdx-field-list-empty';
-            empty.textContent = getComponentString('form-template', 'list.empty')();
+            uiText(empty, getComponentString('form-template', 'list.empty'));
             wrapper.appendChild(empty);
         }
     }

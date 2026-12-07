@@ -24,7 +24,7 @@
 // Its elements are built by the script a frame after the source is set, as the TypeScript version
 // built them. The script's own names are not the parts' names: a part's name read in the script
 // makes it a signal of the part's elements at every mount.
-import { uiString, format } from '../shared/i18n';
+import { uiString, uiText, format } from '../shared/i18n';
 import '../data-grid/pdx-data-grid.pdx';
 import '../button/pdx-button.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -133,7 +133,7 @@ function build(src: unknown, cols: unknown, createText: string, addText: string,
   host.appendChild(footEl);
 
   function updateCount(): void {
-    countEl.textContent = selected.length ? format(uiString('relation-picker', 'selected'), { n: selected.length }) : '';
+    uiText(countEl, () => selected.length ? format(uiString('relation-picker', 'selected'), { n: selected.length }) : '');
     // Nothing to add: the button says so instead of doing nothing when pressed.
     addBtn.toggleAttribute('disabled', selected.length === 0);
   }
