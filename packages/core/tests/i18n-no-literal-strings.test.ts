@@ -154,8 +154,10 @@ function stripComments(src: string): string {
 /**
  * The registries themselves — `shared/i18n.ts`, `data-grid/grid-i18n.ts` — are where the English
  * defaults are supposed to be written, and the parenthesised pattern reads their `'(Empty)'` values.
+ * So are the library's languages, `locales/<tag>.ts` (#1684), the same strings in another language;
+ * their loader, `locales/index.ts`, is code and is scanned.
  */
-const REGISTRY = /(?:^|[\\/-])i18n\.ts$/;
+const REGISTRY = /(?:^|[\\/-])i18n\.ts$|[\\/]locales[\\/](?!index\.ts$)[^\\/]+\.ts$/;
 
 function findLiterals(root: string, label: string): Hit[] {
     const hits: Hit[] = [];
@@ -182,9 +184,12 @@ describe('user-visible strings come from the locale registry', () => {
     it('finds sources to scan (an empty scan would pass forever)', () => {
         expect(sources(UI).length).toBeGreaterThan(50);
         expect(sources(ROUTER).length).toBeGreaterThanOrEqual(5);
-        // The registry exclusion skips exactly the two registries, not a whole folder.
-        expect(sources(UI).filter((f) => REGISTRY.test(f)).map((f) => f.slice(UI.length + 1).replace(/\\/g, '/')).sort())
-            .toEqual(['data-grid/grid-i18n.ts', 'shared/i18n.ts']);
+        // The registry exclusion skips exactly the two registries and the language modules, not a
+        // whole folder: the languages' loader is still scanned.
+        const skipped = sources(UI).filter((f) => REGISTRY.test(f)).map((f) => f.slice(UI.length + 1).replace(/\\/g, '/')).sort();
+        expect(skipped.filter((f) => !f.startsWith('locales/'))).toEqual(['data-grid/grid-i18n.ts', 'shared/i18n.ts']);
+        expect(skipped.filter((f) => f.startsWith('locales/'))).toContain('locales/it.ts');
+        expect(skipped).not.toContain('locales/index.ts');
     });
 
     it('the pattern set actually matches something (verified against a known literal)', () => {

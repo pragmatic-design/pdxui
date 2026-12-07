@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- The library ships its strings in Italian: `@pdxui/ui/locales/it`, every one of the 633 strings the
+  components register. `installUiLocales()` from `@pdxui/ui/locales` follows the app's locale and loads
+  the matching language on demand (`it-IT` reads `it`); English loads nothing, and an app's
+  `setLocaleStrings` still wins. A test holds every shipped language to the English: every key, the same
+  placeholders, valid ICU. (Part of #1684)
+
 - The component strings have a layer for the library's own translation, between an app's overrides
   and the English defaults: `setLibraryLocale(strings | null)` installs it, and it is what the
   library's shipped languages will use. `setLocaleStrings` still wins over it, and

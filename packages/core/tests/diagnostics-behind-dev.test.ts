@@ -34,6 +34,7 @@ const REPORTS_A_FAILURE: Record<string, string> = {
     'core/src/i18n/loader.ts': 'a translation file did not load — a network failure, not a mistake',
     'core/src/reactivity/signal.ts:flush': 'a reactive cycle the runtime had to break, after 100 flushes',
     'ui/src/rich-text/view/view.ts': 'the DOM selection could not be moved: a browser refusal, caught',
+    'ui/src/locales/index.ts': 'a language module of the library did not load — a network failure, not a mistake',
 };
 
 /** Every `.ts` under a package's `src`, excluding declaration files. */
