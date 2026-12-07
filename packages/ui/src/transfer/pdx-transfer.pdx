@@ -35,7 +35,7 @@
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it
 // (transfer-dom.ts builds the panels and the rows).
-import { getComponentString, onNextFrame } from '@pdxui/core';
+import { onNextFrame } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import { buildPanel, makeBtn, renderList } from './transfer-dom';
 import type { ListContext, Side } from './transfer-dom';
@@ -371,8 +371,8 @@ onNextFrame(() => {
   const showAll = showAllButtons.peek() as boolean;
   const modeNow = getMode();
   const isDraggable = draggable.peek() as boolean;
-  const srcTitle = (sourceTitle.peek() as string) || getComponentString('transfer', 'source')();
-  const tgtTitle = (targetTitle.peek() as string) || getComponentString('transfer', 'target')();
+  const srcTitle = () => (sourceTitle.peek() as string) || uiString('transfer', 'source');
+  const tgtTitle = () => (targetTitle.peek() as string) || uiString('transfer', 'target');
   const panelHandlers = {
     onToggleAll: toggleAll,
     onSearch: (side: Side, text: string) => { if (side === 'source') sourceSearch = text; else targetSearch = text; },
@@ -401,18 +401,18 @@ onNextFrame(() => {
     const actions = document.createElement('div');
     actions.className = 'pdx-transfer-actions';
     if (showAll) {
-      moveAllRightBtn = makeBtn('»', getComponentString('transfer', 'moveAllRight')());
+      moveAllRightBtn = makeBtn('»', () => uiString('transfer', 'moveAllRight'));
       moveAllRightBtn.addEventListener('click', moveAllRight);
       actions.appendChild(moveAllRightBtn);
     }
-    moveRightBtn = makeBtn('›', getComponentString('transfer', 'moveRight')());
+    moveRightBtn = makeBtn('›', () => uiString('transfer', 'moveRight'));
     moveRightBtn.addEventListener('click', moveRight);
     actions.appendChild(moveRightBtn);
-    moveLeftBtn = makeBtn('‹', getComponentString('transfer', 'moveLeft')());
+    moveLeftBtn = makeBtn('‹', () => uiString('transfer', 'moveLeft'));
     moveLeftBtn.addEventListener('click', moveLeft);
     actions.appendChild(moveLeftBtn);
     if (showAll) {
-      moveAllLeftBtn = makeBtn('«', getComponentString('transfer', 'moveAllLeft')());
+      moveAllLeftBtn = makeBtn('«', () => uiString('transfer', 'moveAllLeft'));
       moveAllLeftBtn.addEventListener('click', moveAllLeft);
       actions.appendChild(moveAllLeftBtn);
     }

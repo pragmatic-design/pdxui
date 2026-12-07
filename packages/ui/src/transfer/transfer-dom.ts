@@ -3,12 +3,16 @@
 // drag handling. Beside the component, which holds the state and passes what each needs.
 
 import { getComponentString } from '@pdxui/core';
+import { uiAttr, uiText, uiString } from '../shared/i18n';
 import type { TransferItem } from './transfer-types';
 
 export type Side = 'source' | 'target';
 
-/** A side's panel. `onToggleAll` is the select-all box; `onSearch` the filter's input. */
-export function buildPanel(side: Side, title: string, searchable: boolean, mode: string, handlers: {
+/**
+ * A side's panel. `onToggleAll` is the select-all box; `onSearch` the filter's input. `title` is read
+ * again when the language changes: it is the side's title prop, or a library string.
+ */
+export function buildPanel(side: Side, title: () => string, searchable: boolean, mode: string, handlers: {
     onToggleAll: (side: Side) => void;
     onSearch: (side: Side, text: string) => void;
 }): HTMLElement {
@@ -18,7 +22,7 @@ export function buildPanel(side: Side, title: string, searchable: boolean, mode:
     // role=group (NOT listbox): the real listbox is the inner .pdx-transfer-list; two nested
     // listboxes are invalid (axe aria-required-children/parent).
     panel.setAttribute('role', 'group');
-    panel.setAttribute('aria-label', title);
+    uiAttr(panel, 'aria-label', title);
 
     const header = document.createElement('div');
     header.className = 'pdx-transfer-header';
@@ -31,13 +35,13 @@ export function buildPanel(side: Side, title: string, searchable: boolean, mode:
         allCb.addEventListener('change', () => handlers.onToggleAll(side));
         lbl.appendChild(allCb);
         const titleSpan = document.createElement('span');
-        titleSpan.textContent = title;
+        uiText(titleSpan, title);
         lbl.appendChild(titleSpan);
         header.appendChild(lbl);
     } else {
         const titleSpan = document.createElement('span');
         titleSpan.className = 'pdx-transfer-title';
-        titleSpan.textContent = title;
+        uiText(titleSpan, title);
         header.appendChild(titleSpan);
     }
 
@@ -53,9 +57,9 @@ export function buildPanel(side: Side, title: string, searchable: boolean, mode:
         const input = document.createElement('input');
         input.type = 'text';
         input.setAttribute('data-part', 'search');
-        input.placeholder = getComponentString('transfer', 'search')();
+        uiAttr(input, 'placeholder', () => uiString('transfer', 'search'));
         // Named after its list: two fields both called "Search" were told apart by nothing.
-        input.setAttribute('aria-label', getComponentString('transfer', 'searchIn')().replace('{list}', title));
+        uiAttr(input, 'aria-label', () => uiString('transfer', 'searchIn').replace('{list}', title()));
         input.addEventListener('input', () => handlers.onSearch(side, input.value));
         searchWrap.appendChild(input);
         panel.appendChild(searchWrap);
@@ -65,18 +69,19 @@ export function buildPanel(side: Side, title: string, searchable: boolean, mode:
     list.className = 'pdx-transfer-list';
     list.setAttribute('role', 'listbox');
     list.setAttribute('data-part', 'list');
-    list.setAttribute('aria-label', title);
+    uiAttr(list, 'aria-label', title);
     if (mode !== 'direct') list.setAttribute('aria-multiselectable', 'true');
     panel.appendChild(list);
     return panel;
 }
 
-export function makeBtn(icon: string, label: string): HTMLButtonElement {
+/** A move button: `icon` is its glyph, `label` its name, read again when the language changes. */
+export function makeBtn(icon: string, label: () => string): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'pdx-transfer-btn';
     btn.setAttribute('data-part', 'move');
-    btn.setAttribute('aria-label', label);
+    uiAttr(btn, 'aria-label', label);
     btn.textContent = icon;
     return btn;
 }

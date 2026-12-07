@@ -346,6 +346,15 @@ onNextFrame(() => {
 });
 
 // Read on every change, not once at the build: a field disabled after mount was left editable.
+// The placeholder and the name follow their props and the language, which can change after the build.
+$effect(() => {
+  const ph = (placeholder as string) || getComponentString('mention', 'placeholder')();
+  const name = (label as string) || ph;
+  if (!domReady || !textareaEl) return;
+  textareaEl.placeholder = ph;
+  textareaEl.setAttribute('aria-label', name);
+});
+
 $effect(() => {
   const isDisabled = !!disabled;
   const isReadonly = !!readonly;

@@ -73,8 +73,7 @@ function englishLeft(root: Element, english: Set<string>): string[] {
  * the entry goes in the change that fixes it.
  */
 const NOT_YET = new Set([
-    'pdx-cascader', 'pdx-data-grid', 'pdx-entity-grid', 'pdx-filter-builder', 'pdx-list', 'pdx-mention',
-    'pdx-pagination', 'pdx-rich-text', 'pdx-transfer', 'pdx-tree-select',
+    'pdx-data-grid', 'pdx-entity-grid', 'pdx-list', 'pdx-pagination', 'pdx-rich-text',
 ]);
 
 let english = new Set<string>();
@@ -134,7 +133,7 @@ describe('a component\'s strings follow a change made after it rendered', () => 
                 expect(left, `${tag} keeps no English any more: take it off NOT_YET`).not.toEqual([]);
                 return;
             }
-            expect(left, `${tag} kept the English it wrote before the strings changed`).toEqual([]);
+            expect(left, `${tag} kept the English it wrote before the strings changed: ${left.join(', ')}`).toEqual([]);
         });
     }
 });
