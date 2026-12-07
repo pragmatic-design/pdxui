@@ -678,7 +678,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 506.7 → 507.2 (the owner's OK; CI's figure): pdx-recurrence-editor (#1681), its showcase page
 // and two demos; the scheduler's editor renders it instead of its own fields. Entry, css and
 // blocking unchanged.
-const BUDGET_KB = { entry: 37.5, js: 507.2, css: 70.0, blocking: 100.4 };
+// entry 37.5 → 37.6 (the owner's OK): the library's shipped language is a layer of the component
+// strings registry, between an app's override and the English default (#1684), and the router puts
+// that registry in the entry. Measured +17 bytes gzip (38435 → 38452). js, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.6, js: 507.2, css: 70.0, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

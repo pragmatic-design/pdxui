@@ -363,7 +363,7 @@ export { useSafeArea, injectSafeAreaCSS } from './mobile/safe-area';
 export type { SafeAreaInsets, SafeAreaReturn } from './mobile/safe-area';
 
 // i18n: Component Strings, RTL
-export { registerComponentStrings, setComponentStrings, getComponentString, getComponentStrings, setLocaleStrings, clearComponentStrings, componentStringsChanged } from './i18n/component-strings';
+export { registerComponentStrings, setComponentStrings, getComponentString, getComponentStrings, setLocaleStrings, clearComponentStrings, componentStringsChanged, setLibraryLocale, componentStringDefaults } from './i18n/component-strings';
 export type { ComponentStrings } from './i18n/component-strings';
 
 // The breadcrumb's trail: core holds it, the router fills it, `<pdx-breadcrumb>` reads it, and
