@@ -306,6 +306,15 @@ describe('$t — the CLDR plural table', () => {
         expect(say('he', 22, CL)).toBe('OTHER');
     });
 
+    it('Hindi: 0 and 1 are one, the rest other (#1688)', () => {
+        // CLDR: `i = 0 or n = 1` — zero counts with one ("0 फ़ाइल"), unlike English.
+        const CL = 'one {ONE} other {OTHER}';
+        expect(say('hi', 0, CL), 'without a rule, Hindi fell back to English and 0 took other').toBe('ONE');
+        expect(say('hi', 1, CL)).toBe('ONE');
+        expect(say('hi', 2, CL)).toBe('OTHER');
+        expect(say('hi', 22, CL)).toBe('OTHER');
+    });
+
     it('Irish: one, two, few, many, other', () => {
         const CL = 'one {ONE} two {TWO} few {FEW} many {MANY} other {OTHER}';
         expect(say('ga', 1, CL)).toBe('ONE');

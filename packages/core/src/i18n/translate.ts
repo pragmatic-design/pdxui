@@ -233,6 +233,8 @@ const pluralRules: Record<string, PluralRule> = {
     el: (n) => n === 1 ? 'one' : 'other',
     hu: (n) => n === 1 ? 'one' : 'other',
     tr: (n) => n === 1 ? 'one' : 'other',
+    // Hindi: `i = 0 or n = 1` — 0 and 1 (and the fractions below 1) are one
+    hi: (n) => n <= 1 ? 'one' : 'other',
     ko: () => 'other',
     ja: () => 'other',
     zh: () => 'other',

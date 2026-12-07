@@ -39,6 +39,16 @@ const CATEGORIES: Record<string, Record<number, string>> = {
     uk: counts('one', 'few', 'many', 'one', 'few'),
     he: counts('one', 'two', 'other', 'other', 'other'),
     ar: { ...counts('one', 'two', 'few', 'many', 'many'), 0: 'zero', 3: 'few', 11: 'many', 100: 'other' },
+    // One form for every number (#1688): a plural keeps `other`, and 1 may have an `=1` of its own.
+    ja: counts('other', 'other', 'other', 'other', 'other'),
+    ko: counts('other', 'other', 'other', 'other', 'other'),
+    'zh-Hans': counts('other', 'other', 'other', 'other', 'other'),
+    'zh-Hant': counts('other', 'other', 'other', 'other', 'other'),
+    id: counts('other', 'other', 'other', 'other', 'other'),
+    vi: counts('other', 'other', 'other', 'other', 'other'),
+    th: counts('other', 'other', 'other', 'other', 'other'),
+    // Hindi: 0 and 1 are `one` (#1688).
+    hi: { ...counts('one', 'other', 'other', 'other', 'other'), 0: 'one' },
 };
 
 /**
