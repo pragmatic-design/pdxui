@@ -6,7 +6,7 @@ import { join, dirname } from 'path';
 import { validateIcu } from '@pdxui/core/i18n';
 import { loadConfigOrExit, resolveConfig } from '../config/loader';
 import { logger } from '../utils/logger';
-import { scanUsedKeys, loadDictionaries, buildReport, nestKeys, DEFAULT_DICT_GLOBS } from '../i18n/keys';
+import { scanUsedKeys, loadDictionaries, buildReport, nestKeys, DEFAULT_DICT_GLOBS, libraryShipsLocale } from '../i18n/keys';
 
 // ─── i18n extract ──────────────────────────────────────────────────
 const extract = defineCommand({
@@ -94,6 +94,11 @@ const validate = defineCommand({
         // Malformed JSON is a hard error, not a silent skip — CI must catch a broken locale file.
         for (const m of malformed) { errors++; logger.error(`[invalid JSON] ${m.file}: ${m.error}`); }
         for (const dict of dicts) {
+            // The app's own keys may be complete while the components still render English (#1684).
+            if (!libraryShipsLocale(dict.locale)) {
+                warnings++;
+                logger.warn(`[${dict.locale}] the library ships no "${dict.locale}": its components render English — translate them with setLocaleStrings`);
+            }
             const { missing, orphan, componentStrings, unmatchedPrefixes } = buildReport(keys, prefixes, dict.messages);
             const icu: string[] = [];
             for (const [k, v] of dict.messages) {

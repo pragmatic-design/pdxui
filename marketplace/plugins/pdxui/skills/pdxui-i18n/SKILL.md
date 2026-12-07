@@ -15,7 +15,8 @@ Translations and locale-aware formatting that update when the locale changes.
 | a currency or a date style written once and used by name | `initI18n({ numberFormats, dateFormats })`, or `defineFormats()` without translating; then `$n(x, 'money')`, `format="money"` | [formatting](references/formatting.md) § Named formats |
 | how a component formats (number input, grid column, date picker, statistic) | its `format`, `currency`, `locale` | [formatting](references/formatting.md) § How each component formats |
 | locales loaded and one active | set up locales, then switch | [i18n](references/i18n.md) § Set up locales · Switch the locale |
-| the components' own strings ("Close dialog", pagination) in your language | `setLocaleStrings(…)`, once, at startup | [i18n](references/i18n.md) § Translating the built-in components |
+| the components' own strings in a language the library ships (Italian) | nothing: an `@i18n` app installs it; by hand, `installUiLocales()` | [i18n](references/i18n.md) § The library in other languages |
+| the components' own strings ("Close dialog", pagination) in any other language | `setLocaleStrings(…)`, once, at startup | [i18n](references/i18n.md) § Translating the built-in components |
 | every key the components register, with its English default | the table | `pdxui` skill, `references/component-strings.md` |
 | a right-to-left layout | | [i18n](references/i18n.md) § Right-to-left |
 
