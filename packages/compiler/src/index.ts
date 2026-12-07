@@ -3,6 +3,12 @@
 export { pdx, compile } from './plugin';
 export type { PdxPluginOptions, PdxPluginApi, CompileResult, CompileOptions } from './plugin';
 export type { HydrateApi } from './hydrate-entry';
+// Where a project's components are declared, for `pdx check` and the editor (#1743, #1746).
+export {
+    projectComponents, viteConfigPlugins, viteConfigComponents, pdxConfigComponents, readPdxConfigComponents,
+    PDX_PLUGIN_NAME, DEFAULT_COMPONENTS_DIR,
+    type ProjectComponents, type PdxConfigComponents, type ViteConfigLoader,
+} from './project-components';
 export type { BrowserTarget } from './compiler/compile-context';
 
 // The registry of language changes (#121): what `pdx migrate` applies and PDX_REMOVED_FORM reports.

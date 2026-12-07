@@ -49,7 +49,7 @@ const ws = new Workspace(documents);
 
 // ─── Lifecycle ──────────────────────────────────────────────────────
 
-connection.onInitialize((params: InitializeParams): InitializeResult => {
+connection.onInitialize(async (params: InitializeParams): Promise<InitializeResult> => {
     const opts = params.initializationOptions as { typeCheck?: boolean; typescriptLib?: string } | undefined;
     ws.typeCheckEnabled = opts?.typeCheck !== false;
     ws.tsLibHint = opts?.typescriptLib;
@@ -65,8 +65,14 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
 
     // Scan workspace for components and translations
     if (ws.root) {
+        ws.registries.onLoadError = (root, error) => {
+            connection.console.error(`[pdx-lsp] ${root}: cannot read where the project declares its components, src/ and pages/ assumed: ${error instanceof Error ? error.message : String(error)}`);
+        };
         ws.rescan();
         connection.console.log(`[pdx-lsp] Workspace: ${ws.root}`);
+        // The editor's folder reads where its build declares its components before the first request
+        // (#1746): its documents, the common case, are then answered at once.
+        await ws.registries.ready(ws.root);
         const top = ws.registries.forRoot(ws.root);
         connection.console.log(`[pdx-lsp] Found ${top.components.length} components, ${top.manifest.size} manifest components (in ${top.resolver.searched.join(', ') || 'nothing'})`);
         connection.console.log(`[pdx-lsp] Found ${ws.translations.length} translation files, ${ws.pdxFiles.length} .pdx files`);
@@ -91,9 +97,15 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
 });
 
 // Files created/deleted/changed on disk after startup → rebuild the index so new
-// components/translations become visible without an editor restart.
-connection.onDidChangeWatchedFiles(() => {
+// components/translations become visible without an editor restart. A Vite config or a pdx.config that
+// changed may move the component folders or the prefix: read them again, and diagnose again (#1746).
+// Match: …/vite.config.ts, …/pdx.config.js — the file name alone, any extension.
+const CONFIG_FILE = /(?:^|\/)(?:vite|pdx)\.config\.[^/]+$/;
+connection.onDidChangeWatchedFiles((params) => {
+    const configChanged = params.changes.some((c) => CONFIG_FILE.test(c.uri));
+    if (configChanged) ws.registries.forgetConfigs();
     ws.rescan();
+    if (configChanged) for (const doc of documents.all()) publishDiagnostics(doc);
 });
 
 // The `pdx.typeCheck` setting changed: apply it and re-diagnose the open documents, so turning it
@@ -118,10 +130,27 @@ documents.onDidOpen(event => {
 
 documents.onDidChangeContent(change => publishDiagnostics(change.document));
 
-/** Diagnose a .pdx document and publish the result. */
+/**
+ * `answer()` at once when the document's project knows where its build declares its components (#1746),
+ * or once it does: before that, the registry knows only src/ and pages/ under the default prefix.
+ */
+function whenComponentsKnown<T>(uri: string, answer: () => T): T | Promise<T> {
+    const pending = ws.componentsPending(uri);
+    return pending ? pending.then(answer) : answer();
+}
+
+/** Diagnose a .pdx document and publish the result, once its project knows its components. */
 function publishDiagnostics(document: TextDocument): void {
-    const diagnostics = diagnoseDocument(ws, document);
-    if (diagnostics) connection.sendDiagnostics({ uri: document.uri, diagnostics });
+    const publish = (): void => {
+        const diagnostics = diagnoseDocument(ws, document);
+        if (diagnostics) connection.sendDiagnostics({ uri: document.uri, diagnostics });
+    };
+    const pending = ws.componentsPending(document.uri);
+    if (!pending) return publish();
+    // Waited on, so a failure is not thrown into the document store, which logs a listener's: logged here.
+    pending.then(publish).catch((error: unknown) => {
+        connection.console.error(`[pdx-lsp] ${document.uri}: diagnostics failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+    });
 }
 
 documents.onDidClose(event => {
@@ -132,20 +161,23 @@ documents.onDidClose(event => {
 
 // ─── Requests ───────────────────────────────────────────────────────
 
-connection.onCompletion((params: CompletionParams) => {
+// The handlers that answer about components wait, the first time, until the document's project has read
+// where its build declares them (#1746).
+
+connection.onCompletion((params: CompletionParams) => whenComponentsKnown(params.textDocument.uri, () => {
     const document = documents.get(params.textDocument.uri);
     return document ? completionsAt(ws, document, params) : [];
-});
+}));
 
-connection.onDefinition((params: DefinitionParams) => {
+connection.onDefinition((params: DefinitionParams) => whenComponentsKnown(params.textDocument.uri, () => {
     const document = documents.get(params.textDocument.uri);
     return document ? definitionAt(ws, document, params) : null;
-});
+}));
 
-connection.onHover((params: HoverParams) => {
+connection.onHover((params: HoverParams) => whenComponentsKnown(params.textDocument.uri, () => {
     const document = documents.get(params.textDocument.uri);
     return document ? hoverAt(ws, document, params) : null;
-});
+}));
 
 // Document symbols (outline).
 connection.onDocumentSymbol((params: DocumentSymbolParams) => {
@@ -178,15 +210,15 @@ connection.onReferences((params: ReferenceParams) => {
     });
 });
 
-connection.onPrepareRename((params: PrepareRenameParams) => {
+connection.onPrepareRename((params: PrepareRenameParams) => whenComponentsKnown(params.textDocument.uri, () => {
     const document = documents.get(params.textDocument.uri);
     return document ? prepareRenameAt(ws, document, params) : null;
-});
+}));
 
-connection.onRenameRequest((params: RenameParams) => {
+connection.onRenameRequest((params: RenameParams) => whenComponentsKnown(params.textDocument.uri, () => {
     const document = documents.get(params.textDocument.uri);
     return document ? renameAt(ws, document, params) : null;
-});
+}));
 
 // Code actions (quick-fixes).
 connection.onCodeAction((params: CodeActionParams) => {
