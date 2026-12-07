@@ -220,10 +220,10 @@ function createToolbarButton(item: ToolbarItem, view: EditorView): HTMLElement {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
-  const name = itemName(item);
-  btn.title = name;
+  const name = () => itemName(item);
+  uiAttr(btn, 'title', name);
   btn.dataset.command = item.command;
-  btn.setAttribute('aria-label', name);
+  uiAttr(btn, 'aria-label', name);
   btn.tabIndex = -1;
 
   // Icon — use pdx-icon custom element
@@ -259,12 +259,12 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
-  const name = itemName(item);
-  btn.title = name;
+  const name = () => itemName(item);
+  uiAttr(btn, 'title', name);
   // No data-command: the trigger runs none, and updateToolbarState gives a command's button its
   // aria-pressed, which a menu button does not have.
   btn.dataset.menu = item.name;
-  btn.setAttribute('aria-label', name);
+  uiAttr(btn, 'aria-label', name);
   btn.setAttribute('aria-haspopup', 'menu');
   btn.setAttribute('aria-expanded', 'false');
   btn.tabIndex = -1;
@@ -282,7 +282,7 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
       view.focus();
     },
   })), {
-    label: name,
+    label: name(),
     menuClass: 'pdx-menu pdx-rt-menu',
     itemClass: 'pdx-menu-item',
     place: (menu, rect) => {

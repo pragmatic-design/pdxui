@@ -67,15 +67,6 @@ function englishLeft(root: Element, english: Set<string>): string[] {
     return found;
 }
 
-/**
- * The components still known to keep their English, each fixed by a later "Part of #1756" pull
- * request. The list may only shrink: a component on it that no longer keeps any English fails, so
- * the entry goes in the change that fixes it.
- */
-const NOT_YET = new Set([
-    'pdx-data-grid', 'pdx-entity-grid', 'pdx-list', 'pdx-pagination', 'pdx-rich-text',
-]);
-
 let english = new Set<string>();
 let language: Record<string, ComponentStrings> = {};
 
@@ -117,10 +108,6 @@ describe('a component\'s strings follow a change made after it rendered', () => 
         expect(english.has('Today'), 'the date picker\'s Today is not among the defaults').toBe(true);
     });
 
-    it('lists as not yet fixed only components the manifest documents', () => {
-        expect([...NOT_YET].filter(t => !tags.includes(t))).toEqual([]);
-    });
-
     for (const tag of tags) {
         it(tag, async () => {
             const el = document.createElement(tag);
@@ -129,10 +116,6 @@ describe('a component\'s strings follow a change made after it rendered', () => 
             setLibraryLocale(language);
             await tick();
             const left = englishLeft(el, english);
-            if (NOT_YET.has(tag)) {
-                expect(left, `${tag} keeps no English any more: take it off NOT_YET`).not.toEqual([]);
-                return;
-            }
             expect(left, `${tag} kept the English it wrote before the strings changed: ${left.join(', ')}`).toEqual([]);
         });
     }

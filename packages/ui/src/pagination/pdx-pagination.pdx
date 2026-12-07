@@ -35,7 +35,7 @@ import { inject } from '@pdxui/core';
 import { parseLayout, placeParts } from './pagination-layout';
 import type { DataSource } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';
-import { uiString, format, uiAttr } from '../shared/i18n';
+import { uiString, format, uiAttr, uiText } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/pagination.css';
@@ -208,9 +208,9 @@ function partNodes(name: string, s: BuildState): Node[] {
       const from = s.unpaged ? 1 : (s.current - 1) * s.perPage + 1;
       const to = s.unpaged ? s.count : Math.min(s.current * s.perPage, s.count);
       // Nothing to show is "0 of 0", not "1–0 of 0".
-      info.textContent = s.count > 0
+      uiText(info, () => s.count > 0
         ? format(uiString('pagination', 'range'), { from, to, total: s.count })
-        : uiString('pagination', 'none');
+        : uiString('pagination', 'none'));
       return [info];
     }
     case 'size': {
@@ -226,22 +226,22 @@ function partNodes(name: string, s: BuildState): Node[] {
       return [sizeSelect];
     }
     case 'first': {
-      const btn = makeBtn('«', () => goTo(1), s.current <= 1, uiString('pagination', 'first'), 'first');
+      const btn = makeBtn('«', () => goTo(1), s.current <= 1, () => uiString('pagination', 'first'), 'first');
       btn.setAttribute('data-part', 'first');
       return [btn];
     }
     case 'prev': {
-      const btn = makeBtn('‹', () => goTo(s.current - 1), s.current <= 1, uiString('pagination', 'previous'), 'prev');
+      const btn = makeBtn('‹', () => goTo(s.current - 1), s.current <= 1, () => uiString('pagination', 'previous'), 'prev');
       btn.setAttribute('data-part', 'prev');
       return [btn];
     }
     case 'next': {
-      const btn = makeBtn('›', () => goTo(s.current + 1), s.current >= s.tp, uiString('pagination', 'next'), 'next');
+      const btn = makeBtn('›', () => goTo(s.current + 1), s.current >= s.tp, () => uiString('pagination', 'next'), 'next');
       btn.setAttribute('data-part', 'next');
       return [btn];
     }
     case 'last': {
-      const btn = makeBtn('»', () => goTo(s.tp), s.current >= s.tp, uiString('pagination', 'last'), 'last');
+      const btn = makeBtn('»', () => goTo(s.tp), s.current >= s.tp, () => uiString('pagination', 'last'), 'last');
       btn.setAttribute('data-part', 'last');
       return [btn];
     }
@@ -287,7 +287,7 @@ function pageNodes(s: BuildState): Node[] {
     } else {
       // "Page 2", not the bare number.
       const btn = makeBtn(String(p), () => goTo(p), false,
-        format(uiString('pagination', 'page'), { n: p }), `page:${p}`);
+        () => format(uiString('pagination', 'page'), { n: p }), `page:${p}`);
       if (p === s.current) btn.setAttribute('aria-current', 'page');
       nodes.push(btn);
     }
@@ -410,13 +410,14 @@ function restoreFocus(navEl: Element, key: string): void {
   currentEl?.focus();
 }
 
-function makeBtn(text: string, onClick: () => void, disabled: boolean, label?: string, key?: string): HTMLButtonElement {
+/** A page button; its `label`, the accessible name, is read again when the language changes. */
+function makeBtn(text: string, onClick: () => void, disabled: boolean, label?: () => string, key?: string): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'pdx-page';
   btn.textContent = text;
   btn.disabled = disabled;
-  if (label) btn.setAttribute('aria-label', label);
+  if (label) uiAttr(btn, 'aria-label', label);
   if (key) {
     btn.setAttribute('data-page-key', key);
     // `page:3` is a page button. The others are named by what they do, where they are made: a part
