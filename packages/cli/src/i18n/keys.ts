@@ -57,15 +57,33 @@ export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
  * registers (#1684). The CLI cannot load that module, which imports each language for a browser, so the
  * tags are data here, held to ui's `uiLocales` by `tests/i18n-shipped-locales.test.ts`.
  */
-export const SHIPPED_UI_LOCALES: readonly string[] = ['it', 'de', 'fr', 'es', 'pt', 'pt-PT', 'nl', 'pl', 'sv', 'cs', 'ru', 'uk', 'tr', 'ar', 'he'];
+export const SHIPPED_UI_LOCALES: readonly string[] = ['it', 'de', 'fr', 'es', 'pt', 'pt-PT', 'nl', 'pl', 'sv', 'cs', 'ru', 'uk', 'tr', 'ar', 'he', 'ja', 'ko', 'zh-Hans', 'zh-Hant', 'hi', 'id', 'vi', 'th'];
 
 /**
- * Whether the library's components speak a locale: English, a shipped tag, or the language of one,
- * as `installUiLocales()` resolves it (`it-IT` reads `it`).
+ * The locales whose shipped module is named by a script (#1688), by lowercase tag: a copy of
+ * `uiLocaleScripts` in ui's `src/locales/index.ts`, held to it by `tests/i18n-shipped-locales.test.ts`.
+ */
+export const UI_LOCALE_SCRIPTS: Readonly<Record<string, string>> = {
+    zh: 'zh-Hans',
+    'zh-cn': 'zh-Hans',
+    'zh-sg': 'zh-Hans',
+    'zh-tw': 'zh-Hant',
+    'zh-hk': 'zh-Hant',
+    'zh-mo': 'zh-Hant',
+};
+
+/**
+ * Whether the library's components speak a locale: English, a shipped tag, the script table's, or the
+ * language of one, as `uiLocaleFor()` resolves it (`it-IT` reads `it`, `zh-TW` reads `zh-Hant`).
  */
 export function libraryShipsLocale(locale: string): boolean {
-    const language = locale.split('-')[0].toLowerCase();
-    return language === 'en' || SHIPPED_UI_LOCALES.includes(locale) || SHIPPED_UI_LOCALES.includes(language);
+    const subtags = locale.toLowerCase().split('-');
+    const head = subtags.slice(0, 2).join('-');
+    const shipped = SHIPPED_UI_LOCALES.map(tag => tag.toLowerCase());
+    return subtags[0] === 'en'
+        || shipped.includes(head)
+        || Object.hasOwn(UI_LOCALE_SCRIPTS, head)
+        || shipped.includes(subtags[0]);
 }
 
 /** Scan .pdx/.ts/.tsx under root for $t() arguments. */

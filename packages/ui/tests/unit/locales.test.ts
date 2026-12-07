@@ -175,7 +175,25 @@ describe('installUiLocales follows the app\'s locale', () => {
         expect(uiLocaleFor('fr-FR')).toBe('fr');
         expect(uiLocaleFor('pt-PT'), 'European Portuguese has a module of its own').toBe('pt-PT');
         expect(uiLocaleFor('pt-BR'), 'every other Portuguese reads pt').toBe('pt');
-        expect(uiLocaleFor('ja-JP')).toBeNull();
+        expect(uiLocaleFor('ja-JP')).toBe('ja');
+        expect(uiLocaleFor('xx-YY'), 'a language the library does not ship').toBeNull();
+    });
+
+    it('Chinese resolves to its script by an explicit table, never by the language alone (#1688)', () => {
+        // A language-prefix fallback would read every `zh-*` as one script: the region decides it.
+        expect(uiLocaleFor('zh-CN')).toBe('zh-Hans');
+        expect(uiLocaleFor('zh-SG')).toBe('zh-Hans');
+        expect(uiLocaleFor('zh-TW')).toBe('zh-Hant');
+        expect(uiLocaleFor('zh-HK')).toBe('zh-Hant');
+        expect(uiLocaleFor('zh-MO')).toBe('zh-Hant');
+        // A tag that names its script reads it, whatever the region.
+        expect(uiLocaleFor('zh-Hant')).toBe('zh-Hant');
+        expect(uiLocaleFor('zh-Hant-TW')).toBe('zh-Hant');
+        expect(uiLocaleFor('zh-Hans-CN')).toBe('zh-Hans');
+        // CLDR's likely script for a bare `zh` is Simplified.
+        expect(uiLocaleFor('zh')).toBe('zh-Hans');
+        // Tags are case-insensitive.
+        expect(uiLocaleFor('zh-tw')).toBe('zh-Hant');
     });
 
     it('switching to Italian installs it, and back to English removes it', async () => {

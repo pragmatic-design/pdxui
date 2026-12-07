@@ -41,16 +41,48 @@ export const uiLocales: Readonly<Record<string, () => Promise<{ default: UiLocal
     // Right to left: every placeholder of these two sits between Unicode isolates (shared/bidi-isolate.ts).
     ar: () => import('./ar'),
     he: () => import('./he'),
+    ja: () => import('./ja'),
+    ko: () => import('./ko'),
+    // Chinese by script: `uiLocaleScripts` below says which one a `zh-*` locale reads.
+    'zh-Hans': () => import('./zh-Hans'),
+    'zh-Hant': () => import('./zh-Hant'),
+    hi: () => import('./hi'),
+    id: () => import('./id'),
+    vi: () => import('./vi'),
+    th: () => import('./th'),
 };
 
 /**
- * The shipped language for a locale, or null when there is none (English among them): the exact tag
- * first, then its language, so `it-IT` and `it-CH` read `it`.
+ * The locales whose module is named by a script, not by their language (#1688): Chinese is written in
+ * two, and the region says which. A language-prefix fallback would read every `zh-*` as one of them, so
+ * the table is explicit, by lowercase tag. A bare `zh` reads Simplified, CLDR's likely script for it.
+ * `@pdxui/cli` holds a copy (`UI_LOCALE_SCRIPTS`), and its test holds the copy to this table.
+ */
+export const uiLocaleScripts: Readonly<Record<string, string>> = {
+    zh: 'zh-Hans',
+    'zh-cn': 'zh-Hans',
+    'zh-sg': 'zh-Hans',
+    'zh-tw': 'zh-Hant',
+    'zh-hk': 'zh-Hant',
+    'zh-mo': 'zh-Hant',
+};
+
+/** Every shipped tag by its lowercase form: tags are case-insensitive (`zh-hant` is `zh-Hant`). */
+const byLowercase = new Map(Object.keys(uiLocales).map(tag => [tag.toLowerCase(), tag]));
+
+/**
+ * The shipped language for a locale, or null when there is none (English among them). In order: the
+ * exact tag; its language and second subtag, so `zh-Hant-TW` reads `zh-Hant` and `pt-PT` its own module;
+ * the script table, so `zh-TW` reads `zh-Hant`; then its language, so `it-IT` and `it-CH` read `it`.
  */
 export function uiLocaleFor(locale: string): string | null {
     if (Object.hasOwn(uiLocales, locale)) return locale;
-    const language = locale.split('-')[0].toLowerCase();
-    return Object.hasOwn(uiLocales, language) ? language : null;
+    const subtags = locale.toLowerCase().split('-');
+    const head = subtags.slice(0, 2).join('-');
+    return byLowercase.get(head)
+        ?? (Object.hasOwn(uiLocaleScripts, head) ? uiLocaleScripts[head] : null)
+        ?? byLowercase.get(subtags[0])
+        ?? null;
 }
 
 let uninstall: (() => void) | null = null;

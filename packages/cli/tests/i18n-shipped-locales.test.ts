@@ -13,7 +13,7 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { SHIPPED_UI_LOCALES, libraryShipsLocale } from '../src/i18n/keys';
+import { SHIPPED_UI_LOCALES, UI_LOCALE_SCRIPTS, libraryShipsLocale } from '../src/i18n/keys';
 import { logger } from '../src/utils/logger';
 import i18nCmd from '../src/commands/i18n';
 
@@ -25,6 +25,14 @@ function uiLocaleTags(src: string): string[] {
     const end = src.indexOf('\n};', start);
     // Match: `    it: () => import(` or `    'pt-BR': () => import(`. Groups: [1]=the tag
     return [...src.slice(start, end).matchAll(/^ {4}'?([\w-]+)'?:\s*\(\)\s*=>\s*import\(/gm)].map(m => m[1]).sort();
+}
+
+/** The rows of `export const uiLocaleScripts = { … }` in `src`: `'zh-tw': 'zh-Hant'`. */
+function scriptTable(src: string): Record<string, string> {
+    const start = src.indexOf('export const uiLocaleScripts');
+    const end = src.indexOf('\n};', start);
+    // Match: `    'zh-tw': 'zh-Hant',` or `    zh: 'zh-Hans',`. Groups: [1]=the locale, [2]=the module's tag
+    return Object.fromEntries([...src.slice(start, end).matchAll(/^ {4}'?([\w-]+)'?:\s*'([\w-]+)'/gm)].map(m => [m[1], m[2]]));
 }
 
 describe('the languages the library ships', () => {
@@ -40,10 +48,24 @@ describe('the languages the library ships', () => {
         expect(libraryShipsLocale('it-IT')).toBe(true);
         expect(libraryShipsLocale('en')).toBe(true);
         expect(libraryShipsLocale('en-GB')).toBe(true);
-        expect(libraryShipsLocale('ja')).toBe(false);
+        expect(libraryShipsLocale('ka')).toBe(false);
         expect(libraryShipsLocale('fr-FR')).toBe(true);
         expect(libraryShipsLocale('pt-BR')).toBe(true);
-        expect(libraryShipsLocale('ja-JP')).toBe(false);
+        expect(libraryShipsLocale('ja-JP')).toBe(true);
+        expect(libraryShipsLocale('ka-GE')).toBe(false);
+    });
+
+    it('Chinese reads its script from the same table as ui (#1688)', () => {
+        for (const locale of ['zh', 'zh-CN', 'zh-SG', 'zh-TW', 'zh-HK', 'zh-MO', 'zh-Hant-TW', 'zh-tw']) {
+            expect(libraryShipsLocale(locale), locale).toBe(true);
+        }
+        expect(libraryShipsLocale('zh-Latn'), 'a script the library has no module for').toBe(false);
+    });
+
+    it('the Chinese table is ui\'s, exactly', () => {
+        const ui = scriptTable(readFileSync(UI_LOCALES, 'utf-8'));
+        expect(Object.keys(ui).length, 'the scan read no row of ui\'s table').toBeGreaterThan(0);
+        expect(UI_LOCALE_SCRIPTS, 'ui resolves a Chinese locale the CLI does not: copy the row').toEqual(ui);
     });
 });
 
@@ -55,7 +77,7 @@ describe('validate says which dictionaries the library does not speak', () => {
     beforeAll(async () => {
         mkdirSync(join(root, 'src', 'translations'), { recursive: true });
         writeFileSync(join(root, 'src', 'app.pdx'), `<template><h1>{{ $t('page.title') }}</h1></template>`);
-        for (const locale of ['en', 'it', 'ja']) {
+        for (const locale of ['en', 'it', 'ka']) {
             writeFileSync(join(root, 'src', 'translations', `${locale}.json`), JSON.stringify({ page: { title: locale } }));
         }
         cwd = process.cwd();
@@ -76,8 +98,8 @@ describe('validate says which dictionaries the library does not speak', () => {
     });
 
     it('a dictionary in a language the library does not ship is named, with what to do', () => {
-        const ja = lines.filter(l => l.includes('[ja]') && l.includes('setLocaleStrings'));
-        expect(ja, lines.join('\n')).toHaveLength(1);
+        const ka = lines.filter(l => l.includes('[ka]') && l.includes('setLocaleStrings'));
+        expect(ka, lines.join('\n')).toHaveLength(1);
     });
 
     it('English and Italian are not', () => {

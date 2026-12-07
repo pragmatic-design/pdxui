@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- The library's strings in Japanese, Korean, Simplified and Traditional Chinese, Hindi, Indonesian,
+  Vietnamese and Thai, machine drafts. Chinese is chosen by script from an explicit table: `zh-CN` and
+  `zh-SG` read `zh-Hans`, `zh-TW`, `zh-HK` and `zh-MO` read `zh-Hant`, a bare `zh` reads Simplified.
+  `pdx i18n validate` resolves a locale the same way. (#1688)
+
 - The library's strings in Arabic and Hebrew, machine drafts, with every placeholder between Unicode
   isolates so a number or a Latin name keeps its direction in right-to-left text. Arabic counts in
   its six plural categories. The grid, date picker, pagination, select, dialog and toast each have a
@@ -233,6 +238,9 @@ semver.
   shows («Brand colour, #1e40af»). The popup is unchanged.
 
 ### Fixes
+
+- `$t` and `formatMessage` count Hindi in its own categories: 0 takes the `one` branch, as 1 does.
+  Hindi had no rule and fell back to English's, where 0 is `other`. (#1688)
 
 - `$t` and `formatMessage` count Hebrew in its own categories: 2 takes the `two` branch (the dual).
   Hebrew had no rule and fell back to `one`/`other`, so a `two` branch never showed. (#1687)
