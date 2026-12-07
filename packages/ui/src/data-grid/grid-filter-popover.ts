@@ -125,7 +125,7 @@ function openCustomPopover(
 
     // A dialog like the built-in popover. Apply and Clear close THIS popover, not through
     // closeFilterPopover(), which closes the shared one and would leave a custom popover open after Apply.
-    const dialog = makeFilterDialog(popover, col.header,
+    const dialog = makeFilterDialog(popover, () => col.header,
         () => funnelOf(gc, col.field) ?? (anchorEl.isConnected ? anchorEl : null), () => dialog.closing(cleanup));
     const applyFn = () => dialog.closing(() => { applyPopoverFilters(gc); cleanup(); });
     const clearFn = () => dialog.closing(() => { delete gc.popoverFilters[col.field]; applyPopoverFilters(gc); cleanup(); });

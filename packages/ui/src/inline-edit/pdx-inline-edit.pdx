@@ -29,7 +29,7 @@ import { resolveLocale, numberFormat } from '../shared/locale';
 import { onControlValue } from '../shared/model-event';
 import { onPressOutside } from '../shared/press-outside';
 // `formatText`: i18n's `format`, named apart from the script's own names.
-import { uiString, format as formatText } from '../shared/i18n';
+import { uiString, uiAttr, format as formatText } from '../shared/i18n';
 // Its strings and its form-control registration, once per page (a module beside it).
 import './inline-edit-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -440,14 +440,14 @@ function buildEditor(container: HTMLElement): void {
     saveBtn.className = 'pdx-inline-edit-save';
     saveBtn.dataset.part = 'save';
     saveBtn.replaceChildren(glyphElement(GLYPH_CHECK));
-    saveBtn.setAttribute('aria-label', getComponentString('inline-edit', 'save')());
+    uiAttr(saveBtn, 'aria-label', getComponentString('inline-edit', 'save'));
     saveBtn.addEventListener('click', confirmEdit);
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
     cancelBtn.className = 'pdx-inline-edit-cancel';
     cancelBtn.dataset.part = 'cancel';
     cancelBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
-    cancelBtn.setAttribute('aria-label', getComponentString('inline-edit', 'cancel')());
+    uiAttr(cancelBtn, 'aria-label', getComponentString('inline-edit', 'cancel'));
     cancelBtn.addEventListener('click', cancelEdit);
     actions.appendChild(saveBtn);
     actions.appendChild(cancelBtn);

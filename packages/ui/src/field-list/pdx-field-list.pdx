@@ -41,6 +41,7 @@ import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { tryUseForm, useFieldGroupPath, FORM_INTERNALS, getComponentString, required, formField, untracked, onDestroy } from '@pdxui/core';
 import type { Form, FormInternals, Validator } from '@pdxui/core';
 import { onControlValue } from '../shared/model-event';
+import { uiAttr, uiText } from '../shared/i18n';
 import { TYPE_TAG, CHECKED_TYPES, type FieldListItemSchema } from './field-list-schema';
 import './field-list-strings';
 // Each cell's control is wrapped in a field (#293): named, marked required and described by its error
@@ -407,7 +408,7 @@ $effect(() => {
           const val = boundField?.value();
           cell.textContent = val != null ? String(val) : '';
           cell.style.cursor = 'pointer';
-          cell.title = getComponentString('field-list', 'cellHint')();
+          uiAttr(cell, 'title', getComponentString('field-list', 'cellHint'));
           const idx = i;
           cell.addEventListener('click', () => editItem(idx));
           rowEl.appendChild(cell);
@@ -461,7 +462,7 @@ $effect(() => {
       const emptyEl = document.createElement('div');
       emptyEl.className = 'pdx-field-list-empty';
       emptyEl.dataset.part = 'empty';
-      emptyEl.textContent = getComponentString('field-list', 'empty')();
+      uiText(emptyEl, getComponentString('field-list', 'empty'));
       wrapper.appendChild(emptyEl);
     }
 
@@ -505,9 +506,9 @@ function actionButtons(index: number, showRemove: boolean, displayMode: string):
     // The same quiet icon as the remove beside it, in one line and one size (#1518).
     editBtn.className = 'pdx-field-list-action';
     editBtn.textContent = '✎';
-    editBtn.title = getComponentString('field-list', 'edit')();
+    uiAttr(editBtn, 'title', getComponentString('field-list', 'edit'));
     // Icon-only: an explicit accessible name (axe button-name).
-    editBtn.setAttribute('aria-label', getComponentString('field-list', 'edit')());
+    uiAttr(editBtn, 'aria-label', getComponentString('field-list', 'edit'));
     editBtn.addEventListener('click', () => editItem(index));
     buttons.push(editBtn);
   }
@@ -519,8 +520,8 @@ function actionButtons(index: number, showRemove: boolean, displayMode: string):
     // themes restyle every variant (Material pads a ghost button 1.5rem), and this is an icon.
     removeBtn.className = 'pdx-field-list-action pdx-field-list-remove';
     removeBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
-    removeBtn.title = getComponentString('field-list', 'remove')();
-    removeBtn.setAttribute('aria-label', getComponentString('field-list', 'remove')());
+    uiAttr(removeBtn, 'title', getComponentString('field-list', 'remove'));
+    uiAttr(removeBtn, 'aria-label', getComponentString('field-list', 'remove'));
     removeBtn.addEventListener('click', () => removeItem(index));
     buttons.push(removeBtn);
   }
@@ -553,7 +554,7 @@ function buildItemDialog(
   dialogEl.dataset.part = 'dialog';
   dialogEl.setAttribute('role', 'dialog');
   dialogEl.setAttribute('aria-modal', 'true');
-  dialogEl.setAttribute('aria-label', editIdx != null ? getComponentString('field-list', 'editItem')() : getComponentString('field-list', 'addItem')());
+  uiAttr(dialogEl, 'aria-label', () => editIdx != null ? getComponentString('field-list', 'editItem')() : getComponentString('field-list', 'addItem')());
 
   // Title
   const title = document.createElement('div');
@@ -609,7 +610,7 @@ function buildItemDialog(
   doneBtn.type = 'button';
   doneBtn.className = 'pdx-primary';
   doneBtn.setAttribute('size', 'sm');
-  doneBtn.textContent = getComponentString('field-list', 'done')();
+  uiText(doneBtn, getComponentString('field-list', 'done'));
   doneBtn.addEventListener('click', closeDialog);
   actions.appendChild(doneBtn);
 

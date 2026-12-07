@@ -4,7 +4,7 @@
 // keyboard is on, for aria-activedescendant.
 
 import { getComponentString } from '@pdxui/core';
-import { uiString, format, uiAttr } from '../shared/i18n';
+import { uiString, format, uiAttr, uiText } from '../shared/i18n';
 import type { CascaderNode } from './cascader-types';
 import { GLYPH_CHEVRON_RIGHT, GLYPH_MORE, glyphElement } from '../shared/glyph-data';
 
@@ -35,7 +35,7 @@ export function renderResults(
         const empty = document.createElement('div');
         empty.className = 'pdx-cascader-loading';
         empty.setAttribute('role', 'status');
-        empty.textContent = getComponentString('cascader', 'noMatch')();
+        uiText(empty, getComponentString('cascader', 'noMatch'));
         into.appendChild(empty);
         return null;
     }

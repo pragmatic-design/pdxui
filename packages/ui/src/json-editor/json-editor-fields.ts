@@ -9,7 +9,7 @@
 // lookup coupling.
 
 import { focusTrap, focusFirst, generatedId } from '@pdxui/core';
-import { uiString, format } from '../shared/i18n';
+import { uiString, uiAttr, uiText, format } from '../shared/i18n';
 
 export type Ctrl = { el: HTMLElement; read: () => unknown };
 /**
@@ -74,8 +74,8 @@ function runModal(title: string, buildBody: () => Promise<Ctrl>, opener: HTMLEle
         const head = document.createElement('div'); head.className = 'jed-head'; head.id = headId; head.textContent = title;
         const body = document.createElement('div'); body.className = 'jed-body';
         const foot = document.createElement('div'); foot.className = 'jed-foot';
-        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'jed-cancel'; cancel.textContent = uiString('json-editor', 'cancel');
-        const save = document.createElement('button'); save.type = 'button'; save.className = 'jed-ok'; save.textContent = uiString('json-editor', 'apply');
+        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'jed-cancel'; uiText(cancel, () => uiString('json-editor', 'cancel'));
+        const save = document.createElement('button'); save.type = 'button'; save.className = 'jed-ok'; uiText(save, () => uiString('json-editor', 'apply'));
         foot.append(cancel, save); box.append(head, body, foot); back.appendChild(box);
         let root: Ctrl | null = null;
         let closed = false;
@@ -112,7 +112,7 @@ function makeComplex(f: FieldDef, val: unknown, onEdit: OnEdit): Ctrl {
     const wrap = document.createElement('div'); wrap.className = 'jcomplex'; wrap.dataset.part = 'branch';
     const lab = document.createElement('span'); lab.className = 'jcomplex-l'; lab.textContent = f.label;
     const summary = document.createElement('span'); summary.className = 'jcomplex-s';
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jcomplex-b'; btn.textContent = uiString('json-editor', 'edit');
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'jcomplex-b'; uiText(btn, () => uiString('json-editor', 'edit'));
     const refresh = () => {
         if (f.type === 'objectList') summary.textContent = (state as unknown[]).length ? `${(state as unknown[]).length} item(s)` : 'empty';
         else summary.textContent = !isEmpty(state) ? 'set' : 'empty';
@@ -137,7 +137,7 @@ async function makeObjectBody(f: FieldDef, val: unknown, onEdit: OnEdit): Promis
 async function makeListBody(f: FieldDef, val: unknown, onEdit: OnEdit): Promise<Ctrl> {
     const box = document.createElement('div'); box.className = 'jlist';
     const rowsHost = document.createElement('div'); rowsHost.className = 'jrows'; box.appendChild(rowsHost);
-    const empty = document.createElement('div'); empty.className = 'jlist-empty'; empty.textContent = uiString('json-editor', 'empty');
+    const empty = document.createElement('div'); empty.className = 'jlist-empty'; uiText(empty, () => uiString('json-editor', 'empty'));
     box.appendChild(empty);
     const rows: { read: () => unknown }[] = [];
     const syncEmpty = () => { empty.style.display = rows.length ? 'none' : ''; };
@@ -161,7 +161,10 @@ async function makeListBody(f: FieldDef, val: unknown, onEdit: OnEdit): Promise<
     };
     for (const rv of (Array.isArray(val) ? val : [])) await addRow(rv);
     const foot = document.createElement('div'); foot.className = 'jlist-add';
-    const add = document.createElement('pdx-button'); add.setAttribute('size', 'sm'); add.setAttribute('variant', 'primary'); add.textContent = uiString('json-editor', 'addItem');
+    const add = document.createElement('pdx-button'); add.setAttribute('size', 'sm'); add.setAttribute('variant', 'primary');
+    // Through pdx-button's `label`: rewriting the text of a rendered pdx-button when the language
+    // changes would replace its inner <button> with bare text.
+    uiAttr(add, 'label', () => uiString('json-editor', 'addItem'));
     add.addEventListener('click', () => addRow(null));
     foot.appendChild(add); box.appendChild(foot);
     return { el: box, read: () => rows.map((r) => r.read()).filter((o) => !isEmpty(o)) };

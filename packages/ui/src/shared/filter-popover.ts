@@ -4,7 +4,7 @@
 import type { FilterOperator, FilterDescriptor, CompositeFilter, FilterOptionsLoader } from '@pdxui/core';
 import { opsForType, RELATIVE_DATE_OPS } from '@pdxui/core';
 import type { FieldType } from '@pdxui/core';
-import { uiString } from './i18n';
+import { uiString, uiAttr, uiText, uiProp } from './i18n';
 import { onPressOutside } from './press-outside';
 import { createLazy, loadTag, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';
@@ -77,12 +77,14 @@ function firstFocusable(root: HTMLElement): HTMLElement | null {
  * The popover is a dialog: named, Escape closes it, and focus goes in on open and back to the opener
  * on close, so after Apply focus does not fall to <body>. Shared by the grid and the filter builder, so both get it.
  */
-export function makeFilterDialog(popover: HTMLElement, label: string, opener: FilterPopoverOpener, dismiss: () => void): {
+export function makeFilterDialog(popover: HTMLElement, label: () => string, opener: FilterPopoverOpener, dismiss: () => void): {
     /** Run a close; focus goes back to the opener if it was inside and the caller left it nowhere. */
     closing: (close: () => void) => void;
 } {
     popover.setAttribute('role', 'dialog');
-    popover.setAttribute('aria-label', label);
+    // Read again when the strings change: a popover named by the library opened before the app's
+    // language arrived keeps its name in English otherwise.
+    uiAttr(popover, 'aria-label', label);
     popover.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         // A control inside (pdx-select's list) stops its own Escape; one that reaches here closes
@@ -150,7 +152,8 @@ function buildConditionRow(
     opSelect.style.flex = '1';
     opSelect.style.minWidth = '0';
     requestAnimationFrame(() => {
-        opSelect.options = operators.map(op => ({ label: op.label, value: op.value }));
+        // The operators' names are library strings: written again when the strings change.
+        uiProp(opSelect, 'options', () => operators.map(op => ({ label: getOpLabel(op.value, colType), value: op.value })));
         opSelect.value = currentOp;
     });
     row.appendChild(opSelect);
@@ -159,7 +162,7 @@ function buildConditionRow(
     const isBetween = (op: FilterOperator) => op === 'between';
 
     // Factory for a value input of the right kind for this column type.
-    const mkInput = (placeholder: string): any => {
+    const mkInput = (placeholder: () => string): any => {
         let el: any;
         if (colType === 'number' || colType === 'currency') {
             el = createLazy('pdx-number-input');
@@ -170,7 +173,7 @@ function buildConditionRow(
             el = createLazy('pdx-input');
         }
         el.size = 'sm';
-        el.placeholder = placeholder;
+        uiAttr(el, 'placeholder', placeholder);
         el.style.flex = '1';
         el.style.minWidth = '0';
         return el;
@@ -185,8 +188,8 @@ function buildConditionRow(
     // The value input's placeholder follows the operator: a range's lower bound, a date, or a value.
     const valuePlaceholder = (op: FilterOperator): string =>
         uiString('shared', isBetween(op) ? 'from' : colType === 'date' ? 'date' : 'value');
-    const valueEl = mkInput(valuePlaceholder(currentOp));
-    const valueEl2 = mkInput(uiString('shared', 'to'));
+    const valueEl = mkInput(() => valuePlaceholder(currentOp));
+    const valueEl2 = mkInput(() => uiString('shared', 'to'));
     requestAnimationFrame(() => { setVal(valueEl, parts[0] ?? ''); setVal(valueEl2, parts[1] ?? ''); });
     if (isNullOpf(currentOp)) valueEl.style.display = 'none';
     valueEl2.style.display = isBetween(currentOp) ? '' : 'none';
@@ -213,7 +216,7 @@ function buildConditionRow(
         trackedOp = op;
         valueEl.style.display = isNullOpf(op) ? 'none' : '';
         valueEl2.style.display = isBetween(op) ? '' : 'none';
-        valueEl.placeholder = valuePlaceholder(op);
+        uiAttr(valueEl, 'placeholder', () => valuePlaceholder(op));
         onChange(op, readVal());
     });
 
@@ -300,7 +303,7 @@ export function buildFilterPopoverContent(
     const addCondBtn = document.createElement('button');
     addCondBtn.className = 'pdx-dg-fp-add-cond';
     addCondBtn.type = 'button';
-    addCondBtn.textContent = uiString('shared', 'addCondition');
+    uiText(addCondBtn, () => uiString('shared', 'addCondition'));
     addCondBtn.style.display = hasExistingCond2 ? 'none' : '';
     addCondBtn.addEventListener('click', () => {
         addCondBtn.style.display = 'none';
@@ -313,11 +316,11 @@ export function buildFilterPopoverContent(
     logicRow.className = 'pdx-dg-fp-logic';
     const andBtn = document.createElement('button');
     andBtn.className = 'pdx-dg-fp-logic-btn' + (state.logic === 'and' ? ' active' : '');
-    andBtn.textContent = uiString('shared', 'and');
+    uiText(andBtn, () => uiString('shared', 'and'));
     andBtn.addEventListener('click', () => { state.logic = 'and'; andBtn.classList.add('active'); orBtn.classList.remove('active'); });
     const orBtn = document.createElement('button');
     orBtn.className = 'pdx-dg-fp-logic-btn' + (state.logic === 'or' ? ' active' : '');
-    orBtn.textContent = uiString('shared', 'or');
+    uiText(orBtn, () => uiString('shared', 'or'));
     orBtn.addEventListener('click', () => { state.logic = 'or'; orBtn.classList.add('active'); andBtn.classList.remove('active'); });
     logicRow.appendChild(andBtn);
     logicRow.appendChild(orBtn);
@@ -332,7 +335,7 @@ export function buildFilterPopoverContent(
     const removeCond2Btn = document.createElement('button');
     removeCond2Btn.className = 'pdx-dg-fp-add-cond';
     removeCond2Btn.type = 'button';
-    removeCond2Btn.textContent = uiString('shared', 'removeCondition');
+    uiText(removeCond2Btn, () => uiString('shared', 'removeCondition'));
     removeCond2Btn.addEventListener('click', () => {
         cond2Container.style.display = 'none';
         addCondBtn.style.display = '';
@@ -352,13 +355,13 @@ export function buildFilterPopoverContent(
     const clearBtn = document.createElement('pdx-button') as any;
     clearBtn.setAttribute('variant', 'ghost');
     clearBtn.setAttribute('size', 'xs');
-    clearBtn.textContent = uiString('shared', 'clear');
+    uiAttr(clearBtn, 'label', () => uiString('shared', 'clear'));
     clearBtn.addEventListener('click', () => callbacks.onClear());
 
     const applyBtn = document.createElement('pdx-button') as any;
     applyBtn.setAttribute('variant', 'primary');
     applyBtn.setAttribute('size', 'xs');
-    applyBtn.textContent = uiString('shared', 'apply');
+    uiAttr(applyBtn, 'label', () => uiString('shared', 'apply'));
     applyBtn.addEventListener('click', () => doApply());
 
     actions.appendChild(clearBtn);
@@ -380,7 +383,7 @@ export function buildEnumSelect(
     sel.multiple = true;
     sel.clearable = true;
     sel.searchable = !!(field.searchable || field.optionsSource);
-    sel.placeholder = uiString('shared', 'select');
+    uiAttr(sel, 'placeholder', () => uiString('shared', 'select'));
     // Compact trigger in narrow filter cells: collapse chips to "N selected".
     sel.maxTagCount = 0;
 
@@ -440,7 +443,7 @@ function buildEnumContent(
         searchInput = document.createElement('input');
         searchInput.type = 'text';
         searchInput.className = 'pdx-dg-fp-enum-search pdx-input';
-        searchInput.placeholder = uiString('shared', 'search');
+        uiAttr(searchInput, 'placeholder', () => uiString('shared', 'search'));
         wrap.appendChild(searchInput);
     }
 
@@ -460,7 +463,7 @@ function buildEnumContent(
         allCb = document.createElement('input');
         allCb.type = 'checkbox';
         const allLabel = document.createElement('span');
-        allLabel.textContent = uiString('shared', 'selectAll');
+        uiText(allLabel, () => uiString('shared', 'selectAll'));
         allRow.appendChild(allCb); allRow.appendChild(allLabel);
         allCb.addEventListener('change', () => {
             for (const o of localVisible()) { const v = String(o.value); if (allCb!.checked) selectedValues.add(v); else selectedValues.delete(v); }
@@ -504,7 +507,7 @@ function buildEnumContent(
                 const msg = document.createElement('div');
                 msg.className = 'pdx-dg-fp-enum-empty';
                 msg.style.cssText = 'padding:6px 8px;color:var(--pdx-color-muted,#888);font-size:0.85em;';
-                msg.textContent = uiString('shared', loading ? 'loading' : 'noMatches');
+                uiText(msg, () => uiString('shared', loading ? 'loading' : 'noMatches'));
                 list.appendChild(msg);
             }
         } else {
@@ -542,13 +545,13 @@ function buildEnumContent(
     const clearBtn = document.createElement('pdx-button') as any;
     clearBtn.setAttribute('variant', 'ghost');
     clearBtn.setAttribute('size', 'xs');
-    clearBtn.textContent = uiString('shared', 'clear');
+    uiAttr(clearBtn, 'label', () => uiString('shared', 'clear'));
     clearBtn.addEventListener('click', () => callbacks.onClear());
 
     const applyBtn = document.createElement('pdx-button') as any;
     applyBtn.setAttribute('variant', 'primary');
     applyBtn.setAttribute('size', 'xs');
-    applyBtn.textContent = uiString('shared', 'apply');
+    uiAttr(applyBtn, 'label', () => uiString('shared', 'apply'));
     applyBtn.addEventListener('click', () => {
         if (selectedValues.size > 0) {
             state.op1 = 'in' as FilterOperator;
@@ -650,7 +653,7 @@ function show(
     const opener: FilterPopoverOpener = options.opener !== undefined ? options.opener
         : anchorEl instanceof HTMLElement ? anchorEl : (document.activeElement as HTMLElement | null);
     const dismiss = () => dialog.closing(() => { closeFilterPopover(); callbacks.onClose(); });
-    const dialog = makeFilterDialog(popover, field.label, opener, dismiss);
+    const dialog = makeFilterDialog(popover, () => field.label, opener, dismiss);
 
     buildFilterPopoverContent(popover, field, state, {
         onApply: (s) => dialog.closing(() => { callbacks.onApply(s); closeFilterPopover(); }),

@@ -8,7 +8,7 @@ import type { ChartDataTable } from './core/describe';
 import { gaugeReading } from './core/describe';
 import { isSelected } from './core/selection';
 import { chartNumbers } from './core/numbers';
-import { uiString, format as formatString } from '../shared/i18n';
+import { uiString, uiText, format as formatString } from '../shared/i18n';
 
 /**
  * The hidden data table: a caption, a header row, and a row per point. A selected mark says so after
@@ -34,7 +34,9 @@ export function dataTable(
             if (i === 0) (td as HTMLTableCellElement).scope = 'row';
             const series = single ?? table.columns[i];
             const marked = i > 0 && isSelected(selection, series, table.indices[r]);
-            td.textContent = marked ? `${cell} (${uiString('chart', 'selected')})` : cell;
+            // Only a marked cell carries a library string: the others are the data, written once.
+            if (marked) uiText(td, () => `${cell} (${uiString('chart', 'selected')})`);
+            else td.textContent = cell;
             tr.appendChild(td);
         });
     });

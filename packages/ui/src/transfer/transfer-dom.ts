@@ -2,7 +2,6 @@
 // (header, select-all, filter, listbox), a move button, and a list's rows with their keyboard and
 // drag handling. Beside the component, which holds the state and passes what each needs.
 
-import { getComponentString } from '@pdxui/core';
 import { uiAttr, uiText, uiString } from '../shared/i18n';
 import type { TransferItem } from './transfer-types';
 
@@ -123,7 +122,9 @@ export function renderList(
     if (items.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'pdx-transfer-empty';
-        empty.textContent = list.searchText(side) ? getComponentString('transfer', 'noMatch')() : getComponentString('transfer', 'noData')();
+        // Read now, not in the binding: the list is redrawn when the search changes.
+        const key = list.searchText(side) ? 'noMatch' : 'noData';
+        uiText(empty, () => uiString('transfer', key));
         container.appendChild(empty);
         return;
     }

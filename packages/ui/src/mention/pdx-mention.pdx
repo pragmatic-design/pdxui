@@ -30,7 +30,7 @@
 // (mention-dom.ts); the text model is mention-text.ts, the suggestions' sources mention-source.ts.
 import { generatedId, getComponentString, computeFloatingPosition, autoUpdate, offset, flip, shift, onDestroy, onNextFrame } from '@pdxui/core';
 import type { VirtualElement } from '@pdxui/core';
-import { uiString, format } from '../shared/i18n';
+import { uiString, uiText, format } from '../shared/i18n';
 import { dispatchCommit } from '../shared/commit-change';
 import { shiftMentions, buildMirrorHTML, mentionMarkup, parseMentionMarkup, findTrigger, caretRect } from './mention-text';
 import type { MentionRange } from './mention-text';
@@ -408,7 +408,7 @@ $effect(() => {
   if (isLoading || sugg.length === 0) {
     const note = document.createElement('div');
     note.className = isLoading ? 'pdx-mention-loading' : 'pdx-mention-empty';
-    note.textContent = getComponentString('mention', isLoading ? 'loading' : 'noResults')();
+    uiText(note, () => getComponentString('mention', isLoading ? 'loading' : 'noResults')());
     dropdownEl.appendChild(note);
     followCaret();
     syncActive(true, null);

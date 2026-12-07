@@ -409,15 +409,18 @@ export function uiString(component: string, key: string): string {
 interface BoundAttr { ref: WeakRef<Element>; attr: string }
 
 const _bound: BoundAttr[] = [];
-const _readers = new WeakMap<Element, Map<string, () => string>>();
+const _readers = new WeakMap<Element, Map<string, () => unknown>>();
 let _watching = false;
 
 /** The key `uiText` binds under: not a valid attribute name, so it cannot collide with one. */
 const TEXT = '#text';
+/** The prefix `uiProp` binds a property under, `.options`: not a valid attribute name either. */
+const PROP = '.';
 
-function write(el: Element, attr: string, value: string): void {
-    if (attr === TEXT) el.textContent = value;
-    else el.setAttribute(attr, value);
+function write(el: Element, attr: string, value: unknown): void {
+    if (attr === TEXT) el.textContent = value as string;
+    else if (attr.startsWith(PROP)) (el as unknown as Record<string, unknown>)[attr.slice(PROP.length)] = value;
+    else el.setAttribute(attr, value as string);
 }
 
 /** Re-apply every live binding and forget the collected ones. */
@@ -449,17 +452,34 @@ export function uiText(el: Element, read: () => string): void {
     bind(el, TEXT, read);
 }
 
-function bind(el: Element, attr: string, read: () => string): void {
+/**
+ * Write a property of a component built imperatively from library strings, and write it again when
+ * the locale changes: a `<pdx-select>` whose `options` name the filter operators. The value is
+ * assigned again as a whole, so `read` builds a new one each time.
+ *
+ *     sel.options = ops.map(op => ({ value: op, label: opLabel(op) }));         // captured
+ *     uiProp(sel, 'options', () => ops.map(op => ({ value: op, label: opLabel(op) })));  // and kept
+ */
+export function uiProp(el: Element, prop: string, read: () => unknown): void {
+    bind(el, PROP + prop, read);
+}
+
+function bind(el: Element, attr: string, read: () => unknown): void {
     write(el, attr, read());
     let readers = _readers.get(el);
     if (!readers) {
         readers = new Map();
         _readers.set(el, readers);
     }
+    // A second binding of the same attribute replaces the read, and keeps the one entry: a footer
+    // re-labelled on every step would otherwise add an entry each time.
+    const known = readers.has(attr);
     readers.set(attr, read);
-    _bound.push({ ref: new WeakRef(el), attr });
-    // A long list writes thousands of these; without an occasional sweep the array only grows.
-    if (_bound.length % 512 === 0) reapplyUiAttrs();
+    if (!known) {
+        _bound.push({ ref: new WeakRef(el), attr });
+        // A long list writes thousands of these; without an occasional sweep the array only grows.
+        if (_bound.length % 512 === 0) reapplyUiAttrs();
+    }
     if (_watching) return;
     _watching = true;
     effect(() => {
