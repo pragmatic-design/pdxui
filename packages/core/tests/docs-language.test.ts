@@ -185,9 +185,12 @@ describe('the tracked source carries no COMMON Italian', () => {
         expect(named, 'these tracked source files carry Italian').toEqual([]);
     });
 
-    it('skips the Italian dictionaries and the library\'s Italian, and nothing else under locales/', () => {
+    it('skips the Italian dictionaries and the library\'s languages, and nothing else under locales/', () => {
         // The language is the point of these files (#1684); the code beside them is read.
         expect(ITALIAN_LOCALE.test('packages/ui/src/locales/it.ts')).toBe(true);
+        // French holds `il` and `non` (#1685): every language module is data, not only the Italian.
+        expect(ITALIAN_LOCALE.test('packages/ui/src/locales/fr.ts')).toBe(true);
+        expect(ITALIAN_LOCALE.test('packages/ui/src/locales/pt-PT.ts')).toBe(true);
         expect(ITALIAN_LOCALE.test('packages/showcase/src/locales/it.json')).toBe(true);
         expect(ITALIAN_LOCALE.test('packages/ui/src/locales/index.ts')).toBe(false);
         expect(ITALIAN_LOCALE.test('packages/showcase/src/locales/it.ts'), 'a loader is code').toBe(false);

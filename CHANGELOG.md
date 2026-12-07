@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- The library's strings in eight more languages, each loaded only when the app switches to it: German,
+  French, Spanish, Portuguese (`pt`, Brazilian, and `pt-PT`, which overrides only what European
+  Portuguese words differently), Dutch, Polish, Swedish and Czech. They are machine drafts (`draft:
+  true`) until a native speaker reviews them. A new test renders every plural of every language for 1,
+  2, 5 and 22 and fails on a count that lacks its language's category: Polish's `few` and `many`,
+  Czech's `few`. (#1685)
+
 - The shipped Italian covers the router's strings (the 404 page, the loading placeholder) and the
   "Unsaved changes" question a form asks before leaving, and the completeness test holds them like the
   components'. `pdx i18n validate` knows the shipped languages: a dictionary in a language the library

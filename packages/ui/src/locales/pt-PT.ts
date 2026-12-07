@@ -1,0 +1,83 @@
+// European Portuguese (#1685): Brazilian Portuguese (`pt`) with the strings European Portuguese words
+// differently, so a fix to a string both share is made once. Machine-drafted and not yet reviewed by a native
+// speaker (`draft: true`). `tests/unit/locales.test.ts` holds the merged result to the English like every
+// language, so a key named here that `pt` does not have fails by name.
+//
+// What changes: the progressive is «a» + infinitive (A carregar, not Carregando); Guardar and Eliminar, not
+// Salvar and Excluir; ficheiro, ecrã, palavra-passe, separador, registo, secção; Prima and Escreva, not
+// Pressione and Digite; «Tem a certeza?».
+
+import type { UiLocale } from './index';
+import type { ComponentStrings } from '@pdxui/core';
+import pt from './pt';
+
+/** component → key → the European Portuguese, where it is not the Brazilian. */
+const differences: Record<string, ComponentStrings> = {
+    'alert-dialog': { title: 'Tem a certeza?', typeToConfirm: 'Escreva {text} para confirmar:' },
+    'auto-form': { submit: 'Guardar' },
+    'edit-drawer': { save: 'Guardar' },
+    'error-boundary': { message: 'Ocorreu um erro.' },
+    'infinite-scroll': { loading: 'A carregar...' },
+    'field-group': { toggle: 'Mostrar ou ocultar a secção' },
+    kanban: {
+        instructions: 'Prima Espaço ou Enter para agarrar o cartão, as setas para o mover, Espaço ou Enter para o largar e Esc para cancelar. O menu Mover faz o mesmo.',
+        lifted: '{title} agarrado. {column}, posição {position} de {total}.',
+        dropped: '{title} largado. {column}, posição {position} de {total}.',
+    },
+    scheduler: {
+        instructions: 'Prima Espaço para agarrar o evento, as setas para o mover, Shift e as setas para mover o fim, Alt, Shift e as setas para mover o início, Espaço ou Enter para o largar e Esc para cancelar.',
+        lifted: '{title} agarrado. {when}.',
+        picked: '{title} agarrado. Escolha o horário para onde o mover ou prima Esc.',
+        pickedResize: '{title} agarrado. Escolha o horário em que deve terminar ou prima Esc.',
+        save: 'Guardar', delete: 'Eliminar', saved: '{title} guardado', deleted: '{title} eliminado',
+    },
+    'signature-pad': { type: 'Escrever', typeLabel: 'Escreva o seu nome' },
+    'sortable-list': {
+        instructions: 'Prima Espaço ou Enter para agarrar o item, as setas para o mover, Espaço ou Enter para o largar e Esc para cancelar.',
+        lifted: '{label} agarrado.', dropped: '{label} largado.',
+    },
+    'password-input': { show: 'Mostrar a palavra-passe', hide: 'Ocultar a palavra-passe' },
+    'entity-grid': {
+        delete: 'Eliminar {label}', bulkDelete: 'Eliminar', confirm: 'Eliminar', confirmOne: 'Eliminar {label}?',
+        confirmMany: '{count, plural, one {Eliminar # registo?} other {Eliminar # registos?}}',
+    },
+    image: { download: 'Transferir', newTab: 'Abrir num novo separador' },
+    timeline: { pending: 'Em curso...' },
+    'bottom-sheet': { height: '{percent}% do ecrã' },
+    cascader: { loading: 'A carregar...' },
+    fieldset: { toggle: 'Mostrar ou ocultar a secção' },
+    command: { placeholder: 'Escreva um comando...' },
+    'file-upload': {
+        drop: 'Largue os ficheiros aqui ou clique para procurar', tooLarge: 'Ficheiro demasiado grande (máx. {size})',
+        notAccepted: 'Tipo de ficheiro não aceite', tooMany: 'Ficheiros a mais (máx. {n})',
+    },
+    'filter-builder': {
+        saved: 'Filtros guardados', savedEmpty: 'Nenhum filtro guardado', saveAs: 'Guardar como…', save: 'Guardar',
+        deleteShort: 'Eliminar', delete: 'Eliminar {name}',
+    },
+    input: { loading: 'A carregar' },
+    mention: { loading: 'A carregar...', placeholder: 'Escreva @ para mencionar alguém' },
+    'rich-text': { alignCenter: 'Centrar' },
+    'search-input': { searching: 'A pesquisar' },
+    select: { loading: 'A carregar' },
+    shared: { loading: 'A carregar…' },
+    spinner: { loading: 'A carregar' },
+    'data-grid': {
+        'groupBar.dropHere': 'Arraste colunas para aqui para agrupar',
+        'edit.save': 'Guardar', 'edit.saveAll': 'Guardar tudo', 'edit.delete': 'Eliminar', 'edit.dialogTitle': 'Editar registo',
+    },
+    'inline-edit': { save: 'Guardar' },
+    popconfirm: { title: 'Tem a certeza?' },
+    router: { loading: 'A carregar...', loaderFailed: 'Esta página não conseguiu carregar os seus dados' },
+    form: { unsavedTitle: 'Alterações não guardadas', unsavedMessage: 'Há alterações não guardadas. Sair mesmo assim?' },
+};
+
+const ptPT: UiLocale = {
+    tag: 'pt-PT',
+    draft: true,
+    strings: Object.fromEntries(
+        Object.entries(pt.strings).map(([component, keys]) => [component, { ...keys, ...differences[component] }]),
+    ),
+};
+
+export default ptPT;
