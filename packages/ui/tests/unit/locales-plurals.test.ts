@@ -3,7 +3,7 @@
 // `locales.test.ts` holds a language to the English: every key, the same placeholders. It cannot see a
 // plural that only English-like branches: Polish says «1 element, 2 elementy, 5 elementów, 22 elementy»,
 // three forms, and a message with `one` and `other` alone renders «2 elementów». Here every plural
-// message of every language is rendered for 1, 2, 5 and 22, in that language, and must take the branch
+// message of every language is rendered for 1, 2, 5, 21 and 22, in that language, and must take the branch
 // of the category the language's rules give the number: a missing branch, which would fall back to
 // `other`, is reported by name.
 
@@ -13,20 +13,26 @@ import { resetI18n } from '@pdxui/core/i18n';
 import type { ComponentStrings } from '@pdxui/core';
 import { LANGUAGE_MODULES } from './locales-modules';
 
-/** The numbers the issue names, and the category each takes, per language (CLDR cardinal rules). */
-const CATEGORIES: Record<string, [one: string, two: string, five: string, twentyTwo: string]> = {
-    it: ['one', 'other', 'other', 'other'],
-    de: ['one', 'other', 'other', 'other'],
-    fr: ['one', 'other', 'other', 'other'],
-    es: ['one', 'other', 'other', 'other'],
-    pt: ['one', 'other', 'other', 'other'],
-    'pt-PT': ['one', 'other', 'other', 'other'],
-    nl: ['one', 'other', 'other', 'other'],
-    sv: ['one', 'other', 'other', 'other'],
-    pl: ['one', 'few', 'many', 'few'],
-    cs: ['one', 'few', 'other', 'other'],
+/**
+ * The numbers the issues name, and the category each takes, per language (CLDR cardinal rules). 21 is
+ * there for Russian and Ukrainian (#1686), where it is `one` like 1, and Polish, where it is `many`.
+ */
+const CATEGORIES: Record<string, [one: string, two: string, five: string, twentyOne: string, twentyTwo: string]> = {
+    it: ['one', 'other', 'other', 'other', 'other'],
+    de: ['one', 'other', 'other', 'other', 'other'],
+    fr: ['one', 'other', 'other', 'other', 'other'],
+    es: ['one', 'other', 'other', 'other', 'other'],
+    pt: ['one', 'other', 'other', 'other', 'other'],
+    'pt-PT': ['one', 'other', 'other', 'other', 'other'],
+    nl: ['one', 'other', 'other', 'other', 'other'],
+    sv: ['one', 'other', 'other', 'other', 'other'],
+    tr: ['one', 'other', 'other', 'other', 'other'],
+    pl: ['one', 'few', 'many', 'many', 'few'],
+    cs: ['one', 'few', 'other', 'other', 'other'],
+    ru: ['one', 'few', 'many', 'one', 'few'],
+    uk: ['one', 'few', 'many', 'one', 'few'],
 };
-const NUMBERS = [1, 2, 5, 22] as const;
+const NUMBERS = [1, 2, 5, 21, 22] as const;
 
 // Match: `{n, plural, ` and the variable it counts. Groups: [1]=the variable
 const PLURAL = /\{(\w+),\s*plural,/g;
@@ -78,11 +84,11 @@ describe('the test reads plural branches as the formatter does', () => {
 
 describe('every shipped language counts in its own grammar', () => {
     it('every shipped language has its categories here', () => {
-        expect(Object.keys(LANGUAGE_MODULES).filter(tag => !CATEGORIES[tag]), 'add the language\'s categories for 1, 2, 5 and 22').toEqual([]);
+        expect(Object.keys(LANGUAGE_MODULES).filter(tag => !CATEGORIES[tag]), 'add the language\'s categories for 1, 2, 5, 21 and 22').toEqual([]);
     });
 
     for (const [tag, load] of Object.entries(LANGUAGE_MODULES)) {
-        it(`${tag}: 1, 2, 5 and 22 each take a branch of their own category`, async () => {
+        it(`${tag}: 1, 2, 5, 21 and 22 each take a branch of their own category`, async () => {
             const { default: language } = await load();
             const messages = pluralMessages(language.strings as Record<string, ComponentStrings>);
             expect(messages.length, `${tag} has no plural message: the check below would be vacuous`).toBeGreaterThan(5);
@@ -104,6 +110,13 @@ describe('every shipped language counts in its own grammar', () => {
                 const values = Object.fromEntries(vars.map(v => [v, 5]));
                 const rendered = formatMessage(message, { ...values, date: 'D', rule: 'R', title: 'T' });
                 if (/plural,|#/.test(rendered)) gaps.push(`${key}: rendered as ${JSON.stringify(rendered)}`);
+                // A count above one says its number. Only 1 may be a word ("Every day"), and only in a
+                // branch of its own: Russian and Ukrainian put 21 in `one` too (#1686), so a `one`
+                // that drops the `#` reads "every day" for 21 days. That wording goes in `=1`.
+                for (const n of NUMBERS.filter(k => k > 1)) {
+                    const text = formatMessage(message, { ...Object.fromEntries(vars.map(v => [v, n])), date: 'D', rule: 'R', title: 'T' });
+                    if (!text.includes(String(n))) gaps.push(`${key}: ${n} renders as ${JSON.stringify(text)}, without the number`);
+                }
             }
             setLocale('en');
             expect(gaps).toEqual([]);

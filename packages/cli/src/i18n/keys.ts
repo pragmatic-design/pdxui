@@ -57,7 +57,7 @@ export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
  * registers (#1684). The CLI cannot load that module, which imports each language for a browser, so the
  * tags are data here, held to ui's `uiLocales` by `tests/i18n-shipped-locales.test.ts`.
  */
-export const SHIPPED_UI_LOCALES: readonly string[] = ['it', 'de', 'fr', 'es', 'pt', 'pt-PT', 'nl', 'pl', 'sv', 'cs'];
+export const SHIPPED_UI_LOCALES: readonly string[] = ['it', 'de', 'fr', 'es', 'pt', 'pt-PT', 'nl', 'pl', 'sv', 'cs', 'ru', 'uk', 'tr'];
 
 /**
  * Whether the library's components speak a locale: English, a shipped tag, or the language of one,

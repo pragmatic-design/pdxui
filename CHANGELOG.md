@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- The library's strings in Russian, Ukrainian and Turkish, machine drafts like the European languages
+  before them. The plural test counts 21 as well, which Russian and Ukrainian put with 1. With the
+  locale `tr`, `pdx-highlight` and `pdx-autocomplete` find "istanbul" in "İstanbul": they compare by
+  the locale's collation, and a test now holds that against a matcher that lowercases. (#1686)
+
 - The library's strings in eight more languages, each loaded only when the app switches to it: German,
   French, Spanish, Portuguese (`pt`, Brazilian, and `pt-PT`, which overrides only what European
   Portuguese words differently), Dutch, Polish, Swedish and Czech. They are machine drafts (`draft:
