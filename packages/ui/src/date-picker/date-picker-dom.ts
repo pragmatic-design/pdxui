@@ -2,7 +2,7 @@
 // attributes, the inner time picker, the compare row, the trigger's icon, the presets sidebar and the
 // panel's footer. Beside the component, which holds the state and passes what each piece needs.
 
-import { getComponentString } from '@pdxui/core';
+import { uiAttr, uiText, uiString } from '../shared/i18n';
 import type { DatePreset } from './date-picker-types';
 // The DOM it builds draws with the CSS-only tier's buttons sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/buttons.css';
@@ -69,7 +69,7 @@ export function makeCompareRow(onToggle: (on: boolean) => void): HTMLElement {
     cb.addEventListener('change', () => onToggle(cb.checked));
     label.appendChild(cb);
     const lbl = document.createElement('span');
-    lbl.textContent = ' ' + getComponentString('date-picker', 'compareToggle')();
+    uiText(lbl, () => ' ' + uiString('date-picker', 'compareToggle'));
     label.appendChild(lbl);
     row.appendChild(label);
     return row;
@@ -90,7 +90,7 @@ export function makeTriggerIcon(timeOnly: boolean, editable: boolean, disabled: 
         const btn = icon as HTMLButtonElement;
         btn.type = 'button';
         btn.removeAttribute('aria-hidden');
-        btn.setAttribute('aria-label', getComponentString('date-picker', 'choose')());
+        uiAttr(btn, 'aria-label', () => uiString('date-picker', 'choose'));
         btn.disabled = disabled;
     } else {
         icon.setAttribute('aria-hidden', 'true');
@@ -125,7 +125,7 @@ export function makeFooter(opts: { timeOnly: boolean; withDone: boolean }, onTod
         todayBtn.type = 'button';
         todayBtn.className = 'pdx-ghost';
         todayBtn.setAttribute('size', 'sm');
-        todayBtn.textContent = getComponentString('date-picker', 'today')();
+        uiText(todayBtn, () => uiString('date-picker', 'today'));
         todayBtn.addEventListener('click', onToday);
         footer.appendChild(todayBtn);
     }
@@ -139,7 +139,7 @@ export function makeFooter(opts: { timeOnly: boolean; withDone: boolean }, onTod
         doneBtn.type = 'button';
         doneBtn.className = 'pdx-primary';
         doneBtn.setAttribute('size', 'sm');
-        doneBtn.textContent = getComponentString('date-picker', 'done')();
+        uiText(doneBtn, () => uiString('date-picker', 'done'));
         doneBtn.addEventListener('click', onDone);
         footer.appendChild(doneBtn);
     }

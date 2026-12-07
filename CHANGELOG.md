@@ -207,6 +207,12 @@ semver.
 
 ### Fixes
 
+- The date picker, the calendar and the time picker follow a language that arrives after they
+  rendered: the Today and Done buttons, the month and year arrows, the clear button and the time
+  segments wrote their strings once and kept the English. A test mounts every component, changes the
+  strings and fails on any English left; the components it still names are listed in it, and fixed by
+  the next parts. (Part of #1756)
+
 - The editor resolves a project's components where its build does: the folders and the prefix of the
   `pdx()` its Vite config registers, or, without one, of `pdx.config`. It scanned `src/` and `pages/`
   under the default prefix, so a tag from a folder named in `pdx({ components })`, or under the

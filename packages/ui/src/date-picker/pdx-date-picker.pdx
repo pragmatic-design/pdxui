@@ -43,6 +43,7 @@ import type { PopoverReturn } from '@pdxui/core';
 import { formatWithCalendar, today, parseISO, getMonthNames, getFiscalQuarter, getFiscalYear, dateFormatOptions } from '@pdxui/core';
 import type { CalendarSystem } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
+import { uiAttr, uiString } from '../shared/i18n';
 import { setOwnProp } from '../shared/own-prop';
 import { parseTypedDateTime, formatTypedDate, dateAllowed } from './typed-date';
 import { initCalendarStructuralProps, makeTimePicker, makeCompareRow, makeTriggerIcon, makePresets, makeFooter } from './date-picker-dom';
@@ -702,7 +703,7 @@ function build(): void {
   clearBtn.className = 'pdx-input-clear pdx-input-suffix-interactive';
   clearBtn.setAttribute('data-part', 'clear');
   clearBtn.replaceChildren(glyphElement(GLYPH_CLOSE));
-  clearBtn.setAttribute('aria-label', getComponentString('date-picker', 'clear')());
+  uiAttr(clearBtn, 'aria-label', () => uiString('date-picker', 'clear'));
   clearBtn.setAttribute('tabindex', '-1');
   clearBtn.style.display = 'none';
   clearBtn.addEventListener('click', (e) => { e.stopPropagation(); onClear(); });
@@ -737,7 +738,7 @@ function build(): void {
   panel.style.display = 'none';
   // The dialog the trigger's aria-haspopup announces, with a role and a name.
   panel.setAttribute('role', 'dialog');
-  panel.setAttribute('aria-label', getComponentString('date-picker', timeOnly ? 'chooseTime' : 'choose')());
+  uiAttr(panel, 'aria-label', () => uiString('date-picker', timeOnly ? 'chooseTime' : 'choose'));
   // role=combobox requires an aria-controls pointing at the popup (axe aria-required-attr).
   combo.setAttribute('aria-controls', panel.id);
   // Prevent clicks inside panel from propagating to trigger (would re-toggle popover)

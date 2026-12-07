@@ -3,8 +3,9 @@
 
 import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, glyphElement } from '../shared/glyph-data';
 import {
-    generateMonthGrid, getMonthNames, formatWithCalendar, toISO, isSameDay, getComponentString,
+    generateMonthGrid, getMonthNames, formatWithCalendar, toISO, isSameDay,
 } from '@pdxui/core';
+import { uiAttr, uiText, uiString } from '../shared/i18n';
 import type { CalendarCell, CalendarSystem } from '@pdxui/core';
 
 export type SelectionMode = 'date' | 'range' | 'multi' | 'week' | 'month' | 'year' | 'quarter';
@@ -58,7 +59,7 @@ export function renderDayView(
     prevBtn.type = 'button';
     prevBtn.className = 'pdx-cal-nav-btn';
     prevBtn.setAttribute('data-part', 'prev');
-    prevBtn.setAttribute('aria-label', getComponentString('calendar', 'prevMonth')());
+    uiAttr(prevBtn, 'aria-label', () => uiString('calendar', 'prevMonth'));
     prevBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_LEFT));
     prevBtn.addEventListener('click', () => v.navigate(-1, 'month'));
 
@@ -85,7 +86,7 @@ export function renderDayView(
     nextBtn.type = 'button';
     nextBtn.className = 'pdx-cal-nav-btn';
     nextBtn.setAttribute('data-part', 'next');
-    nextBtn.setAttribute('aria-label', getComponentString('calendar', 'nextMonth')());
+    uiAttr(nextBtn, 'aria-label', () => uiString('calendar', 'nextMonth'));
     nextBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_RIGHT));
     nextBtn.addEventListener('click', () => v.navigate(1, 'month'));
 
@@ -136,7 +137,7 @@ export function renderDayView(
         if (showWeekNums) {
             const wkHeader = document.createElement('div');
             wkHeader.className = 'pdx-cal-wk-header';
-            wkHeader.textContent = getComponentString('calendar', 'weekNumber')();
+            uiText(wkHeader, () => uiString('calendar', 'weekNumber'));
             headerRow.appendChild(wkHeader);
         }
 
@@ -222,7 +223,7 @@ export function renderMonthView(root: HTMLElement, year: number, loc: string, ca
     prevBtn.type = 'button';
     prevBtn.className = 'pdx-cal-nav-btn';
     prevBtn.setAttribute('data-part', 'prev');
-    prevBtn.setAttribute('aria-label', getComponentString('calendar', 'prevYear')());
+    uiAttr(prevBtn, 'aria-label', () => uiString('calendar', 'prevYear'));
     prevBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_LEFT));
     prevBtn.addEventListener('click', () => { v.setViewYear(year - 1); });
 
@@ -240,7 +241,7 @@ export function renderMonthView(root: HTMLElement, year: number, loc: string, ca
     nextBtn.type = 'button';
     nextBtn.className = 'pdx-cal-nav-btn';
     nextBtn.setAttribute('data-part', 'next');
-    nextBtn.setAttribute('aria-label', getComponentString('calendar', 'nextYear')());
+    uiAttr(nextBtn, 'aria-label', () => uiString('calendar', 'nextYear'));
     nextBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_RIGHT));
     nextBtn.addEventListener('click', () => { v.setViewYear(year + 1); });
 
@@ -285,7 +286,7 @@ export function renderYearView(root: HTMLElement, year: number, v: CalendarViews
     prevBtn.type = 'button';
     prevBtn.className = 'pdx-cal-nav-btn';
     prevBtn.setAttribute('data-part', 'prev');
-    prevBtn.setAttribute('aria-label', getComponentString('calendar', 'prevYears')());
+    uiAttr(prevBtn, 'aria-label', () => uiString('calendar', 'prevYears'));
     prevBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_LEFT));
     prevBtn.addEventListener('click', () => { v.setViewYear(year - 12); });
 
@@ -298,7 +299,7 @@ export function renderYearView(root: HTMLElement, year: number, v: CalendarViews
     nextBtn.type = 'button';
     nextBtn.className = 'pdx-cal-nav-btn';
     nextBtn.setAttribute('data-part', 'next');
-    nextBtn.setAttribute('aria-label', getComponentString('calendar', 'nextYears')());
+    uiAttr(nextBtn, 'aria-label', () => uiString('calendar', 'nextYears'));
     nextBtn.replaceChildren(glyphElement(GLYPH_CHEVRON_RIGHT));
     nextBtn.addEventListener('click', () => { v.setViewYear(year + 12); });
 
