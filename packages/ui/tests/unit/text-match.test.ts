@@ -29,6 +29,14 @@ describe('matchRanges', () => {
         expect(matchRanges('café', 'cafe', { ignoreCase: false })).toEqual([[0, 4]]);
     });
 
+    it('Turkish dotted and dotless i fold by the Turkish collation, and the range stays in the text\'s units (#1686)', () => {
+        // `'İ'.toLowerCase()` is two code units, `i` + U+0307: a matcher that lowercased would find
+        // "istanbul" one unit off, or not at all. The collation compares the letters instead.
+        expect(matchRanges('İstanbul', 'istanbul', { locale: 'tr' })).toEqual([[0, 8]]);
+        expect(matchRanges('Ankara, İzmir', 'izmir', { locale: 'tr' })).toEqual([[8, 13]]);
+        expect(highlightParts('İstanbul', 'istanbul', { locale: 'tr' }).map((p) => p.text).join('')).toBe('İstanbul');
+    });
+
     it('an empty or blank query matches nothing', () => {
         expect(matchRanges('anything', '')).toEqual([]);
         expect(matchRanges('anything', ['  ', ''])).toEqual([]);

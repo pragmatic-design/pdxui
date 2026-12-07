@@ -35,6 +35,9 @@ export const uiLocales: Readonly<Record<string, () => Promise<{ default: UiLocal
     pl: () => import('./pl'),
     sv: () => import('./sv'),
     cs: () => import('./cs'),
+    ru: () => import('./ru'),
+    uk: () => import('./uk'),
+    tr: () => import('./tr'),
 };
 
 /**
