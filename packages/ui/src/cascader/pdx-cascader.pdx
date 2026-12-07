@@ -474,7 +474,7 @@ onNextFrame(() => {
     searchInputEl = input;
     input.type = 'text';
     input.setAttribute('data-part', 'search');
-    input.placeholder = getComponentString('cascader', 'search')();
+    uiAttr(input, 'placeholder', () => uiString('cascader', 'search'));
     // A name, not only a placeholder; the arrows walk the results or the columns from here.
     uiAttr(input, 'aria-label', () => uiString('cascader', 'searchLabel'));
     input.setAttribute('aria-autocomplete', 'list');
@@ -538,6 +538,8 @@ $effect(() => {
     clearEl.style.display = (isClearable && display && !isDisabled) ? '' : 'none';
   }
   if (triggerEl) {
+    // The name follows the label, the placeholder and the language, which can all change after the build.
+    triggerEl.setAttribute('aria-label', (label as string) || ph);
     triggerEl.setAttribute('aria-expanded', String(openNow));
     // Out of the tab order while disabled — set after the mount too, as the state is.
     triggerEl.setAttribute('tabindex', isDisabled ? '-1' : '0');

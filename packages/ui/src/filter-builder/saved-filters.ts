@@ -3,7 +3,7 @@
 // own (a server), or with none localStorage under `pdx-filters:<saved-key>`.
 
 import type { FilterDescriptor, CompositeFilter } from '@pdxui/core';
-import { uiString } from '../shared/i18n';
+import { uiString, uiText } from '../shared/i18n';
 import { makeFilterDialog } from '../shared/filter-popover';
 
 /** A filter kept under a name: the builder's `value` and `logic`, and when it was saved (ISO). */
@@ -82,7 +82,9 @@ export function savedFiltersMenu(host: SavedMenuHost): { button: HTMLButtonEleme
     let pop: HTMLElement | null = null;
     let list: SavedFilter[] = [];
 
-    const opener = button('pdx-fb-saved-btn', uiString('filter-builder', 'saved'), () => (pop ? close() : void open()));
+    const opener = button('pdx-fb-saved-btn', '', () => (pop ? close() : void open()));
+    // The button stays in the bar, open or not: its text follows the language.
+    uiText(opener, () => uiString('filter-builder', 'saved'));
     opener.dataset.part = 'saved';
     opener.setAttribute('aria-haspopup', 'dialog');
     opener.setAttribute('aria-expanded', 'false');

@@ -26,7 +26,7 @@
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { DEV, onDestroy, onNextFrame, toFilterFields } from '@pdxui/core';
 import type { FilterDescriptor, CompositeFilter, FieldDefinition, FilterField } from '@pdxui/core';
-import { uiString, uiAttr } from '../shared/i18n';
+import { uiString, uiAttr, uiText } from '../shared/i18n';
 import {
   openFilterPopoverFor, createEmptyState, stateToFilter, stateToChipText, makeFilterDialog,
 } from '../shared/filter-popover';
@@ -354,9 +354,12 @@ function rebuildChips(): void {
   // The icon via innerHTML, the LABEL via textContent: a string hidden in the middle of
   // that SVG would be untranslatable, and invisible to the i18n guard, which does not
   // read innerHTML. A translated app would have to patch this button from the outside
-  // with a MutationObserver.
-  addBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>&nbsp;';
-  addBtn.appendChild(document.createTextNode(uiString('filter-builder', 'addFilter')));
+  // with a MutationObserver. The label is one element, the no-break space in it, so the button
+  // keeps two flex items, the icon and the text, and follows the language.
+  addBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>';
+  const addLabel = document.createElement('span');
+  uiText(addLabel, () => ' ' + uiString('filter-builder', 'addFilter'));
+  addBtn.appendChild(addLabel);
   uiAttr(addBtn, 'aria-label', () => uiString('filter-builder', 'addFilter'));
   addBtn.setAttribute('aria-haspopup', 'dialog');
   addBtn.setAttribute('aria-expanded', 'false');
@@ -370,7 +373,7 @@ function rebuildChips(): void {
     clearBtn.className = 'pdx-fb-clear-btn';
     clearBtn.dataset.part = 'clear';
     clearBtn.type = 'button';
-    clearBtn.textContent = uiString('filter-builder', 'clearAll');
+    uiText(clearBtn, () => uiString('filter-builder', 'clearAll'));
     clearBtn.addEventListener('click', clearAll);
     _barEl.appendChild(clearBtn);
   }

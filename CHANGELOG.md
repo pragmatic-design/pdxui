@@ -207,6 +207,10 @@ semver.
 
 ### Fixes
 
+- The cascader, the tree select, the mention, the transfer and the filter builder follow a language
+  that arrives after they rendered: their names, placeholders, panel titles, move buttons and the
+  filter bar's buttons kept the English they were built with. (Part of #1756)
+
 - The date picker, the calendar and the time picker follow a language that arrives after they
   rendered: the Today and Done buttons, the month and year arrows, the clear button and the time
   segments wrote their strings once and kept the English. A test mounts every component, changes the

@@ -531,9 +531,9 @@ onNextFrame(() => {
     searchInputEl = input;
     input.type = 'text';
     input.setAttribute('data-part', 'search');
-    input.placeholder = getComponentString('tree-select', 'search')();
+    uiAttr(input, 'placeholder', () => uiString('tree-select', 'search'));
     // Named, and tied to the tree it filters: the highlight is announced from here too.
-    input.setAttribute('aria-label', getComponentString('tree-select', 'search')());
+    uiAttr(input, 'aria-label', () => uiString('tree-select', 'search'));
     input.setAttribute('aria-controls', treeId);
     input.addEventListener('input', () => { searchText = input.value; });
     input.addEventListener('keydown', onKeydown);
@@ -603,6 +603,9 @@ $effect(() => {
   if (clearEl) {
     clearEl.style.display = (isClearable && display && !isDisabled) ? '' : 'none';
   }
+  // The names follow the label, the placeholder and the language, which can all change after the build.
+  triggerEl.setAttribute('aria-label', (label as string) || ph);
+  treeContainerEl?.setAttribute('aria-label', (label as string) || ph);
   triggerEl.setAttribute('aria-expanded', String(openNow));
   // Out of the tab order while disabled — set after the mount too, as the state is.
   triggerEl.setAttribute('tabindex', isDisabled ? '-1' : '0');
