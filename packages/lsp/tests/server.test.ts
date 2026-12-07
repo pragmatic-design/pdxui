@@ -43,7 +43,7 @@ vi.mock('vscode-languageserver/node', async (importOriginal) => {
             onCodeAction: register('codeAction'),
             onDocumentFormatting: register('formatting'),
             sendDiagnostics: (p: { uri: string; diagnostics: unknown[] }) => { stub.sent.push(p); },
-            console: { log: (m: string) => { stub.logged.push(m); } },
+            console: { log: (m: string) => { stub.logged.push(m); }, error: (m: string) => { stub.logged.push(m); } },
             listen: () => {},
         }),
         TextDocuments: class {
@@ -143,7 +143,7 @@ const at = (uri: string, position: { line: number; character: number }) =>
 let pageDoc: TextDocument;
 let buttonDoc: TextDocument;
 
-beforeAll(() => {
+beforeAll(async () => {
     // A project: its package.json declares the component package, its components live in src/.
     const cards = join(root, 'node_modules', '@acme', 'cards');
     mkdirSync(join(cards, 'src', 'card'), { recursive: true });
@@ -156,7 +156,8 @@ beforeAll(() => {
     writeFileSync(join(root, 'src', 'button.pdx'), BUTTON);
     writeFileSync(join(root, 'src', 'page.pdx'), PAGE);
 
-    stub.on.initialize({ rootUri: pathToFileURL(root).href, initializationOptions: undefined });
+    // Initialize reads where the project's build declares its components before it answers (#1746).
+    await stub.on.initialize({ rootUri: pathToFileURL(root).href, initializationOptions: undefined });
 
     buttonDoc = open('src/button.pdx', BUTTON);
     pageDoc = open('src/page.pdx', PAGE);
@@ -167,8 +168,8 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 // ─── Lifecycle ──────────────────────────────────────────────────────
 
 describe('initialize', () => {
-    it('announces every capability the editor is allowed to ask for', () => {
-        const result = stub.on.initialize({ rootUri: pathToFileURL(root).href }) as {
+    it('announces every capability the editor is allowed to ask for', async () => {
+        const result = await stub.on.initialize({ rootUri: pathToFileURL(root).href }) as {
             capabilities: Record<string, unknown>;
         };
         const c = result.capabilities;
@@ -192,16 +193,16 @@ describe('initialize', () => {
             'the server started without saying what it found').toBe(true);
     });
 
-    it('falls back to rootPath when there is no rootUri', () => {
-        const result = stub.on.initialize({ rootUri: null, rootPath: root });
+    it('falls back to rootPath when there is no rootUri', async () => {
+        const result = await stub.on.initialize({ rootUri: null, rootPath: root });
         expect(result).toBeTruthy();
         expect(slashed(stub.logged.join('\n'))).toContain(slashed(root));
     });
 
-    it('starts with no workspace at all rather than failing', () => {
-        expect(() => stub.on.initialize({ rootUri: null, rootPath: '' })).not.toThrow();
+    it('starts with no workspace at all rather than failing', async () => {
+        await expect(stub.on.initialize({ rootUri: null, rootPath: '' })).resolves.toBeTruthy();
         // Put the real workspace back for the rest of the file.
-        stub.on.initialize({ rootUri: pathToFileURL(root).href });
+        await stub.on.initialize({ rootUri: pathToFileURL(root).href });
     });
 });
 
@@ -660,7 +661,7 @@ describe('a document resolves from its own project, not from the editor folder',
     const ui = join(web, 'node_modules', '@pdxui', 'ui');
     const TEXT = '<template>\n<pdx-app-local ></pdx-app-local>\n</template>\n<script>\nlet a = $signal(1);\n</script>\n';
 
-    beforeAll(() => {
+    beforeAll(async () => {
         mkdirSync(join(ui, 'src'), { recursive: true });
         mkdirSync(join(web, 'src'), { recursive: true });
         writeFileSync(join(web, 'package.json'), JSON.stringify({ name: 'web', dependencies: { '@pdxui/ui': '1.0.0' } }));
@@ -674,7 +675,10 @@ describe('a document resolves from its own project, not from the editor folder',
             }] }],
         }));
         writeFileSync(join(web, 'src', 'page.pdx'), TEXT);
-        stub.on.initialize({ rootUri: pathToFileURL(mono).href });
+        await stub.on.initialize({ rootUri: pathToFileURL(mono).href });
+        // apps/web is a project of its own, below the editor's folder: the first request on it waits
+        // until it has read where its build declares its components (#1746), and the tests read after.
+        await stub.on.hover(at(pathToFileURL(join(web, 'src', 'page.pdx')).href, { line: 0, character: 0 }));
         // What is under test is where the manifest is read from — a compiler diagnostic. The type
         // check would build a TypeScript program for a project no other test has opened: 0.3 s
         // cold, 1.8 s under coverage locally and over 5 s on a CI runner (#575), all for diagnostics
@@ -682,13 +686,13 @@ describe('a document resolves from its own project, not from the editor folder',
         stub.on.configuration({ settings: { pdx: { typeCheck: false } } });
     });
 
-    afterAll(() => {
+    afterAll(async () => {
         // This project's document is closed BEFORE the check is turned back on: turning it on
         // re-checks every open document, and with this one open it builds the cold program the
         // describe was spared — 3.6 s under coverage locally, over 10 s on a CI runner (#575).
         stub.open.delete(pathToFileURL(join(web, 'src', 'page.pdx')).href);
         rmSync(mono, { recursive: true, force: true });
-        stub.on.initialize({ rootUri: pathToFileURL(root).href });
+        await stub.on.initialize({ rootUri: pathToFileURL(root).href });
         stub.on.configuration({ settings: { pdx: { typeCheck: true } } });
     });
 

@@ -12,7 +12,7 @@ import { buildVirtualFile, type VirtualFile } from './utils/virtual-file';
 import type { SnippetType } from './utils/template-projection';
 import { scanWorkspace, scanTagHostFiles, type TranslationKeys } from './utils/project-scanner';
 import { analyzeDocument } from './utils/compiler-bridge';
-import { ProjectRegistries, type ProjectRegistry } from './utils/project-registry';
+import { ProjectRegistries, projectRootOf, type ProjectRegistry } from './utils/project-registry';
 import { pathToUri } from './utils/uri';
 import { isSelfContainedType } from './utils/payload-type';
 import type { WorkspaceFile } from './capabilities/references';
@@ -154,9 +154,23 @@ export class Workspace {
      * package.json or a vite.config, the editor's folder when there is none or the URI is not a file.
      */
     registryOf(uri: string): ProjectRegistry {
+        return this.registries.forRoot(this.projectRootOfUri(uri));
+    }
+
+    /**
+     * Null when the project a document belongs to has read where its build declares its components
+     * (#1746); else the wait until it has. A handler that answers about components waits on it, so its
+     * first answer is not the defaults', and answers at once afterwards.
+     */
+    componentsPending(uri: string): Promise<void> | null {
+        return this.registries.pending(this.projectRootOfUri(uri));
+    }
+
+    /** The root of the project a document belongs to; the editor's folder for a URI that is not a file. */
+    private projectRootOfUri(uri: string): string {
         let filePath: string | null = null;
         try { filePath = fileURLToPath(uri); } catch { /* not a file: URI (untitled:, …) — the workspace's */ }
-        return filePath ? this.registries.forFile(filePath, this.root) : this.registries.forRoot(this.root);
+        return filePath ? projectRootOf(filePath, this.root) : this.root;
     }
 
     /** The TypeScript service of the project `uri` belongs to, or null when it cannot be built. */

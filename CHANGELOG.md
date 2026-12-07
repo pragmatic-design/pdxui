@@ -195,6 +195,12 @@ semver.
 
 ### Fixes
 
+- The editor resolves a project's components where its build does: the folders and the prefix of the
+  `pdx()` its Vite config registers, or, without one, of `pdx.config`. It scanned `src/` and `pages/`
+  under the default prefix, so a tag from a folder named in `pdx({ components })`, or under the
+  project's own prefix, had no hover, completion or definition. It reads them again when either file
+  changes. The rule is the compiler's (`projectComponents`), the one `pdx check` follows. (#1746)
+
 - A static `@title` and an `@meta` value are read as the JavaScript string literals they are:
   `@title 'It\'s here'` titles the page `It's here`, where it kept the backslash, and
   `@meta description: 'Don\'t'` writes `Don't`. The route table carries the same text. (#1745)

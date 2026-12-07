@@ -52,9 +52,10 @@ serve.
 `pdx dev` and `pdx build` use the project's `vite.config` when it has one. If that config already
 registers `pdx()` — as the one `pdx new project` writes does — they use that plugin and its options,
 and add no second one; the `plugins`, `components` and `prefix` of `pdx.config` then go in that
-`pdx({ … })` call, and `pdx check` reads the component folders and the prefix from it too. Without a
-`pdx()` in the Vite config, they add their own, configured from `pdx.config`, and `pdx check` reads
-`pdx.config`. Either way each is declared once.
+`pdx({ … })` call, and `pdx check` and the editor read the component folders and the prefix from it
+too. Without a `pdx()` in the Vite config, they add their own, configured from `pdx.config`, and
+`pdx check` and the editor read `pdx.config`. Either way each is declared once. The editor reads
+them again when either file changes.
 
 Source maps are off by default. `--sourcemap` turns them on, and they point at the line of the `.pdx`
 you wrote, not at the generated code:

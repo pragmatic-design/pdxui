@@ -61,6 +61,7 @@ import { jsQuote } from './compiler/js-literal';
 import { designTargetPlugin } from './design-target';
 import { hydrateEntryPlugin, type RoutePreloads } from './hydrate-entry';
 import { bootImportsPlugin } from './boot-imports';
+import { PDX_PLUGIN_NAME } from './project-components';
 /** The route table (`route-table.ts`): data the router reads, in dev and in a build. */
 const RESOLVED_ROUTE_TABLE_ID = '\0' + ROUTE_TABLE_ID;
 /**
@@ -102,9 +103,9 @@ export interface PdxPluginOptions {
     minify?: boolean;
     /**
      * More folders whose .pdx files are auto-importable components, relative to the Vite root or
-     * absolute — scanned IN ADDITION to `src/` and `pages/`. `pdx check` reads them from here when
-     * the project's Vite config registers this plugin (#1743); pdx.config.ts's `components` is then
-     * not read.
+     * absolute — scanned IN ADDITION to `src/` and `pages/`. `pdx check` and the editor read them from
+     * here when the project's Vite config registers this plugin (#1743, #1746); pdx.config.ts's
+     * `components` is then not read.
      */
     components?: string[];
     /** Enable DevTools overlay in dev mode. Default: true. */
@@ -267,10 +268,11 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     }
 
     const main: Plugin = {
-        name: 'pragmatic-pdx',
+        name: PDX_PLUGIN_NAME,
         enforce: 'pre',
-        // Where this plugin finds the project's components, for `pdx check` (#1743): a project whose
-        // Vite config registers pdx() is built by it, so the check resolves tags from the same place.
+        // Where this plugin finds the project's components, for `pdx check` and the editor (#1743,
+        // #1746): a project whose Vite config registers pdx() is built by it, so they resolve tags from
+        // the same place (project-components.ts).
         api: { components: componentDirs, prefix } satisfies PdxPluginApi,
 
         // Auto-configure @pdxui/* aliases and .pdx.ts handling

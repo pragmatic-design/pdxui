@@ -39,7 +39,8 @@ export function activate(context: ExtensionContext): void {
             { scheme: 'file', language: 'typescript', pattern: '**/*.pdx.ts' },
         ],
         synchronize: {
-            fileEvents: workspace.createFileSystemWatcher('**/*.{pdx,pdx.ts}'),
+            // A Vite config or a pdx.config too: where a project's components live and its prefix (#1746).
+            fileEvents: workspace.createFileSystemWatcher('**/{*.pdx,*.pdx.ts,vite.config.*,pdx.config.*}'),
             // `pdx.*` settings reach the server on workspace/didChangeConfiguration: turning
             // `pdx.typeCheck` off clears the type squiggles without a restart.
             configurationSection: 'pdx',

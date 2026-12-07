@@ -584,8 +584,8 @@ export class ComponentResolver {
      * Scan project directories for .pdx files and register as components.
      * Convention: user-card.pdx → tag "pdx-user-card" → import relative path
      *
-     * The one scan rule, for the build and `pdx check` alike (the editor passes no directories yet,
-     * #1746): `src/` and `pages/`, PLUS the directories passed in (`pdx({ components })`), relative to
+     * The one scan rule, for the build, `pdx check` and the editor alike (`projectComponents` says which
+     * directories, #1746): `src/` and `pages/`, PLUS the directories passed in (`pdx({ components })`), relative to
      * the root or absolute. One rule, so a component cannot resolve in one and not the other.
      */
     registerProjectComponents(rootDir: string, scanDirs: string[] = [], prefix: string = DEFAULT_TAG_PREFIX): void {
