@@ -283,6 +283,9 @@ const pluralRules: Record<string, PluralRule> = {
         return 'other';
     },
 
+    // Hebrew: one/two/other — 2 is the dual (CLDR 42 dropped the old `many` for 20, 30 …)
+    he: (n) => n === 1 ? 'one' : n === 2 ? 'two' : 'other',
+
     // Celtic: one/two/few/many/other
     ga: (n) => {
         if (n === 1) return 'one';
