@@ -192,6 +192,7 @@
                     ta.dispatchEvent(new Event('input', { bubbles: true }));
                 }
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "select-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "select-open": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="sel-open"]');
                 if (host && typeof host.show === 'function') host.show(); },
@@ -220,6 +221,11 @@
     toast.add({ type: 'success', title: 'Backup complete', message: 'Your data is safe.', duration: 0 });
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
+        "toast-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); 
+                const { toast } = await import('@pdxui/ui/toast');
+                toast.clear();
+                toast.add({ type: 'success', title: 'اكتمل النسخ الاحتياطي', message: 'بياناتك في أمان.', duration: 0 });
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         };
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
@@ -824,6 +830,17 @@
                 </pdx-select>
     </section>
 
+    <section data-scenario="select-rtl">
+        <h3>Select — right to left, in Arabic</h3>
+        <div style="width: 320px">
+                    <pdx-select data-test="sel"
+                        label="البلد"
+                        value="it"
+                        options='[{"label":"إيطاليا","value":"it"},{"label":"فرنسا","value":"fr"},{"label":"إسبانيا","value":"es"}]'>
+                    </pdx-select>
+                </div>
+    </section>
+
     <section data-scenario="select-open">
         <h3>Select — Open (listbox panel visible below trigger)</h3>
         <pdx-select data-test="sel-open"
@@ -912,6 +929,11 @@
     <section data-scenario="toast-rich">
         <h3>Toast — Rich (title + message)</h3>
         <pdx-toast data-test="toast" position="top-right"></pdx-toast>
+    </section>
+
+    <section data-scenario="toast-rtl">
+        <h3>Toast — right to left, in Arabic</h3>
+        <pdx-toast data-test="toast" position="top-left"></pdx-toast>
     </section>
 
     <section data-scenario="toast-position-top-right">

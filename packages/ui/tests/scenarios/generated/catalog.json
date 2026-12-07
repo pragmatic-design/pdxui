@@ -1120,6 +1120,10 @@
           "title": "Data grid — a left- and a right-aligned filterable header"
         },
         {
+          "id": "data-grid-rtl",
+          "title": "Data grid — right to left, in Arabic"
+        },
+        {
           "id": "data-grid-quick-filters",
           "title": "Data grid — quick-filter chips and the search field"
         },
@@ -1172,6 +1176,10 @@
         {
           "id": "date-picker-open",
           "title": "Date Picker — Open (calendar popover below the input)"
+        },
+        {
+          "id": "date-picker-rtl",
+          "title": "Date Picker — right to left, in Arabic"
         },
         {
           "id": "date-picker-month-open",
@@ -1258,6 +1266,10 @@
         {
           "id": "dialog-open",
           "title": "Dialog — Open (md)"
+        },
+        {
+          "id": "dialog-rtl",
+          "title": "Dialog — right to left, in Arabic"
         },
         {
           "id": "dialog-size-md",
@@ -2618,6 +2630,10 @@
         {
           "id": "pagination-layout",
           "title": "Pagination — layout=\"total size | prev pages next\""
+        },
+        {
+          "id": "pagination-rtl",
+          "title": "Pagination — right to left, in Arabic"
         }
       ]
     },
@@ -3131,6 +3147,10 @@
         {
           "id": "select-closed",
           "title": "Select — Closed with a selected value"
+        },
+        {
+          "id": "select-rtl",
+          "title": "Select — right to left, in Arabic"
         },
         {
           "id": "select-open",
@@ -3797,6 +3817,10 @@
         {
           "id": "toast-rich",
           "title": "Toast — Rich (title + message)"
+        },
+        {
+          "id": "toast-rtl",
+          "title": "Toast — right to left, in Arabic"
         },
         {
           "id": "toast-position-top-right",

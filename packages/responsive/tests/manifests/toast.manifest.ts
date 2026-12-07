@@ -102,6 +102,19 @@ export const toast: ComponentManifest = {
             html: `<pdx-toast data-test="toast" position="top-right"></pdx-toast>`,
             setup: SETUP_RICH,
         },
+        {
+            // Right to left, in Arabic (#1687): the text starts at the toast's right, the close button
+            // sits at its left.
+            id: 'toast-rtl',
+            title: 'Toast — right to left, in Arabic',
+            rtl: { locale: 'ar' },
+            html: `<pdx-toast data-test="toast" position="top-left"></pdx-toast>`,
+            setup: `
+                const { toast } = await import('@pdxui/ui/toast');
+                toast.clear();
+                toast.add({ type: 'success', title: 'اكتمل النسخ الاحتياطي', message: 'بياناتك في أمان.', duration: 0 });
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract ──
@@ -168,6 +181,26 @@ export const toast: ComponentManifest = {
                                 right: 'toast.right',
                                 tolerance: 1,
                             },
+                        ],
+                    },
+                ],
+            },
+            'toast-rtl': {
+                composition: [
+                    {
+                        // The row is icon, text, close: the icon is the start-aligned element.
+                        description: 'right to left: the icon starts at the toast\'s right, then the text, then the close button',
+                        parent: 'section:not([hidden]) [data-test="toast"] [data-part="toast"]',
+                        children: {
+                            toast: 'section:not([hidden]) [data-test="toast"] [data-part="toast"]',
+                            icon: 'section:not([hidden]) [data-test="toast"] [data-part="toast"] .pdx-toast-icon',
+                            content: 'section:not([hidden]) [data-test="toast"] [data-part="toast"] .pdx-toast-content',
+                            close: 'section:not([hidden]) [data-test="toast"] [data-part="toast"] [data-part="close"]',
+                        },
+                        relations: [
+                            { description: 'the icon is nearer the right edge than the left', left: 'toast.right - icon.right', op: '<', right: 'icon.left - toast.left' },
+                            { description: 'the text is left of the icon', left: 'content.right', op: '<=', right: 'icon.left' },
+                            { description: 'the close button is left of the text', left: 'close.right', op: '<=', right: 'content.left' },
                         ],
                     },
                 ],

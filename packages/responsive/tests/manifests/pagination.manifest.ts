@@ -75,6 +75,24 @@ export const pagination: ComponentManifest = {
                     await new Promise(r => requestAnimationFrame(r));
                 }`,
         },
+        {
+            // Right to left, in Arabic (#1687): the same layout, mirrored. The start group (the range
+            // and the size select) belongs at the RIGHT end, the pages at the left.
+            id: 'pagination-rtl',
+            title: 'Pagination — right to left, in Arabic',
+            rtl: { locale: 'ar' },
+            html: `
+                <div data-test="pg-box" style="width: 640px">
+                    <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
+                </div>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
+                for (let i = 0; i < 60; i++) {
+                    const size = host && host.querySelector('[data-part="size"]');
+                    if (size && customElements.get('pdx-select') && size.getBoundingClientRect().width > 0) break;
+                    await new Promise(r => requestAnimationFrame(r));
+                }`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -180,6 +198,23 @@ export const pagination: ComponentManifest = {
                             { description: 'start.left == nav.left', left: 'start.left', op: '==', right: 'nav.left', tolerance: 1 },
                             { description: 'end.right == nav.right', left: 'end.right', op: '==', right: 'nav.right', tolerance: 1 },
                             { description: 'the groups are apart: start.right < end.left', left: 'start.right', op: '<', right: 'end.left' },
+                        ],
+                    },
+                ],
+            },
+            'pagination-rtl': {
+                composition: [
+                    {
+                        description: 'right to left: the start group touches the nav\'s right end, the pages its left',
+                        parent: 'section:not([hidden]) [data-test="pg"] [data-part="nav"]',
+                        children: {
+                            nav: 'section:not([hidden]) [data-test="pg"] [data-part="nav"]',
+                            start: 'section:not([hidden]) [data-test="pg"] [data-part="start"]',
+                            end: 'section:not([hidden]) [data-test="pg"] [data-part="end"]',
+                        },
+                        relations: [
+                            { description: 'start.right == nav.right', left: 'start.right', op: '==', right: 'nav.right', tolerance: 1 },
+                            { description: 'end.left == nav.left', left: 'end.left', op: '==', right: 'nav.left', tolerance: 1 },
                         ],
                     },
                 ],

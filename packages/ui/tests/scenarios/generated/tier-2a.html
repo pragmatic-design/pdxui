@@ -58,6 +58,7 @@
         // The per-scenario setup scripts (state markup cannot express). Run after the CEs upgrade
         // and after their initial render, before signalling ready.
         const __setups = {
+        "dialog-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "outlet-confirm-alert": async function () { 
                 const { dialog } = await import('@pdxui/ui/dialog-service');
                 dialog.closeAll();
@@ -132,6 +133,17 @@
                     <div slot="footer">
                         <button type="button" class="pdx-ghost">Cancel</button>
                         <button type="button" class="pdx-primary">OK</button>
+                    </div>
+                </pdx-dialog>
+    </section>
+
+    <section data-scenario="dialog-rtl">
+        <h3>Dialog — right to left, in Arabic</h3>
+        <pdx-dialog data-test="dlg" open title="تأكيد العملية" aria-label="تأكيد العملية">
+                    <p>هل تريد بالتأكيد متابعة هذه العملية؟</p>
+                    <div slot="footer">
+                        <button type="button" class="pdx-ghost">إلغاء</button>
+                        <button type="button" class="pdx-primary">موافق</button>
                     </div>
                 </pdx-dialog>
     </section>

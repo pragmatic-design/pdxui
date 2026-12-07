@@ -93,6 +93,13 @@
                     host.show();
                     await focused;
                 } },
+        "date-picker-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); 
+                const host = document.querySelector('section:not([hidden]) [data-test="dp-open"]');
+                if (host && typeof host.show === 'function') {
+                    const focused = new Promise((resolve) => host.addEventListener('focusin', resolve, { once: true }));
+                    host.show();
+                    await focused;
+                } },
         "date-picker-month-open": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="dp-month"]');
                 if (host && typeof host.show === 'function') host.show(); },
@@ -549,6 +556,16 @@
                     <pdx-date-picker data-test="dp-open"
                         value="2024-06-15"
                         ariaLabel="Event date">
+                    </pdx-date-picker>
+                </div>
+    </section>
+
+    <section data-scenario="date-picker-rtl">
+        <h3>Date Picker — right to left, in Arabic</h3>
+        <div style="padding-bottom: 460px;">
+                    <pdx-date-picker data-test="dp-open"
+                        value="2024-06-15"
+                        ariaLabel="تاريخ الحدث">
                     </pdx-date-picker>
                 </div>
     </section>

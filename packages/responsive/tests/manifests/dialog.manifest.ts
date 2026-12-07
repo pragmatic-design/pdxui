@@ -47,6 +47,21 @@ export const dialog: ComponentManifest = {
                     </div>
                 </pdx-dialog>`,
         },
+        {
+            // Right to left, in Arabic (#1687): the title starts at the panel's right, the close button
+            // sits at its left.
+            id: 'dialog-rtl',
+            title: 'Dialog — right to left, in Arabic',
+            rtl: { locale: 'ar' },
+            html: `
+                <pdx-dialog data-test="dlg" open title="تأكيد العملية" aria-label="تأكيد العملية">
+                    <p>هل تريد بالتأكيد متابعة هذه العملية؟</p>
+                    <div slot="footer">
+                        <button type="button" class="pdx-ghost">إلغاء</button>
+                        <button type="button" class="pdx-primary">موافق</button>
+                    </div>
+                </pdx-dialog>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract ──
@@ -170,6 +185,37 @@ export const dialog: ComponentManifest = {
                                 right: 'body.top',
                                 tolerance: 1,
                             },
+                        ],
+                    },
+                ],
+            },
+            'dialog-rtl': {
+                composition: [
+                    {
+                        // The title is the start-aligned element: nearer the panel's right edge than its
+                        // left, with the close button on the other side of it.
+                        description: 'right to left: the title starts at the header\'s right, the close button is left of it',
+                        parent: 'section:not([hidden]) [data-test="dlg"] [data-part="header"]',
+                        children: {
+                            header: 'section:not([hidden]) [data-test="dlg"] [data-part="header"]',
+                            title: 'section:not([hidden]) [data-test="dlg"] [data-part="header"] > span',
+                            close: 'section:not([hidden]) [data-test="dlg"] [data-part="header"] [data-part="close"]',
+                        },
+                        relations: [
+                            { description: 'the title is nearer the right edge than the left', left: 'header.right - title.right', op: '<', right: 'title.left - header.left' },
+                            { description: 'the close button is left of the title', left: 'close.right', op: '<=', right: 'title.left' },
+                        ],
+                    },
+                    {
+                        // The confirming action is last in reading order: leftmost in Arabic.
+                        description: 'right to left: the confirming action is last, at the left',
+                        parent: 'section:not([hidden]) [data-test="dlg"] [data-part="footer"]',
+                        children: {
+                            cancel: 'section:not([hidden]) [data-test="dlg"] [data-part="footer"] .pdx-ghost',
+                            ok: 'section:not([hidden]) [data-test="dlg"] [data-part="footer"] .pdx-primary',
+                        },
+                        relations: [
+                            { description: 'ok sits left of cancel', left: 'ok.right', op: '<=', right: 'cancel.left' },
                         ],
                     },
                 ],

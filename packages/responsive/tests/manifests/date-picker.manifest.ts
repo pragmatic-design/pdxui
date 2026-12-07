@@ -137,6 +137,27 @@ export const datePicker: ComponentManifest = {
                 }`,
         },
         {
+            // Right to left, in Arabic (#1687): the calendar open, its first weekday column at the
+            // grid's right and the "previous month" arrow at the start of the navigation row, the right.
+            id: 'date-picker-rtl',
+            title: 'Date Picker — right to left, in Arabic',
+            rtl: { locale: 'ar' },
+            html: `
+                <div style="padding-bottom: 460px;">
+                    <pdx-date-picker data-test="dp-open"
+                        value="2024-06-15"
+                        ariaLabel="تاريخ الحدث">
+                    </pdx-date-picker>
+                </div>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="dp-open"]');
+                if (host && typeof host.show === 'function') {
+                    const focused = new Promise((resolve) => host.addEventListener('focusin', resolve, { once: true }));
+                    host.show();
+                    await focused;
+                }`,
+        },
+        {
             // The month view open (mode="month"): the months grid is a group named by the year and the
             // arrows have names. Dim 2 only: the setup opens the active section alone.
             id: 'date-picker-month-open',
@@ -359,6 +380,34 @@ export const datePicker: ComponentManifest = {
                         },
                         relations: [
                             { description: 'top inset == side inset', left: 'prev.top - panel.top', op: '==', right: 'prev.left - panel.left', tolerance: 2 },
+                        ],
+                    },
+                ],
+            },
+
+            'date-picker-rtl': {
+                composition: [
+                    {
+                        description: 'right to left: the first weekday column is at the grid\'s right',
+                        parent: 'section:not([hidden]) [data-test="dp-open"] .pdx-cal-grid',
+                        children: {
+                            row: 'section:not([hidden]) [data-test="dp-open"] .pdx-cal-header-row',
+                            first: 'section:not([hidden]) [data-test="dp-open"] .pdx-cal-header-row > .pdx-cal-day-header:first-of-type',
+                        },
+                        relations: [
+                            { description: 'the first column is nearer the right edge than the left', left: 'row.right - first.right', op: '<', right: 'first.left - row.left' },
+                        ],
+                    },
+                    {
+                        // Previous is the start of the navigation row: the right in Arabic.
+                        description: 'right to left: "previous month" is right of "next month"',
+                        parent: 'section:not([hidden]) [data-test="dp-open"] [data-part="popup"]',
+                        children: {
+                            prev: 'section:not([hidden]) [data-test="dp-open"] [data-part="prev"]',
+                            next: 'section:not([hidden]) [data-test="dp-open"] [data-part="next"]',
+                        },
+                        relations: [
+                            { description: 'next.right <= prev.left', left: 'next.right', op: '<=', right: 'prev.left' },
                         ],
                     },
                 ],

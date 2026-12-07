@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- The library's strings in Arabic and Hebrew, machine drafts, with every placeholder between Unicode
+  isolates so a number or a Latin name keeps its direction in right-to-left text. Arabic counts in
+  its six plural categories. The grid, date picker, pagination, select, dialog and toast each have a
+  right-to-left scenario in Arabic, certified on every theme. (#1687)
+
 - The library's strings in Russian, Ukrainian and Turkish, machine drafts like the European languages
   before them. The plural test counts 21 as well, which Russian and Ukrainian put with 1. With the
   locale `tr`, `pdx-highlight` and `pdx-autocomplete` find "istanbul" in "İstanbul": they compare by
@@ -228,6 +233,9 @@ semver.
   shows («Brand colour, #1e40af»). The popup is unchanged.
 
 ### Fixes
+
+- `$t` and `formatMessage` count Hebrew in its own categories: 2 takes the `two` branch (the dual).
+  Hebrew had no rule and fell back to `one`/`other`, so a `two` branch never showed. (#1687)
 
 - The json editor's summary beside a list or an object field is translatable: it read "2 item(s)",
   "empty" and "set" in English whatever the language. It is now `json-editor.items` (an ICU plural,

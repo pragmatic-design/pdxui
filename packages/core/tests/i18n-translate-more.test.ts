@@ -296,6 +296,16 @@ describe('$t — the CLDR plural table', () => {
         expect(say('ar', 100, CL)).toBe('OTHER');
     });
 
+    it('Hebrew: one, two (the dual) and other (#1687)', () => {
+        // CLDR 42 and later: 2 is `two`, and 20, 30 … are `other` (the old `many` bucket is gone).
+        const CL = 'one {ONE} two {TWO} other {OTHER}';
+        expect(say('he', 1, CL)).toBe('ONE');
+        expect(say('he', 2, CL), 'without a rule, Hebrew fell back to one/other and its dual never showed').toBe('TWO');
+        expect(say('he', 3, CL)).toBe('OTHER');
+        expect(say('he', 20, CL)).toBe('OTHER');
+        expect(say('he', 22, CL)).toBe('OTHER');
+    });
+
     it('Irish: one, two, few, many, other', () => {
         const CL = 'one {ONE} two {TWO} few {FEW} many {MANY} other {OTHER}';
         expect(say('ga', 1, CL)).toBe('ONE');

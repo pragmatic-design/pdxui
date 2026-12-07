@@ -96,6 +96,21 @@ export const select: ComponentManifest = {
                 </pdx-select>`,
         },
         {
+            // Right to left, in Arabic (#1687): the chosen value starts at the trigger's right, the caret
+            // sits at its left.
+            id: 'select-rtl',
+            title: 'Select — right to left, in Arabic',
+            rtl: { locale: 'ar' },
+            html: `
+                <div style="width: 320px">
+                    <pdx-select data-test="sel"
+                        label="البلد"
+                        value="it"
+                        options='[{"label":"إيطاليا","value":"it"},{"label":"فرنسا","value":"fr"},{"label":"إسبانيا","value":"es"}]'>
+                    </pdx-select>
+                </div>`,
+        },
+        {
             // The ONE open scenario: the floating panel is made visible by the setup (opened programmatically).
             // show() is exposed on the host, the overlay verb (#287). Called after the mount.
             id: 'select-open',
@@ -166,6 +181,21 @@ export const select: ComponentManifest = {
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
     contracts: {
         scenarios: {
+            'select-rtl': {
+                composition: [{
+                    description: 'right to left: the value starts at the trigger\'s right, the caret is left of it',
+                    parent: 'section:not([hidden]) [data-test="sel"] [data-part="root"]',
+                    children: {
+                        trigger: 'section:not([hidden]) [data-test="sel"] [data-part="root"]',
+                        value: 'section:not([hidden]) [data-test="sel"] [data-part="root"] .pdx-select-value',
+                        caret: 'section:not([hidden]) [data-test="sel"] [data-part="root"] .pdx-select-caret',
+                    },
+                    relations: [
+                        { description: 'the value is nearer the right edge than the left', left: 'trigger.right - value.right', op: '<', right: 'value.left - trigger.left' },
+                        { description: 'the caret is left of the value', left: 'caret.right', op: '<=', right: 'value.left' },
+                    ],
+                }],
+            },
             'select-frame-tokens': {
                 composition: [{
                     description: '--pdx-input-min-height on the element makes its frame taller than the select beside it',
