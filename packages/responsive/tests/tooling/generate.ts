@@ -206,17 +206,24 @@ function pageImports(items: Loaded[], source: string): { specifiers: string[]; t
  * through core's `setDirection` (the signal the components read, and `<html dir>`), its `lang`, the app
  * locale, and the library's strings in that language. The language module is imported by its literal
  * sub-path, so Vite resolves it like any other import of the page.
+ *
+ * Each language's statements are written out whole: no value from a manifest is spliced into the
+ * page's code, and a locale outside this table stops the generator.
  */
+const RTL_LANGUAGE_SETUP: Record<NonNullable<ScenarioDef['rtl']>['locale'], string> = {
+    ar: `const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar');`,
+    he: `const { default: language } = await import('@pdxui/ui/locales/he'); document.documentElement.lang = 'he'; initI18n({ locales: ['en', 'he'], default: 'en' }); setLocale('he');`,
+};
+
 function rtlSetup(s: ScenarioDef): string {
     if (!s.rtl) return '';
-    const tag = s.rtl.locale;
+    if (!Object.hasOwn(RTL_LANGUAGE_SETUP, s.rtl.locale)) {
+        throw new Error(`scenario ${s.id}: no right-to-left setup for locale "${s.rtl.locale}"`);
+    }
     return [
         `const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core');`,
-        `const { default: language } = await import('@pdxui/ui/locales/${tag}');`,
         `setDirection('rtl');`,
-        `document.documentElement.lang = ${JSON.stringify(tag)};`,
-        `initI18n({ locales: ['en', ${JSON.stringify(tag)}], default: 'en' });`,
-        `setLocale(${JSON.stringify(tag)});`,
+        RTL_LANGUAGE_SETUP[s.rtl.locale],
         `setLibraryLocale(language.strings);`,
         '',
     ].join(' ');

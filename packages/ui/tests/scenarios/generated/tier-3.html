@@ -93,7 +93,7 @@
                     host.show();
                     await focused;
                 } },
-        "date-picker-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); const { default: language } = await import('@pdxui/ui/locales/ar'); setDirection('rtl'); document.documentElement.lang = "ar"; initI18n({ locales: ['en', "ar"], default: 'en' }); setLocale("ar"); setLibraryLocale(language.strings); 
+        "date-picker-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); 
                 const host = document.querySelector('section:not([hidden]) [data-test="dp-open"]');
                 if (host && typeof host.show === 'function') {
                     const focused = new Promise((resolve) => host.addEventListener('focusin', resolve, { once: true }));

@@ -84,7 +84,7 @@
                 for (let i = 0; i < 30 && !(host && host.grid); i++) await new Promise(r => requestAnimationFrame(r));
                 host.grid.source.setFilter([{ field: 'city', operator: 'eq', value: 'Torino' }]);
                 await new Promise(r => requestAnimationFrame(r)); },
-        "data-grid-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); const { default: language } = await import('@pdxui/ui/locales/ar'); setDirection('rtl'); document.documentElement.lang = "ar"; initI18n({ locales: ['en', "ar"], default: 'en' }); setLocale("ar"); setLibraryLocale(language.strings);  },
+        "data-grid-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "data-grid-row-menu": async function () { 
                 const { rowMenu } = await import('@pdxui/core');
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
@@ -164,7 +164,7 @@
                     if (size && customElements.get('pdx-select') && size.getBoundingClientRect().width > 0) break;
                     await new Promise(r => requestAnimationFrame(r));
                 } },
-        "pagination-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); const { default: language } = await import('@pdxui/ui/locales/ar'); setDirection('rtl'); document.documentElement.lang = "ar"; initI18n({ locales: ['en', "ar"], default: 'en' }); setLocale("ar"); setLibraryLocale(language.strings); 
+        "pagination-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); 
                 const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
                 for (let i = 0; i < 60; i++) {
                     const size = host && host.querySelector('[data-part="size"]');

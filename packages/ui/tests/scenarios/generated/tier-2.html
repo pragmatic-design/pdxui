@@ -192,7 +192,7 @@
                     ta.dispatchEvent(new Event('input', { bubbles: true }));
                 }
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
-        "select-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); const { default: language } = await import('@pdxui/ui/locales/ar'); setDirection('rtl'); document.documentElement.lang = "ar"; initI18n({ locales: ['en', "ar"], default: 'en' }); setLocale("ar"); setLibraryLocale(language.strings);  },
+        "select-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "select-open": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="sel-open"]');
                 if (host && typeof host.show === 'function') host.show(); },
@@ -221,7 +221,7 @@
     toast.add({ type: 'success', title: 'Backup complete', message: 'Your data is safe.', duration: 0 });
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
-        "toast-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); const { default: language } = await import('@pdxui/ui/locales/ar'); setDirection('rtl'); document.documentElement.lang = "ar"; initI18n({ locales: ['en', "ar"], default: 'en' }); setLocale("ar"); setLibraryLocale(language.strings); 
+        "toast-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings); 
                 const { toast } = await import('@pdxui/ui/toast');
                 toast.clear();
                 toast.add({ type: 'success', title: 'اكتمل النسخ الاحتياطي', message: 'بياناتك في أمان.', duration: 0 });
