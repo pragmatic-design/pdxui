@@ -78,6 +78,7 @@ export class ComponentResolver {
     private icons = new Map<string, string>();
     /** The module that owns the icon map and exports `defineIcons` (`./icon/icon-map`), from the package that publishes the icons. */
     private iconDefinerPath: string | null = null;
+    private uiLocalesPath: string | null = null;
     /** The design package's class → stylesheet map (#1564), or null when the project has none. */
     private _classSheets: ClassSheets | null = null;
     private _collisions: ValidationWarning[] = [];
@@ -372,6 +373,14 @@ export class ComponentResolver {
     }
 
     /**
+     * The module whose `installUiLocales` loads the library's strings in the app's language
+     * (`@pdxui/ui/locales`, #1684): the first package that exports `./locales`, or null when none does.
+     */
+    uiLocales(): string | null {
+        return this.uiLocalesPath;
+    }
+
+    /**
      * Reads the design package's class → stylesheet map from the project at `root` (#1564): what
      * `classSheets` answers. A project without the package has none, and nothing is imported from it.
      */
@@ -441,6 +450,8 @@ export class ComponentResolver {
             }
         }
         this._registerIconModules(pkg, exportsMap as Record<string, unknown>);
+        // The library's languages (#1684): the first package that publishes them owns the call.
+        if (!this.uiLocalesPath && Object.hasOwn(exportsMap, './locales')) this.uiLocalesPath = `${pkg.name}/locales`;
 
         let count = 0;
         for (const mod of manifest.modules || []) {

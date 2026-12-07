@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- An app with an `@i18n` block gets the library's languages with no line written: the compiler adds
+  `installUiLocales()` from `@pdxui/ui/locales` to the module where it generates `initI18n`, at module
+  level, so switching the app to Italian turns the components' strings Italian too. Each language
+  stays a chunk of its own. (Part of #1684)
+
 - The library ships its strings in Italian: `@pdxui/ui/locales/it`, every one of the 633 strings the
   components register. `installUiLocales()` from `@pdxui/ui/locales` follows the app's locale and loads
   the matching language on demand (`it-IT` reads `it`); English loads nothing, and an app's
