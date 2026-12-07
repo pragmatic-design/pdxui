@@ -43,6 +43,12 @@ function distConditions(srcPath) {
 export const ICONS_SUBPATH = './icons/*';
 const ICONS_SOURCE = './src/icon/pragmatic/*.ts';
 
+/** The languages' loader, `@pdxui/ui/locales`, and each language, `@pdxui/ui/locales/<tag>`. */
+const LOCALES_SUBPATH = './locales';
+const LOCALES_SOURCE = './src/locales/index.ts';
+const LOCALE_SUBPATH = './locales/*';
+const LOCALE_SOURCE = './src/locales/*.ts';
+
 const BARREL = {
     development: './src/index.ts',
     types: './dist/index.d.ts',
@@ -126,6 +132,11 @@ export function computeExports(currentExports, manifestModules, exists = () => t
     // One module per icon of the «pragmatic» set (scripts/gen-icons.mjs), as one pattern: the compiler
     // imports `@pdxui/ui/icons/<name>` for an icon a template names (#47).
     if (!out[ICONS_SUBPATH]) out[ICONS_SUBPATH] = distConditions(ICONS_SOURCE);
+
+    // The library's strings in other languages (#1684): the loader, which `installUiLocales()` is in,
+    // and one module per language, which the loader imports on demand.
+    if (!out[LOCALES_SUBPATH]) out[LOCALES_SUBPATH] = distConditions(LOCALES_SOURCE);
+    if (!out[LOCALE_SUBPATH]) out[LOCALE_SUBPATH] = distConditions(LOCALE_SOURCE);
 
     // Expose the manifest so tooling (e.g. the pdx compiler's component auto-resolver) can
     // `require.resolve('@pdxui/ui/package.json')` from a consuming app to read these exports.

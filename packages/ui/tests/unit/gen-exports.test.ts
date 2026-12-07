@@ -75,7 +75,7 @@ describe('gen-exports adds what the manifest has and the exports map does not', 
             [mod('src/otp-input/pdx-otp-input.ts', 'pdx-otp-input')],
             exists,
         );
-        expect(Object.keys(exports)).toEqual(['./otp-input', './manifest', './icons/*', './package.json']);
+        expect(Object.keys(exports)).toEqual(['./otp-input', './manifest', './icons/*', './locales', './locales/*', './package.json']);
         expect(removed).toEqual(['./pin-input ← ./src/pin-input/pdx-pin-input.ts']);
     });
 
@@ -143,6 +143,21 @@ describe('gen-exports adds what the manifest has and the exports map does not', 
             development: './src/icon/pragmatic/*.ts',
             types: './dist/icon/pragmatic/*.d.ts',
             import: './dist/icon/pragmatic/*.js',
+        });
+    });
+
+    // The library's languages (#1684): `@pdxui/ui/locales` loads them, `@pdxui/ui/locales/<tag>` is one.
+    it('exports the languages\' loader and each language, @pdxui/ui/locales/<tag>', () => {
+        const { exports } = computeExports({}, []);
+        expect(exports['./locales']).toEqual({
+            development: './src/locales/index.ts',
+            types: './dist/locales/index.d.ts',
+            import: './dist/locales/index.js',
+        });
+        expect(exports['./locales/*']).toEqual({
+            development: './src/locales/*.ts',
+            types: './dist/locales/*.d.ts',
+            import: './dist/locales/*.js',
         });
     });
 });

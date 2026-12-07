@@ -709,6 +709,16 @@
       "types": "./dist/recurrence-editor/pdx-recurrence-editor.d.ts",
       "import": "./dist/recurrence-editor/pdx-recurrence-editor.js"
     },
+    "./locales": {
+      "development": "./src/locales/index.ts",
+      "types": "./dist/locales/index.d.ts",
+      "import": "./dist/locales/index.js"
+    },
+    "./locales/*": {
+      "development": "./src/locales/*.ts",
+      "types": "./dist/locales/*.d.ts",
+      "import": "./dist/locales/*.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [
