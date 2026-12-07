@@ -30,10 +30,8 @@
 import { sanitizeUrl, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString, format, uiAttr, uiText } from '../shared/i18n';
-import { highlightParts } from '../shared/text-match';
 import { createNavKeys, NAV_ENTRY } from './nav-keys';
 import { createNavFlyout } from './nav-flyout';
-import { filterNav } from './nav-filter';
 import type { NavMenuItem } from './nav-menu-types';
 // A group's arrow (#1491).
 import '@pdxui/design/components/disclosure.css';
@@ -123,8 +121,13 @@ let expandedKeys = new Set<string>();
 let navEl: HTMLElement | null = null;
 
 // ─── Filter (#1689) ──────────────────────────────────
+type NavFilter = typeof import('./nav-filter');
+/** The filter's code, loaded the first time the filter is not empty: a menu nobody searches does
+ *  not carry the matcher. Until it arrives the menu stays as it is. */
+let filterCode: NavFilter | null = null;
+let filterLoad: Promise<void> | null = null;
 /** What the filter leaves, or null without one: the entries are then `items` as given. */
-let filtered: ReturnType<typeof filterNav> | null = null;
+let filtered: ReturnType<NavFilter['filterNav']> | null = null;
 /** The open groups from before the filter, given back when it is cleared. */
 let savedExpanded: Set<string> | null = null;
 /** The matches the live region announces. */
@@ -144,10 +147,23 @@ function applyFilter(query: string): void {
     matchCount = 0;
     return;
   }
+  if (!filterCode) { loadFilter(); return; }
   savedExpanded ??= expandedKeys;
-  filtered = filterNav(items as unknown as NavMenuItem[], query);
+  filtered = filterCode.filterNav(items as unknown as NavMenuItem[], query);
   expandedKeys = filtered.open;
   matchCount = filtered.matches;
+}
+
+/** Load the filter's code once; when it arrives, filter by the query as it is then and draw. */
+function loadFilter(): void {
+  filterLoad ??= import('./nav-filter').then((code) => {
+    filterCode = code;
+    const query = (filter as string).trim();
+    if (!query) return;
+    applyFilter(query);
+    // Before the first build there is nothing to redraw: the build a frame after mount draws it.
+    if (navEl) rebuildItems();
+  });
 }
 
 /** The live region's text: nothing without a filter, «No results» or how many matched with one. */
@@ -158,9 +174,9 @@ function statusText(): string {
 
 /** A label's text, with what the filter matched in `<mark>`. */
 function writeLabel(el: HTMLElement, text: string): void {
-  const query = filtered ? (filter as string).trim() : '';
-  if (!query) { el.textContent = text; return; }
-  for (const part of highlightParts(text, query)) {
+  const query = filtered && filterCode ? (filter as string).trim() : '';
+  if (!query || !filterCode) { el.textContent = text; return; }
+  for (const part of filterCode.highlightParts(text, query)) {
     if (part.match) {
       const mark = document.createElement('mark');
       mark.textContent = part.text;

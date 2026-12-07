@@ -685,7 +685,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // with one (#1688), a row of the plural table every app with `$t` carries. The showcase loads none of
 // the library's language modules, so the eight languages of #1688 weigh nothing here. Entry, css and
 // blocking unchanged.
-const BUDGET_KB = { entry: 37.6, js: 507.3, css: 70.0, blocking: 100.4 };
+// js 507.3 → 508.5 and css 70.0 → 70.1 (the owner's OK; measured here, CI's figures before the
+// lazy load 507.8 and 70.1): pdx-nav-menu's `filter` (#1689), which the sidebar's search uses. Its
+// code — the tree walk, and the matcher it shares with pdx-autocomplete — is imported when the filter
+// is first set, so it left what a first paint waits for: blocking 100.6 → 100.1 measured here, within
+// its budget. That load is two chunks of their own, which is the +0.6 of the total against the static
+// import (507.9 here). css: the mark and the empty state, in the menu's stylesheet. Entry unchanged.
+const BUDGET_KB = { entry: 37.6, js: 508.5, css: 70.1, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

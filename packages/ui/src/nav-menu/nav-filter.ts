@@ -1,9 +1,14 @@
 // pdx-nav-menu's `filter` (#1689): which entries a search shows. Pure, so the menu builds from its
 // result and a test reads it without a DOM. Matching is the library's shared matcher
 // (shared/text-match.ts), case- and accent-insensitive, as pdx-highlight marks it.
+//
+// The menu imports this module dynamically, the first time its filter is not empty: a menu nobody
+// searches does not carry the matcher. So what the menu needs to mark a match comes from here too.
 
 import { textMatches } from '../shared/text-match';
 import type { NavMenuItem } from './nav-menu-types';
+
+export { highlightParts } from '../shared/text-match';
 
 /** What a filter leaves of a menu. */
 export interface NavFilterResult {
