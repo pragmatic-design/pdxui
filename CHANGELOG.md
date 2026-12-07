@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- The shipped Italian covers the router's strings (the 404 page, the loading placeholder) and the
+  "Unsaved changes" question a form asks before leaving, and the completeness test holds them like the
+  components'. `pdx i18n validate` knows the shipped languages: a dictionary in a language the library
+  does not ship gets a warning that its components render English there. (#1684)
+
 - An app with an `@i18n` block gets the library's languages with no line written: the compiler adds
   `installUiLocales()` from `@pdxui/ui/locales` to the module where it generates `initI18n`, at module
   level, so switching the app to Italian turns the components' strings Italian too. Each language

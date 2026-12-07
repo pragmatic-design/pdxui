@@ -389,8 +389,9 @@ npx pdx i18n types --locale en      # generate i18n-keys.d.ts so $t() is type-ch
 npx pdx i18n validate               # missing/orphan keys per locale + malformed ICU messages
 ```
 
-`pdx i18n validate --strict-orphans` also fails on keys nobody uses. See [i18n](/docs/i18n) for
-the runtime side.
+`pdx i18n validate --strict-orphans` also fails on keys nobody uses. A dictionary in a language the
+library ships no strings for gets a warning: its components render English there. See
+[i18n](/docs/i18n) for the runtime side.
 
 **Where it looks for dictionaries**: `translations/*.json`, `locales/*.json` and
 `public/locales/*.json`, under the source root and the project root. Anywhere else, say so:

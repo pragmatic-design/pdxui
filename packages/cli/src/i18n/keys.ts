@@ -52,6 +52,22 @@ export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
     'time-picker', 'timeline', 'toast', 'toolbar', 'transfer', 'tree-select', 'wizard',
 ];
 
+/**
+ * The languages `@pdxui/ui/locales` ships the library's strings in, besides the English every component
+ * registers (#1684). The CLI cannot load that module, which imports each language for a browser, so the
+ * tags are data here, held to ui's `uiLocales` by `tests/i18n-shipped-locales.test.ts`.
+ */
+export const SHIPPED_UI_LOCALES: readonly string[] = ['it'];
+
+/**
+ * Whether the library's components speak a locale: English, a shipped tag, or the language of one,
+ * as `installUiLocales()` resolves it (`it-IT` reads `it`).
+ */
+export function libraryShipsLocale(locale: string): boolean {
+    const language = locale.split('-')[0].toLowerCase();
+    return language === 'en' || SHIPPED_UI_LOCALES.includes(locale) || SHIPPED_UI_LOCALES.includes(language);
+}
+
 /** Scan .pdx/.ts/.tsx under root for $t() arguments. */
 export async function scanUsedKeys(root: string): Promise<UsedKeys> {
     const files = await findFiles(['**/*.{pdx,ts,tsx}'], {

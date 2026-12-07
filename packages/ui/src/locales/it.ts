@@ -299,6 +299,17 @@ const it: UiLocale = {
             hour: 'Ora', minute: 'Minuto', second: 'Secondo', period: 'AM/PM', increment: 'Aumenta', decrement: 'Diminuisci',
             empty: 'Nessun orario', label: 'Selettore dell\'ora', choose: 'Scegli un orario',
         },
+        // Registered by @pdxui/router's outlet and by core's unsaved-work dialog, not by a ui component:
+        // the same registry, read by the same users.
+        router: {
+            loading: 'Caricamento...', notFound: 'Pagina non trovata', error: 'Errore {code}',
+            backHome: '← Torna alla home', loadFailed: 'Impossibile caricare la pagina: {message}',
+            loaderFailed: 'Questa pagina non è riuscita a caricare i suoi dati', retry: 'Riprova',
+        },
+        form: {
+            unsavedTitle: 'Modifiche non salvate', unsavedMessage: 'Ci sono modifiche non salvate. Uscire comunque?',
+            unsavedLeave: 'Esci', unsavedStay: 'Resta',
+        },
     },
 };
 

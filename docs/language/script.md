@@ -1152,6 +1152,12 @@ it becomes active. Without `default` it is `'en'`; without `translations` it is 
 `numberFormats` and `dateFormats` are the named formats `$n(x, 'money')` and `$d(x, 'short')` use, and
 a component's `format` (#1619): each object literal goes to `initI18n` as written (#1655).
 
+When a package of the project publishes the library's languages (`@pdxui/ui/locales`), the module also
+imports `installUiLocales` from it and calls it once, at module level rather than in the setup: the
+components' own strings then follow the app's locale, each language loaded when it becomes active
+(#1684). The call is emitted for the line the block generates, not for a comment that names
+`initI18n`.
+
 #### Rules
 
 - The block's keys are read as a set, at the top level of its braces, separated by `,` or `;`. A key

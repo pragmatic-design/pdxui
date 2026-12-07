@@ -7,7 +7,7 @@
 // modules REGISTER, not the `DEFAULTS` table alone: thirteen components register their strings in a
 // module of their own (`*-strings.ts`, the grid's `grid-i18n.ts`).
 
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
     componentStringDefaults, getComponentString, setLocale, setComponentStrings,
     clearComponentStrings, validateIcu, initI18n,
@@ -19,6 +19,17 @@ import { uiLocales, uiLocaleFor, installUiLocales } from '../../src/locales/inde
 // Every module that registers strings: the shared table and each component's own. A new
 // `*-strings.ts` is read without touching this file.
 import.meta.glob(['../../src/shared/i18n.ts', '../../src/**/*-strings.ts', '../../src/data-grid/grid-i18n.ts'], { eager: true });
+
+// The router's strings and core's unsaved-work dialog are read by the same users: an Italian app's 404
+// page and its "Unsaved changes" question. The language modules carry them too, as data: ui depends
+// on neither for that. The router registers its strings when its outlet module loads; core registers
+// the form's on first use, which `guardUnsavedWork` is (outside a component it then says there is no
+// page to guard, and does nothing else).
+import '../../../router/src/outlet';
+import { guardUnsavedWork } from '../../../core/src/form/confirm-leave';
+const quiet = vi.spyOn(console, 'warn').mockImplementation(() => {});
+guardUnsavedWork(() => false);
+quiet.mockRestore();
 
 /**
  * The arguments a message reads, `{name}` and the variable of a `{n, plural, …}`, wherever they sit:
@@ -123,6 +134,8 @@ describe('the shipped languages', () => {
         expect(Object.keys(registered).length).toBeGreaterThan(80);
         expect(registered['date-picker']?.today).toBe('Today');
         expect(registered['data-grid']?.['filter.contains'], 'the grid registers its own module').toBe('Contains');
+        expect(registered.router?.notFound, 'the router\'s strings, in the same registry').toBe('Page not found');
+        expect(registered.form?.unsavedTitle, 'core\'s unsaved-work dialog').toBe('Unsaved changes');
     });
 
     for (const tag of Object.keys(uiLocales)) {
