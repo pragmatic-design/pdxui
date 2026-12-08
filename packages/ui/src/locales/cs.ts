@@ -189,7 +189,7 @@ const cs: UiLocale = {
             codeblock: 'Blok kódu', bulletList: 'Odrážkový seznam', orderedList: 'Číslovaný seznam', taskList: 'Seznam úkolů',
             list: 'Seznam', image: 'Vložit obrázek', hr: 'Vodorovná čára', undo: 'Zpět', redo: 'Znovu',
             source: 'Zobrazit zdrojový kód HTML', alignLeft: 'Zarovnat doleva', alignCenter: 'Zarovnat na střed', alignRight: 'Zarovnat doprava',
-            alignFull: 'Zarovnat do bloku', removeImage: 'Odebrat obrázek', linkUrl: 'URL odkazu', imageUrl: 'URL obrázku',
+            alignFull: 'Zarovnat do bloku', align: 'Zarovnání textu', removeImage: 'Odebrat obrázek', linkUrl: 'URL odkazu', imageUrl: 'URL obrázku',
             imageAlt: 'Alternativní text',
             table: 'Tabulka', insertTable: 'Vložit tabulku', tableSize: '{rows} × {cols}', addRowBefore: 'Vložit řádek nad',
             addRowAfter: 'Vložit řádek pod', addColumnBefore: 'Vložit sloupec před', addColumnAfter: 'Vložit sloupec za',

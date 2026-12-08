@@ -188,7 +188,7 @@ const uk: UiLocale = {
             codeblock: 'Блок коду', bulletList: 'Маркований список', orderedList: 'Нумерований список', taskList: 'Список завдань',
             list: 'Список', image: 'Вставити зображення', hr: 'Горизонтальна лінія', undo: 'Скасувати', redo: 'Повторити',
             source: 'Показати код HTML', alignLeft: 'Вирівняти ліворуч', alignCenter: 'Вирівняти по центру', alignRight: 'Вирівняти праворуч',
-            alignFull: 'Вирівняти за шириною', removeImage: 'Вилучити зображення', linkUrl: 'URL посилання', imageUrl: 'URL зображення',
+            alignFull: 'Вирівняти за шириною', align: 'Вирівнювання тексту', removeImage: 'Вилучити зображення', linkUrl: 'URL посилання', imageUrl: 'URL зображення',
             imageAlt: 'Альтернативний текст',
             table: 'Таблиця', insertTable: 'Вставити таблицю', tableSize: '{rows} × {cols}', addRowBefore: 'Вставити рядок вище',
             addRowAfter: 'Вставити рядок нижче', addColumnBefore: 'Вставити стовпець перед',

@@ -89,15 +89,22 @@ function safeUrlAttr(tag: string, name: string, value: string): boolean {
 const COLOR_VALUE = /^(#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\([a-z0-9.,%\s/+-]*\)|[a-z]{3,24})$/i;
 const COLOR_PROPERTIES = new Set(['color', 'background-color']);
 
-/** `style` reduced to its text and background colour, or null when nothing is left. */
-function colorOnlyStyle(style: string): string | null {
+/** An alignment, and only on the blocks that carry one: a keyword, so it cannot load anything either. */
+const ALIGN_VALUE = /^(left|right|center|justify|start|end)$/i;
+const ALIGN_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+
+/** `style` reduced to what was asked to be kept, or null when nothing is left. */
+function keptStyle(style: string, tag: string, keep: SanitizeOptions): string | null {
     const kept: string[] = [];
     for (const declaration of style.split(';')) {
         const at = declaration.indexOf(':');
         if (at < 0) continue;
         const property = declaration.slice(0, at).trim().toLowerCase();
         const value = declaration.slice(at + 1).trim();
-        if (COLOR_PROPERTIES.has(property) && COLOR_VALUE.test(value)) kept.push(`${property}: ${value}`);
+        if (keep.colors && COLOR_PROPERTIES.has(property) && COLOR_VALUE.test(value)) kept.push(`${property}: ${value}`);
+        else if (keep.alignment && property === 'text-align' && ALIGN_TAGS.has(tag) && ALIGN_VALUE.test(value)) {
+            kept.push(`${property}: ${value}`);
+        }
     }
     return kept.length > 0 ? kept.join('; ') : null;
 }
@@ -108,6 +115,8 @@ export interface SanitizeOptions {
     readonly colors?: boolean;
     /** A link's `target="_blank"`, with `rel="noopener noreferrer"` set on it (#1697). */
     readonly newTabLinks?: boolean;
+    /** A paragraph's or heading's `text-align`, when its value is an alignment keyword (#1698). */
+    readonly alignment?: boolean;
 }
 
 function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOptions = {}): void {
@@ -132,8 +141,8 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOp
             el.removeAttribute(attr.name);
         } else if (name === 'id' && !isSvg) {
             el.removeAttribute(attr.name);
-        } else if (name === 'style' && keep.colors && !isSvg) {
-            const kept = colorOnlyStyle(attr.value);
+        } else if (name === 'style' && (keep.colors || keep.alignment) && !isSvg) {
+            const kept = keptStyle(attr.value, tag, keep);
             if (kept) el.setAttribute('style', kept);
             else el.removeAttribute(attr.name);
         } else if (name === 'target' && keep.newTabLinks && tag === 'a' && attr.value === '_blank') {
@@ -218,6 +227,8 @@ export function sanitizeSVG(input: string): string {
  * everything else; without it a `style` goes. pdx-rich-text's text and highlight colours are styles (#1696).
  * `newTabLinks`: a link keeps `target="_blank"`, with `rel="noopener noreferrer"`; without it, and for
  * any other target, `target` goes. pdx-rich-text's links can open in a new tab (#1697).
+ * `alignment`: a paragraph or heading keeps a `text-align` whose value is an alignment keyword
+ * (#1698); combined with `colors`, a style keeps both.
  */
 export function sanitizeHTML(input: string, options: SanitizeOptions = {}): string {
     if (!input || !input.includes('<')) return input;

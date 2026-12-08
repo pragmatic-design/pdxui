@@ -3,6 +3,7 @@
 // the component strings, and the presets. toolbar.ts renders them and keeps their state.
 
 import { marksAtSelection } from '../model/selection.js';
+import { textAlignAt } from '../commands/align.js';
 import type { Mark } from '../model/types.js';
 import { uiString } from '../../shared/i18n';
 // Every button is a <pdx-icon>, so the toolbar registers it: nothing else in the editor did, and on a
@@ -37,6 +38,10 @@ import iconSuperscript from '../../icon/pragmatic/superscript';
 import iconIndentIncrease from '../../icon/pragmatic/indent-increase';
 import iconIndentDecrease from '../../icon/pragmatic/indent-decrease';
 import iconEraser from '../../icon/pragmatic/eraser';
+import iconAlignLeft from '../../icon/pragmatic/align-left';
+import iconAlignCenter from '../../icon/pragmatic/align-center';
+import iconAlignRight from '../../icon/pragmatic/align-right';
+import iconAlignJustify from '../../icon/pragmatic/align-justify';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -47,7 +52,8 @@ export function defineToolbarIcons(): void {
     list: iconList, 'list-ordered': iconListOrdered, 'list-checks': iconListChecks, image: iconImage, minus: iconMinus,
     undo: iconUndo, redo: iconRedo, table: iconTable, palette: iconPalette, subscript: iconSubscript,
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
-    eraser: iconEraser,
+    eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
+    'align-justify': iconAlignJustify,
   });
 }
 
@@ -63,6 +69,14 @@ export interface ToolbarItem {
   isDisabled?: (state: any) => boolean;
   type?: 'button' | 'dropdown' | 'separator';
   children?: ToolbarItem[];  // for dropdowns
+  /** A dropdown whose children are one choice among them: `menuitemradio`, the current one checked by its `isActive`. */
+  radio?: boolean;
+  /**
+   * The name and icon in a right-to-left editor, where they differ: the start of a line is its right
+   * side there, so «align start» is «Align right» (#1698).
+   */
+  labelRtl?: string;
+  iconRtl?: string;
   /**
    * A button that opens a panel instead of running `command`: toolbar-panels.ts, and the link and
    * image popovers at the selection (#1697).
@@ -109,6 +123,18 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
       { name: 'h2', icon: 'heading-2', label: 'heading2', command: 'setHeading2' },
       { name: 'h3', icon: 'heading-3', label: 'heading3', command: 'setHeading3' },
     ] },
+  // A paragraph's or heading's alignment (#1698): logical values, named by the side they are on.
+  align: { name: 'align', icon: 'align-left', iconRtl: 'align-right', label: 'align', command: '', type: 'dropdown', radio: true,
+    children: [
+      { name: 'alignStart', icon: 'align-left', iconRtl: 'align-right', label: 'alignLeft', labelRtl: 'alignRight',
+        command: 'alignStart', isActive: (s) => textAlignAt(s) === 'start' },
+      { name: 'alignCenter', icon: 'align-center', label: 'alignCenter', command: 'alignCenter',
+        isActive: (s) => textAlignAt(s) === 'center' },
+      { name: 'alignEnd', icon: 'align-right', iconRtl: 'align-left', label: 'alignRight', labelRtl: 'alignLeft',
+        command: 'alignEnd', isActive: (s) => textAlignAt(s) === 'end' },
+      { name: 'alignJustify', icon: 'align-justify', label: 'alignFull', command: 'alignJustify',
+        isActive: (s) => textAlignAt(s) === 'justify' },
+    ] },
   quote: { name: 'quote', icon: 'quote', label: 'quote', command: 'toggleBlockquote' },
   codeblock: { name: 'codeblock', icon: 'file-code', label: 'codeblock', command: 'toggleCodeBlock' },
 
@@ -144,7 +170,7 @@ export function itemName(item: ToolbarItem): string {
 
 export const TOOLBAR_PRESETS: Record<string, string> = {
   full: 'bold italic underline strike subscript superscript | textColor highlightColor clearFormatting'
-    + ' | heading list indent outdent quote codeblock | link image table hr | undo redo | source',
+    + ' | heading align list indent outdent quote codeblock | link image table hr | undo redo | source',
   standard: 'bold italic underline | textColor highlightColor clearFormatting | heading list | link image table | undo redo | source',
   compact: 'bold italic | link | undo redo',
   minimal: 'bold italic code',

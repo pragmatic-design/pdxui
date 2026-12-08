@@ -266,6 +266,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         orderedList: 'Ordered list', taskList: 'Task list', list: 'List', image: 'Insert image',
         hr: 'Horizontal rule', undo: 'Undo', redo: 'Redo', source: 'View HTML source',
         alignLeft: 'Align left', alignCenter: 'Align center', alignRight: 'Align right', alignFull: 'Align full',
+        // The button whose menu holds the four above, for a paragraph or heading (#1698).
+        align: 'Text alignment',
         removeImage: 'Remove image',
         // The link and image popovers (#1697): their fields, buttons, and why a value is refused.
         linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',

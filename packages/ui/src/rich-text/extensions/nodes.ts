@@ -8,6 +8,11 @@ import { wrapInBulletList, wrapInOrderedList, wrapInTaskList, liftListItem, sink
 import { createTransaction } from '../state/state.js';
 import { createNode, createText, nodeSize, isText } from '../model/node.js';
 import { selFrom } from '../model/selection.js';
+import { setTextAlign } from '../commands/align.js';
+import type { AttrSpec } from '../model/schema.js';
+
+/** No default: a block without an alignment carries no attribute, and its JSON is what it was. */
+const TEXT_ALIGN_ATTR: AttrSpec = { validate: (v) => v === 'center' || v === 'end' || v === 'justify' };
 
 export const Paragraph: Extension = {
   name: 'paragraph',
@@ -16,10 +21,31 @@ export const Paragraph: Extension = {
       content: 'inline*',
       group: 'block',
       marks: '_all',
+      attrs: { textAlign: TEXT_ALIGN_ATTR },
       parseDOM: [{ tag: 'p' }],
       toDOM: () => ['p', 0],
     },
   },
+};
+
+/**
+ * Align the paragraphs and headings the selection touches (#1698), the shortcuts of the word
+ * processors: Ctrl+Shift+L, E, R, J. `alignStart` takes an alignment off.
+ */
+export const TextAlignment: Extension = {
+  name: 'textAlign',
+  commands: () => ({
+    alignStart: setTextAlign('start'),
+    alignCenter: setTextAlign('center'),
+    alignEnd: setTextAlign('end'),
+    alignJustify: setTextAlign('justify'),
+  }),
+  keymap: () => ({
+    'Mod-Shift-l': setTextAlign('start'),
+    'Mod-Shift-e': setTextAlign('center'),
+    'Mod-Shift-r': setTextAlign('end'),
+    'Mod-Shift-j': setTextAlign('justify'),
+  }),
 };
 
 export const Heading: Extension = {
@@ -29,7 +55,7 @@ export const Heading: Extension = {
       content: 'inline*',
       group: 'block',
       marks: '_all',
-      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 } },
+      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: TEXT_ALIGN_ATTR },
       parseDOM: [
         { tag: 'h1', getAttrs: () => ({ level: 1 }) },
         { tag: 'h2', getAttrs: () => ({ level: 2 }) },

@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx-rich-text` aligns paragraphs and headings: start, center, end, justify. The `align` toolbar
+  item (in the `full` preset) is a menu of the four, the current one checked; Ctrl/Cmd+Shift+L, E, R
+  and J do the same, on every paragraph and heading the selection touches. The values are logical, so
+  start is the right side in a right-to-left editor, and the menu names each choice by its side. An
+  alignment is written as `style="text-align:…"` and read back from the HTML and from a paste, where
+  `left` and `right` become start or end by the text's direction; the shared sanitizer's new
+  `alignment` option keeps it. Markdown has no alignment and drops it. A new `align-justify` icon and
+  one new string, `rich-text.align`. (#1698)
 - `pdx-rich-text` asks for a link and an image in popovers at the selection, no longer with
   `window.prompt`. `link` and Ctrl/Cmd+K open the link popover — address, text, "Open in a new tab",
   Apply — filled in for editing inside an existing link, with Remove; an unsafe address is refused

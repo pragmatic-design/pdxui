@@ -28,7 +28,7 @@
 import { untracked, DEV, isDataSource } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 import { findRecord } from '../shared/find-record';
-import { EditorView, type EditorViewConfig } from './view/view.js';
+import { EditorView, editorDirection, type EditorViewConfig } from './view/view.js';
 import { StarterKit, MinimalKit, DocumentKit } from './extensions/starter-kit.js';
 import { parseToolbarConfig, renderToolbar, updateToolbarState } from './toolbar/toolbar.js';
 import { BubbleToolbar } from './toolbar/bubble.js';
@@ -127,7 +127,7 @@ function getExtensions(): Extension[] {
 const emptyDoc = () => createNode('doc', {}, [createNode('paragraph', {}, [createText('')])]);
 
 function htmlToDoc(markup: string, view: EditorView): DocNode {
-  const nodes = parseClipboardHTML(String(markup ?? ''), view.state.schema);
+  const nodes = parseClipboardHTML(String(markup ?? ''), view.state.schema, { dir: editorDirection(view) });
   return createNode('doc', {}, nodes.length ? nodes : [createNode('paragraph', {}, [createText('')])]);
 }
 

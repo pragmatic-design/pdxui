@@ -414,10 +414,10 @@ export class EditorView {
 
   private createElementForNode(node: DocNode): HTMLElement | null {
     switch (node.type) {
-      case 'paragraph': return document.createElement('p');
+      case 'paragraph': return aligned(document.createElement('p'), node);
       case 'heading': {
         const level = Math.min(6, Math.max(1, (node.attrs.level as number) || 1));
-        return document.createElement(`h${level}`);
+        return aligned(document.createElement(`h${level}`), node);
       }
       case 'blockquote': return document.createElement('blockquote');
       case 'codeBlock': {
@@ -1214,7 +1214,7 @@ export class EditorView {
     }
 
     if (html && html.trim()) {
-      const nodes = parseClipboardHTML(html, this.state.schema);
+      const nodes = parseClipboardHTML(html, this.state.schema, { dir: editorDirection(this) });
       if (nodes.length > 0) {
         if (nodes.length === 1 && nodes[0].type === 'paragraph') {
           // Inline paste: extract plain text and insert at cursor
@@ -1594,6 +1594,17 @@ function findTextNode(node: Node): Text | null {
     if (found) return found;
   }
   return null;
+}
+
+/** A paragraph or heading element with its alignment (#1698): a logical value, so it follows the direction. */
+function aligned(el: HTMLElement, node: DocNode): HTMLElement {
+  if (node.attrs.textAlign) el.style.textAlign = node.attrs.textAlign as string;
+  return el;
+}
+
+/** The direction the editor's text runs in: the nearest `dir` above it, left to right without one. */
+export function editorDirection(view: EditorView): 'ltr' | 'rtl' {
+  return view.contentDOM.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
 }
 
 /** Build a key string from a keyboard event (e.g. 'Mod-b', 'Shift-Enter') */

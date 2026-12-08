@@ -68,6 +68,7 @@ export const PRAGMATIC_SVGS: Record<string, string> = {
     'align-left':       svg('<path d="M21 6H3"/><path d="M15 12H3"/><path d="M17 18H3"/>'),
     'align-center':     svg('<path d="M21 6H3"/><path d="M17 12H7"/><path d="M19 18H5"/>'),
     'align-right':      svg('<path d="M21 6H3"/><path d="M21 12H9"/><path d="M21 18H7"/>'),
+    'align-justify':    svg('<path d="M21 6H3"/><path d="M21 12H3"/><path d="M21 18H3"/>'),
     'grid':             svg('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>'),
     'columns':          svg('<path d="M12 3h7a2 2 0 012 2v14a2 2 0 01-2 2h-7"/><path d="M12 3H5a2 2 0 00-2 2v14a2 2 0 002 2h7"/>'),
     'table':            svg('<path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>'),

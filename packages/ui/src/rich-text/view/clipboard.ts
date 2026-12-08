@@ -6,6 +6,7 @@
 import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
+import { readTextAlign, textAlignStyle } from '../commands/align.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText } from '../model/node.js';
 import { createMark, EMPTY_MARKS } from '../model/mark.js';
@@ -35,7 +36,7 @@ function nodeToHTML(node: DocNode): string {
 
   const tag = nodeToTag(node);
   const attrs = nodeToHTMLAttrs(node);
-  const attrStr = attrs ? ` ${attrs}` : '';
+  const attrStr = (attrs ? ` ${attrs}` : '') + textAlignStyle(node.attrs);
   const children = node.content.map(nodeToHTML).join('');
 
   if (isSelfClosing(node.type)) return `<${tag}${attrStr} />`;
@@ -104,18 +105,25 @@ function isSelfClosing(type: string): boolean {
 
 // ── Paste Sanitization ────────────────────────────────────────
 
+/** How pasted HTML is read: `dir` is the editor's direction, which a block's `text-align: left` is read by (#1698). */
+export interface ParseHTMLOptions {
+  readonly dir?: 'ltr' | 'rtl';
+}
+
 /** Parse pasted HTML into document nodes */
-export function parseClipboardHTML(html: string, schema: Schema): DocNode[] {
+export function parseClipboardHTML(html: string, schema: Schema, options: ParseHTMLOptions = {}): DocNode[] {
   // 1. Sanitize HTML — Word/GDocs cleanup first, then the shared DOMParser whitelist
   //    (strips scripts/handlers/iframes) as defense in depth before we trust the DOM.
   //    The text and highlight colours are kept, and nothing else of a style (#1696); so is a link's
-  //    new tab (#1697).
-  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true });
+  //    new tab (#1697), and a paragraph's or heading's alignment (#1698).
+  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true, alignment: true });
 
   // 2. Parse to DOM
   const parser = new DOMParser();
   const doc = parser.parseFromString(cleaned, 'text/html');
   const body = doc.body;
+  // The pasted blocks sit in the editor's direction; a `dir` of their own, kept by the whitelist, wins.
+  if (options.dir === 'rtl') body.setAttribute('dir', 'rtl');
 
   // 3. Convert DOM → model nodes
   return domToNodes(body, schema);
@@ -282,10 +290,10 @@ function domNodeToModel(
   // Convert based on tag
   switch (tag) {
     case 'p':
-      return [createNode('paragraph', {}, childrenToNodes(el, schema, marks))];
+      return [createNode('paragraph', blockAlign(el), childrenToNodes(el, schema, marks))];
 
     case 'h1': case 'h2': case 'h3': case 'h4': case 'h5': case 'h6':
-      return [createNode('heading', { level: parseInt(tag[1]) }, childrenToNodes(el, schema, marks))];
+      return [createNode('heading', { level: parseInt(tag[1]), ...blockAlign(el) }, childrenToNodes(el, schema, marks))];
 
     case 'blockquote':
       return [createNode('blockquote', {}, childrenToNodes(el, schema, marks))];
@@ -358,6 +366,13 @@ function domNodeToModel(
       // Unknown element — try to process children
       return childrenToNodes(el, schema, marks);
   }
+}
+
+/** A block's `text-align` as its alignment attribute, read in the direction its text runs in (#1698). */
+function blockAlign(el: HTMLElement): { textAlign?: string } {
+  const dir = el.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
+  const textAlign = readTextAlign(el.style.textAlign ?? '', dir);
+  return textAlign ? { textAlign } : {};
 }
 
 function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): readonly Mark[] {

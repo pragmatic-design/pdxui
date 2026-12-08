@@ -2,7 +2,7 @@
 // Configurable toolbar that reads editor state and dispatches commands.
 // Supports string-based config DSL: "bold italic | heading | list | link"
 
-import type { EditorView } from '../view/view.js';
+import { editorDirection, type EditorView } from '../view/view.js';
 import type { EditorState } from '../state/state.js';
 import { uiString, uiAttr} from '../../shared/i18n';
 import { openGridMenu } from '../../data-grid/grid-menu';
@@ -219,20 +219,25 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
   btn.setAttribute('aria-expanded', 'false');
   btn.tabIndex = -1;
 
+  // A name and an icon that name a side are the other side's in a right-to-left editor (#1698).
+  const rtl = (): boolean => editorDirection(view) === 'rtl';
   const icon = document.createElement('pdx-icon');
-  icon.setAttribute('name', item.icon);
+  icon.setAttribute('name', (rtl() && item.iconRtl) || item.icon);
   icon.setAttribute('size', '16');
   btn.appendChild(icon);
 
   const open = (): void => openGridMenu(btn, children.map(child => ({
-    label: uiString('rich-text', child.label),
-    icon: child.icon,
+    label: uiString('rich-text', (rtl() && child.labelRtl) || child.label),
+    icon: (rtl() && child.iconRtl) || child.icon,
+    // One choice among them: the current one is checked, and the menu opens on it.
+    checked: item.radio ? (child.isActive?.(view.state) ?? false) : undefined,
     select: () => {
       view.execCommand(child.command);
       view.focus();
     },
   })), {
     label: name(),
+    radio: item.radio,
     menuClass: 'pdx-menu pdx-rt-menu',
     itemClass: 'pdx-menu-item',
     place: (menu, rect) => {
