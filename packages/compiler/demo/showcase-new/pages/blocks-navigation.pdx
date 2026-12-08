@@ -14,6 +14,10 @@
     <app-demo-blocks-navigation-sidebar-simple class="demo-section"></app-demo-blocks-navigation-sidebar-simple>
     <app-demo-blocks-navigation-sidebar-user class="demo-section"></app-demo-blocks-navigation-sidebar-user>
     <app-demo-blocks-navigation-sidebar-workspace class="demo-section"></app-demo-blocks-navigation-sidebar-workspace>
+    <app-demo-blocks-navigation-topbar-mobile class="demo-section"></app-demo-blocks-navigation-topbar-mobile>
+    <app-demo-blocks-navigation-topbar-search class="demo-section"></app-demo-blocks-navigation-topbar-search>
+    <app-demo-blocks-navigation-topbar-sections class="demo-section"></app-demo-blocks-navigation-topbar-sections>
+    <app-demo-blocks-navigation-topbar-simple class="demo-section"></app-demo-blocks-navigation-topbar-simple>
   </div>
 </template>
 

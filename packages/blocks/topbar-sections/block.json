@@ -1,0 +1,12 @@
+{
+  "name": "topbar-sections",
+  "title": "Top bar with sections",
+  "category": "Navigation",
+  "description": "The app's sections as tabs under its name, the current one marked, for a sidebar that changes with the section.",
+  "files": ["topbar-sections.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-avatar", "pdx-dropdown-menu"]
+}

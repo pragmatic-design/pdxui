@@ -35,6 +35,10 @@
         import '@pdxui/blocks/sidebar-simple/sidebar-simple.pdx';
         import '@pdxui/blocks/sidebar-user/sidebar-user.pdx';
         import '@pdxui/blocks/sidebar-workspace/sidebar-workspace.pdx';
+        import '@pdxui/blocks/topbar-mobile/topbar-mobile.pdx';
+        import '@pdxui/blocks/topbar-search/topbar-search.pdx';
+        import '@pdxui/blocks/topbar-sections/topbar-sections.pdx';
+        import '@pdxui/blocks/topbar-simple/topbar-simple.pdx';
 
         const params = new URLSearchParams(location.search);
         const theme = params.get('theme');
@@ -60,7 +64,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-result-404","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace"];
+        const __tags = ["pdx-result-404","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace","pdx-topbar-mobile","pdx-topbar-search","pdx-topbar-sections","pdx-topbar-simple"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -103,6 +107,26 @@
     <section data-scenario="block-sidebar-workspace">
         <h3>Block: Sidebar with a workspace switcher</h3>
         <div data-test="block"><pdx-sidebar-workspace></pdx-sidebar-workspace></div>
+    </section>
+
+    <section data-scenario="block-topbar-mobile">
+        <h3>Block: Mobile top bar</h3>
+        <div data-test="block" style="inline-size: 390px; block-size: 640px; contain: layout"><pdx-topbar-mobile></pdx-topbar-mobile></div>
+    </section>
+
+    <section data-scenario="block-topbar-search">
+        <h3>Block: Top bar with search</h3>
+        <div data-test="block"><pdx-topbar-search></pdx-topbar-search></div>
+    </section>
+
+    <section data-scenario="block-topbar-sections">
+        <h3>Block: Top bar with sections</h3>
+        <div data-test="block"><pdx-topbar-sections></pdx-topbar-sections></div>
+    </section>
+
+    <section data-scenario="block-topbar-simple">
+        <h3>Block: Simple top bar</h3>
+        <div data-test="block"><pdx-topbar-simple></pdx-topbar-simple></div>
     </section>
 </body>
 </html>

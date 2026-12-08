@@ -3,7 +3,8 @@
 // components it uses, and its text is in the app's dictionary under `blocks.<name>.`.
 
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compile } from '@pdxui/compiler';
 import { scanBlocks, compareVersions } from '../src/blocks/registry';
@@ -106,6 +107,32 @@ describe('the blocks gallery', () => {
         // title as written: the generator refuses the category instead.
         for (const odd of ["Users' pages", 'A "quoted" one', String.raw`back\slash`]) {
             expect(() => page(odd), odd).toThrow(/quote or a backslash/);
+        }
+    });
+});
+
+describe('a block.json', () => {
+    /** A registry of one block, `top`, its `block.json` with `extra` merged in. */
+    function registryWith(extra: Record<string, unknown>): string {
+        const dir = mkdtempSync(join(tmpdir(), 'pdx-blocks-'));
+        mkdirSync(join(dir, 'top'));
+        writeFileSync(join(dir, 'top', 'top.pdx'), '<template><div></div></template>');
+        writeFileSync(join(dir, 'top', 'block.json'), JSON.stringify({
+            name: 'top', title: 'Top', category: 'Navigation', description: 'A bar.', files: ['top.pdx'],
+            requires: { '@pdxui/ui': '1.0.0-beta.2' }, components: [], ...extra,
+        }));
+        return dir;
+    }
+
+    it('may ask for a phone-sized preview, and nothing else (#1691)', () => {
+        const phone = registryWith({ preview: 'phone' });
+        const tablet = registryWith({ preview: 'tablet' });
+        try {
+            expect(scanBlocks(phone)[0].preview).toBe('phone');
+            expect(() => scanBlocks(tablet)).toThrow(/"preview" is "tablet": a block's preview is "phone" or absent/);
+        } finally {
+            rmSync(phone, { recursive: true, force: true });
+            rmSync(tablet, { recursive: true, force: true });
         }
     });
 });

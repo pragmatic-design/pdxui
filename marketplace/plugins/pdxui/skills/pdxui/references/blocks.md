@@ -50,6 +50,38 @@ The workspace or team the user is in at the top, switched from there, and its me
 - Uses: `<pdx-nav-menu>`, `<pdx-select>`, `<pdx-sidebar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
+### `topbar-mobile` — Mobile top bar
+
+A compact bar with the menu button on small screens, and the main sections in a bar at the bottom.
+
+- Copy: `npx pdx add topbar-mobile`
+- Uses: `<pdx-avatar>`, `<pdx-bottom-nav>`, `<pdx-icon>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `topbar-search` — Top bar with search
+
+A search field that opens the command palette, on a click or Ctrl+K, with the shortcut shown.
+
+- Copy: `npx pdx add topbar-search`
+- Uses: `<pdx-avatar>`, `<pdx-command>`, `<pdx-dropdown-menu>`, `<pdx-icon>`, `<pdx-kbd>`, `<pdx-navbar>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `topbar-sections` — Top bar with sections
+
+The app's sections as tabs under its name, the current one marked, for a sidebar that changes with the section.
+
+- Copy: `npx pdx add topbar-sections`
+- Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `topbar-simple` — Simple top bar
+
+The app's name, its main links and the user's menu at the end.
+
+- Copy: `npx pdx add topbar-simple`
+- Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`, `<pdx-navbar>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
 ## Results
 
 ### `result-404` — Page not found
