@@ -6,5 +6,6 @@ export const blocksNav: NavItem[] = [
   { key: 'blocks', label: 'Blocks', icon: 'boxes', expanded: true, children: [
     { key: '/blocks/navigation', label: "Navigation", icon: 'layout-dashboard' },
     { key: '/blocks/results', label: "Results", icon: 'layout-dashboard' },
+    { key: '/blocks/sign-in-up', label: "Sign in & up", icon: 'layout-dashboard' },
   ] },
 ];

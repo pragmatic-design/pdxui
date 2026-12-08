@@ -68,7 +68,9 @@ function blockManifests(): ComponentManifest[] {
             // Under its own section: every block's scenario is `data-test="block"` on the one page, and
             // the first match is another block's, hidden (#1690).
             keyboard: { scenario: id, tabReachesAll: `[data-scenario="${id}"] [data-test="block"]` },
-            visual: { scenarios: [id] },
+            // A running clock (login-otp's resend countdown) changes between two screenshots of the same
+            // page: its text is masked, the rest of the block is compared (#1692).
+            visual: { scenarios: [id], mask: ['[data-test="block"] [role="timer"]'] },
         });
     }
     return manifests.sort((a, b) => a.name.localeCompare(b.name));

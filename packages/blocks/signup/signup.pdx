@@ -1,0 +1,117 @@
+<template>
+  <div class="signup">
+    <pdx-card class="signup-card">
+      <div class="signup-body">
+        <h1 class="signup-title">{{ titleText }}</h1>
+        <p class="signup-lead">{{ leadText }}</p>
+        @if (error) {
+          <pdx-banner variant="danger" subtle>{{ error }}</pdx-banner>
+        }
+        <pdx-form :form="account" autocomplete="on" @pdx-submit="onSubmit">
+          <div class="signup-fields">
+            <pdx-form-field :field="account.name" :label="nameLabel">
+              <pdx-input name="name" autocomplete="name" ::value="account.name"></pdx-input>
+            </pdx-form-field>
+            <pdx-form-field :field="account.email" :label="emailLabel">
+              <pdx-input type="email" name="email" autocomplete="email" ::value="account.email"></pdx-input>
+            </pdx-form-field>
+            <pdx-form-field :field="account.password" :label="passwordLabel" :hint="passwordHint">
+              <pdx-password-input name="password" autocomplete="new-password" showStrength ::value="account.password"></pdx-password-input>
+            </pdx-form-field>
+            <pdx-form-field :field="account.confirm" :label="confirmLabel">
+              <pdx-password-input name="confirm" autocomplete="new-password" ::value="account.confirm"></pdx-password-input>
+            </pdx-form-field>
+            <pdx-form-field :field="account.terms">
+              <pdx-checkbox name="terms" ::checked="account.terms" :label="termsLabel"></pdx-checkbox>
+            </pdx-form-field>
+            <pdx-button type="submit" full :loading="busy" :label="submitText"></pdx-button>
+          </div>
+        </pdx-form>
+        <p class="signup-foot">{{ haveAccountText }} <a class="signup-link" :href="signin">{{ signinText }}</a></p>
+      </div>
+    </pdx-card>
+  </div>
+</template>
+
+<script>
+/**
+ * A sign-up page: name, email, a new password with its strength and its confirmation, and the terms to
+ * accept. A block from `pdx add signup`: the app owns this file. It calls no endpoint: it validates the
+ * fields — a password of eight characters at least, the confirmation equal to it, the terms accepted —
+ * and announces `pdx-submit` with `{ name, email, password }`, and the app creates the account. A
+ * refusal from the server (an email already taken) goes back in `error`; `busy` holds the button while
+ * the app waits. The passwords are `new-password` for the browser, which then offers to generate one.
+ * Its text is `blocks.signup.*` in the app's dictionary, with the English below when the app has none.
+ */
+
+/** The server's answer to the last attempt, shown above the form; empty, nothing is shown. */
+@prop error: string = '';
+/** The app is creating the account: the button shows it and takes no second press. */
+@prop busy: boolean = false;
+/** Where "Sign in" goes, for a user who has an account. */
+@prop signin: string = '/login';
+
+/** The fields passed their rules: the app creates the account. */
+@event 'pdx-submit': { name: string; email: string; password: string };
+
+/**
+ * The app's text for `blocks.signup.<key>`, or the English this block was written in when the app has
+ * none: `$t` answers a missing key with the key. The prefix is written in the call, so `pdx i18n` reads
+ * every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.signup.' + key);
+  return translated === 'blocks.signup.' + key ? english : translated;
+}
+
+const titleText = $derived(text('title', 'Create your account'));
+const leadText = $derived(text('lead', 'It takes a minute.'));
+const nameLabel = $derived(text('name', 'Full name'));
+const emailLabel = $derived(text('email', 'Email'));
+const passwordLabel = $derived(text('password', 'Password'));
+const passwordHint = $derived(text('passwordHint', 'At least eight characters.'));
+const confirmLabel = $derived(text('confirm', 'Confirm the password'));
+const termsLabel = $derived(text('terms', 'I accept the terms of service'));
+const submitText = $derived(text('submit', 'Create account'));
+const haveAccountText = $derived(text('haveAccount', 'Already have an account?'));
+const signinText = $derived(text('signin', 'Sign in'));
+
+/** The terms box must be ticked: `required` takes `false` as a value given. */
+function accepted() {
+  return (value: unknown) => (value === true ? undefined : text('termsRequired', 'Accept the terms to continue.'));
+}
+
+/** The confirmation is the password typed again. */
+function matching(values: Record<string, unknown>): Record<string, string> {
+  return values.confirm && values.confirm !== values.password
+    ? { confirm: text('mismatch', 'The two passwords differ.') }
+    : {};
+}
+
+@form account: {
+  name: string { required },
+  email: string { required, email },
+  password: string { required, minLength: 8 },
+  confirm: string { required },
+  terms: boolean { accepted }
+} {
+  validate: matching
+}
+
+/** The form validated its fields: the account's values go to the app, typed. */
+function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
+  const values = e.detail.values;
+  pdxSubmit({ name: String(values.name), email: String(values.email), password: String(values.password) });
+}
+</script>
+
+<style scoped>
+  .signup { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-md); }
+  .signup-card { inline-size: 100%; max-inline-size: 28rem; }
+  .signup-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-lg); }
+  .signup-title { margin: 0; font-size: var(--pdx-text-2xl); }
+  .signup-lead { margin: 0; color: var(--pdx-color-muted); }
+  .signup-fields { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+  .signup-link { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+  .signup-foot { margin: 0; text-align: center; color: var(--pdx-color-muted); }
+</style>

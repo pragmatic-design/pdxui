@@ -1,0 +1,12 @@
+{
+  "name": "login-otp",
+  "title": "Verification code",
+  "category": "Sign in & up",
+  "description": "The second step of a sign-in: the code from a message, and resend once a countdown is over.",
+  "files": ["login-otp.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-banner", "pdx-button", "pdx-card", "pdx-form", "pdx-form-field", "pdx-otp-input"]
+}

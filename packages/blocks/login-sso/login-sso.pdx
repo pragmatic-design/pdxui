@@ -1,0 +1,119 @@
+<template>
+  <div class="login-sso">
+    <pdx-card class="login-card">
+      <div class="login-body">
+        <h1 class="login-title">{{ titleText }}</h1>
+        <p class="login-lead">{{ leadText }}</p>
+        @if (error) {
+          <pdx-banner variant="danger" subtle>{{ error }}</pdx-banner>
+        }
+        <div class="login-providers">
+          @for (providers as provider; track provider.id) {
+            <pdx-button class="login-provider" variant="outline" full :label="provider.label" @click="choose(provider.id)">
+              @if (provider.icon) {
+                <pdx-icon :name="provider.icon" size="18"></pdx-icon>
+              }
+            </pdx-button>
+          }
+        </div>
+        <pdx-divider :label="orText"></pdx-divider>
+        <pdx-form :form="signIn" autocomplete="on" @pdx-submit="onSubmit">
+          <div class="login-fields">
+            <pdx-form-field :field="signIn.email" :label="emailLabel">
+              <pdx-input type="email" name="email" autocomplete="username" ::value="signIn.email"></pdx-input>
+            </pdx-form-field>
+            <pdx-form-field :field="signIn.password" :label="passwordLabel">
+              <pdx-password-input name="password" autocomplete="current-password" ::value="signIn.password"></pdx-password-input>
+            </pdx-form-field>
+            <div class="login-row">
+              <pdx-checkbox name="remember" ::checked="signIn.remember" :label="rememberLabel"></pdx-checkbox>
+              <a class="login-link" :href="forgot">{{ forgotText }}</a>
+            </div>
+            <pdx-button type="submit" full :loading="busy" :label="submitText"></pdx-button>
+          </div>
+        </pdx-form>
+      </div>
+    </pdx-card>
+  </div>
+</template>
+
+<script>
+/**
+ * A sign-in page with the app's identity providers above the email form: a button per provider, then
+ * the form for an account of the app's own. A block from `pdx add login-sso`: the app owns this file and
+ * gives its providers in `providers`, `{ id, label, icon }` each. It calls no endpoint: a provider's
+ * button announces `pdx-sso` with `{ provider }`, and the app starts that provider's sign-in; the form
+ * validates its fields and announces `pdx-submit` with `{ email, password, remember }`. A refusal from
+ * the server goes back in `error`; `busy` holds the buttons while the app waits. Its text is
+ * `blocks.login-sso.*` in the app's dictionary, with the English below when the app has none.
+ */
+
+/** An identity provider: what `pdx-sso` announces, its button's text and its icon's name. */
+interface Provider { id: string; label: string; icon?: string }
+
+/** The providers, a button each, in this order. The icons are the app's: brand logos are not the library's. */
+@prop providers: Provider[] = [
+  { id: 'google', label: 'Continue with Google', icon: 'globe' },
+  { id: 'microsoft', label: 'Continue with Microsoft', icon: 'building' },
+  { id: 'saml', label: 'Continue with SSO', icon: 'key-round' },
+];
+/** The server's answer to the last attempt, shown above the providers; empty, nothing is shown. */
+@prop error: string = '';
+/** The app is signing in: the button shows it and takes no second press. */
+@prop busy: boolean = false;
+/** Where "Forgot your password?" goes. */
+@prop forgot: string = '/forgot-password';
+
+/** A provider's button was pressed: the app starts that provider's sign-in. */
+@event 'pdx-sso': { provider: string };
+/** The fields passed their rules: the app signs in with them. */
+@event 'pdx-submit': { email: string; password: string; remember: boolean };
+
+/**
+ * The app's text for `blocks.login-sso.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so `pdx i18n`
+ * reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.login-sso.' + key);
+  return translated === 'blocks.login-sso.' + key ? english : translated;
+}
+
+const titleText = $derived(text('title', 'Sign in'));
+const leadText = $derived(text('lead', 'Use your work account, or your email.'));
+const orText = $derived(text('or', 'or'));
+const emailLabel = $derived(text('email', 'Email'));
+const passwordLabel = $derived(text('password', 'Password'));
+const rememberLabel = $derived(text('remember', 'Remember me'));
+const forgotText = $derived(text('forgot', 'Forgot your password?'));
+const submitText = $derived(text('submit', 'Sign in with email'));
+
+@form signIn: {
+  email: string { required, email },
+  password: string { required },
+  remember: boolean
+}
+
+/** A provider was chosen: the app goes to it. */
+function choose(provider: string) {
+  if (!busy) pdxSso({ provider });
+}
+
+/** The form validated its fields: the values go to the app, typed. */
+function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
+  const values = e.detail.values;
+  pdxSubmit({ email: String(values.email), password: String(values.password), remember: values.remember === true });
+}
+</script>
+
+<style scoped>
+  .login-sso { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-md); }
+  .login-card { inline-size: 100%; max-inline-size: 26rem; }
+  .login-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-lg); }
+  .login-title { margin: 0; font-size: var(--pdx-text-2xl); }
+  .login-lead { margin: 0; color: var(--pdx-color-muted); }
+  .login-providers { display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+  .login-fields { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+  .login-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); flex-wrap: wrap; }
+  .login-link { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+</style>

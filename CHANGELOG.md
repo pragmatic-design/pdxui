@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- Six sign-in and sign-up blocks for `pdx add`, in a "Sign in & up" category: `login-centered` (a
+  card with email, password, remember me and the forgotten-password link), `login-split` (the same
+  form beside a brand panel, the panel hidden on a phone), `login-sso` (the app's identity providers
+  above the form, announced with `pdx-sso`), `login-otp` (the six-digit code, and resend after a
+  countdown), `signup` (name, email, a new password with its strength and confirmation, the terms)
+  and `password-reset` (the email for the link, then the new password twice). Each validates with
+  `@form` and announces typed values; the app calls its endpoint and answers through `error` and
+  `busy`. (#1692)
+- `pdx-password-input` takes `autocomplete`, `current-password` by default: `new-password` on a
+  sign-up or reset field lets the browser offer a generated password instead of filling in the saved
+  one. (#1692)
 - Four top-bar blocks for `pdx add`, in the Navigation category: `topbar-simple` (the brand, the
   main links, the user's menu at the end), `topbar-search` (a field that opens `pdx-command`, on a
   click or Ctrl+K, with the shortcut shown), `topbar-sections` (the app's sections as tabs under the

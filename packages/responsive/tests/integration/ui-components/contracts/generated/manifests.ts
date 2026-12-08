@@ -200,6 +200,196 @@ export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, ap
  */
 export const blockManifests: ComponentManifest[] = [
     {
+        "name": "block-login-centered",
+        "tag": "pdx-login-centered",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/login-centered/login-centered.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-login-centered",
+                "title": "Block: Sign in",
+                "html": "<div data-test=\"block\"><pdx-login-centered></pdx-login-centered></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-login-centered"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-login-centered",
+            "tabReachesAll": "[data-scenario=\"block-login-centered\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-login-centered"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-login-otp",
+        "tag": "pdx-login-otp",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/login-otp/login-otp.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-login-otp",
+                "title": "Block: Verification code",
+                "html": "<div data-test=\"block\"><pdx-login-otp></pdx-login-otp></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-login-otp"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-login-otp",
+            "tabReachesAll": "[data-scenario=\"block-login-otp\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-login-otp"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-login-split",
+        "tag": "pdx-login-split",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/login-split/login-split.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-login-split",
+                "title": "Block: Sign in beside the brand",
+                "html": "<div data-test=\"block\"><pdx-login-split></pdx-login-split></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-login-split"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-login-split",
+            "tabReachesAll": "[data-scenario=\"block-login-split\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-login-split"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-login-sso",
+        "tag": "pdx-login-sso",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/login-sso/login-sso.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-login-sso",
+                "title": "Block: Sign in with a provider",
+                "html": "<div data-test=\"block\"><pdx-login-sso></pdx-login-sso></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-login-sso"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-login-sso",
+            "tabReachesAll": "[data-scenario=\"block-login-sso\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-login-sso"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-password-reset",
+        "tag": "pdx-password-reset",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/password-reset/password-reset.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-password-reset",
+                "title": "Block: Password reset",
+                "html": "<div data-test=\"block\"><pdx-password-reset></pdx-password-reset></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-password-reset"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-password-reset",
+            "tabReachesAll": "[data-scenario=\"block-password-reset\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-password-reset"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
         "name": "block-result-404",
         "tag": "pdx-result-404",
         "tier": "blocks",
@@ -231,6 +421,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-result-404"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -266,6 +459,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-sidebar-groups"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -301,6 +497,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-sidebar-search"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -336,6 +535,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-sidebar-simple"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -371,6 +573,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-sidebar-user"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -406,6 +611,47 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-sidebar-workspace"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-signup",
+        "tag": "pdx-signup",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/signup/signup.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-signup",
+                "title": "Block: Sign up",
+                "html": "<div data-test=\"block\"><pdx-signup></pdx-signup></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-signup"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-signup",
+            "tabReachesAll": "[data-scenario=\"block-signup\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-signup"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -441,6 +687,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-topbar-mobile"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -476,6 +725,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-topbar-search"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -511,6 +763,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-topbar-sections"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     },
@@ -546,6 +801,9 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-topbar-simple"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
             ]
         }
     }
@@ -1237,12 +1495,18 @@ export const scenarioPage: Record<string, string> = {
     "wizard-vertical-narrow": "tier-3",
     "wizard-size-md": "tier-3",
     "wizard-size-sm": "tier-3",
+    "block-login-centered": "tier-blocks",
+    "block-login-otp": "tier-blocks",
+    "block-login-split": "tier-blocks",
+    "block-login-sso": "tier-blocks",
+    "block-password-reset": "tier-blocks",
     "block-result-404": "tier-blocks",
     "block-sidebar-groups": "tier-blocks",
     "block-sidebar-search": "tier-blocks",
     "block-sidebar-simple": "tier-blocks",
     "block-sidebar-user": "tier-blocks",
     "block-sidebar-workspace": "tier-blocks",
+    "block-signup": "tier-blocks",
     "block-topbar-mobile": "tier-blocks",
     "block-topbar-search": "tier-blocks",
     "block-topbar-sections": "tier-blocks",

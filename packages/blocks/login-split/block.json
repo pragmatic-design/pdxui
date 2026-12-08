@@ -1,0 +1,12 @@
+{
+  "name": "login-split",
+  "title": "Sign in beside the brand",
+  "category": "Sign in & up",
+  "description": "The sign-in form beside a brand panel with a picture, the panel hidden on small screens.",
+  "files": ["login-split.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-banner", "pdx-button", "pdx-checkbox", "pdx-form", "pdx-form-field", "pdx-input", "pdx-password-input"]
+}

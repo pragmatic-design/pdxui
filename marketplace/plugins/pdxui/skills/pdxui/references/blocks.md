@@ -92,3 +92,53 @@ The page for an address with no route: a title, a line that says so, a way back.
 - Uses: `<pdx-empty-state>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
+## Sign in & up
+
+### `login-centered` — Sign in
+
+A card with the email, the password, remember me and the way to a forgotten password.
+
+- Copy: `npx pdx add login-centered`
+- Uses: `<pdx-banner>`, `<pdx-button>`, `<pdx-card>`, `<pdx-checkbox>`, `<pdx-form>`, `<pdx-form-field>`, `<pdx-input>`, `<pdx-password-input>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `login-otp` — Verification code
+
+The second step of a sign-in: the code from a message, and resend once a countdown is over.
+
+- Copy: `npx pdx add login-otp`
+- Uses: `<pdx-banner>`, `<pdx-button>`, `<pdx-card>`, `<pdx-form>`, `<pdx-form-field>`, `<pdx-otp-input>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `login-split` — Sign in beside the brand
+
+The sign-in form beside a brand panel with a picture, the panel hidden on small screens.
+
+- Copy: `npx pdx add login-split`
+- Uses: `<pdx-banner>`, `<pdx-button>`, `<pdx-checkbox>`, `<pdx-form>`, `<pdx-form-field>`, `<pdx-input>`, `<pdx-password-input>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `login-sso` — Sign in with a provider
+
+The app's identity providers as buttons above the email form, a provider announced by its id.
+
+- Copy: `npx pdx add login-sso`
+- Uses: `<pdx-banner>`, `<pdx-button>`, `<pdx-card>`, `<pdx-checkbox>`, `<pdx-divider>`, `<pdx-form>`, `<pdx-form-field>`, `<pdx-icon>`, `<pdx-input>`, `<pdx-password-input>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `password-reset` — Password reset
+
+Two steps: the email to send the link to, then the new password typed twice.
+
+- Copy: `npx pdx add password-reset`
+- Uses: `<pdx-banner>`, `<pdx-button>`, `<pdx-card>`, `<pdx-form>`, `<pdx-form-field>`, `<pdx-input>`, `<pdx-password-input>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `signup` — Sign up
+
+Name, email, a new password with its strength and confirmation, and the terms to accept.
+
+- Copy: `npx pdx add signup`
+- Uses: `<pdx-banner>`, `<pdx-button>`, `<pdx-card>`, `<pdx-checkbox>`, `<pdx-form>`, `<pdx-form-field>`, `<pdx-input>`, `<pdx-password-input>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+

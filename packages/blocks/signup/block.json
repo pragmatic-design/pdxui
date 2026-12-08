@@ -1,0 +1,12 @@
+{
+  "name": "signup",
+  "title": "Sign up",
+  "category": "Sign in & up",
+  "description": "Name, email, a new password with its strength and confirmation, and the terms to accept.",
+  "files": ["signup.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-banner", "pdx-button", "pdx-card", "pdx-checkbox", "pdx-form", "pdx-form-field", "pdx-input", "pdx-password-input"]
+}
