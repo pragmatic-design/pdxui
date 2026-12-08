@@ -1,0 +1,12 @@
+{
+  "name": "login-sso",
+  "title": "Sign in with a provider",
+  "category": "Sign in & up",
+  "description": "The app's identity providers as buttons above the email form, a provider announced by its id.",
+  "files": ["login-sso.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-banner", "pdx-button", "pdx-card", "pdx-checkbox", "pdx-divider", "pdx-form", "pdx-form-field", "pdx-icon", "pdx-input", "pdx-password-input"]
+}

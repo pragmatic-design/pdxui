@@ -1,0 +1,96 @@
+<template>
+  <div class="login-centered">
+    <pdx-card class="login-card">
+      <div class="login-body">
+        <h1 class="login-title">{{ titleText }}</h1>
+        <p class="login-lead">{{ leadText }}</p>
+        @if (error) {
+          <pdx-banner variant="danger" subtle>{{ error }}</pdx-banner>
+        }
+        <pdx-form :form="signIn" autocomplete="on" @pdx-submit="onSubmit">
+          <div class="login-fields">
+            <pdx-form-field :field="signIn.email" :label="emailLabel">
+              <pdx-input type="email" name="email" autocomplete="username" ::value="signIn.email"></pdx-input>
+            </pdx-form-field>
+            <pdx-form-field :field="signIn.password" :label="passwordLabel">
+              <pdx-password-input name="password" autocomplete="current-password" ::value="signIn.password"></pdx-password-input>
+            </pdx-form-field>
+            <div class="login-row">
+              <pdx-checkbox name="remember" ::checked="signIn.remember" :label="rememberLabel"></pdx-checkbox>
+              <a class="login-link" :href="forgot">{{ forgotText }}</a>
+            </div>
+            <pdx-button type="submit" full :loading="busy" :label="submitText"></pdx-button>
+          </div>
+        </pdx-form>
+        <p class="login-foot">{{ noAccountText }} <a class="login-link" :href="signup">{{ signupText }}</a></p>
+      </div>
+    </pdx-card>
+  </div>
+</template>
+
+<script>
+/**
+ * A sign-in page: a card with the email, the password, "remember me" and the way to a forgotten
+ * password. A block from `pdx add login-centered`: the app owns this file. It calls no endpoint: it
+ * validates the fields and announces `pdx-submit` with `{ email, password, remember }`, and the app
+ * signs in. A refusal from the server goes back in `error`, shown above the form; `busy` holds the
+ * button while the app waits. Its text is `blocks.login-centered.*` in the app's dictionary, with the
+ * English below when the app has none.
+ */
+
+/** The server's answer to the last attempt, shown above the form; empty, nothing is shown. */
+@prop error: string = '';
+/** The app is signing in: the button shows it and takes no second press. */
+@prop busy: boolean = false;
+/** Where "Forgot your password?" goes. */
+@prop forgot: string = '/forgot-password';
+/** Where "Create an account" goes. */
+@prop signup: string = '/signup';
+
+/** The fields passed their rules: the app signs in with them. */
+@event 'pdx-submit': { email: string; password: string; remember: boolean };
+
+/**
+ * The app's text for `blocks.login-centered.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.login-centered.' + key);
+  return translated === 'blocks.login-centered.' + key ? english : translated;
+}
+
+const titleText = $derived(text('title', 'Sign in'));
+const leadText = $derived(text('lead', 'Welcome back. Sign in to continue.'));
+const emailLabel = $derived(text('email', 'Email'));
+const passwordLabel = $derived(text('password', 'Password'));
+const rememberLabel = $derived(text('remember', 'Remember me'));
+const forgotText = $derived(text('forgot', 'Forgot your password?'));
+const submitText = $derived(text('submit', 'Sign in'));
+const noAccountText = $derived(text('noAccount', 'No account yet?'));
+const signupText = $derived(text('signup', 'Create an account'));
+
+@form signIn: {
+  email: string { required, email },
+  password: string { required },
+  remember: boolean
+}
+
+/** The form validated its fields: the values go to the app, typed. */
+function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
+  const values = e.detail.values;
+  pdxSubmit({ email: String(values.email), password: String(values.password), remember: values.remember === true });
+}
+</script>
+
+<style scoped>
+  .login-centered { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-xs); }
+  .login-card { inline-size: 100%; max-inline-size: 26rem; }
+  .login-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+  .login-title { margin: 0; font-size: var(--pdx-text-2xl); }
+  .login-lead { margin: 0; color: var(--pdx-color-muted); }
+  .login-fields { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+  .login-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); flex-wrap: wrap; }
+  .login-link { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+  .login-foot { margin: 0; text-align: center; color: var(--pdx-color-muted); }
+</style>

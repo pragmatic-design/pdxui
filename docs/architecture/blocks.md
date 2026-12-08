@@ -72,7 +72,9 @@ reads `packages/blocks` and gives each block one scenario, on `tier-blocks.html`
 - axe scans it (Dim 2);
 - Tab must reach every interactive element it holds (Dim 4, the `tabReachesAll` rule of the keyboard
   runner);
-- the visual runner keeps a baseline of it (Dim 5).
+- the visual runner keeps a baseline of it (Dim 5). A running clock in a block, an element with
+  `role="timer"` (login-otp's resend countdown), is masked: its text changes between two
+  screenshots of the same page, and the rest of the block is compared.
 
 A block whose `preview` is `"phone"` is measured in the same phone-sized screen the gallery draws. The
 screen has layout containment, so it is the box a fixed bar of the block is pinned to, as the

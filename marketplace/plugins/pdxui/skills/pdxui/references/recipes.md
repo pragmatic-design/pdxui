@@ -84,8 +84,12 @@ Charts: **`pdx-chart`** (`type` of line, bar or doughnut, plus `:data`, `x-field
 The activity table: a `pdx-data-grid` with `cell: status()` (or `badge()`) for the status column. The canonical example: `Pragmatic.Design.Builder/golden/app/src/routes/home.pdx`.
 
 ## Auth / login
-An uncontrolled form (no `:value`), with submit-on-Enter through `@keydown`. A per-route guard (`requireAuth()`), and the chrome conditioned on the
-route rather than on the authentication. The credential fields: `autocomplete="username"` and `current-password`. The canonical example: `routes/login.pdx`.
+Start from a block, not a blank page: `npx pdx add login-centered` (or `login-split`, `login-sso`, `login-otp`,
+`signup`, `password-reset`; the list is in `blocks.md`, "Sign in & up"). Each validates its fields through `@form` and
+announces typed values (`pdx-submit`, `pdx-sso`, `pdx-verify`, `pdx-request`, `pdx-reset`); the app calls its endpoint and
+gives a refusal back in `error`, and holds the button with `busy` while it waits. The credential fields are already named for
+the browser: `username` and `current-password` to sign in, `new-password` where a password is chosen. Around the page: a
+per-route guard (`requireAuth()`), and the chrome conditioned on the route rather than on the authentication.
 
 ## CRUD and forms (proved in the golden app)
 - A data-driven form from `FieldDefinition[]` → `toFormFields(fields)` → a `FormSchema` (the same definition that drives

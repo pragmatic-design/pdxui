@@ -1,0 +1,133 @@
+<template>
+  <div class="login-otp">
+    <pdx-card class="login-card">
+      <div class="login-body">
+        <h1 class="login-title">{{ titleText }}</h1>
+        <p class="login-lead">{{ leadText }} <strong>{{ destination }}</strong></p>
+        @if (error) {
+          <pdx-banner variant="danger" subtle>{{ error }}</pdx-banner>
+        }
+        <pdx-form :form="verify" autocomplete="on" @pdx-submit="onSubmit">
+          <div class="login-fields">
+            <pdx-form-field :field="verify.code" :label="codeLabel">
+              <pdx-otp-input name="code" :length="6" ::value="verify.code"></pdx-otp-input>
+            </pdx-form-field>
+            <pdx-button type="submit" full :loading="busy" :label="submitText"></pdx-button>
+          </div>
+        </pdx-form>
+        <div class="login-row">
+          <span class="login-resend-row">
+            <button type="button" class="login-resend" :disabled="remaining > 0" @click="resend">{{ resendText }}</button>
+            @if (remaining > 0) {
+              <span class="login-countdown" role="timer">{{ waitText }}</span>
+            }
+          </span>
+          <a class="login-link" :href="back">{{ backText }}</a>
+        </div>
+      </div>
+    </pdx-card>
+  </div>
+</template>
+
+<script>
+/**
+ * The second step of a sign-in: the code the app sent by email or text message, six digits, and a way
+ * to have it sent again once a countdown is over. A block from `pdx add login-otp`: the app owns this
+ * file. It calls no endpoint: a complete code announces `pdx-verify` with `{ code }`, and the app checks
+ * it; "Resend the code" announces `pdx-resend`, and the app sends another, while the countdown starts
+ * again. Where the code went is `destination`; a refusal goes back in `error`. Its text is
+ * `blocks.login-otp.*` in the app's dictionary, with the English below when the app has none.
+ */
+import { untracked } from '@pdxui/core';
+
+/** Where the code was sent, shown to the user: an address or a masked number. */
+@prop destination: string = 'jane@example.com';
+/** Seconds before the code can be sent again, counted from the page's start and from each resend. */
+@prop resendAfter: number = 30;
+/** The server's answer to the last code, shown above the form; empty, nothing is shown. */
+@prop error: string = '';
+/** The app is checking the code: the button shows it and takes no second press. */
+@prop busy: boolean = false;
+/** Where "Use another account" goes: the first step of the sign-in. */
+@prop back: string = '/login';
+
+/** The code is complete: the app checks it. */
+@event 'pdx-verify': { code: string };
+/** The user asked for another code: the app sends it. */
+@event 'pdx-resend': void;
+
+/**
+ * The app's text for `blocks.login-otp.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so `pdx i18n`
+ * reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.login-otp.' + key);
+  return translated === 'blocks.login-otp.' + key ? english : translated;
+}
+
+const titleText = $derived(text('title', 'Check your messages'));
+const leadText = $derived(text('lead', 'Enter the six-digit code we sent to'));
+const codeLabel = $derived(text('code', 'Verification code'));
+const submitText = $derived(text('submit', 'Verify'));
+const backText = $derived(text('back', 'Use another account'));
+
+@form verify: {
+  code: string { required, minLength: 6 }
+}
+
+/** Each resend starts the countdown again; the first one runs from the page's start. */
+let round = $signal(0);
+/** Seconds left before "Resend the code" can be pressed. */
+let remaining = $signal(0);
+
+const resendText = $derived(text('resend', 'Resend the code'));
+// The time left is a timer of its own, beside the button: its text changes every second, the button's
+// name does not.
+const waitText = $derived(text('wait', 'in {n} s').replace('{n}', String(remaining)));
+
+// The countdown, from `resendAfter` at each round. The prop is read untracked: an app that changes it
+// sets the next countdown, and does not restart the running one. No timer on the server, where effects
+// run once (`pdx build --ssg`).
+$effect(() => {
+  void round;
+  let left = untracked(() => resendAfter as number);
+  remaining = left;
+  if (left <= 0 || typeof window === 'undefined') return;
+  const timer = setInterval(() => {
+    left -= 1;
+    remaining = left;
+    if (left <= 0) clearInterval(timer);
+  }, 1000);
+  return () => clearInterval(timer);
+});
+
+/** Another code: the app sends it, and the countdown starts again. */
+function resend() {
+  if (untracked(() => remaining) > 0) return;
+  pdxResend();
+  round = untracked(() => round) + 1;
+}
+
+/** The form validated the code: it goes to the app. */
+function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
+  pdxVerify({ code: String(e.detail.values.code) });
+}
+</script>
+
+<style scoped>
+  .login-otp { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-xs); }
+  .login-card { inline-size: 100%; max-inline-size: 26rem; }
+  .login-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+  .login-title { margin: 0; font-size: var(--pdx-text-2xl); }
+  .login-lead { margin: 0; color: var(--pdx-color-muted); }
+  .login-lead strong { color: var(--pdx-color-text); }
+  .login-fields { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+  .login-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pdx-space-sm); flex-wrap: wrap; }
+  .login-resend { padding: 0; border: 0; background: none; color: var(--pdx-color-primary-ink); font: inherit; text-decoration: underline; cursor: pointer; }
+  .login-resend:disabled { color: var(--pdx-color-muted); text-decoration: none; cursor: default; }
+  .login-resend-row { display: inline-flex; gap: 0.25em; color: var(--pdx-color-muted); }
+  /* The same width from 30 down to 1: the row does not shift as the seconds go. */
+  .login-countdown { min-inline-size: 7ch; font-variant-numeric: tabular-nums; }
+  .login-link { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+</style>

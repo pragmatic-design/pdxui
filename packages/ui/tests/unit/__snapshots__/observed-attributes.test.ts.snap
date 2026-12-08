@@ -1094,6 +1094,7 @@ exports[`observed attributes > are the ones each component has always observed 1
   "pdx-password-input": [
     "aria-label",
     "arialabel",
+    "autocomplete",
     "disabled",
     "error",
     "loading",

@@ -11,6 +11,7 @@ Password field with reveal and strength.
 | `error` | `error` | boolean | `false` | Marks the control as invalid. |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `ariaLabel` | `arialabel` | string | `''` | Accessible name when there is no visible label. |
+| `autocomplete` | `autocomplete` | string | `'current-password'` | Which password the field holds, for the browser: `current-password` (the default), the one a sign-in asks for, or `new-password` where the user chooses one, so the browser offers to generate it instead of filling in the saved one. |
 | `showStrength` | `showstrength` | boolean | `false` | Show strength meter below input |
 | `loading` | `loading` | boolean | `false` | Show loading state |
 | `size` | `size` | 'md' \| 'xs' \| 'sm' \| 'lg' \| 'xl' | `'md'` | xs, sm, md (the default), lg or xl — the same scale as pdx-input. |
