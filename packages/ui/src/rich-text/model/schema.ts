@@ -365,6 +365,12 @@ export const defaultSchema = defineSchema({
     },
     horizontalRule: { group: 'block', leaf: true, atom: true },
     hardBreak: { group: 'inline', inline: true },
+    // A mention and a mail-merge variable (#1699): inline atoms.
+    mention: {
+      group: 'inline', inline: true, leaf: true, atom: true,
+      attrs: { id: { default: '' }, label: { default: '' }, trigger: { default: '@' } },
+    },
+    variable: { group: 'inline', inline: true, leaf: true, atom: true, attrs: { key: { default: '' } } },
     text: { group: 'inline' },
   },
   marks: {

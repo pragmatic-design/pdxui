@@ -157,6 +157,34 @@
     },
     {
       "kind": "field",
+      "name": "mentionSource",
+      "description": "The people a typed `mention-trigger` suggests (#1699): an array of `{ id, label }`, filtered by what\nis typed after the trigger, or a function `(query) => Promise<{ id, label }[]>` that searches. A pick\ninserts a mention, written `<span data-mention=\"id\">@label</span>`. Without it, typing `@` is text.",
+      "type": {
+        "text": "unknown"
+      },
+      "default": "null"
+    },
+    {
+      "kind": "field",
+      "name": "mentionTrigger",
+      "description": "The character that opens the mention suggestions.",
+      "type": {
+        "text": "string"
+      },
+      "default": "'@'",
+      "attribute": "mentiontrigger"
+    },
+    {
+      "kind": "field",
+      "name": "variables",
+      "description": "The mail-merge variables (#1699): `{ key, label, group? }[]`, offered by the `variable` toolbar menu\nand by typing `{{`. A variable is written `<span data-variable=\"key\">{{key}}</span>`; filling it with\na value is the template engine's work.",
+      "type": {
+        "text": "unknown[]"
+      },
+      "default": "[]"
+    },
+    {
+      "kind": "field",
       "name": "value",
       "description": "The current value.",
       "type": {
@@ -186,7 +214,7 @@
       "kind": "method",
       "name": "getText",
       "parameters": [],
-      "description": "The document as plain text, or '' before the editor is built."
+      "description": "The document as plain text — a mention as `@label`, a variable as `{{key}}` — or '' before the editor is built."
     },
     {
       "kind": "method",
@@ -293,6 +321,14 @@
       },
       "description": "The editor is built; the imperative API has been there since setup.",
       "detail": "{ editor: EditorView }"
+    },
+    {
+      "name": "pdx-mention-add",
+      "type": {
+        "text": "CustomEvent"
+      },
+      "description": "A mention was inserted.",
+      "detail": "{ id: string; label: string }"
     },
     {
       "name": "value-change",
@@ -420,6 +456,15 @@
         "text": "string"
       },
       "default": "''"
+    },
+    {
+      "name": "mentiontrigger",
+      "fieldName": "mentionTrigger",
+      "description": "The character that opens the mention suggestions.",
+      "type": {
+        "text": "string"
+      },
+      "default": "'@'"
     }
   ],
   "slots": [

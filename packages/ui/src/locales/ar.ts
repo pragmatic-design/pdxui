@@ -196,7 +196,7 @@ const ar: UiLocale = {
             codeblock: 'كتلة تعليمات برمجية', bulletList: 'قائمة نقطية', orderedList: 'قائمة مرقمة', taskList: 'قائمة مهام',
             list: 'قائمة', image: 'إدراج صورة', hr: 'خط أفقي', undo: 'تراجع', redo: 'إعادة',
             source: 'عرض شفرة HTML', alignLeft: 'محاذاة لليسار', alignCenter: 'توسيط', alignRight: 'محاذاة لليمين',
-            alignFull: 'ضبط', align: 'محاذاة النص', removeImage: 'إزالة الصورة', linkUrl: 'URL الرابط', imageUrl: 'URL الصورة',
+            alignFull: 'ضبط', align: 'محاذاة النص', insertVariable: 'إدراج متغير', variables: 'المتغيرات', removeImage: 'إزالة الصورة', linkUrl: 'URL الرابط', imageUrl: 'URL الصورة',
             imageAlt: 'النص البديل',
             table: 'جدول', insertTable: 'إدراج جدول', tableSize: '{rows} × {cols}', addRowBefore: 'إدراج صف أعلى',
             addRowAfter: 'إدراج صف أسفل', addColumnBefore: 'إدراج عمود قبل', addColumnAfter: 'إدراج عمود بعد', deleteRow: 'حذف الصف',

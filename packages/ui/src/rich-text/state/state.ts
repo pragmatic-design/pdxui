@@ -11,7 +11,7 @@ import { Schema, defineSchema, defaultSchema, type SchemaSpec, type NodeSpec, ty
 import { Transform } from '../transform/transform.js';
 import { Mapping } from '../transform/mapping.js';
 import type { Step } from '../transform/step.js';
-import { type Extension, type CommandFn, type Keymap, type InputRule, type EditorStateRef, resolveExtensions } from './plugin.js';
+import { type Extension, type CommandFn, type Keymap, type InputRule, type EditorStateRef, resolveExtensions, addKeymap } from './plugin.js';
 
 // ── Editor State ──────────────────────────────────────────────────
 
@@ -71,7 +71,7 @@ export function createEditorState(config: EditorStateConfig = {}): EditorState {
 
   for (const ext of extensions) {
     if (ext.commands) Object.assign(commands, ext.commands(ctx));
-    if (ext.keymap) Object.assign(keymap, ext.keymap(ctx));
+    if (ext.keymap) addKeymap(keymap, ext.keymap(ctx));
     if (ext.inputRules) inputRules.push(...ext.inputRules(ctx));
   }
 

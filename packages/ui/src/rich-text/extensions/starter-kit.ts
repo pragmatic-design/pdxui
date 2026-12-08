@@ -13,6 +13,7 @@ import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subs
 
 // Nodes
 import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll, TextAlignment } from './nodes.js';
+import { Mention, Variable } from './inline-atoms.js';
 
 /** All mark extensions */
 export const AllMarks = bundle([
@@ -43,6 +44,8 @@ export const StarterKit = bundle([
   ClearFormatting,
   // Paragraph and heading alignment (#1698).
   TextAlignment,
+  // Mentions and mail-merge variables (#1699): read from a value and kept even without a source.
+  Mention, Variable,
 ]);
 
 /** Minimal kit: basic formatting only (for compact use cases like comments) */
@@ -67,5 +70,6 @@ export const DocumentKit = bundle([
   TableCommands,
   ClearFormatting,
   TextAlignment,
+  Mention, Variable,
   // Additional nodes for documents would go here (table, etc.)
 ]);

@@ -2944,6 +2944,10 @@
           "title": "Rich text — the link, table and colour buttons"
         },
         {
+          "id": "rich-text-mentions",
+          "title": "Rich text — a mention, a variable, and the suggestions of @ma"
+        },
+        {
           "id": "rich-text-table-grid",
           "title": "Rich text — the table size grid, open"
         },

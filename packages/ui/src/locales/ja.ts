@@ -177,7 +177,7 @@ const ja: UiLocale = {
             codeblock: 'コードブロック', bulletList: '箇条書き', orderedList: '番号付きリスト', taskList: 'タスクリスト',
             list: 'リスト', image: '画像を挿入', hr: '水平線', undo: '元に戻す', redo: 'やり直し',
             source: 'HTML ソースを表示', alignLeft: '左揃え', alignCenter: '中央揃え', alignRight: '右揃え',
-            alignFull: '両端揃え', align: '文字の配置', removeImage: '画像を削除', linkUrl: 'リンクの URL', imageUrl: '画像の URL',
+            alignFull: '両端揃え', align: '文字の配置', insertVariable: '変数を挿入', variables: '変数', removeImage: '画像を削除', linkUrl: 'リンクの URL', imageUrl: '画像の URL',
             imageAlt: '代替テキスト',
             table: '表', insertTable: '表を挿入', tableSize: '{rows} × {cols}', addRowBefore: '上に行を挿入', addRowAfter: '下に行を挿入',
             addColumnBefore: '前に列を挿入', addColumnAfter: '後に列を挿入', deleteRow: '行を削除', deleteColumn: '列を削除', deleteTable: '表を削除',

@@ -187,7 +187,7 @@ const he: UiLocale = {
             codeblock: 'בלוק קוד', bulletList: 'רשימת תבליטים', orderedList: 'רשימה ממוספרת', taskList: 'רשימת משימות',
             list: 'רשימה', image: 'הוספת תמונה', hr: 'קו אופקי', undo: 'ביטול פעולה', redo: 'ביצוע מחדש',
             source: 'הצגת קוד ה־HTML', alignLeft: 'יישור לשמאל', alignCenter: 'מירכוז', alignRight: 'יישור לימין',
-            alignFull: 'יישור לשני הצדדים', align: 'יישור טקסט', removeImage: 'הסרת התמונה', linkUrl: 'כתובת ה־URL של הקישור', imageUrl: 'כתובת ה־URL של התמונה',
+            alignFull: 'יישור לשני הצדדים', align: 'יישור טקסט', insertVariable: 'הוספת משתנה', variables: 'משתנים', removeImage: 'הסרת התמונה', linkUrl: 'כתובת ה־URL של הקישור', imageUrl: 'כתובת ה־URL של התמונה',
             imageAlt: 'טקסט חלופי',
             table: 'טבלה', insertTable: 'הוספת טבלה', tableSize: '{rows} × {cols}', addRowBefore: 'הוספת שורה מעל',
             addRowAfter: 'הוספת שורה מתחת', addColumnBefore: 'הוספת עמודה לפני', addColumnAfter: 'הוספת עמודה אחרי',

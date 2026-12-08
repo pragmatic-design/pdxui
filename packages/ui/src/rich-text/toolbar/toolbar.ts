@@ -3,7 +3,9 @@
 // Supports string-based config DSL: "bold italic | heading | list | link"
 
 import { editorDirection, type EditorView } from '../view/view.js';
-import type { EditorState } from '../state/state.js';
+import type { EditorState, EditorTransaction } from '../state/state.js';
+import { insertInlineAtom, variableNode } from '../extensions/inline-atoms.js';
+import type { MentionItem } from '../../mention/mention-types';
 import { uiString, uiAttr} from '../../shared/i18n';
 import { openGridMenu } from '../../data-grid/grid-menu';
 import { defineToolbarIcons, itemName, TOOLBAR_ITEMS, TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
@@ -37,10 +39,17 @@ export function parseToolbarConfig(config: string | boolean): ToolbarItem[][] {
 
 // ── Render toolbar DOM ────────────────────────────────────────
 
+/** What the editor gives its toolbar beyond the commands. */
+export interface ToolbarOptions {
+  /** The mail-merge variables the `variable` menu offers, read when it opens (#1699). */
+  readonly variables?: () => readonly MentionItem[];
+}
+
 export function renderToolbar(
   groups: ToolbarItem[][],
   view: EditorView,
   container: HTMLElement,
+  options: ToolbarOptions = {},
 ): void {
   defineToolbarIcons();
   container.innerHTML = '';
@@ -59,7 +68,7 @@ export function renderToolbar(
     group.classList.add('pdx-rt-toolbar-group');
 
     for (const item of groups[gi]) {
-      const btn = createToolbarButton(item, view);
+      const btn = createToolbarButton(item, view, options);
       group.appendChild(btn);
     }
 
@@ -103,8 +112,9 @@ function moveToolbarFocus(container: HTMLElement, e: KeyboardEvent): void {
   enabled[next].focus();
 }
 
-function createToolbarButton(item: ToolbarItem, view: EditorView): HTMLElement {
+function createToolbarButton(item: ToolbarItem, view: EditorView, options: ToolbarOptions): HTMLElement {
   if (item.type === 'dropdown' && item.children?.length) return createMenuButton(item, item.children, view);
+  if (item.panel === 'variable') return createVariableButton(item, view, options.variables ?? (() => []));
   if (item.panel) return createPanelButton(item, item.panel, view);
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -256,6 +266,77 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
     if (btn.getAttribute('aria-expanded') !== 'true') open();
   });
 
+  return btn;
+}
+
+/** Each `variable` button's own check of whether there is anything to insert. */
+const variableButtons = new WeakMap<HTMLElement, () => unknown>();
+
+/**
+ * Bring the `variable` buttons in `container` up to the editor's variables, after they change: a list
+ * that arrives once the toolbar is drawn turns the button on, an emptied one off (#1699).
+ */
+export function refreshVariableButtons(container: HTMLElement): void {
+  container.querySelectorAll<HTMLElement>('[data-menu="variable"]').forEach(btn => variableButtons.get(btn)?.());
+}
+
+/**
+ * The `variable` menu button (#1699): a menu of the editor's mail-merge variables, each inserting its
+ * chip at the selection; a variable with a group is named `group › label`. Read when it opens, so the
+ * list can change without a rebuild; with none, the button cannot run, and says so.
+ */
+function createVariableButton(item: ToolbarItem, view: EditorView, variables: () => readonly MentionItem[]): HTMLElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.classList.add('pdx-rt-toolbar-btn');
+  const name = () => itemName(item);
+  uiAttr(btn, 'title', name);
+  uiAttr(btn, 'aria-label', name);
+  btn.dataset.menu = item.name;
+  btn.setAttribute('aria-haspopup', 'menu');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.tabIndex = -1;
+  const icon = document.createElement('pdx-icon');
+  icon.setAttribute('name', item.icon);
+  icon.setAttribute('size', '16');
+  btn.appendChild(icon);
+
+  const refresh = (): readonly MentionItem[] => {
+    const list = variables();
+    if (list.length) btn.removeAttribute('aria-disabled');
+    else btn.setAttribute('aria-disabled', 'true');
+    btn.classList.toggle('pdx-rt-disabled', !list.length);
+    return list;
+  };
+  refresh();
+  variableButtons.set(btn, refresh);
+
+  const open = (): void => {
+    const list = refresh();
+    if (!list.length) return;
+    openGridMenu(btn, list.map(v => ({
+      label: v.description ? `${v.description} › ${v.label}` : v.label,
+      select: () => {
+        insertInlineAtom(variableNode(v.value))(view.state, (tr) => view.dispatch(tr as EditorTransaction));
+        view.focus();
+      },
+    })), {
+      label: name(),
+      menuClass: 'pdx-menu pdx-rt-menu',
+      itemClass: 'pdx-menu-item',
+      place: (menu, rect) => {
+        menu.style.top = `${rect.bottom + 4}px`;
+        menu.style.left = `${rect.left}px`;
+      },
+    });
+  };
+  btn.addEventListener('mousedown', (e) => e.preventDefault());
+  btn.addEventListener('click', open);
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (btn.getAttribute('aria-expanded') !== 'true') open();
+  });
   return btn;
 }
 

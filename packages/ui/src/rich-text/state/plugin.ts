@@ -47,6 +47,19 @@ export interface InputRule {
 /** Key binding map */
 export type Keymap = Record<string, CommandFn>;
 
+/**
+ * Add `bindings` to `keymap`. A key bound twice runs the later binding first and, when it declines
+ * (returns false), the earlier one: two extensions can share a key, each taking it only when it
+ * applies — the two suggestion lists of #1699 both bind Enter and the arrows, and only an open one
+ * takes them.
+ */
+export function addKeymap(keymap: Keymap, bindings: Keymap): void {
+  for (const [key, next] of Object.entries(bindings)) {
+    const prev = keymap[key];
+    keymap[key] = prev ? (state, dispatch) => next(state, dispatch) || prev(state, dispatch) : next;
+  }
+}
+
 /** Decoration types — reuse the real discriminated union from the view layer.
  *  Type-only import: no runtime cycle (view/decoration only pulls model types). */
 export type { Decoration } from '../view/decoration.js';
@@ -124,7 +137,7 @@ export function bundle(extensions: Extension[]): Extension {
     keymap(ctx) {
       const km: Keymap = {};
       for (const ext of extensions) {
-        if (ext.keymap) Object.assign(km, ext.keymap(ctx));
+        if (ext.keymap) addKeymap(km, ext.keymap(ctx));
       }
       return km;
     },

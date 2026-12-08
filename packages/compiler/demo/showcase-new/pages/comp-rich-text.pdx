@@ -18,6 +18,9 @@
     <!-- ═══ Code and tables ═══ -->
     <app-demo-comp-rich-text-code-tables class="demo-section"></app-demo-comp-rich-text-code-tables>
 
+    <!-- ═══ Mentions and variables ═══ -->
+    <app-demo-comp-rich-text-mentions class="demo-section"></app-demo-comp-rich-text-mentions>
+
     <!-- ═══ Read Only ═══ -->
     <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>
 
@@ -47,6 +50,7 @@
         <div class="opt-row"><code>Tab</code><span>Indent list item</span></div>
         <div class="opt-row"><code>Shift+Tab</code><span>Outdent list item</span></div>
         <div class="opt-row"><code>Shift+Enter</code><span>Hard line break</span></div>
+        <div class="opt-row"><code>@ / &#123;&#123;</code><span>Suggest a person, a variable: ↓ ↑ move, Enter or Tab insert, Escape closes</span></div>
       </div>
     </section>
 
@@ -66,6 +70,9 @@
         <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div>
         <div class="opt-row"><code>max-height</code><span>string</span><span>"none"</span><span>Maximum height (scrolls)</span></div>
         <div class="opt-row"><code>source</code><span>DataSource</span><span>null</span><span>DataSource for auto-load/save</span></div>
+        <div class="opt-row"><code>mention-source</code><span>array|function</span><span>null</span><span>People to mention: <code>{ id, label }[]</code> or <code>(query) => Promise</code></span></div>
+        <div class="opt-row"><code>mention-trigger</code><span>string</span><span>"@"</span><span>The character that opens the mention list</span></div>
+        <div class="opt-row"><code>variables</code><span>array</span><span>[]</span><span>Mail-merge variables: <code>{ key, label, group? }[]</code></span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3>
@@ -74,6 +81,7 @@
         <div class="opt-row"><code>value-change</code><span>{ value }</span><span>no</span><span>Its model: the content changed, per <code>output</code></span></div>
         <div class="opt-row"><code>pdx-focus / pdx-blur</code><span>—</span><span>no</span><span>The editing area received or lost focus</span></div>
         <div class="opt-row"><code>pdx-ready</code><span>{ editor }</span><span>no</span><span>The editor is built</span></div>
+        <div class="opt-row"><code>pdx-mention-add</code><span>{ id, label }</span><span>no</span><span>A mention was inserted</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3>

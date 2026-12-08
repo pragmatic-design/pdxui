@@ -219,6 +219,33 @@
                 const trigger = document.querySelector('section:not([hidden]) [data-test="rt-menu"] .pdx-rt-toolbar-btn[data-menu="heading"]');
                 if (trigger) trigger.click();
                 await new Promise(r => requestAnimationFrame(r)); },
+        "rich-text-panels": async function () { 
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-panels"]');
+                el.mentionSource = [{ id: 'u1', label: 'Mara Rossi' }, { id: 'u2', label: 'Marco Bianchi' }, { id: 'u3', label: 'Luca Verdi' }]; },
+        "rich-text-mentions": async function () { 
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-mentions"]');
+                el.mentionSource = [{ id: 'u1', label: 'Mara Rossi' }, { id: 'u2', label: 'Marco Bianchi' }, { id: 'u3', label: 'Luca Verdi' }];
+                el.variables = [{ key: 'order.total', label: 'Total', group: 'Order' }];
+                while (!el.querySelector('.pdx-rt-content .pdx-rt-variable')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                const content = el.querySelector('.pdx-rt-content');
+                content.focus();
+                const p = content.querySelector('p');
+                const range = document.createRange();
+                range.setStart(p.lastChild, p.lastChild.textContent.length);
+                getSelection().removeAllRanges();
+                getSelection().addRange(range);
+                // The model takes the selection on selectionchange, which the browser queues.
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                for (const data of '@ma') {
+                    content.dispatchEvent(new KeyboardEvent('keydown', { key: data, bubbles: true, cancelable: true }));
+                    content.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data, bubbles: true, cancelable: true }));
+                }
+                while (document.querySelectorAll('.pdx-rt-suggestions [role="option"]').length < 2) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "rich-text-table-grid": async function () { 
                 const trigger = document.querySelector('section:not([hidden]) [data-test="rt-grid"] .pdx-rt-toolbar-btn[data-panel="table"]');
                 if (trigger) trigger.click();
@@ -916,6 +943,18 @@
                         data-test="rt-panels"
                         toolbar="bold link table textColor"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-mentions">
+        <h3>Rich text — a mention, a variable, and the suggestions of @ma</h3>
+        <div style="width: 560px; max-width: 100%; min-height: 260px;">
+                    <pdx-rich-text
+                        data-test="rt-mentions"
+                        toolbar="bold variable"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Ask &quot;},{&quot;type&quot;:&quot;mention&quot;,&quot;attrs&quot;:{&quot;id&quot;:&quot;u3&quot;,&quot;label&quot;:&quot;Luca Verdi&quot;,&quot;trigger&quot;:&quot;@&quot;}},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot; about &quot;},{&quot;type&quot;:&quot;variable&quot;,&quot;attrs&quot;:{&quot;key&quot;:&quot;order.total&quot;}},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot; and &quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>
                 </div>

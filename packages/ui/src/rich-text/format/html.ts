@@ -4,7 +4,7 @@
 
 import { sanitizeUrl, sanitizeMediaUrl } from '@pdxui/core';
 import type { DocNode, Mark } from '../model/types.js';
-import { createNode, createText, isText } from '../model/node.js';
+import { createNode, createText, isText, inlineAtomText } from '../model/node.js';
 import { parseClipboardHTML } from '../view/clipboard.js';
 import { textAlignStyle } from '../commands/align.js';
 import type { Schema } from '../model/schema.js';
@@ -64,6 +64,9 @@ function wrapNodeTag(node: DocNode, children: string): string {
     }
     case 'horizontalRule': return '<hr />';
     case 'hardBreak': return '<br />';
+    // A mention and a variable (#1699): the text they show, in a span that says what they are.
+    case 'mention': return `<span data-mention="${escapeAttr(String(node.attrs.id ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
+    case 'variable': return `<span data-variable="${escapeAttr(String(node.attrs.key ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
     case 'table': return `<table>${children}</table>`;
     case 'tableRow': return `<tr>${children}</tr>`;
     case 'tableCell': {

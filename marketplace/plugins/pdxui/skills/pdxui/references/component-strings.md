@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 685 keys in 86 components.
+> Generated from the sources. 687 keys in 86 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -495,6 +495,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `indent` | `Increase indent` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `insert` | `Insert` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `insertTable` | `Insert table` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `insertVariable` | `Insert variable` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `invalidUrl` | `Enter a valid address` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `invalidWidth` | `Enter a width in whole pixels` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `italic` | `Italic` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -523,6 +524,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `toolbar` | `Text formatting` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `underline` | `Underline` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `undo` | `Undo` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `variables` | `Variables` | `@pdxui/ui/src/shared/i18n.ts` |
 | `router` | `backHome` | `← Back to home` | `@pdxui/router/src/outlet.ts` |
 | `router` | `error` | `Error {code}` | `@pdxui/router/src/outlet.ts` |
 | `router` | `loaderFailed` | `This page could not load its data` | `@pdxui/router/src/outlet.ts` |

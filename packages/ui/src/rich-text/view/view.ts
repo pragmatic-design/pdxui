@@ -5,7 +5,7 @@
 
 import { GLYPH_CLOSE, glyphElement } from '../../shared/glyph-data';
 import type { DocNode, Mark, Pos, Selection } from '../model/types.js';
-import { createNode, createText, isText, nodeSize, contentSize, textAt, textContent, sliceBetween, resolvePos } from '../model/node.js';
+import { createNode, createText, isText, nodeSize, contentSize, textAt, textContent, sliceBetween, resolvePos, isInlineAtom, inlineAtomText } from '../model/node.js';
 import { marksEq } from '../model/mark.js';
 import { createSelection, selFrom, selTo, isCollapsed } from '../model/selection.js';
 import {
@@ -403,7 +403,8 @@ export class EditorView {
       el.appendChild(this.renderSingleNode(child));
     }
 
-    // Empty block? Add <br> placeholder so it's visible/clickable
+    // Empty block? Add <br> placeholder so it's visible/clickable. Not in a chip: it shows its text.
+    if (isInlineAtom(node)) return el;
     if (node.content.length === 0 ||
         (node.content.length === 1 && isText(node.content[0]) && node.content[0].text === '')) {
       el.appendChild(document.createElement('br'));
@@ -597,6 +598,16 @@ export class EditorView {
       }
       case 'horizontalRule': return document.createElement('hr');
       case 'hardBreak': return document.createElement('br');
+      // A mention or a variable (#1699): a chip the caret cannot enter, its text what it shows.
+      case 'mention': case 'variable': {
+        const chip = document.createElement('span');
+        chip.className = node.type === 'mention' ? 'pdx-rt-mention' : 'pdx-rt-variable';
+        chip.contentEditable = 'false';
+        if (node.type === 'mention') chip.dataset.mention = String(node.attrs.id ?? '');
+        else chip.dataset.variable = String(node.attrs.key ?? '');
+        chip.textContent = inlineAtomText(node);
+        return chip;
+      }
       case 'table': {
         const table = document.createElement('div');
         table.classList.add('pdx-rt-table');
@@ -848,6 +859,12 @@ export class EditorView {
           return offset;
         }
       } else {
+        if (isInlineAtom(child) && (targetNode === domChild || domChild.contains(targetNode))) {
+          // Inside a chip (#1699), which has no positions of its own: before it at its very start,
+          // after it anywhere else.
+          const atStart = targetOffset === 0 && (targetNode === domChild || targetNode === domChild.firstChild);
+          return atStart ? offset : offset + 1;
+        }
         if (targetNode === domChild) {
           // At the element boundary
           return offset + (targetOffset === 0 ? 1 : size - 1);

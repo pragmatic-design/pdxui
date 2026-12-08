@@ -190,7 +190,7 @@ const ru: UiLocale = {
             codeblock: 'Блок кода', bulletList: 'Маркированный список', orderedList: 'Нумерованный список', taskList: 'Список задач',
             list: 'Список', image: 'Вставить изображение', hr: 'Горизонтальная линия', undo: 'Отменить', redo: 'Повторить',
             source: 'Показать HTML-код', alignLeft: 'Выровнять по левому краю', alignCenter: 'Выровнять по центру', alignRight: 'Выровнять по правому краю',
-            alignFull: 'Выровнять по ширине', align: 'Выравнивание текста', removeImage: 'Удалить изображение', linkUrl: 'URL ссылки', imageUrl: 'URL изображения',
+            alignFull: 'Выровнять по ширине', align: 'Выравнивание текста', insertVariable: 'Вставить переменную', variables: 'Переменные', removeImage: 'Удалить изображение', linkUrl: 'URL ссылки', imageUrl: 'URL изображения',
             imageAlt: 'Альтернативный текст',
             table: 'Таблица', insertTable: 'Вставить таблицу', tableSize: '{rows} × {cols}', addRowBefore: 'Вставить строку выше',
             addRowAfter: 'Вставить строку ниже', addColumnBefore: 'Вставить столбец перед', addColumnAfter: 'Вставить столбец после',

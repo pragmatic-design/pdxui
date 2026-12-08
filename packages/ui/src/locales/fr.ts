@@ -178,7 +178,7 @@ const fr: UiLocale = {
             codeblock: 'Bloc de code', bulletList: 'Liste à puces', orderedList: 'Liste numérotée', taskList: 'Liste de tâches',
             list: 'Liste', image: 'Insérer une image', hr: 'Ligne horizontale', undo: 'Annuler', redo: 'Rétablir',
             source: 'Afficher le code HTML', alignLeft: 'Aligner à gauche', alignCenter: 'Centrer', alignRight: 'Aligner à droite',
-            alignFull: 'Justifier', align: 'Alignement du texte', removeImage: 'Retirer l\'image', linkUrl: 'URL du lien ', imageUrl: 'URL de l\'image ',
+            alignFull: 'Justifier', align: 'Alignement du texte', insertVariable: 'Insérer une variable', variables: 'Variables', removeImage: 'Retirer l\'image', linkUrl: 'URL du lien ', imageUrl: 'URL de l\'image ',
             imageAlt: 'Texte alternatif ',
             table: 'Tableau', insertTable: 'Insérer un tableau', tableSize: '{rows} × {cols}',
             addRowBefore: 'Insérer une ligne au-dessus', addRowAfter: 'Insérer une ligne en dessous',

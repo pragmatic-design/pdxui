@@ -178,7 +178,7 @@ const vi: UiLocale = {
             codeblock: 'Khối mã', bulletList: 'Danh sách dấu đầu dòng', orderedList: 'Danh sách đánh số', taskList: 'Danh sách công việc',
             list: 'Danh sách', image: 'Chèn hình ảnh', hr: 'Đường kẻ ngang', undo: 'Hoàn tác', redo: 'Làm lại',
             source: 'Xem mã HTML', alignLeft: 'Căn trái', alignCenter: 'Căn giữa', alignRight: 'Căn phải',
-            alignFull: 'Căn đều hai bên', align: 'Căn chỉnh văn bản', removeImage: 'Xóa hình ảnh', linkUrl: 'URL liên kết', imageUrl: 'URL hình ảnh',
+            alignFull: 'Căn đều hai bên', align: 'Căn chỉnh văn bản', insertVariable: 'Chèn biến', variables: 'Biến', removeImage: 'Xóa hình ảnh', linkUrl: 'URL liên kết', imageUrl: 'URL hình ảnh',
             imageAlt: 'Văn bản thay thế',
             table: 'Bảng', insertTable: 'Chèn bảng', tableSize: '{rows} × {cols}', addRowBefore: 'Chèn hàng phía trên',
             addRowAfter: 'Chèn hàng phía dưới', addColumnBefore: 'Chèn cột phía trước', addColumnAfter: 'Chèn cột phía sau',
