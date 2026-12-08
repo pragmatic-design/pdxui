@@ -324,7 +324,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // — the table, colour, subscript, superscript and clear-formatting commands, the new toolbar items
     // and their seven icons, 27 strings in the shared registry, and the colours the HTML parse and the
     // sanitizer keep. The size grid, the table menu and the colour panels are a chunk of their own.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 360.0 },
+    // 361.5 (the owner's OK; 361.1 here on rebuilt dists, CI's figure a little higher): pdx-rich-text's
+    // link and image popovers (#1697) — the link lookup and removal the unlink command uses, 13 strings
+    // in the shared registry, the Ctrl/Cmd+K listener, and the sanitizer's branch that keeps a link's
+    // `target="_blank"` with its `rel`. The two popovers are a chunk of their own, loaded on first open.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 361.5 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

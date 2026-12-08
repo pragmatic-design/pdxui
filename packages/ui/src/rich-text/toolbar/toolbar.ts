@@ -160,6 +160,19 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
   icon.setAttribute('size', '16');
   btn.appendChild(icon);
 
+  // The link and image buttons open a popover at the selection (#1697); the button says it is open
+  // until the popover is gone.
+  const expanded = (on: boolean): void => btn.setAttribute('aria-expanded', String(on));
+  if (panel === 'link' || panel === 'image') {
+    const openPopover = (): Promise<void> => (panel === 'link'
+      ? import('../view/link-popover.js').then(({ openLinkPopover }) => openLinkPopover(view, () => expanded(false)))
+      : import('../view/image-popover.js').then(({ openImagePopover }) => openImagePopover(view, { onClose: () => expanded(false) }))
+    ).then(() => expanded(true));
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', openPopover);
+    return btn;
+  }
+
   // The panels are loaded when one is first opened: an editor whose toolbar is never used to insert
   // a table or pick a colour does not carry them (#1696).
   const open = (): Promise<void> => import('./toolbar-panels.js').then(({ openTableSizePanel, openTableMenu, openColorPanel }) => {

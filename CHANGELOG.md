@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- `pdx-rich-text` asks for a link and an image in popovers at the selection, no longer with
+  `window.prompt`. `link` and Ctrl/Cmd+K open the link popover — address, text, "Open in a new tab",
+  Apply — filled in for editing inside an existing link, with Remove; an unsafe address is refused
+  there. A new-tab link is written as `target="_blank"` with `rel="noopener noreferrer"` and read back
+  from the HTML and from a paste. `image` opens a popover for the address, the alt text (required
+  unless "Decorative", which writes `alt=""`) and a width in pixels; an `alt=""` in the value is
+  kept, where it used to be dropped. Enter applies, Escape cancels
+  and returns the focus to the text at its selection. The popovers are loaded the first time one
+  opens. The `setLink` and `insertImage` commands are removed, and the strings `linkUrl`, `imageUrl`
+  and `imageAlt` lost their trailing colon: a translation that overrides them should drop it too.
+  (#1697)
 - `pdx-rich-text`'s toolbar inserts and edits tables, colours text, and more. `table` opens an 8×8
   size grid, or with the caret in a table a menu to insert and delete rows and columns, toggle the
   header row and delete the table; `textColor` and `highlightColor` open a panel of the theme's

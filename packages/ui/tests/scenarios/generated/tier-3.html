@@ -228,6 +228,33 @@
                 if (trigger) trigger.click();
                 await customElements.whenDefined('pdx-color-picker');
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "rich-text-link-popover": async function () { 
+                const content = document.querySelector('section:not([hidden]) [data-test="rt-link"] .pdx-rt-content');
+                const text = document.createTreeWalker(content, NodeFilter.SHOW_TEXT).nextNode();
+                content.focus();
+                const range = document.createRange();
+                range.setStart(text, 6);
+                range.setEnd(text, 11);
+                getSelection().removeAllRanges();
+                getSelection().addRange(range);
+                // The model takes the selection on selectionchange, which the browser queues.
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                content.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
+                // Open once the address field has the focus, which the popover gives it when shown.
+                while (!document.activeElement?.matches('.pdx-rt-link-form [name="href"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "rich-text-image-popover": async function () { 
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-image"] .pdx-rt-toolbar-btn[data-panel="image"]');
+                if (trigger) trigger.click();
+                while (!document.activeElement?.matches('.pdx-rt-image-form input')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                const form = document.querySelector('.pdx-rt-image-form');
+                form.querySelector('[name="src"]').value = 'https://example.com/cat.png';
+                form.requestSubmit();
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "splitter-horizontal": async function () { 
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
@@ -883,11 +910,11 @@
     </section>
 
     <section data-scenario="rich-text-panels">
-        <h3>Rich text — the table and colour buttons</h3>
+        <h3>Rich text — the link, table and colour buttons</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-panels"
-                        toolbar="bold table textColor"
+                        toolbar="bold link table textColor"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>
@@ -912,6 +939,30 @@
                     <pdx-rich-text
                         data-test="rt-colors"
                         toolbar="textColor"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-link-popover">
+        <h3>Rich text — the link popover, open on a selection</h3>
+        <div style="width: 560px; max-width: 100%; min-height: 360px;">
+                    <pdx-rich-text
+                        data-test="rt-link"
+                        toolbar="bold link image"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-image-popover">
+        <h3>Rich text — the image popover, an empty alt refused</h3>
+        <div style="width: 560px; max-width: 100%; min-height: 460px;">
+                    <pdx-rich-text
+                        data-test="rt-image"
+                        toolbar="bold link image"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>

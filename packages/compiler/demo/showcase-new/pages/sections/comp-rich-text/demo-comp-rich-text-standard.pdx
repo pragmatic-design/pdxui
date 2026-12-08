@@ -5,7 +5,9 @@
       Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript,
       headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts:
       <code># </code> for headings, <code>**bold**</code>, <code>*italic*</code>,
-      <code>&#96;code&#96;</code>, <code>- </code> for lists.
+      <code>&#96;code&#96;</code>, <code>- </code> for lists. <kbd>Ctrl+K</kbd> on a selection, or the link button,
+      opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image
+      button asks for an address and an alt text, or marks the image decorative.
     </p>
 
     <div class="demo-area">
@@ -38,6 +40,8 @@ const doc = {
       { type: 'text', text: 'deprecated', marks: [{ type: 'highlight' }] },
       { type: 'text', text: '. Formulas keep their subscripts: CO' },
       { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
+      { type: 'text', text: '. The details are in the ' },
+      { type: 'text', text: 'migration guide', marks: [{ type: 'link', attrs: { href: 'https://example.com/migration', target: '_blank' } }] },
       { type: 'text', text: '.' },
     ]},
     { type: 'bulletList', content: [

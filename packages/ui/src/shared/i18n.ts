@@ -267,8 +267,13 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         hr: 'Horizontal rule', undo: 'Undo', redo: 'Redo', source: 'View HTML source',
         alignLeft: 'Align left', alignCenter: 'Align center', alignRight: 'Align right', alignFull: 'Align full',
         removeImage: 'Remove image',
-        // The questions the link and image commands ask through the browser's prompt.
-        linkUrl: 'Link URL:', imageUrl: 'Image URL:', imageAlt: 'Alt text:',
+        // The link and image popovers (#1697): their fields, buttons, and why a value is refused.
+        linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',
+        imageUrl: 'Image URL', imageAlt: 'Alt text', imageDecorative: 'Decorative (no alt text)',
+        imageWidth: 'Width (px)', imageFromUrl: 'From URL',
+        apply: 'Apply', insert: 'Insert', cancel: 'Cancel',
+        invalidUrl: 'Enter a valid address', altRequired: 'Describe the image, or mark it decorative',
+        invalidWidth: 'Enter a width in whole pixels',
         // The table button: its size grid (`tableSize` names a cell) and the menu it opens inside a table (#1696).
         table: 'Table', insertTable: 'Insert table', tableSize: '{rows} × {cols}',
         addRowBefore: 'Insert row above', addRowAfter: 'Insert row below', addColumnBefore: 'Insert column before',

@@ -102,7 +102,15 @@ function colorOnlyStyle(style: string): string | null {
     return kept.length > 0 ? kept.join('; ') : null;
 }
 
-function stripDangerousAttrs(el: Element, allowed: Set<string>, colors = false): void {
+/** What sanitizeHTML keeps on request, beyond its allow-list. */
+export interface SanitizeOptions {
+    /** A `style`'s `color` and `background-color` when their value is a colour (#1696). */
+    readonly colors?: boolean;
+    /** A link's `target="_blank"`, with `rel="noopener noreferrer"` set on it (#1697). */
+    readonly newTabLinks?: boolean;
+}
+
+function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOptions = {}): void {
     // A SMIL animation that targets a URL attribute can smuggle a javascript: URL past the
     // per-attribute check below — drop the whole element if it animates href/xlink:href.
     const tag = el.tagName.toLowerCase();
@@ -124,10 +132,13 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>, colors = false):
             el.removeAttribute(attr.name);
         } else if (name === 'id' && !isSvg) {
             el.removeAttribute(attr.name);
-        } else if (name === 'style' && colors && !isSvg) {
+        } else if (name === 'style' && keep.colors && !isSvg) {
             const kept = colorOnlyStyle(attr.value);
             if (kept) el.setAttribute('style', kept);
             else el.removeAttribute(attr.name);
+        } else if (name === 'target' && keep.newTabLinks && tag === 'a' && attr.value === '_blank') {
+            // The new tab gets no hold on the page that opened it.
+            el.setAttribute('rel', 'noopener noreferrer');
         } else if (!allowed.has(name)) {
             el.removeAttribute(attr.name);
         } else if (URL_ATTR_NAMES.has(name) && !safeUrlAttr(tag, name, attr.value)) {
@@ -139,7 +150,7 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>, colors = false):
     }
 }
 
-function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set<string>, colors = false): void {
+function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set<string>, keep: SanitizeOptions = {}): void {
     const children = Array.from(node.childNodes);
     for (const child of children) {
         if (child.nodeType === Node.ELEMENT_NODE) {
@@ -154,13 +165,13 @@ function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set
                 // Sanitize the subtree FIRST, then promote the (now-clean) children and drop the
                 // wrapper. Without this, promoted children bypass sanitization (they aren't in the
                 // iterated snapshot) → e.g. <wrapper><img onerror=…></wrapper> would survive. XSS.
-                walkAndSanitize(el, allowedTags, allowedAttrs, colors);
+                walkAndSanitize(el, allowedTags, allowedAttrs, keep);
                 while (el.firstChild) node.insertBefore(el.firstChild, el);
                 el.remove();
                 continue;
             }
-            stripDangerousAttrs(el, allowedAttrs, colors);
-            walkAndSanitize(el, allowedTags, allowedAttrs, colors);
+            stripDangerousAttrs(el, allowedAttrs, keep);
+            walkAndSanitize(el, allowedTags, allowedAttrs, keep);
         }
     }
 }
@@ -205,11 +216,13 @@ export function sanitizeSVG(input: string): string {
  *
  * `colors`: a `style` keeps its `color` and `background-color` when their value is a colour, and loses
  * everything else; without it a `style` goes. pdx-rich-text's text and highlight colours are styles (#1696).
+ * `newTabLinks`: a link keeps `target="_blank"`, with `rel="noopener noreferrer"`; without it, and for
+ * any other target, `target` goes. pdx-rich-text's links can open in a new tab (#1697).
  */
-export function sanitizeHTML(input: string, options: { colors?: boolean } = {}): string {
+export function sanitizeHTML(input: string, options: SanitizeOptions = {}): string {
     if (!input || !input.includes('<')) return input;
     const doc = getParser().parseFromString(input, 'text/html');
-    walkAndSanitize(doc.body, HTML_TAGS, HTML_ATTRS, options.colors === true);
+    walkAndSanitize(doc.body, HTML_TAGS, HTML_ATTRS, options);
     return doc.body.innerHTML;
 }
 

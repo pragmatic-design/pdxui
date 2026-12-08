@@ -157,14 +157,14 @@ export const richText: ComponentManifest = {
                 await new Promise(r => requestAnimationFrame(r));`,
         },
         {
-            // The table and colour buttons (#1696), closed: the keyboard sequence opens their panels.
+            // The link (#1697), table and colour (#1696) buttons, closed: the keyboard sequence opens them.
             id: 'rich-text-panels',
-            title: 'Rich text — the table and colour buttons',
+            title: 'Rich text — the link, table and colour buttons',
             html: `
                 <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-panels"
-                        toolbar="bold table textColor"
+                        toolbar="bold link table textColor"
                         value="${VALUE}"
                         aria-label="Article body"
                     ></pdx-rich-text>
@@ -205,6 +205,61 @@ export const richText: ComponentManifest = {
                 const trigger = document.querySelector('section:not([hidden]) [data-test="rt-colors"] .pdx-rt-toolbar-btn[data-panel="textColor"]');
                 if (trigger) trigger.click();
                 await customElements.whenDefined('pdx-color-picker');
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            // The link popover (#1697), opened with Ctrl+K on "world": it opens under the selection.
+            id: 'rich-text-link-popover',
+            title: 'Rich text — the link popover, open on a selection',
+            html: `
+                <div style="width: 560px; max-width: 100%; min-height: 360px;">
+                    <pdx-rich-text
+                        data-test="rt-link"
+                        toolbar="bold link image"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const content = document.querySelector('section:not([hidden]) [data-test="rt-link"] .pdx-rt-content');
+                const text = document.createTreeWalker(content, NodeFilter.SHOW_TEXT).nextNode();
+                content.focus();
+                const range = document.createRange();
+                range.setStart(text, 6);
+                range.setEnd(text, 11);
+                getSelection().removeAllRanges();
+                getSelection().addRange(range);
+                // The model takes the selection on selectionchange, which the browser queues.
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                content.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true, cancelable: true }));
+                // Open once the address field has the focus, which the popover gives it when shown.
+                while (!document.activeElement?.matches('.pdx-rt-link-form [name="href"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            // The image popover (#1697) after Insert with an address and no alt: the alt is refused.
+            id: 'rich-text-image-popover',
+            title: 'Rich text — the image popover, an empty alt refused',
+            html: `
+                <div style="width: 560px; max-width: 100%; min-height: 460px;">
+                    <pdx-rich-text
+                        data-test="rt-image"
+                        toolbar="bold link image"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-image"] .pdx-rt-toolbar-btn[data-panel="image"]');
+                if (trigger) trigger.click();
+                while (!document.activeElement?.matches('.pdx-rt-image-form input')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                const form = document.querySelector('.pdx-rt-image-form');
+                form.querySelector('[name="src"]').value = 'https://example.com/cat.png';
+                form.requestSubmit();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
@@ -358,6 +413,59 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-link-popover': {
+                standalone: [
+                    {
+                        selector: '.pdx-rt-link-form .pdx-rt-popover-apply',
+                        description: 'Apply is a 24px target at least',
+                        height: { op: '>=', value: 24 },
+                    },
+                ],
+                composition: [
+                    {
+                        // Placed against the selection ("world"), not the toolbar: under it, from its start.
+                        description: 'the link popover opens under the selected word, its form inside it',
+                        parent: 'body',
+                        children: {
+                            selection: '.pdx-rt-popover-anchor',
+                            content: 'section:not([hidden]) [data-test="rt-link"] [data-part="input"]',
+                            popover: '.pdx-rt-link-popover .pdx-popover-float',
+                            form: '.pdx-rt-link-form',
+                        },
+                        relations: [
+                            { description: 'the anchor is the selection, inside the editing area', left: 'selection', op: 'contained-in', right: 'content' },
+                            { description: 'popover.top >= selection.bottom', left: 'popover.top', op: '>=', right: 'selection.bottom' },
+                            { description: 'popover starts at the selection', left: 'popover.left', op: '==', right: 'selection.left', tolerance: 2 },
+                            { description: 'form within the popover', left: 'form', op: 'contained-in', right: 'popover' },
+                        ],
+                    },
+                ],
+            },
+            'rich-text-image-popover': {
+                standalone: [
+                    {
+                        // The reason, in the danger colour's ink: readable on the popover's surface.
+                        selector: '.pdx-rt-image-form .pdx-rt-popover-error:not([hidden])',
+                        description: 'the refusal of an empty alt reads on the popover',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the image form and its refusal sit inside the popover',
+                        parent: 'body',
+                        children: {
+                            popover: '.pdx-rt-image-popover .pdx-popover-float',
+                            form: '.pdx-rt-image-form',
+                            error: '.pdx-rt-image-form .pdx-rt-popover-error:not([hidden])',
+                        },
+                        relations: [
+                            { description: 'form within the popover', left: 'form', op: 'contained-in', right: 'popover' },
+                            { description: 'refusal within the form', left: 'error', op: 'contained-in', right: 'form' },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -366,7 +474,8 @@ export const richText: ComponentManifest = {
     // .pdx-rt-content is a role=textbox, so it needs a name: pdx-rich-text sets aria-label
     // on it (from label/placeholder, falling back to 'Rich text editor'). No disableRule.
     a11y: {
-        scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors'],
+        scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
+            'rich-text-link-popover', 'rich-text-image-popover'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -388,12 +497,20 @@ export const richText: ComponentManifest = {
     // Then out of the text both ways: an editor that swallows every Tab and Shift+Tab, in a
     // list or not, traps the focus. Shift+Tab goes back to the toolbar's tab stop; Tab leaves the
     // element (nothing on the page follows it, so focus falls to the body).
-    // The table and colour buttons open their panel from the keyboard (#1696): ArrowDown or Enter, focus
-    // in the panel, the arrows across the size grid, Escape back to the button.
+    // The link button and Ctrl+K open the link popover with the focus in its address field, and Escape
+    // gives the focus back to the text (#1697). The table and colour buttons open their panel from the
+    // keyboard (#1696): ArrowDown or Enter, focus in the panel, the arrows across the size grid, Escape
+    // back to the button.
     keyboard: {
         scenario: 'rich-text-panels',
         steps: [
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
+            { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="link"]' },
+            { key: 'Enter', expectFocus: '.pdx-rt-link-form [name="href"]' },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            { key: 'Control+k', expectFocus: '.pdx-rt-link-form [name="href"]' },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="link"]' },
             { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="table"]' },
             { key: 'ArrowDown', expectFocus: '.pdx-rt-panel .pdx-rt-size-cell[aria-label="1 × 1"]' },
             { key: 'ArrowRight', expectFocus: '.pdx-rt-panel .pdx-rt-size-cell[aria-label="1 × 2"]' },
@@ -417,8 +534,13 @@ export const richText: ComponentManifest = {
     // ── Dim. 5: visual regression (Docker) ──
     // One scenario: the whole layout (the toolbar plus the editor with fixed content) per theme.
     // A MASK on the editable area: the contenteditable caret blinks → not deterministic.
+    // Of the two popovers (#1697) only the image one: it holds every part the link one has but
+    // Remove — field, refusal in the danger ink, checkbox, primary and ghost buttons. The popover is
+    // fixed and, with material's taller inputs, runs past the section: it is shot in the viewport.
     visual: {
-        scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors'],
+        scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors',
+            'rich-text-image-popover'],
+        viewportScenarios: ['rich-text-image-popover'],
         mask: ['section:not([hidden]) [data-test="rt"] [data-part="input"]'],
     },
 };

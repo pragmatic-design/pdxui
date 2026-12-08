@@ -469,7 +469,7 @@ export class EditorView {
         // allowed: data:text/html and the others stay blocked.
         const rawSrc = node.attrs.src as string;
         img.src = /^data:image\//i.test(rawSrc) ? rawSrc : (sanitizeUrl(rawSrc) ?? '');
-        if (node.attrs.alt) img.alt = node.attrs.alt as string;
+        if (node.attrs.alt != null) img.alt = node.attrs.alt as string;
         if (node.attrs.title) img.title = node.attrs.title as string;
         if (node.attrs.width) img.style.width = `${node.attrs.width}px`;
         img.draggable = false; // prevent native img drag

@@ -60,6 +60,8 @@ const differences: Record<string, ComponentStrings> = {
     'rich-text': {
         alignCenter: 'Centrar', deleteRow: 'Eliminar linha', deleteColumn: 'Eliminar coluna', deleteTable: 'Eliminar tabela',
         subscript: 'Inferior à linha', superscript: 'Superior à linha', indent: 'Aumentar avanço', outdent: 'Diminuir avanço',
+        linkNewTab: 'Abrir num novo separador', removeLink: 'Remover a ligação', imageFromUrl: 'A partir de URL',
+        invalidUrl: 'Introduza um endereço válido', invalidWidth: 'Introduza uma largura em píxeis inteiros',
     },
     'search-input': { searching: 'A pesquisar' },
     select: { loading: 'A carregar' },

@@ -67,7 +67,7 @@ function nodeToHTMLAttrs(node: DocNode): string {
   const parts: string[] = [];
   if (node.type === 'image') {
     if (node.attrs.src) parts.push(`src="${escapeAttr(node.attrs.src as string)}"`);
-    if (node.attrs.alt) parts.push(`alt="${escapeAttr(node.attrs.alt as string)}"`);
+    if (node.attrs.alt != null) parts.push(`alt="${escapeAttr(node.attrs.alt as string)}"`);
   }
   if (node.type === 'orderedList' && node.attrs.start && node.attrs.start !== 1) {
     parts.push(`start="${node.attrs.start}"`);
@@ -85,7 +85,9 @@ function wrapMarkHTML(mark: Mark, html: string): string {
     case 'underline': return `<u>${html}</u>`;
     case 'strike': return `<s>${html}</s>`;
     case 'code': return `<code>${html}</code>`;
-    case 'link': return `<a href="${escapeAttr(safeHref(mark.attrs.href as string))}">${html}</a>`;
+    case 'link': return mark.attrs.target === '_blank'
+      ? `<a href="${escapeAttr(safeHref(mark.attrs.href as string))}" target="_blank" rel="noopener noreferrer">${html}</a>`
+      : `<a href="${escapeAttr(safeHref(mark.attrs.href as string))}">${html}</a>`;
     // A colour chosen in the toolbar is part of the value (#1696): written as the style it is read back from.
     case 'highlight': return mark.attrs.color && mark.attrs.color !== 'yellow'
       ? `<mark style="background-color:${escapeAttr(mark.attrs.color as string)}">${html}</mark>` : `<mark>${html}</mark>`;
@@ -106,8 +108,9 @@ function isSelfClosing(type: string): boolean {
 export function parseClipboardHTML(html: string, schema: Schema): DocNode[] {
   // 1. Sanitize HTML — Word/GDocs cleanup first, then the shared DOMParser whitelist
   //    (strips scripts/handlers/iframes) as defense in depth before we trust the DOM.
-  //    The text and highlight colours are kept, and nothing else of a style (#1696).
-  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true });
+  //    The text and highlight colours are kept, and nothing else of a style (#1696); so is a link's
+  //    new tab (#1697).
+  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true });
 
   // 2. Parse to DOM
   const parser = new DOMParser();
@@ -313,7 +316,8 @@ function domNodeToModel(
 
     case 'img': {
       const src = el.getAttribute('src') ?? '';
-      const alt = el.getAttribute('alt') ?? '';
+      // null when the image has no alt; alt="" is a decorative image, and stays one (#1697).
+      const alt = el.getAttribute('alt');
       if (!src) return null;
       return [createNode('image', { src, alt })];
     }
@@ -378,6 +382,8 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
     add('link', {
       href: safeHref(el.getAttribute('href') ?? ''),
       title: el.getAttribute('title') ?? '',
+      // A new tab is the one target the editor writes (#1697); any other is not kept.
+      target: el.getAttribute('target') === '_blank' ? '_blank' : '',
     });
   }
   if (tag === 'mark') {
