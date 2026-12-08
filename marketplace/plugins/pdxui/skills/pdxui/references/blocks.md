@@ -84,11 +84,43 @@ The app's name, its main links and the user's menu at the end.
 
 ## Results
 
+### `result-403` — Access denied
+
+The page for an address a guard refused: a title, the address it names, a way back.
+
+- Copy: `npx pdx add result-403`
+- Uses: `<pdx-empty-state>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
 ### `result-404` — Page not found
 
 The page for an address with no route: a title, a line that says so, a way back.
 
 - Copy: `npx pdx add result-404`
+- Uses: `<pdx-empty-state>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `result-500` — Server error
+
+The page for a load that failed: try again, the failure's id for support, a way back.
+
+- Copy: `npx pdx add result-500`
+- Uses: `<pdx-empty-state>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `result-maintenance` — Maintenance
+
+The page while the app is down: when it will be back, and a link to a status page.
+
+- Copy: `npx pdx add result-maintenance`
+- Uses: `<pdx-empty-state>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `result-success` — Done
+
+The page when something is done: the next step as its action, a second one as a link.
+
+- Copy: `npx pdx add result-success`
 - Uses: `<pdx-empty-state>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 

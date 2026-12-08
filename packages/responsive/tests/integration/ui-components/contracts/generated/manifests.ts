@@ -390,6 +390,44 @@ export const blockManifests: ComponentManifest[] = [
         }
     },
     {
+        "name": "block-result-403",
+        "tag": "pdx-result-403",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/result-403/result-403.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-result-403",
+                "title": "Block: Access denied",
+                "html": "<div data-test=\"block\"><pdx-result-403></pdx-result-403></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-result-403"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-result-403",
+            "tabReachesAll": "[data-scenario=\"block-result-403\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-result-403"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
         "name": "block-result-404",
         "tag": "pdx-result-404",
         "tier": "blocks",
@@ -421,6 +459,120 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-result-404"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-result-500",
+        "tag": "pdx-result-500",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/result-500/result-500.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-result-500",
+                "title": "Block: Server error",
+                "html": "<div data-test=\"block\"><pdx-result-500></pdx-result-500></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-result-500"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-result-500",
+            "tabReachesAll": "[data-scenario=\"block-result-500\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-result-500"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-result-maintenance",
+        "tag": "pdx-result-maintenance",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/result-maintenance/result-maintenance.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-result-maintenance",
+                "title": "Block: Maintenance",
+                "html": "<div data-test=\"block\"><pdx-result-maintenance></pdx-result-maintenance></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-result-maintenance"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-result-maintenance",
+            "tabReachesAll": "[data-scenario=\"block-result-maintenance\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-result-maintenance"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-result-success",
+        "tag": "pdx-result-success",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/result-success/result-success.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-result-success",
+                "title": "Block: Done",
+                "html": "<div data-test=\"block\"><pdx-result-success></pdx-result-success></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-result-success"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-result-success",
+            "tabReachesAll": "[data-scenario=\"block-result-success\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-result-success"
             ],
             "mask": [
                 "[data-test=\"block\"] [role=\"timer\"]"
@@ -1500,7 +1652,11 @@ export const scenarioPage: Record<string, string> = {
     "block-login-split": "tier-blocks",
     "block-login-sso": "tier-blocks",
     "block-password-reset": "tier-blocks",
+    "block-result-403": "tier-blocks",
     "block-result-404": "tier-blocks",
+    "block-result-500": "tier-blocks",
+    "block-result-maintenance": "tier-blocks",
+    "block-result-success": "tier-blocks",
     "block-sidebar-groups": "tier-blocks",
     "block-sidebar-search": "tier-blocks",
     "block-sidebar-simple": "tier-blocks",

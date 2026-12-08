@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- Four result blocks for `pdx add`, beside `result-404`, in the Results category: `result-403` (a
+  guard refused the address, which it names), `result-500` (a load failed: **Try again** announces
+  `pdx-retry` and calls `retryNavigation()`, with the failure's id for support), `result-maintenance`
+  (when the app will be back, a status page link) and `result-success` (the next step as its action,
+  a second one as a link). `result-404` names the address it was given. An app makes one the router's
+  page for a status code from a `_error-<code>.pdx` it imports, which the router hands `code` and
+  `path`; the router guide says how. (#1693)
 - Six sign-in and sign-up blocks for `pdx add`, in a "Sign in & up" category: `login-centered` (a
   card with email, password, remember me and the forgotten-password link), `login-split` (the same
   form beside a brand panel, the panel hidden on a phone), `login-sso` (the app's identity providers

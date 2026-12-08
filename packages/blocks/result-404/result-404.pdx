@@ -9,11 +9,14 @@
 /**
  * The page an app shows for an address it has no route for: a title, a line that says so, and a way
  * back to the start. A block from `pdx add result-404`: the app owns this file and changes it freely.
- * Its text is `blocks.result-404.*` in the app's dictionary, with the English below when the app has
- * none.
+ * The router hands its 404 page the address it found nothing at as `path`: an app's `_404.pdx` renders
+ * this block with `:path="path"`. Its text is `blocks.result-404.*` in the app's dictionary, with the
+ * English below when the app has none.
  */
 import { navigate } from '@pdxui/router';
 
+/** The address with no page; empty, the page does not name one. */
+@prop path: string = '';
 /** Where the action goes. */
 @prop home: string = '/';
 
@@ -28,7 +31,9 @@ function text(key: string, english: string): string {
 }
 
 const title = $derived(text('title', 'Page not found'));
-const description = $derived(text('description', 'The address may be mistyped, or the page has moved.'));
+const description = $derived(path
+  ? text('description-path', 'Nothing is at {path}. The address may be mistyped, or the page has moved.').replace('{path}', path)
+  : text('description', 'The address may be mistyped, or the page has moved.'));
 const back = $derived(text('back', 'Back to the start'));
 
 function goHome() {

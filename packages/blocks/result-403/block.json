@@ -1,0 +1,13 @@
+{
+  "name": "result-403",
+  "title": "Access denied",
+  "category": "Results",
+  "description": "The page for an address a guard refused: a title, the address it names, a way back.",
+  "files": ["result-403.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/router": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-empty-state"]
+}

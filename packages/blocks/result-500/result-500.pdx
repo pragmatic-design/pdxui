@@ -1,0 +1,62 @@
+<template>
+  <section class="result-500">
+    <pdx-empty-state icon="server" :headingLevel="1" :title="title" :description="description"
+      :actionLabel="retryText" @pdx-action="retry"></pdx-empty-state>
+    <div class="result-more">
+      @if (errorId) {
+        <p class="result-id">{{ idText }} <code>{{ errorId }}</code></p>
+      }
+      <a class="result-link" :href="home">{{ backText }}</a>
+    </div>
+  </section>
+</template>
+
+<script>
+/**
+ * The page an app shows when loading a page failed on the server: a title, a line that says so, a way
+ * to try again, the id of the failure for support, and a way back to the start. A block from
+ * `pdx add result-500`: the app owns this file and changes it freely. "Try again" announces
+ * `pdx-retry` and asks the router to load the address again (`retryNavigation`), as the router's own
+ * error page does. The router's 500 page is an app's `_error-500.pdx` that renders this block. Its text
+ * is `blocks.result-500.*` in the app's dictionary, with the English below when the app has none.
+ */
+import { retryNavigation } from '@pdxui/router';
+
+/** The id of the failure, for the user to quote to support; empty, no id is shown. */
+@prop errorId: string = '';
+/** Where "Back to the start" goes. */
+@prop home: string = '/';
+
+/** The user asked to try again; the router loads the address again too. */
+@event 'pdx-retry': void;
+
+/**
+ * The app's text for `blocks.result-500.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.result-500.' + key);
+  return translated === 'blocks.result-500.' + key ? english : translated;
+}
+
+const title = $derived(text('title', 'Something went wrong'));
+const description = $derived(text('description', 'The page could not be loaded. Try again in a moment.'));
+const retryText = $derived(text('retry', 'Try again'));
+const idText = $derived(text('id', 'Error id:'));
+const backText = $derived(text('back', 'Back to the start'));
+
+function retry() {
+  pdxRetry();
+  retryNavigation();
+}
+</script>
+
+<style scoped>
+  .result-500 { display: grid; place-content: center; justify-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
+  .result-500 pdx-empty-state { padding-block-end: var(--pdx-space-sm); }
+  .result-more { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-xs); color: var(--pdx-color-muted); font-size: var(--pdx-text-sm); }
+  .result-id { margin: 0; }
+  .result-id code { color: var(--pdx-color-text); font-family: var(--pdx-font-mono); user-select: all; }
+  .result-link { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+</style>

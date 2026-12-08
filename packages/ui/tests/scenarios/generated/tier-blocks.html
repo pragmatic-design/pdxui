@@ -34,7 +34,11 @@
         import '@pdxui/blocks/login-split/login-split.pdx';
         import '@pdxui/blocks/login-sso/login-sso.pdx';
         import '@pdxui/blocks/password-reset/password-reset.pdx';
+        import '@pdxui/blocks/result-403/result-403.pdx';
         import '@pdxui/blocks/result-404/result-404.pdx';
+        import '@pdxui/blocks/result-500/result-500.pdx';
+        import '@pdxui/blocks/result-maintenance/result-maintenance.pdx';
+        import '@pdxui/blocks/result-success/result-success.pdx';
         import '@pdxui/blocks/sidebar-groups/sidebar-groups.pdx';
         import '@pdxui/blocks/sidebar-search/sidebar-search.pdx';
         import '@pdxui/blocks/sidebar-simple/sidebar-simple.pdx';
@@ -70,7 +74,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-login-centered","pdx-login-otp","pdx-login-split","pdx-login-sso","pdx-password-reset","pdx-result-404","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace","pdx-signup","pdx-topbar-mobile","pdx-topbar-search","pdx-topbar-sections","pdx-topbar-simple"];
+        const __tags = ["pdx-login-centered","pdx-login-otp","pdx-login-split","pdx-login-sso","pdx-password-reset","pdx-result-403","pdx-result-404","pdx-result-500","pdx-result-maintenance","pdx-result-success","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace","pdx-signup","pdx-topbar-mobile","pdx-topbar-search","pdx-topbar-sections","pdx-topbar-simple"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -110,9 +114,29 @@
         <div data-test="block"><pdx-password-reset></pdx-password-reset></div>
     </section>
 
+    <section data-scenario="block-result-403">
+        <h3>Block: Access denied</h3>
+        <div data-test="block"><pdx-result-403></pdx-result-403></div>
+    </section>
+
     <section data-scenario="block-result-404">
         <h3>Block: Page not found</h3>
         <div data-test="block"><pdx-result-404></pdx-result-404></div>
+    </section>
+
+    <section data-scenario="block-result-500">
+        <h3>Block: Server error</h3>
+        <div data-test="block"><pdx-result-500></pdx-result-500></div>
+    </section>
+
+    <section data-scenario="block-result-maintenance">
+        <h3>Block: Maintenance</h3>
+        <div data-test="block"><pdx-result-maintenance></pdx-result-maintenance></div>
+    </section>
+
+    <section data-scenario="block-result-success">
+        <h3>Block: Done</h3>
+        <div data-test="block"><pdx-result-success></pdx-result-success></div>
     </section>
 
     <section data-scenario="block-sidebar-groups">

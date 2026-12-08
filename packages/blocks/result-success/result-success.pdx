@@ -1,0 +1,55 @@
+<template>
+  <section class="result-success">
+    <pdx-empty-state icon="circle-check" :headingLevel="1" :title="title" :description="description"
+      :actionLabel="primaryText" @pdx-action="goNext"></pdx-empty-state>
+    @if (again) {
+      <a class="result-link" :href="again">{{ secondaryText }}</a>
+    }
+  </section>
+</template>
+
+<script>
+/**
+ * The page an app shows when something is done: an order placed, an account created. A title, a line
+ * that says so, the next step as its main action and a second one as a link. A block from
+ * `pdx add result-success`: the app owns this file and changes it freely. Its text is
+ * `blocks.result-success.*` in the app's dictionary, with the English below when the app has none.
+ */
+import { navigate } from '@pdxui/router';
+
+/** Where the main action goes. */
+@prop next: string = '/';
+/** Where the second action goes; empty, it is not shown. */
+@prop again: string = '/new';
+
+/**
+ * The app's text for `blocks.result-success.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.result-success.' + key);
+  return translated === 'blocks.result-success.' + key ? english : translated;
+}
+
+const title = $derived(text('title', 'All done'));
+const description = $derived(text('description', 'Your request was received. We sent you an email with the details.'));
+const primaryText = $derived(text('primary', 'Continue'));
+const secondaryText = $derived(text('secondary', 'Start another'));
+
+function goNext() {
+  navigate(next);
+}
+</script>
+
+<style scoped>
+  .result-success { display: grid; place-content: center; justify-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
+  .result-success pdx-empty-state { padding-block-end: var(--pdx-space-sm); }
+  .result-link { color: var(--pdx-color-primary-ink); font-size: var(--pdx-text-sm); text-decoration: underline; }
+</style>
+
+<style>
+  /* The icon in the success colour, at full strength: the page says "done" before it is read. A part
+     of pdx-empty-state, which a scoped rule does not reach (docs/language/styles.md). */
+  .result-success pdx-empty-state [data-part="icon"] { color: var(--pdx-color-success-ink); opacity: 1; }
+</style>

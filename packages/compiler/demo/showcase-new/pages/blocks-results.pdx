@@ -6,7 +6,11 @@
       Ready compositions of components, copied into an app as source with <code>pdx add</code>: once
       copied, the files are the app's to change.
     </p>
+    <app-demo-blocks-results-result-403 class="demo-section"></app-demo-blocks-results-result-403>
     <app-demo-blocks-results-result-404 class="demo-section"></app-demo-blocks-results-result-404>
+    <app-demo-blocks-results-result-500 class="demo-section"></app-demo-blocks-results-result-500>
+    <app-demo-blocks-results-result-maintenance class="demo-section"></app-demo-blocks-results-result-maintenance>
+    <app-demo-blocks-results-result-success class="demo-section"></app-demo-blocks-results-result-success>
   </div>
 </template>
 

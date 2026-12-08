@@ -1,0 +1,46 @@
+<template>
+  <section class="result-403">
+    <pdx-empty-state icon="shield-alert" :headingLevel="1" :title="title" :description="description"
+      :actionLabel="back" @pdx-action="goHome"></pdx-empty-state>
+  </section>
+</template>
+
+<script>
+/**
+ * The page an app shows when a guard refuses an address: a title, a line naming the address, and a way
+ * back to the start. A block from `pdx add result-403`: the app owns this file and changes it freely.
+ * The router hands its 403 page the refused address as `path`: an app's `_error-403.pdx` renders this
+ * block with `:path="path"`. Its text is `blocks.result-403.*` in the app's dictionary, with the English
+ * below when the app has none.
+ */
+import { navigate } from '@pdxui/router';
+
+/** The address that was refused; empty, the page does not name one. */
+@prop path: string = '';
+/** Where the action goes. */
+@prop home: string = '/';
+
+/**
+ * The app's text for `blocks.result-403.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.result-403.' + key);
+  return translated === 'blocks.result-403.' + key ? english : translated;
+}
+
+const title = $derived(text('title', 'You do not have access'));
+const description = $derived(path
+  ? text('description-path', 'Your account is not allowed to open {path}. Ask an administrator if you need it.').replace('{path}', path)
+  : text('description','Your account is not allowed to open this page. Ask an administrator if you need it.'));
+const back = $derived(text('back', 'Back to the start'));
+
+function goHome() {
+  navigate(home);
+}
+</script>
+
+<style scoped>
+  .result-403 { display: grid; place-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
+</style>
