@@ -704,12 +704,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // strings every component reads (27 new ones) and the sanitizer's colour filter. The rest of the js is
 // the two icons the set gained, indent-increase and indent-decrease, which the build emits as a chunk
 // each, as it does every icon of the set. Entry and css unchanged.
-// blocking 100.7 → 101.1 (the owner's OK; 100.9 measured here, CI's figures run a little higher):
-// pdx-rich-text's link and image popovers (#1697). The popovers are a chunk of their own; what the
-// first paint pays is shared — the 13 strings they read in the registry every component reads, and
-// the sanitizer's branch that keeps a link's `target="_blank"` with its `rel`. Entry, js and css
-// unchanged.
-const BUDGET_KB = { entry: 37.6, js: 513.9, css: 71.2, blocking: 101.1 };
+// js 513.9 → 514.2, blocking 100.7 → 101.1 (the owner's OK; js 513.9 and blocking 100.9 measured
+// here, js 514.0 in CI): pdx-rich-text's link and image popovers (#1697). The popovers are a chunk
+// of their own, which the js total counts; what the first paint pays is shared — the 13 strings they
+// read in the registry every component reads, and the sanitizer's branch that keeps a link's
+// `target="_blank"` with its `rel`. Entry and css unchanged.
+const BUDGET_KB = { entry: 37.6, js: 514.2, css: 71.2, blocking: 101.1 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
