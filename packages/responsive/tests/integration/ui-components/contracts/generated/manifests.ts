@@ -200,6 +200,44 @@ export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, ap
  */
 export const blockManifests: ComponentManifest[] = [
     {
+        "name": "block-attachments-panel",
+        "tag": "pdx-attachments-panel",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/attachments-panel/attachments-panel.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-attachments-panel",
+                "title": "Block: Attachments panel",
+                "html": "<div data-test=\"block\"><pdx-attachments-panel></pdx-attachments-panel></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-attachments-panel"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-attachments-panel",
+            "tabReachesAll": "[data-scenario=\"block-attachments-panel\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-attachments-panel"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
         "name": "block-locale-picker",
         "tag": "pdx-locale-picker",
         "tier": "blocks",
@@ -1761,6 +1799,7 @@ export const scenarioPage: Record<string, string> = {
     "wizard-vertical-narrow": "tier-3",
     "wizard-size-md": "tier-3",
     "wizard-size-sm": "tier-3",
+    "block-attachments-panel": "tier-blocks",
     "block-locale-picker": "tier-blocks",
     "block-login-centered": "tier-blocks",
     "block-login-otp": "tier-blocks",

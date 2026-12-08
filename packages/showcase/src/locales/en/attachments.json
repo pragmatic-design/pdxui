@@ -7,8 +7,6 @@
         "bytes": "{loaded} of {total} bytes",
         "cancel": "Cancel",
         "cancelled": "Cancelled. The server stored nothing, and the list below is the server's.",
-        "download": "Download",
-        "none": "No attachments yet.",
         "savedAs": "Saved as {name}, the name the server sent."
     }
 }

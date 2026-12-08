@@ -243,9 +243,23 @@
         "bytes": "{loaded} byte su {total}",
         "cancel": "Annulla",
         "cancelled": "Annullato. Il server non ha memorizzato nulla, e l'elenco qui sotto è quello del server.",
-        "download": "Scarica",
-        "none": "Nessun allegato.",
         "savedAs": "Salvato come {name}, il nome inviato dal server."
+    },
+    "blocks": {
+        "attachments-panel": {
+            "drop": "Trascina qui i file, o sceglili",
+            "list": "File allegati",
+            "uploading": "Caricamento di {name}",
+            "bytes": "{loaded} su {total}",
+            "cancel": "Annulla",
+            "cancelled": "Caricamento annullato: non è stato memorizzato nulla.",
+            "download": "Scarica",
+            "delete": "Elimina",
+            "confirm": "Eliminare {name}?",
+            "none": "Nessun allegato.",
+            "loadFailed": "Non è stato possibile caricare i file ({status}).",
+            "deleteFailed": "Non è stato possibile eliminare {name} ({status})."
+        }
     },
     "intake": {
         "title": "Nuova richiesta",

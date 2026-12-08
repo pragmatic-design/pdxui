@@ -130,17 +130,17 @@ test('a section has three states, not one: empty, filled, and after the action',
     await expect(page.locator('[data-test="attachments"]')).toBeVisible();
     await listed;
 
-    await expect(page.locator('[data-test="no-files"]'), 'the empty state is not drawn')
+    await expect(page.locator('[data-test="panel"] .attachments-empty'), 'the empty state is not drawn')
         .toBeVisible();
 
-    await page.locator('[data-test="picker"] input[type="file"]').setInputFiles({
+    await page.locator('[data-test="panel"] pdx-file-upload input[type="file"]').setInputFiles({
         name: 'handover.txt', mimeType: 'text/plain', buffer: Buffer.from('a note') });
-    await expect(page.locator('[data-test="files"] .file[data-name="handover.txt"]'),
+    await expect(page.locator('[data-test="panel"] .attachment[data-name="handover.txt"]'),
         'the section did not fill').toBeVisible();
-    await expect(page.locator('[data-test="no-files"]'), 'the empty state is shown with a file in it')
+    await expect(page.locator('[data-test="panel"] .attachments-empty'), 'the empty state is shown with a file in it')
         .toHaveCount(0);
 
-    await page.locator('[data-test="download"] button').first().click();
+    await page.locator('[data-test="panel"] .attachment-download button').first().click();
     await expect(page.locator('[data-test="saved-as"]'), 'nothing says what the action did')
         .toBeVisible();
 });

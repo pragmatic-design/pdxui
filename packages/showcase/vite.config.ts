@@ -33,7 +33,9 @@ export function showcaseConfig({ hydrate }: { hydrate: boolean }): UserConfig {
         plugins: [
             // `defaultLayout`: the rail and the bar (`src/shell.pdx`) around every page that declares no
             // layout, and none around the sign-in, which says `@layout 'none'`.
-            pdx({ devtools: false, defaultLayout: 'shell', hydrate }),
+            // `components`: the blocks `pdx add` copies, used here from their own files, so a ticket's
+            // attachments are the `attachments-panel` block an app would get (#1695).
+            pdx({ devtools: false, defaultLayout: 'shell', hydrate, components: ['../blocks'] }),
             mockAttachments(), mockAuth(), mockTickets(),
         ],
         server: { port: 5310 },

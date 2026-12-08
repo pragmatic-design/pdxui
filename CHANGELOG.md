@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- An `attachments-panel` block for `pdx add`, in a "Records" category: a drop zone, each upload with
+  its progress and Cancel, then the files the server holds with Download (saved under the name the
+  server sends) and Delete, asked first with `pdx-popconfirm`. Props `listUrl`, `uploadUrl` (a URL, or
+  a function of the file), `field`, `downloadUrl(file)`, `deleteUrl(file)`; events `pdx-uploaded`,
+  `pdx-deleted`, `pdx-downloaded`. The showcase's ticket page uses it in place of its own panel.
+  (#1695)
 - Three preference blocks for `pdx add`, in a "Preferences" category: `user-menu` (the user's picture
   as the button, their name and email, Profile and Settings, an Appearance submenu with the scheme and
   the theme, a Language submenu, Sign out as `pdx-sign-out`), `locale-picker` (the app's languages,
@@ -283,6 +289,10 @@ semver.
 
 ### Fixes
 
+- A `@prop` whose type is a union with a function in it, `string | ((file: File) => string)`, called in
+  the script is read and then called, as a prop typed as a function is (#1451): the call compiled to
+  the prop's read with its arguments dropped, and the value was the function, with nothing said.
+  (#1695)
 - `getTheme()` and `currentTheme` start from the theme written on `<html>` when the user has saved
   none, as `getScheme()` already did: they answered `neutral` for a page written with
   `pdx-theme="material"`, and a picker showed the wrong theme. (#1694)

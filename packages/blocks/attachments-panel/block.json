@@ -1,0 +1,12 @@
+{
+  "name": "attachments-panel",
+  "title": "Attachments panel",
+  "category": "Records",
+  "description": "A record's files: a drop zone, each upload with its progress and Cancel, the stored files with Download and Delete.",
+  "files": ["attachments-panel.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.3"
+  },
+  "components": ["pdx-button", "pdx-file-upload", "pdx-popconfirm", "pdx-progress"]
+}

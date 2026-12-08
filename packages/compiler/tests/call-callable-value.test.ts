@@ -55,6 +55,21 @@ function id() { return createId(); }
         expect(code).toContain('return createId()();');
     });
 
+    // A union with a function among its members, `string | ((file: File) => string)`, is an Object prop
+    // (its members are of different kinds), and it was not a function name: `url(file)` was rewritten
+    // as the read `url()`, the argument dropped, and the attachments panel sent its upload to a
+    // function instead of a URL, with nothing said (#1695).
+    it('a prop whose union has a function member, called, is read, then called', () => {
+        const src = `<template><div>{{ target(1) }}</div></template>
+<script>
+@prop url: string | ((n: number) => string) = '';
+function target(n: number) { return typeof url === 'function' ? url(n) : url; }
+</script>
+`;
+        const { code } = compile(src, '/src/union.pdx') as { code: string };
+        expect(code).toContain("return typeof url() === 'function' ? url()(n) : url();");
+    });
+
     it('in a component: a slot and a function prop called from the script', () => {
         const src = `<template><div>{{ draw(1) }} {{ label(2) }}</div></template>
 <script>

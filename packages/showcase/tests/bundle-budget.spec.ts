@@ -694,7 +694,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 508.5 → 508.6 (the owner's OK; measured here): the English counts of pdx-autocomplete,
 // pdx-select and pdx-command are ICU plurals (#1771), so one match is «1 result available» — the
 // three strings are in the shared registry every component reads. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.6, js: 508.6, css: 70.1, blocking: 100.4 };
+// js 508.6 → 513.0, css 70.1 → 71.2 (the owner's OK): the ticket's attachments are the
+// attachments-panel block (#1695), which brings pdx-popconfirm (Delete is asked first, the page had no
+// delete) and pdx-progress (the page drew its own bar) to that route. js 512.9 locally, 513.0 in CI.
+// Entry and blocking unchanged.
+const BUDGET_KB = { entry: 37.6, js: 513.0, css: 71.2, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

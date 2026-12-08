@@ -16,6 +16,7 @@ import { maskNonCode, maskComments } from './tokenizer';
 import { arrowOf, jsQuote, jsString } from './js-literal';
 import { formRuleNames, CORE_FORM_RULES } from './form-rules';
 import { splitUnion } from './model-options';
+import { mayHoldFunction } from './script-analyzer-helpers';
 import { escapeForRegExp } from './regexp-escape';
 import { coreUntrackedName } from './core-import-names';
 
@@ -281,11 +282,12 @@ export function buildSetupBody(
     }
     // @search: searchParams is a computed too (#204)
     if (analysis.route.searchParams && analysis.route.searchParams.length > 0) callableNames.add('searchParams');
-    // The names that hold a function — a typed @slot, a @prop typed as a function — are read, then
-    // called, where the script calls them (#1451). Any other callable called is left as written.
+    // The names that hold a function — a typed @slot, a @prop typed as a function or as a union with a
+    // function in it — are read, then called, where the script calls them (#1451, #1695). Any other
+    // callable called is left as written.
     const functionNames = new Set<string>([
         ...typedSlots(analysis),
-        ...analysis.props.filter((p) => !p.model && p.runtimeType === 'Function').map((p) => p.name),
+        ...analysis.props.filter((p) => !p.model && (p.runtimeType === 'Function' || mayHoldFunction(p.tsType))).map((p) => p.name),
     ]);
     // @state name; (#1436): an assignment to its binding sets the state, `ctx.state('name', !!(on))` —
     // binding → state, `atTop` → `at-top` (#1441).

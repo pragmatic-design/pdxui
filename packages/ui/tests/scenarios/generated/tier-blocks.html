@@ -29,6 +29,7 @@
         // Each component carries its own CSS, so that an app ships the styles of what it renders.
         // A barrel import here would register every component and load every stylesheet, and a
         // scenario could then rely on a neighbour's import without anything noticing.
+        import '@pdxui/blocks/attachments-panel/attachments-panel.pdx';
         import '@pdxui/blocks/locale-picker/locale-picker.pdx';
         import '@pdxui/blocks/login-centered/login-centered.pdx';
         import '@pdxui/blocks/login-otp/login-otp.pdx';
@@ -77,7 +78,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-locale-picker","pdx-login-centered","pdx-login-otp","pdx-login-split","pdx-login-sso","pdx-password-reset","pdx-result-403","pdx-result-404","pdx-result-500","pdx-result-maintenance","pdx-result-success","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace","pdx-signup","pdx-theme-picker","pdx-topbar-mobile","pdx-topbar-search","pdx-topbar-sections","pdx-topbar-simple","pdx-user-menu"];
+        const __tags = ["pdx-attachments-panel","pdx-locale-picker","pdx-login-centered","pdx-login-otp","pdx-login-split","pdx-login-sso","pdx-password-reset","pdx-result-403","pdx-result-404","pdx-result-500","pdx-result-maintenance","pdx-result-success","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace","pdx-signup","pdx-theme-picker","pdx-topbar-mobile","pdx-topbar-search","pdx-topbar-sections","pdx-topbar-simple","pdx-user-menu"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -91,6 +92,11 @@
     </script>
 </head>
 <body>
+
+    <section data-scenario="block-attachments-panel">
+        <h3>Block: Attachments panel</h3>
+        <div data-test="block"><pdx-attachments-panel></pdx-attachments-panel></div>
+    </section>
 
     <section data-scenario="block-locale-picker">
         <h3>Block: Language picker</h3>

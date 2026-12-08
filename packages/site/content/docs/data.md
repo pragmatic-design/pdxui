@@ -477,21 +477,26 @@ refusals, through `pdx-select` and `pdx-error`), then call `uploadFile` yourself
 ```
 
 ```ts
-import { uploadFile, effect } from '@pdxui/core';
+import { uploadFile } from '@pdxui/core';
+
+// One row per transfer, each with its handle: the template reads the handle's signals,
+// `@for (transfers as t; track t.key) { <pdx-progress :value="t.handle.progress()"> … }`.
+let transfers = $signal([]);
+let nextKey = 0;
 
 async function onSelect(e) {
-  for (const file of e.detail.files) {
+  await Promise.all(e.detail.files.map(async (file) => {
     const handle = uploadFile(`/api/attachments?name=${encodeURIComponent(file.name)}`, file);
-    // A handle per transfer, so the template reads the panel's own signals, not the handle's:
-    // rebinding a template to a new object is not something a binding can do.
-    const stop = effect(() => { progress = handle.progress(); });
-    try { await handle.result; } finally { stop(); }
-  }
+    const key = nextKey++;
+    transfers = [...transfers, { key, name: file.name, handle }];
+    try { await handle.result; } finally { transfers = transfers.filter((t) => t.key !== key); }
+  }));
 }
 ```
 
-`packages/showcase/src/pages/ticket.pdx` is that panel, end to end — progress, cancel, a refused
-file, and the download below.
+That panel, with the list the server holds, Download and a confirmed Delete, is a block:
+`npx pdx add attachments-panel`. The showcase's ticket page uses it, end to end — progress, cancel,
+a refused file, a delete, and the download below.
 
 ### Saving what you downloaded
 

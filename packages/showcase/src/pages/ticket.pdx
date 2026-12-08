@@ -65,33 +65,17 @@
       <div class="detail-body">
 
     <!-- ─── Attachments ────────────────────────────────────────────────────────
-         The one part of the data layer no page documents: uploadFile, downloadFile and the
-         TransferHandle they return. The upload is `<app-attachment-upload>` (src/attachment-upload.pdx),
-         shared with the employee's documents; the list and the download are this
-         page's. -->
+         The `attachments-panel` block (packages/blocks), the file `pdx add` gives an app: uploadFile,
+         downloadFile and the TransferHandle they return, the list the server holds, delete asked
+         first. -->
     @show (!onChild && section === 'attachments') {
       <section class="attachments" data-test="attachments">
         <h2 class="pdx-txt-heading">{{ $t('attachments.title') }}</h2>
-        <!-- For the reader of the source: upload and download go through `uploadFile` and
-             `downloadFile`, whose TransferHandle carries `progress`, `loaded` and `total` as signals,
-             and `abort()`. -->
         <p class="pdx-txt-small pdx-ink-muted">{{ $t('attachments.intro') }}</p>
 
-        <app-attachment-upload :endpoint="uploadEndpoint" @settled="reload"></app-attachment-upload>
-
-        <!-- The list is the SERVER's, re-read after every transfer. An upload that only appends to a
-             local array cannot show that a cancelled one left nothing behind. -->
-        <ul class="files" data-test="files">
-          @for (files as file; track file.id) {
-            <li class="file" :data-name="file.name">
-              <span class="pdx-txt-small">{{ file.name }}</span>
-              <span class="pdx-txt-small pdx-ink-muted">{{ $n(file.size) }}</span>
-              <pdx-button size="sm" variant="ghost" @click="download(file)" data-test="download">{{ $t('attachments.download') }}</pdx-button>
-            </li>
-          } @empty {
-            <li class="pdx-txt-small pdx-ink-muted" data-test="no-files">{{ $t('attachments.none') }}</li>
-          }
-        </ul>
+        <app-attachments-panel :list-url="listUrl" :upload-url="uploadUrl" field="" accept=".pdf,.png,.txt"
+          :max-size="8388608" :download-url="downloadUrl" :delete-url="deleteUrl"
+          @pdx-downloaded="savedAs = $event.detail.name" data-test="panel"></app-attachments-panel>
 
         <!-- What the last download was SAVED as. The server sends it in Content-Disposition and the
              handle reads it; the URL's last segment is `content`, which is what a page that guessed
@@ -157,8 +141,6 @@ const initials = $derived(reference.replace('T-', ''));
 // of the page. `'top'` is what says so.
 @scroll 'top';
 
-// The upload, and its `uploadFile` and `effect`, are `src/attachment-upload.pdx`'s.
-import { downloadFile, saveBlob, effect } from '@pdxui/core';
 // The store, for the crumb above: the label runs at module scope, so what it reads has to live
 // there too.
 import { ticketById, type Ticket } from '../data/tickets';
@@ -219,40 +201,18 @@ const historySeries = [
   { month: 'Jul', hours: 8 }, { month: 'Aug', hours: 4 }, { month: 'Sep', hours: 6 },
 ];
 
-let files = $signal([]);
+// What the block reads and writes: this ticket's attachments. A `$derived` of `id`, so the panel's
+// list follows the route — the block re-reads it when `listUrl` changes.
+const listUrl = $derived(`/api/attachments?ticket=${encodeURIComponent(id)}`);
+// The mock takes the file as the body and its name in the query (`field=""` above).
+function uploadUrl(file) {
+  return `${listUrl}&name=${encodeURIComponent(file.name)}`;
+}
+const downloadUrl = (file) => `/api/attachments/${file.id}/content`;
+const deleteUrl = (file) => `/api/attachments/${file.id}`;
+
+/** The name the last download was saved under: the block announces it, the server chose it. */
 let savedAs = $signal('');
-
-/** Where the upload POSTs: this ticket's attachments. */
-const uploadEndpoint = $derived(`/api/attachments?ticket=${encodeURIComponent(id)}`);
-
-async function reload() {
-  const res = await fetch(`/api/attachments?ticket=${encodeURIComponent(id)}`);
-  files = await res.json();
-}
-
-// `$effect` and not `onMount`, and the difference is a bug rather than a style: `onMount` is
-// one-shot and runs while `id` is still the prop's default, so the first request would ask for the
-// attachments of ticket "" — every ticket would get the same list, and nothing would say so. Reading `id`
-// inside an effect subscribes to it, so the list follows the route.
-//
-// The effect is started once the page is mounted, not in the setup: it asks the server, and a build
-// that generates this page (#160) runs the setup in Node, with no server to ask. Still an effect, so
-// the point above holds; the cleanup onMount is returned disposes it.
-onMount(() => effect(() => { void reload(); }));
-
-/**
- * Download, and save under the name the SERVER sent.
- *
- * `handle.filename()` is the `Content-Disposition`; the URL ends in `/content`, so a page that
- * took the last segment would write a file called `content` to the visitor's disk.
- */
-async function download(file) {
-  const dl = downloadFile(`/api/attachments/${file.id}/content`);
-  const blob = await dl.result;
-  const name = dl.filename() ?? file.name;
-  saveBlob(blob, name);
-  savedAs = name;
-}
 </script>
 
 <style scoped>
@@ -340,8 +300,4 @@ async function download(file) {
     padding: var(--pdx-space-md); border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
   }
-
-  .files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pdx-space-2xs); }
-
-  .file { display: flex; align-items: center; gap: var(--pdx-space-sm); }
 </style>
