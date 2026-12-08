@@ -1,0 +1,121 @@
+<template>
+  <header class="topbar-sections" @click="follow">
+    <div class="topbar-row">
+      <a class="topbar-brand" :href="home">
+        <span class="topbar-logo" aria-hidden="true">{{ brand.slice(0, 1) }}</span>
+        <span>{{ brand }}</span>
+      </a>
+      <pdx-dropdown-menu class="topbar-account" placement="bottom-end" :items="accountItems" @pdx-select="onAccount">
+        <button slot="trigger" type="button" class="topbar-user-trigger">
+          <pdx-avatar size="sm" decorative :alt="user" :src="avatar"></pdx-avatar>
+          <span class="topbar-user-name">{{ user }}</span>
+        </button>
+      </pdx-dropdown-menu>
+    </div>
+    <nav class="topbar-tabs" :aria-label="navLabel">
+      @for (sections as section; track section.key) {
+        <a class="topbar-tab" :href="section.href" :aria-current="section.key === current ? 'page' : null">{{ section.label }}</a>
+      }
+    </nav>
+  </header>
+</template>
+
+<script>
+/**
+ * A top bar with the app's sections as tabs under its name: the section of the current page is
+ * marked, and the app shows that section's menu in its sidebar. A block from
+ * `pdx add topbar-sections`: the app owns this file, writes its own sections in `sections` — each
+ * section is a path, and every page under it belongs to it — gives the user to `user` and `avatar`,
+ * and signs out on `pdx-sign-out`. The sections are links, not a tab list: each one goes to a page,
+ * so it is the navigation landmark of the app. Its text is `blocks.topbar-sections.*` in the app's
+ * dictionary, with the English below when the app has none.
+ */
+import { locationPath, navigateTo } from '@pdxui/core';
+
+/** The app's name, at the start of the bar. */
+@prop brand: string = 'Acme';
+/** Where the name goes. */
+@prop home: string = '/';
+/** The signed-in user's name. */
+@prop user: string = 'Jane Doe';
+/** Their picture; their initials without one. */
+@prop avatar: string = '';
+/** Where Profile goes. */
+@prop profile: string = '/profile';
+
+/** The user chose Sign out: the app ends the session. */
+@event 'pdx-sign-out': void;
+
+/**
+ * The app's text for `blocks.topbar-sections.<key>`, or the English this block was written in when
+ * the app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.topbar-sections.' + key);
+  return translated === 'blocks.topbar-sections.' + key ? english : translated;
+}
+
+const navLabel = $derived(text('nav', 'Sections'));
+const sections = $derived([
+  { key: 'overview', label: text('overview', 'Overview'), href: '/' },
+  { key: 'sales', label: text('sales', 'Sales'), href: '/sales' },
+  { key: 'inventory', label: text('inventory', 'Inventory'), href: '/inventory' },
+  { key: 'reports', label: text('reports', 'Reports'), href: '/reports' },
+]);
+const accountItems = $derived([
+  { key: 'profile', label: text('profile', 'Profile'), icon: 'user' },
+  { key: 'sign-out', label: text('signOut', 'Sign out'), icon: 'log-out' },
+]);
+
+/**
+ * The section of the current page: the one whose href the path is, or is under — `/sales/orders`
+ * is in Sales — the longest when two match. `/` is only the start page itself.
+ */
+function sectionOf(path: string, list: { key: string; href: string }[]): string {
+  let key = '';
+  let length = -1;
+  for (const section of list) {
+    const href = section.href;
+    const under = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+    if (under && href.length > length) {
+      key = section.key;
+      length = href.length;
+    }
+  }
+  return key;
+}
+
+const current = $derived(sectionOf(locationPath(), sections));
+
+/**
+ * A link of the bar is the router's when one runs, so the page does not load again; else the link's
+ * own. A click with a modifier, or not the main button, opens where the browser opens it.
+ */
+function follow(e: MouseEvent) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = (e.target as Element).closest('a[href]');
+  const href = link?.getAttribute('href');
+  if (href && navigateTo(href)) e.preventDefault();
+}
+
+/** Profile opens the user's page; Sign out is the app's to do. */
+function onAccount(e: CustomEvent<{ key: string }>) {
+  if (e.detail.key === 'sign-out') pdxSignOut();
+  else if (e.detail.key === 'profile' && !navigateTo(profile)) location.assign(profile);
+}
+</script>
+
+<style scoped>
+  .topbar-sections { display: flex; flex-direction: column; background: var(--pdx-color-surface); border-block-end: 1px solid var(--pdx-color-border); }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: var(--pdx-space-md); padding: var(--pdx-space-sm) var(--pdx-space-lg); }
+  .topbar-brand { display: flex; align-items: center; gap: var(--pdx-space-sm); color: var(--pdx-color-text); font-weight: 600; text-decoration: none; }
+  .topbar-logo { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); }
+  .topbar-user-trigger { display: flex; align-items: center; gap: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); border: 0; border-radius: var(--pdx-radius-md); background: transparent; color: var(--pdx-color-text); font: inherit; cursor: pointer; }
+  .topbar-user-trigger:hover { background: var(--pdx-color-inset); }
+  .topbar-user-name { font-weight: 600; white-space: nowrap; }
+  .topbar-tabs { display: flex; gap: var(--pdx-space-xs); padding-inline: var(--pdx-space-md); overflow-x: auto; }
+  .topbar-tab { padding: var(--pdx-space-sm) var(--pdx-space-md); border-block-end: 2px solid transparent; color: var(--pdx-color-muted); text-decoration: none; white-space: nowrap; }
+  .topbar-tab:hover { color: var(--pdx-color-text); }
+  .topbar-tab[aria-current="page"] { border-block-end-color: var(--pdx-color-primary); color: var(--pdx-color-text); font-weight: 600; }
+</style>

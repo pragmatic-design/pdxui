@@ -49,10 +49,13 @@ function blockManifests(): ComponentManifest[] {
     for (const entry of readdirSync(blocksDir, { withFileTypes: true })) {
         const metaPath = join(blocksDir, entry.name, 'block.json');
         if (!entry.isDirectory() || !existsSync(metaPath)) continue;
-        const meta = JSON.parse(readFileSync(metaPath, 'utf8')) as { name: string; title: string; files: string[] };
+        const meta = JSON.parse(readFileSync(metaPath, 'utf8')) as { name: string; title: string; files: string[]; preview?: 'phone' };
         const entryFile = `${meta.name}.pdx`;
         if (!meta.files.includes(entryFile)) throw new Error(`${metaPath}: a block's entry is ${entryFile}, and "files" does not list it`);
         const id = `block-${meta.name}`;
+        // "preview": "phone" — a phone's screen, as the gallery frames it: layout containment makes it the
+        // box a fixed bar of the block is pinned to (#1691).
+        const frame = meta.preview === 'phone' ? ' style="inline-size: 390px; block-size: 640px; contain: layout"' : '';
         manifests.push({
             name: id,
             tag: `pdx-${meta.name}`,
@@ -60,7 +63,7 @@ function blockManifests(): ComponentManifest[] {
             status: 'done',
             imports: [`@pdxui/blocks/${meta.name}/${entryFile}`],
             themes: BLOCK_THEMES,
-            scenarios: [{ id, title: `Block: ${meta.title}`, html: `<div data-test="block"><pdx-${meta.name}></pdx-${meta.name}></div>` }],
+            scenarios: [{ id, title: `Block: ${meta.title}`, html: `<div data-test="block"${frame}><pdx-${meta.name}></pdx-${meta.name}></div>` }],
             a11y: { scenarios: [id] },
             // Under its own section: every block's scenario is `data-test="block"` on the one page, and
             // the first match is another block's, hidden (#1690).

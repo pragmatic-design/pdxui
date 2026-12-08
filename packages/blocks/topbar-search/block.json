@@ -1,0 +1,12 @@
+{
+  "name": "topbar-search",
+  "title": "Top bar with search",
+  "category": "Navigation",
+  "description": "A search field that opens the command palette, on a click or Ctrl+K, with the shortcut shown.",
+  "files": ["topbar-search.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-avatar", "pdx-command", "pdx-dropdown-menu", "pdx-icon", "pdx-kbd", "pdx-navbar"]
+}

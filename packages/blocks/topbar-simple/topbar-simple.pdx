@@ -1,0 +1,101 @@
+<template>
+  <div class="topbar-simple" @click="follow">
+    <pdx-navbar :brand="brand" brandIcon="zap" :items="links" :label="navLabel">
+      <pdx-dropdown-menu class="topbar-account" placement="bottom-end" :items="accountItems" @pdx-select="onAccount">
+        <button slot="trigger" type="button" class="topbar-user-trigger">
+          <pdx-avatar size="sm" decorative :alt="user" :src="avatar"></pdx-avatar>
+          <span class="topbar-user-name">{{ user }}</span>
+        </button>
+      </pdx-dropdown-menu>
+    </pdx-navbar>
+  </div>
+</template>
+
+<script>
+/**
+ * A top bar: the app's name, its main links and the signed-in user's menu at the end. A block from
+ * `pdx add topbar-simple`: the app owns this file, writes its own links in `links`, gives the user to
+ * `user` and `avatar`, and signs out on `pdx-sign-out`. On a narrow screen the navbar puts the links
+ * behind its menu button by itself. Its text is `blocks.topbar-simple.*` in the app's dictionary, with
+ * the English below when the app has none.
+ */
+import { locationPath, navigateTo } from '@pdxui/core';
+
+/** The app's name, at the start of the bar. */
+@prop brand: string = 'Acme';
+/** The signed-in user's name. */
+@prop user: string = 'Jane Doe';
+/** Their picture; their initials without one. */
+@prop avatar: string = '';
+/** Where Profile goes. */
+@prop profile: string = '/profile';
+
+/** The user chose Sign out: the app ends the session. */
+@event 'pdx-sign-out': void;
+
+/**
+ * The app's text for `blocks.topbar-simple.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.topbar-simple.' + key);
+  return translated === 'blocks.topbar-simple.' + key ? english : translated;
+}
+
+const navLabel = $derived(text('nav', 'Main'));
+const pages = $derived([
+  { key: 'dashboard', label: text('dashboard', 'Dashboard'), href: '/' },
+  { key: 'projects', label: text('projects', 'Projects'), href: '/projects' },
+  { key: 'team', label: text('team', 'Team'), href: '/team' },
+  { key: 'reports', label: text('reports', 'Reports'), href: '/reports' },
+]);
+const accountItems = $derived([
+  { key: 'profile', label: text('profile', 'Profile'), icon: 'user' },
+  { key: 'sign-out', label: text('signOut', 'Sign out'), icon: 'log-out' },
+]);
+
+/**
+ * The link of the current page: the one whose href the path is, or is under — a record at
+ * `/projects/42` lights Projects — the longest when two match. `/` is only the start page itself.
+ */
+function pageOf(path: string, list: { key: string; href: string }[]): string {
+  let key = '';
+  let length = -1;
+  for (const page of list) {
+    const href = page.href;
+    const under = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+    if (under && href.length > length) {
+      key = page.key;
+      length = href.length;
+    }
+  }
+  return key;
+}
+
+const current = $derived(pageOf(locationPath(), pages));
+const links = $derived(pages.map((page) => ({ ...page, active: page.key === current })));
+
+/**
+ * A link of the bar is the router's when one runs, so the page does not load again; else the link's
+ * own. A click with a modifier, or not the main button, opens where the browser opens it.
+ */
+function follow(e: MouseEvent) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = (e.target as Element).closest('a[data-part="item"]');
+  const href = link?.getAttribute('href');
+  if (href && href !== '#' && navigateTo(href)) e.preventDefault();
+}
+
+/** Profile opens the user's page; Sign out is the app's to do. */
+function onAccount(e: CustomEvent<{ key: string }>) {
+  if (e.detail.key === 'sign-out') pdxSignOut();
+  else if (e.detail.key === 'profile' && !navigateTo(profile)) location.assign(profile);
+}
+</script>
+
+<style scoped>
+  .topbar-user-trigger { display: flex; align-items: center; gap: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); border: 0; border-radius: var(--pdx-radius-md); background: transparent; color: var(--pdx-color-text); font: inherit; cursor: pointer; }
+  .topbar-user-trigger:hover { background: var(--pdx-color-inset); }
+  .topbar-user-name { font-weight: 600; white-space: nowrap; }
+</style>

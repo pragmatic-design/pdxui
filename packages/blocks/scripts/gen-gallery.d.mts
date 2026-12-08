@@ -7,6 +7,8 @@ export interface GalleryBlock {
     files: string[];
     requires: Record<string, string>;
     components: string[];
+    /** `phone`: the block is shown in a phone-sized screen of its own. */
+    preview?: 'phone';
     sources: { file: string; text: string }[];
 }
 

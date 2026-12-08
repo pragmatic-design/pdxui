@@ -21,6 +21,12 @@ export interface BlockMeta {
     requires: Record<string, string>;
     /** The tags of the components it uses. */
     components: string[];
+    /**
+     * How the gallery and its certification show it: absent, at the page's width; `phone`, in a
+     * phone-sized screen of its own, for a block that is a small screen's layout and pins a bar to the
+     * screen's edge (#1691).
+     */
+    preview?: 'phone';
 }
 
 export interface Registry {
@@ -80,6 +86,9 @@ function problemOf(meta: BlockMeta, folderName: string, folder: string): string 
         if (!name.startsWith('@pdxui/') || !parseVersion(version)) return `"requires" names ${name} ${version}, not an @pdxui/* package at a version`;
     }
     if (!Array.isArray(meta.components)) return '"components" is missing';
+    if (meta.preview !== undefined && meta.preview !== 'phone') {
+        return `"preview" is ${JSON.stringify(meta.preview)}: a block's preview is "phone" or absent`;
+    }
     return null;
 }
 

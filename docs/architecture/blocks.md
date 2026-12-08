@@ -42,6 +42,7 @@ packages/blocks/result-404/
 | `files` | The files copied, relative to the folder; none may climb out of it |
 | `requires` | The minimum version of each `@pdxui/*` package the block uses |
 | `components` | The tags of the components the block uses, exactly |
+| `preview` | Optional. `"phone"`: the gallery and the certification show the block in a phone-sized screen of its own (390 × 640), for a block that is a small screen's layout and pins a bar to the screen's edge, as `topbar-mobile` pins its sections to the bottom. Any other value fails the check |
 
 The CLI's build copies the folder into `dist/blocks/` with an `index.json`, so the registry an app
 reads is always the one of the CLI it runs. `writeIndex` checks every `block.json` while it writes
@@ -72,6 +73,10 @@ reads `packages/blocks` and gives each block one scenario, on `tier-blocks.html`
 - Tab must reach every interactive element it holds (Dim 4, the `tabReachesAll` rule of the keyboard
   runner);
 - the visual runner keeps a baseline of it (Dim 5).
+
+A block whose `preview` is `"phone"` is measured in the same phone-sized screen the gallery draws. The
+screen has layout containment, so it is the box a fixed bar of the block is pinned to, as the
+viewport would be on a phone.
 
 No geometry rules and no hostile CSS: those belong to its components. `pnpm certify` and
 `pnpm certify:visual` run them with everything else; the block manifests are `blockManifests` in the

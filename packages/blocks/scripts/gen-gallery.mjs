@@ -82,7 +82,7 @@ function renderSection(block) {
   <section class="block-entry" data-block="${block.name}">
     <h2 class="pdx-txt-heading section-heading">${escapeText(block.title)}</h2>
     <p class="pdx-txt-small pdx-ink-muted">${escapeText(block.description)}</p>
-    <div class="block-frame">
+    <div class="${block.preview === 'phone' ? 'block-frame block-frame-phone' : 'block-frame'}">
       <app-${block.name}></app-${block.name}>
     </div>
     <pre class="pdx-txt-mono block-add"><code>npx pdx add ${block.name}</code></pre>${sources}
@@ -102,7 +102,10 @@ const sources: string[] = ${JSON.stringify(block.sources.map((s) => s.text), nul
 </script>
 
 <style scoped>
-  .block-frame { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); overflow: hidden; margin-block: var(--pdx-space-md); }
+  .block-frame { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); overflow: hidden; margin-block: var(--pdx-space-md); }${block.preview === 'phone' ? `
+  /* A phone's screen (block.json "preview": "phone"): layout containment makes it the box a fixed bar
+     of the block is pinned to, as it would be to the screen. */
+  .block-frame-phone { inline-size: 390px; max-inline-size: 100%; block-size: 640px; contain: layout; }` : ''}
   .block-add { margin: 0 0 var(--pdx-space-md); }
 </style>
 `;

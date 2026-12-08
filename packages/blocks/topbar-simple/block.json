@@ -1,0 +1,12 @@
+{
+  "name": "topbar-simple",
+  "title": "Simple top bar",
+  "category": "Navigation",
+  "description": "The app's name, its main links and the user's menu at the end.",
+  "files": ["topbar-simple.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-avatar", "pdx-dropdown-menu", "pdx-navbar"]
+}

@@ -408,6 +408,146 @@ export const blockManifests: ComponentManifest[] = [
                 "block-sidebar-workspace"
             ]
         }
+    },
+    {
+        "name": "block-topbar-mobile",
+        "tag": "pdx-topbar-mobile",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/topbar-mobile/topbar-mobile.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-topbar-mobile",
+                "title": "Block: Mobile top bar",
+                "html": "<div data-test=\"block\" style=\"inline-size: 390px; block-size: 640px; contain: layout\"><pdx-topbar-mobile></pdx-topbar-mobile></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-topbar-mobile"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-topbar-mobile",
+            "tabReachesAll": "[data-scenario=\"block-topbar-mobile\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-topbar-mobile"
+            ]
+        }
+    },
+    {
+        "name": "block-topbar-search",
+        "tag": "pdx-topbar-search",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/topbar-search/topbar-search.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-topbar-search",
+                "title": "Block: Top bar with search",
+                "html": "<div data-test=\"block\"><pdx-topbar-search></pdx-topbar-search></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-topbar-search"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-topbar-search",
+            "tabReachesAll": "[data-scenario=\"block-topbar-search\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-topbar-search"
+            ]
+        }
+    },
+    {
+        "name": "block-topbar-sections",
+        "tag": "pdx-topbar-sections",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/topbar-sections/topbar-sections.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-topbar-sections",
+                "title": "Block: Top bar with sections",
+                "html": "<div data-test=\"block\"><pdx-topbar-sections></pdx-topbar-sections></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-topbar-sections"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-topbar-sections",
+            "tabReachesAll": "[data-scenario=\"block-topbar-sections\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-topbar-sections"
+            ]
+        }
+    },
+    {
+        "name": "block-topbar-simple",
+        "tag": "pdx-topbar-simple",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/topbar-simple/topbar-simple.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-topbar-simple",
+                "title": "Block: Simple top bar",
+                "html": "<div data-test=\"block\"><pdx-topbar-simple></pdx-topbar-simple></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-topbar-simple"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-topbar-simple",
+            "tabReachesAll": "[data-scenario=\"block-topbar-simple\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-topbar-simple"
+            ]
+        }
     }
 ];
 
@@ -1103,4 +1243,8 @@ export const scenarioPage: Record<string, string> = {
     "block-sidebar-simple": "tier-blocks",
     "block-sidebar-user": "tier-blocks",
     "block-sidebar-workspace": "tier-blocks",
+    "block-topbar-mobile": "tier-blocks",
+    "block-topbar-search": "tier-blocks",
+    "block-topbar-sections": "tier-blocks",
+    "block-topbar-simple": "tier-blocks",
 };

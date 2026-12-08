@@ -1,0 +1,133 @@
+<template>
+  <div class="topbar-search" @click="follow">
+    <pdx-navbar :brand="brand" brandIcon="zap" :items="links" :label="navLabel">
+      <button type="button" class="topbar-search-field" aria-haspopup="dialog" :aria-keyshortcuts="shortcut" @click="openPalette">
+        <pdx-icon name="search" size="16"></pdx-icon>
+        <span class="topbar-search-text">{{ searchText }}</span>
+        <pdx-kbd size="sm" :keys="hint" :symbols="mac"></pdx-kbd>
+      </button>
+      <pdx-dropdown-menu class="topbar-account" placement="bottom-end" :items="accountItems" @pdx-select="onAccount">
+        <button slot="trigger" type="button" class="topbar-user-trigger">
+          <pdx-avatar size="sm" decorative :alt="user" :src="avatar"></pdx-avatar>
+          <span class="pdx-sr-only">{{ user }}</span>
+        </button>
+      </pdx-dropdown-menu>
+    </pdx-navbar>
+    <pdx-command :ref="palette" :items="commands" :placeholder="placeholder"></pdx-command>
+  </div>
+</template>
+
+<script>
+/**
+ * A top bar with a search field that opens the command palette, on a click or on Ctrl+K (⌘K on a
+ * Mac), and shows that shortcut. A block from `pdx add topbar-search`: the app owns this file, writes
+ * its own links in `links` and its own commands in `commands` — a command with `href` goes there, one
+ * with an `action` runs it — and signs out on `pdx-sign-out`. Its text is `blocks.topbar-search.*` in
+ * the app's dictionary, with the English below when the app has none.
+ */
+import { locationPath, navigateTo } from '@pdxui/core';
+import type { CommandItem } from '@pdxui/ui/command';
+
+/** The app's name, at the start of the bar. */
+@prop brand: string = 'Acme';
+/** The signed-in user's name, the name of their menu. */
+@prop user: string = 'Jane Doe';
+/** Their picture; their initials without one. */
+@prop avatar: string = '';
+/** Where Profile goes. */
+@prop profile: string = '/profile';
+
+/** The user chose Sign out: the app ends the session. */
+@event 'pdx-sign-out': void;
+
+/**
+ * The app's text for `blocks.topbar-search.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.topbar-search.' + key);
+  return translated === 'blocks.topbar-search.' + key ? english : translated;
+}
+
+/** The palette opens on Ctrl+K, ⌘K on a Mac: the hint says the one this keyboard has. */
+const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
+const hint = mac ? 'Meta+K' : 'Ctrl+K';
+const shortcut = mac ? 'Meta+K' : 'Control+K';
+
+const navLabel = $derived(text('nav', 'Main'));
+const searchText = $derived(text('search', 'Search…'));
+const placeholder = $derived(text('placeholder', 'Search pages and actions…'));
+const pages = $derived([
+  { key: 'dashboard', label: text('dashboard', 'Dashboard'), href: '/' },
+  { key: 'projects', label: text('projects', 'Projects'), href: '/projects' },
+  { key: 'team', label: text('team', 'Team'), href: '/team' },
+]);
+const accountItems = $derived([
+  { key: 'profile', label: text('profile', 'Profile'), icon: 'user' },
+  { key: 'sign-out', label: text('signOut', 'Sign out'), icon: 'log-out' },
+]);
+
+/** Goes to `href`: through the router when one runs, else as a link would. */
+function visit(href: string) {
+  if (!navigateTo(href)) location.assign(href);
+}
+
+const commands = $derived<CommandItem[]>([
+  ...pages.map((page) => ({ id: page.key, label: page.label, group: text('pages', 'Pages'), icon: 'arrow-right', action: () => visit(page.href) })),
+  { id: 'settings', label: text('settings', 'Settings'), group: text('pages', 'Pages'), icon: 'settings', action: () => visit('/settings') },
+  { id: 'new-project', label: text('newProject', 'New project'), group: text('actions', 'Actions'), icon: 'plus', action: () => visit('/projects/new') },
+]);
+
+/**
+ * The link of the current page: the one whose href the path is, or is under — a record at
+ * `/projects/42` lights Projects — the longest when two match. `/` is only the start page itself.
+ */
+function pageOf(path: string, list: { key: string; href: string }[]): string {
+  let key = '';
+  let length = -1;
+  for (const page of list) {
+    const href = page.href;
+    const under = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+    if (under && href.length > length) {
+      key = page.key;
+      length = href.length;
+    }
+  }
+  return key;
+}
+
+const current = $derived(pageOf(locationPath(), pages));
+const links = $derived(pages.map((page) => ({ ...page, active: page.key === current })));
+
+let palette = $signal<(HTMLElement & { show(): void }) | null>(null);
+
+function openPalette() {
+  palette?.show();
+}
+
+/**
+ * A link of the bar is the router's when one runs, so the page does not load again; else the link's
+ * own. A click with a modifier, or not the main button, opens where the browser opens it.
+ */
+function follow(e: MouseEvent) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = (e.target as Element).closest('a[data-part="item"]');
+  const href = link?.getAttribute('href');
+  if (href && href !== '#' && navigateTo(href)) e.preventDefault();
+}
+
+/** Profile opens the user's page; Sign out is the app's to do. */
+function onAccount(e: CustomEvent<{ key: string }>) {
+  if (e.detail.key === 'sign-out') pdxSignOut();
+  else if (e.detail.key === 'profile') visit(profile);
+}
+</script>
+
+<style scoped>
+  .topbar-search-field { display: flex; align-items: center; gap: var(--pdx-space-sm); min-inline-size: 14rem; padding: var(--pdx-space-xs) var(--pdx-space-sm); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg); color: var(--pdx-color-muted); font: inherit; cursor: pointer; }
+  .topbar-search-field:hover { border-color: var(--pdx-color-border-strong); color: var(--pdx-color-text); }
+  .topbar-search-text { flex: 1; text-align: start; }
+  .topbar-user-trigger { display: flex; padding: var(--pdx-space-xs); border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .topbar-user-trigger:hover { background: var(--pdx-color-inset); }
+</style>

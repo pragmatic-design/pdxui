@@ -1,0 +1,13 @@
+{
+  "name": "topbar-mobile",
+  "title": "Mobile top bar",
+  "category": "Navigation",
+  "description": "A compact bar with the menu button on small screens, and the main sections in a bar at the bottom.",
+  "files": ["topbar-mobile.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-avatar", "pdx-bottom-nav", "pdx-icon"],
+  "preview": "phone"
+}

@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- Four top-bar blocks for `pdx add`, in the Navigation category: `topbar-simple` (the brand, the
+  main links, the user's menu at the end), `topbar-search` (a field that opens `pdx-command`, on a
+  click or Ctrl+K, with the shortcut shown), `topbar-sections` (the app's sections as tabs under the
+  brand, the current one marked) and `topbar-mobile` (a compact bar with the menu button,
+  `pdx-menu`, and the sections in `pdx-bottom-nav`). A block's `block.json` can ask for a
+  phone-sized preview, `"preview": "phone"`, which the gallery and the certification draw. (#1691)
 - Five sidebar blocks for `pdx add`, in a Navigation category: `sidebar-simple` (one level of
   links), `sidebar-groups` (headings and groups that fold), `sidebar-search` (a box bound to
   `pdx-nav-menu`'s `filter`), `sidebar-workspace` (a workspace switcher on top, `pdx-switch`) and

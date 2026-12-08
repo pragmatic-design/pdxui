@@ -1,0 +1,101 @@
+<template>
+  <div class="topbar-mobile">
+    <header class="topbar-mobile-bar">
+      <button type="button" class="topbar-menu-button" :aria-label="menuLabel" :aria-expanded="menuOpen ? 'true' : 'false'" @click="pdxMenu()">
+        <pdx-icon name="menu" size="20"></pdx-icon>
+      </button>
+      <a class="topbar-brand" :href="home" @click="followHome">{{ brand }}</a>
+      <pdx-avatar size="sm" decorative :alt="user" :src="avatar"></pdx-avatar>
+    </header>
+    <pdx-bottom-nav :items="sections" :activeKey="current" @pdx-select="choose"></pdx-bottom-nav>
+  </div>
+</template>
+
+<script>
+/**
+ * The top bar of a small screen: a compact bar with the menu button and the app's name, and the main
+ * sections in a bar pinned to the bottom of the screen, where a thumb reaches them. A block from
+ * `pdx add topbar-mobile`: the app owns this file, shows it below its breakpoint in place of its
+ * desktop bar, writes its own sections in `sections`, opens its menu on `pdx-menu` and tells the bar
+ * with `menuOpen`. The bottom bar is fixed to the screen: the app leaves room for it at the end of its
+ * content. Its text is `blocks.topbar-mobile.*` in the app's dictionary, with the English below when
+ * the app has none.
+ */
+import { locationPath, navigateTo } from '@pdxui/core';
+
+/** The app's name, in the middle of the bar. */
+@prop brand: string = 'Acme';
+/** Where the name goes. */
+@prop home: string = '/';
+/** The signed-in user's name. */
+@prop user: string = 'Jane Doe';
+/** Their picture; their initials without one. */
+@prop avatar: string = '';
+/** Whether the app's menu is open: the menu button says so. */
+@prop menuOpen: boolean = false;
+
+/** The menu button was pressed: the app opens or closes its menu. */
+@event 'pdx-menu': void;
+
+/**
+ * The app's text for `blocks.topbar-mobile.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.topbar-mobile.' + key);
+  return translated === 'blocks.topbar-mobile.' + key ? english : translated;
+}
+
+const menuLabel = $derived(text('menu', 'Menu'));
+const sections = $derived([
+  { key: 'home', label: text('home', 'Home'), icon: 'home', href: '/' },
+  { key: 'search', label: text('search', 'Search'), icon: 'search', href: '/search' },
+  { key: 'inbox', label: text('inbox', 'Inbox'), icon: 'inbox', href: '/inbox' },
+  { key: 'profile', label: text('profile', 'Profile'), icon: 'user', href: '/profile' },
+]);
+
+/**
+ * The section of the current page: the one whose href the path is, or is under — `/inbox/7` is in
+ * Inbox — the longest when two match. `/` is only the start page itself.
+ */
+function sectionOf(path: string, list: { key: string; href: string }[]): string {
+  let key = '';
+  let length = -1;
+  for (const section of list) {
+    const href = section.href;
+    const under = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+    if (under && href.length > length) {
+      key = section.key;
+      length = href.length;
+    }
+  }
+  return key;
+}
+
+const current = $derived(sectionOf(locationPath(), sections));
+
+/** Goes to `href`: through the router when one runs, else as a link would. */
+function visit(href: string) {
+  if (!navigateTo(href)) location.assign(href);
+}
+
+/** A section of the bottom bar is a button: it goes to its page. */
+function choose(e: CustomEvent<{ key: string }>) {
+  const section = sections.find((s) => s.key === e.detail.key);
+  if (section) visit(section.href);
+}
+
+/** The name is the router's when one runs; a click with a modifier opens where the browser opens it. */
+function followHome(e: MouseEvent) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (navigateTo(home)) e.preventDefault();
+}
+</script>
+
+<style scoped>
+  .topbar-mobile-bar { display: flex; align-items: center; gap: var(--pdx-space-sm); min-block-size: 3.5rem; padding: var(--pdx-space-xs) var(--pdx-space-sm); background: var(--pdx-color-surface); border-block-end: 1px solid var(--pdx-color-border); }
+  .topbar-menu-button { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 0; border-radius: var(--pdx-radius-md); background: transparent; color: var(--pdx-color-text); cursor: pointer; }
+  .topbar-menu-button:hover { background: var(--pdx-color-inset); }
+  .topbar-brand { flex: 1; color: var(--pdx-color-text); font-weight: 600; text-decoration: none; }
+</style>
