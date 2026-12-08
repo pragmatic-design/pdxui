@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- Three preference blocks for `pdx add`, in a "Preferences" category: `user-menu` (the user's picture
+  as the button, their name and email, Profile and Settings, an Appearance submenu with the scheme and
+  the theme, a Language submenu, Sign out as `pdx-sign-out`), `locale-picker` (the app's languages,
+  each with its flag and its own name, a choice calling `setLocale`; `compact` shows the flag only)
+  and `theme-picker` (the theme, light, dark or the system's scheme, and the density, kept for the
+  next visit). (#1694)
 - Four result blocks for `pdx add`, beside `result-404`, in the Results category: `result-403` (a
   guard refused the address, which it names), `result-500` (a load failed: **Try again** announces
   `pdx-retry` and calls `retryNavigation()`, with the failure's id for support), `result-maintenance`
@@ -277,6 +283,9 @@ semver.
 
 ### Fixes
 
+- `getTheme()` and `currentTheme` start from the theme written on `<html>` when the user has saved
+  none, as `getScheme()` already did: they answered `neutral` for a page written with
+  `pdx-theme="material"`, and a picker showed the wrong theme. (#1694)
 - `pdx-autocomplete`, `pdx-select` and `pdx-command` announce one match in the singular in English:
   «1 result available», not «1 results available». Their English defaults were flat strings; they
   are ICU plurals now, as every translation already was. An app that overrides them is unaffected.

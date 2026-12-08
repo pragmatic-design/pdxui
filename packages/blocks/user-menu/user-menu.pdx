@@ -1,0 +1,118 @@
+<template>
+  <pdx-dropdown-menu class="user-menu" placement="bottom-end" :items="items" @pdx-select="onSelect" @pdx-check="onCheck">
+    <!-- Named by the avatar, the user's name: an aria-label would have to contain the initials it shows. -->
+    <button slot="trigger" type="button" class="user-menu-trigger">
+      <pdx-avatar size="sm" :alt="name" :src="avatar"></pdx-avatar>
+    </button>
+  </pdx-dropdown-menu>
+</template>
+
+<script>
+/**
+ * The signed-in user's menu: their picture as the button, then their name and email, Profile and
+ * Settings, the colour scheme and the theme, the language, and Sign out. A block from
+ * `pdx add user-menu`: the app owns this file. The scheme and the theme go through `setScheme` and
+ * `setTheme`, the language through `setLocale`; Sign out announces `pdx-sign-out` and the app ends the
+ * session. Its text is `blocks.user-menu.*` in the app's dictionary, with the English below when the
+ * app has none.
+ */
+import { getLocale, getSupportedLocales, setLocale, currentScheme, currentTheme, setScheme, setTheme, navigateTo } from '@pdxui/core';
+
+/** The signed-in user's name. */
+@prop name: string = 'Jane Doe';
+/** Their email, under the name. */
+@prop email: string = 'jane@example.com';
+/** Their picture; their initials without one. */
+@prop avatar: string = '';
+/** Where Profile goes. */
+@prop profile: string = '/profile';
+/** Where Settings goes. */
+@prop settings: string = '/settings';
+/** The themes offered, by name; empty, the 13 the design system ships. */
+@prop themes: string[] = [];
+
+/** The user chose Sign out: the app ends the session. */
+@event 'pdx-sign-out': void;
+
+/**
+ * The app's text for `blocks.user-menu.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so `pdx i18n`
+ * reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.user-menu.' + key);
+  return translated === 'blocks.user-menu.' + key ? english : translated;
+}
+
+const SHIPPED = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial',
+  'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
+
+/** A theme's name as a person reads it: `pragmatic-gold` → "Pragmatic gold". */
+function themeName(theme: string): string {
+  const words = theme.replace(/-/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** A locale's name in its own language, with its first letter as that language writes it. */
+function ownName(code: string): string {
+  const own = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
+  return own.charAt(0).toLocaleUpperCase(code) + own.slice(1);
+}
+
+/** The menu, rebuilt when the scheme, the theme or the language changes, so the radios show it. */
+function itemsOf(scheme: string, theme: string, locale: string, offered: string[]) {
+  const languages = getSupportedLocales();
+  return [
+    { key: 'who', label: name, type: 'label' },
+    { key: 'email', label: email, type: 'label' },
+    { key: 'sep-who', label: '', type: 'separator' },
+    { key: 'profile', label: text('profile', 'Profile'), icon: 'user' },
+    { key: 'settings', label: text('settings', 'Settings'), icon: 'settings' },
+    { key: 'sep-prefs', label: '', type: 'separator' },
+    {
+      key: 'appearance', label: text('appearance', 'Appearance'), icon: 'palette', type: 'submenu',
+      children: [
+        { key: 'light', label: text('light', 'Light'), type: 'radio', radioGroup: 'scheme', checked: scheme === 'light' },
+        { key: 'dark', label: text('dark', 'Dark'), type: 'radio', radioGroup: 'scheme', checked: scheme === 'dark' },
+        { key: 'sep-themes', label: '', type: 'separator' },
+        ...(offered.length ? offered : SHIPPED).map((t) => ({
+          key: 'theme:' + t, label: themeName(t), type: 'radio', radioGroup: 'theme', checked: theme === t,
+        })),
+      ],
+    },
+    ...(languages.length > 1 ? [{
+      key: 'language', label: text('language', 'Language'), icon: 'globe', type: 'submenu',
+      children: languages.map((code) => ({
+        key: 'locale:' + code, label: ownName(code), lang: code, type: 'radio', radioGroup: 'locale', checked: locale === code,
+      })),
+    }] : []),
+    { key: 'sep-out', label: '', type: 'separator' },
+    { key: 'sign-out', label: text('signOut', 'Sign out'), icon: 'log-out' },
+  ];
+}
+
+const items = $derived(itemsOf(currentScheme(), currentTheme(), getLocale()(), themes as string[]));
+
+/** Profile and Settings open their page; Sign out is the app's to do. */
+function onSelect(e: CustomEvent<{ key: string }>) {
+  const key = e.detail.key;
+  if (key === 'sign-out') pdxSignOut();
+  else if (key === 'profile' || key === 'settings') {
+    const href = key === 'profile' ? profile : settings;
+    if (!navigateTo(href)) location.assign(href);
+  }
+}
+
+/** A radio: the scheme, the theme or the language. */
+function onCheck(e: CustomEvent<{ key: string; radioGroup?: string }>) {
+  const { key, radioGroup } = e.detail;
+  if (radioGroup === 'scheme' && (key === 'light' || key === 'dark')) setScheme(key);
+  else if (radioGroup === 'theme') setTheme(key.slice('theme:'.length));
+  else if (radioGroup === 'locale') setLocale(key.slice('locale:'.length));
+}
+</script>
+
+<style scoped>
+  .user-menu-trigger { display: inline-flex; padding: 2px; border: 0; border-radius: var(--pdx-radius-full); background: transparent; cursor: pointer; }
+  .user-menu-trigger:hover { background: var(--pdx-color-inset); }
+</style>

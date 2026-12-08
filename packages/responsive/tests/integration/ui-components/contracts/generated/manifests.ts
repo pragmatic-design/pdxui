@@ -200,6 +200,44 @@ export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, ap
  */
 export const blockManifests: ComponentManifest[] = [
     {
+        "name": "block-locale-picker",
+        "tag": "pdx-locale-picker",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/locale-picker/locale-picker.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-locale-picker",
+                "title": "Block: Language picker",
+                "html": "<div data-test=\"block\"><pdx-locale-picker></pdx-locale-picker></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-locale-picker"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-locale-picker",
+            "tabReachesAll": "[data-scenario=\"block-locale-picker\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-locale-picker"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
         "name": "block-login-centered",
         "tag": "pdx-login-centered",
         "tier": "blocks",
@@ -808,6 +846,44 @@ export const blockManifests: ComponentManifest[] = [
         }
     },
     {
+        "name": "block-theme-picker",
+        "tag": "pdx-theme-picker",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/theme-picker/theme-picker.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-theme-picker",
+                "title": "Block: Theme and density",
+                "html": "<div data-test=\"block\"><pdx-theme-picker></pdx-theme-picker></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-theme-picker"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-theme-picker",
+            "tabReachesAll": "[data-scenario=\"block-theme-picker\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-theme-picker"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
         "name": "block-topbar-mobile",
         "tag": "pdx-topbar-mobile",
         "tier": "blocks",
@@ -953,6 +1029,44 @@ export const blockManifests: ComponentManifest[] = [
         "visual": {
             "scenarios": [
                 "block-topbar-simple"
+            ],
+            "mask": [
+                "[data-test=\"block\"] [role=\"timer\"]"
+            ]
+        }
+    },
+    {
+        "name": "block-user-menu",
+        "tag": "pdx-user-menu",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/user-menu/user-menu.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-user-menu",
+                "title": "Block: User menu",
+                "html": "<div data-test=\"block\"><pdx-user-menu></pdx-user-menu></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-user-menu"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-user-menu",
+            "tabReachesAll": "[data-scenario=\"block-user-menu\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-user-menu"
             ],
             "mask": [
                 "[data-test=\"block\"] [role=\"timer\"]"
@@ -1647,6 +1761,7 @@ export const scenarioPage: Record<string, string> = {
     "wizard-vertical-narrow": "tier-3",
     "wizard-size-md": "tier-3",
     "wizard-size-sm": "tier-3",
+    "block-locale-picker": "tier-blocks",
     "block-login-centered": "tier-blocks",
     "block-login-otp": "tier-blocks",
     "block-login-split": "tier-blocks",
@@ -1663,8 +1778,10 @@ export const scenarioPage: Record<string, string> = {
     "block-sidebar-user": "tier-blocks",
     "block-sidebar-workspace": "tier-blocks",
     "block-signup": "tier-blocks",
+    "block-theme-picker": "tier-blocks",
     "block-topbar-mobile": "tier-blocks",
     "block-topbar-search": "tier-blocks",
     "block-topbar-sections": "tier-blocks",
     "block-topbar-simple": "tier-blocks",
+    "block-user-menu": "tier-blocks",
 };

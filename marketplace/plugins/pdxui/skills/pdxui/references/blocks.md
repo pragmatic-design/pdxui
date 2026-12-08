@@ -82,6 +82,32 @@ The app's name, its main links and the user's menu at the end.
 - Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`, `<pdx-navbar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
+## Preferences
+
+### `locale-picker` — Language picker
+
+The app's languages, each with its flag and its own name; a choice calls setLocale.
+
+- Copy: `npx pdx add locale-picker`
+- Uses: `<pdx-flag>`, `<pdx-select>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `theme-picker` — Theme and density
+
+The theme, the colour scheme (light, dark, the system's) and the density, kept for the next visit.
+
+- Copy: `npx pdx add theme-picker`
+- Uses: `<pdx-segmented>`, `<pdx-select>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
+### `user-menu` — User menu
+
+The user's picture as a button: name and email, profile, settings, scheme and theme, language, sign out.
+
+- Copy: `npx pdx add user-menu`
+- Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
 ## Results
 
 ### `result-403` — Access denied

@@ -1,0 +1,79 @@
+<template>
+  <div :class="compact ? 'locale-picker locale-picker-compact' : 'locale-picker'">
+    <pdx-select :label="label" :options="choices" :value="current" @value-change="choose($event.detail.value)">
+      @snippet item(option) {
+        <span class="locale-option">
+          <pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag>
+          <span :lang="option.value">{{ option.label }}</span>
+        </span>
+      }
+      @snippet selected(option) {
+        <span class="locale-option">
+          <pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag>
+          <span :class="compact ? 'pdx-sr-only' : ''" :lang="option.value">{{ option.label }}</span>
+        </span>
+      }
+    </pdx-select>
+  </div>
+</template>
+
+<script>
+/**
+ * A language picker: the app's locales, each with its flag and its name in its own language
+ * ("Deutsch", "Italiano"), and a choice calls `setLocale`, which every `$t` follows. A block from
+ * `pdx add locale-picker`: the app owns this file. The locales are the app's (`initI18n`'s
+ * `locales`), or the ones it passes; with neither, the current one alone. `compact` shows the flag
+ * only, the name kept for assistive technology. Its text is `blocks.locale-picker.*` in the app's
+ * dictionary, with the English below when the app has none.
+ */
+import { getLocale, getSupportedLocales, setLocale } from '@pdxui/core';
+
+/** The locales to offer; empty, the app's own (`getSupportedLocales()`). */
+@prop locales: string[] = [];
+/** The flag only, for a narrow bar; the name stays for assistive technology. */
+@prop compact: boolean = false;
+
+/**
+ * The app's text for `blocks.locale-picker.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.locale-picker.' + key);
+  return translated === 'blocks.locale-picker.' + key ? english : translated;
+}
+
+const label = $derived(text('label', 'Language'));
+const current = $derived(getLocale()());
+
+/** A locale's name in its own language, with its first letter as that language writes it. */
+function ownName(code: string): string {
+  const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
+}
+
+/** The region whose flag stands for a locale: its own (`pt-BR`), or the likeliest one (`de` → DE). */
+function regionOf(code: string): string {
+  return new Intl.Locale(code).maximize().region ?? '';
+}
+
+/** The locales offered, each with its own name and its flag's region. */
+function choicesOf(given: string[], now: string) {
+  const own = given.length ? given : getSupportedLocales();
+  const codes = own.length ? own : [now];
+  return codes.map((code) => ({ value: code, label: ownName(code), region: regionOf(code) }));
+}
+
+const choices = $derived(choicesOf(locales as string[], current));
+
+/** The user chose a language: the app speaks it from now on. */
+function choose(code: unknown) {
+  if (typeof code === 'string' && code) setLocale(code);
+}
+</script>
+
+<style scoped>
+  .locale-picker { inline-size: 14rem; max-inline-size: 100%; }
+  .locale-picker-compact { inline-size: auto; }
+  .locale-option { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); }
+</style>
