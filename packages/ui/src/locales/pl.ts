@@ -186,7 +186,7 @@ const pl: UiLocale = {
             codeblock: 'Blok kodu', bulletList: 'Lista punktowana', orderedList: 'Lista numerowana', taskList: 'Lista zadań',
             list: 'Lista', image: 'Wstaw obraz', hr: 'Linia pozioma', undo: 'Cofnij', redo: 'Ponów',
             source: 'Pokaż źródło HTML', alignLeft: 'Wyrównaj do lewej', alignCenter: 'Wyśrodkuj', alignRight: 'Wyrównaj do prawej',
-            alignFull: 'Wyjustuj', removeImage: 'Usuń obraz', linkUrl: 'Adres URL łącza', imageUrl: 'Adres URL obrazu',
+            alignFull: 'Wyjustuj', align: 'Wyrównanie tekstu', removeImage: 'Usuń obraz', linkUrl: 'Adres URL łącza', imageUrl: 'Adres URL obrazu',
             imageAlt: 'Tekst alternatywny',
             table: 'Tabela', insertTable: 'Wstaw tabelę', tableSize: '{rows} × {cols}', addRowBefore: 'Wstaw wiersz powyżej',
             addRowAfter: 'Wstaw wiersz poniżej', addColumnBefore: 'Wstaw kolumnę przed', addColumnAfter: 'Wstaw kolumnę po',

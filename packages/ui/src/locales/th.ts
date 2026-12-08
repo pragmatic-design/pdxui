@@ -178,7 +178,7 @@ const th: UiLocale = {
             codeblock: 'บล็อกโค้ด', bulletList: 'รายการสัญลักษณ์', orderedList: 'รายการลำดับเลข', taskList: 'รายการงาน',
             list: 'รายการ', image: 'แทรกรูปภาพ', hr: 'เส้นแนวนอน', undo: 'เลิกทำ', redo: 'ทำซ้ำ',
             source: 'ดูซอร์ส HTML', alignLeft: 'จัดชิดซ้าย', alignCenter: 'จัดกึ่งกลาง', alignRight: 'จัดชิดขวา',
-            alignFull: 'จัดเต็มบรรทัด', removeImage: 'นำรูปภาพออก', linkUrl: 'URL ของลิงก์', imageUrl: 'URL ของรูปภาพ',
+            alignFull: 'จัดเต็มบรรทัด', align: 'การจัดแนวข้อความ', removeImage: 'นำรูปภาพออก', linkUrl: 'URL ของลิงก์', imageUrl: 'URL ของรูปภาพ',
             imageAlt: 'ข้อความแสดงแทน',
             table: 'ตาราง', insertTable: 'แทรกตาราง', tableSize: '{rows} × {cols}', addRowBefore: 'แทรกแถวด้านบน',
             addRowAfter: 'แทรกแถวด้านล่าง', addColumnBefore: 'แทรกคอลัมน์ก่อนหน้า', addColumnAfter: 'แทรกคอลัมน์ถัดไป',

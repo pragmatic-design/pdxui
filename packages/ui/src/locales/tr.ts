@@ -179,7 +179,7 @@ const tr: UiLocale = {
             codeblock: 'Kod bloğu', bulletList: 'Madde işaretli liste', orderedList: 'Numaralı liste', taskList: 'Görev listesi',
             list: 'Liste', image: 'Görsel ekle', hr: 'Yatay çizgi', undo: 'Geri al', redo: 'Yinele',
             source: 'HTML kaynağını göster', alignLeft: 'Sola hizala', alignCenter: 'Ortala', alignRight: 'Sağa hizala',
-            alignFull: 'İki yana yasla', removeImage: 'Görseli kaldır', linkUrl: 'Bağlantı adresi (URL)', imageUrl: 'Görsel adresi (URL)',
+            alignFull: 'İki yana yasla', align: 'Metin hizalama', removeImage: 'Görseli kaldır', linkUrl: 'Bağlantı adresi (URL)', imageUrl: 'Görsel adresi (URL)',
             imageAlt: 'Alternatif metin',
             table: 'Tablo', insertTable: 'Tablo ekle', tableSize: '{rows} × {cols}', addRowBefore: 'Üste satır ekle',
             addRowAfter: 'Alta satır ekle', addColumnBefore: 'Öncesine sütun ekle', addColumnAfter: 'Sonrasına sütun ekle',

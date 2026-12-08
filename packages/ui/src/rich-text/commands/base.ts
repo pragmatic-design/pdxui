@@ -89,12 +89,14 @@ export function toggleHeading(level: number): CommandFn {
         const childEnd = offset + size;
 
         if (childEnd > from && offset <= from && !isText(child)) {
+          // The block's alignment stays through a change of type or level (#1698).
+          const align = child.attrs.textAlign ? { textAlign: child.attrs.textAlign } : {};
           if (child.type === 'heading' && child.attrs.level === level) {
             // Toggle off: heading → paragraph
-            newChildren.push(createNode('paragraph', {}, child.content, child.marks));
+            newChildren.push(createNode('paragraph', align, child.content, child.marks));
           } else if (child.type === 'paragraph' || child.type === 'heading') {
             // Toggle on: paragraph/other heading → heading(level)
-            newChildren.push(createNode('heading', { level }, child.content, child.marks));
+            newChildren.push(createNode('heading', { level, ...align }, child.content, child.marks));
           } else {
             newChildren.push(child);
           }

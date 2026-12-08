@@ -176,7 +176,7 @@ const sv: UiLocale = {
             codeblock: 'Kodblock', bulletList: 'Punktlista', orderedList: 'Numrerad lista', taskList: 'Uppgiftslista',
             list: 'Lista', image: 'Infoga bild', hr: 'Vågrät linje', undo: 'Ångra', redo: 'Gör om',
             source: 'Visa HTML-källkod', alignLeft: 'Vänsterjustera', alignCenter: 'Centrera', alignRight: 'Högerjustera',
-            alignFull: 'Marginaljustera', removeImage: 'Ta bort bilden', linkUrl: 'Länkens URL', imageUrl: 'Bildens URL',
+            alignFull: 'Marginaljustera', align: 'Textjustering', removeImage: 'Ta bort bilden', linkUrl: 'Länkens URL', imageUrl: 'Bildens URL',
             imageAlt: 'Alternativtext',
             table: 'Tabell', insertTable: 'Infoga tabell', tableSize: '{rows} × {cols}', addRowBefore: 'Infoga rad ovanför',
             addRowAfter: 'Infoga rad nedanför', addColumnBefore: 'Infoga kolumn före', addColumnAfter: 'Infoga kolumn efter',

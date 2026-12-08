@@ -8,6 +8,7 @@ export const PRAGMATIC_LOADERS: Record<string, () => Promise<{ default: string }
     "alert-circle": () => import('./pragmatic/alert-circle'),
     "alert-triangle": () => import('./pragmatic/alert-triangle'),
     "align-center": () => import('./pragmatic/align-center'),
+    "align-justify": () => import('./pragmatic/align-justify'),
     "align-left": () => import('./pragmatic/align-left'),
     "align-right": () => import('./pragmatic/align-right'),
     "archive": () => import('./pragmatic/archive'),

@@ -12,7 +12,7 @@ import { TableCommands } from '../table/table-commands.js';
 import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subscript, Superscript } from './marks.js';
 
 // Nodes
-import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll } from './nodes.js';
+import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll, TextAlignment } from './nodes.js';
 
 /** All mark extensions */
 export const AllMarks = bundle([
@@ -41,6 +41,8 @@ export const StarterKit = bundle([
   // The toolbar's table and clear-formatting buttons (#1696).
   TableCommands,
   ClearFormatting,
+  // Paragraph and heading alignment (#1698).
+  TextAlignment,
 ]);
 
 /** Minimal kit: basic formatting only (for compact use cases like comments) */
@@ -64,5 +66,6 @@ export const DocumentKit = bundle([
   // The toolbar's table and clear-formatting buttons (#1696).
   TableCommands,
   ClearFormatting,
+  TextAlignment,
   // Additional nodes for documents would go here (table, etc.)
 ]);

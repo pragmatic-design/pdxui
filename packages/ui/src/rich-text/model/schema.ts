@@ -324,10 +324,11 @@ export function createSchemaNode(schema: Schema, type: string, attrs?: Attrs, co
 export const defaultSchema = defineSchema({
   nodes: {
     doc: { content: 'block+' },
-    paragraph: { content: 'inline*', group: 'block', marks: '_all' },
+    // A paragraph's and a heading's alignment (#1698): no default, so an unaligned block has no attribute.
+    paragraph: { content: 'inline*', group: 'block', marks: '_all', attrs: { textAlign: {} } },
     heading: {
       content: 'inline*', group: 'block', marks: '_all',
-      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 } },
+      attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: {} },
     },
     blockquote: { content: 'block+', group: 'block' },
     codeBlock: {

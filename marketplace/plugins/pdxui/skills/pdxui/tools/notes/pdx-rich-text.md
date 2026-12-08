@@ -25,7 +25,7 @@ the translatable `rich-text.label` string.
 
 | Preset | Buttons |
 |---|---|
-| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading list indent outdent quote codeblock \| link image table hr \| undo redo \| source` |
+| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading align list indent outdent quote codeblock \| link image table hr \| undo redo \| source` |
 | `standard` (default) | `bold italic underline \| textColor highlightColor clearFormatting \| heading list \| link image table \| undo redo \| source` |
 | `compact` | `bold italic \| link \| undo redo` |
 | `minimal` | `bold italic code` |
@@ -46,6 +46,15 @@ token, so the HTML shows the same colour on a page without the theme; colours ar
 `subscript` and `superscript` replace each other; `indent` and `outdent` move a list item one level;
 `clearFormatting` takes the marks off the selection and turns its headings and quotes into paragraphs.
 
+`align` is a menu of one choice among four — start, center, end, justify — for every paragraph and
+heading the selection touches (inside lists, quotes and tables too); the current one is checked.
+Ctrl/Cmd+Shift+L, E, R and J do the same. The values are logical: in a right-to-left editor (`dir="rtl"`
+on it or above it) start is the right side, and the menu names each choice by its side («Align
+right» first). An alignment is written as `style="text-align:center"` (`end`, `justify`; start writes
+nothing) and read back; pasted `left`/`right` become start or end by the direction of the text they
+come from. A heading keeps its alignment through a change of level, and Enter carries it to the next
+paragraph. Markdown has no alignment: `toMarkdown` drops it.
+
 `link` and Ctrl/Cmd+K open a popover under the selection: the address, the text (the selection's),
 «Open in a new tab», Apply. Inside a link it opens filled in, with «Remove link». An address a link
 may not have (`javascript:`, `data:`, …) is refused in the popover; at a caret the text is inserted,
@@ -57,7 +66,8 @@ every label is a `rich-text` string.
 
 A button whose command cannot run where the caret is — `indent` outside a list, `undo` with nothing
 to undo — is `aria-disabled` and stays on the arrow keys' path; a press on it does nothing. Only the
-buttons that toggle a mark carry `aria-pressed`.
+buttons that toggle a mark carry `aria-pressed`; the `align` menu's items are `menuitemradio`, the
+current one `aria-checked`.
 
 The toolbar is one tab stop: Tab reaches its first button, ←/→ move between buttons (wrapping),
 Home/End jump to the ends, Enter/Space run the button, Tab leaves into the text. On a menu button,

@@ -179,7 +179,7 @@ const zhHant: UiLocale = {
             codeblock: '程式碼區塊', bulletList: '項目符號清單', orderedList: '編號清單', taskList: '工作清單',
             list: '清單', image: '插入圖片', hr: '水平線', undo: '復原', redo: '取消復原',
             source: '檢視 HTML 原始碼', alignLeft: '靠左對齊', alignCenter: '置中', alignRight: '靠右對齊',
-            alignFull: '左右對齊', removeImage: '移除圖片', linkUrl: '連結網址', imageUrl: '圖片網址',
+            alignFull: '左右對齊', align: '文字對齊', removeImage: '移除圖片', linkUrl: '連結網址', imageUrl: '圖片網址',
             imageAlt: '替代文字',
             table: '表格', insertTable: '插入表格', tableSize: '{rows} × {cols}', addRowBefore: '在上方插入列', addRowAfter: '在下方插入列',
             addColumnBefore: '在前面插入欄', addColumnAfter: '在後面插入欄', deleteRow: '刪除列', deleteColumn: '刪除欄', deleteTable: '刪除表格',

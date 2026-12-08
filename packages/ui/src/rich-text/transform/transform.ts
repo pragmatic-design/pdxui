@@ -222,7 +222,10 @@ function splitBlockInner(node: DocNode, pos: Pos, typeAfter?: string, attrsAfter
         if (afterContent.length === 0) afterContent.push(createText(''));
 
         const afterType = typeAfter ?? (child.type === 'heading' ? 'paragraph' : child.type);
-        const afterAttrsVal = attrsAfter ?? (child.type === 'heading' ? {} : child.attrs);
+        // After a heading comes a paragraph, aligned as the heading was (#1698).
+        const afterAttrsVal = attrsAfter ?? (child.type === 'heading'
+          ? (child.attrs.textAlign ? { textAlign: child.attrs.textAlign } : {})
+          : child.attrs);
 
         newChildren.push(createNode(child.type, child.attrs, beforeContent, child.marks));
         newChildren.push(createNode(afterType, afterAttrsVal, afterContent, child.marks));

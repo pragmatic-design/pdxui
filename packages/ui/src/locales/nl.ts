@@ -177,7 +177,7 @@ const nl: UiLocale = {
             codeblock: 'Codeblok', bulletList: 'Lijst met opsommingstekens', orderedList: 'Genummerde lijst', taskList: 'Takenlijst',
             list: 'Lijst', image: 'Afbeelding invoegen', hr: 'Horizontale lijn', undo: 'Ongedaan maken', redo: 'Opnieuw',
             source: 'HTML-bron weergeven', alignLeft: 'Links uitlijnen', alignCenter: 'Centreren', alignRight: 'Rechts uitlijnen',
-            alignFull: 'Uitvullen', removeImage: 'Afbeelding verwijderen', linkUrl: 'URL van de koppeling', imageUrl: 'URL van de afbeelding',
+            alignFull: 'Uitvullen', align: 'Tekstuitlijning', removeImage: 'Afbeelding verwijderen', linkUrl: 'URL van de koppeling', imageUrl: 'URL van de afbeelding',
             imageAlt: 'Alternatieve tekst',
             table: 'Tabel', insertTable: 'Tabel invoegen', tableSize: '{rows} × {cols}', addRowBefore: 'Rij erboven invoegen',
             addRowAfter: 'Rij eronder invoegen', addColumnBefore: 'Kolom ervoor invoegen', addColumnAfter: 'Kolom erna invoegen',

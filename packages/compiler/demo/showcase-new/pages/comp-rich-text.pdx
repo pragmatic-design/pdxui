@@ -40,6 +40,7 @@
         <div class="opt-row"><code>Ctrl+Shift+8</code><span>Bullet List</span></div>
         <div class="opt-row"><code>Ctrl+Shift+7</code><span>Ordered List</span></div>
         <div class="opt-row"><code>Ctrl+Shift+B</code><span>Blockquote</span></div>
+        <div class="opt-row"><code>Ctrl+Shift+L / E / R / J</code><span>Align start, center, end, justify</span></div>
         <div class="opt-row"><code>Ctrl+Z</code><span>Undo</span></div>
         <div class="opt-row"><code>Ctrl+Shift+Z</code><span>Redo</span></div>
         <div class="opt-row"><code>Ctrl+A</code><span>Select All</span></div>

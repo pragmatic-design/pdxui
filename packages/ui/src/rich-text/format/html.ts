@@ -6,6 +6,7 @@ import { sanitizeUrl, sanitizeMediaUrl } from '@pdxui/core';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isText } from '../model/node.js';
 import { parseClipboardHTML } from '../view/clipboard.js';
+import { textAlignStyle } from '../commands/align.js';
 import type { Schema } from '../model/schema.js';
 import { defaultSchema } from '../model/schema.js';
 
@@ -30,8 +31,8 @@ function nodeToHTML(node: DocNode): string {
 function wrapNodeTag(node: DocNode, children: string): string {
   switch (node.type) {
     case 'doc': return children;
-    case 'paragraph': return `<p>${children}</p>`;
-    case 'heading': return `<h${node.attrs.level}>${children}</h${node.attrs.level}>`;
+    case 'paragraph': return `<p${textAlignStyle(node.attrs)}>${children}</p>`;
+    case 'heading': return `<h${node.attrs.level}${textAlignStyle(node.attrs)}>${children}</h${node.attrs.level}>`;
     case 'blockquote': return `<blockquote>${children}</blockquote>`;
     case 'codeBlock': {
       const lang = node.attrs.language ? ` class="language-${node.attrs.language}"` : '';

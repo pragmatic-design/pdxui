@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 684 keys in 86 components.
+> Generated from the sources. 685 keys in 86 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -455,6 +455,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `addColumnBefore` | `Insert column before` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `addRowAfter` | `Insert row below` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `addRowBefore` | `Insert row above` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `align` | `Text alignment` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignCenter` | `Align center` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignFull` | `Align full` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignLeft` | `Align left` | `@pdxui/ui/src/shared/i18n.ts` |
