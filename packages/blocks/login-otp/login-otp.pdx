@@ -116,9 +116,9 @@ function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
 </script>
 
 <style scoped>
-  .login-otp { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-md); }
+  .login-otp { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-xs); }
   .login-card { inline-size: 100%; max-inline-size: 26rem; }
-  .login-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-lg); }
+  .login-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
   .login-title { margin: 0; font-size: var(--pdx-text-2xl); }
   .login-lead { margin: 0; color: var(--pdx-color-muted); }
   .login-lead strong { color: var(--pdx-color-text); }

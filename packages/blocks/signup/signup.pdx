@@ -106,9 +106,9 @@ function onSubmit(e: CustomEvent<{ values: Record<string, unknown> }>) {
 </script>
 
 <style scoped>
-  .signup { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-md); }
+  .signup { display: grid; place-items: center; min-block-size: 100%; padding: var(--pdx-space-xl) var(--pdx-space-xs); }
   .signup-card { inline-size: 100%; max-inline-size: 28rem; }
-  .signup-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-lg); }
+  .signup-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
   .signup-title { margin: 0; font-size: var(--pdx-text-2xl); }
   .signup-lead { margin: 0; color: var(--pdx-color-muted); }
   .signup-fields { display: flex; flex-direction: column; gap: var(--pdx-space-md); }
