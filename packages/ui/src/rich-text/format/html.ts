@@ -50,7 +50,8 @@ function wrapNodeTag(node: DocNode, children: string): string {
     }
     case 'image': {
       const attrs = [`src="${escapeAttr(node.attrs.src as string)}"`];
-      if (node.attrs.alt) attrs.push(`alt="${escapeAttr(node.attrs.alt as string)}"`);
+      // alt="" is a decorative image; no alt at all, one whose text alternative was never given (#1697).
+      if (node.attrs.alt != null) attrs.push(`alt="${escapeAttr(node.attrs.alt as string)}"`);
       if (node.attrs.title) attrs.push(`title="${escapeAttr(node.attrs.title as string)}"`);
       if (node.attrs.width) attrs.push(`width="${node.attrs.width}"`);
       let img = `<img ${attrs.join(' ')} />`;
@@ -85,6 +86,8 @@ function wrapMark(mark: Mark, html: string): string {
     case 'link': {
       const attrs = [`href="${escapeAttr(sanitizeUrl(mark.attrs.href as string) ?? '')}"`];
       if (mark.attrs.title) attrs.push(`title="${escapeAttr(mark.attrs.title as string)}"`);
+      // A link that opens in a new tab gives that tab no hold on this page (#1697).
+      if (mark.attrs.target === '_blank') attrs.push('target="_blank"', 'rel="noopener noreferrer"');
       return `<a ${attrs.join(' ')}>${html}</a>`;
     }
     case 'highlight': return mark.attrs.color && mark.attrs.color !== 'yellow'

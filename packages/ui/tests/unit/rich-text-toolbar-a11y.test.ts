@@ -45,7 +45,7 @@ describe('pdx-rich-text toolbar — labels come from the string registry', () =>
         expect(labels.length, 'the full toolbar rendered no buttons').toBeGreaterThan(10);
         expect(labels.every(l => !!l)).toBe(true);
         expect(button(el, 'toggleStrike').getAttribute('aria-label')).toBe('Strikethrough');
-        expect(button(el, 'insertImage').getAttribute('aria-label')).toBe('Insert image');
+        expect(el.querySelector('.pdx-rt-toolbar-btn[data-panel="image"]')!.getAttribute('aria-label')).toBe('Insert image');
         expect(button(el, 'undo').getAttribute('aria-label')).toBe('Undo (Ctrl+Z)');
     });
 

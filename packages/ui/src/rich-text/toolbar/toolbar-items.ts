@@ -63,8 +63,11 @@ export interface ToolbarItem {
   isDisabled?: (state: any) => boolean;
   type?: 'button' | 'dropdown' | 'separator';
   children?: ToolbarItem[];  // for dropdowns
-  /** A button that opens a panel instead of running `command` (toolbar-panels.ts). */
-  panel?: 'table' | 'textColor' | 'highlightColor';
+  /**
+   * A button that opens a panel instead of running `command`: toolbar-panels.ts, and the link and
+   * image popovers at the selection (#1697).
+   */
+  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image';
 }
 
 // ── Built-in toolbar items ────────────────────────────────────
@@ -82,7 +85,7 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
     isActive: (s) => hasMarkInSelection(s, 'strike') },
   code: { name: 'code', icon: 'code', label: 'code', shortcut: 'Ctrl+E', command: 'toggleCode',
     isActive: (s) => hasMarkInSelection(s, 'code') },
-  link: { name: 'link', icon: 'link', label: 'link', shortcut: 'Ctrl+K', command: 'setLink' },
+  link: { name: 'link', icon: 'link', label: 'link', shortcut: 'Ctrl+K', command: '', panel: 'link' },
   highlight: { name: 'highlight', icon: 'highlighter', label: 'highlight', command: 'toggleHighlight',
     isActive: (s) => hasMarkInSelection(s, 'highlight') },
   subscript: { name: 'subscript', icon: 'subscript', label: 'subscript', command: 'toggleSubscript',
@@ -124,7 +127,7 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   outdent: { name: 'outdent', icon: 'indent-decrease', label: 'outdent', command: 'liftListItem' },
 
   // Other
-  image: { name: 'image', icon: 'image', label: 'image', command: 'insertImage' },
+  image: { name: 'image', icon: 'image', label: 'image', command: '', panel: 'image' },
   hr: { name: 'hr', icon: 'minus', label: 'hr', command: 'insertHR' },
   undo: { name: 'undo', icon: 'undo', label: 'undo', shortcut: 'Ctrl+Z', command: 'undo' },
   redo: { name: 'redo', icon: 'redo', label: 'redo', shortcut: 'Ctrl+Y', command: 'redo' },

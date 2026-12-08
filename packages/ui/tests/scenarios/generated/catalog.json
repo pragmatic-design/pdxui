@@ -2941,7 +2941,7 @@
         },
         {
           "id": "rich-text-panels",
-          "title": "Rich text — the table and colour buttons"
+          "title": "Rich text — the link, table and colour buttons"
         },
         {
           "id": "rich-text-table-grid",
@@ -2950,6 +2950,14 @@
         {
           "id": "rich-text-colors",
           "title": "Rich text — the text colour panel, open"
+        },
+        {
+          "id": "rich-text-link-popover",
+          "title": "Rich text — the link popover, open on a selection"
+        },
+        {
+          "id": "rich-text-image-popover",
+          "title": "Rich text — the image popover, an empty alt refused"
         }
       ]
     },

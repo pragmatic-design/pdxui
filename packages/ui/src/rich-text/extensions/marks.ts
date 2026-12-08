@@ -10,7 +10,7 @@ import { selFrom, selTo, marksAtSelection } from '../model/selection.js';
 import { walkText } from '../model/node.js';
 import type { Mark } from '../model/types.js';
 import type { CommandFn } from '../state/plugin.js';
-import { uiString } from '../../shared/i18n';
+import { linkAt, removeLink } from '../commands/link.js';
 
 /** Link hrefs enter the model from paste, parse rules and user prompts; strip
  *  javascript:/data:/vbscript: at the frontier so no export path can emit a live one. */
@@ -109,54 +109,46 @@ export const Link: Extension = {
           target: (el as HTMLElement).getAttribute('target') ?? '',
         }),
       }],
-      toDOM: (mark) => ['a', { href: mark.attrs.href, rel: 'noopener noreferrer' }, 0],
+      toDOM: (mark) => ['a', mark.attrs.target
+        ? { href: mark.attrs.href, target: mark.attrs.target, rel: 'noopener noreferrer' }
+        : { href: mark.attrs.href, rel: 'noopener noreferrer' }, 0],
     },
   },
   commands: () => ({
-    setLink: (state, dispatch) => {
-      const from = selFrom(state.selection);
-      const to = selTo(state.selection);
-      if (from === to) return false; // need selection
-
-      if (dispatch) {
-        // Use a simple prompt for URL (proper popover would be better)
-        const href = window.prompt?.(uiString('rich-text', 'linkUrl'));
-        if (!href) return false;
-        const tr = createTransaction(state);
-        tr.addMark(from, to, createMark('link', { href: safeHref(href) }));
-        dispatch(tr);
-      }
-      return true;
-    },
+    // The link the caret is in, the whole of it, or the links in the selection (#1697).
     unsetLink: (state, dispatch) => {
-      const from = selFrom(state.selection);
-      const to = selTo(state.selection);
-      if (from === to) return false;
-
-      if (dispatch) {
-        const tr = createTransaction(state);
-        tr.removeMark(from, to, createMark('link'));
-        dispatch(tr);
-      }
-      return true;
+      const link = linkAt(state);
+      return removeLink(link?.from ?? selFrom(state.selection), link?.to ?? selTo(state.selection))(state, dispatch);
     },
   }),
-  keymap: () => ({
-    'Mod-k': (state: any, dispatch: any) => {
-      const from = selFrom(state.selection);
-      const to = selTo(state.selection);
-      if (from === to) return false;
-      if (dispatch) {
-        const href = window.prompt?.(uiString('rich-text', 'linkUrl'));
-        if (!href) return false;
-        const tr = createTransaction(state);
-        tr.addMark(from, to, createMark('link', { href: safeHref(href) }));
-        dispatch(tr);
-      }
-      return true;
-    },
-  }),
+  // Ctrl+K (Cmd+K) opens the link popover (#1697). Not a keymap entry: a command has no editor to
+  // put a popover beside, and onInit is where the extension meets the editor.
+  onInit: (ctx) => {
+    const element = ctx.getEditorElement();
+    if (!element) return;
+    const onKeyDown = (e: KeyboardEvent): void => {
+      if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      void import('../view/link-popover.js').then(({ openLinkPopover }) => openLinkPopover({
+        get state() { return ctx.getState(); },
+        dispatch: (tr) => ctx.dispatch(tr),
+        contentDOM: element,
+      }));
+    };
+    element.addEventListener('keydown', onKeyDown);
+    linkShortcuts.set(element, onKeyDown);
+  },
+  onDestroy: (ctx) => {
+    const element = ctx.getEditorElement();
+    const onKeyDown = element && linkShortcuts.get(element);
+    if (!element || !onKeyDown) return;
+    element.removeEventListener('keydown', onKeyDown);
+    linkShortcuts.delete(element);
+  },
 };
+
+/** The Ctrl+K listener of each editor element, taken off when the editor is destroyed. */
+const linkShortcuts = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
 
 /**
  * Give the selection the mark `type` with `attrs`, in place of one of the same type it had: a word

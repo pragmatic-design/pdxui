@@ -52,9 +52,18 @@ token, so the HTML shows the same colour on a page without the theme; colours ar
 `subscript` and `superscript` replace each other; `indent` and `outdent` move a list item one level;
 `clearFormatting` takes the marks off the selection and turns its headings and quotes into paragraphs.
 
+`link` and Ctrl/Cmd+K open a popover under the selection: the address, the text (the selection's),
+«Open in a new tab», Apply. Inside a link it opens filled in, with «Remove link». An address a link
+may not have (`javascript:`, `data:`, …) is refused in the popover; at a caret the text is inserted,
+or the address itself when the text is empty. A new-tab link is written as `target="_blank"` with
+`rel="noopener noreferrer"` and read back. `image` opens a popover for the address, the alt text and
+a width in pixels; the alt is required unless «Decorative» is checked, which writes `alt=""`. Enter
+applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
+every label is a `rich-text` string.
+
 A button whose command cannot run where the caret is — `indent` outside a list, `undo` with nothing
-to undo, `link` without a selection — is `aria-disabled` and stays on the arrow keys' path; a press on
-it does nothing. Only the buttons that toggle a mark carry `aria-pressed`.
+to undo — is `aria-disabled` and stays on the arrow keys' path; a press on it does nothing. Only the
+buttons that toggle a mark carry `aria-pressed`.
 
 The toolbar is one tab stop: Tab reaches its first button, ←/→ move between buttons (wrapping),
 Home/End jump to the ends, Enter/Space run the button, Tab leaves into the text. On a menu button,
@@ -131,7 +140,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` for headings, `**bold**`, `*italic*`, `` `code` ``, `- ` for lists.
+**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` for headings, `**bold**`, `*italic*`, `` `code` ``, `- ` for lists. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative.
 
 ```html
 <div class="demo-area">
@@ -163,6 +172,8 @@ const doc = {
       { type: 'text', text: 'deprecated', marks: [{ type: 'highlight' }] },
       { type: 'text', text: '. Formulas keep their subscripts: CO' },
       { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
+      { type: 'text', text: '. The details are in the ' },
+      { type: 'text', text: 'migration guide', marks: [{ type: 'link', attrs: { href: 'https://example.com/migration', target: '_blank' } }] },
       { type: 'text', text: '.' },
     ]},
     { type: 'bulletList', content: [

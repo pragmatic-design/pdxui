@@ -156,6 +156,94 @@
   background: var(--pdx-color-surface-hover, oklch(from var(--pdx-color-text) l c h / 0.08));
 }
 
+/* ── Link and image popovers (#1697) ────────────────────────────────
+   A pdx-popover at the selection; the inputs and buttons are the design system's own
+   (.pdx-input, .pdx-checkbox, .pdx-primary, .pdx-ghost), laid out here. */
+
+/* The point the popover is placed against: the selection's box, invisible. */
+.pdx-rt-popover-anchor {
+  position: fixed;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* The panel sets the width, padding included, and the forms fill it: a width on the form
+   would overflow the panel by its padding (the popover's own max-width is 320px). */
+.pdx-rt-popover .pdx-popover-float {
+  width: min(22rem, calc(100vw - 2 * var(--pdx-space-md)));
+  max-width: none;
+}
+
+.pdx-rt-popover-content,
+.pdx-rt-link-form,
+.pdx-rt-image-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pdx-space-sm);
+  font-size: var(--pdx-text-sm);
+}
+
+.pdx-rt-popover-title {
+  margin: 0;
+  font-size: var(--pdx-text-base, 1rem);
+  font-weight: var(--pdx-font-semibold, 600);
+  color: var(--pdx-color-text);
+}
+
+.pdx-rt-popover-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pdx-space-2xs, 2px);
+}
+
+.pdx-rt-popover-field > label { color: var(--pdx-color-text); }
+.pdx-rt-popover-field > .pdx-input { width: 100%; }
+
+/* Why a value was refused: text in the danger colour, so its ink. */
+.pdx-rt-popover-error {
+  margin: 0;
+  color: var(--pdx-color-danger-ink);
+  font-size: var(--pdx-text-xs);
+}
+
+.pdx-rt-popover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pdx-space-xs);
+  justify-content: flex-end;
+}
+
+/* Remove sits apart from Apply and Cancel, at the start. */
+.pdx-rt-popover-actions > .pdx-rt-link-remove { margin-inline-end: auto; order: -1; }
+
+.pdx-rt-popover-tabs [role="tablist"] {
+  display: flex;
+  gap: var(--pdx-space-2xs, 2px);
+  margin-block-end: var(--pdx-space-sm);
+  border-block-end: 1px solid var(--pdx-color-border);
+}
+
+.pdx-rt-popover-tab {
+  padding: var(--pdx-space-xs) var(--pdx-space-sm);
+  border: none;
+  border-block-end: 2px solid transparent;
+  margin-block-end: -1px;
+  background: transparent;
+  color: var(--pdx-color-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdx-rt-popover-tab[aria-selected="true"] {
+  color: var(--pdx-color-text);
+  border-block-end-color: var(--pdx-color-primary);
+}
+
+.pdx-rt-popover-tab:focus-visible {
+  outline: 2px solid var(--pdx-color-focus, var(--pdx-color-primary));
+  outline-offset: -2px;
+}
+
 /* ── Content Area ──────────────────────────────────────────────── */
 
 .pdx-rt-wrapper {

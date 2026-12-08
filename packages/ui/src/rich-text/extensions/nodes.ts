@@ -8,7 +8,6 @@ import { wrapInBulletList, wrapInOrderedList, wrapInTaskList, liftListItem, sink
 import { createTransaction } from '../state/state.js';
 import { createNode, createText, nodeSize, isText } from '../model/node.js';
 import { selFrom } from '../model/selection.js';
-import { uiString } from '../../shared/i18n';
 
 export const Paragraph: Extension = {
   name: 'paragraph',
@@ -260,7 +259,9 @@ export const Image: Extension = {
       atom: true,
       attrs: {
         src: { default: '' },
-        alt: { default: '' },
+        // null: no text alternative was given. '' is one: the image is decorative, and is written
+        // alt="" so assistive technology passes it by instead of reading its file name (#1697).
+        alt: { default: null },
         title: { default: '' },
         width: { default: null },
         align: { default: 'center' },
@@ -270,46 +271,15 @@ export const Image: Extension = {
         tag: 'img[src]',
         getAttrs: (el) => ({
           src: (el as HTMLElement).getAttribute('src') ?? '',
-          alt: (el as HTMLElement).getAttribute('alt') ?? '',
+          alt: (el as HTMLElement).getAttribute('alt'),
           title: (el as HTMLElement).getAttribute('title') ?? '',
         }),
       }],
-      toDOM: (node) => ['img', { src: node.attrs.src, alt: node.attrs.alt }],
+      toDOM: (node) => ['img', node.attrs.alt == null ? { src: node.attrs.src } : { src: node.attrs.src, alt: node.attrs.alt }],
     },
   },
-  commands: () => ({
-    insertImage: (state, dispatch) => {
-      if (!dispatch) return true; // can always insert
-      // Show prompt only when explicitly called (not during command registration)
-      setTimeout(() => {
-        const src = window.prompt(uiString('rich-text', 'imageUrl'));
-        if (!src) return;
-        const alt = window.prompt(uiString('rich-text', 'imageAlt')) || '';
-        // Insert image as a new block after current position
-        const from = selFrom(state.selection);
-        const doc = state.doc;
-        let offset = 0;
-        const newChildren: DocNode[] = [];
-        let inserted = false;
-        for (const child of doc.content) {
-          const size = nodeSize(child);
-          const childEnd = offset + size;
-          newChildren.push(child);
-          if (!inserted && childEnd > from) {
-            newChildren.push(createNode('image', { src, alt, align: 'center' }));
-            inserted = true;
-          }
-          offset = childEnd;
-        }
-        if (!inserted) newChildren.push(createNode('image', { src, alt, align: 'center' }));
-        const newDoc = createNode(doc.type, doc.attrs, newChildren, doc.marks);
-        const tr = createTransaction(state);
-        tr.setMeta('replaceDoc', newDoc);
-        dispatch(tr);
-      }, 0);
-      return true;
-    },
-  }),
+  // An image is inserted from the toolbar's image popover (#1697), through insertImageBlock: a
+  // command has no editor to put the popover beside.
 };
 
 export const SelectAll: Extension = {

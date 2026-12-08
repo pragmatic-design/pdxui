@@ -33,7 +33,7 @@
         <div class="opt-row"><code>Ctrl+I</code><span>Italic</span></div>
         <div class="opt-row"><code>Ctrl+U</code><span>Underline</span></div>
         <div class="opt-row"><code>Ctrl+E</code><span>Code</span></div>
-        <div class="opt-row"><code>Ctrl+K</code><span>Link</span></div>
+        <div class="opt-row"><code>Ctrl+K</code><span>Insert or edit a link (popover)</span></div>
         <div class="opt-row"><code>Ctrl+Shift+H</code><span>Highlight</span></div>
         <div class="opt-row"><code>Ctrl+Shift+X</code><span>Strikethrough</span></div>
         <div class="opt-row"><code>Ctrl+Alt+1-6</code><span>Heading 1-6</span></div>
