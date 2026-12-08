@@ -2,7 +2,8 @@
   <section>
     <h2 class="pdx-txt-heading" id="rt-standard-editor">Standard Editor</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts:
+      Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript,
+      headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts:
       <code># </code> for headings, <code>**bold**</code>, <code>*italic*</code>,
       <code>&#96;code&#96;</code>, <code>- </code> for lists.
     </p>
@@ -31,6 +32,12 @@ const doc = {
       { type: 'text', text: 'faster', marks: [{ type: 'bold' }] },
       { type: 'text', text: ' on long documents and adds ' },
       { type: 'text', text: 'task lists', marks: [{ type: 'italic' }] },
+      { type: 'text', text: '. ' },
+      { type: 'text', text: 'Breaking:', marks: [{ type: 'textColor', attrs: { color: 'oklch(0.5 0.18 25)' } }] },
+      { type: 'text', text: ' the old export format is ' },
+      { type: 'text', text: 'deprecated', marks: [{ type: 'highlight' }] },
+      { type: 'text', text: '. Formulas keep their subscripts: CO' },
+      { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
       { type: 'text', text: '.' },
     ]},
     { type: 'bulletList', content: [

@@ -87,7 +87,8 @@ function wrapMark(mark: Mark, html: string): string {
       if (mark.attrs.title) attrs.push(`title="${escapeAttr(mark.attrs.title as string)}"`);
       return `<a ${attrs.join(' ')}>${html}</a>`;
     }
-    case 'highlight': return `<mark>${html}</mark>`;
+    case 'highlight': return mark.attrs.color && mark.attrs.color !== 'yellow'
+      ? `<mark style="background-color:${escapeAttr(mark.attrs.color as string)}">${html}</mark>` : `<mark>${html}</mark>`;
     case 'textColor': return `<span style="color:${escapeAttr(mark.attrs.color as string)}">${html}</span>`;
     case 'subscript': return `<sub>${html}</sub>`;
     case 'superscript': return `<sup>${html}</sup>`;

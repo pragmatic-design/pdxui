@@ -31,8 +31,8 @@ the translatable `rich-text.label` string.
 
 | Preset | Buttons |
 |---|---|
-| `full` | `bold italic underline strike \| heading list quote codeblock \| link image hr \| undo redo \| source` |
-| `standard` (default) | `bold italic underline \| heading list \| link image \| undo redo \| source` |
+| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading list indent outdent quote codeblock \| link image table hr \| undo redo \| source` |
+| `standard` (default) | `bold italic underline \| textColor highlightColor clearFormatting \| heading list \| link image table \| undo redo \| source` |
 | `compact` | `bold italic \| link \| undo redo` |
 | `minimal` | `bold italic code` |
 
@@ -42,10 +42,26 @@ and task. Each item runs its own command, and a choice returns the focus to the 
 each. An unknown name is skipped. `toolbarMode="bubble"` replaces the top bar with a floating one over the
 selection, with its own fixed set (`bold italic underline strike | link highlight code`).
 
+`table` opens an 8×8 grid that sizes a new table (its first row a header); with the caret in a table
+it opens a menu instead: insert a row above or below, a column before or after, delete the row, the
+column or the table, toggle the header row. `textColor` and `highlightColor` open a panel of the
+theme's colours (text takes a role's `-ink`, a highlight its `-soft` tint), «Remove color», and a
+`pdx-color-picker` for any other colour. A swatch stores the colour the token computes to, not the
+token, so the HTML shows the same colour on a page without the theme; colours are written as
+`<span style="color:…">` and `<mark style="background-color:…">` and read back from them.
+`subscript` and `superscript` replace each other; `indent` and `outdent` move a list item one level;
+`clearFormatting` takes the marks off the selection and turns its headings and quotes into paragraphs.
+
+A button whose command cannot run where the caret is — `indent` outside a list, `undo` with nothing
+to undo, `link` without a selection — is `aria-disabled` and stays on the arrow keys' path; a press on
+it does nothing. Only the buttons that toggle a mark carry `aria-pressed`.
+
 The toolbar is one tab stop: Tab reaches its first button, ←/→ move between buttons (wrapping),
 Home/End jump to the ends, Enter/Space run the button, Tab leaves into the text. On a menu button,
 Enter, Space or ↓ open the menu on its first item, ↑/↓ move between items, and Escape closes it and
-returns the focus to the button. Every button's name
+returns the focus to the button. `table`, `textColor` and `highlightColor` open their panel the same
+way; in the size grid the arrows move, Enter inserts, and Escape closes it back to the button.
+Every button's name
 is a `rich-text` component string named like the button (`rich-text.bold`, `rich-text.image`, …) —
 translate those, not the DOM. The shortcut is appended outside the string: `bold: 'Grassetto'`
 reads «Grassetto (Ctrl+B)».
@@ -115,7 +131,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Standard Editor** — Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts: `# ` for headings, `**bold**`, `*italic*`, `` `code` ``, `- ` for lists.
+**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` for headings, `**bold**`, `*italic*`, `` `code` ``, `- ` for lists.
 
 ```html
 <div class="demo-area">
@@ -141,6 +157,12 @@ const doc = {
       { type: 'text', text: 'faster', marks: [{ type: 'bold' }] },
       { type: 'text', text: ' on long documents and adds ' },
       { type: 'text', text: 'task lists', marks: [{ type: 'italic' }] },
+      { type: 'text', text: '. ' },
+      { type: 'text', text: 'Breaking:', marks: [{ type: 'textColor', attrs: { color: 'oklch(0.5 0.18 25)' } }] },
+      { type: 'text', text: ' the old export format is ' },
+      { type: 'text', text: 'deprecated', marks: [{ type: 'highlight' }] },
+      { type: 'text', text: '. Formulas keep their subscripts: CO' },
+      { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
       { type: 'text', text: '.' },
     ]},
     { type: 'bulletList', content: [
@@ -217,7 +239,7 @@ function selectDraft() {
 </div>
 ```
 
-**Code and tables** — A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.
+**Code and tables** — A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next. The table button inserts one from an 8×8 size grid; with the caret in a table it adds and deletes rows and columns, toggles the header row, or deletes the table.
 
 ```html
 <div class="demo-area">

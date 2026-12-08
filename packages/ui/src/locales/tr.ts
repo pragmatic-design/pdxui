@@ -181,6 +181,13 @@ const tr: UiLocale = {
             source: 'HTML kaynağını göster', alignLeft: 'Sola hizala', alignCenter: 'Ortala', alignRight: 'Sağa hizala',
             alignFull: 'İki yana yasla', removeImage: 'Görseli kaldır', linkUrl: 'Bağlantı adresi (URL):', imageUrl: 'Görsel adresi (URL):',
             imageAlt: 'Alternatif metin:',
+            table: 'Tablo', insertTable: 'Tablo ekle', tableSize: '{rows} × {cols}', addRowBefore: 'Üste satır ekle',
+            addRowAfter: 'Alta satır ekle', addColumnBefore: 'Öncesine sütun ekle', addColumnAfter: 'Sonrasına sütun ekle',
+            deleteRow: 'Satırı sil', deleteColumn: 'Sütunu sil', deleteTable: 'Tabloyu sil', toggleHeaderRow: 'Başlık satırı',
+            textColor: 'Metin rengi', highlightColor: 'Vurgu rengi', removeColor: 'Rengi kaldır', customColor: 'Özel renk',
+            colorMuted: 'Soluk', colorPrimary: 'Birincil', colorAccent: 'Aksan', colorDanger: 'Tehlike', colorWarning: 'Uyarı',
+            colorSuccess: 'Başarılı', colorInfo: 'Bilgi', subscript: 'Alt simge', superscript: 'Üst simge',
+            indent: 'Girintiyi artır', outdent: 'Girintiyi azalt', clearFormatting: 'Biçimlendirmeyi temizle',
         },
         'search-input': { clear: 'Aramayı temizle', searching: 'Aranıyor', placeholder: 'Ara...' },
         select: {

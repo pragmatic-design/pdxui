@@ -178,6 +178,13 @@ const sv: UiLocale = {
             source: 'Visa HTML-källkod', alignLeft: 'Vänsterjustera', alignCenter: 'Centrera', alignRight: 'Högerjustera',
             alignFull: 'Marginaljustera', removeImage: 'Ta bort bilden', linkUrl: 'Länkens URL:', imageUrl: 'Bildens URL:',
             imageAlt: 'Alternativtext:',
+            table: 'Tabell', insertTable: 'Infoga tabell', tableSize: '{rows} × {cols}', addRowBefore: 'Infoga rad ovanför',
+            addRowAfter: 'Infoga rad nedanför', addColumnBefore: 'Infoga kolumn före', addColumnAfter: 'Infoga kolumn efter',
+            deleteRow: 'Ta bort rad', deleteColumn: 'Ta bort kolumn', deleteTable: 'Ta bort tabell', toggleHeaderRow: 'Rubrikrad',
+            textColor: 'Textfärg', highlightColor: 'Markeringsfärg', removeColor: 'Ta bort färg', customColor: 'Anpassad färg',
+            colorMuted: 'Dämpad', colorPrimary: 'Primär', colorAccent: 'Accent', colorDanger: 'Fara', colorWarning: 'Varning',
+            colorSuccess: 'Lyckad', colorInfo: 'Info', subscript: 'Nedsänkt', superscript: 'Upphöjt', indent: 'Öka indrag',
+            outdent: 'Minska indrag', clearFormatting: 'Rensa formatering',
         },
         'search-input': { clear: 'Rensa sökningen', searching: 'Söker', placeholder: 'Sök...' },
         select: {

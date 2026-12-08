@@ -61,6 +61,35 @@ describe('sanitizeHTML: an image src gets the media policy', () => {
     });
 });
 
+// pdx-rich-text's colours are a style (#1696): with `colors`, a style keeps its text and background
+// colour and nothing else, and only a value that is a colour. Without it, a style goes, as before.
+describe('sanitizeHTML: colours, only when asked', () => {
+    it('without the option a style goes', () => {
+        expect(sanitizeHTML('<span style="color:red">x</span>')).toBe('<span>x</span>');
+    });
+
+    it('with it, the colour and the background colour stay', () => {
+        expect(sanitizeHTML('<span style="color: rgb(200, 0, 0); background-color:#ffeeaa">x</span>', { colors: true }))
+            .toBe('<span style="color: rgb(200, 0, 0); background-color: #ffeeaa">x</span>');
+    });
+
+    // A swatch stores the colour the browser computed for a theme token: a derived token computes to
+    // `color(srgb …)` or `oklch(…)`, with words among its arguments.
+    it('a computed colour function with words in it stays', () => {
+        expect(sanitizeHTML('<span style="color:color(srgb 0.6 0.1 0.1)">x</span>', { colors: true }))
+            .toBe('<span style="color: color(srgb 0.6 0.1 0.1)">x</span>');
+        expect(sanitizeHTML('<span style="background-color:oklch(0.95 0.03 85 / 0.8)">x</span>', { colors: true }))
+            .toBe('<span style="background-color: oklch(0.95 0.03 85 / 0.8)">x</span>');
+    });
+
+    it('every other property goes, and a value that is not a colour', () => {
+        const out = sanitizeHTML('<span style="position:fixed;top:0;color:red;background-color:url(https://x.test/a)">x</span>', { colors: true });
+        expect(out).toBe('<span style="color: red">x</span>');
+        expect(sanitizeHTML('<span style="color:expression(alert(1))">x</span>', { colors: true })).toBe('<span>x</span>');
+        expect(sanitizeHTML('<span style="background-color:var(--x)">x</span>', { colors: true })).toBe('<span>x</span>');
+    });
+});
+
 describe('sanitizeSVG', () => {
     it('strips event handlers on children promoted from a disallowed wrapper', () => {
         const out = sanitizeSVG('<foo><image href="x" onerror="alert(1)"></foo>');

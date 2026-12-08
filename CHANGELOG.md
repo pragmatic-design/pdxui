@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- `pdx-rich-text`'s toolbar inserts and edits tables, colours text, and more. `table` opens an 8×8
+  size grid, or with the caret in a table a menu to insert and delete rows and columns, toggle the
+  header row and delete the table; `textColor` and `highlightColor` open a panel of the theme's
+  colours with a custom colour from `pdx-color-picker`; `subscript`, `superscript`, `indent`,
+  `outdent` and `clearFormatting` are buttons. `full` has all of them, `standard` the table, the
+  colours and clear formatting. The grid, the menu and the colour panels are loaded the first time
+  one opens. A button whose command cannot run is `aria-disabled` and stays
+  focusable; only the mark buttons carry `aria-pressed`. A colour is part of the value: written as a
+  style in the HTML and read back from it, with nothing else of a `style` kept and only a value that is
+  a colour. Pasted text keeps its colours too, except the black and transparent every run carries.
+  (#1696)
 - An `attachments-panel` block for `pdx add`, in a "Records" category: a drop zone, each upload with
   its progress and Cancel, then the files the server holds with Download (saved under the name the
   server sends) and Delete, asked first with `pdx-popconfirm`. Props `listUrl`, `uploadUrl` (a URL, or
@@ -289,6 +300,10 @@ semver.
 
 ### Fixes
 
+- `pdx-rich-text`: a mark toggled on a selection that follows plain text comes off again. The check
+  for «all of it has the mark» read every position one high and took in the character before the
+  selection, so bold on «world» after «Hello » was added a second time instead of removed.
+  Subscript and superscript replace each other instead of nesting. (#1696)
 - A `@prop` whose type is a union with a function in it, `string | ((file: File) => string)`, called in
   the script is read and then called, as a prop typed as a function is (#1451): the call compiled to
   the prop's read with its arguments dropped, and the value was the function, with nothing said.

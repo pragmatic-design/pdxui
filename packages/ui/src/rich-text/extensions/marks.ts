@@ -6,7 +6,10 @@ import type { Extension } from '../state/plugin.js';
 import { toggleMark } from '../commands/base.js';
 import { createTransaction } from '../state/state.js';
 import { createMark } from '../model/mark.js';
-import { selFrom, selTo } from '../model/selection.js';
+import { selFrom, selTo, marksAtSelection } from '../model/selection.js';
+import { walkText } from '../model/node.js';
+import type { Mark } from '../model/types.js';
+import type { CommandFn } from '../state/plugin.js';
 import { uiString } from '../../shared/i18n';
 
 /** Link hrefs enter the model from paste, parse rules and user prompts; strip
@@ -155,6 +158,60 @@ export const Link: Extension = {
   }),
 };
 
+/**
+ * Give the selection the mark `type` with `attrs`, in place of one of the same type it had: a word
+ * recoloured carries one colour. At a caret the mark is for what is typed next, as `toggleMark` does.
+ */
+function setMarkAttrs(type: string, attrs: Record<string, unknown>): CommandFn {
+  return (state, dispatch) => {
+    const from = selFrom(state.selection);
+    const to = selTo(state.selection);
+    if (!dispatch) return true;
+    const mark = createMark(type, attrs);
+    if (from === to) {
+      const current = state.storedMarks ?? marksAtSelection(state.doc, state.selection);
+      dispatch(createTransaction(state).setStoredMarks([...current.filter((m) => m.type !== type), mark]));
+      return true;
+    }
+    dispatch(createTransaction(state).addMark(from, to, mark));
+    return true;
+  };
+}
+
+/** Take every mark of `type` off the selection, whatever its attributes; at a caret, off what is typed next. */
+function unsetMarkType(type: string): CommandFn {
+  return (state, dispatch) => {
+    const from = selFrom(state.selection);
+    const to = selTo(state.selection);
+    if (!dispatch) return true;
+    if (from === to) {
+      const current = state.storedMarks ?? marksAtSelection(state.doc, state.selection);
+      dispatch(createTransaction(state).setStoredMarks(current.filter((m) => m.type !== type)));
+      return true;
+    }
+    // removeMark takes off the mark with the same attributes: one step per colour found in the range.
+    const found: Mark[] = [];
+    walkText(state.doc, (text, at, marks) => {
+      if (at + text.length <= from || at >= to) return;
+      for (const m of marks) if (m.type === type && !found.some((f) => f.attrs.color === m.attrs.color)) found.push(m);
+    });
+    const tr = createTransaction(state);
+    for (const m of found) tr.removeMark(from, to, m);
+    dispatch(tr);
+    return true;
+  };
+}
+
+/** Colour the selection's text with `color`, a CSS colour (#1696). */
+export function setTextColor(color: string): CommandFn {
+  return setMarkAttrs('textColor', { color });
+}
+
+/** Highlight the selection in `color`, a CSS colour (#1696). */
+export function setHighlight(color: string): CommandFn {
+  return setMarkAttrs('highlight', { color });
+}
+
 export const Highlight: Extension = {
   name: 'highlight',
   marks: {
@@ -167,7 +224,7 @@ export const Highlight: Extension = {
       toDOM: (mark) => ['mark', mark.attrs.color !== 'yellow' ? { style: `background-color:${mark.attrs.color}` } : {}, 0],
     },
   },
-  commands: () => ({ toggleHighlight: toggleMark('highlight') }),
+  commands: () => ({ toggleHighlight: toggleMark('highlight'), unsetHighlight: unsetMarkType('highlight') }),
   keymap: () => ({ 'Mod-Shift-h': toggleMark('highlight') }),
 };
 
@@ -182,6 +239,7 @@ export const TextColor: Extension = {
       toDOM: (mark) => ['span', { style: `color:${mark.attrs.color}` }, 0],
     },
   },
+  commands: () => ({ unsetTextColor: unsetMarkType('textColor') }),
 };
 
 export const Subscript: Extension = {
@@ -193,8 +251,31 @@ export const Subscript: Extension = {
       toDOM: () => ['sub', 0],
     },
   },
-  commands: () => ({ toggleSubscript: toggleMark('subscript') }),
+  commands: () => ({ toggleSubscript: toggleExcluding('subscript', 'superscript') }),
 };
+
+/**
+ * Toggle `type`, taking `other` off the selection first: subscript and superscript exclude each other
+ * in the schema, and toggleMark alone nested one inside the other (#1696).
+ */
+function toggleExcluding(type: string, other: string): CommandFn {
+  const toggle = toggleMark(type);
+  return (state, dispatch) => {
+    const from = selFrom(state.selection);
+    const to = selTo(state.selection);
+    if (!dispatch || from === to) return toggle(state, dispatch);
+    let hasOther = false;
+    walkText(state.doc, (text, at, marks) => {
+      if (at + text.length > from && at < to && marks.some((m) => m.type === other)) hasOther = true;
+    });
+    if (!hasOther) return toggle(state, dispatch);
+    const tr = createTransaction(state);
+    tr.removeMark(from, to, createMark(other));
+    tr.addMark(from, to, createMark(type));
+    dispatch(tr);
+    return true;
+  };
+}
 
 export const Superscript: Extension = {
   name: 'superscript',
@@ -205,5 +286,5 @@ export const Superscript: Extension = {
       toDOM: () => ['sup', 0],
     },
   },
-  commands: () => ({ toggleSuperscript: toggleMark('superscript') }),
+  commands: () => ({ toggleSuperscript: toggleExcluding('superscript', 'subscript') }),
 };

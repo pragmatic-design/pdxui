@@ -5,6 +5,7 @@
 
 import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
+import { chosenColor } from './paste-colors.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText } from '../model/node.js';
 import { createMark, EMPTY_MARKS } from '../model/mark.js';
@@ -85,7 +86,10 @@ function wrapMarkHTML(mark: Mark, html: string): string {
     case 'strike': return `<s>${html}</s>`;
     case 'code': return `<code>${html}</code>`;
     case 'link': return `<a href="${escapeAttr(safeHref(mark.attrs.href as string))}">${html}</a>`;
-    case 'highlight': return `<mark>${html}</mark>`;
+    // A colour chosen in the toolbar is part of the value (#1696): written as the style it is read back from.
+    case 'highlight': return mark.attrs.color && mark.attrs.color !== 'yellow'
+      ? `<mark style="background-color:${escapeAttr(mark.attrs.color as string)}">${html}</mark>` : `<mark>${html}</mark>`;
+    case 'textColor': return `<span style="color:${escapeAttr(mark.attrs.color as string)}">${html}</span>`;
     case 'subscript': return `<sub>${html}</sub>`;
     case 'superscript': return `<sup>${html}</sup>`;
     default: return `<span>${html}</span>`;
@@ -102,7 +106,8 @@ function isSelfClosing(type: string): boolean {
 export function parseClipboardHTML(html: string, schema: Schema): DocNode[] {
   // 1. Sanitize HTML — Word/GDocs cleanup first, then the shared DOMParser whitelist
   //    (strips scripts/handlers/iframes) as defense in depth before we trust the DOM.
-  const cleaned = whitelistHTML(sanitizeHTML(html));
+  //    The text and highlight colours are kept, and nothing else of a style (#1696).
+  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true });
 
   // 2. Parse to DOM
   const parser = new DOMParser();
@@ -375,9 +380,20 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
       title: el.getAttribute('title') ?? '',
     });
   }
-  if (tag === 'mark') add('highlight');
+  if (tag === 'mark') {
+    const color = chosenColor(style.backgroundColor, 'background');
+    add('highlight', color ? { color } : undefined);
+  }
   if (tag === 'sub') add('subscript');
   if (tag === 'sup') add('superscript');
+  // A colour on inline text: the toolbar's colours (#1696), and the ones pasted text carries. Only
+  // on a span: Word puts a colour on its paragraphs too.
+  if (tag === 'span') {
+    const color = chosenColor(style.color, 'text');
+    if (color) add('textColor', { color });
+    const background = chosenColor(style.backgroundColor, 'background');
+    if (background) add('highlight', { color: background });
+  }
 
   // Style-based marks (from pasted content)
   if (style.fontWeight && (style.fontWeight === 'bold' || parseInt(style.fontWeight) >= 600)) add('bold');

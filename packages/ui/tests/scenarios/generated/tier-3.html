@@ -219,6 +219,15 @@
                 const trigger = document.querySelector('section:not([hidden]) [data-test="rt-menu"] .pdx-rt-toolbar-btn[data-menu="heading"]');
                 if (trigger) trigger.click();
                 await new Promise(r => requestAnimationFrame(r)); },
+        "rich-text-table-grid": async function () { 
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-grid"] .pdx-rt-toolbar-btn[data-panel="table"]');
+                if (trigger) trigger.click();
+                await new Promise(r => requestAnimationFrame(r)); },
+        "rich-text-colors": async function () { 
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-colors"] .pdx-rt-toolbar-btn[data-panel="textColor"]');
+                if (trigger) trigger.click();
+                await customElements.whenDefined('pdx-color-picker');
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "splitter-horizontal": async function () { 
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
@@ -867,6 +876,42 @@
                     <pdx-rich-text
                         data-test="rt-menu"
                         toolbar="heading list"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-panels">
+        <h3>Rich text — the table and colour buttons</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-panels"
+                        toolbar="bold table textColor"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-table-grid">
+        <h3>Rich text — the table size grid, open</h3>
+        <div style="width: 560px; max-width: 100%; min-height: 300px;">
+                    <pdx-rich-text
+                        data-test="rt-grid"
+                        toolbar="table"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-colors">
+        <h3>Rich text — the text colour panel, open</h3>
+        <div style="width: 560px; max-width: 100%; min-height: 420px;">
+                    <pdx-rich-text
+                        data-test="rt-colors"
+                        toolbar="textColor"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>

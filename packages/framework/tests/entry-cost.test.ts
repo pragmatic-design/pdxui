@@ -319,7 +319,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // (#1689) — the tree walk, the mark and empty-state rules, the two strings. The walk and the
     // matcher are imported when the filter is first set, which an app pays for only then; this entry
     // registers every component, so it counts them anyway.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 356.0 },
+    // 360.0 (the owner's OK; measured here on rebuilt dists, 361.3 before the panels were loaded on
+    // their first opening): pdx-rich-text's toolbar inserts and edits tables and colours text (#1696)
+    // — the table, colour, subscript, superscript and clear-formatting commands, the new toolbar items
+    // and their seven icons, 27 strings in the shared registry, and the colours the HTML parse and the
+    // sanitizer keep. The size grid, the table menu and the colour panels are a chunk of their own.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 360.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

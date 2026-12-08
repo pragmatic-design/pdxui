@@ -180,6 +180,11 @@ const zhHans: UiLocale = {
             source: '查看 HTML 源代码', alignLeft: '左对齐', alignCenter: '居中', alignRight: '右对齐',
             alignFull: '两端对齐', removeImage: '移除图片', linkUrl: '链接网址：', imageUrl: '图片网址：',
             imageAlt: '替代文本：',
+            table: '表格', insertTable: '插入表格', tableSize: '{rows} × {cols}', addRowBefore: '在上方插入行', addRowAfter: '在下方插入行',
+            addColumnBefore: '在前面插入列', addColumnAfter: '在后面插入列', deleteRow: '删除行', deleteColumn: '删除列', deleteTable: '删除表格',
+            toggleHeaderRow: '标题行', textColor: '文字颜色', highlightColor: '突出显示颜色', removeColor: '移除颜色', customColor: '自定义颜色',
+            colorMuted: '柔和', colorPrimary: '主要', colorAccent: '强调', colorDanger: '危险', colorWarning: '警告', colorSuccess: '成功',
+            colorInfo: '信息', subscript: '下标', superscript: '上标', indent: '增加缩进', outdent: '减少缩进', clearFormatting: '清除格式',
         },
         'search-input': { clear: '清除搜索', searching: '正在搜索', placeholder: '搜索...' },
         select: {

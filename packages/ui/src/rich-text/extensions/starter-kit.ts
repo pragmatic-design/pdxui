@@ -5,6 +5,8 @@
 import { bundle } from '../state/plugin.js';
 import { History } from '../commands/history.js';
 import { MarkdownShortcuts } from '../commands/input-rules.js';
+import { ClearFormatting } from '../commands/clear-formatting.js';
+import { TableCommands } from '../table/table-commands.js';
 
 // Marks
 import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subscript, Superscript } from './marks.js';
@@ -36,6 +38,9 @@ export const StarterKit = bundle([
   History,
   MarkdownShortcuts,
   SelectAll,
+  // The toolbar's table and clear-formatting buttons (#1696).
+  TableCommands,
+  ClearFormatting,
 ]);
 
 /** Minimal kit: basic formatting only (for compact use cases like comments) */
@@ -56,5 +61,8 @@ export const DocumentKit = bundle([
   History,
   MarkdownShortcuts,
   SelectAll,
+  // The toolbar's table and clear-formatting buttons (#1696).
+  TableCommands,
+  ClearFormatting,
   // Additional nodes for documents would go here (table, etc.)
 ]);

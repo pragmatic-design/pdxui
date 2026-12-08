@@ -4,6 +4,8 @@
     <p class="pdx-txt-small pdx-ink-muted">
       A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML,
       CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.
+      The table button inserts one from an 8×8 size grid; with the caret in a table it adds and deletes rows
+      and columns, toggles the header row, or deletes the table.
     </p>
 
     <div class="demo-area">

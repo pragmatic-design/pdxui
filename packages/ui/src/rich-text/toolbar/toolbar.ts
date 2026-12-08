@@ -2,127 +2,13 @@
 // Configurable toolbar that reads editor state and dispatches commands.
 // Supports string-based config DSL: "bold italic | heading | list | link"
 
-import { marksAtSelection } from '../model/selection.js';
 import type { EditorView } from '../view/view.js';
-import type { Mark } from '../model/types.js';
+import type { EditorState } from '../state/state.js';
 import { uiString, uiAttr} from '../../shared/i18n';
 import { openGridMenu } from '../../data-grid/grid-menu';
-// Every button is a <pdx-icon>, so the toolbar registers it: nothing else in the editor did, and on a
-// page where the editor drew the only icons every button stayed empty. With it, the icons of the
-// buttons below, which are on screen with the editor (#47).
-import '../../icon/pdx-icon.pdx';
-import { defineIcons } from '../../icon/icon-map';
-import iconBold from '../../icon/pragmatic/bold';
-import iconItalic from '../../icon/pragmatic/italic';
-import iconUnderline from '../../icon/pragmatic/underline';
-import iconStrikethrough from '../../icon/pragmatic/strikethrough';
-import iconCode from '../../icon/pragmatic/code';
-import iconLink from '../../icon/pragmatic/link';
-import iconHighlighter from '../../icon/pragmatic/highlighter';
-import iconHeading from '../../icon/pragmatic/heading';
-import iconHeading1 from '../../icon/pragmatic/heading-1';
-import iconHeading2 from '../../icon/pragmatic/heading-2';
-import iconHeading3 from '../../icon/pragmatic/heading-3';
-import iconQuote from '../../icon/pragmatic/quote';
-import iconFileCode from '../../icon/pragmatic/file-code';
-import iconList from '../../icon/pragmatic/list';
-import iconListOrdered from '../../icon/pragmatic/list-ordered';
-import iconListChecks from '../../icon/pragmatic/list-checks';
-import iconImage from '../../icon/pragmatic/image';
-import iconMinus from '../../icon/pragmatic/minus';
-import iconUndo from '../../icon/pragmatic/undo';
-import iconRedo from '../../icon/pragmatic/redo';
+import { defineToolbarIcons, itemName, TOOLBAR_ITEMS, TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 
-/** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
-function defineToolbarIcons(): void {
-  defineIcons({
-    bold: iconBold, italic: iconItalic, underline: iconUnderline, strikethrough: iconStrikethrough, code: iconCode,
-    link: iconLink, highlighter: iconHighlighter, heading: iconHeading, 'heading-1': iconHeading1,
-    'heading-2': iconHeading2, 'heading-3': iconHeading3, quote: iconQuote, 'file-code': iconFileCode,
-    list: iconList, 'list-ordered': iconListOrdered, 'list-checks': iconListChecks, image: iconImage, minus: iconMinus,
-    undo: iconUndo, redo: iconRedo,
-  });
-}
-
-export interface ToolbarItem {
-  name: string;
-  icon: string;
-  /** Key of the button's name in the `rich-text` component strings — never the text itself. */
-  label: string;
-  /** Shortcut appended to the name at render, outside the translatable text. */
-  shortcut?: string;
-  command: string;
-  isActive?: (state: any) => boolean;
-  isDisabled?: (state: any) => boolean;
-  type?: 'button' | 'dropdown' | 'separator';
-  children?: ToolbarItem[];  // for dropdowns
-}
-
-// ── Built-in toolbar items ────────────────────────────────────
-
-// `label` is a key, not text: the names live in the component-string registry (shared/i18n.ts,
-// `rich-text`), so an app translates them.
-const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
-  bold: { name: 'bold', icon: 'bold', label: 'bold', shortcut: 'Ctrl+B', command: 'toggleBold',
-    isActive: (s) => hasMarkInSelection(s, 'bold') },
-  italic: { name: 'italic', icon: 'italic', label: 'italic', shortcut: 'Ctrl+I', command: 'toggleItalic',
-    isActive: (s) => hasMarkInSelection(s, 'italic') },
-  underline: { name: 'underline', icon: 'underline', label: 'underline', shortcut: 'Ctrl+U', command: 'toggleUnderline',
-    isActive: (s) => hasMarkInSelection(s, 'underline') },
-  strike: { name: 'strike', icon: 'strikethrough', label: 'strike', command: 'toggleStrike',
-    isActive: (s) => hasMarkInSelection(s, 'strike') },
-  code: { name: 'code', icon: 'code', label: 'code', shortcut: 'Ctrl+E', command: 'toggleCode',
-    isActive: (s) => hasMarkInSelection(s, 'code') },
-  link: { name: 'link', icon: 'link', label: 'link', shortcut: 'Ctrl+K', command: 'setLink' },
-  highlight: { name: 'highlight', icon: 'highlighter', label: 'highlight', command: 'toggleHighlight',
-    isActive: (s) => hasMarkInSelection(s, 'highlight') },
-
-  // Block types
-  heading1: { name: 'heading1', icon: 'heading-1', label: 'heading1', command: 'setHeading1' },
-  heading2: { name: 'heading2', icon: 'heading-2', label: 'heading2', command: 'setHeading2' },
-  heading3: { name: 'heading3', icon: 'heading-3', label: 'heading3', command: 'setHeading3' },
-  heading: { name: 'heading', icon: 'heading', label: 'heading', command: 'setHeading1', type: 'dropdown',
-    children: [
-      { name: 'h1', icon: 'heading-1', label: 'heading1', command: 'setHeading1' },
-      { name: 'h2', icon: 'heading-2', label: 'heading2', command: 'setHeading2' },
-      { name: 'h3', icon: 'heading-3', label: 'heading3', command: 'setHeading3' },
-    ] },
-  quote: { name: 'quote', icon: 'quote', label: 'quote', command: 'toggleBlockquote' },
-  codeblock: { name: 'codeblock', icon: 'file-code', label: 'codeblock', command: 'toggleCodeBlock' },
-
-  // Lists
-  bulletList: { name: 'bulletList', icon: 'list', label: 'bulletList', command: 'toggleBulletList' },
-  orderedList: { name: 'orderedList', icon: 'list-ordered', label: 'orderedList', command: 'toggleOrderedList' },
-  taskList: { name: 'taskList', icon: 'list-checks', label: 'taskList', command: 'toggleTaskList' },
-  list: { name: 'list', icon: 'list', label: 'list', command: 'toggleBulletList', type: 'dropdown',
-    children: [
-      { name: 'bullet', icon: 'list', label: 'bulletList', command: 'toggleBulletList' },
-      { name: 'ordered', icon: 'list-ordered', label: 'orderedList', command: 'toggleOrderedList' },
-      { name: 'task', icon: 'list-checks', label: 'taskList', command: 'toggleTaskList' },
-    ] },
-
-  // Other
-  image: { name: 'image', icon: 'image', label: 'image', command: 'insertImage' },
-  hr: { name: 'hr', icon: 'minus', label: 'hr', command: 'insertHR' },
-  undo: { name: 'undo', icon: 'undo', label: 'undo', shortcut: 'Ctrl+Z', command: 'undo' },
-  redo: { name: 'redo', icon: 'redo', label: 'redo', shortcut: 'Ctrl+Y', command: 'redo' },
-  source: { name: 'source', icon: 'code', label: 'source', command: 'toggleSource' },
-};
-
-/** A button's name: the registered string, then the shortcut, so a translation cannot drop it. */
-function itemName(item: ToolbarItem): string {
-  const text = uiString('rich-text', item.label);
-  return item.shortcut ? `${text} (${item.shortcut})` : text;
-}
-
-// ── Preset toolbar configs ────────────────────────────────────
-
-export const TOOLBAR_PRESETS: Record<string, string> = {
-  full: 'bold italic underline strike | heading list quote codeblock | link image hr | undo redo | source',
-  standard: 'bold italic underline | heading list | link image | undo redo | source',
-  compact: 'bold italic | link | undo redo',
-  minimal: 'bold italic code',
-};
+export { TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 
 // ── Parse toolbar config DSL ──────────────────────────────────
 
@@ -190,6 +76,8 @@ export function renderToolbar(
   const onKeydown = (e: KeyboardEvent): void => moveToolbarFocus(container, e);
   toolbarKeydown.set(container, onKeydown);
   container.addEventListener('keydown', onKeydown);
+  // The state at the caret now, before the first edit: indent outside a list is already unavailable.
+  updateToolbarState(container, view.state);
 }
 
 /** The keydown listener each toolbar container holds, so a re-render replaces it instead of adding one. */
@@ -217,6 +105,7 @@ function moveToolbarFocus(container: HTMLElement, e: KeyboardEvent): void {
 
 function createToolbarButton(item: ToolbarItem, view: EditorView): HTMLElement {
   if (item.type === 'dropdown' && item.children?.length) return createMenuButton(item, item.children, view);
+  if (item.panel) return createPanelButton(item, item.panel, view);
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
@@ -232,15 +121,63 @@ function createToolbarButton(item: ToolbarItem, view: EditorView): HTMLElement {
   icon.setAttribute('size', '16');
   btn.appendChild(icon);
 
+  // A command that cannot run is aria-disabled, not disabled: the button keeps its place on the arrow
+  // keys' path, and a press on it runs nothing.
+  const unavailable = (): boolean => btn.getAttribute('aria-disabled') === 'true';
+
   // Click handler
   btn.addEventListener('mousedown', (e) => {
     e.preventDefault(); // don't steal focus from editor
-    view.execCommand(item.command);
+    if (!unavailable()) view.execCommand(item.command);
   });
   // Enter and Space on a focused button fire a click with detail 0 and no mousedown before it. A
   // mouse click (detail ≥ 1) already ran the command on mousedown.
   btn.addEventListener('click', (e) => {
-    if (e.detail === 0) view.execCommand(item.command);
+    if (e.detail === 0 && !unavailable()) view.execCommand(item.command);
+  });
+
+  return btn;
+}
+
+/**
+ * A button that opens one of the toolbar's panels. The table button opens the size grid, or the row
+ * and column menu when the caret is in a table; its aria-haspopup follows (updateToolbarState).
+ */
+function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['panel']>, view: EditorView): HTMLElement {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.classList.add('pdx-rt-toolbar-btn');
+  const name = () => itemName(item);
+  uiAttr(btn, 'title', name);
+  uiAttr(btn, 'aria-label', name);
+  btn.dataset.panel = panel;
+  btn.setAttribute('aria-haspopup', 'dialog');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.tabIndex = -1;
+
+  const icon = document.createElement('pdx-icon');
+  icon.setAttribute('name', item.icon);
+  icon.setAttribute('size', '16');
+  btn.appendChild(icon);
+
+  // The panels are loaded when one is first opened: an editor whose toolbar is never used to insert
+  // a table or pick a colour does not carry them (#1696).
+  const open = (): Promise<void> => import('./toolbar-panels.js').then(({ openTableSizePanel, openTableMenu, openColorPanel }) => {
+    if (panel === 'table') {
+      if (view.canExecCommand('deleteTable')) openTableMenu(btn, view);
+      else openTableSizePanel(btn, view);
+    } else {
+      openColorPanel(btn, view, panel === 'textColor' ? 'text' : 'highlight');
+    }
+  });
+
+  // A mouse press leaves the focus in the editor, as on the other buttons; the click opens.
+  btn.addEventListener('mousedown', (e) => e.preventDefault());
+  btn.addEventListener('click', open);
+  btn.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (btn.getAttribute('aria-expanded') !== 'true') open();
   });
 
   return btn;
@@ -304,37 +241,39 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
   return btn;
 }
 
-/** Update toolbar state (active/disabled buttons) */
+/**
+ * Update toolbar state. A button that toggles a mark reports it with aria-pressed; the others are not
+ * toggles and carry none. A command that cannot run where the caret is — indent outside a list, undo
+ * with nothing to undo — is aria-disabled: its dry run (no dispatch) says so (#1696).
+ */
 export function updateToolbarState(container: HTMLElement, state: any): void {
   const buttons = container.querySelectorAll<HTMLElement>('.pdx-rt-toolbar-btn');
   for (const btn of buttons) {
+    if (btn.dataset.panel === 'table') {
+      btn.setAttribute('aria-haspopup', canRun(state, 'deleteTable') ? 'menu' : 'dialog');
+      continue;
+    }
     const cmd = btn.dataset.command;
     if (!cmd) continue;
 
     const item = Object.values(TOOLBAR_ITEMS).find(i => i.command === cmd);
     if (!item) continue;
 
-    const active = item.isActive?.(state) ?? false;
-    const disabled = item.isDisabled?.(state) ?? false;
-
-    btn.classList.toggle('pdx-rt-active', active);
+    if (item.isActive) {
+      const active = item.isActive(state);
+      btn.classList.toggle('pdx-rt-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    const disabled = item.isDisabled?.(state) ?? !canRun(state, cmd);
     btn.classList.toggle('pdx-rt-disabled', disabled);
-    btn.setAttribute('aria-pressed', String(active));
-    (btn as HTMLButtonElement).disabled = disabled;
+    if (disabled) btn.setAttribute('aria-disabled', 'true');
+    else btn.removeAttribute('aria-disabled');
   }
 }
 
-// ── Helpers ───────────────────────────────────────────────────
-
-function hasMarkInSelection(state: any, markType: string): boolean {
-  // At a caret with marks pending (Ctrl+B, not typed yet), the button shows what will be typed.
-  if (state.storedMarks && state.selection.anchor === state.selection.head) {
-    return (state.storedMarks as readonly Mark[]).some(m => m.type === markType);
-  }
-  try {
-    const marks = marksAtSelection(state.doc, state.selection);
-    return marks.some((m: any) => m.type === markType);
-  } catch {
-    return false;
-  }
+/** Whether `command` can run in `state`: its dry run. The source view is the view's own, always available. */
+function canRun(state: EditorState, command: string): boolean {
+  if (command === 'toggleSource') return true;
+  const fn = state.commands[command];
+  return fn ? fn(state) : false;
 }

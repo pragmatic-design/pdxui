@@ -180,6 +180,13 @@ const vi: UiLocale = {
             source: 'Xem mã HTML', alignLeft: 'Căn trái', alignCenter: 'Căn giữa', alignRight: 'Căn phải',
             alignFull: 'Căn đều hai bên', removeImage: 'Xóa hình ảnh', linkUrl: 'URL liên kết:', imageUrl: 'URL hình ảnh:',
             imageAlt: 'Văn bản thay thế:',
+            table: 'Bảng', insertTable: 'Chèn bảng', tableSize: '{rows} × {cols}', addRowBefore: 'Chèn hàng phía trên',
+            addRowAfter: 'Chèn hàng phía dưới', addColumnBefore: 'Chèn cột phía trước', addColumnAfter: 'Chèn cột phía sau',
+            deleteRow: 'Xóa hàng', deleteColumn: 'Xóa cột', deleteTable: 'Xóa bảng', toggleHeaderRow: 'Hàng tiêu đề',
+            textColor: 'Màu chữ', highlightColor: 'Màu tô sáng', removeColor: 'Bỏ màu', customColor: 'Màu tùy chỉnh',
+            colorMuted: 'Nhạt', colorPrimary: 'Chính', colorAccent: 'Nhấn', colorDanger: 'Nguy hiểm', colorWarning: 'Cảnh báo',
+            colorSuccess: 'Thành công', colorInfo: 'Thông tin', subscript: 'Chỉ số dưới', superscript: 'Chỉ số trên',
+            indent: 'Tăng thụt lề', outdent: 'Giảm thụt lề', clearFormatting: 'Xóa định dạng',
         },
         'search-input': { clear: 'Xóa tìm kiếm', searching: 'Đang tìm kiếm', placeholder: 'Tìm kiếm...' },
         select: {

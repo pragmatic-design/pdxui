@@ -189,6 +189,13 @@ const he: UiLocale = {
             source: 'הצגת קוד ה־HTML', alignLeft: 'יישור לשמאל', alignCenter: 'מירכוז', alignRight: 'יישור לימין',
             alignFull: 'יישור לשני הצדדים', removeImage: 'הסרת התמונה', linkUrl: 'כתובת ה־URL של הקישור:', imageUrl: 'כתובת ה־URL של התמונה:',
             imageAlt: 'טקסט חלופי:',
+            table: 'טבלה', insertTable: 'הוספת טבלה', tableSize: '{rows} × {cols}', addRowBefore: 'הוספת שורה מעל',
+            addRowAfter: 'הוספת שורה מתחת', addColumnBefore: 'הוספת עמודה לפני', addColumnAfter: 'הוספת עמודה אחרי',
+            deleteRow: 'מחיקת שורה', deleteColumn: 'מחיקת עמודה', deleteTable: 'מחיקת טבלה', toggleHeaderRow: 'שורת כותרת',
+            textColor: 'צבע טקסט', highlightColor: 'צבע הדגשה', removeColor: 'הסרת צבע', customColor: 'צבע מותאם אישית',
+            colorMuted: 'מעומעם', colorPrimary: 'ראשי', colorAccent: 'אקסנט', colorDanger: 'סכנה', colorWarning: 'אזהרה',
+            colorSuccess: 'הצלחה', colorInfo: 'מידע', subscript: 'כתב תחתי', superscript: 'כתב עילי', indent: 'הגדלת הזחה',
+            outdent: 'הקטנת הזחה', clearFormatting: 'ניקוי עיצוב',
         },
         'search-input': { clear: 'ניקוי החיפוש', searching: 'מתבצע חיפוש', placeholder: 'חיפוש...' },
         select: {

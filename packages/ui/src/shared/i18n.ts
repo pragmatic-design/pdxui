@@ -269,6 +269,17 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         removeImage: 'Remove image',
         // The questions the link and image commands ask through the browser's prompt.
         linkUrl: 'Link URL:', imageUrl: 'Image URL:', imageAlt: 'Alt text:',
+        // The table button: its size grid (`tableSize` names a cell) and the menu it opens inside a table (#1696).
+        table: 'Table', insertTable: 'Insert table', tableSize: '{rows} × {cols}',
+        addRowBefore: 'Insert row above', addRowAfter: 'Insert row below', addColumnBefore: 'Insert column before',
+        addColumnAfter: 'Insert column after', deleteRow: 'Delete row', deleteColumn: 'Delete column',
+        deleteTable: 'Delete table', toggleHeaderRow: 'Header row',
+        // The colour buttons and their panel; a swatch is named by the theme's role it takes its colour from.
+        textColor: 'Text color', highlightColor: 'Highlight color', removeColor: 'Remove color', customColor: 'Custom color',
+        colorMuted: 'Muted', colorPrimary: 'Primary', colorAccent: 'Accent', colorDanger: 'Danger',
+        colorWarning: 'Warning', colorSuccess: 'Success', colorInfo: 'Info',
+        subscript: 'Subscript', superscript: 'Superscript', indent: 'Increase indent', outdent: 'Decrease indent',
+        clearFormatting: 'Clear formatting',
     },
     'search-input': { clear: 'Clear search', searching: 'Searching', placeholder: 'Search...' },
     select: {

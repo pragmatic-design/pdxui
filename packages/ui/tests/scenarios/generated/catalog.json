@@ -2938,6 +2938,18 @@
         {
           "id": "rich-text-menu",
           "title": "Rich text — the heading menu of the toolbar, open"
+        },
+        {
+          "id": "rich-text-panels",
+          "title": "Rich text — the table and colour buttons"
+        },
+        {
+          "id": "rich-text-table-grid",
+          "title": "Rich text — the table size grid, open"
+        },
+        {
+          "id": "rich-text-colors",
+          "title": "Rich text — the text colour panel, open"
         }
       ]
     },
