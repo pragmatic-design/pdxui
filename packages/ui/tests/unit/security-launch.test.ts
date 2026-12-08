@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { sanitizeHTML } from '../../src/shared/sanitize';
 import { toHTML } from '../../src/rich-text/format/html';
-import { toMarkdown } from '../../src/rich-text/format/markdown';
+import { toMarkdown, fromMarkdown } from '../../src/rich-text/format/markdown';
 import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
 import { defaultSchema } from '../../src/rich-text/model/schema';
 import { createNode, createText } from '../../src/rich-text/model/node';
@@ -73,6 +73,37 @@ describe('rich-text link href sanitization', () => {
             createText('ok', [createMark('link', { href: 'https://example.com' })]),
         ])]);
         expect(toHTML(safe)).toMatch(/https:\/\/example\.com/);
+    });
+});
+
+// An image src gets core's media policy on every path in and out, as a link's href does (#1785)
+describe('rich-text image src sanitization', () => {
+    const image = (src: string) => createNode('doc', {}, [createNode('image', { src, alt: 'x' })]);
+    const imagesOf = (doc: ReturnType<typeof fromMarkdown>) => doc.content.filter((n) => n.type === 'image');
+
+    it('Markdown with a script src makes no image', () => {
+        // No parentheses in the address: the image syntax stops at the first `)`.
+        const doc = fromMarkdown('![x](javascript:alert)');
+        expect(imagesOf(doc)).toEqual([]);
+        expect(JSON.stringify(doc)).not.toMatch(/javascript:/i);
+    });
+
+    it('an image node with a script src is written without it, to HTML and to Markdown', () => {
+        expect(toHTML(image('javascript:alert(1)'))).not.toMatch(/javascript:/i);
+        expect(toMarkdown(image('javascript:alert(1)'))).not.toMatch(/javascript:/i);
+    });
+
+    it('an SVG as data, which runs its script when opened, is dropped too', () => {
+        expect(toHTML(image('data:image/svg+xml,<svg onload=alert(1)>'))).not.toMatch(/svg/i);
+    });
+
+    it('https, blob: and a raster data:image survive Markdown in and both writers out', () => {
+        for (const src of ['https://example.com/cat.png', 'blob:https://example.com/1', 'data:image/png;base64,AAAA']) {
+            const doc = fromMarkdown(`![x](${src})`);
+            expect(imagesOf(doc).map((n) => n.attrs.src)).toEqual([src]);
+            expect(toHTML(image(src))).toContain(`src="${src}"`);
+            expect(toMarkdown(image(src))).toContain(`(${src})`);
+        }
     });
 });
 

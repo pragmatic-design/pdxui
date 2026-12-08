@@ -2,7 +2,7 @@
 // CommonMark-compatible conversion between DocNode and Markdown.
 // Supports GFM extensions: task lists, strikethrough, tables.
 
-import { sanitizeUrl } from '@pdxui/core';
+import { sanitizeUrl, sanitizeMediaUrl } from '@pdxui/core';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isText } from '../model/node.js';
 import { createMark } from '../model/mark.js';
@@ -68,7 +68,8 @@ function nodeToMD(node: DocNode, indent: number): string {
 
     case 'image': {
       const alt = node.attrs.alt ?? '';
-      const src = node.attrs.src ?? '';
+      // An image src gets the media policy on the way out, as a link's href gets sanitizeUrl (#1785).
+      const src = sanitizeMediaUrl(node.attrs.src) ?? '';
       const title = node.attrs.title ? ` "${node.attrs.title}"` : '';
       return `![${alt}](${src}${title})\n`;
     }
@@ -225,7 +226,9 @@ export function fromMarkdown(md: string): DocNode {
     // Image
     const imgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+?)(?:\s+"([^"]*)")?\)$/);
     if (imgMatch) {
-      nodes.push(createNode('image', { alt: imgMatch[1], src: imgMatch[2], title: imgMatch[3] ?? '' }));
+      // An address the image may not load makes no image, as the HTML whitelist drops it (#1785).
+      const src = sanitizeMediaUrl(imgMatch[2]);
+      if (src) nodes.push(createNode('image', { alt: imgMatch[1], src, title: imgMatch[3] ?? '' }));
       i++; continue;
     }
 
