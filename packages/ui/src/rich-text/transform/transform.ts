@@ -386,10 +386,20 @@ function rangeHasMark(doc: DocNode, from: Pos, to: Pos, markType: string): boole
   let allHave = true;
   let foundText = false;
 
-  walkTextInRange(doc, from, to, 0, (node) => {
-    foundText = true;
-    if (!node.marks.some(m => m.type === markType)) allHave = false;
-  });
+  // The doc has no open tag in its own positions: its first child opens at 0. Walking the doc itself
+  // from 0 counted one, put every position one high, and read the character before the selection
+  // too — a mark on «world» after plain «Hello » was never all there, and toggling added it again.
+  let childBase = 0;
+  for (const child of doc.content) {
+    const childEnd = childBase + nodeSize(child);
+    if (childEnd > from && childBase < to) {
+      walkTextInRange(child, from, to, childBase, (node) => {
+        foundText = true;
+        if (!node.marks.some(m => m.type === markType)) allHave = false;
+      });
+    }
+    childBase = childEnd;
+  }
 
   return foundText && allHave;
 }

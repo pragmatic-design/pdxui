@@ -198,6 +198,13 @@ const ar: UiLocale = {
             source: 'عرض شفرة HTML', alignLeft: 'محاذاة لليسار', alignCenter: 'توسيط', alignRight: 'محاذاة لليمين',
             alignFull: 'ضبط', removeImage: 'إزالة الصورة', linkUrl: 'URL الرابط:', imageUrl: 'URL الصورة:',
             imageAlt: 'النص البديل:',
+            table: 'جدول', insertTable: 'إدراج جدول', tableSize: '{rows} × {cols}', addRowBefore: 'إدراج صف أعلى',
+            addRowAfter: 'إدراج صف أسفل', addColumnBefore: 'إدراج عمود قبل', addColumnAfter: 'إدراج عمود بعد', deleteRow: 'حذف الصف',
+            deleteColumn: 'حذف العمود', deleteTable: 'حذف الجدول', toggleHeaderRow: 'صف العنوان', textColor: 'لون النص',
+            highlightColor: 'لون التمييز', removeColor: 'إزالة اللون', customColor: 'لون مخصص', colorMuted: 'خافت',
+            colorPrimary: 'أساسي', colorAccent: 'مميز', colorDanger: 'خطر', colorWarning: 'تحذير', colorSuccess: 'نجاح',
+            colorInfo: 'معلومات', subscript: 'نص منخفض', superscript: 'نص مرتفع', indent: 'زيادة المسافة البادئة',
+            outdent: 'إنقاص المسافة البادئة', clearFormatting: 'مسح التنسيق',
         },
         'search-input': { clear: 'مسح البحث', searching: 'جارٍ البحث', placeholder: 'بحث...' },
         select: {

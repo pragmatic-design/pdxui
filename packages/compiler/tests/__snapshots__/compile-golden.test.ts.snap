@@ -30732,7 +30732,7 @@ import { bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@
   __pdx_style.textContent = "\\n  @scope ([data-pdx-cn35yo]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-code-and-tables">Code and tables</h2> <p class="pdx-txt-small pdx-ink-muted">A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML,\\n      CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.</p> <div class="demo-area"><pdx-rich-text aria-label="Code and tables" min-height="auto"></pdx-rich-text></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-code-and-tables">Code and tables</h2> <p class="pdx-txt-small pdx-ink-muted">A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML,\\n      CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next.\\n      The table button inserts one from an 8×8 size grid; with the caret in a table it adds and deletes rows\\n      and columns, toggles the header row, or deletes the table.</p> <div class="demo-area"><pdx-rich-text aria-label="Code and tables" min-height="auto"></pdx-rich-text></div></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-rich-text-code-tables', {
   props: {},
@@ -30893,7 +30893,7 @@ import { bindComponentProp, defineComponent, eventHandler, staticBlock, staticMa
   __pdx_style.textContent = "\\n  \\n  @scope ([data-pdx-1qes72]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-standard-editor">Standard Editor</h2> <p class="pdx-txt-small pdx-ink-muted">Full toolbar with formatting, headings, lists, links. Try Markdown shortcuts:\\n      <code>#</code> for headings, <code>**bold**</code>, <code>*italic*</code>,\\n      <code>\`code\`</code>, <code>-</code> for lists.</p> <div class="demo-area"><pdx-rich-text toolbar="full" placeholder="Start writing..." min-height="300px" aria-label="Release notes"></pdx-rich-text></div></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-standard-editor">Standard Editor</h2> <p class="pdx-txt-small pdx-ink-muted">Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript,\\n      headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts:\\n      <code>#</code> for headings, <code>**bold**</code>, <code>*italic*</code>,\\n      <code>\`code\`</code>, <code>-</code> for lists.</p> <div class="demo-area"><pdx-rich-text toolbar="full" placeholder="Start writing..." min-height="300px" aria-label="Release notes"></pdx-rich-text></div></section>'));
 const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;return [n2];};
 defineComponent('app-demo-comp-rich-text-standard', {
   props: {},
@@ -30908,6 +30908,12 @@ defineComponent('app-demo-comp-rich-text-standard', {
           { type: 'text', text: 'faster', marks: [{ type: 'bold' }] },
           { type: 'text', text: ' on long documents and adds ' },
           { type: 'text', text: 'task lists', marks: [{ type: 'italic' }] },
+          { type: 'text', text: '. ' },
+          { type: 'text', text: 'Breaking:', marks: [{ type: 'textColor', attrs: { color: 'oklch(0.5 0.18 25)' } }] },
+          { type: 'text', text: ' the old export format is ' },
+          { type: 'text', text: 'deprecated', marks: [{ type: 'highlight' }] },
+          { type: 'text', text: '. Formulas keep their subscripts: CO' },
+          { type: 'text', text: '2', marks: [{ type: 'subscript' }] },
           { type: 'text', text: '.' },
         ]},
         { type: 'bulletList', content: [

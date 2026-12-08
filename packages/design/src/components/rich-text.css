@@ -75,6 +75,87 @@
   font-weight: 600;
 }
 
+/* ── Toolbar panels: the table's size grid, the colour swatches (#1696) ── */
+
+.pdx-rt-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pdx-space-sm);
+  background: var(--pdx-color-surface);
+  color: var(--pdx-color-text);
+  border: 1px solid var(--pdx-color-border);
+  border-radius: var(--pdx-radius-md);
+  box-shadow: var(--pdx-shadow-lg);
+  padding: var(--pdx-space-sm);
+  font-size: var(--pdx-text-sm);
+}
+
+.pdx-rt-size-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 18px);
+  gap: 3px;
+}
+
+.pdx-rt-size-cell {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--pdx-color-border);
+  border-radius: 2px;
+  background: var(--pdx-color-surface);
+  cursor: pointer;
+}
+
+.pdx-rt-size-cell.pdx-rt-size-on {
+  background: var(--pdx-color-primary-soft);
+  border-color: var(--pdx-color-primary);
+}
+
+.pdx-rt-size-cell:focus-visible,
+.pdx-rt-swatch:focus-visible,
+.pdx-rt-color-remove:focus-visible {
+  outline: 2px solid var(--pdx-color-focus, var(--pdx-color-primary));
+  outline-offset: 1px;
+}
+
+.pdx-rt-size-label {
+  text-align: center;
+  color: var(--pdx-color-muted);
+}
+
+.pdx-rt-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 236px;
+}
+
+.pdx-rt-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--pdx-color-border);
+  border-radius: var(--pdx-radius-sm);
+  /* The swatch's own colour, set from the token it was resolved from. */
+  background: var(--pdx-rt-swatch, transparent);
+  cursor: pointer;
+}
+
+.pdx-rt-color-remove {
+  align-self: flex-start;
+  padding: 2px 4px;
+  border: none;
+  border-radius: var(--pdx-radius-sm);
+  background: transparent;
+  color: var(--pdx-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdx-rt-color-remove:hover {
+  background: var(--pdx-color-surface-hover, oklch(from var(--pdx-color-text) l c h / 0.08));
+}
+
 /* ── Content Area ──────────────────────────────────────────────── */
 
 .pdx-rt-wrapper {

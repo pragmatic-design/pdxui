@@ -156,6 +156,57 @@ export const richText: ComponentManifest = {
                 if (trigger) trigger.click();
                 await new Promise(r => requestAnimationFrame(r));`,
         },
+        {
+            // The table and colour buttons (#1696), closed: the keyboard sequence opens their panels.
+            id: 'rich-text-panels',
+            title: 'Rich text — the table and colour buttons',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-panels"
+                        toolbar="bold table textColor"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // The table button's size grid, open: 8×8 cells under the button, the first lit.
+            id: 'rich-text-table-grid',
+            title: 'Rich text — the table size grid, open',
+            html: `
+                <div style="width: 560px; max-width: 100%; min-height: 300px;">
+                    <pdx-rich-text
+                        data-test="rt-grid"
+                        toolbar="table"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-grid"] .pdx-rt-toolbar-btn[data-panel="table"]');
+                if (trigger) trigger.click();
+                await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
+            // The text colour panel, open: the theme's swatches, Remove color, and pdx-color-picker.
+            id: 'rich-text-colors',
+            title: 'Rich text — the text colour panel, open',
+            html: `
+                <div style="width: 560px; max-width: 100%; min-height: 420px;">
+                    <pdx-rich-text
+                        data-test="rt-colors"
+                        toolbar="textColor"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-colors"] .pdx-rt-toolbar-btn[data-panel="textColor"]');
+                if (trigger) trigger.click();
+                await customElements.whenDefined('pdx-color-picker');
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -258,6 +309,55 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-table-grid': {
+                standalone: [
+                    {
+                        // A cell is a target: 18px drawn, the grid's 3px gap around it (WCAG 2.5.8 spacing).
+                        selector: '.pdx-rt-panel .pdx-rt-size-cell[aria-label="1 × 1"]',
+                        description: 'a size-grid cell is at least 16px square',
+                        width: { op: '>=', value: 16 },
+                        height: { op: '>=', value: 16 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the size grid opens under the table button, its last cell inside the panel',
+                        parent: 'body',
+                        children: {
+                            trigger: 'section:not([hidden]) [data-test="rt-grid"] .pdx-rt-toolbar-btn[data-panel="table"]',
+                            panel: '.pdx-rt-panel',
+                            last: '.pdx-rt-panel .pdx-rt-size-cell[aria-label="8 × 8"]',
+                        },
+                        relations: [
+                            { description: 'panel.top >= trigger.bottom', left: 'panel.top', op: '>=', right: 'trigger.bottom' },
+                            { description: 'last cell within the panel', left: 'last', op: 'contained-in', right: 'panel' },
+                        ],
+                    },
+                ],
+            },
+            'rich-text-colors': {
+                standalone: [
+                    {
+                        selector: '.pdx-rt-panel .pdx-rt-swatch[aria-label="Danger"]',
+                        description: 'a swatch is a 24px target',
+                        width: { op: '>=', value: 24 },
+                        height: { op: '>=', value: 24 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the colour picker sits inside the panel',
+                        parent: 'body',
+                        children: {
+                            panel: '.pdx-rt-panel',
+                            picker: '.pdx-rt-panel pdx-color-picker',
+                        },
+                        relations: [
+                            { description: 'picker within the panel', left: 'picker', op: 'contained-in', right: 'panel' },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -266,7 +366,7 @@ export const richText: ComponentManifest = {
     // .pdx-rt-content is a role=textbox, so it needs a name: pdx-rich-text sets aria-label
     // on it (from label/placeholder, falling back to 'Rich text editor'). No disableRule.
     a11y: {
-        scenarios: ['rich-text-basic', 'rich-text-menu'],
+        scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -288,16 +388,28 @@ export const richText: ComponentManifest = {
     // Then out of the text both ways: an editor that swallows every Tab and Shift+Tab, in a
     // list or not, traps the focus. Shift+Tab goes back to the toolbar's tab stop; Tab leaves the
     // element (nothing on the page follows it, so focus falls to the body).
+    // The table and colour buttons open their panel from the keyboard (#1696): ArrowDown or Enter, focus
+    // in the panel, the arrows across the size grid, Escape back to the button.
     keyboard: {
-        scenario: 'rich-text-basic',
+        scenario: 'rich-text-panels',
         steps: [
-            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
-            { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt"] .pdx-rt-toolbar-btn[data-command="toggleItalic"]' },
-            { key: 'End', expectFocus: 'section:not([hidden]) [data-test="rt"] .pdx-rt-toolbar-btn[data-command="toggleCode"]' },
-            { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
-            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt"] [data-part="input"]' },
-            { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
-            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt"] [data-part="input"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
+            { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="table"]' },
+            { key: 'ArrowDown', expectFocus: '.pdx-rt-panel .pdx-rt-size-cell[aria-label="1 × 1"]' },
+            { key: 'ArrowRight', expectFocus: '.pdx-rt-panel .pdx-rt-size-cell[aria-label="1 × 2"]' },
+            { key: 'ArrowDown', expectFocus: '.pdx-rt-panel .pdx-rt-size-cell[aria-label="2 × 2"]' },
+            {
+                key: 'Escape',
+                expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="table"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="table"]', name: 'aria-expanded', value: 'false' },
+            },
+            { key: 'End', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="textColor"]' },
+            { key: 'Enter', expectFocus: '.pdx-rt-panel .pdx-rt-swatch' },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="textColor"]' },
+            { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             { key: 'Tab', expectFocus: 'body' },
         ],
     },
@@ -306,7 +418,7 @@ export const richText: ComponentManifest = {
     // One scenario: the whole layout (the toolbar plus the editor with fixed content) per theme.
     // A MASK on the editable area: the contenteditable caret blinks → not deterministic.
     visual: {
-        scenarios: ['rich-text-basic', 'rich-text-menu'],
+        scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors'],
         mask: ['section:not([hidden]) [data-test="rt"] [data-part="input"]'],
     },
 };

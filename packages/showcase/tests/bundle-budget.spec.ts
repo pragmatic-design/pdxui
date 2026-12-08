@@ -698,7 +698,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // attachments-panel block (#1695), which brings pdx-popconfirm (Delete is asked first, the page had no
 // delete) and pdx-progress (the page drew its own bar) to that route. js 512.9 locally, 513.0 in CI.
 // Entry and blocking unchanged.
-const BUDGET_KB = { entry: 37.6, js: 513.0, css: 71.2, blocking: 100.4 };
+// js 513.0 → 513.9, blocking 100.4 → 100.7 (the owner's OK; measured here): pdx-rich-text's toolbar
+// inserts and edits tables and colours text (#1696). The showcase has no rich-text editor: what it pays
+// is shared. The blocking part is the chunk a first paint preloads, which holds the registry of English
+// strings every component reads (27 new ones) and the sanitizer's colour filter. The rest of the js is
+// the two icons the set gained, indent-increase and indent-decrease, which the build emits as a chunk
+// each, as it does every icon of the set. Entry and css unchanged.
+const BUDGET_KB = { entry: 37.6, js: 513.9, css: 71.2, blocking: 100.7 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

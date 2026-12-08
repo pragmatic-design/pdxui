@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 645 keys in 86 components.
+> Generated from the sources. 672 keys in 86 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -451,35 +451,62 @@ placeholders, filled at render: keep them in the translation.
 | `recurrence-editor` | `unitYears` | `years` | `@pdxui/ui/src/shared/i18n.ts` |
 | `relation-picker` | `add` | `Add selected` | `@pdxui/ui/src/shared/i18n.ts` |
 | `relation-picker` | `selected` | `{n} selected` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `addColumnAfter` | `Insert column after` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `addColumnBefore` | `Insert column before` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `addRowAfter` | `Insert row below` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `addRowBefore` | `Insert row above` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignCenter` | `Align center` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignFull` | `Align full` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignLeft` | `Align left` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `alignRight` | `Align right` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `bold` | `Bold` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `bulletList` | `Bullet list` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `clearFormatting` | `Clear formatting` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `code` | `Code` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `codeblock` | `Code block` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `colorAccent` | `Accent` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `colorDanger` | `Danger` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `colorInfo` | `Info` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `colorMuted` | `Muted` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `colorPrimary` | `Primary` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `colorSuccess` | `Success` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `colorWarning` | `Warning` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `customColor` | `Custom color` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `deleteColumn` | `Delete column` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `deleteRow` | `Delete row` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `deleteTable` | `Delete table` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading` | `Heading` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading1` | `Heading 1` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading2` | `Heading 2` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading3` | `Heading 3` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `highlight` | `Highlight` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `highlightColor` | `Highlight color` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `hr` | `Horizontal rule` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `image` | `Insert image` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `imageAlt` | `Alt text:` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `imageUrl` | `Image URL:` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `indent` | `Increase indent` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `insertTable` | `Insert table` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `italic` | `Italic` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `label` | `Rich text editor` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `link` | `Link` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `linkUrl` | `Link URL:` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `list` | `List` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `redo` | `Redo` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `removeColor` | `Remove color` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `removeImage` | `Remove image` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `source` | `View HTML source` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `superscript` | `Superscript` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `table` | `Table` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `tableSize` | `{rows} × {cols}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `taskList` | `Task list` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `textColor` | `Text color` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `toggleHeaderRow` | `Header row` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `toolbar` | `Text formatting` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `underline` | `Underline` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `undo` | `Undo` | `@pdxui/ui/src/shared/i18n.ts` |

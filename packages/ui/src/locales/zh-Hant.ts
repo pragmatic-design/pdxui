@@ -181,6 +181,11 @@ const zhHant: UiLocale = {
             source: '檢視 HTML 原始碼', alignLeft: '靠左對齊', alignCenter: '置中', alignRight: '靠右對齊',
             alignFull: '左右對齊', removeImage: '移除圖片', linkUrl: '連結網址：', imageUrl: '圖片網址：',
             imageAlt: '替代文字：',
+            table: '表格', insertTable: '插入表格', tableSize: '{rows} × {cols}', addRowBefore: '在上方插入列', addRowAfter: '在下方插入列',
+            addColumnBefore: '在前面插入欄', addColumnAfter: '在後面插入欄', deleteRow: '刪除列', deleteColumn: '刪除欄', deleteTable: '刪除表格',
+            toggleHeaderRow: '標題列', textColor: '文字色彩', highlightColor: '醒目提示色彩', removeColor: '移除色彩', customColor: '自訂色彩',
+            colorMuted: '柔和', colorPrimary: '主要', colorAccent: '強調', colorDanger: '危險', colorWarning: '警告', colorSuccess: '成功',
+            colorInfo: '資訊', subscript: '下標', superscript: '上標', indent: '增加縮排', outdent: '減少縮排', clearFormatting: '清除格式設定',
         },
         'search-input': { clear: '清除搜尋', searching: '搜尋中', placeholder: '搜尋...' },
         select: {

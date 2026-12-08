@@ -80,7 +80,29 @@ function safeUrlAttr(tag: string, name: string, value: string): boolean {
     return sanitizeUrl(value) !== null;
 }
 
-function stripDangerousAttrs(el: Element, allowed: Set<string>): void {
+/**
+ * A colour and nothing else: a hex value, a colour function, or a name made of letters. A function's
+ * arguments may hold words (`color(srgb …)`, what a browser computes for a derived token) and never a
+ * parenthesis, so no function nests inside: no `url(`, no `var(`, no `expression(`. A colour cannot
+ * load anything or reach the page.
+ */
+const COLOR_VALUE = /^(#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\([a-z0-9.,%\s/+-]*\)|[a-z]{3,24})$/i;
+const COLOR_PROPERTIES = new Set(['color', 'background-color']);
+
+/** `style` reduced to its text and background colour, or null when nothing is left. */
+function colorOnlyStyle(style: string): string | null {
+    const kept: string[] = [];
+    for (const declaration of style.split(';')) {
+        const at = declaration.indexOf(':');
+        if (at < 0) continue;
+        const property = declaration.slice(0, at).trim().toLowerCase();
+        const value = declaration.slice(at + 1).trim();
+        if (COLOR_PROPERTIES.has(property) && COLOR_VALUE.test(value)) kept.push(`${property}: ${value}`);
+    }
+    return kept.length > 0 ? kept.join('; ') : null;
+}
+
+function stripDangerousAttrs(el: Element, allowed: Set<string>, colors = false): void {
     // A SMIL animation that targets a URL attribute can smuggle a javascript: URL past the
     // per-attribute check below — drop the whole element if it animates href/xlink:href.
     const tag = el.tagName.toLowerCase();
@@ -102,6 +124,10 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>): void {
             el.removeAttribute(attr.name);
         } else if (name === 'id' && !isSvg) {
             el.removeAttribute(attr.name);
+        } else if (name === 'style' && colors && !isSvg) {
+            const kept = colorOnlyStyle(attr.value);
+            if (kept) el.setAttribute('style', kept);
+            else el.removeAttribute(attr.name);
         } else if (!allowed.has(name)) {
             el.removeAttribute(attr.name);
         } else if (URL_ATTR_NAMES.has(name) && !safeUrlAttr(tag, name, attr.value)) {
@@ -113,7 +139,7 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>): void {
     }
 }
 
-function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set<string>): void {
+function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set<string>, colors = false): void {
     const children = Array.from(node.childNodes);
     for (const child of children) {
         if (child.nodeType === Node.ELEMENT_NODE) {
@@ -128,13 +154,13 @@ function walkAndSanitize(node: Node, allowedTags: Set<string>, allowedAttrs: Set
                 // Sanitize the subtree FIRST, then promote the (now-clean) children and drop the
                 // wrapper. Without this, promoted children bypass sanitization (they aren't in the
                 // iterated snapshot) → e.g. <wrapper><img onerror=…></wrapper> would survive. XSS.
-                walkAndSanitize(el, allowedTags, allowedAttrs);
+                walkAndSanitize(el, allowedTags, allowedAttrs, colors);
                 while (el.firstChild) node.insertBefore(el.firstChild, el);
                 el.remove();
                 continue;
             }
-            stripDangerousAttrs(el, allowedAttrs);
-            walkAndSanitize(el, allowedTags, allowedAttrs);
+            stripDangerousAttrs(el, allowedAttrs, colors);
+            walkAndSanitize(el, allowedTags, allowedAttrs, colors);
         }
     }
 }
@@ -176,11 +202,14 @@ export function sanitizeSVG(input: string): string {
 /**
  * Sanitize general HTML — whitelist of safe tags and attributes.
  * Strips scripts, event handlers, iframes, embeds, forms.
+ *
+ * `colors`: a `style` keeps its `color` and `background-color` when their value is a colour, and loses
+ * everything else; without it a `style` goes. pdx-rich-text's text and highlight colours are styles (#1696).
  */
-export function sanitizeHTML(input: string): string {
+export function sanitizeHTML(input: string, options: { colors?: boolean } = {}): string {
     if (!input || !input.includes('<')) return input;
     const doc = getParser().parseFromString(input, 'text/html');
-    walkAndSanitize(doc.body, HTML_TAGS, HTML_ATTRS);
+    walkAndSanitize(doc.body, HTML_TAGS, HTML_ATTRS, options.colors === true);
     return doc.body.innerHTML;
 }
 

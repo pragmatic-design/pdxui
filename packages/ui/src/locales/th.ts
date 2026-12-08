@@ -180,6 +180,13 @@ const th: UiLocale = {
             source: 'ดูซอร์ส HTML', alignLeft: 'จัดชิดซ้าย', alignCenter: 'จัดกึ่งกลาง', alignRight: 'จัดชิดขวา',
             alignFull: 'จัดเต็มบรรทัด', removeImage: 'นำรูปภาพออก', linkUrl: 'URL ของลิงก์:', imageUrl: 'URL ของรูปภาพ:',
             imageAlt: 'ข้อความแสดงแทน:',
+            table: 'ตาราง', insertTable: 'แทรกตาราง', tableSize: '{rows} × {cols}', addRowBefore: 'แทรกแถวด้านบน',
+            addRowAfter: 'แทรกแถวด้านล่าง', addColumnBefore: 'แทรกคอลัมน์ก่อนหน้า', addColumnAfter: 'แทรกคอลัมน์ถัดไป',
+            deleteRow: 'ลบแถว', deleteColumn: 'ลบคอลัมน์', deleteTable: 'ลบตาราง', toggleHeaderRow: 'แถวหัวตาราง',
+            textColor: 'สีข้อความ', highlightColor: 'สีไฮไลต์', removeColor: 'ลบสี', customColor: 'สีกำหนดเอง', colorMuted: 'จาง',
+            colorPrimary: 'หลัก', colorAccent: 'เน้น', colorDanger: 'อันตราย', colorWarning: 'คำเตือน', colorSuccess: 'สำเร็จ',
+            colorInfo: 'ข้อมูล', subscript: 'ตัวห้อย', superscript: 'ตัวยก', indent: 'เพิ่มการเยื้อง', outdent: 'ลดการเยื้อง',
+            clearFormatting: 'ล้างการจัดรูปแบบ',
         },
         'search-input': { clear: 'ล้างการค้นหา', searching: 'กำลังค้นหา', placeholder: 'ค้นหา...' },
         select: {

@@ -179,6 +179,12 @@ const ko: UiLocale = {
             source: 'HTML 소스 보기', alignLeft: '왼쪽 맞춤', alignCenter: '가운데 맞춤', alignRight: '오른쪽 맞춤',
             alignFull: '양쪽 맞춤', removeImage: '이미지 제거', linkUrl: '링크 URL:', imageUrl: '이미지 URL:',
             imageAlt: '대체 텍스트:',
+            table: '표', insertTable: '표 삽입', tableSize: '{rows} × {cols}', addRowBefore: '위에 행 삽입', addRowAfter: '아래에 행 삽입',
+            addColumnBefore: '앞에 열 삽입', addColumnAfter: '뒤에 열 삽입', deleteRow: '행 삭제', deleteColumn: '열 삭제', deleteTable: '표 삭제',
+            toggleHeaderRow: '머리글 행', textColor: '글자 색', highlightColor: '형광펜 색', removeColor: '색 제거', customColor: '사용자 지정 색',
+            colorMuted: '흐리게', colorPrimary: '기본', colorAccent: '강조', colorDanger: '위험', colorWarning: '경고', colorSuccess: '성공',
+            colorInfo: '정보', subscript: '아래 첨자', superscript: '위 첨자', indent: '들여쓰기 늘리기', outdent: '들여쓰기 줄이기',
+            clearFormatting: '서식 지우기',
         },
         'search-input': { clear: '검색 지우기', searching: '검색 중', placeholder: '검색...' },
         select: {

@@ -1,0 +1,163 @@
+// ── Toolbar items ─────────────────────────────────────────────────
+// The registry the toolbar is built from: every item a config string can name, its icon, its name in
+// the component strings, and the presets. toolbar.ts renders them and keeps their state.
+
+import { marksAtSelection } from '../model/selection.js';
+import type { Mark } from '../model/types.js';
+import { uiString } from '../../shared/i18n';
+// Every button is a <pdx-icon>, so the toolbar registers it: nothing else in the editor did, and on a
+// page where the editor drew the only icons every button stayed empty. With it, the icons of the
+// buttons below, which are on screen with the editor (#47).
+import '../../icon/pdx-icon.pdx';
+import { defineIcons } from '../../icon/icon-map';
+import iconBold from '../../icon/pragmatic/bold';
+import iconItalic from '../../icon/pragmatic/italic';
+import iconUnderline from '../../icon/pragmatic/underline';
+import iconStrikethrough from '../../icon/pragmatic/strikethrough';
+import iconCode from '../../icon/pragmatic/code';
+import iconLink from '../../icon/pragmatic/link';
+import iconHighlighter from '../../icon/pragmatic/highlighter';
+import iconHeading from '../../icon/pragmatic/heading';
+import iconHeading1 from '../../icon/pragmatic/heading-1';
+import iconHeading2 from '../../icon/pragmatic/heading-2';
+import iconHeading3 from '../../icon/pragmatic/heading-3';
+import iconQuote from '../../icon/pragmatic/quote';
+import iconFileCode from '../../icon/pragmatic/file-code';
+import iconList from '../../icon/pragmatic/list';
+import iconListOrdered from '../../icon/pragmatic/list-ordered';
+import iconListChecks from '../../icon/pragmatic/list-checks';
+import iconImage from '../../icon/pragmatic/image';
+import iconMinus from '../../icon/pragmatic/minus';
+import iconUndo from '../../icon/pragmatic/undo';
+import iconRedo from '../../icon/pragmatic/redo';
+import iconTable from '../../icon/pragmatic/table';
+import iconPalette from '../../icon/pragmatic/palette';
+import iconSubscript from '../../icon/pragmatic/subscript';
+import iconSuperscript from '../../icon/pragmatic/superscript';
+import iconIndentIncrease from '../../icon/pragmatic/indent-increase';
+import iconIndentDecrease from '../../icon/pragmatic/indent-decrease';
+import iconEraser from '../../icon/pragmatic/eraser';
+
+/** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
+export function defineToolbarIcons(): void {
+  defineIcons({
+    bold: iconBold, italic: iconItalic, underline: iconUnderline, strikethrough: iconStrikethrough, code: iconCode,
+    link: iconLink, highlighter: iconHighlighter, heading: iconHeading, 'heading-1': iconHeading1,
+    'heading-2': iconHeading2, 'heading-3': iconHeading3, quote: iconQuote, 'file-code': iconFileCode,
+    list: iconList, 'list-ordered': iconListOrdered, 'list-checks': iconListChecks, image: iconImage, minus: iconMinus,
+    undo: iconUndo, redo: iconRedo, table: iconTable, palette: iconPalette, subscript: iconSubscript,
+    superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
+    eraser: iconEraser,
+  });
+}
+
+export interface ToolbarItem {
+  name: string;
+  icon: string;
+  /** Key of the button's name in the `rich-text` component strings — never the text itself. */
+  label: string;
+  /** Shortcut appended to the name at render, outside the translatable text. */
+  shortcut?: string;
+  command: string;
+  isActive?: (state: any) => boolean;
+  isDisabled?: (state: any) => boolean;
+  type?: 'button' | 'dropdown' | 'separator';
+  children?: ToolbarItem[];  // for dropdowns
+  /** A button that opens a panel instead of running `command` (toolbar-panels.ts). */
+  panel?: 'table' | 'textColor' | 'highlightColor';
+}
+
+// ── Built-in toolbar items ────────────────────────────────────
+
+// `label` is a key, not text: the names live in the component-string registry (shared/i18n.ts,
+// `rich-text`), so an app translates them.
+export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
+  bold: { name: 'bold', icon: 'bold', label: 'bold', shortcut: 'Ctrl+B', command: 'toggleBold',
+    isActive: (s) => hasMarkInSelection(s, 'bold') },
+  italic: { name: 'italic', icon: 'italic', label: 'italic', shortcut: 'Ctrl+I', command: 'toggleItalic',
+    isActive: (s) => hasMarkInSelection(s, 'italic') },
+  underline: { name: 'underline', icon: 'underline', label: 'underline', shortcut: 'Ctrl+U', command: 'toggleUnderline',
+    isActive: (s) => hasMarkInSelection(s, 'underline') },
+  strike: { name: 'strike', icon: 'strikethrough', label: 'strike', command: 'toggleStrike',
+    isActive: (s) => hasMarkInSelection(s, 'strike') },
+  code: { name: 'code', icon: 'code', label: 'code', shortcut: 'Ctrl+E', command: 'toggleCode',
+    isActive: (s) => hasMarkInSelection(s, 'code') },
+  link: { name: 'link', icon: 'link', label: 'link', shortcut: 'Ctrl+K', command: 'setLink' },
+  highlight: { name: 'highlight', icon: 'highlighter', label: 'highlight', command: 'toggleHighlight',
+    isActive: (s) => hasMarkInSelection(s, 'highlight') },
+  subscript: { name: 'subscript', icon: 'subscript', label: 'subscript', command: 'toggleSubscript',
+    isActive: (s) => hasMarkInSelection(s, 'subscript') },
+  superscript: { name: 'superscript', icon: 'superscript', label: 'superscript', command: 'toggleSuperscript',
+    isActive: (s) => hasMarkInSelection(s, 'superscript') },
+  clearFormatting: { name: 'clearFormatting', icon: 'eraser', label: 'clearFormatting', command: 'clearFormatting' },
+
+  // Panels (#1696): the table's size grid or row and column menu, and the colour swatches.
+  table: { name: 'table', icon: 'table', label: 'table', command: '', panel: 'table' },
+  textColor: { name: 'textColor', icon: 'palette', label: 'textColor', command: '', panel: 'textColor' },
+  highlightColor: { name: 'highlightColor', icon: 'highlighter', label: 'highlightColor', command: '', panel: 'highlightColor' },
+
+  // Block types
+  heading1: { name: 'heading1', icon: 'heading-1', label: 'heading1', command: 'setHeading1' },
+  heading2: { name: 'heading2', icon: 'heading-2', label: 'heading2', command: 'setHeading2' },
+  heading3: { name: 'heading3', icon: 'heading-3', label: 'heading3', command: 'setHeading3' },
+  heading: { name: 'heading', icon: 'heading', label: 'heading', command: 'setHeading1', type: 'dropdown',
+    children: [
+      { name: 'h1', icon: 'heading-1', label: 'heading1', command: 'setHeading1' },
+      { name: 'h2', icon: 'heading-2', label: 'heading2', command: 'setHeading2' },
+      { name: 'h3', icon: 'heading-3', label: 'heading3', command: 'setHeading3' },
+    ] },
+  quote: { name: 'quote', icon: 'quote', label: 'quote', command: 'toggleBlockquote' },
+  codeblock: { name: 'codeblock', icon: 'file-code', label: 'codeblock', command: 'toggleCodeBlock' },
+
+  // Lists
+  bulletList: { name: 'bulletList', icon: 'list', label: 'bulletList', command: 'toggleBulletList' },
+  orderedList: { name: 'orderedList', icon: 'list-ordered', label: 'orderedList', command: 'toggleOrderedList' },
+  taskList: { name: 'taskList', icon: 'list-checks', label: 'taskList', command: 'toggleTaskList' },
+  list: { name: 'list', icon: 'list', label: 'list', command: 'toggleBulletList', type: 'dropdown',
+    children: [
+      { name: 'bullet', icon: 'list', label: 'bulletList', command: 'toggleBulletList' },
+      { name: 'ordered', icon: 'list-ordered', label: 'orderedList', command: 'toggleOrderedList' },
+      { name: 'task', icon: 'list-checks', label: 'taskList', command: 'toggleTaskList' },
+    ] },
+  // A list item one level in or out; outside a list they cannot run, and say so.
+  indent: { name: 'indent', icon: 'indent-increase', label: 'indent', command: 'sinkListItem' },
+  outdent: { name: 'outdent', icon: 'indent-decrease', label: 'outdent', command: 'liftListItem' },
+
+  // Other
+  image: { name: 'image', icon: 'image', label: 'image', command: 'insertImage' },
+  hr: { name: 'hr', icon: 'minus', label: 'hr', command: 'insertHR' },
+  undo: { name: 'undo', icon: 'undo', label: 'undo', shortcut: 'Ctrl+Z', command: 'undo' },
+  redo: { name: 'redo', icon: 'redo', label: 'redo', shortcut: 'Ctrl+Y', command: 'redo' },
+  source: { name: 'source', icon: 'code', label: 'source', command: 'toggleSource' },
+};
+
+/** A button's name: the registered string, then the shortcut, so a translation cannot drop it. */
+export function itemName(item: ToolbarItem): string {
+  const text = uiString('rich-text', item.label);
+  return item.shortcut ? `${text} (${item.shortcut})` : text;
+}
+
+// ── Preset toolbar configs ────────────────────────────────────
+
+export const TOOLBAR_PRESETS: Record<string, string> = {
+  full: 'bold italic underline strike subscript superscript | textColor highlightColor clearFormatting'
+    + ' | heading list indent outdent quote codeblock | link image table hr | undo redo | source',
+  standard: 'bold italic underline | textColor highlightColor clearFormatting | heading list | link image table | undo redo | source',
+  compact: 'bold italic | link | undo redo',
+  minimal: 'bold italic code',
+};
+
+// ── Helpers ───────────────────────────────────────────────────
+
+function hasMarkInSelection(state: any, markType: string): boolean {
+  // At a caret with marks pending (Ctrl+B, not typed yet), the button shows what will be typed.
+  if (state.storedMarks && state.selection.anchor === state.selection.head) {
+    return (state.storedMarks as readonly Mark[]).some(m => m.type === markType);
+  }
+  try {
+    const marks = marksAtSelection(state.doc, state.selection);
+    return marks.some((m: any) => m.type === markType);
+  } catch {
+    return false;
+  }
+}

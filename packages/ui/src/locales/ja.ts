@@ -179,6 +179,12 @@ const ja: UiLocale = {
             source: 'HTML ソースを表示', alignLeft: '左揃え', alignCenter: '中央揃え', alignRight: '右揃え',
             alignFull: '両端揃え', removeImage: '画像を削除', linkUrl: 'リンクの URL:', imageUrl: '画像の URL:',
             imageAlt: '代替テキスト:',
+            table: '表', insertTable: '表を挿入', tableSize: '{rows} × {cols}', addRowBefore: '上に行を挿入', addRowAfter: '下に行を挿入',
+            addColumnBefore: '前に列を挿入', addColumnAfter: '後に列を挿入', deleteRow: '行を削除', deleteColumn: '列を削除', deleteTable: '表を削除',
+            toggleHeaderRow: '見出し行', textColor: '文字色', highlightColor: '蛍光ペンの色', removeColor: '色を削除', customColor: 'カスタムカラー',
+            colorMuted: '控えめ', colorPrimary: 'プライマリ', colorAccent: 'アクセント', colorDanger: '危険', colorWarning: '警告',
+            colorSuccess: '成功', colorInfo: '情報', subscript: '下付き', superscript: '上付き', indent: 'インデントを増やす', outdent: 'インデントを減らす',
+            clearFormatting: '書式をクリア',
         },
         'search-input': { clear: '検索をクリア', searching: '検索中', placeholder: '検索...' },
         select: {
