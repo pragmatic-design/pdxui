@@ -246,6 +246,11 @@ semver.
 
 ### Fixes
 
+- `pdx-autocomplete`, `pdx-select` and `pdx-command` announce one match in the singular in English:
+  «1 result available», not «1 results available». Their English defaults were flat strings; they
+  are ICU plurals now, as every translation already was. An app that overrides them is unaffected.
+  (#1771)
+
 - `$t` and `formatMessage` count Hindi in its own categories: 0 takes the `one` branch, as 1 does.
   Hindi had no rule and fell back to English's, where 0 is `other`. (#1688)
 

@@ -691,7 +691,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // is first set, so it left what a first paint waits for: blocking 100.6 → 100.1 measured here, within
 // its budget. That load is two chunks of their own, which is the +0.6 of the total against the static
 // import (507.9 here). css: the mark and the empty state, in the menu's stylesheet. Entry unchanged.
-const BUDGET_KB = { entry: 37.6, js: 508.5, css: 70.1, blocking: 100.4 };
+// js 508.5 → 508.6 (the owner's OK; measured here): the English counts of pdx-autocomplete,
+// pdx-select and pdx-command are ICU plurals (#1771), so one match is «1 result available» — the
+// three strings are in the shared registry every component reads. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.6, js: 508.6, css: 70.1, blocking: 100.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
