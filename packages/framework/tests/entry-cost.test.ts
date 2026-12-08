@@ -328,7 +328,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // link and image popovers (#1697) — the link lookup and removal the unlink command uses, 13 strings
     // in the shared registry, the Ctrl/Cmd+K listener, and the sanitizer's branch that keeps a link's
     // `target="_blank"` with its `rel`. The two popovers are a chunk of their own, loaded on first open.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 361.5 },
+    // 362.4 (the owner's standing rule, no smaller design found; 362.2 in CI): pdx-rich-text's text
+    // alignment (#1698) — the four commands and their keymap, the paragraph and heading attribute, the
+    // `align` toolbar menu, the HTML writers' and parse's `text-align`, the sanitizer's `alignment`
+    // branch, and one string. The commands back the keymap, so they cannot wait for a later chunk.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 362.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

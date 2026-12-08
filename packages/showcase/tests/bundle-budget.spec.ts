@@ -709,7 +709,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // of their own, which the js total counts; what the first paint pays is shared — the 13 strings they
 // read in the registry every component reads, and the sanitizer's branch that keeps a link's
 // `target="_blank"` with its `rel`. Entry and css unchanged.
-const BUDGET_KB = { entry: 37.6, js: 514.2, css: 71.2, blocking: 101.1 };
+// js 514.2 → 514.5 (the owner's standing rule, no smaller design found; 514.3 in CI): pdx-rich-text's
+// text alignment (#1698) — the commands, keymap and toolbar menu, the `text-align` the HTML writes and
+// reads, the sanitizer's `alignment` branch, and the align-justify icon's chunk. Entry, css and
+// blocking unchanged.
+const BUDGET_KB = { entry: 37.6, js: 514.5, css: 71.2, blocking: 101.1 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
