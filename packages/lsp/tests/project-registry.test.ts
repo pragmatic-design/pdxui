@@ -116,7 +116,11 @@ describe('packages/showcase opened on its own', () => {
         expect(reg().manifest.get('pdx-button')?.attributes.map(a => a.name)).toContain('variant');
     });
 
-    it('reports no <pdx-router-outlet> or <pdx-link> as unresolved, anywhere in it', () => {
+    // The server reads where the project declares its components before it answers (server.ts), and
+    // the showcase declares the blocks there (`pdx({ components: ['../blocks'] })`, #1695): the sweep
+    // waits for the same read, or it checks the defaults the editor never uses.
+    it('reports no <pdx-router-outlet> or <pdx-link> as unresolved, anywhere in it', async () => {
+        await registries.ready(SHOWCASE);
         const unresolved: string[] = [];
         for (const file of pdxFilesUnder(join(SHOWCASE, 'src'))) {
             const source = readFileSync(file, 'utf-8');

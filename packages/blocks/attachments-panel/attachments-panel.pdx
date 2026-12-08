@@ -1,0 +1,204 @@
+<template>
+  <div class="attachments-panel">
+    <pdx-file-upload :label="dropText" :accept="accept" :max-size="maxSize" multiple
+      @pdx-select="onSelect" @pdx-error="onRejected" :ref="picker"></pdx-file-upload>
+
+    <!-- A refusal, a failed upload or a list that did not load, where the user is looking. -->
+    @show (problem !== '') { <p class="attachments-problem pdx-txt-small" role="alert">{{ problem }}</p> }
+
+    <!-- Each transfer in flight, with its handle's signals on screen and its own Cancel. -->
+    @for (transfers as t; track t.key) {
+      <div class="attachments-transfer" :data-name="t.name">
+        <span class="pdx-txt-small">{{ uploadingText(t.name) }}</span>
+        <pdx-progress :value="t.handle.progress()" show-label :aria-label="uploadingText(t.name)"></pdx-progress>
+        <span class="pdx-txt-small pdx-ink-muted">{{ bytesText(t.handle.loaded(), t.handle.total()) }}</span>
+        <pdx-button size="sm" variant="ghost" class="attachments-cancel" @click="t.handle.abort()">{{ cancelText }}</pdx-button>
+      </div>
+    }
+    @show (cancelled) { <p class="attachments-cancelled pdx-txt-small pdx-ink-muted" role="status">{{ cancelledText }}</p> }
+
+    <!-- The list is the server's, read again after every upload and delete. -->
+    <ul class="attachments-files" :aria-label="listText">
+      @for (files as file; track file.id) {
+        <li class="attachment" :data-name="file.name">
+          <span class="attachment-name">{{ file.name }}</span>
+          <span class="pdx-txt-small pdx-ink-muted">{{ sizeText(file.size) }}</span>
+          @if (file.created) { <span class="pdx-txt-small pdx-ink-muted">{{ $d(file.created) }}</span> }
+          <span class="attachment-actions">
+            @if (downloadUrl) {
+              <pdx-button size="sm" variant="ghost" class="attachment-download" @click="download(file)">{{ downloadText }}</pdx-button>
+            }
+            @if (deleteUrl) {
+              <pdx-popconfirm tone="danger" placement="bottom-end" :title="deleteQuestion(file.name)" :confirm-label="deleteText" :action="() => remove(file)">
+                <pdx-button size="sm" variant="ghost" class="attachment-delete">{{ deleteText }}</pdx-button>
+              </pdx-popconfirm>
+            }
+          </span>
+        </li>
+      } @empty {
+        <li class="attachments-empty pdx-txt-small pdx-ink-muted">{{ noneText }}</li>
+      }
+    </ul>
+  </div>
+</template>
+
+<script>
+/**
+ * A record's attachments: a drop zone, each upload with its progress and a Cancel, then the files the
+ * server holds, each with Download and Delete (asked first). A block from `pdx add attachments-panel`:
+ * the app owns this file. The list is read from `listUrl` again after every upload and delete, so it
+ * shows what the server stored, not what was sent. Uploads go through `uploadFile`, downloads through
+ * `downloadFile` and `saveBlob`, under the name the server sends. Its text is
+ * `blocks.attachments-panel.*` in the app's dictionary, with the English below when the app has none.
+ */
+import { uploadFile, downloadFile, saveBlob, getLocale, onMount, effect } from '@pdxui/core';
+import type { TransferHandle } from '@pdxui/core';
+
+/** A file the server holds: what `listUrl` answers with, an array of these. */
+interface Attachment { id: string | number; name: string; size: number; created?: string }
+
+/** Where the list is read (GET, a JSON array of attachments). Empty: no list is read. */
+@prop listUrl: string = '';
+/** Where a file is sent (POST): a URL, or a function of the file for a server that wants its name in it. */
+@prop uploadUrl: string | ((file: File) => string) = '';
+/** The form field the file is sent in. Empty: the file is the request's body. */
+@prop field: string = 'file';
+/** Where a file is downloaded from. Without it there is no Download. */
+@prop downloadUrl: ((file: Attachment) => string) | null = null;
+/** Where a file is deleted (DELETE). Without it there is no Delete. */
+@prop deleteUrl: ((file: Attachment) => string) | null = null;
+/** The kinds of file accepted, as an input's `accept`. Empty: any. */
+@prop accept: string = '';
+/** The largest file accepted, in bytes. 0: no limit. */
+@prop maxSize: number = 0;
+
+/** A file was stored: the server's answer to the upload. */
+@event 'pdx-uploaded': { file: unknown };
+/** A file was deleted. */
+@event 'pdx-deleted': { file: Attachment };
+/** A file was downloaded and saved, under `name`: the one the server sent. */
+@event 'pdx-downloaded': { file: Attachment; name: string };
+
+/**
+ * The app's text for `blocks.attachments-panel.<key>`, or the English this block was written in when
+ * the app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.attachments-panel.' + key);
+  return translated === 'blocks.attachments-panel.' + key ? english : translated;
+}
+
+const dropText = $derived(text('drop', 'Drop files here, or choose them'));
+const listText = $derived(text('list', 'Attached files'));
+const cancelText = $derived(text('cancel', 'Cancel'));
+const cancelledText = $derived(text('cancelled', 'Upload cancelled: nothing was stored.'));
+const downloadText = $derived(text('download', 'Download'));
+const deleteText = $derived(text('delete', 'Delete'));
+const noneText = $derived(text('none', 'No files yet.'));
+
+function uploadingText(name: string): string {
+  return text('uploading', 'Uploading {name}').replace('{name}', name);
+}
+function deleteQuestion(name: string): string {
+  return text('confirm', 'Delete {name}?').replace('{name}', name);
+}
+
+/** A size as a person reads it, in the app's language: 1.5 MB, 320 kB, 12 bytes. */
+function sizeText(bytes: number): string {
+  const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte'];
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1000 && unit < units.length - 1) { value /= 1000; unit++; }
+  return new Intl.NumberFormat(getLocale()(), { style: 'unit', unit: units[unit], unitDisplay: 'short', maximumFractionDigits: 1 }).format(value);
+}
+function bytesText(loaded: number, total: number): string {
+  return text('bytes', '{loaded} of {total}').replace('{loaded}', sizeText(loaded)).replace('{total}', sizeText(total));
+}
+
+let files = $signal<Attachment[]>([]);
+let problem = $signal('');
+let cancelled = $signal(false);
+/** The uploads in flight, each with its handle: the template reads the handle's signals. */
+let transfers = $signal<{ key: number; name: string; handle: TransferHandle }[]>([]);
+let nextKey = 0;
+let picker = $signal<(HTMLElement & { clear(): void }) | null>(null);
+
+/** The list, from the server. */
+async function reload() {
+  if (!listUrl) { files = []; return; }
+  const res = await fetch(listUrl);
+  if (!res.ok) { problem = text('loadFailed', 'The files could not be loaded ({status}).').replace('{status}', String(res.status)); return; }
+  files = await res.json();
+}
+
+// After mount, and an effect so the list follows `listUrl` (a record's page reused for another record).
+// Not in the setup: a build that generates the page runs it with no server to ask.
+onMount(() => effect(() => { void listUrl; void reload(); }));
+
+function onRejected(e: CustomEvent<{ file: File; error: string }>) {
+  problem = `${e.detail.file.name}: ${e.detail.error}`;
+}
+
+async function onSelect(e: CustomEvent<{ files: File[] }>) {
+  problem = '';
+  cancelled = false;
+  await Promise.all(e.detail.files.map(send));
+  // The drop zone's own list, with its ×, would read as the stored files: the list below is those.
+  picker?.clear();
+  await reload();
+}
+
+/** One file, with its handle on screen until it settles. */
+async function send(file: File) {
+  const url = typeof uploadUrl === 'function' ? uploadUrl(file) : uploadUrl;
+  const handle = uploadFile(url, file, field ? { method: 'POST', fieldName: field } : { method: 'POST' });
+  const key = nextKey++;
+  transfers = [...transfers, { key, name: file.name, handle }];
+  try {
+    const stored = await handle.result;
+    pdxUploaded({ file: stored });
+  } catch (err) {
+    // An abort rejects, and it is the user's choice, not a failure to report.
+    const message = String((err as Error)?.message ?? err);
+    if (message.toLowerCase().includes('abort')) cancelled = true;
+    else problem = `${file.name}: ${message}`;
+  } finally {
+    transfers = transfers.filter((t) => t.key !== key);
+  }
+}
+
+/** Download, and save under the name the server sent, else the listed one. */
+async function download(file: Attachment) {
+  if (!downloadUrl) return;
+  const handle = downloadFile(downloadUrl(file));
+  const blob = await handle.result;
+  const name = handle.filename() ?? file.name;
+  saveBlob(blob, name);
+  pdxDownloaded({ file, name });
+}
+
+/** Delete, once the user confirmed; the question stays open, busy, until the server answers. */
+async function remove(file: Attachment) {
+  if (!deleteUrl) return;
+  const res = await fetch(deleteUrl(file), { method: 'DELETE' });
+  if (!res.ok) {
+    problem = text('deleteFailed', '{name} could not be deleted ({status}).').replace('{name}', file.name).replace('{status}', String(res.status));
+    return;
+  }
+  pdxDeleted({ file });
+  await reload();
+}
+</script>
+
+<style scoped>
+  .attachments-panel { display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+  .attachments-problem { margin: 0; color: var(--pdx-color-danger-ink); }
+  .attachments-cancelled { margin: 0; }
+  .attachments-transfer { display: flex; align-items: center; gap: var(--pdx-space-sm); flex-wrap: wrap; }
+  .attachments-transfer pdx-progress { flex: 1 1 8rem; }
+  .attachments-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .attachment { display: flex; align-items: center; gap: var(--pdx-space-sm); flex-wrap: wrap; padding-block: var(--pdx-space-2xs); border-block-end: 1px solid var(--pdx-color-border); }
+  .attachment-name { flex: 1 1 10rem; min-inline-size: 0; overflow-wrap: anywhere; }
+  .attachment-actions { display: flex; gap: var(--pdx-space-2xs); }
+</style>

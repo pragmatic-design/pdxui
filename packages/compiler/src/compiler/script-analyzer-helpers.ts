@@ -260,6 +260,15 @@ function isFunctionType(tsType: string): boolean {
     return ts.isFunctionTypeNode(type);
 }
 
+/**
+ * A value of this type may be a function: the type is one, or one member of its union is,
+ * `string | ((file: File) => string)`. A prop of such a type, called in the script, is read and then
+ * called; as the read form the call dropped its arguments (#1695).
+ */
+export function mayHoldFunction(tsType: string): boolean {
+    return splitUnion(tsType).some((member) => isFunctionType(member));
+}
+
 /** One type, not a union: its runtime type, a string, number or boolean literal read as its kind. */
 function singleRuntimeType(tsType: string): string {
     if (isFunctionType(tsType)) return 'Function';

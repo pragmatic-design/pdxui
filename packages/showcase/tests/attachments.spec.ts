@@ -51,7 +51,7 @@ async function listFor(page: Page, ticket: number): Promise<{ name: string }[]> 
     ) as Promise<{ name: string }[]>;
 }
 
-const picker = (page: Page) => page.locator('[data-test="picker"] input[type="file"]');
+const picker = (page: Page) => page.locator('[data-test="panel"] pdx-file-upload input[type="file"]');
 
 test('the panel loads, and the list it shows is the one the server sent', async ({ page }) => {
     const errors: string[] = [];
@@ -59,7 +59,7 @@ test('the panel loads, and the list it shows is the one the server sent', async 
     await openTicket(page, 101);
     expect(errors, 'the panel threw while mounting').toEqual([]);
     expect(await listFor(page, 101)).toEqual([]);
-    await expect(page.locator('[data-test="no-files"]')).toBeVisible();
+    await expect(page.locator('[data-test="panel"] .attachments-empty')).toBeVisible();
 });
 
 test('progress is observed BETWEEN 0 and 100, which is the whole claim', async ({ page }) => {
@@ -74,14 +74,17 @@ test('progress is observed BETWEEN 0 and 100, which is the whole claim', async (
         offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: 1024 * 1024,
     });
 
-    // Sample while the transfer runs. `progress-value` is the signal's own number, rendered.
+    // Sample while the transfer runs: the progress bar's value, the handle's `progress` signal as the
+    // block renders it. Gone once the transfer settles, so the last sample is the list below.
     const seen = new Set<number>();
     const sampling = (async () => {
         const deadline = Date.now() + 20_000;
         while (Date.now() < deadline) {
-            const text = await page.locator('[data-test="progress-value"]').textContent().catch(() => null);
+            const text = await page.locator('[data-test="panel"] [role="progressbar"]').getAttribute('aria-valuenow', { timeout: 100 }).catch(() => null);
             if (text !== null && text.trim() !== '') seen.add(Number(text.trim()));
             if (seen.has(100)) break;
+            // The transfer settled: its bar is gone and the file is in the server's list.
+            if (await page.locator('[data-test="panel"] .attachment[data-name="notes.pdf"]').count() > 0) break;
             await page.waitForTimeout(20);
         }
     })();
@@ -95,7 +98,7 @@ test('progress is observed BETWEEN 0 and 100, which is the whole claim', async (
     expect(partial, `progress never showed a partial value — samples: ${[...seen].join(', ')}`).not.toEqual([]);
 
     // And it finished: the file is on the SERVER, not merely in a local array.
-    await expect(page.locator('[data-test="files"] .file[data-name="notes.pdf"]')).toBeVisible();
+    await expect(page.locator('[data-test="panel"] .attachment[data-name="notes.pdf"]')).toBeVisible();
     expect((await listFor(page, 102)).map((f) => f.name)).toEqual(['notes.pdf']);
 });
 
@@ -105,16 +108,16 @@ test('cancel aborts the upload, and the server is left with nothing', async ({ p
     await picker(page).setInputFiles(bigFile('huge.pdf'));
     // Mid-flight, not after: the Cancel button is only on screen while a transfer runs, so waiting
     // for it to be visible is waiting for exactly that.
-    await expect(page.locator('[data-test="cancel"]')).toBeVisible();
+    await expect(page.locator('[data-test="panel"] .attachments-cancel')).toBeVisible();
 
     // The panel re-reads the list after the abort. That response is the assertion — the screen
     // showing "no attachments yet" is also what it shows before the first fetch returns.
     const afterAbort = page.waitForResponse(isListOf(103));
-    await page.locator('[data-test="cancel"] button').click();
-    await expect(page.locator('[data-test="cancelled"]')).toBeVisible();
+    await page.locator('[data-test="panel"] .attachments-cancel button').click();
+    await expect(page.locator('[data-test="panel"] .attachments-cancelled')).toBeVisible();
     expect(await (await afterAbort).json(), 'the aborted upload was stored anyway').toEqual([]);
 
-    await expect(page.locator('[data-test="files"] .file')).toHaveCount(0);
+    await expect(page.locator('[data-test="panel"] .attachment')).toHaveCount(0);
 });
 
 test('a rejected file is reported where the user is looking, and never sent', async ({ page }) => {
@@ -122,21 +125,38 @@ test('a rejected file is reported where the user is looking, and never sent', as
     // `accept` is .pdf/.png/.txt — a .exe is refused by the picker and never reaches a transfer.
     await picker(page).setInputFiles({ name: 'installer.exe', mimeType: 'application/octet-stream', buffer: Buffer.alloc(16) });
 
-    const rejected = page.locator('[data-test="rejected"]');
+    const rejected = page.locator('[data-test="panel"] [role="alert"]');
     await expect(rejected).toBeVisible();
     await expect(rejected).toContainText('installer.exe');
     expect(await listFor(page, 104), 'a refused file was uploaded anyway').toEqual([]);
 });
 
+test('Delete asks first, and a confirmed one leaves the server without the file', async ({ page }) => {
+    await openTicket(page, 106);
+    await picker(page).setInputFiles({ name: 'old.txt', mimeType: 'text/plain', buffer: Buffer.from('gone soon') });
+    const row = page.locator('[data-test="panel"] .attachment[data-name="old.txt"]');
+    await expect(row).toBeVisible();
+
+    await row.locator('.attachment-delete button').click();
+    const question = page.getByRole('alertdialog');
+    await expect(question, 'Delete removed the file without asking').toBeVisible();
+    expect((await listFor(page, 106)).map((f) => f.name), 'the file was deleted before the answer').toEqual(['old.txt']);
+
+    const afterDelete = page.waitForResponse(isListOf(106));
+    await question.getByRole('button', { name: 'Delete' }).click();
+    expect(await (await afterDelete).json(), 'the server still holds the deleted file').toEqual([]);
+    await expect(row).toHaveCount(0);
+});
+
 test('a download is saved under the name the SERVER sent', async ({ page }) => {
     await openTicket(page, 105);
     await picker(page).setInputFiles({ name: 'report.txt', mimeType: 'text/plain', buffer: Buffer.from('two hundred and three') });
-    const row = page.locator('[data-test="files"] .file[data-name="report.txt"]');
+    const row = page.locator('[data-test="panel"] .attachment[data-name="report.txt"]');
     await expect(row).toBeVisible();
 
     const download = page.waitForEvent('download');
     // The row's OWN button: `.first()` is the first row of whatever the list happens to hold.
-    await row.locator('[data-test="download"] button').click();
+    await row.locator('.attachment-download button').click();
     const saved = await download;
 
     // The URL ends `/content`. That is what a page reading the last segment would write to disk;

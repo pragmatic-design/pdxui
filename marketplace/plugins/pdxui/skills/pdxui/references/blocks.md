@@ -108,6 +108,16 @@ The user's picture as a button: name and email, profile, settings, scheme and th
 - Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
+## Records
+
+### `attachments-panel` — Attachments panel
+
+A record's files: a drop zone, each upload with its progress and Cancel, the stored files with Download and Delete.
+
+- Copy: `npx pdx add attachments-panel`
+- Uses: `<pdx-button>`, `<pdx-file-upload>`, `<pdx-popconfirm>`, `<pdx-progress>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.3
+
 ## Results
 
 ### `result-403` — Access denied
