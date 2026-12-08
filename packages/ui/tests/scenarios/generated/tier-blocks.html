@@ -30,6 +30,11 @@
         // A barrel import here would register every component and load every stylesheet, and a
         // scenario could then rely on a neighbour's import without anything noticing.
         import '@pdxui/blocks/result-404/result-404.pdx';
+        import '@pdxui/blocks/sidebar-groups/sidebar-groups.pdx';
+        import '@pdxui/blocks/sidebar-search/sidebar-search.pdx';
+        import '@pdxui/blocks/sidebar-simple/sidebar-simple.pdx';
+        import '@pdxui/blocks/sidebar-user/sidebar-user.pdx';
+        import '@pdxui/blocks/sidebar-workspace/sidebar-workspace.pdx';
 
         const params = new URLSearchParams(location.search);
         const theme = params.get('theme');
@@ -55,7 +60,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-result-404"];
+        const __tags = ["pdx-result-404","pdx-sidebar-groups","pdx-sidebar-search","pdx-sidebar-simple","pdx-sidebar-user","pdx-sidebar-workspace"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -73,6 +78,31 @@
     <section data-scenario="block-result-404">
         <h3>Block: Page not found</h3>
         <div data-test="block"><pdx-result-404></pdx-result-404></div>
+    </section>
+
+    <section data-scenario="block-sidebar-groups">
+        <h3>Block: Sidebar with groups</h3>
+        <div data-test="block"><pdx-sidebar-groups></pdx-sidebar-groups></div>
+    </section>
+
+    <section data-scenario="block-sidebar-search">
+        <h3>Block: Sidebar with search</h3>
+        <div data-test="block"><pdx-sidebar-search></pdx-sidebar-search></div>
+    </section>
+
+    <section data-scenario="block-sidebar-simple">
+        <h3>Block: Simple sidebar</h3>
+        <div data-test="block"><pdx-sidebar-simple></pdx-sidebar-simple></div>
+    </section>
+
+    <section data-scenario="block-sidebar-user">
+        <h3>Block: Sidebar with the user</h3>
+        <div data-test="block"><pdx-sidebar-user></pdx-sidebar-user></div>
+    </section>
+
+    <section data-scenario="block-sidebar-workspace">
+        <h3>Block: Sidebar with a workspace switcher</h3>
+        <div data-test="block"><pdx-sidebar-workspace></pdx-sidebar-workspace></div>
     </section>
 </body>
 </html>

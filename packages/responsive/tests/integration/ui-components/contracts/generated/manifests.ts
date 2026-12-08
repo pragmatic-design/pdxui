@@ -226,11 +226,186 @@ export const blockManifests: ComponentManifest[] = [
         },
         "keyboard": {
             "scenario": "block-result-404",
-            "tabReachesAll": "[data-test=\"block\"]"
+            "tabReachesAll": "[data-scenario=\"block-result-404\"] [data-test=\"block\"]"
         },
         "visual": {
             "scenarios": [
                 "block-result-404"
+            ]
+        }
+    },
+    {
+        "name": "block-sidebar-groups",
+        "tag": "pdx-sidebar-groups",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/sidebar-groups/sidebar-groups.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-sidebar-groups",
+                "title": "Block: Sidebar with groups",
+                "html": "<div data-test=\"block\"><pdx-sidebar-groups></pdx-sidebar-groups></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-sidebar-groups"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-sidebar-groups",
+            "tabReachesAll": "[data-scenario=\"block-sidebar-groups\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-sidebar-groups"
+            ]
+        }
+    },
+    {
+        "name": "block-sidebar-search",
+        "tag": "pdx-sidebar-search",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/sidebar-search/sidebar-search.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-sidebar-search",
+                "title": "Block: Sidebar with search",
+                "html": "<div data-test=\"block\"><pdx-sidebar-search></pdx-sidebar-search></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-sidebar-search"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-sidebar-search",
+            "tabReachesAll": "[data-scenario=\"block-sidebar-search\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-sidebar-search"
+            ]
+        }
+    },
+    {
+        "name": "block-sidebar-simple",
+        "tag": "pdx-sidebar-simple",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/sidebar-simple/sidebar-simple.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-sidebar-simple",
+                "title": "Block: Simple sidebar",
+                "html": "<div data-test=\"block\"><pdx-sidebar-simple></pdx-sidebar-simple></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-sidebar-simple"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-sidebar-simple",
+            "tabReachesAll": "[data-scenario=\"block-sidebar-simple\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-sidebar-simple"
+            ]
+        }
+    },
+    {
+        "name": "block-sidebar-user",
+        "tag": "pdx-sidebar-user",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/sidebar-user/sidebar-user.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-sidebar-user",
+                "title": "Block: Sidebar with the user",
+                "html": "<div data-test=\"block\"><pdx-sidebar-user></pdx-sidebar-user></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-sidebar-user"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-sidebar-user",
+            "tabReachesAll": "[data-scenario=\"block-sidebar-user\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-sidebar-user"
+            ]
+        }
+    },
+    {
+        "name": "block-sidebar-workspace",
+        "tag": "pdx-sidebar-workspace",
+        "tier": "blocks",
+        "status": "done",
+        "imports": [
+            "@pdxui/blocks/sidebar-workspace/sidebar-workspace.pdx"
+        ],
+        "themes": [
+            "neutral",
+            "material",
+            "pragmatic"
+        ],
+        "scenarios": [
+            {
+                "id": "block-sidebar-workspace",
+                "title": "Block: Sidebar with a workspace switcher",
+                "html": "<div data-test=\"block\"><pdx-sidebar-workspace></pdx-sidebar-workspace></div>"
+            }
+        ],
+        "a11y": {
+            "scenarios": [
+                "block-sidebar-workspace"
+            ]
+        },
+        "keyboard": {
+            "scenario": "block-sidebar-workspace",
+            "tabReachesAll": "[data-scenario=\"block-sidebar-workspace\"] [data-test=\"block\"]"
+        },
+        "visual": {
+            "scenarios": [
+                "block-sidebar-workspace"
             ]
         }
     }
@@ -923,4 +1098,9 @@ export const scenarioPage: Record<string, string> = {
     "wizard-size-md": "tier-3",
     "wizard-size-sm": "tier-3",
     "block-result-404": "tier-blocks",
+    "block-sidebar-groups": "tier-blocks",
+    "block-sidebar-search": "tier-blocks",
+    "block-sidebar-simple": "tier-blocks",
+    "block-sidebar-user": "tier-blocks",
+    "block-sidebar-workspace": "tier-blocks",
 };

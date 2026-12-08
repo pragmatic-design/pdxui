@@ -1,0 +1,7 @@
+{
+  "Navigation": {
+    "before": "Favourites, recent items and the collapsible icon rail are not blocks: they are state, and ",
+    "link": { "href": "/components/app-shell", "text": "pdx-app-shell" },
+    "after": " keeps them."
+  }
+}

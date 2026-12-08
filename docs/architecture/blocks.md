@@ -81,7 +81,10 @@ generated registry, apart from the components' `manifests`.
 
 `node packages/blocks/scripts/gen-gallery.mjs` writes a showcase page per category,
 `pages/blocks-<category>.pdx`, each block rendered live with its `pdx add` line and its files, and the
-sidebar's "Blocks" group, `blocks-nav.generated.ts`. The site ports the pages as it ports the component
+sidebar's "Blocks" group, `blocks-nav.generated.ts`. A category can carry a note under its intro,
+written in `packages/blocks/scripts/category-notes.json` with a link: what the category leaves to a
+component because it is state, not layout — the Navigation page sends favourites, recent items and the
+icon rail to `pdx-app-shell`. A note for a category no block is in fails the generator. The site ports the pages as it ports the component
 pages and serves them under `/blocks`. The showcase and the site list `packages/blocks` among their
 component folders (`pdx({ components })`), so a gallery's `<app-<block>>` resolves to the block's file
 as an app's copy under `src/` would. The pages are generated: change the block and run the script.

@@ -1,0 +1,12 @@
+{
+  "name": "sidebar-search",
+  "title": "Sidebar with search",
+  "category": "Navigation",
+  "description": "Two levels with a box that filters the menu, the match marked and its group opened.",
+  "files": ["sidebar-search.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-nav-menu", "pdx-search-input", "pdx-sidebar"]
+}

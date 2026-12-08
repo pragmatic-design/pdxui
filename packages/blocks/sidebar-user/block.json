@@ -1,0 +1,12 @@
+{
+  "name": "sidebar-user",
+  "title": "Sidebar with the user",
+  "category": "Navigation",
+  "description": "The signed-in user at the bottom: avatar, name and a menu with the profile and sign out.",
+  "files": ["sidebar-user.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-avatar", "pdx-dropdown-menu", "pdx-nav-menu", "pdx-sidebar"]
+}

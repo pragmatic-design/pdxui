@@ -1,0 +1,79 @@
+<template>
+  <pdx-sidebar class="sidebar-simple">
+    <div class="sidebar-body">
+      <a class="sidebar-brand" :href="home">
+        <span class="sidebar-logo" aria-hidden="true">{{ brand.slice(0, 1) }}</span>
+        <span>{{ brand }}</span>
+      </a>
+      <pdx-nav-menu :items="items" :activeKey="activeKey" :label="navLabel" @pdx-select="go"></pdx-nav-menu>
+    </div>
+  </pdx-sidebar>
+</template>
+
+<script>
+/**
+ * A sidebar with the app's name and one level of links, the entry of the current page marked. A block
+ * from `pdx add sidebar-simple`: the app owns this file, and writes its own entries in `items`. Its
+ * text is `blocks.sidebar-simple.*` in the app's dictionary, with the English below when the app has
+ * none.
+ */
+import { locationPath, navigateTo } from '@pdxui/core';
+import type { NavMenuItem } from '@pdxui/ui/nav-menu';
+
+/** The app's name, beside its initial. */
+@prop brand: string = 'Acme';
+/** Where the name goes. */
+@prop home: string = '/';
+
+/**
+ * The app's text for `blocks.sidebar-simple.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.sidebar-simple.' + key);
+  return translated === 'blocks.sidebar-simple.' + key ? english : translated;
+}
+
+const navLabel = $derived(text('nav', 'Main'));
+const items = $derived<NavMenuItem[]>([
+  { key: 'dashboard', label: text('dashboard', 'Dashboard'), icon: 'layout-dashboard', href: '/' },
+  { key: 'projects', label: text('projects', 'Projects'), icon: 'folder', href: '/projects' },
+  { key: 'tasks', label: text('tasks', 'Tasks'), icon: 'check-square', href: '/tasks' },
+  { key: 'calendar', label: text('calendar', 'Calendar'), icon: 'calendar', href: '/calendar' },
+  { key: 'settings', label: text('settings', 'Settings'), icon: 'settings', href: '/settings' },
+]);
+
+/**
+ * The entry of the current page: the one whose href the path is, or is under — a record at
+ * `/tasks/42` lights Tasks — the longest when two match. `/` is only the start page itself.
+ */
+function entryOf(path: string, list: NavMenuItem[]): string {
+  let key = '';
+  let length = -1;
+  for (const entry of list) {
+    const href = entry.href;
+    if (!href) continue;
+    const under = href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+    if (under && href.length > length) {
+      key = entry.key;
+      length = href.length;
+    }
+  }
+  return key;
+}
+
+const activeKey = $derived(entryOf(locationPath(), items));
+
+/** A choice is the router's when one runs, so the page does not load again; else the link's own. */
+function go(e: CustomEvent<{ href?: string }>) {
+  if (e.detail.href && navigateTo(e.detail.href)) e.preventDefault();
+}
+</script>
+
+<style scoped>
+  .sidebar-simple { height: 100%; }
+  .sidebar-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); width: 100%; }
+  .sidebar-brand { display: flex; align-items: center; gap: var(--pdx-space-sm); color: var(--pdx-color-text); font-weight: 600; text-decoration: none; padding-inline: var(--pdx-space-sm); }
+  .sidebar-logo { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); }
+</style>

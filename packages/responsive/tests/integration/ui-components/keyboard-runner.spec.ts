@@ -194,6 +194,12 @@ for (const m of manifests) {
  * fails naming each interactive element of `container` that never took the focus. An element counts
  * as interactive when the browser puts it in the tab order on its own (a link with an href, a button,
  * a field that is not disabled) or when it says so (`tabindex` ≥ 0), and when it is rendered.
+ *
+ * Except the rest of a roving tabindex (#1690): pdx-nav-menu's entries, a toolbar's buttons, give a
+ * composite ONE Tab stop and the arrows for the rest, as the APG patterns say, and that component's
+ * own keyboard certification holds it. An element out of the tab order is one of those when the
+ * component it is nearest to has another element that IS the Tab stop. A link or a button with
+ * `tabindex="-1"` and no such stop beside it still fails.
  */
 async function expectTabReachesAll(page: any, container: string): Promise<void> {
     const marked = await page.evaluate((sel: string) => {
@@ -202,8 +208,16 @@ async function expectTabReachesAll(page: any, container: string): Promise<void> 
         // Match: what the tab order takes without a tabindex, or with a tabindex that is not negative.
         const interactive = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex^="-"])';
         const rendered = (el: Element) => (el as HTMLElement).getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        /** The custom element nearest above `el` inside the container: a custom element's tag has a dash. */
+        const owner = (el: Element) => {
+            for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (p.localName.includes('-')) return p;
+            return null;
+        };
+        const all = [...root.querySelectorAll(interactive)].filter(rendered);
+        const stops = new Set(all.filter((el) => (el as HTMLElement).tabIndex >= 0).map(owner).filter(Boolean));
+        const roving = (el: Element) => (el as HTMLElement).tabIndex < 0 && stops.has(owner(el));
         const inPage = [...document.querySelectorAll(interactive)].filter(rendered);
-        const targets = [...root.querySelectorAll(interactive)].filter(rendered);
+        const targets = all.filter((el) => !roving(el));
         targets.forEach((el, i) => el.setAttribute('data-pdx-tab-target', String(i)));
         (document.activeElement as HTMLElement | null)?.blur();
         return { targets: targets.map((el) => el.outerHTML.slice(0, 100)), presses: inPage.length + 1 };

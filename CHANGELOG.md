@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- Five sidebar blocks for `pdx add`, in a Navigation category: `sidebar-simple` (one level of
+  links), `sidebar-groups` (headings and groups that fold), `sidebar-search` (a box bound to
+  `pdx-nav-menu`'s `filter`), `sidebar-workspace` (a workspace switcher on top, `pdx-switch`) and
+  `sidebar-user` (the signed-in user at the bottom, with Profile and Sign out, `pdx-sign-out`). Each
+  marks the entry of the current page from `locationPath()` and navigates through the router when
+  one runs. The gallery's Navigation page sends favourites, recent items and the icon rail to
+  `pdx-app-shell`. (#1690)
 - `pdx-nav-menu` takes a `filter`: a search over its entries. It keeps the entries whose label
   matches, case and accents aside, and the groups above them, open, with the match in a `<mark>`; a
   group that matches keeps its entries. Nothing found shows «No results», a live region says how

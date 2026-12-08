@@ -1,0 +1,97 @@
+<template>
+  <pdx-sidebar class="sidebar-search">
+    <div class="sidebar-body">
+      <a class="sidebar-brand" :href="home">
+        <span class="sidebar-logo" aria-hidden="true">{{ brand.slice(0, 1) }}</span>
+        <span>{{ brand }}</span>
+      </a>
+      <pdx-search-input size="sm" :ariaLabel="searchLabel" :placeholder="searchLabel" :debounce="0"
+        :value="query" @value-change="e => query = e.detail.value"></pdx-search-input>
+      <pdx-nav-menu :items="items" :filter="query" :activeKey="activeKey" :label="navLabel" @pdx-select="go"></pdx-nav-menu>
+    </div>
+  </pdx-sidebar>
+</template>
+
+<script>
+/**
+ * A sidebar of two levels with a box that filters it: the entries whose label matches stay, with the
+ * groups above them open and the match marked, and clearing the box brings back the groups that were
+ * open. A block from `pdx add sidebar-search`: the app owns this file, and writes its own entries in
+ * `items`. Its text is `blocks.sidebar-search.*` in the app's dictionary, with the English below when
+ * the app has none.
+ */
+import { locationPath, navigateTo } from '@pdxui/core';
+import type { NavMenuItem } from '@pdxui/ui/nav-menu';
+
+/** The app's name, beside its initial. */
+@prop brand: string = 'Acme';
+/** Where the name goes. */
+@prop home: string = '/';
+
+/**
+ * The app's text for `blocks.sidebar-search.<key>`, or the English this block was written in when the
+ * app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.sidebar-search.' + key);
+  return translated === 'blocks.sidebar-search.' + key ? english : translated;
+}
+
+/** What the box holds: the menu's `filter`. */
+let query = $signal('');
+
+const navLabel = $derived(text('nav', 'Main'));
+const searchLabel = $derived(text('search', 'Search the menu'));
+const items = $derived<NavMenuItem[]>([
+  { key: 'workspace', type: 'header', label: text('workspace', 'Workspace') },
+  { key: 'dashboard', label: text('dashboard', 'Dashboard'), icon: 'layout-dashboard', href: '/' },
+  { key: 'inbox', label: text('inbox', 'Inbox'), icon: 'inbox', href: '/inbox' },
+  { key: 'analytics', type: 'header', label: text('analytics', 'Analytics') },
+  { key: 'reports', label: text('reports', 'Reports'), icon: 'bar-chart', children: [
+    { key: 'revenue', label: text('revenue', 'Revenue'), href: '/reports/revenue' },
+    { key: 'customers', label: text('customers', 'Customers'), href: '/reports/customers' },
+  ] },
+  { key: 'team', label: text('team', 'Team'), icon: 'users', children: [
+    { key: 'members', label: text('members', 'Members'), href: '/team/members' },
+    { key: 'permissions', label: text('permissions', 'Permissions'), href: '/team/permissions' },
+  ] },
+  { key: 'settings', label: text('settings', 'Settings'), icon: 'settings', href: '/settings' },
+]);
+
+/**
+ * The entry of the current page, at any depth: the one whose href the path is, or is under — a record
+ * at `/team/members/7` lights Members — the longest when two match. `/` is only the start page itself.
+ */
+function entryOf(path: string, list: NavMenuItem[]): string {
+  let key = '';
+  let length = -1;
+  const visit = (entries: NavMenuItem[]) => {
+    for (const entry of entries) {
+      const href = entry.href;
+      const under = !href ? false : href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+      if (under && href!.length > length) {
+        key = entry.key;
+        length = href!.length;
+      }
+      if (entry.children) visit(entry.children);
+    }
+  };
+  visit(list);
+  return key;
+}
+
+const activeKey = $derived(entryOf(locationPath(), items));
+
+/** A choice is the router's when one runs, so the page does not load again; else the link's own. */
+function go(e: CustomEvent<{ href?: string }>) {
+  if (e.detail.href && navigateTo(e.detail.href)) e.preventDefault();
+}
+</script>
+
+<style scoped>
+  .sidebar-search { height: 100%; }
+  .sidebar-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); width: 100%; }
+  .sidebar-brand { display: flex; align-items: center; gap: var(--pdx-space-sm); color: var(--pdx-color-text); font-weight: 600; text-decoration: none; padding-inline: var(--pdx-space-sm); }
+  .sidebar-logo { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); }
+</style>

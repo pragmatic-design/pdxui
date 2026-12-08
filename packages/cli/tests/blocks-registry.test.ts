@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compile } from '@pdxui/compiler';
 import { scanBlocks, compareVersions } from '../src/blocks/registry';
-import { renderGallery } from '../../blocks/scripts/gen-gallery.mjs';
+import { renderGallery, readBlocks } from '../../blocks/scripts/gen-gallery.mjs';
 
 const BLOCKS = join(__dirname, '..', '..', 'blocks');
 const blocks = scanBlocks(BLOCKS);
@@ -85,10 +85,19 @@ describe('the blocks gallery', () => {
         expect(stale, 'run node packages/blocks/scripts/gen-gallery.mjs').toEqual([]);
     });
 
+    it('sends the navigation category to pdx-app-shell for what is state, not a block (#1690)', () => {
+        const page = Object.entries(renderGallery()).find(([path]) => path.endsWith('blocks-navigation.pdx'))?.[1] ?? '';
+        expect(page).toContain('<a href="/components/app-shell">pdx-app-shell</a>');
+        expect(compile(page, 'blocks-navigation.pdx').warnings).toEqual([]);
+        // A note for a category no block is in is stale, or misspelled.
+        expect(() => renderGallery(readBlocks(), { Navigaton: { before: '', link: { href: '/', text: 'x' }, after: '' } }))
+            .toThrow(/no block is in the category "Navigaton"/);
+    });
+
     it('titles a category page with the category as written', () => {
         const page = (category: string) => Object.values(renderGallery([{
             ...blocks[0], category, sources: [{ file: 'x.pdx', text: '<template></template>' }],
-        }]))[0];
+        }], {}))[0];
         const { code, warnings } = compile(page('Sign in & up'), 'blocks-sign-in-up.pdx');
         expect(warnings).toEqual([]);
         const title = /useHead\(\{ title: ("(?:[^"\\]|\\.)*") \}\)/.exec(code)?.[1];

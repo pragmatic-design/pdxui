@@ -1,0 +1,12 @@
+{
+  "name": "sidebar-simple",
+  "title": "Simple sidebar",
+  "category": "Navigation",
+  "description": "The app's name and one level of links, the entry of the current page marked.",
+  "files": ["sidebar-simple.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-nav-menu", "pdx-sidebar"]
+}

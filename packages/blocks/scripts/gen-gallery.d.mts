@@ -21,5 +21,15 @@ export function readBlocks(dir?: string): GalleryBlock[];
 /** `Results` → `results`. */
 export function categorySlug(category: string): string;
 
+/** A category's note: what it leaves to a component, with a link to it. */
+export interface CategoryNote {
+    before: string;
+    link: { href: string; text: string };
+    after: string;
+}
+
+/** The categories' notes, from `category-notes.json`, by category. */
+export function readCategoryNotes(): Record<string, CategoryNote>;
+
 /** Every file the gallery is made of: path → content. */
-export function renderGallery(blocks?: GalleryBlock[]): Record<string, string>;
+export function renderGallery(blocks?: GalleryBlock[], notes?: Record<string, CategoryNote>): Record<string, string>;
