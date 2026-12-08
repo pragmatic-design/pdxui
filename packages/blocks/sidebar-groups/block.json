@@ -1,0 +1,12 @@
+{
+  "name": "sidebar-groups",
+  "title": "Sidebar with groups",
+  "category": "Navigation",
+  "description": "Two levels: section headings and groups that fold, the entry of the current page marked.",
+  "files": ["sidebar-groups.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-nav-menu", "pdx-sidebar"]
+}

@@ -62,7 +62,9 @@ function blockManifests(): ComponentManifest[] {
             themes: BLOCK_THEMES,
             scenarios: [{ id, title: `Block: ${meta.title}`, html: `<div data-test="block"><pdx-${meta.name}></pdx-${meta.name}></div>` }],
             a11y: { scenarios: [id] },
-            keyboard: { scenario: id, tabReachesAll: '[data-test="block"]' },
+            // Under its own section: every block's scenario is `data-test="block"` on the one page, and
+            // the first match is another block's, hidden (#1690).
+            keyboard: { scenario: id, tabReachesAll: `[data-scenario="${id}"] [data-test="block"]` },
             visual: { scenarios: [id] },
         });
     }
