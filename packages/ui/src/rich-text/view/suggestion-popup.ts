@@ -16,12 +16,23 @@ export interface SuggestionPopup {
   destroy(): void;
 }
 
-/** Where the caret is on screen; the editor's top edge when the browser cannot say. */
+/**
+ * The caret's line on screen; the editor's top edge when the browser cannot say. A range's rect is
+ * the glyph's box, and a generous line-height puts half its leading below it: the list anchors to
+ * the line, so it opens under the line, not across its leading (seen in editorial, 1.5px).
+ */
 function caretRect(editor: HTMLElement): DOMRect {
   const sel = editor.ownerDocument.getSelection();
   if (sel && sel.rangeCount > 0 && editor.contains(sel.getRangeAt(0).startContainer)) {
-    const rect = sel.getRangeAt(0).getBoundingClientRect();
-    if (rect.width || rect.height || rect.top || rect.left) return rect;
+    const range = sel.getRangeAt(0);
+    const rect = range.getBoundingClientRect();
+    if (rect.width || rect.height || rect.top || rect.left) {
+      const node = range.startContainer;
+      const block = node.nodeType === 1 ? node as Element : node.parentElement;
+      const lineHeight = block ? parseFloat(getComputedStyle(block).lineHeight) : NaN;
+      const leading = lineHeight > rect.height ? (lineHeight - rect.height) / 2 : 0;
+      return new DOMRect(rect.left, rect.top - leading, rect.width, rect.height + 2 * leading);
+    }
   }
   const box = editor.getBoundingClientRect();
   return new DOMRect(box.left, box.top, 0, Math.min(box.height, 24));
