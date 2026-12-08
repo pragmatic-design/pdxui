@@ -38,7 +38,7 @@ placeholders, filled at render: keep them in the translation.
 | `auto-form` | `submit` | `Save` | `@pdxui/ui/src/shared/i18n.ts` |
 | `autocomplete` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
 | `autocomplete` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
-| `autocomplete` | `resultsAvailable` | `{n} results available` | `@pdxui/ui/src/shared/i18n.ts` |
+| `autocomplete` | `resultsAvailable` | `{n, plural, one {# result available} other {# results available}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `avatar-group` | `member` | `Member {n}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `avatar-group` | `more` | `{count} more` | `@pdxui/ui/src/shared/i18n.ts` |
 | `badge` | `indicator` | `{variant} indicator` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -106,7 +106,7 @@ placeholders, filled at render: keep them in the translation.
 | `color-picker` | `presets` | `Color presets` | `@pdxui/ui/src/shared/i18n.ts` |
 | `command` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
 | `command` | `commands` | `Commands` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `commandsAvailable` | `{n} commands available` | `@pdxui/ui/src/shared/i18n.ts` |
+| `command` | `commandsAvailable` | `{n, plural, one {# command available} other {# commands available}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `command` | `empty` | `No results found.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `command` | `navigate` | `Navigate` | `@pdxui/ui/src/shared/i18n.ts` |
 | `command` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -564,7 +564,7 @@ placeholders, filled at render: keep them in the translation.
 | `select` | `listbox` | `Options` | `@pdxui/ui/src/shared/i18n.ts` |
 | `select` | `loading` | `Loading` | `@pdxui/ui/src/shared/i18n.ts` |
 | `select` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `optionsAvailable` | `{n} options available` | `@pdxui/ui/src/shared/i18n.ts` |
+| `select` | `optionsAvailable` | `{n, plural, one {# option available} other {# options available}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `select` | `remove` | `Remove {label}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `select` | `search` | `Search...` | `@pdxui/ui/src/shared/i18n.ts` |
 | `select` | `selected` | `{n} selected` | `@pdxui/ui/src/shared/i18n.ts` |

@@ -155,9 +155,10 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     // item's own `statusLabel` says it better ("Completed").
     timeline: { pending: 'In progress...', success: 'success', warning: 'warning', error: 'error', info: 'info' },
     // The "N results available" strings are read by screen readers on every keystroke. English
-    // pluralisation lives in the default; a locale that needs different rules replaces the whole
-    // string, which is why the count is a placeholder and not a concatenation.
-    autocomplete: { clear: 'Clear', noResults: 'No results', resultsAvailable: '{n} results available' },
+    // pluralisation lives in the default, an ICU plural, so one match is «1 result» (#1771); a locale
+    // that needs different rules replaces the whole string, which is why the count is a placeholder
+    // and not a concatenation.
+    autocomplete: { clear: 'Clear', noResults: 'No results', resultsAvailable: '{n, plural, one {# result available} other {# results available}}' },
     // The "+N" counter's name, `{count}` the people it stands for; `member` names a clickable avatar
     // whose item has no name, `{n}` its position.
     'avatar-group': { more: '{count} more', member: 'Member {n}' },
@@ -197,7 +198,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     },
     command: {
         palette: 'Command palette', commands: 'Commands',
-        noResults: 'No results', commandsAvailable: '{n} commands available', search: 'Search commands',
+        noResults: 'No results', commandsAvailable: '{n, plural, one {# command available} other {# commands available}}', search: 'Search commands',
         // The visible texts: `noResults` above is what the live region announces, `empty`
         // is the message in the list, and the three hints are the footer's.
         placeholder: 'Type a command...', empty: 'No results found.',
@@ -272,7 +273,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     'search-input': { clear: 'Clear search', searching: 'Searching', placeholder: 'Search...' },
     select: {
         clear: 'Clear', loading: 'Loading', search: 'Search...',
-        noResults: 'No results', optionsAvailable: '{n} options available',
+        noResults: 'No results', optionsAvailable: '{n, plural, one {# option available} other {# options available}}',
         create: 'Create "{query}"', listbox: 'Options',
         // A chip's remove button, and the summary chip when `maxTagCount` is 0.
         remove: 'Remove {label}', selected: '{n} selected',
