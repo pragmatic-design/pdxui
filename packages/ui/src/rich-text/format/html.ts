@@ -2,7 +2,7 @@
 // Convert between DocNode tree and HTML strings.
 // Uses the clipboard module for DOM→model conversion.
 
-import { sanitizeUrl } from '@pdxui/core';
+import { sanitizeUrl, sanitizeMediaUrl } from '@pdxui/core';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isText } from '../model/node.js';
 import { parseClipboardHTML } from '../view/clipboard.js';
@@ -49,7 +49,8 @@ function wrapNodeTag(node: DocNode, children: string): string {
       return `<li class="task-item"><input type="checkbox"${checked} disabled />${children}</li>`;
     }
     case 'image': {
-      const attrs = [`src="${escapeAttr(node.attrs.src as string)}"`];
+      // The media policy, as the link mark below gets sanitizeUrl: a node made by hand is not trusted (#1785).
+      const attrs = [`src="${escapeAttr(sanitizeMediaUrl(node.attrs.src) ?? '')}"`];
       // alt="" is a decorative image; no alt at all, one whose text alternative was never given (#1697).
       if (node.attrs.alt != null) attrs.push(`alt="${escapeAttr(node.attrs.alt as string)}"`);
       if (node.attrs.title) attrs.push(`title="${escapeAttr(node.attrs.title as string)}"`);

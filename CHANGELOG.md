@@ -311,6 +311,11 @@ semver.
 
 ### Fixes
 
+- `pdx-rich-text`: an image's `src` gets the media URL policy everywhere a link's `href` gets the
+  link one. Markdown parsed into the editor kept any address, and `toHTML` and `toMarkdown` wrote an
+  image's address as it was: `![x](javascript:…)` came back as `<img src="javascript:…">`. Now an
+  address the image may not load makes no image on parse and an empty `src` on write; `https:`,
+  `blob:` and raster `data:image/` are kept. HTML parsed into the editor was already filtered. (#1785)
 - `pdx-rich-text`: a mark toggled on a selection that follows plain text comes off again. The check
   for «all of it has the mark» read every position one high and took in the character before the
   selection, so bold on «world» after «Hello » was added a second time instead of removed.
