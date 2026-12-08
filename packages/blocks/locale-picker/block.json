@@ -1,0 +1,12 @@
+{
+  "name": "locale-picker",
+  "title": "Language picker",
+  "category": "Preferences",
+  "description": "The app's languages, each with its flag and its own name; a choice calls setLocale.",
+  "files": ["locale-picker.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-flag", "pdx-select"]
+}

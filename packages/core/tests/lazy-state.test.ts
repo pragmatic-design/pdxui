@@ -175,4 +175,11 @@ describe('the theme', () => {
         expect(module.getTheme()).toBe('material');
         expect(module.getScheme()).toBe('dark');
     });
+
+    it('with no saved choice, the theme is the author\'s, as the scheme is (#1694)', async () => {
+        document.documentElement.setAttribute('pdx-theme', 'metro');
+        const module = await fresh(load.style);
+        expect(module.getTheme(), 'the theme written on <html>').toBe('metro');
+        expect(module.currentTheme()).toBe('metro');
+    });
 });

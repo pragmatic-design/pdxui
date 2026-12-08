@@ -227,7 +227,7 @@ function themeState(): { theme: Signal<string>; scheme: Signal<string> } {
     let theme = 'neutral';
     let scheme = 'light';
     if (isBrowser) {
-        theme = localStorage.getItem(THEME_KEY) ?? 'neutral';
+        theme = localStorage.getItem(THEME_KEY) ?? document.documentElement.getAttribute('pdx-theme') ?? 'neutral';
         const authored = document.documentElement.getAttribute('pdx-scheme');
         scheme = localStorage.getItem(SCHEME_KEY)
             ?? (authored === 'light' || authored === 'dark' ? authored : detectSystemScheme());
