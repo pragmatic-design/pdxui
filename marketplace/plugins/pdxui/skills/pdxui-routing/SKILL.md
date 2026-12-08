@@ -24,7 +24,9 @@ A `.pdx` file becomes a page with `@page`. Everything else here is a declaration
 
 - **A denial is not a missing session.** By default a refused route shows a 403 where it happened;
   redirect to a login only when the visitor is not signed in, or an authenticated visitor is sent
-  to sign in again and lands on the same denial. ([router](references/router.md) § Where a denial goes)
+  to sign in again and lands on the same denial. The 403 the router draws is a fallback: the page a
+  user sees is `npx pdx add result-403`, rendered from a `_error-403.pdx` the app imports once.
+  ([router](references/router.md) § Where a denial goes)
 - **A `@loader` runs before the component exists**: it cannot read props or signals, only the URL.
   ([router](references/router.md) § Data before the page)
 - **Destroy is the default, keep-alive the exception**: keep only views that are expensive to rebuild

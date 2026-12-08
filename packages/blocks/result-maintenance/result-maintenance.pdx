@@ -1,0 +1,52 @@
+<template>
+  <section class="result-maintenance">
+    <pdx-empty-state icon="wrench" :headingLevel="1" :title="title" :description="description"
+      :actionLabel="retryText" @pdx-action="retry"></pdx-empty-state>
+    @if (status) {
+      <a class="result-link" :href="status">{{ statusText }}</a>
+    }
+  </section>
+</template>
+
+<script>
+/**
+ * The page an app shows while it is down for maintenance: a title, a line that says so and, when the
+ * app knows it, when it will be back; "Try again" loads the page again, and a link goes to a status
+ * page when the app has one. A block from
+ * `pdx add result-maintenance`: the app owns this file and changes it freely. Its text is
+ * `blocks.result-maintenance.*` in the app's dictionary, with the English below when the app has none.
+ */
+
+/** When the app expects to be back, as the user should read it ("14:00 UTC"); empty, no time is said. */
+@prop until: string = '';
+/** The address of a status page; empty, no link is shown. */
+@prop status: string = '';
+
+/**
+ * The app's text for `blocks.result-maintenance.<key>`, or the English this block was written in when
+ * the app has none: `$t` answers a missing key with the key. The prefix is written in the call, so
+ * `pdx i18n` reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.result-maintenance.' + key);
+  return translated === 'blocks.result-maintenance.' + key ? english : translated;
+}
+
+const title = $derived(text('title', 'Down for maintenance'));
+const description = $derived(until
+  ? text('description-until', 'We are improving the service and expect to be back by {until}.').replace('{until}', until)
+  : text('description', 'We are improving the service and will be back shortly.'));
+const statusText = $derived(text('status', 'Check the status page'));
+const retryText = $derived(text('retry', 'Try again'));
+
+/** The page again: the app may be back. */
+function retry() {
+  location.reload();
+}
+</script>
+
+<style scoped>
+  .result-maintenance { display: grid; place-content: center; justify-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
+  .result-maintenance pdx-empty-state { padding-block-end: var(--pdx-space-sm); }
+  .result-link { color:var(--pdx-color-primary-ink); font-size: var(--pdx-text-sm); text-decoration: underline; }
+</style>

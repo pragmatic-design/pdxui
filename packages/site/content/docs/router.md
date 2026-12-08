@@ -146,6 +146,24 @@ The same value reaches `createRouter(routes, { guardFailRedirect })` and
 `configureRouter({ guardFailRedirect })` changes it on a router that is already running — once the
 app knows whether there is a session, say. A target outside the origin is refused either way.
 
+The 403 the router draws is a plain fallback. An app's own page for a status code is a file named
+`_error-<code>.pdx` (or `_404.pdx`): its module registers it for that code when it loads, and the
+router renders it with the code and the refused address as its `code` and `path`. Nothing loads it by
+itself, so the app imports it once, beside the router's start: `import './pages/_error-403.pdx';`.
+`npx pdx add result-403` copies a ready page, which names the address it was given:
+
+```pdx
+<!-- src/pages/_error-403.pdx -->
+<template><app-result-403 :path="path"></app-result-403></template>
+
+<script>
+@prop path: string = '';
+</script>
+```
+
+`result-404` and `result-500` do the same for `_404.pdx` and `_error-500.pdx`; the 500 page's
+**Try again** calls `retryNavigation()`.
+
 ## Data before the page: @loader
 
 Often you want data *ready* when the page appears, not a "loading" flash. `@loader` runs a function

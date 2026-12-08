@@ -1,0 +1,12 @@
+{
+  "name": "result-maintenance",
+  "title": "Maintenance",
+  "category": "Results",
+  "description": "The page while the app is down: when it will be back, and a link to a status page.",
+  "files": ["result-maintenance.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-empty-state"]
+}

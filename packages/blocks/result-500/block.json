@@ -1,0 +1,13 @@
+{
+  "name": "result-500",
+  "title": "Server error",
+  "category": "Results",
+  "description": "The page for a load that failed: try again, the failure's id for support, a way back.",
+  "files": ["result-500.pdx"],
+  "requires": {
+    "@pdxui/core": "1.0.0-beta.2",
+    "@pdxui/router": "1.0.0-beta.2",
+    "@pdxui/ui": "1.0.0-beta.2"
+  },
+  "components": ["pdx-empty-state"]
+}
