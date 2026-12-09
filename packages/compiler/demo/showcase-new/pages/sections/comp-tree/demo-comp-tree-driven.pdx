@@ -1,0 +1,49 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Driven by the page</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>selected</code> is a model: <code>::selected</code> marks the node the page shows, and a
+      click writes it back. <code>expand(id)</code> opens a branch, loading it first, and resolves once
+      its rows are drawn, so a page can open a path one level at a time. <code>reload(id)</code> asks a
+      loaded branch again, for a change the tree cannot see.
+    </p>
+
+    <div class="demo-row">
+      <button class="pdx-outline" type="button" @click="reveal()">Open reports/2026</button>
+      <button class="pdx-outline" type="button" @click="addReport()">Add a report to 2026</button>
+    </div>
+    <pdx-tree :ref="tree" label="Folders" selection-mode="single" :nodes="roots" :loadChildren="childrenOf" ::selected="current"></pdx-tree>
+    <p class="pdx-txt-small">Selected: <strong>{{ current.join(', ') || '—' }}</strong></p>
+  </section>
+</template>
+
+<script>
+// A folder store the tree does not see: adding a report changes it, and `reload` is how the tree
+// learns of it.
+const folders = {
+  reports: [{ id: '2025', label: '2025', isBranch: true }, { id: '2026', label: '2026', isBranch: true }],
+  '2025': [{ id: 'q4-2025', label: 'q4.pdf' }],
+  '2026': [{ id: 'q1-2026', label: 'q1.pdf' }],
+};
+const roots = [{ id: 'reports', label: 'reports', isBranch: true }, { id: 'readme', label: 'README.md' }];
+const childrenOf = (node) => new Promise((resolve) => setTimeout(() => resolve((folders[node.id] ?? []).slice()), 300));
+
+let tree = $signal(null);
+let current = $signal(['readme']);
+
+async function reveal() {
+  await tree.expand('reports');
+  await tree.expand('2026');
+  current = ['2026'];
+}
+
+async function addReport() {
+  const n = folders['2026'].length + 1;
+  folders['2026'].push({ id: `q${n}-2026`, label: `q${n}.pdf` });
+  await tree.reload('2026');
+}
+</script>
+
+<style scoped>
+  .demo-row { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); margin-bottom: var(--pdx-space-md); }
+</style>

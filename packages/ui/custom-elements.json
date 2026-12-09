@@ -37877,7 +37877,59 @@
               },
               "default": "false",
               "attribute": "disabled"
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "description": "The ids of the selected nodes: a click writes it, and a page writes it to mark the node it shows.",
+              "type": {
+                "text": "string[]"
+              },
+              "default": "[]"
+            },
+            {
+              "kind": "method",
+              "name": "reload",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  },
+                  "optional": true
+                }
+              ],
+              "description": "Show what a branch has now, for a change the tree cannot see — a folder made, a file deleted. A\nlazy branch is asked again: an open one at once, its group drawn again in place; a closed one the\nnext time it opens. Without an id every loaded branch is. A failed ask keeps the children it had,\nand `pdx-load-error` says why."
+            },
+            {
+              "kind": "method",
+              "name": "expand",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Open the branch `id`, loading its children first if it must; resolves once its rows are drawn."
+            },
+            {
+              "kind": "method",
+              "name": "collapse",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Close the branch `id`."
             }
+          ],
+          "models": [
+            "selected"
           ],
           "events": [
             {
@@ -37911,6 +37963,14 @@
               },
               "description": "`{ id, error }` — `loadChildren` rejected; the branch stays askable.",
               "detail": "{ id: string; error: unknown }"
+            },
+            {
+              "name": "selected-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `selected`. Does not bubble.",
+              "detail": "{ value: string[] }"
             }
           ],
           "roles": [

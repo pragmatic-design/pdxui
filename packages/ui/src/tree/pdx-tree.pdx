@@ -53,6 +53,8 @@ export interface TreeNode {
 
 type CheckState = 'true' | 'false' | 'mixed';
 
+/** The ids of the selected nodes: a click writes it, and a page writes it to mark the node it shows. */
+@model selected: string[] = [];
 /** `{ selected: string[] }` — the ids selected, after the change. */
 @event 'pdx-select': { selected: string[] };
 /** `{ id, expanded }` — one branch opened or closed. */
@@ -96,12 +98,15 @@ type CheckState = 'true' | 'false' | 'mixed';
 @slot node?: (node: T | (T extends { children?: readonly (infer C)[] } ? C | (C extends { children?: readonly (infer D)[] } ? D : never) : never), level: number, expanded: boolean);
 @host host;
 
+@expose reload, expand, collapse;
+
 let rootEl: HTMLElement | null = null;
 let built = false;
 
 const expanded = new Set<string>();
-const selected = new Set<string>();
 const checked = new Set<string>();
+/** Whether `id` is in the `selected` model, read without subscribing: the rows are drawn in a frame. */
+const isSelected = (id: string): boolean => ((selected.peek() as string[] | null) ?? []).includes(id);
 /** The ids of the lazy branches on their way. */
 const loadingIds = new Set<string>();
 const loaded = new Map<string, TreeNode[]>();
@@ -230,32 +235,104 @@ async function toggle(n: TreeNode): Promise<void> {
     return;
   }
 
-  const loader = loadChildren as ((t: TreeNode) => Promise<TreeNode[]>) | null;
-  const needsLoad = loader && !loaded.has(id) && !Array.isArray(n[childrenField as string]);
-  if (needsLoad) {
-    if (loadingIds.has(id)) return;
-    loadingIds.add(id);
-    markBusy(id, true);
-    try {
-      loaded.set(id, await loader(n));
-    } catch (error) {
-      // The branch stays askable: one that swallowed its failure is one nobody can
-      // retry, and the app never hears about it either.
-      loadingIds.delete(id);
-      pdxLoadError({ id, error });
-      markBusy(id, false);
-      return;
-    }
-    loadingIds.delete(id);
-    markBusy(id, false);
-    // The loaded children are new nodes: the index is built again when next asked.
-    byId = null;
-    states = null;
-  }
+  if (isLazy(n) && !loaded.has(id) && !(await loadBranch(n))) return;
 
   expanded.add(id);
   pdxExpand({ id, expanded: true });
   openInPlace(n);
+}
+
+/** A branch whose children come from `loadChildren` rather than from its own field. */
+function isLazy(n: TreeNode): boolean {
+  return !!loadChildren && !Array.isArray(n[childrenField as string]);
+}
+
+/** Ask `loadChildren` for the children of `n`; false when it failed or is already asking. */
+async function loadBranch(n: TreeNode): Promise<boolean> {
+  const id = idOf(n);
+  const loader = loadChildren as ((t: TreeNode) => Promise<TreeNode[]>) | null;
+  if (!loader || loadingIds.has(id)) return false;
+  loadingIds.add(id);
+  markBusy(id, true);
+  try {
+    loaded.set(id, await loader(n));
+  } catch (error) {
+    // The branch stays askable: one that swallowed its failure is one nobody can
+    // retry, and the app never hears about it either.
+    loadingIds.delete(id);
+    pdxLoadError({ id, error });
+    markBusy(id, false);
+    return false;
+  }
+  loadingIds.delete(id);
+  markBusy(id, false);
+  // The loaded children are new nodes: the index is built again when next asked.
+  byId = null;
+  states = null;
+  return true;
+}
+
+/** Open the branch `id`, loading its children first if it must; resolves once its rows are drawn. */
+async function expand(id: string): Promise<void> {
+  const n = findNode(id);
+  if (!n || !isBranch(n) || expanded.has(id)) return;
+  await toggle(n);
+}
+
+/** Close the branch `id`. */
+function collapse(id: string): void {
+  const n = findNode(id);
+  if (n && expanded.has(id)) void toggle(n);
+}
+
+/**
+ * Show what a branch has now, for a change the tree cannot see — a folder made, a file deleted. A
+ * lazy branch is asked again: an open one at once, its group drawn again in place; a closed one the
+ * next time it opens. Without an id every loaded branch is. A failed ask keeps the children it had,
+ * and `pdx-load-error` says why.
+ */
+async function reload(id?: string): Promise<void> {
+  const ids = id === undefined ? [...loaded.keys()] : [id];
+  for (const each of ids) {
+    const n = findNode(each);
+    if (!n) { loaded.delete(each); continue; }
+    if (!expanded.has(each)) {
+      if (isLazy(n)) { loaded.delete(each); byId = null; states = null; }
+      continue;
+    }
+    if (isLazy(n)) {
+      const had = loaded.get(each);
+      loaded.delete(each);
+      if (!(await loadBranch(n))) {
+        if (had) loaded.set(each, had);
+        continue;
+      }
+    }
+    redrawGroup(findNode(each) ?? n);
+  }
+}
+
+/** Draw the group of the open branch `n` again, after its row; the row itself stays. */
+function redrawGroup(n: TreeNode): void {
+  byId = null;
+  states = null;
+  const row = rowOf(idOf(n));
+  if (!row) return;
+  const old = row.nextElementSibling as HTMLElement | null;
+  let held = false;
+  let hadFocus = false;
+  if (old && old.getAttribute('role') === 'group') {
+    held = !!old.querySelector('[role="treeitem"][tabindex="0"]');
+    hadFocus = old.contains(document.activeElement);
+    old.remove();
+  }
+  const group = buildGroup(n, Number(row.getAttribute('aria-level')) + 1);
+  if (group) row.after(group);
+  // The tab stop or the focus was on a row now gone: the branch's row takes it.
+  if (held || hadFocus) {
+    row.tabIndex = 0;
+    if (hadFocus) row.focus();
+  }
 }
 
 /** The row of node `id` on screen, or null when it is not drawn (inside a closed branch). */
@@ -335,15 +412,13 @@ function select(n: TreeNode): void {
   const mode = selectionMode as string;
   if (mode === 'none') return;
   const id = idOf(n);
-  if (mode === 'single') {
-    selected.clear();
-    selected.add(id);
-  } else if (selected.has(id)) {
-    selected.delete(id);
-  } else {
-    selected.add(id);
-  }
-  pdxSelect({ selected: [...selected] });
+  const now = (selected.peek() as string[] | null) ?? [];
+  let next: string[];
+  if (mode === 'single') next = [id];
+  else if (now.includes(id)) next = now.filter((s) => s !== id);
+  else next = [...now, id];
+  selected = next;
+  pdxSelect({ selected: next });
   // Selecting moves no row: the rows on screen are marked again, not built again.
   refreshMarks();
 }
@@ -365,7 +440,7 @@ function refreshMarks(): void {
         box.indeterminate = state === 'mixed';
       }
     } else if (mode !== 'none') {
-      const sel = String(selected.has(idOf(n)));
+      const sel = String(isSelected(idOf(n)));
       if (row.getAttribute('aria-selected') !== sel) row.setAttribute('aria-selected', sel);
     }
   }
@@ -395,7 +470,7 @@ function buildRow(n: TreeNode, level: number, position: number, setSize: number)
   if (branch) row.setAttribute('aria-expanded', String(expanded.has(id)));
   // aria-selected OR aria-checked, never both: two answers to one question.
   if (checkable) row.setAttribute('aria-checked', checkStateOf(n));
-  else if (mode !== 'none') row.setAttribute('aria-selected', String(selected.has(id)));
+  else if (mode !== 'none') row.setAttribute('aria-selected', String(isSelected(id)));
   row.style.setProperty('--pdx-tree-level', String(level));
 
   const twisty = document.createElement('span');
@@ -616,6 +691,13 @@ $effect(() => {
     }
     rebuild();
   });
+});
+
+// The `selected` model, written by the application or by a click: the rows on screen are marked
+// again, in a frame, after the rows are built.
+$effect(() => {
+  void (selected as string[]);
+  requestAnimationFrame(refreshMarks);
 });
 
 onDestroy(() => {
