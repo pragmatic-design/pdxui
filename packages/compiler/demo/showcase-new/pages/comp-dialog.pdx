@@ -68,7 +68,8 @@
         <div class="opt-row"><code>:state(scroll-top)</code><span>The body has more above</span></div>
         <div class="opt-row"><code>:state(scroll-bottom)</code><span>The body has more below</span></div>
         <div class="opt-row"><code>:state(modeless)</code><span><code>modal="false"</code>: no backdrop</span></div>
-        <div class="opt-row"><code>:state(placed)</code>, <code>:state(sized)</code><span>Moved where the user put it; given a size by a resize</span></div>
+        <div class="opt-row"><code>:state(placed)</code><span>Moved where the user put it</span></div>
+        <div class="opt-row"><code>:state(sized)</code><span>Given a size by a resize</span></div>
         <div class="opt-row"><code>:state(draggable)</code><span>The header moves it</span></div>
         <div class="opt-row"><code>[data-part]</code><span><code>root</code> (the panel), <code>backdrop</code>, <code>header</code>, <code>close</code>, <code>body</code>, <code>footer</code></span></div>
       </div>
