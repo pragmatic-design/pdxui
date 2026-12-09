@@ -463,6 +463,10 @@ semver.
 
 ### Fixes
 
+- `pdx-flag`'s ring is darker in the dark scheme (#1820): it leaned toward the text as much as in
+  light, was as bright as a flag's mid-tone stripes and, from a distance, merged with Italy's green.
+  It now sits 1.72 to 2.35:1 against the page in the 13 themes, against 2.83 to 3.40 before. Light
+  is unchanged.
 - `createMemoryFileProvider` types a file seeded as text with its `mime` (#1710), so `download` gives
   the content with its type: an image seeded that way can now be drawn.
 - `uploadFile` from `@pdxui/core` rejects with the HTTP client's typed errors (#1814): `HttpError`

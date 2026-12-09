@@ -12,6 +12,13 @@ import { settle } from './contracts/assertions';
 import { scenarioPage } from './contracts/generated/manifests';
 import { THEMES } from '../../manifests/_themes';
 
+// In dark the ring has only a dark flag to keep apart from a near-black page, and a ring as bright as the
+// light one (2.83 to 3.40:1 there) is close to a flag's mid-tone stripes: from a distance it merged with
+// Italy's green and made the flag look heavier on that side (#1820). Dark mixes the border 10% toward the
+// text instead of 25%: measured 1.72 (glass) to 2.35 (cyberpunk), the plain border fell under the floor
+// (glass 1.29). The ceiling keeps it there; light is the same mix as before.
+const DARK_CEILING = 2.5;
+
 const IMG = 'section:not([hidden]) [data-test="flag-it"] [data-part="root"]';
 
 for (const theme of THEMES) {
@@ -58,6 +65,7 @@ for (const theme of THEMES) {
             expect(m.width, 'the flag has a ring').toBeGreaterThan(0);
             expect(m.inset, `the image is ${m.inset}px inside the ring: the ring is over the flag`).toBeGreaterThanOrEqual(m.width - 0.01);
             expect(m.ratio, `the ring is ${m.ratio.toFixed(2)}:1 on the page`).toBeGreaterThanOrEqual(1.5);
+            if (scheme === 'dark') expect(m.ratio, `the ring is ${m.ratio.toFixed(2)}:1 on the dark page: it reads as part of the flag`).toBeLessThanOrEqual(DARK_CEILING);
         });
     }
 }
