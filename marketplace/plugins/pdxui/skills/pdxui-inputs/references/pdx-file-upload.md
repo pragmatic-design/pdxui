@@ -164,6 +164,22 @@ function onSizeSelect(e) {
 </div>
 ```
 
+**Paste from the clipboard** — Copy a screenshot or a file, put the focus on the drop area, and press Ctrl+V: what was pasted goes through the same checks as a drop — here, images only. An image the clipboard gives no name of its own is named `pasted-<date>-<time>.png`, so two screenshots do not share one. `pasteable="false"` leaves pastes to the page.
+
+```html
+<div class="demo-stack">
+  <pdx-file-upload multiple accept="image/*" label="Paste a screenshot here, or drop images"></pdx-file-upload>
+</div>
+```
+
+**A whole folder** — With `directory` the picker opens a folder, and a folder dropped on the area is read with everything in it, subfolders included. Each file keeps its path in the folder: the list shows it, the events carry it as `relativePath`, and an upload sends it as the file's name, so the server can rebuild the folder. A folder over `max-files` is refused whole, with one `pdx-error`; here, up to 20 files.
+
+```html
+<div class="demo-stack">
+  <pdx-file-upload directory multiple :max-files="20"></pdx-file-upload>
+</div>
+```
+
 **Custom Label** — Custom drop zone text and restricted file types via `accept`.
 
 ```html
