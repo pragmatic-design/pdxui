@@ -292,7 +292,7 @@ const hi: UiLocale = {
             'groupBar.dropHere': 'समूह बनाने के लिए कॉलम यहाँ खींचें', 'empty.title': 'कोई डेटा नहीं',
             'pagination.rows': '{count} पंक्तियाँ', 'pagination.row': '{count} पंक्ति', 'sort.asc': 'आरोही', 'sort.desc': 'अवरोही',
             'toolbar.sortMenu': 'इसके अनुसार क्रमबद्ध करें', 'sort.option': '{column}, {dir}', 'columns.title': 'कॉलम', selectAll: 'सभी चुनें',
-            'edit.save': 'सहेजें', 'edit.cancel': 'रद्द करें', 'edit.saveAll': 'सभी सहेजें', 'edit.revert': 'वापस लाएँ',
+            'edit.save': 'सहेजें', 'edit.cancel': 'रद्द करें', 'edit.saveAll': 'सभी सहेजें', 'edit.revert': 'वापस लाएँ', 'edit.undo': 'पूर्ववत करें', 'edit.redo': 'फिर से करें',
             'edit.addRow': 'जोड़ें', 'edit.delete': 'हटाएँ', 'edit.edit': 'संपादित करें', 'edit.dialogTitle': 'रिकॉर्ड संपादित करें',
             'row.actions': 'पंक्ति कार्रवाइयाँ',
         },

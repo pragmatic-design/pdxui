@@ -291,7 +291,7 @@ const nl: UiLocale = {
             'groupBar.dropHere': 'Sleep kolommen hierheen om te groeperen', 'empty.title': 'Geen gegevens',
             'pagination.rows': '{count} rijen', 'pagination.row': '{count} rij', 'sort.asc': 'Oplopend', 'sort.desc': 'Aflopend',
             'toolbar.sortMenu': 'Sorteren op', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolommen', selectAll: 'Alles selecteren',
-            'edit.save': 'Opslaan', 'edit.cancel': 'Annuleren', 'edit.saveAll': 'Alles opslaan', 'edit.revert': 'Terugzetten',
+            'edit.save': 'Opslaan', 'edit.cancel': 'Annuleren', 'edit.saveAll': 'Alles opslaan', 'edit.revert': 'Terugzetten', 'edit.undo': 'Ongedaan maken', 'edit.redo': 'Opnieuw',
             'edit.addRow': 'Toevoegen', 'edit.delete': 'Verwijderen', 'edit.edit': 'Bewerken', 'edit.dialogTitle': 'Record bewerken',
             'row.actions': 'Rijacties',
         },

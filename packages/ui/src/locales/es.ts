@@ -289,7 +289,7 @@ const es: UiLocale = {
             'groupBar.dropHere': 'Arrastra columnas aquí para agrupar', 'empty.title': 'Sin datos',
             'pagination.rows': '{count} filas', 'pagination.row': '{count} fila', 'sort.asc': 'Ascendente', 'sort.desc': 'Descendente',
             'toolbar.sortMenu': 'Ordenar por', 'sort.option': '{column}, {dir}', 'columns.title': 'Columnas', selectAll: 'Seleccionar todo',
-            'edit.save': 'Guardar', 'edit.cancel': 'Cancelar', 'edit.saveAll': 'Guardar todo', 'edit.revert': 'Revertir',
+            'edit.save': 'Guardar', 'edit.cancel': 'Cancelar', 'edit.saveAll': 'Guardar todo', 'edit.revert': 'Revertir', 'edit.undo': 'Deshacer', 'edit.redo': 'Rehacer',
             'edit.addRow': 'Añadir', 'edit.delete': 'Eliminar', 'edit.edit': 'Editar', 'edit.dialogTitle': 'Editar registro',
             'row.actions': 'Acciones de la fila',
         },

@@ -287,7 +287,7 @@ const ko: UiLocale = {
             'groupBar.dropHere': '그룹화할 열을 여기로 끌어 놓으세요', 'empty.title': '데이터 없음',
             'pagination.rows': '{count}행', 'pagination.row': '{count}행', 'sort.asc': '오름차순', 'sort.desc': '내림차순',
             'toolbar.sortMenu': '정렬 기준', 'sort.option': '{column}, {dir}', 'columns.title': '열', selectAll: '모두 선택',
-            'edit.save': '저장', 'edit.cancel': '취소', 'edit.saveAll': '모두 저장', 'edit.revert': '되돌리기',
+            'edit.save': '저장', 'edit.cancel': '취소', 'edit.saveAll': '모두 저장', 'edit.revert': '되돌리기', 'edit.undo': '실행 취소', 'edit.redo': '다시 실행',
             'edit.addRow': '추가', 'edit.delete': '삭제', 'edit.edit': '편집', 'edit.dialogTitle': '레코드 편집',
             'row.actions': '행 작업',
         },

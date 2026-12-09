@@ -83,6 +83,7 @@ import { openFilterPopover as openFilterPopoverOf, closeFilterPopover as closeFi
 import { buildGroupBar, updateGroupBar } from './grid-group-bar';
 import { toggleRowDetail as toggleRowDetailOf } from './grid-detail';
 import { addRow as addRowOf, deleteRow as deleteRowOf, openEditDialog, startRowEdit, commitBatch as commitBatchOf, revertBatch as revertBatchOf, setupGridKeyboard } from './grid-edit';
+import { undoGrid, redoGrid } from './grid-history';
 import { applyGridAria, applyRoving, setupGridNav } from './grid-a11y';
 import { createGridTree, isTreeConfigured } from './grid-tree';
 import { rangeBox, applyRangeMarks } from './grid-range';
@@ -344,7 +345,7 @@ function warnTreeAndGroupBy(el: Element): void {
 // document.querySelector('pdx-data-grid').openColumnMenu(...) / .getSelectedIds().
 @expose get grid;
 @expose whenReady, openColumnMenu, closeColumnMenu, openFilterPopover, closeFilterPopover, openAddFilter, clearAllFilters, toggleRowDetail;
-@expose startEdit, cancelEdit, addRow, deleteRow, clearSelection, getSelectedIds, setSelectedIds, applyState, commitBatch, revertBatch;
+@expose startEdit, cancelEdit, addRow, deleteRow, clearSelection, getSelectedIds, setSelectedIds, applyState, commitBatch, revertBatch, undo, redo;
 @expose expandRow, collapseRow, expandAll, collapseAll, getExpandedIds;
 @expose getRange, clearRange;
 
@@ -1177,6 +1178,13 @@ function applyState(state: Partial<GridState>) { gc.grid?.loadState(state); gc.f
 function commitBatch() { commitBatchOf(gc); }
 /** Throw away every change a batch edit is holding. */
 function revertBatch() { revertBatchOf(gc); }
+/**
+ * Take back the last edit, as Ctrl+Z does. False when there is none or the grid is not editable.
+ * The steps are the source's own History when it has one (`createDataSource({ history })`).
+ */
+function undo() { return undoGrid(gc); }
+/** Apply again the last edit taken back, as Ctrl+Y does. False when there is none. */
+function redo() { return redoGrid(gc); }
 
 onDestroy(() => {
   cardsObserver?.disconnect();

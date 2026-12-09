@@ -305,7 +305,7 @@ const pl: UiLocale = {
             'pagination.rows': '{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}',
             'pagination.row': '{count} wiersz', 'sort.asc': 'Rosnąco', 'sort.desc': 'Malejąco',
             'toolbar.sortMenu': 'Sortuj według', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolumny', selectAll: 'Zaznacz wszystko',
-            'edit.save': 'Zapisz', 'edit.cancel': 'Anuluj', 'edit.saveAll': 'Zapisz wszystko', 'edit.revert': 'Przywróć',
+            'edit.save': 'Zapisz', 'edit.cancel': 'Anuluj', 'edit.saveAll': 'Zapisz wszystko', 'edit.revert': 'Przywróć', 'edit.undo': 'Cofnij', 'edit.redo': 'Ponów',
             'edit.addRow': 'Dodaj', 'edit.delete': 'Usuń', 'edit.edit': 'Edytuj', 'edit.dialogTitle': 'Edytuj rekord',
             'row.actions': 'Akcje wiersza',
         },

@@ -805,6 +805,33 @@ paging, sorting, filtering and grouping descriptors go to the transport instead 
 change without being told to. `<pdx-data-grid>`, `<pdx-entity-grid>`, `<pdx-list>` and `<pdx-select>`
 all take one.
 
+### Undo and redo
+
+A source keeps the edits it has not saved yet: `add`, `update`, `patch` and `remove` go into
+`changes()`, and `sync()` sends them. With `history`, it also records each of them as a step that
+can be taken back:
+
+```ts
+import { createDataSource, createHistory } from '@pdxui/core';
+
+const orders = createDataSource({ transport: myTransport, history: true });
+orders.patch(7, { qty: 3 });
+orders.history.undo();      // the row is back, and so is changes(): qty 3 was never an edit
+orders.history.redo();
+```
+
+Undo goes back through the change tracking, so `changes()` says the truth at each step: a value
+taken back to the one the server sent is not an update that happens to match, it is no change at
+all. An edit that a `sync()` has already saved is taken back by a new edit, which the next `sync()`
+sends. `cancelChanges()` clears the steps, since what was discarded is not something to bring back.
+
+`history` takes a `History` too, to put two editors on one stack: `createHistory({ limit })` is the
+stack itself, with `push`, `undo`, `redo`, `transact(fn)` (several pushes, one step), `clear()`, and
+`canUndo` / `canRedo` as signals for a button. It snapshots nothing: whoever pushes gives the two
+operations that move the change back and forth, which is what lets one stack serve a data source and
+an editor of your own. `<pdx-data-grid editable>` uses the source's history when it has one; Ctrl+Z
+and Ctrl+Y on the grid, and its `undo()` / `redo()`, walk it.
+
 Below `@fetch` there is a `resource`, and two shapes of it are worth knowing by name:
 
 - **`httpResource(url, options)`** — a resource over the configured `HttpClient`, where `url` may

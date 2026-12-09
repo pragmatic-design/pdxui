@@ -1108,10 +1108,16 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     user-select: none;
 }
 
-.pdx-dg-toolbar-btn:hover {
+.pdx-dg-toolbar-btn:hover:not(:disabled) {
     color: var(--pdx-color-text);
     background: var(--pdx-color-inset);
     border-color: var(--pdx-color-muted);
+}
+
+/* Undo with nothing to undo (#1706): a button that does nothing must not look as if it would. */
+.pdx-dg-toolbar-btn:disabled {
+    opacity: var(--pdx-opacity-disabled);
+    cursor: not-allowed;
 }
 
 .pdx-dg-toolbar-btn-text {

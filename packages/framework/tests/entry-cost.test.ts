@@ -369,7 +369,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // module is never split between chunks (#1802; imported statically it measured 383.5). The rest
     // is the list and its rows' module; the clicks and keys of a selection are a chunk the list
     // imports only once `selection` is set.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 383.9 },
+    // 385.2 (the owner's standing rule; 384.9 here on rebuilt dists against 383.6): undo and redo on
+    // pdx-data-grid's edits (#1706). Weighed alone, minified and gzipped: the grid's keys, toolbar
+    // buttons and recorders 1.0 KB, core's createHistory 0.5, the data source's recorder 0.2, and
+    // 0.2 in the data source itself, where a sync no longer drops an edit made while it was in
+    // flight. The two icons are the icon set's, not inline SVG, which saved 0.14 of it.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 385.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

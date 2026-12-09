@@ -11,6 +11,16 @@ semver.
 
 ### Features
 
+- Undo and redo for edits (#1706). `createHistory({ limit })` from `@pdxui/core` is an undo stack:
+  `push({ undo, redo, label? })`, `undo()`, `redo()`, `transact(fn)` (several pushes, one step),
+  `clear()`, and `canUndo` / `canRedo` as signals. `createDataSource({ history: true })`, or a
+  `History` to share, records every `add`, `update`, `patch` and `remove` there; an undo goes back
+  through the change tracking, so `changes()` matches each step and a value taken back to the
+  server's is no change at all, and `cancelChanges()` clears it. An editable `pdx-data-grid` takes
+  Ctrl+Z and Ctrl+Y (Ctrl+Shift+Z) from a focused cell, exposes `undo()` / `redo()`, and with
+  `show-toolbar` draws Undo and Redo buttons; it uses the source's history when there is one, and
+  `commitBatch()` / `revertBatch()` clear it. Batch mode's Revert is now "Annuler les modifications"
+  in French and "変更を破棄" in Japanese, which had given it the same name as Redo and Undo.
 - `pdx-list` selects and virtualises (#1705). `selection="single"` or `"multiple"` makes the list a
   listbox of options with `aria-selected`: a click or Space selects, Shift+click or Shift+Space takes
   the range from the last option chosen, Ctrl+A takes them all, and the arrows move a roving focus;
@@ -382,6 +392,11 @@ semver.
 
 ### Fixes
 
+- A data source no longer drops an edit made while a `sync()` is in flight (#1706). A successful
+  sync emptied the whole change set, and a failed one put back only what it had sent, so a second
+  edit made during the request was lost and the sync queued behind it found nothing to send. On a
+  grid that saves each edit, two cells edited in quick succession was enough. Now only what the
+  sync saved leaves the change set, unless the row was edited again meanwhile.
 - `pdx-scheduler` installed from npm draws its views in a production build. `@pdxui/ui`'s `sideEffects`
   did not cover a built internal view (`dist/**/*.pdx.js`), which its owner imports only to register
   it, so the bundler dropped the month, week, day, agenda, timeline and year views and the event

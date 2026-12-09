@@ -22,6 +22,7 @@ import { getFieldValue } from '@pdxui/core';
 import { treeKey } from './grid-tree';
 import { copyFromGrid } from './grid-copy';
 import { rangeKey, bindRangePointer } from './grid-range';
+import { historyKey } from './grid-history';
 
 /** A tree row's id from its `data-row-id`, which spells it as a string. */
 function treeIdOf(gc: GridContext, attr: string | null): unknown {
@@ -206,6 +207,9 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
             void copyFromGrid(gc, row.getAttribute('data-row-id'), cell.getAttribute('data-field'));
             return;
         }
+        // Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (#1706), on an editable grid. Inside a cell editor they are
+        // the editor's own: the guard at the top of this handler leaves them there.
+        if (historyKey(gc, e)) return;
         // A rectangle of cells (#1672): Shift+Arrow, Shift+Home/End and Ctrl+A are the range's. The
         // focus it moves updates the tab stop through `focusin`, as any focus does.
         if (rangeKey(gc, grid, e, cell)) return;

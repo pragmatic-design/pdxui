@@ -288,7 +288,7 @@ const zhHant: UiLocale = {
             'groupBar.dropHere': '將欄拖曳至此以分組', 'empty.title': '沒有資料',
             'pagination.rows': '{count} 列', 'pagination.row': '{count} 列', 'sort.asc': '遞增', 'sort.desc': '遞減',
             'toolbar.sortMenu': '排序依據', 'sort.option': '{column}，{dir}', 'columns.title': '欄', selectAll: '全選',
-            'edit.save': '儲存', 'edit.cancel': '取消', 'edit.saveAll': '全部儲存', 'edit.revert': '還原',
+            'edit.save': '儲存', 'edit.cancel': '取消', 'edit.saveAll': '全部儲存', 'edit.revert': '還原', 'edit.undo': '復原', 'edit.redo': '取消復原',
             'edit.addRow': '新增', 'edit.delete': '刪除', 'edit.edit': '編輯', 'edit.dialogTitle': '編輯記錄',
             'row.actions': '列動作',
         },

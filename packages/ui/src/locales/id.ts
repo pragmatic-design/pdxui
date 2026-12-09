@@ -290,7 +290,7 @@ const id: UiLocale = {
             'groupBar.dropHere': 'Seret kolom ke sini untuk mengelompokkan', 'empty.title': 'Tidak ada data',
             'pagination.rows': '{count} baris', 'pagination.row': '{count} baris', 'sort.asc': 'Naik', 'sort.desc': 'Turun',
             'toolbar.sortMenu': 'Urutkan menurut', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolom', selectAll: 'Pilih semua',
-            'edit.save': 'Simpan', 'edit.cancel': 'Batal', 'edit.saveAll': 'Simpan semua', 'edit.revert': 'Kembalikan',
+            'edit.save': 'Simpan', 'edit.cancel': 'Batal', 'edit.saveAll': 'Simpan semua', 'edit.revert': 'Kembalikan', 'edit.undo': 'Urungkan', 'edit.redo': 'Ulangi',
             'edit.addRow': 'Tambah', 'edit.delete': 'Hapus', 'edit.edit': 'Edit', 'edit.dialogTitle': 'Edit data',
             'row.actions': 'Tindakan baris',
         },

@@ -84,6 +84,9 @@ registerComponentStrings('data-grid', {
     'edit.cancel': 'Cancel',
     'edit.saveAll': 'Save All',
     'edit.revert': 'Revert',
+    // The toolbar's buttons that take an edit back and apply it again (#1706).
+    'edit.undo': 'Undo',
+    'edit.redo': 'Redo',
     'edit.addRow': 'Add',
     'edit.delete': 'Delete',
     'edit.edit': 'Edit',

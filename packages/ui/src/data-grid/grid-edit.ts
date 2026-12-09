@@ -8,6 +8,7 @@ import { getFieldValue } from '@pdxui/core';
 import { t } from './grid-i18n';
 import { createLazy } from '../shared/lazy-tags';
 import { onControlValue } from '../shared/model-event';
+import { recordSourceEdit, recordBatchEdit, gridHistory } from './grid-history';
 
 // ─── Edit Cell State ───────────────────────────────────────
 
@@ -38,14 +39,7 @@ export function commitCellEdit(gc: GridContext, newValue: unknown): void {
         return;
     }
 
-    if (gc.editMode() === 'batch') {
-        // Batch: accumulate in batchChanges, don't touch DataSource yet
-        batchUpdate(gc, rowId, field, newValue);
-    } else {
-        // Immediate: patch + sync
-        gc.grid.source.patch(rowId, { [field]: newValue });
-        gc.grid.source.sync();
-    }
+    writeCell(gc, rowId, field, newValue);
 
     gc.editingCell = null;
     gc.emit('pdx-cell-edit-end', { rowId, field, oldValue: originalValue, newValue });
@@ -56,16 +50,21 @@ export function commitCellEdit(gc: GridContext, newValue: unknown): void {
 export function toggleBooleanCell(gc: GridContext, rowId: unknown, field: string, currentValue: unknown): void {
     if (!gc.grid) return;
     const newValue = !currentValue;
-
-    if (gc.editMode() === 'batch') {
-        batchUpdate(gc, rowId, field, newValue);
-    } else {
-        gc.grid.source.patch(rowId, { [field]: newValue });
-        gc.grid.source.sync();
-    }
-
+    writeCell(gc, rowId, field, newValue);
     gc.emit('pdx-cell-edit-end', { rowId, field, oldValue: currentValue, newValue });
     gc.forceUpdate();
+}
+
+/** One cell's new value: held by the grid in batch mode, else patched and saved. Recorded for undo. */
+function writeCell(gc: GridContext, rowId: unknown, field: string, value: unknown): void {
+    const source = gc.grid!.source;
+    if (gc.editMode() === 'batch') {
+        // Batch: accumulate in batchChanges, don't touch DataSource yet
+        recordBatchEdit(gc, rowId, field, () => batchUpdate(gc, rowId, field, value));
+    } else {
+        recordSourceEdit(gc, rowId, () => source.patch(rowId, { [field]: value }));
+        source.sync();
+    }
 }
 
 export function cancelCellEdit(gc: GridContext): void {
@@ -111,7 +110,9 @@ export function commitRowEdit(gc: GridContext): void {
     }
 
     const values = form.getValues();
-    gc.grid.source.update({ ...gc.grid.source.getById(gc.editingRowId), ...values } as any);
+    const source = gc.grid.source;
+    const editedId = gc.editingRowId;
+    recordSourceEdit(gc, editedId, () => source.update({ ...source.getById(editedId), ...values } as any));
 
     if (gc.editMode() !== 'batch') {
         gc.grid.source.sync();
@@ -201,7 +202,7 @@ export function openEditDialog(gc: GridContext, rowId: unknown): void {
         if (!isValid) return;
 
         const values = form.getValues();
-        gc.grid!.source.update({ ...row, ...values } as any);
+        recordSourceEdit(gc, rowId, () => gc.grid!.source.update({ ...row, ...values } as any));
         gc.grid!.source.sync();
         form.dispose();
         dialog.remove();
@@ -239,6 +240,8 @@ export function commitBatch(gc: GridContext): void {
     // Counted before the clear: read after it, the event would always say 0.
     const count = gc.batchChanges.size;
     gc.batchChanges.clear();
+    // What is saved is no longer an edit to take back.
+    gridHistory(gc).clear();
     gc.emit('pdx-batch-commit', { count });
     gc.forceUpdate();
 }
@@ -247,6 +250,7 @@ export function revertBatch(gc: GridContext): void {
     if (!gc.grid) return;
     gc.grid.source.cancelChanges();
     gc.batchChanges.clear();
+    gridHistory(gc).clear();
     gc.emit('pdx-batch-revert', {});
     gc.forceUpdate();
 }
@@ -266,10 +270,11 @@ export function addRow(gc: GridContext): void {
             newRow[col.field] = col.type === 'boolean' ? false : col.type === 'number' || col.type === 'currency' ? 0 : '';
         }
     }
-    gc.grid.source.add(newRow as any);
+    const id = newRow[idField];
+    const source = gc.grid.source;
+    recordSourceEdit(gc, id, () => source.add(newRow as any));
     gc.forceUpdate();
 
-    const id = newRow[idField];
     if (gc.editMode() === 'dialog') {
         openEditDialog(gc, id);
     } else if (gc.editMode() === 'row') {
@@ -282,7 +287,8 @@ export function deleteRow(gc: GridContext, rowId: unknown): void {
     const row = gc.grid.source.getById(rowId);
     if (!row) return;
 
-    gc.grid.source.remove(row);
+    const source = gc.grid.source;
+    recordSourceEdit(gc, rowId, () => source.remove(row));
     if (gc.editMode() !== 'batch') {
         gc.grid.source.sync();
     }

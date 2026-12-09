@@ -308,7 +308,7 @@ const uk: UiLocale = {
             'pagination.rows': '{count, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}',
             'pagination.row': '{count} рядок', 'sort.asc': 'За зростанням', 'sort.desc': 'За спаданням',
             'toolbar.sortMenu': 'Сортувати за', 'sort.option': '{column}, {dir}', 'columns.title': 'Стовпці', selectAll: 'Вибрати все',
-            'edit.save': 'Зберегти', 'edit.cancel': 'Скасувати', 'edit.saveAll': 'Зберегти все', 'edit.revert': 'Відновити',
+            'edit.save': 'Зберегти', 'edit.cancel': 'Скасувати', 'edit.saveAll': 'Зберегти все', 'edit.revert': 'Відновити', 'edit.undo': 'Скасувати', 'edit.redo': 'Повторити',
             'edit.addRow': 'Додати', 'edit.delete': 'Видалити', 'edit.edit': 'Редагувати', 'edit.dialogTitle': 'Редагувати запис',
             'row.actions': 'Дії з рядком',
         },

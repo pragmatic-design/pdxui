@@ -15,6 +15,7 @@ import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { openGridMenu } from './grid-menu';
 import { shownColumns } from './grid-copy';
 import { buildGroupButton, buildGroupChips } from './grid-group-menu';
+import { buildHistoryButtons, updateHistoryButtons } from './grid-history';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
 
@@ -151,6 +152,8 @@ export function buildToolbar(gc: GridContext): HTMLElement {
         addBtn.appendChild(addLabel);
         addBtn.addEventListener('click', () => addRow(gc));
         bar.appendChild(addBtn);
+        // Undo and Redo (#1706): `grid-history.ts`.
+        for (const btn of buildHistoryButtons(gc)) bar.appendChild(btn);
     }
 
     // «Group by», when a column is groupable: `grid-group-menu.ts`.
@@ -342,6 +345,7 @@ export function updateToolbar(gc: GridContext, bar: HTMLElement): void {
             batchSave.textContent = t('edit.saveAll') + ' (' + gc.batchChanges.size + ')';
         }
     }
+    updateHistoryButtons(gc, bar);
 }
 
 // ─── Quick filter chip, not set yet ─────────────────────────

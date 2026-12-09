@@ -1112,6 +1112,10 @@
           "title": "Data grid — the toolbar with an active filter"
         },
         {
+          "id": "data-grid-undo",
+          "title": "Data grid — undo and redo in the toolbar, after one batch edit"
+        },
+        {
           "id": "data-grid-narrow-column",
           "title": "Data grid — a 100px column, and the filter icon that shares it"
         },
