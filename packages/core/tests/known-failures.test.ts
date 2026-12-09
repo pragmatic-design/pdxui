@@ -90,6 +90,20 @@ const OCCURRENCES = [
         },
     },
     {
+        issue: 1099, why: 'a child run of site-fixture.spec that reported no test, read as a TypeError, in browser (site 3/3) (2026-12-09, #1795)',
+        failure: {
+            file: 'packages/site/tests/site-fixture.spec.ts', title: 'page creation has its own timeout, and a failure records the fixtures over 5 s',
+            error: "TypeError: Cannot read properties of undefined (reading 'specs')",
+        },
+    },
+    {
+        issue: 1099, why: 'the same, as the spec words it since #1795',
+        failure: {
+            file: 'packages/site/tests/site-fixture.spec.ts', title: 'page creation has its own timeout, and a failure records the fixtures over 5 s',
+            error: 'Error: a page slower than the test timeout failed the test: the child run reported no test (exit 1):\nError: the probe failed to load',
+        },
+    },
+    {
         issue: 1027, why: 'remove-tree\'s grandchild case found dist/ free in the gate (2026-11-11)',
         failure: {
             file: 'packages/cli/tests/remove-tree.test.ts', title: 'on Windows, names a process outside the children that sits in the tree',

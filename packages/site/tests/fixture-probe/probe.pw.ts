@@ -5,6 +5,10 @@ import { test as siteTest, expect } from '../fixture';
 
 const DELAY = Number(process.env.PDX_PROBE_DELAY ?? 0);
 
+// A run that stops before its test (#1795): the file fails to load, and the child still writes its
+// report, with the error and no test in it.
+if (process.env.PDX_PROBE_LOAD_ERROR) throw new Error('the probe failed to load');
+
 // The browser starved: the page arrives DELAY ms after it is asked for.
 const test = siteTest.extend({
     context: async ({ context }, use) => {
