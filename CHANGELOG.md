@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- A file provider (part of #1710), what the components that show files will read them through.
+  `FileProvider` from `@pdxui/ui/file-provider` lists, stats, creates folders, renames, moves,
+  copies, removes, uploads with progress and an abort signal, downloads and gives thumbnails; an
+  entry carries `permissions`, and every refusal is a `FileProviderError` with a `code`
+  (`not-found`, `conflict`, `forbidden`, `invalid`), with nothing changed. `createMemoryFileProvider`
+  (`@pdxui/ui/file-provider/memory`) holds a tree in memory for tests and demos;
+  `createHttpFileProvider` (`@pdxui/ui/file-provider/http`) speaks a small REST contract, written on
+  the Providers page, so a server that implements it needs no adapter.
 - `pdx-dialog` without a modal, moved and resized (#1709). `modal="false"` opens a window beside the
   page: no backdrop, no focus trap, no scroll lock, the page behind usable; Escape closes it when
   focus is inside, and open windows order by last use. `draggable` moves it by its header and
@@ -417,6 +425,11 @@ semver.
 
 ### Fixes
 
+- `uploadFile` from `@pdxui/core` rejects with the HTTP client's typed errors (#1814): `HttpError`
+  with the status and the server's body (parsed when it is JSON) for a failing response,
+  `AbortError` on `abort()`, `HttpTimeoutError` on its timeout. It rejected with a plain `Error`
+  whose message held the status, and the body was lost. `HttpError` is an `Error`, so a `catch`
+  keeps working; code that read the message (`Upload failed: 500`) reads `err.status` now.
 - A modal `pdx-dialog` no longer closes when a press that began inside it is released on its
   backdrop — a line of text selected past the panel's edge (#1709). The click such a press ends with
   is dispatched to what both ends have in common, the backdrop, which took it for a press on itself.

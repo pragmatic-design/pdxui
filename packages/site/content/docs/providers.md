@@ -1,6 +1,6 @@
 ---
 title: Providers
-description: How a component that shows a backend's data talks to it — through an object you hand it, never a URL — with the notification center as the first.
+description: How a component that shows a backend's data talks to it — through an object you hand it, never a URL — for notifications and files.
 order: 9.5
 ---
 
@@ -81,3 +81,96 @@ provider.push({ id: 'n1', title: 'Server restarted', time: new Date().toISOStrin
 
 `push` plays the part of the server: the notification is added and sent to every subscriber. The
 provider keeps its state in memory, so a test reads `provider.items` to see what was marked read.
+
+## Files
+
+A file provider is shared by every component that shows files, so it has its own module instead of
+a component's: `FileProvider` and its types come from `@pdxui/ui/file-provider`, the in-memory one
+from `@pdxui/ui/file-provider/memory`, one over HTTP from `@pdxui/ui/file-provider/http`. An app
+imports only the one it uses.
+
+Paths are absolute and use `/`: the root is `/`, and a folder's children are `/<folder>/<name>`.
+
+| Method | Required | What it does |
+|---|---|---|
+| `list(path)` | yes | The entries directly inside a folder: `{ entries }`. |
+| `stat(path)` | yes | One entry. |
+| `createFolder(path)` | yes | Creates a folder whose parent exists, and returns it. |
+| `rename(path, name)` | yes | A new name in the same folder; returns the entry as it is now. |
+| `move(paths, to)` | yes | Moves each entry into the folder `to`. |
+| `copy(paths, to)` | no | Copies each entry, a folder with what is inside it. Without it, a component offers no copy. |
+| `remove(paths)` | yes | Removes each entry, a folder with everything in it. |
+| `upload(path, file, { onProgress, signal })` | yes | Puts the file in a folder under its own name, and returns the new entry. `signal` aborts it. |
+| `download(path)` | yes | The file's content as a `Blob`, or a URL it can be fetched from. |
+| `thumbnail(path, size)` | no | A URL of a picture of the file. Without it, a component shows an icon. |
+
+An entry is `{ path, name, kind, size?, modified?, mime?, permissions? }`. `kind` is `file` or
+`folder`; `modified` is an ISO string; `permissions` is `{ write, delete }`, and when it is absent
+both are allowed. A component disables what an entry's permissions refuse.
+
+Every provider refuses the same way: it rejects with a `FileProviderError` whose `code` says why, so a
+component can tell the user.
+
+| `code` | When |
+|---|---|
+| `not-found` | No entry at the path, or a folder was expected and it is a file. |
+| `conflict` | The name is taken in the target folder, or a folder would move inside itself. |
+| `forbidden` | The entry's permissions refuse it, or the root would be renamed or removed. |
+| `invalid` | A name that is empty, `.`, `..` or holds a `/`. |
+
+A change that is refused changes nothing: a `move` of three entries where one is locked moves none.
+
+### Over HTTP
+
+`createHttpFileProvider({ baseUrl, headers?, fetch?, thumbnails? })` speaks a small REST contract.
+A server that implements it needs no adapter on the client. A read sends the path in the query; a
+change sends JSON.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET {baseUrl}/list?path=` | | `{ entries }` |
+| `GET {baseUrl}/stat?path=` | | an entry |
+| `POST {baseUrl}/folders` | `{ path }` | the new folder |
+| `POST {baseUrl}/rename` | `{ path, name }` | the entry |
+| `POST {baseUrl}/move` | `{ paths, to }` | nothing |
+| `POST {baseUrl}/copy` | `{ paths, to }` | nothing |
+| `POST {baseUrl}/remove` | `{ paths }` | nothing |
+| `POST {baseUrl}/upload?path=` | multipart, the file in the field `file` | the new entry |
+| `GET {baseUrl}/download?path=` | | the file's bytes |
+| `GET {baseUrl}/thumbnail?path=&size=` | | an image; asked for only with `thumbnails: true` |
+
+A refusal is a status: 404 `not-found`, 409 `conflict`, 403 `forbidden`, 400 or 422 `invalid`. A JSON
+body `{ code, message }` can say it more precisely, and its `code` wins over the status. Any other
+failing status rejects with a plain `Error`.
+
+`headers` is an object, or a function called at every request, so a token that is refreshed is the one
+sent:
+
+```ts
+import { createHttpFileProvider } from '@pdxui/ui/file-provider/http';
+
+const files = createHttpFileProvider({
+  baseUrl: '/api/files',
+  headers: () => ({ Authorization: `Bearer ${auth.token()}` }),
+});
+```
+
+A backend with an API of its own gets an adapter instead, written against `FileProvider` like the
+notifications one above.
+
+### In tests and demos
+
+```ts
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+
+const files = createMemoryFileProvider({
+  entries: [
+    { path: '/docs/' },
+    { path: '/docs/readme.txt', content: 'hello', mime: 'text/plain' },
+    { path: '/locked/', permissions: { write: false, delete: false } },
+  ],
+});
+```
+
+A path that ends with `/` is a folder; the folders a path names are created with it. The tree lives in
+memory and keeps the permissions it was given, so a test sees the same refusals a server would make.
