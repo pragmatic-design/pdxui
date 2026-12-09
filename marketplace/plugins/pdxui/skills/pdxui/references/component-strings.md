@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 687 keys in 86 components.
+> Generated from the sources. 700 keys in 87 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -377,6 +377,19 @@ placeholders, filled at render: keep them in the translation.
 | `nav-menu` | `resultsAvailable` | `{n, plural, one {# result available} other {# results available}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `navbar` | `mainNav` | `Main navigation` | `@pdxui/ui/src/shared/i18n.ts` |
 | `navbar` | `toggle` | `Toggle menu` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `all` | `All` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `arrived` | `New notification: {title}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `bellUnread` | `Notifications, {n} unread` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `empty` | `No notifications` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `emptyUnread` | `No unread notifications` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `filter` | `Show` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `label` | `Notifications` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `loading` | `Loading…` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `markAll` | `Mark all as read` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `remove` | `Remove {title}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `today` | `Today` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `unread` | `Unread` | `@pdxui/ui/src/shared/i18n.ts` |
+| `notification-center` | `yesterday` | `Yesterday` | `@pdxui/ui/src/shared/i18n.ts` |
 | `number-input` | `caretHint` | `The arrow keys change the digit before the cursor` | `@pdxui/ui/src/shared/i18n.ts` |
 | `number-input` | `decrease` | `Decrease` | `@pdxui/ui/src/shared/i18n.ts` |
 | `number-input` | `increase` | `Increase` | `@pdxui/ui/src/shared/i18n.ts` |

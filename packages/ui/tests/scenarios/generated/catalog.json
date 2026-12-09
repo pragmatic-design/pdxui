@@ -2475,6 +2475,25 @@
       ]
     },
     {
+      "name": "notification-center",
+      "tags": [
+        "pdx-notification-center"
+      ],
+      "tier": "2A",
+      "status": "wip",
+      "page": "tier-2a",
+      "scenarios": [
+        {
+          "id": "notification-center-bell",
+          "title": "Notification center — the bell with its unread count"
+        },
+        {
+          "id": "notification-center-open",
+          "title": "Notification center — open"
+        }
+      ]
+    },
+    {
       "name": "number-input",
       "tags": [
         "pdx-number-input"

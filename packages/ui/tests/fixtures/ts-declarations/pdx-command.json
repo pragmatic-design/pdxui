@@ -4,7 +4,7 @@
   "name": "PdxCommand",
   "tagName": "pdx-command",
   "category": "Overlay + Containers",
-  "order": 108,
+  "order": 109,
   "description": "A command palette: a modal dialog with a search combobox over a listbox of commands. Open it with\n`show()`, close it with `close()` (or `toggle()`). Focus stays in the input, and the highlighted\ncommand is its `aria-activedescendant`; a disabled command is shown and skipped; a `shortcut` is\nannounced as `aria-keyshortcuts`.",
   "generics": [
     "T extends { label: string }"

@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 128 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 129 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -143,6 +143,7 @@ Dialog, drawer, popover, toast, banner.
 - `<pdx-dialog>` — A modal window with focus trap.
 - `<pdx-drawer>` — A panel that slides in from an edge.
 - `<pdx-edit-drawer>` — A drawer holding a schema-driven form.
+- `<pdx-notification-center>` — An inbox behind a bell: unread count, read and unread, grouped by day, over a provider.
 - `<pdx-overlay-outlet>` — A mount point for overlays.
 - `<pdx-popconfirm>` — A confirmation beside its trigger, for a destructive action: the row stays in view.
 - `<pdx-popover>` — Floating content anchored to a trigger.

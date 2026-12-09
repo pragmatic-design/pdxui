@@ -162,6 +162,7 @@ const de: UiLocale = {
         },
         menubar: { label: 'Menü' },
         'nav-menu': { label: 'Navigation', badge: '{label}, {badge} neu', noResults: 'Keine Ergebnisse', resultsAvailable: '{n, plural, one {# Ergebnis verfügbar} other {# Ergebnisse verfügbar}}' },
+        'notification-center': { label: 'Benachrichtigungen', bellUnread: 'Benachrichtigungen, {n} ungelesen', markAll: 'Alle als gelesen markieren', filter: 'Anzeigen', all: 'Alle', unread: 'Ungelesen', today: 'Heute', yesterday: 'Gestern', empty: 'Keine Benachrichtigungen', emptyUnread: 'Keine ungelesenen Benachrichtigungen', loading: 'Wird geladen…', remove: '{title} entfernen', arrived: 'Neue Benachrichtigung: {title}' },
         'otp-input': { digit: 'Ziffer {n} von {total}', label: 'Bestätigungscode', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Hauptnavigation', toggle: 'Menü ein- oder ausblenden' },
         'number-input': { increase: 'Erhöhen', decrease: 'Verringern', negative: 'Negativ', caretHint: 'Die Pfeiltasten ändern die Ziffer vor dem Cursor' },

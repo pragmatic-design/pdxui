@@ -5,7 +5,7 @@ description: "PDX (@pdxui/ui) overlay and feedback components — dialog, alert-
 
 # UI · Overlay & feedback
 
-> Dialog, drawer, popover, toast, banner.  (13 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Dialog, drawer, popover, toast, banner.  (14 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -22,6 +22,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-dialog>`](references/pdx-dialog.md) — A modal window with focus trap.
 - [`<pdx-drawer>`](references/pdx-drawer.md) — A panel that slides in from an edge.
 - [`<pdx-edit-drawer>`](references/pdx-edit-drawer.md) — A drawer holding a schema-driven form.
+- [`<pdx-notification-center>`](references/pdx-notification-center.md) — An inbox behind a bell: unread count, read and unread, grouped by day, over a provider.
 - [`<pdx-overlay-outlet>`](references/pdx-overlay-outlet.md) — A mount point for overlays.
 - [`<pdx-popconfirm>`](references/pdx-popconfirm.md) — A confirmation beside its trigger, for a destructive action: the row stays in view.
 - [`<pdx-popover>`](references/pdx-popover.md) — Floating content anchored to a trigger.

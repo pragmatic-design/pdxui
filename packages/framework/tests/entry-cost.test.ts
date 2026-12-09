@@ -15,7 +15,7 @@
 import { describe, it, expect } from 'vitest';
 import { build, type Rollup } from 'vite';
 import { compile } from '../../compiler/src/plugin';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -338,7 +338,16 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // chips' HTML, Markdown and plain-text writers, the sanitizer's `mentions` branch, and two strings.
     // The suggestion list's state and DOM are a chunk of their own, loaded when a trigger is typed:
     // that split took 0.3 KB off the first measure.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 364.6 },
+    // 366.7 (the owner's standing rule; 366.4 here on rebuilt dists against 364.3, CI's figure a little
+    // higher): pdx-notification-center (#1700) — the bell and its badge, the inbox that pages, marks
+    // read and listens for arrivals, the panel's feed grouped by day, its stylesheet and 13 strings.
+    // Its popover, drawer and icon were already here; this entry registers every component.
+    // 376.8 (the owner's standing rule; 376.5 here on rebuilt dists against 366.4): not growth but
+    // code that was missing. ui's `sideEffects` did not cover a built `@internal` view
+    // (`dist/**/*.pdx.js`), so the bundler dropped the scheduler's seven views and the notification
+    // center's panel, and the scheduler from npm rendered elements nothing defined. The test below
+    // holds them in; the 10.1 KB is theirs.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 376.8 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -402,7 +411,7 @@ describe('what each public entry costs an app', () => {
     // data. `/ui` is the control, and registers every tag of ui's manifest.
     const TAGS = (JSON.parse(readFileSync(join(FRAMEWORK, '..', 'ui', 'custom-elements.json'), 'utf8')) as { modules: { declarations?: { tagName?: string }[] }[] })
         .modules.flatMap((m) => (m.declarations ?? []).map((d) => d.tagName).filter((t): t is string => !!t));
-    const registered = (text: string) => TAGS.filter((tag) => new RegExp(`\\(\\s*["'\`]${tag}["'\`]\\s*,\\s*\\{`).test(text));
+    const registered = (text: string, tags: string[] = TAGS) => tags.filter((tag) => new RegExp(`\\(\\s*["'\`]${tag}["'\`]\\s*,\\s*\\{`).test(text));
     it('the root registers no component, and /ui registers every one', async () => {
         expect(TAGS.length, 'ui\'s manifest lists no tag').toBeGreaterThan(100);
         await measure('@pdxui/framework/ui');
@@ -410,6 +419,23 @@ describe('what each public entry costs an app', () => {
         expect(TAGS.filter((t) => !all.includes(t)), '/ui leaves these components unregistered').toEqual([]);
         await measure('@pdxui/framework');
         expect(registered(texts.get('@pdxui/framework')!), 'the root registers these components').toEqual([]);
+    }, 240_000);
+
+    // An `@internal` view (#1700: the scheduler's views, the notification center's panel) has no tag in
+    // the manifest, and its owner imports it bare, for the registration alone. Built, it is
+    // `dist/<folder>/<name>.pdx.js`: if ui's `sideEffects` does not cover that name, the bundler reads
+    // the module as pure, drops it, and the owner renders an element nothing defines. Read off the
+    // same bundle as above, from the sources, so a new internal view is held without a list here.
+    const UI_SRC = join(FRAMEWORK, '..', 'ui', 'src');
+    const INTERNAL_TAGS = readdirSync(UI_SRC, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && e.name.endsWith('.pdx')
+            && /^@internal;/m.test(readFileSync(join(e.parentPath, e.name), 'utf8')))
+        .map((e) => `pdx-${e.name.slice(0, -'.pdx'.length)}`);
+    it('/ui registers every internal view its components render', async () => {
+        expect(INTERNAL_TAGS.length, 'no @internal view found in ui\'s sources').toBeGreaterThan(7);
+        await measure('@pdxui/framework/ui');
+        const all = registered(texts.get('@pdxui/framework/ui')!, INTERNAL_TAGS);
+        expect(INTERNAL_TAGS.filter((t) => !all.includes(t)), '/ui drops these internal views').toEqual([]);
     }, 240_000);
 
     // #1540: the server renderer decodes every named character reference with core's copy of the

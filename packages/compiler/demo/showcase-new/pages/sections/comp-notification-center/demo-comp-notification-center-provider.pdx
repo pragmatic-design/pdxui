@@ -1,0 +1,23 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A provider</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The component never calls a URL: it calls the provider it is given, an object with these methods.
+      An adapter over your backend is all there is to write; the docs page "Providers" has one, and
+      <code>createMemoryNotificationProvider</code> stands in for it in tests and demos.
+    </p>
+    <div class="options-table">
+      <div class="opt-header"><span>Method</span><span>Required</span><span>What the component does with it</span></div>
+      <div class="opt-row"><code>list(cursor?)</code><span>yes</span><span>The first page, then each <code>next</code> at the end of the list: <code>{ items, next?, unread? }</code></span></div>
+      <div class="opt-row"><code>markRead(ids)</code><span>yes</span><span>A notification was opened</span></div>
+      <div class="opt-row"><code>markAllRead()</code><span>yes</span><span>"Mark all as read"</span></div>
+      <div class="opt-row"><code>remove(id)</code><span>no</span><span>Each notification gets a remove button</span></div>
+      <div class="opt-row"><code>subscribe(onItem)</code><span>no</span><span>Notifications arrive live; returns what stops it</span></div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+</style>

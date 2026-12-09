@@ -80,6 +80,7 @@ export const LOADERS = new Map([
     ['pdx-meter', () => import('@pdxui/ui/meter')],
     ['pdx-nav-menu', () => import('@pdxui/ui/nav-menu')],
     ['pdx-navbar', () => import('@pdxui/ui/navbar')],
+    ['pdx-notification-center', () => import('@pdxui/ui/notification-center')],
     ['pdx-number-input', () => import('@pdxui/ui/number-input')],
     ['pdx-otp-input', () => import('@pdxui/ui/otp-input')],
     ['pdx-overlay-outlet', () => import('@pdxui/ui/overlay-outlet')],

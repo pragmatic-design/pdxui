@@ -179,6 +179,7 @@ const componentList: NavItem[] = [
     { key: '/components/drawer', label: 'Drawer', icon: 'panel-right' },
     { key: '/components/bottom-sheet', label: 'BottomSheet', icon: 'panel-bottom' },
     { key: '/components/toast', label: 'Toast', icon: 'bell-ring' },
+    { key: '/components/notification-center', label: 'Notification center', icon: 'bell' },
     { key: '/components/banner', label: 'Banner', icon: 'flag' },
     { key: '/components/tooltip', label: 'Tooltip', icon: 'message-circle' },
     { key: '/components/popover', label: 'Popover', icon: 'info' },

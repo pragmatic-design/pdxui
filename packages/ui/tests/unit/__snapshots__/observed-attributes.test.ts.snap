@@ -1028,6 +1028,11 @@ exports[`observed attributes > are the ones each component has always observed 1
     "label",
     "sticky",
   ],
+  "pdx-notification-center": [
+    "max",
+    "open",
+    "toast",
+  ],
   "pdx-number-input": [
     "allow-negative",
     "allow-wheel",
