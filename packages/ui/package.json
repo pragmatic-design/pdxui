@@ -239,6 +239,21 @@
       "types": "./dist/shared/filter-popover.d.ts",
       "import": "./dist/shared/filter-popover.js"
     },
+    "./file-provider": {
+      "development": "./src/shared/file-provider.ts",
+      "types": "./dist/shared/file-provider.d.ts",
+      "import": "./dist/shared/file-provider.js"
+    },
+    "./file-provider/memory": {
+      "development": "./src/shared/memory-file-provider.ts",
+      "types": "./dist/shared/memory-file-provider.d.ts",
+      "import": "./dist/shared/memory-file-provider.js"
+    },
+    "./file-provider/http": {
+      "development": "./src/shared/http-file-provider.ts",
+      "types": "./dist/shared/http-file-provider.d.ts",
+      "import": "./dist/shared/http-file-provider.js"
+    },
     "./page-header": {
       "development": "./src/page-header/pdx-page-header.pdx",
       "types": "./dist/page-header/pdx-page-header.d.ts",

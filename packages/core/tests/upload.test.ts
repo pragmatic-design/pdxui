@@ -2,6 +2,7 @@
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { uploadFile, downloadFile } from '../src/http/upload';
+import { AbortError, HttpError, HttpTimeoutError } from '../src/http/types';
 
 class FakeXHR {
     static instances: FakeXHR[] = [];
@@ -57,11 +58,38 @@ describe('uploadFile', () => {
         xhr.status = 500;
         xhr.statusText = 'Server Error';
         xhr.onload!();
-        await expect(h.result).rejects.toThrow('Upload failed: 500');
+        const error = await h.result.then(() => null, (e: unknown) => e);
+        expect(error).toBeInstanceOf(HttpError);
+        expect((error as HttpError).status).toBe(500);
         expect(h.status()).toBe('error');
     });
 
-    it('rejects on network error and on abort', async () => {
+    // #1814: the same typed errors as the HTTP client, so a caller branches on the status and reads
+    // the server's body instead of parsing a message.
+    it('rejects with an HttpError that carries the status and the parsed body', async () => {
+        vi.stubGlobal('XMLHttpRequest', FakeXHR);
+        const h = uploadFile('/api/upload', new Blob(['a']));
+        const xhr = FakeXHR.instances[0];
+        xhr.status = 409;
+        xhr.statusText = 'Conflict';
+        xhr.responseText = '{"code":"conflict","message":"taken"}';
+        xhr.onload!();
+        const error = await h.result.then(() => null, (e: unknown) => e);
+        expect(error).toBeInstanceOf(HttpError);
+        expect(error).toMatchObject({ status: 409, statusText: 'Conflict', url: '/api/upload', data: { code: 'conflict', message: 'taken' } });
+    });
+
+    it('keeps a body that is not JSON as its text', async () => {
+        vi.stubGlobal('XMLHttpRequest', FakeXHR);
+        const h = uploadFile('/u', new Blob(['a']));
+        const xhr = FakeXHR.instances[0];
+        xhr.status = 403;
+        xhr.responseText = 'no';
+        xhr.onload!();
+        await expect(h.result).rejects.toMatchObject({ status: 403, data: 'no' });
+    });
+
+    it('rejects on network error, with an AbortError on abort, and with an HttpTimeoutError on its timeout', async () => {
         vi.stubGlobal('XMLHttpRequest', FakeXHR);
         const h1 = uploadFile('/u', new Blob(['a']));
         FakeXHR.instances[0].onerror!();
@@ -69,7 +97,13 @@ describe('uploadFile', () => {
 
         const h2 = uploadFile('/u', new Blob(['a']));
         h2.abort();
-        await expect(h2.result).rejects.toThrow('aborted');
+        await expect(h2.result).rejects.toBeInstanceOf(AbortError);
+
+        const h3 = uploadFile('/u', new Blob(['a']), { timeout: 50 });
+        (FakeXHR.instances[2] as unknown as { ontimeout: () => void }).ontimeout();
+        const timedOut = await h3.result.then(() => null, (e: unknown) => e);
+        expect(timedOut).toBeInstanceOf(HttpTimeoutError);
+        expect((timedOut as HttpTimeoutError).timeout).toBe(50);
     });
 });
 
