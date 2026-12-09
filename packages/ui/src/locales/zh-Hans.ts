@@ -178,7 +178,7 @@ const zhHans: UiLocale = {
             codeblock: '代码块', bulletList: '项目符号列表', orderedList: '编号列表', taskList: '任务列表',
             list: '列表', image: '插入图片', hr: '水平线', undo: '撤销', redo: '重做',
             source: '查看 HTML 源代码', alignLeft: '左对齐', alignCenter: '居中', alignRight: '右对齐',
-            alignFull: '两端对齐', align: '文本对齐', removeImage: '移除图片', linkUrl: '链接网址', imageUrl: '图片网址',
+            alignFull: '两端对齐', align: '文本对齐', insertVariable: '插入变量', variables: '变量', removeImage: '移除图片', linkUrl: '链接网址', imageUrl: '图片网址',
             imageAlt: '替代文本',
             table: '表格', insertTable: '插入表格', tableSize: '{rows} × {cols}', addRowBefore: '在上方插入行', addRowAfter: '在下方插入行',
             addColumnBefore: '在前面插入列', addColumnAfter: '在后面插入列', deleteRow: '删除行', deleteColumn: '删除列', deleteTable: '删除表格',

@@ -174,7 +174,7 @@ const it: UiLocale = {
             codeblock: 'Blocco di codice', bulletList: 'Elenco puntato', orderedList: 'Elenco numerato', taskList: 'Elenco di attività',
             list: 'Elenco', image: 'Inserisci immagine', hr: 'Linea orizzontale', undo: 'Annulla', redo: 'Ripeti',
             source: 'Visualizza il codice HTML', alignLeft: 'Allinea a sinistra', alignCenter: 'Centra', alignRight: 'Allinea a destra',
-            alignFull: 'Giustifica', align: 'Allineamento del testo', removeImage: 'Rimuovi l\'immagine', linkUrl: 'URL del collegamento', imageUrl: 'URL dell\'immagine',
+            alignFull: 'Giustifica', align: 'Allineamento del testo', insertVariable: 'Inserisci variabile', variables: 'Variabili', removeImage: 'Rimuovi l\'immagine', linkUrl: 'URL del collegamento', imageUrl: 'URL dell\'immagine',
             imageAlt: 'Testo alternativo',
             table: 'Tabella', insertTable: 'Inserisci tabella', tableSize: '{rows} × {cols}', addRowBefore: 'Inserisci riga sopra',
             addRowAfter: 'Inserisci riga sotto', addColumnBefore: 'Inserisci colonna prima',

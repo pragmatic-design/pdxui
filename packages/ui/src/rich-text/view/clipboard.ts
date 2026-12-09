@@ -8,7 +8,7 @@ import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
 import { readTextAlign, textAlignStyle } from '../commands/align.js';
 import type { DocNode, Mark } from '../model/types.js';
-import { createNode, createText } from '../model/node.js';
+import { createNode, createText, isInlineNode, inlineAtomText } from '../model/node.js';
 import { createMark, EMPTY_MARKS } from '../model/mark.js';
 import type { Schema } from '../model/schema.js';
 
@@ -33,6 +33,9 @@ function nodeToHTML(node: DocNode): string {
     }
     return html;
   }
+  // A mention and a variable (#1699): the text they show, in a span that says what they are.
+  if (node.type === 'mention') return `<span data-mention="${escapeAttr(String(node.attrs.id ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
+  if (node.type === 'variable') return `<span data-variable="${escapeAttr(String(node.attrs.key ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
 
   const tag = nodeToTag(node);
   const attrs = nodeToHTMLAttrs(node);
@@ -115,8 +118,9 @@ export function parseClipboardHTML(html: string, schema: Schema, options: ParseH
   // 1. Sanitize HTML — Word/GDocs cleanup first, then the shared DOMParser whitelist
   //    (strips scripts/handlers/iframes) as defense in depth before we trust the DOM.
   //    The text and highlight colours are kept, and nothing else of a style (#1696); so is a link's
-  //    new tab (#1697), and a paragraph's or heading's alignment (#1698).
-  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true, alignment: true });
+  //    new tab (#1697), a paragraph's or heading's alignment (#1698), and a mention's id and a
+  //    variable's key (#1699).
+  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true, alignment: true, mentions: true });
 
   // 2. Parse to DOM
   const parser = new DOMParser();
@@ -204,6 +208,8 @@ function cleanPastedAttributes(el: HTMLElement): void {
   if (/^Mso/.test(el.getAttribute('class') ?? '')) el.removeAttribute('class');
   if ((el.getAttribute('id') ?? '').startsWith('docs-internal-guid-')) el.removeAttribute('id');
   for (const attr of Array.from(el.attributes)) {
+    // A mention's and a variable's are the editor's own (#1699).
+    if (attr.name === 'data-mention' || attr.name === 'data-variable') continue;
     if (attr.name.startsWith('data-') && !attr.name.startsWith('data-pdx')) el.removeAttribute(attr.name);
   }
 }
@@ -359,13 +365,31 @@ function domNodeToModel(
     case 'nav': case 'aside': case 'figure': case 'figcaption': case 'details': case 'summary':
       return childrenToNodes(el, schema, marks);
 
-    case 'span':
+    case 'span': {
+      // A mention and a variable (#1699), read back from the span they are written as.
+      const atom = inlineAtomFromSpan(el);
+      if (atom) return [atom];
       return inlineChildren(el, schema, marks);
+    }
 
     default:
       // Unknown element — try to process children
       return childrenToNodes(el, schema, marks);
   }
+}
+
+/**
+ * The mention or variable a span is (#1699): `data-mention="id"` with its `@label` text, the trigger
+ * being the text's first character when it is not a letter or a digit; `data-variable="key"`.
+ */
+function inlineAtomFromSpan(el: HTMLElement): DocNode | null {
+  const key = el.getAttribute('data-variable');
+  if (key !== null) return key ? createNode('variable', { key }) : null;
+  const id = el.getAttribute('data-mention');
+  if (id === null || !id) return null;
+  const text = (el.textContent ?? '').trim();
+  const trigger = text && !/[\p{L}\p{N}]/u.test(text[0]) ? text[0] : '';
+  return createNode('mention', { id, label: text.slice(trigger.length), trigger: trigger || '@' });
 }
 
 /** A block's `text-align` as its alignment attribute, read in the direction its text runs in (#1698). */
@@ -479,7 +503,7 @@ function ensureBlockContent(nodes: DocNode[]): DocNode[] {
   if (nodes.length === 0) return [createNode('paragraph', {}, [createText('')])];
 
   // Check if all nodes are inline
-  const allInline = nodes.every(n => n.type === 'text' || n.type === 'hardBreak');
+  const allInline = nodes.every(n => n.type === 'text' || isInlineNode(n));
   if (allInline) return [createNode('paragraph', {}, nodes)];
 
   return nodes;

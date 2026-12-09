@@ -30,13 +30,14 @@ import type { DataSource } from '@pdxui/core';
 import { findRecord } from '../shared/find-record';
 import { EditorView, editorDirection, type EditorViewConfig } from './view/view.js';
 import { StarterKit, MinimalKit, DocumentKit } from './extensions/starter-kit.js';
-import { parseToolbarConfig, renderToolbar, updateToolbarState } from './toolbar/toolbar.js';
+import { parseToolbarConfig, renderToolbar, updateToolbarState, refreshVariableButtons } from './toolbar/toolbar.js';
 import { BubbleToolbar } from './toolbar/bubble.js';
 import { toJSON, fromJSON, type JSONNode } from './format/json.js';
 import { serializeToClipboardHTML, parseClipboardHTML } from './view/clipboard.js';
 import type { Extension } from './state/plugin.js';
 import type { DocNode } from './model/types.js';
-import { textContent, textLength, createNode, createText } from './model/node.js';
+import { readableText, textLength, createNode, createText } from './model/node.js';
+import { inlineRefExtensions, variableItems } from './extensions/inline-refs.js';
 import { uiString, uiAttr } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -81,6 +82,22 @@ import '@pdxui/design/components/menu.css';
 @prop recordId: string = '';
 /** Accessible name of the editing area. Empty → the `rich-text.label` component string. */
 @prop label: string = '';
+/**
+ * The people a typed `mention-trigger` suggests (#1699): an array of `{ id, label }`, filtered by what
+ * is typed after the trigger, or a function `(query) => Promise<{ id, label }[]>` that searches. A pick
+ * inserts a mention, written `<span data-mention="id">@label</span>`. Without it, typing `@` is text.
+ */
+@prop mentionSource: unknown = null;
+/** The character that opens the mention suggestions. */
+@prop mentionTrigger: string = '@';
+/**
+ * The mail-merge variables (#1699): `{ key, label, group? }[]`, offered by the `variable` toolbar menu
+ * and by typing `{{`. A variable is written `<span data-variable="key">{{key}}</span>`; filling it with
+ * a value is the template engine's work.
+ */
+@prop variables: unknown[] = [];
+/** A mention was inserted. */
+@event 'pdx-mention-add': { id: string; label: string };
 @host el;
 
 // ── Imperative API, attached now: before pdx-ready, before the editor exists ──
@@ -123,6 +140,14 @@ function getExtensions(): Extension[] {
     default: return [StarterKit];
   }
 }
+
+// ── Mentions and variables (#1699): the props, read when a trigger is typed or the menu opens ──
+const inlineRefs = {
+  mentionSource: () => mentionSource.peek(),
+  mentionTrigger: () => mentionTrigger.peek() as string,
+  variables: () => variables.peek(),
+  onMention: (m: { id: string; label: string }) => pdxMentionAdd(m),
+};
 
 const emptyDoc = () => createNode('doc', {}, [createNode('paragraph', {}, [createText('')])]);
 
@@ -171,8 +196,8 @@ const replaceDoc = (view: EditorView, d: DocNode) => {
 function getJSON() { const view = editorView; return view ? toJSON(view.state.doc) : null; }
 /** The document as HTML — what a copy to the clipboard carries — or '' before the editor is built. */
 function getHTML() { const view = editorView; return view ? serializeToClipboardHTML(view.state.doc.content) : ''; }
-/** The document as plain text, or '' before the editor is built. */
-function getText() { const view = editorView; return view ? textContent(view.state.doc) : ''; }
+/** The document as plain text — a mention as `@label`, a variable as `{{key}}` — or '' before the editor is built. */
+function getText() { const view = editorView; return view ? readableText(view.state.doc) : ''; }
 /** How many words the document holds; 0 before the editor is built. */
 function getWordCount() { const view = editorView; return view ? countWords(view.state.doc) : 0; }
 /** Run one editor command by name, the same ones the toolbar runs. Does nothing before the editor is built. */
@@ -191,7 +216,7 @@ function setHTML(markup: string) { whenBuilt(view => replaceDoc(view, htmlToDoc(
 function clear() { whenBuilt(view => replaceDoc(view, emptyDoc())); }
 
 function countWords(doc: DocNode): number {
-  const text = textContent(doc);
+  const text = readableText(doc);
   return text.split(/\s+/).filter(w => w.length > 0).length;
 }
 
@@ -250,7 +275,7 @@ $effect(() => {
     const config: EditorViewConfig = {
       element: wrapper,
       doc: initialIsHtml ? undefined : valueToDoc(initialValue, outputCfg),
-      extensions: getExtensions(),
+      extensions: [...getExtensions(), ...inlineRefExtensions(inlineRefs)],
       onUpdate: (state) => {
         if (toolbarEl) updateToolbarState(toolbarEl, state);
         if (bubbleToolbar) bubbleToolbar.update(state);
@@ -262,7 +287,7 @@ $effect(() => {
         if (building) return;
 
         const out = outputCfg === 'html' ? serializeToClipboardHTML(state.doc.content)
-          : outputCfg === 'text' ? textContent(state.doc) : toJSON(state.doc);
+          : outputCfg === 'text' ? readableText(state.doc) : toJSON(state.doc);
 
         // Bound: the edit goes back into the record, through the source, as an unsaved change.
         const b = untracked(binding);
@@ -292,7 +317,7 @@ $effect(() => {
     // Render toolbar
     if (toolbarEl) {
       const groups = parseToolbarConfig(toolbarCfg);
-      renderToolbar(groups, view, toolbarEl);
+      renderToolbar(groups, view, toolbarEl, { variables: () => variableItems(inlineRefs.variables()) });
     }
 
     // Bubble toolbar
@@ -339,6 +364,12 @@ $effect(() => {
     wrapperEl?.remove();
     wrapperEl = null;
   };
+});
+
+// ── Variables in: the toolbar's variable button follows the list, without a rebuild (#1699) ──
+$effect(() => {
+  const list = variables;
+  whenBuilt(() => { if (list !== undefined && toolbarEl) refreshVariableButtons(toolbarEl); });
 });
 
 // ── Value in: a `value` set from outside replaces the document, without a rebuild ──

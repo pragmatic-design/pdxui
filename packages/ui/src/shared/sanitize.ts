@@ -117,6 +117,16 @@ export interface SanitizeOptions {
     readonly newTabLinks?: boolean;
     /** A paragraph's or heading's `text-align`, when its value is an alignment keyword (#1698). */
     readonly alignment?: boolean;
+    /**
+     * A span's `data-mention` and `data-variable`, the id of a mentioned person and the key of a
+     * mail-merge variable (#1699): text an attribute holds, which loads and runs nothing.
+     */
+    readonly mentions?: boolean;
+}
+
+/** A mention's id or a variable's key on a span, kept when asked (#1699). */
+function keptMentionAttr(name: string, tag: string, keep: SanitizeOptions): boolean {
+    return !!keep.mentions && tag === 'span' && (name === 'data-mention' || name === 'data-variable');
 }
 
 function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOptions = {}): void {
@@ -148,7 +158,7 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOp
         } else if (name === 'target' && keep.newTabLinks && tag === 'a' && attr.value === '_blank') {
             // The new tab gets no hold on the page that opened it.
             el.setAttribute('rel', 'noopener noreferrer');
-        } else if (!allowed.has(name)) {
+        } else if (!allowed.has(name) && !keptMentionAttr(name, tag, keep)) {
             el.removeAttribute(attr.name);
         } else if (URL_ATTR_NAMES.has(name) && !safeUrlAttr(tag, name, attr.value)) {
             // sanitizeUrl rejects javascript:/data:/vbscript:, control-char-smuggled schemes

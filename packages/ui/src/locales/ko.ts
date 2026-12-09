@@ -177,7 +177,7 @@ const ko: UiLocale = {
             codeblock: '코드 블록', bulletList: '글머리 기호 목록', orderedList: '번호 매기기 목록', taskList: '할 일 목록',
             list: '목록', image: '이미지 삽입', hr: '가로줄', undo: '실행 취소', redo: '다시 실행',
             source: 'HTML 소스 보기', alignLeft: '왼쪽 맞춤', alignCenter: '가운데 맞춤', alignRight: '오른쪽 맞춤',
-            alignFull: '양쪽 맞춤', align: '텍스트 정렬', removeImage: '이미지 제거', linkUrl: '링크 URL', imageUrl: '이미지 URL',
+            alignFull: '양쪽 맞춤', align: '텍스트 정렬', insertVariable: '변수 삽입', variables: '변수', removeImage: '이미지 제거', linkUrl: '링크 URL', imageUrl: '이미지 URL',
             imageAlt: '대체 텍스트',
             table: '표', insertTable: '표 삽입', tableSize: '{rows} × {cols}', addRowBefore: '위에 행 삽입', addRowAfter: '아래에 행 삽입',
             addColumnBefore: '앞에 열 삽입', addColumnAfter: '뒤에 열 삽입', deleteRow: '행 삭제', deleteColumn: '열 삭제', deleteTable: '표 삭제',

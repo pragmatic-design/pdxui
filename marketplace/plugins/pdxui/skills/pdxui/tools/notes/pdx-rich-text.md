@@ -64,6 +64,18 @@ a width in pixels; the alt is required unless «Decorative» is checked, which w
 applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
 every label is a `rich-text` string.
 
+**Mentions and mail-merge variables.** With `mentionSource` — an array of `{ id, label }`, filtered by
+what is typed, or `(query) => Promise<{ id, label }[]>` that searches — typing `@` at the start of a
+word (`mentionTrigger` changes the character) opens a list of people under the caret; ↓/↑ move, Enter
+or Tab insert, Escape closes, and the focus stays in the text (`aria-activedescendant`). It is
+`pdx-mention`'s list. A pick inserts a chip and fires `pdx-mention-add` with `{ id, label }`; the HTML
+is `<span data-mention="id">@label</span>`. `variables` — `{ key, label, group? }[]` — feeds the
+`variable` toolbar menu (`group › label`; `aria-disabled` while the list is empty) and the same list
+after `{{`; a variable is a chip written `<span data-variable="key">{{key}}</span>`. Filling a variable
+with a value is the template engine's work, not the editor's. Both chips are atoms: the caret passes
+over them and Backspace deletes one whole. Both are read back from HTML and from a paste; Markdown and
+`output="text"` write them as `@label` and `{{key}}`, and Markdown does not read them back.
+
 A button whose command cannot run where the caret is — `indent` outside a list, `undo` with nothing
 to undo — is `aria-disabled` and stays on the arrow keys' path; a press on it does nothing. Only the
 buttons that toggle a mark carry `aria-pressed`; the `align` menu's items are `menuitemradio`, the

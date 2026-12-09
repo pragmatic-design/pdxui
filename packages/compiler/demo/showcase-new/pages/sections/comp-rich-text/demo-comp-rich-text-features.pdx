@@ -19,6 +19,10 @@
         <strong>CSS Grid Tables</strong>
         <span class="pdx-txt-small pdx-ink-muted">Any block in a cell, no &lt;table&gt; quirks</span>
       </a>
+      <a class="feature-card" href="#rt-mentions">
+        <strong>Mentions and Variables</strong>
+        <span class="pdx-txt-small pdx-ink-muted">@ people and mail-merge placeholders, as chips</span>
+      </a>
       <a class="feature-card" href="#rt-read-only">
         <strong>Read Only</strong>
         <span class="pdx-txt-small pdx-ink-muted">The same document, rendered without editing</span>

@@ -42,6 +42,7 @@ import iconAlignLeft from '../../icon/pragmatic/align-left';
 import iconAlignCenter from '../../icon/pragmatic/align-center';
 import iconAlignRight from '../../icon/pragmatic/align-right';
 import iconAlignJustify from '../../icon/pragmatic/align-justify';
+import iconBraces from '../../icon/pragmatic/braces';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -53,7 +54,7 @@ export function defineToolbarIcons(): void {
     undo: iconUndo, redo: iconRedo, table: iconTable, palette: iconPalette, subscript: iconSubscript,
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
-    'align-justify': iconAlignJustify,
+    'align-justify': iconAlignJustify, braces: iconBraces,
   });
 }
 
@@ -79,9 +80,9 @@ export interface ToolbarItem {
   iconRtl?: string;
   /**
    * A button that opens a panel instead of running `command`: toolbar-panels.ts, and the link and
-   * image popovers at the selection (#1697).
+   * image popovers at the selection (#1697), and the menu of the mail-merge variables (#1699).
    */
-  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image';
+  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'variable';
 }
 
 // ── Built-in toolbar items ────────────────────────────────────
@@ -155,6 +156,8 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   // Other
   image: { name: 'image', icon: 'image', label: 'image', command: '', panel: 'image' },
   hr: { name: 'hr', icon: 'minus', label: 'hr', command: 'insertHR' },
+  // A menu of the editor's `variables` (#1699); with none it cannot run, and says so.
+  variable: { name: 'variable', icon: 'braces', label: 'insertVariable', command: '', panel: 'variable' },
   undo: { name: 'undo', icon: 'undo', label: 'undo', shortcut: 'Ctrl+Z', command: 'undo' },
   redo: { name: 'redo', icon: 'redo', label: 'redo', shortcut: 'Ctrl+Y', command: 'redo' },
   source: { name: 'source', icon: 'code', label: 'source', command: 'toggleSource' },

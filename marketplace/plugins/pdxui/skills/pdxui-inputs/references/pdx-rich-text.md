@@ -70,6 +70,18 @@ a width in pixels; the alt is required unless «Decorative» is checked, which w
 applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
 every label is a `rich-text` string.
 
+**Mentions and mail-merge variables.** With `mentionSource` — an array of `{ id, label }`, filtered by
+what is typed, or `(query) => Promise<{ id, label }[]>` that searches — typing `@` at the start of a
+word (`mentionTrigger` changes the character) opens a list of people under the caret; ↓/↑ move, Enter
+or Tab insert, Escape closes, and the focus stays in the text (`aria-activedescendant`). It is
+`pdx-mention`'s list. A pick inserts a chip and fires `pdx-mention-add` with `{ id, label }`; the HTML
+is `<span data-mention="id">@label</span>`. `variables` — `{ key, label, group? }[]` — feeds the
+`variable` toolbar menu (`group › label`; `aria-disabled` while the list is empty) and the same list
+after `{{`; a variable is a chip written `<span data-variable="key">{{key}}</span>`. Filling a variable
+with a value is the template engine's work, not the editor's. Both chips are atoms: the caret passes
+over them and Backspace deletes one whole. Both are read back from HTML and from a paste; Markdown and
+`output="text"` write them as `@label` and `{{key}}`, and Markdown does not read them back.
+
 A button whose command cannot run where the caret is — `indent` outside a list, `undo` with nothing
 to undo — is `aria-disabled` and stays on the arrow keys' path; a press on it does nothing. Only the
 buttons that toggle a mark carry `aria-pressed`; the `align` menu's items are `menuitemradio`, the
@@ -116,6 +128,9 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `field` | `field` | string | `''` | The field of the `source` record that holds the document. |
 | `recordId` | `recordid` | string | `''` | The id of the `source` record to edit, as pdx-form's `record-id`: `"1"` finds `{ id: 1 }`. |
 | `label` | `label` | string | `''` | Accessible name of the editing area. Empty → the `rich-text.label` component string. |
+| `mentionSource` | — | unknown | `null` | The people a typed `mention-trigger` suggests (#1699): an array of `{ id, label }`, filtered by what is typed after the trigger, or a function `(query) => Promise<{ id, label }[]>` that searches. A pick inserts a mention, written `<span data-mention="id">@label</span>`. Without it, typing `@` is text. |
+| `mentionTrigger` | `mentiontrigger` | string | `'@'` | The character that opens the mention suggestions. |
+| `variables` | — | unknown[] | `[]` | The mail-merge variables (#1699): `{ key, label, group? }[]`, offered by the `variable` toolbar menu and by typing `{{`. A variable is written `<span data-variable="key">{{key}}</span>`; filling it with a value is the template engine's work. |
 | `value` | — | unknown | `null` | The current value. |
 
 **API (via `:ref`)**
@@ -125,7 +140,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `editor` _(read-only)_ | Read-only, via a ref: `el.editor`. |
 | `getJSON()` | The document as JSON, or null while the editor is still being built. |
 | `getHTML()` | The document as HTML — what a copy to the clipboard carries — or '' before the editor is built. |
-| `getText()` | The document as plain text, or '' before the editor is built. |
+| `getText()` | The document as plain text — a mention as `@label`, a variable as `{{key}}` — or '' before the editor is built. |
 | `getWordCount()` | How many words the document holds; 0 before the editor is built. |
 | `isEmpty` _(read-only)_ | Read-only, via a ref: `el.isEmpty`. |
 | `execCommand(name)` | Run one editor command by name, the same ones the toolbar runs. Does nothing before the editor is built. |
@@ -135,7 +150,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `setHTML(markup)` | Replace the document with this HTML, waiting for the editor when it is not built yet. |
 | `clear()` | Clears the value. |
 
-**Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-mention-add` → `detail: { id: string; label: string }` — A mention was inserted.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
 
 **States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.
 
@@ -287,6 +302,49 @@ const doc = {
 };
 ```
 
+**Mentions and variables**
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    :mention-source="people"
+    :variables="variables"
+    toolbar="bold italic link | variable"
+    :value="doc"
+    aria-label="Reply template"
+    min-height="160px"
+    @pdx-mention-add="e => lastMention = e.detail.label"
+    @value-change="e => html = e.detail.value"
+    output="html"
+  ></pdx-rich-text>
+  <p class="pdx-txt-small pdx-ink-muted">Last mentioned: <strong>{{ lastMention || '—' }}</strong></p>
+  <pre class="html-out"><code>{{ html }}</code></pre>
+</div>
+```
+
+```js
+let lastMention = $signal('');
+let html = $signal('');
+
+const people = [
+  { id: 'u1', label: 'Mara Rossi' },
+  { id: 'u2', label: 'Marco Bianchi' },
+  { id: 'u3', label: 'Luca Verdi' },
+  { id: 'u4', label: 'Giulia Neri' },
+];
+
+const variables = [
+  { key: 'customer.name', label: 'Name', group: 'Customer' },
+  { key: 'customer.email', label: 'Email', group: 'Customer' },
+  { key: 'order.number', label: 'Number', group: 'Order' },
+  { key: 'order.total', label: 'Total', group: 'Order' },
+];
+
+const doc = '<p>Dear <span data-variable="customer.name">{{customer.name}}</span>, your order '
+  + '<span data-variable="order.number">{{order.number}}</span> has shipped. '
+  + '<span data-mention="u3">@Luca Verdi</span> will follow up.</p>';
+```
+
 **Read Only** — Content renderer — same styling, no editing.
 
 ```html
@@ -345,6 +403,10 @@ const sampleDoc = {
   <a class="feature-card" href="#rt-code-and-tables">
     <strong>CSS Grid Tables</strong>
     <span class="pdx-txt-small pdx-ink-muted">Any block in a cell, no &lt;table&gt; quirks</span>
+  </a>
+  <a class="feature-card" href="#rt-mentions">
+    <strong>Mentions and Variables</strong>
+    <span class="pdx-txt-small pdx-ink-muted">@ people and mail-merge placeholders, as chips</span>
   </a>
   <a class="feature-card" href="#rt-read-only">
     <strong>Read Only</strong>

@@ -88,6 +88,22 @@ const VALUE = JSON.stringify({
     content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello world' }] }],
 }).replace(/"/g, '&quot;');
 
+// A mention and a mail-merge variable (#1699), chips in the text, and a sentence that ends in a space:
+// the scenario types `@ma` there.
+const MENTIONS = JSON.stringify({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [
+        { type: 'text', text: 'Ask ' },
+        { type: 'mention', attrs: { id: 'u3', label: 'Luca Verdi', trigger: '@' } },
+        { type: 'text', text: ' about ' },
+        { type: 'variable', attrs: { key: 'order.total' } },
+        { type: 'text', text: ' and ' },
+    ] }],
+}).replace(/"/g, '&quot;');
+
+// The people the mention scenarios suggest: `@ma` finds the first two.
+const PEOPLE = `[{ id: 'u1', label: 'Mara Rossi' }, { id: 'u2', label: 'Marco Bianchi' }, { id: 'u3', label: 'Luca Verdi' }]`;
+
 // A highlighted word (#1521): a <mark> took a fixed yellow and the page's text, 1.14:1 in dark.
 const HIGHLIGHTED = JSON.stringify({
     type: 'doc',
@@ -158,6 +174,7 @@ export const richText: ComponentManifest = {
         },
         {
             // The link (#1697), table and colour (#1696) buttons, closed: the keyboard sequence opens them.
+            // People to mention (#1699): the sequence types `@ma` in the text and walks the list.
             id: 'rich-text-panels',
             title: 'Rich text — the link, table and colour buttons',
             html: `
@@ -169,6 +186,48 @@ export const richText: ComponentManifest = {
                         aria-label="Article body"
                     ></pdx-rich-text>
                 </div>`,
+            setup: `
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-panels"]');
+                el.mentionSource = ${PEOPLE};`,
+        },
+        {
+            // A mention and a variable in the text (#1699), and `@ma` typed at its end: the suggestion
+            // list opens under the caret with the two people it matches.
+            id: 'rich-text-mentions',
+            title: 'Rich text — a mention, a variable, and the suggestions of @ma',
+            html: `
+                <div style="width: 560px; max-width: 100%; min-height: 260px;">
+                    <pdx-rich-text
+                        data-test="rt-mentions"
+                        toolbar="bold variable"
+                        value="${MENTIONS}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-mentions"]');
+                el.mentionSource = ${PEOPLE};
+                el.variables = [{ key: 'order.total', label: 'Total', group: 'Order' }];
+                while (!el.querySelector('.pdx-rt-content .pdx-rt-variable')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                const content = el.querySelector('.pdx-rt-content');
+                content.focus();
+                const p = content.querySelector('p');
+                const range = document.createRange();
+                range.setStart(p.lastChild, p.lastChild.textContent.length);
+                getSelection().removeAllRanges();
+                getSelection().addRange(range);
+                // The model takes the selection on selectionchange, which the browser queues.
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                for (const data of '@ma') {
+                    content.dispatchEvent(new KeyboardEvent('keydown', { key: data, bubbles: true, cancelable: true }));
+                    content.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data, bubbles: true, cancelable: true }));
+                }
+                while (document.querySelectorAll('.pdx-rt-suggestions [role="option"]').length < 2) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
         {
             // The table button's size grid, open: 8×8 cells under the button, the first lit.
@@ -441,6 +500,45 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-mentions': {
+                standalone: [
+                    {
+                        // A chip's text in the colour's ink on its soft tint: readable in every theme and scheme.
+                        selector: 'section:not([hidden]) [data-test="rt-mentions"] .pdx-rt-mention',
+                        description: 'a mention reads on its chip',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-mentions"] .pdx-rt-variable',
+                        description: 'a variable reads on its chip',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: '.pdx-rt-suggestions [role="option"]:nth-child(1)',
+                        description: 'a suggestion is a 24px target at least',
+                        height: { op: '>=', value: 24 },
+                    },
+                ],
+                composition: [
+                    {
+                        // Placed at the caret, after the text typed: under the line, right of the variable
+                        // chip that precedes it — not at the editor's start.
+                        description: 'the suggestions open under the line, at the caret',
+                        parent: 'body',
+                        children: {
+                            line: 'section:not([hidden]) [data-test="rt-mentions"] .pdx-rt-content p',
+                            variable: 'section:not([hidden]) [data-test="rt-mentions"] .pdx-rt-variable',
+                            list: '.pdx-rt-suggestions',
+                            first: '.pdx-rt-suggestions [role="option"]:nth-child(1)',
+                        },
+                        relations: [
+                            { description: 'list.top >= line.bottom', left: 'list.top', op: '>=', right: 'line.bottom', tolerance: 1 },
+                            { description: 'list.left > variable.right', left: 'list.left', op: '>', right: 'variable.right' },
+                            { description: 'first suggestion within the list', left: 'first', op: 'contained-in', right: 'list' },
+                        ],
+                    },
+                ],
+            },
             'rich-text-image-popover': {
                 standalone: [
                     {
@@ -475,7 +573,7 @@ export const richText: ComponentManifest = {
     // on it (from label/placeholder, falling back to 'Rich text editor'). No disableRule.
     a11y: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-link-popover', 'rich-text-image-popover'],
+            'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -527,6 +625,21 @@ export const richText: ComponentManifest = {
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            // `@ma` opens the mention suggestions (#1699): the text keeps the focus and points at the
+            // active option, which ↓ moves; Escape closes the list.
+            { key: '@', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            { key: 'm' },
+            {
+                key: 'a',
+                expectActiveDescendant: { selector: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]', target: '.pdx-rt-suggestions [role="option"]:nth-child(1)' },
+            },
+            {
+                key: 'ArrowDown',
+                expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]',
+                expectActiveDescendant: { selector: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]', target: '.pdx-rt-suggestions [role="option"]:nth-child(2)' },
+            },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            // With the list open, Tab would pick a suggestion and keep the focus: leaving proves it closed.
             { key: 'Tab', expectFocus: 'body' },
         ],
     },
@@ -539,8 +652,11 @@ export const richText: ComponentManifest = {
     // fixed and, with material's taller inputs, runs past the section: it is shot in the viewport.
     visual: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-image-popover'],
-        viewportScenarios: ['rich-text-image-popover'],
+            'rich-text-image-popover', 'rich-text-mentions'],
+        // The suggestions (#1699) are fixed against the viewport, as the popovers are.
+        viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions'],
+        // Not on the mentions scenario: its suggestion list overlaps the text, and a mask would hide the
+        // names; the runner shoots with `caret: 'hide'`, which is what the caret needs.
         mask: ['section:not([hidden]) [data-test="rt"] [data-part="input"]'],
     },
 };

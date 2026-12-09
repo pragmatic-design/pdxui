@@ -4,7 +4,7 @@
 
 import { sanitizeUrl, sanitizeMediaUrl } from '@pdxui/core';
 import type { DocNode, Mark } from '../model/types.js';
-import { createNode, createText, isText } from '../model/node.js';
+import { createNode, createText, isText, isInlineAtom, inlineAtomText } from '../model/node.js';
 import { createMark } from '../model/mark.js';
 
 // ── Serialize (DocNode → Markdown) ────────────────────────────
@@ -92,6 +92,8 @@ function contentToMD(node: DocNode): string {
   return node.content.map(c => {
     if (isText(c)) return inlineToMD(c.text!, c.marks);
     if (c.type === 'hardBreak') return '  \n';
+    // Markdown has no mention or variable: the text they show, `@Mara Rossi`, `{{customer.name}}` (#1699).
+    if (isInlineAtom(c)) return inlineAtomText(c);
     return nodeToMD(c, 0);
   }).join('');
 }

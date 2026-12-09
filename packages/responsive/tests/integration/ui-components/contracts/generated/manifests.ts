@@ -1589,6 +1589,7 @@ export const scenarioPage: Record<string, string> = {
     "rich-text-basic": "tier-3",
     "rich-text-menu": "tier-3",
     "rich-text-panels": "tier-3",
+    "rich-text-mentions": "tier-3",
     "rich-text-table-grid": "tier-3",
     "rich-text-colors": "tier-3",
     "rich-text-link-popover": "tier-3",

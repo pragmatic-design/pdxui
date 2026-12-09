@@ -177,7 +177,7 @@ const id: UiLocale = {
             codeblock: 'Blok kode', bulletList: 'Daftar berpoin', orderedList: 'Daftar bernomor', taskList: 'Daftar tugas',
             list: 'Daftar', image: 'Sisipkan gambar', hr: 'Garis horizontal', undo: 'Urungkan', redo: 'Ulangi',
             source: 'Lihat kode HTML', alignLeft: 'Rata kiri', alignCenter: 'Rata tengah', alignRight: 'Rata kanan',
-            alignFull: 'Rata kiri-kanan', align: 'Perataan teks', removeImage: 'Hapus gambar', linkUrl: 'URL tautan', imageUrl: 'URL gambar',
+            alignFull: 'Rata kiri-kanan', align: 'Perataan teks', insertVariable: 'Sisipkan variabel', variables: 'Variabel', removeImage: 'Hapus gambar', linkUrl: 'URL tautan', imageUrl: 'URL gambar',
             imageAlt: 'Teks alternatif',
             table: 'Tabel', insertTable: 'Sisipkan tabel', tableSize: '{rows} × {cols}', addRowBefore: 'Sisipkan baris di atas',
             addRowAfter: 'Sisipkan baris di bawah', addColumnBefore: 'Sisipkan kolom sebelum',

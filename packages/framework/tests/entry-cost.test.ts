@@ -332,7 +332,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // alignment (#1698) — the four commands and their keymap, the paragraph and heading attribute, the
     // `align` toolbar menu, the HTML writers' and parse's `text-align`, the sanitizer's `alignment`
     // branch, and one string. The commands back the keymap, so they cannot wait for a later chunk.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 362.4 },
+    // 364.6 (the owner's standing rule; 364.3 here on rebuilt dists, CI's figure a little higher):
+    // pdx-rich-text's mentions and mail-merge variables (#1699) — the two inline nodes with their
+    // parse and render, the trigger detection and the keys it binds, the `variable` toolbar menu, the
+    // chips' HTML, Markdown and plain-text writers, the sanitizer's `mentions` branch, and two strings.
+    // The suggestion list's state and DOM are a chunk of their own, loaded when a trigger is typed:
+    // that split took 0.3 KB off the first measure.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 364.6 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

@@ -179,7 +179,7 @@ const hi: UiLocale = {
             codeblock: 'कोड ब्लॉक', bulletList: 'बुलेट सूची', orderedList: 'क्रमांकित सूची', taskList: 'कार्य सूची',
             list: 'सूची', image: 'छवि डालें', hr: 'क्षैतिज रेखा', undo: 'पूर्ववत करें', redo: 'फिर से करें',
             source: 'HTML स्रोत देखें', alignLeft: 'बाएँ संरेखित करें', alignCenter: 'बीच में संरेखित करें', alignRight: 'दाएँ संरेखित करें',
-            alignFull: 'दोनों ओर संरेखित करें', align: 'टेक्स्ट संरेखण', removeImage: 'छवि हटाएँ', linkUrl: 'लिंक URL', imageUrl: 'छवि URL',
+            alignFull: 'दोनों ओर संरेखित करें', align: 'टेक्स्ट संरेखण', insertVariable: 'वेरिएबल डालें', variables: 'वेरिएबल', removeImage: 'छवि हटाएँ', linkUrl: 'लिंक URL', imageUrl: 'छवि URL',
             imageAlt: 'वैकल्पिक टेक्स्ट',
             table: 'तालिका', insertTable: 'तालिका सम्मिलित करें', tableSize: '{rows} × {cols}',
             addRowBefore: 'ऊपर पंक्ति सम्मिलित करें', addRowAfter: 'नीचे पंक्ति सम्मिलित करें',

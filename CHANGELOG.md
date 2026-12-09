@@ -11,6 +11,16 @@ semver.
 
 ### Features
 
+- `pdx-rich-text` mentions people and inserts mail-merge variables, as chips the caret passes over and
+  Backspace deletes whole. `mentionSource` (an array of `{ id, label }`, or `(query) => Promise`) makes
+  `@` open `pdx-mention`'s suggestion list under the caret (`mentionTrigger` changes the character); a
+  pick fires `pdx-mention-add` and is written `<span data-mention="id">@label</span>`. `variables`
+  (`{ key, label, group? }[]`) feeds the new `variable` toolbar menu and the list `{{` opens; a variable
+  is written `<span data-variable="key">{{key}}</span>`. Both are read back from HTML and from a paste,
+  and written as `@label` and `{{key}}` to Markdown and plain text. The shared sanitizer's new
+  `mentions` option keeps the two attributes on a span. Two new strings, `rich-text.insertVariable`
+  and `rich-text.variables`. `pdx-mention` now builds its list from the same shared module; it
+  behaves as before. (#1699)
 - `pdx-rich-text` aligns paragraphs and headings: start, center, end, justify. The `align` toolbar
   item (in the `full` preset) is a menu of the four, the current one checked; Ctrl/Cmd+Shift+L, E, R
   and J do the same, on every paragraph and heading the selection touches. The values are logical, so

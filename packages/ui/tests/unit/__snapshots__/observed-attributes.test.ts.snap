@@ -1222,6 +1222,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "label",
     "max-height",
     "maxheight",
+    "mention-trigger",
+    "mentiontrigger",
     "min-height",
     "minheight",
     "output",

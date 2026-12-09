@@ -1,9 +1,9 @@
 // pdx-mention's elements, built by the script as the TypeScript version built them: the frame (the
-// highlight mirror, the textarea, the suggestion list and its live region) and one suggestion row.
-// Beside the component, which wires their listeners and holds the state.
+// highlight mirror, the textarea, the suggestion list and its live region). The list and its rows are
+// suggestion-list.ts, shared with pdx-rich-text. Beside the component, which wires their listeners and
+// holds the state.
 
-import type { MentionItem } from './mention-types';
-import { uiString, uiAttr } from '../shared/i18n';
+import { buildSuggestionList } from './suggestion-list';
 
 /** The elements of one mention field. */
 export interface MentionFrame {
@@ -43,70 +43,9 @@ export function buildMentionFrame(opts: { placeholder: string; label: string; ro
     if (opts.value) textarea.value = opts.value;
     wrap.appendChild(textarea);
 
-    const dropdown = document.createElement('div');
-    dropdown.className = 'pdx-mention-dropdown';
-    dropdown.dataset.part = 'list';
-    // role=listbox: the children have role=option → without a listbox parent they would be orphans (axe).
-    dropdown.setAttribute('role', 'listbox');
-    uiAttr(dropdown, 'aria-label', () => uiString('mention', 'label'));
-    dropdown.id = opts.listId;
-    dropdown.style.display = 'none';
-    wrap.appendChild(dropdown);
-
-    // How many suggestions there are, or that there are none: said once each time it changes.
-    const status = document.createElement('div');
-    status.className = 'pdx-sr-only';
-    status.setAttribute('role', 'status');
-    status.setAttribute('aria-live', 'polite');
-    status.setAttribute('aria-atomic', 'true');
-    wrap.appendChild(status);
+    // The suggestion list and its live region, the ones pdx-rich-text's mentions open too (#1699).
+    const { list: dropdown, status } = buildSuggestionList(opts.listId);
+    wrap.append(dropdown, status);
 
     return { wrap, mirror, textarea, dropdown, status };
-}
-
-/**
- * One suggestion's row: the parent's snippet, or its label with the query marked and its
- * description. A mousedown picks it — before the textarea's blur closes the list.
- */
-export function suggestionRow(entry: MentionItem, i: number, active: boolean, opts: {
-    listId: string;
-    query: string;
-    snippet: ((item: MentionItem, index: number, active: boolean) => Node) | undefined;
-    onPick: (item: MentionItem) => void;
-}): HTMLElement {
-    const row = document.createElement('div');
-    row.className = 'pdx-mention-item' + (active ? ' active' : '');
-    row.dataset.part = 'option';
-    row.id = `${opts.listId}-${i}`;
-    row.setAttribute('role', 'option');
-    row.setAttribute('aria-selected', active ? 'true' : 'false');
-
-    // Content: slot > default
-    if (opts.snippet) {
-        row.appendChild(opts.snippet(entry, i, active));
-    } else {
-        const text = document.createElement('span');
-        text.className = 'pdx-mention-item-label';
-        const q = opts.query.toLowerCase();
-        const matchIdx = q ? entry.label.toLowerCase().indexOf(q) : -1;
-        if (matchIdx >= 0) {
-            text.appendChild(document.createTextNode(entry.label.substring(0, matchIdx)));
-            const mark = document.createElement('span');
-            mark.className = 'pdx-mention-highlight';
-            mark.textContent = entry.label.substring(matchIdx, matchIdx + q.length);
-            text.appendChild(mark);
-            text.appendChild(document.createTextNode(entry.label.substring(matchIdx + q.length)));
-        } else {
-            text.textContent = entry.label;
-        }
-        row.appendChild(text);
-        if (entry.description) {
-            const desc = document.createElement('span');
-            desc.className = 'pdx-mention-item-desc';
-            desc.textContent = entry.description;
-            row.appendChild(desc);
-        }
-    }
-    row.addEventListener('mousedown', (e) => { e.preventDefault(); opts.onPick(entry); });
-    return row;
 }

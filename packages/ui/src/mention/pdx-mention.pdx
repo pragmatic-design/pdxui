@@ -30,12 +30,13 @@
 // (mention-dom.ts); the text model is mention-text.ts, the suggestions' sources mention-source.ts.
 import { generatedId, getComponentString, computeFloatingPosition, autoUpdate, offset, flip, shift, onDestroy, onNextFrame } from '@pdxui/core';
 import type { VirtualElement } from '@pdxui/core';
-import { uiString, uiText, format } from '../shared/i18n';
 import { dispatchCommit } from '../shared/commit-change';
 import { shiftMentions, buildMirrorHTML, mentionMarkup, parseMentionMarkup, findTrigger, caretRect } from './mention-text';
 import type { MentionRange } from './mention-text';
 import { normalizeItem, sourceRows, remoteSource, remoteRows } from './mention-source';
-import { buildMentionFrame, suggestionRow } from './mention-dom';
+import { buildMentionFrame } from './mention-dom';
+import { fillSuggestionList, announceSuggestions } from './suggestion-list';
+import { suggestionKey, filterSuggestions } from './suggestion-keys';
 import type { MentionItem } from './mention-types';
 import './mention-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -141,7 +142,6 @@ function toItem(obj: unknown): MentionItem {
 async function searchSuggestions(text: string): Promise<void> {
   if (text.length < (minLength.peek() as number)) { suggestions = []; return; }
   const most = maxItems.peek() as number;
-  const q = text.toLowerCase();
   const remote = remoteSource(source.peek());
   if (remote) {
     loadingNow = true;
@@ -157,8 +157,7 @@ async function searchSuggestions(text: string): Promise<void> {
   }
   let all = ((items.peek() as unknown[]) || []).map(toItem);
   if (all.length === 0) all = sourceRows(source.peek()).map(toItem);
-  const filtered = q ? all.filter(i => i.label.toLowerCase().includes(q) || i.value.toLowerCase().includes(q)) : all;
-  suggestions = filtered.slice(0, most);
+  suggestions = filterSuggestions(all, text, most);
 }
 
 function debouncedSearch(text: string): void {
@@ -271,17 +270,13 @@ function onKeydown(e: KeyboardEvent): void {
   if (!open.peek()) return;
   const sugg = suggestions.peek();
   const idx = activeIndex.peek();
-  if (e.key === 'ArrowDown') {
-    e.preventDefault();
-    activeIndex = sugg.length > 0 ? (idx + 1) % sugg.length : 0;
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault();
-    activeIndex = sugg.length > 0 ? (idx - 1 + sugg.length) % sugg.length : 0;
-  } else if (e.key === 'Enter' || e.key === 'Tab') {
-    if (sugg.length > 0) { e.preventDefault(); selectItem(sugg[idx]); }
-  } else if (e.key === 'Escape') {
-    e.preventDefault(); closeDropdown();
-  }
+  // The keys of the shared suggestion list, as pdx-rich-text's mentions read them (#1699).
+  const action = suggestionKey(e.key, idx, sugg.length);
+  if (!action) return;
+  e.preventDefault();
+  if (action === 'pick') selectItem(sugg[idx]);
+  else if (action === 'close') closeDropdown();
+  else activeIndex = action.move;
 }
 
 // The menu is `fixed` against the viewport and placed under the caret, so a scrolling
@@ -398,26 +393,13 @@ $effect(() => {
     syncActive(false, null);
     return;
   }
-  dropdownEl.style.display = '';
-  dropdownEl.innerHTML = '';
-  announce(isLoading ? '' : sugg.length
-    ? format(uiString('mention', 'suggestions'), { n: sugg.length })
-    : getComponentString('mention', 'noResults')());
+  const activeId = fillSuggestionList({ list: dropdownEl, status: statusEl! }, {
+    items: sugg, active: idx, loading: isLoading, query: query.peek(), snippet: suggestionSnippet(), onPick: selectItem,
+  });
   // Placed once its content is in, so flip() measures the menu that will be shown.
   // autoUpdate then follows scrolls, resizes and size changes until the menu closes.
-  if (isLoading || sugg.length === 0) {
-    const note = document.createElement('div');
-    note.className = isLoading ? 'pdx-mention-loading' : 'pdx-mention-empty';
-    uiText(note, () => getComponentString('mention', isLoading ? 'loading' : 'noResults')());
-    dropdownEl.appendChild(note);
-    followCaret();
-    syncActive(true, null);
-    return;
-  }
-  const rowOpts = { listId, query: query.peek(), snippet: suggestionSnippet(), onPick: selectItem };
-  sugg.forEach((entry, i) => dropdownEl!.appendChild(suggestionRow(entry, i, i === idx, rowOpts)));
   followCaret();
-  syncActive(true, `${listId}-${Math.min(idx, sugg.length - 1)}`);
+  syncActive(true, activeId);
 });
 
 /** The textarea's side of the list: which option is active, none while it is closed. */
@@ -425,11 +407,6 @@ function syncActive(isOpen: boolean, activeId: string | null): void {
   if (!textareaEl) return;
   if (activeId) textareaEl.setAttribute('aria-activedescendant', activeId);
   else textareaEl.removeAttribute('aria-activedescendant');
-  if (!isOpen) announce('');
-}
-
-/** Say `text` in the live region, once: re-renders for the active option repeat nothing. */
-function announce(text: string): void {
-  if (statusEl && statusEl.textContent !== text) statusEl.textContent = text;
+  if (!isOpen && statusEl) announceSuggestions(statusEl, '');
 }
 </script>

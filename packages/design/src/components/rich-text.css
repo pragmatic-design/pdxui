@@ -356,6 +356,30 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   text-decoration-thickness: 2px;
 }
 
+/* A mention and a mail-merge variable (#1699): chips the caret passes over. A semantic colour as text
+   takes its -ink, the tint behind it its -soft. */
+.pdx-rt-mention,
+.pdx-rt-variable {
+  display: inline-block;
+  padding: 0 0.3em;
+  border-radius: var(--pdx-radius-sm);
+  white-space: nowrap;
+  user-select: all;
+}
+
+.pdx-rt-mention {
+  background: var(--pdx-color-primary-soft);
+  color: var(--pdx-color-primary-ink);
+  font-weight: var(--pdx-weight-medium);
+}
+
+.pdx-rt-variable {
+  background: var(--pdx-color-accent-soft);
+  color: var(--pdx-color-accent-ink);
+  font-family: var(--pdx-font-mono, monospace);
+  font-size: 0.9em;
+}
+
 /* A highlighter pen: a fixed yellow with a fixed dark text, which reads in both schemes (#1521). The
    yellow alone took the page's text, light in dark: 1.14:1. The dark text also holds over a colour a
    pasted highlight brings in its own background. */

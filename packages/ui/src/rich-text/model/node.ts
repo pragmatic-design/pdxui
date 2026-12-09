@@ -52,7 +52,22 @@ export function isBlock(node: DocNode): boolean {
 }
 
 export function isInlineNode(node: DocNode): boolean {
-  return node.type === 'hardBreak';
+  return node.type === 'hardBreak' || isInlineAtom(node);
+}
+
+/**
+ * A mention or a mail-merge variable (#1699): an inline leaf the caret passes over and Backspace
+ * takes whole, drawn as a chip that shows its text.
+ */
+export function isInlineAtom(node: DocNode): boolean {
+  return node.type === 'mention' || node.type === 'variable';
+}
+
+/** What an inline atom shows: `@Mara Rossi` for a mention, `{{customer.name}}` for a variable. */
+export function inlineAtomText(node: DocNode): string {
+  if (node.type === 'mention') return `${node.attrs.trigger ?? '@'}${node.attrs.label ?? ''}`;
+  if (node.type === 'variable') return `{{${node.attrs.key ?? ''}}}`;
+  return '';
 }
 
 // ── Size Computation ──────────────────────────────────────────────
@@ -283,7 +298,9 @@ function replaceInNode(node: DocNode, from: Pos, to: Pos, insert: readonly DocNo
         const text = child.text!;
         const insertText = insert.length === 1 && isText(insert[0]) ? insert[0].text! : '';
 
-        if (insert.length <= 1 || (insert.length === 1 && isText(insert[0]))) {
+        // Text, or nothing, splices into the text. A single node that is not text (a mention, a
+        // variable) is not text, and used to be dropped here as if it were empty (#1699).
+        if (insert.length === 0 || (insert.length === 1 && isText(insert[0]))) {
           const newText = text.slice(0, relFrom) + insertText + text.slice(relTo);
           const newChild = createText(newText, child.marks);
           const newContent = [...node.content];
@@ -347,7 +364,13 @@ function spliceChildren(node: DocNode, from: Pos, to: Pos, insert: readonly DocN
       // Entirely before range — keep
       children.push(child);
     } else if (offset >= to) {
-      // Entirely after range — keep
+      // Entirely after range — keep. An insertion no child overlaps (at the edge of an inline leaf,
+      // such as a hard break or a mention) goes before the first child that starts at or after it,
+      // not at the end of the content: text typed after a mention mid-paragraph stays there (#1699).
+      if (!inserted) {
+        children.push(...insert);
+        inserted = true;
+      }
       children.push(child);
     } else {
       // Overlapping with [from, to]
@@ -468,6 +491,18 @@ export function textContent(node: DocNode): string {
   for (const child of node.content) {
     result += textContent(child);
   }
+  return result;
+}
+
+/**
+ * The text a reader sees: textContent with each mention and variable as the text it shows (#1699).
+ * textContent counts positions, where an atom is one; this is for `getText()` and the word count.
+ */
+export function readableText(node: DocNode): string {
+  if (isText(node)) return node.text!;
+  if (isInlineAtom(node)) return inlineAtomText(node);
+  let result = '';
+  for (const child of node.content) result += readableText(child);
   return result;
 }
 
