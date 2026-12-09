@@ -5,36 +5,30 @@
 // The caller renders. An item is an element the caller places from its rect; the primitive keeps the
 // rects, tells the caller a new one every frame of a gesture (`onChange`) and once at its end
 // (`onCommit`), and writes no style on an item. What it draws (frames, handles, guides, the lasso) is
-// its own, in transform-overlay.ts; the geometry is in transform-geometry.ts.
+// its own, in transform-overlay.ts. The geometry is in transform-geometry.ts, a pointer gesture in
+// transform-pointer.ts, what a key does in transform-keys.ts, and what an item says in transform-a11y.ts.
 
 import { signal } from '../reactivity/signal';
 import type { Dispose, ReadonlySignal } from '../utils/types';
 import type { History } from '../data/history';
 import { announce } from '../a11y/announcer';
-import { offscreenInstructions, describedBy } from '../a11y/instructions';
 import {
     moveRect, resizeRect, clampRect, clampResize, snapRect, insideBounds, boundingBox,
     type TransformRect, type TransformHandle, type Size, type SnapOptions,
 } from './transform-geometry';
 import { placeOver, createFrame, drawGuides, lassoRect, intersects } from './transform-overlay';
 import { startPointerGesture, type PointerGesture } from './transform-pointer';
+import { keyAction } from './transform-keys';
+import { createItemVoice, type ItemMark, type TransformableA11yOptions } from './transform-a11y';
 
 export type { TransformRect, TransformHandle, SnapOptions, SnapGuide, Size } from './transform-geometry';
+export type { TransformableA11yOptions } from './transform-a11y';
 
 /** One item's rect at the end of a step, and what it was before it. */
 export interface TransformChange {
     item: HTMLElement;
     rect: TransformRect;
     from: TransformRect;
-}
-
-export interface TransformableA11yOptions {
-    /** `aria-roledescription` on each item. `false` to set none. Default: 'movable item'. */
-    roleDescription?: string | false;
-    /** The sentence that says where an item is. Default: 'x 12, y 34, 56 by 78' (and its rotation). */
-    describe?: (rect: TransformRect) => string;
-    /** Off-screen instructions, pointed at by `aria-describedby`. `false` to set none. */
-    instructions?: string | false;
 }
 
 export interface TransformableOptions {
@@ -81,24 +75,12 @@ export interface Transformable {
     destroy: Dispose;
 }
 
-const DEFAULT_INSTRUCTIONS = 'Arrow keys move the item; with Shift, further. Alt with the arrow keys resizes it. Delete removes it, Escape clears the selection.';
-
-/** The default sentence for a rect: rounded, as a screen reader should say it. */
-function describeRect(r: TransformRect): string {
-    const n = (v: number) => Math.round(v);
-    const base = `x ${n(r.x)}, y ${n(r.y)}, ${n(r.width)} by ${n(r.height)}`;
-    return r.rotation ? `${base}, rotated ${n(r.rotation)} degrees` : base;
-}
-
 const same = (a: TransformRect, b: TransformRect) =>
     a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && (a.rotation ?? 0) === (b.rotation ?? 0);
 
-let nextId = 0;
-
 interface ItemState {
     rect: TransformRect;
-    descId: string | null;
-    addedTabIndex: boolean;
+    mark: ItemMark;
 }
 
 /** Make the items of `surface` selectable, movable and resizable. See {@link TransformableOptions}. */
@@ -107,11 +89,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
     const frames = new Map<HTMLElement, HTMLElement>();
     const selection = signal<HTMLElement[]>([]);
     const resizable = options.resizable !== false;
-    const a11y = options.a11y ?? {};
-    const describe = a11y.describe ?? describeRect;
-    const instructionsId = a11y.instructions === false
-        ? null
-        : offscreenInstructions('pdx-transformable-instructions', a11y.instructions ?? DEFAULT_INSTRUCTIONS);
+    const voice = createItemVoice(options.a11y);
     let gesture: PointerGesture | null = null;
 
     surface.setAttribute('data-pdx-transform-surface', '');
@@ -159,7 +137,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
 
     function describeItem(item: HTMLElement): void {
         const state = items.get(item);
-        if (state?.descId) offscreenInstructions(state.descId, describe(state.rect));
+        if (state) voice.update(state.mark, state.rect);
     }
 
     /** End a step: tell the caller, update what is said, record it. Nothing when nothing moved. */
@@ -172,7 +150,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
             options.onCommit?.(list);
         };
         apply(moved);
-        if (spoken) announce(describe(items.get(spoken)!.rect));
+        if (spoken) announce(voice.describe(items.get(spoken)!.rect));
         options.history?.push({
             label,
             undo: () => apply(moved.map((c) => ({ item: c.item, rect: c.from, from: c.rect }))),
@@ -226,49 +204,34 @@ export function createTransformable(surface: HTMLElement, options: Transformable
 
     // ─── Keyboard ────────────────────────────────────────────────────
 
-    const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-
     function onKeydown(e: KeyboardEvent): void {
         const item = e.target as HTMLElement;
-        if (!items.has(item) || e.ctrlKey || e.metaKey || gesture) return;
-        if (e.key === 'Escape') {
+        if (!items.has(item) || gesture) return;
+        const start = items.get(item)!.rect;
+        const action = keyAction(e, { rect: start, resizable, grid: options.snap?.grid });
+        if (!action) return;
+        if (action.kind === 'clear') {
             if (selection.peek().length === 0) return;
             e.preventDefault();
             setSelection([]);
             return;
         }
-        if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (action.kind === 'remove') {
             if (!options.onRemove) return;
             e.preventDefault();
             options.onRemove(selection.peek().includes(item) ? selection.peek() : [item]);
             return;
         }
-        const dir = ARROWS[e.key];
-        if (!dir) return;
-        if (e.altKey && !resizable) return;
         e.preventDefault();
         if (!selection.peek().includes(item)) setSelection([item]);
-        const grid = options.snap?.grid;
-        const start = items.get(item)!.rect;
-        if (e.altKey) {
-            const step = e.shiftKey ? grid || 10 : 1;
-            const h: TransformHandle = dir[0] !== 0 ? 'e' : 's';
-            const { rect } = resizeOne(item, start, h, dir[0] * step, dir[1] * step, start, false);
+        if (action.kind === 'resize') {
+            const { rect } = resizeOne(item, start, action.handle, action.dx, action.dy, start, false);
             commit([{ item, rect, from: start }], 'Resize', item);
             return;
         }
         const sel = selection.peek();
         const starts = new Map(sel.map((el) => [el, items.get(el)!.rect]));
-        let dx = dir[0];
-        let dy = dir[1];
-        if (e.shiftKey) {
-            // Shift steps 10 px, or to the next line of the grid in that direction.
-            const lead = boundingBox(start);
-            const toLine = (v: number, d: number) => grid ? (d > 0 ? (Math.floor(v / grid) + 1) * grid : (Math.ceil(v / grid) - 1) * grid) - v : d * 10;
-            dx = dir[0] ? toLine(lead.left, dir[0]) : 0;
-            dy = dir[1] ? toLine(lead.top, dir[1]) : 0;
-        }
-        const { rects } = moveGroup(sel, starts, dx, dy, false);
+        const { rects } = moveGroup(sel, starts, action.dx, action.dy, false);
         commit(changesFrom(starts, rects), 'Move', item);
     }
 
@@ -386,26 +349,14 @@ export function createTransformable(surface: HTMLElement, options: Transformable
         if (!state) return;
         items.delete(item);
         item.removeAttribute('data-pdx-transform-item');
-        if (a11y.roleDescription !== false) item.removeAttribute('aria-roledescription');
-        if (state.addedTabIndex) item.removeAttribute('tabindex');
-        const ids = (item.getAttribute('aria-describedby') ?? '').split(/\s+/)
-            .filter((id) => id && id !== state.descId && id !== instructionsId);
-        if (ids.length) item.setAttribute('aria-describedby', ids.join(' '));
-        else item.removeAttribute('aria-describedby');
-        if (state.descId) document.getElementById(state.descId)?.remove();
+        voice.unmark(item, state.mark);
     }
 
     return {
         add(item, rect) {
             if (items.has(item)) { this.setRect(item, rect); return; }
-            const addedTabIndex = !item.hasAttribute('tabindex');
-            if (addedTabIndex) item.tabIndex = 0;
             item.setAttribute('data-pdx-transform-item', '');
-            if (a11y.roleDescription !== false) item.setAttribute('aria-roledescription', a11y.roleDescription ?? 'movable item');
-            const descId = `pdx-transform-pos-${++nextId}`;
-            items.set(item, { rect, descId, addedTabIndex });
-            describedBy(item, offscreenInstructions(descId, describe(rect)));
-            if (instructionsId) describedBy(item, instructionsId);
+            items.set(item, { rect, mark: voice.mark(item, rect) });
         },
         remove(item) {
             unregister(item);
