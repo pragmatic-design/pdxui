@@ -28,6 +28,10 @@ export function serveSite(dir: string): Promise<{ url: string; server: Server }>
         if (!file) { res.writeHead(404).end(); return; }
         res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
     });
+    // An idle connection stays open until the server is closed (#1647). Node's default drops it after
+    // five seconds with no FIN the client sees, so Playwright's `request`, which keeps its connections
+    // for reuse, sends the next GET on a dead socket and is reset. `close()` still ends idle ones.
+    server.keepAliveTimeout = 0;
     return new Promise((done) => server.listen(0, '127.0.0.1', () => {
         done({ url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, server });
     }));

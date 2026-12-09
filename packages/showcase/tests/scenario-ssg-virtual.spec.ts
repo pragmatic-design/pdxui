@@ -134,8 +134,9 @@ for (const viewport of VIEWPORTS) {
     test.describe(`at ${viewport.width} × ${viewport.height}`, () => {
         test('each count: what the file paints, what a cold load measures, and what it costs', async ({ browser, request }) => {
             test.setTimeout(10 * 60_000);
-            // Every context this test opens, it closes (#1647): five left open per viewport held a
-            // connection each to the server for minutes, and a request in CI was reset.
+            // Every context this test opens, it closes (#1647): five were left open per viewport, each
+            // holding a connection to the server for minutes. (The reset CI saw came from the server
+            // dropping idle connections; see static-site.ts.)
             const openAtStart = browser.contexts().length;
             const rows: Record<string, unknown>[] = [];
             for (const count of COUNTS) {
