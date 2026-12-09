@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import buildCmd from '../src/commands/build';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 const APP = '<template><p>{{ title }}</p></template>\n<script>\nlet title = $signal("hi");\n</script>\n';
 
@@ -38,7 +38,7 @@ describe('pdx build with the project\'s own pdx()', () => {
         process.chdir(prevCwd);
         exitSpy.mockRestore();
         removeTree(root);
-    });
+    }, REMOVE_TREE_HOOK_TIMEOUT);
 
     /** The built JavaScript, all chunks. */
     const bundle = (): string => {

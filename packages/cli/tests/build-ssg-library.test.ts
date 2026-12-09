@@ -12,7 +12,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { buildSsg } from '../src/commands/build-ssg';
 import { resolveConfig } from '../src/config/loader';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 const INDEX = '<!doctype html><html><head><title>Library</title></head><body>'
     + '<pdx-router-outlet></pdx-router-outlet><script type="module" src="/src/main.js"></script></body></html>';
@@ -33,7 +33,7 @@ const PAGE = `<template>
 `;
 
 let root = '';
-afterAll(() => { if (root) removeTree(root); });
+afterAll(() => { if (root) removeTree(root); }, REMOVE_TREE_HOOK_TIMEOUT);
 
 describe('a generated page with library components', () => {
     it('renders pdx-page-header, pdx-sparkline, pdx-command, pdx-bottom-sheet and pdx-signature-pad', async () => {

@@ -12,7 +12,7 @@ import { tmpdir } from 'os';
 import buildCmd from '../src/commands/build';
 import { buildSsg } from '../src/commands/build-ssg';
 import { resolveConfig } from '../src/config/loader';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 /** A local whose name a minifier renames; the call keeps it from being dropped. */
 const READABLE = 'readableLocalName';
@@ -50,7 +50,7 @@ describe('pdx build --no-minify', () => {
         process.chdir(prevCwd);
         exitSpy.mockRestore();
         removeTree(root);
-    });
+    }, REMOVE_TREE_HOOK_TIMEOUT);
 
     it('SPA: --no-minify keeps the names readable', async () => {
         await (buildCmd as any).run({ args: { standalone: false, minify: false, sourcemap: 'false' } });
@@ -82,7 +82,7 @@ describe('pdx build --ssg --no-minify', () => {
         return at;
     }
 
-    afterEach(() => { for (const r of roots.splice(0)) removeTree(r); });
+    afterEach(() => { for (const r of roots.splice(0)) removeTree(r); }, REMOVE_TREE_HOOK_TIMEOUT);
 
     async function production(fn: () => Promise<unknown>): Promise<void> {
         const nodeEnv = process.env.NODE_ENV;

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setLanguageChangesForTests, LANGUAGE_CHANGES, removedExport, type LanguageChange } from '@pdxui/compiler';
 import { migrate } from '../src/commands/migrate';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 /** A removed form with a mechanical rewrite: `@oldform` → `@newform`. */
 const OLD_FORM: LanguageChange = {
@@ -42,7 +42,7 @@ beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'pdx-migrate-')); });
 afterEach(() => {
     setLanguageChangesForTests(null);
     removeTree(root);
-});
+}, REMOVE_TREE_HOOK_TIMEOUT);
 
 describe('pdx migrate — application tags take the app prefix (#136)', () => {
     it('renames the project tags in .pdx templates and styles, @tag, and the HTML page; flags one in a string', async () => {

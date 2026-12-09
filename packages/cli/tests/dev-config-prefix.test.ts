@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import type { ViteDevServer } from 'vite';
 import devCmd from '../src/commands/dev';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 // Inside packages/cli, so the project resolves @pdxui/compiler the way an installed one does.
 const tmpRoot = (): string =>
@@ -34,7 +34,7 @@ describe('pdx dev and pdx.config.ts', () => {
         server = undefined;
         process.chdir(prevCwd);
         removeTree(root);
-    });
+    }, REMOVE_TREE_HOOK_TIMEOUT);
 
     it('compiles a component with the prefix pdx.config.ts names', async () => {
         server = await (devCmd as any).run({ args: { port: '0', host: 'localhost', open: false } });
