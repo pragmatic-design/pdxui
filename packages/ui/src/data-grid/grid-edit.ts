@@ -306,6 +306,9 @@ export function createDefaultEditor(
     onCancel: () => void,
 ): HTMLElement {
     const colType = col.type;
+    // The column it edits is the editor's name (#1804): without it a screen reader says only
+    // "edit text" and the value. Set before editorProps, which may name it otherwise.
+    const name = col.header || col.field;
     let editor: HTMLElement;
 
     if (colType === 'boolean') {
@@ -320,6 +323,7 @@ export function createDefaultEditor(
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = !!value;
+        cb.setAttribute('aria-label', name);
         cb.style.width = '18px';
         cb.style.height = '18px';
         cb.style.accentColor = 'var(--pdx-color-primary)';
@@ -333,6 +337,7 @@ export function createDefaultEditor(
         const input = createLazy('pdx-number-input') as any;
         input.size = 'sm';
         input.controls = 'none';
+        input.ariaLabel = name;
         if (col.def.editorProps) {
             for (const [k, v] of Object.entries(col.def.editorProps)) {
                 (input as any)[k] = v;
@@ -347,6 +352,7 @@ export function createDefaultEditor(
     } else if (colType === 'date') {
         const input = createLazy('pdx-date-picker') as any;
         input.size = 'sm';
+        input.ariaLabel = name;
         if (value) input.value = value;
         // Its model event, `value-change` (#481).
         onControlValue(input, 'pdx-change', (e) => e.detail?.value, (v) => onChange(v));
@@ -354,6 +360,7 @@ export function createDefaultEditor(
     } else if (colType === 'enum' && col.def.filterOptions) {
         const select = createLazy('pdx-select') as any;
         select.size = 'sm';
+        select.label = name;
         select.options = col.def.filterOptions;
         select.value = value;
         // Its model event, `value-change` (#481).
@@ -363,6 +370,7 @@ export function createDefaultEditor(
         // Default: text input
         const input = createLazy('pdx-input') as any;
         input.size = 'sm';
+        input.ariaLabel = name;
         input.value = value != null ? String(value) : '';
         onControlValue(input, 'pdx-input', (e) => e.detail?.value ?? input.value, (v) => onChange(v));
         editor = input;

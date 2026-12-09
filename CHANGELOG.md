@@ -392,6 +392,9 @@ semver.
 
 ### Fixes
 
+- A `pdx-data-grid` cell editor is named after its column (#1804). The text, number, date, select
+  and check box editors had no accessible name, so a screen reader announced "edit text" and the
+  value without saying which column it was editing. `editorProps` can still name it otherwise.
 - A data source no longer drops an edit made while a `sync()` is in flight (#1706). A successful
   sync emptied the whole change set, and a failed one put back only what it had sent, so a second
   edit made during the request was lost and the sync queued behind it found nothing to send. On a

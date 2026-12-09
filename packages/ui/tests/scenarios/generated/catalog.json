@@ -1116,6 +1116,10 @@
           "title": "Data grid — undo and redo in the toolbar, after one batch edit"
         },
         {
+          "id": "data-grid-cell-editing",
+          "title": "Data grid — a cell editor open"
+        },
+        {
           "id": "data-grid-narrow-column",
           "title": "Data grid — a 100px column, and the filter icon that shares it"
         },
