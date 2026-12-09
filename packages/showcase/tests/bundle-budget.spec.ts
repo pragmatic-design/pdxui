@@ -740,7 +740,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // redo on pdx-data-grid's edits (#1706) — core's createHistory, the data source's recorder, the
 // grid's keys, toolbar buttons and recorders, two strings in every language. The grid is not on the
 // landing route: entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.8, js: 526.7, css: 71.9, blocking: 102.8 };
+// js 526.7 → 527.6 (the owner's standing rule; 527.3 here on a fresh build against 526.4): pinned
+// rows on pdx-data-grid (#1707) — grid-pinned.ts (0.88 KB alone, minified and gzipped), the prop
+// wiring, the row indexes of the a11y pass, and the two section names in every language. The grid
+// is not on the landing route: entry, css and blocking stay within theirs.
+const BUDGET_KB = { entry: 37.8, js: 527.6, css: 71.9, blocking: 102.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

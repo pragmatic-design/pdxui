@@ -318,6 +318,8 @@ const ar: UiLocale = {
             'edit.save': 'حفظ', 'edit.cancel': 'إلغاء', 'edit.saveAll': 'حفظ الكل', 'edit.revert': 'استعادة', 'edit.undo': 'تراجع', 'edit.redo': 'إعادة',
             'edit.addRow': 'إضافة', 'edit.delete': 'حذف', 'edit.edit': 'تعديل', 'edit.dialogTitle': 'تعديل السجل',
             'row.actions': 'إجراءات الصف',
+            'pinned.top': 'صفوف مثبتة، في الأعلى',
+            'pinned.bottom': 'صفوف مثبتة، في الأسفل',
         },
         'date-picker': {
             today: 'اليوم', clear: 'مسح', close: 'إغلاق', done: 'تم', apply: 'تطبيق', cancel: 'إلغاء',

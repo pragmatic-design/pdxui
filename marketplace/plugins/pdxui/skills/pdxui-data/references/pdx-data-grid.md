@@ -103,6 +103,13 @@ shares the stack; otherwise the grid keeps its own. Outside batch mode a step is
 siblings, a filter keeps the ancestors of a match open. `tree-has-children` + `loadChildren(row)` load
 children on first open; `tree-expanded` and `state-key` keep what is open. Not with `group-by`.
 
+**Rows that stay in view: pinned rows.** `:pinned-top="[...]"` and `:pinned-bottom="[...]"` hold rows
+of the app's own (a "yours" row, totals the page computes) above and below the body while it scrolls,
+with the same columns and `cell` snippet. They are not the source's: no sort, filter, paging,
+selection or edit reaches them, and their id comes from `id-field`. Recompute the totals and assign a
+new array: the sections are drawn again, the body is not. Not for the grid's own aggregates: a
+column's `aggregate` draws the summary row.
+
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `source` | — | import('@pdxui/core').DataSource<T> \| null | `null` | The data source to render from. |
@@ -148,6 +155,8 @@ children on first open; `tree-expanded` and `state-key` keep what is open. Not w
 | `treeHasChildren` | `treehaschildren` | string | `''` | A field true on a row whose children `loadChildren` loads when it is first opened. |
 | `loadChildren` | — | ((row: T) => Promise<T[]>) \| null | `null` | Loads a row's children the first time it is opened (a row flagged by `tree-has-children`). |
 | `treeExpanded` | — | unknown[] \| null | `null` | The ids open when the grid is built; with `state-key`, the ids last left open win. |
+| `pinnedTop` | — | T[] \| null | `null` | Rows held above the body while it scrolls, of the same shape as the data: a "current user" row, a template row. Drawn with the body's columns and `cell` snippet, in a row group of their own; not sorted, filtered, paged, selected or edited. Their id is read from `id-field` (#1707). |
+| `pinnedBottom` | — | T[] \| null | `null` | Rows held below the body, above the summary row: totals the app computes, for one. As `pinnedTop`. |
 
 **API (via `:ref`)**
 
@@ -1023,6 +1032,43 @@ function loadChildren(row) {
     { id: 200 + row.id, name: '2024-report.pdf', kind: 'PDF', size: 40 },
   ]), 400));
 }
+```
+
+**Pinned rows** — `pinned-top` and `pinned-bottom` hold rows of the app's own above and below the body while it scrolls: here the warehouse the reader manages, and the totals the page computes. They share the columns and the `cell` snippet, are not sorted, filtered, selected or edited, and the arrows walk from them into the body. Sort a column or scroll: they stay.
+
+```html
+<div class="demo-container">
+  <pdx-data-grid :data="stock" :columns="stockColumns" :pinned-top="mine" :pinned-bottom="totals"
+    :max-height="280" label="Stock by warehouse" selection="multiple"></pdx-data-grid>
+</div>
+```
+
+```js
+// ─── Stock per warehouse, with the reader's own and the totals pinned ───
+const stockColumns = [
+  { field: 'warehouse', header: 'Warehouse', sortable: true },
+  { field: 'city', header: 'City', sortable: true },
+  { field: 'units', header: 'Units', type: 'number', sortable: true, width: 120 },
+  { field: 'value', header: 'Value (€)', type: 'number', sortable: true, width: 140 },
+];
+
+const CITIES = ['Torino', 'Milano', 'Genova', 'Bologna', 'Verona', 'Padova'];
+const stock = Array.from({ length: 24 }, (_, i) => ({
+  id: i + 1,
+  warehouse: `WH-${String(i + 1).padStart(2, '0')}`,
+  city: CITIES[i % CITIES.length],
+  units: 120 + ((i * 37) % 400),
+  value: 2400 + ((i * 911) % 9000),
+}));
+
+const mine = [{ id: 'mine', warehouse: 'WH-07 (yours)', city: 'Genova', units: stock[6].units, value: stock[6].value }];
+const totals = [{
+  id: 'total',
+  warehouse: 'Total',
+  city: `${stock.length} warehouses`,
+  units: stock.reduce((n, r) => n + r.units, 0),
+  value: stock.reduce((n, r) => n + r.value, 0),
+}];
 ```
 
 **Cards on a narrow screen** — `mobile-layout="cards"` turns each row into a card when the grid itself is narrower than `cards-below` (600px by default): the first column is the card's title, every other field a line with its column's name. The header goes, and a Sort button in the toolbar takes its place. It is the same grid, so selection, keyboard and events are the table's. With `virtual-scroll`, cards render every row: a card's height is not fixed.

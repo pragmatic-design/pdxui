@@ -1,0 +1,55 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Pinned rows</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>pinned-top</code> and <code>pinned-bottom</code> hold rows of the app's own above and below the
+      body while it scrolls: here the warehouse the reader manages, and the totals the page computes.
+      They share the columns and the <code>cell</code> snippet, are not sorted, filtered, selected or
+      edited, and the arrows walk from them into the body. Sort a column or scroll: they stay.
+    </p>
+    <div class="demo-container">
+      <pdx-data-grid :data="stock" :columns="stockColumns" :pinned-top="mine" :pinned-bottom="totals"
+        :max-height="280" label="Stock by warehouse" selection="multiple"></pdx-data-grid>
+    </div>
+  </section>
+</template>
+
+<script>
+// ─── Stock per warehouse, with the reader's own and the totals pinned ───
+const stockColumns = [
+  { field: 'warehouse', header: 'Warehouse', sortable: true },
+  { field: 'city', header: 'City', sortable: true },
+  { field: 'units', header: 'Units', type: 'number', sortable: true, width: 120 },
+  { field: 'value', header: 'Value (€)', type: 'number', sortable: true, width: 140 },
+];
+
+const CITIES = ['Torino', 'Milano', 'Genova', 'Bologna', 'Verona', 'Padova'];
+const stock = Array.from({ length: 24 }, (_, i) => ({
+  id: i + 1,
+  warehouse: `WH-${String(i + 1).padStart(2, '0')}`,
+  city: CITIES[i % CITIES.length],
+  units: 120 + ((i * 37) % 400),
+  value: 2400 + ((i * 911) % 9000),
+}));
+
+const mine = [{ id: 'mine', warehouse: 'WH-07 (yours)', city: 'Genova', units: stock[6].units, value: stock[6].value }];
+const totals = [{
+  id: 'total',
+  warehouse: 'Total',
+  city: `${stock.length} warehouses`,
+  units: stock.reduce((n, r) => n + r.units, 0),
+  value: stock.reduce((n, r) => n + r.value, 0),
+}];
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-container {
+  padding: var(--pdx-space-md);
+  border: 1px solid var(--pdx-color-border);
+  border-radius: var(--pdx-radius-md);
+  background: var(--pdx-color-bg);
+  overflow: hidden;
+}
+</style>

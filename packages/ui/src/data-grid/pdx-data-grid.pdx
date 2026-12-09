@@ -75,6 +75,7 @@ import { setupVirtualScroll } from './grid-virtual';
 import type { VirtualScrollState } from './grid-virtual';
 import { buildFooter, updateFooter } from './grid-footer';
 import { buildSummaryRow, hasSummary } from './grid-summary';
+import { buildPinnedSection, placePinned } from './grid-pinned';
 import { buildToolbar, updateToolbar, openAddFilterPopover } from './grid-toolbar';
 import { buildSortMenuButton } from './grid-sort-menu';
 import { i18nMark } from './grid-chrome-strings';
@@ -281,6 +282,14 @@ function warnTreeAndGroupBy(el: Element): void {
 @prop loadChildren: ((row: T) => Promise<T[]>) | null = null;
 /** The ids open when the grid is built; with `state-key`, the ids last left open win. */
 @prop treeExpanded: unknown[] | null = null;
+/**
+ * Rows held above the body while it scrolls, of the same shape as the data: a "current user" row, a
+ * template row. Drawn with the body's columns and `cell` snippet, in a row group of their own; not
+ * sorted, filtered, paged, selected or edited. Their id is read from `id-field` (#1707).
+ */
+@prop pinnedTop: T[] | null = null;
+/** Rows held below the body, above the summary row: totals the app computes, for one. As `pinnedTop`. */
+@prop pinnedBottom: T[] | null = null;
 
 // A parent's `@snippet` sets these (#597): one `cell` and one `header` for every column, rather
 // than a slot per column, since a snippet's name is an identifier and `cell:price` is not one.
@@ -357,6 +366,8 @@ let bodyEl: HTMLElement | null = null;
 let footerEl: HTMLElement | null = null;
 let footerTopEl: HTMLElement | null = null;
 let summaryEl: HTMLElement | null = null;
+let pinnedTopEl: HTMLElement | null = null;
+let pinnedBottomEl: HTMLElement | null = null;
 let scrollEl: HTMLElement | null = null;
 let toolbarEl: HTMLElement | null = null;
 let groupBarEl: HTMLElement | null = null;
@@ -572,6 +583,7 @@ const gc: GridContext = {
       }
       if (virtualState) virtualState.update();
       rebuildSummary(cols);
+      rebuildPinned(cols);
       if (toolbarEl) updateToolbar(gc, toolbarEl);
       refreshA11y();
       if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
@@ -614,6 +626,39 @@ function rebuildSummary(cols: AnyColumn[]): void {
     summaryEl = buildSummaryRow(gc, cols);
     bodyEl.after(summaryEl); // sticky sibling directly after the body
   }
+}
+
+/** Draw the pinned rows again for the current columns (#1707): beside the body, never in it. */
+function rebuildPinned(cols: AnyColumn[]): void {
+  pinnedTopEl?.remove();
+  pinnedBottomEl?.remove();
+  pinnedTopEl = null;
+  pinnedBottomEl = null;
+  if (!bodyEl || !scrollEl) return;
+  pinnedTopEl = buildPinnedSection(gc, pinnedTop as Record<string, unknown>[] | null, cols, 'top');
+  pinnedBottomEl = buildPinnedSection(gc, pinnedBottom as Record<string, unknown>[] | null, cols, 'bottom');
+  if (pinnedTopEl) bodyEl.before(pinnedTopEl);
+  // After the body and so before the summary row, which follows it.
+  if (pinnedBottomEl) bodyEl.after(pinnedBottomEl);
+  if (pinnedTopEl || pinnedBottomEl) placePinnedRows();
+}
+
+/**
+ * Once laid out: where the sections stick, and in a virtual grid the body's height less theirs, so
+ * the grid keeps the height it was given (the virtual body scrolls by itself, the sections beside it).
+ */
+function placePinnedRows(): void {
+  requestAnimationFrame(() => {
+    if (!scrollEl) return;
+    placePinned(scrollEl, pinnedTopEl, pinnedBottomEl, summaryEl, stickyHeader as boolean);
+    if (virtualState && bodyEl && !fillHeight) {
+      const cap = (maxHeight as number) || 400;
+      const taken = (pinnedTopEl?.offsetHeight ?? 0) + (pinnedBottomEl?.offsetHeight ?? 0);
+      // One row of the body stays in view however many rows are pinned.
+      bodyEl.style.maxHeight = `${Math.max(cap - taken, (rowHeight as number) || 42)}px`;
+      virtualState.update();
+    }
+  });
 }
 
 /** Render body — grouped or flat depending on DataSource state. */
@@ -897,6 +942,10 @@ function buildGrid(): void {
     summaryEl = buildSummaryRow(gc, gc.grid.columns.peek());
     scrollEl.appendChild(summaryEl);
   }
+  // Pinned rows (#1707): above and below the body, outside the virtualised viewport.
+  pinnedTopEl = null;
+  pinnedBottomEl = null;
+  rebuildPinned(gc.grid.columns.peek());
 
   wrap.appendChild(scrollEl);
 
@@ -1008,6 +1057,7 @@ function buildGrid(): void {
 
       // Summary row — recompute aggregates over the current rows (sort/filter/page).
       rebuildSummary(newCols);
+      rebuildPinned(newCols);
 
       showEmpty(newRows.length === 0 && !newLoading);
       showLoading(newLoading);
@@ -1058,6 +1108,19 @@ function fillEmptyState(el: HTMLElement): void {
   uiText(txt, () => ownTitle || t('empty.title'));
   el.appendChild(txt);
 }
+
+// ─── Pinned rows (#1707) ─────────────────────
+// New pinned rows are drawn again beside the body, which is not rebuilt: a totals row the app
+// recomputes after every edit would otherwise rebuild the whole grid and lose its scroll.
+$effect(() => {
+  void pinnedTop;
+  void pinnedBottom;
+  host.frame(() => {
+    if (!gc.grid || !bodyEl) return;
+    rebuildPinned(gc.grid.columns.peek());
+    refreshA11y();
+  });
+});
 
 // ─── Track prop changes ──────────────────────
 $effect(() => {

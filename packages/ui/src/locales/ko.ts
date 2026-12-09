@@ -290,6 +290,8 @@ const ko: UiLocale = {
             'edit.save': '저장', 'edit.cancel': '취소', 'edit.saveAll': '모두 저장', 'edit.revert': '되돌리기', 'edit.undo': '실행 취소', 'edit.redo': '다시 실행',
             'edit.addRow': '추가', 'edit.delete': '삭제', 'edit.edit': '편집', 'edit.dialogTitle': '레코드 편집',
             'row.actions': '행 작업',
+            'pinned.top': '고정된 행, 위쪽',
+            'pinned.bottom': '고정된 행, 아래쪽',
         },
         'date-picker': {
             today: '오늘', clear: '지우기', close: '닫기', done: '완료', apply: '적용', cancel: '취소',

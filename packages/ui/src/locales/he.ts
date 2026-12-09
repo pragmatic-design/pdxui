@@ -305,6 +305,8 @@ const he: UiLocale = {
             'edit.save': 'שמירה', 'edit.cancel': 'ביטול', 'edit.saveAll': 'שמירת הכול', 'edit.revert': 'שחזור', 'edit.undo': 'ביטול פעולה', 'edit.redo': 'ביצוע מחדש',
             'edit.addRow': 'הוספה', 'edit.delete': 'מחיקה', 'edit.edit': 'עריכה', 'edit.dialogTitle': 'עריכת רשומה',
             'row.actions': 'פעולות על השורה',
+            'pinned.top': 'שורות מוצמדות, למעלה',
+            'pinned.bottom': 'שורות מוצמדות, למטה',
         },
         'date-picker': {
             today: 'היום', clear: 'ניקוי', close: 'סגירה', done: 'סיום', apply: 'החלה', cancel: 'ביטול',

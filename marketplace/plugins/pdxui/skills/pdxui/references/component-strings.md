@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 707 keys in 88 components.
+> Generated from the sources. 709 keys in 88 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -199,6 +199,8 @@ placeholders, filled at render: keep them in the translation.
 | `data-grid` | `logic.or` | `OR` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `pagination.row` | `{count} row` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `pagination.rows` | `{count} rows` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `pinned.bottom` | `Pinned rows, bottom` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `pinned.top` | `Pinned rows, top` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `row.actions` | `Row actions` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `selectAll` | `Select all` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `selection.column` | `Selection` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |

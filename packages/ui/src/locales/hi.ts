@@ -295,6 +295,8 @@ const hi: UiLocale = {
             'edit.save': 'सहेजें', 'edit.cancel': 'रद्द करें', 'edit.saveAll': 'सभी सहेजें', 'edit.revert': 'वापस लाएँ', 'edit.undo': 'पूर्ववत करें', 'edit.redo': 'फिर से करें',
             'edit.addRow': 'जोड़ें', 'edit.delete': 'हटाएँ', 'edit.edit': 'संपादित करें', 'edit.dialogTitle': 'रिकॉर्ड संपादित करें',
             'row.actions': 'पंक्ति कार्रवाइयाँ',
+            'pinned.top': 'पिन की गई पंक्तियाँ, ऊपर',
+            'pinned.bottom': 'पिन की गई पंक्तियाँ, नीचे',
         },
         'date-picker': {
             today: 'आज', clear: 'साफ़ करें', close: 'बंद करें', done: 'हो गया', apply: 'लागू करें', cancel: 'रद्द करें',

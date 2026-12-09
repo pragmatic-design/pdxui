@@ -293,6 +293,8 @@ const vi: UiLocale = {
             'edit.save': 'Lưu', 'edit.cancel': 'Hủy', 'edit.saveAll': 'Lưu tất cả', 'edit.revert': 'Hoàn nguyên', 'edit.undo': 'Hoàn tác', 'edit.redo': 'Làm lại',
             'edit.addRow': 'Thêm', 'edit.delete': 'Xóa', 'edit.edit': 'Chỉnh sửa', 'edit.dialogTitle': 'Chỉnh sửa bản ghi',
             'row.actions': 'Thao tác với hàng',
+            'pinned.top': 'Hàng đã ghim, phía trên',
+            'pinned.bottom': 'Hàng đã ghim, phía dưới',
         },
         'date-picker': {
             today: 'Hôm nay', clear: 'Xóa', close: 'Đóng', done: 'Xong', apply: 'Áp dụng', cancel: 'Hủy',

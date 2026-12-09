@@ -205,6 +205,26 @@ export const dataGrid: ComponentManifest = {
                 }`,
         },
         {
+            // Rows pinned to the top and bottom (#1707): sixty rows in 240px, so the body scrolls, with
+            // a row held above it and one below. data-grid-pinned.spec.ts scrolls it and measures them.
+            id: 'data-grid-pinned',
+            title: 'Data grid — a row pinned above the body and one below it',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" max-height="240"
+                    columns='${COLUMNS}'></pdx-data-grid>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                host.data = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, name: 'Person ' + (i + 1), city: i % 2 ? 'Torino' : 'Milano', category: 'Books' }));
+                host.pinnedTop = [{ id: 'me', name: 'Me', city: 'Genova', category: 'Music' }];
+                host.pinnedBottom = [{ id: 'total', name: 'Total', city: '60 people', category: '' }];
+                const placed = () => host.querySelector('.pdx-dg-row[data-row-id="60"]')
+                    && host.querySelector('.pdx-dg-pinned-top')?.style.top
+                    && host.querySelector('.pdx-dg-pinned-bottom')?.style.bottom;
+                for (let i = 0; i < 120 && !placed(); i++) await frame();
+                if (!placed()) throw new Error('data-grid-pinned: the pinned rows were not placed');`,
+        },
+        {
             // A cell editor open (#1804): the grid at rest is not the only state a reader meets. axe
             // measures the editor's name here, which no other scenario had open.
             id: 'data-grid-cell-editing',
@@ -714,7 +734,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo', 'data-grid-cell-editing'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo', 'data-grid-cell-editing', 'data-grid-pinned'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──

@@ -310,6 +310,8 @@ const cs: UiLocale = {
             'edit.save': 'Uložit', 'edit.cancel': 'Zrušit', 'edit.saveAll': 'Uložit vše', 'edit.revert': 'Vrátit změny', 'edit.undo': 'Zpět', 'edit.redo': 'Znovu',
             'edit.addRow': 'Přidat', 'edit.delete': 'Smazat', 'edit.edit': 'Upravit', 'edit.dialogTitle': 'Upravit záznam',
             'row.actions': 'Akce řádku',
+            'pinned.top': 'Připnuté řádky, nahoře',
+            'pinned.bottom': 'Připnuté řádky, dole',
         },
         'date-picker': {
             today: 'Dnes', clear: 'Vymazat', close: 'Zavřít', done: 'Hotovo', apply: 'Použít', cancel: 'Zrušit',

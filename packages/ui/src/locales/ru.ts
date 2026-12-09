@@ -312,6 +312,8 @@ const ru: UiLocale = {
             'edit.save': 'Сохранить', 'edit.cancel': 'Отмена', 'edit.saveAll': 'Сохранить все', 'edit.revert': 'Вернуть', 'edit.undo': 'Отменить', 'edit.redo': 'Повторить',
             'edit.addRow': 'Добавить', 'edit.delete': 'Удалить', 'edit.edit': 'Изменить', 'edit.dialogTitle': 'Изменить запись',
             'row.actions': 'Действия со строкой',
+            'pinned.top': 'Закреплённые строки, сверху',
+            'pinned.bottom': 'Закреплённые строки, снизу',
         },
         'date-picker': {
             today: 'Сегодня', clear: 'Очистить', close: 'Закрыть', done: 'Готово', apply: 'Применить', cancel: 'Отмена',

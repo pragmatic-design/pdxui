@@ -295,6 +295,8 @@ const de: UiLocale = {
             'edit.save': 'Speichern', 'edit.cancel': 'Abbrechen', 'edit.saveAll': 'Alle speichern', 'edit.revert': 'Verwerfen', 'edit.undo': 'Rückgängig', 'edit.redo': 'Wiederholen',
             'edit.addRow': 'Hinzufügen', 'edit.delete': 'Löschen', 'edit.edit': 'Bearbeiten', 'edit.dialogTitle': 'Datensatz bearbeiten',
             'row.actions': 'Zeilenaktionen',
+            'pinned.top': 'Fixierte Zeilen, oben',
+            'pinned.bottom': 'Fixierte Zeilen, unten',
         },
         'date-picker': {
             today: 'Heute', clear: 'Löschen', close: 'Schließen', done: 'Fertig', apply: 'Übernehmen', cancel: 'Abbrechen',

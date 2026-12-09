@@ -291,6 +291,8 @@ const zhHant: UiLocale = {
             'edit.save': '儲存', 'edit.cancel': '取消', 'edit.saveAll': '全部儲存', 'edit.revert': '還原', 'edit.undo': '復原', 'edit.redo': '取消復原',
             'edit.addRow': '新增', 'edit.delete': '刪除', 'edit.edit': '編輯', 'edit.dialogTitle': '編輯記錄',
             'row.actions': '列動作',
+            'pinned.top': '固定列（頂部）',
+            'pinned.bottom': '固定列（底部）',
         },
         'date-picker': {
             today: '今天', clear: '清除', close: '關閉', done: '完成', apply: '套用', cancel: '取消',

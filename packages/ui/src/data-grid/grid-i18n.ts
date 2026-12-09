@@ -93,6 +93,9 @@ registerComponentStrings('data-grid', {
     'edit.dialogTitle': 'Edit Record',
     // A `rowMenu` cell's trigger, when the column does not name it after its row.
     'row.actions': 'Row actions',
+    // The row groups of the rows pinned above and below the body (#1707).
+    'pinned.top': 'Pinned rows, top',
+    'pinned.bottom': 'Pinned rows, bottom',
 });
 
 /** Get a translated grid string (reactive signal, auto-unwrapped for imperative DOM). */

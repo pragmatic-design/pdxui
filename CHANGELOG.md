@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-data-grid` pins rows to the top and bottom (#1707). `pinned-top` and `pinned-bottom` take rows
+  of the app's own, of the data's shape — the reader's own row, totals the page computes — and hold
+  them above and below the body while it scrolls, under the sticky header and over the summary row.
+  They use the body's columns, widths, frozen columns and `cell` snippet; no sort, filter, paging,
+  selection or edit reaches them. Each set is a row group with a name, counted in `aria-rowcount`,
+  and the arrows walk from them into the body. A new array draws them again without rebuilding the
+  body; in a virtual grid the body gives up their height, so the grid keeps the one it was given.
 - Undo and redo for edits (#1706). `createHistory({ limit })` from `@pdxui/core` is an undo stack:
   `push({ undo, redo, label? })`, `undo()`, `redo()`, `transact(fn)` (several pushes, one step),
   `clear()`, and `canUndo` / `canRedo` as signals. `createDataSource({ history: true })`, or a

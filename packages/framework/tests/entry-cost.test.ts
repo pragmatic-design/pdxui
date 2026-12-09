@@ -374,7 +374,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // buttons and recorders 1.0 KB, core's createHistory 0.5, the data source's recorder 0.2, and
     // 0.2 in the data source itself, where a sync no longer drops an edit made while it was in
     // flight. The two icons are the icon set's, not inline SVG, which saved 0.14 of it.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 385.2 },
+    // 385.9 (the owner's standing rule; 385.6 here on rebuilt dists against 384.9): pinned rows on
+    // pdx-data-grid (#1707). Their module, grid-pinned.ts, weighed alone minified and gzipped is
+    // 0.88 KB; inside the grid's chunk the whole change, with the prop wiring, the row indexes of
+    // the a11y pass and the two section names in English, adds 0.7. The rows reuse the body's cell
+    // renderer and column sizing instead of a second copy.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 385.9 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

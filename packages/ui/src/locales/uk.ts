@@ -311,6 +311,8 @@ const uk: UiLocale = {
             'edit.save': 'Зберегти', 'edit.cancel': 'Скасувати', 'edit.saveAll': 'Зберегти все', 'edit.revert': 'Відновити', 'edit.undo': 'Скасувати', 'edit.redo': 'Повторити',
             'edit.addRow': 'Додати', 'edit.delete': 'Видалити', 'edit.edit': 'Редагувати', 'edit.dialogTitle': 'Редагувати запис',
             'row.actions': 'Дії з рядком',
+            'pinned.top': 'Закріплені рядки, вгорі',
+            'pinned.bottom': 'Закріплені рядки, внизу',
         },
         'date-picker': {
             today: 'Сьогодні', clear: 'Очистити', close: 'Закрити', done: 'Готово', apply: 'Застосувати', cancel: 'Скасувати',

@@ -293,6 +293,8 @@ const th: UiLocale = {
             'edit.save': 'บันทึก', 'edit.cancel': 'ยกเลิก', 'edit.saveAll': 'บันทึกทั้งหมด', 'edit.revert': 'ย้อนกลับ', 'edit.undo': 'เลิกทำ', 'edit.redo': 'ทำซ้ำ',
             'edit.addRow': 'เพิ่ม', 'edit.delete': 'ลบ', 'edit.edit': 'แก้ไข', 'edit.dialogTitle': 'แก้ไขระเบียน',
             'row.actions': 'การดำเนินการของแถว',
+            'pinned.top': 'แถวที่ปักหมุด ด้านบน',
+            'pinned.bottom': 'แถวที่ปักหมุด ด้านล่าง',
         },
         'date-picker': {
             today: 'วันนี้', clear: 'ล้าง', close: 'ปิด', done: 'เสร็จสิ้น', apply: 'ใช้', cancel: 'ยกเลิก',

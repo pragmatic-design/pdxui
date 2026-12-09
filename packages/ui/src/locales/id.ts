@@ -293,6 +293,8 @@ const id: UiLocale = {
             'edit.save': 'Simpan', 'edit.cancel': 'Batal', 'edit.saveAll': 'Simpan semua', 'edit.revert': 'Kembalikan', 'edit.undo': 'Urungkan', 'edit.redo': 'Ulangi',
             'edit.addRow': 'Tambah', 'edit.delete': 'Hapus', 'edit.edit': 'Edit', 'edit.dialogTitle': 'Edit data',
             'row.actions': 'Tindakan baris',
+            'pinned.top': 'Baris yang disematkan, atas',
+            'pinned.bottom': 'Baris yang disematkan, bawah',
         },
         'date-picker': {
             today: 'Hari ini', clear: 'Hapus', close: 'Tutup', done: 'Selesai', apply: 'Terapkan', cancel: 'Batal',
