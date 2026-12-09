@@ -347,7 +347,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // (`dist/**/*.pdx.js`), so the bundler dropped the scheduler's seven views and the notification
     // center's panel, and the scheduler from npm rendered elements nothing defined. The test below
     // holds them in; the 10.1 KB is theirs.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 376.8 },
+    // 379.0 (the owner's standing rule; 378.7 here on rebuilt dists against 376.5): pdx-navigation-menu
+    // and its item (#1701) — open and close on click, keys and hover with its delays and safe triangle,
+    // the viewport measured to the open panel, and their stylesheet. It uses no other component, and
+    // this entry registers every component.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 379.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

@@ -21,6 +21,7 @@ const ALIAS: Record<string, string> = {
     'password-input': 'password', 'search-input': 'search', 'otp-input': 'otp',
     'radio-group': 'radio',
     'col': 'row-col', 'row': 'row-col',
+    'navigation-menu-item': 'navigation-menu',
 };
 
 /** The gallery a component's page is named after: its short name, or the showcase page it maps to. */

@@ -2475,6 +2475,25 @@
       ]
     },
     {
+      "name": "navigation-menu",
+      "tags": [
+        "pdx-navigation-menu"
+      ],
+      "tier": "2A",
+      "status": "wip",
+      "page": "tier-2a",
+      "scenarios": [
+        {
+          "id": "navigation-menu-bar",
+          "title": "Navigation menu — the bar, closed"
+        },
+        {
+          "id": "navigation-menu-open",
+          "title": "Navigation menu — a panel open under its item"
+        }
+      ]
+    },
+    {
       "name": "notification-center",
       "tags": [
         "pdx-notification-center"

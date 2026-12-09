@@ -57,7 +57,9 @@ describe('the .pdx examples in the skills', () => {
         // + pdx-popconfirm's «In a list» section (#1677): a @for of rows, each with its own question,
         // and an @if for the empty list.
         // + pdx-highlight's «Search results» section (#1680): a @for of places, each marked by the query.
-        expect(COMPILED.map(e => e.where)).toHaveLength(46);
+        // + pdx-navigation-menu's two sections (#1701): each item's panel is an @snippet, the first
+        // a @for of link groups.
+        expect(COMPILED.map(e => e.where)).toHaveLength(48);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

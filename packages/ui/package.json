@@ -724,6 +724,16 @@
       "types": "./dist/notification-center/pdx-notification-center.d.ts",
       "import": "./dist/notification-center/pdx-notification-center.js"
     },
+    "./navigation-menu-item": {
+      "development": "./src/navigation-menu/pdx-navigation-menu-item.pdx",
+      "types": "./dist/navigation-menu/pdx-navigation-menu-item.d.ts",
+      "import": "./dist/navigation-menu/pdx-navigation-menu-item.js"
+    },
+    "./navigation-menu": {
+      "development": "./src/navigation-menu/pdx-navigation-menu.pdx",
+      "types": "./dist/navigation-menu/pdx-navigation-menu.d.ts",
+      "import": "./dist/navigation-menu/pdx-navigation-menu.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

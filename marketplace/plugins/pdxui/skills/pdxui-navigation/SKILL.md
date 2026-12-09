@@ -5,7 +5,7 @@ description: "PDX navigation components — router-outlet, link, nav-menu, botto
 
 # UI · Navigation & menus
 
-> Navigation, menus, entries, pagination.  (14 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Navigation, menus, entries, pagination.  (16 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -25,6 +25,8 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-menu>`](references/pdx-menu.md) — A list of actions.
 - [`<pdx-menubar>`](references/pdx-menubar.md) — A desktop-style menu bar.
 - [`<pdx-nav-menu>`](references/pdx-nav-menu.md) — A multi-level navigation menu.
+- [`<pdx-navigation-menu>`](references/pdx-navigation-menu.md) — A site's horizontal navigation whose items open panels of links: a mega menu.
+- [`<pdx-navigation-menu-item>`](references/pdx-navigation-menu-item.md) — One entry of a navigation menu: a link, or a trigger with its panel.
 - [`<pdx-pagination>`](references/pdx-pagination.md) — Page through long results.
 - [`<pdx-router-outlet>`](references/pdx-router-outlet.md) — Where the page the current route matches is rendered.
 - [`<pdx-split-button>`](references/pdx-split-button.md) — A primary action plus a menu.

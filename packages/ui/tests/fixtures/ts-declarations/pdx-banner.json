@@ -4,7 +4,7 @@
   "name": "PdxBanner",
   "tagName": "pdx-banner",
   "category": "Overlay + Containers",
-  "order": 107,
+  "order": 109,
   "description": "An inline alert banner with an icon matched to its variant and slots for actions, which the user\ncan close or which dismisses itself.",
   "members": [
     {

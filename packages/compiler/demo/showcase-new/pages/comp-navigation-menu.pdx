@@ -1,0 +1,55 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Navigation menu</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-navigation-menu&gt;</code> — the horizontal navigation of a portal or a large app, whose
+      items are links or open a panel of links: a mega menu. A click, or the pointer resting on an item,
+      opens its panel in one viewport under the bar that follows the panel's size. It is a
+      <strong>disclosure navigation</strong>, not <code>role="menu"</code>: the entries are links, and Tab goes
+      through them. Under the md breakpoint the same items stack into a disclosure list.
+    </p>
+
+    <app-demo-comp-navigation-menu-mega class="demo-section"></app-demo-comp-navigation-menu-mega>
+
+    <app-demo-comp-navigation-menu-featured class="demo-section"></app-demo-comp-navigation-menu-featured>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <h3 class="pdx-txt-subheading">pdx-navigation-menu</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>value</code><span>model</span><span>The open item's key, <code>''</code> for none; <code>value-change</code> on a change</span></div>
+        <div class="opt-row"><code>label</code><span>string</span><span>The navigation's accessible name</span></div>
+        <div class="opt-row"><code>open-delay</code><span>number</span><span>How long the pointer rests on an item before its panel opens (150 ms)</span></div>
+        <div class="opt-row"><code>close-delay</code><span>number</span><span>How long the pointer may be away before a panel it opened closes (300 ms)</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">pdx-navigation-menu-item</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>label</code><span>string</span><span>What the item reads</span></div>
+        <div class="opt-row"><code>href</code><span>string</span><span>Where a plain item leads; <code>aria-current="page"</code> on the page in front of you</span></div>
+        <div class="opt-row"><code>value</code><span>string</span><span>Its key in the menu's <code>value</code>; the label when empty</span></div>
+        <div class="opt-row"><code>&#64;snippet panel()</code><span>snippet</span><span>The panel the item opens; without one, the item is a link</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div>
+        <div class="opt-row"><code>Tab</code><span></span><span>The items, and from an open item into its panel</span></div>
+        <div class="opt-row"><code>Enter / Space / ↓</code><span></span><span>On an item, open its panel and move into it</span></div>
+        <div class="opt-row"><code>Escape</code><span></span><span>Close, and give the focus back to the item</span></div>
+        <div class="opt-row"><code>← / → / Home / End</code><span></span><span>Move along the bar</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/navigation-menu';
+@title 'Navigation menu';
+</script>
+
+<style scoped>
+  .page { }
+</style>

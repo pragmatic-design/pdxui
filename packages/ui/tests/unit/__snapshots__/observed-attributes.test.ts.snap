@@ -1028,6 +1028,20 @@ exports[`observed attributes > are the ones each component has always observed 1
     "label",
     "sticky",
   ],
+  "pdx-navigation-menu": [
+    "close-delay",
+    "closedelay",
+    "label",
+    "open-delay",
+    "opendelay",
+    "value",
+  ],
+  "pdx-navigation-menu-item": [
+    "expanded",
+    "href",
+    "label",
+    "value",
+  ],
   "pdx-notification-center": [
     "max",
     "open",

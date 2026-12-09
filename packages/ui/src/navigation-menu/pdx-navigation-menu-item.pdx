@@ -1,0 +1,67 @@
+<template>
+  @if (panel) {
+    <button class="pdx-navigation-menu-trigger" data-part="trigger" type="button" :id="triggerId"
+      :aria-expanded="expanded ? 'true' : 'false'" :aria-controls="contentId">
+      {{ label }}<span class="pdx-navigation-menu-chevron" data-part="chevron" aria-hidden="true"></span>
+    </button>
+    <div class="pdx-navigation-menu-content" data-part="content" :id="contentId" :hidden="!expanded">
+      @render panel?.()
+    </div>
+  } @else {
+    <a class="pdx-navigation-menu-link" data-part="link" :href="safeHref()" :aria-current="isCurrent() ? 'page' : null">{{ label }}</a>
+  }
+</template>
+
+<script>
+/**
+ * One entry of a `<pdx-navigation-menu>`: a link, or a trigger that opens its `panel`.
+ *
+ * @slot panel - The content the trigger opens: any markup, a block's layout of links.
+ */
+// It draws an entry and nothing more: which panel is open, the delays, the keys and the shared
+// viewport are the menu's, which writes `expanded` here. With no `panel` the entry is a plain link,
+// marked `aria-current="page"` while it is the page in front of you.
+import { generatedId, locationPath, sanitizeUrl } from '@pdxui/core';
+
+// Its look is in the menu's sheet, which the menu imports. Its conditions are states of the host.
+@state expanded = !!expanded;
+@state current = isCurrent();
+@part trigger, chevron, content, link;
+/** What the entry reads. */
+@prop label: string = '';
+/** Where a plain entry leads; ignored when it has a `panel`. */
+@prop href: string = '';
+/** Its key in the menu's `value`; the label when empty. */
+@prop value: string = '';
+/** Whether its panel is open. The `<pdx-navigation-menu>` around it writes it: read it, do not set it. */
+@prop expanded: boolean = false;
+/** The panel its trigger opens: without one the entry is a link. */
+@slot panel?: ();
+
+@host host { role="listitem" }
+
+const uid = generatedId('pdx-nmi');
+const triggerId = `${uid}-trigger`;
+const contentId = `${uid}-content`;
+
+function safeHref(): string | null {
+  return sanitizeUrl(href as string) || null;
+}
+
+/**
+ * The entry leads to the page in front of you: same origin, same path. A link to a fragment or a
+ * query of this page (`#pricing`) names no page, and is never the current one.
+ */
+function isCurrent(): boolean {
+  const to = safeHref();
+  if (!to || panel || to.startsWith('#') || to.startsWith('?')) return false;
+  const path = locationPath();
+  let url: URL;
+  try {
+    url = new URL(to, location.href);
+  } catch {
+    return false;
+  }
+  return url.origin === location.origin && url.pathname === path;
+}
+</script>
