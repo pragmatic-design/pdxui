@@ -5,6 +5,7 @@
 import { signal } from '../reactivity/signal';
 import type { ReadonlySignal } from '../utils/types';
 import { resolveUrl } from './client';
+import { AbortError, HttpError, HttpTimeoutError } from './types';
 
 // ─── Types ─────────────────────────────────────────────────────────
 
@@ -63,6 +64,12 @@ export interface DownloadHandle extends TransferHandle<Blob> {
 
 // ─── Upload ────────────────────────────────────────────────────────
 
+/** A response body as the caller reads it: parsed when it is JSON, else its text, else null. */
+function parseBody(text: string): unknown {
+    if (!text) return null;
+    try { return JSON.parse(text); } catch { return text; }
+}
+
 /**
  * Upload a file with reactive progress tracking.
  * Uses XMLHttpRequest for upload.onprogress events (fetch doesn't support this).
@@ -81,6 +88,10 @@ export function uploadFile(url: string, file: File | Blob, options?: UploadOptio
     const xhr = new XMLHttpRequest();
 
     const result = new Promise<unknown>((resolve, reject) => {
+        // Resolve + sanitize the URL through the same policy as the HTTP client
+        // (rejects //evil.com, backslashes, javascript:, applies baseUrl).
+        const resolvedUrl = resolveUrl(options?.baseUrl, url);
+
         xhr.upload.onprogress = (e) => {
             if (e.lengthComputable) {
                 _loaded.set(e.loaded);
@@ -96,8 +107,10 @@ export function uploadFile(url: string, file: File | Blob, options?: UploadOptio
                 try { resolve(JSON.parse(xhr.responseText)); }
                 catch { resolve(xhr.responseText); }
             } else {
+                // The same typed error as the HTTP client (#1814): the status to branch on, and the
+                // server's body, parsed when it is JSON, so a caller reads why without a second request.
                 _status.set('error');
-                reject(new Error(`Upload failed: ${xhr.status} ${xhr.statusText}`));
+                reject(new HttpError(xhr.status, xhr.statusText, resolvedUrl, parseBody(xhr.responseText)));
             }
         };
 
@@ -108,7 +121,7 @@ export function uploadFile(url: string, file: File | Blob, options?: UploadOptio
 
         xhr.onabort = () => {
             _status.set('error');
-            reject(new Error('Upload aborted'));
+            reject(new AbortError(resolvedUrl));
         };
 
         // Timeout (configurable) — rejects and aborts the transfer.
@@ -117,14 +130,11 @@ export function uploadFile(url: string, file: File | Blob, options?: UploadOptio
             xhr.timeout = timeout;
             xhr.ontimeout = () => {
                 _status.set('error');
-                reject(new Error(`Upload timed out after ${timeout}ms`));
+                reject(new HttpTimeoutError(resolvedUrl, timeout));
             };
         }
 
         const method = options?.method ?? 'POST';
-        // Resolve + sanitize the URL through the same policy as the HTTP client
-        // (rejects //evil.com, backslashes, javascript:, applies baseUrl).
-        const resolvedUrl = resolveUrl(options?.baseUrl, url);
         xhr.open(method, resolvedUrl);
 
         // Apply headers from options + client
