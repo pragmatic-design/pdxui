@@ -366,6 +366,19 @@ export const dataGrid: ComponentManifest = {
                         opacity: { op: '==', value: 1 },
                         cursor: { op: 'is', value: 'pointer' },
                     },
+                    // Save All and Revert keep the <button> pdx-button drew (#1805): their text was
+                    // written over it, and the toolbar showed two bare words. 20px, not 24: they are
+                    // size xs, which fluent and metro draw 21.2px tall; a bare word is not found at all.
+                    {
+                        selector: `${DG} .pdx-dg-toolbar-batch-save > button`,
+                        description: 'Save All is a button, at least 20px tall',
+                        height: { op: '>=', value: 20 },
+                    },
+                    {
+                        selector: `${DG} .pdx-dg-toolbar-batch-revert > button`,
+                        description: 'Revert is a button, at least 20px tall',
+                        height: { op: '>=', value: 20 },
+                    },
                 ],
                 composition: [
                     {
