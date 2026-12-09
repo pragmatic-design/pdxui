@@ -24,6 +24,17 @@ function createTabs(attrs: Record<string, string> = {}, values = ['one', 'two', 
     return el;
 }
 
+/**
+ * The editing controller is a chunk pdx-tabs imports once `addable`, `reorderable` or `overflow="menu"`
+ * is set (#1702), so how long it takes is the module graph's: under CI's load it outlasted a fixed
+ * 50 ms (#1798). Importing the same module waits for the one the component started, whose `then` was
+ * registered first; the tick runs what that `then` chains.
+ */
+async function controllerLoaded(): Promise<void> {
+    await import('../../src/tabs/tabs-editing');
+    await tick();
+}
+
 function tabValues(el: HTMLElement): string[] {
     return Array.from(el.querySelectorAll('[data-tab]')).map(t => t.getAttribute('data-tab') ?? '');
 }
@@ -48,7 +59,7 @@ describe('pdx-tabs: add', () => {
 
     it('`addable` puts a named "+" button after the strip, and its press emits pdx-add', async () => {
         const el = createTabs({ addable: '' });
-        await tick(50);
+        await controllerLoaded();
         const add = el.querySelector<HTMLButtonElement>('[data-part="add"]');
         expect(add?.tagName).toBe('BUTTON');
         expect(add?.getAttribute('aria-label')).toBe('Add tab');
@@ -68,7 +79,7 @@ describe('pdx-tabs: add', () => {
 
     it('a tab the app adds after mount is wired as a tab, with its panel', async () => {
         const el = createTabs({ addable: '' });
-        await tick(50);
+        await controllerLoaded();
         const tab = document.createElement('button');
         tab.className = 'pdx-tab';
         tab.setAttribute('data-tab', 'four');
@@ -93,7 +104,7 @@ describe('pdx-tabs: reorder', () => {
 
     it('Ctrl+Shift+Right moves the focused tab one place on, emits pdx-reorder and keeps the focus', async () => {
         const el = createTabs({ reorderable: '' });
-        await tick(50);
+        await controllerLoaded();
         const one = el.querySelector<HTMLElement>('[data-tab="one"]')!;
         one.focus();
         const events: Array<{ from: number; to: number; value: string }> = [];
@@ -109,7 +120,7 @@ describe('pdx-tabs: reorder', () => {
 
     it('keeps the focus on the tab when the application moves it again in answer to pdx-reorder', async () => {
         const el = createTabs({ reorderable: '' });
-        await tick(50);
+        await controllerLoaded();
         const one = el.querySelector<HTMLElement>('[data-tab="one"]')!;
         one.focus();
         // What a keyed @for does when the app writes the new order: it moves the node itself, after
@@ -124,7 +135,7 @@ describe('pdx-tabs: reorder', () => {
 
     it('announces the new position in a live region', async () => {
         const el = createTabs({ reorderable: '' });
-        await tick(50);
+        await controllerLoaded();
         const one = el.querySelector<HTMLElement>('[data-tab="one"]')!;
         one.focus();
         key(one, 'ArrowRight', { ctrlKey: true, shiftKey: true });
@@ -136,7 +147,7 @@ describe('pdx-tabs: reorder', () => {
 
     it('Ctrl+Shift+Left on the first tab, and past the last, moves nothing', async () => {
         const el = createTabs({ reorderable: '' });
-        await tick(50);
+        await controllerLoaded();
         const events: unknown[] = [];
         el.addEventListener('pdx-reorder', (e) => events.push((e as CustomEvent).detail));
         key(el.querySelector('[data-tab="one"]')!, 'ArrowLeft', { ctrlKey: true, shiftKey: true });
@@ -165,7 +176,7 @@ describe('pdx-tabs: overflow="menu"', () => {
     it('with a narrow strip, the last tabs move into the menu and the active one stays out of it', async () => {
         const values = ['one', 'two', 'three', 'four', 'five'];
         const el = createTabs({ overflow: 'menu', value: 'five' }, values, (t) => narrow(t, 250));
-        await tick(50);
+        await controllerLoaded();
         const inMenu = values.filter(v => el.querySelector(`[data-tab="${v}"]`)!.hasAttribute('data-tab-overflow'));
         // 250px holds two tabs of 100: the active one, set aside first, and the first.
         expect(inMenu).toEqual(['two', 'three', 'four']);
@@ -182,7 +193,7 @@ describe('pdx-tabs: overflow="menu"', () => {
     it('choosing a tab from the menu activates it and brings it into the strip', async () => {
         const values = ['one', 'two', 'three', 'four'];
         const el = createTabs({ overflow: 'menu' }, values, (t) => narrow(t, 250));
-        await tick(50);
+        await controllerLoaded();
         expect(el.querySelector('[data-tab="four"]')!.hasAttribute('data-tab-overflow')).toBe(true);
         const more = el.querySelector('pdx-dropdown-menu[data-part="more"]')!;
         await whenUpgraded(more);
@@ -195,7 +206,7 @@ describe('pdx-tabs: overflow="menu"', () => {
 
     it('a strip wide enough for every tab keeps them all, and the menu is hidden', async () => {
         const el = createTabs({ overflow: 'menu' }, ['one', 'two', 'three'], (t) => narrow(t, 400));
-        await tick(50);
+        await controllerLoaded();
         expect(el.querySelectorAll('[data-tab-overflow]').length).toBe(0);
         expect(el.querySelector<HTMLElement>('pdx-dropdown-menu[data-part="more"]')?.hidden).toBe(true);
     });
