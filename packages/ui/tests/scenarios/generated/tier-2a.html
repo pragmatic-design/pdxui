@@ -243,6 +243,15 @@
                 </pdx-dialog>
     </section>
 
+    <section data-scenario="dialog-floating">
+        <h3>Dialog — non-modal, draggable and resizable</h3>
+        <button data-test="behind" type="button">A control on the page</button>
+                <pdx-dialog data-test="dlg" open modal="false" draggable resizable title="Notes" aria-label="Notes">
+                    <p>A window beside the page: move it by its header, size it by its corners.</p>
+                    <button data-test="dlg-action" type="button">Save note</button>
+                </pdx-dialog>
+    </section>
+
     <section data-scenario="dialog-rtl">
         <h3>Dialog — right to left, in Arabic</h3>
         <pdx-dialog data-test="dlg" open title="تأكيد العملية" aria-label="تأكيد العملية">

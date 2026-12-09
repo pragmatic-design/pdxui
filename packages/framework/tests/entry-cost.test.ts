@@ -379,7 +379,14 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 0.88 KB; inside the grid's chunk the whole change, with the prop wiring, the row indexes of
     // the a11y pass and the two section names in English, adds 0.7. The rows reuse the body's cell
     // renderer and column sizing instead of a second copy.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 385.9 },
+    // 391.2 (the owner's standing rule; 390.9 here on rebuilt dists against 385.6): pdx-dialog without
+    // a modal, moved and resized (#1709). The dialog's own growth (the modeless hold, the props, the
+    // backdrop press) is under 1 KB; the rest, 4.6 KB weighed alone, is core's createTransformable.
+    // The dialog imports it from a lazy module, dialog-floating.ts, loaded only by a dialog that is
+    // draggable or resizable, but core's dist is one module and a module is never split between
+    // chunks, so it lands in the entry here, as eachVirtual did (#1802). It leaves the entry when
+    // the transform modules get a dist chunk of their own (#1812).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 391.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -398,9 +405,14 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
  * pdx-icon's (0.3), in the chunks the tabs import only once `addable`, `reorderable` or
  * `overflow="menu"` is set. They are counted because the measure adds every stylesheet the build
  * emits, the lazy ones included.
+ *
+ * The form page 22.1 (the owner's standing rule; 21.9 here against 21.0) since pdx-dialog without a
+ * modal (#1709): transformable.css (1.2 KB alone), in the chunk a dialog imports only once
+ * `draggable` or `resizable` is set, and dialog.css's rules for the modeless backdrop and the placed
+ * panel, which the page loads.
  */
 const CSS_ONE_BUTTON = 10.5;
-const CSS_FORM_PAGE = 21.2;
+const CSS_FORM_PAGE = 22.1;
 
 /** How far under its ceiling a measurement may sit before the ceiling must come down. */
 const SLACK_KB = 2;

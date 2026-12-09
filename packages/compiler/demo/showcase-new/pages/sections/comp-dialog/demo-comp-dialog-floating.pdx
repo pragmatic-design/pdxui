@@ -1,0 +1,33 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Non-modal, draggable and resizable</h2>
+    <p class="pdx-txt-small pdx-ink-muted">With <code>modal="false"</code> the page stays usable behind the dialog: no backdrop,
+      no focus trap, and Escape closes it only when focus is inside. <code>draggable</code> moves it by its header,
+      <code>resizable</code> sizes it by its edges and corners, both held in the viewport; with the panel focused, the
+      arrows move it and Alt+arrows size it. <code>state-key</code> keeps where it was for the next time. Open both:
+      the one used last comes to the front. Under 768 px it sits at the bottom, full width.</p>
+    <div class="btn-row">
+      <pdx-button variant="primary" size="sm" @click="notesOpen = true">Open notes</pdx-button>
+      <pdx-button variant="outline" size="sm" @click="paletteOpen = true">Open tools</pdx-button>
+      <span class="pdx-txt-small pdx-ink-muted">Clicks on the page: {{ clicks }}</span>
+      <pdx-button variant="ghost" size="sm" @click="clicks++">Count a click</pdx-button>
+    </div>
+    <pdx-dialog ::open="notesOpen" title="Notes" size="sm" modal="false" draggable resizable state-key="showcase-notes">
+      <p>A record's notes beside its list: the page behind keeps working while this is open.</p>
+      <textarea class="pdx-input" rows="4" aria-label="Note"></textarea>
+    </pdx-dialog>
+    <pdx-dialog ::open="paletteOpen" title="Tools" size="sm" modal="false" draggable :position="{ x: 48, y: 120 }">
+      <p>A tool palette, moved by its header and opened at a point of the viewport.</p>
+    </pdx-dialog>
+  </section>
+</template>
+
+<script>
+let notesOpen = $signal(false);
+let paletteOpen = $signal(false);
+let clicks = $signal(0);
+</script>
+
+<style scoped>
+  .btn-row { display: flex; gap: var(--pdx-space-sm); flex-wrap: wrap; align-items: center; margin-top: var(--pdx-space-md); }
+</style>

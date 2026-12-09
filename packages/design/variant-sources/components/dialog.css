@@ -163,6 +163,75 @@ pdx-dialog:state(scroll-top):state(scroll-bottom) > .pdx-dialog-backdrop > .pdx-
 }
 .pdx-dialog-close:hover { background: var(--pdx-color-inset); color: var(--pdx-color-text); }
 
+/* ===== Without a modal, moved and resized (#1709) ===== */
+
+/* modal=false: no backdrop to see or to press. The backdrop stays as the layer the panel is placed
+   in, and lets every press through to the page; the panel takes its own. */
+pdx-dialog:state(modeless) > .pdx-dialog-backdrop {
+    background: none;
+    backdrop-filter: none;
+    pointer-events: none;
+}
+pdx-dialog:state(modeless) > .pdx-dialog-backdrop > .pdx-dialog-panel {
+    pointer-events: auto;
+}
+
+/* draggable and resizable go through core's createTransformable, with the backdrop as its surface.
+   Its surface rules are for a canvas of tiles: a dialog's text stays selectable, its body scrolls by
+   touch, and the panel is not a move cursor all over. */
+pdx-dialog > .pdx-dialog-backdrop[data-pdx-transform-surface] {
+    touch-action: auto;
+}
+pdx-dialog > .pdx-dialog-backdrop > .pdx-dialog-panel[data-pdx-transform-item] {
+    user-select: text;
+    cursor: auto;
+}
+/* The header is the handle a drag moves it by. */
+pdx-dialog:state(draggable):state(placed) > .pdx-dialog-backdrop > .pdx-dialog-panel > .pdx-dialog-header {
+    cursor: move;
+    touch-action: none;
+    user-select: none;
+}
+/* The frame and the handles are the primitive's, placed over the panel. A window shows neither:
+   its edges are the handles, with the resize cursor where a handle's target is. */
+pdx-dialog > .pdx-dialog-backdrop > .pdx-transform-frame {
+    outline: none;
+}
+pdx-dialog > .pdx-dialog-backdrop > .pdx-transform-frame > .pdx-transform-handle {
+    background: transparent;
+    border-color: transparent;
+}
+
+/* Placed where the user moved it, and sized when the user resized it. The rect is the dialog's own
+   custom properties, written by its script; under 768 px it keeps its own layout. */
+@media (min-width: 768px) {
+    pdx-dialog:state(placed) > .pdx-dialog-backdrop > .pdx-dialog-panel {
+        position: absolute;
+        left: var(--_dialog-x);
+        top: var(--_dialog-y);
+        margin: 0;
+    }
+    pdx-dialog:state(sized) > .pdx-dialog-backdrop > .pdx-dialog-panel {
+        width: var(--_dialog-w);
+        height: var(--_dialog-h);
+        max-width: none;
+        max-height: none;
+    }
+}
+
+/* A non-modal dialog on a narrow screen sits full width at the bottom, above the page it leaves usable. */
+@media (max-width: 767px) {
+    pdx-dialog:state(modeless) > .pdx-dialog-backdrop {
+        align-items: flex-end;
+    }
+    pdx-dialog:state(modeless) > .pdx-dialog-backdrop > .pdx-dialog-panel {
+        width: 100%;
+        max-width: 100%;
+        max-height: 60vh;
+        border-radius: var(--pdx-radius-lg) var(--pdx-radius-lg) 0 0;
+    }
+}
+
 /* ===== Native <dialog> fallback (kept for backward compat) ===== */
 
 dialog.pdx-dialog {

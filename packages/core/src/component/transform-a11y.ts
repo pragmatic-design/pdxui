@@ -8,21 +8,24 @@ import type { TransformRect } from './transform-geometry';
 export interface TransformableA11yOptions {
     /** `aria-roledescription` on each item. `false` to set none. Default: 'movable item'. */
     roleDescription?: string | false;
-    /** The sentence that says where an item is. Default: 'x 12, y 34, 56 by 78' (and its rotation). */
-    describe?: (rect: TransformRect) => string;
+    /**
+     * The sentence that says where an item is. Default: 'x 12, y 34, 56 by 78' (and its rotation).
+     * `false` to say nothing of it, for an item with a role of its own, as a window (#1709).
+     */
+    describe?: ((rect: TransformRect) => string) | false;
     /** Off-screen instructions, pointed at by `aria-describedby`. `false` to set none. */
     instructions?: string | false;
 }
 
 /** What `mark` wrote on an item, so `unmark` takes back only that. */
 export interface ItemMark {
-    descId: string;
+    descId: string | null;
     addedTabIndex: boolean;
 }
 
 export interface ItemVoice {
-    /** The sentence for a rect. */
-    describe(rect: TransformRect): string;
+    /** The sentence for a rect; null when the caller asked for none. */
+    describe(rect: TransformRect): string | null;
     /** Make an item focusable and named, with a description of `rect`. */
     mark(item: HTMLElement, rect: TransformRect): ItemMark;
     /** Say where the item is now. */
@@ -44,23 +47,23 @@ let nextId = 0;
 
 /** The voice of the items of one transformable surface. */
 export function createItemVoice(a11y: TransformableA11yOptions = {}): ItemVoice {
-    const describe = a11y.describe ?? describeRect;
+    const describe = a11y.describe === false ? null : a11y.describe ?? describeRect;
     const instructionsId = a11y.instructions === false
         ? null
         : offscreenInstructions('pdx-transformable-instructions', a11y.instructions ?? DEFAULT_INSTRUCTIONS);
     return {
-        describe,
+        describe: (rect) => describe ? describe(rect) : null,
         mark(item, rect) {
             const addedTabIndex = !item.hasAttribute('tabindex');
             if (addedTabIndex) item.tabIndex = 0;
             if (a11y.roleDescription !== false) item.setAttribute('aria-roledescription', a11y.roleDescription ?? 'movable item');
-            const descId = `pdx-transform-pos-${++nextId}`;
-            describedBy(item, offscreenInstructions(descId, describe(rect)));
+            const descId = describe ? `pdx-transform-pos-${++nextId}` : null;
+            if (descId && describe) describedBy(item, offscreenInstructions(descId, describe(rect)));
             if (instructionsId) describedBy(item, instructionsId);
             return { descId, addedTabIndex };
         },
         update(mark, rect) {
-            offscreenInstructions(mark.descId, describe(rect));
+            if (mark.descId && describe) offscreenInstructions(mark.descId, describe(rect));
         },
         unmark(item, mark) {
             if (a11y.roleDescription !== false) item.removeAttribute('aria-roledescription');
@@ -69,7 +72,7 @@ export function createItemVoice(a11y: TransformableA11yOptions = {}): ItemVoice 
                 .filter((id) => id && id !== mark.descId && id !== instructionsId);
             if (ids.length) item.setAttribute('aria-describedby', ids.join(' '));
             else item.removeAttribute('aria-describedby');
-            document.getElementById(mark.descId)?.remove();
+            if (mark.descId) document.getElementById(mark.descId)?.remove();
         },
     };
 }

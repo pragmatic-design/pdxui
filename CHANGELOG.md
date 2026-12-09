@@ -11,6 +11,15 @@ semver.
 
 ### Features
 
+- `pdx-dialog` without a modal, moved and resized (#1709). `modal="false"` opens a window beside the
+  page: no backdrop, no focus trap, no scroll lock, the page behind usable; Escape closes it when
+  focus is inside, and open windows order by last use. `draggable` moves it by its header and
+  `resizable` sizes it by its edges and corners, both held in the viewport, with the arrows (and
+  Alt+arrows) when its panel has focus; `position` opens it at a point, and `state-key` keeps where
+  it was in localStorage. Under 768 px a non-modal dialog sits full width at the bottom and does not
+  move. The moving and resizing come from `createTransformable`, in a module loaded by the first
+  dialog that asks for them, which gained `persistentSelection`, `movable: false` and
+  `a11y.describe: false` for an item that is one window with a role of its own.
 - `createTransformable(surface, options)` in `@pdxui/core` (#1708): select, move, resize and rotate
   items placed freely on a surface — tiles, a crop box, fields on a page — with the pointer and the
   keyboard. Click, Shift-click and a lasso select; eight handles resize one item, a rotation handle
@@ -408,6 +417,10 @@ semver.
 
 ### Fixes
 
+- A modal `pdx-dialog` no longer closes when a press that began inside it is released on its
+  backdrop — a line of text selected past the panel's edge (#1709). The click such a press ends with
+  is dispatched to what both ends have in common, the backdrop, which took it for a press on itself.
+  Only a press that begins on the backdrop closes the dialog now.
 - Save All and Revert in a batch-mode `pdx-data-grid` toolbar are buttons again (#1805). Their text
   was written over the `pdx-button` once it had rendered, which removed the `<button>` it drew: the
   toolbar showed two bare words that no keyboard could reach.

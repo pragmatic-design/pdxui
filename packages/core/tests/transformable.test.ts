@@ -217,6 +217,54 @@ describe('createTransformable: what it writes', () => {
         expect(handles).toEqual(['rotate']);
     });
 
+    it('says nothing of where an item is with describe: false, as a window with its own role does (#1709)', () => {
+        setup({ a11y: { describe: false, instructions: false, roleDescription: false } });
+        const a = item();
+        t!.add(a, { x: 12, y: 34, width: 56, height: 78 });
+        expect(a.hasAttribute('aria-describedby')).toBe(false);
+        expect(a.hasAttribute('aria-roledescription')).toBe(false);
+        key(a, 'ArrowRight');
+        expect(t!.rect(a)).toMatchObject({ x: 13 });
+        expect(document.querySelector('[id^="pdx-transform-pos-"]')).toBeNull();
+    });
+
+    it('keeps the selection with persistentSelection: no lasso, no Escape, the empty surface is the page\'s (#1709)', () => {
+        setup({ persistentSelection: true });
+        const a = item();
+        t!.add(a, { x: 10, y: 10, width: 40, height: 30 });
+        t!.select([a]);
+        a.focus();
+        const esc = key(a, 'Escape');
+        expect(esc.defaultPrevented).toBe(false);
+        expect(t!.selection()).toEqual([a]);
+        const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 300, clientY: 200 });
+        surface.dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(false);
+        expect(t!.selection()).toEqual([a]);
+        expect(surface.querySelectorAll('[data-handle]')).toHaveLength(8);
+    });
+
+    it('does not move an item with movable: false, from the keyboard or the pointer, and still resizes it (#1709)', () => {
+        setup({ movable: false });
+        const a = item();
+        t!.add(a, { x: 10, y: 10, width: 40, height: 30 });
+        a.focus();
+        expect(key(a, 'ArrowRight').defaultPrevented).toBe(false);
+        expect(t!.rect(a)).toMatchObject({ x: 10 });
+        const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 });
+        a.dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(false);
+        key(a, 'ArrowRight', { altKey: true });
+        expect(t!.rect(a)).toMatchObject({ x: 10, width: 41 });
+    });
+
+    it('takes a press on the empty surface as a lasso without persistentSelection', () => {
+        setup();
+        const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 300, clientY: 200 });
+        surface.dispatchEvent(down);
+        expect(down.defaultPrevented).toBe(true);
+    });
+
     it('removes what it added on destroy', () => {
         setup();
         const a = item();

@@ -1280,6 +1280,10 @@
           "title": "Dialog — Open (md)"
         },
         {
+          "id": "dialog-floating",
+          "title": "Dialog — non-modal, draggable and resizable"
+        },
+        {
           "id": "dialog-rtl",
           "title": "Dialog — right to left, in Arabic"
         },

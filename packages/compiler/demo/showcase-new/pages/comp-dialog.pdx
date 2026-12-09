@@ -29,6 +29,8 @@
     <!-- ═══ Initial Focus ═══ -->
     <app-demo-comp-dialog-initial-focus class="demo-section"></app-demo-comp-dialog-initial-focus>
 
+    <app-demo-comp-dialog-floating class="demo-section"></app-demo-comp-dialog-floating>
+
     <!-- ═══ Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading">Reference</h2>
@@ -44,6 +46,11 @@
         <div class="opt-row"><code>show-close</code><span>boolean</span><span>true</span><span>Show X close button in header</span></div>
         <div class="opt-row"><code>initial-focus</code><span>string</span><span>''</span><span>CSS selector for initial focus target</span></div>
         <div class="opt-row"><code>prevent-close</code><span>boolean</span><span>false</span><span>Dispatch pdx-before-close (cancelable) before closing</span></div>
+        <div class="opt-row"><code>modal</code><span>boolean</span><span>true</span><span><code>false</code>: no backdrop, no focus trap, the page stays usable; Escape closes it when focus is inside</span></div>
+        <div class="opt-row"><code>draggable</code><span>boolean</span><span>false</span><span>The header moves it, held in the viewport; arrows move a focused panel. Off under 768 px</span></div>
+        <div class="opt-row"><code>resizable</code><span>boolean</span><span>false</span><span>Edges and corners size it, held in the viewport; Alt+arrows too. Off under 768 px</span></div>
+        <div class="opt-row"><code>position</code><span>'center' | { x, y }</span><span>'center'</span><span>Where a draggable or resizable dialog opens</span></div>
+        <div class="opt-row"><code>state-key</code><span>string</span><span>''</span><span>Keeps where it was moved and sized in localStorage, under this key</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3>
@@ -60,6 +67,10 @@
         <div class="opt-row"><code>:state(loading)</code><span>Loading: the panel is <code>aria-busy</code></span></div>
         <div class="opt-row"><code>:state(scroll-top)</code><span>The body has more above</span></div>
         <div class="opt-row"><code>:state(scroll-bottom)</code><span>The body has more below</span></div>
+        <div class="opt-row"><code>:state(modeless)</code><span><code>modal="false"</code>: no backdrop</span></div>
+        <div class="opt-row"><code>:state(placed)</code><span>Moved where the user put it</span></div>
+        <div class="opt-row"><code>:state(sized)</code><span>Given a size by a resize</span></div>
+        <div class="opt-row"><code>:state(draggable)</code><span>The header moves it</span></div>
         <div class="opt-row"><code>[data-part]</code><span><code>root</code> (the panel), <code>backdrop</code>, <code>header</code>, <code>close</code>, <code>body</code>, <code>footer</code></span></div>
       </div>
 
