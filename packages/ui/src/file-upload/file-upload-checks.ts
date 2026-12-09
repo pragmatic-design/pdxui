@@ -6,8 +6,11 @@ import { uiString, format } from '../shared/i18n';
 import { numberFormat } from '../shared/locale';
 import type { Arrival, Picked } from './file-upload-sources';
 
-/** Whether `f` is one of `types`, the `accept` attribute's list: extensions, `type/*` and MIME types. */
-export function matchAccept(f: File, types: string): boolean {
+/**
+ * Whether `f` is one of `types`, the `accept` attribute's list: extensions, `type/*` and MIME types.
+ * Anything with a name and a type: a `File`, or a file manager's entry (#1710).
+ */
+export function matchAccept(f: { name: string; type: string }, types: string): boolean {
     if (!types) return true;
     return types.split(',').map(s => s.trim()).some(pattern => {
         if (pattern.startsWith('.')) return f.name.toLowerCase().endsWith(pattern.toLowerCase());

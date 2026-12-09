@@ -44,6 +44,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-field-group',
     'pdx-field-list',
     'pdx-fieldset',
+    'pdx-file-manager',
     'pdx-file-upload',
     'pdx-filter-builder',
     'pdx-flag',

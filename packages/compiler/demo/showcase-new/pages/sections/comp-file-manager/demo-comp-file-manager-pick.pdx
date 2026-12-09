@@ -1,0 +1,40 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Pick a file</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>pick</code> it is a picker: no rename, delete or upload, and Choose (or a double click on a
+      file) emits <code>pdx-pick</code>. <code>filter="image/*"</code> shows the images and every folder.
+      Ctrl or Shift picks several; <code>selection-mode="single"</code> would take one at a time.
+    </p>
+    <pdx-file-manager :provider="provider" pick filter="image/*" view="icons" @pdx-pick="onPick($event)"></pdx-file-manager>
+    <p class="pdx-txt-small">Picked: <strong>{{ picked || '—' }}</strong></p>
+  </section>
+</template>
+
+<script>
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+import type { FileEntry } from '@pdxui/ui/file-provider';
+
+const provider = createMemoryFileProvider({
+  entries: [
+    { path: '/Avatars/' },
+    { path: '/Avatars/maria.png', content: 'png', mime: 'image/png' },
+    { path: '/Avatars/luca.jpg', content: 'jpg', mime: 'image/jpeg' },
+    { path: '/banner.webp', content: 'webp', mime: 'image/webp' },
+    { path: '/logo.svg', content: '<svg/>', mime: 'image/svg+xml' },
+    { path: '/brief.pdf', content: 'pdf', mime: 'application/pdf' },
+  ],
+});
+
+let picked = $signal('');
+
+function onPick(e: CustomEvent<{ entries: FileEntry[] }>): void {
+  picked = e.detail.entries.map((f) => f.path).join(', ');
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-file-manager { margin: var(--pdx-space-md) 0; }
+</style>

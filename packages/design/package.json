@@ -279,6 +279,14 @@
       "development": "./src/components/layered/fab.css",
       "default": "./dist/components/fab.css"
     },
+    "./components/file-manager": {
+      "development": "./src/components/layered/file-manager.css",
+      "default": "./dist/components/file-manager.css"
+    },
+    "./components/file-manager.css": {
+      "development": "./src/components/layered/file-manager.css",
+      "default": "./dist/components/file-manager.css"
+    },
     "./components/file-upload": {
       "development": "./src/components/layered/file-upload.css",
       "default": "./dist/components/file-upload.css"

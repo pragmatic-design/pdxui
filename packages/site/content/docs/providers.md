@@ -174,3 +174,26 @@ const files = createMemoryFileProvider({
 
 A path that ends with `/` is a folder; the folders a path names are created with it. The tree lives in
 memory and keeps the permissions it was given, so a test sees the same refusals a server would make.
+
+### The file manager
+
+`<pdx-file-manager>` shows a folder of a provider: a breadcrumb, a toolbar (new folder, upload, rename,
+delete, the view, search in the folder) and the entries as details or icons. The folder shown is the
+`path` model, the selection the `selected` model; Delete asks before it removes. Upload opens the
+system's file picker, and files dropped anywhere on the list are uploaded too: both go through the
+provider's `upload`, into the folder shown, with one progress bar for the lot. A refusal is shown to
+the user in words, by its `code`.
+
+```html
+<pdx-file-manager :provider="files" ::path="folder" @pdx-open="preview($event.detail.entry)"></pdx-file-manager>
+```
+
+With `pick` it is a picker: no rename, delete or upload, and Choose, or a double click on a file, emits
+`pdx-pick` with `{ entries }`. `filter` takes an `accept` list and shows the files it admits and every
+folder; `selection-mode="single"` takes one entry at a time.
+
+```html
+<pdx-file-manager :provider="files" pick filter="image/*" selection-mode="single" @pdx-pick="attach($event.detail.entries)"></pdx-file-manager>
+```
+
+After a change the provider made elsewhere, `refresh()` lists the folder again.

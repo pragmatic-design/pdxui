@@ -4,9 +4,16 @@
 // were open before. Matching is the library's shared matcher (shared/text-match.ts): case- and
 // accent-insensitive.
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { cleanup, tick } from './helpers';
 import '../../src/nav-menu/pdx-nav-menu.pdx';
+
+// The menu loads the filter's code the first time a filter is set (#1817): a first load slower than
+// a tick, as under the pre-push gate's load, left the first tests looking at an unfiltered menu. The
+// module is loaded here first, so the menu's own import() resolves from the cache.
+beforeAll(async () => {
+    await import('../../src/nav-menu/nav-filter');
+});
 
 const items = () => [
     { key: 'forms', label: 'Forms', children: [

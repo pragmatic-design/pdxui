@@ -682,6 +682,15 @@ exports[`observed attributes > are the ones each component has always observed 1
     "size",
     "variant",
   ],
+  "pdx-file-manager": [
+    "filter",
+    "label",
+    "path",
+    "pick",
+    "selection-mode",
+    "selectionmode",
+    "view",
+  ],
   "pdx-file-upload": [
     "accept",
     "action",

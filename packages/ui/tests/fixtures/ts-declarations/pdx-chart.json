@@ -4,7 +4,7 @@
   "name": "PdxChart",
   "tagName": "pdx-chart",
   "category": "Data-bound",
-  "order": 123,
+  "order": 124,
   "description": "A zero-dependency chart drawn on a canvas, styled by the design tokens, that resizes itself.",
   "members": [
     {

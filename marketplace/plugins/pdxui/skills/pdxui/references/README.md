@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 131 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 132 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -63,6 +63,7 @@ Grids, charts, lists and data sources.
 - `<pdx-description-list>` — Key/value pairs, neatly aligned.
 - `<pdx-empty-state>` — A friendly “nothing here yet”.
 - `<pdx-entity-grid>` — A CRUD grid: create, edit, delete, bulk.
+- `<pdx-file-manager>` — A folder's files over a provider: browse, upload, rename, delete, or pick files.
 - `<pdx-filter-builder>` — Build complex filters visually.
 - `<pdx-infinite-scroll>` — Load more as you scroll.
 - `<pdx-kanban>` — Columns of cards, moved by pointer, keyboard or menu.

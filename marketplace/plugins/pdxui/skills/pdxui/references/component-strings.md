@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 709 keys in 88 components.
+> Generated from the sources. 740 keys in 89 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -277,6 +277,37 @@ placeholders, filled at render: keep them in the translation.
 | `field-list` | `empty` | `No items` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
 | `field-list` | `remove` | `Remove` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
 | `fieldset` | `toggle` | `Show or hide section` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `choose` | `Choose` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `delete` | `Delete` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `deleted` | `{n, plural, one {# item deleted} other {# items deleted}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `deleteMessage` | `This cannot be undone.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `deleteTitle` | `{n, plural, one {Delete # item?} other {Delete # items?}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `details` | `Details` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `dropHint` | `Drop files here to upload` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `empty` | `This folder is empty` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `errorConflict` | `That name is already taken.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `errorFailed` | `That did not work. Try again.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `errorForbidden` | `You are not allowed to do that.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `errorInvalid` | `That name cannot be used.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `errorNotFound` | `It is no longer there.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `icons` | `Icons` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `label` | `Files` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `modified` | `Modified` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `name` | `Name` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `newFolder` | `New folder` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `newFolderName` | `New folder` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `noMatch` | `Nothing here matches` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `rename` | `Rename` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `renameLabel` | `New name for {name}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `root` | `Files` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `search` | `Search in this folder` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `selectedCount` | `{n, plural, one {# selected} other {# selected}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `size` | `Size` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `toolbar` | `File actions` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `upload` | `Upload` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `uploaded` | `{n, plural, one {# file uploaded} other {# files uploaded}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `uploading` | `{n, plural, one {Uploading # file…} other {Uploading # files…}}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `view` | `View` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `drop` | `Drop files here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `dropFolder` | `Drop a folder here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `maxSize` | `Max {size}` | `@pdxui/ui/src/shared/i18n.ts` |

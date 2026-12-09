@@ -50,6 +50,7 @@ export const LOADERS = new Map([
     ['pdx-field-group', () => import('@pdxui/ui/field-group')],
     ['pdx-field-list', () => import('@pdxui/ui/field-list')],
     ['pdx-fieldset', () => import('@pdxui/ui/fieldset')],
+    ['pdx-file-manager', () => import('@pdxui/ui/file-manager')],
     ['pdx-file-upload', () => import('@pdxui/ui/file-upload')],
     ['pdx-filter-builder', () => import('@pdxui/ui/filter-builder')],
     ['pdx-flag', () => import('@pdxui/ui/flag')],

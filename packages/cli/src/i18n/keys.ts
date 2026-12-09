@@ -42,7 +42,7 @@ export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
     'banner', 'bottom-nav', 'bottom-sheet', 'breadcrumb', 'bulk-actions', 'calendar', 'carousel',
     'cascader', 'chart', 'chip', 'color-picker', 'command', 'context-menu', 'copy-button', 'data-grid',
     'date-picker', 'dialog', 'drawer', 'dropdown-menu', 'edit-drawer', 'empty-state', 'entity-grid',
-    'error-boundary', 'fab', 'field-group', 'field-list', 'fieldset', 'file-upload',
+    'error-boundary', 'fab', 'field-group', 'field-list', 'fieldset', 'file-manager', 'file-upload',
     'filter-builder', 'form', 'form-actions', 'form-template', 'image', 'infinite-scroll',
     'inline-edit', 'input', 'json-editor', 'kanban', 'list', 'listbox', 'localized-input', 'mention',
     'menubar', 'nav-menu', 'navbar', 'notification-center', 'number-input', 'otp-input', 'overlay', 'page-header',
