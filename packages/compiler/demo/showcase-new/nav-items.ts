@@ -161,6 +161,7 @@ const componentList: NavItem[] = [
     ]},
     { key: '/components/rich-text', label: 'Rich Text', icon: 'type' },
     { key: '/components/json-editor', label: 'JSON Editor', icon: 'braces' },
+    { key: '/components/file-manager', label: 'File manager', icon: 'folder' },
   ]},
   // ─── Containers (7) ───
   { key: 'containers', label: 'Containers', icon: 'square', expanded: true, children: [

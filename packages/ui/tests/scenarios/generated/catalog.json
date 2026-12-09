@@ -1615,6 +1615,25 @@
       ]
     },
     {
+      "name": "file-manager",
+      "tags": [
+        "pdx-file-manager"
+      ],
+      "tier": "2A",
+      "status": "wip",
+      "page": "tier-2a",
+      "scenarios": [
+        {
+          "id": "file-manager-details",
+          "title": "File manager — details"
+        },
+        {
+          "id": "file-manager-icons",
+          "title": "File manager — icons"
+        }
+      ]
+    },
+    {
       "name": "file-upload",
       "tags": [
         "pdx-file-upload"

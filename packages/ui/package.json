@@ -749,6 +749,11 @@
       "types": "./dist/navigation-menu/pdx-navigation-menu.d.ts",
       "import": "./dist/navigation-menu/pdx-navigation-menu.js"
     },
+    "./file-manager": {
+      "development": "./src/file-manager/pdx-file-manager.pdx",
+      "types": "./dist/file-manager/pdx-file-manager.d.ts",
+      "import": "./dist/file-manager/pdx-file-manager.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

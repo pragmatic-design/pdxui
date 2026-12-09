@@ -4,7 +4,7 @@
   "name": "PdxAccordion",
   "tagName": "pdx-accordion",
   "category": "Overlay + Containers",
-  "order": 107,
+  "order": 108,
   "description": "Expandable sections with animated height, opened one at a time or several together, and navigated\nwith the arrow keys, Home and End.",
   "members": [
     {

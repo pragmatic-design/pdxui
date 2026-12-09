@@ -11,6 +11,15 @@ semver.
 
 ### Features
 
+- `pdx-file-manager`, a folder's files over a file provider (part of #1710). A breadcrumb, a toolbar
+  (new folder, upload, rename, delete, the view, search in the folder) and the entries as details or
+  icons, in a listbox. Click, Ctrl and Shift select; a double click or Enter opens a folder or a file,
+  Backspace goes up, F2 renames in place, Delete asks and deletes. Upload opens the file picker, and
+  files dropped anywhere on the list go into the folder shown, with their progress; an empty folder
+  says so and invites a drop. An entry's `permissions` turn its
+  actions off, and a refusal is shown in words by its `code`. `path`, `selected` and `view` are
+  models; `filter` takes an `accept` list; with `pick` it is a picker that emits `pdx-pick`. The
+  folder tree, the context menu, drag to move, copy and paste and the preview pane follow.
 - `pdx-file-upload` uploads through a function of the app's, `uploader` (part of #1710): called with
   each file and `{ relativePath, onProgress, signal }`, in place of the POST to `action`. Its rows
   follow it as they follow the built-in request — progress, the check, the failure, which is the

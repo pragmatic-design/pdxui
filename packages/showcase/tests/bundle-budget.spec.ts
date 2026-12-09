@@ -750,7 +750,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // dialog-floating.ts (2.2), both in the chunk a dialog imports only once `draggable` or `resizable`
 // is set; the modeless hold (0.8), the dialog's props and backdrop press, and the demo section. css
 // is dialog.css's rules for the modeless backdrop and the placed panel. Entry and blocking unchanged.
-const BUDGET_KB = { entry: 37.8, js: 534.4, css: 72.9, blocking: 102.8 };
+// js 534.4 → 534.9, blocking 102.8 → 103.2 (the owner's standing rule; 534.6 and 102.9 here on a
+// fresh build against 534.1 and 102.5): pdx-file-manager (#1710). The showcase does not render it;
+// what it pays is the component's English strings, 31 of them, in the registry every component
+// reads, which the first paint waits for, and matchAccept's wider parameter in file-upload. Entry
+// and css unchanged.
+const BUDGET_KB = { entry: 37.8, js: 534.9, css: 72.9, blocking: 103.2 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

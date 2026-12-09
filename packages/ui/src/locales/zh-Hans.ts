@@ -138,6 +138,7 @@ const zhHans: UiLocale = {
         dialog: { close: '关闭对话框', label: '对话框' },
         drawer: { close: '关闭', label: '侧边面板' },
         'dropdown-menu': { label: '菜单' },
+        'file-manager': { label: '文件', root: '文件', toolbar: '文件操作', newFolder: '新建文件夹', newFolderName: '新建文件夹', upload: '上传', rename: '重命名', renameLabel: '{name} 的新名称', delete: '删除', view: '视图', icons: '图标', details: '详细信息', search: '在此文件夹中搜索', name: '名称', size: '大小', modified: '修改时间', empty: '此文件夹为空', noMatch: '没有匹配的项目', choose: '选择', deleteTitle: '{n, plural, other {删除 # 个项目?}}', deleteMessage: '此操作无法撤销。', deleted: '{n, plural, other {已删除 # 个项目}}', selectedCount: '{n, plural, other {已选择 # 个}}', errorNotFound: '它已不存在。', errorConflict: '该名称已被使用。', errorForbidden: '你无权执行此操作。', errorInvalid: '无法使用该名称。', errorFailed: '操作未成功,请重试。', dropHint: '将文件拖放到此处以上传', uploading: '{n, plural, other {正在上传 # 个文件…}}', uploaded: '{n, plural, other {已上传 # 个文件}}' },
         'file-upload': {
             remove: '移除 {name}', drop: '将文件拖到此处，或点击浏览', maxSize: '最大 {size}',
             rejected: '{name}：{reason}', tooLarge: '文件过大（最大 {size}）', notAccepted: '不支持的文件类型',

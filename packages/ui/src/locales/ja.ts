@@ -137,6 +137,7 @@ const ja: UiLocale = {
         dialog: { close: 'ダイアログを閉じる', label: 'ダイアログ' },
         drawer: { close: '閉じる', label: 'ドロワー' },
         'dropdown-menu': { label: 'メニュー' },
+        'file-manager': { label: 'ファイル', root: 'ファイル', toolbar: 'ファイル操作', newFolder: '新しいフォルダー', newFolderName: '新しいフォルダー', upload: 'アップロード', rename: '名前を変更', renameLabel: '{name} の新しい名前', delete: '削除', view: '表示', icons: 'アイコン', details: '詳細', search: 'このフォルダー内を検索', name: '名前', size: 'サイズ', modified: '更新日時', empty: 'このフォルダーは空です', noMatch: '一致する項目はありません', choose: '選択', deleteTitle: '{n, plural, other {# 個の項目を削除しますか?}}', deleteMessage: 'この操作は元に戻せません。', deleted: '{n, plural, other {# 個の項目を削除しました}}', selectedCount: '{n, plural, other {# 個選択}}', errorNotFound: 'すでに存在しません。', errorConflict: 'その名前はすでに使われています。', errorForbidden: 'この操作は許可されていません。', errorInvalid: 'その名前は使用できません。', errorFailed: 'うまくいきませんでした。もう一度お試しください。', dropHint: 'ここにファイルをドロップしてアップロード', uploading: '{n, plural, other {# 個のファイルをアップロード中…}}', uploaded: '{n, plural, other {# 個のファイルをアップロードしました}}' },
         'file-upload': {
             remove: '{name} を削除', drop: 'ここにファイルをドロップするか、クリックして選択', maxSize: '最大 {size}',
             rejected: '{name}: {reason}', tooLarge: 'ファイルが大きすぎます (最大 {size})', notAccepted: 'このファイル形式は使用できません',

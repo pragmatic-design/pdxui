@@ -1,0 +1,359 @@
+<template>
+  <div class="pdx-file-manager-toolbar" data-part="toolbar" role="toolbar" :aria-label="uiString('file-manager', 'toolbar')">
+    @if (!pick) {
+      <button class="pdx-file-manager-tool" data-part="newFolder" type="button" :disabled="!canCreate()" @click="makeFolder()">
+        <pdx-icon name="folder-plus" aria-hidden="true"></pdx-icon><span>{{ uiString('file-manager', 'newFolder') }}</span>
+      </button>
+      <button class="pdx-file-manager-tool" data-part="upload" type="button" :disabled="!canCreate()" @click="browse()">
+        <pdx-icon name="upload" aria-hidden="true"></pdx-icon><span>{{ uiString('file-manager', 'upload') }}</span>
+      </button>
+      <input class="pdx-file-manager-picker" data-part="picker" type="file" multiple hidden tabindex="-1" :ref="pickerEl" @change="onPicked($event)" />
+      <button class="pdx-file-manager-tool" data-part="rename" type="button" :disabled="!canRename()" @click="startRename()">
+        <pdx-icon name="pencil" aria-hidden="true"></pdx-icon><span>{{ uiString('file-manager', 'rename') }}</span>
+      </button>
+      <button class="pdx-file-manager-tool" data-part="delete" type="button" :disabled="!canRemove()" @click="askRemove()">
+        <pdx-icon name="trash" aria-hidden="true"></pdx-icon><span>{{ uiString('file-manager', 'delete') }}</span>
+      </button>
+    }
+    <input class="pdx-input pdx-file-manager-search" data-part="search" type="search" ::value="query"
+      :aria-label="uiString('file-manager', 'search')" :placeholder="uiString('file-manager', 'search')" />
+    <div class="pdx-file-manager-views" data-part="views" role="group" :aria-label="uiString('file-manager', 'view')">
+      <button class="pdx-file-manager-tool" data-part="viewIcons" type="button" :aria-pressed="view === 'icons' ? 'true' : 'false'"
+        :aria-label="uiString('file-manager', 'icons')" @click="view = 'icons'"><pdx-icon name="layout-grid" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-file-manager-tool" data-part="viewDetails" type="button" :aria-pressed="view === 'details' ? 'true' : 'false'"
+        :aria-label="uiString('file-manager', 'details')" @click="view = 'details'"><pdx-icon name="list" aria-hidden="true"></pdx-icon></button>
+    </div>
+  </div>
+  <pdx-breadcrumb class="pdx-file-manager-breadcrumb" data-part="breadcrumb" :items="crumbs()" @pdx-select="go($event.detail.key)"></pdx-breadcrumb>
+  @if (store.error()) {
+    <p class="pdx-file-manager-error" data-part="error" role="alert">{{ store.error() }}</p>
+  }
+  @if (sending) {
+    <div class="pdx-file-manager-progress" data-part="progress">
+      <span>{{ format(uiString('file-manager', 'uploading'), { n: sending.count }) }}</span>
+      <progress max="100" :value="sending.percent" :aria-label="format(uiString('file-manager', 'uploading'), { n: sending.count })"></progress>
+    </div>
+  }
+  <!-- The files' area: the column heads, the list, the empty state, and where files are dropped. -->
+  <div class="pdx-file-manager-area" data-part="area" :data-dropping="dropping ? '' : null"
+    @dragenter="onDragOver($event)" @dragover="onDragOver($event)" @dragleave="onDragLeave($event)" @drop="onDrop($event)">
+  @if (view === 'details' && shown().length > 0) {
+    <div class="pdx-file-manager-columns" data-part="columns" aria-hidden="true">
+      <span></span><span>{{ uiString('file-manager', 'name') }}</span><span class="pdx-file-manager-size">{{ uiString('file-manager', 'size') }}</span><span>{{ uiString('file-manager', 'modified') }}</span>
+    </div>
+  }
+  <div class="pdx-file-manager-view" data-part="files" role="listbox" :ref="listEl" :data-view="view"
+    :aria-label="label || uiString('file-manager', 'label')" :aria-multiselectable="selectionMode === 'multiple' ? 'true' : 'false'"
+    :aria-busy="store.loading() ? 'true' : 'false'">
+    @for (shown() as e; track e.path) {
+      <div class="pdx-file-manager-entry" data-part="entry" role="option" :data-path="e.path" :data-kind="e.kind"
+        :aria-selected="isSelected(e.path) ? 'true' : 'false'" :tabindex="e.path === tabStop() ? 0 : -1">
+        <pdx-icon class="pdx-file-manager-icon" data-part="entryIcon" :name="iconOf(e)" aria-hidden="true"></pdx-icon>
+        @if (editing === e.path) {
+          <input class="pdx-input pdx-file-manager-rename" data-part="renameInput" type="text" :value="e.name"
+            :aria-label="format(uiString('file-manager', 'renameLabel'), { name: e.name })"
+            @keydown="onRenameKey($event, e)" @blur="commitRename(e, $event.target.value)" />
+        } @else {
+          <span class="pdx-file-manager-name" data-part="entryName">{{ e.name }}</span>
+        }
+        <span class="pdx-file-manager-size" data-part="entrySize">{{ sizeOf(e) }}</span>
+        <span class="pdx-file-manager-modified" data-part="entryModified">{{ modifiedOf(e) }}</span>
+      </div>
+    }
+  </div>
+  <!-- After the listbox, not in it: a listbox holds options only. -->
+  @if (!store.loading() && shown().length === 0) {
+    <pdx-empty-state class="pdx-file-manager-empty" data-part="empty" icon-size="40"
+      :icon="query || store.entries().length > 0 ? 'search' : 'folder'"
+      :title="uiString('file-manager', query || store.entries().length > 0 ? 'noMatch' : 'empty')"
+      :description="canCreate() && !query ? uiString('file-manager', 'dropHint') : ''"></pdx-empty-state>
+  }
+  </div>
+  @if (pick) {
+    <div class="pdx-file-manager-footer" data-part="pickBar">
+      <span class="pdx-file-manager-count" data-part="count">{{ format(uiString('file-manager', 'selectedCount'), { n: selectedList().length }) }}</span>
+      <button class="pdx-primary pdx-file-manager-choose" data-part="choose" type="button" :disabled="picked().length === 0" @click="chooseFiles()">{{ uiString('file-manager', 'choose') }}</button>
+    </div>
+  } @else {
+    <pdx-alert-dialog class="pdx-file-manager-confirm" data-part="confirm" variant="danger" ::open="confirming"
+      :title="format(uiString('file-manager', 'deleteTitle'), { n: selectedList().length })"
+      :message="uiString('file-manager', 'deleteMessage')" :confirm-label="uiString('file-manager', 'delete')"
+      @pdx-confirm="removeSelected()"></pdx-alert-dialog>
+  }
+  <span class="pdx-sr-only" data-part="status" role="status" aria-live="polite">{{ announcement }}</span>
+</template>
+
+<script>
+/**
+ * A folder's files over a file provider: a breadcrumb, a toolbar (new folder, upload, rename, delete,
+ * the view, search in the folder) and the entries as icons or details. Click, Ctrl and Shift select;
+ * a double click or Enter opens a folder, or picks or opens a file; F2 renames in place, Delete asks
+ * and deletes; the entries' permissions turn actions off. With `pick` it is a picker: Choose emits the
+ * files selected.
+ */
+// The provider is the app's (`@pdxui/ui/file-provider`): this component lists, changes and uploads
+// through it and knows no backend. Every change goes to the provider and the folder is listed again
+// after it (file-manager-store.ts); which entries show and what may be done to them is
+// file-manager-entries.ts; the pointer and the keys are file-manager-keys.ts.
+import { onDestroy } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import { resolveLocale } from '../shared/locale';
+import { joinPath, normalizePath, parentPath, type FileEntry, type FileProvider } from '../shared/file-provider';
+import { sizeText } from '../file-upload/file-upload-checks';
+import { createFolderStore } from './file-manager-store';
+import { canDelete, canWrite, crumbsOf, freeName, iconOf, shownEntries } from './file-manager-entries';
+import { viewKeys } from './file-manager-keys';
+import { carriesFiles, uploadAll } from './file-manager-uploads';
+import '../icon/pdx-icon.pdx';
+import '../breadcrumb/pdx-breadcrumb.pdx';
+import '../empty-state/pdx-empty-state.pdx';
+import '../alert-dialog/pdx-alert-dialog.pdx';
+// This component's styles travel with it, so an app ships the CSS of what it renders and no more.
+import '@pdxui/design/components/file-manager.css';
+
+// The provider's types, for an app that writes an adapter.
+export type { FileEntry, FileProvider } from '../shared/file-provider';
+
+/** The folder shown: a double click or Enter on a folder, a crumb and Backspace write it. */
+@model path: string = '/';
+/** The paths of the entries selected. */
+@model selected: string[] = [];
+/** `details`, a row per entry with its size and date, or `icons`, a grid of tiles. */
+@model view: 'details' | 'icons' = 'details';
+/** Files were chosen, with `pick`: Choose, or a double click on a file. */
+@event 'pdx-pick': { entries: FileEntry[] };
+/** A file was opened, a double click or Enter, outside `pick`. */
+@event 'pdx-open': { entry: FileEntry };
+@state loading = store.loading();
+@state pick = !!pick;
+@part toolbar, newFolder, upload, picker, rename, delete, views, viewIcons, viewDetails, search, breadcrumb, error, progress, area, columns, files, entry, entryIcon, entryName, entrySize, entryModified, renameInput, empty, pickBar, count, choose, confirm, status;
+/** Where the files are: a `FileProvider`. A property, not an attribute. */
+@prop provider: FileProvider | null = null;
+/** The files shown, an `accept` list: extensions (`.pdf`), `image/*`, media types. Folders always show. */
+@prop filter: string = '';
+/** `multiple` (the default) or `single`. */
+@prop selectionMode: 'single' | 'multiple' = 'multiple';
+/** A picker: no rename, delete or upload, and Choose emits `pdx-pick`. */
+@prop pick: boolean = false;
+/** The list's accessible name. Empty: the file-manager.label component string, «Files». */
+@prop label: string = '';
+@host host;
+
+@expose refresh;
+
+const store = createFolderStore();
+let listEl = $signal<HTMLElement | null>(null);
+let pickerEl = $signal<HTMLInputElement | null>(null);
+let query = $signal('');
+/** The upload under way: how many files, and the percent of their bytes sent; null when none is. */
+let sending = $signal<{ count: number; percent: number } | null>(null);
+/** Files are dragged over the area, and the folder takes them. */
+let dropping = $signal(false);
+let confirming = $signal(false);
+/** The path being renamed in place, or null. */
+let editing = $signal<string | null>(null);
+/** The entry that holds the list's tab stop: the last one focused or clicked. */
+let focusedPath = $signal<string | null>(null);
+let announcement = $signal('');
+
+const locale = () => resolveLocale(host);
+const shown = () => shownEntries(store.entries(), filter as string, query as string, locale());
+const selectedList = () => selected as string[];
+const isSelected = (p: string) => selectedList().includes(p);
+const entryOf = (p: string) => store.entries().find((e) => e.path === p);
+const selectedEntries = () => selectedList().map(entryOf).filter((e): e is FileEntry => !!e);
+/** What Choose emits: the selection, when every entry of it is a file. */
+const picked = () => { const all = selectedEntries(); return all.length > 0 && all.every((e) => e.kind === 'file') ? all : []; };
+const crumbs = () => crumbsOf(path as string, uiString('file-manager', 'root'));
+
+/** The entry that is tabbed to: the one focused last if it is still shown, else the first selected, else the first. */
+function tabStop(): string | undefined {
+  const list = shown();
+  const has = (p: string | null) => p !== null && list.some((e) => e.path === p);
+  if (has(focusedPath as string | null)) return focusedPath as string;
+  return list.find((e) => isSelected(e.path))?.path ?? list[0]?.path;
+}
+
+const canCreate = () => !!provider && canWrite(store.folder());
+const canRename = () => selectedEntries().length === 1 && canWrite(selectedEntries()[0]);
+const canRemove = () => selectedEntries().length > 0 && selectedEntries().every(canDelete);
+
+const sizeOf = (e: FileEntry) => (e.kind === 'file' && e.size !== undefined ? sizeText(e.size, locale()) : '');
+function modifiedOf(e: FileEntry): string {
+  if (!e.modified) return '';
+  const when = new Date(e.modified);
+  return Number.isNaN(when.getTime()) ? '' : new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(when);
+}
+
+// A provider given or changed, or a folder asked for: the folder is listed from it.
+let connected: FileProvider | null | undefined;
+$effect(() => {
+  const from = provider as FileProvider | null;
+  const at = normalizePath(path as string);
+  if (from !== connected) { connected = from; store.connect(from); }
+  editing = null;
+  void store.open(at);
+});
+
+// The pointer and the keys on the list, for the selection mode it has.
+$effect(() => {
+  const list = listEl as HTMLElement | null;
+  const mode = selectionMode as 'single' | 'multiple';
+  if (!list) return;
+  return viewKeys({
+    list, mode,
+    paths: () => shown().map((e) => e.path),
+    selected: () => selected.peek() as string[],
+    write: (paths) => { selected = paths; },
+    focused: (p) => { focusedPath = p; },
+    open, up, rename: startRename, remove: askRemove,
+  });
+});
+
+/** Upload `files` into the folder shown; what arrived is listed and selected, a refusal is said in words. */
+async function uploadFiles(files: File[]): Promise<void> {
+  if (files.length === 0 || !canCreate() || sending.peek()) return;
+  const into = normalizePath(path.peek() as string);
+  sending = { count: files.length, percent: 0 };
+  const made = await store.run((p) => uploadAll(p, into, files, (percent) => { sending = { count: files.length, percent }; }));
+  sending = null;
+  if (!made) return;
+  query = '';
+  selected = made.map((e) => e.path);
+  announcement = format(uiString('file-manager', 'uploaded'), { n: made.length });
+}
+
+/** Upload opens the system's file picker straight away. */
+function browse(): void {
+  (pickerEl.peek() as HTMLInputElement | null)?.click();
+}
+
+function onPicked(e: Event): void {
+  const input = e.target as HTMLInputElement;
+  const files = [...(input.files ?? [])];
+  input.value = ''; // the same file chosen again is a change too
+  void uploadFiles(files);
+}
+
+// The whole files' area takes a drop, when the folder takes files: the drag is accepted and the area marked.
+function onDragOver(e: DragEvent): void {
+  if (pick.peek() || !carriesFiles(e) || !canCreate()) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+  dropping = true;
+}
+
+function onDragLeave(e: DragEvent): void {
+  const area = e.currentTarget as HTMLElement;
+  if (!area.contains(e.relatedTarget as Node | null)) dropping = false;
+}
+
+function onDrop(e: DragEvent): void {
+  dropping = false;
+  if (pick.peek() || !carriesFiles(e) || !canCreate()) return;
+  e.preventDefault();
+  void uploadFiles([...(e.dataTransfer?.files ?? [])]);
+}
+
+function go(to: string): void {
+  selected = [];
+  focusedPath = null;
+  path = normalizePath(to);
+}
+
+function up(): void {
+  const at = normalizePath(path.peek() as string);
+  if (at !== '/') go(parentPath(at));
+}
+
+/** Open the entry at `p`: a folder is entered; a file is picked, or announced as opened. */
+function open(p: string): void {
+  const item = entryOf(p);
+  if (!item) return;
+  if (item.kind === 'folder') go(item.path);
+  else if (pick.peek()) pdxPick({ entries: [item] });
+  else pdxOpen({ entry: item });
+}
+
+function chooseFiles(): void {
+  const entries = picked();
+  if (entries.length > 0) pdxPick({ entries });
+}
+
+/** Focus the rename field once it is drawn, with the name before its extension selected. */
+function focusRename(): void {
+  requestAnimationFrame(() => {
+    const input = host.querySelector<HTMLInputElement>('[data-part="renameInput"]');
+    if (!input) return;
+    input.focus();
+    const dot = input.value.lastIndexOf('.');
+    input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+  });
+}
+
+function startRename(): void {
+  if (pick.peek() || !canRename()) return;
+  editing = selectedEntries()[0].path;
+  focusRename();
+}
+
+/** Focus the option of `p`, once the list shows it. */
+function focusEntry(p: string): void {
+  focusedPath = p;
+  requestAnimationFrame(() => {
+    const row = [...host.querySelectorAll<HTMLElement>('[role="option"]')].find((r) => r.dataset.path === p);
+    row?.focus();
+  });
+}
+
+async function commitRename(item: FileEntry, value: string): Promise<void> {
+  if (editing.peek() !== item.path) return;
+  editing = null;
+  const name = value.trim();
+  if (name === item.name) { focusEntry(item.path); return; }
+  const renamed = await store.run((p) => p.rename(item.path, name));
+  if (renamed) { selected = [renamed.path]; focusEntry(renamed.path); } else focusEntry(item.path);
+}
+
+function onRenameKey(e: KeyboardEvent, item: FileEntry): void {
+  // The field's keys are its own: not the list's selection, type-ahead or shortcuts.
+  e.stopPropagation();
+  if (e.key === 'Enter') { e.preventDefault(); void commitRename(item, (e.target as HTMLInputElement).value); }
+  else if (e.key === 'Escape') { e.preventDefault(); editing = null; focusEntry(item.path); }
+}
+
+/** A folder under a name nobody has yet, then its name in place for the user to change. */
+async function makeFolder(): Promise<void> {
+  if (!canCreate()) return;
+  const name = freeName(uiString('file-manager', 'newFolderName'), store.entries());
+  const made = await store.run((p) => p.createFolder(joinPath(path.peek() as string, name)));
+  if (!made) return;
+  query = '';
+  selected = [made.path];
+  focusedPath = made.path;
+  editing = made.path;
+  focusRename();
+}
+
+function askRemove(): void {
+  if (pick.peek() || !canRemove()) return;
+  confirming = true;
+}
+
+async function removeSelected(): Promise<void> {
+  const paths = selectedList().slice();
+  if (paths.length === 0) return;
+  const done = await store.run(async (p) => { await p.remove(paths); return true; });
+  if (!done) return;
+  selected = [];
+  focusedPath = null;
+  announcement = format(uiString('file-manager', 'deleted'), { n: paths.length });
+}
+
+/** List the folder shown again: after a change the provider made elsewhere. */
+function refresh(): Promise<void> {
+  return store.refresh();
+}
+
+onDestroy(() => store.connect(null));
+</script>

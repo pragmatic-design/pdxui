@@ -386,7 +386,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // draggable or resizable, but core's dist is one module and a module is never split between
     // chunks, so it lands in the entry here, as eachVirtual did (#1802). It leaves the entry when
     // the transform modules get a dist chunk of their own (#1812).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 391.2 },
+    // 397.3 (the owner's standing rule; 397.0 here on rebuilt dists against 391.2): pdx-file-manager
+    // (#1710), a component of its own registered by this entry like every other. Its five modules
+    // (the element, the store, the entries, the keys, the uploads), each minified and gzipped, weigh
+    // 6.5 KB together; inside the entry they add 5.8. The breadcrumb, the empty state, the alert
+    // dialog and the icon it draws were in the entry already.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 397.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

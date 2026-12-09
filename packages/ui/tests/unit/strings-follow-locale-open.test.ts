@@ -91,7 +91,7 @@ const SCENARIOS: [string, () => Promise<void>][] = [
         click('.pdx-fb-saved-save');
     }],
     ['a text filter popover, with its second condition', async () => {
-        const field: FilterFieldInfo = { field: 'name', label: 'Name', type: 'text' };
+        const field: FilterFieldInfo = { field: 'name', label: 'Nome', type: 'text' };
         openFilterPopoverFor(field, createEmptyState(field), anchor(), { onApply() {}, onClear() {}, onClose() {} });
     }],
     ['a set filter popover, searchable', async () => {
@@ -105,7 +105,7 @@ const SCENARIOS: [string, () => Promise<void>][] = [
         openFilterPopoverFor(field, createEmptyState(field), anchor(), { onApply() {}, onClear() {}, onClose() {} });
     }],
     ['the column chooser', async () => {
-        openColumnChooser([{ field: 'name', header: 'Name', visible: true }], anchor(), { onToggle() {}, onReorder() {} });
+        openColumnChooser([{ field: 'name', header: 'Nome', visible: true }], anchor(), { onToggle() {}, onReorder() {} });
     }],
     ['an inline edit, open', async () => {
         const el = await mount('pdx-inline-edit', {}) as HTMLElement & { value: unknown };

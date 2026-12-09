@@ -211,6 +211,26 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     dialog: { close: 'Close dialog', label: 'Dialog' },
     drawer: { close: 'Close', label: 'Drawer' },
     'dropdown-menu': { label: 'Menu' },
+    // pdx-file-manager (#1710). `root` is the first crumb, the top folder's name. `newFolderName` is
+    // the name a new folder starts with, for the user to change; `newFolder` the button. The `error*`
+    // strings say why the provider refused, by the FileProviderError's code; `errorFailed` is any other
+    // failure. `deleteTitle` asks before deleting `{n}` entries.
+    'file-manager': {
+        label: 'Files', root: 'Files', toolbar: 'File actions', newFolder: 'New folder', newFolderName: 'New folder',
+        upload: 'Upload', rename: 'Rename', renameLabel: 'New name for {name}', delete: 'Delete', view: 'View',
+        icons: 'Icons', details: 'Details', search: 'Search in this folder', name: 'Name', size: 'Size',
+        modified: 'Modified', empty: 'This folder is empty', noMatch: 'Nothing here matches', choose: 'Choose',
+        dropHint: 'Drop files here to upload',
+        uploading: '{n, plural, one {Uploading # file…} other {Uploading # files…}}',
+        uploaded: '{n, plural, one {# file uploaded} other {# files uploaded}}',
+        deleteTitle: '{n, plural, one {Delete # item?} other {Delete # items?}}',
+        deleteMessage: 'This cannot be undone.',
+        deleted: '{n, plural, one {# item deleted} other {# items deleted}}',
+        selectedCount: '{n, plural, one {# selected} other {# selected}}',
+        errorNotFound: 'It is no longer there.', errorConflict: 'That name is already taken.',
+        errorForbidden: 'You are not allowed to do that.', errorInvalid: 'That name cannot be used.',
+        errorFailed: 'That did not work. Try again.',
+    },
     // `drop` is the dropzone's text and name when `label` is not set. `remove` names a
     // file's × after the file; `rejected` is one refused file under the zone, `{reason}` one of
     // tooLarge / notAccepted / tooMany; the upload errors show in the file's row.

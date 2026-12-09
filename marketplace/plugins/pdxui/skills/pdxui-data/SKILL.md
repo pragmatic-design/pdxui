@@ -1,11 +1,11 @@
 ---
 name: pdxui-data
-description: "PDX (@pdxui/ui) data components — data-grid, entity-grid (CRUD-wired), bulk-actions, data-source, filter-builder, chart, sparkline, list, sortable-list, tree, statistic, timeline, calendar, scheduler, empty-state — with props and events. Use when showing records, grids, charts, trees or schedules."
+description: "PDX (@pdxui/ui) data components — data-grid, entity-grid (CRUD-wired), bulk-actions, data-source, filter-builder, chart, sparkline, list, sortable-list, tree, statistic, timeline, calendar, scheduler, file-manager, empty-state — with props and events. Use when showing records, grids, charts, trees, schedules or a folder of files."
 ---
 
 # UI · Data display & data-bound
 
-> Grids, charts, lists and data sources.  (19 components)  ·  catalogue generated from the library's custom-elements manifest.
+> Grids, charts, lists and data sources.  (20 components)  ·  catalogue generated from the library's custom-elements manifest.
 > Cross-cutting playbook, recipes and gotchas: the **`pdxui`** skill.
 > **Names.** Bind a prop by its kebab-case name, `:max-height="620"`, `:empty-title="t"`: the component
 > receives the camelCase prop (`maxHeight`). In a `.pdx` template the camelCase form, `:maxHeight`, compiles
@@ -23,6 +23,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-description-list>`](references/pdx-description-list.md) — Key/value pairs, neatly aligned.
 - [`<pdx-empty-state>`](references/pdx-empty-state.md) — A friendly “nothing here yet”.
 - [`<pdx-entity-grid>`](references/pdx-entity-grid.md) — A CRUD grid: create, edit, delete, bulk.
+- [`<pdx-file-manager>`](references/pdx-file-manager.md) — A folder's files over a provider: browse, upload, rename, delete, or pick files.
 - [`<pdx-filter-builder>`](references/pdx-filter-builder.md) — Build complex filters visually.
 - [`<pdx-infinite-scroll>`](references/pdx-infinite-scroll.md) — Load more as you scroll.
 - [`<pdx-kanban>`](references/pdx-kanban.md) — Columns of cards, moved by pointer, keyboard or menu.
