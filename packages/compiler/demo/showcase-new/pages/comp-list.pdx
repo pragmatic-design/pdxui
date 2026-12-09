@@ -3,7 +3,8 @@
     <h1 class="pdx-txt-title">List</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
       <code>&lt;pdx-list&gt;</code> — data-bound list. Supports static arrays, DataSource,
-      custom item templates, loading overlay, empty state, clickable items, dividers.
+      custom item templates, loading overlay, empty state, clickable items, dividers, selection
+      and virtual rows.
     </p>
 
     <app-demo-comp-list-basic class="demo-section"></app-demo-comp-list-basic>
@@ -24,6 +25,10 @@
 
     <app-demo-comp-list-comment-thread class="demo-section"></app-demo-comp-list-comment-thread>
 
+    <app-demo-comp-list-selection class="demo-section"></app-demo-comp-list-selection>
+
+    <app-demo-comp-list-virtual class="demo-section"></app-demo-comp-list-virtual>
+
     <section>
       <h2 class="pdx-txt-heading section-heading">Props</h2>
       <div class="options-table">
@@ -41,6 +46,10 @@
             <tr><td><code>empty-icon</code></td><td>String</td><td>'inbox'</td><td>Empty state icon</td></tr>
             <tr><td><code>aria-label</code></td><td>String</td><td>''</td><td>The list's accessible name, written on its <code>role="list"</code> element</td></tr>
             <tr><td><code>aria-labelledby</code></td><td>String</td><td>''</td><td>The id of the element that names the list, written the same way</td></tr>
+            <tr><td><code>virtual</code></td><td>Boolean</td><td>false</td><td>Render only the rows in view; a <code>source</code> pages as the end comes into view. The list scrolls inside <code>--pdx-list-max-height</code> (24rem)</td></tr>
+            <tr><td><code>item-height</code></td><td>Number | 'auto'</td><td>'auto'</td><td>The rows' height in px under <code>virtual</code>; <code>auto</code> measures them</td></tr>
+            <tr><td><code>selection</code></td><td>'none' | 'single' | 'multiple'</td><td>'none'</td><td>Make the list a listbox whose options select: click or Space, Shift for a range, Ctrl+A for all</td></tr>
+            <tr><td><code>selected</code></td><td>unknown[]</td><td>[]</td><td>The ids (<code>id-field</code>) of the selected items; a model, announced with <code>selected-change</code></td></tr>
           </tbody>
         </table>
       </div>

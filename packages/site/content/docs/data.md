@@ -702,8 +702,19 @@ here than discovered:
 
 **A list that is not a grid** — a card feed, a picker, anything with its own markup — is a `@for`
 with `@virtual` ([Lists](/docs/template)). Its runtime, `eachVirtual`, puts the rows in view inside
-the element around the `@for`, between two spacers. Under both is the virtualizer itself, which code
-of your own can use directly. `<pdx-select>` is the library's own caller of it:
+the element around the `@for`, between two spacers. `<pdx-list virtual>` is that same runtime behind
+a prop: its rows, its `item` snippet and its `source` (a DataSource pages in as the end comes into
+view) stay as they are, the list scrolls inside `--pdx-list-max-height` (24rem by default), and every
+row still says its place in the whole set with `aria-setsize` and `aria-posinset`. `item-height`
+is the first guess at a row's height; rows are measured as they render. A list with
+`selection="single"` or `"multiple"` is a listbox, and `::selected` holds the ids:
+
+```html
+<pdx-list :items="contacts" virtual item-height="48" selection="multiple" ::selected="picked" />
+```
+
+Under all of them is the virtualizer itself, which code of your own can use directly. `<pdx-select>`
+is the library's own caller of it:
 
 ```ts
 import { createVirtualizer } from '@pdxui/core';

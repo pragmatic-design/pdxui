@@ -729,7 +729,14 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // every event and the upload, two strings in every language, and the chunk that reads a dropped
 // folder, which the total counts though the showcase never loads it. Entry, css and blocking
 // unchanged.
-const BUDGET_KB = { entry: 37.8, js: 519.8, css: 71.5, blocking: 101.5 };
+// js 519.8 → 525.4, css 71.5 → 71.9, blocking 101.5 → 102.8 (the owner's standing rule; 525.1, 71.6
+// and 102.5 here on a fresh build against 519.5, 71.4 and 101.3): pdx-list's selection and virtual
+// rows (#1705). The dashboard, the landing route, renders lists, so blocking pays for the rows'
+// module and the list's own growth. eachVirtual is a chunk the list imports only once `virtual` is
+// set: statically imported, it put the virtualizer and its module in the first paint, 106.7 KB.
+// The js total also counts that chunk, the selection's chunk, and the two demo sections; css is
+// list.css's option and check-box rules.
+const BUDGET_KB = { entry: 37.8, js: 525.4, css: 71.9, blocking: 102.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

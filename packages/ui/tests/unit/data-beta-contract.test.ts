@@ -37,7 +37,8 @@ interface Row {
 
 const DONE: Row[] = [
     // Its looks, loading and empty are states of the host; `renderItem` is the `item` slot (#292).
-    { tag: 'pdx-list', models: [], states: ['bordered', 'dividers', 'loading', 'empty'], parts: ['list', 'item', 'empty', 'overlay'], removed: ['renderItem'] },
+    // `selected` is a model since #1705 (selected-change); `virtual` a state, `check` the box of a multiple-selection option.
+    { tag: 'pdx-list', models: ['selected'], states: ['bordered', 'dividers', 'loading', 'empty', 'virtual'], parts: ['list', 'item', 'check', 'empty', 'overlay'], removed: ['renderItem'] },
     // `axis` is a variant reflected on the host; disabled a state; no class on the host.
     { tag: 'pdx-sortable-list', models: [], states: ['disabled'], parts: ['list', 'item', 'handle', 'body'], removed: [] },
     // Its conditions are states; aria-busy only while loading, and each status speaks only when it has to (A4).

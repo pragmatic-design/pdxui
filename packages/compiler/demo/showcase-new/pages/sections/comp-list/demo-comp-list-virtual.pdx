@@ -1,0 +1,32 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Virtual rows</h2>
+    <p class="pdx-txt-small pdx-ink-muted">5,000 contacts with <code>virtual</code>: only the rows in view are in the page, and each still says its place in the whole set. The list scrolls inside <code>--pdx-list-max-height</code> (24rem).</p>
+    <div class="demo-container">
+      <pdx-list :items="contacts" virtual item-height="48" selection="multiple" ::selected="picked" aria-label="Contacts" dividers>
+        @snippet item(item) {
+          <div class="contact-row"><strong>{{ item.name }}</strong><span class="contact-mail">{{ item.email }}</span></div>
+        }
+      </pdx-list>
+    </div>
+    <div class="event-log pdx-txt-mono pdx-txt-small" id="list-virtual-log">{{ picked.length }} of {{ contacts.length }} selected</div>
+  </section>
+</template>
+
+<script>
+const first = ['Ada', 'Alan', 'Grace', 'Edsger', 'Barbara', 'Ken', 'Margaret', 'Linus', 'Frances', 'Donald'];
+const last = ['Lovelace', 'Turing', 'Hopper', 'Dijkstra', 'Liskov', 'Thompson', 'Hamilton', 'Torvalds', 'Allen', 'Knuth'];
+const contacts = Array.from({ length: 5000 }, (_, i) => {
+  const name = first[i % 10] + ' ' + last[Math.floor(i / 10) % 10] + ' ' + (i + 1);
+  return { id: i + 1, name, email: name.toLowerCase().replace(/ /g, '.') + '@example.com' };
+});
+
+let picked = $signal([]);
+</script>
+
+<style scoped>
+  .demo-container { max-width: 600px; }
+  .contact-row { display: flex; align-items: center; gap: var(--pdx-space-sm); padding: var(--pdx-space-sm) var(--pdx-space-md); width: 100%; min-height: 48px; box-sizing: border-box; }
+  .contact-mail { color: var(--pdx-color-muted); margin-left: auto; font-size: var(--pdx-text-xs); }
+  .event-log { margin-top: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); max-width: 600px; }
+</style>

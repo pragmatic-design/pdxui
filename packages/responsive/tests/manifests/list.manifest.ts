@@ -24,12 +24,14 @@
  * STATES in the markup: clickable is a prop on the component (every item becomes clickable),
  * not a per-item state in the markup → a dedicated standalone scenario (cursor pointer), not a state rule.
  *
- * a11y / KEYBOARD — A BUG FOUND: the clickable items get cursor:pointer and emit
- * pdx-click through event delegation, BUT they have no tabindex, no role="button" and no keydown handler
- * (see defaultRenderItem/wrapInListItem/onListClick in the source). So they are MOUSE-ONLY:
- * not focusable and not activatable from the keyboard (it breaks WAI-ARIA / WCAG 2.1.1 Keyboard).
- * → The keyboard dimension is OMITTED (Tab would not take the focus into the list → it would fail).
- *   Reported as an a11y bug in the report.
+ * a11y / KEYBOARD: clickable items take tabindex=0 and Enter/Space emit pdx-click. With
+ * selection="single"|"multiple" the list part is role="listbox" and the rows role="option": the
+ * selection controller (a chunk loaded after the mount) gives them a roving tabindex, arrows move the
+ * focus, Space toggles, Shift+Space takes the range, Ctrl+A takes them all, Enter still emits pdx-click.
+ * The keyboard dimension runs on 'list-selection'.
+ *
+ * VIRTUAL: virtual rows render only what the scroll box shows; the box is capped by
+ * --pdx-list-max-height (24rem), which 'list-virtual' measures.
  */
 import type { ComponentManifest } from './_types';
 
@@ -86,6 +88,45 @@ export const list: ComponentManifest = {
                     <pdx-list data-test="by-labelledby" aria-labelledby="tasks-heading"
                         items='[{"id":1,"name":"Call the client"}]'></pdx-list>
                 </div>`,
+        },
+        {
+            // A listbox (#1705). The selection controller is a chunk the list imports once `selection`
+            // is set, so the options get their roving tabindex a little after the mount: wait for it.
+            id: 'list-selection',
+            title: 'List — Multiple selection',
+            html: `
+                <div style="max-width: 480px;">
+                    <pdx-list
+                        data-test="list-select"
+                        selection="multiple"
+                        clickable
+                        aria-label="Team members"
+                        dividers
+                        items='[
+                            {"id":1,"name":"Ada Lovelace"},
+                            {"id":2,"name":"Alan Turing"},
+                            {"id":3,"name":"Grace Hopper"},
+                            {"id":4,"name":"Edsger Dijkstra"}
+                        ]'>
+                    </pdx-list>
+                </div>`,
+            setup: `
+                const first = () => document.querySelector('section:not([hidden]) [data-test="list-select"] [role="option"][data-list-index="0"]');
+                for (let i = 0; i < 60 && !(first() && first().getAttribute('tabindex') === '0'); i++) await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
+            // 2,000 rows (#1705): only those in the scroll box are in the page.
+            id: 'list-virtual',
+            title: 'List — Virtual rows',
+            html: `
+                <div style="max-width: 480px;">
+                    <pdx-list data-test="list-virtual" virtual item-height="40" aria-label="Contacts"></pdx-list>
+                </div>`,
+            setup: `
+                const list = document.querySelector('section:not([hidden]) [data-test="list-virtual"]');
+                list.items = Array.from({ length: 2000 }, (_, i) => ({ id: i + 1, name: 'Contact ' + (i + 1) }));
+                const rows = () => list.querySelectorAll('[data-part="item"]').length;
+                for (let i = 0; i < 60 && rows() === 0; i++) await new Promise(r => requestAnimationFrame(r));`,
         },
     ],
 
@@ -171,15 +212,53 @@ export const list: ComponentManifest = {
                     },
                 ],
             },
+            'list-selection': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="list-select"] [role="option"]',
+                        description: 'an option has cursor pointer',
+                        cursor: { op: 'is', value: 'pointer' },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="list-select"] [data-part="check"]',
+                        description: 'the check box of a multiple-selection option is at least 14px wide',
+                        width: { op: '>=', value: 14 },
+                    },
+                ],
+                // The row's own background also changes on hover, which a click brings with it: the
+                // check box changes only when its row is selected, so the click is measured there.
+                states: [
+                    {
+                        description: 'a click selects the option: its check box fills',
+                        selector: 'section:not([hidden]) [data-test="list-select"] [data-list-index="0"] [data-part="check"]',
+                        trigger: 'click',
+                        changes: { mustDiffer: ['backgroundColor'] },
+                    },
+                ],
+            },
+            'list-virtual': {
+                standalone: [
+                    {
+                        // 2,000 rows of 40px would be 80,000px: the box is capped and scrolls instead.
+                        selector: 'section:not([hidden]) [data-test="list-virtual"] [data-part="list"]',
+                        description: 'the virtual list box is capped by --pdx-list-max-height (24rem)',
+                        height: { op: '<=', value: 400 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="list-virtual"] [data-part="list"]',
+                        description: 'the virtual list box is tall enough to show rows',
+                        height: { op: '>=', value: 120 },
+                    },
+                ],
+            },
         },
     },
 
     // ── Dim. 2: axe-core ──
-    // The inner box uses role="list" + role="listitem" (the right semantics). The main scenario,
-    // no disableRules. Note: the non-keyboard clickability is a functional bug (see the header),
-    // not necessarily caught by axe — reported separately.
+    // The inner box uses role="list" + role="listitem", or role="listbox" + role="option" with a
+    // selection; virtual rows carry aria-setsize/aria-posinset. No disableRules.
     a11y: {
-        scenarios: ['list-basic', 'list-named'],
+        scenarios: ['list-basic', 'list-named', 'list-selection', 'list-virtual'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -191,9 +270,30 @@ export const list: ComponentManifest = {
         ],
     },
 
-    // ── Dim. 4: keyboard ──
-    // OMITTED: the clickable items are NOT focusable (no tabindex, no role button, no keydown in the
-    // source). Mouse-only → a Tab→expectFocusWithin would fail. The a11y bug is reported.
+    // ── Dim. 4: keyboard (WAI-ARIA listbox, multi-select) ──
+    keyboard: {
+        scenario: 'list-selection',
+        initialFocus: 'section:not([hidden]) [data-test="list-select"] [data-list-index="0"]',
+        steps: [
+            { key: 'ArrowDown', expectFocus: 'section:not([hidden]) [data-test="list-select"] [data-list-index="1"]' },
+            {
+                key: 'Space',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="list-select"] [data-list-index="1"]', name: 'aria-selected', value: 'true' },
+                expectEvent: { selector: 'section:not([hidden]) [data-test="list-select"]', name: 'selected-change' },
+            },
+            { key: 'ArrowDown', expectFocus: 'section:not([hidden]) [data-test="list-select"] [data-list-index="2"]' },
+            { key: 'ArrowDown', expectFocus: 'section:not([hidden]) [data-test="list-select"] [data-list-index="3"]' },
+            // The range from the last option chosen (index 1) to the focused one (index 3).
+            { key: 'Shift+Space', expectAttr: { selector: 'section:not([hidden]) [data-test="list-select"] [data-list-index="2"]', name: 'aria-selected', value: 'true' } },
+            { key: 'Control+a', expectAttr: { selector: 'section:not([hidden]) [data-test="list-select"] [data-list-index="0"]', name: 'aria-selected', value: 'true' } },
+            // Enter activates the row of a clickable list and does not change the selection.
+            {
+                key: 'Enter',
+                expectEvent: { selector: 'section:not([hidden]) [data-test="list-select"]', name: 'pdx-click' },
+                expectAttr: { selector: 'section:not([hidden]) [data-test="list-select"] [data-list-index="3"]', name: 'aria-selected', value: 'true' },
+            },
+        ],
+    },
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {

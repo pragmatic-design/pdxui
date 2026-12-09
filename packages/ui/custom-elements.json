@@ -19742,11 +19742,53 @@
               "attribute": "arialabelledby"
             },
             {
+              "kind": "field",
+              "name": "virtual",
+              "description": "Renders only the rows in view, and pages a `source` as the end of the list comes into view (#1705).\nThe list's element scrolls inside `--pdx-list-max-height` (24rem; `none` to fill a host given a height).",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "virtual"
+            },
+            {
+              "kind": "field",
+              "name": "itemHeight",
+              "description": "The rows' height in px under `virtual`, or `auto` to measure them as they render.",
+              "type": {
+                "text": "number | 'auto'"
+              },
+              "default": "'auto'",
+              "attribute": "itemheight"
+            },
+            {
+              "kind": "field",
+              "name": "selection",
+              "description": "`single` or `multiple` makes the list a listbox whose options select (#1705): a click or Space\nselects, Shift extends a range from the last one chosen, Ctrl+A takes every one in `multiple`.",
+              "type": {
+                "text": "'none' | 'single' | 'multiple'"
+              },
+              "default": "'none'",
+              "attribute": "selection"
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "description": "The ids (`id-field`) of the selected items.",
+              "type": {
+                "text": "unknown[]"
+              },
+              "default": "[]"
+            },
+            {
               "kind": "method",
               "name": "refresh",
               "parameters": [],
               "description": "Reloads its data."
             }
+          ],
+          "models": [
+            "selected"
           ],
           "events": [
             {
@@ -19756,11 +19798,21 @@
               },
               "description": "An item was activated, by a click or Enter/Space, in a `clickable` list: the item, its index, and its `id-field`.",
               "detail": "{ item: T; index: number; id: unknown }"
+            },
+            {
+              "name": "selected-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `selected`. Does not bubble.",
+              "detail": "{ value: unknown[] }"
             }
           ],
           "roles": [
             "list",
-            "listitem"
+            "listbox",
+            "listitem",
+            "option"
           ],
           "attributes": [
             {
@@ -19843,6 +19895,33 @@
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "virtual",
+              "fieldName": "virtual",
+              "description": "Renders only the rows in view, and pages a `source` as the end of the list comes into view (#1705).\nThe list's element scrolls inside `--pdx-list-max-height` (24rem; `none` to fill a host given a height).",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "itemheight",
+              "fieldName": "itemHeight",
+              "description": "The rows' height in px under `virtual`, or `auto` to measure them as they render.",
+              "type": {
+                "text": "number | 'auto'"
+              },
+              "default": "'auto'"
+            },
+            {
+              "name": "selection",
+              "fieldName": "selection",
+              "description": "`single` or `multiple` makes the list a listbox whose options select (#1705): a click or Space\nselects, Shift extends a range from the last one chosen, Ctrl+A takes every one in `multiple`.",
+              "type": {
+                "text": "'none' | 'single' | 'multiple'"
+              },
+              "default": "'none'"
             }
           ],
           "slots": [
@@ -19864,7 +19943,11 @@
             },
             {
               "name": "item",
-              "description": "An item's row, `role=\"listitem\"`. A page of a larger source gives each its `aria-setsize` and `aria-posinset` (A3)."
+              "description": "An item's row, `role=\"listitem\"`, or `role=\"option\"` with `aria-selected` under a `selection`. A page of a larger source, or a `virtual` list, gives each its `aria-setsize` and `aria-posinset` (A3)."
+            },
+            {
+              "name": "check",
+              "description": "The box drawn in each option of `selection=\"multiple\"`, hidden from assistive technology: the option is the control."
             },
             {
               "name": "empty",
@@ -19873,6 +19956,12 @@
             {
               "name": "overlay",
               "description": "The loading overlay, drawn while the source loads."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-list-max-height",
+              "description": "The most a `virtual` list's element grows before it scrolls (default `24rem`; `none` to fill a host given a height)."
             }
           ],
           "cssStates": [
@@ -19891,6 +19980,10 @@
             {
               "name": "empty",
               "description": "It has no items, and is not loading."
+            },
+            {
+              "name": "virtual",
+              "description": "`virtual` is set: the list element scrolls, and renders the rows in view."
             }
           ],
           "x-pdx-context": {
