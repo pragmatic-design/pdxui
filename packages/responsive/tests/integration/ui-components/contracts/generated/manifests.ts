@@ -1304,6 +1304,7 @@ export const scenarioPage: Record<string, string> = {
     "data-grid-cell-range": "tier-6",
     "data-grid-tree": "tier-6",
     "data-grid-filtered-toolbar": "tier-6",
+    "data-grid-undo": "tier-6",
     "data-grid-narrow-column": "tier-6",
     "data-grid-header-align": "tier-6",
     "data-grid-rtl": "tier-6",

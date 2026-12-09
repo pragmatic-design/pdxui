@@ -7,7 +7,7 @@ parent: api
 
 # Data and HTTP API
 
-The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 56 exports, from `@pdxui/core`.
+The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 57 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -240,6 +240,16 @@ function createGridFromConfig(config: DataGridConfig): GridFromConfig
 ```
 
 Create a DataSource + ColumnDef[] + component props from a JSON config.
+
+## `createHistory`
+
+```ts
+import { createHistory } from '@pdxui/core';
+
+function createHistory(options: HistoryOptions = {}): History
+```
+
+Create an undo stack. See {@link History}.
 
 ## `createHttpClient`
 

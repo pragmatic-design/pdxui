@@ -290,7 +290,7 @@ const th: UiLocale = {
             'groupBar.dropHere': 'ลากคอลัมน์มาที่นี่เพื่อจัดกลุ่ม', 'empty.title': 'ไม่มีข้อมูล',
             'pagination.rows': '{count} แถว', 'pagination.row': '{count} แถว', 'sort.asc': 'จากน้อยไปมาก', 'sort.desc': 'จากมากไปน้อย',
             'toolbar.sortMenu': 'เรียงลำดับตาม', 'sort.option': '{column}, {dir}', 'columns.title': 'คอลัมน์', selectAll: 'เลือกทั้งหมด',
-            'edit.save': 'บันทึก', 'edit.cancel': 'ยกเลิก', 'edit.saveAll': 'บันทึกทั้งหมด', 'edit.revert': 'ย้อนกลับ',
+            'edit.save': 'บันทึก', 'edit.cancel': 'ยกเลิก', 'edit.saveAll': 'บันทึกทั้งหมด', 'edit.revert': 'ย้อนกลับ', 'edit.undo': 'เลิกทำ', 'edit.redo': 'ทำซ้ำ',
             'edit.addRow': 'เพิ่ม', 'edit.delete': 'ลบ', 'edit.edit': 'แก้ไข', 'edit.dialogTitle': 'แก้ไขระเบียน',
             'row.actions': 'การดำเนินการของแถว',
         },

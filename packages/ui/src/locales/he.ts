@@ -302,7 +302,7 @@ const he: UiLocale = {
             'pagination.rows': '{count, plural, one {שורה אחת} two {שתי שורות} other {# שורות}}', 'pagination.row': '{count} שורה',
             'sort.asc': 'סדר עולה', 'sort.desc': 'סדר יורד',
             'toolbar.sortMenu': 'מיון לפי', 'sort.option': '{column}, {dir}', 'columns.title': 'עמודות', selectAll: 'בחירת הכול',
-            'edit.save': 'שמירה', 'edit.cancel': 'ביטול', 'edit.saveAll': 'שמירת הכול', 'edit.revert': 'שחזור',
+            'edit.save': 'שמירה', 'edit.cancel': 'ביטול', 'edit.saveAll': 'שמירת הכול', 'edit.revert': 'שחזור', 'edit.undo': 'ביטול פעולה', 'edit.redo': 'ביצוע מחדש',
             'edit.addRow': 'הוספה', 'edit.delete': 'מחיקה', 'edit.edit': 'עריכה', 'edit.dialogTitle': 'עריכת רשומה',
             'row.actions': 'פעולות על השורה',
         },

@@ -290,7 +290,7 @@ const vi: UiLocale = {
             'groupBar.dropHere': 'Kéo cột vào đây để nhóm', 'empty.title': 'Không có dữ liệu',
             'pagination.rows': '{count} hàng', 'pagination.row': '{count} hàng', 'sort.asc': 'Tăng dần', 'sort.desc': 'Giảm dần',
             'toolbar.sortMenu': 'Sắp xếp theo', 'sort.option': '{column}, {dir}', 'columns.title': 'Cột', selectAll: 'Chọn tất cả',
-            'edit.save': 'Lưu', 'edit.cancel': 'Hủy', 'edit.saveAll': 'Lưu tất cả', 'edit.revert': 'Hoàn nguyên',
+            'edit.save': 'Lưu', 'edit.cancel': 'Hủy', 'edit.saveAll': 'Lưu tất cả', 'edit.revert': 'Hoàn nguyên', 'edit.undo': 'Hoàn tác', 'edit.redo': 'Làm lại',
             'edit.addRow': 'Thêm', 'edit.delete': 'Xóa', 'edit.edit': 'Chỉnh sửa', 'edit.dialogTitle': 'Chỉnh sửa bản ghi',
             'row.actions': 'Thao tác với hàng',
         },

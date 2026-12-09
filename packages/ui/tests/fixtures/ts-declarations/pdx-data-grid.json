@@ -618,6 +618,18 @@
     },
     {
       "kind": "method",
+      "name": "undo",
+      "parameters": [],
+      "description": "Take back the last edit, as Ctrl+Z does. False when there is none or the grid is not editable.\nThe steps are the source's own History when it has one (`createDataSource({ history })`)."
+    },
+    {
+      "kind": "method",
+      "name": "redo",
+      "parameters": [],
+      "description": "Apply again the last edit taken back, as Ctrl+Y does. False when there is none."
+    },
+    {
+      "kind": "method",
       "name": "expandRow",
       "parameters": [
         {

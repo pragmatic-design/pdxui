@@ -12,6 +12,10 @@ import { matchesFilters, computeDiff } from './data-utils';
 import type { GroupDescriptor, GroupResult } from './data-utils';
 import { arrayTransport } from './array-transport';
 import { createSelection } from '../component/selection';
+import { createHistory } from './history';
+import type { History } from './history';
+import { recordTrackedEdit } from './data-source-history';
+import type { TrackedAccess } from './data-source-history';
 import type { SelectionMode } from '../component/selection';
 
 // ─── Types ─────────────────────────────────────────────────────
@@ -51,6 +55,12 @@ export interface DataSourceOptions<T> {
     };
     /** Persist accumulated data (infinite scroll) to sessionStorage under this key. */
     cacheKey?: string;
+    /**
+     * Record every `add`, `update`, `remove` and `patch` into an undo stack (#1706): `true` for one
+     * of its own, or a {@link History} to share with another editor. Undo goes back through the
+     * change tracking, so `changes()` matches each step; `cancelChanges()` clears it.
+     */
+    history?: boolean | History;
 }
 
 export type ChangeType = 'added' | 'updated' | 'removed';
@@ -182,6 +192,8 @@ export interface DataSource<T> {
     isSelected(id: unknown): boolean;
 
     // ─── Change tracking ──────────────────────────
+    /** The undo stack the edits are recorded into: the `history` option's, or null without it. */
+    history: History | null;
     add(item: T): void;
     update(item: T): void;
     remove(item: T): void;
@@ -712,26 +724,46 @@ export function createDataSource<T extends Record<string, unknown>>(
 
     let _tempIdSeq = 0;
 
+    const _history: History | null = options.history === true ? createHistory()
+        : options.history ? options.history : null;
+    const _trackedAccess: TrackedAccess<TrackedItem<T>, T> = {
+        get: (id) => _tracked.peek().get(id),
+        put(id, entry) {
+            const next = new Map(_tracked.peek());
+            if (entry) next.set(id, entry);
+            else next.delete(id);
+            _tracked.set(next);
+            scheduleAutoSync();
+        },
+        row: (id) => getById(id),
+        add, update, remove,
+    };
+    /** Run an edit to the row `id`, recorded into the history when there is one. */
+    function tracked(id: unknown, write: () => void): void {
+        if (_history) recordTrackedEdit(_history, _trackedAccess, id, write);
+        else write();
+        scheduleAutoSync();
+    }
+
     function add(item: T): void {
-        _tracked.set(prev => {
+        let id = item[idField];
+        let entry = item;
+        if (id == null) {
+            // The temporary id must go on the item TOO: without it, update()/getById()/selection
+            // on the same record would use undefined and create a second entry.
+            id = `__new_${++_tempIdSeq}`;
+            entry = { ...item, [idField]: id };
+        }
+        tracked(id, () => _tracked.set(prev => {
             const next = new Map(prev);
-            let id = item[idField];
-            let entry = item;
-            if (id == null) {
-                // The temporary id must go on the item TOO: without it, update()/getById()/selection
-                // on the same record would use undefined and create a second entry.
-                id = `__new_${++_tempIdSeq}`;
-                entry = { ...item, [idField]: id };
-            }
             next.set(id, { item: entry, type: 'added' });
             return next;
-        });
-        scheduleAutoSync();
+        }));
     }
 
     function update(item: T): void {
         const id = item[idField];
-        _tracked.set(prev => {
+        tracked(id, () => _tracked.set(prev => {
             const next = new Map(prev);
             const existing = next.get(id);
             if (existing?.type === 'added') {
@@ -741,13 +773,12 @@ export function createDataSource<T extends Record<string, unknown>>(
                 next.set(id, { item, type: 'updated', original: original as T });
             }
             return next;
-        });
-        scheduleAutoSync();
+        }));
     }
 
     function remove(item: T): void {
         const id = item[idField];
-        _tracked.set(prev => {
+        tracked(id, () => _tracked.set(prev => {
             const next = new Map(prev);
             const existing = next.get(id);
             if (existing?.type === 'added') {
@@ -756,8 +787,7 @@ export function createDataSource<T extends Record<string, unknown>>(
                 next.set(id, { item, type: 'removed' });
             }
             return next;
-        });
-        scheduleAutoSync();
+        }));
     }
 
     function patchItem(id: unknown, partial: Partial<T>): void {
@@ -866,6 +896,28 @@ export function createDataSource<T extends Record<string, unknown>>(
         // are needed by the PATCH-diff path in optimistic mode too, where _tracked has already been
         // emptied.
         const pending = new Map(_tracked.peek());
+        // What this attempt sends, to tell it apart afterwards from an edit made while it was in flight.
+        const sent = new Map(pending);
+
+        /**
+         * The change set after the attempt: what persisted leaves it, unless the row was edited again
+         * during the flight; what did not persist stays, or comes back where the optimistic path took
+         * it out; an edit made during the flight is kept either way. Overwriting the change set with
+         * `pending` or with nothing dropped that edit, and the sync queued behind this one found
+         * nothing to send.
+         */
+        const settle = () => {
+            const next = new Map(_tracked.peek());
+            for (const [key, entry] of sent) {
+                const current = next.get(key);
+                if (pending.has(key)) {
+                    if (current === undefined) next.set(key, entry);
+                } else if (current === entry) {
+                    next.delete(key);
+                }
+            }
+            _tracked.set(next);
+        };
 
         let snapshot: T[] | null = null;
 
@@ -928,7 +980,7 @@ export function createDataSource<T extends Record<string, unknown>>(
             }
 
             if (!isOptimistic) {
-                _tracked.set(new Map());
+                settle();
                 await load();
             } else {
                 _isLoading.set(false);
@@ -941,13 +993,13 @@ export function createDataSource<T extends Record<string, unknown>>(
                     else _data.set(snapshot!);
                     // It restores ONLY what is left unsynced: the operations that succeeded
                     // are on the server and must not be sent again.
-                    _tracked.set(pending);
+                    settle();
                     _error.set(err instanceof Error ? err : new Error(String(err)));
                     _isLoading.set(false);
                 });
             } else {
                 batch(() => {
-                    _tracked.set(pending);
+                    settle();
                     _error.set(err instanceof Error ? err : new Error(String(err)));
                     _isLoading.set(false);
                 });
@@ -957,6 +1009,8 @@ export function createDataSource<T extends Record<string, unknown>>(
 
     function cancelChanges(): void {
         _tracked.set(new Map());
+        // What was discarded is not an edit an undo should bring back.
+        _history?.clear();
     }
 
     /**
@@ -1041,6 +1095,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         selectAll: dsSelectAll, deselectAll: dsDeselectAll, isSelected: dsIsSelected,
         setSelected: dsSetSelected,
         selectionEnabled: _selectionEnabled,
+        history: _history,
         add, update, remove,
         patch: patchItem,
         getById,

@@ -315,7 +315,7 @@ const ar: UiLocale = {
             'pagination.rows': '{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}',
             'pagination.row': '{count} صف', 'sort.asc': 'تصاعدي', 'sort.desc': 'تنازلي',
             'toolbar.sortMenu': 'فرز حسب', 'sort.option': '{column}، {dir}', 'columns.title': 'الأعمدة', selectAll: 'تحديد الكل',
-            'edit.save': 'حفظ', 'edit.cancel': 'إلغاء', 'edit.saveAll': 'حفظ الكل', 'edit.revert': 'استعادة',
+            'edit.save': 'حفظ', 'edit.cancel': 'إلغاء', 'edit.saveAll': 'حفظ الكل', 'edit.revert': 'استعادة', 'edit.undo': 'تراجع', 'edit.redo': 'إعادة',
             'edit.addRow': 'إضافة', 'edit.delete': 'حذف', 'edit.edit': 'تعديل', 'edit.dialogTitle': 'تعديل السجل',
             'row.actions': 'إجراءات الصف',
         },

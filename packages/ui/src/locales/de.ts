@@ -292,7 +292,7 @@ const de: UiLocale = {
             'groupBar.dropHere': 'Spalten zum Gruppieren hierher ziehen', 'empty.title': 'Keine Daten',
             'pagination.rows': '{count} Zeilen', 'pagination.row': '{count} Zeile', 'sort.asc': 'Aufsteigend', 'sort.desc': 'Absteigend',
             'toolbar.sortMenu': 'Sortieren nach', 'sort.option': '{column}, {dir}', 'columns.title': 'Spalten', selectAll: 'Alle auswählen',
-            'edit.save': 'Speichern', 'edit.cancel': 'Abbrechen', 'edit.saveAll': 'Alle speichern', 'edit.revert': 'Verwerfen',
+            'edit.save': 'Speichern', 'edit.cancel': 'Abbrechen', 'edit.saveAll': 'Alle speichern', 'edit.revert': 'Verwerfen', 'edit.undo': 'Rückgängig', 'edit.redo': 'Wiederholen',
             'edit.addRow': 'Hinzufügen', 'edit.delete': 'Löschen', 'edit.edit': 'Bearbeiten', 'edit.dialogTitle': 'Datensatz bearbeiten',
             'row.actions': 'Zeilenaktionen',
         },

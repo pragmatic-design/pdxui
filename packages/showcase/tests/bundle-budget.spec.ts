@@ -736,7 +736,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // set: statically imported, it put the virtualizer and its module in the first paint, 106.7 KB.
 // The js total also counts that chunk, the selection's chunk, and the two demo sections; css is
 // list.css's option and check-box rules.
-const BUDGET_KB = { entry: 37.8, js: 525.4, css: 71.9, blocking: 102.8 };
+// js 525.4 → 526.7 (the owner's standing rule; 526.4 here on a fresh build against 525.1): undo and
+// redo on pdx-data-grid's edits (#1706) — core's createHistory, the data source's recorder, the
+// grid's keys, toolbar buttons and recorders, two strings in every language. The grid is not on the
+// landing route: entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.8, js: 526.7, css: 71.9, blocking: 102.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

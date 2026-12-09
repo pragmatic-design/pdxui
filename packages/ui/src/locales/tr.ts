@@ -292,7 +292,7 @@ const tr: UiLocale = {
             'groupBar.dropHere': 'Gruplamak için sütunları buraya sürükleyin', 'empty.title': 'Veri yok',
             'pagination.rows': '{count} satır', 'pagination.row': '{count} satır', 'sort.asc': 'Artan', 'sort.desc': 'Azalan',
             'toolbar.sortMenu': 'Sıralama ölçütü', 'sort.option': '{column}, {dir}', 'columns.title': 'Sütunlar', selectAll: 'Tümünü seç',
-            'edit.save': 'Kaydet', 'edit.cancel': 'İptal', 'edit.saveAll': 'Tümünü kaydet', 'edit.revert': 'Geri döndür',
+            'edit.save': 'Kaydet', 'edit.cancel': 'İptal', 'edit.saveAll': 'Tümünü kaydet', 'edit.revert': 'Geri döndür', 'edit.undo': 'Geri al', 'edit.redo': 'Yinele',
             'edit.addRow': 'Ekle', 'edit.delete': 'Sil', 'edit.edit': 'Düzenle', 'edit.dialogTitle': 'Kaydı düzenle',
             'row.actions': 'Satır işlemleri',
         },

@@ -312,6 +312,8 @@ export type { DialogQueue, DialogData, DialogInstance, DialogType } from './comp
 // DataSource CRUD (pluggable transport, server sort/filter/page, change tracking)
 export { createDataSource, isDataSource } from './data/data-source';
 export type { DataSource, DataSourceOptions, ChangeType, FormBridge } from './data/data-source';
+export { createHistory } from './data/history';
+export type { History, HistoryEntry, HistoryOptions } from './data/history';
 // CSV export — the rows a user filtered to, as a file they can open.
 export { toCsv, csvCell } from './data/csv';
 export type { CsvColumn } from './data/csv';

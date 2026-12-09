@@ -288,7 +288,7 @@ const sv: UiLocale = {
             'groupBar.dropHere': 'Dra kolumner hit för att gruppera', 'empty.title': 'Inga data',
             'pagination.rows': '{count} rader', 'pagination.row': '{count} rad', 'sort.asc': 'Stigande', 'sort.desc': 'Fallande',
             'toolbar.sortMenu': 'Sortera efter', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolumner', selectAll: 'Markera alla',
-            'edit.save': 'Spara', 'edit.cancel': 'Avbryt', 'edit.saveAll': 'Spara alla', 'edit.revert': 'Återställ',
+            'edit.save': 'Spara', 'edit.cancel': 'Avbryt', 'edit.saveAll': 'Spara alla', 'edit.revert': 'Återställ', 'edit.undo': 'Ångra', 'edit.redo': 'Gör om',
             'edit.addRow': 'Lägg till', 'edit.delete': 'Ta bort', 'edit.edit': 'Redigera', 'edit.dialogTitle': 'Redigera post',
             'row.actions': 'Radåtgärder',
         },

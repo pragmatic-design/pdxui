@@ -287,7 +287,7 @@ const zhHans: UiLocale = {
             'groupBar.dropHere': '将列拖到此处进行分组', 'empty.title': '暂无数据',
             'pagination.rows': '{count} 行', 'pagination.row': '{count} 行', 'sort.asc': '升序', 'sort.desc': '降序',
             'toolbar.sortMenu': '排序依据', 'sort.option': '{column}，{dir}', 'columns.title': '列', selectAll: '全选',
-            'edit.save': '保存', 'edit.cancel': '取消', 'edit.saveAll': '全部保存', 'edit.revert': '还原',
+            'edit.save': '保存', 'edit.cancel': '取消', 'edit.saveAll': '全部保存', 'edit.revert': '还原', 'edit.undo': '撤销', 'edit.redo': '重做',
             'edit.addRow': '添加', 'edit.delete': '删除', 'edit.edit': '编辑', 'edit.dialogTitle': '编辑记录',
             'row.actions': '行操作',
         },

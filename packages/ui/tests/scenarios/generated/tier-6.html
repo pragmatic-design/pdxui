@@ -84,6 +84,24 @@
                 for (let i = 0; i < 30 && !(host && host.grid); i++) await new Promise(r => requestAnimationFrame(r));
                 host.grid.source.setFilter([{ field: 'city', operator: 'eq', value: 'Torino' }]);
                 await new Promise(r => requestAnimationFrame(r)); },
+        "data-grid-undo": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-row')); i++) await frame();
+                host.querySelector('.pdx-dg-row[data-row-id="2"] [data-field="city"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+                // The editors load on first use: typing into the input before pdx-input has upgraded
+                // is typing into a node it replaces.
+                const editor = () => host.querySelector('.pdx-dg-cell-editing pdx-input:defined input');
+                for (let i = 0; i < 120 && !editor(); i++) await frame();
+                editor().value = 'Genova';
+                editor().dispatchEvent(new Event('input', { bubbles: true }));
+                editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+                for (let i = 0; i < 120 && !editor(); i++) await frame();
+                editor()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+                for (let i = 0; i < 120 && !(host.querySelector('[data-grid-undo]:enabled') && host.querySelector('[data-grid-undo] svg')); i++) await frame();
+                if (host.querySelector('.pdx-dg-cell-editing') || !host.querySelector('[data-grid-undo]:enabled')) {
+                    throw new Error('data-grid-undo: the edit did not land, or its editor is still open');
+                } },
         "data-grid-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
         "data-grid-row-menu": async function () { 
                 const { rowMenu } = await import('@pdxui/core');
@@ -373,6 +391,20 @@
     <section data-scenario="data-grid-filtered-toolbar">
         <h3>Data grid — the toolbar with an active filter</h3>
         <pdx-data-grid data-test="dg" label="People" show-toolbar
+                    columns='[
+    {"field":"name","header":"Name","sortable":true},
+    {"field":"city","header":"City","sortable":false},
+    {"field":"category","header":"Category","sortable":false}
+]' data='[
+    {"id":1,"name":"Ada","city":"Torino","category":"Books"},
+    {"id":2,"name":"Grace","city":"Milano","category":"Books"},
+    {"id":3,"name":"Katherine","city":"Torino","category":"Music"}
+]'></pdx-data-grid>
+    </section>
+
+    <section data-scenario="data-grid-undo">
+        <h3>Data grid — undo and redo in the toolbar, after one batch edit</h3>
+        <pdx-data-grid data-test="dg" label="People" editable edit-mode="batch" show-toolbar
                     columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},

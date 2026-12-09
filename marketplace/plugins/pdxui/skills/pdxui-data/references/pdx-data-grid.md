@@ -91,6 +91,13 @@ const columns = [
 ⚠️ **A FLEX column needs a `minWidth`** (≥120 if it is filterable), or the column can collapse to
 nothing on a narrow viewport.
 
+**Undo and redo.** On an `editable` grid, Ctrl+Z takes back the last edit and Ctrl+Y (or
+Ctrl+Shift+Z) applies it again, from a focused cell; inside a cell editor they are the editor's own.
+`undo()` / `redo()` do the same, and `show-toolbar` adds the two buttons. The steps are the source's
+`history` when it has one (`createDataSource({ …, history: true })`), so a form on the same source
+shares the stack; otherwise the grid keeps its own. Outside batch mode a step is saved as an edit is;
+`commitBatch()` and `revertBatch()` clear the stack.
+
 **Rows with children: tree data.** `tree-children="children"` (nested rows) or `tree-parent="parentId"`
 (flat rows) draws a treegrid with a toggle in the first column (`tree-column` to choose). A sort orders
 siblings, a filter keeps the ancestors of a match open. `tree-has-children` + `loadChildren(row)` load
@@ -165,6 +172,8 @@ children on first open; `tree-expanded` and `state-key` keep what is open. Not w
 | `applyState(state)` | Put an arrangement back — filter, sort, column order, widths, visibility, page size — and show it.  `grid.loadState()` is the same thing without the repaint: an application that reaches for it gets a grid whose model has moved and whose header has not. It raises no column event either, and that is deliberate: restoring a saved view is not a reader rearranging anything. |
 | `commitBatch()` | Send every change a batch edit is holding, then sync the source. |
 | `revertBatch()` | Throw away every change a batch edit is holding. |
+| `undo()` | Take back the last edit, as Ctrl+Z does. False when there is none or the grid is not editable. The steps are the source's own History when it has one (`createDataSource({ history })`). |
+| `redo()` | Apply again the last edit taken back, as Ctrl+Y does. False when there is none. |
 | `expandRow(id)` | Show a tree row's children (loading them first with `loadChildren` when it is flagged). |
 | `collapseRow(id)` | Hide a tree row's children. |
 | `expandAll()` | Open every tree row that has children, at every level. |

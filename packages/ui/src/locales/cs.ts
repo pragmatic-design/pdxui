@@ -307,7 +307,7 @@ const cs: UiLocale = {
             'pagination.rows': '{count, plural, one {# řádek} few {# řádky} other {# řádků}}', 'pagination.row': '{count} řádek',
             'sort.asc': 'Vzestupně', 'sort.desc': 'Sestupně',
             'toolbar.sortMenu': 'Seřadit podle', 'sort.option': '{column}, {dir}', 'columns.title': 'Sloupce', selectAll: 'Vybrat vše',
-            'edit.save': 'Uložit', 'edit.cancel': 'Zrušit', 'edit.saveAll': 'Uložit vše', 'edit.revert': 'Vrátit změny',
+            'edit.save': 'Uložit', 'edit.cancel': 'Zrušit', 'edit.saveAll': 'Uložit vše', 'edit.revert': 'Vrátit změny', 'edit.undo': 'Zpět', 'edit.redo': 'Znovu',
             'edit.addRow': 'Přidat', 'edit.delete': 'Smazat', 'edit.edit': 'Upravit', 'edit.dialogTitle': 'Upravit záznam',
             'row.actions': 'Akce řádku',
         },

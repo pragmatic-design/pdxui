@@ -287,7 +287,7 @@ const it: UiLocale = {
             'groupBar.dropHere': 'Trascina qui le colonne per raggruppare', 'empty.title': 'Nessun dato',
             'pagination.rows': '{count} righe', 'pagination.row': '{count} riga', 'sort.asc': 'Crescente', 'sort.desc': 'Decrescente',
             'toolbar.sortMenu': 'Ordina per', 'sort.option': '{column}, {dir}', 'columns.title': 'Colonne', selectAll: 'Seleziona tutto',
-            'edit.save': 'Salva', 'edit.cancel': 'Annulla', 'edit.saveAll': 'Salva tutto', 'edit.revert': 'Ripristina',
+            'edit.save': 'Salva', 'edit.cancel': 'Annulla', 'edit.saveAll': 'Salva tutto', 'edit.revert': 'Ripristina', 'edit.undo': 'Annulla', 'edit.redo': 'Ripeti',
             'edit.addRow': 'Aggiungi', 'edit.delete': 'Elimina', 'edit.edit': 'Modifica', 'edit.dialogTitle': 'Modifica record',
             'row.actions': 'Azioni della riga',
         },

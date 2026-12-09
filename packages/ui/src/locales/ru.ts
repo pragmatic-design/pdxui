@@ -309,7 +309,7 @@ const ru: UiLocale = {
             'pagination.rows': '{count, plural, one {# строка} few {# строки} many {# строк} other {# строки}}',
             'pagination.row': '{count} строка', 'sort.asc': 'По возрастанию', 'sort.desc': 'По убыванию',
             'toolbar.sortMenu': 'Сортировать по', 'sort.option': '{column}, {dir}', 'columns.title': 'Столбцы', selectAll: 'Выбрать все',
-            'edit.save': 'Сохранить', 'edit.cancel': 'Отмена', 'edit.saveAll': 'Сохранить все', 'edit.revert': 'Вернуть',
+            'edit.save': 'Сохранить', 'edit.cancel': 'Отмена', 'edit.saveAll': 'Сохранить все', 'edit.revert': 'Вернуть', 'edit.undo': 'Отменить', 'edit.redo': 'Повторить',
             'edit.addRow': 'Добавить', 'edit.delete': 'Удалить', 'edit.edit': 'Изменить', 'edit.dialogTitle': 'Изменить запись',
             'row.actions': 'Действия со строкой',
         },

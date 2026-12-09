@@ -177,6 +177,34 @@ export const dataGrid: ComponentManifest = {
                 await new Promise(r => requestAnimationFrame(r));`,
         },
         {
+            // Undo and redo (#1706): an editable grid in batch mode, with the toolbar, after one edit —
+            // Undo can take it back, Redo has nothing yet. The edit is a reader's: double-click, type,
+            // Tab, then Escape out of the editor Tab opened.
+            id: 'data-grid-undo',
+            title: 'Data grid — undo and redo in the toolbar, after one batch edit',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" editable edit-mode="batch" show-toolbar
+                    columns='${COLUMNS}' data='${PEOPLE}'></pdx-data-grid>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-row')); i++) await frame();
+                host.querySelector('.pdx-dg-row[data-row-id="2"] [data-field="city"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+                // The editors load on first use: typing into the input before pdx-input has upgraded
+                // is typing into a node it replaces.
+                const editor = () => host.querySelector('.pdx-dg-cell-editing pdx-input:defined input');
+                for (let i = 0; i < 120 && !editor(); i++) await frame();
+                editor().value = 'Genova';
+                editor().dispatchEvent(new Event('input', { bubbles: true }));
+                editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+                for (let i = 0; i < 120 && !editor(); i++) await frame();
+                editor()?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+                for (let i = 0; i < 120 && !(host.querySelector('[data-grid-undo]:enabled') && host.querySelector('[data-grid-undo] svg')); i++) await frame();
+                if (host.querySelector('.pdx-dg-cell-editing') || !host.querySelector('[data-grid-undo]:enabled')) {
+                    throw new Error('data-grid-undo: the edit did not land, or its editor is still open');
+                }`,
+        },
+        {
             // A 100px column, the width the relation-picker demo needs: the funnel is invisible
             // at rest, and if it kept its 18px "Code" would render "C…".
             // `Code` has an explicit width, `Name` does not — with every column fixed the grid
@@ -304,6 +332,42 @@ export const dataGrid: ComponentManifest = {
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
     contracts: {
         scenarios: {
+            // Undo and Redo are toolbar buttons like Reload: the same square, the icon inside it, and
+            // the one with nothing to do drawn as disabled (#1706).
+            'data-grid-undo': {
+                standalone: [
+                    {
+                        selector: `${DG} [data-grid-redo]`,
+                        description: 'Redo with nothing to redo is drawn disabled: dimmed, not-allowed',
+                        opacity: { op: '<', value: 1 },
+                        cursor: { op: 'is', value: 'not-allowed' },
+                    },
+                    {
+                        selector: `${DG} [data-grid-undo]`,
+                        description: 'Undo with a step to take is drawn enabled',
+                        opacity: { op: '==', value: 1 },
+                        cursor: { op: 'is', value: 'pointer' },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'Undo and Redo are the toolbar\'s square, with their icon inside',
+                        parent: `${DG} .pdx-dg-toolbar`,
+                        children: {
+                            reload: `${DG} .pdx-dg-toolbar > .pdx-dg-toolbar-btn:first-child`,
+                            undo: `${DG} [data-grid-undo]`,
+                            redo: `${DG} [data-grid-redo]`,
+                            icon: `${DG} [data-grid-undo] pdx-icon`,
+                        },
+                        relations: [
+                            { description: 'Undo is as tall as Reload', left: 'undo.height', op: '==', right: 'reload.height' },
+                            { description: 'Undo is as wide as Reload', left: 'undo.width', op: '==', right: 'reload.width' },
+                            { description: 'Redo is as tall as Undo', left: 'redo.height', op: '==', right: 'undo.height' },
+                            { description: 'the icon is inside its button', left: 'icon', op: 'contained-in', right: 'undo' },
+                        ],
+                    },
+                ],
+            },
             // With `row-clickable` the row takes a pointer, so a page does not reach into
             // `.pdx-dg-row` to draw it.
             'data-grid-row-clickable': {
@@ -619,7 +683,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──

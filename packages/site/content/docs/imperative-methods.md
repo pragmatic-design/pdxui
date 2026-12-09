@@ -137,7 +137,7 @@ ships today:
 | `pdx-scroll-spy` | `getActiveSection()` |
 | `pdx-list` | `refresh()` |
 | `pdx-auto-form` | `form` (getter), `getValues()`, `reset(values?)`, `validate()` |
-| `pdx-data-grid` | `getSelectedIds()`, `clearSelection()`, `addRow()`, `deleteRow(id)`, `startEdit(rowId, field?)`, `cancelEdit()`, `commitBatch()`, `revertBatch()`, `clearAllFilters()`, `toggleRowDetail(id)`, `openColumnMenu(el)`, … |
+| `pdx-data-grid` | `getSelectedIds()`, `clearSelection()`, `addRow()`, `deleteRow(id)`, `startEdit(rowId, field?)`, `cancelEdit()`, `commitBatch()`, `revertBatch()`, `undo()`, `redo()`, `clearAllFilters()`, `toggleRowDetail(id)`, `openColumnMenu(el)`, … |
 | `pdx-scroll-area` | namespaced: `el.scrollArea.scrollTo(opts)`, `.scrollBy(opts)`, `.scrollIntoView(node)`, `.getViewport()`, `.recalculate()` — because `scrollTo`/`scrollBy`/`scrollIntoView` are native `Element` methods and must not be shadowed |
 
 ## Exposing methods from your own component

@@ -287,7 +287,7 @@ const ja: UiLocale = {
             'groupBar.dropHere': 'ここに列をドラッグしてグループ化', 'empty.title': 'データがありません',
             'pagination.rows': '{count} 行', 'pagination.row': '{count} 行', 'sort.asc': '昇順', 'sort.desc': '降順',
             'toolbar.sortMenu': '並べ替えの基準', 'sort.option': '{column}、{dir}', 'columns.title': '列', selectAll: 'すべて選択',
-            'edit.save': '保存', 'edit.cancel': 'キャンセル', 'edit.saveAll': 'すべて保存', 'edit.revert': '元に戻す',
+            'edit.save': '保存', 'edit.cancel': 'キャンセル', 'edit.saveAll': 'すべて保存', 'edit.revert': '変更を破棄', 'edit.undo': '元に戻す', 'edit.redo': 'やり直し',
             'edit.addRow': '追加', 'edit.delete': '削除', 'edit.edit': '編集', 'edit.dialogTitle': 'レコードを編集',
             'row.actions': '行の操作',
         },

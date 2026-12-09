@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-529 value exports.
+530 value exports.
 
 ### `__adoptStyles`
 
@@ -1604,6 +1604,16 @@ function createGridFromConfig(config: DataGridConfig): GridFromConfig
 ```
 
 Create a DataSource + ColumnDef[] + component props from a JSON config.
+
+### `createHistory`
+
+```ts
+import { createHistory } from '@pdxui/core';
+
+function createHistory(options: HistoryOptions = {}): History
+```
+
+Create an undo stack. See {@link History}.
 
 ### `createHttpClient`
 
