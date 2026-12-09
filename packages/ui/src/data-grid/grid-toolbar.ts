@@ -123,7 +123,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
         batchSave.className = 'pdx-dg-toolbar-batch-save';
         batchSave.setAttribute('size', 'xs');
         batchSave.setAttribute('variant', 'primary');
-        i18nMark(batchSave, 'edit.saveAll', 'text');
+        batchSave.appendChild(batchLabel('edit.saveAll'));
         batchSave.style.display = 'none';
         batchSave.addEventListener('click', () => commitBatch(gc));
         bar.appendChild(batchSave);
@@ -132,7 +132,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
         batchRevert.className = 'pdx-dg-toolbar-batch-revert';
         batchRevert.setAttribute('size', 'xs');
         batchRevert.setAttribute('variant', 'ghost');
-        i18nMark(batchRevert, 'edit.revert', 'text');
+        batchRevert.appendChild(batchLabel('edit.revert'));
         batchRevert.style.display = 'none';
         batchRevert.addEventListener('click', () => revertBatch(gc));
         bar.appendChild(batchRevert);
@@ -342,10 +342,22 @@ export function updateToolbar(gc: GridContext, bar: HTMLElement): void {
         batchSave.style.display = hasChanges ? '' : 'none';
         batchRevert.style.display = hasChanges ? '' : 'none';
         if (hasChanges) {
-            batchSave.textContent = t('edit.saveAll') + ' (' + gc.batchChanges.size + ')';
+            const text = batchSave.querySelector('.pdx-dg-toolbar-batch-label');
+            if (text) text.textContent = t('edit.saveAll') + ' (' + gc.batchChanges.size + ')';
         }
     }
     updateHistoryButtons(gc, bar);
+}
+
+/**
+ * The text of a batch button, in a span of its own: text written on the pdx-button host once it has
+ * rendered replaces the <button> it drew, and the toolbar was left with two bare words (#1805).
+ */
+function batchLabel(key: string): HTMLElement {
+    const span = document.createElement('span');
+    span.className = 'pdx-dg-toolbar-batch-label';
+    i18nMark(span, key, 'text');
+    return span;
 }
 
 // ─── Quick filter chip, not set yet ─────────────────────────

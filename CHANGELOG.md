@@ -392,6 +392,9 @@ semver.
 
 ### Fixes
 
+- Save All and Revert in a batch-mode `pdx-data-grid` toolbar are buttons again (#1805). Their text
+  was written over the `pdx-button` once it had rendered, which removed the `<button>` it drew: the
+  toolbar showed two bare words that no keyboard could reach.
 - A `pdx-data-grid` cell editor is named after its column (#1804). The text, number, date, select
   and check box editors had no accessible name, so a screen reader announced "edit text" and the
   value without saying which column it was editing. `editorProps` can still name it otherwise.
