@@ -31,7 +31,7 @@
 //   </pdx-list>
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
-import { repeatWithSlot, eachVirtual, collectDisposers, untracked, onNextFrame, onDestroy } from '@pdxui/core';
+import { repeatWithSlot, collectDisposers, untracked, onNextFrame, onDestroy } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 import { renderRow, markPositions, paintSelected, keyOf, pagedSource, type RowContext, type ListSelectionMode } from './list-rows';
 import { DataSourceContext } from '../data-source/data-source-context';
@@ -247,29 +247,43 @@ let build = 0;
 
 /**
  * Builds the rows: a keyed list of every item, or under `virtual` the runtime of `@for … @virtual`
- * (eachVirtual), which renders the window and pages the source. Under a selection the element is a
- * listbox, and its clicks and keys come from a chunk of their own.
+ * (eachVirtual, a chunk of its own), which renders the window and pages the source. Under a selection
+ * the element is a listbox, and its clicks and keys come from another chunk.
  */
 function buildList(): void {
   if (!listEl) return;
   const list = listEl;
-  const mode = rows.selection();
+  const mine = ++build;
   disposeSelection?.();
   disposeSelection = null;
   disposeRows?.();
+  disposeRows = null;
   list.replaceChildren();
+  const mode = rows.selection();
   list.setAttribute('role', mode === 'none' ? 'list' : 'listbox');
   if (mode === 'multiple') list.setAttribute('aria-multiselectable', 'true');
   else list.removeAttribute('aria-multiselectable');
   const idFieldName = idField as string;
+  const key = (it: unknown): unknown => keyOf(it, idFieldName);
   const render = (it: unknown, index: number): Node => renderRow(rows, it, index);
-  const [fragment, dispose] = collectDisposers(() => virtual
-    ? eachVirtual<unknown>(() => resolveDS() ?? getDataItems(), (it) => keyOf(it, idFieldName), render, { estimate: estimate() })
-    : repeatWithSlot(() => getDataItems(), (it) => keyOf(it, idFieldName), null, render, render));
+  if (!virtual) {
+    fillList(list, mine, mode, () => repeatWithSlot(() => getDataItems(), key, null, render, render));
+    return;
+  }
+  const height = estimate();
+  void import('./list-virtual').then(({ eachVirtual }) => {
+    if (mine !== build || !listEl) return;
+    fillList(list, mine, mode, () => eachVirtual<unknown>(() => resolveDS() ?? getDataItems(), key, render, { estimate: height }));
+  });
+}
+
+/** Puts the rows `draw` builds in the list, and under a selection loads what makes them options. */
+function fillList(list: HTMLElement, mine: number, mode: ListSelectionMode, draw: () => Node): void {
+  const [fragment, dispose] = collectDisposers(draw);
   disposeRows = dispose;
   list.appendChild(fragment);
   if (mode === 'none') return;
-  const mine = ++build;
+  const idFieldName = idField as string;
   void import('./list-selection').then(({ listSelection }) => {
     if (mine !== build || !listEl) return;
     disposeSelection = listSelection({

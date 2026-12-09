@@ -19,8 +19,8 @@ semver.
   (part `check`). `virtual` renders only the rows in view, with the same rows, `item` snippet and
   `source` (paged in as the end comes into view); the list scrolls inside `--pdx-list-max-height`
   (24rem), `item-height` is the first guess at a row's height, and each row keeps `aria-setsize`
-  and `aria-posinset` over the whole set. The selection code is a chunk loaded only by a list that
-  sets `selection`.
+  and `aria-posinset` over the whole set. The selection code and the virtual runtime are chunks
+  loaded only by a list that sets `selection` or `virtual`.
 - `pdx-file-upload` takes pasted files and whole folders (#1704). With the focus in the component, a
   paste with files in it (a screenshot, say) goes through the same checks as a drop; an image the
   clipboard names nothing, or only `image.png`, is named `pasted-<yyyyMMdd>-<HHmmss>.<ext>`.
