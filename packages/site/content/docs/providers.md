@@ -177,9 +177,12 @@ memory and keeps the permissions it was given, so a test sees the same refusals 
 
 ### The file manager
 
-`<pdx-file-manager>` shows a folder of a provider: a breadcrumb, a toolbar (new folder, upload, rename,
-delete, the view, search in the folder) and the entries as details or icons. The folder shown is the
-`path` model, the selection the `selected` model; Delete asks before it removes. Upload opens the
+`<pdx-file-manager>` shows a folder of a provider: a folder tree, a breadcrumb, a toolbar (new folder,
+upload, rename, delete, the view, search in the folder) and the entries as details or icons. The folder
+shown is the `path` model, the selection the `selected` model; the tree opens down to the folder shown,
+however it was reached, and asks the provider for a branch when it opens. Delete asks before it
+removes. Entries dragged onto a folder, in the list or in the tree, are moved there with the provider's
+`move`; a folder that refuses writing takes no drop. `show-tree="false"` leaves the tree out. Upload opens the
 system's file picker, and files dropped anywhere on the list are uploaded too: both go through the
 provider's `upload`, into the folder shown, with one progress bar for the lot. A refusal is shown to
 the user in words, by its `code`.

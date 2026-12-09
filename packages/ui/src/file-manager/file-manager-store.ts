@@ -24,8 +24,8 @@ export interface FolderStore {
     /** List the folder shown again. */
     refresh(): Promise<void>;
     /**
-     * Run `work` against the provider, then list the folder again. A refusal becomes `error`, in words,
-     * and the result is undefined; a success clears it.
+     * Run `work` against the provider, then list the folder again and tell `changed`. A refusal becomes
+     * `error`, in words, and the result is undefined; a success clears it.
      */
     run<T>(work: (provider: FileProvider) => Promise<T>): Promise<T | undefined>;
     clearError(): void;
@@ -44,7 +44,8 @@ export function messageOf(error: unknown): string {
     return uiString('file-manager', 'errorFailed');
 }
 
-export function createFolderStore(): FolderStore {
+/** `changed` runs after each change, once the folder is listed again: what else shows the folders follows it. */
+export function createFolderStore(changed: () => Promise<void> | void = () => {}): FolderStore {
     const entries = signal<FileEntry[]>([]);
     const folder = signal<FileEntry | null>(null);
     const loading = signal(false);
@@ -94,6 +95,7 @@ export function createFolderStore(): FolderStore {
                 return undefined;
             } finally {
                 await list(shown);
+                await changed();
             }
         },
         clearError: () => error.set(''),

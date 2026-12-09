@@ -2,10 +2,11 @@
   <div class="page">
     <h1 class="pdx-txt-title">File manager</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      <code>&lt;pdx-file-manager&gt;</code> — a folder's files over a <strong>file provider</strong>: a breadcrumb,
-      a toolbar (new folder, upload, rename, delete, the view, search in the folder) and the entries as
-      details or icons. It knows no backend: the provider lists, changes and uploads, and the entries'
-      permissions turn actions off. With <code>pick</code> it is a file picker.
+      <code>&lt;pdx-file-manager&gt;</code> — a folder's files over a <strong>file provider</strong>: a folder
+      tree, a breadcrumb, a toolbar (new folder, upload, rename, delete, the view, search in the folder) and
+      the entries as details or icons; entries dragged onto a folder move there. It knows no backend: the
+      provider lists, changes and uploads, and the entries' permissions turn actions off. With
+      <code>pick</code> it is a file picker.
     </p>
 
     <app-demo-comp-file-manager-browse class="demo-section"></app-demo-comp-file-manager-browse>
@@ -24,6 +25,7 @@
         <div class="opt-row"><code>selection-mode</code><span>'single' | 'multiple'</span><span>How many entries can be selected; <code>multiple</code> by default</span></div>
         <div class="opt-row"><code>pick</code><span>boolean</span><span>A picker: Choose emits <code>pdx-pick</code>; no rename, delete or upload</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The list's accessible name; «Files» by default</span></div>
+        <div class="opt-row"><code>show-tree</code><span>boolean</span><span>The folder tree beside the files; <code>true</code> by default, <code>"false"</code> leaves it out</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and methods</h3>

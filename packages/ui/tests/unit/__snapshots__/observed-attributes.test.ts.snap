@@ -689,6 +689,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "pick",
     "selection-mode",
     "selectionmode",
+    "show-tree",
+    "showtree",
     "view",
   ],
   "pdx-file-upload": [

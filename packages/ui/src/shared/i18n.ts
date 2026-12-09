@@ -226,6 +226,7 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         deleteTitle: '{n, plural, one {Delete # item?} other {Delete # items?}}',
         deleteMessage: 'This cannot be undone.',
         deleted: '{n, plural, one {# item deleted} other {# items deleted}}',
+        folders: 'Folders', moved: '{n, plural, one {# item moved} other {# items moved}}',
         selectedCount: '{n, plural, one {# selected} other {# selected}}',
         errorNotFound: 'It is no longer there.', errorConflict: 'That name is already taken.',
         errorForbidden: 'You are not allowed to do that.', errorInvalid: 'That name cannot be used.',

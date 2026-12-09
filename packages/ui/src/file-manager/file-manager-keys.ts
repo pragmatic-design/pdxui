@@ -38,6 +38,24 @@ function optionOf(list: HTMLElement, target: EventTarget | null): { row: HTMLEle
     return row && path !== undefined && list.contains(row) ? { row, path } : null;
 }
 
+/** Focus `root`'s rename field once it is drawn, the name before its extension selected. */
+export function focusRenameField(root: HTMLElement): void {
+    requestAnimationFrame(() => {
+        const input = root.querySelector<HTMLInputElement>('[data-part="renameInput"]');
+        if (!input) return;
+        input.focus();
+        const dot = input.value.lastIndexOf('.');
+        input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+    });
+}
+
+/** Focus `root`'s option of `path`, once the list shows it. */
+export function focusOption(root: HTMLElement, path: string): void {
+    requestAnimationFrame(() => {
+        [...root.querySelectorAll<HTMLElement>('[role="option"]')].find((r) => r.dataset.path === path)?.focus();
+    });
+}
+
 /** Clicks and keys on `host.list` select and act on its entries; the returned function undoes it. */
 export function viewKeys(host: ViewKeysHost): () => void {
     const { list, mode } = host;

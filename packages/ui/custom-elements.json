@@ -15064,7 +15064,7 @@
           "tagName": "pdx-file-manager",
           "category": "Overlay + Containers",
           "order": 106,
-          "description": "A folder's files over a file provider: a breadcrumb, a toolbar (new folder, upload, rename, delete,\nthe view, search in the folder) and the entries as icons or details. Click, Ctrl and Shift select;\na double click or Enter opens a folder, or picks or opens a file; F2 renames in place, Delete asks\nand deletes; the entries' permissions turn actions off. With `pick` it is a picker: Choose emits the\nfiles selected.",
+          "description": "A folder's files over a file provider: a folder tree, a breadcrumb, a toolbar (new folder, upload,\nrename, delete, the view, search in the folder) and the entries as icons or details. Click, Ctrl and\nShift select; a double click or Enter opens a folder, or picks or opens a file; F2 renames in place,\nDelete asks and deletes; entries dragged onto a folder, of the view or of the tree, move there; the\nentries' permissions turn actions off. With `pick` it is a picker: Choose emits the files selected.",
           "members": [
             {
               "kind": "field",
@@ -15114,6 +15114,16 @@
               },
               "default": "''",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "showTree",
+              "description": "The folder tree beside the files; `show-tree=\"false\"` leaves it out.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "showtree"
             },
             {
               "kind": "field",
@@ -15244,6 +15254,15 @@
               "default": "''"
             },
             {
+              "name": "showtree",
+              "fieldName": "showTree",
+              "description": "The folder tree beside the files; `show-tree=\"false\"` leaves it out.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
               "name": "path",
               "fieldName": "path",
               "description": "The folder shown: a double click or Enter on a folder, a crumb and Backspace write it.",
@@ -15260,6 +15279,25 @@
                 "text": "'details' | 'icons'"
               },
               "default": "'details'"
+            }
+          ],
+          "shapes": [
+            {
+              "name": "DropFolder",
+              "fields": [
+                "el: HTMLElement",
+                "path: string",
+                "write: boolean"
+              ]
+            },
+            {
+              "name": "FolderNode",
+              "fields": [
+                "id: string",
+                "label: string",
+                "isBranch: true",
+                "write: boolean"
+              ]
             }
           ],
           "cssParts": [
@@ -15302,6 +15340,18 @@
             {
               "name": "search",
               "description": "The element reached as `[data-part=\"search\"]`."
+            },
+            {
+              "name": "body",
+              "description": "The element reached as `[data-part=\"body\"]`."
+            },
+            {
+              "name": "tree",
+              "description": "The element reached as `[data-part=\"tree\"]`."
+            },
+            {
+              "name": "main",
+              "description": "The element reached as `[data-part=\"main\"]`."
             },
             {
               "name": "breadcrumb",
