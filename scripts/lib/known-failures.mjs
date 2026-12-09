@@ -99,11 +99,14 @@ export const KNOWN = [
     },
     {
         issue: 1099,
-        says: 'a child Playwright run of site-fixture.spec ended before its test, with no report',
-        evidence: 'the child\'s exit code, signal and the tail of its stderr and stdout, which the failure message carries',
-        // As it was recorded (an ENOENT on the child's JSON report), and as the spec words it since.
+        says: 'a child Playwright run of site-fixture.spec ended before its test, with no report or a report with no test in it',
+        evidence: 'the child\'s exit code, signal, the errors of its report and the tail of its stderr and stdout, which the failure message carries',
+        // As it was recorded (an ENOENT on the child's JSON report, then a TypeError on a report with
+        // no suite, #1795), and as the spec words both since.
         matches: (f) => fileIs(f, 'site-fixture.spec.ts')
-            && (/the child run wrote no report/.test(f.error) || /ENOENT: no such file or directory, open '[^']*\.json'/.test(f.error)),
+            && (/the child run (wrote no report|reported no test)/.test(f.error)
+                || /ENOENT: no such file or directory, open '[^']*\.json'/.test(f.error)
+                || /TypeError: Cannot read properties of undefined \(reading 'specs'\)/.test(f.error)),
     },
     {
         issue: 1027,
