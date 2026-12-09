@@ -113,6 +113,8 @@ describe('the scanner itself', () => {
 //     --pdx-ease-accelerate                          on the popover's CLOSING transition,
 //                                                    which is Material 3's rule: enter decelerates,
 //                                                    leave accelerates.
+//     --pdx-z-dropdown                               the layer of pdx-navigation-menu's bar, so its
+//                                                    panels hang over the page below it (#1701).
 //
 //   RESERVED — the set is real, adopting it is a design decision, and deleting part of it would
 //   leave the rest incoherent:
@@ -121,7 +123,7 @@ describe('the scanner itself', () => {
 //         means implementing state layers across every interactive component.
 //     --pdx-surface-1 / -4 / -5                      -2 and -3 ARE read; 1/4/5 complete the M3 tonal
 //                                                    elevation scale
-//     --pdx-z-dropdown / --pdx-z-modal               the z-index scale, partially adopted
+//     --pdx-z-modal                                  the z-index scale, partially adopted
 //     --pdx-label-behavior                           `static | floating`, a behavior token with no
 //                                                    implementation behind it
 //
@@ -130,7 +132,7 @@ describe('the scanner itself', () => {
 // between a trigger and its floating element is not a CSS property of anything: usePopover reads
 // the computed value off the floating element and uses it when the caller passes no offset of its
 // own.
-const RATCHET = 10;
+const RATCHET = 9;
 
 describe('declared-and-unread tokens: a ceiling, not a zero', () => {
     const { declared, unread, skipped } = unreadTokens(REPO);

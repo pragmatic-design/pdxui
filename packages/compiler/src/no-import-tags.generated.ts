@@ -70,6 +70,8 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-meter',
     'pdx-nav-menu',
     'pdx-navbar',
+    'pdx-navigation-menu',
+    'pdx-navigation-menu-item',
     'pdx-notification-center',
     'pdx-number-input',
     'pdx-otp-input',

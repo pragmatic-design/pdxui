@@ -4,7 +4,7 @@
   "name": "PdxAspectRatio",
   "tagName": "pdx-aspect-ratio",
   "category": "Layout",
-  "order": 81,
+  "order": 83,
   "description": "Keeps its content at a fixed aspect ratio, using the native CSS aspect-ratio.",
   "members": [
     {

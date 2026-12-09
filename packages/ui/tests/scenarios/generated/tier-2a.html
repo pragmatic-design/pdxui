@@ -34,6 +34,8 @@
         import '@pdxui/ui/bottom-sheet';
         import '@pdxui/ui/dialog';
         import '@pdxui/ui/drawer';
+        import '@pdxui/ui/navigation-menu';
+        import '@pdxui/ui/navigation-menu-item';
         import '@pdxui/ui/notification-center';
         import '@pdxui/ui/overlay-outlet';
         import '@pdxui/ui/popconfirm';
@@ -60,6 +62,75 @@
         // and after their initial render, before signalling ready.
         const __setups = {
         "dialog-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
+        "navigation-menu-bar": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="nm"]');
+    const column = (links) => {
+        const ul = document.createElement('ul');
+        ul.style.cssText = 'list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;';
+        for (const [name, line] of links) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = '#' + name.toLowerCase();
+            a.textContent = name;
+            a.style.cssText = 'display: block; font-weight: 600;';
+            li.appendChild(a);
+            if (line) {
+                const p = document.createElement('p');
+                p.textContent = line;
+                p.style.cssText = 'margin: 2px 0 0; font-size: 0.875em; color: var(--pdx-color-muted);';
+                li.appendChild(p);
+            }
+            ul.appendChild(li);
+        }
+        return ul;
+    };
+    el.querySelector('[label="Products"]').panel = () => {
+        const grid = document.createElement('div');
+        grid.style.cssText = 'display: grid; grid-template-columns: repeat(2, 14rem); gap: 16px;';
+        grid.append(
+            column([['Analytics', 'Reports on what happened'], ['Billing', 'Invoices and payments']]),
+            column([['Inventory', 'Stock in every warehouse'], ['Support', 'Tickets and replies']]),
+        );
+        return grid;
+    };
+    el.querySelector('[label="Resources"]').panel = () => column([['Docs'], ['Guides'], ['Changelog']]);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "navigation-menu-open": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="nm"]');
+    const column = (links) => {
+        const ul = document.createElement('ul');
+        ul.style.cssText = 'list-style: none; margin: 0; padding: 0; display: grid; gap: 8px;';
+        for (const [name, line] of links) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = '#' + name.toLowerCase();
+            a.textContent = name;
+            a.style.cssText = 'display: block; font-weight: 600;';
+            li.appendChild(a);
+            if (line) {
+                const p = document.createElement('p');
+                p.textContent = line;
+                p.style.cssText = 'margin: 2px 0 0; font-size: 0.875em; color: var(--pdx-color-muted);';
+                li.appendChild(p);
+            }
+            ul.appendChild(li);
+        }
+        return ul;
+    };
+    el.querySelector('[label="Products"]').panel = () => {
+        const grid = document.createElement('div');
+        grid.style.cssText = 'display: grid; grid-template-columns: repeat(2, 14rem); gap: 16px;';
+        grid.append(
+            column([['Analytics', 'Reports on what happened'], ['Billing', 'Invoices and payments']]),
+            column([['Inventory', 'Stock in every warehouse'], ['Support', 'Tickets and replies']]),
+        );
+        return grid;
+    };
+    el.querySelector('[label="Resources"]').panel = () => column([['Docs'], ['Guides'], ['Changelog']]);
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.value = 'Products';
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "notification-center-bell": async function () { 
     const at = (daysAgo, hour) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hour, 0, 0, 0); return d.toISOString(); };
     let items = [
@@ -113,7 +184,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-alert-dialog","pdx-bottom-sheet","pdx-dialog","pdx-drawer","pdx-notification-center","pdx-overlay-outlet","pdx-popconfirm","pdx-popover","pdx-tooltip"];
+        const __tags = ["pdx-alert-dialog","pdx-bottom-sheet","pdx-dialog","pdx-drawer","pdx-navigation-menu","pdx-navigation-menu-item","pdx-notification-center","pdx-overlay-outlet","pdx-popconfirm","pdx-popover","pdx-tooltip"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -224,6 +295,28 @@
                     <p>Drawer body content.</p>
                     <button data-test="drw-action" type="button">Do something</button>
                 </pdx-drawer>
+    </section>
+
+    <section data-scenario="navigation-menu-bar">
+        <h3>Navigation menu — the bar, closed</h3>
+        <div style="padding: 8px 8px 360px 8px; max-width: 960px;">
+        <pdx-navigation-menu data-test="nm" label="Main">
+            <pdx-navigation-menu-item label="Products"></pdx-navigation-menu-item>
+            <pdx-navigation-menu-item label="Resources"></pdx-navigation-menu-item>
+            <pdx-navigation-menu-item label="Pricing" href="#pricing"></pdx-navigation-menu-item>
+        </pdx-navigation-menu>
+    </div>
+    </section>
+
+    <section data-scenario="navigation-menu-open">
+        <h3>Navigation menu — a panel open under its item</h3>
+        <div style="padding: 8px 8px 360px 8px; max-width: 960px;">
+        <pdx-navigation-menu data-test="nm" label="Main">
+            <pdx-navigation-menu-item label="Products"></pdx-navigation-menu-item>
+            <pdx-navigation-menu-item label="Resources"></pdx-navigation-menu-item>
+            <pdx-navigation-menu-item label="Pricing" href="#pricing"></pdx-navigation-menu-item>
+        </pdx-navigation-menu>
+    </div>
     </section>
 
     <section data-scenario="notification-center-bell">

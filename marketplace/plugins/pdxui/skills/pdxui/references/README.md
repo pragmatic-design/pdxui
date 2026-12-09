@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 129 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 131 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -44,6 +44,8 @@ Navigation, menus, entries, pagination.
 - `<pdx-menu>` — A list of actions.
 - `<pdx-menubar>` — A desktop-style menu bar.
 - `<pdx-nav-menu>` — A multi-level navigation menu.
+- `<pdx-navigation-menu>` — A site's horizontal navigation whose items open panels of links: a mega menu.
+- `<pdx-navigation-menu-item>` — One entry of a navigation menu: a link, or a trigger with its panel.
 - `<pdx-pagination>` — Page through long results.
 - `<pdx-router-outlet>` — Where the page the current route matches is rendered.
 - `<pdx-split-button>` — A primary action plus a menu.

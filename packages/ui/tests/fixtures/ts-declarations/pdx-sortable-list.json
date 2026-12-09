@@ -4,7 +4,7 @@
   "name": "PdxSortableList",
   "tagName": "pdx-sortable-list",
   "category": "Data Display",
-  "order": 85,
+  "order": 87,
   "description": "A list the user can put in another order, by dragging a row's handle or from the keyboard alone.\n\nIt emits `pdx-reorder` with the indices and never writes to `items`: the application applies the\nmove, so the array it owns stays the one source of truth.",
   "generics": [
     "T"

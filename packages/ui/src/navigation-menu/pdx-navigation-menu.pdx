@@ -1,0 +1,330 @@
+<template>
+  <nav class="pdx-navigation-menu-nav" data-part="nav" :aria-label="label || null" :ref="navEl">
+    <div class="pdx-navigation-menu-list" data-part="list" role="list">
+      <slot></slot>
+      <span class="pdx-navigation-menu-indicator" data-part="indicator" aria-hidden="true"></span>
+    </div>
+    <div class="pdx-navigation-menu-viewport" data-part="viewport" aria-hidden="true"></div>
+  </nav>
+</template>
+
+<script>
+/**
+ * A horizontal navigation whose `<pdx-navigation-menu-item>`s are links or open panels of links: the
+ * mega menu of a portal or a large app. Click, or hover with intent, opens a panel in one viewport
+ * under the bar; the keyboard follows the WAI-ARIA disclosure navigation pattern. Under the md
+ * breakpoint the same items stack into a disclosure list.
+ *
+ * @cssproperty --pdx-navigation-menu-x - Set by the menu: the open panel's left edge in the bar, in px.
+ * @cssproperty --pdx-navigation-menu-width - Set by the menu: the open panel's width, in px.
+ * @cssproperty --pdx-navigation-menu-height - Set by the menu: the open panel's height, in px.
+ * @cssproperty --pdx-navigation-menu-indicator-x - Set by the menu: the open trigger's left edge, in px.
+ * @cssproperty --pdx-navigation-menu-indicator-width - Set by the menu: the open trigger's width, in px.
+ */
+// Disclosure navigation, not role="menu": the entries are links. Each item draws its trigger and its
+// panel; the menu decides which is open (`expanded` on the item), and handles the pointer and the keys
+// for all of them, by delegation on its own subtree.
+//
+// The viewport is plain CSS under the bar, sized to the open panel. Core's floating primitives anchor
+// a float to one trigger, and a portal would take the panel out of the document order; the pattern
+// needs it right after its trigger, where Tab goes next.
+import { onMount, onDestroy, navigateTo } from '@pdxui/core';
+import { inSafeTriangle } from './safe-triangle';
+import './pdx-navigation-menu-item.pdx';
+// This component's styles travel with it, so an app ships the CSS of what it renders and no more.
+import '@pdxui/design/components/navigation-menu.css';
+
+// The open item's key, `''` when none is: a click, the keys, hover and a click outside write it, and
+// its own writes announce `value-change` `{ value }`.
+@model value: string = '';
+@state open = !!value;
+// Under md, the items stacked: hover opens nothing there.
+@state narrow;
+@part nav, list, indicator, viewport;
+/** The navigation's accessible name; empty, the `<nav>` has none. */
+@prop label: string = '';
+/** How long, in ms, the pointer rests on a trigger before its panel opens. */
+@prop openDelay: number = 150;
+/** How long, in ms, the pointer may be away before a panel it opened closes. */
+@prop closeDelay: number = 300;
+@host host {
+  @click="onClick"
+  @keydown="onKeydown"
+  @keyup="onKeyup"
+  @pointerover="onPointerOver"
+  @pointerout="onPointerOut"
+  @focusout="onFocusOut"
+}
+@expose close;
+
+/** The width under which the items stack into a disclosure list: the md breakpoint. */
+const NARROW_QUERY = '(max-width: 767px)';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+type Item = HTMLElement & { value?: string; label?: string };
+
+let navEl = $signal<HTMLElement | null>(null);
+let stacked = $signal(false);
+/** What opened the panel: one opened by hover closes when the pointer goes, one clicked open stays. */
+let openedBy: 'hover' | 'click' | 'key' | '' = '';
+let openTimer: ReturnType<typeof setTimeout> | undefined;
+let closeTimer: ReturnType<typeof setTimeout> | undefined;
+/** Where the pointer left the open trigger: the apex of the safe triangle toward its panel. */
+let apex: { x: number; y: number } | null = null;
+
+function items(): Item[] {
+  return Array.from(host.querySelectorAll<Item>('pdx-navigation-menu-item'))
+    .filter((i) => i.closest('pdx-navigation-menu') === host);
+}
+function keyOf(item: Item): string {
+  return String(item.value || item.label || '');
+}
+function itemByKey(key: string): Item | null {
+  return key ? items().find((i) => keyOf(i) === key) ?? null : null;
+}
+function itemOf(target: EventTarget | null): Item | null {
+  const found = (target as Element | null)?.closest?.('pdx-navigation-menu-item') as Item | null;
+  return found && found.closest('pdx-navigation-menu') === host ? found : null;
+}
+function triggerOf(item: Item | null): HTMLElement | null {
+  return item?.querySelector<HTMLElement>(':scope > [data-part="trigger"]') ?? null;
+}
+function contentOf(item: Item | null): HTMLElement | null {
+  return item?.querySelector<HTMLElement>(':scope > [data-part="content"]') ?? null;
+}
+/** The bar's own stops, in order: each item's trigger, or its link. */
+function stops(): HTMLElement[] {
+  return items()
+    .map((i) => i.querySelector<HTMLElement>(':scope > [data-part="trigger"], :scope > [data-part="link"]'))
+    .filter((s): s is HTMLElement => !!s);
+}
+
+function clearTimers(): void {
+  clearTimeout(openTimer);
+  clearTimeout(closeTimer);
+}
+
+function show(key: string, how: 'hover' | 'click' | 'key'): void {
+  clearTimers();
+  openedBy = how;
+  apex = null;
+  if (value.peek() !== key) value = key;
+}
+
+function hide(refocus: boolean): void {
+  clearTimers();
+  const key = value.peek() as string;
+  openedBy = '';
+  apex = null;
+  if (!key) return;
+  value = '';
+  if (refocus) triggerOf(itemByKey(key))?.focus();
+}
+
+/** Close the open panel, if one is. */
+function close(): void {
+  hide(false);
+}
+
+function focusInto(item: Item): void {
+  requestAnimationFrame(() => contentOf(item)?.querySelector<HTMLElement>(FOCUSABLE)?.focus());
+}
+
+// The open item is the one whose key is the model; an item learns it from its `expanded` attribute.
+$effect(() => {
+  const key = value as string;
+  for (const item of items()) {
+    if (key && keyOf(item) === key) item.setAttribute('expanded', '');
+    else item.removeAttribute('expanded');
+  }
+});
+
+// The viewport takes the open panel's size and place, the indicator the open trigger's: measured in a
+// frame, once the item has drawn its panel, and again whenever the panel or its item changes size.
+let observed: Item | null = null;
+let resize: ResizeObserver | null = null;
+
+function place(): void {
+  const nav = navEl.peek() as HTMLElement | null;
+  const item = itemByKey(value.peek() as string);
+  const panel = contentOf(item);
+  const trig = triggerOf(item);
+  // Border boxes: a theme that changes the panel's padding changes no content box, and a content-box
+  // observer would leave the viewport at the old size. The item is as wide as its trigger (the panel
+  // hangs out of it), so a font that widens the trigger moves the indicator through it.
+  if (resize && observed !== item) {
+    resize.disconnect();
+    if (item && panel) {
+      resize.observe(item, { box: 'border-box' });
+      resize.observe(panel, { box: 'border-box' });
+    }
+    observed = item;
+  }
+  if (!nav || !panel || !trig) return;
+  const bar = nav.getBoundingClientRect();
+  const t = trig.getBoundingClientRect();
+  // The panel's box as drawn, fractions included: offsetWidth rounds, and the viewport drawn around
+  // the panel would miss it by that fraction.
+  const p = panel.getBoundingClientRect();
+  // Under its trigger, moved back toward the start as far as it takes to end inside the window, and
+  // never past the window's start: the panel may be wider than the bar.
+  const margin = 8;
+  const room = document.documentElement.clientWidth - margin;
+  const x = Math.max(margin - bar.left, Math.min(t.left - bar.left, room - bar.left - p.width));
+  nav.style.setProperty('--pdx-navigation-menu-x', `${x}px`);
+  nav.style.setProperty('--pdx-navigation-menu-width', `${p.width}px`);
+  nav.style.setProperty('--pdx-navigation-menu-height', `${p.height}px`);
+  nav.style.setProperty('--pdx-navigation-menu-indicator-x', `${t.left - bar.left}px`);
+  nav.style.setProperty('--pdx-navigation-menu-indicator-width', `${t.width}px`);
+}
+
+$effect(() => {
+  void value;
+  void stacked;
+  requestAnimationFrame(place);
+});
+
+function onOutside(e: PointerEvent): void {
+  if (value.peek() && !host.contains(e.target as Node)) hide(false);
+}
+
+onMount(() => {
+  const mq = window.matchMedia(NARROW_QUERY);
+  const update = () => { stacked = mq.matches; narrow = mq.matches; };
+  update();
+  mq.addEventListener('change', update);
+  document.addEventListener('pointerdown', onOutside);
+  if (typeof ResizeObserver !== 'undefined') resize = new ResizeObserver(() => place());
+  onDestroy(() => {
+    mq.removeEventListener('change', update);
+    document.removeEventListener('pointerdown', onOutside);
+    resize?.disconnect();
+    clearTimers();
+  });
+});
+
+function onClick(e: MouseEvent): void {
+  const target = e.target as Element;
+  const item = itemOf(target);
+  if (!item) return;
+  const trig = triggerOf(item);
+  if (trig && trig.contains(target)) {
+    const key = keyOf(item);
+    if (value.peek() !== key) show(key, 'click');
+    // A click right after hover opened it keeps it open: the pointer meant this panel.
+    else if (openedBy === 'hover') openedBy = 'click';
+    else hide(false);
+    return;
+  }
+  const link = target.closest('a[href]');
+  if (!link) return;
+  // A link followed, in a panel or in the bar: the menu has done its work.
+  hide(false);
+  const plain = link.getAttribute('data-part') === 'link' && link.parentElement === item;
+  if (plain && e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey
+      && navigateTo(link.getAttribute('href') ?? '')) e.preventDefault();
+}
+
+function onKeydown(e: KeyboardEvent): void {
+  const target = e.target as HTMLElement;
+  const item = itemOf(target);
+  if (!item) return;
+  if (e.key === 'Escape') {
+    if (!value.peek()) return;
+    e.preventDefault();
+    hide(true);
+    return;
+  }
+  const trig = triggerOf(item);
+  const bar = stops();
+  const at = bar.indexOf(target);
+  if (at < 0) return;
+  const rtl = getComputedStyle(host).direction === 'rtl';
+  let next = -1;
+  if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) next = (at + 1) % bar.length;
+  else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) next = (at - 1 + bar.length) % bar.length;
+  else if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = bar.length - 1;
+  if (next >= 0) {
+    e.preventDefault();
+    bar[next].focus();
+    return;
+  }
+  if (target !== trig || !['ArrowDown', 'Enter', ' '].includes(e.key)) return;
+  e.preventDefault();
+  const key = keyOf(item);
+  if (e.key !== 'ArrowDown' && value.peek() === key) {
+    hide(false);
+    return;
+  }
+  show(key, 'key');
+  focusInto(item);
+}
+
+// Space activates a button when it is released: the keydown has already toggled the panel.
+function onKeyup(e: KeyboardEvent): void {
+  if (e.key === ' ' && triggerOf(itemOf(e.target)) === e.target) e.preventDefault();
+}
+
+function onPointerOver(e: PointerEvent): void {
+  if (e.pointerType !== 'mouse' || stacked.peek()) return;
+  clearTimeout(closeTimer);
+  const target = e.target as Element;
+  const item = itemOf(target);
+  if (!item) return;
+  const open = value.peek() as string;
+  const trig = triggerOf(item);
+  if (!trig || !trig.contains(target)) {
+    // Over the open panel: the pointer got where it was going.
+    if (contentOf(item)?.contains(target)) {
+      clearTimeout(openTimer);
+      apex = null;
+    }
+    return;
+  }
+  const key = keyOf(item);
+  clearTimeout(openTimer);
+  if (open === key) {
+    apex = null;
+    return;
+  }
+  const delay = openDelay.peek() as number;
+  if (open) {
+    const panel = contentOf(itemByKey(open));
+    const r = panel?.getBoundingClientRect();
+    const onTheWay = apex && r && inSafeTriangle(apex, { x: e.clientX, y: e.clientY }, { left: r.left, right: r.right, top: r.top });
+    if (!onTheWay) {
+      show(key, 'hover');
+      return;
+    }
+  }
+  openTimer = setTimeout(() => show(key, 'hover'), delay);
+}
+
+function onPointerOut(e: PointerEvent): void {
+  if (e.pointerType !== 'mouse' || stacked.peek()) return;
+  const target = e.target as Element;
+  const to = e.relatedTarget as Node | null;
+  const item = itemOf(target);
+  const trig = triggerOf(item);
+  if (trig && trig.contains(target) && !(to && trig.contains(to))) {
+    clearTimeout(openTimer);
+    if (item && keyOf(item) === value.peek()) apex = { x: e.clientX, y: e.clientY };
+  }
+  if (to && host.contains(to)) return;
+  if (value.peek() && openedBy === 'hover') {
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => hide(false), closeDelay.peek() as number);
+  }
+}
+
+// The focus leaving the open item, by Tab past its panel or to another entry, closes it.
+function onFocusOut(e: FocusEvent): void {
+  const key = value.peek() as string;
+  const to = e.relatedTarget as Node | null;
+  if (!key || !to) return;
+  const item = itemByKey(key);
+  if (item && item.contains(to)) return;
+  hide(false);
+}
+</script>

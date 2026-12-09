@@ -4,7 +4,7 @@
   "name": "PdxAlertDialog",
   "tagName": "pdx-alert-dialog",
   "category": "Overlay + Containers",
-  "order": 100,
+  "order": 102,
   "description": "A confirmation dialog that requires the user to act: the backdrop and Escape do not close it, and\nCancel takes the focus first.",
   "members": [
     {

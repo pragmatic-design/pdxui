@@ -1,0 +1,180 @@
+/* ==========================================================================
+   pdx-navigation-menu — horizontal navigation with panels (#1701)
+   The bar holds the items; the open item's panel sits in one viewport under the bar, which takes
+   the panel's size and place (the menu sets the custom properties it reads). Under md the same items
+   stack into a disclosure list: each panel opens in place, below its trigger.
+   ========================================================================== */
+
+pdx-navigation-menu {
+    display: block;
+}
+
+.pdx-navigation-menu-nav {
+    position: relative;
+    z-index: var(--pdx-z-dropdown);
+}
+
+.pdx-navigation-menu-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-2xs);
+}
+
+pdx-navigation-menu-item {
+    display: flex;
+}
+
+.pdx-navigation-menu-trigger,
+.pdx-navigation-menu-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    min-height: var(--pdx-target-min);
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    border: 0;
+    border-radius: var(--pdx-radius-md);
+    background: transparent;
+    color: var(--pdx-color-text);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.pdx-navigation-menu-trigger:hover,
+.pdx-navigation-menu-link:hover,
+.pdx-navigation-menu-trigger[aria-expanded="true"] {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-navigation-menu-trigger:focus-visible,
+.pdx-navigation-menu-link:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+/* The page in front of you: a text colour, never the fill. */
+.pdx-navigation-menu-link[aria-current="page"] {
+    color: var(--pdx-color-primary-ink);
+    font-weight: 600;
+}
+
+/* A chevron drawn with two borders; it turns over when the panel is open. */
+.pdx-navigation-menu-chevron {
+    width: 0.4em;
+    height: 0.4em;
+    margin-block-start: -0.2em;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--pdx-duration-fast) var(--pdx-ease-standard);
+}
+
+.pdx-navigation-menu-trigger[aria-expanded="true"] .pdx-navigation-menu-chevron {
+    margin-block-start: 0.2em;
+    transform: rotate(225deg);
+}
+
+.pdx-navigation-menu-content {
+    box-sizing: border-box;
+    padding: var(--pdx-space-md);
+    color: var(--pdx-color-text);
+}
+
+.pdx-navigation-menu-content[hidden] {
+    display: none;
+}
+
+.pdx-navigation-menu-indicator,
+.pdx-navigation-menu-viewport {
+    display: none;
+}
+
+@media (min-width: 768px) {
+    /* The panel and the viewport hang from the bar: neither the list nor an item is positioned. Their
+       offsets are physical `left`: the menu measures them from the bar's left edge, in either direction. */
+    .pdx-navigation-menu-content {
+        position: absolute;
+        top: calc(100% + var(--pdx-space-2xs));
+        left: var(--pdx-navigation-menu-x, 0);
+        z-index: 1;
+        width: max-content;
+        /* A mega panel is often wider than the bar it hangs from, which may be a few items in a header:
+           the window bounds it, and the menu moves it back inside (pdx-navigation-menu's place()). */
+        max-width: calc(100vw - 2 * var(--pdx-space-md));
+    }
+
+    .pdx-navigation-menu-viewport {
+        display: block;
+        position: absolute;
+        top: calc(100% + var(--pdx-space-2xs));
+        left: var(--pdx-navigation-menu-x, 0);
+        width: var(--pdx-navigation-menu-width, 0);
+        height: var(--pdx-navigation-menu-height, 0);
+        border: 1px solid var(--pdx-color-border);
+        border-radius: var(--pdx-radius-lg);
+        background: var(--pdx-color-surface);
+        box-shadow: var(--pdx-shadow-lg);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+            left var(--pdx-duration-base) var(--pdx-ease-standard),
+            width var(--pdx-duration-base) var(--pdx-ease-standard),
+            height var(--pdx-duration-base) var(--pdx-ease-standard),
+            opacity var(--pdx-duration-fast) var(--pdx-ease-standard);
+    }
+
+    .pdx-navigation-menu-indicator {
+        display: block;
+        position: absolute;
+        bottom: 0;
+        left: var(--pdx-navigation-menu-indicator-x, 0);
+        width: var(--pdx-navigation-menu-indicator-width, 0);
+        height: 2px;
+        border-radius: 1px;
+        background: var(--pdx-color-primary);
+        opacity: 0;
+        transition:
+            left var(--pdx-duration-base) var(--pdx-ease-standard),
+            width var(--pdx-duration-base) var(--pdx-ease-standard),
+            opacity var(--pdx-duration-fast) var(--pdx-ease-standard);
+    }
+
+    :where(pdx-navigation-menu):state(open) .pdx-navigation-menu-viewport,
+    :where(pdx-navigation-menu):state(open) .pdx-navigation-menu-indicator {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+/* Under md: a disclosure list, each panel in place under its trigger. */
+@media (max-width: 767px) {
+    .pdx-navigation-menu-list {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    pdx-navigation-menu-item {
+        flex-direction: column;
+    }
+
+    .pdx-navigation-menu-trigger,
+    .pdx-navigation-menu-link {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .pdx-navigation-menu-content {
+        padding: var(--pdx-space-xs) var(--pdx-space-sm) var(--pdx-space-sm);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pdx-navigation-menu-chevron,
+    .pdx-navigation-menu-viewport,
+    .pdx-navigation-menu-indicator {
+        transition: none;
+    }
+}

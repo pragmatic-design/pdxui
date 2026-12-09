@@ -4,7 +4,7 @@
   "name": "PdxDropdownMenu",
   "tagName": "pdx-dropdown-menu",
   "category": "Navigation",
-  "order": 64,
+  "order": 66,
   "description": "A button that opens a floating menu built from an `items` array, navigable from the keyboard and\nclosed by an outside click or Escape.",
   "generics": [
     "T extends { key?: string; label?: string; type?: string }"

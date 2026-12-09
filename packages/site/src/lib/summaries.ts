@@ -87,6 +87,8 @@ export const summaries: Record<string, string> = {
     'pdx-bottom-nav': 'Mobile bottom navigation.',
     'pdx-nav-menu': 'A multi-level navigation menu.',
     'pdx-menubar': 'A desktop-style menu bar.',
+    'pdx-navigation-menu': 'A site\'s horizontal navigation whose items open panels of links: a mega menu.',
+    'pdx-navigation-menu-item': 'One entry of a navigation menu: a link, or a trigger with its panel.',
     'pdx-menu': 'A list of actions.',
     'pdx-dropdown-menu': 'A button that opens an action menu.',
     'pdx-context-menu': 'A right-click menu.',

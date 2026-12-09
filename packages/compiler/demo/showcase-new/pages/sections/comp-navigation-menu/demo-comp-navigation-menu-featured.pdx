@@ -1,0 +1,72 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A featured card beside the links</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A panel is any markup: here a highlighted card and a list. The viewport follows each panel's size;
+      under reduced motion it does not animate. The buttons below drive the menu through its
+      <code>value</code> model.
+    </p>
+    <div class="bar">
+      <pdx-navigation-menu label="Documentation" ::value="open">
+        <pdx-navigation-menu-item label="Learn" value="learn">
+          @snippet panel() {
+            <div class="featured">
+              <a class="card" href="#/components/navigation-menu">
+                <strong class="pdx-txt-body">Getting started</strong>
+                <span class="pdx-txt-small">Your first app in ten minutes, from install to deploy.</span>
+              </a>
+              <ul class="links">
+                <li><a href="#/components/navigation-menu">Components</a></li>
+                <li><a href="#/components/navigation-menu">Routing</a></li>
+                <li><a href="#/components/navigation-menu">Forms</a></li>
+                <li><a href="#/components/navigation-menu">Theming</a></li>
+              </ul>
+            </div>
+          }
+        </pdx-navigation-menu-item>
+        <pdx-navigation-menu-item label="Community" value="community">
+          @snippet panel() {
+            <ul class="links">
+              <li><a href="#/components/navigation-menu">Discussions</a></li>
+              <li><a href="#/components/navigation-menu">Showcase</a></li>
+            </ul>
+          }
+        </pdx-navigation-menu-item>
+        <pdx-navigation-menu-item label="Blog" href="#/components/navigation-menu"></pdx-navigation-menu-item>
+      </pdx-navigation-menu>
+    </div>
+    <div class="demo-row">
+      <pdx-button size="sm" variant="outline" @click="open = 'learn'">Open Learn</pdx-button>
+      <pdx-button size="sm" variant="outline" @click="open = 'community'">Open Community</pdx-button>
+      <pdx-button size="sm" variant="ghost" @click="open = ''">Close</pdx-button>
+    </div>
+  </section>
+</template>
+
+<script>
+let open = $signal('');
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .bar {
+    padding: var(--pdx-space-xs) var(--pdx-space-md); margin: var(--pdx-space-md) 0; min-height: 16rem;
+    border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg);
+  }
+  .featured { display: grid; grid-template-columns: 16rem 10rem; gap: var(--pdx-space-lg); }
+  .card {
+    display: grid; gap: var(--pdx-space-xs); padding: var(--pdx-space-md);
+    border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-text); text-decoration: none;
+  }
+  .card:hover { outline: 1px solid var(--pdx-color-primary); }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pdx-space-sm); min-width: 8rem; }
+  .links a { color: var(--pdx-color-text); text-decoration: none; }
+  .links a:hover { text-decoration: underline; }
+  .demo-row { display: flex; gap: var(--pdx-space-sm); flex-wrap: wrap; }
+  @media (max-width: 767px) {
+    .featured { grid-template-columns: 1fr; }
+    .bar { min-height: 0; }
+  }
+</style>

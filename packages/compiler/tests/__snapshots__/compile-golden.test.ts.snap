@@ -6793,6 +6793,39 @@ __pdx_pushRoute({path:"/components/navbar",tag:"app-comp-navbar",title:"Navbar �
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/comp-navigation-menu.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-w0wq1i");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-w0wq1i"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-w0wq1i]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Navigation menu</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-navigation-menu&gt;</code> — the horizontal navigation of a portal or a large app, whose\\n      items are links or open a panel of links: a mega menu. A click, or the pointer resting on an item,\\n      opens its panel in one viewport under the bar that follows the panel\\'s size. It is a\\n      <strong>disclosure navigation</strong>, not <code>role="menu"</code>: the entries are links, and Tab goes\\n      through them. Under the md breakpoint the same items stack into a disclosure list.</p> <app-demo-comp-navigation-menu-mega class="demo-section"></app-demo-comp-navigation-menu-mega> <app-demo-comp-navigation-menu-featured class="demo-section"></app-demo-comp-navigation-menu-featured> <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <h3 class="pdx-txt-subheading">pdx-navigation-menu</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>model</span><span>The open item\\'s key, <code>\\'\\'</code> for none; <code>value-change</code> on a change</span></div> <div class="opt-row"><code>label</code><span>string</span><span>The navigation\\'s accessible name</span></div> <div class="opt-row"><code>open-delay</code><span>number</span><span>How long the pointer rests on an item before its panel opens (150 ms)</span></div> <div class="opt-row"><code>close-delay</code><span>number</span><span>How long the pointer may be away before a panel it opened closes (300 ms)</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">pdx-navigation-menu-item</h3> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>label</code><span>string</span><span>What the item reads</span></div> <div class="opt-row"><code>href</code><span>string</span><span>Where a plain item leads; <code>aria-current="page"</code> on the page in front of you</span></div> <div class="opt-row"><code>value</code><span>string</span><span>Its key in the menu\\'s <code>value</code>; the label when empty</span></div> <div class="opt-row"><code>@snippet panel()</code><span>snippet</span><span>The panel the item opens; without one, the item is a link</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3> <div class="options-table"><div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div> <div class="opt-row"><code>Tab</code><span></span><span>The items, and from an open item into its panel</span></div> <div class="opt-row"><code>Enter / Space / ↓</code><span></span><span>On an item, open its panel and move into it</span></div> <div class="opt-row"><code>Escape</code><span></span><span>Close, and give the focus back to the item</span></div> <div class="opt-row"><code>← / → / Home / End</code><span></span><span>Move along the bar</span></div></div></section></div>'));
+defineComponent('app-comp-navigation-menu', {
+  props: {},
+  setup(ctx) {
+    useHead({ title: "Navigation menu" });
+    ctx.el.setAttribute('data-pdx-w0wq1i', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/components/navigation-menu'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/components/navigation-menu",tag:"app-comp-navigation-menu",title:"Navigation menu",lazy:true,file:'./comp-navigation-menu.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-notification-center.pdx 1`] = `
 "// 0 warning(s)
 
@@ -28290,6 +28323,106 @@ function toggleResp() {
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-navigation-menu/demo-comp-navigation-menu-featured.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindTwoWay, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-k2h7uj");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-k2h7uj"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-k2h7uj], [data-pdx-k2h7uj-in]) to ([data-pdx-root] \\u003E *) {:scope section, :where(:not([data-pdx-k2h7uj])):scope:is(section) { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading, :where(:not([data-pdx-k2h7uj])):scope:is(.section-heading) { margin-bottom: var(--pdx-space-sm); }\\n  :scope .bar, :where(:not([data-pdx-k2h7uj])):scope:is(.bar) {\\n    padding: var(--pdx-space-xs) var(--pdx-space-md); margin: var(--pdx-space-md) 0; min-height: 16rem;\\n    border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg);\\n  }\\n  :scope .featured, :where(:not([data-pdx-k2h7uj])):scope:is(.featured) { display: grid; grid-template-columns: 16rem 10rem; gap: var(--pdx-space-lg); }\\n  :scope .card, :where(:not([data-pdx-k2h7uj])):scope:is(.card) {\\n    display: grid; gap: var(--pdx-space-xs); padding: var(--pdx-space-md);\\n    border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary-soft);\\n    color: var(--pdx-color-text); text-decoration: none;\\n  }\\n  :scope .card:hover, :where(:not([data-pdx-k2h7uj])):scope:is(.card:hover) { outline: 1px solid var(--pdx-color-primary); }\\n  :scope .links, :where(:not([data-pdx-k2h7uj])):scope:is(.links) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pdx-space-sm); min-width: 8rem; }\\n  :scope .links a, :where(:not([data-pdx-k2h7uj])):scope:is(.links a) { color: var(--pdx-color-text); text-decoration: none; }\\n  :scope .links a:hover, :where(:not([data-pdx-k2h7uj])):scope:is(.links a:hover) { text-decoration: underline; }\\n  :scope .demo-row, :where(:not([data-pdx-k2h7uj])):scope:is(.demo-row) { display: flex; gap: var(--pdx-space-sm); flex-wrap: wrap; }\\n  }@media (max-width: 767px) {\\n    @scope ([data-pdx-k2h7uj], [data-pdx-k2h7uj-in]) to ([data-pdx-root] \\u003E *) {:scope .featured, :where(:not([data-pdx-k2h7uj])):scope:is(.featured) { grid-template-columns: 1fr; }\\n    :scope .bar, :where(:not([data-pdx-k2h7uj])):scope:is(.bar) { min-height: 0; }\\n  }}\\n";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="featured" data-pdx-k2h7uj-in><a class="card" href="#/components/navigation-menu" data-pdx-k2h7uj-in><strong class="pdx-txt-body" data-pdx-k2h7uj-in>Getting started</strong> <span class="pdx-txt-small" data-pdx-k2h7uj-in>Your first app in ten minutes, from install to deploy.</span></a> <ul class="links" data-pdx-k2h7uj-in><li data-pdx-k2h7uj-in><a href="#/components/navigation-menu" data-pdx-k2h7uj-in>Components</a></li> <li data-pdx-k2h7uj-in><a href="#/components/navigation-menu" data-pdx-k2h7uj-in>Routing</a></li> <li data-pdx-k2h7uj-in><a href="#/components/navigation-menu" data-pdx-k2h7uj-in>Forms</a></li> <li data-pdx-k2h7uj-in><a href="#/components/navigation-menu" data-pdx-k2h7uj-in>Theming</a></li></ul></div>'));
+const __blk1=staticBlock(staticMarkup('<ul class="links" data-pdx-k2h7uj-in><li data-pdx-k2h7uj-in><a href="#/components/navigation-menu" data-pdx-k2h7uj-in>Discussions</a></li> <li data-pdx-k2h7uj-in><a href="#/components/navigation-menu" data-pdx-k2h7uj-in>Showcase</a></li></ul>'));
+const __blk2=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">A featured card beside the links</h2> <p class="pdx-txt-small pdx-ink-muted">A panel is any markup: here a highlighted card and a list. The viewport follows each panel\\'s size;\\n      under reduced motion it does not animate. The buttons below drive the menu through its\\n      <code>value</code> model.</p> <div class="bar"><pdx-navigation-menu label="Documentation"><pdx-navigation-menu-item label="Learn" value="learn" data-pdx-k2h7uj-in></pdx-navigation-menu-item> <pdx-navigation-menu-item label="Community" value="community" data-pdx-k2h7uj-in></pdx-navigation-menu-item> <pdx-navigation-menu-item label="Blog" href="#/components/navigation-menu" data-pdx-k2h7uj-in></pdx-navigation-menu-item></pdx-navigation-menu></div> <div class="demo-row"><pdx-button size="sm" variant="outline">Open Learn</pdx-button> <pdx-button size="sm" variant="outline">Open Community</pdx-button> <pdx-button size="sm" variant="ghost">Close</pdx-button></div></section>'));
+const __walk2=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n3.nextSibling.nextSibling;const n5=n1.nextSibling.nextSibling;const n6=n5.firstChild;const n7=n6.nextSibling.nextSibling;const n8=n7.nextSibling.nextSibling;return [n2,n3,n4,n6,n7,n8];};
+defineComponent('app-demo-comp-navigation-menu-featured', {
+  props: {},
+  setup(ctx) {
+    const __open = signal('', { name: 'demo-comp-navigation-menu-featured:open' });
+    ctx.el.setAttribute('data-pdx-k2h7uj', '');
+    return { open: __open };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk2();
+    const [__el5,__el6,__el20,__el28,__el29,__el30]=__walk2(__frag);
+    bindTwoWay(__el5, 'value', ctx.open);
+    __el6['panel']=()=>{const __frag=__blk0();return __frag;};
+    __el20['panel']=()=>{const __frag=__blk1();return __frag;};
+    __el28.addEventListener('click', eventHandler(() => ctx.open.setRaw('learn'), ctx.el, 'click'));
+    __el29.addEventListener('click', eventHandler(() => ctx.open.setRaw('community'), ctx.el, 'click'));
+    __el30.addEventListener('click', eventHandler(() => ctx.open.setRaw(''), ctx.el, 'click'));
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-navigation-menu/demo-comp-navigation-menu-mega.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindInterpolation, bindTwoWay, bindUrl, defineComponent, eachRow, eachStatic, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-16iocf");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-16iocf"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-16iocf], [data-pdx-16iocf-in]) to ([data-pdx-root] \\u003E *) {:scope section, :where(:not([data-pdx-16iocf])):scope:is(section) { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading, :where(:not([data-pdx-16iocf])):scope:is(.section-heading) { margin-bottom: var(--pdx-space-sm); }\\n  :scope .bar, :where(:not([data-pdx-16iocf])):scope:is(.bar) {\\n    display: flex; align-items: center; gap: var(--pdx-space-lg); flex-wrap: wrap;\\n    padding: var(--pdx-space-xs) var(--pdx-space-md); margin: var(--pdx-space-md) 0;\\n    min-height: 20rem; align-content: flex-start;\\n    border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); background: var(--pdx-color-bg);\\n  }\\n  :scope .brand, :where(:not([data-pdx-16iocf])):scope:is(.brand) { padding-block: var(--pdx-space-xs); }\\n  :scope .columns, :where(:not([data-pdx-16iocf])):scope:is(.columns) { display: grid; grid-template-columns: repeat(2, minmax(12rem, 15rem)); gap: var(--pdx-space-lg); }\\n  :scope .group, :where(:not([data-pdx-16iocf])):scope:is(.group) { margin: 0 0 var(--pdx-space-xs); text-transform: uppercase; letter-spacing: 0.04em; }\\n  :scope .links, :where(:not([data-pdx-16iocf])):scope:is(.links) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--pdx-space-sm); }\\n  :scope .links li, :where(:not([data-pdx-16iocf])):scope:is(.links li) { display: grid; }\\n  :scope .links a, :where(:not([data-pdx-16iocf])):scope:is(.links a) { color: var(--pdx-color-text); text-decoration: none; }\\n  :scope .links a:hover, :where(:not([data-pdx-16iocf])):scope:is(.links a:hover) { text-decoration: underline; }\\n  :scope .narrow, :where(:not([data-pdx-16iocf])):scope:is(.narrow) { min-width: 10rem; }\\n  }@media (max-width: 767px) {\\n    @scope ([data-pdx-16iocf], [data-pdx-16iocf-in]) to ([data-pdx-root] \\u003E *) {:scope .columns, :where(:not([data-pdx-16iocf])):scope:is(.columns) { grid-template-columns: 1fr; }\\n    :scope .bar, :where(:not([data-pdx-16iocf])):scope:is(.bar) { min-height: 0; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--pdx-space-xs); }\\n  }}\\n";
+}
+
+const __blk0=staticBlock(staticMarkup('<li data-pdx-16iocf-in><a data-pdx-16iocf-in><strong data-pdx-16iocf-in><!----></strong></a> <span class="pdx-txt-small pdx-ink-muted" data-pdx-16iocf-in><!----></span></li>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n1.nextSibling.nextSibling;const n5=n4.firstChild;return [n1,n3,n5];};
+const __blk1=staticBlock(staticMarkup('<div data-pdx-16iocf-in><p class="pdx-txt-small pdx-ink-muted group" data-pdx-16iocf-in><!----></p> <ul class="links" data-pdx-16iocf-in><!----></ul></div>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild;const n3=n1.nextSibling.nextSibling;const n4=n3.firstChild;return [n2,n4];};
+const __blk2=staticBlock(staticMarkup('<div class="columns" data-pdx-16iocf-in><!----></div>'));
+const __walk2=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n1];};
+const __blk3=staticBlock(staticMarkup('<li data-pdx-16iocf-in><a data-pdx-16iocf-in><!----></a></li>'));
+const __walk3=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild;return [n1,n2];};
+const __blk4=staticBlock(staticMarkup('<ul class="links narrow" data-pdx-16iocf-in><!----></ul>'));
+const __blk5=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">A product site\\'s bar</h2> <p class="pdx-txt-small pdx-ink-muted">Rest the pointer on Products: its panel opens after a moment. Move along the bar and the next one\\n      takes its place at once; head down to the panel across Solutions and Products stays open. Tab\\n      through the bar, Enter or ↓ to go into a panel, Escape to come back. Pricing is a plain link.</p> <div class="bar"><strong class="pdx-txt-body brand">Acme Cloud</strong> <pdx-navigation-menu label="Main"><pdx-navigation-menu-item label="Products" data-pdx-16iocf-in></pdx-navigation-menu-item> <pdx-navigation-menu-item label="Solutions" data-pdx-16iocf-in></pdx-navigation-menu-item> <pdx-navigation-menu-item label="Pricing" href="#/components/navigation-menu" data-pdx-16iocf-in></pdx-navigation-menu-item></pdx-navigation-menu></div> <p class="pdx-txt-small">Open: <strong><!----></strong></p></section>'));
+const __walk5=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild.nextSibling.nextSibling;const n3=n2.firstChild;const n4=n3.nextSibling.nextSibling;const n5=n1.nextSibling.nextSibling;const n6=n5.firstChild.nextSibling;const n7=n6.firstChild;return [n2,n3,n4,n7];};
+defineComponent('app-demo-comp-navigation-menu-mega', {
+  props: {},
+  setup(ctx) {
+    const __open = signal('', { name: 'demo-comp-navigation-menu-mega:open' });
+const products = [
+      { title: 'Build', links: [
+        { name: 'Functions', line: 'Code that runs on a request', href: '#/components/navigation-menu' },
+        { name: 'Databases', line: 'Postgres, managed', href: '#/components/navigation-menu' },
+        { name: 'Storage', line: 'Files and images at the edge', href: '#/components/navigation-menu' },
+      ]},
+      { title: 'Run', links: [
+        { name: 'Monitoring', line: 'Logs, traces and alerts', href: '#/components/navigation-menu' },
+        { name: 'Billing', line: 'Usage and invoices', href: '#/components/navigation-menu' },
+      ]},
+    ];
+    
+    
+    const solutions = [
+      { name: 'Retail', href: '#/components/navigation-menu' },
+      { name: 'Healthcare', href: '#/components/navigation-menu' },
+      { name: 'Public sector', href: '#/components/navigation-menu' },
+      { name: 'Startups', href: '#/components/navigation-menu' },
+    ];
+    ctx.el.setAttribute('data-pdx-16iocf', '');
+    return { open: __open, products, solutions };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk5();
+    const [__el5,__el6,__el22,__t32]=__walk5(__frag);
+    bindTwoWay(__el5, 'value', ctx.open);
+    __el6['panel']=()=>{const __frag=__blk2();const [__m21]=__walk2(__frag);const __cf20=eachRow(()=>ctx.products,'title',(group)=>{const __frag=__blk1();const [__t10,__m19]=__walk1(__frag);bindInterpolation(__t10,()=>group().title,true);const __cf18=eachStatic(()=>group().links,'name',(link)=>{const __frag=__blk0();const [__el13,__t15,__t17]=__walk0(__frag);bindUrl(__el13, "href", "href", ()=>link().href);bindInterpolation(__t15,()=>link().name,true);bindInterpolation(__t17,()=>link().line);return __frag;});__m19.replaceWith(__cf18);return __frag;});__m21.replaceWith(__cf20);return __frag;};
+    __el22['panel']=()=>{const __frag=__blk4();const [__m28]=__walk2(__frag);const __cf27=eachStatic(()=>ctx.solutions,'name',(link)=>{const __frag=__blk3();const [__el25,__t26]=__walk3(__frag);bindUrl(__el25, "href", "href", ()=>link().href);bindInterpolation(__t26,()=>link().name,true);return __frag;});__m28.replaceWith(__cf27);return __frag;};
+    bindInterpolation(__t32,()=>ctx.open() || '—');
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-notification-center/demo-comp-notification-center-inbox.pdx 1`] = `
 "// 0 warning(s)
 
@@ -34484,7 +34617,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 127 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 129 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
 defineComponent('app-demo-comp-tabs-basic', {
   props: {},
   setup(ctx) {

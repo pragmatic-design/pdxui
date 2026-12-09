@@ -11,6 +11,18 @@ semver.
 
 ### Features
 
+- `pdx-navigation-menu` and `pdx-navigation-menu-item`: a site's horizontal navigation whose items are
+  links or open panels of links, the mega menu of a portal or a large app. A panel is the item's
+  `@snippet panel()`; an item without one is a link, `aria-current="page"` on the page in front of you.
+  A click opens a panel, and so does the pointer resting on an item (`open-delay`, 150 ms); leaving
+  closes what hover opened (`close-delay`, 300 ms), and a pointer heading for the open panel across
+  another item does not switch to it. The panels share one viewport under the bar that takes each
+  panel's size and place, with an indicator under the open item; under reduced motion neither
+  animates. The keyboard follows the WAI-ARIA disclosure navigation pattern: Tab through the items,
+  Enter, Space or Down into a panel, Escape back to its item, Left and Right along the bar. `value` is
+  the open item's key, a model announced with `value-change`. Under the md breakpoint the items stack
+  into a disclosure list. (#1701)
+
 - `pdx-notification-center`: an inbox behind a bell, over a provider, never a URL. The bell counts the
   unread (`aria-label` "Notifications, N unread", `max` caps the badge); its panel, a popover on a
   wide screen and a drawer under md, lists the notifications by day in a `role="feed"`, All or Unread,

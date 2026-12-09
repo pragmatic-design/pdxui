@@ -4,7 +4,7 @@
   "name": "PdxToolbar",
   "tagName": "pdx-toolbar",
   "category": "Navigation",
-  "order": 68,
+  "order": 70,
   "description": "A toolbar of buttons, separators, groups and spacers that is one tab stop: the arrow keys, Home\nand End move between its controls.",
   "members": [
     {

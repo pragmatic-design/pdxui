@@ -739,6 +739,7 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 
 | Token | Default |
 |---|---|
+| `--pdx-z-dropdown` | `100` |
 | `--pdx-z-popover` | `150` |
 | `--pdx-z-sticky` | `200` |
 | `--pdx-z-tooltip` | `250` |

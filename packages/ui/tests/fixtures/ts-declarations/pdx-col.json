@@ -4,7 +4,7 @@
   "name": "PdxCol",
   "tagName": "pdx-col",
   "category": "Layout",
-  "order": 75,
+  "order": 77,
   "description": "A column of a 12-column grid, inside `pdx-row` or any flex container, whose span can change at\neach breakpoint.",
   "members": [
     {

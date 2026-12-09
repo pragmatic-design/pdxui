@@ -196,6 +196,7 @@ const componentList: NavItem[] = [
       { key: '/components/split-button', label: 'SplitButton' },
       { key: '/components/menubar', label: 'Menubar' },
       { key: '/components/nav-menu', label: 'NavMenu' },
+      { key: '/components/navigation-menu', label: 'NavigationMenu' },
     ]},
     { key: 'nav-app', label: 'App Navigation', icon: 'compass', children: [
       { key: '/components/app-shell', label: 'AppShell' },
