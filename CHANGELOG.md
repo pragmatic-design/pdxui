@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- `pdx-file-upload` uploads through a function of the app's, `uploader` (part of #1710): called with
+  each file and `{ relativePath, onProgress, signal }`, in place of the POST to `action`. Its rows
+  follow it as they follow the built-in request — progress, the check, the failure, which is the
+  message of the `Error` it rejects with — and removing the file aborts its signal. A file provider, a
+  client with its own auth or any backend that is not one multipart URL now keeps the component's list.
 - A file provider (part of #1710), what the components that show files will read them through.
   `FileProvider` from `@pdxui/ui/file-provider` lists, stats, creates folders, renames, moves,
   copies, removes, uploads with progress and an abort signal, downloads and gives thumbnails; an

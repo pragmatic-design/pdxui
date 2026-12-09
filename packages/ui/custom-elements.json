@@ -15158,6 +15158,15 @@
             },
             {
               "kind": "field",
+              "name": "uploader",
+              "description": "Uploads each file in place of the POST to `action`: `(file, { relativePath, onProgress, signal })`\nreturning a promise. A rejection with an `Error` shows its message on the row. A property, not an\nattribute.",
+              "type": {
+                "text": "FileUploader | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
               "name": "pasteable",
               "description": "Files pasted while the focus is in the component (a screenshot, say) are added as a drop's are.",
               "type": {
@@ -15430,6 +15439,13 @@
             }
           ],
           "shapes": [
+            {
+              "name": "FileUploaderOptions",
+              "fields": [
+                "relativePath: string",
+                "signal: AbortSignal"
+              ]
+            },
             {
               "name": "Arrival",
               "fields": [

@@ -104,12 +104,16 @@ import { uiString, format } from '../shared/i18n';
 import { resolveLocale } from '../shared/locale';
 import { admit, hintOf, sizeText } from './file-upload-checks';
 import { createPreviews } from './file-upload-previews';
-import { sendFile } from './file-upload-request';
+import { sendFile, sendThrough } from './file-upload-request';
+import type { FileUploader, RunningUpload } from './file-upload-request';
 import { pastedFiles, pickedArrivals, takeDrop } from './file-upload-sources';
 import type { Arrival } from './file-upload-sources';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/file-upload.css';
+
+// What an `uploader` is, for an app that writes one.
+export type { FileUploader, FileUploaderOptions } from './file-upload-request';
 
 // The files it holds (#482): adding, removing or clearing writes it, and the write dispatches
 // `value-change`; a value set from outside replaces the list. A form submits every file it holds —
@@ -144,6 +148,12 @@ import '@pdxui/design/components/file-upload.css';
 @prop name: string = '';
 @prop auto: boolean = false;
 @prop action: string = '';
+/**
+ * Uploads each file in place of the POST to `action`: `(file, { relativePath, onProgress, signal })`
+ * returning a promise. A rejection with an `Error` shows its message on the row. A property, not an
+ * attribute.
+ */
+@prop uploader: FileUploader | null = null;
 /** Files pasted while the focus is in the component (a screenshot, say) are added as a drop's are. */
 @prop pasteable: boolean = true;
 /** The picker opens a folder, and a dropped folder is read with everything in it; each file keeps its path. */
@@ -185,7 +195,7 @@ const busy = $derived((entries as FileEntry[]).some((entry) => entry.status === 
 // The locale is read from the host, which a server render has, never from `document` (#1524).
 const hint = $derived(hintOf(maxSize as number, accept as string, resolveLocale(el)));
 /** The running upload of each entry, by its id: aborted on remove, clear and destroy. */
-const uploads = new Map<string, XMLHttpRequest>();
+const uploads = new Map<string, RunningUpload>();
 
 /** A size as the list shows it: one decimal, in the app's locale. */
 function formatSize(bytes: number): string {
@@ -257,7 +267,7 @@ function addArrivals(arrivals: Arrival[]) {
     entries = [...entries.peek(), ...added.map((p) => makeEntry(p.file, p.relativePath))];
     writeValue();
     pdxSelect({ files: added.map((p) => p.file), relativePaths: added.map((p) => p.relativePath) });
-    if (auto && action) uploadAll();
+    if (auto && (uploader || action)) uploadAll();
   }
 }
 
@@ -284,32 +294,42 @@ function removeFile(index: number) {
   }
 }
 
-/** Upload one entry, its row and the events following the request; a file from a folder goes under its path. */
+/**
+ * Upload one entry, its row and the events following the transfer: through the `uploader` when there
+ * is one, else a POST to `action`. A file from a folder goes under its path.
+ */
 function uploadEntry(entry: FileEntry) {
+  const through = uploader as FileUploader | null;
   const actionUrl = action as string;
-  if (!actionUrl) return;
+  if (!through && !actionUrl) return;
   const { id, file, relativePath } = entry;
   patchEntry(id, { status: 'uploading' });
   pdxUpload({ file, relativePath });
-  uploads.set(id, sendFile(actionUrl, name as string || 'file', file, relativePath || file.name, {
-    progress: (percent) => {
-      patchEntry(id, { progress: percent });
-      pdxProgress({ file, percent, relativePath });
-    },
-    done: (response) => {
-      uploads.delete(id);
-      patchEntry(id, { status: 'success', progress: 100 });
-      pdxSuccess({ file, response, relativePath });
-    },
-    failed: (status) => {
-      uploads.delete(id);
-      const error = status === null
+  const progress = (percent: number) => {
+    patchEntry(id, { progress: percent });
+    pdxProgress({ file, percent, relativePath });
+  };
+  const done = (response: unknown) => {
+    uploads.delete(id);
+    patchEntry(id, { status: 'success', progress: 100 });
+    pdxSuccess({ file, response, relativePath });
+  };
+  const failed = (error: string) => {
+    uploads.delete(id);
+    patchEntry(id, { status: 'error', error });
+    pdxError({ file, error, relativePath });
+  };
+  uploads.set(id, through
+    ? sendThrough(through, file, relativePath, {
+      progress, done,
+      failed: (message) => failed(message ?? uiString('file-upload', 'networkError')),
+    })
+    : sendFile(actionUrl, name as string || 'file', file, relativePath || file.name, {
+      progress, done,
+      failed: (status) => failed(status === null
         ? uiString('file-upload', 'networkError')
-        : format(uiString('file-upload', 'uploadFailed'), { status });
-      patchEntry(id, { status: 'error', error });
-      pdxError({ file, error, relativePath });
-    },
-  }));
+        : format(uiString('file-upload', 'uploadFailed'), { status })),
+    }));
 }
 
 /** Start uploading every file still pending; those uploading, done or failed are left alone. */

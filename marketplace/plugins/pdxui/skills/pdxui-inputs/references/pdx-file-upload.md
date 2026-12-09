@@ -13,6 +13,7 @@ Drag-and-drop or browse to upload.
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `auto` | `auto` | boolean | `false` | Upload immediately on selection. |
 | `action` | `action` | string | `''` | URL to upload files to. |
+| `uploader` | — | FileUploader \| null | `null` | Uploads each file in place of the POST to `action`: `(file, { relativePath, onProgress, signal })` returning a promise. A rejection with an `Error` shows its message on the row. A property, not an attribute. |
 | `pasteable` | `pasteable` | boolean | `true` | Files pasted while the focus is in the component (a screenshot, say) are added as a drop's are. |
 | `directory` | `directory` | boolean | `false` | The picker opens a folder, and a dropped folder is read with everything in it; each file keeps its path. |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the dropzone's size. |
@@ -41,7 +42,7 @@ Drag-and-drop or browse to upload.
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
-**Shapes:** `Arrival { folder: string; items: Picked[]; unreadable?: boolean }`
+**Shapes:** `FileUploaderOptions { relativePath: string; signal: AbortSignal }` · `Arrival { folder: string; items: Picked[]; unreadable?: boolean }`
 
 
 #### Examples
