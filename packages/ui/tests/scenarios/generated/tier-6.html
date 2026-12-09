@@ -102,6 +102,17 @@
                 if (host.querySelector('.pdx-dg-cell-editing') || !host.querySelector('[data-grid-undo]:enabled')) {
                     throw new Error('data-grid-undo: the edit did not land, or its editor is still open');
                 } },
+        "data-grid-pinned": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                host.data = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, name: 'Person ' + (i + 1), city: i % 2 ? 'Torino' : 'Milano', category: 'Books' }));
+                host.pinnedTop = [{ id: 'me', name: 'Me', city: 'Genova', category: 'Music' }];
+                host.pinnedBottom = [{ id: 'total', name: 'Total', city: '60 people', category: '' }];
+                const placed = () => host.querySelector('.pdx-dg-row[data-row-id="60"]')
+                    && host.querySelector('.pdx-dg-pinned-top')?.style.top
+                    && host.querySelector('.pdx-dg-pinned-bottom')?.style.bottom;
+                for (let i = 0; i < 120 && !placed(); i++) await frame();
+                if (!placed()) throw new Error('data-grid-pinned: the pinned rows were not placed'); },
         "data-grid-cell-editing": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
                 const frame = () => new Promise(r => requestAnimationFrame(r));
@@ -422,6 +433,16 @@
     {"id":1,"name":"Ada","city":"Torino","category":"Books"},
     {"id":2,"name":"Grace","city":"Milano","category":"Books"},
     {"id":3,"name":"Katherine","city":"Torino","category":"Music"}
+]'></pdx-data-grid>
+    </section>
+
+    <section data-scenario="data-grid-pinned">
+        <h3>Data grid — a row pinned above the body and one below it</h3>
+        <pdx-data-grid data-test="dg" label="People" max-height="240"
+                    columns='[
+    {"field":"name","header":"Name","sortable":true},
+    {"field":"city","header":"City","sortable":false},
+    {"field":"category","header":"Category","sortable":false}
 ]'></pdx-data-grid>
     </section>
 

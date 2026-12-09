@@ -9655,6 +9655,24 @@
             },
             {
               "kind": "field",
+              "name": "pinnedTop",
+              "description": "Rows held above the body while it scrolls, of the same shape as the data: a \"current user\" row, a\ntemplate row. Drawn with the body's columns and `cell` snippet, in a row group of their own; not\nsorted, filtered, paged, selected or edited. Their id is read from `id-field` (#1707).",
+              "type": {
+                "text": "T[] | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "pinnedBottom",
+              "description": "Rows held below the body, above the summary row: totals the app computes, for one. As `pinnedTop`.",
+              "type": {
+                "text": "T[] | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
               "name": "grid",
               "readonly": true,
               "description": "Read-only, via a ref: `el.grid`."

@@ -729,6 +729,32 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     text-overflow: ellipsis;
 }
 
+/* ─── Pinned rows (#1707) ──────────────────────────────────── */
+
+/* The app's rows held above and below the body while it scrolls. Opaque, or the body would show
+   through; `top` and `bottom` are measured by the grid (under the sticky header, over the summary). */
+.pdx-dg-pinned {
+    position: sticky;
+    z-index: 2;
+    background: var(--pdx-color-surface);
+}
+.pdx-dg-pinned-top {
+    top: 0;
+    border-bottom: 2px solid var(--pdx-color-border);
+}
+.pdx-dg-pinned-bottom {
+    bottom: 0;
+    border-top: 2px solid var(--pdx-color-border);
+}
+pdx-data-grid:state(cards) .pdx-dg-pinned {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+    padding: var(--pdx-space-sm);
+    border: none;
+}
+
 /* ─── Footer ───────────────────────────────────────────────── */
 
 .pdx-dg-footer {

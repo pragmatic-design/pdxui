@@ -291,6 +291,8 @@ const sv: UiLocale = {
             'edit.save': 'Spara', 'edit.cancel': 'Avbryt', 'edit.saveAll': 'Spara alla', 'edit.revert': 'Återställ', 'edit.undo': 'Ångra', 'edit.redo': 'Gör om',
             'edit.addRow': 'Lägg till', 'edit.delete': 'Ta bort', 'edit.edit': 'Redigera', 'edit.dialogTitle': 'Redigera post',
             'row.actions': 'Radåtgärder',
+            'pinned.top': 'Fästa rader, överst',
+            'pinned.bottom': 'Fästa rader, nederst',
         },
         'date-picker': {
             today: 'Idag', clear: 'Rensa', close: 'Stäng', done: 'Klar', apply: 'Tillämpa', cancel: 'Avbryt',

@@ -295,6 +295,8 @@ const tr: UiLocale = {
             'edit.save': 'Kaydet', 'edit.cancel': 'İptal', 'edit.saveAll': 'Tümünü kaydet', 'edit.revert': 'Geri döndür', 'edit.undo': 'Geri al', 'edit.redo': 'Yinele',
             'edit.addRow': 'Ekle', 'edit.delete': 'Sil', 'edit.edit': 'Düzenle', 'edit.dialogTitle': 'Kaydı düzenle',
             'row.actions': 'Satır işlemleri',
+            'pinned.top': 'Sabitlenmiş satırlar, üstte',
+            'pinned.bottom': 'Sabitlenmiş satırlar, altta',
         },
         'date-picker': {
             today: 'Bugün', clear: 'Temizle', close: 'Kapat', done: 'Bitti', apply: 'Uygula', cancel: 'İptal',

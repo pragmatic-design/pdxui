@@ -294,6 +294,8 @@ const nl: UiLocale = {
             'edit.save': 'Opslaan', 'edit.cancel': 'Annuleren', 'edit.saveAll': 'Alles opslaan', 'edit.revert': 'Terugzetten', 'edit.undo': 'Ongedaan maken', 'edit.redo': 'Opnieuw',
             'edit.addRow': 'Toevoegen', 'edit.delete': 'Verwijderen', 'edit.edit': 'Bewerken', 'edit.dialogTitle': 'Record bewerken',
             'row.actions': 'Rijacties',
+            'pinned.top': 'Vastgezette rijen, boven',
+            'pinned.bottom': 'Vastgezette rijen, onder',
         },
         'date-picker': {
             today: 'Vandaag', clear: 'Wissen', close: 'Sluiten', done: 'Gereed', apply: 'Toepassen', cancel: 'Annuleren',

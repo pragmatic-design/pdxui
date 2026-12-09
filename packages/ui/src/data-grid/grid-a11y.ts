@@ -89,6 +89,10 @@ export function applyGridAria(gc: GridContext, grid: HTMLElement): void {
     const dataRows = body ? [...body.querySelectorAll<HTMLElement>('.pdx-dg-row[data-row-index]')] : [];
     const grouped = !!body?.querySelector('.pdx-dg-group-row');
     const summary = grid.querySelector<HTMLElement>('.pdx-dg-summary[role="row"]');
+    // Pinned rows (#1707) are rows of the grid too: the top ones after the header, the bottom ones
+    // after the data and before the summary.
+    const pinnedTop = [...grid.querySelectorAll<HTMLElement>('.pdx-dg-pinned-top > [role="row"]')];
+    const pinnedBottom = [...grid.querySelectorAll<HTMLElement>('.pdx-dg-pinned-bottom > [role="row"]')];
     const g = gc.grid;
     // A tree is a treegrid (#1670): its rows carry their level, and the count is the rows on screen.
     grid.setAttribute('role', gc.tree ? 'treegrid' : 'grid');
@@ -100,16 +104,19 @@ export function applyGridAria(gc: GridContext, grid: HTMLElement): void {
         const pageSize = gc.tree ? 0 : (g.source?.pageSize?.peek?.() as number | undefined) ?? 0;
         const page = (g.page.peek() as number) || 1;
         const offset = pageSize > 0 ? (page - 1) * pageSize : 0;
-        const rowCount = top.length + count + (summary ? 1 : 0);
+        const before = top.length + pinnedTop.length;
+        const rowCount = before + count + pinnedBottom.length + (summary ? 1 : 0);
         grid.setAttribute('aria-rowcount', String(rowCount));
         for (const r of dataRows) {
-            r.setAttribute('aria-rowindex', String(top.length + offset + Number(r.dataset.rowIndex) + 1));
+            r.setAttribute('aria-rowindex', String(before + offset + Number(r.dataset.rowIndex) + 1));
         }
+        pinnedTop.forEach((r, i) => r.setAttribute('aria-rowindex', String(top.length + i + 1)));
+        pinnedBottom.forEach((r, i) => r.setAttribute('aria-rowindex', String(before + count + i + 1)));
         summary?.setAttribute('aria-rowindex', String(rowCount));
     } else {
         // Grouped: group rows interleave the data, and the rows of an open group are all in the DOM.
         grid.removeAttribute('aria-rowcount');
-        for (const r of dataRows) r.removeAttribute('aria-rowindex');
+        for (const r of [...dataRows, ...pinnedTop, ...pinnedBottom]) r.removeAttribute('aria-rowindex');
         summary?.removeAttribute('aria-rowindex');
     }
     if (body && colCount) {

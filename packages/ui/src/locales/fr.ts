@@ -296,6 +296,8 @@ const fr: UiLocale = {
             'edit.save': 'Enregistrer', 'edit.cancel': 'Annuler', 'edit.saveAll': 'Tout enregistrer', 'edit.revert': 'Annuler les modifications', 'edit.undo': 'Annuler', 'edit.redo': 'Rétablir',
             'edit.addRow': 'Ajouter', 'edit.delete': 'Supprimer', 'edit.edit': 'Modifier', 'edit.dialogTitle': 'Modifier l\'enregistrement',
             'row.actions': 'Actions de la ligne',
+            'pinned.top': 'Lignes épinglées, en haut',
+            'pinned.bottom': 'Lignes épinglées, en bas',
         },
         'date-picker': {
             today: 'Aujourd\'hui', clear: 'Effacer', close: 'Fermer', done: 'Terminé', apply: 'Appliquer', cancel: 'Annuler',

@@ -290,6 +290,8 @@ const zhHans: UiLocale = {
             'edit.save': '保存', 'edit.cancel': '取消', 'edit.saveAll': '全部保存', 'edit.revert': '还原', 'edit.undo': '撤销', 'edit.redo': '重做',
             'edit.addRow': '添加', 'edit.delete': '删除', 'edit.edit': '编辑', 'edit.dialogTitle': '编辑记录',
             'row.actions': '行操作',
+            'pinned.top': '固定行（顶部）',
+            'pinned.bottom': '固定行（底部）',
         },
         'date-picker': {
             today: '今天', clear: '清除', close: '关闭', done: '完成', apply: '应用', cancel: '取消',

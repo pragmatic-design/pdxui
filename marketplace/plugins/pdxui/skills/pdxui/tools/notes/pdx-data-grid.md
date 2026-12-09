@@ -96,3 +96,10 @@ shares the stack; otherwise the grid keeps its own. Outside batch mode a step is
 (flat rows) draws a treegrid with a toggle in the first column (`tree-column` to choose). A sort orders
 siblings, a filter keeps the ancestors of a match open. `tree-has-children` + `loadChildren(row)` load
 children on first open; `tree-expanded` and `state-key` keep what is open. Not with `group-by`.
+
+**Rows that stay in view: pinned rows.** `:pinned-top="[...]"` and `:pinned-bottom="[...]"` hold rows
+of the app's own (a "yours" row, totals the page computes) above and below the body while it scrolls,
+with the same columns and `cell` snippet. They are not the source's: no sort, filter, paging,
+selection or edit reaches them, and their id comes from `id-field`. Recompute the totals and assign a
+new array: the sections are drawn again, the body is not. Not for the grid's own aggregates: a
+column's `aggregate` draws the summary row.

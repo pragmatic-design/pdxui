@@ -290,6 +290,8 @@ const ja: UiLocale = {
             'edit.save': '保存', 'edit.cancel': 'キャンセル', 'edit.saveAll': 'すべて保存', 'edit.revert': '変更を破棄', 'edit.undo': '元に戻す', 'edit.redo': 'やり直し',
             'edit.addRow': '追加', 'edit.delete': '削除', 'edit.edit': '編集', 'edit.dialogTitle': 'レコードを編集',
             'row.actions': '行の操作',
+            'pinned.top': '固定行（上）',
+            'pinned.bottom': '固定行（下）',
         },
         'date-picker': {
             today: '今日', clear: 'クリア', close: '閉じる', done: '完了', apply: '適用', cancel: 'キャンセル',

@@ -290,6 +290,8 @@ const it: UiLocale = {
             'edit.save': 'Salva', 'edit.cancel': 'Annulla', 'edit.saveAll': 'Salva tutto', 'edit.revert': 'Ripristina', 'edit.undo': 'Annulla', 'edit.redo': 'Ripeti',
             'edit.addRow': 'Aggiungi', 'edit.delete': 'Elimina', 'edit.edit': 'Modifica', 'edit.dialogTitle': 'Modifica record',
             'row.actions': 'Azioni della riga',
+            'pinned.top': 'Righe fissate, in alto',
+            'pinned.bottom': 'Righe fissate, in basso',
         },
         'date-picker': {
             today: 'Oggi', clear: 'Cancella', close: 'Chiudi', done: 'Fatto', apply: 'Applica', cancel: 'Annulla',

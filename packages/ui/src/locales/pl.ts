@@ -308,6 +308,8 @@ const pl: UiLocale = {
             'edit.save': 'Zapisz', 'edit.cancel': 'Anuluj', 'edit.saveAll': 'Zapisz wszystko', 'edit.revert': 'Przywróć', 'edit.undo': 'Cofnij', 'edit.redo': 'Ponów',
             'edit.addRow': 'Dodaj', 'edit.delete': 'Usuń', 'edit.edit': 'Edytuj', 'edit.dialogTitle': 'Edytuj rekord',
             'row.actions': 'Akcje wiersza',
+            'pinned.top': 'Przypięte wiersze, u góry',
+            'pinned.bottom': 'Przypięte wiersze, u dołu',
         },
         'date-picker': {
             today: 'Dzisiaj', clear: 'Wyczyść', close: 'Zamknij', done: 'Gotowe', apply: 'Zastosuj', cancel: 'Anuluj',
