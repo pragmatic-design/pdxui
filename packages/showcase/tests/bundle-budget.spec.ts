@@ -723,7 +723,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // blocking: tabs.css's bar and menu rules, in the stylesheet a first paint waits for, and the
 // English strings in the registry every component reads. Entry: the showcase's Italian dictionary,
 // which the entry imports, gained the `tabs` namespace i18n-coverage.spec.ts requires.
-const BUDGET_KB = { entry: 37.8, js: 518.4, css: 71.5, blocking: 101.5 };
+// js 518.4 → 519.8 (the owner's standing rule; 519.5 here on a fresh build against 518.0, 519.3 in
+// CI): pdx-file-upload's paste and folders (#1704) — the paste handler and the pasted image's name,
+// a picked folder grouped by its paths, a folder refused whole over max-files, `relativePath` on
+// every event and the upload, two strings in every language, and the chunk that reads a dropped
+// folder, which the total counts though the showcase never loads it. Entry, css and blocking
+// unchanged.
+const BUDGET_KB = { entry: 37.8, js: 519.8, css: 71.5, blocking: 101.5 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

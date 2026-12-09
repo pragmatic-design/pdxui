@@ -59,6 +59,11 @@ const photos = () => dirEntry('photos', [
 
 const dropzone = (el: Element) => el.querySelector('.pdx-file-dropzone') as HTMLElement;
 const settle = async () => { for (let i = 0; i < 6; i++) await tick(5); };
+/**
+ * A dropped folder is read by a chunk the component imports on the drop, so how long it takes is the
+ * module graph's, not a number of ticks: wait for what the test reads, then for the render after it.
+ */
+const settled = (seen: () => number) => vi.waitFor(() => expect(seen()).toBeGreaterThan(0), { timeout: 5000 }).then(() => tick());
 
 beforeEach(cleanup);
 
@@ -66,7 +71,7 @@ describe('a dropped folder', () => {
     it('comes out as its files, nested ones included, each with its path in the folder', async () => {
         const { el, selected } = await mount({ directory: '', multiple: '' });
         drop(dropzone(el), [photos()]);
-        await settle();
+        await settled(() => selected.length);
         expect(selected).toHaveLength(1);
         expect(selected[0].files.map(f => f.name)).toEqual(['a.txt', 'b.txt', 'c.txt']);
         expect(selected[0].relativePaths).toEqual(['photos/a.txt', 'photos/b.txt', 'photos/trip/c.txt']);
@@ -77,7 +82,7 @@ describe('a dropped folder', () => {
     it('over max-files is refused whole, with one pdx-error', async () => {
         const { el, selected, errors } = await mount({ directory: '', multiple: '', 'max-files': '2' });
         drop(dropzone(el), [photos()]);
-        await settle();
+        await settled(() => errors.length);
         expect(selected).toEqual([]);
         expect(errors).toHaveLength(1);
         expect(errors[0].files?.map(f => f.name)).toEqual(['a.txt', 'b.txt', 'c.txt']);
@@ -89,7 +94,7 @@ describe('a dropped folder', () => {
     it('max-size still applies to each of its files', async () => {
         const { el, selected, errors } = await mount({ directory: '', multiple: '', 'max-size': '10' });
         drop(dropzone(el), [dirEntry('docs', [fileEntry('docs/small.txt', 4), fileEntry('docs/big.txt', 20)])]);
-        await settle();
+        await settled(() => selected.length);
         expect(selected[0].relativePaths).toEqual(['docs/small.txt']);
         expect(errors.map(e => `${e.file.name}: ${e.error}`)).toEqual(['big.txt: File too large (max 10 B)']);
     });
@@ -179,7 +184,7 @@ describe('uploading a folder', () => {
     it('sends each file under its path in the folder, as the field\'s filename', async () => {
         const { el } = await mount({ directory: '', multiple: '', action: '/upload', name: 'doc' });
         drop(dropzone(el), [photos()]);
-        await settle();
+        await settled(() => el.querySelectorAll('.pdx-file-item').length);
         el.uploadAll();
         await tick();
         expect(FakeXhr.sent.map(body => (body.get('doc') as File).name)).toEqual(['photos/a.txt', 'photos/b.txt', 'photos/trip/c.txt']);
