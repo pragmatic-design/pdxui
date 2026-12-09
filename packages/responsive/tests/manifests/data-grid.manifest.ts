@@ -205,6 +205,24 @@ export const dataGrid: ComponentManifest = {
                 }`,
         },
         {
+            // A cell editor open (#1804): the grid at rest is not the only state a reader meets. axe
+            // measures the editor's name here, which no other scenario had open.
+            id: 'data-grid-cell-editing',
+            title: 'Data grid — a cell editor open',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" editable
+                    columns='${COLUMNS}' data='${PEOPLE}'></pdx-data-grid>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-row')); i++) await frame();
+                host.querySelector('.pdx-dg-row[data-row-id="2"] [data-field="city"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+                for (let i = 0; i < 120 && !host.querySelector('.pdx-dg-cell-editing pdx-input:defined input'); i++) await frame();
+                if (!host.querySelector('.pdx-dg-cell-editing pdx-input:defined input')) {
+                    throw new Error('data-grid-cell-editing: no editor opened');
+                }`,
+        },
+        {
             // A 100px column, the width the relation-picker demo needs: the funnel is invisible
             // at rest, and if it kept its 18px "Code" would render "C…".
             // `Code` has an explicit width, `Name` does not — with every column fixed the grid
@@ -683,7 +701,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo', 'data-grid-cell-editing'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──
