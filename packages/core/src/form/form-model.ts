@@ -103,6 +103,12 @@ export interface FormModelCallbacks {
     reset(): void;
     disabled(disabled: boolean): void;
     restore(state: unknown): void;
+    /**
+     * The component's setup has run: what it said through `ctx.formValue` stands, so a value with no
+     * serialization is now the model's own, and development says so (#1788). Before it, a value the
+     * setup is about to serialize would be warned about.
+     */
+    settle(): void;
 }
 
 /** Every element wired here, so a control can tell it sits inside another. */
@@ -138,6 +144,9 @@ export function wireFormModel(
     const name = el.attr('name');
     const initial = signal.peek();
     let warned = false;
+    // Whether the setup has run (#1788): the wiring is installed before it, and its first serialization
+    // runs then, before a `ctx.formValue` the setup ends with.
+    const settled = createSignal(false);
     // What the component's setup says the form submits instead of the model, if it says so.
     const submitted = createSignal<(() => unknown) | null>(null);
     ctx.formValue = (get: () => unknown) => submitted.setRaw(get);
@@ -153,7 +162,7 @@ export function wireFormModel(
         const checked = checkedValue?.();
         const entry = toFormValue(get ? get() : value, name(), typeof checked === 'string' && checked !== '' ? checked : 'on');
         if (isUnsupportedFormValue(entry)) {
-            if (DEV && !warned) {
+            if (DEV && !warned && settled()) {
                 warned = true;
                 console.warn(`[pdx] <${tag}>'s model '${model}' is declared { form }, but its value has no form serialization (strings, numbers, booleans, arrays, files and null do). It is not submitted.`);
             }
@@ -184,5 +193,6 @@ export function wireFormModel(
         restore: (state) => {
             if (typeof state === 'string' && !partOfAnother(el)) signal.set(JSON.parse(state));
         },
+        settle: () => settled.set(true),
     };
 }

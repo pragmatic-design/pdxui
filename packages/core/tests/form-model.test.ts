@@ -2,7 +2,7 @@
 // What a native <form> does with it — FormData, reset, validity, a disabled fieldset — needs
 // ElementInternals, which happy-dom does not have: packages/showcase/tests/form-model.spec.ts, in Chromium.
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { toFormValue, isUnsupportedFormValue, wireFormModel } from '../src/form/form-model';
 import { model } from '../src/component/component-descriptor';
 import { PROP_SPEC } from '../src/component/prop-spec';
@@ -85,6 +85,46 @@ describe('ctx.formMissing — the component says when its value is missing (#103
         const { ctx, last } = wire({ en: 'Hi' }, false);
         (ctx.formMissing as (get: () => boolean) => void)(() => true);
         expect(last()).toEqual({});
+    });
+});
+
+describe('the warning for a value with no serialization waits for the setup (#1788)', () => {
+    /** An object model wired to a fake element; what it submitted, and every warning about it. */
+    function wire() {
+        const submitted: unknown[] = [];
+        const el = {
+            parentElement: null,
+            attr: () => signal<string | null>('m'),
+            setFormValue: (v: unknown) => { submitted.push(v); },
+            setValidity: () => {},
+        };
+        const ctx: Record<string, unknown> = { value: signal<Record<string, string>>({ en: 'Hi' }) };
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const callbacks = wireFormModel(el, (fn) => { effect(fn); }, ctx, 'value', ['value'], 'x-object');
+        const warnings = () => warn.mock.calls.filter((c) => String(c[0]).includes('no form serialization')).length;
+        return { ctx, callbacks, submitted, warnings, restore: () => warn.mockRestore() };
+    }
+
+    it('a setup that serializes the object: no warning, and the form gets its string', () => {
+        const { ctx, callbacks, submitted, warnings, restore } = wire();
+        try {
+            const value = ctx.value as ReturnType<typeof signal<Record<string, string>>>;
+            (ctx.formValue as (get: () => unknown) => void)(() => JSON.stringify(value()));
+            callbacks.settle();
+            expect(warnings()).toBe(0);
+            expect(submitted[submitted.length - 1]).toBe('{"en":"Hi"}');
+        } finally { restore(); }
+    });
+
+    it('a setup that does not: once it has run, one warning, and nothing submitted', () => {
+        const { ctx, callbacks, submitted, warnings, restore } = wire();
+        try {
+            expect(warnings(), 'before the setup has run').toBe(0);
+            callbacks.settle();
+            (ctx.value as ReturnType<typeof signal<Record<string, string>>>).set({ en: 'Hello' });
+            expect(warnings()).toBe(1);
+            expect(submitted[submitted.length - 1]).toBeNull();
+        } finally { restore(); }
     });
 });
 
