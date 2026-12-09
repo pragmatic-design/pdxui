@@ -294,6 +294,12 @@
                 await new Promise(r => requestAnimationFrame(r));
                 outer.select('advanced');
                 outer.select('general'); },
+        "tabs-edit": async function () { 
+                const narrow = document.querySelector('section:not([hidden]) [data-test="tabs-edit"]');
+                const card = document.querySelector('section:not([hidden]) [data-test="tabs-card-add"]');
+                const done = () => narrow && card && narrow.querySelector('[data-part="add"]') && card.querySelector('[data-part="add"]')
+                    && narrow.matches(':state(collapsed)');
+                for (let i = 0; i < 60 && !done(); i++) await new Promise(r => requestAnimationFrame(r)); },
         "tree-select-open": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="ts-open"]');
                 const trigger = host && host.querySelector('[data-part="root"]');
@@ -1158,6 +1164,38 @@
                         <div data-tab-panel="pricing">Pricing.</div>
                         <div data-tab-panel="reviews">Reviews.</div>
                         <div data-tab-panel="support">Support.</div>
+                    </pdx-tabs>
+                </div>
+    </section>
+
+    <section data-scenario="tabs-edit">
+        <h3>Tabs — addable, reorderable, overflow="menu" in a narrow box; a card strip with "+"</h3>
+        <div data-test="edit-box" style="width: 320px;">
+                    <pdx-tabs value="six" label="Open invoices" addable reorderable overflow="menu" data-test="tabs-edit">
+                        <div class="pdx-tabs" role="tablist" data-test="tablist-edit">
+                            <button class="pdx-tab" data-tab="one">INV-1001</button>
+                            <button class="pdx-tab" data-tab="two">INV-1002</button>
+                            <button class="pdx-tab" data-tab="three">INV-1003</button>
+                            <button class="pdx-tab" data-tab="four">INV-1004</button>
+                            <button class="pdx-tab" data-tab="five">INV-1005</button>
+                            <button class="pdx-tab" data-tab="six" data-test="tabe-active">INV-1006</button>
+                        </div>
+                        <div data-tab-panel="one">One.</div>
+                        <div data-tab-panel="two">Two.</div>
+                        <div data-tab-panel="three">Three.</div>
+                        <div data-tab-panel="four">Four.</div>
+                        <div data-tab-panel="five">Five.</div>
+                        <div data-tab-panel="six">Six.</div>
+                    </pdx-tabs>
+                </div>
+                <div data-test="card-box" style="width: 480px; margin-top: 24px;">
+                    <pdx-tabs value="a" variant="card" label="Drafts" addable data-test="tabs-card-add">
+                        <div class="pdx-tabs" role="tablist" data-test="tablist-card-add">
+                            <button class="pdx-tab" data-tab="a">Draft A</button>
+                            <button class="pdx-tab" data-tab="b" data-test="tabc-last">Draft B</button>
+                        </div>
+                        <div data-tab-panel="a">Draft A.</div>
+                        <div data-tab-panel="b">Draft B.</div>
                     </pdx-tabs>
                 </div>
     </section>

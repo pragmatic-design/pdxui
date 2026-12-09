@@ -33253,7 +33253,7 @@
           "tagName": "pdx-tabs",
           "category": "Overlay + Containers",
           "order": 106,
-          "description": "Tabs the user switches between, each showing its own panel, with keyboard navigation, lazy\nmounting and closable tabs.",
+          "description": "Tabs the user switches between, each showing its own panel, with keyboard navigation, lazy\nmounting and closable tabs. The user can also ask for a new tab, reorder the tabs, and reach the\nones a narrow strip cannot show from a \"More tabs\" menu.",
           "members": [
             {
               "kind": "field",
@@ -33314,6 +33314,36 @@
               },
               "default": "false",
               "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "addable",
+              "description": "A \"+\" button after the tabs, which emits `pdx-add`: the application adds the tab, with its content.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "addable"
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "description": "The user can reorder the tabs: dragged along the strip, or moved with Ctrl+Shift and an arrow. Emits `pdx-reorder`.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "reorderable"
+            },
+            {
+              "kind": "field",
+              "name": "overflow",
+              "description": "A strip too narrow for its tabs: `scroll` (the default) scrolls it; `menu` puts the tabs that do not fit in a \"More tabs\" menu, and keeps the active one on the strip. Horizontal strips only.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'scroll'",
+              "attribute": "overflow"
             },
             {
               "kind": "field",
@@ -33397,6 +33427,21 @@
               "detail": "{ value: string }"
             },
             {
+              "name": "pdx-add",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The \"+\" button of `addable` was pressed. The application adds the tab and its panel. Does not bubble."
+            },
+            {
+              "name": "pdx-reorder",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "A tab was moved, dragged or with Ctrl+Shift and an arrow: `from` and `to` are its indices among the tabs before and after the move, `value` its `data-tab`. The tab is already in its new place. Does not bubble.",
+              "detail": "{ from: number; to: number; value: string }"
+            },
+            {
               "name": "value-change",
               "type": {
                 "text": "CustomEvent"
@@ -33466,6 +33511,33 @@
               "default": "false"
             },
             {
+              "name": "addable",
+              "fieldName": "addable",
+              "description": "A \"+\" button after the tabs, which emits `pdx-add`: the application adds the tab, with its content.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "reorderable",
+              "fieldName": "reorderable",
+              "description": "The user can reorder the tabs: dragged along the strip, or moved with Ctrl+Shift and an arrow. Emits `pdx-reorder`.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "overflow",
+              "fieldName": "overflow",
+              "description": "A strip too narrow for its tabs: `scroll` (the default) scrolls it; `menu` puts the tabs that do not fit in a \"More tabs\" menu, and keeps the active one on the strip. Horizontal strips only.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'scroll'"
+            },
+            {
               "name": "variant",
               "fieldName": "variant",
               "description": "line (the default), card (a bordered container) or pills (rounded buttons).",
@@ -33506,6 +33578,18 @@
             {
               "name": "indicator",
               "description": "The bar under the active tab, which slides to it (not with `variant=\"pills\"`)."
+            },
+            {
+              "name": "actions",
+              "description": "The bar right after the strip, outside the tablist, holding the add button and\nthe \"More tabs\" menu."
+            },
+            {
+              "name": "add",
+              "description": "The \"+\" button of `addable`."
+            },
+            {
+              "name": "more",
+              "description": "The \"More tabs\" menu of `overflow=\"menu\"`, a `pdx-dropdown-menu`."
             }
           ],
           "cssStates": [
@@ -33520,6 +33604,14 @@
             {
               "name": "overflow",
               "description": "The tabs do not fit in one row: the strip keeps one row and scrolls."
+            },
+            {
+              "name": "actions",
+              "description": "The bar after the strip is there: the strip and the bar share a row."
+            },
+            {
+              "name": "collapsed",
+              "description": "With `overflow=\"menu\"`, some tabs are in the \"More tabs\" menu."
             }
           ]
         }

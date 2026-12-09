@@ -137,6 +137,11 @@
     "switch": {
         "label": "Interruttore"
     },
+    "tabs": {
+        "add": "Aggiungi scheda",
+        "more": "Altre schede",
+        "moved": "{label}, posizione {position} di {total}."
+    },
     "tag-input": {
         "label": "Etichette",
         "add": "Aggiungi un’etichetta",

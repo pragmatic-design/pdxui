@@ -172,6 +172,7 @@ const he: UiLocale = {
         menubar: { label: 'תפריט' },
         'nav-menu': { label: 'ניווט', badge: '{label}, {badge} חדשים', noResults: 'אין תוצאות', resultsAvailable: '{n, plural, one {תוצאה אחת זמינה} two {שתי תוצאות זמינות} other {# תוצאות זמינות}}' },
         'notification-center': { label: 'התראות', bellUnread: 'התראות, {n} שלא נקראו', markAll: 'סימון הכול כנקרא', filter: 'הצגה', all: 'הכול', unread: 'שלא נקראו', today: 'היום', yesterday: 'אתמול', empty: 'אין התראות', emptyUnread: 'אין התראות שלא נקראו', loading: 'טוען…', remove: 'הסרת {title}', arrived: 'התראה חדשה: {title}' },
+        tabs: { add: 'הוספת כרטיסייה', more: 'כרטיסיות נוספות', moved: '{label}, מיקום {position} מתוך {total}.' },
         'otp-input': { digit: 'ספרה {n} מתוך {total}', label: 'קוד אימות', maskedLabel: 'PIN' },
         navbar: { mainNav: 'ניווט ראשי', toggle: 'פתיחה או סגירה של התפריט' },
         'number-input': { increase: 'הגדלה', decrease: 'הקטנה', negative: 'שלילי', caretHint: 'החצים משנים את הספרה שלפני הסמן' },

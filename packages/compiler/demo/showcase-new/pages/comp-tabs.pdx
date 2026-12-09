@@ -2,7 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">Tabs</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      Tab navigation with animated indicator, keyboard nav (Arrow/Home/End), lazy mount, vertical orientation, closable tabs.
+      Tab navigation with animated indicator, keyboard nav (Arrow/Home/End), lazy mount, vertical orientation, closable, addable and reorderable tabs, and a menu for the tabs that do not fit.
     </p>
 
     <!-- ═══ Basic ═══ -->
@@ -23,6 +23,9 @@
     <!-- ═══ Closable ═══ -->
     <app-demo-comp-tabs-closable class="demo-section"></app-demo-comp-tabs-closable>
 
+    <!-- ═══ Add, reorder, overflow menu ═══ -->
+    <app-demo-comp-tabs-editable class="demo-section"></app-demo-comp-tabs-editable>
+
     <!-- ═══ Vertical ═══ -->
     <app-demo-comp-tabs-vertical class="demo-section"></app-demo-comp-tabs-vertical>
 
@@ -34,6 +37,7 @@
         <div><kbd>↑</kbd> / <kbd>↓</kbd> Navigate tabs (vertical)</div>
         <div><kbd>Home</kbd> / <kbd>End</kbd> First / last tab</div>
         <div><kbd>Enter</kbd> / <kbd>Space</kbd> Activate tab (manual mode)</div>
+        <div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd> Move the focused tab (<code>reorderable</code>; <kbd>↑</kbd> / <kbd>↓</kbd> when vertical)</div>
       </div>
     </section>
 
@@ -49,6 +53,9 @@
         <div class="opt-row"><code>mount</code><span>"eager" (default), "lazy", or "unmount"</span></div>
         <div class="opt-row"><code>activation</code><span>"automatic" (default) or "manual"</span></div>
         <div class="opt-row"><code>loading</code><span>The active panel is aria-busy while it loads</span></div>
+        <div class="opt-row"><code>addable</code><span>A "+" after the tabs that emits <code>pdx-add</code>; the page adds the tab and its panel</span></div>
+        <div class="opt-row"><code>reorderable</code><span>Tabs dragged along the strip or moved with Ctrl+Shift+arrow; emits <code>pdx-reorder</code> { from, to, value }</span></div>
+        <div class="opt-row"><code>overflow</code><span>"scroll" (default) or "menu": the tabs that do not fit go in a "More tabs" menu (horizontal only)</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3>
@@ -57,7 +64,9 @@
         <div class="opt-row"><code>:state(loading)</code><span><code>loading</code> is set</span></div>
         <div class="opt-row"><code>:state(bordered)</code><span><code>bordered</code> is set</span></div>
         <div class="opt-row"><code>:state(overflow)</code><span>The tabs do not fit one row: the strip scrolls</span></div>
-        <div class="opt-row"><code>[data-part]</code><span><code>list</code> (the strip), <code>tab</code>, <code>panel</code>, <code>indicator</code></span></div>
+        <div class="opt-row"><code>:state(actions)</code><span>The bar of <code>addable</code> / <code>overflow="menu"</code> follows the strip</span></div>
+        <div class="opt-row"><code>:state(collapsed)</code><span>Some tabs are in the "More tabs" menu</span></div>
+        <div class="opt-row"><code>[data-part]</code><span><code>list</code> (the strip), <code>tab</code>, <code>panel</code>, <code>indicator</code>, <code>actions</code> (the bar), <code>add</code>, <code>more</code></span></div>
         <div class="opt-row"><code>next() / prev()</code><span>Move to the next or previous tab, also as <code>command="--next"</code> on a button</span></div>
       </div>
 

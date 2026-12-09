@@ -175,6 +175,7 @@ const ru: UiLocale = {
         menubar: { label: 'Меню' },
         'nav-menu': { label: 'Навигация', badge: '{label}, новых: {badge}', noResults: 'Нет результатов', resultsAvailable: '{n, plural, one {доступен # результат} few {доступно # результата} many {доступно # результатов} other {доступно # результата}}' },
         'notification-center': { label: 'Уведомления', bellUnread: 'Уведомления, непрочитанных: {n}', markAll: 'Отметить все как прочитанные', filter: 'Показать', all: 'Все', unread: 'Непрочитанные', today: 'Сегодня', yesterday: 'Вчера', empty: 'Нет уведомлений', emptyUnread: 'Нет непрочитанных уведомлений', loading: 'Загрузка…', remove: 'Удалить {title}', arrived: 'Новое уведомление: {title}' },
+        tabs: { add: 'Добавить вкладку', more: 'Другие вкладки', moved: '{label}, позиция {position} из {total}.' },
         'otp-input': { digit: 'Цифра {n} из {total}', label: 'Код подтверждения', maskedLabel: 'PIN-код' },
         navbar: { mainNav: 'Основная навигация', toggle: 'Открыть или закрыть меню' },
         'number-input': { increase: 'Увеличить', decrease: 'Уменьшить', negative: 'Отрицательное', caretHint: 'Стрелки изменяют цифру перед курсором' },

@@ -163,6 +163,7 @@ const fr: UiLocale = {
         menubar: { label: 'Menu' },
         'nav-menu': { label: 'Navigation', badge: '{label}, {badge} nouveaux', noResults: 'Aucun résultat', resultsAvailable: '{n, plural, one {# résultat disponible} other {# résultats disponibles}}' },
         'notification-center': { label: 'Notifications', bellUnread: 'Notifications, {n} non lues', markAll: 'Tout marquer comme lu', filter: 'Afficher', all: 'Toutes', unread: 'Non lues', today: 'Aujourd’hui', yesterday: 'Hier', empty: 'Aucune notification', emptyUnread: 'Aucune notification non lue', loading: 'Chargement…', remove: 'Supprimer {title}', arrived: 'Nouvelle notification : {title}' },
+        tabs: { add: 'Ajouter un onglet', more: 'Autres onglets', moved: '{label}, position {position} sur {total}.' },
         'otp-input': { digit: 'Chiffre {n} sur {total}', label: 'Code de vérification', maskedLabel: 'Code PIN' },
         navbar: { mainNav: 'Navigation principale', toggle: 'Ouvrir ou fermer le menu' },
         'number-input': { increase: 'Augmenter', decrease: 'Diminuer', negative: 'Négatif', caretHint: 'Les flèches modifient le chiffre avant le curseur' },

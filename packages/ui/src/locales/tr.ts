@@ -164,6 +164,7 @@ const tr: UiLocale = {
         menubar: { label: 'Menü' },
         'nav-menu': { label: 'Gezinme', badge: '{label}, {badge} yeni', noResults: 'Sonuç yok', resultsAvailable: '{n, plural, one {# sonuç var} other {# sonuç var}}' },
         'notification-center': { label: 'Bildirimler', bellUnread: 'Bildirimler, {n} okunmamış', markAll: 'Tümünü okundu olarak işaretle', filter: 'Göster', all: 'Tümü', unread: 'Okunmamış', today: 'Bugün', yesterday: 'Dün', empty: 'Bildirim yok', emptyUnread: 'Okunmamış bildirim yok', loading: 'Yükleniyor…', remove: '{title} öğesini kaldır', arrived: 'Yeni bildirim: {title}' },
+        tabs: { add: 'Sekme ekle', more: 'Diğer sekmeler', moved: '{label}, sıra {position}/{total}.' },
         'otp-input': { digit: 'Hane {n}/{total}', label: 'Doğrulama kodu', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Ana gezinme', toggle: 'Menüyü aç veya kapat' },
         'number-input': { increase: 'Artır', decrease: 'Azalt', negative: 'Negatif', caretHint: 'Ok tuşları imlecin önündeki basamağı değiştirir' },

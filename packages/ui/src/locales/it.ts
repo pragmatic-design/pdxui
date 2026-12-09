@@ -159,6 +159,7 @@ const it: UiLocale = {
         menubar: { label: 'Menu' },
         'nav-menu': { label: 'Navigazione', badge: '{label}, {badge} nuovi', noResults: 'Nessun risultato', resultsAvailable: '{n, plural, one {# risultato disponibile} other {# risultati disponibili}}' },
         'notification-center': { label: 'Notifiche', bellUnread: 'Notifiche, {n} da leggere', markAll: 'Segna tutte come lette', filter: 'Mostra', all: 'Tutte', unread: 'Da leggere', today: 'Oggi', yesterday: 'Ieri', empty: 'Nessuna notifica', emptyUnread: 'Nessuna notifica da leggere', loading: 'Caricamento…', remove: 'Rimuovi {title}', arrived: 'Nuova notifica: {title}' },
+        tabs: { add: 'Aggiungi scheda', more: 'Altre schede', moved: '{label}, posizione {position} di {total}.' },
         'otp-input': { digit: 'Cifra {n} di {total}', label: 'Codice di verifica', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Navigazione principale', toggle: 'Apri o chiudi il menu' },
         'number-input': { increase: 'Aumenta', decrease: 'Diminuisci', negative: 'Negativo', caretHint: 'Le frecce cambiano la cifra prima del cursore' },

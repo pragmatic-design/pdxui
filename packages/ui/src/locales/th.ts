@@ -163,6 +163,7 @@ const th: UiLocale = {
         menubar: { label: 'เมนู' },
         'nav-menu': { label: 'การนำทาง', badge: '{label}, ใหม่ {badge} รายการ', noResults: 'ไม่พบผลลัพธ์', resultsAvailable: 'มีผลลัพธ์ {n} รายการ' },
         'notification-center': { label: 'การแจ้งเตือน', bellUnread: 'การแจ้งเตือน, ยังไม่ได้อ่าน {n} รายการ', markAll: 'ทำเครื่องหมายว่าอ่านแล้วทั้งหมด', filter: 'แสดง', all: 'ทั้งหมด', unread: 'ยังไม่ได้อ่าน', today: 'วันนี้', yesterday: 'เมื่อวาน', empty: 'ไม่มีการแจ้งเตือน', emptyUnread: 'ไม่มีการแจ้งเตือนที่ยังไม่ได้อ่าน', loading: 'กำลังโหลด…', remove: 'ลบ {title}', arrived: 'การแจ้งเตือนใหม่: {title}' },
+        tabs: { add: 'เพิ่มแท็บ', more: 'แท็บเพิ่มเติม', moved: '{label} ตำแหน่งที่ {position} จาก {total}' },
         'otp-input': { digit: 'หลักที่ {n} จาก {total}', label: 'รหัสยืนยัน', maskedLabel: 'PIN' },
         navbar: { mainNav: 'การนำทางหลัก', toggle: 'เปิดหรือปิดเมนู' },
         'number-input': { increase: 'เพิ่ม', decrease: 'ลด', negative: 'ค่าลบ', caretHint: 'ลูกศรจะเปลี่ยนหลักที่อยู่หน้าเคอร์เซอร์' },

@@ -124,6 +124,10 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         dropped: '{label} dropped.',
         cancelled: 'Reorder cancelled.',
     },
+    // `add` names the "+" button of `addable`, `more` the menu of the tabs a narrow strip cannot show.
+    // `moved` is said when a tab is reordered: `{label}` the tab, `{position}` and `{total}` its new
+    // place among the tabs, counted from 1, as the sortable list says it.
+    tabs: { add: 'Add tab', more: 'More tabs', moved: '{label}, position {position} of {total}.' },
     // The strength levels are the meter's text, the input's description and a polite announcement.
     'password-input': {
         show: 'Show password', hide: 'Hide password',

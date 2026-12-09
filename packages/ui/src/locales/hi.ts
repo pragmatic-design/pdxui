@@ -164,6 +164,7 @@ const hi: UiLocale = {
         menubar: { label: 'मेनू' },
         'nav-menu': { label: 'नेविगेशन', badge: '{label}, {badge} नए', noResults: 'कोई परिणाम नहीं', resultsAvailable: '{n} परिणाम उपलब्ध' },
         'notification-center': { label: 'सूचनाएँ', bellUnread: 'सूचनाएँ, {n} अपठित', markAll: 'सभी को पढ़ा हुआ चिह्नित करें', filter: 'दिखाएँ', all: 'सभी', unread: 'अपठित', today: 'आज', yesterday: 'कल', empty: 'कोई सूचना नहीं', emptyUnread: 'कोई अपठित सूचना नहीं', loading: 'लोड हो रहा है…', remove: '{title} हटाएँ', arrived: 'नई सूचना: {title}' },
+        tabs: { add: 'टैब जोड़ें', more: 'और टैब', moved: '{label}, {total} में से स्थान {position}।' },
         'otp-input': { digit: '{total} में से अंक {n}', label: 'सत्यापन कोड', maskedLabel: 'PIN' },
         navbar: { mainNav: 'मुख्य नेविगेशन', toggle: 'मेनू खोलें या बंद करें' },
         'number-input': { increase: 'बढ़ाएँ', decrease: 'घटाएँ', negative: 'ऋणात्मक', caretHint: 'तीर कुंजियाँ कर्सर से पहले वाला अंक बदलती हैं' },

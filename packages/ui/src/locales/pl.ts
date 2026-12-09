@@ -171,6 +171,7 @@ const pl: UiLocale = {
         menubar: { label: 'Menu' },
         'nav-menu': { label: 'Nawigacja', badge: '{label}, nowe: {badge}', noResults: 'Brak wyników', resultsAvailable: '{n, plural, one {# dostępny wynik} few {# dostępne wyniki} many {# dostępnych wyników} other {# dostępnego wyniku}}' },
         'notification-center': { label: 'Powiadomienia', bellUnread: 'Powiadomienia, nieprzeczytane: {n}', markAll: 'Oznacz wszystkie jako przeczytane', filter: 'Pokaż', all: 'Wszystkie', unread: 'Nieprzeczytane', today: 'Dzisiaj', yesterday: 'Wczoraj', empty: 'Brak powiadomień', emptyUnread: 'Brak nieprzeczytanych powiadomień', loading: 'Wczytywanie…', remove: 'Usuń {title}', arrived: 'Nowe powiadomienie: {title}' },
+        tabs: { add: 'Dodaj kartę', more: 'Więcej kart', moved: '{label}, pozycja {position} z {total}.' },
         'otp-input': { digit: 'Cyfra {n} z {total}', label: 'Kod weryfikacyjny', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Nawigacja główna', toggle: 'Przełącz menu' },
         'number-input': { increase: 'Zwiększ', decrease: 'Zmniejsz', negative: 'Ujemna', caretHint: 'Strzałki zmieniają cyfrę przed kursorem' },

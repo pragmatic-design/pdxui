@@ -161,6 +161,7 @@ const sv: UiLocale = {
         menubar: { label: 'Meny' },
         'nav-menu': { label: 'Navigering', badge: '{label}, {badge} nya', noResults: 'Inga resultat', resultsAvailable: '{n, plural, one {# resultat tillgängligt} other {# resultat tillgängliga}}' },
         'notification-center': { label: 'Aviseringar', bellUnread: 'Aviseringar, {n} olästa', markAll: 'Markera alla som lästa', filter: 'Visa', all: 'Alla', unread: 'Olästa', today: 'I dag', yesterday: 'I går', empty: 'Inga aviseringar', emptyUnread: 'Inga olästa aviseringar', loading: 'Läser in…', remove: 'Ta bort {title}', arrived: 'Ny avisering: {title}' },
+        tabs: { add: 'Lägg till flik', more: 'Fler flikar', moved: '{label}, position {position} av {total}.' },
         'otp-input': { digit: 'Siffra {n} av {total}', label: 'Verifieringskod', maskedLabel: 'PIN-kod' },
         navbar: { mainNav: 'Huvudnavigering', toggle: 'Visa eller dölj menyn' },
         'number-input': { increase: 'Öka', decrease: 'Minska', negative: 'Negativt', caretHint: 'Piltangenterna ändrar siffran före markören' },

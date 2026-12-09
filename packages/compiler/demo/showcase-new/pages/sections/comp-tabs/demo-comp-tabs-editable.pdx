@@ -1,0 +1,65 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Add, reorder and a menu for the rest</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Several records open at once. <code>addable</code> shows a "+" that emits <code>pdx-add</code>, and the
+      page adds the tab. <code>reorderable</code> lets a tab be dragged along the strip, or moved with
+      <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd>, emitting <code>pdx-reorder</code>.
+      <code>overflow="menu"</code> puts the tabs that do not fit in a "More tabs" menu and keeps the active one on the strip.
+    </p>
+
+    <div class="frame">
+      <pdx-tabs ::value="active" label="Open invoices" addable reorderable overflow="menu"
+                @pdx-add="addInvoice()" @pdx-reorder="e => move(e.detail.from, e.detail.to)"
+                @pdx-close="e => close(e.detail.value)">
+        <div class="pdx-tabs" role="tablist">
+          @for (invoices as inv; track inv.id) {
+            <button class="pdx-tab" :data-tab="inv.id">
+              {{ inv.number }} <span data-tab-close role="button" tabindex="-1" :aria-label="'Close ' + inv.number">&times;</span>
+            </button>
+          }
+        </div>
+        @for (invoices as inv; track inv.id) {
+          <div :data-tab-panel="inv.id">
+            <p class="pdx-txt-body"><strong>{{ inv.number }}</strong> · {{ inv.customer }}</p>
+            <p class="pdx-txt-small pdx-ink-muted">Total {{ inv.total }}</p>
+          </div>
+        }
+      </pdx-tabs>
+    </div>
+    <p class="pdx-txt-small pdx-ink-muted order">Order: {{ invoices.map(i => i.number).join(', ') }}</p>
+  </section>
+</template>
+
+<script>
+interface Invoice { id: string; number: string; customer: string; total: string }
+
+const customers = ['Rossi S.r.l.', 'Bianchi & Figli', 'Verdi Logistica', 'Neri Design', 'Gallo Foods', 'Costa Marine'];
+let next = 1007;
+let invoices = $signal<Invoice[]>([1001, 1002, 1003, 1004, 1005, 1006].map((n, i) => ({
+  id: `inv-${n}`, number: `INV-${n}`, customer: customers[i], total: `€ ${(n - 900) * 12},00`,
+})));
+let active = $signal('inv-1001');
+
+function addInvoice() {
+  const n = next++;
+  invoices = [...invoices, { id: `inv-${n}`, number: `INV-${n}`, customer: 'New customer', total: '€ 0,00' }];
+  active = `inv-${n}`;
+}
+
+function move(from: number, to: number) {
+  const list = invoices.slice();
+  const [moved] = list.splice(from, 1);
+  list.splice(to, 0, moved);
+  invoices = list;
+}
+
+function close(id: string) {
+  invoices = invoices.filter(i => i.id !== id);
+}
+</script>
+
+<style scoped>
+  .frame { max-width: 520px; }
+  .order { margin-top: var(--pdx-space-sm); }
+</style>
