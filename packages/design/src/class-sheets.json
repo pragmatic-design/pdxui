@@ -838,6 +838,18 @@
     "pdx-tok-value": [
       "@pdxui/design/components/code.css"
     ],
+    "pdx-transform-frame": [
+      "@pdxui/design/components/transformable.css"
+    ],
+    "pdx-transform-guide": [
+      "@pdxui/design/components/transformable.css"
+    ],
+    "pdx-transform-handle": [
+      "@pdxui/design/components/transformable.css"
+    ],
+    "pdx-transform-lasso": [
+      "@pdxui/design/components/transformable.css"
+    ],
     "pdx-warning": [
       "@pdxui/design/surfaces/buttons.css"
     ],

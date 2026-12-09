@@ -17,6 +17,7 @@ export default defineConfig({
                 selection: resolve(__dirname, 'selection.html'),
                 virtualizer: resolve(__dirname, 'virtualizer.html'),
                 drag: resolve(__dirname, 'drag.html'),
+                transformable: resolve(__dirname, 'transformable.html'),
             },
         },
     },

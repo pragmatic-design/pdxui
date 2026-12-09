@@ -176,6 +176,7 @@ than a tweak. Start here.
 | --- | --- | --- |
 | a list the user reorders | **`<pdx-sortable-list>`** | a component: handle, keyboard, announcements, all of it. Emits `pdx-reorder` with `{ from, to, id }` |
 | a gesture no component covers — a board, a canvas, dragging between two regions | **`useDrag` + `useDropZone`** | the primitives below. You draw everything |
+| things placed freely on a surface — tiles, fields on a page, shapes — moved, resized, rotated | **`createTransformable`** | selection, handles, keyboard, snapping and undo; you render each rect. [Below](#moving-and-resizing-on-a-surface) |
 | a grid's rows reordered | `<pdx-data-grid row-reorder>` | the grid's own, built on the browser's HTML5 drag API. Emits `pdx-row-reorder` |
 
 The first two are **pointer events**. The third is the browser's **HTML5 drag-and-drop**, and they
@@ -435,6 +436,50 @@ effect(() => {
   el.style.transform = drag.isDragging() ? `translate(${p.x}px, ${p.y}px)` : '';
 });
 ```
+
+### Moving and resizing on a surface
+
+`createTransformable(surface, options)` is for things placed freely on a surface — dashboard tiles,
+a crop box, the fields of a form laid on a PDF page, a floating window. It owns the gesture and the
+selection; **you render**. It keeps each item's rect in surface coordinates (`{ x, y, width, height,
+rotation? }`, px from the surface's corner), calls `onChange` every frame of a drag and `onCommit` at
+its end, and never writes a style on your element:
+
+```ts
+import { createTransformable, createHistory } from '@pdxui/core';
+import '@pdxui/design/components/transformable.css';   // the frame, handles, guides and lasso
+
+const history = createHistory();
+const t = createTransformable(surfaceEl, {
+  snap: { grid: 8, edges: true },     // to an 8 px grid, and to the other items' edges and centres
+  rotatable: true,
+  history,                            // each move or resize is one Ctrl+Z
+  onChange: render,                   // (changes) => each { item, rect, from }
+  onCommit: (changes) => { render(changes); save(changes); },
+  onRemove: (items) => deleteThem(items),   // Delete on the selection: you remove them
+});
+t.add(tileEl, { x: 24, y: 24, width: 160, height: 96 });
+```
+
+- **Selecting**: a click selects, Shift-click adds or takes away, a drag on the empty surface draws a
+  lasso. `t.selection()` is a signal. One selected item gets eight resize handles (and a rotation
+  one with `rotatable`); several move together.
+- **The keyboard**, on a focused item (`add` makes it focusable): the arrows move it 1 px, Shift+arrows
+  10 px or one grid step, Alt+arrows resize it, Delete asks to remove, Escape clears the selection.
+  Each step is said: the item carries `aria-roledescription="movable item"` and a description of where
+  it is, kept current, and a keyboard step is announced. The words are `a11y: { roleDescription,
+  describe, instructions }`, since core has no dictionary.
+- **Bounds**: `bounds: 'surface'` (the default) keeps every item inside the surface; `'none'` lets it
+  leave. `minSize`, `maxSize` and `keepAspect` hold a resize.
+- **Undo**: with `history`, a gesture is one entry, a move of five items too. An undo reaches you as
+  an `onCommit`, like any other step, so the one place that renders a rect is the one that renders
+  it back.
+- `moveHandle: '.title-bar'` moves an item only by that part; a press on a field, a button or a link
+  inside an item is always the control's own.
+
+The surface must be the positioning context of what it draws (the sheet makes it `position:
+relative` unless you positioned it yourself). The scheduler keeps its own drag: its moves are in
+time, not in pixels.
 
 ## Scroll
 

@@ -42,7 +42,8 @@ const SURFACES_OUT = join(SURFACES, 'layered');
 /**
  * `components/` and `surfaces/` hold the CSS-only tier too (#1564): `.pdx-table`, `.pdx-nav`,
  * `.pdx-code`, the alert and badge classes, the buttons, inputs and form controls a developer applies
- * to plain HTML, and `drop-zone`, which paints the state core's `useDropZone` writes on any element.
+ * to plain HTML, `drop-zone`, which paints the state core's `useDropZone` writes on any element, and
+ * `transformable`, which paints the frames, handles and guides core's `createTransformable` draws.
  * They belong to no single component, so each gets an entry of its own, which the compiler imports
  * for a template that uses one of its classes (`class-sheets.json`, written by
  * gen-class-sheets.mjs). `surfaces/` lands in `pdx.surfaces`, as base.css imports it.

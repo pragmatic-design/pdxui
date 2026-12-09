@@ -11,6 +11,15 @@ semver.
 
 ### Features
 
+- `createTransformable(surface, options)` in `@pdxui/core` (#1708): select, move, resize and rotate
+  items placed freely on a surface — tiles, a crop box, fields on a page — with the pointer and the
+  keyboard. Click, Shift-click and a lasso select; eight handles resize one item, a rotation handle
+  turns it; the arrows move the focused item 1 px (Shift: 10 px or one grid step) and Alt+arrows
+  resize it, Delete asks to remove, Escape clears. `bounds`, `minSize`, `maxSize` and `keepAspect`
+  hold a change; `snap` aligns to a grid and to the other items' edges, with guides drawn while it
+  holds. With a `history` (`createHistory`) each gesture is one undo step. The caller renders: the
+  primitive reports rects (`onChange` per frame, `onCommit` at the end) and writes no style on an
+  item. Its frame, handles, guides and lasso are painted by `@pdxui/design/components/transformable.css`.
 - `pdx-data-grid` pins rows to the top and bottom (#1707). `pinned-top` and `pinned-bottom` take rows
   of the app's own, of the data's shape — the reader's own row, totals the page computes — and hold
   them above and below the body while it scrolls, under the sticky header and over the summary row.

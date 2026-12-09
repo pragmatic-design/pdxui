@@ -1,0 +1,78 @@
+<template>
+  <div class="demo">
+    <h2>Transformable</h2>
+    <p class="desc">createTransformable() selects, moves, resizes and rotates items on a surface. Click or
+      Shift-click to select, drag the empty surface to lasso, drag a handle to resize. Focus a card: the
+      arrows move it (Shift: one grid step), Alt+arrows resize it. Edges snap to each other and to an
+      8 px grid; Ctrl+Z takes a step back. The page renders each card from the rect it is given.</p>
+
+    <section>
+      <div class="surface" :ref="surfaceRef">
+        @for (cards as card; track card.id) {
+          <div class="card" :data-id="card.id" :aria-label="card.label"
+            :style="'left:' + card.rect.x + 'px;top:' + card.rect.y + 'px;width:' + card.rect.width + 'px;height:' + card.rect.height + 'px;transform:rotate(' + (card.rect.rotation || 0) + 'deg)'">{{ card.label }}</div>
+        }
+      </div>
+      <pre class="log">{{ log }}</pre>
+    </section>
+  </div>
+</template>
+
+<script>
+import { createTransformable, createHistory, onMount, onDestroy } from '@pdxui/core';
+// The page's <link> to the design system does not resolve under the demo server's root, so the
+// foundation and a theme come in here: the handles are painted with the theme's primary.
+import '@pdxui/design/base';
+import '@pdxui/design/themes/neutral';
+import '@pdxui/design/components/transformable.css';
+
+let cards = $signal([
+    { id: 'a', label: 'Chart', rect: { x: 24, y: 24, width: 160, height: 96 } },
+    { id: 'b', label: 'Notes', rect: { x: 232, y: 40, width: 120, height: 120 } },
+    { id: 'c', label: 'Totals', rect: { x: 96, y: 184, width: 200, height: 72 } },
+]);
+let log = $signal('Select a card.');
+let surfaceRef = $signal(null);
+
+const history = createHistory();
+
+function show(changes) {
+    const byId = new Map(changes.map(function(c) { return [c.item.dataset.id, c.rect]; }));
+    cards = cards.map(function(c) { return byId.has(c.id) ? { ...c, rect: byId.get(c.id) } : c; });
+}
+
+function onUndoKeys(e) {
+    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
+    e.preventDefault();
+    if (e.shiftKey) history.redo(); else history.undo();
+}
+
+onMount(() => {
+    const surface = surfaceRef;
+    const t = createTransformable(surface, {
+        rotatable: true,
+        snap: { grid: 8, edges: true, threshold: 6 },
+        minSize: { width: 48, height: 32 },
+        history,
+        onChange: show,
+        onCommit: function(changes) {
+            show(changes);
+            const r = changes[0].rect;
+            log = changes[0].item.dataset.id + ': x ' + Math.round(r.x) + ', y ' + Math.round(r.y) + ', ' + Math.round(r.width) + ' x ' + Math.round(r.height) + (r.rotation ? ', ' + Math.round(r.rotation) + '°' : '');
+        },
+    });
+    for (const card of cards) t.add(surface.querySelector('[data-id="' + card.id + '"]'), card.rect);
+    surface.addEventListener('keydown', onUndoKeys);
+    onDestroy(() => { surface.removeEventListener('keydown', onUndoKeys); t.destroy(); });
+});
+</script>
+
+<style scoped>
+  .demo { max-width: 640px; display: flex; flex-direction: column; gap: 20px; }
+  h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
+  .desc { color: #666; font-size: 0.85rem; margin: 0; }
+  section { padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px; background: white; }
+  .surface { position: relative; height: 320px; background-image: radial-gradient(#ddd 1px, transparent 1px); background-size: 8px 8px; border: 1px solid #e0e0e0; border-radius: 6px; }
+  .card { position: absolute; box-sizing: border-box; display: grid; place-items: center; background: #eef4ff; border: 1px solid #9bb7e8; border-radius: 6px; font-size: 0.85rem; }
+  .log { font-family: monospace; font-size: 0.8rem; background: #f5f5f7; padding: 8px; border-radius: 6px; margin: 8px 0 0; }
+</style>

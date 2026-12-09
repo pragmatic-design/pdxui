@@ -7,7 +7,7 @@ parent: api
 
 # Components API
 
-Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 108 exports, from `@pdxui/core`.
+Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 109 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -379,6 +379,16 @@ Tokens become reactive signals that update when the theme changes.
 
 @param prefix - CSS variable prefix to discover (default: '--pdx-')
 @param target - Element to read from (default: document.documentElement)
+
+## `createTransformable`
+
+```ts
+import { createTransformable } from '@pdxui/core';
+
+function createTransformable(surface: HTMLElement, options: TransformableOptions = {}): Transformable
+```
+
+Make the items of `surface` selectable, movable and resizable. See {@link TransformableOptions}.
 
 ## `cssVar`
 

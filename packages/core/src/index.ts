@@ -462,6 +462,9 @@ export type { GlobalStoreOptions, StoreLifecycle } from './reactivity/global-sto
 // Gestures (touch + mouse + pen)
 export { onSwipe, onLongpress, onPinch } from './component/gestures';
 export type { SwipeDirection, SwipeConfig, LongpressConfig, PinchEvent } from './component/gestures';
+// Select, move, resize and rotate items on a surface (#1708)
+export { createTransformable } from './component/transformable';
+export type { Transformable, TransformableOptions, TransformableA11yOptions, TransformChange, TransformRect, TransformHandle, SnapOptions, SnapGuide } from './component/transformable';
 
 // Security
 export { sanitizeUrl, sanitizeMediaUrl, sanitizeBoundUrl } from './security/sanitize-url';
