@@ -351,7 +351,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // and its item (#1701) — open and close on click, keys and hover with its delays and safe triangle,
     // the viewport measured to the open panel, and their stylesheet. It uses no other component, and
     // this entry registers every component.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 379.0 },
+    // 379.6 (the owner's standing rule; 379.3 here on rebuilt dists against 378.7): pdx-tabs' add,
+    // reorder and overflow menu (#1702) — the three props, the ARIA wiring moved to its own module,
+    // and three strings. The controller that builds the bar, the menu split and the keyboard move
+    // is a chunk the component imports only once one of the props is set, and the drag another
+    // (1.8 KB when the controller was static); the menu is pdx-dropdown-menu, already here.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 379.6 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -364,9 +369,15 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9
  * and 24.9 when base.css carried the CSS-only tier.
+ *
+ * The form page 21.2 (the owner's standing rule; 21.0 here against 19.1) since pdx-tabs' bar (#1702):
+ * 0.3 KB is tabs.css's new rules, which the page loads; 1.6 KB is pdx-dropdown-menu's sheet (1.3) and
+ * pdx-icon's (0.3), in the chunks the tabs import only once `addable`, `reorderable` or
+ * `overflow="menu"` is set. They are counted because the measure adds every stylesheet the build
+ * emits, the lazy ones included.
  */
 const CSS_ONE_BUTTON = 10.5;
-const CSS_FORM_PAGE = 19.3;
+const CSS_FORM_PAGE = 21.2;
 
 /** How far under its ceiling a measurement may sit before the ceiling must come down. */
 const SLACK_KB = 2;

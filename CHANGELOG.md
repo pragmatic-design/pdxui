@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- `pdx-tabs` for an app with several records open at once. `addable` puts a "+" after the tabs that
+  emits `pdx-add`; the application adds the tab and its panel, and a tab added after mount is wired
+  like the others. `reorderable` lets a tab be dragged along the strip, or moved with Ctrl+Shift and
+  the strip's arrow (Cmd on a Mac, mirrored right to left); the tab moves, its new position is
+  announced, and `pdx-reorder` reports `{ from, to, value }`. `overflow="menu"` puts the tabs a
+  horizontal strip cannot show in a "More tabs" menu (a `pdx-dropdown-menu`) and always keeps the
+  active one on the strip; `overflow="scroll"` stays the default. The "+" and the menu sit in a bar
+  after the strip, outside the tablist, so the tablist still owns only tabs. New parts `actions`,
+  `add`, `more`, new states `actions` and `collapsed`, and three strings, `tabs.add`, `tabs.more` and
+  `tabs.moved`, in every shipped language. The drag code loads only for a reorderable strip. (#1702)
+
 - `pdx-navigation-menu` and `pdx-navigation-menu-item`: a site's horizontal navigation whose items are
   links or open panels of links, the mega menu of a portal or a large app. A panel is the item's
   `@snippet panel()`; an item without one is a link, `aria-current="page"` on the page in front of you.

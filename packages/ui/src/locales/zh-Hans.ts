@@ -163,6 +163,7 @@ const zhHans: UiLocale = {
         menubar: { label: '菜单' },
         'nav-menu': { label: '导航', badge: '{label}，{badge} 条新内容', noResults: '无结果', resultsAvailable: '{n, plural, other {有 # 个结果}}' },
         'notification-center': { label: '通知', bellUnread: '通知，{n} 条未读', markAll: '全部标为已读', filter: '显示', all: '全部', unread: '未读', today: '今天', yesterday: '昨天', empty: '没有通知', emptyUnread: '没有未读通知', loading: '正在加载…', remove: '移除 {title}', arrived: '新通知：{title}' },
+        tabs: { add: '添加标签页', more: '更多标签页', moved: '{label}，第 {position} 位，共 {total} 位。' },
         'otp-input': { digit: '第 {n} 位，共 {total} 位', label: '验证码', maskedLabel: 'PIN 码' },
         navbar: { mainNav: '主导航', toggle: '打开或关闭菜单' },
         'number-input': { increase: '增加', decrease: '减少', negative: '负数', caretHint: '方向键可更改光标前的数字' },

@@ -164,6 +164,7 @@ const zhHant: UiLocale = {
         menubar: { label: '選單' },
         'nav-menu': { label: '導覽', badge: '{label}，{badge} 則新內容', noResults: '沒有結果', resultsAvailable: '{n, plural, other {有 # 個結果}}' },
         'notification-center': { label: '通知', bellUnread: '通知，{n} 則未讀', markAll: '全部標為已讀', filter: '顯示', all: '全部', unread: '未讀', today: '今天', yesterday: '昨天', empty: '沒有通知', emptyUnread: '沒有未讀通知', loading: '正在載入…', remove: '移除 {title}', arrived: '新通知：{title}' },
+        tabs: { add: '新增分頁', more: '更多分頁', moved: '{label}，第 {position} 個，共 {total} 個。' },
         'otp-input': { digit: '第 {n} 位，共 {total} 位', label: '驗證碼', maskedLabel: 'PIN 碼' },
         navbar: { mainNav: '主要導覽', toggle: '開啟或關閉選單' },
         'number-input': { increase: '增加', decrease: '減少', negative: '負數', caretHint: '方向鍵可變更游標前的數字' },

@@ -3658,6 +3658,10 @@
           "title": "Tabs — five tabs in a box narrower than them, the last one active"
         },
         {
+          "id": "tabs-edit",
+          "title": "Tabs — addable, reorderable, overflow=\"menu\" in a narrow box; a card strip with \"+\""
+        },
+        {
           "id": "tabs-variant-line",
           "title": "pdx-tabs — variant=\"line\""
         },

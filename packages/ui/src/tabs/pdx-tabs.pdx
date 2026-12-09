@@ -5,25 +5,36 @@
 <script>
 /**
  * Tabs the user switches between, each showing its own panel, with keyboard navigation, lazy
- * mounting and closable tabs.
+ * mounting and closable tabs. The user can also ask for a new tab, reorder the tabs, and reach the
+ * ones a narrow strip cannot show from a "More tabs" menu.
  *
  * @csspart list - The strip of tabs, the `role="tablist"` element the author wrote (`.pdx-tabs`).
  * @csspart tab - A tab, an element with `data-tab`.
  * @csspart panel - A panel, an element with `data-tab-panel`.
  * @csspart indicator - The bar under the active tab, which slides to it (not with `variant="pills"`).
+ * @csspart actions - The bar right after the strip, outside the tablist, holding the add button and
+ *   the "More tabs" menu.
+ * @csspart add - The "+" button of `addable`.
+ * @csspart more - The "More tabs" menu of `overflow="menu"`, a `pdx-dropdown-menu`.
  *
  * @cssstate loading - `loading` is set: the active panel is `aria-busy`.
  * @cssstate bordered - `bordered` is set: a border around the strip and the panels.
  * @cssstate overflow - The tabs do not fit in one row: the strip keeps one row and scrolls.
+ * @cssstate actions - The bar after the strip is there: the strip and the bar share a row.
+ * @cssstate collapsed - With `overflow="menu"`, some tabs are in the "More tabs" menu.
  *
  * @alphaevent pdx-change
  * @alphadetail value $event.detail.value
  */
 // pdx-tabs — Tab list + panels with animated indicator, focusGroup keyboard nav.
 // Compound: discovers [data-tab] and [data-tab-panel] children linked by value.
-// Supports: vertical, lazy mount, closable tabs, scroll overflow.
+// Supports: vertical, lazy mount, closable tabs, scroll overflow, adding, reordering and an overflow
+// menu (#1702). Those three are tabs-editing.ts', which this component hands what it needs, imported
+// the first time one of them is set: plain tabs do not carry it.
 import { focusGroup, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
+import type { TabsEditing } from './tabs-editing';
+import { linkTabs, showActive, revealTab, placeIndicator } from './tabs-dom';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/tabs.css';
@@ -33,13 +44,19 @@ import '@pdxui/design/components/tabs.css';
 @model value: string = '' { attribute: string };
 /** A tab's close button removed it and its panel; the value is the removed tab's. Does not bubble. */
 @event 'pdx-close': { value: string };
+/** The "+" button of `addable` was pressed. The application adds the tab and its panel. Does not bubble. */
+@event 'pdx-add': void;
+/** A tab was moved, dragged or with Ctrl+Shift and an arrow: `from` and `to` are its indices among the tabs before and after the move, `value` its `data-tab`. The tab is already in its new place. Does not bubble. */
+@event 'pdx-reorder': { from: number; to: number; value: string };
 // On the host as custom states (#132, #289): the design CSS draws the border and the scrolled strip
 // from them, and neither carries a class or an attribute for it.
 @state loading = !!loading;
 @state bordered = !!bordered;
 @state overflow = overflowing;
+@state actions = barShown;
+@state collapsed = collapsing;
 // Every part is on an element the page wrote or the script built: the template is a slot.
-@part(external) list, tab, panel, indicator;
+@part(external) list, tab, panel, indicator, actions, add, more;
 // The axis tabs.css keys by (#632), reflected on the host and drawn from it; the host is the
 // element the old `.pdx-tabs-card`/`.pdx-tabs-pills` classes went on, so no native class is kept.
 @variants {
@@ -58,14 +75,18 @@ import '@pdxui/design/components/tabs.css';
 @prop label: string = '';
 /** Show loading state */
 @prop loading: boolean = false;
+/** A "+" button after the tabs, which emits `pdx-add`: the application adds the tab, with its content. */
+@prop addable: boolean = false;
+/** The user can reorder the tabs: dragged along the strip, or moved with Ctrl+Shift and an arrow. Emits `pdx-reorder`. */
+@prop reorderable: boolean = false;
+/** A strip too narrow for its tabs: `scroll` (the default) scrolls it; `menu` puts the tabs that do not fit in a "More tabs" menu, and keeps the active one on the strip. Horizontal strips only. */
+@prop overflow: string = 'scroll';
 @host el;
 
 // Imperative API: el.select(value) / el.next() / el.prev() / el.active
 @expose select, next, prev;
 // Read when asked, as the TypeScript getter was: nothing reactive is built for it (#1423).
 @expose get active;
-
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // Generated ids carry a per-instance uid: as `pdx-tab-${value}`, two tabs on a page with a
 // shared value would repeat them, and one's tabs would control the other's panels.
@@ -79,6 +100,12 @@ const mountedPanels = new Set<string>();
 // The `overflow` state: the strip does not fit in one row. Written only by fitStrip, from a frame
 // or a resize, outside any effect, so the state is on the host when fitStrip measures.
 let overflowing = $signal(false);
+// The `actions` and `collapsed` states: the bar after the strip is there; tabs are in its menu.
+let barShown = $signal(false);
+let collapsing = $signal(false);
+// Set in the mount frame, once the strip is wired: the bar and the drag are built from then on.
+let ready = $signal(false);
+let mutations: MutationObserver | null = null;
 
 // This instance's own elements: a pdx-tabs in one of its panels has its own tabs, panels and
 // tablist, and querySelectorAll reaches them too — the outer would hide the inner active panel
@@ -98,49 +125,36 @@ function getTabList(): HTMLElement | null {
 function tabFor(v: string): HTMLElement | null {
   return getTabs().find(t => t.getAttribute('data-tab') === v) ?? null;
 }
+let editing: TabsEditing | null = null;
+let editingLoad: Promise<TabsEditing> | null = null;
+let destroyed = false;
+function loadEditing(): Promise<TabsEditing> {
+  editingLoad ??= import('./tabs-editing').then(({ createTabsEditing }) => {
+    editing = createTabsEditing({
+      el,
+      tabs: getTabs,
+      strip: getTabList,
+      active: () => activeValue,
+      activate,
+      fit: fitStrip,
+      vertical: () => (orientation.peek() as string) === 'vertical',
+      reorderable: () => reorderable.peek() as boolean,
+      onAdd: () => pdxAdd(),
+      onReorder: (detail) => pdxReorder(detail),
+    });
+    return editing;
+  });
+  return editingLoad;
+}
 
 function activate(target: string) {
   if (!target) return;
   activeValue = target;
   mountedPanels.add(target);
-
-  const tabs = getTabs();
-  const panels = getPanels();
-  const mountMode = mount.peek() as string;
-
-  // Update tab states
-  tabs.forEach(t => {
-    const v = t.getAttribute('data-tab') || '';
-    const isActive = v === target;
-    t.setAttribute('data-part', 'tab');
-    t.setAttribute('aria-selected', String(isActive));
-    t.setAttribute('tabindex', isActive ? '0' : '-1');
-  });
-
-  // Update panel visibility
-  panels.forEach(p => {
-    const v = p.getAttribute('data-tab-panel') || '';
-    const isActive = v === target;
-    p.setAttribute('data-part', 'panel');
-    // The active panel is a tab stop when nothing inside it takes focus (APG): otherwise Tab from
-    // the tablist would skip it and go on down the page.
-    if (isActive && !p.querySelector(FOCUSABLE)) p.setAttribute('tabindex', '0');
-    else p.removeAttribute('tabindex');
-    if (mountMode === 'unmount') {
-      // Destroy inactive panel content
-      p.style.display = isActive ? '' : 'none';
-    } else if (mountMode === 'lazy') {
-      // Only show if ever activated
-      p.style.display = (isActive || mountedPanels.has(v)) ? '' : 'none';
-      if (!isActive) p.setAttribute('hidden', '');
-      else p.removeAttribute('hidden');
-    } else {
-      // Eager: all mounted, toggle visibility
-      p.style.display = isActive ? '' : 'none';
-    }
-  });
-
+  showActive(getTabs(), getPanels(), target, mount.peek() as string, mountedPanels);
   markBusy();
+  // A tab chosen from the menu, or by a parent's value, comes back onto the strip.
+  if (tabFor(target)?.hasAttribute('data-tab-overflow')) fitStrip();
   revealActive();
   updateIndicator();
   // The model's write announces `value-change` when the tab changed, and nothing when a
@@ -161,53 +175,56 @@ function markBusy(): void {
 // A strip narrower than its tabs keeps one row and scrolls it. The CSS alone
 // wraps the tabs, the only thing it can do without measuring; here the strip is measured on
 // one row, and keeps the `overflow` state (one row, scrolled) only while that row does not fit.
+// With `overflow="menu"` the strip never scrolls: the tabs that do not fit go into the menu instead.
 function fitStrip(): void {
   const tabList = getTabList();
-  if (!tabList || (orientation.peek() as string) === 'vertical') return;
-  overflowing = true;
-  overflowing = tabList.scrollWidth > tabList.clientWidth + 1;
+  if (!tabList) return;
+  editing?.reserve();
+  if ((orientation.peek() as string) === 'vertical') return;
+  if ((overflow.peek() as string) === 'menu') {
+    overflowing = false;
+    collapsing = editing ? editing.fitMenu(tabList) : false;
+  } else {
+    overflowing = true;
+    overflowing = tabList.scrollWidth > tabList.clientWidth + 1;
+  }
   revealActive();
   updateIndicator();
 }
 
+// The bar after the strip and the drag, built from the props once the strip is wired, and again when
+// one of them changes. The props are read first, so a change runs this again. The controller is
+// loaded the first time one of them is set; once it is there, turning them off goes through it too.
+$effect(() => {
+  const add = addable as boolean;
+  const menu = (overflow as string) === 'menu' && (orientation as string) !== 'vertical';
+  const drag = reorderable as boolean;
+  if (!(ready as boolean) || (!editing && !add && !menu && !drag)) return;
+  void loadEditing().then((ed) => {
+    if (destroyed) return;
+    // The props as they are now: one may have changed while the module loaded.
+    barShown = ed.sync({
+      add: addable.peek() as boolean,
+      menu: (overflow.peek() as string) === 'menu' && (orientation.peek() as string) !== 'vertical',
+      drag: reorderable.peek() as boolean,
+    });
+    // A frame on: fitStrip writes the `overflow` state and then measures, and a state reaches the
+    // host only once the code that wrote it is done.
+    requestAnimationFrame(fitStrip);
+  });
+});
+
 /** Scroll the strip, and only the strip, so the active tab is in view. */
 function revealActive(): void {
   const tabList = getTabList();
-  if (!tabList || !overflowing.peek()) return;
   const tab = tabFor(activeValue);
-  if (!tab) return;
-  // offsetLeft is from the strip's padding edge: the strip is position: relative (tabs.css).
-  const start = tab.offsetLeft;
-  const end = start + tab.offsetWidth;
-  if (start < tabList.scrollLeft) tabList.scrollLeft = start;
-  else if (end > tabList.scrollLeft + tabList.clientWidth) tabList.scrollLeft = end - tabList.clientWidth;
+  if (tabList && tab && overflowing.peek()) revealTab(tabList, tab);
 }
 
 function updateIndicator() {
-  if (!indicatorEl) return;
   const tabList = getTabList();
-  if (!tabList) return;
-  const activeTab = tabFor(activeValue);
-  if (!activeTab) return;
-
-  const isVert = (orientation.peek() as string) === 'vertical';
-  const listRect = tabList.getBoundingClientRect();
-  const tabRect = activeTab.getBoundingClientRect();
-
-  // Use CSS custom properties instead of inline styles
-  // so vertical tabs CSS can override without !important
-  const s = indicatorEl.style;
-  if (isVert) {
-    s.setProperty('--_tab-top', (tabRect.top - listRect.top) + 'px');
-    s.setProperty('--_tab-height', tabRect.height + 'px');
-    s.removeProperty('--_tab-left');
-    s.removeProperty('--_tab-width');
-  } else {
-    s.setProperty('--_tab-left', (tabRect.left - listRect.left + tabList.scrollLeft) + 'px');
-    s.setProperty('--_tab-width', tabRect.width + 'px');
-    s.removeProperty('--_tab-top');
-    s.removeProperty('--_tab-height');
-  }
+  const tab = tabFor(activeValue);
+  if (indicatorEl && tabList && tab) placeIndicator(indicatorEl, tabList, tab, (orientation.peek() as string) === 'vertical');
 }
 
 function onClick(e: MouseEvent) {
@@ -269,40 +286,13 @@ $effect(() => {
 // untracked: nothing here runs again on a prop change.
 el.addEventListener('click', onClick);
 bound = true;
+
 onNextFrame(() => {
   const propValue = value.peek() as string;
   const orient = orientation.peek() as string;
-  // ARIA setup
   const tabs = getTabs();
-  const panels = getPanels();
   const tabList = getTabList();
-
-  // An id the author wrote stays, and the links use it; the rest are generated per
-  // instance.
-  const tabIds = new Map<string, string>();
-  const panelIds = new Map<string, string>();
-  tabs.forEach(t => {
-    const v = t.getAttribute('data-tab') || '';
-    if (!t.id) t.id = `${uid}-tab-${v}`;
-    tabIds.set(v, t.id);
-  });
-  panels.forEach(p => {
-    const v = p.getAttribute('data-tab-panel') || '';
-    if (!p.id) p.id = `${uid}-panel-${v}`;
-    panelIds.set(v, p.id);
-  });
-  tabs.forEach(t => {
-    const v = t.getAttribute('data-tab') || '';
-    t.setAttribute('role', 'tab');
-    const panelId = panelIds.get(v);
-    if (panelId) t.setAttribute('aria-controls', panelId);
-  });
-  panels.forEach(p => {
-    const v = p.getAttribute('data-tab-panel') || '';
-    p.setAttribute('role', 'tabpanel');
-    const tabId = tabIds.get(v);
-    if (tabId) p.setAttribute('aria-labelledby', tabId);
-  });
+  linkTabs(tabs, getPanels(), uid);
 
   if (tabList) {
     tabList.setAttribute('role', 'tablist');
@@ -325,8 +315,8 @@ onNextFrame(() => {
   // focusGroup for keyboard nav
   if (focusGroupDispose) focusGroupDispose();
   focusGroupDispose = focusGroup(el, {
-    // Its own tabs, not an inner pdx-tabs'; a disabled tab is skipped.
-    items: () => getTabs().filter(t => !t.hasAttribute('disabled')),
+    // Its own tabs, not an inner pdx-tabs'; a disabled tab is skipped, and so is one in the menu.
+    items: () => getTabs().filter(t => !t.hasAttribute('disabled') && !t.hasAttribute('data-tab-overflow')),
     orientation: orient === 'vertical' ? 'vertical' : 'horizontal',
     wrap: true,
     onFocus: (tabEl) => {
@@ -354,12 +344,28 @@ onNextFrame(() => {
     requestAnimationFrame(fitStrip);
   });
   if (tabList) resizeObserver.observe(tabList);
+
+  // A tab or a panel the application adds, or removes, after mount: wired, its state set, the strip
+  // fitted again. The active tab removed by the application hands over to the first.
+  mutations = new MutationObserver(() => {
+    linkTabs(getTabs(), getPanels(), uid);
+    const first = getTabs()[0]?.getAttribute('data-tab') || '';
+    activate(tabFor(activeValue) ? activeValue : first);
+    fitStrip();
+  });
+  mutations.observe(el, { childList: true });
+  if (tabList) mutations.observe(tabList, { childList: true });
+  ready = true;
 });
 
 onDestroy(() => {
   el.removeEventListener('click', onClick);
   if (focusGroupDispose) { focusGroupDispose(); focusGroupDispose = null; }
   if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
+  mutations?.disconnect();
+  mutations = null;
+  destroyed = true;
+  editing?.dispose();
 });
 
 // React to external value changes after mount. The tab already active is not activated again:

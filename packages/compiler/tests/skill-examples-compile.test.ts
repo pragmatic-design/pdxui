@@ -59,7 +59,9 @@ describe('the .pdx examples in the skills', () => {
         // + pdx-highlight's «Search results» section (#1680): a @for of places, each marked by the query.
         // + pdx-navigation-menu's two sections (#1701): each item's panel is an @snippet, the first
         // a @for of link groups.
-        expect(COMPILED.map(e => e.where)).toHaveLength(48);
+        // + pdx-tabs' «Add, reorder and a menu for the rest» section (#1702): the tabs and their
+        // panels are two @for over the open invoices.
+        expect(COMPILED.map(e => e.where)).toHaveLength(49);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

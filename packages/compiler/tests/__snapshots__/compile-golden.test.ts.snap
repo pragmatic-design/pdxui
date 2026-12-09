@@ -8116,7 +8116,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-57objs]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope .shortcut-list { display: flex; flex-direction: column; gap: var(--pdx-space-xs); font-size: var(--pdx-text-sm); }\\n  :scope .shortcut-list kbd { font-family: var(--pdx-font-mono); font-size: var(--pdx-text-xs); padding: 2px 6px; background: var(--pdx-color-inset); border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-sm); }\\n  :scope .source-code { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-md); font-size: var(--pdx-text-xs); overflow-x: auto; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Tabs</h1> <p class="pdx-txt-body pdx-ink-muted intro">Tab navigation with animated indicator, keyboard nav (Arrow/Home/End), lazy mount, vertical orientation, closable tabs.</p>  <app-demo-comp-tabs-basic class="demo-section"></app-demo-comp-tabs-basic>  <app-demo-comp-tabs-bordered class="demo-section"></app-demo-comp-tabs-bordered>  <app-demo-comp-tabs-card class="demo-section"></app-demo-comp-tabs-card>  <app-demo-comp-tabs-pills class="demo-section"></app-demo-comp-tabs-pills>  <app-demo-comp-tabs-icons class="demo-section"></app-demo-comp-tabs-icons>  <app-demo-comp-tabs-closable class="demo-section"></app-demo-comp-tabs-closable>  <app-demo-comp-tabs-vertical class="demo-section"></app-demo-comp-tabs-vertical>  <section><h2 class="pdx-txt-heading">Keyboard</h2> <div class="shortcut-list"><div><kbd>←</kbd> / <kbd>→</kbd> Navigate tabs (horizontal)</div> <div><kbd>↑</kbd> / <kbd>↓</kbd> Navigate tabs (vertical)</div> <div><kbd>Home</kbd> / <kbd>End</kbd> First / last tab</div> <div><kbd>Enter</kbd> / <kbd>Space</kbd> Activate tab (manual mode)</div></div></section>  <section><h2 class="pdx-txt-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>Active tab value (matches data-tab). A model: <code>::value</code> follows a click and the keyboard, announced by <code>value-change</code> { value }</span></div> <div class="opt-row"><code>variant</code><span>"line" (default), "card" (bordered bg), "pills" (segmented)</span></div> <div class="opt-row"><code>bordered</code><span>Add border container around tabs + panels (any variant)</span></div> <div class="opt-row"><code>orientation</code><span>"horizontal" (default) or "vertical"</span></div> <div class="opt-row"><code>mount</code><span>"eager" (default), "lazy", or "unmount"</span></div> <div class="opt-row"><code>activation</code><span>"automatic" (default) or "manual"</span></div> <div class="opt-row"><code>loading</code><span>The active panel is aria-busy while it loads</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Description</span></div> <div class="opt-row"><code>:state(loading)</code><span><code>loading</code> is set</span></div> <div class="opt-row"><code>:state(bordered)</code><span><code>bordered</code> is set</span></div> <div class="opt-row"><code>:state(overflow)</code><span>The tabs do not fit one row: the strip scrolls</span></div> <div class="opt-row"><code>[data-part]</code><span><code>list</code> (the strip), <code>tab</code>, <code>panel</code>, <code>indicator</code></span></div> <div class="opt-row"><code>next() / prev()</code><span>Move to the next or previous tab, also as <code>command="--next"</code> on a button</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Structure</h3> <pre class="pdx-txt-mono source-code"><code>&lt;pdx-tabs value="tab1"&gt;\\n  &lt;div class="pdx-tabs" role="tablist"&gt;\\n    &lt;button class="pdx-tab" data-tab="tab1"&gt;Tab 1&lt;/button&gt;\\n    &lt;button class="pdx-tab" data-tab="tab2"&gt;Tab 2&lt;/button&gt;\\n  &lt;/div&gt;\\n  &lt;div data-tab-panel="tab1"&gt;Content 1&lt;/div&gt;\\n  &lt;div data-tab-panel="tab2"&gt;Content 2&lt;/div&gt;\\n&lt;/pdx-tabs&gt;</code></pre></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Tabs</h1> <p class="pdx-txt-body pdx-ink-muted intro">Tab navigation with animated indicator, keyboard nav (Arrow/Home/End), lazy mount, vertical orientation, closable, addable and reorderable tabs, and a menu for the tabs that do not fit.</p>  <app-demo-comp-tabs-basic class="demo-section"></app-demo-comp-tabs-basic>  <app-demo-comp-tabs-bordered class="demo-section"></app-demo-comp-tabs-bordered>  <app-demo-comp-tabs-card class="demo-section"></app-demo-comp-tabs-card>  <app-demo-comp-tabs-pills class="demo-section"></app-demo-comp-tabs-pills>  <app-demo-comp-tabs-icons class="demo-section"></app-demo-comp-tabs-icons>  <app-demo-comp-tabs-closable class="demo-section"></app-demo-comp-tabs-closable>  <app-demo-comp-tabs-editable class="demo-section"></app-demo-comp-tabs-editable>  <app-demo-comp-tabs-vertical class="demo-section"></app-demo-comp-tabs-vertical>  <section><h2 class="pdx-txt-heading">Keyboard</h2> <div class="shortcut-list"><div><kbd>←</kbd> / <kbd>→</kbd> Navigate tabs (horizontal)</div> <div><kbd>↑</kbd> / <kbd>↓</kbd> Navigate tabs (vertical)</div> <div><kbd>Home</kbd> / <kbd>End</kbd> First / last tab</div> <div><kbd>Enter</kbd> / <kbd>Space</kbd> Activate tab (manual mode)</div> <div><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd> Move the focused tab (<code>reorderable</code>; <kbd>↑</kbd> / <kbd>↓</kbd> when vertical)</div></div></section>  <section><h2 class="pdx-txt-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Description</span></div> <div class="opt-row"><code>value</code><span>Active tab value (matches data-tab). A model: <code>::value</code> follows a click and the keyboard, announced by <code>value-change</code> { value }</span></div> <div class="opt-row"><code>variant</code><span>"line" (default), "card" (bordered bg), "pills" (segmented)</span></div> <div class="opt-row"><code>bordered</code><span>Add border container around tabs + panels (any variant)</span></div> <div class="opt-row"><code>orientation</code><span>"horizontal" (default) or "vertical"</span></div> <div class="opt-row"><code>mount</code><span>"eager" (default), "lazy", or "unmount"</span></div> <div class="opt-row"><code>activation</code><span>"automatic" (default) or "manual"</span></div> <div class="opt-row"><code>loading</code><span>The active panel is aria-busy while it loads</span></div> <div class="opt-row"><code>addable</code><span>A "+" after the tabs that emits <code>pdx-add</code>; the page adds the tab and its panel</span></div> <div class="opt-row"><code>reorderable</code><span>Tabs dragged along the strip or moved with Ctrl+Shift+arrow; emits <code>pdx-reorder</code> { from, to, value }</span></div> <div class="opt-row"><code>overflow</code><span>"scroll" (default) or "menu": the tabs that do not fit go in a "More tabs" menu (horizontal only)</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Description</span></div> <div class="opt-row"><code>:state(loading)</code><span><code>loading</code> is set</span></div> <div class="opt-row"><code>:state(bordered)</code><span><code>bordered</code> is set</span></div> <div class="opt-row"><code>:state(overflow)</code><span>The tabs do not fit one row: the strip scrolls</span></div> <div class="opt-row"><code>:state(actions)</code><span>The bar of <code>addable</code> / <code>overflow="menu"</code> follows the strip</span></div> <div class="opt-row"><code>:state(collapsed)</code><span>Some tabs are in the "More tabs" menu</span></div> <div class="opt-row"><code>[data-part]</code><span><code>list</code> (the strip), <code>tab</code>, <code>panel</code>, <code>indicator</code>, <code>actions</code> (the bar), <code>add</code>, <code>more</code></span></div> <div class="opt-row"><code>next() / prev()</code><span>Move to the next or previous tab, also as <code>command="--next"</code> on a button</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Structure</h3> <pre class="pdx-txt-mono source-code"><code>&lt;pdx-tabs value="tab1"&gt;\\n  &lt;div class="pdx-tabs" role="tablist"&gt;\\n    &lt;button class="pdx-tab" data-tab="tab1"&gt;Tab 1&lt;/button&gt;\\n    &lt;button class="pdx-tab" data-tab="tab2"&gt;Tab 2&lt;/button&gt;\\n  &lt;/div&gt;\\n  &lt;div data-tab-panel="tab1"&gt;Content 1&lt;/div&gt;\\n  &lt;div data-tab-panel="tab2"&gt;Content 2&lt;/div&gt;\\n&lt;/pdx-tabs&gt;</code></pre></section></div>'));
 defineComponent('app-comp-tabs', {
   props: {},
   setup(ctx) {
@@ -34685,6 +34685,77 @@ defineComponent('app-demo-comp-tabs-closable', {
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/demo-comp-tabs-editable.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindAttribute, bindInterpolation, bindTwoWay, defineComponent, eachStatic, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-shstmt");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-shstmt"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-shstmt], [data-pdx-shstmt-in]) to ([data-pdx-root] \\u003E *) {:scope .frame, :where(:not([data-pdx-shstmt])):scope:is(.frame) { max-width: 520px; }\\n  :scope .order, :where(:not([data-pdx-shstmt])):scope:is(.order) { margin-top: var(--pdx-space-sm); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<button class="pdx-tab" data-pdx-shstmt-in><!----> <span data-tab-close role="button" tabindex="-1" data-pdx-shstmt-in>×</span></button>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling.nextSibling;return [n0,n1,n2];};
+const __blk1=staticBlock(staticMarkup('<div data-pdx-shstmt-in><p class="pdx-txt-body" data-pdx-shstmt-in><strong data-pdx-shstmt-in><!----></strong> · <!----></p> <p class="pdx-txt-small pdx-ink-muted" data-pdx-shstmt-in>Total <!----></p></div>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n2.nextSibling.nextSibling;const n5=n1.nextSibling.nextSibling;const n6=n5.firstChild.nextSibling;return [n0,n3,n4,n6];};
+const __blk2=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Add, reorder and a menu for the rest</h2> <p class="pdx-txt-small pdx-ink-muted">Several records open at once. <code>addable</code> shows a "+" that emits <code>pdx-add</code>, and the\\n      page adds the tab. <code>reorderable</code> lets a tab be dragged along the strip, or moved with\\n      <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd>/<kbd>→</kbd>, emitting <code>pdx-reorder</code>.\\n      <code>overflow="menu"</code> puts the tabs that do not fit in a "More tabs" menu and keeps the active one on the strip.</p> <div class="frame"><pdx-tabs label="Open invoices" addable reorderable overflow="menu"><div class="pdx-tabs" role="tablist" data-pdx-shstmt-in><!----></div> <!----></pdx-tabs></div> <p class="pdx-txt-small pdx-ink-muted order">Order: <!----></p></section>'));
+const __walk2=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n3.firstChild;const n5=n3.nextSibling.nextSibling;const n6=n1.nextSibling.nextSibling;const n7=n6.firstChild.nextSibling;return [n2,n4,n5,n7];};
+defineComponent('app-demo-comp-tabs-editable', {
+  props: {},
+  setup(ctx) {
+    const __active = signal('inv-1001', { name: 'demo-comp-tabs-editable:active' });
+                                                                                 
+    
+    const customers = ['Rossi S.r.l.', 'Bianchi & Figli', 'Verdi Logistica', 'Neri Design', 'Gallo Foods', 'Costa Marine'];
+    const __invoices = signal([1001, 1002, 1003, 1004, 1005, 1006].map((n, i) => ({
+  id: \`inv-\${n}\`, number: \`INV-\${n}\`, customer: customers[i], total: \`€ \${(n - 900) * 12},00\`,
+})), { name: 'demo-comp-tabs-editable:invoices' });
+    
+    let next = 1007;
+    
+    
+    
+    
+    function addInvoice() {
+      const n = next++;
+      __invoices.setRaw([...__invoices.peek(), { id: \`inv-\${n}\`, number: \`INV-\${n}\`, customer: 'New customer', total: '€ 0,00' }]);
+      __active.setRaw(\`inv-\${n}\`);
+    }
+    
+    function move(from        , to        ) {
+      const list = __invoices().slice();
+      const [moved] = list.splice(from, 1);
+      list.splice(to, 0, moved);
+      __invoices.setRaw(list);
+    }
+    
+    function close(id        ) {
+      __invoices.setRaw(__invoices.peek().filter(i => i.id !== id));
+    }
+    ctx.el.setAttribute('data-pdx-shstmt', '');
+    return { customers, next, invoices: __invoices, active: __active, addInvoice, move, close };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk2();
+    const [__el13,__m19,__m28,__t30]=__walk2(__frag);
+    bindTwoWay(__el13, 'value', ctx.active);
+    __el13.addEventListener('pdx-add', eventHandler(() => ctx.addInvoice(), ctx.el, 'pdx-add'));
+    __el13.addEventListener('pdx-reorder', eventHandler(e => ctx.move(e.detail.from, e.detail.to), ctx.el, 'pdx-reorder'));
+    __el13.addEventListener('pdx-close', eventHandler(e => ctx.close(e.detail.value), ctx.el, 'pdx-close'));
+    const __cf18=eachStatic(()=>ctx.invoices(),'id',(inv)=>{const __frag=__blk0();const [__el15,__t16,__el17]=__walk0(__frag);{ const __v = inv().id; if (__v == null || __v === false) __el15.removeAttribute("data-tab"); else { __el15.setAttribute("data-tab", __v === true ? '' : String(__v)); } }bindInterpolation(__t16,()=>inv().number);bindAttribute(__el17, "aria-label", ()=>'Close ' + inv().number);return __frag;});
+    __m19.replaceWith(__cf18);
+    const __cf27=eachStatic(()=>ctx.invoices(),'id',(inv)=>{const __frag=__blk1();const [__el20,__t23,__t24,__t26]=__walk1(__frag);{ const __v = inv().id; if (__v == null || __v === false) __el20.removeAttribute("data-tab-panel"); else { __el20.setAttribute("data-tab-panel", __v === true ? '' : String(__v)); } }bindInterpolation(__t23,()=>inv().number);bindInterpolation(__t24,()=>inv().customer);bindInterpolation(__t26,()=>inv().total);return __frag;});
+    __m28.replaceWith(__cf27);
+    bindInterpolation(__t30,()=>ctx.invoices().map(i => i.number).join(', '));
     return __frag;
   })(),
 });

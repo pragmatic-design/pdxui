@@ -218,6 +218,50 @@ export const tabs: ComponentManifest = {
                     </pdx-tabs>
                 </div>`,
         },
+        {
+            // #1702: the bar after the strip. Six tabs in 320px with overflow="menu" and the last one
+            // active, so some go to the "More tabs" menu and the active one stays; and a card strip
+            // with room to spare and only the "+".
+            id: 'tabs-edit',
+            title: 'Tabs — addable, reorderable, overflow="menu" in a narrow box; a card strip with "+"',
+            html: `
+                <div data-test="edit-box" style="width: 320px;">
+                    <pdx-tabs value="six" label="Open invoices" addable reorderable overflow="menu" data-test="tabs-edit">
+                        <div class="pdx-tabs" role="tablist" data-test="tablist-edit">
+                            <button class="pdx-tab" data-tab="one">INV-1001</button>
+                            <button class="pdx-tab" data-tab="two">INV-1002</button>
+                            <button class="pdx-tab" data-tab="three">INV-1003</button>
+                            <button class="pdx-tab" data-tab="four">INV-1004</button>
+                            <button class="pdx-tab" data-tab="five">INV-1005</button>
+                            <button class="pdx-tab" data-tab="six" data-test="tabe-active">INV-1006</button>
+                        </div>
+                        <div data-tab-panel="one">One.</div>
+                        <div data-tab-panel="two">Two.</div>
+                        <div data-tab-panel="three">Three.</div>
+                        <div data-tab-panel="four">Four.</div>
+                        <div data-tab-panel="five">Five.</div>
+                        <div data-tab-panel="six">Six.</div>
+                    </pdx-tabs>
+                </div>
+                <div data-test="card-box" style="width: 480px; margin-top: 24px;">
+                    <pdx-tabs value="a" variant="card" label="Drafts" addable data-test="tabs-card-add">
+                        <div class="pdx-tabs" role="tablist" data-test="tablist-card-add">
+                            <button class="pdx-tab" data-tab="a">Draft A</button>
+                            <button class="pdx-tab" data-tab="b" data-test="tabc-last">Draft B</button>
+                        </div>
+                        <div data-tab-panel="a">Draft A.</div>
+                        <div data-tab-panel="b">Draft B.</div>
+                    </pdx-tabs>
+                </div>`,
+            // The bar's controller is a chunk the tabs import once one of the props is set, so the bar
+            // comes a little after the mount: wait for both bars, and for the narrow strip's split.
+            setup: `
+                const narrow = document.querySelector('section:not([hidden]) [data-test="tabs-edit"]');
+                const card = document.querySelector('section:not([hidden]) [data-test="tabs-card-add"]');
+                const done = () => narrow && card && narrow.querySelector('[data-part="add"]') && card.querySelector('[data-part="add"]')
+                    && narrow.matches(':state(collapsed)');
+                for (let i = 0; i < 60 && !done(); i++) await new Promise(r => requestAnimationFrame(r));`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal across all 13 themes) ──
@@ -387,6 +431,75 @@ export const tabs: ComponentManifest = {
                     },
                 ],
             },
+            // #1702: the "+" and the "More tabs" button are laid over the end of the strip, which runs
+            // on under them, so the theme's line, card band or pill track is unbroken; no tab on the
+            // strip goes under the bar. The tabs that do not fit leave the strip, and the active one is
+            // never among them.
+            'tabs-edit': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="tabs-edit"] [data-part="add"]', description: 'the "+" is a target at least 24px tall',
+                      height: { op: '>=', value: 24 } },
+                    { selector: 'section:not([hidden]) [data-test="tabs-edit"] [data-part="add"]', description: 'the "+" is at least 24px wide',
+                      width: { op: '>=', value: 24 } },
+                    { selector: 'section:not([hidden]) [data-test="tabs-edit"] .pdx-tabs-more', description: 'the "More tabs" button is at least 24px wide',
+                      width: { op: '>=', value: 24 } },
+                    { selector: 'section:not([hidden]) [data-test="tabe-active"]', description: 'the active tab stays on the strip',
+                      display: { op: 'isNot', value: 'none' } },
+                ],
+                composition: [
+                    {
+                        description: 'narrow box, menu: the bar over the end of the strip, after the active tab, inside the box',
+                        parent: 'section:not([hidden]) [data-test="edit-box"]',
+                        children: {
+                            box: 'section:not([hidden]) [data-test="edit-box"]',
+                            strip: 'section:not([hidden]) [data-test="tablist-edit"]',
+                            bar: 'section:not([hidden]) [data-test="tabs-edit"] [data-part="actions"]',
+                            active: 'section:not([hidden]) [data-test="tabe-active"]',
+                        },
+                        relations: [
+                            { description: 'the strip runs on under the bar', left: 'bar.right', op: '<=', right: 'strip.right', tolerance: 1 },
+                            { description: 'the bar ends inside the box', left: 'bar.right', op: '<=', right: 'box.right', tolerance: 1 },
+                            { description: 'the bar is inside the strip\'s row', left: 'bar.top', op: '>=', right: 'strip.top', tolerance: 1 },
+                            { description: 'the bar ends above the strip\'s bottom', left: 'bar.bottom', op: '<=', right: 'strip.bottom', tolerance: 1 },
+                            { description: 'the active tab ends before the bar', left: 'active.right', op: '<=', right: 'bar.left', tolerance: 1 },
+                            { description: 'the active tab starts inside the strip', left: 'active.left', op: '>=', right: 'strip.left', tolerance: 1 },
+                        ],
+                    },
+                    {
+                        description: 'card strip with "+": the bar over the end of the band, after the last tab, inside the box',
+                        parent: 'section:not([hidden]) [data-test="card-box"]',
+                        children: {
+                            box: 'section:not([hidden]) [data-test="card-box"]',
+                            strip: 'section:not([hidden]) [data-test="tablist-card-add"]',
+                            bar: 'section:not([hidden]) [data-test="tabs-card-add"] [data-part="actions"]',
+                            last: 'section:not([hidden]) [data-test="tabc-last"]',
+                        },
+                        relations: [
+                            { description: 'the last tab ends before the bar', left: 'last.right', op: '<=', right: 'bar.left', tolerance: 1 },
+                            { description: 'the strip runs on under the bar', left: 'bar.right', op: '<=', right: 'strip.right', tolerance: 1 },
+                            { description: 'the bar ends inside the box', left: 'bar.right', op: '<=', right: 'box.right', tolerance: 1 },
+                            { description: 'the bar is inside the strip\'s row', left: 'bar.top', op: '>=', right: 'strip.top', tolerance: 1 },
+                            { description: 'the bar ends above the strip\'s bottom', left: 'bar.bottom', op: '<=', right: 'strip.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+                states: [
+                    {
+                        description: 'the bar is there: the custom state :state(actions)',
+                        selector: 'section:not([hidden]) [data-test="tablist-edit"]',
+                        trigger: 'attribute',
+                        customState: { host: 'section:not([hidden]) [data-test="tabs-edit"]', name: 'actions' },
+                        changes: {},
+                    },
+                    {
+                        description: 'tabs are in the menu: the custom state :state(collapsed)',
+                        selector: 'section:not([hidden]) [data-test="tablist-edit"]',
+                        trigger: 'attribute',
+                        customState: { host: 'section:not([hidden]) [data-test="tabs-edit"]', name: 'collapsed' },
+                        changes: {},
+                    },
+                ],
+            },
         },
         // M3's 3dp active indicator. material.css draws it as the animated `.pdx-tab-indicator`, not
         // as a border-bottom on the active `.pdx-tab` (a border there would add a second line above
@@ -441,7 +554,7 @@ export const tabs: ComponentManifest = {
     // aria-selected, aria-controls/labelledby, aria-orientation. Every tab has text →
     // an accessible name. No disableRules: no known false positive.
     a11y: {
-        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-two-instances', 'tabs-nested'],
+        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-two-instances', 'tabs-nested', 'tabs-edit'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -495,7 +608,7 @@ export const tabs: ComponentManifest = {
     // ── Dim. 5: visual regression (Docker) ──
     // basic (indicator + the active tab, per theme) + bordered (the container box/border, per theme).
     visual: {
-        scenarios: ['tabs-basic', 'tabs-bordered'],
+        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-edit'],
         // The ACTIVE tab, not the first: a tablist uses a roving tabindex, so tabbing into the
         // group lands on whichever tab is selected — here 'two'. Pointing at 'one' made the run
         // fail its own toBeFocused check, which is what that check is for.

@@ -10,6 +10,9 @@ Switch between panels.
 | `activation` | `activation` | string | `'automatic'` | Activation: automatic (activate on focus) or manual (Enter/Space to activate) |
 | `label` | `label` | string | `''` | The tablist's accessible name ("Account settings"). |
 | `loading` | `loading` | boolean | `false` | Show loading state |
+| `addable` | `addable` | boolean | `false` | A "+" button after the tabs, which emits `pdx-add`: the application adds the tab, with its content. |
+| `reorderable` | `reorderable` | boolean | `false` | The user can reorder the tabs: dragged along the strip, or moved with Ctrl+Shift and an arrow. Emits `pdx-reorder`. |
+| `overflow` | `overflow` | string | `'scroll'` | A strip too narrow for its tabs: `scroll` (the default) scrolls it; `menu` puts the tabs that do not fit in a "More tabs" menu, and keeps the active one on the strip. Horizontal strips only. |
 | `variant` | `variant` | 'line' \| 'card' \| 'pills' | `'line'` | line (the default), card (a bordered container) or pills (rounded buttons). |
 | `value` | `value` | string | `''` | The current value. |
 
@@ -22,13 +25,13 @@ Switch between panels.
 | `prev()` | Goes to the previous item. |
 | `active` _(read-only)_ | Read-only, via a ref: `el.active`. |
 
-**Events:** `pdx-close` → `detail: { value: string }` — A tab's close button removed it and its panel; the value is the removed tab's. Does not bubble.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `pdx-add` — The "+" button of `addable` was pressed. The application adds the tab and its panel. Does not bubble.; `pdx-close` → `detail: { value: string }` — A tab's close button removed it and its panel; the value is the removed tab's. Does not bubble.; `pdx-reorder` → `detail: { from: number; to: number; value: string }` — A tab was moved, dragged or with Ctrl+Shift and an arrow: `from` and `to` are its indices among the tabs before and after the move, `value` its `data-tab`. The tab is already in its new place. Does not bubble.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
 
 **Renders:** roles `tab` · `tablist` · `tabpanel`
 
-**States:** `:state(loading)` — `loading` is set: the active panel is `aria-busy`.; `:state(bordered)` — `bordered` is set: a border around the strip and the panels.; `:state(overflow)` — The tabs do not fit in one row: the strip keeps one row and scrolls.
+**States:** `:state(loading)` — `loading` is set: the active panel is `aria-busy`.; `:state(bordered)` — `bordered` is set: a border around the strip and the panels.; `:state(overflow)` — The tabs do not fit in one row: the strip keeps one row and scrolls.; `:state(actions)` — The bar after the strip is there: the strip and the bar share a row.; `:state(collapsed)` — With `overflow="menu"`, some tabs are in the "More tabs" menu.
 
-**Parts:** `[data-part="list"]` — The strip of tabs, the `role="tablist"` element the author wrote (`.pdx-tabs`).; `[data-part="tab"]` — A tab, an element with `data-tab`.; `[data-part="panel"]` — A panel, an element with `data-tab-panel`.; `[data-part="indicator"]` — The bar under the active tab, which slides to it (not with `variant="pills"`).
+**Parts:** `[data-part="list"]` — The strip of tabs, the `role="tablist"` element the author wrote (`.pdx-tabs`).; `[data-part="tab"]` — A tab, an element with `data-tab`.; `[data-part="panel"]` — A panel, an element with `data-tab-panel`.; `[data-part="indicator"]` — The bar under the active tab, which slides to it (not with `variant="pills"`).; `[data-part="actions"]` — The bar right after the strip, outside the tablist, holding the add button and the "More tabs" menu.; `[data-part="add"]` — The "+" button of `addable`.; `[data-part="more"]` — The "More tabs" menu of `overflow="menu"`, a `pdx-dropdown-menu`.
 
 
 #### Examples
@@ -209,6 +212,59 @@ console.log('Hello Pragmatic!');
         <pre class="pdx-txt-mono" style="font-size:var(--pdx-text-xs);background:var(--pdx-color-inset);padding:var(--pdx-space-md);border-radius:var(--pdx-radius-md)">body { margin: 0; font-family: system-ui; }</pre>
       </div>
     </pdx-tabs>
+```
+
+**Add, reorder and a menu for the rest** — Several records open at once. `addable` shows a "+" that emits `pdx-add`, and the page adds the tab. `reorderable` lets a tab be dragged along the strip, or moved with Ctrl+Shift+←/→, emitting `pdx-reorder`. `overflow="menu"` puts the tabs that do not fit in a "More tabs" menu and keeps the active one on the strip.
+
+```html
+<div class="frame">
+  <pdx-tabs ::value="active" label="Open invoices" addable reorderable overflow="menu"
+            @pdx-add="addInvoice()" @pdx-reorder="e => move(e.detail.from, e.detail.to)"
+            @pdx-close="e => close(e.detail.value)">
+    <div class="pdx-tabs" role="tablist">
+      @for (invoices as inv; track inv.id) {
+        <button class="pdx-tab" :data-tab="inv.id">
+          {{ inv.number }} <span data-tab-close role="button" tabindex="-1" :aria-label="'Close ' + inv.number">&times;</span>
+        </button>
+      }
+    </div>
+    @for (invoices as inv; track inv.id) {
+      <div :data-tab-panel="inv.id">
+        <p class="pdx-txt-body"><strong>{{ inv.number }}</strong> · {{ inv.customer }}</p>
+        <p class="pdx-txt-small pdx-ink-muted">Total {{ inv.total }}</p>
+      </div>
+    }
+  </pdx-tabs>
+</div>
+<p class="pdx-txt-small pdx-ink-muted order">Order: {{ invoices.map(i => i.number).join(', ') }}</p>
+
+interface Invoice { id: string; number: string; customer: string; total: string }
+```
+
+```js
+const customers = ['Rossi S.r.l.', 'Bianchi & Figli', 'Verdi Logistica', 'Neri Design', 'Gallo Foods', 'Costa Marine'];
+let next = 1007;
+let invoices = $signal<Invoice[]>([1001, 1002, 1003, 1004, 1005, 1006].map((n, i) => ({
+  id: `inv-${n}`, number: `INV-${n}`, customer: customers[i], total: `€ ${(n - 900) * 12},00`,
+})));
+let active = $signal('inv-1001');
+
+function addInvoice() {
+  const n = next++;
+  invoices = [...invoices, { id: `inv-${n}`, number: `INV-${n}`, customer: 'New customer', total: '€ 0,00' }];
+  active = `inv-${n}`;
+}
+
+function move(from: number, to: number) {
+  const list = invoices.slice();
+  const [moved] = list.splice(from, 1);
+  list.splice(to, 0, moved);
+  invoices = list;
+}
+
+function close(id: string) {
+  invoices = invoices.filter(i => i.id !== id);
+}
 ```
 
 **Vertical** — Use `orientation="vertical"`. Arrow Up/Down for keyboard nav. Indicator slides vertically.

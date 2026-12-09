@@ -181,6 +181,7 @@ const ar: UiLocale = {
         menubar: { label: 'القائمة' },
         'nav-menu': { label: 'التنقل', badge: '{label}، جديدة: {badge}', noResults: 'لا توجد نتائج', resultsAvailable: '{n, plural, zero {لا توجد نتائج متاحة} one {نتيجة واحدة متاحة} two {نتيجتان متاحتان} few {# نتائج متاحة} many {# نتيجة متاحة} other {# نتيجة متاحة}}' },
         'notification-center': { label: 'الإشعارات', bellUnread: 'الإشعارات، {n} غير مقروءة', markAll: 'تحديد الكل كمقروء', filter: 'عرض', all: 'الكل', unread: 'غير المقروءة', today: 'اليوم', yesterday: 'أمس', empty: 'لا توجد إشعارات', emptyUnread: 'لا توجد إشعارات غير مقروءة', loading: 'جارٍ التحميل…', remove: 'إزالة {title}', arrived: 'إشعار جديد: {title}' },
+        tabs: { add: 'إضافة علامة تبويب', more: 'علامات تبويب أخرى', moved: '{label}، الموضع {position} من {total}.' },
         'otp-input': { digit: 'الرقم {n} من {total}', label: 'رمز التحقق', maskedLabel: 'رمز PIN' },
         navbar: { mainNav: 'التنقل الرئيسي', toggle: 'فتح القائمة أو إغلاقها' },
         'number-input': { increase: 'زيادة', decrease: 'إنقاص', negative: 'سالب', caretHint: 'تغيّر الأسهم الرقم الذي يسبق المؤشر' },

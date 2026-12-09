@@ -1709,6 +1709,7 @@ export const scenarioPage: Record<string, string> = {
     "tabs-two-instances": "tier-3",
     "tabs-nested": "tier-3",
     "tabs-narrow": "tier-3",
+    "tabs-edit": "tier-3",
     "tabs-variant-line": "tier-3",
     "tabs-variant-card": "tier-3",
     "tabs-variant-pills": "tier-3",

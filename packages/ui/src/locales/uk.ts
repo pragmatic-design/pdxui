@@ -173,6 +173,7 @@ const uk: UiLocale = {
         menubar: { label: 'Меню' },
         'nav-menu': { label: 'Навігація', badge: '{label}, нових: {badge}', noResults: 'Немає результатів', resultsAvailable: '{n, plural, one {# доступний результат} few {# доступні результати} many {# доступних результатів} other {# доступного результату}}' },
         'notification-center': { label: 'Сповіщення', bellUnread: 'Сповіщення, непрочитаних: {n}', markAll: 'Позначити всі як прочитані', filter: 'Показати', all: 'Усі', unread: 'Непрочитані', today: 'Сьогодні', yesterday: 'Учора', empty: 'Немає сповіщень', emptyUnread: 'Немає непрочитаних сповіщень', loading: 'Завантаження…', remove: 'Видалити {title}', arrived: 'Нове сповіщення: {title}' },
+        tabs: { add: 'Додати вкладку', more: 'Інші вкладки', moved: '{label}, позиція {position} з {total}.' },
         'otp-input': { digit: 'Цифра {n} з {total}', label: 'Код підтвердження', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Головна навігація', toggle: 'Відкрити або закрити меню' },
         'number-input': { increase: 'Збільшити', decrease: 'Зменшити', negative: 'Від’ємне', caretHint: 'Стрілки змінюють цифру перед курсором' },

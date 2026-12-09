@@ -122,6 +122,53 @@ pdx-tabs [data-tab-panel], pdx-tabs [role="tabpanel"] {
 /* Badge in tab */
 .pdx-tab pdx-badge { margin-left: var(--pdx-space-xs); }
 
+/* ── The bar after the strip (#1702) ──
+   `addable` and `overflow="menu"` put their controls in a bar right after the strip, outside the
+   tablist, and set the host's `actions` state. The host is then a grid: the strip and the bar share
+   the first row, and every other child — the panels — spans the row below. The strip takes the whole
+   row and the bar is laid over its end, with no line or background of its own: the strip's line,
+   card band or pill track is the theme's, and runs on under the bar in every theme. The component
+   keeps the end of the strip free for the bar, as padding added to the theme's own. */
+:where(pdx-tabs):state(actions) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+:where(pdx-tabs):state(actions) > * { grid-column: 1 / -1; }
+:where(pdx-tabs):state(actions) > .pdx-tabs { grid-column: 1 / -1; grid-row: 1; }
+:where(pdx-tabs):state(actions) > .pdx-tabs-actions { grid-column: 2; grid-row: 1; position: relative; z-index: 1; }
+.pdx-tabs-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--pdx-space-2xs);
+    padding-inline: var(--pdx-space-2xs);
+}
+.pdx-tabs-add, .pdx-tabs-more {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(2rem * var(--pdx-density-factor, 1));
+    height: calc(2rem * var(--pdx-density-factor, 1));
+    padding: 0;
+    border: none;
+    border-radius: var(--pdx-radius-md);
+    background: none;
+    color: var(--pdx-color-muted);
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--pdx-transition), background var(--pdx-transition);
+}
+.pdx-tabs-add:hover, .pdx-tabs-more:hover {
+    color: var(--pdx-color-text);
+    background: color-mix(in oklab, var(--pdx-color-primary) 8%, transparent);
+}
+.pdx-tabs-add:focus-visible, .pdx-tabs-more:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--pdx-color-primary) 40%, transparent);
+}
+/* A tab `overflow="menu"` sent to the menu: off the strip, still in the document for its panel. */
+.pdx-tabs [data-tab][data-tab-overflow] { display: none; }
+
 /* ── Bordered — applies to any variant ──
    <pdx-tabs>' `bordered` state (#289), where a class was; `:where()` keeps the class's weight. */
 :where(pdx-tabs):state(bordered) {
@@ -225,4 +272,18 @@ pdx-tabs[orientation="vertical"] .pdx-tab-indicator {
 pdx-tabs[orientation="vertical"] [role="tabpanel"] {
     flex: 1;
     padding-left: var(--pdx-space-lg);
+}
+/* Vertical with the bar: the strip and the bar below it in the first column, the panel beside both. */
+pdx-tabs[orientation="vertical"]:state(actions) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+}
+pdx-tabs[orientation="vertical"]:state(actions) > * { grid-column: 2; grid-row: 1 / span 2; }
+pdx-tabs[orientation="vertical"]:state(actions) > .pdx-tabs { grid-column: 1; grid-row: 1; }
+pdx-tabs[orientation="vertical"]:state(actions) > .pdx-tabs-actions {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    padding: var(--pdx-space-2xs) 0 0;
 }

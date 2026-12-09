@@ -162,6 +162,7 @@ const ja: UiLocale = {
         menubar: { label: 'メニュー' },
         'nav-menu': { label: 'ナビゲーション', badge: '{label}、新着 {badge} 件', noResults: '結果がありません', resultsAvailable: '{n, plural, other {# 件の結果があります}}' },
         'notification-center': { label: '通知', bellUnread: '通知、未読 {n} 件', markAll: 'すべて既読にする', filter: '表示', all: 'すべて', unread: '未読', today: '今日', yesterday: '昨日', empty: '通知はありません', emptyUnread: '未読の通知はありません', loading: '読み込み中…', remove: '{title} を削除', arrived: '新しい通知: {title}' },
+        tabs: { add: 'タブを追加', more: 'その他のタブ', moved: '{label}、{total} 件中 {position} 番目。' },
         'otp-input': { digit: '{total} 桁中 {n} 桁目', label: '確認コード', maskedLabel: 'PIN' },
         navbar: { mainNav: 'メインナビゲーション', toggle: 'メニューの開閉' },
         'number-input': { increase: '増やす', decrease: '減らす', negative: '負の値', caretHint: '矢印キーでカーソルの前の桁を変更します' },
