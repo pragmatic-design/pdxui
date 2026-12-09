@@ -44,7 +44,7 @@ const DONE: Row[] = [
     // Its conditions are states; aria-busy only while loading, and each status speaks only when it has to (A4).
     { tag: 'pdx-infinite-scroll', models: [], states: ['loading', 'ended', 'disabled'], parts: ['sentinel', 'loading', 'end'], removed: [] },
     // Row listeners delegated to the tree; a lazy branch loading is a state and aria-busy (A4).
-    { tag: 'pdx-tree', models: [], states: ['loading', 'disabled'], parts: ['root', 'item', 'group', 'twisty', 'check', 'label'], removed: [] },
+    { tag: 'pdx-tree', models: ['selected'], states: ['loading', 'disabled'], parts: ['root', 'item', 'group', 'twisty', 'check', 'label'], removed: [] },
     // It writes its own `value`, so it is a model, and `logic` with it; `pdx-filter-change` is gone.
     // `saved`: the «Saved filters» menu button (#1621).
     { tag: 'pdx-filter-builder', models: ['value', 'logic'], states: [], parts: ['root', 'chip', 'label', 'remove', 'add', 'clear', 'saved'], removed: ['pdx-filter-change'], alpha: ['pdx-filter-change'] },

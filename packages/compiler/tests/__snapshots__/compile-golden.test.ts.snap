@@ -8632,7 +8632,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-s6lboo]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Tree</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-tree&gt;</code> — a hierarchy the user navigates: a folder pane, a category\\n      tree, a knowledge base. It stays on the page, where <code>&lt;pdx-tree-select&gt;</code> is\\n      an input that opens, picks and closes.</p>  <app-demo-comp-tree-expanding class="demo-section"></app-demo-comp-tree-expanding>  <app-demo-comp-tree-open-on-arrival class="demo-section"></app-demo-comp-tree-open-on-arrival>  <app-demo-comp-tree-selection class="demo-section"></app-demo-comp-tree-selection>  <app-demo-comp-tree-checkboxes class="demo-section"></app-demo-comp-tree-checkboxes>  <app-demo-comp-tree-lazy-children class="demo-section"></app-demo-comp-tree-lazy-children>  <app-demo-comp-tree-fields class="demo-section"></app-demo-comp-tree-fields>  <app-demo-comp-tree-disabled class="demo-section"></app-demo-comp-tree-disabled>  <app-demo-comp-tree-arrow class="demo-section"></app-demo-comp-tree-arrow>  <app-demo-comp-tree-screen class="demo-section"></app-demo-comp-tree-screen>  <section><h2 class="pdx-txt-heading section-heading">Keyboard</h2> <p class="pdx-txt-small pdx-ink-muted">The whole tree is <strong>one</strong> tab stop: inside it the arrows move, as the W3C tree\\n        pattern asks.</p> <div class="options-table"><div class="opt-header"><span>Key</span><span>Does</span></div> <div class="opt-row"><code>↓ ↑</code><span>Next / previous visible node</span></div> <div class="opt-row"><code>→</code><span>Opens a closed branch, then moves to its first child</span></div> <div class="opt-row"><code>←</code><span>Closes an open branch, then moves to its parent</span></div> <div class="opt-row"><code>Home</code><span>First node</span></div> <div class="opt-row"><code>End</code><span>Last visible node</span></div> <div class="opt-row"><code>Enter</code><span>Selects, or toggles a branch</span></div> <div class="opt-row"><code>Space</code><span>Checks, or adds to a multiple selection</span></div> <div class="opt-row"><code>*</code><span>Opens every sibling of the focused node</span></div> <div class="opt-row"><code>a–z</code><span>Type-ahead: jumps to the next node starting with what you typed</span></div></div></section>  <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>nodes</code><span>array</span><span>The roots</span></div> <div class="opt-row"><code>idField</code><span>string</span><span>Field identifying a node — <code>id</code></span></div> <div class="opt-row"><code>labelField</code><span>string</span><span>Field rendered as text — <code>label</code></span></div> <div class="opt-row"><code>childrenField</code><span>string</span><span>Field holding the children — <code>children</code></span></div> <div class="opt-row"><code>selectionMode</code><span>string</span><span>none (default), single, multiple</span></div> <div class="opt-row"><code>checkable</code><span>boolean</span><span>A checkbox per node, tri-state over a branch</span></div> <div class="opt-row"><code>defaultExpandAll</code><span>boolean</span><span>Open every branch on first render</span></div> <div class="opt-row"><code>loadChildren</code><span>function</span><span><code>(node) =&gt; Promise&lt;Node[]&gt;</code>, called the first time a branch opens</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Accessible name for the tree</span></div> <div class="opt-row"><code>disabled</code><span>boolean</span><span>Readable, not operable</span></div></div> <h2 class="pdx-txt-heading section-heading">Events</h2> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span></div> <div class="opt-row"><code>pdx-select</code><span><code>{ selected: string[] }</code> — the ids selected, after the change</span></div> <div class="opt-row"><code>pdx-expand</code><span><code>{ id, expanded }</code> — one branch opened or closed</span></div> <div class="opt-row"><code>pdx-check</code><span><code>{ checked: string[] }</code> — fully checked ids; a mixed parent is not one</span></div> <div class="opt-row"><code>pdx-load-error</code><span><code>{ id, error }</code> — <code>loadChildren</code> rejected</span></div></div> <h2 class="pdx-txt-heading section-heading">Slot</h2> <div class="options-table"><div class="opt-header"><span>Slot</span><span>Scope</span><span>Description</span></div> <div class="opt-row"><code>node</code><span><code>{ node, level, expanded }</code></span><span>Renders one node\\'s label</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Tree</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-tree&gt;</code> — a hierarchy the user navigates: a folder pane, a category\\n      tree, a knowledge base. It stays on the page, where <code>&lt;pdx-tree-select&gt;</code> is\\n      an input that opens, picks and closes.</p>  <app-demo-comp-tree-expanding class="demo-section"></app-demo-comp-tree-expanding>  <app-demo-comp-tree-open-on-arrival class="demo-section"></app-demo-comp-tree-open-on-arrival>  <app-demo-comp-tree-selection class="demo-section"></app-demo-comp-tree-selection>  <app-demo-comp-tree-checkboxes class="demo-section"></app-demo-comp-tree-checkboxes>  <app-demo-comp-tree-lazy-children class="demo-section"></app-demo-comp-tree-lazy-children>  <app-demo-comp-tree-driven class="demo-section"></app-demo-comp-tree-driven>  <app-demo-comp-tree-fields class="demo-section"></app-demo-comp-tree-fields>  <app-demo-comp-tree-disabled class="demo-section"></app-demo-comp-tree-disabled>  <app-demo-comp-tree-arrow class="demo-section"></app-demo-comp-tree-arrow>  <app-demo-comp-tree-screen class="demo-section"></app-demo-comp-tree-screen>  <section><h2 class="pdx-txt-heading section-heading">Keyboard</h2> <p class="pdx-txt-small pdx-ink-muted">The whole tree is <strong>one</strong> tab stop: inside it the arrows move, as the W3C tree\\n        pattern asks.</p> <div class="options-table"><div class="opt-header"><span>Key</span><span>Does</span></div> <div class="opt-row"><code>↓ ↑</code><span>Next / previous visible node</span></div> <div class="opt-row"><code>→</code><span>Opens a closed branch, then moves to its first child</span></div> <div class="opt-row"><code>←</code><span>Closes an open branch, then moves to its parent</span></div> <div class="opt-row"><code>Home</code><span>First node</span></div> <div class="opt-row"><code>End</code><span>Last visible node</span></div> <div class="opt-row"><code>Enter</code><span>Selects, or toggles a branch</span></div> <div class="opt-row"><code>Space</code><span>Checks, or adds to a multiple selection</span></div> <div class="opt-row"><code>*</code><span>Opens every sibling of the focused node</span></div> <div class="opt-row"><code>a–z</code><span>Type-ahead: jumps to the next node starting with what you typed</span></div></div></section>  <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>nodes</code><span>array</span><span>The roots</span></div> <div class="opt-row"><code>selected</code><span>string[]</span><span>Model: the ids selected, written by a click and by the page</span></div> <div class="opt-row"><code>idField</code><span>string</span><span>Field identifying a node — <code>id</code></span></div> <div class="opt-row"><code>labelField</code><span>string</span><span>Field rendered as text — <code>label</code></span></div> <div class="opt-row"><code>childrenField</code><span>string</span><span>Field holding the children — <code>children</code></span></div> <div class="opt-row"><code>selectionMode</code><span>string</span><span>none (default), single, multiple</span></div> <div class="opt-row"><code>checkable</code><span>boolean</span><span>A checkbox per node, tri-state over a branch</span></div> <div class="opt-row"><code>defaultExpandAll</code><span>boolean</span><span>Open every branch on first render</span></div> <div class="opt-row"><code>loadChildren</code><span>function</span><span><code>(node) =&gt; Promise&lt;Node[]&gt;</code>, called the first time a branch opens</span></div> <div class="opt-row"><code>label</code><span>string</span><span>Accessible name for the tree</span></div> <div class="opt-row"><code>disabled</code><span>boolean</span><span>Readable, not operable</span></div></div> <h2 class="pdx-txt-heading section-heading">Events</h2> <div class="options-table"><div class="opt-header"><span>Event</span><span>Detail</span></div> <div class="opt-row"><code>selected-change</code><span><code>{ value: string[] }</code> — the tree wrote <code>selected</code></span></div> <div class="opt-row"><code>pdx-select</code><span><code>{ selected: string[] }</code> — the ids selected, after the change</span></div> <div class="opt-row"><code>pdx-expand</code><span><code>{ id, expanded }</code> — one branch opened or closed</span></div> <div class="opt-row"><code>pdx-check</code><span><code>{ checked: string[] }</code> — fully checked ids; a mixed parent is not one</span></div> <div class="opt-row"><code>pdx-load-error</code><span><code>{ id, error }</code> — <code>loadChildren</code> rejected</span></div></div> <h2 class="pdx-txt-heading section-heading">Methods</h2> <div class="options-table"><div class="opt-header"><span>Method</span><span>Does</span></div> <div class="opt-row"><code>expand(id)</code><span>Opens a branch, loading it first; resolves once its rows are drawn</span></div> <div class="opt-row"><code>collapse(id)</code><span>Closes a branch</span></div> <div class="opt-row"><code>reload(id?)</code><span>Asks a loaded branch again, or every one: an open branch is drawn again in place; a failure keeps what it had</span></div></div> <h2 class="pdx-txt-heading section-heading">Slot</h2> <div class="options-table"><div class="opt-header"><span>Slot</span><span>Scope</span><span>Description</span></div> <div class="opt-row"><code>node</code><span><code>{ node, level, expanded }</code></span><span>Renders one node\\'s label</span></div></div></section></div>'));
 defineComponent('app-comp-tree', {
   props: {},
   setup(ctx) {
@@ -37595,6 +37595,71 @@ defineComponent('app-demo-comp-tree-disabled', {
     const __frag=__blk0();
     const [__el4]=__walk0(__frag);
     bindComponentProp(__el4, "nodes", ()=>docs);
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tree/demo-comp-tree-driven.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindInterpolation, bindRef, bindTwoWay, defineComponent, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-b4s8w5");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-b4s8w5"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-b4s8w5]) to ([data-pdx-root] \\u003E *) {:scope .demo-row { display: flex; flex-wrap: wrap; gap: var(--pdx-space-sm); margin-bottom: var(--pdx-space-md); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Driven by the page</h2> <p class="pdx-txt-small pdx-ink-muted"><code>selected</code> is a model: <code>::selected</code> marks the node the page shows, and a\\n      click writes it back. <code>expand(id)</code> opens a branch, loading it first, and resolves once\\n      its rows are drawn, so a page can open a path one level at a time. <code>reload(id)</code> asks a\\n      loaded branch again, for a change the tree cannot see.</p> <div class="demo-row"><button class="pdx-outline" type="button">Open reports/2026</button> <button class="pdx-outline" type="button">Add a report to 2026</button></div> <pdx-tree label="Folders" selection-mode="single"></pdx-tree> <p class="pdx-txt-small">Selected: <strong><!----></strong></p></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n1.nextSibling.nextSibling;const n5=n4.nextSibling.nextSibling;const n6=n5.firstChild.nextSibling;const n7=n6.firstChild;return [n2,n3,n4,n7];};
+defineComponent('app-demo-comp-tree-driven', {
+  props: {},
+  setup(ctx) {
+    const __tree = signal(null, { name: 'demo-comp-tree-driven:tree' });
+    const __current = signal(['readme'], { name: 'demo-comp-tree-driven:current' });
+// A folder store the tree does not see: adding a report changes it, and \`reload\` is how the tree
+    // learns of it.
+    const folders = {
+      reports: [{ id: '2025', label: '2025', isBranch: true }, { id: '2026', label: '2026', isBranch: true }],
+      '2025': [{ id: 'q4-2025', label: 'q4.pdf' }],
+      '2026': [{ id: 'q1-2026', label: 'q1.pdf' }],
+    };
+    
+    const roots = [{ id: 'reports', label: 'reports', isBranch: true }, { id: 'readme', label: 'README.md' }];
+    
+    const childrenOf = (node) => new Promise((resolve) => setTimeout(() => resolve((folders[node.id] ?? []).slice()), 300));
+    
+    
+    
+    
+    
+    async function reveal() {
+      await __tree().expand('reports');
+      await __tree().expand('2026');
+      __current.setRaw(['2026']);
+    }
+    
+    async function addReport() {
+      const n = folders['2026'].length + 1;
+      folders['2026'].push({ id: \`q\${n}-2026\`, label: \`q\${n}.pdf\` });
+      await __tree().reload('2026');
+    }
+    ctx.el.setAttribute('data-pdx-b4s8w5', '');
+    return { folders, roots, childrenOf, tree: __tree, current: __current, reveal, addReport };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    const [__el8,__el9,__el10,__t13]=__walk0(__frag);
+    __el8.addEventListener('click', eventHandler(() => ctx.reveal(), ctx.el, 'click'));
+    __el9.addEventListener('click', eventHandler(() => ctx.addReport(), ctx.el, 'click'));
+    bindRef(__el10,ctx.tree);
+    bindComponentProp(__el10, "nodes", ()=>ctx.roots);
+    bindComponentProp(__el10, "loadChildren", ()=>ctx.childrenOf);
+    bindTwoWay(__el10, 'selected', ctx.current);
+    bindInterpolation(__t13,()=>ctx.current().join(', ') || '—');
     return __frag;
   })(),
 });

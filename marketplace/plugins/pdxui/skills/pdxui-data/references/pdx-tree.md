@@ -34,8 +34,17 @@ row. It shares the
 | `loadChildren` | — | ((...args: unknown[]) => unknown) \| null | `null` | Fetch a branch's children the first time it opens. |
 | `label` | `label` | string | `''` | Accessible name for the tree. |
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
+| `selected` | — | string[] | `[]` | The ids of the selected nodes: a click writes it, and a page writes it to mark the node it shows. |
 
-**Events:** `pdx-check` → `detail: { checked: string[] }` — `{ checked: string[] }` — the ids fully checked (a mixed parent is not one).; `pdx-expand` → `detail: { id: string; expanded: boolean }` — `{ id, expanded }` — one branch opened or closed.; `pdx-load-error` → `detail: { id: string; error: unknown }` — `{ id, error }` — `loadChildren` rejected; the branch stays askable.; `pdx-select` → `detail: { selected: string[] }` — `{ selected: string[] }` — the ids selected, after the change.
+**API (via `:ref`)**
+
+| Call | Notes |
+|---|---|
+| `reload(id?)` | Show what a branch has now, for a change the tree cannot see — a folder made, a file deleted. A lazy branch is asked again: an open one at once, its group drawn again in place; a closed one the next time it opens. Without an id every loaded branch is. A failed ask keeps the children it had, and `pdx-load-error` says why. |
+| `expand(id)` | Open the branch `id`, loading its children first if it must; resolves once its rows are drawn. |
+| `collapse(id)` | Close the branch `id`. |
+
+**Events:** `pdx-check` → `detail: { checked: string[] }` — `{ checked: string[] }` — the ids fully checked (a mixed parent is not one).; `pdx-expand` → `detail: { id: string; expanded: boolean }` — `{ id, expanded }` — one branch opened or closed.; `pdx-load-error` → `detail: { id: string; error: unknown }` — `{ id, error }` — `loadChildren` rejected; the branch stays askable.; `pdx-select` → `detail: { selected: string[] }` — `{ selected: string[] }` — the ids selected, after the change.; `selected-change` → `detail: { value: string[] }` — Fired when the component writes `selected`. Does not bubble.
 
 **Renders:** roles `group` · `tree` · `treeitem`
 
@@ -151,6 +160,44 @@ const fetchChildren = (node) => new Promise((resolve, reject) => {
     ]);
   }, 600);
 });
+```
+
+**Driven by the page** — `selected` is a model: `::selected` marks the node the page shows, and a click writes it back. `expand(id)` opens a branch, loading it first, and resolves once its rows are drawn, so a page can open a path one level at a time. `reload(id)` asks a loaded branch again, for a change the tree cannot see.
+
+```html
+<div class="demo-row">
+  <button class="pdx-outline" type="button" @click="reveal()">Open reports/2026</button>
+  <button class="pdx-outline" type="button" @click="addReport()">Add a report to 2026</button>
+</div>
+<pdx-tree :ref="tree" label="Folders" selection-mode="single" :nodes="roots" :loadChildren="childrenOf" ::selected="current"></pdx-tree>
+<p class="pdx-txt-small">Selected: <strong>{{ current.join(', ') || '—' }}</strong></p>
+```
+
+```js
+// A folder store the tree does not see: adding a report changes it, and `reload` is how the tree
+// learns of it.
+const folders = {
+  reports: [{ id: '2025', label: '2025', isBranch: true }, { id: '2026', label: '2026', isBranch: true }],
+  '2025': [{ id: 'q4-2025', label: 'q4.pdf' }],
+  '2026': [{ id: 'q1-2026', label: 'q1.pdf' }],
+};
+const roots = [{ id: 'reports', label: 'reports', isBranch: true }, { id: 'readme', label: 'README.md' }];
+const childrenOf = (node) => new Promise((resolve) => setTimeout(() => resolve((folders[node.id] ?? []).slice()), 300));
+
+let tree = $signal(null);
+let current = $signal(['readme']);
+
+async function reveal() {
+  await tree.expand('reports');
+  await tree.expand('2026');
+  current = ['2026'];
+}
+
+async function addReport() {
+  const n = folders['2026'].length + 1;
+  folders['2026'].push({ id: `q${n}-2026`, label: `q${n}.pdf` });
+  await tree.reload('2026');
+}
 ```
 
 **The fields are yours** — A tree renders the objects the application already has: name the fields with `id-field`, `label-field` and `children-field` instead of converting the data to a shape the component prefers.

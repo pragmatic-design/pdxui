@@ -22,6 +22,9 @@
     <!-- ═══ Lazy ═══ -->
     <app-demo-comp-tree-lazy-children class="demo-section"></app-demo-comp-tree-lazy-children>
 
+    <!-- ═══ Driven by the page ═══ -->
+    <app-demo-comp-tree-driven class="demo-section"></app-demo-comp-tree-driven>
+
     <!-- ═══ Fields ═══ -->
     <app-demo-comp-tree-fields class="demo-section"></app-demo-comp-tree-fields>
 
@@ -62,6 +65,7 @@
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>nodes</code><span>array</span><span>The roots</span></div>
+        <div class="opt-row"><code>selected</code><span>string[]</span><span>Model: the ids selected, written by a click and by the page</span></div>
         <div class="opt-row"><code>idField</code><span>string</span><span>Field identifying a node — <code>id</code></span></div>
         <div class="opt-row"><code>labelField</code><span>string</span><span>Field rendered as text — <code>label</code></span></div>
         <div class="opt-row"><code>childrenField</code><span>string</span><span>Field holding the children — <code>children</code></span></div>
@@ -76,10 +80,19 @@
       <h2 class="pdx-txt-heading section-heading">Events</h2>
       <div class="options-table">
         <div class="opt-header"><span>Event</span><span>Detail</span></div>
+        <div class="opt-row"><code>selected-change</code><span><code>{ value: string[] }</code> — the tree wrote <code>selected</code></span></div>
         <div class="opt-row"><code>pdx-select</code><span><code>{ selected: string[] }</code> — the ids selected, after the change</span></div>
         <div class="opt-row"><code>pdx-expand</code><span><code>{ id, expanded }</code> — one branch opened or closed</span></div>
         <div class="opt-row"><code>pdx-check</code><span><code>{ checked: string[] }</code> — fully checked ids; a mixed parent is not one</span></div>
         <div class="opt-row"><code>pdx-load-error</code><span><code>{ id, error }</code> — <code>loadChildren</code> rejected</span></div>
+      </div>
+
+      <h2 class="pdx-txt-heading section-heading">Methods</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Method</span><span>Does</span></div>
+        <div class="opt-row"><code>expand(id)</code><span>Opens a branch, loading it first; resolves once its rows are drawn</span></div>
+        <div class="opt-row"><code>collapse(id)</code><span>Closes a branch</span></div>
+        <div class="opt-row"><code>reload(id?)</code><span>Asks a loaded branch again, or every one: an open branch is drawn again in place; a failure keeps what it had</span></div>
       </div>
 
       <h2 class="pdx-txt-heading section-heading">Slot</h2>

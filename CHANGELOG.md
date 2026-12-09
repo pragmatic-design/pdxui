@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-tree` is a view a page can drive (part of #1710). `selected` is a model: `::selected` marks
+  the node the page shows, and a click writes it, announced by `selected-change`; `pdx-select` still
+  fires. `expand(id)` opens a branch, loading it first, and resolves once its rows are drawn;
+  `collapse(id)` closes one. `reload(id?)` asks a loaded branch again, or every one: an open branch
+  is drawn again in place, a closed one asks the next time it opens, and a failure keeps the
+  children it had.
 - `pdx-file-manager`, a folder's files over a file provider (part of #1710). A breadcrumb, a toolbar
   (new folder, upload, rename, delete, the view, search in the folder) and the entries as details or
   icons, in a listbox. Click, Ctrl and Shift select; a double click or Enter opens a folder or a file,
