@@ -493,6 +493,30 @@ async function onSelect(e) {
 With `directory`, `e.detail.relativePaths[i]` is the path of `files[i]` in the folder it came in
 (`''` for a loose file): send it as the name, and the server can rebuild the folder.
 
+When the component's own list is the one you want — a row per file with its progress, its check and
+its failure — but the transfer is yours, give it an `uploader` instead of an `action`. It is called
+with each file and `{ relativePath, onProgress, signal }`, and returns a promise. Removing the file
+aborts `signal`. A rejection with an `Error` shows its `message` on the row, so write it for the user:
+
+```ts
+import { createHttpFileProvider } from '@pdxui/ui/file-provider/http';
+
+const files = createHttpFileProvider({ baseUrl: '/api/files' });
+
+upload.uploader = (file, { onProgress, signal }) =>
+  files.upload('/attachments', file, {
+    signal,
+    onProgress: ({ loaded, total }) => onProgress(total ? Math.round((loaded / total) * 100) : 0),
+  }).catch((error) => {
+    // A FileProviderError's code says why; the row shows the message.
+    throw new Error(error.code === 'conflict' ? $t('attachments.taken') : $t('attachments.failed'));
+  });
+```
+
+The file provider and its REST contract are on the [Providers](https://pdxui.com/docs/providers) page.
+
+`uploader` is a property, not an attribute; with `auto`, each file uploads as it arrives.
+
 That panel, with the list the server holds, Download and a confirmed Delete, is a block:
 `npx pdx add attachments-panel`. The showcase's ticket page uses it, end to end — progress, cancel,
 a refused file, a delete, and the download below.

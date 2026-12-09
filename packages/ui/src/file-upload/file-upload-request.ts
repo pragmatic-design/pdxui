@@ -1,5 +1,50 @@
-// pdx-file-upload's request: one file POSTed as multipart form data, with its progress. The component
-// keeps the list, the events and the strings; this is the XMLHttpRequest and nothing else.
+// pdx-file-upload's request: one file POSTed as multipart form data, with its progress, or handed to
+// the app's `uploader`. The component keeps the list, the events and the strings; this is the transfer
+// and nothing else.
+
+/** What an `uploader` is given with each file. */
+export interface FileUploaderOptions {
+    /** The file's path in the folder it came in; '' for a loose file. */
+    relativePath: string;
+    /** Report how far it has come, 0 to 100: the row's progress bar. */
+    onProgress(percent: number): void;
+    /** Aborted when the file is removed, the list cleared or the element removed. */
+    signal: AbortSignal;
+}
+
+/**
+ * Uploads one file however the app does it — a file provider, a client with its own auth — in place of
+ * the built-in POST to `action` (#1710). What it resolves with is `pdx-success`'s `response`. It
+ * rejects to fail the row: with an `Error`, whose `message` the row shows and so is written for the
+ * user; with anything else, the row shows the network error.
+ */
+export type FileUploader = (file: File, options: FileUploaderOptions) => Promise<unknown>;
+
+/** What an upload in flight is to the list: something to abort. */
+export interface RunningUpload {
+    abort(): void;
+}
+
+export interface UploaderCallbacks {
+    progress(percent: number): void;
+    done(response: unknown): void;
+    /** The message of the `Error` it rejected with, or `null` for anything else: the network error. */
+    failed(message: string | null): void;
+}
+
+/**
+ * Upload `file` through `uploader`. An abort is not a failure: what the uploader does after it reports
+ * nothing, since the row it would mark is already gone.
+ */
+export function sendThrough(uploader: FileUploader, file: File, relativePath: string, on: UploaderCallbacks): RunningUpload {
+    const controller = new AbortController();
+    const live = () => !controller.signal.aborted;
+    uploader(file, { relativePath, onProgress: (percent) => { if (live()) on.progress(percent); }, signal: controller.signal }).then(
+        (response) => { if (live()) on.done(response); },
+        (error: unknown) => { if (live()) on.failed(error instanceof Error && error.message ? error.message : null); },
+    );
+    return { abort: () => controller.abort() };
+}
 
 export interface UploadCallbacks {
     progress(percent: number): void;

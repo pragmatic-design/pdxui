@@ -65,8 +65,9 @@
         <div class="opt-row"><code>label</code><span>string</span><span>Drop zone text (default: "Drop files here or click to browse")</span></div>
         <div class="opt-row"><code>value</code><span>File[]</span><span>The files it holds, the model: <code>value-change</code> when they change; a form submits one <code>File</code> entry for each</span></div>
         <div class="opt-row"><code>name</code><span>string</span><span>The name its files are submitted under, in a form and by the upload (upload default: "file")</span></div>
-        <div class="opt-row"><code>auto</code><span>boolean</span><span>Auto-upload on select (requires action URL)</span></div>
+        <div class="opt-row"><code>auto</code><span>boolean</span><span>Auto-upload on select (requires an action URL or an uploader)</span></div>
         <div class="opt-row"><code>action</code><span>string</span><span>Upload endpoint URL</span></div>
+        <div class="opt-row"><code>uploader</code><span>FileUploader</span><span>A property: uploads each file in place of the POST to action, (file, { relativePath, onProgress, signal }) to a promise; an Error's message shows on the row</span></div>
         <div class="opt-row"><code>size</code><span>string</span><span>Drop zone size: sm, (default), lg</span></div>
         <div class="opt-row"><code>pasteable</code><span>boolean</span><span>Files pasted while the focus is in the component are added (default: true)</span></div>
         <div class="opt-row"><code>directory</code><span>boolean</span><span>The picker opens a folder and a dropped folder is read whole; each file keeps its path</span></div>
