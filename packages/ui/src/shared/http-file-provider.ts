@@ -42,8 +42,15 @@ async function bodyOf(res: Response): Promise<unknown> {
     try { return JSON.parse(text); } catch { return text; }
 }
 
+/** `url` without the `/`s it ends with. One scan back, not a `/\/+$/`, which is polynomial on a run of `/`. */
+function withoutTrailingSlashes(url: string): string {
+    let end = url.length;
+    while (end > 0 && url[end - 1] === '/') end--;
+    return url.slice(0, end);
+}
+
 export function createHttpFileProvider(options: HttpFileProviderOptions): FileProvider {
-    const base = options.baseUrl.replace(/\/+$/, '');
+    const base = withoutTrailingSlashes(options.baseUrl);
     const send = options.fetch ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
     const headers = async (): Promise<Record<string, string>> =>
         typeof options.headers === 'function' ? await options.headers() : { ...options.headers };

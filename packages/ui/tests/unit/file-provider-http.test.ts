@@ -104,6 +104,16 @@ describe('createHttpFileProvider', () => {
         expect(seen.requests[1].headers['Content-Type']).toBe('application/json');
     });
 
+    it('reads a baseUrl written with trailing slashes as the same base', async () => {
+        const urls: string[] = [];
+        const provider = createHttpFileProvider({
+            baseUrl: `${BASE}//`,
+            fetch: async (input) => { urls.push(String(input)); return new Response(JSON.stringify({ entries: [] })); },
+        });
+        await provider.list('/');
+        expect(urls).toEqual([`${BASE}/list?path=%2F`]);
+    });
+
     it('asks for the headers at every request, so a token that changes is the one sent', async () => {
         let token = 'a';
         const { provider, seen } = httpOver({ entries: SEED }, { headers: () => ({ Authorization: `Bearer ${token}` }) });
