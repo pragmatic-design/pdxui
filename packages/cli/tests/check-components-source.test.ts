@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { loadConfig, resolveConfig } from '../src/config/loader';
 import { runCheck } from '../src/commands/check-run';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 const COMMAND = { timeout: 60_000 };
 
@@ -29,7 +29,7 @@ describe('pdx check and where the components are declared', COMMAND, () => {
         root = tmpRoot();
         mkdirSync(join(root, 'src'), { recursive: true });
     });
-    afterEach(() => { removeTree(root); });
+    afterEach(() => { removeTree(root); }, REMOVE_TREE_HOOK_TIMEOUT);
 
     const write = (path: string, content: string): void => {
         mkdirSync(join(root, path, '..'), { recursive: true });

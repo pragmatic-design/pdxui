@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AlphaLookup } from '@pdxui/compiler';
 import { migrate } from '../src/commands/migrate';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 /** `pdx-x` moved to its model `checked`: it emitted `pdx-change` and `change`. */
 const alphaOf: AlphaLookup = (tag) => (tag === 'pdx-x' ? {
@@ -29,7 +29,7 @@ const file = (rel: string, text: string) => {
 const read = (rel: string) => readFileSync(join(root, rel), 'utf-8');
 
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'pdx-migrate-alpha-')); });
-afterEach(() => { removeTree(root); });
+afterEach(() => { removeTree(root); }, REMOVE_TREE_HOOK_TIMEOUT);
 
 const PAGE = [
     '<template>',

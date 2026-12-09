@@ -95,6 +95,14 @@ const realFs: TreeFs = {
 const PROBE = '.pdx-probe';
 
 /**
+ * The timeout a test's `afterAll` or `afterEach` passes when it calls removeTree (#1799). vitest gives a
+ * hook 10 s, and a removal that fails runs the whole report: `rm`'s five retries, a rename of every file
+ * and directory, and two PowerShell starts. Those two took 2.3 s on an idle machine and outlasted 10 s
+ * under the pre-push's load, where the file then failed on its cleanup with every test green.
+ */
+export const REMOVE_TREE_HOOK_TIMEOUT = 60_000;
+
+/**
  * Remove `root`; if it cannot be, throw its error with what refuses a rename, and the child processes.
  * When nothing in the tree refuses, the same report is a warning that `root` was left behind.
  *

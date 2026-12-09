@@ -7,7 +7,7 @@
 // on, so the cases below hand removeTree a file system that refuses where they say.
 
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, renameSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, existsSync, rmSync, renameSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -267,4 +267,41 @@ describe('removeTree', () => {
             rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
         }
     }, 30_000);
+});
+
+/** Every `afterAll(…)` and `afterEach(…)` call in `source`, from its name to its closing parenthesis. */
+function hookCalls(source: string): string[] {
+    const calls: string[] = [];
+    const start = /\b(?:afterAll|afterEach)\(/g;
+    for (let m = start.exec(source); m; m = start.exec(source)) {
+        let depth = 0;
+        let i = m.index + m[0].length - 1;
+        for (; i < source.length; i++) {
+            if (source[i] === '(') depth++;
+            else if (source[i] === ')' && --depth === 0) break;
+        }
+        calls.push(source.slice(m.index, i + 1));
+    }
+    return calls;
+}
+
+// A hook has vitest's 10 s by default, and when the removal fails on Windows removeTree probes every
+// file with a rename and starts PowerShell twice to name the holder: under the pre-push's load that
+// outlasted 10 s, and the file failed on its cleanup with all its tests green (#1799).
+describe('a cleanup hook that removes a tree', () => {
+    it('gives removeTree REMOVE_TREE_HOOK_TIMEOUT, in every test file of the package', () => {
+        const files = readdirSync(__dirname).filter(f => f.endsWith('.test.ts'));
+        const short: string[] = [];
+        let seen = 0;
+        for (const file of files) {
+            for (const call of hookCalls(readFileSync(join(__dirname, file), 'utf8'))) {
+                if (!call.includes('removeTree(')) continue;
+                seen++;
+                if (!/,\s*REMOVE_TREE_HOOK_TIMEOUT\s*\)$/.test(call)) short.push(`${file}: ${call.split('\n')[0]}`);
+            }
+        }
+        // The scan found the hooks it is about: twelve, in eleven files, when this test was written.
+        expect(seen).toBeGreaterThanOrEqual(12);
+        expect(short).toEqual([]);
+    });
 });

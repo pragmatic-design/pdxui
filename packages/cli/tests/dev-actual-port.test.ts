@@ -11,7 +11,7 @@ import { join } from 'path';
 import type { ViteDevServer } from 'vite';
 import devCmd from '../src/commands/dev';
 import { logger } from '../src/utils/logger';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 import { occupyBeforeFree } from './occupy-port';
 
 // Inside packages/cli, so the project resolves @pdxui/compiler the way an installed one does.
@@ -40,7 +40,7 @@ describe('pdx dev', () => {
         process.chdir(prevCwd);
         vi.restoreAllMocks();
         removeTree(root);
-    });
+    }, REMOVE_TREE_HOOK_TIMEOUT);
 
     it('prints the port Vite took when the requested one is in use', async () => {
         // Held the way another dev server would, with a free port after it: a reserved one would make

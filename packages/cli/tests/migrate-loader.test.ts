@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { migrate } from '../src/commands/migrate';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 let root: string;
 const file = (rel: string, text: string) => {
@@ -20,7 +20,7 @@ const file = (rel: string, text: string) => {
 const read = (rel: string) => readFileSync(join(root, rel), 'utf-8');
 
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'pdx-migrate-loader-')); });
-afterEach(() => { removeTree(root); });
+afterEach(() => { removeTree(root); }, REMOVE_TREE_HOOK_TIMEOUT);
 
 const PAGE = [
     "<template><p>{{ currentLoaderState() === 'done' ? currentLoaderData().name : '' }}</p></template>",

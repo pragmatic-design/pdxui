@@ -11,7 +11,7 @@ import { createServer } from 'http';
 import type { AddressInfo } from 'net';
 import { buildSsg, SsgError, type SsgReport } from '../src/commands/build-ssg';
 import { resolveConfig } from '../src/config/loader';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 const INDEX = '<!doctype html><html><head><title>Shop</title></head><body>'
     + '<pdx-router-outlet></pdx-router-outlet><script type="module" src="/src/main.js"></script></body></html>';
@@ -52,7 +52,7 @@ beforeAll(async () => {
     }
 }, 180_000);
 
-afterAll(() => { for (const r of roots) removeTree(r); });
+afterAll(() => { for (const r of roots) removeTree(r); }, REMOVE_TREE_HOOK_TIMEOUT);
 
 describe('pdx build --ssg', () => {
     it('writes a page for each route without parameters, and each path ssg.routes names', () => {

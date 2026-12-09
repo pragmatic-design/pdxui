@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync } from 
 import { join } from 'path';
 import { tmpdir } from 'os';
 import buildCmd from '../src/commands/build';
-import { removeTree } from './remove-tree';
+import { removeTree, REMOVE_TREE_HOOK_TIMEOUT } from './remove-tree';
 
 const COUNTER = '<template><button @click="count++">{{ count }}</button></template>\n' +
     '<script>\nlet count = $signal(0);\n</script>\n';
@@ -43,7 +43,7 @@ describe('pdx build --sourcemap', () => {
         // On Windows, under the gate's load, this has failed with EBUSY now and then (#165, #384): if it
         // does, the error names the files that were held.
         removeTree(root);
-    });
+    }, REMOVE_TREE_HOOK_TIMEOUT);
 
     describe('standalone', () => {
         beforeEach(() => {
