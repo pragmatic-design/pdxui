@@ -82,6 +82,10 @@
   }
   </div>
   </div>
+  @if (showPreview) {
+    <pdx-file-manager-preview class="pdx-file-manager-preview" data-part="preview" role="region" :aria-label="uiString('file-manager', 'preview')"
+      :provider="provider" :entry="selectedEntries().length === 1 ? selectedEntries()[0] : null" :count="selectedList().length"></pdx-file-manager-preview>
+  }
   </div>
   @if (pick) {
     <div class="pdx-file-manager-footer" data-part="pickBar">
@@ -95,7 +99,7 @@
       @pdx-confirm="removeSelected()"></pdx-alert-dialog>
   }
   @if (!pick) {
-    <pdx-context-menu class="pdx-file-manager-menu" data-part="menu" :ref="menuEl" :items="menuItems" @pdx-select="onMenu($event.detail.item.key)"></pdx-context-menu>
+    <pdx-context-menu class="pdx-file-manager-menu" data-part="menu" :ref="menuEl" :items="menuItems" @pdx-select="menu.choose($event.detail.item.key)"></pdx-context-menu>
   }
   <span class="pdx-sr-only" data-part="status" role="status" aria-live="polite">{{ announcement }}</span>
 </template>
@@ -106,8 +110,9 @@
  * rename, delete, the view, search in the folder) and the entries as icons or details. Click, Ctrl and
  * Shift select; a double click or Enter opens a folder, or picks or opens a file; F2 renames in place,
  * Delete asks and deletes, Ctrl+X, C and V cut, copy and paste; a right click opens a menu of these;
- * entries dragged onto a folder, of the view or of the tree, move there; the column heads sort. The
- * entries' permissions turn actions off. With `pick` it is a picker: Choose emits the files selected.
+ * entries dragged onto a folder, of the view or of the tree, move there; the column heads sort;
+ * `show-preview` adds a pane showing the file selected. The entries' permissions turn actions off.
+ * With `pick` it is a picker: Choose emits the files selected.
  */
 // The provider is the app's (`@pdxui/ui/file-provider`): this component knows no backend. Each change
 // goes to it through the store, which lists the folder again (file-manager-store.ts, -actions.ts); the
@@ -125,7 +130,7 @@ import { createActions } from './file-manager-actions';
 import { createFolderTree, type FolderTreeElement } from './file-manager-tree';
 import { entryAt, foldersUnder, moveByDrag } from './file-manager-drag';
 import { createClipboard } from './file-manager-clipboard';
-import { menuOn } from './file-manager-menu';
+import { createMenu } from './file-manager-menu';
 import type { MenuItem } from '../menu/menu-types';
 import '../icon/pdx-icon.pdx';
 import '../context-menu/pdx-context-menu.pdx';
@@ -133,6 +138,7 @@ import '../tree/pdx-tree.pdx';
 import '../breadcrumb/pdx-breadcrumb.pdx';
 import '../empty-state/pdx-empty-state.pdx';
 import '../alert-dialog/pdx-alert-dialog.pdx';
+import './file-manager-preview.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
 import '@pdxui/design/components/file-manager.css';
 
@@ -151,7 +157,7 @@ export type { FileEntry, FileProvider } from '../shared/file-provider';
 @event 'pdx-open': { entry: FileEntry };
 @state loading = store.loading();
 @state pick = !!pick;
-@part toolbar, newFolder, upload, picker, rename, delete, views, viewIcons, viewDetails, search, body, tree, main, breadcrumb, error, progress, area, columns, sort, files, entry, entryIcon, entryName, entrySize, entryModified, renameInput, empty, pickBar, count, choose, confirm, menu, status;
+@part toolbar, newFolder, upload, picker, rename, delete, views, viewIcons, viewDetails, search, body, tree, main, breadcrumb, error, progress, area, columns, sort, files, entry, entryIcon, entryName, entrySize, entryModified, renameInput, empty, pickBar, count, choose, confirm, menu, status, preview, previewImage, previewIcon, previewName, previewDetails, previewOpen, previewError, previewEmpty;
 /** Where the files are: a `FileProvider`. A property, not an attribute. */
 @prop provider: FileProvider | null = null;
 /** The files shown, an `accept` list: extensions (`.pdf`), `image/*`, media types. Folders always show. */
@@ -164,6 +170,8 @@ export type { FileEntry, FileProvider } from '../shared/file-provider';
 @prop label: string = '';
 /** The folder tree beside the files; `show-tree="false"` leaves it out. */
 @prop showTree: boolean = true;
+/** A pane showing the entry selected: an image's picture, a way to open a PDF, the entry's details. */
+@prop showPreview: boolean = false;
 @host host;
 
 @expose refresh;
@@ -265,29 +273,15 @@ const clipboard = createClipboard({
 });
 
 // A right click, Shift+F10 or the menu key in the files' area: a menu of what can be done there.
-$effect(() => {
-  const area = areaEl as HTMLElement | null;
-  if (!area) return;
-  const one = () => selectedEntries().length === 1;
-  return menuOn({
-    area, enabled: () => !pick.peek(), entryAt: (target) => entryAt(target)?.path ?? null,
-    aim: (at) => { if (!selectedList().includes(at)) { selected = [at]; focusedPath = at; } },
-    onSelection: () => ({ single: one(), open: one(), cut: clipboard.canHold(true), copy: clipboard.copies() ? clipboard.canHold(false) : null, rename: canRename(), remove: canRemove() }),
-    onFolder: () => ({ create: canCreate(), paste: clipboard.held() ? clipboard.canPaste() : null }),
-    // The items reach the menu with the next render.
-    show: (items, x, y) => { menuItems = items; requestAnimationFrame(() => menuEl.peek()?.show(x, y)); },
-  });
+const menu = createMenu({
+  enabled: () => !pick.peek(), entryAt: (target) => entryAt(target)?.path ?? null,
+  aim: (at) => { if (!selectedList().includes(at)) { selected = [at]; focusedPath = at; } },
+  count: () => selectedEntries().length, canRename, canRemove, canCreate, clipboard,
+  open: () => open(selectedList()[0]), rename: startRename, remove: askRemove, newFolder: makeFolder, upload: browse,
+  // The items reach the menu with the next render.
+  show: (items, x, y) => { menuItems = items; requestAnimationFrame(() => menuEl.peek()?.show(x, y)); },
 });
-
-function onMenu(key: string): void {
-  if (key === 'open') open(selectedList()[0]);
-  else if (key === 'cut' || key === 'copy') clipboard.hold(key === 'cut');
-  else if (key === 'rename') startRename();
-  else if (key === 'delete') askRemove();
-  else if (key === 'newFolder') makeFolder();
-  else if (key === 'upload') browse();
-  else if (key === 'paste') void clipboard.paste();
-}
+$effect(() => { const area = areaEl as HTMLElement | null; if (area) return menu.on(area); });
 
 /** A folder clicked in the tree is shown. */
 function onTreeSelect(ids: string[]): void {

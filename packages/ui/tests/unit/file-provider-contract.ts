@@ -199,6 +199,13 @@ export function describeFileProvider(name: string, factory: (seed: SeedEntry[]) 
                 expect(await text(await p.download('/docs/new.txt'), p)).toBe('uploaded');
             });
 
+            it('gives back a file\'s content with its type, which a picture needs to be drawn', async () => {
+                const p = factory(SEED);
+                const content = await p.download('/images/logo.png');
+                const type = typeof content === 'string' ? (await fetch(content)).headers.get('content-type') : content.type;
+                expect(type).toBe('image/png');
+            });
+
             it('reports progress up to the whole file', async () => {
                 const p = factory(SEED);
                 const seen: number[] = [];

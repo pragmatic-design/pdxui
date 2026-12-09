@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 749 keys in 89 components.
+> Generated from the sources. 754 keys in 89 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -293,6 +293,7 @@ placeholders, filled at render: keep them in the translation.
 | `file-manager` | `errorForbidden` | `You are not allowed to do that.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `errorInvalid` | `That name cannot be used.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `errorNotFound` | `It is no longer there.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `folder` | `Folder` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `folders` | `Folders` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `icons` | `Icons` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `label` | `Files` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -303,7 +304,11 @@ placeholders, filled at render: keep them in the translation.
 | `file-manager` | `newFolderName` | `New folder` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `noMatch` | `Nothing here matches` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `open` | `Open` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `openNewTab` | `Open in a new tab` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `paste` | `Paste` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `preview` | `Preview` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `previewEmpty` | `Select a file to preview it` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `previewNone` | `No preview available` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `rename` | `Rename` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `renameLabel` | `New name for {name}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `root` | `Files` | `@pdxui/ui/src/shared/i18n.ts` |

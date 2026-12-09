@@ -6,6 +6,7 @@
 
 import type { MenuItem } from '../menu/menu-types';
 import { uiString } from '../shared/i18n';
+import type { Clipboard } from './file-manager-clipboard';
 
 /** What the menu may offer, read when it opens. */
 export interface MenuOffer {
@@ -50,29 +51,52 @@ export function folderMenu(offer: FolderOffer): MenuItem[] {
     ];
 }
 
+
 export interface MenuHost {
-    /** The files' area: its right click and its menu keys open the menu. */
-    area: HTMLElement;
     /** Whether a menu opens: not in a picker, which leaves the browser's own. */
     enabled: () => boolean;
     /** The entry `target` is in, by its path, or null off the entries. */
     entryAt: (target: EventTarget | null) => string | null;
     /** The menu is on the entry at `path`: it is selected, unless it is in the selection already. */
     aim: (path: string) => void;
-    /** What the menu offers on the selection. */
-    onSelection: () => MenuOffer;
-    /** What the menu offers on the folder shown. */
-    onFolder: () => FolderOffer;
+    /** How many entries are selected. */
+    count: () => number;
+    canRename: () => boolean;
+    canRemove: () => boolean;
+    /** The folder shown takes new entries: a folder, an upload, a paste. */
+    canCreate: () => boolean;
+    /** What cut and copy hold, and where it may be pasted. */
+    clipboard: Clipboard;
+    /** What the entries' items do: open the one selected, rename it, ask to delete the selection. */
+    open: () => void;
+    rename: () => void;
+    remove: () => void;
+    /** What the folder's items do. */
+    newFolder: () => void;
+    upload: () => void;
     /** Opens the menu with `items` at the point. */
     show: (items: MenuItem[], x: number, y: number) => void;
 }
 
-/** A right click, Shift+F10 or the menu key in `host.area` opens the menu; the returned function undoes it. */
-export function menuOn(host: MenuHost): () => void {
+export interface FileMenu {
+    /** A right click, Shift+F10 or the menu key in `area` opens the menu; the returned function undoes it. */
+    on: (area: HTMLElement) => () => void;
+    /** The item `key` was chosen. */
+    choose: (key: string) => void;
+}
+
+export function createMenu(host: MenuHost): FileMenu {
+    const { clipboard } = host;
     function open(x: number, y: number, target: EventTarget | null): void {
         const at = host.entryAt(target);
         if (at !== null) host.aim(at);
-        host.show(at === null ? folderMenu(host.onFolder()) : entryMenu(host.onSelection()), x, y);
+        const single = host.count() === 1;
+        host.show(at === null
+            ? folderMenu({ create: host.canCreate(), paste: clipboard.held() ? clipboard.canPaste() : null })
+            : entryMenu({
+                single, open: single, rename: host.canRename(), remove: host.canRemove(),
+                cut: clipboard.canHold(true), copy: clipboard.copies() ? clipboard.canHold(false) : null,
+            }), x, y);
     }
     function onContextMenu(e: MouseEvent): void {
         if (!host.enabled()) return;
@@ -87,10 +111,19 @@ export function menuOn(host: MenuHost): () => void {
         const box = (e.target as HTMLElement).getBoundingClientRect();
         open(box.left + Math.min(box.width / 2, 48), box.top + box.height / 2, e.target);
     }
-    host.area.addEventListener('contextmenu', onContextMenu);
-    host.area.addEventListener('keydown', onKeydown);
-    return () => {
-        host.area.removeEventListener('contextmenu', onContextMenu);
-        host.area.removeEventListener('keydown', onKeydown);
+    const does: Record<string, () => void> = {
+        open: host.open, cut: () => clipboard.hold(true), copy: () => clipboard.hold(false), rename: host.rename,
+        delete: host.remove, newFolder: host.newFolder, upload: host.upload, paste: () => { void clipboard.paste(); },
+    };
+    return {
+        on(area) {
+            area.addEventListener('contextmenu', onContextMenu);
+            area.addEventListener('keydown', onKeydown);
+            return () => {
+                area.removeEventListener('contextmenu', onContextMenu);
+                area.removeEventListener('keydown', onKeydown);
+            };
+        },
+        choose: (key) => does[key]?.(),
     };
 }

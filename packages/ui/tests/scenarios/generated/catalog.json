@@ -1630,6 +1630,14 @@
         {
           "id": "file-manager-icons",
           "title": "File manager — icons"
+        },
+        {
+          "id": "file-manager-preview",
+          "title": "File manager — preview pane"
+        },
+        {
+          "id": "file-manager-preview-narrow",
+          "title": "File manager — preview pane, narrow"
         }
       ]
     },

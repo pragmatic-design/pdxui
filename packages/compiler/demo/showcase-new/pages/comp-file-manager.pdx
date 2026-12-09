@@ -5,7 +5,8 @@
       <code>&lt;pdx-file-manager&gt;</code> — a folder's files over a <strong>file provider</strong>: a folder
       tree, a breadcrumb, a toolbar (new folder, upload, rename, delete, the view, search in the folder) and
       the entries as details or icons; entries dragged onto a folder move there, a right click opens a menu
-      of what can be done, Ctrl+X, C and V cut, copy and paste, and the column heads sort. It knows no backend: the
+      of what can be done, Ctrl+X, C and V cut, copy and paste, the column heads sort, and
+      <code>show-preview</code> adds a pane showing the file selected. It knows no backend: the
       provider lists, changes and uploads, and the entries' permissions turn actions off. With
       <code>pick</code> it is a file picker.
     </p>
@@ -27,6 +28,7 @@
         <div class="opt-row"><code>pick</code><span>boolean</span><span>A picker: Choose emits <code>pdx-pick</code>; no rename, delete or upload</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The list's accessible name; «Files» by default</span></div>
         <div class="opt-row"><code>show-tree</code><span>boolean</span><span>The folder tree beside the files; <code>true</code> by default, <code>"false"</code> leaves it out</span></div>
+        <div class="opt-row"><code>show-preview</code><span>boolean</span><span>A pane showing the entry selected: an image's picture, a way to open a PDF, the details</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and methods</h3>

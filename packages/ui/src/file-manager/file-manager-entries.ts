@@ -98,11 +98,16 @@ export function modifiedLabel(entry: FileEntry, locale: string): string {
     return Number.isNaN(when.getTime()) ? '' : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(when);
 }
 
-/** The icon of an entry: a folder, an image, a PDF, or a file. */
-export function iconOf(entry: FileEntry): string {
+/** What an entry is to look at: a folder, an image (`image/*`), a PDF, or any other file. */
+export function kindOf(entry: FileEntry): 'folder' | 'image' | 'pdf' | 'file' {
     if (entry.kind === 'folder') return 'folder';
     const mime = entry.mime ?? '';
     if (mime.startsWith('image/')) return 'image';
-    if (mime === 'application/pdf' || entry.name.toLowerCase().endsWith('.pdf')) return 'file-text';
+    if (mime === 'application/pdf' || entry.name.toLowerCase().endsWith('.pdf')) return 'pdf';
     return 'file';
 }
+
+const ICONS = { folder: 'folder', image: 'image', pdf: 'file-text', file: 'file' } as const;
+
+/** The icon of an entry: a folder, an image, a PDF, or a file. */
+export const iconOf = (entry: FileEntry): string => ICONS[kindOf(entry)];

@@ -5,9 +5,10 @@
       A team's shared files, held by the in-memory provider. Open a folder from the tree, or double-click it,
       Backspace to go up; F2 renames, Delete asks first. Drag files onto a folder, in the list or in the
       tree, to move them. "Archive" is read-only: the provider says so in its permissions, and the toolbar
-      turns its actions off and the folder takes no drop. Upload sends through the same provider.
+      turns its actions off and the folder takes no drop. Upload sends through the same provider. A pane
+      previews the file selected: Brand/mark.svg as a picture, a PDF with a way to open it.
     </p>
-    <pdx-file-manager :provider="provider" ::path="path" ::selected="selected" @pdx-open="onOpen($event)"></pdx-file-manager>
+    <pdx-file-manager show-preview :provider="provider" ::path="path" ::selected="selected" @pdx-open="onOpen($event)"></pdx-file-manager>
     <div class="demo-row">
       <p class="pdx-txt-small">Folder: <code>{{ path }}</code></p>
       <p class="pdx-txt-small">Selected: <strong>{{ selected.length }}</strong></p>
@@ -21,6 +22,8 @@ import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
 import type { FileEntry } from '@pdxui/ui/file-provider';
 
 const locked = { write: false, delete: false };
+// A picture the preview pane can draw.
+const MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><rect width="120" height="80" rx="12" fill="#2051d8"/><circle cx="60" cy="40" r="22" fill="#f5c542"/></svg>';
 const provider = createMemoryFileProvider({
   entries: [
     { path: '/Contracts/' },
@@ -31,6 +34,7 @@ const provider = createMemoryFileProvider({
     { path: '/Invoices/INV-2042.pdf', content: 'pdf', mime: 'application/pdf' },
     { path: '/Brand/' },
     { path: '/Brand/logo.png', content: 'png', mime: 'image/png' },
+    { path: '/Brand/mark.svg', content: MARK, mime: 'image/svg+xml' },
     { path: '/Brand/palette.txt', content: 'primary: #2051d8', mime: 'text/plain' },
     { path: '/Archive/', permissions: locked },
     { path: '/Archive/2024-report.pdf', content: 'pdf', mime: 'application/pdf', permissions: locked },
