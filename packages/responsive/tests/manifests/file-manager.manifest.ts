@@ -13,6 +13,7 @@
  *        <div data-part="files" role="listbox" data-view>
  *          <div data-part="entry" role="option" aria-selected>
  *            <pdx-icon data-part="entryIcon"/> <span data-part="entryName"/> <span data-part="entrySize"/> <span data-part="entryModified"/>
+ *        <pdx-file-manager-preview data-part="preview" role="region"/>  ← show-preview: previewImage|previewIcon, previewName, previewDetails
  *        <pdx-alert-dialog data-part="confirm"/>
  *  - CSS: packages/design/src/components/file-manager.css
  *
@@ -47,6 +48,16 @@ const PROVIDER = `
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`;
 
+/** The same provider, whose logo.png is a picture, with logo.png selected and its preview drawn. */
+const PREVIEWED = `${PROVIDER}
+    el.provider = { ...el.provider, async download() { return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><rect width="120" height="80" rx="12" fill="#2051d8"/><circle cx="60" cy="40" r="22" fill="#f5c542"/></svg>'], { type: 'image/svg+xml' }); } };
+    el.selected = ['/logo.png'];
+    await new Promise((r) => {
+        const drawn = () => { const img = el.querySelector('[data-part="previewImage"]'); if (img && img.complete && img.naturalWidth > 0) r(); else requestAnimationFrame(drawn); };
+        drawn();
+    });`;
+const PANE = `${FM} [data-part="preview"]`;
+
 export const fileManager: ComponentManifest = {
     name: 'file-manager',
     tag: 'pdx-file-manager',
@@ -72,6 +83,24 @@ export const fileManager: ComponentManifest = {
                     <pdx-file-manager data-test="fm" view="icons"></pdx-file-manager>
                 </div>`,
             setup: PROVIDER,
+        },
+        {
+            id: 'file-manager-preview',
+            title: 'File manager — preview pane',
+            html: `
+                <div style="padding: 8px; max-width: 1000px;">
+                    <pdx-file-manager data-test="fm" show-preview></pdx-file-manager>
+                </div>`,
+            setup: PREVIEWED,
+        },
+        {
+            id: 'file-manager-preview-narrow',
+            title: 'File manager — preview pane, narrow',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-file-manager data-test="fm" show-preview></pdx-file-manager>
+                </div>`,
+            setup: PREVIEWED,
         },
     ],
 
@@ -129,11 +158,56 @@ export const fileManager: ComponentManifest = {
                     },
                 ],
             },
+            'file-manager-preview': {
+                standalone: [
+                    { selector: `${PANE} [data-part="previewImage"]`, description: 'the picture is drawn, not an empty box', height: { op: '>=', value: 40 } },
+                ],
+                composition: [
+                    {
+                        description: 'where the file manager is wide, the pane is a column after the files, the picture above the name',
+                        parent: `${FM} [data-part="body"]`,
+                        children: {
+                            main: `${FM} [data-part="main"]`,
+                            pane: PANE,
+                            image: `${PANE} [data-part="previewImage"]`,
+                            name: `${PANE} [data-part="previewName"]`,
+                        },
+                        relations: [
+                            { description: 'the pane after the files', left: 'pane.left', op: '>=', right: 'main.right', tolerance: 1 },
+                            { description: 'the pane level with the files', left: 'pane.top', op: '==', right: 'main.top', tolerance: 1 },
+                            { description: 'the pane inside the file manager', left: 'pane.right', op: '<=', right: 'parent.right', tolerance: 1 },
+                            { description: 'the picture above the name', left: 'image.bottom', op: '<=', right: 'name.top', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'file-manager-preview-narrow': {
+                standalone: [
+                    { selector: `${PANE} [data-part="previewImage"]`, description: 'the picture is drawn, not an empty box', height: { op: '>=', value: 40 } },
+                ],
+                composition: [
+                    {
+                        description: 'where the file manager is narrow, the pane is under the files, the picture beside the name',
+                        parent: `${FM} [data-part="body"]`,
+                        children: {
+                            main: `${FM} [data-part="main"]`,
+                            pane: PANE,
+                            image: `${PANE} [data-part="previewImage"]`,
+                            name: `${PANE} [data-part="previewName"]`,
+                        },
+                        relations: [
+                            { description: 'the pane under the files', left: 'pane.top', op: '>=', right: 'main.bottom', tolerance: 1 },
+                            { description: 'the pane as wide as the file manager', left: 'pane.width', op: '==', right: 'parent.width', tolerance: 1 },
+                            { description: 'the picture before the name', left: 'image.right', op: '<=', right: 'name.left', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
     a11y: {
-        scenarios: ['file-manager-details', 'file-manager-icons'],
+        scenarios: ['file-manager-details', 'file-manager-icons', 'file-manager-preview', 'file-manager-preview-narrow'],
     },
 
     isolation: {
@@ -154,7 +228,7 @@ export const fileManager: ComponentManifest = {
     },
 
     visual: {
-        scenarios: ['file-manager-details', 'file-manager-icons'],
+        scenarios: ['file-manager-details', 'file-manager-icons', 'file-manager-preview', 'file-manager-preview-narrow'],
     },
 };
 

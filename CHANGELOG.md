@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- `pdx-file-manager` previews the entry selected with `show-preview` (#1710): an image as a picture,
+  the provider's `thumbnail` when it has one, else its content; a PDF with a way to open it in a new
+  tab; every entry's type, size and date. The pane goes under the files where the file manager is
+  narrow, and beside them where it is wide.
+
 - `pdx-file-manager` cuts, copies and pastes, has a context menu, and sorts by its column heads (part
   of #1710). Ctrl+X and Ctrl+C hold the selection, Ctrl+V puts it in the folder shown: what was cut
   moves there with the provider's `move` and is faded until it does, what was copied is copied with
@@ -458,6 +463,8 @@ semver.
 
 ### Fixes
 
+- `createMemoryFileProvider` types a file seeded as text with its `mime` (#1710), so `download` gives
+  the content with its type: an image seeded that way can now be drawn.
 - `uploadFile` from `@pdxui/core` rejects with the HTTP client's typed errors (#1814): `HttpError`
   with the status and the server's body (parsed when it is JSON) for a failing response,
   `AbortError` on `abort()`, `HttpTimeoutError` on its timeout. It rejected with a plain `Error`

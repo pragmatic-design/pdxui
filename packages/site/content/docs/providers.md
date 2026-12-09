@@ -185,7 +185,12 @@ removes. Entries dragged onto a folder, in the list or in the tree, are moved th
 `move`; a folder that refuses writing takes no drop. Ctrl+X, Ctrl+C and Ctrl+V cut, copy and paste
 into the folder shown (copy only when the provider has `copy`); a right click, Shift+F10 or the menu
 key opens a menu of what can be done on the selection, or in the folder off the entries; the column
-heads of the details sort by name, size or date. `show-tree="false"` leaves the tree out. Upload opens the
+heads of the details sort by name, size or date. `show-tree="false"` leaves the tree out.
+`show-preview` adds a pane showing the entry selected: an image as a picture (the provider's
+`thumbnail` when it has one, else what `download` gives), a PDF with a way to open it in a new tab (a
+link when `download` gives a URL; content is opened as a PDF, whatever its bytes), and every entry's
+type, size and date. The pane goes under the files where the file manager is narrow, beside them where
+it is wide. `download` gives a file's content with its type: a picture without one is not drawn. Upload opens the
 system's file picker, and files dropped anywhere on the list are uploaded too: both go through the
 provider's `upload`, into the folder shown, with one progress bar for the lot. A refusal is shown to
 the user in words, by its `code`.

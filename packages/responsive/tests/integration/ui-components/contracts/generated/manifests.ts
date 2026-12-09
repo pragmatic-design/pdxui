@@ -1391,6 +1391,8 @@ export const scenarioPage: Record<string, string> = {
     "fieldset-size-lg": "tier-2",
     "file-manager-details": "tier-2a",
     "file-manager-icons": "tier-2a",
+    "file-manager-preview": "tier-2a",
+    "file-manager-preview-narrow": "tier-2a",
     "file-upload-empty": "tier-3",
     "file-upload-disabled": "tier-3",
     "file-upload-tokens": "tier-3",

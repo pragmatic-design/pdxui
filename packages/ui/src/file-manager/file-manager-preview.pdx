@@ -1,0 +1,127 @@
+<template>
+  @if (entry) {
+    @if (picture) {
+      <img class="pdx-file-manager-preview-image" data-part="previewImage" :src="picture" :alt="entry.name" @error="picture = null; failed = true" />
+    } @else {
+      <pdx-icon class="pdx-file-manager-preview-icon" data-part="previewIcon" :name="iconOf(entry)" aria-hidden="true"></pdx-icon>
+    }
+    <p class="pdx-file-manager-preview-name" data-part="previewName">{{ entry.name }}</p>
+    <p class="pdx-file-manager-preview-details" data-part="previewDetails">{{ details() }}</p>
+    @if (link) {
+      <a class="pdx-file-manager-preview-open" data-part="previewOpen" :href="link" target="_blank" rel="noopener">{{ uiString('file-manager', 'openNewTab') }}</a>
+    } @else if (pdf) {
+      <button class="pdx-ghost pdx-file-manager-preview-open" data-part="previewOpen" type="button" @click="openPdf()">{{ uiString('file-manager', 'openNewTab') }}</button>
+    }
+    @if (failed) {
+      <p class="pdx-file-manager-preview-error" data-part="previewError">{{ uiString('file-manager', 'previewNone') }}</p>
+    }
+  } @else {
+    <p class="pdx-file-manager-preview-empty" data-part="previewEmpty">{{ count > 1 ? format(uiString('file-manager', 'selectedCount'), { n: count }) : uiString('file-manager', 'previewEmpty') }}</p>
+  }
+</template>
+
+<script>
+// pdx-file-manager's preview pane (#1710): the entry selected, beside the files. An image is shown as
+// a picture, the provider's thumbnail when it has one, else its content. A PDF opens in a new tab (a
+// PDF viewer plugs in here later): a link when the provider gives its URL, a button when it gives its
+// content. Every entry has its name, kind, size and date. Only the last entry asked for is shown: one
+// that loads late is let go. The object URLs this pane makes are revoked when another entry is shown
+// and when the pane leaves the page. Its parts are pdx-file-manager's.
+@internal;
+import { onDestroy } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import { resolveLocale } from '../shared/locale';
+import type { FileEntry, FileProvider } from '../shared/file-provider';
+import { iconOf, kindOf, modifiedLabel, sizeLabel } from './file-manager-entries';
+import '../icon/pdx-icon.pdx';
+
+/** Where the entry's content is read from. */
+@prop provider: FileProvider | null = null;
+/** The entry to show: the one selected, or null. */
+@prop entry: FileEntry | null = null;
+/** How many entries are selected: with more than one, the pane says how many. */
+@prop count: number = 0;
+@host host;
+
+/** The size, in px, the provider's thumbnail is asked for: the pane's width at two device pixels. */
+const THUMBNAIL_SIZE = 480;
+
+/** The picture of the image shown, or null. */
+let picture = $signal<string | null>(null);
+/** The URL the provider gave for the PDF shown, a link; or null. */
+let link = $signal<string | null>(null);
+/** The PDF shown, when the provider gave its content rather than a URL; or null. */
+let pdf = $signal<Blob | null>(null);
+/** The content could not be read, or its picture drawn. */
+let failed = $signal(false);
+/** The object URLs this pane made for what is shown, revoked when it no longer is. */
+let owned: string[] = [];
+/** Counts the entries asked for: a load answers only if no other was asked since. */
+let asked = 0;
+let shownKey = '';
+let shownFrom: FileProvider | null = null;
+
+function release(): void {
+  for (const url of owned) URL.revokeObjectURL(url);
+  owned = [];
+}
+
+/** A line of what the entry is: "Folder", or the file's type, size and date. */
+function details(): string {
+  const e = entry as FileEntry;
+  const locale = resolveLocale(host);
+  const parts = e.kind === 'folder' ? [uiString('file-manager', 'folder')] : [e.mime ?? '', sizeLabel(e, locale)];
+  return [...parts, modifiedLabel(e, locale)].filter(Boolean).join(' · ');
+}
+
+// A link cannot point at a blob: (core's link policy refuses it, as an HTML blob opened in a tab would
+// run in this origin). The content is opened from a click instead, typed as a PDF by this pane, so the
+// browser shows it in its PDF viewer whatever the provider's bytes are. Made once, on the first click.
+function openPdf(): void {
+  if (owned.length === 0) owned.push(URL.createObjectURL(new Blob([pdf.peek() as Blob], { type: 'application/pdf' })));
+  window.open(owned[0], '_blank', 'noopener');
+}
+
+/** Read the picture or the PDF of `e`, unless another entry was asked for meanwhile. */
+async function load(from: FileProvider, e: FileEntry, ticket: number): Promise<void> {
+  const image = kindOf(e) === 'image';
+  try {
+    const thumb = image && from.thumbnail ? await from.thumbnail(e.path, THUMBNAIL_SIZE) : null;
+    const content = thumb ?? await from.download(e.path);
+    if (ticket !== asked) return;
+    if (!image) {
+      if (typeof content === 'string') link = content; else pdf = content;
+      return;
+    }
+    if (typeof content === 'string') { picture = content; return; }
+    const url = URL.createObjectURL(content);
+    owned.push(url);
+    picture = url;
+  } catch {
+    // The pane says it has no preview; the file manager's own actions report what the provider refused.
+    if (ticket === asked) failed = true;
+  }
+}
+
+// The entry selected, or the provider, changed: what was shown goes, and the new one is read. The same
+// entry listed again (the same path, size and date, from the same provider) is not read twice.
+$effect(() => {
+  const from = provider as FileProvider | null;
+  const e = entry as FileEntry | null;
+  const key = e && from ? `${e.path}|${e.size ?? ''}|${e.modified ?? ''}` : '';
+  if (key === shownKey && from === shownFrom && key !== '') return;
+  shownKey = key;
+  shownFrom = from;
+  const ticket = ++asked;
+  release();
+  picture = null;
+  link = null;
+  pdf = null;
+  failed = false;
+  if (!e || !from) return;
+  const kind = kindOf(e);
+  if (kind === 'image' || kind === 'pdf') void load(from, e, ticket);
+});
+
+onDestroy(() => { asked++; release(); });
+</script>

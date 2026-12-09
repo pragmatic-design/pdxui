@@ -103,6 +103,58 @@
     };
     await new Promise((r) => setTimeout(r, 0));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "file-manager-preview": async function () { 
+    const entry = (name, kind, size, mime) => ({ path: '/' + name, name, kind, size, mime, modified: '2026-11-02T09:30:00Z' });
+    const entries = [
+        entry('Contracts', 'folder'), entry('Invoices', 'folder'),
+        entry('budget.xlsx', 'file', 48213, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+        entry('logo.png', 'file', 18044, 'image/png'), entry('report.pdf', 'file', 912384, 'application/pdf'),
+    ];
+    const el = document.querySelector('section:not([hidden]) [data-test="fm"]');
+    el.provider = {
+        async list() { return { entries: entries.map((e) => ({ ...e })) }; },
+        async stat(path) { return path === '/' ? { path: '/', name: '', kind: 'folder' } : entries.find((e) => e.path === path); },
+        async createFolder() { throw new Error('read-only'); },
+        async rename() { throw new Error('read-only'); },
+        async move() { throw new Error('read-only'); },
+        async remove() { throw new Error('read-only'); },
+        async upload() { throw new Error('read-only'); },
+        async download() { return new Blob(); },
+    };
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.provider = { ...el.provider, async download() { return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><rect width="120" height="80" rx="12" fill="#2051d8"/><circle cx="60" cy="40" r="22" fill="#f5c542"/></svg>'], { type: 'image/svg+xml' }); } };
+    el.selected = ['/logo.png'];
+    await new Promise((r) => {
+        const drawn = () => { const img = el.querySelector('[data-part="previewImage"]'); if (img && img.complete && img.naturalWidth > 0) r(); else requestAnimationFrame(drawn); };
+        drawn();
+    }); },
+        "file-manager-preview-narrow": async function () { 
+    const entry = (name, kind, size, mime) => ({ path: '/' + name, name, kind, size, mime, modified: '2026-11-02T09:30:00Z' });
+    const entries = [
+        entry('Contracts', 'folder'), entry('Invoices', 'folder'),
+        entry('budget.xlsx', 'file', 48213, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'),
+        entry('logo.png', 'file', 18044, 'image/png'), entry('report.pdf', 'file', 912384, 'application/pdf'),
+    ];
+    const el = document.querySelector('section:not([hidden]) [data-test="fm"]');
+    el.provider = {
+        async list() { return { entries: entries.map((e) => ({ ...e })) }; },
+        async stat(path) { return path === '/' ? { path: '/', name: '', kind: 'folder' } : entries.find((e) => e.path === path); },
+        async createFolder() { throw new Error('read-only'); },
+        async rename() { throw new Error('read-only'); },
+        async move() { throw new Error('read-only'); },
+        async remove() { throw new Error('read-only'); },
+        async upload() { throw new Error('read-only'); },
+        async download() { return new Blob(); },
+    };
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.provider = { ...el.provider, async download() { return new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><rect width="120" height="80" rx="12" fill="#2051d8"/><circle cx="60" cy="40" r="22" fill="#f5c542"/></svg>'], { type: 'image/svg+xml' }); } };
+    el.selected = ['/logo.png'];
+    await new Promise((r) => {
+        const drawn = () => { const img = el.querySelector('[data-part="previewImage"]'); if (img && img.complete && img.naturalWidth > 0) r(); else requestAnimationFrame(drawn); };
+        drawn();
+    }); },
         "navigation-menu-bar": async function () { 
     const el = document.querySelector('section:not([hidden]) [data-test="nm"]');
     const column = (links) => {
@@ -358,6 +410,20 @@
         <h3>File manager — icons</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-file-manager data-test="fm" view="icons"></pdx-file-manager>
+                </div>
+    </section>
+
+    <section data-scenario="file-manager-preview">
+        <h3>File manager — preview pane</h3>
+        <div style="padding: 8px; max-width: 1000px;">
+                    <pdx-file-manager data-test="fm" show-preview></pdx-file-manager>
+                </div>
+    </section>
+
+    <section data-scenario="file-manager-preview-narrow">
+        <h3>File manager — preview pane, narrow</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-file-manager data-test="fm" show-preview></pdx-file-manager>
                 </div>
     </section>
 

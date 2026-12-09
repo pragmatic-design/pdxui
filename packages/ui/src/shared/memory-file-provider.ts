@@ -47,7 +47,8 @@ export function createMemoryFileProvider(options: MemoryFileProviderOptions = {}
         const path = normalizePath(seed.path);
         ensureFolders(parentPath(path));
         const folder = seed.path.endsWith('/');
-        const blob = folder ? undefined : seed.content instanceof Blob ? seed.content : new Blob([seed.content ?? '']);
+        // Text content is typed as its entry: a download carries its type, and a picture needs it to be drawn.
+        const blob = folder ? undefined : seed.content instanceof Blob ? seed.content : new Blob([seed.content ?? ''], { type: seed.mime ?? '' });
         nodes.set(path, {
             kind: folder ? 'folder' : 'file', blob,
             mime: seed.mime ?? (blob?.type || undefined),

@@ -232,6 +232,10 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         open: 'Open', cut: 'Cut', copy: 'Copy', paste: 'Paste',
         copied: '{n, plural, one {# item copied} other {# items copied}}',
         sortedAscending: '{column}, sorted ascending', sortedDescending: '{column}, sorted descending',
+        // The preview pane (`show-preview`): its name, what it says with no entry selected or none it
+        // can draw, a PDF's link, and what a folder's details say it is.
+        preview: 'Preview', previewEmpty: 'Select a file to preview it', previewNone: 'No preview available',
+        openNewTab: 'Open in a new tab', folder: 'Folder',
         selectedCount: '{n, plural, one {# selected} other {# selected}}',
         errorNotFound: 'It is no longer there.', errorConflict: 'That name is already taken.',
         errorForbidden: 'You are not allowed to do that.', errorInvalid: 'That name cannot be used.',

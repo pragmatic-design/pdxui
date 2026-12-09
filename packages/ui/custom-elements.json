@@ -15064,7 +15064,7 @@
           "tagName": "pdx-file-manager",
           "category": "Overlay + Containers",
           "order": 106,
-          "description": "A folder's files over a file provider: a folder tree, a breadcrumb, a toolbar (new folder, upload,\nrename, delete, the view, search in the folder) and the entries as icons or details. Click, Ctrl and\nShift select; a double click or Enter opens a folder, or picks or opens a file; F2 renames in place,\nDelete asks and deletes, Ctrl+X, C and V cut, copy and paste; a right click opens a menu of these;\nentries dragged onto a folder, of the view or of the tree, move there; the column heads sort. The\nentries' permissions turn actions off. With `pick` it is a picker: Choose emits the files selected.",
+          "description": "A folder's files over a file provider: a folder tree, a breadcrumb, a toolbar (new folder, upload,\nrename, delete, the view, search in the folder) and the entries as icons or details. Click, Ctrl and\nShift select; a double click or Enter opens a folder, or picks or opens a file; F2 renames in place,\nDelete asks and deletes, Ctrl+X, C and V cut, copy and paste; a right click opens a menu of these;\nentries dragged onto a folder, of the view or of the tree, move there; the column heads sort;\n`show-preview` adds a pane showing the file selected. The entries' permissions turn actions off.\nWith `pick` it is a picker: Choose emits the files selected.",
           "members": [
             {
               "kind": "field",
@@ -15124,6 +15124,16 @@
               },
               "default": "true",
               "attribute": "showtree"
+            },
+            {
+              "kind": "field",
+              "name": "showPreview",
+              "description": "A pane showing the entry selected: an image's picture, a way to open a PDF, the entry's details.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "showpreview"
             },
             {
               "kind": "field",
@@ -15213,6 +15223,7 @@
             "group",
             "listbox",
             "option",
+            "region",
             "status",
             "toolbar"
           ],
@@ -15261,6 +15272,15 @@
                 "text": "boolean"
               },
               "default": "true"
+            },
+            {
+              "name": "showpreview",
+              "fieldName": "showPreview",
+              "description": "A pane showing the entry selected: an image's picture, a way to open a PDF, the entry's details.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "name": "path",
@@ -15422,6 +15442,38 @@
             {
               "name": "status",
               "description": "The element reached as `[data-part=\"status\"]`."
+            },
+            {
+              "name": "preview",
+              "description": "The element reached as `[data-part=\"preview\"]`."
+            },
+            {
+              "name": "previewImage",
+              "description": "The element reached as `[data-part=\"previewImage\"]`."
+            },
+            {
+              "name": "previewIcon",
+              "description": "The element reached as `[data-part=\"previewIcon\"]`."
+            },
+            {
+              "name": "previewName",
+              "description": "The element reached as `[data-part=\"previewName\"]`."
+            },
+            {
+              "name": "previewDetails",
+              "description": "The element reached as `[data-part=\"previewDetails\"]`."
+            },
+            {
+              "name": "previewOpen",
+              "description": "The element reached as `[data-part=\"previewOpen\"]`."
+            },
+            {
+              "name": "previewError",
+              "description": "The element reached as `[data-part=\"previewError\"]`."
+            },
+            {
+              "name": "previewEmpty",
+              "description": "The element reached as `[data-part=\"previewEmpty\"]`."
             }
           ],
           "cssStates": [
