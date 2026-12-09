@@ -713,15 +713,17 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // text alignment (#1698) — the commands, keymap and toolbar menu, the `text-align` the HTML writes and
 // reads, the sanitizer's `alignment` branch, and the align-justify icon's chunk. Entry, css and
 // blocking unchanged.
-// js 514.5 → 518.4, css 71.2 → 71.5, blocking 101.1 → 101.3 (the owner's standing rule; js 518.0,
-// css 71.4 and blocking 101.2 measured here, a little kept for CI's line): pdx-tabs' add, reorder
+// entry 37.6 → 37.8, js 514.5 → 518.4, css 71.2 → 71.5, blocking 101.1 → 101.5 (the owner's standing
+// rule; entry 37.6, js 518.0, css 71.4 and blocking 101.2 measured here, entry 37.7 and blocking
+// 101.3 in CI, a little kept for CI's line): pdx-tabs' add, reorder
 // and overflow menu (#1702). 2.5 KB of the js is two chunks the showcase never loads — the
 // controller of the bar, imported once `addable`, `reorderable` or `overflow="menu"` is set (2.2),
 // and the drag (0.3) — which the total counts; the rest is the three props, the ARIA wiring in its
 // own module, three strings in every language, and the showcase's Italian for them. css and
 // blocking: tabs.css's bar and menu rules, in the stylesheet a first paint waits for, and the
-// English strings in the registry every component reads. Entry unchanged.
-const BUDGET_KB = { entry: 37.6, js: 518.4, css: 71.5, blocking: 101.3 };
+// English strings in the registry every component reads. Entry: the showcase's Italian dictionary,
+// which the entry imports, gained the `tabs` namespace i18n-coverage.spec.ts requires.
+const BUDGET_KB = { entry: 37.8, js: 518.4, css: 71.5, blocking: 101.5 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
