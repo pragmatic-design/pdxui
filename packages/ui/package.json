@@ -719,11 +719,17 @@
       "types": "./dist/locales/*.d.ts",
       "import": "./dist/locales/*.js"
     },
+    "./notification-center": {
+      "development": "./src/notification-center/pdx-notification-center.pdx",
+      "types": "./dist/notification-center/pdx-notification-center.d.ts",
+      "import": "./dist/notification-center/pdx-notification-center.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [
     "dist/index.js",
     "dist/**/pdx-*.js",
+    "dist/**/*.pdx.js",
     "dist/banner/banner-icons.js",
     "dist/calendar/calendar-strings.js",
     "dist/carousel/carousel-icons.js",

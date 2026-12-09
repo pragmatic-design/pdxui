@@ -1,0 +1,52 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Notification center</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-notification-center&gt;</code> — an inbox behind a bell. The bell counts the unread;
+      its panel lists the notifications by day, All or Unread, in a <code>role="feed"</code>, and loads the
+      next page at the end. It reads a <strong>provider</strong>, never a URL. A popover on a wide screen,
+      a drawer under the md breakpoint.
+    </p>
+
+    <app-demo-comp-notification-center-inbox class="demo-section"></app-demo-comp-notification-center-inbox>
+
+    <app-demo-comp-notification-center-provider class="demo-section"></app-demo-comp-notification-center-provider>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>provider</code><span>NotificationProvider</span><span>Where the notifications come from (a property)</span></div>
+        <div class="opt-row"><code>toast</code><span>boolean</span><span>An arrival also shows a toast, in the page's <code>&lt;pdx-toast&gt;</code></span></div>
+        <div class="opt-row"><code>max</code><span>number</span><span>The badge's largest number; past it, <code>99+</code></span></div>
+        <div class="opt-row"><code>open</code><span>model</span><span>Whether the panel is open; <code>open-change</code> on a change</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div>
+        <div class="opt-row"><code>pdx-notification-click</code><span>{ item }</span><span>A notification was opened: it is marked read, and followed to its <code>href</code></span></div>
+        <div class="opt-row"><code>pdx-notification-arrive</code><span>{ item }</span><span>One arrived from the provider's <code>subscribe</code></span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div>
+        <div class="opt-row"><code>Enter / Space</code><span></span><span>On the bell, open the panel; focus goes to "Mark all as read"</span></div>
+        <div class="opt-row"><code>Tab</code><span></span><span>The filters, then each notification</span></div>
+        <div class="opt-row"><code>Escape</code><span></span><span>Close, and give the focus back to the bell</span></div>
+      </div>
+    </section>
+
+    <pdx-toast position="bottom-right"></pdx-toast>
+  </div>
+</template>
+
+<script>
+@page '/components/notification-center';
+@title 'Notification center';
+</script>
+
+<style scoped>
+  .page { }
+</style>

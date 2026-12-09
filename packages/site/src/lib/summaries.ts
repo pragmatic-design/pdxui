@@ -113,6 +113,7 @@ export const summaries: Record<string, string> = {
     'pdx-popover': 'Floating content anchored to a trigger.',
     'pdx-tooltip': 'A hint on hover or focus.',
     'pdx-toast': 'Transient, stacked notifications.',
+    'pdx-notification-center': 'An inbox behind a bell: unread count, read and unread, grouped by day, over a provider.',
     'pdx-banner': 'A persistent inline message.',
     'pdx-command': 'A ⌘K command palette.',
 

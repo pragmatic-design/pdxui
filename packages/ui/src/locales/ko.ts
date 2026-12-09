@@ -161,6 +161,7 @@ const ko: UiLocale = {
         },
         menubar: { label: '메뉴' },
         'nav-menu': { label: '탐색', badge: '{label}, 새 항목 {badge}개', noResults: '결과 없음', resultsAvailable: '{n, plural, other {결과 #개}}' },
+        'notification-center': { label: '알림', bellUnread: '알림, 읽지 않음 {n}개', markAll: '모두 읽음으로 표시', filter: '표시', all: '전체', unread: '읽지 않음', today: '오늘', yesterday: '어제', empty: '알림 없음', emptyUnread: '읽지 않은 알림 없음', loading: '로드 중…', remove: '{title} 삭제', arrived: '새 알림: {title}' },
         'otp-input': { digit: '{total}자리 중 {n}번째', label: '인증 코드', maskedLabel: 'PIN' },
         navbar: { mainNav: '주 탐색', toggle: '메뉴 열기/닫기' },
         'number-input': { increase: '증가', decrease: '감소', negative: '음수', caretHint: '화살표 키로 커서 앞 자릿수를 변경합니다' },

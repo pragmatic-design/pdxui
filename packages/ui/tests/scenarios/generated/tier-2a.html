@@ -34,6 +34,7 @@
         import '@pdxui/ui/bottom-sheet';
         import '@pdxui/ui/dialog';
         import '@pdxui/ui/drawer';
+        import '@pdxui/ui/notification-center';
         import '@pdxui/ui/overlay-outlet';
         import '@pdxui/ui/popconfirm';
         import '@pdxui/ui/popover';
@@ -59,6 +60,40 @@
         // and after their initial render, before signalling ready.
         const __setups = {
         "dialog-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
+        "notification-center-bell": async function () { 
+    const at = (daysAgo, hour) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hour, 0, 0, 0); return d.toISOString(); };
+    let items = [
+        { id: 'a', title: 'Ticket #12 assigned to you', body: 'Printer on floor 3 is offline', time: at(0, 10), read: false, href: '#ticket-12' },
+        { id: 'b', title: 'Invoice paid', body: 'ACME paid 1,200.00', time: at(0, 9), read: false, tone: 'success' },
+        { id: 'c', title: 'Backup finished', time: at(0, 8), read: true },
+        { id: 'd', title: 'New comment on #9', time: at(1, 16), read: false, tone: 'warning' },
+    ];
+    const el = document.querySelector('section:not([hidden]) [data-test="nc"]');
+    el.provider = {
+        async list() { return { items: items.map((i) => ({ ...i })) }; },
+        async markRead(ids) { items = items.map((i) => (ids.includes(i.id) ? { ...i, read: true } : i)); },
+        async markAllRead() { items = items.map((i) => ({ ...i, read: true })); },
+    };
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "notification-center-open": async function () { 
+    const at = (daysAgo, hour) => { const d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hour, 0, 0, 0); return d.toISOString(); };
+    let items = [
+        { id: 'a', title: 'Ticket #12 assigned to you', body: 'Printer on floor 3 is offline', time: at(0, 10), read: false, href: '#ticket-12' },
+        { id: 'b', title: 'Invoice paid', body: 'ACME paid 1,200.00', time: at(0, 9), read: false, tone: 'success' },
+        { id: 'c', title: 'Backup finished', time: at(0, 8), read: true },
+        { id: 'd', title: 'New comment on #9', time: at(1, 16), read: false, tone: 'warning' },
+    ];
+    const el = document.querySelector('section:not([hidden]) [data-test="nc"]');
+    el.provider = {
+        async list() { return { items: items.map((i) => ({ ...i })) }; },
+        async markRead(ids) { items = items.map((i) => (ids.includes(i.id) ? { ...i, read: true } : i)); },
+        async markAllRead() { items = items.map((i) => ({ ...i, read: true })); },
+    };
+    await new Promise((r) => setTimeout(r, 0));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.open = true;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "outlet-confirm-alert": async function () { 
                 const { dialog } = await import('@pdxui/ui/dialog-service');
                 dialog.closeAll();
@@ -78,7 +113,7 @@
         // Signals that the mount is complete, for deterministic waits (no waitForTimeout).
         // The tags THIS page imports, not a fixed one: a page that renders no button would wait
         // on pdx-button for a promise nothing resolves, and data-pdx-ready would never arrive.
-        const __tags = ["pdx-alert-dialog","pdx-bottom-sheet","pdx-dialog","pdx-drawer","pdx-overlay-outlet","pdx-popconfirm","pdx-popover","pdx-tooltip"];
+        const __tags = ["pdx-alert-dialog","pdx-bottom-sheet","pdx-dialog","pdx-drawer","pdx-notification-center","pdx-overlay-outlet","pdx-popconfirm","pdx-popover","pdx-tooltip"];
         Promise.allSettled(__tags.map((t) => customElements.whenDefined(t))).finally(() => {
             // 1st rAF: lets the initial render of the active CEs finish.
             requestAnimationFrame(async () => {
@@ -189,6 +224,20 @@
                     <p>Drawer body content.</p>
                     <button data-test="drw-action" type="button">Do something</button>
                 </pdx-drawer>
+    </section>
+
+    <section data-scenario="notification-center-bell">
+        <h3>Notification center — the bell with its unread count</h3>
+        <div style="display: flex; justify-content: flex-end; padding: 8px 8px 640px 8px; max-width: 640px;">
+                    <pdx-notification-center data-test="nc"></pdx-notification-center>
+                </div>
+    </section>
+
+    <section data-scenario="notification-center-open">
+        <h3>Notification center — open</h3>
+        <div style="display: flex; justify-content: flex-end; padding: 8px 8px 640px 8px; max-width: 640px;">
+                    <pdx-notification-center data-test="nc"></pdx-notification-center>
+                </div>
     </section>
 
     <section data-scenario="outlet-confirm-alert">

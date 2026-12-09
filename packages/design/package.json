@@ -407,6 +407,14 @@
       "development": "./src/components/layered/navbar.css",
       "default": "./dist/components/navbar.css"
     },
+    "./components/notification-center": {
+      "development": "./src/components/layered/notification-center.css",
+      "default": "./dist/components/notification-center.css"
+    },
+    "./components/notification-center.css": {
+      "development": "./src/components/layered/notification-center.css",
+      "default": "./dist/components/notification-center.css"
+    },
     "./components/page-header": {
       "development": "./src/components/layered/page-header.css",
       "default": "./dist/components/page-header.css"

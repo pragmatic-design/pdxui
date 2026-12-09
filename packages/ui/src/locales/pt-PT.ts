@@ -57,6 +57,7 @@ const differences: Record<string, ComponentStrings> = {
     },
     input: { loading: 'A carregar' },
     mention: { loading: 'A carregar...', placeholder: 'Escreva @ para mencionar alguém' },
+    'notification-center': { loading: 'A carregar…' },
     'rich-text': {
         alignCenter: 'Centrar', deleteRow: 'Eliminar linha', deleteColumn: 'Eliminar coluna', deleteTable: 'Eliminar tabela',
         subscript: 'Inferior à linha', superscript: 'Superior à linha', indent: 'Aumentar avanço', outdent: 'Diminuir avanço',

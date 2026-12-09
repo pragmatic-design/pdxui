@@ -162,6 +162,7 @@ const vi: UiLocale = {
         },
         menubar: { label: 'Menu' },
         'nav-menu': { label: 'Điều hướng', badge: '{label}, {badge} mới', noResults: 'Không có kết quả', resultsAvailable: '{n, plural, other {Có # kết quả}}' },
+        'notification-center': { label: 'Thông báo', bellUnread: 'Thông báo, {n} chưa đọc', markAll: 'Đánh dấu tất cả là đã đọc', filter: 'Hiển thị', all: 'Tất cả', unread: 'Chưa đọc', today: 'Hôm nay', yesterday: 'Hôm qua', empty: 'Không có thông báo', emptyUnread: 'Không có thông báo chưa đọc', loading: 'Đang tải…', remove: 'Xóa {title}', arrived: 'Thông báo mới: {title}' },
         'otp-input': { digit: 'Chữ số {n} trên {total}', label: 'Mã xác minh', maskedLabel: 'Mã PIN' },
         navbar: { mainNav: 'Điều hướng chính', toggle: 'Mở hoặc đóng menu' },
         'number-input': { increase: 'Tăng', decrease: 'Giảm', negative: 'Âm', caretHint: 'Các phím mũi tên thay đổi chữ số trước con trỏ' },

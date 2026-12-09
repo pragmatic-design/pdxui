@@ -1,0 +1,137 @@
+<template>
+  <button class="pdx-notification-center-bell" data-part="bell" type="button" :ref="bellEl" :aria-label="bellLabel()" @click="onBell()">
+    <pdx-icon name="bell"></pdx-icon>
+    @if (inbox.unread() > 0) {
+      <span class="pdx-notification-center-badge" data-part="badge" aria-hidden="true">{{ badgeText() }}</span>
+    }
+  </button>
+  <span class="pdx-sr-only" data-part="live" role="status" aria-live="polite">{{ announcement }}</span>
+  @if (narrow) {
+    <pdx-drawer class="pdx-notification-center-drawer" data-part="drawer" position="right" size="sm" ::open="open"
+      :label="uiString('notification-center', 'label')" :show-close="true">
+      <pdx-notification-center-panel class="pdx-notification-center-panel" data-part="panel" :inbox="inbox" @pdx-activate="onActivate($event)"></pdx-notification-center-panel>
+    </pdx-drawer>
+  } @else {
+    <pdx-popover class="pdx-notification-center-popover" data-part="popover" ::open="open" :anchor="bellEl" trigger="click"
+      placement="bottom-end" :aria-label="uiString('notification-center', 'label')">
+      <pdx-notification-center-panel class="pdx-notification-center-panel" data-part="panel" :inbox="inbox" @pdx-activate="onActivate($event)"></pdx-notification-center-panel>
+    </pdx-popover>
+  }
+</template>
+
+<script>
+/**
+ * An inbox of notifications behind a bell: the bell counts the unread, its panel lists them by day,
+ * All or Unread, marks one read when it is opened and all of them on request, and loads the next page
+ * at the end of the list. It reads a provider, never a URL; a notification that arrives counts in the
+ * badge, is announced, and with `toast` also shows a toast.
+ */
+// The panel is a popover on a wide screen and a drawer under the md breakpoint: both are the
+// library's, so the anchoring, outside click, Escape, focus and overlay stack are theirs.
+import { onMount, onDestroy } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import { getToastQueue } from '../toast/toast-service';
+import { createInbox } from './inbox';
+import type { NotificationItem, NotificationProvider, NotificationTone } from './provider';
+import './notification-center-panel.pdx';
+import '../icon/pdx-icon.pdx';
+import '../popover/pdx-popover.pdx';
+import '../drawer/pdx-drawer.pdx';
+// This component's styles travel with it, so an app ships the CSS of what it renders and no more.
+import '@pdxui/design/components/notification-center.css';
+
+// The provider's types, for an app that writes one or an adapter.
+export type { NotificationItem, NotificationPage, NotificationProvider, NotificationTone } from './provider';
+export { createMemoryNotificationProvider } from './memory-provider';
+export type { MemoryNotificationProvider, MemoryNotificationOptions } from './memory-provider';
+
+// `open` is a model: the bell, Escape, a click outside and a click on a notification write it, and its
+// own writes announce `open-change` `{ value }`.
+@model open: boolean = false;
+/** A notification was clicked: marked read, and followed to its `href` if it has one. */
+@event 'pdx-notification-click': { item: NotificationItem };
+/** A notification arrived from the provider's `subscribe`. */
+@event 'pdx-notification-arrive': { item: NotificationItem };
+@state open = !!open;
+@part bell, badge, live, popover, drawer, panel, head, heading, markAll, filters, filterAll, filterUnread, feed, day, notification, itemAction, itemIcon, itemTitle, itemBody, itemTime, itemRemove, empty, loading;
+/** Where the notifications come from: `list`, `markRead`, `markAllRead`, and `remove` and `subscribe` if it has them. */
+@prop provider: NotificationProvider | null = null;
+/** An arrival also shows a toast, in the page's `<pdx-toast>`. */
+@prop toast: boolean = false;
+/** The badge's largest number; past it, `{max}+`. */
+@prop max: number = 99;
+@host host;
+
+@expose markAllRead;
+
+/** The width under which the panel is a drawer: the md breakpoint. */
+const DRAWER_QUERY = '(max-width: 767px)';
+
+const inbox = createInbox();
+let bellEl = $signal<HTMLButtonElement | null>(null);
+let narrow = $signal(false);
+let announcement = $signal('');
+
+const TOAST_TYPE: Record<NotificationTone, 'info' | 'success' | 'warning' | 'error'> = {
+  info: 'info', success: 'success', warning: 'warning', danger: 'error',
+};
+
+function badgeText(): string {
+  const n = inbox.unread();
+  const cap = max as number;
+  return n > cap ? `${cap}+` : String(n);
+}
+
+function bellLabel(): string {
+  const n = inbox.unread();
+  return n > 0 ? format(uiString('notification-center', 'bellUnread'), { n }) : uiString('notification-center', 'label');
+}
+
+function arrived(entry: NotificationItem): void {
+  announcement = format(uiString('notification-center', 'arrived'), { title: entry.title });
+  pdxNotificationArrive({ item: entry });
+  if (toast.peek()) getToastQueue().add({ title: entry.title, message: entry.body ?? '', type: TOAST_TYPE[entry.tone ?? 'info'] });
+}
+
+// A provider given, or changed: the inbox reads from it and listens for arrivals until the next one
+// or until this element goes.
+$effect(() => inbox.connect(provider as NotificationProvider | null, arrived));
+
+onMount(() => {
+  const mq = window.matchMedia(DRAWER_QUERY);
+  const update = () => { narrow = mq.matches; };
+  update();
+  mq.addEventListener('change', update);
+  onDestroy(() => mq.removeEventListener('change', update));
+});
+
+// On a wide screen the popover opens on the bell's click and keeps its aria-expanded; the drawer
+// does neither, so under md the bell toggles it and says so itself. In a frame: when the width
+// changes, the popover that is going away removes its attributes from the bell first.
+$effect(() => {
+  const isNarrow = narrow as boolean;
+  const isOpen = open as boolean;
+  const bell = bellEl as HTMLButtonElement | null;
+  if (!isNarrow || !bell) return;
+  requestAnimationFrame(() => {
+    bell.setAttribute('aria-haspopup', 'dialog');
+    bell.setAttribute('aria-expanded', String(isOpen));
+  });
+});
+
+function onBell(): void {
+  if (narrow.peek()) open = !open.peek();
+}
+
+function onActivate(e: CustomEvent<{ item: NotificationItem }>): void {
+  const entry = e.detail.item;
+  void inbox.markRead(entry);
+  pdxNotificationClick({ item: entry });
+  if (entry.href) open = false;
+}
+
+/** Mark every notification read, as the panel's button does. */
+function markAllRead(): Promise<void> {
+  return inbox.markAllRead();
+}
+</script>

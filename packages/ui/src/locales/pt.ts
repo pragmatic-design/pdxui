@@ -160,6 +160,7 @@ const pt: UiLocale = {
         },
         menubar: { label: 'Menu' },
         'nav-menu': { label: 'Navegação', badge: '{label}, {badge} novos', noResults: 'Nenhum resultado', resultsAvailable: '{n, plural, one {# resultado disponível} other {# resultados disponíveis}}' },
+        'notification-center': { label: 'Notificações', bellUnread: 'Notificações, {n} não lidas', markAll: 'Marcar todas como lidas', filter: 'Mostrar', all: 'Todas', unread: 'Não lidas', today: 'Hoje', yesterday: 'Ontem', empty: 'Nenhuma notificação', emptyUnread: 'Nenhuma notificação não lida', loading: 'Carregando…', remove: 'Remover {title}', arrived: 'Nova notificação: {title}' },
         'otp-input': { digit: 'Dígito {n} de {total}', label: 'Código de verificação', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Navegação principal', toggle: 'Abrir ou fechar o menu' },
         'number-input': { increase: 'Aumentar', decrease: 'Diminuir', negative: 'Negativo', caretHint: 'As setas alteram o dígito antes do cursor' },

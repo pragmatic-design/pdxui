@@ -4,7 +4,7 @@
   "name": "PdxTabs",
   "tagName": "pdx-tabs",
   "category": "Overlay + Containers",
-  "order": 103,
+  "order": 104,
   "description": "Tabs the user switches between, each showing its own panel, with keyboard navigation, lazy\nmounting and closable tabs.",
   "members": [
     {

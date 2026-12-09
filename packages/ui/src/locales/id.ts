@@ -161,6 +161,7 @@ const id: UiLocale = {
         },
         menubar: { label: 'Menu' },
         'nav-menu': { label: 'Navigasi', badge: '{label}, {badge} baru', noResults: 'Tidak ada hasil', resultsAvailable: '{n, plural, other {# hasil tersedia}}' },
+        'notification-center': { label: 'Notifikasi', bellUnread: 'Notifikasi, {n} belum dibaca', markAll: 'Tandai semua sudah dibaca', filter: 'Tampilkan', all: 'Semua', unread: 'Belum dibaca', today: 'Hari ini', yesterday: 'Kemarin', empty: 'Tidak ada notifikasi', emptyUnread: 'Tidak ada notifikasi yang belum dibaca', loading: 'Memuat…', remove: 'Hapus {title}', arrived: 'Notifikasi baru: {title}' },
         'otp-input': { digit: 'Digit {n} dari {total}', label: 'Kode verifikasi', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Navigasi utama', toggle: 'Buka atau tutup menu' },
         'number-input': { increase: 'Tambah', decrease: 'Kurangi', negative: 'Negatif', caretHint: 'Tombol panah mengubah digit sebelum kursor' },

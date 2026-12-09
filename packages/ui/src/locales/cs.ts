@@ -173,6 +173,7 @@ const cs: UiLocale = {
         },
         menubar: { label: 'Nabídka' },
         'nav-menu': { label: 'Navigace', badge: '{label}, nové: {badge}', noResults: 'Žádné výsledky', resultsAvailable: '{n, plural, one {K dispozici je # výsledek} few {K dispozici jsou # výsledky} other {K dispozici je # výsledků}}' },
+        'notification-center': { label: 'Oznámení', bellUnread: 'Oznámení, nepřečtená: {n}', markAll: 'Označit vše jako přečtené', filter: 'Zobrazit', all: 'Vše', unread: 'Nepřečtené', today: 'Dnes', yesterday: 'Včera', empty: 'Žádná oznámení', emptyUnread: 'Žádná nepřečtená oznámení', loading: 'Načítání…', remove: 'Odebrat {title}', arrived: 'Nové oznámení: {title}' },
         'otp-input': { digit: 'Číslice {n} z {total}', label: 'Ověřovací kód', maskedLabel: 'PIN' },
         navbar: { mainNav: 'Hlavní navigace', toggle: 'Otevřít nebo zavřít nabídku' },
         'number-input': { increase: 'Zvýšit', decrease: 'Snížit', negative: 'Záporné', caretHint: 'Šipky mění číslici před kurzorem' },

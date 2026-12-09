@@ -1,0 +1,118 @@
+<template>
+  <div class="pdx-notification-center-head" data-part="head">
+    <h2 class="pdx-notification-center-title" data-part="heading" :id="titleId">{{ uiString('notification-center', 'label') }}</h2>
+    <button class="pdx-ghost pdx-notification-center-mark-all" data-part="markAll" type="button"
+      :disabled="!inbox || inbox.unread() === 0" @click="inbox?.markAllRead()">{{ uiString('notification-center', 'markAll') }}</button>
+  </div>
+  <div class="pdx-notification-center-filters" data-part="filters" role="group" :aria-label="uiString('notification-center', 'filter')">
+    <button class="pdx-notification-center-filter" data-part="filterAll" type="button" :aria-pressed="filterOf() === 'all' ? 'true' : 'false'"
+      @click="inbox?.setFilter('all')">{{ uiString('notification-center', 'all') }}</button>
+    <button class="pdx-notification-center-filter" data-part="filterUnread" type="button" :aria-pressed="filterOf() === 'unread' ? 'true' : 'false'"
+      @click="inbox?.setFilter('unread')">{{ uiString('notification-center', 'unread') }}</button>
+  </div>
+  <div class="pdx-notification-center-feed" data-part="feed" role="feed" :aria-labelledby="titleId"
+    :aria-busy="inbox && inbox.loading() ? 'true' : 'false'" @scroll="onScroll($event)">
+    @for (rows() as row; track row.item.id) {
+        <article class="pdx-notification-center-item" data-part="notification" role="article" :aria-posinset="row.index + 1" :aria-setsize="setSize()"
+          :aria-labelledby="itemId(row.item, 'title')" :data-unread="row.item.read ? null : ''" :data-tone="row.item.tone || null" tabindex="-1">
+          @if (row.day) {
+            <h3 class="pdx-notification-center-day" data-part="day">{{ row.day }}</h3>
+          }
+          @if (row.item.href) {
+            <a class="pdx-notification-center-action" data-part="itemAction" :href="row.item.href" @click="onActivate(row.item)">
+              @if (row.item.icon) {<pdx-icon class="pdx-notification-center-item-icon" data-part="itemIcon" :name="row.item.icon" aria-hidden="true"></pdx-icon>}
+              <span class="pdx-notification-center-item-title" data-part="itemTitle" :id="itemId(row.item, 'title')">{{ row.item.title }}</span>
+              @if (row.item.body) {<span class="pdx-notification-center-item-body" data-part="itemBody">{{ row.item.body }}</span>}
+              <time class="pdx-notification-center-item-time" data-part="itemTime" :datetime="isoOf(row.item)">{{ timeLabel(row.item) }}</time>
+            </a>
+          } @else {
+            <button class="pdx-notification-center-action" data-part="itemAction" type="button" @click="onActivate(row.item)">
+              @if (row.item.icon) {<pdx-icon class="pdx-notification-center-item-icon" data-part="itemIcon" :name="row.item.icon" aria-hidden="true"></pdx-icon>}
+              <span class="pdx-notification-center-item-title" data-part="itemTitle" :id="itemId(row.item, 'title')">{{ row.item.title }}</span>
+              @if (row.item.body) {<span class="pdx-notification-center-item-body" data-part="itemBody">{{ row.item.body }}</span>}
+              <time class="pdx-notification-center-item-time" data-part="itemTime" :datetime="isoOf(row.item)">{{ timeLabel(row.item) }}</time>
+            </button>
+          }
+          @if (inbox && inbox.canRemove()) {
+            <button class="pdx-notification-center-remove" data-part="itemRemove" type="button"
+              :aria-label="format(uiString('notification-center', 'remove'), { title: row.item.title })" @click="inbox.remove(row.item)">
+              <pdx-icon name="x" size="sm"></pdx-icon>
+            </button>
+          }
+        </article>
+    }
+  </div>
+  <!-- After the feed, not in it: a feed holds articles only. -->
+  @if (inbox && !inbox.loading() && rows().length === 0) {
+    <p class="pdx-notification-center-empty" data-part="empty">{{ uiString('notification-center', filterOf() === 'unread' ? 'emptyUnread' : 'empty') }}</p>
+  }
+  @if (inbox && inbox.loading()) {
+    <p class="pdx-notification-center-loading" data-part="loading" role="status">{{ uiString('notification-center', 'loading') }}</p>
+  }
+</template>
+
+<script>
+// pdx-notification-center's panel (#1700): the title, "mark all as read", All / Unread and the feed,
+// grouped by day. It draws the inbox it is given and calls it; the owner puts it in a popover or a
+// drawer, and its parts are pdx-notification-center's.
+@internal;
+import { generatedId } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import { resolveLocale } from '../shared/locale';
+import { groupByDay, timeOf, type Inbox } from './inbox';
+import type { NotificationItem } from './provider';
+import '../icon/pdx-icon.pdx';
+
+/** The inbox to draw. */
+@prop inbox: Inbox | null = null;
+/** A notification was activated: the owner marks it read, announces it, and closes the panel. */
+@event 'pdx-activate': { item: NotificationItem };
+@host host;
+
+const titleId = generatedId('pdx-notification-center-title');
+const idPrefix = generatedId('pdx-notification');
+
+/** How close to the end of the feed, in px, a scroll loads the next page. */
+const LOAD_AHEAD = 48;
+
+const filterOf = () => (inbox as Inbox | null)?.filter() ?? 'all';
+
+function shown(): NotificationItem[] {
+  const box = inbox as Inbox | null;
+  if (!box) return [];
+  const all = box.items();
+  return box.filter() === 'unread' ? all.filter((i) => !i.read) : all;
+}
+
+/**
+ * The notifications shown, each with its place in the list, and the first of each day with that day's
+ * name: the day is a heading inside its first article, because a feed holds articles and nothing else.
+ */
+const rows = () => groupByDay(shown()).flatMap((g) =>
+  g.items.map((r, i) => ({ ...r, day: i === 0 ? dayLabel(g.daysAgo, g.key) : '' })));
+
+/** The feed's size: -1 while another page may hold more (the feed pattern's "unknown"). */
+const setSize = () => ((inbox as Inbox | null)?.hasMore() ? -1 : shown().length);
+
+const itemId = (item: NotificationItem, what: string) => `${idPrefix}-${what}-${item.id}`;
+const isoOf = (item: NotificationItem) => timeOf(item).toISOString();
+const locale = () => resolveLocale(host);
+
+function dayLabel(daysAgo: number, key: number): string {
+  if (daysAgo === 0) return uiString('notification-center', 'today');
+  if (daysAgo === 1) return uiString('notification-center', 'yesterday');
+  return new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(key));
+}
+
+const timeLabel = (item: NotificationItem) => new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format(timeOf(item));
+
+function onActivate(item: NotificationItem): void {
+  pdxActivate({ item });
+}
+
+/** Near the end of the feed: the next page. */
+function onScroll(e: Event): void {
+  const feed = e.currentTarget as HTMLElement;
+  if (feed.scrollTop + feed.clientHeight >= feed.scrollHeight - LOAD_AHEAD) void (inbox as Inbox | null)?.more();
+}
+</script>

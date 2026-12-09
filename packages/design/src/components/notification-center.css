@@ -1,0 +1,255 @@
+/* ==========================================================================
+   pdx-notification-center — an inbox behind a bell (#1700)
+   The panel sits in pdx-popover (popover.css) on a wide screen and in pdx-drawer (drawer.css) under
+   md: this is the bell, its badge and what the panel lists.
+   ========================================================================== */
+
+pdx-notification-center {
+    display: inline-block;
+}
+
+.pdx-notification-center-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--pdx-target-min);
+    min-height: var(--pdx-target-min);
+    padding: var(--pdx-space-xs);
+    border: 0;
+    border-radius: var(--pdx-radius-md);
+    background: transparent;
+    color: var(--pdx-color-text);
+    cursor: pointer;
+}
+
+.pdx-notification-center-bell:hover {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-notification-center-bell:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+/* The unread count, on the bell's top end corner. A fill with its label colour, never a text colour. */
+.pdx-notification-center-badge {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 0.3125rem;
+    border-radius: 999px;
+    background: var(--pdx-color-danger);
+    color: var(--pdx-color-danger-text);
+    font-size: 0.6875rem;
+    font-weight: var(--pdx-weight-semibold);
+    line-height: 1.125rem;
+    text-align: center;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+/* The popover's float is as wide as a list of notifications reads well, its padding inside that width:
+   popover.css caps a float at 24rem for a short note, which a panel of this width would overflow. */
+.pdx-notification-center-popover .pdx-popover-float {
+    box-sizing: border-box;
+    width: min(24rem, calc(100vw - 2 * var(--pdx-space-md)));
+    max-width: none;
+}
+
+.pdx-notification-center-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+    min-width: 0;
+}
+
+.pdx-notification-center-drawer .pdx-notification-center-panel {
+    height: 100%;
+}
+
+.pdx-notification-center-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pdx-space-sm);
+}
+
+.pdx-notification-center-title {
+    margin: 0;
+    font-size: var(--pdx-text-base);
+    font-weight: var(--pdx-weight-semibold);
+    color: var(--pdx-color-text);
+}
+
+.pdx-notification-center-filters {
+    display: flex;
+    gap: var(--pdx-space-xs);
+}
+
+.pdx-notification-center-filter {
+    padding: var(--pdx-space-2xs, 0.25rem) var(--pdx-space-sm);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--pdx-color-muted);
+    font: inherit;
+    font-size: var(--pdx-text-sm);
+    cursor: pointer;
+}
+
+.pdx-notification-center-filter[aria-pressed="true"] {
+    border-color: transparent;
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+
+.pdx-notification-center-feed {
+    display: flex;
+    flex-direction: column;
+    max-height: min(28rem, 70vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.pdx-notification-center-drawer .pdx-notification-center-feed {
+    max-height: none;
+    flex: 1;
+}
+
+/* The day's name, inside the first article of the day: a line of its own above that notification. */
+.pdx-notification-center-day {
+    flex-basis: 100%;
+    margin: var(--pdx-space-sm) 0 var(--pdx-space-2xs, 0.25rem);
+    font-size: var(--pdx-text-xs);
+    font-weight: var(--pdx-weight-semibold);
+    color: var(--pdx-color-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.pdx-notification-center-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    border-radius: var(--pdx-radius-md);
+}
+
+.pdx-notification-center-item:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+}
+
+.pdx-notification-center-action {
+    position: relative;
+    display: grid;
+    flex: 1;
+    gap: 0.125rem;
+    min-width: 0;
+    padding: var(--pdx-space-xs) var(--pdx-space-sm);
+    padding-inline-start: calc(var(--pdx-space-sm) + 0.75rem);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--pdx-color-text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.pdx-notification-center-action:hover {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-notification-center-action:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: -2px;
+}
+
+/* An unread one: a dot before it, in the tone's colour, and its title in bold. */
+.pdx-notification-center-item[data-unread] .pdx-notification-center-action::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--pdx-space-xs) + 0.4em);
+    inset-inline-start: var(--pdx-space-sm);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--pdx-color-primary);
+    pointer-events: none;
+}
+
+.pdx-notification-center-item[data-unread][data-tone="success"] .pdx-notification-center-action::before { background: var(--pdx-color-success); }
+.pdx-notification-center-item[data-unread][data-tone="warning"] .pdx-notification-center-action::before { background: var(--pdx-color-warning); }
+.pdx-notification-center-item[data-unread][data-tone="danger"] .pdx-notification-center-action::before { background: var(--pdx-color-danger); }
+.pdx-notification-center-item[data-unread][data-tone="info"] .pdx-notification-center-action::before { background: var(--pdx-color-info); }
+
+/* With an icon, the action is two columns: the icon beside the title, the lines under the title. */
+.pdx-notification-center-action:has(.pdx-notification-center-item-icon) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--pdx-space-xs);
+}
+
+.pdx-notification-center-item-icon {
+    grid-row: 1 / span 3;
+    margin-top: 0.125rem;
+    color: var(--pdx-color-muted);
+}
+
+.pdx-notification-center-action:has(.pdx-notification-center-item-icon) > :not(.pdx-notification-center-item-icon) {
+    grid-column: 2;
+}
+
+.pdx-notification-center-item-title {
+    overflow-wrap: anywhere;
+}
+
+.pdx-notification-center-item[data-unread] .pdx-notification-center-item-title {
+    font-weight: var(--pdx-weight-semibold);
+}
+
+.pdx-notification-center-item-body {
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-muted);
+    overflow-wrap: anywhere;
+}
+
+.pdx-notification-center-item-time {
+    font-size: var(--pdx-text-xs);
+    color: var(--pdx-color-muted);
+}
+
+.pdx-notification-center-remove {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    margin: var(--pdx-space-2xs, 0.25rem);
+    border: 0;
+    border-radius: var(--pdx-radius-sm);
+    background: transparent;
+    color: var(--pdx-color-muted);
+    cursor: pointer;
+}
+
+.pdx-notification-center-remove:hover {
+    background: var(--pdx-color-inset);
+    color: var(--pdx-color-text);
+}
+
+.pdx-notification-center-remove:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+}
+
+.pdx-notification-center-empty,
+.pdx-notification-center-loading {
+    margin: 0;
+    padding: var(--pdx-space-lg) var(--pdx-space-sm);
+    color: var(--pdx-color-muted);
+    font-size: var(--pdx-text-sm);
+    text-align: center;
+}

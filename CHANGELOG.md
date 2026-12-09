@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- `pdx-notification-center`: an inbox behind a bell, over a provider, never a URL. The bell counts the
+  unread (`aria-label` "Notifications, N unread", `max` caps the badge); its panel, a popover on a
+  wide screen and a drawer under md, lists the notifications by day in a `role="feed"`, All or Unread,
+  marks one read when it is opened and follows its `href`, marks all read, and loads the next page at
+  the end of the list. A notification that arrives through the provider's `subscribe` counts in the
+  badge, goes to the top, is announced, and with `toast` also shows a toast. `NotificationProvider`
+  (`list`, `markRead`, `markAllRead`, optional `remove` and `subscribe`) and the in-memory
+  `createMemoryNotificationProvider` come from `@pdxui/ui/notification-center`; a new docs page,
+  "Providers", describes the pattern. Events `pdx-notification-click` and `pdx-notification-arrive`.
+  (#1700)
+
 - `pdx-rich-text` mentions people and inserts mail-merge variables, as chips the caret passes over and
   Backspace deletes whole. `mentionSource` (an array of `{ id, label }`, or `(query) => Promise`) makes
   `@` open `pdx-mention`'s suggestion list under the caret (`mentionTrigger` changes the character); a
@@ -328,6 +339,12 @@ semver.
   shows («Brand colour, #1e40af»). The popup is unchanged.
 
 ### Fixes
+
+- `pdx-scheduler` installed from npm draws its views in a production build. `@pdxui/ui`'s `sideEffects`
+  did not cover a built internal view (`dist/**/*.pdx.js`), which its owner imports only to register
+  it, so the bundler dropped the month, week, day, agenda, timeline and year views and the event
+  editor, and the scheduler rendered elements nothing defined. Development, which compiles the
+  sources, was not affected. (#1700)
 
 - `pdx-rich-text`: an image's `src` gets the media URL policy everywhere a link's `href` gets the
   link one. Markdown parsed into the editor kept any address, and `toHTML` and `toMarkdown` wrote an

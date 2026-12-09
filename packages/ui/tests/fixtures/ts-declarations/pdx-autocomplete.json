@@ -4,7 +4,7 @@
   "name": "PdxAutocomplete",
   "tagName": "pdx-autocomplete",
   "category": "Data-bound",
-  "order": 110,
+  "order": 111,
   "description": "A text input with suggestions whose value is free text: the user can type anything, or pick a\nsuggestion from a local list or a remote data source.",
   "generics": [
     "T"
