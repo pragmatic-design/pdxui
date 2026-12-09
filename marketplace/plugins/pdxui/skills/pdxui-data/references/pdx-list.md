@@ -17,6 +17,10 @@ Data-driven list with custom rows.
 | `emptyIcon` | `emptyicon` | string | `'inbox'` | Icon shown in the empty state. |
 | `ariaLabel` | `arialabel` | string | `''` | The list's accessible name, `aria-label` on the host, written on the `role="list"` element (#1053): the host has no role, so a name left on it alone names nothing. |
 | `ariaLabelledby` | `arialabelledby` | string | `''` | The id of the element that names the list, `aria-labelledby` on the host, written the same way. |
+| `virtual` | `virtual` | boolean | `false` | Renders only the rows in view, and pages a `source` as the end of the list comes into view (#1705). The list's element scrolls inside `--pdx-list-max-height` (24rem; `none` to fill a host given a height). |
+| `itemHeight` | `itemheight` | number \| 'auto' | `'auto'` | The rows' height in px under `virtual`, or `auto` to measure them as they render. |
+| `selection` | `selection` | 'none' \| 'single' \| 'multiple' | `'none'` | `single` or `multiple` makes the list a listbox whose options select (#1705): a click or Space selects, Shift extends a range from the last one chosen, Ctrl+A takes every one in `multiple`. |
+| `selected` | — | unknown[] | `[]` | The ids (`id-field`) of the selected items. |
 
 **API (via `:ref`)**
 
@@ -24,17 +28,19 @@ Data-driven list with custom rows.
 |---|---|
 | `refresh()` | Reloads its data. |
 
-**Events:** `pdx-click` → `detail: { item: T; index: number; id: unknown }` — An item was activated, by a click or Enter/Space, in a `clickable` list: the item, its index, and its `id-field`.
+**Events:** `pdx-click` → `detail: { item: T; index: number; id: unknown }` — An item was activated, by a click or Enter/Space, in a `clickable` list: the item, its index, and its `id-field`.; `selected-change` → `detail: { value: unknown[] }` — Fired when the component writes `selected`. Does not bubble.
 
-**Renders:** roles `list` · `listitem`
+**Renders:** roles `list` · `listbox` · `listitem` · `option`
 
 **Injects:** `DataSourceContext` (optional)
 
 **Slot:** `item` — Renders one item: a snippet `item(item, index)`.; `empty` — Shown when the list has no items: a snippet `empty()`.
 
-**States:** `:state(bordered)` — `bordered` is set (the default): the list is framed.; `:state(dividers)` — `dividers` is set: a rule between items.; `:state(loading)` — Its source is pending: the host is `aria-busy` too (A4).; `:state(empty)` — It has no items, and is not loading.
+**States:** `:state(bordered)` — `bordered` is set (the default): the list is framed.; `:state(dividers)` — `dividers` is set: a rule between items.; `:state(loading)` — Its source is pending: the host is `aria-busy` too (A4).; `:state(empty)` — It has no items, and is not loading.; `:state(virtual)` — `virtual` is set: the list element scrolls, and renders the rows in view.
 
-**Parts:** `[data-part="list"]` — The `role="list"` container of the items.; `[data-part="item"]` — An item's row, `role="listitem"`. A page of a larger source gives each its `aria-setsize` and `aria-posinset` (A3).; `[data-part="empty"]` — The empty state.; `[data-part="overlay"]` — The loading overlay, drawn while the source loads.
+**Parts:** `[data-part="list"]` — The `role="list"` container of the items.; `[data-part="item"]` — An item's row, `role="listitem"`, or `role="option"` with `aria-selected` under a `selection`. A page of a larger source, or a `virtual` list, gives each its `aria-setsize` and `aria-posinset` (A3).; `[data-part="check"]` — The box drawn in each option of `selection="multiple"`, hidden from assistive technology: the option is the control.; `[data-part="empty"]` — The empty state.; `[data-part="overlay"]` — The loading overlay, drawn while the source loads.
+
+**Tokens:** `--pdx-list-max-height` — The most a `virtual` list's element grows before it scrolls (default `24rem`; `none` to fill a host given a height).. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
@@ -424,5 +430,60 @@ function remove(id) {
   // The deleted comment held the focus: it goes to the composer, not to the top of the page.
   if (composer) composer.focus();
 }
+```
+
+**Selection** — `selection="multiple"` makes the list a listbox: a click or Space toggles an option, Shift+click or Shift+Space takes the range from the last one chosen, Ctrl+A takes them all. `selected` holds the ids. `single` keeps one.
+
+```html
+<div class="demo-row">
+  <pdx-list :items="people" selection="multiple" ::selected="chosen" aria-label="Team members" dividers>
+    @snippet item(item) {
+      <div class="person-row">{{ item.name }}<span class="person-role">{{ item.role }}</span></div>
+    }
+  </pdx-list>
+  <pdx-list :items="people" selection="single" ::selected="lead" aria-label="Team lead" dividers>
+    @snippet item(item) {
+      <div class="person-row">{{ item.name }}<span class="person-role">{{ item.role }}</span></div>
+    }
+  </pdx-list>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="list-selection-log">Selected: {{ chosen.join(', ') || 'none' }} · Lead: {{ lead.join(', ') || 'none' }}</div>
+```
+
+```js
+const people = [
+  { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
+  { id: 'alan', name: 'Alan Turing', role: 'Researcher' },
+  { id: 'grace', name: 'Grace Hopper', role: 'Engineer' },
+  { id: 'edsger', name: 'Edsger Dijkstra', role: 'Architect' },
+  { id: 'barbara', name: 'Barbara Liskov', role: 'Engineer' },
+];
+
+let chosen = $signal(['alan']);
+let lead = $signal([]);
+```
+
+**Virtual rows** — 5,000 contacts with `virtual`: only the rows in view are in the page, and each still says its place in the whole set. The list scrolls inside `--pdx-list-max-height` (24rem).
+
+```html
+<div class="demo-container">
+  <pdx-list :items="contacts" virtual item-height="48" selection="multiple" ::selected="picked" aria-label="Contacts" dividers>
+    @snippet item(item) {
+      <div class="contact-row"><strong>{{ item.name }}</strong><span class="contact-mail">{{ item.email }}</span></div>
+    }
+  </pdx-list>
+</div>
+<div class="event-log pdx-txt-mono pdx-txt-small" id="list-virtual-log">{{ picked.length }} of {{ contacts.length }} selected</div>
+```
+
+```js
+const first = ['Ada', 'Alan', 'Grace', 'Edsger', 'Barbara', 'Ken', 'Margaret', 'Linus', 'Frances', 'Donald'];
+const last = ['Lovelace', 'Turing', 'Hopper', 'Dijkstra', 'Liskov', 'Thompson', 'Hamilton', 'Torvalds', 'Allen', 'Knuth'];
+const contacts = Array.from({ length: 5000 }, (_, i) => {
+  const name = first[i % 10] + ' ' + last[Math.floor(i / 10) % 10] + ' ' + (i + 1);
+  return { id: i + 1, name, email: name.toLowerCase().replace(/ /g, '.') + '@example.com' };
+});
+
+let picked = $signal([]);
 ```
 

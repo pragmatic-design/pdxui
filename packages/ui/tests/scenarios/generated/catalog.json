@@ -2159,6 +2159,14 @@
         {
           "id": "list-named",
           "title": "List — Named lists"
+        },
+        {
+          "id": "list-selection",
+          "title": "List — Multiple selection"
+        },
+        {
+          "id": "list-virtual",
+          "title": "List — Virtual rows"
         }
       ]
     },

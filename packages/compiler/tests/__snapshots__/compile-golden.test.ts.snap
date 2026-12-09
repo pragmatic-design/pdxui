@@ -6442,7 +6442,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n@scope ([data-pdx-suprvs]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">List</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-list&gt;</code> — data-bound list. Supports static arrays, DataSource,\\n      custom item templates, loading overlay, empty state, clickable items, dividers.</p> <app-demo-comp-list-basic class="demo-section"></app-demo-comp-list-basic> <app-demo-comp-list-data-source class="demo-section"></app-demo-comp-list-data-source> <app-demo-comp-list-empty class="demo-section"></app-demo-comp-list-empty> <app-demo-comp-list-slot-template class="demo-section"></app-demo-comp-list-slot-template> <app-demo-comp-list-custom-empty class="demo-section"></app-demo-comp-list-custom-empty> <app-demo-comp-list-rich-item class="demo-section"></app-demo-comp-list-rich-item> <app-demo-comp-list-pagination class="demo-section"></app-demo-comp-list-pagination> <app-demo-comp-list-data-source-wrapper class="demo-section"></app-demo-comp-list-data-source-wrapper> <app-demo-comp-list-comment-thread class="demo-section"></app-demo-comp-list-comment-thread> <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code></td><td>T[]</td><td>null</td><td>Static data array</td></tr><tr><td><code>source</code></td><td>DataSource</td><td>null</td><td>DataSource instance (priority over items)</td></tr><tr><td><code>id-field</code></td><td>String</td><td>\\'id\\'</td><td>Unique ID field name</td></tr><tr><td><code>dividers</code></td><td>Boolean</td><td>false</td><td>Show dividers between items</td></tr><tr><td><code>clickable</code></td><td>Boolean</td><td>false</td><td>Items are clickable (hover + cursor)</td></tr><tr><td><code>bordered</code></td><td>Boolean</td><td>true</td><td>Border around list</td></tr><tr><td><code>empty-title</code></td><td>String</td><td>\\'No items\\'</td><td>Empty state title</td></tr><tr><td><code>empty-description</code></td><td>String</td><td>\\'\\'</td><td>Empty state description</td></tr><tr><td><code>empty-icon</code></td><td>String</td><td>\\'inbox\\'</td><td>Empty state icon</td></tr><tr><td><code>aria-label</code></td><td>String</td><td>\\'\\'</td><td>The list\\'s accessible name, written on its <code>role="list"</code> element</td></tr><tr><td><code>aria-labelledby</code></td><td>String</td><td>\\'\\'</td><td>The id of the element that names the list, written the same way</td></tr></tbody></table></div></section> <section><h2 class="pdx-txt-heading section-heading">Snippets</h2> <div class="options-table"><table><thead><tr><th>Snippet</th><th>Arguments</th><th>Description</th></tr></thead><tbody><tr><td><code>item</code></td><td><code>(item, index)</code></td><td>Custom item template; without it, the item\\'s first text field.</td></tr><tr><td><code>empty</code></td><td><code>()</code></td><td>Custom empty state (overrides empty-title/description/icon props).</td></tr></tbody></table></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">List</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-list&gt;</code> — data-bound list. Supports static arrays, DataSource,\\n      custom item templates, loading overlay, empty state, clickable items, dividers, selection\\n      and virtual rows.</p> <app-demo-comp-list-basic class="demo-section"></app-demo-comp-list-basic> <app-demo-comp-list-data-source class="demo-section"></app-demo-comp-list-data-source> <app-demo-comp-list-empty class="demo-section"></app-demo-comp-list-empty> <app-demo-comp-list-slot-template class="demo-section"></app-demo-comp-list-slot-template> <app-demo-comp-list-custom-empty class="demo-section"></app-demo-comp-list-custom-empty> <app-demo-comp-list-rich-item class="demo-section"></app-demo-comp-list-rich-item> <app-demo-comp-list-pagination class="demo-section"></app-demo-comp-list-pagination> <app-demo-comp-list-data-source-wrapper class="demo-section"></app-demo-comp-list-data-source-wrapper> <app-demo-comp-list-comment-thread class="demo-section"></app-demo-comp-list-comment-thread> <app-demo-comp-list-selection class="demo-section"></app-demo-comp-list-selection> <app-demo-comp-list-virtual class="demo-section"></app-demo-comp-list-virtual> <section><h2 class="pdx-txt-heading section-heading">Props</h2> <div class="options-table"><table><thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead><tbody><tr><td><code>items</code></td><td>T[]</td><td>null</td><td>Static data array</td></tr><tr><td><code>source</code></td><td>DataSource</td><td>null</td><td>DataSource instance (priority over items)</td></tr><tr><td><code>id-field</code></td><td>String</td><td>\\'id\\'</td><td>Unique ID field name</td></tr><tr><td><code>dividers</code></td><td>Boolean</td><td>false</td><td>Show dividers between items</td></tr><tr><td><code>clickable</code></td><td>Boolean</td><td>false</td><td>Items are clickable (hover + cursor)</td></tr><tr><td><code>bordered</code></td><td>Boolean</td><td>true</td><td>Border around list</td></tr><tr><td><code>empty-title</code></td><td>String</td><td>\\'No items\\'</td><td>Empty state title</td></tr><tr><td><code>empty-description</code></td><td>String</td><td>\\'\\'</td><td>Empty state description</td></tr><tr><td><code>empty-icon</code></td><td>String</td><td>\\'inbox\\'</td><td>Empty state icon</td></tr><tr><td><code>aria-label</code></td><td>String</td><td>\\'\\'</td><td>The list\\'s accessible name, written on its <code>role="list"</code> element</td></tr><tr><td><code>aria-labelledby</code></td><td>String</td><td>\\'\\'</td><td>The id of the element that names the list, written the same way</td></tr><tr><td><code>virtual</code></td><td>Boolean</td><td>false</td><td>Render only the rows in view; a <code>source</code> pages as the end comes into view. The list scrolls inside <code>--pdx-list-max-height</code> (24rem)</td></tr><tr><td><code>item-height</code></td><td>Number | \\'auto\\'</td><td>\\'auto\\'</td><td>The rows\\' height in px under <code>virtual</code>; <code>auto</code> measures them</td></tr><tr><td><code>selection</code></td><td>\\'none\\' | \\'single\\' | \\'multiple\\'</td><td>\\'none\\'</td><td>Make the list a listbox whose options select: click or Space, Shift for a range, Ctrl+A for all</td></tr><tr><td><code>selected</code></td><td>unknown[]</td><td>[]</td><td>The ids (<code>id-field</code>) of the selected items; a model, announced with <code>selected-change</code></td></tr></tbody></table></div></section> <section><h2 class="pdx-txt-heading section-heading">Snippets</h2> <div class="options-table"><table><thead><tr><th>Snippet</th><th>Arguments</th><th>Description</th></tr></thead><tbody><tr><td><code>item</code></td><td><code>(item, index)</code></td><td>Custom item template; without it, the item\\'s first text field.</td></tr><tr><td><code>empty</code></td><td><code>()</code></td><td>Custom empty state (overrides empty-title/description/icon props).</td></tr></tbody></table></div></section></div>'));
 defineComponent('app-comp-list', {
   props: {},
   setup(ctx) {
@@ -26198,6 +26198,56 @@ const richItems = [
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-list/demo-comp-list-selection.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindGroup, bindInterpolation, bindText, bindTwoWay, defineComponent, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-tera69");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-tera69"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-tera69], [data-pdx-tera69-in]) to ([data-pdx-root] \\u003E *) {:scope .demo-row, :where(:not([data-pdx-tera69])):scope:is(.demo-row) { display: flex; flex-wrap: wrap; gap: var(--pdx-space-lg); }\\n  :scope .demo-row pdx-list, :where(:not([data-pdx-tera69])):scope:is(.demo-row pdx-list) { flex: 1 1 16rem; max-width: 22rem; }\\n  :scope .person-row, :where(:not([data-pdx-tera69])):scope:is(.person-row) { display: flex; align-items: center; gap: var(--pdx-space-sm); padding: var(--pdx-space-sm) var(--pdx-space-md); width: 100%; }\\n  :scope .person-role, :where(:not([data-pdx-tera69])):scope:is(.person-role) { color: var(--pdx-color-muted); margin-left: auto; font-size: var(--pdx-text-xs); }\\n  :scope .event-log, :where(:not([data-pdx-tera69])):scope:is(.event-log) { margin-top: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); max-width: 600px; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="person-row" data-pdx-tera69-in><!----><span class="person-role" data-pdx-tera69-in><!----></span></div>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.nextSibling;const n3=n2.firstChild;return [n1,n3];};
+const __blk2=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Selection</h2> <p class="pdx-txt-small pdx-ink-muted"><code>selection="multiple"</code> makes the list a listbox: a click or Space toggles an option, Shift+click or Shift+Space takes the range from the last one chosen, Ctrl+A takes them all. <code>selected</code> holds the ids. <code>single</code> keeps one.</p> <div class="demo-row"><pdx-list selection="multiple" aria-label="Team members" dividers></pdx-list> <pdx-list selection="single" aria-label="Team lead" dividers></pdx-list></div> <div class="event-log pdx-txt-mono pdx-txt-small" id="list-selection-log">Selected: <!----> · Lead: <!----></div></section>'));
+const __walk2=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n1.nextSibling.nextSibling;const n5=n4.firstChild.nextSibling;const n6=n5.nextSibling.nextSibling;return [n2,n3,n5,n6];};
+defineComponent('app-demo-comp-list-selection', {
+  props: {},
+  setup(ctx) {
+    const __chosen = signal(['alan'], { name: 'demo-comp-list-selection:chosen' });
+    const __lead = signal([], { name: 'demo-comp-list-selection:lead' });
+const people = [
+      { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
+      { id: 'alan', name: 'Alan Turing', role: 'Researcher' },
+      { id: 'grace', name: 'Grace Hopper', role: 'Engineer' },
+      { id: 'edsger', name: 'Edsger Dijkstra', role: 'Architect' },
+      { id: 'barbara', name: 'Barbara Liskov', role: 'Engineer' },
+    ];
+    ctx.el.setAttribute('data-pdx-tera69', '');
+    return { people, chosen: __chosen, lead: __lead };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk2();
+    const [__el7,__el12,__t18,__t19]=__walk2(__frag);
+    const __g=[];
+    bindComponentProp(__el7, "items", ()=>ctx.people);
+    bindTwoWay(__el7, 'selected', ctx.chosen);
+    __el7['item']=(item)=>{const __frag=__blk0();const [__t9,__t11]=__walk0(__frag);bindInterpolation(__t9,()=>item.name);bindInterpolation(__t11,()=>item.role);return __frag;};
+    bindComponentProp(__el12, "items", ()=>ctx.people);
+    bindTwoWay(__el12, 'selected', ctx.lead);
+    __el12['item']=(item)=>{const __frag=__blk0();const [__t14,__t16]=__walk0(__frag);bindInterpolation(__t14,()=>item.name);bindInterpolation(__t16,()=>item.role);return __frag;};
+    bindText(__t18,()=>ctx.chosen().join(', ') || 'none',__g);
+    bindText(__t19,()=>ctx.lead().join(', ') || 'none',__g);
+    bindGroup(__g);
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-list/demo-comp-list-slot-template.pdx 1`] = `
 "// 0 warning(s)
 
@@ -26240,6 +26290,53 @@ const slotItems = [
     __el5.addEventListener('pdx-click', eventHandler(ctx.onSlotItemClick, ctx.el, 'pdx-click'));
     __el5['item']=(item,index)=>{const __frag=__blk0();const [__t8,__t11,__t13,__t15]=__walk0(__frag);bindInterpolation(__t8,()=>index + 1);bindInterpolation(__t11,()=>item.name);bindInterpolation(__t13,()=>item.email);bindInterpolation(__t15,()=>item.dept);return __frag;};
     bindInterpolation(__t17,()=>ctx.slotLog());
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-list/demo-comp-list-virtual.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindGroup, bindInterpolation, bindText, bindTwoWay, defineComponent, signal, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-x6tyww");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-x6tyww"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-x6tyww], [data-pdx-x6tyww-in]) to ([data-pdx-root] \\u003E *) {:scope .demo-container, :where(:not([data-pdx-x6tyww])):scope:is(.demo-container) { max-width: 600px; }\\n  :scope .contact-row, :where(:not([data-pdx-x6tyww])):scope:is(.contact-row) { display: flex; align-items: center; gap: var(--pdx-space-sm); padding: var(--pdx-space-sm) var(--pdx-space-md); width: 100%; min-height: 48px; box-sizing: border-box; }\\n  :scope .contact-mail, :where(:not([data-pdx-x6tyww])):scope:is(.contact-mail) { color: var(--pdx-color-muted); margin-left: auto; font-size: var(--pdx-text-xs); }\\n  :scope .event-log, :where(:not([data-pdx-x6tyww])):scope:is(.event-log) { margin-top: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); max-width: 600px; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="contact-row" data-pdx-x6tyww-in><strong data-pdx-x6tyww-in><!----></strong><span class="contact-mail" data-pdx-x6tyww-in><!----></span></div>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;const n2=n1.firstChild;const n3=n1.nextSibling;const n4=n3.firstChild;return [n2,n4];};
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Virtual rows</h2> <p class="pdx-txt-small pdx-ink-muted">5,000 contacts with <code>virtual</code>: only the rows in view are in the page, and each still says its place in the whole set. The list scrolls inside <code>--pdx-list-max-height</code> (24rem).</p> <div class="demo-container"><pdx-list virtual item-height="48" selection="multiple" aria-label="Contacts" dividers></pdx-list></div> <div class="event-log pdx-txt-mono pdx-txt-small" id="list-virtual-log"><!----> of <!----> selected</div></section>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n1.nextSibling.nextSibling;const n4=n3.firstChild;const n5=n4.nextSibling.nextSibling;return [n2,n4,n5];};
+defineComponent('app-demo-comp-list-virtual', {
+  props: {},
+  setup(ctx) {
+    const __picked = signal([], { name: 'demo-comp-list-virtual:picked' });
+const first = ['Ada', 'Alan', 'Grace', 'Edsger', 'Barbara', 'Ken', 'Margaret', 'Linus', 'Frances', 'Donald'];
+    
+    const last = ['Lovelace', 'Turing', 'Hopper', 'Dijkstra', 'Liskov', 'Thompson', 'Hamilton', 'Torvalds', 'Allen', 'Knuth'];
+    
+    const contacts = Array.from({ length: 5000 }, (_, i) => {
+      const name = first[i % 10] + ' ' + last[Math.floor(i / 10) % 10] + ' ' + (i + 1);
+      return { id: i + 1, name, email: name.toLowerCase().replace(/ /g, '.') + '@example.com' };
+    });
+    ctx.el.setAttribute('data-pdx-x6tyww', '');
+    return { first, last, contacts, picked: __picked };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk1();
+    const [__el6,__t13,__t14]=__walk1(__frag);
+    const __g=[];
+    bindComponentProp(__el6, "items", ()=>ctx.contacts);
+    bindTwoWay(__el6, 'selected', ctx.picked);
+    __el6['item']=(item)=>{const __frag=__blk0();const [__t9,__t11]=__walk0(__frag);bindInterpolation(__t9,()=>item.name);bindInterpolation(__t11,()=>item.email);return __frag;};
+    bindText(__t13,()=>ctx.picked().length,__g);
+    bindText(__t14,()=>ctx.contacts.length,__g);
+    bindGroup(__g);
     return __frag;
   })(),
 });

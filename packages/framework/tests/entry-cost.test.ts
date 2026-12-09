@@ -361,7 +361,14 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // grouped by its paths, a folder refused whole over max-files, `relativePath` on every event and
     // on the upload, and two strings. Reading a dropped folder's entries is a chunk the component
     // imports only when one is dropped (0.2 KB when it was static).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 380.7 },
+    // 383.8 (the owner's standing rule; 383.5 here on rebuilt dists against 380.4): pdx-list's
+    // selection and virtual rows (#1705). Of the 11.6 KB of minified code added, 9.0 KB is core's
+    // eachVirtual, the runtime of `@for … @virtual`, and what it uses: it shares core's dist chunk
+    // with createVirtualizer, which pdx-select already brings here, and a module is never split
+    // between chunks, so importing it lazily from the list saved nothing (measured: 383.6). The rest
+    // is the list and its rows' module; the clicks and keys of a selection are a chunk the list
+    // imports only once `selection` is set.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 383.8 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

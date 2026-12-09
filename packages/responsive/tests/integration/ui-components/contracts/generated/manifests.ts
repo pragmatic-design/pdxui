@@ -1470,6 +1470,8 @@ export const scenarioPage: Record<string, string> = {
     "list-basic": "tier-5b",
     "list-clickable": "tier-5b",
     "list-named": "tier-5b",
+    "list-selection": "tier-5b",
+    "list-virtual": "tier-5b",
     "listbox-basic": "tier-6",
     "listbox-multiple-groups": "tier-6",
     "listbox-filterable": "tier-6",

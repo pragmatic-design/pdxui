@@ -1,0 +1,40 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Selection</h2>
+    <p class="pdx-txt-small pdx-ink-muted"><code>selection="multiple"</code> makes the list a listbox: a click or Space toggles an option, Shift+click or Shift+Space takes the range from the last one chosen, Ctrl+A takes them all. <code>selected</code> holds the ids. <code>single</code> keeps one.</p>
+    <div class="demo-row">
+      <pdx-list :items="people" selection="multiple" ::selected="chosen" aria-label="Team members" dividers>
+        @snippet item(item) {
+          <div class="person-row">{{ item.name }}<span class="person-role">{{ item.role }}</span></div>
+        }
+      </pdx-list>
+      <pdx-list :items="people" selection="single" ::selected="lead" aria-label="Team lead" dividers>
+        @snippet item(item) {
+          <div class="person-row">{{ item.name }}<span class="person-role">{{ item.role }}</span></div>
+        }
+      </pdx-list>
+    </div>
+    <div class="event-log pdx-txt-mono pdx-txt-small" id="list-selection-log">Selected: {{ chosen.join(', ') || 'none' }} · Lead: {{ lead.join(', ') || 'none' }}</div>
+  </section>
+</template>
+
+<script>
+const people = [
+  { id: 'ada', name: 'Ada Lovelace', role: 'Analyst' },
+  { id: 'alan', name: 'Alan Turing', role: 'Researcher' },
+  { id: 'grace', name: 'Grace Hopper', role: 'Engineer' },
+  { id: 'edsger', name: 'Edsger Dijkstra', role: 'Architect' },
+  { id: 'barbara', name: 'Barbara Liskov', role: 'Engineer' },
+];
+
+let chosen = $signal(['alan']);
+let lead = $signal([]);
+</script>
+
+<style scoped>
+  .demo-row { display: flex; flex-wrap: wrap; gap: var(--pdx-space-lg); }
+  .demo-row pdx-list { flex: 1 1 16rem; max-width: 22rem; }
+  .person-row { display: flex; align-items: center; gap: var(--pdx-space-sm); padding: var(--pdx-space-sm) var(--pdx-space-md); width: 100%; }
+  .person-role { color: var(--pdx-color-muted); margin-left: auto; font-size: var(--pdx-text-xs); }
+  .event-log { margin-top: var(--pdx-space-sm); padding: var(--pdx-space-xs) var(--pdx-space-sm); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-sm); max-width: 600px; }
+</style>

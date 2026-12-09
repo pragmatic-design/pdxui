@@ -900,6 +900,10 @@ exports[`observed attributes > are the ones each component has always observed 1
     "emptytitle",
     "id-field",
     "idfield",
+    "item-height",
+    "itemheight",
+    "selection",
+    "virtual",
   ],
   "pdx-listbox": [
     "checkmarks",
