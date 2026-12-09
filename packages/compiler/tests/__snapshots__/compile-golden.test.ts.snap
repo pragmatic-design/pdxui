@@ -2235,6 +2235,92 @@ defineComponent('app-demo-tier0c', {
 "
 `;
 
+exports[`compile golden — demo corpus > infra/demo-transformable.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindAttribute, bindGroup, bindInterpolation, bindRef, bindStyleText, createHistory, createTransformable, defineComponent, eachStatic, onDestroy, onMount, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import '@pdxui/design/base';
+import '@pdxui/design/themes/neutral';
+import '@pdxui/design/components/transformable.css';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-89hj0x");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-89hj0x"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-89hj0x]) to ([data-pdx-root] \\u003E *) {:scope .demo { max-width: 640px; display: flex; flex-direction: column; gap: 20px; }\\n  :scope h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }\\n  :scope .desc { color: #666; font-size: 0.85rem; margin: 0; }\\n  :scope section { padding: 16px; border: 1px solid #e0e0e0; border-radius: 8px; background: white; }\\n  :scope .surface { position: relative; height: 320px; background-image: radial-gradient(#ddd 1px, transparent 1px); background-size: 8px 8px; border: 1px solid #e0e0e0; border-radius: 6px; }\\n  :scope .card { position: absolute; box-sizing: border-box; display: grid; place-items: center; background: #eef4ff; border: 1px solid #9bb7e8; border-radius: 6px; font-size: 0.85rem; }\\n  :scope .log { font-family: monospace; font-size: 0.8rem; background: #f5f5f7; padding: 8px; border-radius: 6px; margin: 8px 0 0; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="card"><!----></div>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n0,n1];};
+const __blk1=staticBlock(staticMarkup('<div class="demo"><h2>Transformable</h2> <p class="desc">createTransformable() selects, moves, resizes and rotates items on a surface. Click or\\n      Shift-click to select, drag the empty surface to lasso, drag a handle to resize. Focus a card: the\\n      arrows move it (Shift: one grid step), Alt+arrows resize it. Edges snap to each other and to an\\n      8 px grid; Ctrl+Z takes a step back. The page renders each card from the rect it is given.</p> <section><div class="surface"><!----></div> <pre class="log"><!----></pre></section></div>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.firstChild;const n4=n2.nextSibling.nextSibling;const n5=n4.firstChild;return [n2,n3,n5];};
+defineComponent('app-demo-transformable', {
+  props: {},
+  setup(ctx) {
+    const __cards = signal([
+    { id: 'a', label: 'Chart', rect: { x: 24, y: 24, width: 160, height: 96 } },
+    { id: 'b', label: 'Notes', rect: { x: 232, y: 40, width: 120, height: 120 } },
+    { id: 'c', label: 'Totals', rect: { x: 96, y: 184, width: 200, height: 72 } },
+], { name: 'demo-transformable:cards' });
+    const __log = signal('Select a card.', { name: 'demo-transformable:log' });
+    const __surfaceRef = signal(null, { name: 'demo-transformable:surfaceRef' });
+// The page's <link> to the design system does not resolve under the demo server's root, so the
+    // foundation and a theme come in here: the handles are painted with the theme's primary.
+    
+    
+    
+    
+    
+    
+    
+    
+    const history = createHistory();
+    
+    
+    function show(changes) {
+        const byId = new Map(changes.map(function(c) { return [c.item.dataset.id, c.rect]; }));
+        __cards.setRaw(__cards.peek().map(function(c) { return byId.has(c.id) ? { ...c, rect: byId.get(c.id) } : c; }));
+    }
+    
+    function onUndoKeys(e) {
+        if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'z') return;
+        e.preventDefault();
+        if (e.shiftKey) history.redo(); else history.undo();
+    }
+    onMount(() => {
+    const surface = __surfaceRef();
+    const t = createTransformable(surface, {
+        rotatable: true,
+        snap: { grid: 8, edges: true, threshold: 6 },
+        minSize: { width: 48, height: 32 },
+        history,
+        onChange: show,
+        onCommit: function(changes) {
+            show(changes);
+            const r = changes[0].rect;
+            __log.setRaw(changes[0].item.dataset.id + ': x ' + Math.round(r.x) + ', y ' + Math.round(r.y) + ', ' + Math.round(r.width) + ' x ' + Math.round(r.height) + (r.rotation ? ', ' + Math.round(r.rotation) + '°' : ''));
+        },
+    });
+    for (const card of __cards()) t.add(surface.querySelector('[data-id="' + card.id + '"]'), card.rect);
+    surface.addEventListener('keydown', onUndoKeys);
+    onDestroy(() => { surface.removeEventListener('keydown', onUndoKeys); t.destroy(); });
+});
+    ctx.el.setAttribute('data-pdx-89hj0x', '');
+    return { cards: __cards, log: __log, surfaceRef: __surfaceRef, history, show, onUndoKeys };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk1();
+    const [__el4,__m8,__t10]=__walk1(__frag);
+    bindRef(__el4,ctx.surfaceRef);
+    const __cf7=eachStatic(()=>ctx.cards(),'id',(card)=>{const __frag=__blk0();const [__el5,__t6]=__walk0(__frag);const __g=[];{ const __v = card().id; if (__v == null || __v === false) __el5.removeAttribute("data-id"); else { __el5.setAttribute("data-id", __v === true ? '' : String(__v)); } }bindAttribute(__el5, "aria-label", ()=>card().label, __g);bindStyleText(__el5, ()=>'left:' + card().rect.x + 'px;top:' + card().rect.y + 'px;width:' + card().rect.width + 'px;height:' + card().rect.height + 'px;transform:rotate(' + (card().rect.rotation || 0) + 'deg)', __g);bindInterpolation(__t6,()=>card().label);bindGroup(__g);return __frag;});
+    __m8.replaceWith(__cf7);
+    bindInterpolation(__t10,()=>ctx.log());
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > infra/demo-utilities.pdx 1`] = `
 "// 0 warning(s)
 

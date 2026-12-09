@@ -567,6 +567,14 @@
       "development": "./src/components/layered/sidebar.css",
       "default": "./dist/components/sidebar.css"
     },
+    "./components/transformable": {
+      "development": "./src/components/layered/transformable.css",
+      "default": "./dist/components/transformable.css"
+    },
+    "./components/transformable.css": {
+      "development": "./src/components/layered/transformable.css",
+      "default": "./dist/components/transformable.css"
+    },
     "./components/sortable-list": {
       "development": "./src/components/layered/sortable-list.css",
       "default": "./dist/components/sortable-list.css"

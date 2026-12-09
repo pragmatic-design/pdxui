@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-530 value exports.
+531 value exports.
 
 ### `__adoptStyles`
 
@@ -1780,6 +1780,16 @@ Tokens become reactive signals that update when the theme changes.
 
 @param prefix - CSS variable prefix to discover (default: '--pdx-')
 @param target - Element to read from (default: document.documentElement)
+
+### `createTransformable`
+
+```ts
+import { createTransformable } from '@pdxui/core';
+
+function createTransformable(surface: HTMLElement, options: TransformableOptions = {}): Transformable
+```
+
+Make the items of `surface` selectable, movable and resizable. See {@link TransformableOptions}.
 
 ### `createVirtualizer`
 

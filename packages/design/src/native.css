@@ -2,8 +2,8 @@
    Pragmatic Design CSS — the CSS-only tier, every sheet of it.
 
    The classes a developer puts on plain HTML — `.pdx-btn-group`, `.pdx-input`, `.pdx-checkbox`,
-   `.pdx-table`, `.pdx-nav`, `.pdx-code`, the alerts and badges — and the drop-zone marks core's
-   `useDropZone` writes. `base.css` does not carry them (#1564): an app built with the pdx() plugin
+   `.pdx-table`, `.pdx-nav`, `.pdx-code`, the alerts and badges — and what core's primitives
+   draw: the drop-zone marks `useDropZone` writes, the handles `createTransformable` places. `base.css` does not carry them (#1564): an app built with the pdx() plugin
    gets the sheet of each class its templates use, imported by the compiler, as it gets the module of
    each tag. This entry is for markup the compiler does not see — an app built without the plugin,
    markup written into the page by a server or a CMS:
@@ -24,3 +24,4 @@
 @import "./components/code.css"      layer(pdx.components);
 @import "./components/feedback.css"  layer(pdx.components);
 @import "./components/drop-zone.css" layer(pdx.components);
+@import "./components/transformable.css" layer(pdx.components);

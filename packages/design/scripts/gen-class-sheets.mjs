@@ -23,7 +23,7 @@ const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const OUT = join(SRC, 'class-sheets.json');
 
 /** The sheets of the CSS-only tier among `components/`: they belong to no single component. */
-export const CSS_ONLY_COMPONENTS = ['code', 'drop-zone', 'feedback', 'nav', 'table'];
+export const CSS_ONLY_COMPONENTS = ['code', 'drop-zone', 'feedback', 'nav', 'table', 'transformable'];
 
 /** The CSS-only tier's sheets, as `{ file, entry }`: every surface, and the shared component sheets. */
 export function tierSheets(src = SRC) {

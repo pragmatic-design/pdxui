@@ -292,8 +292,8 @@ describe('the package can be asked for each of them', () => {
     });
 
     it('native.css is every sheet of the CSS-only tier, and pragmatic-design.css still carries all of it', () => {
-        expect(importsOf('native.css')).toEqual(['./surfaces/_all.css', ...['table', 'nav', 'code', 'feedback', 'drop-zone'].map(n => `./components/${n}.css`)]);
-        expect([...CSS_ONLY_COMPONENTS].sort(), 'the tier\'s list and native.css disagree').toEqual(['code', 'drop-zone', 'feedback', 'nav', 'table']);
+        expect(importsOf('native.css')).toEqual(['./surfaces/_all.css', ...['table', 'nav', 'code', 'feedback', 'drop-zone', 'transformable'].map(n => `./components/${n}.css`)]);
+        expect([...CSS_ONLY_COMPONENTS].sort(), 'the tier\'s list and native.css disagree').toEqual(['code', 'drop-zone', 'feedback', 'nav', 'table', 'transformable']);
         expect(importsOf('pragmatic-design.css').slice(0, 3)).toEqual(['./base.css', './native.css', './components/_all.css']);
         expect(pkg.exports['./native'], 'no sub-path for the tier').toEqual({ development: './src/native.css', default: './dist/native.css' });
     });

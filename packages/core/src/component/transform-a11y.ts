@@ -1,0 +1,75 @@
+// What an item of createTransformable (#1708) says about itself: it is focusable, it is called a
+// "movable item", the instructions tell how the keyboard moves it, and a description says where it
+// is, kept current as it moves. The words are the caller's to change, since core has no dictionary.
+
+import { offscreenInstructions, describedBy } from '../a11y/instructions';
+import type { TransformRect } from './transform-geometry';
+
+export interface TransformableA11yOptions {
+    /** `aria-roledescription` on each item. `false` to set none. Default: 'movable item'. */
+    roleDescription?: string | false;
+    /** The sentence that says where an item is. Default: 'x 12, y 34, 56 by 78' (and its rotation). */
+    describe?: (rect: TransformRect) => string;
+    /** Off-screen instructions, pointed at by `aria-describedby`. `false` to set none. */
+    instructions?: string | false;
+}
+
+/** What `mark` wrote on an item, so `unmark` takes back only that. */
+export interface ItemMark {
+    descId: string;
+    addedTabIndex: boolean;
+}
+
+export interface ItemVoice {
+    /** The sentence for a rect. */
+    describe(rect: TransformRect): string;
+    /** Make an item focusable and named, with a description of `rect`. */
+    mark(item: HTMLElement, rect: TransformRect): ItemMark;
+    /** Say where the item is now. */
+    update(mark: ItemMark, rect: TransformRect): void;
+    /** Take back what `mark` wrote, leaving the caller's own attributes. */
+    unmark(item: HTMLElement, mark: ItemMark): void;
+}
+
+const DEFAULT_INSTRUCTIONS = 'Arrow keys move the item; with Shift, further. Alt with the arrow keys resizes it. Delete removes it, Escape clears the selection.';
+
+/** The default sentence for a rect: rounded, as a screen reader should say it. */
+function describeRect(r: TransformRect): string {
+    const n = (v: number) => Math.round(v);
+    const base = `x ${n(r.x)}, y ${n(r.y)}, ${n(r.width)} by ${n(r.height)}`;
+    return r.rotation ? `${base}, rotated ${n(r.rotation)} degrees` : base;
+}
+
+let nextId = 0;
+
+/** The voice of the items of one transformable surface. */
+export function createItemVoice(a11y: TransformableA11yOptions = {}): ItemVoice {
+    const describe = a11y.describe ?? describeRect;
+    const instructionsId = a11y.instructions === false
+        ? null
+        : offscreenInstructions('pdx-transformable-instructions', a11y.instructions ?? DEFAULT_INSTRUCTIONS);
+    return {
+        describe,
+        mark(item, rect) {
+            const addedTabIndex = !item.hasAttribute('tabindex');
+            if (addedTabIndex) item.tabIndex = 0;
+            if (a11y.roleDescription !== false) item.setAttribute('aria-roledescription', a11y.roleDescription ?? 'movable item');
+            const descId = `pdx-transform-pos-${++nextId}`;
+            describedBy(item, offscreenInstructions(descId, describe(rect)));
+            if (instructionsId) describedBy(item, instructionsId);
+            return { descId, addedTabIndex };
+        },
+        update(mark, rect) {
+            offscreenInstructions(mark.descId, describe(rect));
+        },
+        unmark(item, mark) {
+            if (a11y.roleDescription !== false) item.removeAttribute('aria-roledescription');
+            if (mark.addedTabIndex) item.removeAttribute('tabindex');
+            const ids = (item.getAttribute('aria-describedby') ?? '').split(/\s+/)
+                .filter((id) => id && id !== mark.descId && id !== instructionsId);
+            if (ids.length) item.setAttribute('aria-describedby', ids.join(' '));
+            else item.removeAttribute('aria-describedby');
+            document.getElementById(mark.descId)?.remove();
+        },
+    };
+}

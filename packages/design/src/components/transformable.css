@@ -1,0 +1,101 @@
+/* What core's createTransformable draws on its surface (#1708): the frame around a selected item, its
+ * handles, the guides of a snap and the lasso. The primitive places them; this paints them. The items
+ * are the caller's, and nothing here touches them beyond the cursor and the touch behaviour.
+ *
+ *   [data-pdx-transform-surface]   the surface, positioning context of what is drawn on it
+ *   [data-pdx-transform-item]      an item the pointer can move
+ *   .pdx-transform-frame           the selection outline, rotated with its item
+ *   .pdx-transform-handle          [data-handle="nw|n|ne|e|se|s|sw|w|rotate"]
+ *   .pdx-transform-guide           [data-axis="x|y"], a line an edge snapped to
+ *   .pdx-transform-lasso           the box a drag on the empty surface draws
+ *
+ * The knobs, each with its default here: --pdx-handle-size, --pdx-handle-bg, --pdx-handle-border,
+ * --pdx-handle-radius, --pdx-handle-guide.
+ */
+
+/* In :where(), so a surface the caller positions keeps its own position. */
+:where([data-pdx-transform-surface]) {
+    position: relative;
+}
+
+/* A drag on an item or on the surface is the primitive's gesture, not a scroll or a text selection. */
+[data-pdx-transform-surface] {
+    touch-action: none;
+    user-select: none;
+}
+
+[data-pdx-transform-item] {
+    cursor: move;
+}
+
+[data-pdx-transform-item]:focus-visible {
+    outline: 2px solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+.pdx-transform-frame {
+    position: absolute;
+    /* An outline, not a border: a border would shrink the padding box the handles are placed in,
+       and every handle would sit 1 px inside its corner. */
+    outline: 1px solid var(--pdx-handle-border, var(--pdx-color-primary));
+    outline-offset: -1px;
+    transform-origin: center;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.pdx-transform-handle {
+    --_size: var(--pdx-handle-size, 8px);
+    position: absolute;
+    box-sizing: border-box;
+    width: var(--_size);
+    height: var(--_size);
+    margin: calc(var(--_size) / -2) 0 0 calc(var(--_size) / -2);
+    background: var(--pdx-handle-bg, var(--pdx-color-surface));
+    border: 1px solid var(--pdx-handle-border, var(--pdx-color-primary));
+    border-radius: var(--pdx-handle-radius, 2px);
+    pointer-events: auto;
+    touch-action: none;
+}
+
+/* A larger target than the square it draws, for a finger: 24 px whatever the drawn size. */
+.pdx-transform-handle::before {
+    content: '';
+    position: absolute;
+    inset: calc((24px - var(--_size)) / -2);
+}
+
+.pdx-transform-handle[data-handle="nw"] { left: 0;    top: 0;    cursor: nwse-resize; }
+.pdx-transform-handle[data-handle="n"]  { left: 50%;  top: 0;    cursor: ns-resize; }
+.pdx-transform-handle[data-handle="ne"] { left: 100%; top: 0;    cursor: nesw-resize; }
+.pdx-transform-handle[data-handle="e"]  { left: 100%; top: 50%;  cursor: ew-resize; }
+.pdx-transform-handle[data-handle="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.pdx-transform-handle[data-handle="s"]  { left: 50%;  top: 100%; cursor: ns-resize; }
+.pdx-transform-handle[data-handle="sw"] { left: 0;    top: 100%; cursor: nesw-resize; }
+.pdx-transform-handle[data-handle="w"]  { left: 0;    top: 50%;  cursor: ew-resize; }
+
+.pdx-transform-handle[data-handle="rotate"] {
+    left: 50%;
+    top: -24px;
+    border-radius: 50%;
+    cursor: grab;
+}
+
+.pdx-transform-guide {
+    position: absolute;
+    pointer-events: none;
+    background: var(--pdx-handle-guide, var(--pdx-color-accent));
+    z-index: 2;
+}
+
+.pdx-transform-guide[data-axis="x"] { top: 0; bottom: 0; width: 1px; }
+.pdx-transform-guide[data-axis="y"] { left: 0; right: 0; height: 1px; }
+
+.pdx-transform-lasso {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px dashed var(--pdx-handle-border, var(--pdx-color-primary));
+    background: var(--pdx-color-primary-soft);
+    pointer-events: none;
+    z-index: 2;
+}

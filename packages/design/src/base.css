@@ -37,7 +37,7 @@
 /* No component styles and no surfaces here. Each component's stylesheet travels with the component
    that owns it — `@pdxui/ui/data-grid` imports `@pdxui/design/components/data-grid` — so an app
    ships the styles of the components it renders and no others. The CSS-only tier (`surfaces/`, and
-   the `table`, `nav`, `code`, `feedback` and `drop-zone` sheets) travels the same way, through the
+   the `table`, `nav`, `code`, `feedback`, `drop-zone` and `transformable` sheets) travels the same way, through the
    compiler (#1564): `native.css` has all of it, and `@pdxui/design/components` every component's. */
 @import "./adaptive.css"    layer(pdx.adaptive);
 
