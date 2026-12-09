@@ -190,6 +190,44 @@ pdx-file-manager {
     font-weight: var(--pdx-weight-semibold);
 }
 
+/* A head is a button that sorts by its column; the one sorted by carries an arrow, as the table's do. */
+.pdx-file-manager-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--pdx-radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.pdx-file-manager-sort:hover {
+    color: var(--pdx-color-text);
+}
+
+.pdx-file-manager-sort:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+.pdx-file-manager-sort[data-sort="size"] {
+    justify-content: flex-end;
+}
+
+.pdx-file-manager-sort[data-dir="asc"]::after { content: '↑'; }
+.pdx-file-manager-sort[data-dir="desc"]::after { content: '↓'; }
+
+/* An entry cut and not pasted yet is drawn faded, as an explorer draws it. */
+.pdx-file-manager-entry[data-cut] {
+    opacity: 0.55;
+}
+
 .pdx-file-manager-view {
     display: flex;
     flex-direction: column;

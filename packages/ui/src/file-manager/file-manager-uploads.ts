@@ -22,6 +22,14 @@ export async function uploadAll(provider: FileProvider, into: string, files: rea
     return results.map((r) => (r as PromiseFulfilledResult<FileEntry>).value);
 }
 
+/** The files chosen in the system's picker; the input is emptied, so the same file chosen again is a change too. */
+export function takeFiles(e: Event): File[] {
+    const input = e.target as HTMLInputElement;
+    const files = [...(input.files ?? [])];
+    input.value = '';
+    return files;
+}
+
 /** The files a drag carries, or none: a drag of text or of a link is not an upload. */
 export const carriesFiles = (e: DragEvent): boolean => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
 

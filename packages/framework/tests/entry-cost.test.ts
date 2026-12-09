@@ -395,7 +395,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // folder tree and moving by drag (#1710). Two modules of its own (the tree's folders and the walk
     // that opens them, the drag's listeners) and the area's drop moved into the uploads module, plus
     // two strings in the 24 languages; pdx-tree, which the tree is, was in the entry already.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 398.8 },
+    // 400.4 (the owner's standing rule; 400.1 here on rebuilt dists against 398.8): pdx-file-manager's
+    // sortable heads, cut, copy and paste, and its context menu (#1710). Three modules of its own (the
+    // changes through the provider, the clipboard, the menu's items and keys) and seven strings in the
+    // 24 languages; pdx-context-menu, which the menu is, was in the entry already.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 400.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

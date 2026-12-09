@@ -38,6 +38,19 @@ export function entryAt(target: EventTarget | null): { el: HTMLElement; path: st
     return el && el.dataset.path !== undefined ? { el, path: el.dataset.path } : null;
 }
 
+/**
+ * The folder a target is in, of the view or of `tree()`, and whether it takes a drop: a folder of the
+ * view by `entryWritable`, a row of the tree by `treeWritable`.
+ */
+export function foldersUnder(tree: () => HTMLElement | null, entryWritable: (path: string) => boolean, treeWritable: (path: string) => boolean): (target: EventTarget | null) => DropFolder | null {
+    return (target) => {
+        const hit = entryAt(target);
+        if (hit) return hit.el.dataset.kind === 'folder' ? { ...hit, write: entryWritable(hit.path) } : null;
+        const row = treeRowAt(tree(), target);
+        return row ? { ...row, write: treeWritable(row.path) } : null;
+    };
+}
+
 /** The row of `tree` that `target` is in: its element and its folder's path (the node's id). */
 export function treeRowAt(tree: HTMLElement | null, target: EventTarget | null): { el: HTMLElement; path: string } | null {
     const el = (target as Element | null)?.closest?.('[role="treeitem"]') as HTMLElement | null;

@@ -4,7 +4,8 @@
     <p class="pdx-txt-body pdx-ink-muted intro">
       <code>&lt;pdx-file-manager&gt;</code> — a folder's files over a <strong>file provider</strong>: a folder
       tree, a breadcrumb, a toolbar (new folder, upload, rename, delete, the view, search in the folder) and
-      the entries as details or icons; entries dragged onto a folder move there. It knows no backend: the
+      the entries as details or icons; entries dragged onto a folder move there, a right click opens a menu
+      of what can be done, Ctrl+X, C and V cut, copy and paste, and the column heads sort. It knows no backend: the
       provider lists, changes and uploads, and the entries' permissions turn actions off. With
       <code>pick</code> it is a file picker.
     </p>
@@ -46,6 +47,9 @@
         <div class="opt-row"><code>Backspace / Alt+↑</code><span></span><span>Go to the parent folder</span></div>
         <div class="opt-row"><code>F2</code><span></span><span>Rename in place; Enter keeps the name, Escape drops it</span></div>
         <div class="opt-row"><code>Delete</code><span></span><span>Delete the selection, after a confirmation</span></div>
+        <div class="opt-row"><code>Ctrl+X / Ctrl+C</code><span></span><span>Cut or copy the selection; what was cut is faded until it is pasted. Copy needs the provider's <code>copy</code></span></div>
+        <div class="opt-row"><code>Ctrl+V</code><span></span><span>Paste into the folder shown: what was cut moves there, what was copied is copied</span></div>
+        <div class="opt-row"><code>Shift+F10 / Menu</code><span></span><span>Open the context menu on the focused entry, as a right click does</span></div>
       </div>
     </section>
   </div>
