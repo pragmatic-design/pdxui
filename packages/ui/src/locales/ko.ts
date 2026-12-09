@@ -141,6 +141,7 @@ const ko: UiLocale = {
             remove: '{name} 제거', drop: '파일을 여기에 놓거나 클릭하여 찾아보세요', maxSize: '최대 {size}',
             rejected: '{name}: {reason}', tooLarge: '파일이 너무 큽니다(최대 {size})', notAccepted: '허용되지 않는 파일 형식입니다',
             tooMany: '파일이 너무 많습니다(최대 {n}개)', uploadFailed: '업로드 실패({status})', networkError: '네트워크 오류',
+            dropFolder: '폴더를 여기에 놓거나 클릭하여 찾아보세요', unreadable: '읽을 수 없습니다',
         },
         'filter-builder': {
             clearAll: '모두 지우기', removeFilter: '필터 제거: {filter}', editFilter: '필터 편집: {filter}',

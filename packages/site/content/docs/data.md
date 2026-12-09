@@ -465,8 +465,8 @@ Because they are signals, a progress bar bound to `handle.progress` just moves �
 a callback that pokes at the DOM. `abort()` is a real cancel: the upload's request is aborted, not
 merely ignored.
 
-For the user-facing end of picking files — the drop zone, the file list, the size and type
-rules — use [`<pdx-file-upload>`](/docs/components). It does **not** drive `uploadFile`: given an
+For the user-facing end of picking files — the drop zone, a paste from the clipboard, a whole
+folder (`directory`), the file list, the size and type rules — use [`<pdx-file-upload>`](/docs/components). It does **not** drive `uploadFile`: given an
 `action` it uploads through an `XMLHttpRequest` of its own and hands you `pdx-progress` events, and
 it never exposes a handle. So when you want the handle — a bar bound to a signal, a real `abort()`,
 the bytes — leave `action` off and let the component do what it is best at (the picking and the
@@ -493,6 +493,9 @@ async function onSelect(e) {
   }));
 }
 ```
+
+With `directory`, `e.detail.relativePaths[i]` is the path of `files[i]` in the folder it came in
+(`''` for a loose file): send it as the name, and the server can rebuild the folder.
 
 That panel, with the list the server holds, Download and a confirmed Delete, is a block:
 `npx pdx add attachments-panel`. The showcase's ticket page uses it, end to end — progress, cancel,

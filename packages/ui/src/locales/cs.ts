@@ -153,6 +153,7 @@ const cs: UiLocale = {
             remove: 'Odebrat {name}', drop: 'Přetáhněte soubory sem nebo klikněte pro procházení', maxSize: 'Max. {size}',
             rejected: '{name}: {reason}', tooLarge: 'Soubor je příliš velký (max. {size})', notAccepted: 'Typ souboru není povolen',
             tooMany: 'Příliš mnoho souborů (max. {n})', uploadFailed: 'Nahrání se nezdařilo ({status})', networkError: 'Chyba sítě',
+            dropFolder: 'Přetáhněte sem složku nebo klikněte pro procházení', unreadable: 'Nelze přečíst',
         },
         'filter-builder': {
             clearAll: 'Vymazat vše', removeFilter: 'Odebrat filtr: {filter}', editFilter: 'Upravit filtr: {filter}',

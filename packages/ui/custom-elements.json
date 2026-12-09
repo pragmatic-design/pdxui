@@ -15027,6 +15027,26 @@
             },
             {
               "kind": "field",
+              "name": "pasteable",
+              "description": "Files pasted while the focus is in the component (a screenshot, say) are added as a drop's are.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "pasteable"
+            },
+            {
+              "kind": "field",
+              "name": "directory",
+              "description": "The picker opens a folder, and a dropped folder is read with everything in it; each file keeps its path.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "directory"
+            },
+            {
+              "kind": "field",
               "name": "size",
               "description": "sm, md (the default) or lg: the dropzone's size.",
               "type": {
@@ -15055,7 +15075,7 @@
                   }
                 }
               ],
-              "description": "Put files through the checks a drop goes through: each refusal emits `pdx-error` and is shown in the list."
+              "description": "Put files through the checks a drop goes through: each refusal emits `pdx-error` and is shown in the\nlist. A file picked in a folder (`webkitRelativePath`) keeps its path."
             },
             {
               "kind": "method",
@@ -15110,7 +15130,7 @@
                 "text": "CustomEvent"
               },
               "description": "Fired when an error occurs.",
-              "detail": "{ file: File; error: string }"
+              "detail": "{ file: File; error: string; relativePath: string; files?: File[] }"
             },
             {
               "name": "pdx-select",
@@ -15118,7 +15138,7 @@
                 "text": "CustomEvent"
               },
               "description": "Fired when an item is selected.",
-              "detail": "{ files: File[] }"
+              "detail": "{ files: File[]; relativePaths: string[] }"
             },
             {
               "name": "pdx-remove",
@@ -15126,7 +15146,7 @@
                 "text": "CustomEvent"
               },
               "description": "Fired when an item is removed.",
-              "detail": "{ file: File; index: number }"
+              "detail": "{ file: File; index: number; relativePath: string }"
             },
             {
               "name": "pdx-upload",
@@ -15134,7 +15154,7 @@
                 "text": "CustomEvent"
               },
               "description": "Fired on `pdx-upload`.",
-              "detail": "{ file: File }"
+              "detail": "{ file: File; relativePath: string }"
             },
             {
               "name": "pdx-progress",
@@ -15142,7 +15162,7 @@
                 "text": "CustomEvent"
               },
               "description": "Fired on `pdx-progress`.",
-              "detail": "{ file: File; percent: number }"
+              "detail": "{ file: File; percent: number; relativePath: string }"
             },
             {
               "name": "pdx-success",
@@ -15150,7 +15170,7 @@
                 "text": "CustomEvent"
               },
               "description": "Fired on `pdx-success`.",
-              "detail": "{ file: File; response: unknown }"
+              "detail": "{ file: File; response: unknown; relativePath: string }"
             },
             {
               "name": "value-change",
@@ -15251,6 +15271,24 @@
               "default": "''"
             },
             {
+              "name": "pasteable",
+              "fieldName": "pasteable",
+              "description": "Files pasted while the focus is in the component (a screenshot, say) are added as a drop's are.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "name": "directory",
+              "fieldName": "directory",
+              "description": "The picker opens a folder, and a dropped folder is read with everything in it; each file keeps its path.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
               "name": "size",
               "fieldName": "size",
               "description": "sm, md (the default) or lg: the dropzone's size.",
@@ -15258,6 +15296,16 @@
                 "text": "'md' | 'sm' | 'lg'"
               },
               "default": "'md'"
+            }
+          ],
+          "shapes": [
+            {
+              "name": "Arrival",
+              "fields": [
+                "folder: string",
+                "items: Picked[]",
+                "unreadable?: boolean"
+              ]
             }
           ],
           "slots": [
@@ -15268,8 +15316,8 @@
             },
             {
               "name": "dropzone",
-              "description": "Renders the drop area's content in place of its icon, label and hint: a snippet\n`dropzone(dragging, disabled)`, drawn again while a file is over the area. The area around it —\nits button role, keyboard, drop handling and the `dropzone` part — stays the component's.",
-              "signature": "(dragging: boolean, disabled: boolean)"
+              "description": "Renders the drop area's content in place of its icon, label and hint: a snippet\n`dropzone(dragging, disabled, directory)`, drawn again while a file is over the area, and with\n`directory` true when it takes folders. The area around it — its button role, keyboard, drop and\npaste handling and the `dropzone` part — stays the component's.",
+              "signature": "(dragging: boolean, disabled: boolean, directory: boolean)"
             }
           ],
           "cssParts": [

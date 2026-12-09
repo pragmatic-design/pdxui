@@ -11,6 +11,15 @@ semver.
 
 ### Features
 
+- `pdx-file-upload` takes pasted files and whole folders (#1704). With the focus in the component, a
+  paste with files in it (a screenshot, say) goes through the same checks as a drop; an image the
+  clipboard names nothing, or only `image.png`, is named `pasted-<yyyyMMdd>-<HHmmss>.<ext>`.
+  `pasteable="false"` turns it off. `directory` makes the picker open a folder and reads a dropped
+  folder with everything in it; each file keeps its path in the folder, shown in the list, carried as
+  `relativePath` by every event (`relativePaths` on `pdx-select`) and sent as the file's name by an
+  upload. A folder over `max-files` is refused whole, with one `pdx-error` carrying all its files;
+  `max-size` and `accept` still refuse files one by one. The `dropzone` snippet gets a third
+  argument, `directory`.
 - `pdx-tabs` for an app with several records open at once. `addable` puts a "+" after the tabs that
   emits `pdx-add`; the application adds the tab and its panel, and a tab added after mount is wired
   like the others. `reorderable` lets a tab be dragged along the strip, or moved with Ctrl+Shift and

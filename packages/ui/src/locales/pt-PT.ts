@@ -50,6 +50,7 @@ const differences: Record<string, ComponentStrings> = {
     'file-upload': {
         drop: 'Largue os ficheiros aqui ou clique para procurar', tooLarge: 'Ficheiro demasiado grande (máx. {size})',
         notAccepted: 'Tipo de ficheiro não aceite', tooMany: 'Ficheiros a mais (máx. {n})',
+        dropFolder: 'Largue uma pasta aqui ou clique para procurar',
     },
     'filter-builder': {
         saved: 'Filtros guardados', savedEmpty: 'Nenhum filtro guardado', saveAs: 'Guardar como…', save: 'Guardar',

@@ -137,6 +137,26 @@
                 };
                 stage.appendChild(upload);
                 for (let i = 0; i < 30 && !upload.querySelector('[data-test="fu-snippet-content"]'); i++) await new Promise(r => requestAnimationFrame(r)); },
+        "file-upload-paste": async function () { 
+                const upload = document.querySelector('section:not([hidden]) [data-test="fu-paste"]');
+                for (let i = 0; i < 30 && !upload.querySelector('[data-part="dropzone"]'); i++) await new Promise(r => requestAnimationFrame(r));
+                const zone = upload.querySelector('[data-part="dropzone"]');
+                const data = new DataTransfer();
+                data.items.add(new File(['quarterly figures'], 'report.txt', { type: 'text/plain' }));
+                data.items.add(new File(['a,b'], 'figures.csv', { type: 'text/csv' }));
+                zone.focus();
+                zone.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+                for (let i = 0; i < 30 && upload.querySelectorAll('[data-part="file"]').length < 2; i++) await new Promise(r => requestAnimationFrame(r)); },
+        "file-upload-directory": async function () { 
+                const upload = document.querySelector('section:not([hidden]) [data-test="fu-dir"]');
+                for (let i = 0; i < 30 && typeof upload.addFiles !== 'function'; i++) await new Promise(r => requestAnimationFrame(r));
+                const files = ['site/index.html', 'site/css/main.css'].map((path) => {
+                    const file = new File(['x'], path.split('/').pop(), { type: 'text/plain' });
+                    Object.defineProperty(file, 'webkitRelativePath', { value: path });
+                    return file;
+                });
+                upload.addFiles(files);
+                for (let i = 0; i < 30 && upload.querySelectorAll('[data-part="file"]').length < 2; i++) await new Promise(r => requestAnimationFrame(r)); },
         "filter-builder-empty": async function () { 
                 const fb = document.querySelector('section:not([hidden]) [data-test="filter-builder"]');
                 if (fb) {
@@ -737,6 +757,20 @@
     <section data-scenario="file-upload-snippet">
         <h3>File Upload — The drop area drawn by a dropzone snippet</h3>
         <div data-test="fu-snippet-host" style="max-width: 480px;"></div>
+    </section>
+
+    <section data-scenario="file-upload-paste">
+        <h3>File Upload — Two files pasted on the drop area</h3>
+        <div style="max-width: 480px;">
+                    <pdx-file-upload data-test="fu-paste" multiple></pdx-file-upload>
+                </div>
+    </section>
+
+    <section data-scenario="file-upload-directory">
+        <h3>File Upload — A folder, its files listed under their paths</h3>
+        <div style="max-width: 480px;">
+                    <pdx-file-upload data-test="fu-dir" directory multiple></pdx-file-upload>
+                </div>
     </section>
 
     <section data-scenario="file-upload-size-md">

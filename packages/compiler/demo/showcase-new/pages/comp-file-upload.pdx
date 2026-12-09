@@ -20,6 +20,12 @@
     <!-- ═══ Max Files ═══ -->
     <app-demo-comp-file-upload-max-files class="demo-section"></app-demo-comp-file-upload-max-files>
 
+    <!-- ═══ Paste ═══ -->
+    <app-demo-comp-file-upload-paste class="demo-section"></app-demo-comp-file-upload-paste>
+
+    <!-- ═══ Folder ═══ -->
+    <app-demo-comp-file-upload-folder class="demo-section"></app-demo-comp-file-upload-folder>
+
     <!-- ═══ Custom Label ═══ -->
     <app-demo-comp-file-upload-custom-label class="demo-section"></app-demo-comp-file-upload-custom-label>
 
@@ -40,7 +46,7 @@
           <thead><tr><th>Snippet</th><th>Arguments</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>file</code></td><td><code>(file, status, progress)</code></td><td>Custom file item content.</td></tr>
-            <tr><td><code>dropzone</code></td><td><code>(dragging, disabled)</code></td><td>The drop area's content, in place of its icon, label and hint. The area keeps its role, keyboard and drop handling.</td></tr>
+            <tr><td><code>dropzone</code></td><td><code>(dragging, disabled, directory)</code></td><td>The drop area's content, in place of its icon, label and hint; <code>directory</code> says it takes folders. The area keeps its role, keyboard, drop and paste handling.</td></tr>
           </tbody>
         </table>
       </div>
@@ -62,6 +68,8 @@
         <div class="opt-row"><code>auto</code><span>boolean</span><span>Auto-upload on select (requires action URL)</span></div>
         <div class="opt-row"><code>action</code><span>string</span><span>Upload endpoint URL</span></div>
         <div class="opt-row"><code>size</code><span>string</span><span>Drop zone size: sm, (default), lg</span></div>
+        <div class="opt-row"><code>pasteable</code><span>boolean</span><span>Files pasted while the focus is in the component are added (default: true)</span></div>
+        <div class="opt-row"><code>directory</code><span>boolean</span><span>The picker opens a folder and a dropped folder is read whole; each file keeps its path</span></div>
       </div>
     </section>
 
@@ -70,12 +78,12 @@
       <h2 class="pdx-txt-heading section-heading">Events Reference</h2>
       <div class="options-table">
         <div class="opt-header"><span>Event</span><span>Detail</span><span>Description</span></div>
-        <div class="opt-row"><code>pdx-select</code><span>{ files: File[] }</span><span>Files passed validation and were added</span></div>
-        <div class="opt-row"><code>pdx-error</code><span>{ file, error }</span><span>File rejected (size limit or type mismatch)</span></div>
-        <div class="opt-row"><code>pdx-remove</code><span>{ file, index }</span><span>File removed from the list</span></div>
-        <div class="opt-row"><code>pdx-upload</code><span>{ file }</span><span>Upload started (auto mode)</span></div>
-        <div class="opt-row"><code>pdx-progress</code><span>{ file, percent }</span><span>Upload progress update</span></div>
-        <div class="opt-row"><code>pdx-success</code><span>{ file, response }</span><span>Upload completed successfully</span></div>
+        <div class="opt-row"><code>pdx-select</code><span>{ files: File[], relativePaths: string[] }</span><span>Files passed validation and were added</span></div>
+        <div class="opt-row"><code>pdx-error</code><span>{ file, error, relativePath, files? }</span><span>File rejected (size limit or type mismatch); a folder over max-files is one error with all its <code>files</code></span></div>
+        <div class="opt-row"><code>pdx-remove</code><span>{ file, index, relativePath }</span><span>File removed from the list</span></div>
+        <div class="opt-row"><code>pdx-upload</code><span>{ file, relativePath }</span><span>Upload started (auto mode)</span></div>
+        <div class="opt-row"><code>pdx-progress</code><span>{ file, percent, relativePath }</span><span>Upload progress update</span></div>
+        <div class="opt-row"><code>pdx-success</code><span>{ file, response, relativePath }</span><span>Upload completed successfully</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Exposed Methods</h3>

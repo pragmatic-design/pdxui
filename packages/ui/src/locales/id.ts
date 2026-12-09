@@ -141,6 +141,7 @@ const id: UiLocale = {
             remove: 'Hapus {name}', drop: 'Letakkan berkas di sini atau klik untuk menelusuri', maxSize: 'Maks. {size}',
             rejected: '{name}: {reason}', tooLarge: 'Berkas terlalu besar (maks. {size})', notAccepted: 'Jenis berkas tidak diterima',
             tooMany: 'Terlalu banyak berkas (maks. {n})', uploadFailed: 'Unggahan gagal ({status})', networkError: 'Kesalahan jaringan',
+            dropFolder: 'Letakkan folder di sini atau klik untuk menelusuri', unreadable: 'Tidak dapat dibaca',
         },
         'filter-builder': {
             clearAll: 'Hapus semua', removeFilter: 'Hapus filter: {filter}', editFilter: 'Edit filter: {filter}',

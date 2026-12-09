@@ -1624,6 +1624,14 @@
           "title": "File Upload — The drop area drawn by a dropzone snippet"
         },
         {
+          "id": "file-upload-paste",
+          "title": "File Upload — Two files pasted on the drop area"
+        },
+        {
+          "id": "file-upload-directory",
+          "title": "File Upload — A folder, its files listed under their paths"
+        },
+        {
           "id": "file-upload-size-md",
           "title": "pdx-file-upload — size=\"md\""
         },
