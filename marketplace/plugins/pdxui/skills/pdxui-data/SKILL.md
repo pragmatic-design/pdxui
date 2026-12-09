@@ -1,6 +1,6 @@
 ---
 name: pdxui-data
-description: "PDX (@pdxui/ui) data components — data-grid, entity-grid (CRUD-wired), bulk-actions, data-source, filter-builder, chart, sparkline, list, sortable-list, tree, statistic, timeline, calendar, scheduler, file-manager, empty-state — with props and events. Use when showing records, grids, charts, trees, schedules or a folder of files."
+description: "PDX (@pdxui/ui) data components — data-grid, entity-grid, bulk-actions, data-source, filter-builder, chart, sparkline, list, sortable-list, tree, statistic, timeline, calendar, scheduler, file-manager, empty-state — with props and events. Use when showing records, charts, trees, schedules or files."
 ---
 
 # UI · Data display & data-bound
