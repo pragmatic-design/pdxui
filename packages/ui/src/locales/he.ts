@@ -151,6 +151,7 @@ const he: UiLocale = {
             remove: 'הסרת {name}', drop: 'יש לגרור קבצים לכאן או ללחוץ כדי לעיין', maxSize: 'עד {size}',
             rejected: '{name}: {reason}', tooLarge: 'הקובץ גדול מדי (עד {size})', notAccepted: 'סוג הקובץ אינו נתמך',
             tooMany: 'יותר מדי קבצים (עד {n})', uploadFailed: 'ההעלאה נכשלה ({status})', networkError: 'שגיאת רשת',
+            dropFolder: 'יש לגרור תיקייה לכאן או ללחוץ כדי לעיין', unreadable: 'לא ניתן לקרוא',
         },
         'filter-builder': {
             clearAll: 'ניקוי הכול', removeFilter: 'הסרת המסנן: {filter}', editFilter: 'עריכת המסנן: {filter}',

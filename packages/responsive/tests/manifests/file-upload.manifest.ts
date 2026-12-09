@@ -21,9 +21,9 @@
  * ── DETERMINISMO ──
  *   The EMPTY state (the dropzone alone, no files) is the only deterministic one: the file list
  *   needs real Files injected through the API (addFiles) → an image preview that loads, an XHR progress
- *   animated, and there is no prop to pre-populate files. So the list is NOT tested: the scenarios are an empty
- *   dropzone (the default) plus a disabled dropzone. No real files, no progress, no screenshot
- *   of an animated state.
+ *   animated, and there is no prop to pre-populate files. The list is tested only with text files and no
+ *   `action` (#1704: a paste, a folder), which load no preview and run no request; those two scenarios
+ *   are in Dim 1 and Dim 2, not in the screenshots.
  *
  * ── Geometria base (.pdx-file-dropzone) ──
  *   min-height:120px, border:2px DASHED, border-radius:lg, padding:lg, cursor:pointer,
@@ -123,6 +123,47 @@ export const fileUpload: ComponentManifest = {
                 };
                 stage.appendChild(upload);
                 for (let i = 0; i < 30 && !upload.querySelector('[data-test="fu-snippet-content"]'); i++) await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
+            // A paste (#1704): two text files pasted on the focused drop area go in the list, as a drop's do.
+            // Text files, so no thumbnail loads, and no `action`, so no request runs: the list is still.
+            id: 'file-upload-paste',
+            title: 'File Upload — Two files pasted on the drop area',
+            html: `
+                <div style="max-width: 480px;">
+                    <pdx-file-upload data-test="fu-paste" multiple></pdx-file-upload>
+                </div>`,
+            setup: `
+                const upload = document.querySelector('section:not([hidden]) [data-test="fu-paste"]');
+                for (let i = 0; i < 30 && !upload.querySelector('[data-part="dropzone"]'); i++) await new Promise(r => requestAnimationFrame(r));
+                const zone = upload.querySelector('[data-part="dropzone"]');
+                const data = new DataTransfer();
+                data.items.add(new File(['quarterly figures'], 'report.txt', { type: 'text/plain' }));
+                data.items.add(new File(['a,b'], 'figures.csv', { type: 'text/csv' }));
+                zone.focus();
+                zone.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+                for (let i = 0; i < 30 && upload.querySelectorAll('[data-part="file"]').length < 2; i++) await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
+            // A folder (#1704): with \`directory\` the area says it takes a folder, and each file of a picked
+            // folder is listed under its path in it. The files are added as the picker hands them over, each
+            // with the \`webkitRelativePath\` the browser gives a file picked in a folder.
+            id: 'file-upload-directory',
+            title: 'File Upload — A folder, its files listed under their paths',
+            html: `
+                <div style="max-width: 480px;">
+                    <pdx-file-upload data-test="fu-dir" directory multiple></pdx-file-upload>
+                </div>`,
+            setup: `
+                const upload = document.querySelector('section:not([hidden]) [data-test="fu-dir"]');
+                for (let i = 0; i < 30 && typeof upload.addFiles !== 'function'; i++) await new Promise(r => requestAnimationFrame(r));
+                const files = ['site/index.html', 'site/css/main.css'].map((path) => {
+                    const file = new File(['x'], path.split('/').pop(), { type: 'text/plain' });
+                    Object.defineProperty(file, 'webkitRelativePath', { value: path });
+                    return file;
+                });
+                upload.addFiles(files);
+                for (let i = 0; i < 30 && upload.querySelectorAll('[data-part="file"]').length < 2; i++) await new Promise(r => requestAnimationFrame(r));`,
         },
     ],
 
@@ -227,6 +268,28 @@ export const fileUpload: ComponentManifest = {
                     },
                 ],
             },
+            'file-upload-paste': {
+                composition: [
+                    {
+                        description: 'the pasted files are listed below the drop area, inside the component',
+                        parent: 'section:not([hidden]) [data-test="fu-paste"]',
+                        children: {
+                            zone: 'section:not([hidden]) [data-test="fu-paste"] [data-part="dropzone"]',
+                            list: 'section:not([hidden]) [data-test="fu-paste"] [data-part="list"]',
+                        },
+                        relations: [
+                            { description: 'the list starts below the drop area', left: 'list.top', op: '>=', right: 'zone.bottom' },
+                            { description: 'the list is as wide as the drop area', left: 'list.width', op: '==', right: 'zone.width', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'file-upload-directory': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="fu-dir"] [data-part="file"]:last-child .pdx-file-name', description: 'a nested path is shown whole in its row, not cut', contentOverflowX: { op: '==', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="fu-dir"] [data-part="dropzone"]', description: 'with directory, the area keeps its drop size (min-height honored)', height: { op: '>=', value: 100 } },
+                ],
+            },
             'file-upload-disabled': {
                 standalone: [
                     {
@@ -262,8 +325,10 @@ export const fileUpload: ComponentManifest = {
     // ── Dim. 2: axe-core (WCAG) ──
     // The dropzone is role="button" with an aria-label → its accessible name is there. The file input is
     // hidden (out of the a11y tree, ignored by axe). No disableRule is needed.
+    // The paste and folder scenarios (#1704) hold a list: its rows, their remove buttons named after the
+    // file's path, and the area's folder label.
     a11y: {
-        scenarios: ['file-upload-empty', 'file-upload-disabled', 'file-upload-snippet'],
+        scenarios: ['file-upload-empty', 'file-upload-disabled', 'file-upload-snippet', 'file-upload-paste', 'file-upload-directory'],
     },
 
     // ── Dim. 3: style isolation ──

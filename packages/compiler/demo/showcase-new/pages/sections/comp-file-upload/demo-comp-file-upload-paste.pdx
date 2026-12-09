@@ -1,0 +1,15 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Paste from the clipboard</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Copy a screenshot or a file, put the focus on the drop area, and press <kbd>Ctrl</kbd>+<kbd>V</kbd>: what was
+      pasted goes through the same checks as a drop — here, images only. An image the clipboard gives no name of its
+      own is named <code>pasted-&lt;date&gt;-&lt;time&gt;.png</code>, so two screenshots do not share one.
+      <code>pasteable="false"</code> leaves pastes to the page.
+    </p>
+
+    <div class="demo-stack">
+      <pdx-file-upload multiple accept="image/*" label="Paste a screenshot here, or drop images"></pdx-file-upload>
+    </div>
+  </section>
+</template>

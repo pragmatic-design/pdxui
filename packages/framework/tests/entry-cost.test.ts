@@ -356,7 +356,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // and three strings. The controller that builds the bar, the menu split and the keyboard move
     // is a chunk the component imports only once one of the props is set, and the drag another
     // (1.8 KB when the controller was static); the menu is pdx-dropdown-menu, already here.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 379.6 },
+    // 380.7 (the owner's standing rule; 380.4 here on rebuilt dists against 379.3): pdx-file-upload's
+    // paste and folders (#1704) — the paste handler and the pasted image's name, a picked folder
+    // grouped by its paths, a folder refused whole over max-files, `relativePath` on every event and
+    // on the upload, and two strings. Reading a dropped folder's entries is a chunk the component
+    // imports only when one is dropped (0.2 KB when it was static).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 380.7 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

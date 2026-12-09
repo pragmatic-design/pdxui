@@ -681,6 +681,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "accept",
     "action",
     "auto",
+    "directory",
     "disabled",
     "label",
     "max-files",
@@ -689,6 +690,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "maxsize",
     "multiple",
     "name",
+    "pasteable",
     "size",
   ],
   "pdx-filter-builder": [

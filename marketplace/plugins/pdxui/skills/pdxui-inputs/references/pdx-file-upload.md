@@ -13,6 +13,8 @@ Drag-and-drop or browse to upload.
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `auto` | `auto` | boolean | `false` | Upload immediately on selection. |
 | `action` | `action` | string | `''` | URL to upload files to. |
+| `pasteable` | `pasteable` | boolean | `true` | Files pasted while the focus is in the component (a screenshot, say) are added as a drop's are. |
+| `directory` | `directory` | boolean | `false` | The picker opens a folder, and a dropped folder is read with everything in it; each file keeps its path. |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the dropzone's size. |
 | `value` | — | File[] | `[]` | The current value. |
 
@@ -20,16 +22,16 @@ Drag-and-drop or browse to upload.
 
 | Call | Notes |
 |---|---|
-| `addFiles(files)` | Put files through the checks a drop goes through: each refusal emits `pdx-error` and is shown in the list. |
+| `addFiles(files)` | Put files through the checks a drop goes through: each refusal emits `pdx-error` and is shown in the list. A file picked in a folder (`webkitRelativePath`) keeps its path. |
 | `removeFile(index)` | Remove the file at this index, aborting its upload when one is running, and move focus off the row it deletes. |
 | `uploadAll()` | Start uploading every file still pending; those uploading, done or failed are left alone. |
 | `clear()` | Clears the value. |
 
-**Events:** `pdx-error` → `detail: { file: File; error: string }` — Fired when an error occurs.; `pdx-progress` → `detail: { file: File; percent: number }` — Fired on `pdx-progress`.; `pdx-remove` → `detail: { file: File; index: number }` — Fired when an item is removed.; `pdx-select` → `detail: { files: File[] }` — Fired when an item is selected.; `pdx-success` → `detail: { file: File; response: unknown }` — Fired on `pdx-success`.; `pdx-upload` → `detail: { file: File }` — Fired on `pdx-upload`.; `value-change` → `detail: { value: File[] }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `pdx-error` → `detail: { file: File; error: string; relativePath: string; files?: File[] }` — Fired when an error occurs.; `pdx-progress` → `detail: { file: File; percent: number; relativePath: string }` — Fired on `pdx-progress`.; `pdx-remove` → `detail: { file: File; index: number; relativePath: string }` — Fired when an item is removed.; `pdx-select` → `detail: { files: File[]; relativePaths: string[] }` — Fired when an item is selected.; `pdx-success` → `detail: { file: File; response: unknown; relativePath: string }` — Fired on `pdx-success`.; `pdx-upload` → `detail: { file: File; relativePath: string }` — Fired on `pdx-upload`.; `value-change` → `detail: { value: File[] }` — Fired when the component writes `value`. Does not bubble.
 
 **Renders:** roles `button` · `list` · `listitem` · `progressbar` · `status`
 
-**Slot:** `file` — Renders one file in the list: a snippet `file(file, status, progress)`.; `dropzone` — Renders the drop area's content in place of its icon, label and hint: a snippet `dropzone(dragging, disabled)`, drawn again while a file is over the area. The area around it — its button role, keyboard, drop handling and the `dropzone` part — stays the component's.
+**Slot:** `file` — Renders one file in the list: a snippet `file(file, status, progress)`.; `dropzone` — Renders the drop area's content in place of its icon, label and hint: a snippet `dropzone(dragging, disabled, directory)`, drawn again while a file is over the area, and with `directory` true when it takes folders. The area around it — its button role, keyboard, drop and paste handling and the `dropzone` part — stays the component's.
 
 **States:** `:state(disabled)` — `disabled` is set.; `:state(dragover)` — A drag is over the drop zone.
 
@@ -38,6 +40,8 @@ Drag-and-drop or browse to upload.
 **Tokens:** `--pdx-file-upload-bg`; `--pdx-file-upload-bg-dragover`; `--pdx-file-upload-border-color`; `--pdx-file-upload-border-color-dragover`. Set one at `:root`, on a subtree, or on the element itself.
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
+
+**Shapes:** `Arrival { folder: string; items: Picked[]; unreadable?: boolean }`
 
 
 #### Examples

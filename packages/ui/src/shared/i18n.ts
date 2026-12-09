@@ -218,6 +218,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         remove: 'Remove {name}', drop: 'Drop files here or click to browse', maxSize: 'Max {size}',
         rejected: '{name}: {reason}', tooLarge: 'File too large (max {size})', notAccepted: 'File type not accepted',
         tooMany: 'Too many files (max {n})', uploadFailed: 'Upload failed ({status})', networkError: 'Network error',
+        // With `directory` (#1704): the zone's label, and why a dropped folder is refused when it cannot be read.
+        dropFolder: 'Drop a folder here or click to browse', unreadable: 'Could not be read',
     },
     // `dialog` names the field picker, the popover "+ Add Filter" opens.
     // A chip's label and its ✕ are named after the chip, so two chips do not read the same.

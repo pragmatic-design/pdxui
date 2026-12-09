@@ -140,6 +140,7 @@ const pt: UiLocale = {
             remove: 'Remover {name}', drop: 'Solte os arquivos aqui ou clique para procurar', maxSize: 'Máx. {size}',
             rejected: '{name}: {reason}', tooLarge: 'Arquivo muito grande (máx. {size})', notAccepted: 'Tipo de arquivo não aceito',
             tooMany: 'Arquivos demais (máx. {n})', uploadFailed: 'Falha no envio ({status})', networkError: 'Erro de rede',
+            dropFolder: 'Solte uma pasta aqui ou clique para procurar', unreadable: 'Não foi possível ler',
         },
         'filter-builder': {
             clearAll: 'Limpar tudo', removeFilter: 'Remover o filtro: {filter}', editFilter: 'Editar o filtro: {filter}',

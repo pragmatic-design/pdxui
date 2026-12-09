@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 703 keys in 88 components.
+> Generated from the sources. 705 keys in 88 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -274,6 +274,7 @@ placeholders, filled at render: keep them in the translation.
 | `field-list` | `remove` | `Remove` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
 | `fieldset` | `toggle` | `Show or hide section` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `drop` | `Drop files here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-upload` | `dropFolder` | `Drop a folder here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `maxSize` | `Max {size}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `networkError` | `Network error` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `notAccepted` | `File type not accepted` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -281,6 +282,7 @@ placeholders, filled at render: keep them in the translation.
 | `file-upload` | `remove` | `Remove {name}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `tooLarge` | `File too large (max {size})` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `tooMany` | `Too many files (max {n})` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-upload` | `unreadable` | `Could not be read` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `uploadFailed` | `Upload failed ({status})` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `addFilter` | `+ Add Filter` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |

@@ -160,6 +160,7 @@ const ar: UiLocale = {
             remove: 'إزالة {name}', drop: 'اسحب الملفات وأفلتها هنا أو انقر للاستعراض', maxSize: 'الحد الأقصى {size}',
             rejected: '{name}: {reason}', tooLarge: 'الملف كبير جدًا (الحد الأقصى {size})', notAccepted: 'نوع الملف غير مقبول',
             tooMany: 'عدد الملفات كبير جدًا (الحد الأقصى {n})', uploadFailed: 'فشل الرفع ({status})', networkError: 'خطأ في الشبكة',
+            dropFolder: 'اسحب مجلدًا وأفلته هنا أو انقر للاستعراض', unreadable: 'تعذّرت القراءة',
         },
         'filter-builder': {
             clearAll: 'مسح الكل', removeFilter: 'إزالة عامل التصفية: {filter}', editFilter: 'تعديل عامل التصفية: {filter}',

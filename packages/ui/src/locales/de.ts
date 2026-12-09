@@ -142,6 +142,7 @@ const de: UiLocale = {
             remove: '{name} entfernen', drop: 'Dateien hierher ziehen oder zum Durchsuchen klicken', maxSize: 'Max. {size}',
             rejected: '{name}: {reason}', tooLarge: 'Datei zu groß (max. {size})', notAccepted: 'Dateityp nicht zulässig',
             tooMany: 'Zu viele Dateien (max. {n})', uploadFailed: 'Hochladen fehlgeschlagen ({status})', networkError: 'Netzwerkfehler',
+            dropFolder: 'Ordner hierher ziehen oder zum Durchsuchen klicken', unreadable: 'Konnte nicht gelesen werden',
         },
         'filter-builder': {
             clearAll: 'Alle löschen', removeFilter: 'Filter entfernen: {filter}', editFilter: 'Filter bearbeiten: {filter}',

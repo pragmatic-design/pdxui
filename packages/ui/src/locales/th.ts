@@ -142,6 +142,7 @@ const th: UiLocale = {
             remove: 'นำ {name} ออก', drop: 'วางไฟล์ที่นี่ หรือคลิกเพื่อเลือกไฟล์', maxSize: 'สูงสุด {size}',
             rejected: '{name}: {reason}', tooLarge: 'ไฟล์มีขนาดใหญ่เกินไป (สูงสุด {size})', notAccepted: 'ไม่รองรับไฟล์ประเภทนี้',
             tooMany: 'ไฟล์มากเกินไป (สูงสุด {n})', uploadFailed: 'อัปโหลดไม่สำเร็จ ({status})', networkError: 'ข้อผิดพลาดของเครือข่าย',
+            dropFolder: 'วางโฟลเดอร์ที่นี่ หรือคลิกเพื่อเลือก', unreadable: 'อ่านไม่ได้',
         },
         'filter-builder': {
             clearAll: 'ล้างทั้งหมด', removeFilter: 'นำตัวกรองออก: {filter}', editFilter: 'แก้ไขตัวกรอง: {filter}',
