@@ -2,7 +2,8 @@
 // click selects the entry alone, Ctrl or Cmd adds or removes it, Shift takes the range from the last
 // one; a double click or Enter opens it. The arrows, Home, End and a typed name move the focus, and
 // the selection follows it (Shift extends it, Ctrl leaves it). Space selects the focused entry,
-// Ctrl+A all of them. Backspace and Alt+Up go to the parent folder, F2 renames, Delete deletes.
+// Ctrl+A all of them. Backspace and Alt+Up go to the parent folder, F2 renames, Delete deletes; Ctrl+X,
+// Ctrl+C and Ctrl+V cut, copy and paste.
 //
 // The state is core's createSelection; `selected` is the component's model, so before each action the
 // selection is brought to the model the application may have written, and what the action leaves is
@@ -27,6 +28,10 @@ export interface ViewKeysHost {
     up: () => void;
     rename: () => void;
     remove: () => void;
+    /** Ctrl+X and Ctrl+C hold the selection, cut (`true`) or copied. */
+    hold: (cut: boolean) => void;
+    /** Ctrl+V puts what is held in the folder shown. */
+    paste: () => void;
 }
 
 const sameSet = (a: Set<string>, b: string[]): boolean => a.size === b.length && b.every((k) => a.has(k));
@@ -126,6 +131,10 @@ export function viewKeys(host: ViewKeysHost): () => void {
         } else if (e.key === 'Delete') {
             e.preventDefault();
             host.remove();
+        } else if (ctrl && !e.altKey && /^[xcv]$/i.test(e.key)) {
+            e.preventDefault();
+            const key = e.key.toLowerCase();
+            if (key === 'v') host.paste(); else host.hold(key === 'x');
         }
     }
 

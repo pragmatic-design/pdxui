@@ -15064,7 +15064,7 @@
           "tagName": "pdx-file-manager",
           "category": "Overlay + Containers",
           "order": 106,
-          "description": "A folder's files over a file provider: a folder tree, a breadcrumb, a toolbar (new folder, upload,\nrename, delete, the view, search in the folder) and the entries as icons or details. Click, Ctrl and\nShift select; a double click or Enter opens a folder, or picks or opens a file; F2 renames in place,\nDelete asks and deletes; entries dragged onto a folder, of the view or of the tree, move there; the\nentries' permissions turn actions off. With `pick` it is a picker: Choose emits the files selected.",
+          "description": "A folder's files over a file provider: a folder tree, a breadcrumb, a toolbar (new folder, upload,\nrename, delete, the view, search in the folder) and the entries as icons or details. Click, Ctrl and\nShift select; a double click or Enter opens a folder, or picks or opens a file; F2 renames in place,\nDelete asks and deletes, Ctrl+X, C and V cut, copy and paste; a right click opens a menu of these;\nentries dragged onto a folder, of the view or of the tree, move there; the column heads sort. The\nentries' permissions turn actions off. With `pick` it is a picker: Choose emits the files selected.",
           "members": [
             {
               "kind": "field",
@@ -15283,20 +15283,10 @@
           ],
           "shapes": [
             {
-              "name": "DropFolder",
+              "name": "EntrySort",
               "fields": [
-                "el: HTMLElement",
-                "path: string",
-                "write: boolean"
-              ]
-            },
-            {
-              "name": "FolderNode",
-              "fields": [
-                "id: string",
-                "label: string",
-                "isBranch: true",
-                "write: boolean"
+                "key: SortKey",
+                "descending: boolean"
               ]
             }
           ],
@@ -15374,6 +15364,10 @@
               "description": "The element reached as `[data-part=\"columns\"]`."
             },
             {
+              "name": "sort",
+              "description": "The element reached as `[data-part=\"sort\"]`."
+            },
+            {
               "name": "files",
               "description": "The element reached as `[data-part=\"files\"]`."
             },
@@ -15420,6 +15414,10 @@
             {
               "name": "confirm",
               "description": "The element reached as `[data-part=\"confirm\"]`."
+            },
+            {
+              "name": "menu",
+              "description": "The element reached as `[data-part=\"menu\"]`."
             },
             {
               "name": "status",

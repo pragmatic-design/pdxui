@@ -227,6 +227,11 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         deleteMessage: 'This cannot be undone.',
         deleted: '{n, plural, one {# item deleted} other {# items deleted}}',
         folders: 'Folders', moved: '{n, plural, one {# item moved} other {# items moved}}',
+        // The context menu's entries (rename, delete, newFolder and upload are the toolbar's), what a
+        // copy announces, and a column head's name while the details are sorted by it.
+        open: 'Open', cut: 'Cut', copy: 'Copy', paste: 'Paste',
+        copied: '{n, plural, one {# item copied} other {# items copied}}',
+        sortedAscending: '{column}, sorted ascending', sortedDescending: '{column}, sorted descending',
         selectedCount: '{n, plural, one {# selected} other {# selected}}',
         errorNotFound: 'It is no longer there.', errorConflict: 'That name is already taken.',
         errorForbidden: 'You are not allowed to do that.', errorInvalid: 'That name cannot be used.',

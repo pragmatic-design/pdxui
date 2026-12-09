@@ -182,7 +182,10 @@ upload, rename, delete, the view, search in the folder) and the entries as detai
 shown is the `path` model, the selection the `selected` model; the tree opens down to the folder shown,
 however it was reached, and asks the provider for a branch when it opens. Delete asks before it
 removes. Entries dragged onto a folder, in the list or in the tree, are moved there with the provider's
-`move`; a folder that refuses writing takes no drop. `show-tree="false"` leaves the tree out. Upload opens the
+`move`; a folder that refuses writing takes no drop. Ctrl+X, Ctrl+C and Ctrl+V cut, copy and paste
+into the folder shown (copy only when the provider has `copy`); a right click, Shift+F10 or the menu
+key opens a menu of what can be done on the selection, or in the folder off the entries; the column
+heads of the details sort by name, size or date. `show-tree="false"` leaves the tree out. Upload opens the
 system's file picker, and files dropped anywhere on the list are uploaded too: both go through the
 provider's `upload`, into the folder shown, with one progress bar for the lot. A refusal is shown to
 the user in words, by its `code`.

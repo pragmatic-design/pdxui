@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `pdx-file-manager` cuts, copies and pastes, has a context menu, and sorts by its column heads (part
+  of #1710). Ctrl+X and Ctrl+C hold the selection, Ctrl+V puts it in the folder shown: what was cut
+  moves there with the provider's `move` and is faded until it does, what was copied is copied with
+  its `copy`, which the component offers only when the provider has it. A right click, Shift+F10 or
+  the menu key opens a menu of what can be done on the selection (open, cut, copy, rename, delete) or,
+  off the entries, in the folder (new folder, upload, paste); what may not be done is disabled. The
+  heads of the details are buttons that sort by name, size or date, folders first, and say the order.
 - `pdx-file-manager` has a folder tree and moves by drag (part of #1710). The tree beside the files
   shows the provider's folders, asking for a branch when it opens; it opens down to the folder shown,
   however that was reached, and opens what is clicked in it. Entries dragged onto a folder, of the

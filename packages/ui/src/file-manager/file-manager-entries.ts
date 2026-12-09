@@ -4,20 +4,51 @@
 
 import { matchAccept, sizeText } from '../file-upload/file-upload-checks';
 import { normalizePath, type FileEntry } from '../shared/file-provider';
+import { format, uiString } from '../shared/i18n';
 
 /**
  * The entries shown: every folder, the files `filter` admits (an `accept` list: extensions, `type/*`
- * and media types), those whose name holds `search`, case ignored; folders first, then by name in the
- * reader's locale.
+ * and media types), those whose name holds `search`, case ignored; folders first, then by `sort` (the
+ * name in the reader's locale by default), the name ascending between equals.
  */
-export function shownEntries(all: readonly FileEntry[], filter: string, search: string, locale: string): FileEntry[] {
+export function shownEntries(all: readonly FileEntry[], filter: string, search: string, locale: string, sort: EntrySort = NAME_ASCENDING): FileEntry[] {
     const needle = search.trim().toLocaleLowerCase(locale);
     const collator = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' });
+    const way = sort.descending ? -1 : 1;
+    const by = (a: FileEntry, b: FileEntry): number =>
+        sort.key === 'size' ? (a.size ?? 0) - (b.size ?? 0)
+        : sort.key === 'modified' ? timeOf(a) - timeOf(b)
+        : collator.compare(a.name, b.name);
     return all
         .filter((e) => e.kind === 'folder' || !filter || matchAccept({ name: e.name, type: e.mime ?? '' }, filter))
         .filter((e) => !needle || e.name.toLocaleLowerCase(locale).includes(needle))
-        .sort((a, b) => (a.kind === b.kind ? collator.compare(a.name, b.name) : a.kind === 'folder' ? -1 : 1));
+        .sort((a, b) => (a.kind !== b.kind ? (a.kind === 'folder' ? -1 : 1) : way * by(a, b) || collator.compare(a.name, b.name)));
 }
+
+/** The columns the details sort by. */
+export type SortKey = 'name' | 'size' | 'modified';
+export const SORT_KEYS: readonly SortKey[] = ['name', 'size', 'modified'];
+
+/** The column the entries are sorted by, and which way. */
+export interface EntrySort {
+    key: SortKey;
+    descending: boolean;
+}
+
+export const NAME_ASCENDING: EntrySort = { key: 'name', descending: false };
+
+/** A click on `key`'s head: the same column turns the order around, another sorts ascending by it. */
+export const nextSort = (now: EntrySort, key: SortKey): EntrySort =>
+    now.key === key ? { key, descending: !now.descending } : { key, descending: false };
+
+/** A column head's name: the column, and the order when the details are sorted by it. */
+export function sortLabel(now: EntrySort, key: SortKey): string {
+    const name = uiString('file-manager', key);
+    return now.key !== key ? name : format(uiString('file-manager', now.descending ? 'sortedDescending' : 'sortedAscending'), { column: name });
+}
+
+/** When `entry` last changed, in milliseconds; 0 when the provider does not say. */
+const timeOf = (entry: FileEntry): number => (entry.modified ? Date.parse(entry.modified) || 0 : 0);
 
 /** Whether the user may rename, move or write into `entry`: its permissions, allowed when it has none. */
 export const canWrite = (entry: FileEntry | null | undefined): boolean => !!entry && entry.permissions?.write !== false;
