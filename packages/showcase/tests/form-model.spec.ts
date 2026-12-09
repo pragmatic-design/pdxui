@@ -108,6 +108,19 @@ test('a model\'s { form: () => expr } is what the form submits; a null model wit
     expect(await second(), 'the expression follows the model').toEqual([['e', 'b'], ['z', 'z1']]);
 });
 
+// #1788: the warning that a value has no form serialization is for a model nothing serializes. An object
+// model whose `{ form: () => expr }` gives a string is submitted, and was warned about anyway: the wiring
+// judged the value before the setup that installs the expression had run.
+test('only a model with no serialization warns that it has none, once; one with { form: () => expr } is silent', async ({ page }) => {
+    const warnings: string[] = [];
+    page.on('console', (m) => { if (m.type() === 'warning' && m.text().includes('has no form serialization')) warnings.push(m.text()); });
+    await page.goto(FIXTURE);
+    await page.waitForFunction(() => (window as unknown as { __fm?: { ready: boolean } }).__fm?.ready === true);
+    await setProp(page, 'app-fm-missing', 'value', { en: 'Hi', it: 'Ciao' });
+    expect(await page.evaluate(() => new FormData(document.getElementById('f3') as HTMLFormElement).get('m')), 'the expression is what is submitted').toBe('{"en":"Hi","it":"Ciao"}');
+    expect(warnings.map((w) => w.match(/<([a-z-]+)>/)?.[1]), 'which components warned').toEqual(['fm-object']);
+});
+
 // `{ missing: () => expr }` (#1039): an object model, which core's own rule never calls missing.
 test('a model\'s { missing: () => expr } decides valueMissing for required: invalid with one key, valid with both', async ({ page }) => {
     const state = () => page.evaluate(() => ({

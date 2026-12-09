@@ -692,6 +692,8 @@ export function defineComponent<P extends PropMap, E extends EventMap, M extends
             }
             popScope();
             if (DEV) devSetupEnd(setupResult);
+            // What the setup said the form submits stands now; the wiring may judge the value (#1788).
+            formEl?._formModel?.settle();
 
             return options.render(ctx as TypedComponentContext<P, E, M, V>);
         }
