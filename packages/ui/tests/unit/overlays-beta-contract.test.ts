@@ -31,7 +31,8 @@ const DONE: Row[] = [
         tag: 'pdx-dialog',
         models: ['open'],
         // `loading` busies the panel; the body's scroll shadows say there is more above or below.
-        states: ['open', 'loading', 'scroll-top', 'scroll-bottom'],
+        // Without a modal, moved and resized (#1709): `modeless`, `placed`, `sized`, `draggable`.
+        states: ['open', 'loading', 'scroll-top', 'scroll-bottom', 'modeless', 'placed', 'sized', 'draggable'],
         parts: ['root', 'backdrop', 'header', 'close', 'body', 'footer'],
         removed: ['pdx-close'],
     },

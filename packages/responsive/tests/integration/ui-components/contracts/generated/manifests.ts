@@ -1335,6 +1335,7 @@ export const scenarioPage: Record<string, string> = {
     "description-list-size-sm": "tier-5b",
     "description-list-size-lg": "tier-5b",
     "dialog-open": "tier-2a",
+    "dialog-floating": "tier-2a",
     "dialog-rtl": "tier-2a",
     "dialog-size-md": "tier-2a",
     "dialog-size-sm": "tier-2a",

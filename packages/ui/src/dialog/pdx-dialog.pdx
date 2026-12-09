@@ -1,6 +1,6 @@
 <template>
-  <div class="pdx-dialog-backdrop" data-part="backdrop" @click="onBackdropClick">
-    <div class="pdx-dialog-panel" data-part="root" role="dialog" aria-modal="true"
+  <div class="pdx-dialog-backdrop" data-part="backdrop" @pointerdown="onBackdropDown" @click="onBackdropClick">
+    <div class="pdx-dialog-panel" data-part="root" role="dialog" :aria-modal="modal ? 'true' : null"
       :aria-label="title || uiString('dialog', 'label')"
       :aria-busy="loading ? 'true' : null">
       <div class="pdx-dialog-header" data-part="header">
@@ -21,9 +21,10 @@
 
 <script>
 /**
- * Modal dialog with backdrop, focus trap and Escape-to-close.
+ * Dialog with backdrop, focus trap and Escape-to-close; with `modal=false`, a window beside the page,
+ * which `draggable` and `resizable` let the user move and size.
  *
- * @summary Modal window: overlay with focus trap, z-index managed via overlayStack, Escape-to-close.
+ * @summary Dialog window: modal with backdrop and focus trap, or non-modal, movable and resizable.
  * @slot - The dialog body (main content).
  * @slot footer - Action area at the bottom (e.g. Confirm/Cancel); hidden automatically when empty.
  */
@@ -35,6 +36,7 @@ import { focusTrap, generatedId, onNextFrame, overlayStack } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 import { holdModalFocus } from '../shared/modal-focus';
+import { holdModeless } from './dialog-modeless';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/dialog.css';
@@ -52,6 +54,12 @@ export { dialog, getDialogQueue } from './dialog-service';
 @state loading = !!loading;
 @state scroll-top = atTop;
 @state scroll-bottom = atBottom;
+// Without a modal (#1709): no backdrop to see or to press, the page behind usable.
+@state modeless = !modal;
+// Moved or resized (#1709): the panel sits at the place the user gave it, `sized` once given a size.
+@state placed = placedNow;
+@state sized = sizedNow;
+@state draggable = !!draggable;
 // The script finds the backdrop, the panel, the body and the footer when the dialog opens, by class,
 // as the TypeScript version did: a ref on each would bind four elements at every mount, for a dialog
 // that may never open.
@@ -72,6 +80,16 @@ export { dialog, getDialogQueue } from './dialog-service';
 @prop preventClose: boolean = false;
 /** Show loading state */
 @prop loading: boolean = false;
+/** `false`: a window beside the page, with no backdrop and no focus trap; Escape closes it when focus is inside. */
+@prop modal: boolean = true;
+/** The header moves the dialog, held in the viewport; the arrows move it when the panel has focus. Off under 768 px. */
+@prop draggable: boolean = false;
+/** Its edges and corners resize the dialog, held in the viewport; Alt+arrows too. Off under 768 px. */
+@prop resizable: boolean = false;
+/** Where a draggable or resizable dialog opens: `center`, or `{ x, y }` in the viewport. */
+@prop position: 'center' | { x: number; y: number } = 'center';
+/** Keeps where a draggable or resizable dialog was moved and sized in localStorage, under this key. */
+@prop stateKey: string = '';
 @host host;
 
 // Imperative API: el.show() / el.close() / el.toggle() / el.isOpen.
@@ -83,6 +101,8 @@ export { dialog, getDialogQueue } from './dialog-service';
 let shown = $signal(false);
 let atTop = $signal(false);
 let atBottom = $signal(false);
+let placedNow = $signal(false);
+let sizedNow = $signal(false);
 /** Read-only, via a ref: `el.isOpen`. */
 const isOpen = $derived(open as boolean);
 
@@ -90,6 +110,10 @@ let trapDispose: Dispose | null = null;
 let dismissDispose: Dispose | null = null;
 let overlayId = '';
 let scrollCleanup: (() => void) | null = null;
+let modelessDispose: (() => void) | null = null;
+let floatingDispose: (() => void) | null = null;
+/** Counts the openings: a floating module that arrives after its dialog closed is not started. */
+let opening = 0;
 let rafId = 0;
 let innerRafId = 0;
 
@@ -112,8 +136,19 @@ function tryClose(byUser = true): void {
   open = false;
 }
 
+/** Whether the press now ending began on the backdrop itself. */
+let pressedOnBackdrop = false;
+
+function onBackdropDown(e: PointerEvent): void {
+  pressedOnBackdrop = e.target === e.currentTarget;
+}
+
+// A click is dispatched to what the press and the release have in common: a selection begun in the
+// panel and released beside it, or a header drag whose pointer the backdrop captured (#1709), would
+// land on the backdrop and close the dialog. Only a press that began on the backdrop closes it.
 function onBackdropClick(e: MouseEvent): void {
-  if (closeOnBackdrop && e.target === e.currentTarget) tryClose();
+  if (closeOnBackdrop && pressedOnBackdrop && e.target === e.currentTarget) tryClose();
+  pressedOnBackdrop = false;
 }
 
 function show(): void { open = true; }
@@ -156,7 +191,32 @@ function focusInitial(): void {
   if (closeBtn) closeBtn.focus();
 }
 
+/**
+ * Moving and resizing come with the first dialog that asks for them (dialog-floating.ts), so a dialog
+ * that does not ships none of that code. Under 768 px (the md breakpoint) a dialog keeps its layout:
+ * a non-modal one sits full width at the bottom, and nothing moves it.
+ */
+function startFloatingIfAsked(backdropEl: HTMLElement, panel: HTMLElement): void {
+  if (!(draggable as boolean) && !(resizable as boolean)) return;
+  if (typeof matchMedia === 'function' && !matchMedia('(min-width: 768px)').matches) return;
+  const mine = opening;
+  void import('./dialog-floating').then(({ startFloating }) => {
+    if (mine !== opening || !(open as boolean)) return;
+    floatingDispose = startFloating({
+      host, backdrop: backdropEl, panel,
+      draggable: draggable as boolean,
+      resizable: resizable as boolean,
+      position: position as 'center' | { x: number; y: number },
+      stateKey: stateKey as string,
+      onPlaced(isPlaced, isSized) { placedNow = isPlaced; sizedNow = isSized; },
+    });
+  });
+}
+
 function release(): void {
+  opening++;
+  if (floatingDispose) { floatingDispose(); floatingDispose = null; }
+  if (modelessDispose) { modelessDispose(); modelessDispose = null; }
   if (trapDispose) { trapDispose(); trapDispose = null; }
   if (dismissDispose) { dismissDispose(); dismissDispose = null; }
   if (scrollCleanup) { scrollCleanup(); scrollCleanup = null; }
@@ -181,9 +241,18 @@ $effect(() => {
     const backdropNow = host.querySelector<HTMLElement>('.pdx-dialog-backdrop');
     const panel = host.querySelector<HTMLElement>('.pdx-dialog-panel');
     if (isOpenNow) {
+      const isModal = modal as boolean;
       overlayId = generatedId('pdx-dialog');
-      const zIndex = overlayStack.push(overlayId, { modal: true });
+      const zIndex = overlayStack.push(overlayId, { modal: isModal });
       if (backdropNow) backdropNow.style.zIndex = String(zIndex);
+      // Without a modal, it holds its order, its Escape and its focus by itself (dialog-modeless.ts).
+      if (!isModal && panel && backdropNow) {
+        modelessDispose = holdModeless({
+          panel, backdrop: backdropNow, id: overlayId,
+          closeOnEscape: () => closeOnEscape as boolean,
+          close: () => tryClose(),
+        });
+      }
 
       // Animate in next frame (tracked for cancellation)
       innerRafId = requestAnimationFrame(() => {
@@ -191,9 +260,11 @@ $effect(() => {
         // A frame after the backdrop is placed, so the design CSS animates it in.
         shown = true;
         if (panel) {
-          trapDispose = focusTrap(panel, { restoreFocus: true, escapeDeactivates: false });
+          // A modal holds Tab inside; a non-modal lets it go to the page, as a native <dialog>'s show().
+          if (isModal) trapDispose = focusTrap(panel, { restoreFocus: true, escapeDeactivates: false });
           // Focus after trap initializes (next microtask)
           setTimeout(() => focusInitial(), 0);
+          if (backdropNow) startFloatingIfAsked(backdropNow, panel);
         }
         // Hide footer if no slotted content
         const footerNow = host.querySelector<HTMLElement>('.pdx-dialog-footer');
@@ -203,7 +274,7 @@ $effect(() => {
         if (bodyNow) scrollCleanup = setupScrollShadow(bodyNow);
       });
 
-      if (closeOnEscape) {
+      if (closeOnEscape && isModal) {
         dismissDispose = overlayStack.onDismissTop(() => tryClose());
       }
     } else {

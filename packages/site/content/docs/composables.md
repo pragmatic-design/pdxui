@@ -475,7 +475,13 @@ t.add(tileEl, { x: 24, y: 24, width: 160, height: 96 });
   an `onCommit`, like any other step, so the one place that renders a rect is the one that renders
   it back.
 - `moveHandle: '.title-bar'` moves an item only by that part; a press on a field, a button or a link
-  inside an item is always the control's own.
+  inside an item is always the control's own. `movable: false` leaves an item where it is, for one
+  that is only resized.
+- **One item, always selected** — a window, a crop box: `persistentSelection: true` changes the
+  selection only through `select()` and `clearSelection()`, so a press on the empty surface is the
+  page's (no lasso) and Escape leaves it. An item with a role of its own takes `a11y: {
+  roleDescription: false, describe: false, instructions: false }`, and says only what it is.
+  `<pdx-dialog draggable resizable>` is built this way.
 
 The surface must be the positioning context of what it draws (the sheet makes it `position:
 relative` unless you positioned it yourself). The scheduler keeps its own drag: its moves are in

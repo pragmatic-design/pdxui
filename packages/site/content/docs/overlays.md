@@ -113,6 +113,11 @@ Three things follow from being on the stack:
 - **Escape dismisses the top one**, through `onDismissTop`, so a dialog over a menu closes the dialog
   and leaves the menu.
 
+A non-modal overlay that stays open beside the page — `<pdx-dialog modal="false">` — is on the stack
+too, with `modal: false`. It does not take Escape through `onDismissTop`, since focus may be on the
+page: it listens on its own panel, and closes only when it is on top. When focus or a press goes into
+it, it is popped and pushed again, so two open windows order by last use.
+
 `overlayStack.count` and `modalCount` are signals — the second is what a body-scroll lock binds to,
 so it releases only when the last modal goes.
 

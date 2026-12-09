@@ -11,6 +11,11 @@ A modal window with focus trap.
 | `initialfocus` | `initialfocus` | string | `''` | Selector of the element to focus on open. |
 | `preventClose` | `preventclose` | boolean | `false` | Blocks all dismiss paths (must close programmatically). |
 | `loading` | `loading` | boolean | `false` | Show loading state |
+| `modal` | `modal` | boolean | `true` | `false`: a window beside the page, with no backdrop and no focus trap; Escape closes it when focus is inside. |
+| `draggable` | `draggable` | boolean | `false` | The header moves the dialog, held in the viewport; the arrows move it when the panel has focus. Off under 768 px. |
+| `resizable` | `resizable` | boolean | `false` | Its edges and corners resize the dialog, held in the viewport; Alt+arrows too. Off under 768 px. |
+| `position` | — | 'center' \| { x: number; y: number } | `'center'` | Where a draggable or resizable dialog opens: `center`, or `{ x, y }` in the viewport. |
+| `stateKey` | `statekey` | string | `''` | Keeps where a draggable or resizable dialog was moved and sized in localStorage, under this key. |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' \| 'xl' \| 'full' | `'md'` | sm, md (the default), lg, xl or full. |
 | `open` | `open` | boolean | `false` | Whether it is open. |
 
@@ -29,7 +34,7 @@ A modal window with focus trap.
 
 **Slot:** `footer` — Action area at the bottom (e.g. Confirm/Cancel); hidden automatically when empty.
 
-**States:** `:state(open)` — Matched with `:state(open)`.; `:state(loading)` — Matched with `:state(loading)`.; `:state(scroll-top)` — Matched with `:state(scroll-top)`.; `:state(scroll-bottom)` — Matched with `:state(scroll-bottom)`.
+**States:** `:state(open)` — Matched with `:state(open)`.; `:state(loading)` — Matched with `:state(loading)`.; `:state(scroll-top)` — Matched with `:state(scroll-top)`.; `:state(scroll-bottom)` — Matched with `:state(scroll-bottom)`.; `:state(modeless)` — Matched with `:state(modeless)`.; `:state(placed)` — Matched with `:state(placed)`.; `:state(sized)` — Matched with `:state(sized)`.; `:state(draggable)` — Matched with `:state(draggable)`.
 
 **Parts:** `[data-part="root"]` — The element reached as `[data-part="root"]`.; `[data-part="backdrop"]` — The element reached as `[data-part="backdrop"]`.; `[data-part="header"]` — The element reached as `[data-part="header"]`.; `[data-part="close"]` — The element reached as `[data-part="close"]`.; `[data-part="body"]` — The element reached as `[data-part="body"]`.; `[data-part="footer"]` — The element reached as `[data-part="footer"]`.
 
@@ -266,6 +271,30 @@ const focusSelector = '.focus-email';
 
 function openFocus() { focusOpen = true; }
 function closeFocus() { focusOpen = false; }
+```
+
+**Non-modal, draggable and resizable** — With `modal="false"` the page stays usable behind the dialog: no backdrop, no focus trap, and Escape closes it only when focus is inside. `draggable` moves it by its header, `resizable` sizes it by its edges and corners, both held in the viewport; with the panel focused, the arrows move it and Alt+arrows size it. `state-key` keeps where it was for the next time. Open both: the one used last comes to the front. Under 768 px it sits at the bottom, full width.
+
+```html
+<div class="btn-row">
+  <pdx-button variant="primary" size="sm" @click="notesOpen = true">Open notes</pdx-button>
+  <pdx-button variant="outline" size="sm" @click="paletteOpen = true">Open tools</pdx-button>
+  <span class="pdx-txt-small pdx-ink-muted">Clicks on the page: {{ clicks }}</span>
+  <pdx-button variant="ghost" size="sm" @click="clicks++">Count a click</pdx-button>
+</div>
+<pdx-dialog ::open="notesOpen" title="Notes" size="sm" modal="false" draggable resizable state-key="showcase-notes">
+  <p>A record's notes beside its list: the page behind keeps working while this is open.</p>
+  <textarea class="pdx-input" rows="4" aria-label="Note"></textarea>
+</pdx-dialog>
+<pdx-dialog ::open="paletteOpen" title="Tools" size="sm" modal="false" draggable :position="{ x: 48, y: 120 }">
+  <p>A tool palette, moved by its header and opened at a point of the viewport.</p>
+</pdx-dialog>
+```
+
+```js
+let notesOpen = $signal(false);
+let paletteOpen = $signal(false);
+let clicks = $signal(0);
 ```
 
 **Declarative + Programmatic Mix** — A declarative `<pdx-dialog>` with a programmatic `dialog.confirm()` on top.

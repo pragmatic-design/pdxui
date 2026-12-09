@@ -744,7 +744,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // rows on pdx-data-grid (#1707) — grid-pinned.ts (0.88 KB alone, minified and gzipped), the prop
 // wiring, the row indexes of the a11y pass, and the two section names in every language. The grid
 // is not on the landing route: entry, css and blocking stay within theirs.
-const BUDGET_KB = { entry: 37.8, js: 527.6, css: 71.9, blocking: 102.8 };
+// js 527.6 → 534.4, css 71.9 → 72.9 (the owner's standing rule; 534.1 and 72.6 here on a fresh
+// build against 527.3 and 71.9): pdx-dialog without a modal, moved and resized (#1709). The js total
+// counts core's createTransformable (4.6 KB alone), which the showcase did not load before, and
+// dialog-floating.ts (2.2), both in the chunk a dialog imports only once `draggable` or `resizable`
+// is set; the modeless hold (0.8), the dialog's props and backdrop press, and the demo section. css
+// is dialog.css's rules for the modeless backdrop and the placed panel. Entry and blocking unchanged.
+const BUDGET_KB = { entry: 37.8, js: 534.4, css: 72.9, blocking: 102.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

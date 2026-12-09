@@ -11907,8 +11907,8 @@
           "tagName": "pdx-dialog",
           "category": "Overlay + Containers",
           "order": 101,
-          "summary": "Modal window: overlay with focus trap, z-index managed via overlayStack, Escape-to-close.",
-          "description": "Modal dialog with backdrop, focus trap and Escape-to-close.",
+          "summary": "Dialog window: modal with backdrop and focus trap, or non-modal, movable and resizable.",
+          "description": "Dialog with backdrop, focus trap and Escape-to-close; with `modal=false`, a window beside the page,\nwhich `draggable` and `resizable` let the user move and size.",
           "members": [
             {
               "kind": "field",
@@ -11979,6 +11979,55 @@
               },
               "default": "false",
               "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "modal",
+              "description": "`false`: a window beside the page, with no backdrop and no focus trap; Escape closes it when focus is inside.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "modal"
+            },
+            {
+              "kind": "field",
+              "name": "draggable",
+              "description": "The header moves the dialog, held in the viewport; the arrows move it when the panel has focus. Off under 768 px.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "draggable"
+            },
+            {
+              "kind": "field",
+              "name": "resizable",
+              "description": "Its edges and corners resize the dialog, held in the viewport; Alt+arrows too. Off under 768 px.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "resizable"
+            },
+            {
+              "kind": "field",
+              "name": "position",
+              "description": "Where a draggable or resizable dialog opens: `center`, or `{ x, y }` in the viewport.",
+              "type": {
+                "text": "'center' | { x: number; y: number }"
+              },
+              "default": "'center'"
+            },
+            {
+              "kind": "field",
+              "name": "stateKey",
+              "description": "Keeps where a draggable or resizable dialog was moved and sized in localStorage, under this key.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "statekey"
             },
             {
               "kind": "field",
@@ -12133,6 +12182,42 @@
               "default": "false"
             },
             {
+              "name": "modal",
+              "fieldName": "modal",
+              "description": "`false`: a window beside the page, with no backdrop and no focus trap; Escape closes it when focus is inside.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "name": "draggable",
+              "fieldName": "draggable",
+              "description": "The header moves the dialog, held in the viewport; the arrows move it when the panel has focus. Off under 768 px.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "resizable",
+              "fieldName": "resizable",
+              "description": "Its edges and corners resize the dialog, held in the viewport; Alt+arrows too. Off under 768 px.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "name": "statekey",
+              "fieldName": "stateKey",
+              "description": "Keeps where a draggable or resizable dialog was moved and sized in localStorage, under this key.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
               "name": "size",
               "fieldName": "size",
               "description": "sm, md (the default), lg, xl or full.",
@@ -12203,6 +12288,22 @@
             {
               "name": "scroll-bottom",
               "description": "Matched with `:state(scroll-bottom)`."
+            },
+            {
+              "name": "modeless",
+              "description": "Matched with `:state(modeless)`."
+            },
+            {
+              "name": "placed",
+              "description": "Matched with `:state(placed)`."
+            },
+            {
+              "name": "sized",
+              "description": "Matched with `:state(sized)`."
+            },
+            {
+              "name": "draggable",
+              "description": "Matched with `:state(draggable)`."
             }
           ],
           "cssProperties": [

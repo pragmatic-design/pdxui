@@ -48,6 +48,18 @@ export const dialog: ComponentManifest = {
                 </pdx-dialog>`,
         },
         {
+            // Without a modal, moved and resized (#1709): the page behind takes a click, the header
+            // moves the panel, its corners size it, the viewport holds it. dialog-floating.spec.ts.
+            id: 'dialog-floating',
+            title: 'Dialog — non-modal, draggable and resizable',
+            html: `
+                <button data-test="behind" type="button">A control on the page</button>
+                <pdx-dialog data-test="dlg" open modal="false" draggable resizable title="Notes" aria-label="Notes">
+                    <p>A window beside the page: move it by its header, size it by its corners.</p>
+                    <button data-test="dlg-action" type="button">Save note</button>
+                </pdx-dialog>`,
+        },
+        {
             // Right to left, in Arabic (#1687): the title starts at the panel's right, the close button
             // sits at its left.
             id: 'dialog-rtl',

@@ -32,6 +32,8 @@ export interface TransformChange {
 }
 
 export interface TransformableOptions {
+    /** Items can be moved: a press on them and the arrows. Default true; `false` for one that is only resized. */
+    movable?: boolean;
     /** Items can be resized: handles and Alt+arrows. Default true. */
     resizable?: boolean;
     /** A rotation handle on a single selected item. Default false. */
@@ -54,6 +56,12 @@ export interface TransformableOptions {
      * the whole item. A press on a field, a button or editable text inside an item is always its own.
      */
     moveHandle?: string;
+    /**
+     * The selection changes only through `select()` and `clearSelection()`: a press on the empty
+     * surface is the page's (no lasso) and Escape leaves it. A window or a crop box, the one item
+     * that is always selected (#1709).
+     */
+    persistentSelection?: boolean;
     /** Delete or Backspace on a selected item: the items to remove. The caller removes them. */
     onRemove?: (items: HTMLElement[]) => void;
     a11y?: TransformableA11yOptions;
@@ -150,7 +158,8 @@ export function createTransformable(surface: HTMLElement, options: Transformable
             options.onCommit?.(list);
         };
         apply(moved);
-        if (spoken) announce(voice.describe(items.get(spoken)!.rect));
+        const said = spoken ? voice.describe(items.get(spoken)!.rect) : null;
+        if (said) announce(said);
         options.history?.push({
             label,
             undo: () => apply(moved.map((c) => ({ item: c.item, rect: c.from, from: c.rect }))),
@@ -211,7 +220,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
         const action = keyAction(e, { rect: start, resizable, grid: options.snap?.grid });
         if (!action) return;
         if (action.kind === 'clear') {
-            if (selection.peek().length === 0) return;
+            if (options.persistentSelection || selection.peek().length === 0) return;
             e.preventDefault();
             setSelection([]);
             return;
@@ -222,6 +231,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
             options.onRemove(selection.peek().includes(item) ? selection.peek() : [item]);
             return;
         }
+        if (action.kind === 'move' && options.movable === false) return;
         e.preventDefault();
         if (!selection.peek().includes(item)) setSelection([item]);
         if (action.kind === 'resize') {
@@ -248,6 +258,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
 
     /** Whether a press on `target` inside `item` moves it: not on a control, and on the move handle if any. */
     function movesBy(item: HTMLElement, target: HTMLElement): boolean {
+        if (options.movable === false) return false;
         const control = target.closest('input, textarea, select, button, a[href], [contenteditable=""], [contenteditable="true"]');
         if (control && item.contains(control) && control !== item) return false;
         if (!options.moveHandle) return true;
@@ -262,6 +273,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
         const frameItem = handle ? [...frames].find(([, f]) => f.contains(handle))?.[0] ?? null : null;
         const item = frameItem ?? itemOf(target);
         if (item && !handle && !movesBy(item, target)) return;
+        if (!item && options.persistentSelection) return;
         const sel = selection.peek();
         if (item && !handle) {
             if (e.shiftKey) setSelection(sel.includes(item) ? sel : [...sel, item]);
