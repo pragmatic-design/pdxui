@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 740 keys in 89 components.
+> Generated from the sources. 742 keys in 89 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -290,9 +290,11 @@ placeholders, filled at render: keep them in the translation.
 | `file-manager` | `errorForbidden` | `You are not allowed to do that.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `errorInvalid` | `That name cannot be used.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `errorNotFound` | `It is no longer there.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `folders` | `Folders` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `icons` | `Icons` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `label` | `Files` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `modified` | `Modified` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-manager` | `moved` | `{n, plural, one {# item moved} other {# items moved}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `name` | `Name` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `newFolder` | `New folder` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-manager` | `newFolderName` | `New folder` | `@pdxui/ui/src/shared/i18n.ts` |

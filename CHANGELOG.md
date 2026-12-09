@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-file-manager` has a folder tree and moves by drag (part of #1710). The tree beside the files
+  shows the provider's folders, asking for a branch when it opens; it opens down to the folder shown,
+  however that was reached, and opens what is clicked in it. Entries dragged onto a folder, of the
+  list or of the tree, are moved there with the provider's `move`: the selection when a selected
+  entry is dragged, the folder marked while the drag is over it. A folder never takes itself, what it
+  holds, or anything when it refuses writing. `show-tree="false"` leaves the tree out.
 - `pdx-tree` is a view a page can drive (part of #1710). `selected` is a model: `::selected` marks
   the node the page shows, and a click writes it, announced by `selected-change`; `pdx-select` still
   fires. `expand(id)` opens a branch, loading it first, and resolves once its rows are drawn;
@@ -25,7 +31,7 @@ semver.
   says so and invites a drop. An entry's `permissions` turn its
   actions off, and a refusal is shown in words by its `code`. `path`, `selected` and `view` are
   models; `filter` takes an `accept` list; with `pick` it is a picker that emits `pdx-pick`. The
-  folder tree, the context menu, drag to move, copy and paste and the preview pane follow.
+  context menu, copy and paste, the preview pane and sortable columns follow.
 - `pdx-file-upload` uploads through a function of the app's, `uploader` (part of #1710): called with
   each file and `{ relativePath, onProgress, signal }`, in place of the POST to `action`. Its rows
   follow it as they follow the built-in request — progress, the check, the failure, which is the

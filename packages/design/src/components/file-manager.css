@@ -17,7 +17,7 @@ pdx-file-manager {
    the type, the line height, the colour and no border. The layer is what beats the host's; under
    `:where()` they weigh nothing, so the rules below set what differs (a colour, a size, the area's
    border). */
-:where(.pdx-file-manager-toolbar, .pdx-file-manager-views, .pdx-file-manager-progress, .pdx-file-manager-area,
+:where(.pdx-file-manager-toolbar, .pdx-file-manager-body, .pdx-file-manager-main, .pdx-file-manager-views, .pdx-file-manager-progress, .pdx-file-manager-area,
     .pdx-file-manager-columns, .pdx-file-manager-view, .pdx-file-manager-entry, .pdx-file-manager-footer,
     .pdx-file-manager-error),
 :where(.pdx-file-manager-columns, .pdx-file-manager-entry, .pdx-file-manager-footer, .pdx-file-manager-progress) > span {
@@ -88,6 +88,46 @@ pdx-file-manager {
     display: inline-flex;
     flex: none;
     gap: 0.125rem;
+}
+
+/* The folders beside the files: the tree in a column of its own, the breadcrumb and the files in the
+   rest. Under 40rem the tree goes above the files, as high as a few rows. */
+.pdx-file-manager-body {
+    display: grid;
+    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--pdx-space-sm);
+    min-width: 0;
+}
+
+.pdx-file-manager-body:not(:has(> .pdx-file-manager-tree)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.pdx-file-manager-tree {
+    display: block;
+    max-height: var(--pdx-file-manager-height, 28rem);
+    overflow: auto;
+    padding: var(--pdx-space-2xs, 0.25rem);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+}
+
+.pdx-file-manager-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+    min-width: 0;
+}
+
+/* A folder that takes what is dragged over it, in the view or in the tree. */
+.pdx-file-manager-entry[data-drop-target],
+.pdx-file-manager-tree [role="treeitem"][data-drop-target] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+    outline: 2px dashed var(--pdx-color-primary);
+    outline-offset: -2px;
 }
 
 .pdx-file-manager-error {
@@ -287,6 +327,14 @@ pdx-file-manager {
 @media (max-width: 40rem) {
     .pdx-file-manager-toolbar {
         flex-wrap: wrap;
+    }
+
+    .pdx-file-manager-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pdx-file-manager-tree {
+        max-height: 10rem;
     }
 
     .pdx-file-manager-search {

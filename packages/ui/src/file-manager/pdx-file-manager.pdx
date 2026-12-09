@@ -24,6 +24,14 @@
         :aria-label="uiString('file-manager', 'details')" @click="view = 'details'"><pdx-icon name="list" aria-hidden="true"></pdx-icon></button>
     </div>
   </div>
+  <!-- The folders beside the files: the tree, then the breadcrumb, what is under way and the files. -->
+  <div class="pdx-file-manager-body" data-part="body">
+  @if (showTree) {
+    <pdx-tree class="pdx-file-manager-tree" data-part="tree" selection-mode="single" :ref="treeEl"
+      :nodes="folders.roots(uiString('file-manager', 'root'))" :load-children="folders.load" :selected="[normalizePath(path)]"
+      :label="uiString('file-manager', 'folders')" @pdx-select="onTreeSelect($event.detail.selected)"></pdx-tree>
+  }
+  <div class="pdx-file-manager-main" data-part="main">
   <pdx-breadcrumb class="pdx-file-manager-breadcrumb" data-part="breadcrumb" :items="crumbs()" @pdx-select="go($event.detail.key)"></pdx-breadcrumb>
   @if (store.error()) {
     <p class="pdx-file-manager-error" data-part="error" role="alert">{{ store.error() }}</p>
@@ -35,8 +43,7 @@
     </div>
   }
   <!-- The files' area: the column heads, the list, the empty state, and where files are dropped. -->
-  <div class="pdx-file-manager-area" data-part="area" :data-dropping="dropping ? '' : null"
-    @dragenter="onDragOver($event)" @dragover="onDragOver($event)" @dragleave="onDragLeave($event)" @drop="onDrop($event)">
+  <div class="pdx-file-manager-area" data-part="area" :ref="areaEl" :data-dropping="dropping ? '' : null">
   @if (view === 'details' && shown().length > 0) {
     <div class="pdx-file-manager-columns" data-part="columns" aria-hidden="true">
       <span></span><span>{{ uiString('file-manager', 'name') }}</span><span class="pdx-file-manager-size">{{ uiString('file-manager', 'size') }}</span><span>{{ uiString('file-manager', 'modified') }}</span>
@@ -47,7 +54,8 @@
     :aria-busy="store.loading() ? 'true' : 'false'">
     @for (shown() as e; track e.path) {
       <div class="pdx-file-manager-entry" data-part="entry" role="option" :data-path="e.path" :data-kind="e.kind"
-        :aria-selected="isSelected(e.path) ? 'true' : 'false'" :tabindex="e.path === tabStop() ? 0 : -1">
+        :aria-selected="isSelected(e.path) ? 'true' : 'false'" :tabindex="e.path === tabStop() ? 0 : -1"
+        :draggable="!pick && canWrite(e) && editing !== e.path ? 'true' : null">
         <pdx-icon class="pdx-file-manager-icon" data-part="entryIcon" :name="iconOf(e)" aria-hidden="true"></pdx-icon>
         @if (editing === e.path) {
           <input class="pdx-input pdx-file-manager-rename" data-part="renameInput" type="text" :value="e.name"
@@ -69,6 +77,8 @@
       :description="canCreate() && !query ? uiString('file-manager', 'dropHint') : ''"></pdx-empty-state>
   }
   </div>
+  </div>
+  </div>
   @if (pick) {
     <div class="pdx-file-manager-footer" data-part="pickBar">
       <span class="pdx-file-manager-count" data-part="count">{{ format(uiString('file-manager', 'selectedCount'), { n: selectedList().length }) }}</span>
@@ -85,26 +95,29 @@
 
 <script>
 /**
- * A folder's files over a file provider: a breadcrumb, a toolbar (new folder, upload, rename, delete,
- * the view, search in the folder) and the entries as icons or details. Click, Ctrl and Shift select;
- * a double click or Enter opens a folder, or picks or opens a file; F2 renames in place, Delete asks
- * and deletes; the entries' permissions turn actions off. With `pick` it is a picker: Choose emits the
- * files selected.
+ * A folder's files over a file provider: a folder tree, a breadcrumb, a toolbar (new folder, upload,
+ * rename, delete, the view, search in the folder) and the entries as icons or details. Click, Ctrl and
+ * Shift select; a double click or Enter opens a folder, or picks or opens a file; F2 renames in place,
+ * Delete asks and deletes; entries dragged onto a folder, of the view or of the tree, move there; the
+ * entries' permissions turn actions off. With `pick` it is a picker: Choose emits the files selected.
  */
 // The provider is the app's (`@pdxui/ui/file-provider`): this component lists, changes and uploads
 // through it and knows no backend. Every change goes to the provider and the folder is listed again
 // after it (file-manager-store.ts); which entries show and what may be done to them is
-// file-manager-entries.ts; the pointer and the keys are file-manager-keys.ts.
+// file-manager-entries.ts; the pointer and the keys are file-manager-keys.ts; the tree's folders are
+// file-manager-tree.ts, and moving by drag file-manager-drag.ts.
 import { onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { resolveLocale } from '../shared/locale';
 import { joinPath, normalizePath, parentPath, type FileEntry, type FileProvider } from '../shared/file-provider';
-import { sizeText } from '../file-upload/file-upload-checks';
 import { createFolderStore } from './file-manager-store';
-import { canDelete, canWrite, crumbsOf, freeName, iconOf, shownEntries } from './file-manager-entries';
-import { viewKeys } from './file-manager-keys';
-import { carriesFiles, uploadAll } from './file-manager-uploads';
+import { canDelete, canWrite, crumbsOf, freeName, iconOf, modifiedLabel, shownEntries, sizeLabel, tabStopOf } from './file-manager-entries';
+import { focusOption, focusRenameField, viewKeys } from './file-manager-keys';
+import { dropFiles, uploadAll } from './file-manager-uploads';
+import { createFolderTree, type FolderTreeElement } from './file-manager-tree';
+import { entryAt, moveByDrag, treeRowAt, type DropFolder } from './file-manager-drag';
 import '../icon/pdx-icon.pdx';
+import '../tree/pdx-tree.pdx';
 import '../breadcrumb/pdx-breadcrumb.pdx';
 import '../empty-state/pdx-empty-state.pdx';
 import '../alert-dialog/pdx-alert-dialog.pdx';
@@ -126,7 +139,7 @@ export type { FileEntry, FileProvider } from '../shared/file-provider';
 @event 'pdx-open': { entry: FileEntry };
 @state loading = store.loading();
 @state pick = !!pick;
-@part toolbar, newFolder, upload, picker, rename, delete, views, viewIcons, viewDetails, search, breadcrumb, error, progress, area, columns, files, entry, entryIcon, entryName, entrySize, entryModified, renameInput, empty, pickBar, count, choose, confirm, status;
+@part toolbar, newFolder, upload, picker, rename, delete, views, viewIcons, viewDetails, search, body, tree, main, breadcrumb, error, progress, area, columns, files, entry, entryIcon, entryName, entrySize, entryModified, renameInput, empty, pickBar, count, choose, confirm, status;
 /** Where the files are: a `FileProvider`. A property, not an attribute. */
 @prop provider: FileProvider | null = null;
 /** The files shown, an `accept` list: extensions (`.pdf`), `image/*`, media types. Folders always show. */
@@ -137,11 +150,14 @@ export type { FileEntry, FileProvider } from '../shared/file-provider';
 @prop pick: boolean = false;
 /** The list's accessible name. Empty: the file-manager.label component string, «Files». */
 @prop label: string = '';
+/** The folder tree beside the files; `show-tree="false"` leaves it out. */
+@prop showTree: boolean = true;
 @host host;
 
 @expose refresh;
 
-const store = createFolderStore();
+// After a change the tree's loaded branches are asked again: a folder made, renamed, moved or deleted.
+const store = createFolderStore(() => (treeEl.peek() as FolderTreeElement | null)?.reload());
 let listEl = $signal<HTMLElement | null>(null);
 let pickerEl = $signal<HTMLInputElement | null>(null);
 let query = $signal('');
@@ -155,8 +171,11 @@ let editing = $signal<string | null>(null);
 /** The entry that holds the list's tab stop: the last one focused or clicked. */
 let focusedPath = $signal<string | null>(null);
 let announcement = $signal('');
+let treeEl = $signal<FolderTreeElement | null>(null);
+let areaEl = $signal<HTMLElement | null>(null);
 
 const locale = () => resolveLocale(host);
+const folders = createFolderTree(() => provider.peek() as FileProvider | null, locale);
 const shown = () => shownEntries(store.entries(), filter as string, query as string, locale());
 const selectedList = () => selected as string[];
 const isSelected = (p: string) => selectedList().includes(p);
@@ -166,31 +185,23 @@ const selectedEntries = () => selectedList().map(entryOf).filter((e): e is FileE
 const picked = () => { const all = selectedEntries(); return all.length > 0 && all.every((e) => e.kind === 'file') ? all : []; };
 const crumbs = () => crumbsOf(path as string, uiString('file-manager', 'root'));
 
-/** The entry that is tabbed to: the one focused last if it is still shown, else the first selected, else the first. */
-function tabStop(): string | undefined {
-  const list = shown();
-  const has = (p: string | null) => p !== null && list.some((e) => e.path === p);
-  if (has(focusedPath as string | null)) return focusedPath as string;
-  return list.find((e) => isSelected(e.path))?.path ?? list[0]?.path;
-}
+const tabStop = () => tabStopOf(shown(), focusedPath as string | null, selectedList());
 
 const canCreate = () => !!provider && canWrite(store.folder());
 const canRename = () => selectedEntries().length === 1 && canWrite(selectedEntries()[0]);
 const canRemove = () => selectedEntries().length > 0 && selectedEntries().every(canDelete);
 
-const sizeOf = (e: FileEntry) => (e.kind === 'file' && e.size !== undefined ? sizeText(e.size, locale()) : '');
-function modifiedOf(e: FileEntry): string {
-  if (!e.modified) return '';
-  const when = new Date(e.modified);
-  return Number.isNaN(when.getTime()) ? '' : new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(when);
-}
+const sizeOf = (e: FileEntry) => sizeLabel(e, locale());
+const modifiedOf = (e: FileEntry) => modifiedLabel(e, locale());
 
 // A provider given or changed, or a folder asked for: the folder is listed from it.
 let connected: FileProvider | null | undefined;
 $effect(() => {
   const from = provider as FileProvider | null;
   const at = normalizePath(path as string);
-  if (from !== connected) { connected = from; store.connect(from); }
+  // A new provider: what the tree loaded came from the old one, or from none. A tree not mounted
+  // yet has no `reload`, and has loaded nothing.
+  if (from !== connected) { connected = from; store.connect(from); void (treeEl.peek() as FolderTreeElement | null)?.reload?.(); }
   editing = null;
   void store.open(at);
 });
@@ -209,6 +220,49 @@ $effect(() => {
     open, up, rename: startRename, remove: askRemove,
   });
 });
+
+/** The tree's folders by path, as last asked: whether one takes a drop is read here. */
+const treeNodes = new Map<string, FolderNode>();
+
+/** A folder clicked in the tree is shown. */
+function onTreeSelect(ids: string[]): void {
+  if (ids[0] !== undefined && ids[0] !== normalizePath(path.peek() as string)) go(ids[0]);
+}
+
+// The folder shown, however it was reached, shows in the tree: the branches down to it open.
+$effect(() => {
+  const at = path as string;
+  const tree = treeEl as FolderTreeElement | null;
+  if (tree) folders.reveal(tree, at);
+});
+
+/** The folder `target` is in: a folder of the view, or a row of the tree. */
+function folderAt(target: EventTarget | null): DropFolder | null {
+  const hit = entryAt(target);
+  if (hit) return hit.el.dataset.kind === 'folder' ? { ...hit, write: canWrite(entryOf(hit.path)) } : null;
+  const row = treeRowAt(treeEl.peek() as HTMLElement | null, target);
+  return row ? { ...row, write: folders.writable(row.path) } : null;
+}
+
+/** Move `paths` into the folder `to`; the folder shown and the tree are listed again. */
+async function moveTo(paths: string[], to: string): Promise<void> {
+  const done = await store.run(async (p) => { await p.move(paths, to); return true; });
+  if (!done) return;
+  selected = [];
+  focusedPath = null;
+  announcement = format(uiString('file-manager', 'moved'), { n: paths.length });
+}
+
+// Entries dragged onto a folder of the view or of the tree move there; not in a picker.
+$effect(() => moveByDrag({
+  root: host,
+  enabled: () => !pick.peek(),
+  entryAt, folderAt,
+  selected: () => selected.peek() as string[],
+  select: (paths) => { selected = paths; },
+  movable: (p) => canWrite(entryOf(p)),
+  move: (paths, to) => { void moveTo(paths, to); },
+}));
 
 /** Upload `files` into the folder shown; what arrived is listed and selected, a refusal is said in words. */
 async function uploadFiles(files: File[]): Promise<void> {
@@ -235,25 +289,17 @@ function onPicked(e: Event): void {
   void uploadFiles(files);
 }
 
-// The whole files' area takes a drop, when the folder takes files: the drag is accepted and the area marked.
-function onDragOver(e: DragEvent): void {
-  if (pick.peek() || !carriesFiles(e) || !canCreate()) return;
-  e.preventDefault();
-  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-  dropping = true;
-}
-
-function onDragLeave(e: DragEvent): void {
-  const area = e.currentTarget as HTMLElement;
-  if (!area.contains(e.relatedTarget as Node | null)) dropping = false;
-}
-
-function onDrop(e: DragEvent): void {
-  dropping = false;
-  if (pick.peek() || !carriesFiles(e) || !canCreate()) return;
-  e.preventDefault();
-  void uploadFiles([...(e.dataTransfer?.files ?? [])]);
-}
+// The whole files' area takes files dropped from the system, when the folder takes files.
+$effect(() => {
+  const area = areaEl as HTMLElement | null;
+  if (!area) return;
+  return dropFiles({
+    area,
+    accepts: () => !pick.peek() && canCreate(),
+    marking: (over) => { dropping = over; },
+    upload: (files) => { void uploadFiles(files); },
+  });
+});
 
 function go(to: string): void {
   selected = [];
@@ -280,16 +326,7 @@ function chooseFiles(): void {
   if (entries.length > 0) pdxPick({ entries });
 }
 
-/** Focus the rename field once it is drawn, with the name before its extension selected. */
-function focusRename(): void {
-  requestAnimationFrame(() => {
-    const input = host.querySelector<HTMLInputElement>('[data-part="renameInput"]');
-    if (!input) return;
-    input.focus();
-    const dot = input.value.lastIndexOf('.');
-    input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
-  });
-}
+const focusRename = () => focusRenameField(host);
 
 function startRename(): void {
   if (pick.peek() || !canRename()) return;
@@ -300,10 +337,7 @@ function startRename(): void {
 /** Focus the option of `p`, once the list shows it. */
 function focusEntry(p: string): void {
   focusedPath = p;
-  requestAnimationFrame(() => {
-    const row = [...host.querySelectorAll<HTMLElement>('[role="option"]')].find((r) => r.dataset.path === p);
-    row?.focus();
-  });
+  focusOption(host, p);
 }
 
 async function commitRename(item: FileEntry, value: string): Promise<void> {

@@ -2,9 +2,10 @@
   <section>
     <h2 class="pdx-txt-heading section-heading">Browse and change</h2>
     <p class="pdx-txt-small pdx-ink-muted">
-      A team's shared files, held by the in-memory provider. Double-click a folder to open it, Backspace to go
-      up; F2 renames, Delete asks first. "Archive" is read-only: the provider says so in its permissions, and
-      the toolbar turns its actions off. Upload sends through the same provider.
+      A team's shared files, held by the in-memory provider. Open a folder from the tree, or double-click it,
+      Backspace to go up; F2 renames, Delete asks first. Drag files onto a folder, in the list or in the
+      tree, to move them. "Archive" is read-only: the provider says so in its permissions, and the toolbar
+      turns its actions off and the folder takes no drop. Upload sends through the same provider.
     </p>
     <pdx-file-manager :provider="provider" ::path="path" ::selected="selected" @pdx-open="onOpen($event)"></pdx-file-manager>
     <div class="demo-row">

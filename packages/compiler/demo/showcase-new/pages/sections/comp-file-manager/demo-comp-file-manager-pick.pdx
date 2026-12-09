@@ -5,8 +5,9 @@
       With <code>pick</code> it is a picker: no rename, delete or upload, and Choose (or a double click on a
       file) emits <code>pdx-pick</code>. <code>filter="image/*"</code> shows the images and every folder.
       Ctrl or Shift picks several; <code>selection-mode="single"</code> would take one at a time.
+      <code>show-tree="false"</code> leaves the folder tree out, for a picker in a small space.
     </p>
-    <pdx-file-manager :provider="provider" pick filter="image/*" view="icons" @pdx-pick="onPick($event)"></pdx-file-manager>
+    <pdx-file-manager :provider="provider" pick filter="image/*" view="icons" show-tree="false" @pdx-pick="onPick($event)"></pdx-file-manager>
     <p class="pdx-txt-small">Picked: <strong>{{ picked || '—' }}</strong></p>
   </section>
 </template>

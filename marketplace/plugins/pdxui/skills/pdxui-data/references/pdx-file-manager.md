@@ -9,6 +9,7 @@ A folder's files over a provider: browse, upload, rename, delete, or pick files.
 | `selectionMode` | `selectionmode` | 'single' \| 'multiple' | `'multiple'` | `multiple` (the default) or `single`. |
 | `pick` | `pick` | boolean | `false` | A picker: no rename, delete or upload, and Choose emits `pdx-pick`. |
 | `label` | `label` | string | `''` | The list's accessible name. Empty: the file-manager.label component string, «Files». |
+| `showTree` | `showtree` | boolean | `true` | The folder tree beside the files; `show-tree="false"` leaves it out. |
 | `path` | `path` | string | `'/'` | The folder shown: a double click or Enter on a folder, a crumb and Backspace write it. |
 | `selected` | — | string[] | `[]` | The paths of the entries selected. |
 | `view` | `view` | 'details' \| 'icons' | `'details'` | `details`, a row per entry with its size and date, or `icons`, a grid of tiles. |
@@ -25,9 +26,11 @@ A folder's files over a provider: browse, upload, rename, delete, or pick files.
 
 **States:** `:state(loading)` — Matched with `:state(loading)`.; `:state(pick)` — Matched with `:state(pick)`.
 
-**Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="newFolder"]` — The element reached as `[data-part="newFolder"]`.; `[data-part="upload"]` — The element reached as `[data-part="upload"]`.; `[data-part="picker"]` — The element reached as `[data-part="picker"]`.; `[data-part="rename"]` — The element reached as `[data-part="rename"]`.; `[data-part="delete"]` — The element reached as `[data-part="delete"]`.; `[data-part="views"]` — The element reached as `[data-part="views"]`.; `[data-part="viewIcons"]` — The element reached as `[data-part="viewIcons"]`.; `[data-part="viewDetails"]` — The element reached as `[data-part="viewDetails"]`.; `[data-part="search"]` — The element reached as `[data-part="search"]`.; `[data-part="breadcrumb"]` — The element reached as `[data-part="breadcrumb"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="progress"]` — The element reached as `[data-part="progress"]`.; `[data-part="area"]` — The element reached as `[data-part="area"]`.; `[data-part="columns"]` — The element reached as `[data-part="columns"]`.; `[data-part="files"]` — The element reached as `[data-part="files"]`.; `[data-part="entry"]` — The element reached as `[data-part="entry"]`.; `[data-part="entryIcon"]` — The element reached as `[data-part="entryIcon"]`.; `[data-part="entryName"]` — The element reached as `[data-part="entryName"]`.; `[data-part="entrySize"]` — The element reached as `[data-part="entrySize"]`.; `[data-part="entryModified"]` — The element reached as `[data-part="entryModified"]`.; `[data-part="renameInput"]` — The element reached as `[data-part="renameInput"]`.; `[data-part="empty"]` — The element reached as `[data-part="empty"]`.; `[data-part="pickBar"]` — The element reached as `[data-part="pickBar"]`.; `[data-part="count"]` — The element reached as `[data-part="count"]`.; `[data-part="choose"]` — The element reached as `[data-part="choose"]`.; `[data-part="confirm"]` — The element reached as `[data-part="confirm"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.
+**Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="newFolder"]` — The element reached as `[data-part="newFolder"]`.; `[data-part="upload"]` — The element reached as `[data-part="upload"]`.; `[data-part="picker"]` — The element reached as `[data-part="picker"]`.; `[data-part="rename"]` — The element reached as `[data-part="rename"]`.; `[data-part="delete"]` — The element reached as `[data-part="delete"]`.; `[data-part="views"]` — The element reached as `[data-part="views"]`.; `[data-part="viewIcons"]` — The element reached as `[data-part="viewIcons"]`.; `[data-part="viewDetails"]` — The element reached as `[data-part="viewDetails"]`.; `[data-part="search"]` — The element reached as `[data-part="search"]`.; `[data-part="body"]` — The element reached as `[data-part="body"]`.; `[data-part="tree"]` — The element reached as `[data-part="tree"]`.; `[data-part="main"]` — The element reached as `[data-part="main"]`.; `[data-part="breadcrumb"]` — The element reached as `[data-part="breadcrumb"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="progress"]` — The element reached as `[data-part="progress"]`.; `[data-part="area"]` — The element reached as `[data-part="area"]`.; `[data-part="columns"]` — The element reached as `[data-part="columns"]`.; `[data-part="files"]` — The element reached as `[data-part="files"]`.; `[data-part="entry"]` — The element reached as `[data-part="entry"]`.; `[data-part="entryIcon"]` — The element reached as `[data-part="entryIcon"]`.; `[data-part="entryName"]` — The element reached as `[data-part="entryName"]`.; `[data-part="entrySize"]` — The element reached as `[data-part="entrySize"]`.; `[data-part="entryModified"]` — The element reached as `[data-part="entryModified"]`.; `[data-part="renameInput"]` — The element reached as `[data-part="renameInput"]`.; `[data-part="empty"]` — The element reached as `[data-part="empty"]`.; `[data-part="pickBar"]` — The element reached as `[data-part="pickBar"]`.; `[data-part="count"]` — The element reached as `[data-part="count"]`.; `[data-part="choose"]` — The element reached as `[data-part="choose"]`.; `[data-part="confirm"]` — The element reached as `[data-part="confirm"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.
 
 **Tokens:** `--pdx-file-manager-height`. Set one at `:root`, on a subtree, or on the element itself.
+
+**Shapes:** `DropFolder { el: HTMLElement; path: string; write: boolean }` · `FolderNode { id: string; label: string; isBranch: true; write: boolean }`
 
 
 #### Examples
@@ -36,7 +39,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Browse and change** — A team's shared files, held by the in-memory provider. Double-click a folder to open it, Backspace to go up; F2 renames, Delete asks first. "Archive" is read-only: the provider says so in its permissions, and the toolbar turns its actions off. Upload sends through the same provider.
+**Browse and change** — A team's shared files, held by the in-memory provider. Open a folder from the tree, or double-click it, Backspace to go up; F2 renames, Delete asks first. Drag files onto a folder, in the list or in the tree, to move them. "Archive" is read-only: the provider says so in its permissions, and the toolbar turns its actions off and the folder takes no drop. Upload sends through the same provider.
 
 ```html
 <pdx-file-manager :provider="provider" ::path="path" ::selected="selected" @pdx-open="onOpen($event)"></pdx-file-manager>
@@ -79,10 +82,10 @@ function onOpen(e: CustomEvent<{ entry: FileEntry }>): void {
 }
 ```
 
-**Pick a file** — With `pick` it is a picker: no rename, delete or upload, and Choose (or a double click on a file) emits `pdx-pick`. `filter="image/*"` shows the images and every folder. Ctrl or Shift picks several; `selection-mode="single"` would take one at a time.
+**Pick a file** — With `pick` it is a picker: no rename, delete or upload, and Choose (or a double click on a file) emits `pdx-pick`. `filter="image/*"` shows the images and every folder. Ctrl or Shift picks several; `selection-mode="single"` would take one at a time. `show-tree="false"` leaves the folder tree out, for a picker in a small space.
 
 ```html
-<pdx-file-manager :provider="provider" pick filter="image/*" view="icons" @pdx-pick="onPick($event)"></pdx-file-manager>
+<pdx-file-manager :provider="provider" pick filter="image/*" view="icons" show-tree="false" @pdx-pick="onPick($event)"></pdx-file-manager>
 <p class="pdx-txt-small">Picked: <strong>{{ picked || '—' }}</strong></p>
 ```
 

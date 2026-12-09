@@ -2,7 +2,7 @@
 // are shown and in what order, what a user may do to them, the crumbs of a path, the name a new folder
 // takes and the icon an entry gets.
 
-import { matchAccept } from '../file-upload/file-upload-checks';
+import { matchAccept, sizeText } from '../file-upload/file-upload-checks';
 import { normalizePath, type FileEntry } from '../shared/file-provider';
 
 /**
@@ -48,6 +48,23 @@ export function freeName(base: string, entries: readonly FileEntry[]): string {
         const name = `${base} (${n})`;
         if (!taken.has(name)) return name;
     }
+}
+
+/** The entry of `shown` that is tabbed to: `focused` if it is still shown, else the first selected, else the first. */
+export function tabStopOf(shown: readonly FileEntry[], focused: string | null, selected: readonly string[]): string | undefined {
+    if (focused !== null && shown.some((e) => e.path === focused)) return focused;
+    return shown.find((e) => selected.includes(e.path))?.path ?? shown[0]?.path;
+}
+
+/** A file's size in the reader's units; a folder, or a file of no known size, has none. */
+export const sizeLabel = (entry: FileEntry, locale: string): string =>
+    (entry.kind === 'file' && entry.size !== undefined ? sizeText(entry.size, locale) : '');
+
+/** When the entry last changed, as a date and a time in the reader's locale; '' when it is not known. */
+export function modifiedLabel(entry: FileEntry, locale: string): string {
+    if (!entry.modified) return '';
+    const when = new Date(entry.modified);
+    return Number.isNaN(when.getTime()) ? '' : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(when);
 }
 
 /** The icon of an entry: a folder, an image, a PDF, or a file. */
