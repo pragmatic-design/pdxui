@@ -10,7 +10,7 @@ import { settle } from './contracts/assertions';
 import { scenarioPage } from './contracts/generated/manifests';
 import { THEMES } from '../../manifests/_themes';
 
-const VARIANTS = ['line', 'card', 'pills'] as const;
+const VARIANTS = ['line', 'card', 'pills', 'segmented'] as const;
 
 for (const theme of THEMES) {
     for (const scheme of ['light', 'dark'] as const) {

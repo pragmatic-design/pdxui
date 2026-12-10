@@ -34657,6 +34657,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "full",
+              "description": "The strip takes the full width and its tabs share it equally, in every variant. Horizontal strips only.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "full"
+            },
+            {
+              "kind": "field",
               "name": "orientation",
               "description": "Orientation: horizontal (default) or vertical",
               "type": {
@@ -34748,9 +34758,9 @@
             {
               "kind": "field",
               "name": "variant",
-              "description": "line (the default), card (a bordered container) or pills (rounded buttons).",
+              "description": "line (the default), card (a bordered container), pills (rounded buttons) or segmented (the tabs joined in one frame, as a button group).",
               "type": {
-                "text": "'line' | 'card' | 'pills'"
+                "text": "'line' | 'card' | 'pills' | 'segmented'"
               },
               "default": "'line'",
               "attribute": "variant"
@@ -34806,7 +34816,8 @@
               "values": [
                 "line",
                 "card",
-                "pills"
+                "pills",
+                "segmented"
               ],
               "default": "line"
             }
@@ -34856,6 +34867,15 @@
             "tabpanel"
           ],
           "attributes": [
+            {
+              "name": "full",
+              "fieldName": "full",
+              "description": "The strip takes the full width and its tabs share it equally, in every variant. Horizontal strips only.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
             {
               "name": "orientation",
               "fieldName": "orientation",
@@ -34940,9 +34960,9 @@
             {
               "name": "variant",
               "fieldName": "variant",
-              "description": "line (the default), card (a bordered container) or pills (rounded buttons).",
+              "description": "line (the default), card (a bordered container), pills (rounded buttons) or segmented (the tabs joined in one frame, as a button group).",
               "type": {
-                "text": "'line' | 'card' | 'pills'"
+                "text": "'line' | 'card' | 'pills' | 'segmented'"
               },
               "default": "'line'"
             },
@@ -34977,7 +34997,7 @@
             },
             {
               "name": "indicator",
-              "description": "The bar under the active tab, which slides to it (not with `variant=\"pills\"`)."
+              "description": "The bar under the active tab, which slides to it (not with `variant=\"pills\"` or `\"segmented\"`)."
             },
             {
               "name": "actions",
@@ -34990,6 +35010,12 @@
             {
               "name": "more",
               "description": "The \"More tabs\" menu of `overflow=\"menu\"`, a `pdx-dropdown-menu`."
+            }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-tab-radius",
+              "description": "The radius of `pills` (the group's corners and each tab's) and of\n`segmented` (the group's outer corners). Unset, each keeps its default."
             }
           ],
           "cssStates": [
@@ -35012,6 +35038,10 @@
             {
               "name": "collapsed",
               "description": "With `overflow=\"menu\"`, some tabs are in the \"More tabs\" menu."
+            },
+            {
+              "name": "full",
+              "description": "`full` is set: the strip takes the width and its tabs share it equally."
             }
           ]
         }

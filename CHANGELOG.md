@@ -11,6 +11,16 @@ semver.
 
 ### Features
 
+- `<pdx-tabs variant="segmented">`: the tabs joined in one frame, as a button group, with the
+  `tablist` pattern kept (#1779). The tabs share their borders with no gap, only the group's outer
+  corners are rounded (in `orientation="vertical"`, the first tab's top and the last tab's bottom),
+  and the selected tab is filled with the primary and its label; there is no sliding indicator. The
+  shape is the variant's in every theme: a theme's own rules for the selected tab, its gaps and its
+  borders leave it alone. A `full` prop (the host's `full` state) makes a horizontal strip take the
+  width and share it equally among its tabs, in every variant. A `--pdx-tab-radius` token sets the
+  corners of `pills` (the group's and each tab's) and of `segmented`, `0` for square tabs, from a
+  theme or any container; unset, `pills` renders as before, in the four themes that draw their own
+  pills too.
 - `<pdx-listbox virtual>` draws only the options in view, for a long list (#1721). Each option
   carries `aria-setsize` and `aria-posinset`; the focus stays on the list, so a key that reaches an
   option out of view scrolls it in before `aria-activedescendant` names it, and the active option

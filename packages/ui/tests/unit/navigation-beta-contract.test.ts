@@ -34,7 +34,7 @@ const DONE: Row[] = [
         // `loading` busies the panel (A4); `overflow` while the strip is scrolled in one row; `actions`
         // while the bar of `addable` / `overflow="menu"` follows the strip, `collapsed` while tabs are
         // in its menu (#1702).
-        states: ['loading', 'bordered', 'overflow', 'actions', 'collapsed'],
+        states: ['loading', 'bordered', 'overflow', 'actions', 'collapsed', 'full'],
         parts: ['list', 'tab', 'panel', 'indicator', 'actions', 'add', 'more'],
         verbs: ['next', 'prev'],
         removed: ['pdx-change'],

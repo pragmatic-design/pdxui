@@ -1088,7 +1088,7 @@
     </section>
 
     <section data-scenario="tabs-variants-selected">
-        <h3>Tabs — line, card and pills, one tab selected in each</h3>
+        <h3>Tabs — line, card, pills and segmented, one tab selected in each</h3>
         <div style="display: grid; gap: 16px; width: 640px; max-width: 100%;">
                     <pdx-tabs value="b" data-test="tabs-line">
                         <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
@@ -1101,6 +1101,106 @@
                     <pdx-tabs value="b" variant="pills" data-test="tabs-pills">
                         <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
                         <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="segmented" data-test="tabs-segmented">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                </div>
+    </section>
+
+    <section data-scenario="tabs-pills">
+        <h3>Tabs — pills horizontal and vertical, and card</h3>
+        <div style="display: grid; gap: 16px; width: 480px;">
+                    <pdx-tabs value="b" variant="pills" label="Status">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button><button class="pdx-tab" data-tab="c">Closed</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div><div data-tab-panel="c">Closed.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="a" variant="pills" orientation="vertical" label="Status, vertical">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="a" variant="card" label="Status, card">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                </div>
+    </section>
+
+    <section data-scenario="tabs-segmented">
+        <h3>Tabs — segmented, horizontal and vertical</h3>
+        <div style="display: grid; gap: 24px; width: 640px; max-width: 100%; justify-items: start;">
+                    <pdx-tabs value="two" variant="segmented" label="Range" data-test="seg">
+                        <div class="pdx-tabs" role="tablist" data-test="seg-list">
+                            <button class="pdx-tab" data-tab="one" data-test="seg-one">Day</button>
+                            <button class="pdx-tab" data-tab="two" data-test="seg-two">Week</button>
+                            <button class="pdx-tab" data-tab="three" data-test="seg-three">Month</button>
+                        </div>
+                        <div data-tab-panel="one" data-test="seg-panel-one">The day.</div>
+                        <div data-tab-panel="two" data-test="seg-panel-two">The week.</div>
+                        <div data-tab-panel="three" data-test="seg-panel-three">The month.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="segmented" orientation="vertical" label="Section" data-test="segv">
+                        <div class="pdx-tabs" role="tablist" data-test="segv-list">
+                            <button class="pdx-tab" data-tab="a" data-test="segv-a">Profile</button>
+                            <button class="pdx-tab" data-tab="b" data-test="segv-b">Security</button>
+                            <button class="pdx-tab" data-tab="c" data-test="segv-c">Billing</button>
+                        </div>
+                        <div data-tab-panel="a">Profile.</div>
+                        <div data-tab-panel="b">Security.</div>
+                        <div data-tab-panel="c">Billing.</div>
+                    </pdx-tabs>
+                </div>
+    </section>
+
+    <section data-scenario="tabs-tab-radius">
+        <h3>Tabs — --pdx-tab-radius at 0 and 12px, segmented and pills</h3>
+        <div style="display: grid; gap: 24px; width: 640px; max-width: 100%; justify-items: start;">
+                    <div style="--pdx-tab-radius: 0px;">
+                        <pdx-tabs value="b" variant="segmented" label="Square" data-test="seg0">
+                            <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a" data-test="seg0-a">One</button><button class="pdx-tab" data-tab="b">Two</button><button class="pdx-tab" data-tab="c" data-test="seg0-c">Three</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div><div data-tab-panel="c">Three.</div>
+                        </pdx-tabs>
+                    </div>
+                    <div style="--pdx-tab-radius: 12px;">
+                        <pdx-tabs value="b" variant="segmented" label="Rounded" data-test="seg12">
+                            <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a" data-test="seg12-a">One</button><button class="pdx-tab" data-tab="b">Two</button><button class="pdx-tab" data-tab="c" data-test="seg12-c">Three</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div><div data-tab-panel="c">Three.</div>
+                        </pdx-tabs>
+                    </div>
+                    <div style="--pdx-tab-radius: 0px;">
+                        <pdx-tabs value="b" variant="pills" label="Square pills" data-test="pills0">
+                            <div class="pdx-tabs" role="tablist" data-test="pills0-list"><button class="pdx-tab" data-tab="a">One</button><button class="pdx-tab" data-tab="b" data-test="pills0-b">Two</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div>
+                        </pdx-tabs>
+                    </div>
+                    <div style="--pdx-tab-radius: 12px;">
+                        <pdx-tabs value="b" variant="pills" label="Rounded pills" data-test="pills12">
+                            <div class="pdx-tabs" role="tablist" data-test="pills12-list"><button class="pdx-tab" data-tab="a">One</button><button class="pdx-tab" data-tab="b" data-test="pills12-b">Two</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div>
+                        </pdx-tabs>
+                    </div>
+                </div>
+    </section>
+
+    <section data-scenario="tabs-full">
+        <h3>Tabs — full, segmented and line</h3>
+        <div data-test="full-box" style="display: grid; gap: 24px; width: 480px; max-width: 100%;">
+                    <pdx-tabs value="b" variant="segmented" full label="Plan" data-test="segf">
+                        <div class="pdx-tabs" role="tablist" data-test="segf-list">
+                            <button class="pdx-tab" data-tab="a" data-test="segf-a">Free</button>
+                            <button class="pdx-tab" data-tab="b" data-test="segf-b">Team</button>
+                            <button class="pdx-tab" data-tab="c" data-test="segf-c">Enterprise</button>
+                        </div>
+                        <div data-tab-panel="a">Free.</div><div data-tab-panel="b">Team.</div><div data-tab-panel="c">Enterprise.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="a" full label="Details" data-test="linef">
+                        <div class="pdx-tabs" role="tablist" data-test="linef-list">
+                            <button class="pdx-tab" data-tab="a" data-test="linef-a">Summary</button>
+                            <button class="pdx-tab" data-tab="b" data-test="linef-b">History</button>
+                            <button class="pdx-tab" data-tab="c" data-test="linef-c">Files</button>
+                        </div>
+                        <div data-tab-panel="a">Summary.</div><div data-tab-panel="b">History.</div><div data-tab-panel="c">Files.</div>
                     </pdx-tabs>
                 </div>
     </section>
@@ -1247,6 +1347,11 @@
     <section data-scenario="tabs-variant-pills">
         <h3>pdx-tabs — variant="pills"</h3>
         <pdx-tabs data-test="variant" variant="pills"></pdx-tabs>
+    </section>
+
+    <section data-scenario="tabs-variant-segmented">
+        <h3>pdx-tabs — variant="segmented"</h3>
+        <pdx-tabs data-test="variant" variant="segmented"></pdx-tabs>
     </section>
 
     <section data-scenario="toolbar-basic">

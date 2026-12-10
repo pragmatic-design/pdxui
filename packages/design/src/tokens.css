@@ -469,6 +469,7 @@
     /* Tabs */
     --pdx-tab-indicator:     underline;    /* underline | pill | filled */
     --pdx-tab-indicator-size: 2px;
+    --pdx-tab-radius:        initial;      /* unset: pills' and segmented's own corners, a theme's included (#1779) */
 
     /* Disclosure — the arrow of everything that expands, one primitive (#1491, disclosure.css).
        The shape is a behaviour (a style query, or the attribute setTheme copies); the rest are values. */
