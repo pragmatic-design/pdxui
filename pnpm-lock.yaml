@@ -66,8 +66,8 @@ importers:
         specifier: ^1.50.0
         version: 1.58.2
       '@responsivejs/design':
-        specifier: 1.0.0-alpha.0
-        version: 1.0.0-alpha.0(@playwright/test@1.58.2)(axe-core@4.14.1)
+        specifier: ^1.0.0
+        version: 1.0.0(@playwright/test@1.58.2)(axe-core@4.14.1)
       typescript:
         specifier: ^5.8.0
         version: 5.9.3
@@ -158,8 +158,8 @@ importers:
   packages/design:
     dependencies:
       '@responsivejs/design':
-        specifier: 1.0.0-alpha.0
-        version: 1.0.0-alpha.0(@playwright/test@1.58.2)(axe-core@4.14.1)
+        specifier: ^1.0.0
+        version: 1.0.0(@playwright/test@1.58.2)(axe-core@4.14.1)
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.0
@@ -260,8 +260,8 @@ importers:
         specifier: ^1.50.0
         version: 1.58.2
       '@responsivejs/design':
-        specifier: 1.0.0-alpha.0
-        version: 1.0.0-alpha.0(@playwright/test@1.58.2)(axe-core@4.14.1)
+        specifier: ^1.0.0
+        version: 1.0.0(@playwright/test@1.58.2)(axe-core@4.14.1)
       axe-core:
         specifier: ^4.14.0
         version: 4.14.1
@@ -925,17 +925,17 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  '@responsivejs/contract@1.0.0-alpha.0':
-    resolution: {integrity: sha512-kZJ1Rz/ouTeziWle9xxDQ6dFR7s5TS3NjIjetmdgHcytqYwNuO/4jeOGNdzzyzThRkzMpmfyXA8q2wLGcOEApQ==}
-    engines: {node: '>=20.19'}
+  '@responsivejs/contract@1.0.0':
+    resolution: {integrity: sha512-TjZso7hEG45sf0pV5bacAiZtstyhu2YNqRHcv6doEqBG5rxP5bVvLAP54Gi3balbDD1cptCppdBOG3SSFlw6Yg==}
+    engines: {node: '>=22.12'}
 
-  '@responsivejs/core@1.0.0-alpha.0':
-    resolution: {integrity: sha512-qa346gNTUZmEsxU8rr5Ofe8jx0oMSzLPh0tWD3b6eUkkZPL4/2aZoBpKH06ZIIhnUdHI5F6LopC7F9x0SthNIA==}
-    engines: {node: '>=20.19'}
+  '@responsivejs/core@1.0.0':
+    resolution: {integrity: sha512-IOhd918AyWzDh0aEBCTZOcFf3jltzquuguWi3/1RkB0yRZAAoU84OjXbr5kkpR/qSJ3YcQPrvo/ihZz0utEx9Q==}
+    engines: {node: '>=22.12'}
 
-  '@responsivejs/design@1.0.0-alpha.0':
-    resolution: {integrity: sha512-J6PWHckzClt3BU/gMILKScJqEpIzjDyE7eJ/rwW3zodwgpOStbp2E/zISKI0qtPmBekl+0p1R5mLSFvltbfavQ==}
-    engines: {node: '>=20.19'}
+  '@responsivejs/design@1.0.0':
+    resolution: {integrity: sha512-9y7qVOfD64Q/03uR6mYX5OtLcG8I4UChvZEagencrkOlhsZ5NfwpqUVfNbUZffjpiqlddxxFcWblupLEiI5Q9Q==}
+    engines: {node: '>=22.12'}
     peerDependencies:
       '@playwright/test': '>=1.40.0'
       axe-core: '>=4.9.0'
@@ -3218,16 +3218,16 @@ snapshots:
     dependencies:
       playwright: 1.58.2
 
-  '@responsivejs/contract@1.0.0-alpha.0':
+  '@responsivejs/contract@1.0.0':
     dependencies:
-      '@responsivejs/core': 1.0.0-alpha.0
+      '@responsivejs/core': 1.0.0
 
-  '@responsivejs/core@1.0.0-alpha.0': {}
+  '@responsivejs/core@1.0.0': {}
 
-  '@responsivejs/design@1.0.0-alpha.0(@playwright/test@1.58.2)(axe-core@4.14.1)':
+  '@responsivejs/design@1.0.0(@playwright/test@1.58.2)(axe-core@4.14.1)':
     dependencies:
-      '@responsivejs/contract': 1.0.0-alpha.0
-      '@responsivejs/core': 1.0.0-alpha.0
+      '@responsivejs/contract': 1.0.0
+      '@responsivejs/core': 1.0.0
     optionalDependencies:
       '@playwright/test': 1.58.2
       axe-core: 4.14.1

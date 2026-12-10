@@ -92,7 +92,7 @@ test.describe('r$ validates PDX layout', () => {
         );
         const report = rv.report();
         // Filter violations — only care about widths >= 768 (mobile may stack)
-        const wideViolations = report.violations.filter(v => v.width >= 768);
+        const wideViolations = report.violations.filter(v => v.width === undefined || v.width >= 768);
         expect(wideViolations).toEqual([]);
     });
 
@@ -163,7 +163,7 @@ test.describe('r$ validates PDX layout', () => {
             { min: 0.1, max: 0.5 }
         );
         const report = rv.report();
-        const wideViolations = report.violations.filter(v => v.width >= 768);
+        const wideViolations = report.violations.filter(v => v.width === undefined || v.width >= 768);
         expect(wideViolations).toEqual([]);
     });
 
@@ -177,7 +177,7 @@ test.describe('r$ validates PDX layout', () => {
         );
         // On mobile, pagination wraps (responsive-correct). Only check >= 768px.
         const report = rv.report();
-        const wideViolations = report.violations.filter(v => v.width >= 768);
+        const wideViolations = report.violations.filter(v => v.width === undefined || v.width >= 768);
         expect(wideViolations).toEqual([]);
     });
 
@@ -269,7 +269,7 @@ test.describe('r$ validates PDX layout', () => {
         const report = rv.report();
         // Filter out mobile-expected wrapping (sameLine violations < 768px are responsive-correct)
         const realViolations = report.violations.filter(v =>
-            !(v.rule === 'sameLine' && v.width < 768)
+            !(v.rule === 'sameLine' && v.width !== undefined && v.width < 768)
         );
         if (realViolations.length > 0) {
             const summary = realViolations
