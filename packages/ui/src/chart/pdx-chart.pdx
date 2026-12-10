@@ -28,14 +28,16 @@
 // pdx-chart — Declarative chart Web Component.
 // Zero dependencies. Canvas-rendered. Design-token native.
 // Auto-resize, animated transitions, DataSource binding.
-// The engine draws on the canvas (core/); the accessible layer's DOM is built in chart-a11y.ts and
-// the config in chart-config.ts (#1657). The component holds the props, the state and the effects.
+// The engine draws on the canvas (core/); the accessible layer's DOM is built in chart-a11y.ts, its
+// keyboard walk is chart-keyboard.ts (#1727), and the config is chart-config.ts (#1657). The
+// component holds the props, the state and the effects.
 import { generatedId, onDestroy, untracked } from '@pdxui/core';
 import { ChartEngine, type ChartConfig } from './core/engine';
-import { chartDataTable, chartSeries, navigableSeries, markText, sankeyNodeTable, bulletSentence, type ChartDataTable } from './core/describe';
-import { toggleMark, isSelected, SELECTABLE_TYPES, type Selectable } from './core/selection';
+import { chartDataTable, chartSeries, navigableSeries, sankeyNodeTable, type ChartDataTable } from './core/describe';
+import { toggleMark, SELECTABLE_TYPES, type Selectable } from './core/selection';
 import type { MarkRef, PointHit } from './core/types';
-import { dataTable, legendButton, keyStep, figureName, renderBreadcrumb, placeLegend as placeLegendIn } from './chart-a11y';
+import { dataTable, legendButton, figureName, renderBreadcrumb, placeLegend as placeLegendIn } from './chart-a11y';
+import { keyboardWalk } from './chart-keyboard';
 import { treemapTree, treemapVisible, treemapFieldsOf } from './series/treemap';
 import { chartConfig, rowsOf, type RowSource } from './chart-config';
 import { uiString } from '../shared/i18n';
@@ -147,9 +149,6 @@ const hiddenSeries = new Set<string>();
 let table: ChartDataTable | null = null;
 /** What the keyboard walks: the data table's rows, or a sankey's nodes, whose table lists its links (#1674). */
 let stops: ChartDataTable | null = null;
-/** The point the keyboard is on — a row of `stops`; -1 for none — and the series it is in. */
-let focusIndex = -1;
-let focusSeries = 0;
 // A frame asked for by a setup a move destroyed draws nothing, as `ctx.frame` did not: it would
 // find the new render's canvas host in the same element and draw a second chart into it.
 let alive = true;
@@ -242,20 +241,11 @@ function drill(path: string[]): void {
   pdxDrill({ path });
 }
 
-/** What the keyboard is on, read aloud: the point, and whether it is selected. */
-function announceFocus(names: string[]): void {
-  if (!stops || focusIndex < 0) return;
-  const series = names[focusSeries] ?? '';
-  const selected = isSelected((selection as MarkRef[]) ?? [], series, stops.indices[focusIndex]);
-  const selectedWord = selected ? uiString('chart', 'selected') : null;
-  // A bullet reads as a sentence (#1675): "Revenue: 60 of target 80, in band 50–75".
-  if ((type as string) === 'bullet') {
-    const text = bulletSentence(buildConfig(), focusIndex, uiString('chart', 'bullet'), uiString('chart', 'noTarget'));
-    announce(selectedWord ? `${text}, ${selectedWord}` : text);
-    return;
-  }
-  announce(markText(stops, focusIndex, series, names.length > 1, selectedWord));
-}
+// The arrow keys walk the points, each announced (chart-keyboard.ts); the point they are on is held there.
+const { onKeydown, clearFocus, focusIndex } = keyboardWalk({
+  host, stops: () => stops, engine: () => engine, config: () => buildConfig(), hiddenSeries,
+  selection: () => (selection as MarkRef[]) ?? [], canSelect, toggle, pointClicked, announce,
+});
 
 // The selection drawn, and said in the table: set by a click or from outside, through the model.
 $effect(() => {
@@ -265,42 +255,6 @@ $effect(() => {
   // The table reads every prop: untracked, or this effect would run on each of them.
   if (engine) untracked(() => renderTable(buildConfig()));
 });
-
-/**
- * The arrow keys walk the points: ←/→ along a series, ↑/↓ from series to series where there are
- * several (where there is one, they walk its points too). Home/End, Escape; Enter clicks the point,
- * Space toggles its selection (#1620).
- */
-function onKeydown(e: KeyboardEvent): void {
-  if (e.target !== host || !stops) return;
-  const names = navigableSeries(buildConfig(), hiddenSeries);
-  const step = keyStep(e.key, focusIndex, focusSeries, stops.rows.length - 1, names.length);
-  if (!step) {
-    if (e.key === 'Escape' && focusIndex >= 0) { e.preventDefault(); clearFocus(); }
-    else if (e.key === 'Enter' && focusIndex >= 0) {
-      e.preventDefault();
-      const hit = engine?.pointInfo?.(names[focusSeries] ?? '', stops.indices[focusIndex]);
-      if (hit) { pointClicked(hit); announceFocus(names); }
-    } else if (e.key === ' ' && focusIndex >= 0 && canSelect()) {
-      e.preventDefault();
-      toggle({ series: names[focusSeries] ?? '', index: stops.indices[focusIndex] });
-      announceFocus(names);
-    }
-    return;
-  }
-  e.preventDefault();
-  focusIndex = step.index;
-  focusSeries = Math.min(step.series, names.length - 1);
-  engine?.focusPoint?.(focusIndex);
-  announceFocus(names);
-}
-
-function clearFocus(): void {
-  focusIndex = -1;
-  focusSeries = 0;
-  engine?.focusPoint?.(null);
-  announce('');
-}
 
 /**
  * The figure's name: its title, its type and its number of points, or for a gauge its
@@ -419,7 +373,7 @@ $effect(() => {
       hostResize.observe(host);
     }
     renderTable(config);
-    if (focusIndex > (stops?.rows.length ?? 0) - 1) clearFocus();
+    if (focusIndex() > (stops?.rows.length ?? 0) - 1) clearFocus();
   });
 });
 

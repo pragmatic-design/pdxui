@@ -1,8 +1,9 @@
 // Chart engine — holds the chart's state, lays it out, animates it, and orchestrates its drawing and
 // its pointer (#1657): series in build-series.ts, scales in build-scales.ts, each type's plot in
-// draw-plot.ts, and what lies under the pointer in interaction.ts, over the geometry drawn here.
+// draw-plot.ts, what lies under the pointer in interaction.ts, over the geometry drawn here, and the
+// pointer's handlers in pointer.ts (#1727).
 
-import type { ChartArea, ChartTheme, Series, MarkRef, PointHit, TooltipInfo } from './types';
+import type { ChartArea, ChartTheme, Series, MarkRef, PointHit } from './types';
 import type { ChartConfig } from './config';
 import type { Scale } from './scales';
 import { CanvasRenderer } from './renderer';
@@ -10,11 +11,12 @@ import { resolveTheme } from './theme';
 import { computeLayout, legendOrigin } from './layout';
 import { measureXAxisHeight, resolveFormatter, type AxisFormatter } from './axis';
 import { drawLegend, type LegendItem, type LegendHit } from './legend';
-import { showTooltip, hideTooltip } from './tooltip';
+import { hideTooltip } from './tooltip';
 import { buildSeries, pieSlicesOf, type HeatmapData } from './build-series';
 import { buildScales } from './build-scales';
-import { pointAt, pointInfo, cartesianHover, markHover, legendHitAt, focusTarget, type ChartGeometry } from './interaction';
-import { drawPlot, drawHoverMarks } from './draw-plot';
+import { pointInfo, type ChartGeometry } from './interaction';
+import { drawPlot } from './draw-plot';
+import { ChartPointer } from './pointer';
 import type { LinePx } from '../series/line';
 import type { PieSlice } from '../series/pie';
 import type { CandlePoint } from '../series/candlestick';
@@ -62,6 +64,7 @@ export class ChartEngine {
     private zoom: ZoomController | null = null;
     private zoomCleanup: (() => void) | null = null;
     private themeObs: MutationObserver | null = null;
+    private pointer: ChartPointer;
 
     // Animation
     private animProgress = 0;
@@ -87,9 +90,18 @@ export class ChartEngine {
             attributeFilter: ['pdx-theme', 'pdx-scheme'],
         });
 
-        this.renderer.canvas.addEventListener('mousemove', this.onMouseMove);
-        this.renderer.canvas.addEventListener('mouseleave', this.onMouseLeave);
-        this.renderer.canvas.addEventListener('click', this.onClick);
+        // The mouse, and the keyboard's tooltip (pointer.ts), over what was drawn last.
+        this.pointer = new ChartPointer({
+            renderer: this.renderer, container,
+            geometry: () => this.geometry(), theme: () => this.theme, numbers: () => this.numbers,
+            progress: () => this.animProgress, legendHits: () => this.legendHits,
+            draw: (progress) => this.draw(progress),
+            toggleLegendItem: (name) => {
+                const item = this.legendItems.find(l => l.name === name);
+                if (item) { item.visible = !item.visible; this.afterToggle(); this.animate(); }
+            },
+            pointClicked: (hit) => this.onPointClick?.(hit),
+        });
     }
 
     update(config: ChartConfig): void {
@@ -286,61 +298,6 @@ export class ChartEngine {
         if (this.config && this.animProgress >= 1) this.draw(1);
     }
 
-    private onMouseMove = (e: MouseEvent): void => {
-        const rect = this.renderer.canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        // A selectable chart says which marks take a click (#1620).
-        const selectable = !!this.config?.selectable && this.config.selectable !== 'none';
-        this.renderer.canvas.style.cursor = selectable && pointAt(this.geometry(), mx, my) ? 'pointer' : '';
-        this.hoverAt(mx, my);
-    };
-
-    /** Highlight the points under (mx, my) and show their tooltip: the mouse's path, and the keyboard's. */
-    private hoverAt(mx: number, my: number): void {
-        if (this.config?.tooltip === false) return;
-        if (!this.area || mx < this.area.x || mx > this.area.x + this.area.width) { hideTooltip(); return; }
-
-        const type = this.config.type;
-        if (type === 'pie' || type === 'doughnut' || type === 'sankey' || type === 'bullet' || type === 'treemap') { this.markHoverAt(mx, my); return; }
-        if (type === 'gauge' || type === 'radar') return;
-
-        const info: TooltipInfo | null = cartesianHover(this.geometry(), mx, my);
-        if (info) {
-            this.draw(this.animProgress);
-            drawHoverMarks(this.renderer, info, this.area, this.theme);
-            showTooltip(info, this.theme, this.container, this.numbers);
-        }
-    }
-
-    /** The tooltip of the slice, or the sankey's node or link, under (mx, my); a sankey draws its flows over the plot. */
-    private markHoverAt(mx: number, my: number): void {
-        const hover = markHover(this.geometry(), mx, my, this.theme);
-        if (this.config.type === 'sankey' && this.animProgress >= 1) this.draw(1);
-        hover?.overlay?.(this.renderer, this.theme);
-        if (hover) showTooltip(hover.info, this.theme, this.container, this.numbers);
-        else hideTooltip();
-    }
-
-    private onMouseLeave = (): void => {
-        hideTooltip();
-        if (this.animProgress >= 1) this.draw(1);
-    };
-
-    private onClick = (e: MouseEvent): void => {
-        const rect = this.renderer.canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        const legendName = legendHitAt(this.legendHits, mx, my);
-        if (legendName !== null) {
-            const item = this.legendItems.find(l => l.name === legendName);
-            if (item) { item.visible = !item.visible; this.afterToggle(); this.animate(); }
-            return;
-        }
-        const hit = pointAt(this.geometry(), mx, my);
-        if (hit) this.onPointClick?.(hit);
-    };
-
     // ─── Public API ─────────────────────────────────
 
     /** The series as the legend lists them: name, colour, visible. pdx-chart renders them as buttons. */
@@ -364,19 +321,9 @@ export class ChartEngine {
 
     /**
      * Highlight the index-th point (category, or pie slice) and show its tooltip, as the mouse would;
-     * null hides it. The keyboard's way to the tooltips, so they are not mouse-only.
+     * null hides it (pointer.ts). The keyboard's way to the tooltips, so they are not mouse-only.
      */
-    focusPoint(index: number | null): void {
-        if (index === null || !this.area) {
-            hideTooltip();
-            if (this.animProgress >= 1) this.draw(1);
-            return;
-        }
-        const target = focusTarget(this.geometry(), index);
-        if (!target) return;
-        if (target.mark) this.markHoverAt(target.x, target.y);
-        else this.hoverAt(target.x, target.y);
-    }
+    focusPoint(index: number | null): void { this.pointer.focusPoint(index); }
 
     /** Download chart as PNG file. */
     exportPng(filename?: string): void { exportPng(this.renderer, filename); }
@@ -392,9 +339,7 @@ export class ChartEngine {
         this.zoomCleanup?.();
         this.themeObs?.disconnect();
         this.resizeObs.disconnect();
-        this.renderer.canvas.removeEventListener('mousemove', this.onMouseMove);
-        this.renderer.canvas.removeEventListener('mouseleave', this.onMouseLeave);
-        this.renderer.canvas.removeEventListener('click', this.onClick);
+        this.pointer.detach();
         this.renderer.destroy();
         hideTooltip();
     }
