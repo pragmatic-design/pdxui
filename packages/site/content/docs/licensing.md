@@ -20,9 +20,14 @@ paid tier.
 | `@pdxui/compiler` | MIT | The `.pdx` language: the Vite plugin that turns `.pdx` into Web Components |
 | `@pdxui/ui` | MIT | The component library |
 | `@pdxui/framework` | MIT | The runtime in one install |
+| `@pdxui/pdf` | MIT | PDF documents over a pluggable engine |
 
 Each package carries the full text in its `LICENSE` file and declares `"license": "MIT"` in its
 `package.json`. The JavaScript the compiler emits into your project is yours.
+
+`@pdxui/pdf` draws with an engine the app installs beside it. Its first engine is
+[pdf.js](https://github.com/mozilla/pdf.js), `pdfjs-dist`, under the **Apache License 2.0**: an
+optional peer dependency, which no other package needs and an app ships only when it installs it.
 
 ## The names and logos
 
