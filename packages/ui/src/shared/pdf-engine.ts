@@ -33,9 +33,9 @@ export interface PdfRenderOptions {
 }
 
 /**
- * One run of text on a page, at rotation 0: where its baseline box sits, in points from the page's
- * top left. `angle` is the run's own direction (0 for ordinary text, 90 for text set downwards),
- * clockwise in degrees; `width` is measured along it.
+ * One run of text on a page, at rotation 0. (x, y) is its box's top left corner, in points from the
+ * page's top left, and the box turns about that corner by `angle`: the run's own direction, clockwise
+ * in degrees (0 for ordinary text, 90 for text set downwards). `width` is measured along it.
  */
 export interface PdfTextRun {
     text: string;
@@ -75,7 +75,7 @@ export interface PdfDocument {
     textRuns?(n: number): Promise<PdfTextRun[]>;
     /**
      * A search of the engine's own. Without it the viewer searches the text the runs make, with
-     * `searchPdfText`; with it, the matches must point into that same text.
+     * `searchPdf`; with it, the matches must point into that same text.
      */
     search?(query: string): Promise<PdfMatch[]>;
     destroy(): Promise<void>;

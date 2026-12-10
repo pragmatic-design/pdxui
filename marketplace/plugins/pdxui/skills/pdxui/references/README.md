@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 132 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 133 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -68,6 +68,7 @@ Grids, charts, lists and data sources.
 - `<pdx-infinite-scroll>` — Load more as you scroll.
 - `<pdx-kanban>` — Columns of cards, moved by pointer, keyboard or menu.
 - `<pdx-list>` — Data-driven list with custom rows.
+- `<pdx-pdf-viewer>` — A PDF document's pages over an engine: zoom, rotate, go to a page, select its text.
 - `<pdx-relative-time>` — Auto-updating “3 days ago”.
 - `<pdx-scheduler>` — Events in time: day, week, month, year, agenda and timeline views, by resource.
 - `<pdx-sortable-list>` — A list the user can put in another order, by dragging a row's handle or from the keyboard alone.

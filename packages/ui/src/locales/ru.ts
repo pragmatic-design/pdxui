@@ -183,6 +183,7 @@ const ru: UiLocale = {
         'number-input': { increase: 'Увеличить', decrease: 'Уменьшить', negative: 'Отрицательное', caretHint: 'Стрелки изменяют цифру перед курсором' },
         overlay: { close: 'Закрыть', ok: 'OK' },
         'page-header': { breadcrumb: 'Навигационная цепочка' },
+        'pdf-viewer': { label: 'Документ PDF', toolbar: 'Инструменты документа', previous: 'Предыдущая страница', next: 'Следующая страница', pageNumber: 'Номер страницы', of: 'из {n}', page: 'Страница {n} из {count}', zoomOut: 'Уменьшить', zoomIn: 'Увеличить', zoom: 'Масштаб', fitWidth: 'По ширине', fitPage: 'Страница целиком', rotate: 'Повернуть по часовой стрелке', error: 'Не удалось открыть документ.' },
         pagination: {
             label: 'Разбивка на страницы', previous: 'Предыдущая страница', next: 'Следующая страница', first: 'Первая страница', last: 'Последняя страница',
             pageSize: 'Строк на странице', range: '{from}–{to} из {total}', none: '0 из 0', page: 'Страница {n}', all: 'Все',

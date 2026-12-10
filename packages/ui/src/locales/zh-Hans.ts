@@ -171,6 +171,7 @@ const zhHans: UiLocale = {
         'number-input': { increase: '增加', decrease: '减少', negative: '负数', caretHint: '方向键可更改光标前的数字' },
         overlay: { close: '关闭', ok: '确定' },
         'page-header': { breadcrumb: '路径' },
+        'pdf-viewer': { label: 'PDF 文档', toolbar: '文档工具', previous: '上一页', next: '下一页', pageNumber: '页码', of: '/ {n}', page: '第 {n} 页，共 {count} 页', zoomOut: '缩小', zoomIn: '放大', zoom: '缩放', fitWidth: '适合宽度', fitPage: '适合页面', rotate: '顺时针旋转', error: '无法打开文档。' },
         pagination: {
             label: '分页', previous: '上一页', next: '下一页', first: '第一页', last: '最后一页',
             pageSize: '每页行数', range: '第 {from}–{to} 条，共 {total} 条', none: '0 / 0', page: '第 {n} 页', all: '全部',

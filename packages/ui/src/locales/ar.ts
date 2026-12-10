@@ -189,6 +189,7 @@ const ar: UiLocale = {
         'number-input': { increase: 'زيادة', decrease: 'إنقاص', negative: 'سالب', caretHint: 'تغيّر الأسهم الرقم الذي يسبق المؤشر' },
         overlay: { close: 'إغلاق', ok: 'OK' },
         'page-header': { breadcrumb: 'مسار التنقل' },
+        'pdf-viewer': { label: 'مستند PDF', toolbar: 'أدوات المستند', previous: 'الصفحة السابقة', next: 'الصفحة التالية', pageNumber: 'رقم الصفحة', of: 'من {n}', page: 'الصفحة {n} من {count}', zoomOut: 'تصغير', zoomIn: 'تكبير', zoom: 'التكبير', fitWidth: 'ملاءمة العرض', fitPage: 'ملاءمة الصفحة', rotate: 'تدوير باتجاه عقارب الساعة', error: 'تعذّر فتح المستند.' },
         pagination: {
             label: 'ترقيم الصفحات', previous: 'الصفحة السابقة', next: 'الصفحة التالية', first: 'الصفحة الأولى', last: 'الصفحة الأخيرة',
             pageSize: 'صفوف لكل صفحة', range: '{from}–{to} من {total}', none: '0 من 0', page: 'الصفحة {n}', all: 'الكل',

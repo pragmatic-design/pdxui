@@ -1,6 +1,6 @@
 ---
 title: Providers
-description: How a component that shows a backend's data talks to it — through an object you hand it, never a URL — for notifications and files.
+description: How a component that shows a backend's data talks to it — through an object you hand it, never a URL — for notifications and files; and the engine that draws PDF documents.
 order: 9.5
 ---
 
@@ -208,3 +208,52 @@ folder; `selection-mode="single"` takes one entry at a time.
 ```
 
 After a change the provider made elsewhere, `refresh()` lists the folder again.
+
+## PDF documents
+
+`<pdx-pdf-viewer>` shows a PDF document's pages, read and drawn by an **engine**: the same pattern, for
+a library rather than a backend. The contract is `@pdxui/ui/pdf-engine`, and the engines are in
+`@pdxui/pdf`. The first is [pdf.js](https://github.com/mozilla/pdf.js), which the app installs beside it
+(Apache 2.0, see [Licensing](/docs/licensing)):
+
+```bash
+npm i @pdxui/pdf pdfjs-dist
+```
+
+```html
+<pdx-pdf-viewer :engine="engine" src="/contracts/2026-04.pdf"></pdx-pdf-viewer>
+
+<script>
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+const engine = createPdfjsEngine();
+</script>
+```
+
+An app that never shows a PDF ships no engine: the viewer imports none, and creating the pdf.js engine
+loads nothing until the first document opens. pdf.js then parses in a module worker of its own. `pdx()`
+configures the dev server for it, so opening the first document does not reload the page.
+
+`src` takes a URL, or the document's bytes as a property: a `Blob` (a `File` from an input), an
+`ArrayBuffer` or a `Uint8Array`. The pages scroll in one column and only those near the viewport are
+drawn. Each page is a group named «Page 3 of 12», and the text over it is a layer the viewer draws from
+the engine's text runs: it is what is selected, copied and read by a screen reader. The `page`, `zoom`
+(`fit-width`, `fit-page` or a factor, `1` being 100%) and `rotation` (0, 90, 180, 270) are models:
+
+```html
+<pdx-pdf-viewer :engine="engine" :src="file" ::page="page" zoom="fit-page"
+  @pdx-load="pages = $event.detail.pageCount" @pdx-error="failed($event.detail.error)"></pdx-pdf-viewer>
+```
+
+On the pages, N and P go to the next and previous page, Home and End to the first and last, + and −
+zoom, 0 fits the width, R and Shift+R turn; `goToPage(n)`, `zoomIn()`, `zoomOut()` and `rotate()` do
+the same from a script.
+
+### Another engine
+
+An engine is an object with `load(source)`, which returns a document: its `pageCount`, each page's
+`pageSize(n)` in points, and `render(n, canvas, { scale, rotation, pixelRatio })`. Its text is optional:
+`textRuns(n)` gives each run of text with its position, and without it the pages are drawn with no text
+layer; `search(query)` is optional too, and without it the viewer searches the runs. The engine gives
+data, never markup: the viewer draws the text layer and the selection the same way for every engine,
+so replacing pdf.js is changing one property. Every engine passes the conformance suite in the
+repository, `packages/pdf/tests/conformance.ts`.

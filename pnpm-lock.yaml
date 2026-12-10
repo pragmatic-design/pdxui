@@ -223,6 +223,12 @@ importers:
 
   packages/pdf:
     devDependencies:
+      '@pdxui/core':
+        specifier: workspace:*
+        version: link:../core
+      '@pdxui/design':
+        specifier: workspace:*
+        version: link:../design
       '@pdxui/ui':
         specifier: workspace:*
         version: link:../ui

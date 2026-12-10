@@ -79,6 +79,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-overlay-outlet',
     'pdx-pagination',
     'pdx-password-input',
+    'pdx-pdf-viewer',
     'pdx-popconfirm',
     'pdx-popover',
     'pdx-progress',

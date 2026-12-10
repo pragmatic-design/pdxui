@@ -167,6 +167,7 @@ const it: UiLocale = {
         'number-input': { increase: 'Aumenta', decrease: 'Diminuisci', negative: 'Negativo', caretHint: 'Le frecce cambiano la cifra prima del cursore' },
         overlay: { close: 'Chiudi', ok: 'OK' },
         'page-header': { breadcrumb: 'Percorso' },
+        'pdf-viewer': { label: 'Documento PDF', toolbar: 'Strumenti del documento', previous: 'Pagina precedente', next: 'Pagina successiva', pageNumber: 'Numero di pagina', of: 'di {n}', page: 'Pagina {n} di {count}', zoomOut: 'Riduci', zoomIn: 'Ingrandisci', zoom: 'Zoom', fitWidth: 'Adatta alla larghezza', fitPage: 'Adatta alla pagina', rotate: 'Ruota in senso orario', error: 'Non è stato possibile aprire il documento.' },
         pagination: {
             label: 'Paginazione', previous: 'Pagina precedente', next: 'Pagina successiva', first: 'Prima pagina', last: 'Ultima pagina',
             pageSize: 'Righe per pagina', range: '{from}–{to} di {total}', none: '0 di 0', page: 'Pagina {n}', all: 'Tutte',

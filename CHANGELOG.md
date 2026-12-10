@@ -19,7 +19,11 @@ semver.
   optional peer dependency (tested with 6.5.438, Apache 2.0): nothing of it is downloaded until the
   first document opens, and it parses in a module worker. `pdx()` tells the dev server not to
   pre-bundle `@pdxui/pdf` and to pre-bundle pdf.js and its worker at start, so opening the first
-  document does not reload the page. The viewer and the signature fields follow.
+  document does not reload the page. `<pdx-pdf-viewer>` shows a document with the engine given as a
+  property: the pages in one column, only those near the viewport drawn, each named «Page n of N» with
+  its text as a layer drawn from the runs (selected, copied and read); a toolbar and keys go to a page,
+  zoom (fit width, fit page, 25–400%) and turn the pages, and `page`, `zoom` and `rotation` are models.
+  Thumbnails, search, print and download, then the signature fields, follow.
 
 - `pdx-file-manager` previews the entry selected with `show-preview` (#1710): an image as a picture,
   the provider's `thumbnail` when it has one, else its content; a PDF with a way to open it in a new

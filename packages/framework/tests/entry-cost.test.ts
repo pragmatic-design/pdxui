@@ -402,7 +402,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 401.6 (the owner's standing rule; 401.3 here on rebuilt dists against 400.1): pdx-file-manager's
     // preview pane (#1710), an internal component of its own (the picture, a PDF's way to open it, the
     // details, the object URLs it lets go), and five strings in the 24 languages.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 401.6 },
+    // 405.4 (the owner's standing rule; 405.1 here on rebuilt dists against 401.6): pdx-pdf-viewer
+    // (#1714), a component of its own registered by this entry like every other: the element, its page
+    // boxes, its text layer and its zoom arithmetic, and fourteen strings in the 24 languages. No
+    // engine: pdf.js is in @pdxui/pdf, which this entry does not import. pdx-select and pdx-icon, which
+    // its toolbar draws, were in the entry already.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 405.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

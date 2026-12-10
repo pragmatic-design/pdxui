@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 754 keys in 89 components.
+> Generated from the sources. 768 keys in 90 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -467,6 +467,20 @@ placeholders, filled at render: keep them in the translation.
 | `password-input` | `show` | `Show password` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `strong` | `Strong` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `weak` | `Weak` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `error` | `The document could not be opened.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `fitPage` | `Fit page` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `fitWidth` | `Fit width` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `label` | `PDF document` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `next` | `Next page` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `of` | `of {n}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `page` | `Page {n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `pageNumber` | `Page number` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `previous` | `Previous page` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `rotate` | `Rotate clockwise` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `toolbar` | `Document tools` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `zoom` | `Zoom` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/shared/i18n.ts` |
 | `popconfirm` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
 | `popconfirm` | `confirm` | `Confirm` | `@pdxui/ui/src/shared/i18n.ts` |
 | `popconfirm` | `title` | `Are you sure?` | `@pdxui/ui/src/shared/i18n.ts` |

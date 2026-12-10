@@ -123,6 +123,7 @@ import './drawer/pdx-drawer.pdx';
 import './toast/pdx-toast.pdx';
 import './notification-center/pdx-notification-center.pdx';
 import './file-manager/pdx-file-manager.pdx';
+import './pdf-viewer/pdx-pdf-viewer.pdx';
 import './tabs/pdx-tabs.pdx';
 import './accordion/pdx-accordion.pdx';
 import './card/pdx-card.pdx';

@@ -2782,6 +2782,25 @@
       ]
     },
     {
+      "name": "pdf-viewer",
+      "tags": [
+        "pdx-pdf-viewer"
+      ],
+      "tier": "2A",
+      "status": "wip",
+      "page": "tier-2a",
+      "scenarios": [
+        {
+          "id": "pdf-viewer-default",
+          "title": "PDF viewer — fit width"
+        },
+        {
+          "id": "pdf-viewer-rotated",
+          "title": "PDF viewer — 75%, turned a quarter"
+        }
+      ]
+    },
+    {
       "name": "popconfirm",
       "tags": [
         "pdx-popconfirm"

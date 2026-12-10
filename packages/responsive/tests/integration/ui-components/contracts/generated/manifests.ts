@@ -88,6 +88,7 @@ import { overlayOutlet } from '../../../../manifests/overlay-outlet.manifest';
 import { pageHeader } from '../../../../manifests/page-header.manifest';
 import { pagination } from '../../../../manifests/pagination.manifest';
 import { passwordInput } from '../../../../manifests/password-input.manifest';
+import { pdfViewer } from '../../../../manifests/pdf-viewer.manifest';
 import { popconfirm } from '../../../../manifests/popconfirm.manifest';
 import { popover } from '../../../../manifests/popover.manifest';
 import { progress } from '../../../../manifests/progress.manifest';
@@ -195,7 +196,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 };
 
 /** Every component manifest, with the scenarios its variants generate. */
-export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, popconfirm, popover, progress, provide, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
+export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, pdfViewer, popconfirm, popover, progress, provide, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
 /**
  * The blocks of `packages/blocks` (#1683), each as one scenario: axe, Tab reach and visual, in three
@@ -1573,6 +1574,8 @@ export const scenarioPage: Record<string, string> = {
     "password-input-size-sm": "tier-1c",
     "password-input-size-lg": "tier-1c",
     "password-input-size-xl": "tier-1c",
+    "pdf-viewer-default": "tier-2a",
+    "pdf-viewer-rotated": "tier-2a",
     "popconfirm-bottom": "tier-2a",
     "popconfirm-open": "tier-2a",
     "popover-bottom": "tier-2a",

@@ -172,6 +172,7 @@ const hi: UiLocale = {
         'number-input': { increase: 'बढ़ाएँ', decrease: 'घटाएँ', negative: 'ऋणात्मक', caretHint: 'तीर कुंजियाँ कर्सर से पहले वाला अंक बदलती हैं' },
         overlay: { close: 'बंद करें', ok: 'ठीक है' },
         'page-header': { breadcrumb: 'ब्रेडक्रंब' },
+        'pdf-viewer': { label: 'PDF दस्तावेज़', toolbar: 'दस्तावेज़ उपकरण', previous: 'पिछला पृष्ठ', next: 'अगला पृष्ठ', pageNumber: 'पृष्ठ संख्या', of: '{n} में से', page: 'पृष्ठ {n}, कुल {count}', zoomOut: 'छोटा करें', zoomIn: 'बड़ा करें', zoom: 'ज़ूम', fitWidth: 'चौड़ाई में फ़िट करें', fitPage: 'पृष्ठ में फ़िट करें', rotate: 'घड़ी की दिशा में घुमाएँ', error: 'दस्तावेज़ नहीं खोला जा सका।' },
         pagination: {
             label: 'पेजिनेशन', previous: 'पिछला पेज', next: 'अगला पेज', first: 'पहला पेज', last: 'अंतिम पेज',
             pageSize: 'प्रति पेज पंक्तियाँ', range: '{total} में से {from}–{to}', none: '0 में से 0', page: 'पेज {n}', all: 'सभी',

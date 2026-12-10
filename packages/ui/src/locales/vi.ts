@@ -171,6 +171,7 @@ const vi: UiLocale = {
         'number-input': { increase: 'Tăng', decrease: 'Giảm', negative: 'Âm', caretHint: 'Các phím mũi tên thay đổi chữ số trước con trỏ' },
         overlay: { close: 'Đóng', ok: 'OK' },
         'page-header': { breadcrumb: 'Đường dẫn' },
+        'pdf-viewer': { label: 'Tài liệu PDF', toolbar: 'Công cụ tài liệu', previous: 'Trang trước', next: 'Trang sau', pageNumber: 'Số trang', of: 'trên {n}', page: 'Trang {n} trên {count}', zoomOut: 'Thu nhỏ', zoomIn: 'Phóng to', zoom: 'Thu phóng', fitWidth: 'Vừa chiều rộng', fitPage: 'Vừa trang', rotate: 'Xoay theo chiều kim đồng hồ', error: 'Không thể mở tài liệu.' },
         pagination: {
             label: 'Phân trang', previous: 'Trang trước', next: 'Trang sau', first: 'Trang đầu', last: 'Trang cuối',
             pageSize: 'Số hàng mỗi trang', range: '{from}–{to} trên {total}', none: '0 trên 0', page: 'Trang {n}', all: 'Tất cả',

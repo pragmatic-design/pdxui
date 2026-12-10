@@ -759,6 +759,11 @@
       "types": "./dist/file-manager/pdx-file-manager.d.ts",
       "import": "./dist/file-manager/pdx-file-manager.js"
     },
+    "./pdf-viewer": {
+      "development": "./src/pdf-viewer/pdx-pdf-viewer.pdx",
+      "types": "./dist/pdf-viewer/pdx-pdf-viewer.d.ts",
+      "import": "./dist/pdf-viewer/pdx-pdf-viewer.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [

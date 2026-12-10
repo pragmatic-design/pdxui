@@ -61,7 +61,8 @@ describe('the .pdx examples in the skills', () => {
         // a @for of link groups.
         // + pdx-tabs' «Add, reorder and a menu for the rest» section (#1702): the tabs and their
         // panels are two @for over the open invoices.
-        expect(COMPILED.map(e => e.where)).toHaveLength(49);
+        // + pdx-pdf-viewer's «Your own file» section (#1714): the page count shown under an @if.
+        expect(COMPILED.map(e => e.where)).toHaveLength(50);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

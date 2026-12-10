@@ -447,6 +447,14 @@
       "development": "./src/components/layered/pagination.css",
       "default": "./dist/components/pagination.css"
     },
+    "./components/pdf-viewer": {
+      "development": "./src/components/layered/pdf-viewer.css",
+      "default": "./dist/components/pdf-viewer.css"
+    },
+    "./components/pdf-viewer.css": {
+      "development": "./src/components/layered/pdf-viewer.css",
+      "default": "./dist/components/pdf-viewer.css"
+    },
     "./components/popconfirm": {
       "development": "./src/components/layered/popconfirm.css",
       "default": "./dist/components/popconfirm.css"

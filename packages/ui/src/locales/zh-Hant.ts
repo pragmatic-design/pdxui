@@ -172,6 +172,7 @@ const zhHant: UiLocale = {
         'number-input': { increase: '增加', decrease: '減少', negative: '負數', caretHint: '方向鍵可變更游標前的數字' },
         overlay: { close: '關閉', ok: '確定' },
         'page-header': { breadcrumb: '路徑' },
+        'pdf-viewer': { label: 'PDF 文件', toolbar: '文件工具', previous: '上一頁', next: '下一頁', pageNumber: '頁碼', of: '/ {n}', page: '第 {n} 頁，共 {count} 頁', zoomOut: '縮小', zoomIn: '放大', zoom: '縮放', fitWidth: '符合寬度', fitPage: '符合頁面', rotate: '順時針旋轉', error: '無法開啟文件。' },
         pagination: {
             label: '分頁', previous: '上一頁', next: '下一頁', first: '第一頁', last: '最後一頁',
             pageSize: '每頁列數', range: '第 {from}–{to} 筆，共 {total} 筆', none: '0 / 0', page: '第 {n} 頁', all: '全部',
