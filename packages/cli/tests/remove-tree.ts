@@ -116,6 +116,7 @@ export function removeTree(root: string, fs: TreeFs = realFs): boolean {
         return true;
     } catch (error) {
         const held: string[] = [];
+        const refused: { path: string, label: string }[] = [];
         const refusedFiles: string[] = [];
         const allFiles: string[] = [];
         const tryRename = (path: string, label: string): boolean => {
@@ -125,6 +126,7 @@ export function removeTree(root: string, fs: TreeFs = realFs): boolean {
                 return true;
             } catch (refusal) {
                 held.push(`${label} (${codeOf(refusal)})`);
+                refused.push({ path, label });
                 return false;
             }
         };
@@ -152,7 +154,21 @@ export function removeTree(root: string, fs: TreeFs = realFs): boolean {
         }
         const named = held.length > 0 ? held.join(', ') : 'nothing in the tree refused a rename, so the holder is outside it';
         const err = error as Error & { code?: string };
-        const report = `${err.message}\nheld: ${named}\nchildren: ${children}\nholders: ${holders}`;
+        // The listing takes seconds: a holder that let go meanwhile is told apart from one the listing
+        // cannot see by asking again (#1823).
+        const still: string[] = [];
+        for (const { path, label } of refused) {
+            try {
+                fs.rename(path, path + PROBE);
+                fs.rename(path + PROBE, path);
+            } catch (refusal) {
+                still.push(`${label} (${codeOf(refusal)})`);
+            }
+        }
+        const after = refused.length === 0 ? ''
+            : still.length > 0 ? `\nafter the listing: ${still.join(', ')} still refuses`
+            : '\nafter the listing: everything renames: what held it let go while the holders were listed';
+        const report = `${err.message}\nheld: ${named}\nchildren: ${children}\nholders: ${holders}${after}`;
         if (held.length === 0) {
             fs.warn(`[remove-tree] left '${root}' behind: ${report}`);
             return false;
