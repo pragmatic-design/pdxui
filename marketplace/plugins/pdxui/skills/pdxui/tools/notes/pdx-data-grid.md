@@ -102,4 +102,7 @@ of the app's own (a "yours" row, totals the page computes) above and below the b
 with the same columns and `cell` snippet. They are not the source's: no sort, filter, paging,
 selection or edit reaches them, and their id comes from `id-field`. Recompute the totals and assign a
 new array: the sections are drawn again, the body is not. Not for the grid's own aggregates: a
-column's `aggregate` draws the summary row.
+column's `aggregate` draws the summary row. A pinned row the reader fills in (a template row, "your
+settings") takes `pinned-editable` on an `editable` grid: its cells open the column's editor, and the
+commit writes to the row object and emits `pdx-pinned-edit` `{ place, index, row, field, value,
+oldValue }` — never `pdx-cell-edit-end`, the change set, batch mode or undo. Save it from that event.

@@ -285,11 +285,18 @@ function warnTreeAndGroupBy(el: Element): void {
 /**
  * Rows held above the body while it scrolls, of the same shape as the data: a "current user" row, a
  * template row. Drawn with the body's columns and `cell` snippet, in a row group of their own; not
- * sorted, filtered, paged, selected or edited. Their id is read from `id-field` (#1707).
+ * sorted, filtered, paged or selected, and edited only with `pinned-editable`. Their id is read from
+ * `id-field` (#1707).
  */
 @prop pinnedTop: T[] | null = null;
 /** Rows held below the body, above the summary row: totals the app computes, for one. As `pinnedTop`. */
 @prop pinnedBottom: T[] | null = null;
+/**
+ * On an `editable` grid, a pinned row's cells open the column's editor as a body cell's do (#1809).
+ * The row is the app's: the edit writes to the row object and emits `pdx-pinned-edit`; it does not
+ * enter the source's change set, batch mode or the undo history.
+ */
+@prop pinnedEditable: boolean = false;
 
 // A parent's `@snippet` sets these (#597): one `cell` and one `header` for every column, rather
 // than a slot per column, since a snippet's name is an identifier and `cell:price` is not one.
@@ -328,6 +335,8 @@ function warnTreeAndGroupBy(el: Element): void {
 @event 'pdx-copy': { rows: number; columns: number };
 /** The selected rectangle of cells changed, with `cell-selection`: its top-left and bottom-right cells. */
 @event 'pdx-range-change': { start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } };
+/** A pinned row's cell was edited, with `pinned-editable`: the row object already holds `value`. */
+@event 'pdx-pinned-edit': { place: 'top' | 'bottom'; index: number; row: T; field: string; value: unknown; oldValue: unknown };
 // What a reader did to the columns, one name per action. Emitted by the TypeScript version under a
 // name it chose at run time, which left the three out of its declaration.
 @event 'pdx-column-reorder': { field: string; columnOrder: string[] };
@@ -494,6 +503,7 @@ const emitters: { [K in keyof GridEmits]: (detail: GridEmits[K]) => void } = {
   'pdx-grid-export': pdxGridExport,
   'pdx-copy': pdxCopy,
   'pdx-range-change': pdxRangeChange,
+  'pdx-pinned-edit': (d) => pdxPinnedEdit(d as { place: 'top' | 'bottom'; index: number; row: T; field: string; value: unknown; oldValue: unknown }),
   '__select-all': () => selectAll(gc),
   '__toggle-select': (d) => toggleSelect(gc, d.id, d.shiftKey),
   // A group opened or closed, or a detail row: the body is drawn again.
@@ -559,6 +569,8 @@ const gc: GridContext = {
   editingRowId: null,
   editForm: null,
   batchChanges: new Map(),
+  isPinnedEditable: () => !!pinnedEditable,
+  pinnedRows: (place) => ((place === 'top' ? pinnedTop : pinnedBottom) as Record<string, unknown>[] | null) ?? null,
   getLabel: () => (label as string) || '',
   nav: null,
   navFocused: false,

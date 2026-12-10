@@ -6,9 +6,10 @@ import type { GridContext, AnyColumn } from './grid-context';
 import { columnsToFormFields, createEditForm, formField } from '@pdxui/core';
 import { getFieldValue } from '@pdxui/core';
 import { t } from './grid-i18n';
-import { createLazy } from '../shared/lazy-tags';
+import { createLazy, loadTag, type LazyTag } from '../shared/lazy-tags';
 import { onControlValue } from '../shared/model-event';
 import { recordSourceEdit, recordBatchEdit, gridHistory } from './grid-history';
+import type { PinnedPlace } from './grid-pinned';
 
 // ─── Edit Cell State ───────────────────────────────────────
 
@@ -16,9 +17,36 @@ export interface EditCellState {
     rowId: unknown;
     field: string;
     originalValue: unknown;
+    /**
+     * Set when the cell is in a pinned row (#1809): the row is the app's, found by its place and index,
+     * never by `rowId`, which a row of the source may share.
+     */
+    pinned?: { place: PinnedPlace; index: number };
 }
 
 // ─── Cell Edit ─────────────────────────────────────────────
+
+/**
+ * Start editing a cell of a pinned row (#1809), with `pinned-editable` on an editable grid. The same
+ * editor as a body cell, but the row is not the source's: the commit writes to the pinned row object
+ * and emits `pdx-pinned-edit`, outside the change set, batch mode and the undo history.
+ */
+export function startPinnedEdit(gc: GridContext, place: PinnedPlace, index: number, field: string): boolean {
+    if (gc.editMode() === 'none' || !gc.isPinnedEditable()) return false;
+    const row = gc.pinnedRows(place)?.[index];
+    const col = gc.grid?.columns.peek().find((c: AnyColumn) => c.field === field);
+    if (!row || !col || !isEditableColumn(col)) return false;
+    if (gc.editingCell) cancelCellEdit(gc);
+    if (gc.editingRowId != null) cancelRowEdit(gc);
+    gc.editingCell = { rowId: row[gc.getIdField()], field, originalValue: getFieldValue(row, field), pinned: { place, index } };
+    gc.forceUpdate();
+    return true;
+}
+
+/** Whether a cell of the column takes an editor: not read-only, not row actions, not computed. */
+export function isEditableColumn(col: AnyColumn): boolean {
+    return col.def.editable !== false && !col.def.command && !col.def.compute;
+}
 
 export function startCellEdit(gc: GridContext, rowId: unknown, field: string, value: unknown): void {
     // Cancel any existing edit
@@ -31,11 +59,23 @@ export function startCellEdit(gc: GridContext, rowId: unknown, field: string, va
 
 export function commitCellEdit(gc: GridContext, newValue: unknown): void {
     if (!gc.editingCell || !gc.grid) return;
-    const { rowId, field, originalValue } = gc.editingCell;
+    const { rowId, field, originalValue, pinned } = gc.editingCell;
 
     // Skip if unchanged
     if (Object.is(newValue, originalValue)) {
         cancelCellEdit(gc);
+        return;
+    }
+
+    if (pinned) {
+        // The app's row: written where it lives, announced, and nothing else (#1809).
+        const row = gc.pinnedRows(pinned.place)?.[pinned.index];
+        gc.editingCell = null;
+        if (row) {
+            row[field] = newValue;
+            gc.emit('pdx-pinned-edit', { place: pinned.place, index: pinned.index, row, field, value: newValue, oldValue: originalValue });
+        }
+        gc.forceUpdate();
         return;
     }
 
@@ -69,9 +109,10 @@ function writeCell(gc: GridContext, rowId: unknown, field: string, value: unknow
 
 export function cancelCellEdit(gc: GridContext): void {
     if (!gc.editingCell) return;
-    const { rowId, field } = gc.editingCell;
+    const { rowId, field, pinned } = gc.editingCell;
     gc.editingCell = null;
-    gc.emit('pdx-cell-edit-cancel', { rowId, field });
+    // A pinned row's edit started no body edit, so it ends none (#1809).
+    if (!pinned) gc.emit('pdx-cell-edit-cancel', { rowId, field });
     gc.forceUpdate();
 }
 
@@ -384,6 +425,58 @@ export function createDefaultEditor(
     return editor;
 }
 
+/**
+ * Put the editor of the cell being edited into `td`: the `editCell` snippet's node, else the column's
+ * default editor; focused once its module is in. The one drawer for a body cell and a pinned one.
+ */
+export function appendCellEditor(gc: GridContext, td: HTMLElement, row: Record<string, unknown>, col: AnyColumn, value: unknown): void {
+    const customEditor = gc.customEditCell(row, col, value);
+    if (customEditor) {
+        td.appendChild(customEditor);
+    } else {
+        let editVal = value;
+        td.appendChild(createDefaultEditor(col, value,
+            (val) => { editVal = val; },
+            () => { commitCellEdit(gc, editVal); },
+            () => { cancelCellEdit(gc); },
+        ));
+    }
+    td.classList.add('pdx-dg-cell-editing');
+    // Auto-focus the editor, once its module is in: a pdx-input that has not been
+    // upgraded yet has no <input> to focus (shared/lazy-tags.ts).
+    const focusEditor = () => requestAnimationFrame(() => {
+        const input = td.querySelector('input, pdx-input, pdx-number-input, pdx-select, pdx-date-picker') as HTMLElement | null;
+        if (input) (input.querySelector?.('input') ?? input).focus?.();
+    });
+    const pending = td.querySelector('pdx-input, pdx-number-input, pdx-select, pdx-date-picker');
+    if (pending) void loadTag(pending.localName as LazyTag).then(focusEditor);
+    else focusEditor();
+}
+
+/**
+ * A press anywhere outside the editing cell inside `scope` commits it, with the value its editor
+ * holds — the same reader as the keyboard — or cancels it when the cell holds no editor.
+ */
+export function commitOnPointerOutside(gc: GridContext, scope: Element): void {
+    const handler = (e: MouseEvent) => {
+        const target = e.target as HTMLElement;
+        const editingTd = scope.querySelector('.pdx-dg-cell-editing');
+        if (!editingTd || editingTd.contains(target)) return;
+
+        document.removeEventListener('pointerdown', handler, true);
+        const val = readCellEditorValue(editingTd);
+        if (val !== undefined) {
+            commitCellEdit(gc, val);
+        } else {
+            cancelCellEdit(gc);
+        }
+    };
+    // Listen on document (capture) — catches clicks on other cells, outside grid, header, etc.
+    requestAnimationFrame(() => {
+        document.addEventListener('pointerdown', handler, true);
+    });
+}
+
 // ─── Keyboard Navigation ───────────────────────────────────
 
 /** Get editable columns in visible order. */
@@ -491,7 +584,18 @@ export function setupGridKeyboard(gc: GridContext, gridEl: HTMLElement): () => v
 
         // ─── While editing a cell ───
         if (gc.editingCell) {
-            const { rowId, field } = gc.editingCell;
+            const { rowId, field, pinned } = gc.editingCell;
+
+            // A pinned row's cell (#1809): Enter and Tab commit it and stay there. Moving on would look
+            // the next cell up by `rowId` among the source's rows, which a pinned row is not one of.
+            if (pinned) {
+                if (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey)) {
+                    e.preventDefault();
+                    const val = readEditorValue(gridEl);
+                    if (val !== undefined) commitCellEdit(gc, val);
+                }
+                return;
+            }
 
             if (e.key === 'Tab') {
                 e.preventDefault();

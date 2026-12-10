@@ -762,7 +762,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 535.5 → 535.8 (the owner's standing rule; 535.5 here on a fresh build, 535.6 in CI): pdx-chart's
 // keyboard walk and pointer moved to their own modules (#1727), the pointer behind a port of getters
 // the engine gives it. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.8, js: 535.8, css: 72.9, blocking: 103.8 };
+// js 535.8 → 536.2 (the owner's standing rule; 535.9 in CI): pdx-data-grid's `pinned-editable`
+// (#1809), the pinned row's edit in the grid's edit module, and the pinned-rows demo's second grid,
+// a template row to fill in. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.8, js: 536.2, css: 72.9, blocking: 103.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

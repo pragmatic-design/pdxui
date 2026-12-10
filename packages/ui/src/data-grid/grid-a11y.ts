@@ -17,7 +17,7 @@
 
 import type { GridContext, AnyColumn } from './grid-context';
 import { GRID_WIDGET, NAV_SKIP } from './grid-context';
-import { startCellEdit } from './grid-edit';
+import { startCellEdit, startPinnedEdit } from './grid-edit';
 import { getFieldValue } from '@pdxui/core';
 import { treeKey } from './grid-tree';
 import { copyFromGrid } from './grid-copy';
@@ -252,6 +252,13 @@ export function setupGridNav(gc: GridContext, grid: HTMLElement): void {
                 const field = cell.getAttribute('data-field');
                 const col = (gc.grid?.columns.peek() as AnyColumn[] | undefined)?.find(c => c.field === field);
                 if (!col || col.def.editable === false || col.def.command || col.def.compute) return;
+                // A pinned row (#1809): the app's, edited with `pinned-editable`, found by its place.
+                const pinnedIndex = row.getAttribute('data-pinned-index');
+                if (pinnedIndex != null) {
+                    const place = row.closest('.pdx-dg-pinned-top') ? 'top' : 'bottom';
+                    if (startPinnedEdit(gc, place, Number(pinnedIndex), col.field)) e.preventDefault();
+                    return;
+                }
                 // The row by its id as the attribute spells it: getById(attribute) compared a string
                 // with a numeric id and found nothing, so Enter never started an edit on such rows.
                 const idField = gc.getIdField();

@@ -65,8 +65,9 @@
             <tr><td><code>tree-has-children</code></td><td>String</td><td>''</td><td>A field true on a row whose children <code>loadChildren</code> loads on first open</td></tr>
             <tr><td><code>loadChildren</code></td><td>(row) =&gt; Promise&lt;T[]&gt;</td><td>null</td><td>Loads a flagged row's children, once</td></tr>
             <tr><td><code>tree-expanded</code></td><td>Array</td><td>null</td><td>The ids open at first; with <code>state-key</code> the ones left open win</td></tr>
-            <tr><td><code>pinned-top</code></td><td>Array</td><td>null</td><td>Rows held above the body while it scrolls; not sorted, filtered, selected or edited</td></tr>
+            <tr><td><code>pinned-top</code></td><td>Array</td><td>null</td><td>Rows held above the body while it scrolls; not sorted, filtered or selected</td></tr>
             <tr><td><code>pinned-bottom</code></td><td>Array</td><td>null</td><td>Rows held below the body, above the summary row</td></tr>
+            <tr><td><code>pinned-editable</code></td><td>boolean</td><td>false</td><td>On an editable grid, a pinned row's cells can be edited; the edit writes to the row and emits <code>pdx-pinned-edit</code></td></tr>
           </tbody>
         </table>
       </div>
