@@ -10,12 +10,43 @@ const PAGES: Array<{ landscape?: boolean; title: string; lines: string[] }> = [
     { title: '5. Signatures', lines: ['Signed for Northwind Logistics', '', 'Name ______________________   Date ____________', '', '', 'Signed for Contoso Analytics', '', 'Name ______________________   Date ____________'] },
 ];
 
+/** Its outline, the bookmarks the viewer's side panel lists: a page each, the first with two under it. */
+interface Entry { title: string; page: number; children?: Entry[] }
+const OUTLINE: Entry[] = [
+    { title: 'Service agreement', page: 1, children: [{ title: '1. Scope', page: 1 }, { title: '2. Term', page: 1 }] },
+    { title: '3. Fees and payment', page: 2 },
+    { title: '4. Service levels', page: 2 },
+    { title: 'Annex A - Delivery plan', page: 3 },
+    { title: '5. Signatures', page: 4 },
+];
+
 /** PDF string literal: the three characters a literal escapes. */
 const literal = (s: string) => s.replace(/[\\()]/g, (c) => `\\${c}`);
 
+/** Writes the outline from object `root` on: its root, then each entry, siblings linked both ways. */
+function writeOutline(objects: string[], root: number, pageRef: (n: number) => string): void {
+    let next = root + 1;
+    const place = (list: Entry[], parent: number): number[] => {
+        const ids = list.map(() => next++);
+        list.forEach((entry, i) => {
+            const kids = entry.children ? place(entry.children, ids[i]) : [];
+            let o = `<< /Title (${literal(entry.title)}) /Parent ${parent} 0 R /Dest [${pageRef(entry.page)} /Fit]`;
+            if (i > 0) o += ` /Prev ${ids[i - 1]} 0 R`;
+            if (i < ids.length - 1) o += ` /Next ${ids[i + 1]} 0 R`;
+            if (kids.length) o += ` /First ${kids[0]} 0 R /Last ${kids[kids.length - 1]} 0 R /Count ${kids.length}`;
+            objects[ids[i]] = `${o} >>`;
+        });
+        return ids;
+    };
+    const top = place(OUTLINE, root);
+    objects[root] = `<< /Type /Outlines /First ${top[0]} 0 R /Last ${top[top.length - 1]} 0 R /Count ${top.length} >>`;
+}
+
 export function samplePdf(): Uint8Array {
     const objects: string[] = [];
-    objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    // The pages are objects 5 on, two each (the page, its content); the outline follows them.
+    const outlines = 5 + PAGES.length * 2;
+    objects[1] = `<< /Type /Catalog /Pages 2 0 R /Outlines ${outlines} 0 R >>`;
     objects[2] = `<< /Type /Pages /Kids [${PAGES.map((_, i) => `${5 + i * 2} 0 R`).join(' ')}] /Count ${PAGES.length} >>`;
     objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
     objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
@@ -31,6 +62,7 @@ export function samplePdf(): Uint8Array {
             + ` /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${page + 1} 0 R >>`;
         objects[page + 1] = `<< /Length ${stream.length} >>\nstream\n${stream}endstream`;
     });
+    writeOutline(objects, outlines, (n) => `${5 + (n - 1) * 2} 0 R`);
 
     // Every character is ASCII, so a string offset is a byte offset.
     let out = '%PDF-1.7\n';

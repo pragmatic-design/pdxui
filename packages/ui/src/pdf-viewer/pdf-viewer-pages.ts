@@ -1,9 +1,9 @@
 // pdx-pdf-viewer's pages: one box per page in the scroll area, each the page's size at the current
 // scale and rotation, and only the pages near the viewport drawn. A page that scrolls far away gives
 // its canvas and its text layer back, so a long document holds a few pages' pixels, not all of them.
-import type { PdfDocument, PdfPageSize, PdfRotation } from '../shared/pdf-engine';
+import type { PdfDocument, PdfPageSize, PdfRotation, PdfTextRun } from '../shared/pdf-engine';
 import { rotatedSize } from './pdf-viewer-zoom';
-import { drawTextLayer, layerTransform } from './pdf-viewer-text';
+import { drawTextLayer, layerTransform, type PdfMark } from './pdf-viewer-text';
 
 export interface PagesOptions {
     /** The scroll area the page boxes go in. */
@@ -21,6 +21,9 @@ interface PageBox {
     el: HTMLElement;
     canvas: HTMLCanvasElement | null;
     text: HTMLElement;
+    /** Its text runs and the scale its layer is drawn at, while it holds a drawing: marks redraw from them. */
+    runs: PdfTextRun[] | null;
+    scale: number;
     /** The (scale, rotation) it was last drawn at, or '' when it holds no drawing. */
     drawn: string;
     /** Bumped by every draw and release: a draw that finishes after a newer one leaves nothing. */
@@ -39,6 +42,12 @@ export interface Pages {
     scrollTo(n: number): void;
     /** The box of page `n`, or null. */
     box(n: number): HTMLElement | null;
+    /**
+     * Marks a search's matches, by page, in the text layers drawn and in those drawn later. With
+     * `reveal`, that page is scrolled to and its current match brought to the middle of the viewport,
+     * as soon as the page is drawn.
+     */
+    mark(byPage: ReadonlyMap<number, PdfMark[]>, reveal: number | null): void;
     destroy(): void;
 }
 
@@ -49,6 +58,9 @@ export function createPages(o: PagesOptions): Pages {
     let scale = 1;
     let rotation: PdfRotation = 0;
     let alive = true;
+    let marks: ReadonlyMap<number, PdfMark[]> = new Map();
+    /** The page whose current match waits to be shown once the page is drawn. */
+    let revealing: number | null = null;
 
     const sizeOf = (n: number) => sizes.get(n) ?? o.firstSize;
     const key = () => `${scale}:${rotation}`;
@@ -65,7 +77,28 @@ export function createPages(o: PagesOptions): Pages {
         b.drawn = '';
         b.canvas?.remove();
         b.canvas = null;
+        b.runs = null;
         b.text.replaceChildren();
+    }
+
+    function scrollTo(n: number): void {
+        const b = boxes[Math.min(boxes.length, Math.max(1, n)) - 1];
+        // Its top where the first page's is: below the area's own padding.
+        if (b) scroller.scrollTop = b.el.offsetTop - (parseFloat(getComputedStyle(scroller).paddingTop) || 0);
+    }
+
+    /** The current match of page `n`, if its layer holds it, brought to the middle of the viewport. */
+    function reveal(n: number): void {
+        const mark = boxes[n - 1]?.text.querySelector('mark[data-current]');
+        if (!mark) return;
+        revealing = null;
+        const at = mark.getBoundingClientRect();
+        const view = scroller.getBoundingClientRect();
+        scroller.scrollTop += at.top + at.height / 2 - (view.top + scroller.clientHeight / 2);
+        // Sideways only when it is out of view: a zoomed page keeps its horizontal position otherwise.
+        if (at.left < view.left || at.right > view.left + scroller.clientWidth) {
+            scroller.scrollLeft += at.left + at.width / 2 - (view.left + scroller.clientWidth / 2);
+        }
     }
 
     async function draw(n: number): Promise<void> {
@@ -99,8 +132,11 @@ export function createPages(o: PagesOptions): Pages {
             b.text.style.width = `${size.width * at.scale}px`;
             b.text.style.height = `${size.height * at.scale}px`;
             b.text.style.transform = layerTransform(at.rotation, size.width * at.scale, size.height * at.scale);
-            drawTextLayer(b.text, text, at.scale);
+            b.runs = text;
+            b.scale = at.scale;
+            drawTextLayer(b.text, text, at.scale, marks.get(n));
             b.el.removeAttribute('data-loading');
+            if (revealing === n) reveal(n);
         } catch (error) {
             if (!alive || turn !== b.turn) return;
             b.drawn = '';
@@ -135,7 +171,7 @@ export function createPages(o: PagesOptions): Pages {
         text.className = 'pdx-pdf-viewer-text';
         text.setAttribute('data-part', 'text');
         el.appendChild(text);
-        boxes.push({ el, canvas: null, text, drawn: '', turn: 0, near: false });
+        boxes.push({ el, canvas: null, text, runs: null, scale: 1, drawn: '', turn: 0, near: false });
         frag.appendChild(el);
     }
     scroller.replaceChildren(frag);
@@ -157,12 +193,19 @@ export function createPages(o: PagesOptions): Pages {
         // The scroll area is the pages' offset parent (pdf-viewer.css positions it).
         tops: () => boxes.map((b) => b.el.offsetTop),
         size: sizeOf,
-        scrollTo(n) {
-            const b = boxes[Math.min(boxes.length, Math.max(1, n)) - 1];
-            // Its top where the first page's is: below the area's own padding.
-            if (b) scroller.scrollTop = b.el.offsetTop - (parseFloat(getComputedStyle(scroller).paddingTop) || 0);
-        },
+        scrollTo,
         box: (n) => boxes[n - 1]?.el ?? null,
+        mark(byPage, page) {
+            marks = byPage;
+            for (const b of boxes) {
+                if (b.runs) drawTextLayer(b.text, b.runs, b.scale, marks.get(Number(b.el.dataset.page)));
+            }
+            revealing = page;
+            if (page === null) return;
+            // Drawn: shown now. Not drawn: scrolled to, and shown when its layer is (see `draw`).
+            if (boxes[page - 1]?.runs) reveal(page);
+            else scrollTo(page);
+        },
         destroy() {
             alive = false;
             watcher.disconnect();

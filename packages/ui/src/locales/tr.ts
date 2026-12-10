@@ -172,7 +172,7 @@ const tr: UiLocale = {
         'number-input': { increase: 'Artır', decrease: 'Azalt', negative: 'Negatif', caretHint: 'Ok tuşları imlecin önündeki basamağı değiştirir' },
         overlay: { close: 'Kapat', ok: 'OK' },
         'page-header': { breadcrumb: 'Sayfa yolu' },
-        'pdf-viewer': { label: 'PDF belgesi', toolbar: 'Belge araçları', previous: 'Önceki sayfa', next: 'Sonraki sayfa', pageNumber: 'Sayfa numarası', of: '/ {n}', page: 'Sayfa {n} / {count}', zoomOut: 'Uzaklaştır', zoomIn: 'Yakınlaştır', zoom: 'Yakınlaştırma', fitWidth: 'Genişliğe sığdır', fitPage: 'Sayfaya sığdır', rotate: 'Saat yönünde döndür', error: 'Belge açılamadı.' },
+        'pdf-viewer': { label: 'PDF belgesi', toolbar: 'Belge araçları', previous: 'Önceki sayfa', next: 'Sonraki sayfa', pageNumber: 'Sayfa numarası', of: '/ {n}', page: 'Sayfa {n} / {count}', zoomOut: 'Uzaklaştır', zoomIn: 'Yakınlaştır', zoom: 'Yakınlaştırma', fitWidth: 'Genişliğe sığdır', fitPage: 'Sayfaya sığdır', rotate: 'Saat yönünde döndür', error: 'Belge açılamadı.', panel: 'Kenar paneli', thumbnails: 'Küçük resimler', outline: 'Ana hat', find: 'Belgede bul', findPrevious: 'Önceki eşleşme', findNext: 'Sonraki eşleşme', closeFind: 'Aramayı kapat', match: '{n} / {count}', noMatches: 'Eşleşme yok', print: 'Yazdır', preparingPrint: 'Yazdırmaya hazırlanıyor…', printError: 'Belge yazdırılamadı.', download: 'İndir' },
         pagination: {
             label: 'Sayfalama', previous: 'Önceki sayfa', next: 'Sonraki sayfa', first: 'İlk sayfa', last: 'Son sayfa',
             pageSize: 'Sayfa başına satır', range: '{from}–{to} / {total}', none: '0 / 0', page: 'Sayfa {n}', all: 'Tümü',

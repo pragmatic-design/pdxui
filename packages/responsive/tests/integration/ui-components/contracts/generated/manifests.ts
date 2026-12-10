@@ -1576,6 +1576,7 @@ export const scenarioPage: Record<string, string> = {
     "password-input-size-xl": "tier-1c",
     "pdf-viewer-default": "tier-2a",
     "pdf-viewer-rotated": "tier-2a",
+    "pdf-viewer-tools": "tier-2a",
     "popconfirm-bottom": "tier-2a",
     "popconfirm-open": "tier-2a",
     "popover-bottom": "tier-2a",

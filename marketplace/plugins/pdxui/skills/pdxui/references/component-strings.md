@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 768 keys in 90 components.
+> Generated from the sources. 781 keys in 90 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -467,16 +467,29 @@ placeholders, filled at render: keep them in the translation.
 | `password-input` | `show` | `Show password` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `strong` | `Strong` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `weak` | `Weak` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `closeFind` | `Close find` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `download` | `Download` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `error` | `The document could not be opened.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `find` | `Find in document` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `findNext` | `Next match` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `findPrevious` | `Previous match` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `fitPage` | `Fit page` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `fitWidth` | `Fit width` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `label` | `PDF document` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `match` | `{n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `next` | `Next page` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `noMatches` | `No matches` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `of` | `of {n}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `outline` | `Outline` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `page` | `Page {n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `pageNumber` | `Page number` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `panel` | `Side panel` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `preparingPrint` | `Preparing to print…` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `previous` | `Previous page` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `print` | `Print` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `printError` | `The document could not be printed.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `rotate` | `Rotate clockwise` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `thumbnails` | `Thumbnails` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `toolbar` | `Document tools` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `zoom` | `Zoom` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/shared/i18n.ts` |

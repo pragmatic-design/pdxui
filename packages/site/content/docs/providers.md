@@ -248,12 +248,24 @@ On the pages, N and P go to the next and previous page, Home and End to the firs
 zoom, 0 fits the width, R and Shift+R turn; `goToPage(n)`, `zoomIn()`, `zoomOut()` and `rotate()` do
 the same from a script.
 
+The toolbar opens a side panel, the model `panel`: the pages' `thumbnails`, or the document's
+`outline` when it has one, each entry going to its page. Ctrl+F (⌘F) opens the find field: every match
+is marked over the drawn text, Enter and Shift+Enter step through them, and `find(text)`,
+`findNext()` and `findPrevious()` do it from a script. `print()` prints every page as the document has
+it, one per sheet, and `download()` saves the document under `filename`:
+
+```html
+<pdx-pdf-viewer :engine="engine" src="/contract.pdf" filename="contract" panel="thumbnails"></pdx-pdf-viewer>
+```
+
 ### Another engine
 
 An engine is an object with `load(source)`, which returns a document: its `pageCount`, each page's
 `pageSize(n)` in points, and `render(n, canvas, { scale, rotation, pixelRatio })`. Its text is optional:
 `textRuns(n)` gives each run of text with its position, and without it the pages are drawn with no text
-layer; `search(query)` is optional too, and without it the viewer searches the runs. The engine gives
+layer; `search(query)` is optional too, and without it the viewer searches the runs; `outline()` gives the
+bookmarks, each with its title, its page (or `null`, for a link out of the document) and those under
+it, and without it the panel has thumbnails only. The engine gives
 data, never markup: the viewer draws the text layer and the selection the same way for every engine,
 so replacing pdf.js is changing one property. Every engine passes the conformance suite in the
 repository, `packages/pdf/tests/conformance.ts`.

@@ -6,7 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import '../../src/pdf-viewer/pdx-pdf-viewer.pdx';
-import type { PdfDocument, PdfEngine, PdfRenderOptions, PdfTextRun } from '../../src/shared/pdf-engine';
+import type { PdfDocument, PdfEngine, PdfOutlineItem, PdfRenderOptions, PdfTextRun } from '../../src/shared/pdf-engine';
 
 const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 const settle = async () => { await tick(10); await frame(); await frame(); await tick(); };
@@ -18,6 +18,8 @@ interface Fake extends PdfEngine {
     destroyed: number;
     renders: Array<{ n: number } & PdfRenderOptions>;
     fail?: boolean;
+    /** The outline the document gives; without it the engine reads none. */
+    outline?: PdfOutlineItem[];
 }
 
 const SIZES = [{ width: 600, height: 800 }, { width: 800, height: 600 }, { width: 600, height: 800 }];
@@ -42,6 +44,7 @@ function fakeEngine(pages = 3): Fake {
                     canvas.height = s.height * o.scale;
                 },
                 textRuns: async () => RUNS,
+                ...(engine.outline ? { outline: async () => engine.outline! } : {}),
                 destroy: async () => { engine.destroyed++; },
             };
             return doc;
@@ -54,7 +57,7 @@ beforeEach(() => {
     vi.stubGlobal('IntersectionObserver', class {
         constructor(private readonly cb: IntersectionObserverCallback) {}
         observe(target: Element) {
-            queueMicrotask(() => this.cb([{ target, isIntersecting: true } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver));
+            queueMicrotask(() => this.cb([{ target, isIntersecting: !target.closest('[hidden]') } as unknown as IntersectionObserverEntry], this as unknown as IntersectionObserver));
         }
         disconnect() {}
         unobserve() {}
@@ -255,5 +258,180 @@ describe('pdx-pdf-viewer: pages, zoom and rotation', () => {
         expect(el.rotation).toBe(270);
         key(el, 'n', { ctrlKey: true }); await settle();
         expect(el.page).toBe(3);
+    });
+});
+
+const OUTLINE: PdfOutlineItem[] = [
+    { title: 'Introduction', page: 1, children: [] },
+    { title: 'Figures', page: 2, children: [{ title: 'The square', page: 3, children: [] }] },
+    { title: 'Website', page: null, children: [] },
+];
+
+const thumbs = (el: Element) => [...el.querySelectorAll('[data-part="thumbnail"]')] as HTMLButtonElement[];
+
+describe('pdx-pdf-viewer: the side panel', () => {
+    it('is closed by default; its button opens it on the thumbnails and writes the panel model', async () => {
+        const el = await mount();
+        expect(part(el, 'sidePanel').hidden).toBe(true);
+        expect(part(el, 'panelButton').getAttribute('aria-expanded')).toBe('false');
+        const seen: string[] = [];
+        el.addEventListener('panel-change', (e) => seen.push((e as CustomEvent).detail.value));
+        part(el, 'panelButton').click();
+        await settle();
+        expect(part(el, 'sidePanel').hidden).toBe(false);
+        expect(part(el, 'panelButton').getAttribute('aria-expanded')).toBe('true');
+        expect(el.panel).toBe('thumbnails');
+        expect(seen).toEqual(['thumbnails']);
+        part(el, 'panelButton').click();
+        await settle();
+        expect(el.panel).toBe('');
+        expect(part(el, 'sidePanel').hidden).toBe(true);
+    });
+
+    it('a thumbnail per page, named and drawn small; the page shown is current, and a click goes to its page', async () => {
+        const engine = fakeEngine();
+        const el = await mount(engine, { src: '/doc.pdf', panel: 'thumbnails' });
+        expect(thumbs(el).map((t) => t.getAttribute('aria-label'))).toEqual(['Page 1 of 3', 'Page 2 of 3', 'Page 3 of 3']);
+        expect(thumbs(el)[0].getAttribute('aria-current')).toBe('page');
+        expect(thumbs(el).map((t) => t.tabIndex)).toEqual([0, -1, -1]);
+        // Drawn 112 CSS pixels wide: page 2 is 800 points wide.
+        expect(engine.renders.some((r) => r.n === 2 && Math.abs(r.scale - 112 / 800) < 1e-9)).toBe(true);
+        expect(thumbs(el)[1].querySelector('canvas')!.getAttribute('aria-hidden')).toBe('true');
+        thumbs(el)[2].click();
+        await settle();
+        expect(el.page).toBe(3);
+        expect(thumbs(el).map((t) => t.getAttribute('aria-current'))).toEqual([null, null, 'page']);
+    });
+
+    it('the arrows, Home and End move between the thumbnails, one tab stop for them all', async () => {
+        const el = await mount(fakeEngine(), { src: '/doc.pdf', panel: 'thumbnails' });
+        thumbs(el)[0].focus();
+        thumbs(el)[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+        expect(document.activeElement).toBe(thumbs(el)[1]);
+        thumbs(el)[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+        expect(document.activeElement).toBe(thumbs(el)[2]);
+        expect(thumbs(el).map((t) => t.tabIndex)).toEqual([-1, -1, 0]);
+    });
+
+    it('the outline: its entries in a tree; one goes to its page, an entry without a page goes nowhere', async () => {
+        const engine = fakeEngine();
+        engine.outline = OUTLINE;
+        const el = await mount(engine, { src: '/doc.pdf', panel: 'outline' });
+        expect((part(el, 'outlineButton') as HTMLButtonElement).disabled).toBe(false);
+        expect(part(el, 'outlineButton').getAttribute('aria-pressed')).toBe('true');
+        const tree = part(el, 'outline');
+        expect(tree.getAttribute('aria-label') ?? tree.querySelector('[role="tree"]')!.getAttribute('aria-label')).toBe('Outline');
+        const labels = [...tree.querySelectorAll('[role="treeitem"]')].map((r) => r.getAttribute('aria-level') + ':' + r.textContent!.trim());
+        expect(labels).toEqual(['1:Introduction', '1:Figures', '2:The square', '1:Website']);
+        (tree.querySelectorAll('[role="treeitem"]')[2] as HTMLElement).click();
+        await settle();
+        expect(el.page).toBe(3);
+        (tree.querySelectorAll('[role="treeitem"]')[3] as HTMLElement).click();
+        await settle();
+        expect(el.page).toBe(3);
+    });
+
+    it('a document without an outline turns the outline view off, and the panel shows the thumbnails', async () => {
+        const el = await mount(fakeEngine(), { src: '/doc.pdf', panel: 'outline' });
+        expect((part(el, 'outlineButton') as HTMLButtonElement).disabled).toBe(true);
+        expect(part(el, 'thumbnailsButton').getAttribute('aria-pressed')).toBe('true');
+        expect(part(el, 'outline')).toBeNull();
+        expect(thumbs(el)).toHaveLength(3);
+    });
+});
+
+describe('pdx-pdf-viewer: find', () => {
+    async function find(el: Viewer, text: string): Promise<HTMLInputElement> {
+        const input = part(el, 'searchInput') as HTMLInputElement;
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await settle();
+        return input;
+    }
+    const marks = (el: Element) => [...el.querySelectorAll('[data-part="page"] mark')] as HTMLElement[];
+
+    it('the find button opens a search field, focused; the matches are counted, marked, and the first is current', async () => {
+        const el = await mount();
+        expect(part(el, 'search')).toBeNull();
+        part(el, 'searchButton').click();
+        await settle();
+        expect(part(el, 'searchButton').getAttribute('aria-pressed')).toBe('true');
+        const input = part(el, 'searchInput') as HTMLInputElement;
+        expect(document.activeElement).toBe(input);
+        expect(input.getAttribute('aria-label')).toBe('Find in document');
+        await find(el, 'hello');
+        expect(part(el, 'searchCount').textContent).toBe('1 of 3');
+        expect(marks(el).map((m) => [m.textContent, m.hasAttribute('data-current')])).toEqual([['Hello', true], ['Hello', false], ['Hello', false]]);
+        expect(part(el, 'status').textContent).toBe('1 of 3');
+    });
+
+    it('Enter goes to the next match and Shift+Enter back, round the ends; the page follows', async () => {
+        const el = await mount();
+        part(el, 'searchButton').click();
+        await settle();
+        const input = await find(el, 'hello');
+        const press = (init: KeyboardEventInit) => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }));
+        press({}); await settle();
+        expect(part(el, 'searchCount').textContent).toBe('2 of 3');
+        expect(el.page).toBe(2);
+        expect(marks(el).findIndex((m) => m.hasAttribute('data-current'))).toBe(1);
+        press({ shiftKey: true }); await settle();
+        press({ shiftKey: true }); await settle();
+        expect(part(el, 'searchCount').textContent).toBe('3 of 3');
+        expect(el.page).toBe(3);
+        part(el, 'nextMatch').click(); await settle();
+        expect(part(el, 'searchCount').textContent).toBe('1 of 3');
+    });
+
+    it('a word not in the document says so; Escape closes the field and takes the marks away', async () => {
+        const el = await mount();
+        part(el, 'searchButton').click();
+        await settle();
+        const input = await find(el, 'zephyr');
+        expect(part(el, 'searchCount').textContent).toBe('No matches');
+        expect((part(el, 'nextMatch') as HTMLButtonElement).disabled).toBe(true);
+        await find(el, 'hello');
+        expect(marks(el)).toHaveLength(3);
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await settle();
+        expect(part(el, 'search')).toBeNull();
+        expect(marks(el)).toHaveLength(0);
+        expect(document.activeElement).toBe(part(el, 'pages'));
+    });
+
+    it('Ctrl+F on the pages opens the field, and find() searches from a script', async () => {
+        const el = await mount();
+        key(el, 'f', { ctrlKey: true });
+        await settle();
+        expect(document.activeElement).toBe(part(el, 'searchInput'));
+        await el.find('hello');
+        await settle();
+        expect((part(el, 'searchInput') as HTMLInputElement).value).toBe('hello');
+        expect(part(el, 'searchCount').textContent).toBe('1 of 3');
+    });
+});
+
+describe('pdx-pdf-viewer: print and download', () => {
+    it('without a document both are off', async () => {
+        const el = await mount(null);
+        expect((part(el, 'printButton') as HTMLButtonElement).disabled).toBe(true);
+        expect((part(el, 'downloadButton') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('download saves the bytes under the URL\'s name, or the filename given', async () => {
+        const blobs: Blob[] = [];
+        vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => { blobs.push(b as Blob); return 'blob:doc'; });
+        vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+        const names: string[] = [];
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download); });
+        const el = await mount(fakeEngine(), {});
+        el.src = new Uint8Array([37, 80, 68, 70]);
+        await settle();
+        await el.download();
+        el.setAttribute('filename', 'contract');
+        await settle();
+        await el.download();
+        expect(names).toEqual(['document.pdf', 'contract.pdf']);
+        expect(blobs.map((b) => [b.size, b.type])).toEqual([[4, 'application/pdf'], [4, 'application/pdf']]);
     });
 });

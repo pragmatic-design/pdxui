@@ -25,17 +25,59 @@ export function stretchFor(text: string, fontSize: number, width: number): numbe
     return natural > 0 ? width / natural : 1;
 }
 
+/** A search's match on a page: offsets into its text as `pdfPageText` joins it, and whether it is the one the search is on. */
+export interface PdfMark {
+    index: number;
+    length: number;
+    current: boolean;
+}
+
+/** A piece of a run's text: plain, a match, or the match the search is on. */
+export interface RunPiece {
+    text: string;
+    mark: 'match' | 'current' | null;
+}
+
 /**
- * Fills `layer` with the runs at `scale`. The layer is the page's size at rotation 0 and turned with
- * the page (see `layerTransform`), so a run's points need only the scale. A run that ends a line is
- * followed by a `<br>`, so copied text keeps its lines.
+ * Each run's text cut where the marks begin and end, in order. A run's offset in the page's text
+ * counts the line break `pdfPageText` puts after a run that ends a line, so a match across two lines
+ * is cut in both runs.
  */
-export function drawTextLayer(layer: HTMLElement, runs: readonly PdfTextRun[], scale: number): void {
+export function markRuns(runs: readonly PdfTextRun[], marks: readonly PdfMark[]): RunPiece[][] {
+    const sorted = [...marks].sort((a, b) => a.index - b.index);
+    let at = 0;
+    return runs.map((run) => {
+        const start = at;
+        const end = start + run.text.length;
+        at = end + (run.endOfLine ? 1 : 0);
+        const pieces: RunPiece[] = [];
+        let pos = start;
+        for (const m of sorted) {
+            const from = Math.max(m.index, pos);
+            const to = Math.min(m.index + m.length, end);
+            if (to <= from) continue;
+            if (from > pos) pieces.push({ text: run.text.slice(pos - start, from - start), mark: null });
+            pieces.push({ text: run.text.slice(from - start, to - start), mark: m.current ? 'current' : 'match' });
+            pos = to;
+        }
+        if (pos < end) pieces.push({ text: run.text.slice(pos - start), mark: null });
+        return pieces;
+    });
+}
+
+/**
+ * Fills `layer` with the runs at `scale`, the `marks` of a search as `<mark>`s inside their runs. The
+ * layer is the page's size at rotation 0 and turned with the page (see `layerTransform`), so a run's
+ * points need only the scale. A run that ends a line is followed by a `<br>`, so copied text keeps
+ * its lines.
+ */
+export function drawTextLayer(layer: HTMLElement, runs: readonly PdfTextRun[], scale: number, marks: readonly PdfMark[] = []): void {
     const frag = document.createDocumentFragment();
-    for (const run of runs) {
+    const pieces = marks.length ? markRuns(runs, marks) : null;
+    runs.forEach((run, i) => {
         if (run.text) {
             const span = document.createElement('span');
-            span.textContent = run.text;
+            fillRun(span, pieces?.[i] ?? null, run.text);
             const size = run.fontSize * scale;
             span.style.left = `${run.x * scale}px`;
             span.style.top = `${run.y * scale}px`;
@@ -47,8 +89,24 @@ export function drawTextLayer(layer: HTMLElement, runs: readonly PdfTextRun[], s
             frag.appendChild(span);
         }
         if (run.endOfLine) frag.appendChild(document.createElement('br'));
-    }
+    });
     layer.replaceChildren(frag);
+}
+
+/** A run's span: its text, or its pieces with the matched ones in `<mark>`s. */
+function fillRun(span: HTMLElement, pieces: RunPiece[] | null, text: string): void {
+    if (!pieces || pieces.every((p) => !p.mark)) {
+        span.textContent = text;
+        return;
+    }
+    for (const p of pieces) {
+        if (!p.mark) { span.append(p.text); continue; }
+        const mark = document.createElement('mark');
+        mark.className = 'pdx-pdf-viewer-match';
+        if (p.mark === 'current') mark.setAttribute('data-current', '');
+        mark.textContent = p.text;
+        span.appendChild(mark);
+    }
 }
 
 /**

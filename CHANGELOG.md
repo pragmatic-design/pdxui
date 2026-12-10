@@ -23,7 +23,10 @@ semver.
   property: the pages in one column, only those near the viewport drawn, each named «Page n of N» with
   its text as a layer drawn from the runs (selected, copied and read); a toolbar and keys go to a page,
   zoom (fit width, fit page, 25–400%) and turn the pages, and `page`, `zoom` and `rotation` are models.
-  Thumbnails, search, print and download, then the signature fields, follow.
+  A side panel, the model `panel`, shows the pages' thumbnails or the document's outline (`outline()`,
+  an optional capability of the contract, which the pdf.js engine has); Ctrl+F finds text in every
+  page and marks each match over the drawn text; `print()` prints every page as the document has it,
+  and `download()` saves it under `filename`. The signature fields follow.
 
 - `pdx-file-manager` previews the entry selected with `show-preview` (#1710): an image as a picture,
   the provider's `thumbnail` when it has one, else its content; a PDF with a way to open it in a new

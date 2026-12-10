@@ -7,7 +7,7 @@ import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
 import { pdfPageText, searchPdf, type PdfEngine } from '@pdxui/ui/pdf-engine';
 import '@pdxui/design/base';
 import '@pdxui/ui/pdf-viewer';
-import { threePagesPdf } from '../fixtures/three-pages';
+import { OUTLINE, threePagesPdf } from '../fixtures/three-pages';
 
 /** Every engine of the package, by the name the conformance suite is run with. */
 const engines: Record<string, () => PdfEngine> = {
@@ -39,6 +39,7 @@ declare global {
         pdfTest: {
             engines: typeof engines;
             threePagesPdf: typeof threePagesPdf;
+            OUTLINE: typeof OUTLINE;
             pdfPageText: typeof pdfPageText;
             searchPdf: typeof searchPdf;
             viewer: typeof viewer;
@@ -46,5 +47,5 @@ declare global {
     }
 }
 
-window.pdfTest = { engines, threePagesPdf, pdfPageText, searchPdf, viewer };
+window.pdfTest = { engines, threePagesPdf, OUTLINE, pdfPageText, searchPdf, viewer };
 document.body.dataset.ready = 'true';
