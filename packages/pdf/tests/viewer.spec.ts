@@ -220,3 +220,83 @@ test('scrolling through the pages moves the page shown, and the field follows', 
     await expect.poll(() => viewer.evaluate((el) => (el as HTMLElement & { page: number }).page)).toBe(3);
     await expect(viewer.getByRole('spinbutton', { name: 'Page number' })).toHaveValue('3');
 });
+
+type FieldRect = { x: number; y: number; width: number; height: number };
+const fieldsOf = (page: Page) => page.locator('pdx-pdf-viewer').evaluate((el) => (el as HTMLElement & { fields: { rect: FieldRect }[] }).fields);
+/** A field's box from its page's top left, in CSS pixels. */
+async function fieldOnPage(page: Page, n: number): Promise<FieldRect> {
+    const [p, f] = await Promise.all([pageBox(page, n).boundingBox(), pageBox(page, n).locator('[data-part="field"]').first().boundingBox()]);
+    return { x: f!.x - p!.x, y: f!.y - p!.y, width: f!.width, height: f!.height };
+}
+
+test('design: a field drawn on page 1 is dragged and resized in points, and keeps its rect at another zoom', async ({ page }) => {
+    await open(page, 900, { zoom: '1', mode: 'design' });
+    const viewer = page.locator('pdx-pdf-viewer');
+    await viewer.locator('[data-part="addSignature"]').click();
+    const field = pageBox(page, 1).locator('[data-part="field"]');
+    await expect(field).toHaveCount(1);
+
+    // Dragged 60 px right and 40 px down at 100%: 60 and 40 points.
+    const before = (await fieldsOf(page))[0].rect;
+    const box = (await field.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 30, box.y + box.height / 2 + 20, { steps: 4 });
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2 + 40, { steps: 4 });
+    await page.mouse.up();
+    // The mouse moves by whole pixels from a centre that may not be one: within a pixel.
+    await expect.poll(async () => Math.abs((await fieldsOf(page))[0].rect.x - (before.x + 60))).toBeLessThanOrEqual(1);
+    const moved = (await fieldsOf(page))[0].rect;
+    expect(Math.abs(moved.y - (before.y + 40))).toBeLessThanOrEqual(1);
+    expect([moved.width, moved.height]).toEqual([before.width, before.height]);
+
+    // Resized from the keyboard: Alt+ArrowRight widens it.
+    await field.focus();
+    await page.keyboard.press('Alt+ArrowRight');
+    await expect.poll(async () => (await fieldsOf(page))[0].rect.width).toBeGreaterThan(before.width);
+    const drawn = (await fieldsOf(page))[0].rect;
+
+    // At 150% the same points: the model does not move, and the box is the points at 1.5.
+    await viewer.evaluate((el) => { (el as HTMLElement & { zoom: unknown }).zoom = 1.5; });
+    await expect.poll(async () => Math.round((await fieldOnPage(page, 1)).width)).toBe(Math.round(drawn.width * 1.5));
+    expect((await fieldsOf(page))[0].rect).toEqual(drawn);
+    const at = await fieldOnPage(page, 1);
+    for (const [got, want] of [[at.x, drawn.x], [at.y, drawn.y], [at.width, drawn.width], [at.height, drawn.height]]) {
+        expect(Math.abs(got / 1.5 - want)).toBeLessThanOrEqual(0.5);
+    }
+});
+
+test('sign: a field over the page\'s words stays over them when the page turns', async ({ page }) => {
+    await open(page, 900, { zoom: '1', mode: 'sign' });
+    const viewer = page.locator('pdx-pdf-viewer');
+    // «First page» is set at x 72, 24 pt, its baseline 96 pt down: a field around it.
+    await viewer.evaluate((el) => {
+        (el as HTMLElement & { fields: unknown }).fields = [{ id: 'f', page: 1, kind: 'text', required: true, rect: { x: 66, y: 68, width: 140, height: 34 } }];
+    });
+    const span = pageBox(page, 1).locator('[data-part="text"] span', { hasText: 'First page' });
+    const field = pageBox(page, 1).locator('[data-part="field"]');
+    // A turn draws the text layer again: until its span is back there is nothing to measure.
+    const centreInside = () => page.evaluate(() => {
+        const box = document.querySelector('pdx-pdf-viewer [data-part="page"][data-page="1"]')!;
+        const s = [...box.querySelectorAll('[data-part="text"] span')].find((e) => e.textContent?.includes('First page'))?.getBoundingClientRect();
+        const f = box.querySelector('[data-part="field"]')?.getBoundingClientRect();
+        if (!s || !f) return false;
+        const cx = s.x + s.width / 2;
+        const cy = s.y + s.height / 2;
+        return cx > f.x && cx < f.right && cy > f.y && cy < f.bottom;
+    });
+    await expect(field).toHaveCount(1);
+    await expect(span).toHaveCount(1);
+    await expect.poll(centreInside).toBe(true);
+    for (const turns of [1, 2, 3]) {
+        await viewer.locator('[data-part="rotateButton"]').click();
+        await expect.poll(() => viewer.evaluate((el) => (el as HTMLElement & { rotation: number }).rotation)).toBe(turns * 90);
+        // Laid out at the new turn (page 1 is 595 × 842 points) before anything is measured.
+        await expect.poll(async () => Math.round((await pageBox(page, 1).boundingBox())!.width)).toBe(turns % 2 ? 842 : 595);
+        await expect.poll(centreInside, { message: `at ${turns * 90}°` }).toBe(true);
+    }
+    // A quarter turn makes the field as tall as it was wide.
+    await viewer.locator('[data-part="rotateButton"]').click();
+    await viewer.locator('[data-part="rotateButton"]').click();
+    await expect.poll(async () => { const f = (await field.boundingBox())!; return f.height > f.width; }).toBe(true);
+});

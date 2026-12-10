@@ -11,24 +11,31 @@ async function open(page: Page): Promise<void> {
     await expect(page.locator('body')).toHaveAttribute('data-ready', 'true');
 }
 
-/** The URLs the page has fetched so far, as the browser lists them. */
-function fetched(page: Page): Promise<string[]> {
-    return page.evaluate(() => performance.getEntriesByType('resource').map((e) => e.name));
+/**
+ * The URLs the page requests from now on. Requests, not the performance timeline: the dev server
+ * serves every module on its own, past the 250 resource entries a browser keeps by default, and an
+ * entry over that is dropped although its file was fetched.
+ */
+function recordRequests(page: Page): string[] {
+    const urls: string[] = [];
+    page.on('request', (r) => { urls.push(r.url()); });
+    return urls;
 }
 
 // pdf.js's own module: `pdfjs-dist` under the dev server, a `pdf-<hash>.js` chunk in a build.
 const PDFJS = /pdfjs-dist|\/pdf-[\w-]{6,}\.js$/;
 
 test('pdf.js is fetched on the first load(), not with the page, and parses in a worker', async ({ page }) => {
+    const fetched = recordRequests(page);
     await open(page);
-    expect((await fetched(page)).filter((u) => PDFJS.test(u) || u.includes('pdf-worker'))).toEqual([]);
+    expect(fetched.filter((u) => PDFJS.test(u) || u.includes('pdf-worker'))).toEqual([]);
 
     const pages = await page.evaluate(async () => {
         const doc = await window.pdfTest.engines.pdfjs().load(window.pdfTest.threePagesPdf());
         return doc.pageCount;
     });
     expect(pages).toBe(3);
-    const after = await fetched(page);
+    const after = [...fetched];
     expect(after.some((u) => PDFJS.test(u)), after.join('\n')).toBe(true);
     expect(after.some((u) => u.includes('pdf-worker')), after.join('\n')).toBe(true);
 });

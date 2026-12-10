@@ -46,6 +46,43 @@
         :aria-label="uiString('pdf-viewer', 'closeFind')" @click="closeSearch()"><pdx-icon name="x" aria-hidden="true"></pdx-icon></button>
     </div>
   }
+  <!-- The fields: placed by the author in the design mode, filled in by the signer in the sign mode
+       (pdf-viewer-field-layer.ts on the pages, pdf-viewer-field-design.ts moving them). -->
+  @if (mode === 'design' && doc) {
+    <div class="pdx-pdf-viewer-fieldbar" data-part="designBar" role="toolbar" :aria-label="uiString('pdf-viewer', 'fields')">
+      <button class="pdx-outline" size="sm" type="button" data-part="addSignature" @click="addField('signature')">{{ uiString('pdf-viewer', 'signature') }}</button>
+      <button class="pdx-outline" size="sm" type="button" data-part="addInitials" @click="addField('initials')">{{ uiString('pdf-viewer', 'initials') }}</button>
+      <button class="pdx-outline" size="sm" type="button" data-part="addDate" @click="addField('date')">{{ uiString('pdf-viewer', 'date') }}</button>
+      <button class="pdx-outline" size="sm" type="button" data-part="addText" @click="addField('text')">{{ uiString('pdf-viewer', 'text') }}</button>
+      <span class="pdx-pdf-viewer-separator" aria-hidden="true"></span>
+      <label class="pdx-checkbox-wrap pdx-pdf-viewer-required">
+        <input type="checkbox" class="pdx-checkbox" data-part="requiredToggle" :checked="selectedRequired()"
+          :disabled="!selectedField" @change="setRequired($event.target.checked)" />
+        <span class="pdx-checkbox-label">{{ uiString('pdf-viewer', 'required') }}</span>
+      </label>
+      <button class="pdx-pdf-viewer-tool" data-part="removeField" type="button" :disabled="!selectedField"
+        :aria-label="uiString('pdf-viewer', 'removeField')" @click="removeFields([selectedField])"><pdx-icon name="trash" aria-hidden="true"></pdx-icon></button>
+    </div>
+  }
+  @if (mode === 'sign' && doc && fields.length) {
+    <div class="pdx-pdf-viewer-fieldbar" data-part="signBar" role="toolbar" :aria-label="uiString('pdf-viewer', 'signing')">
+      <button class="pdx-pdf-viewer-tool" data-part="previousFieldButton" type="button"
+        :aria-label="uiString('pdf-viewer', 'previousField')" @click="previousField()"><pdx-icon name="chevron-up" aria-hidden="true"></pdx-icon></button>
+      <span class="pdx-pdf-viewer-count" data-part="fieldCount">{{ fieldText() }}</span>
+      <button class="pdx-pdf-viewer-tool" data-part="nextFieldButton" type="button"
+        :aria-label="uiString('pdf-viewer', 'nextField')" @click="nextField()"><pdx-icon name="chevron-down" aria-hidden="true"></pdx-icon></button>
+      <span class="pdx-pdf-viewer-count" data-part="requiredLeft">{{ leftText() }}</span>
+      <button class="pdx-primary pdx-pdf-viewer-finish" size="sm" type="button" data-part="finish" :disabled="!complete()"
+        @click="finishSigning()">{{ uiString('pdf-viewer', 'finish') }}</button>
+    </div>
+    <pdx-dialog data-part="padDialog" size="sm" ::open="padOpen" :title="padTitle()">
+      <pdx-signature-pad data-part="signaturePad" ::value="padValue" :label="padTitle()"></pdx-signature-pad>
+      <span slot="footer">
+        <button class="pdx-ghost" size="sm" type="button" data-part="padCancel" @click="padOpen = false">{{ uiString('pdf-viewer', 'cancel') }}</button>
+        <button class="pdx-primary" size="sm" type="button" data-part="padApply" :disabled="!padValue" @click="applyPad()">{{ uiString('pdf-viewer', 'apply') }}</button>
+      </span>
+    </pdx-dialog>
+  }
   <div class="pdx-pdf-viewer-body" data-part="body">
     <!-- The side panel: the thumbnails (pdf-viewer-thumbs.ts) or the outline. Kept in the page while
          closed, hidden, so its thumbnails are built once and drawn only when shown. -->
@@ -85,7 +122,10 @@
  * A toolbar goes to a page, zooms (fit width, fit page, 25–400%), turns the pages, finds text, prints
  * and downloads; a side panel shows the pages' thumbnails or the document's outline. On the pages,
  * N/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,
- * 0 fits the width, R and Shift+R turn, Ctrl+F finds.
+ * 0 fits the width, R and Shift+R turn, Ctrl+F finds. With `mode="design"` an author places, moves
+ * and resizes signature, initials, date and text fields, the `fields` model, in PDF points; with
+ * `mode="sign"` a signer is taken through them, the required ones first, and `pdx-sign` carries what
+ * was filled in. Writing the values into the PDF, and a cryptographic signature, are the server's.
  *
  * @cssstate loading - The document is being opened.
  * @cssstate failed - The document could not be opened, or a page could not be drawn.
@@ -94,7 +134,8 @@
 // engine. The arithmetic is pdf-viewer-zoom.ts, the page boxes pdf-viewer-pages.ts, the text layer
 // pdf-viewer-text.ts, the thumbnails pdf-viewer-thumbs.ts, the search pdf-viewer-search.ts, print and
 // download pdf-viewer-output.ts.
-import { onDestroy, saveBlob } from '@pdxui/core';
+import { generatedId, onDestroy, saveBlob } from '@pdxui/core';
+import { resolveLocale } from '../shared/locale';
 import { uiString, format } from '../shared/i18n';
 import { searchPdf, type PdfDocument, type PdfEngine, type PdfMatch, type PdfOutlineItem, type PdfPageSize, type PdfRotation, type PdfSource } from '../shared/pdf-engine';
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEPS, pageAt, rotatedSize, scaleFor, stepZoom, toRotation, turn, zoomFromKey, zoomKey, type PdfZoom } from './pdf-viewer-zoom';
@@ -103,6 +144,11 @@ import { createThumbs, type Thumbs } from './pdf-viewer-thumbs';
 import { outlineNodes } from './pdf-viewer-outline';
 import { firstMatchFrom, marksByPage, stepMatch } from './pdf-viewer-search';
 import { downloadName, printPdf, sourceBlob } from './pdf-viewer-output';
+import { isFilled, newFieldRect, signingOrder, type PdfField, type PdfFieldKind, type PdfFieldRect, type PdfFieldValue } from './pdf-viewer-fields';
+import { createFieldLayer, type FieldLayer, type PdfViewerMode } from './pdf-viewer-field-layer';
+import type { FieldDesign } from './pdf-viewer-field-design';
+import '../dialog/pdx-dialog.pdx';
+import '../signature-pad/pdx-signature-pad.pdx';
 import '../icon/pdx-icon.pdx';
 import '../select/pdx-select.pdx';
 import '../tree/pdx-tree.pdx';
@@ -112,6 +158,8 @@ import '@pdxui/design/components/pdf-viewer.css';
 // The contract's types, for an app that writes an engine or passes a document's bytes.
 export type { PdfDocument, PdfEngine, PdfOutlineItem, PdfPageSize, PdfRotation, PdfSource, PdfTextRun } from '../shared/pdf-engine';
 export type { PdfZoom } from './pdf-viewer-zoom';
+export type { PdfField, PdfFieldKind, PdfFieldRect, PdfFieldValue } from './pdf-viewer-fields';
+export type { PdfViewerMode } from './pdf-viewer-field-layer';
 
 /** The page shown: the one a third of the way down the viewport. Writing it scrolls there. */
 @model page: number = 1;
@@ -121,17 +169,26 @@ export type { PdfZoom } from './pdf-viewer-zoom';
 @model rotation: PdfRotation = 0 { attribute: number };
 /** The side panel: '' closed, `thumbnails`, or `outline` (the thumbnails for a document without one). */
 @model panel: '' | 'thumbnails' | 'outline' = '';
+/**
+ * The signature fields, each on a page with its rect in PDF points (the page as a reader sees it,
+ * origin at the top left): what the author places in the design mode and the signer fills in.
+ */
+@model fields: PdfField[] = [];
 /** The document opened: how many pages it has. */
 @event 'pdx-load': { pageCount: number };
 /** The document could not be opened, a page could not be drawn, or it could not be printed or downloaded. */
 @event 'pdx-error': { error: unknown };
+/** The signer finished: one value per field, in the order of `fields`, empty for an optional one left. */
+@event 'pdx-sign': { values: PdfFieldValue[] };
 @state loading = loading;
 @state failed = !!failure;
 @part toolbar, panelButton, searchButton, previous, next, pager, pageInput, pageCount, zoomOutButton, zoom, zoomInButton, rotateButton;
 @part output, printButton, downloadButton, search, searchInput, searchCount, previousMatch, nextMatch, closeFind;
 @part body, sidePanel, views, thumbnailsButton, outlineButton, thumbnails, outline, pages, error, status;
-// Built by the script, one per page.
-@part(external) page, text, thumbnail;
+@part designBar, addSignature, addInitials, addDate, addText, requiredToggle, removeField;
+@part signBar, previousFieldButton, fieldCount, nextFieldButton, requiredLeft, finish, padDialog, signaturePad, padCancel, padApply;
+// Built by the script, one per page, and one per field.
+@part(external) page, text, thumbnail, fieldLayer, field;
 /** What reads and draws the document: an engine of `@pdxui/ui/pdf-engine`. A property, not an attribute. */
 @prop engine: PdfEngine | null = null;
 /** The document: a URL, or its bytes (`ArrayBuffer`, `Uint8Array`, `Blob`) as a property. */
@@ -140,9 +197,11 @@ export type { PdfZoom } from './pdf-viewer-zoom';
 @prop label: string = '';
 /** The name a download saves the document under. Empty: the URL's last segment, or «document.pdf». */
 @prop filename: string = '';
+/** `view` (the default) reads; `design` places the fields; `sign` fills them in. */
+@prop mode: 'view' | 'design' | 'sign' = 'view';
 @host host;
 
-@expose goToPage, zoomIn, zoomOut, rotate, find, findNext, findPrevious, print, download;
+@expose goToPage, zoomIn, zoomOut, rotate, find, findNext, findPrevious, print, download, selectField, nextField, previousField, finishSigning;
 
 let pagesEl = $signal<HTMLElement | null>(null);
 let doc = $signal<PdfDocument | null>(null);
@@ -181,6 +240,20 @@ let finding = $signal(false);
 /** Bumped by every search and by a document released: a search that ends after a newer one leaves nothing. */
 let searchTurn = 0;
 let printing = $signal(false);
+/** The fields over the pages of the document open, and the design mode's moving of them. */
+let fieldsLaid = $signal<FieldLayer | null>(null);
+let designing = $signal<FieldDesign | null>(null);
+/** A field to select once the design mode has loaded; '' for none. */
+let selectPending = '';
+/** The field selected in the design mode, by id; '' for none. */
+let selectedField = $signal('');
+/** What the signer filled in, by field id; the field they are on, in the signing order (-1 before the first). */
+let values = $signal<ReadonlyMap<string, PdfFieldValue>>(new Map());
+let signAt = $signal(-1);
+/** The signature pad's dialog: open, for which field, and what is drawn in it. */
+let padOpen = $signal(false);
+let padFor = $signal<PdfField | null>(null);
+let padValue = $signal('');
 
 const rotationShown = () => toRotation(rotation);
 const zoomShown = () => zoomFromKey(zoom);
@@ -233,6 +306,9 @@ function release(): void {
   searchTurn++;
   matches = [];
   matchAt = -1;
+  values = new Map();
+  signAt = -1;
+  selectedField = '';
   if (open) void open.destroy();
 }
 
@@ -261,9 +337,18 @@ $effect(() => {
     scroller: el, doc: opened, firstSize: first,
     label: (n) => format(uiString('pdf-viewer', 'page'), { n, count: opened.pageCount }),
     failed: fail,
+    // A page's box took its own size: its fields follow it.
+    placed: (n) => (fieldsLaid.peek() as FieldLayer | null)?.place(n),
   });
+  const layer = createFieldLayer({ pages: made, name: fieldName, kindLabel, activate: openField, typed: typeField });
   laidOut = made;
-  return () => { made.destroy(); if (boxes() === made) laidOut = null; };
+  fieldsLaid = layer;
+  return () => {
+    layer.destroy();
+    made.destroy();
+    if (fieldsLaid.peek() === layer) fieldsLaid = null;
+    if (boxes() === made) laidOut = null;
+  };
 });
 
 // The zoom, the rotation or the viewport changes: the pages are laid out again, and the page shown
@@ -451,6 +536,191 @@ async function download(): Promise<void> {
   }
 }
 
+// ─── Signature fields ───────────────────────────────────
+
+// The fields, the mode or what was filled in change: the layer shows them, and the design mode takes
+// in the ones it shows.
+$effect(() => {
+  const layer = fieldsLaid as FieldLayer | null;
+  const list = fields as PdfField[];
+  const m = mode as PdfViewerMode;
+  const filled = values as ReadonlyMap<string, PdfFieldValue>;
+  const moving = designing as FieldDesign | null;
+  if (!layer) return;
+  layer.show(list, m, filled);
+  moving?.sync(count.peek() as number);
+});
+
+// The design mode: its module is loaded when first wanted, and the fields become movable; leaving the
+// mode lets them go.
+$effect(() => {
+  const layer = fieldsLaid as FieldLayer | null;
+  const laid = laidOut as Pages | null;
+  if (mode !== 'design' || !layer || !laid) return;
+  let made: FieldDesign | null = null;
+  let gone = false;
+  void import('./pdf-viewer-field-design').then(({ startFieldDesign }) => {
+    if (gone) return;
+    made = startFieldDesign({
+      pages: laid, fields: layer, commit: moveFields, remove: removeFields,
+      selected: (id) => { selectedField = id ?? ''; },
+      a11y: { roleDescription: uiString('pdf-viewer', 'movableField'), describe: false, instructions: uiString('pdf-viewer', 'fieldInstructions') },
+    });
+    designing = made;
+    made.sync(count.peek() as number);
+    if (selectPending) { made.select(selectPending); selectPending = ''; }
+  }, (error: unknown) => { if (!gone) pdxError({ error }); });
+  return () => {
+    gone = true;
+    made?.destroy();
+    if (designing.peek() === made) designing = null;
+    selectedField = '';
+  };
+});
+
+const kindLabel = (kind: PdfFieldKind): string => uiString('pdf-viewer', kind);
+
+/** «Signature, page 2, required, filled in»: a field's name, with what it asks and holds. */
+function fieldName(field: PdfField, value: PdfFieldValue | undefined): string {
+  const said = [format(uiString('pdf-viewer', 'fieldName'), { kind: kindLabel(field.kind), page: field.page })];
+  if (field.required) said.push(uiString('pdf-viewer', 'isRequired'));
+  // A value in words is said as it shows (WCAG 2.5.3: the visible text is part of the name); a drawing is «filled in».
+  if (value?.text) said.push(value.text);
+  else if (isFilled(value)) said.push(uiString('pdf-viewer', 'filled'));
+  return said.join(', ');
+}
+
+/** Places a field of `kind` in the middle of the page shown, and selects it. */
+function addField(kind: PdfFieldKind): void {
+  const laid = boxes();
+  if (!laid) return;
+  const on = current.peek() as number;
+  const list = fields.peek() as PdfField[];
+  let id = generatedId('pdf-field');
+  while (list.some((f) => f.id === id)) id = generatedId('pdf-field');
+  fields = [...list, { id, page: on, kind, required: true, rect: newFieldRect(kind, laid.size(on)) }];
+  // Selected once the design mode has taken it in, after the effects of this change.
+  requestAnimationFrame(() => selectField(id));
+}
+
+/** In the design mode, selects the field `id` with its handles and gives it the focus. */
+function selectField(id: string): void {
+  const moving = designing.peek() as FieldDesign | null;
+  if (moving) moving.select(id);
+  else if ((mode as PdfViewerMode) === 'design') selectPending = id;
+}
+
+function moveFields(rects: Map<string, PdfFieldRect>): void {
+  fields = (fields.peek() as PdfField[]).map((f) => (rects.has(f.id) ? { ...f, rect: rects.get(f.id)! } : f));
+}
+
+function removeFields(ids: string[]): void {
+  const gone = new Set(ids);
+  fields = (fields.peek() as PdfField[]).filter((f) => !gone.has(f.id));
+  selectedField = '';
+  (pagesEl.peek() as HTMLElement | null)?.focus({ preventScroll: true });
+}
+
+const selectedRequired = (): boolean => (fields as PdfField[]).find((f) => f.id === selectedField)?.required ?? false;
+
+function setRequired(on: boolean): void {
+  const id = selectedField.peek() as string;
+  fields = (fields.peek() as PdfField[]).map((f) => (f.id === id ? { ...f, required: on } : f));
+}
+
+/** The required fields still empty. */
+const missing = (): PdfField[] =>
+  (fields as PdfField[]).filter((f) => f.required && !isFilled((values as ReadonlyMap<string, PdfFieldValue>).get(f.id)));
+const complete = (): boolean => missing().length === 0;
+const leftText = (): string => {
+  const n = missing().length;
+  return n ? format(uiString('pdf-viewer', 'requiredLeft'), { n }) : uiString('pdf-viewer', 'readyToFinish');
+};
+/** «Field 2 of 5», or how many there are before the signer starts. */
+const fieldText = (): string => {
+  const total = (fields as PdfField[]).length;
+  const at = signAt as number;
+  return at < 0 ? format(uiString('pdf-viewer', 'fieldsCount'), { count: total }) : format(uiString('pdf-viewer', 'fieldOf'), { n: at + 1, count: total });
+};
+
+/** Takes the signer to the field at `i` of the signing order, round the ends: in view, focused, announced. */
+function goToField(i: number): void {
+  const order = signingOrder(fields.peek() as PdfField[]);
+  if (order.length === 0) return;
+  const at = ((i % order.length) + order.length) % order.length;
+  const field = order[at];
+  signAt = at;
+  const el = (fieldsLaid.peek() as FieldLayer | null)?.element(field.id);
+  el?.scrollIntoView({ block: 'center', inline: 'nearest' });
+  (el?.querySelector('input') ?? el)?.focus({ preventScroll: true });
+  const value = (values.peek() as ReadonlyMap<string, PdfFieldValue>).get(field.id);
+  announcement = `${format(uiString('pdf-viewer', 'fieldOf'), { n: at + 1, count: order.length })}: ${fieldName(field, value)}`;
+}
+/** Goes to the next field of the signing order: the required ones first, each in reading order. */
+function nextField(): void { goToField((signAt.peek() as number) + 1); }
+/** Goes to the previous field of the signing order, from the first round to the last. */
+function previousField(): void {
+  const at = signAt.peek() as number;
+  goToField(at < 0 ? -1 : at - 1);
+}
+
+function fill(field: PdfField, value: PdfFieldValue): void {
+  const next = new Map(values.peek() as ReadonlyMap<string, PdfFieldValue>);
+  next.set(field.id, value);
+  values = next;
+}
+const orderOf = (field: PdfField) => signingOrder(fields.peek() as PdfField[]).findIndex((f) => f.id === field.id);
+
+/** A field opened by the signer: the date is filled in, a signature or initials are drawn in the pad. */
+function openField(field: PdfField): void {
+  signAt = orderOf(field);
+  if (field.kind === 'date') {
+    const today = new Intl.DateTimeFormat(resolveLocale(host as HTMLElement), { dateStyle: 'medium' }).format(new Date());
+    fill(field, { fieldId: field.id, text: today });
+    return;
+  }
+  padFor = field;
+  padValue = (values.peek() as ReadonlyMap<string, PdfFieldValue>).get(field.id)?.image ?? '';
+  padOpen = true;
+}
+
+function typeField(field: PdfField, text: string): void {
+  signAt = orderOf(field);
+  fill(field, { fieldId: field.id, text });
+}
+
+const padTitle = (): string => uiString('pdf-viewer', (padFor as PdfField | null)?.kind === 'initials' ? 'initialsTitle' : 'signatureTitle');
+
+/** The pad's drawing goes into its field, and the signer on to the next required field still empty. */
+function applyPad(): void {
+  const field = padFor.peek() as PdfField | null;
+  const image = padValue.peek() as string;
+  padOpen = false;
+  if (!field || !image) return;
+  fill(field, { fieldId: field.id, image });
+  const filled = values.peek() as ReadonlyMap<string, PdfFieldValue>;
+  const next = signingOrder(fields.peek() as PdfField[]).findIndex((f) => f.required && !isFilled(filled.get(f.id)));
+  // After the dialog has given the focus back to the field it was opened from.
+  requestAnimationFrame(() => { if (next >= 0) goToField(next); });
+}
+
+/**
+ * Finishes the signing: `pdx-sign` with one value per field, in the order of `fields`. While a
+ * required field is empty, the signer is taken to it instead. Returns whether it finished.
+ */
+function finishSigning(): boolean {
+  const list = fields.peek() as PdfField[];
+  const filled = values.peek() as ReadonlyMap<string, PdfFieldValue>;
+  const first = signingOrder(list).findIndex((f) => f.required && !isFilled(filled.get(f.id)));
+  if (first >= 0) {
+    goToField(first);
+    announcement = leftText();
+    return false;
+  }
+  pdxSign({ values: list.map((f) => filled.get(f.id) ?? { fieldId: f.id }) });
+  return true;
+}
+
 // ─── Pages ──────────────────────────────────────────────
 
 let scrolling = 0;
@@ -498,7 +768,8 @@ function rotate(direction: 1 | -1 = 1): void { rotation = turn(rotationShown(), 
 
 /** The pages' keys; a key with Ctrl, Alt or Meta is the browser's, but Ctrl+F (⌘F) finds in the document. */
 function onKey(e: KeyboardEvent): void {
-  if (!doc.peek()) return;
+  // A field's keys are its own: a text typed in, a field moved with the arrows.
+  if (!doc.peek() || (e.target as HTMLElement).closest('[data-field]')) return;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f') {
     e.preventDefault();
     openSearch();

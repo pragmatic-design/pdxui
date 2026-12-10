@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 781 keys in 90 components.
+> Generated from the sources. 805 keys in 90 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -467,17 +467,32 @@ placeholders, filled at render: keep them in the translation.
 | `password-input` | `show` | `Show password` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `strong` | `Strong` | `@pdxui/ui/src/shared/i18n.ts` |
 | `password-input` | `weak` | `Weak` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `apply` | `Apply` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `closeFind` | `Close find` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `date` | `Date` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `download` | `Download` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `error` | `The document could not be opened.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `fieldInstructions` | `Arrow keys move the field; with Shift, further. Alt with the arrow keys resizes it. Delete removes it.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `fieldName` | `{kind}, page {page}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `fieldOf` | `Field {n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `fields` | `Signature fields` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `fieldsCount` | `Fields: {count}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `filled` | `filled in` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `find` | `Find in document` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `findNext` | `Next match` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `findPrevious` | `Previous match` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `finish` | `Finish` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `fitPage` | `Fit page` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `fitWidth` | `Fit width` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `initials` | `Initials` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `initialsTitle` | `Your initials` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `isRequired` | `required` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `label` | `PDF document` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `match` | `{n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `movableField` | `movable field` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `next` | `Next page` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `nextField` | `Next field` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `noMatches` | `No matches` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `of` | `of {n}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `outline` | `Outline` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -486,9 +501,18 @@ placeholders, filled at render: keep them in the translation.
 | `pdf-viewer` | `panel` | `Side panel` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `preparingPrint` | `Preparing to print…` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `previous` | `Previous page` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `previousField` | `Previous field` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `print` | `Print` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `printError` | `The document could not be printed.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `readyToFinish` | `Every required field is filled in` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `removeField` | `Remove field` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `required` | `Required` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `requiredLeft` | `Required fields left: {n}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `rotate` | `Rotate clockwise` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `signature` | `Signature` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `signatureTitle` | `Your signature` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `signing` | `Signing` | `@pdxui/ui/src/shared/i18n.ts` |
+| `pdf-viewer` | `text` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `thumbnails` | `Thumbnails` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `toolbar` | `Document tools` | `@pdxui/ui/src/shared/i18n.ts` |
 | `pdf-viewer` | `zoom` | `Zoom` | `@pdxui/ui/src/shared/i18n.ts` |

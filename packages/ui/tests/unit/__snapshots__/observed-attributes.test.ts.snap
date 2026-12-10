@@ -1153,6 +1153,7 @@ exports[`observed attributes > are the ones each component has always observed 1
   "pdx-pdf-viewer": [
     "filename",
     "label",
+    "mode",
     "page",
     "panel",
     "rotation",

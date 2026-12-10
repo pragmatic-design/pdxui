@@ -315,6 +315,95 @@ pdx-pdf-viewer {
     outline: 2px solid var(--pdx-color-primary);
 }
 
+/* The signature fields' toolbars: placing them (design) and going through them (sign). */
+.pdx-pdf-viewer-fieldbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-pdf-viewer-required {
+    margin-inline: var(--pdx-space-xs);
+}
+
+.pdx-pdf-viewer-finish {
+    margin-inline-start: auto;
+}
+
+/* The fields over a page: the layer covers the page box, and lets the pointer through but where a
+   field is. */
+.pdx-pdf-viewer-fields {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.pdx-pdf-viewer-field {
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1.5px dashed var(--pdx-color-primary);
+    border-radius: var(--pdx-radius-sm);
+    background: color-mix(in oklab, var(--pdx-color-primary) 12%, transparent);
+    color: var(--pdx-color-primary-ink);
+    pointer-events: auto;
+    touch-action: none;
+    cursor: pointer;
+}
+
+.pdx-pdf-viewer-field[data-required] {
+    border-style: solid;
+}
+
+.pdx-pdf-viewer-field[data-filled] {
+    border-color: var(--pdx-color-success);
+    background: color-mix(in oklab, var(--pdx-color-success) 8%, transparent);
+    color: var(--pdx-color-text);
+}
+
+.pdx-pdf-viewer-fields[data-mode="design"] > .pdx-pdf-viewer-field {
+    cursor: move;
+}
+
+.pdx-pdf-viewer-field:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 1px;
+}
+
+/* The content, centred and turned with the page by the script, at the field's unturned size. */
+.pdx-pdf-viewer-field-content {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    line-height: 1;
+    white-space: nowrap;
+    /* Explicit: a right-to-left page around the viewer must not move it off the field. */
+    direction: ltr;
+}
+
+.pdx-pdf-viewer-field-image {
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    object-fit: contain;
+}
+
+.pdx-pdf-viewer-field-input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    padding-inline: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--pdx-color-text);
+    font: inherit;
+}
+
 .pdx-pdf-viewer-error {
     margin: 0;
     color: var(--pdx-color-danger-ink);

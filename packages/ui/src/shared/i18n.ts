@@ -302,6 +302,17 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         match: '{n} of {count}', noMatches: 'No matches',
         print: 'Print', preparingPrint: 'Preparing to print…', printError: 'The document could not be printed.',
         download: 'Download',
+        // The signature fields (#1714): the design mode's toolbar and the kinds it places.
+        fields: 'Signature fields', signature: 'Signature', initials: 'Initials', date: 'Date', text: 'Text',
+        required: 'Required', removeField: 'Remove field', movableField: 'movable field',
+        fieldInstructions: 'Arrow keys move the field; with Shift, further. Alt with the arrow keys resizes it. Delete removes it.',
+        // A field's name, «Signature, page 2, required, filled in», joined with commas.
+        fieldName: '{kind}, page {page}', isRequired: 'required', filled: 'filled in',
+        // The sign mode's toolbar, and the pad a signature or initials are drawn in.
+        signing: 'Signing', fieldsCount: 'Fields: {count}', fieldOf: 'Field {n} of {count}',
+        previousField: 'Previous field', nextField: 'Next field',
+        requiredLeft: 'Required fields left: {n}', readyToFinish: 'Every required field is filled in', finish: 'Finish',
+        signatureTitle: 'Your signature', initialsTitle: 'Your initials', apply: 'Apply', cancel: 'Cancel',
     },
     pagination: {
         label: 'Pagination', previous: 'Previous page', next: 'Next page',

@@ -26,7 +26,11 @@ semver.
   A side panel, the model `panel`, shows the pages' thumbnails or the document's outline (`outline()`,
   an optional capability of the contract, which the pdf.js engine has); Ctrl+F finds text in every
   page and marks each match over the drawn text; `print()` prints every page as the document has it,
-  and `download()` saves it under `filename`. The signature fields follow.
+  and `download()` saves it under `filename`. Signature fields: with `mode="design"` an author places
+  signature, initials, date and text fields on the pages and moves and resizes them (pointer and keys),
+  the model `fields` holding each rect in PDF points; with `mode="sign"` a signer is taken through
+  them, the required ones first, a signature drawn in `pdx-signature-pad`, and `pdx-sign` carries one
+  value per field. Writing the values into the PDF and a cryptographic signature are the server's.
 
 - `pdx-file-manager` previews the entry selected with `show-preview` (#1710): an image as a picture,
   the provider's `thumbnail` when it has one, else its content; a PDF with a way to open it in a new

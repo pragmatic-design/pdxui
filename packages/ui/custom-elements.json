@@ -25979,7 +25979,7 @@
           "tagName": "pdx-pdf-viewer",
           "category": "Overlay + Containers",
           "order": 107,
-          "description": "A PDF document's pages, drawn by an engine given as a property (`@pdxui/pdf/pdfjs`, or any engine of\n`@pdxui/ui/pdf-engine`'s contract). The pages scroll in one column and only those near the viewport\nare drawn; each has an accessible name and its text as a layer that is selected, copied and read.\nA toolbar goes to a page, zooms (fit width, fit page, 25–400%), turns the pages, finds text, prints\nand downloads; a side panel shows the pages' thumbnails or the document's outline. On the pages,\nN/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,\n0 fits the width, R and Shift+R turn, Ctrl+F finds.",
+          "description": "A PDF document's pages, drawn by an engine given as a property (`@pdxui/pdf/pdfjs`, or any engine of\n`@pdxui/ui/pdf-engine`'s contract). The pages scroll in one column and only those near the viewport\nare drawn; each has an accessible name and its text as a layer that is selected, copied and read.\nA toolbar goes to a page, zooms (fit width, fit page, 25–400%), turns the pages, finds text, prints\nand downloads; a side panel shows the pages' thumbnails or the document's outline. On the pages,\nN/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,\n0 fits the width, R and Shift+R turn, Ctrl+F finds. With `mode=\"design\"` an author places, moves\nand resizes signature, initials, date and text fields, the `fields` model, in PDF points; with\n`mode=\"sign\"` a signer is taken through them, the required ones first, and `pdx-sign` carries what\nwas filled in. Writing the values into the PDF, and a cryptographic signature, are the server's.",
           "members": [
             {
               "kind": "field",
@@ -26022,6 +26022,16 @@
             },
             {
               "kind": "field",
+              "name": "mode",
+              "description": "`view` (the default) reads; `design` places the fields; `sign` fills them in.",
+              "type": {
+                "text": "'view' | 'design' | 'sign'"
+              },
+              "default": "'view'",
+              "attribute": "mode"
+            },
+            {
+              "kind": "field",
               "name": "page",
               "description": "The page shown: the one a third of the way down the viewport. Writing it scrolls there.",
               "type": {
@@ -26059,6 +26069,15 @@
               },
               "default": "''",
               "attribute": "panel"
+            },
+            {
+              "kind": "field",
+              "name": "fields",
+              "description": "The signature fields, each on a page with its rect in PDF points (the page as a reader sees it,\norigin at the top left): what the author places in the design mode and the signer fills in.",
+              "type": {
+                "text": "PdfField[]"
+              },
+              "default": "[]"
             },
             {
               "kind": "method",
@@ -26135,13 +26154,45 @@
               "name": "download",
               "parameters": [],
               "description": "Saves the document under `filename`, or its URL's name."
+            },
+            {
+              "kind": "method",
+              "name": "selectField",
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "In the design mode, selects the field `id` with its handles and gives it the focus."
+            },
+            {
+              "kind": "method",
+              "name": "nextField",
+              "parameters": [],
+              "description": "Goes to the next field of the signing order: the required ones first, each in reading order."
+            },
+            {
+              "kind": "method",
+              "name": "previousField",
+              "parameters": [],
+              "description": "Goes to the previous field of the signing order, from the first round to the last."
+            },
+            {
+              "kind": "method",
+              "name": "finishSigning",
+              "parameters": [],
+              "description": "Finishes the signing: `pdx-sign` with one value per field, in the order of `fields`. While a\nrequired field is empty, the signer is taken to it instead. Returns whether it finished."
             }
           ],
           "models": [
             "page",
             "zoom",
             "rotation",
-            "panel"
+            "panel",
+            "fields"
           ],
           "events": [
             {
@@ -26159,6 +26210,14 @@
               },
               "description": "The document could not be opened, a page could not be drawn, or it could not be printed or downloaded.",
               "detail": "{ error: unknown }"
+            },
+            {
+              "name": "pdx-sign",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The signer finished: one value per field, in the order of `fields`, empty for an optional one left.",
+              "detail": "{ values: PdfFieldValue[] }"
             },
             {
               "name": "page-change",
@@ -26191,10 +26250,19 @@
               },
               "description": "Fired when the component writes `panel`. Does not bubble.",
               "detail": "{ value: '' | 'thumbnails' | 'outline' }"
+            },
+            {
+              "name": "fields-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `fields`. Does not bubble.",
+              "detail": "{ value: PdfField[] }"
             }
           ],
           "roles": [
             "alert",
+            "button",
             "group",
             "region",
             "search",
@@ -26228,6 +26296,15 @@
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "mode",
+              "fieldName": "mode",
+              "description": "`view` (the default) reads; `design` places the fields; `sign` fills them in.",
+              "type": {
+                "text": "'view' | 'design' | 'sign'"
+              },
+              "default": "'view'"
             },
             {
               "name": "page",
@@ -26264,6 +26341,36 @@
                 "text": "'' | 'thumbnails' | 'outline'"
               },
               "default": "''"
+            }
+          ],
+          "shapes": [
+            {
+              "name": "PdfFieldRect",
+              "fields": [
+                "x: number",
+                "y: number",
+                "width: number",
+                "height: number"
+              ]
+            },
+            {
+              "name": "PdfField",
+              "fields": [
+                "id: string",
+                "page: number",
+                "rect: PdfFieldRect",
+                "kind: PdfFieldKind",
+                "required: boolean",
+                "assignee?: string"
+              ]
+            },
+            {
+              "name": "PdfFieldValue",
+              "fields": [
+                "fieldId: string",
+                "image?: string",
+                "text?: string"
+              ]
             }
           ],
           "cssParts": [
@@ -26392,6 +26499,74 @@
               "description": "The element reached as `[data-part=\"status\"]`."
             },
             {
+              "name": "designBar",
+              "description": "The element reached as `[data-part=\"designBar\"]`."
+            },
+            {
+              "name": "addSignature",
+              "description": "The element reached as `[data-part=\"addSignature\"]`."
+            },
+            {
+              "name": "addInitials",
+              "description": "The element reached as `[data-part=\"addInitials\"]`."
+            },
+            {
+              "name": "addDate",
+              "description": "The element reached as `[data-part=\"addDate\"]`."
+            },
+            {
+              "name": "addText",
+              "description": "The element reached as `[data-part=\"addText\"]`."
+            },
+            {
+              "name": "requiredToggle",
+              "description": "The element reached as `[data-part=\"requiredToggle\"]`."
+            },
+            {
+              "name": "removeField",
+              "description": "The element reached as `[data-part=\"removeField\"]`."
+            },
+            {
+              "name": "signBar",
+              "description": "The element reached as `[data-part=\"signBar\"]`."
+            },
+            {
+              "name": "previousFieldButton",
+              "description": "The element reached as `[data-part=\"previousFieldButton\"]`."
+            },
+            {
+              "name": "fieldCount",
+              "description": "The element reached as `[data-part=\"fieldCount\"]`."
+            },
+            {
+              "name": "nextFieldButton",
+              "description": "The element reached as `[data-part=\"nextFieldButton\"]`."
+            },
+            {
+              "name": "requiredLeft",
+              "description": "The element reached as `[data-part=\"requiredLeft\"]`."
+            },
+            {
+              "name": "finish",
+              "description": "The element reached as `[data-part=\"finish\"]`."
+            },
+            {
+              "name": "padDialog",
+              "description": "The element reached as `[data-part=\"padDialog\"]`."
+            },
+            {
+              "name": "signaturePad",
+              "description": "The element reached as `[data-part=\"signaturePad\"]`."
+            },
+            {
+              "name": "padCancel",
+              "description": "The element reached as `[data-part=\"padCancel\"]`."
+            },
+            {
+              "name": "padApply",
+              "description": "The element reached as `[data-part=\"padApply\"]`."
+            },
+            {
               "name": "page",
               "description": "The element reached as `[data-part=\"page\"]`."
             },
@@ -26402,6 +26577,14 @@
             {
               "name": "thumbnail",
               "description": "The element reached as `[data-part=\"thumbnail\"]`."
+            },
+            {
+              "name": "fieldLayer",
+              "description": "The element reached as `[data-part=\"fieldLayer\"]`."
+            },
+            {
+              "name": "field",
+              "description": "The element reached as `[data-part=\"field\"]`."
             }
           ],
           "cssStates": [

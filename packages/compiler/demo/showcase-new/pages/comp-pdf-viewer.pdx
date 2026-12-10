@@ -7,12 +7,15 @@
       contract. Only the pages near the viewport are drawn; each page has an accessible name and its text
       as a layer that is selected, copied and read. The toolbar goes to a page, zooms (fit width, fit page,
       25–400%), turns the pages, finds text, prints and downloads; a side panel shows the thumbnails or the
-      document's outline. An app that never shows a PDF ships no engine.
+      document's outline. Signature fields are placed on the pages in a design mode and filled in, in order,
+      in a sign mode. An app that never shows a PDF ships no engine.
     </p>
 
     <app-demo-comp-pdf-viewer-basic class="demo-section"></app-demo-comp-pdf-viewer-basic>
 
     <app-demo-comp-pdf-viewer-tools class="demo-section"></app-demo-comp-pdf-viewer-tools>
+
+    <app-demo-comp-pdf-viewer-signing class="demo-section"></app-demo-comp-pdf-viewer-signing>
 
     <app-demo-comp-pdf-viewer-open class="demo-section"></app-demo-comp-pdf-viewer-open>
 
@@ -28,6 +31,8 @@
         <div class="opt-row"><code>panel</code><span>model</span><span>The side panel: <code>''</code> closed (default), <code>thumbnails</code>, or <code>outline</code> (the thumbnails for a document without one)</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The pages' accessible name; «PDF document» by default</span></div>
         <div class="opt-row"><code>filename</code><span>string</span><span>The name a download saves under; the URL's own, or «document.pdf», by default</span></div>
+        <div class="opt-row"><code>mode</code><span>'view' | 'design' | 'sign'</span><span><code>view</code> (default) reads; <code>design</code> places the fields; <code>sign</code> fills them in</span></div>
+        <div class="opt-row"><code>fields</code><span>model</span><span>The signature fields, <code>{ id, page, rect, kind, required, assignee? }</code>, the rect in PDF points from the page's top left; <code>kind</code> is <code>signature</code>, <code>initials</code>, <code>date</code> or <code>text</code></span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and methods</h3>
@@ -42,6 +47,10 @@
         <div class="opt-row"><code>findNext() / findPrevious()</code><span>—</span><span>The next or previous match, round the ends</span></div>
         <div class="opt-row"><code>print()</code><span>Promise</span><span>Prints every page as the document has it, one per sheet</span></div>
         <div class="opt-row"><code>download()</code><span>Promise</span><span>Saves the document under <code>filename</code></span></div>
+        <div class="opt-row"><code>pdx-sign</code><span>{ values: { fieldId, image?, text? }[] }</span><span>The signer finished: one value per field, in the order of <code>fields</code>; a signature or initials as a PNG data URL</span></div>
+        <div class="opt-row"><code>selectField(id)</code><span>—</span><span>In the design mode, selects a field with its handles</span></div>
+        <div class="opt-row"><code>nextField() / previousField()</code><span>—</span><span>In the sign mode, the next or previous field: the required ones first, each in reading order</span></div>
+        <div class="opt-row"><code>finishSigning()</code><span>boolean</span><span>Sends <code>pdx-sign</code>, or goes to the first required field still empty</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard, on the pages</h3>
@@ -56,6 +65,9 @@
         <div class="opt-row"><code>Ctrl+F / ⌘F</code><span></span><span>Find in the document; in the field, Enter and Shift+Enter step through the matches, Escape closes it</span></div>
         <div class="opt-row"><code>Arrows, Home, End</code><span></span><span>In the thumbnails: move between the pages; Enter goes to one</span></div>
         <div class="opt-row"><code>Arrows / Page Up / Page Down</code><span></span><span>Scroll, as any scroll area</span></div>
+        <div class="opt-row"><code>Arrows, Shift+arrows</code><span></span><span>On a field, in the design mode: move it, by 1 or 10 pixels</span></div>
+        <div class="opt-row"><code>Alt+arrows / Delete</code><span></span><span>On a field, in the design mode: resize it, remove it</span></div>
+        <div class="opt-row"><code>Enter / Space</code><span></span><span>On a field, in the sign mode: sign it, or fill in the date</span></div>
       </div>
     </section>
   </div>

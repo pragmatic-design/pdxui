@@ -1,6 +1,6 @@
 ---
 title: Providers
-description: How a component that shows a backend's data talks to it — through an object you hand it, never a URL — for notifications and files; and the engine that draws PDF documents.
+description: How a component that shows a backend's data talks to it — through an object you hand it, never a URL — for notifications and files; and the engine that draws PDF documents, with the signature fields placed and filled in over them.
 order: 9.5
 ---
 
@@ -257,6 +257,27 @@ it, one per sheet, and `download()` saves the document under `filename`:
 ```html
 <pdx-pdf-viewer :engine="engine" src="/contract.pdf" filename="contract" panel="thumbnails"></pdx-pdf-viewer>
 ```
+
+### Signature fields
+
+With `mode="design"` an author places fields on the pages: `signature`, `initials`, `date` and `text`,
+each added in the middle of the page shown, then dragged and resized with the pointer, or moved with the
+arrow keys and resized with Alt and the arrows; Delete removes one, and the field bar marks it required
+or not. The model `fields` holds them, each `{ id, page, rect, kind, required, assignee? }` with its
+`rect` in PDF points from the page's top left, so a field stays on the same words at any zoom or turn.
+With `mode="sign"` a signer is taken through them, the required ones first and each in reading order:
+a signature or initials open a pad, a date fills itself in with today's, a text field is typed in. Finish
+fires `pdx-sign` with one value per field, in the order of `fields`, each `{ fieldId, image?, text? }`
+(a drawing as a PNG data URL):
+
+```html
+<pdx-pdf-viewer :engine="engine" :src="contract" mode="sign" :fields="fields"
+  @pdx-sign="send($event.detail.values)"></pdx-pdf-viewer>
+```
+
+The viewer collects; it does not change the document. Writing the values into the PDF (flattening
+them onto the pages) and a cryptographic signature (PKI, PAdES) belong to the server, which has the
+document, the signer's identity and the certificates: send it the document's id and the values.
 
 ### Another engine
 

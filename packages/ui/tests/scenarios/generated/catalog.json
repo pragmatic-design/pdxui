@@ -2801,6 +2801,14 @@
         {
           "id": "pdf-viewer-tools",
           "title": "PDF viewer — the thumbnails beside the pages, a word found"
+        },
+        {
+          "id": "pdf-viewer-sign",
+          "title": "PDF viewer — signing: a signature, a date, an optional text filled in"
+        },
+        {
+          "id": "pdf-viewer-design",
+          "title": "PDF viewer — placing fields: the field bar, a field selected with its handles"
         }
       ]
     },
