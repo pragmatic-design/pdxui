@@ -37,6 +37,20 @@ export default defineConfig({
                 // `sideEffects` and nothing else needs to be.
                 'boot-theme': 'src/boot/theme.ts',
                 'boot-splash': 'src/boot/splash.ts',
+                // eachVirtual, the runtime of `@for … @virtual`, in a file of its own (#1802). Left to
+                // Rollup it shared a chunk with hydration and render-snippet, which the barrel imports
+                // statically, and an app's bundler never splits a module: a component that reaches it
+                // through a dynamic import (pdx-list's `virtual`) still carried it in its entry. An
+                // entry, not a manual chunk: a manual chunk takes in every dependency no other chunk
+                // claims (signal.ts, the inspector), an entry leaves them where they are. Not a public
+                // sub-path: the barrel re-exports it.
+                'each-virtual': 'src/renderer/virtual-list.ts',
+                // Rollup groups modules by the set of entries that reach them, and these two reach the
+                // same set as eachVirtual: without an entry each, they shared its chunk, and every
+                // `@for … @empty` (listEmpty) and pdx-select (createVirtualizer) imported eachVirtual
+                // again. Held by framework's tests/core-chunks.test.ts.
+                virtualizer: 'src/renderer/virtualizer.ts',
+                'list-empty': 'src/renderer/list-empty.ts',
             },
             // The IIFE is built separately, by vite.config.iife.ts, because it is the one
             // artefact with no bundler after it: it needs `process.env.NODE_ENV` replaced, and

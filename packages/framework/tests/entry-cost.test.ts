@@ -428,6 +428,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 10.1, from 16 (#1210): pdx-button is a compiled .pdx, and a page that registers it alone no
     // longer brings html``'s template engine with it.
     { name: '@pdxui/ui/button', code: "import '@pdxui/ui/button';", ceiling: 10.2 },
+    // A pdx-list loads its virtual rows on demand, and pdx-select (render-snippet) is in the entry (#1802).
+    // 44.4 when eachVirtual shared a dist file of core with render-snippet: the rows a list may never
+    // draw were in the entry with it. 41.9 since it has a file of its own (tests/core-chunks.test.ts).
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.0 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9
