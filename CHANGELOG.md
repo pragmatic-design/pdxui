@@ -501,6 +501,11 @@ semver.
 
 ### Fixes
 
+- A `virtual` `pdx-list` loads its rows' runtime on demand in an app that also uses `pdx-select`
+  (#1802). `eachVirtual` shared a file of core's dist with the code pdx-select imports, and a bundler
+  never splits a file: the virtual rows were in the entry whether a list drew them or not. It has a
+  file of its own now, and a page with `pdx-select` and `pdx-list` is 41.9 KB gzip, from 44.4. An app
+  with `pdx-listbox` still carries it, because a listbox's template uses `@for … @virtual`.
 - `pdx-flag`'s ring is darker in the dark scheme (#1820): it leaned toward the text as much as in
   light, was as bright as a flag's mid-tone stripes and, from a distance, merged with Italy's green.
   It now sits 1.72 to 2.35:1 against the page in the 13 themes, against 2.83 to 3.40 before. Light
