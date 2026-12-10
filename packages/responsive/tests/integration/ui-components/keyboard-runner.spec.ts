@@ -14,6 +14,7 @@
 import { test, expect } from './contracts/fixture';
 import { goToScenario } from './contracts/measure';
 import { settle } from './contracts/assertions';
+import { expectActiveDescendant } from './contracts/active-descendant';
 import { manifests as componentManifests, blockManifests, scenarioPage } from './contracts/generated/manifests';
 
 // The library's components, and the blocks `pdx add` copies (#1683).
@@ -154,16 +155,8 @@ for (const m of manifests) {
                 const val = await page.locator(step.expectAttr.selector).first().getAttribute(step.expectAttr.name);
                 expect(val, `${at}: ${step.expectAttr.selector}[${step.expectAttr.name}]`).toBe(step.expectAttr.value);
             }
-            // The element the focused control's aria-activedescendant names, matched against a
-            // selector: the id is generated, the element it must reach is not.
             if (step.expectActiveDescendant) {
-                const found = await page.evaluate(({ selector, target }) => {
-                    const owner = document.querySelector(selector);
-                    const id = owner?.getAttribute('aria-activedescendant');
-                    const el = id ? document.getElementById(id) : null;
-                    return { id: id ?? null, matches: !!el && el.matches(target), text: el?.textContent?.trim() ?? null };
-                }, step.expectActiveDescendant);
-                expect(found.matches, `${at}: ${step.expectActiveDescendant.selector} aria-activedescendant="${found.id}" (${found.text}) is not ${step.expectActiveDescendant.target}`).toBe(true);
+                await expectActiveDescendant(page, at, step.expectActiveDescendant);
             }
         }
 
