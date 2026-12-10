@@ -1,0 +1,35 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Thumbnails, outline, find, print</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The first button of the toolbar opens a side panel: the pages' thumbnails, or the document's outline
+      (its bookmarks), when it has one. The search button, or Ctrl+F on the pages, finds a word in every page
+      and marks it over the drawn text; Enter goes to the next match. Print and download are at the far end.
+      The panel is a model, and <code>find()</code>, <code>print()</code> and <code>download()</code> are
+      methods for a toolbar of your own.
+    </p>
+    <pdx-pdf-viewer :engine="engine" :src="sample" filename="service-agreement" ::panel="panel" :ref="viewer"></pdx-pdf-viewer>
+    <div class="demo-row">
+      <span class="pdx-txt-small">Panel <strong>{{ panel || 'closed' }}</strong></span>
+      <button class="pdx-outline" size="sm" type="button" @click="panel = 'outline'">Show the outline</button>
+      <button class="pdx-outline" size="sm" type="button" @click="viewer?.find('fee')">Find «fee»</button>
+    </div>
+  </section>
+</template>
+
+<script>
+import type { PdxPdfViewerExposed } from '@pdxui/ui/pdf-viewer';
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+import { samplePdf } from './sample-pdf.pdx';
+
+const engine = createPdfjsEngine();
+const sample = samplePdf();
+let panel = $signal<'' | 'thumbnails' | 'outline'>('thumbnails');
+let viewer = $signal<(HTMLElement & PdxPdfViewerExposed) | null>(null);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-pdf-viewer { margin: var(--pdx-space-md) 0; }
+</style>

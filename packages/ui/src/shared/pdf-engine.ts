@@ -58,9 +58,20 @@ export interface PdfMatch {
 }
 
 /**
- * A loaded document. Drawing a page is the one thing every engine does; reading its text and
- * searching are capabilities an engine may lack, and the viewer works with what there is. Release it
- * with `destroy()`.
+ * One entry of a document's outline, its bookmarks: a title, the page it goes to, and the entries
+ * under it. `page` is null for an entry that goes to no page of the document (a web link, or a
+ * destination the engine could not resolve).
+ */
+export interface PdfOutlineItem {
+    title: string;
+    page: number | null;
+    children: PdfOutlineItem[];
+}
+
+/**
+ * A loaded document. Drawing a page is the one thing every engine does; reading its text, searching
+ * and reading the outline are capabilities an engine may lack, and the viewer works with what there
+ * is. Release it with `destroy()`.
  */
 export interface PdfDocument {
     readonly pageCount: number;
@@ -78,6 +89,8 @@ export interface PdfDocument {
      * `searchPdf`; with it, the matches must point into that same text.
      */
     search?(query: string): Promise<PdfMatch[]>;
+    /** The document's outline, in its order; empty for a document without one. Absent when the engine reads none. */
+    outline?(): Promise<PdfOutlineItem[]>;
     destroy(): Promise<void>;
 }
 

@@ -170,7 +170,7 @@ const ko: UiLocale = {
         'number-input': { increase: '증가', decrease: '감소', negative: '음수', caretHint: '화살표 키로 커서 앞 자릿수를 변경합니다' },
         overlay: { close: '닫기', ok: '확인' },
         'page-header': { breadcrumb: '이동 경로' },
-        'pdf-viewer': { label: 'PDF 문서', toolbar: '문서 도구', previous: '이전 페이지', next: '다음 페이지', pageNumber: '페이지 번호', of: '/ {n}', page: '{count}페이지 중 {n}페이지', zoomOut: '축소', zoomIn: '확대', zoom: '확대/축소', fitWidth: '너비에 맞춤', fitPage: '페이지에 맞춤', rotate: '시계 방향으로 회전', error: '문서를 열 수 없습니다.' },
+        'pdf-viewer': { label: 'PDF 문서', toolbar: '문서 도구', previous: '이전 페이지', next: '다음 페이지', pageNumber: '페이지 번호', of: '/ {n}', page: '{count}페이지 중 {n}페이지', zoomOut: '축소', zoomIn: '확대', zoom: '확대/축소', fitWidth: '너비에 맞춤', fitPage: '페이지에 맞춤', rotate: '시계 방향으로 회전', error: '문서를 열 수 없습니다.', panel: '사이드 패널', thumbnails: '미리보기', outline: '개요', find: '문서에서 찾기', findPrevious: '이전 일치 항목', findNext: '다음 일치 항목', closeFind: '찾기 닫기', match: '{n} / {count}', noMatches: '일치 항목 없음', print: '인쇄', preparingPrint: '인쇄 준비 중…', printError: '문서를 인쇄할 수 없습니다.', download: '다운로드' },
         pagination: {
             label: '페이지 매기기', previous: '이전 페이지', next: '다음 페이지', first: '첫 페이지', last: '마지막 페이지',
             pageSize: '페이지당 행 수', range: '{from}–{to} / {total}', none: '0 / 0', page: '{n} 페이지', all: '전체',

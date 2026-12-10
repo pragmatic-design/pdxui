@@ -1,5 +1,10 @@
 <template>
   <div class="pdx-pdf-viewer-toolbar" data-part="toolbar" role="toolbar" :aria-label="uiString('pdf-viewer', 'toolbar')">
+    <button class="pdx-pdf-viewer-tool" data-part="panelButton" type="button" :disabled="!doc"
+      :aria-expanded="panelShown() ? 'true' : 'false'" :aria-label="uiString('pdf-viewer', 'panel')" @click="togglePanel()"><pdx-icon name="sidebar" aria-hidden="true"></pdx-icon></button>
+    <button class="pdx-pdf-viewer-tool" data-part="searchButton" type="button" :disabled="!doc"
+      :aria-pressed="searching ? 'true' : 'false'" :aria-label="uiString('pdf-viewer', 'find')" @click="toggleSearch()"><pdx-icon name="search" aria-hidden="true"></pdx-icon></button>
+    <span class="pdx-pdf-viewer-separator" aria-hidden="true"></span>
     <button class="pdx-pdf-viewer-tool" data-part="previous" type="button" :disabled="!doc || current <= 1"
       :aria-label="uiString('pdf-viewer', 'previous')" @click="goToPage(current - 1)"><pdx-icon name="chevron-up" aria-hidden="true"></pdx-icon></button>
     <span class="pdx-pdf-viewer-pager" data-part="pager">
@@ -20,11 +25,52 @@
       :aria-label="uiString('pdf-viewer', 'zoomIn')" @click="zoomIn()"><pdx-icon name="plus" aria-hidden="true"></pdx-icon></button>
     <button class="pdx-pdf-viewer-tool" data-part="rotateButton" type="button" :disabled="!doc"
       :aria-label="uiString('pdf-viewer', 'rotate')" @click="rotate(1)"><pdx-icon name="rotate-cw" aria-hidden="true"></pdx-icon></button>
+    <!-- What leaves the viewer, at the far end of the toolbar. -->
+    <span class="pdx-pdf-viewer-output" data-part="output">
+      <button class="pdx-pdf-viewer-tool" data-part="printButton" type="button" :disabled="!doc || printing"
+        :aria-label="uiString('pdf-viewer', 'print')" @click="print()"><pdx-icon name="printer" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-pdf-viewer-tool" data-part="downloadButton" type="button" :disabled="!doc"
+        :aria-label="uiString('pdf-viewer', 'download')" @click="download()"><pdx-icon name="download" aria-hidden="true"></pdx-icon></button>
+    </span>
   </div>
-  <!-- The pages: boxes the script lays out, drawn as they come near the viewport (pdf-viewer-pages.ts). -->
-  <div class="pdx-pdf-viewer-pages" data-part="pages" role="region" tabindex="0" :ref="pagesEl"
-    :aria-label="label || uiString('pdf-viewer', 'label')" :aria-busy="loading ? 'true' : 'false'"
-    @scroll="onScroll()" @keydown="onKey($event)"></div>
+  @if (searching) {
+    <div class="pdx-pdf-viewer-search" data-part="search" role="search">
+      <input class="pdx-input pdx-pdf-viewer-search-input" data-part="searchInput" type="search" :ref="searchEl"
+        ::value="query" :aria-label="uiString('pdf-viewer', 'find')" @keydown="onSearchKey($event)" />
+      <span class="pdx-pdf-viewer-count" data-part="searchCount">{{ matchText() }}</span>
+      <button class="pdx-pdf-viewer-tool" data-part="previousMatch" type="button" :disabled="matches.length === 0"
+        :aria-label="uiString('pdf-viewer', 'findPrevious')" @click="findPrevious()"><pdx-icon name="chevron-up" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-pdf-viewer-tool" data-part="nextMatch" type="button" :disabled="matches.length === 0"
+        :aria-label="uiString('pdf-viewer', 'findNext')" @click="findNext()"><pdx-icon name="chevron-down" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-pdf-viewer-tool" data-part="closeFind" type="button"
+        :aria-label="uiString('pdf-viewer', 'closeFind')" @click="closeSearch()"><pdx-icon name="x" aria-hidden="true"></pdx-icon></button>
+    </div>
+  }
+  <div class="pdx-pdf-viewer-body" data-part="body">
+    <!-- The side panel: the thumbnails (pdf-viewer-thumbs.ts) or the outline. Kept in the page while
+         closed, hidden, so its thumbnails are built once and drawn only when shown. -->
+    <div class="pdx-pdf-viewer-panel" data-part="sidePanel" :hidden="!panelShown()">
+      <div class="pdx-pdf-viewer-views" data-part="views" role="group" :aria-label="uiString('pdf-viewer', 'panel')">
+        <button class="pdx-pdf-viewer-tool" data-part="thumbnailsButton" type="button"
+          :aria-pressed="panelShown() === 'thumbnails' ? 'true' : 'false'" :aria-label="uiString('pdf-viewer', 'thumbnails')"
+          @click="panel = 'thumbnails'"><pdx-icon name="layout-grid" aria-hidden="true"></pdx-icon></button>
+        <button class="pdx-pdf-viewer-tool" data-part="outlineButton" type="button" :disabled="outlineItems.length === 0"
+          :aria-pressed="panelShown() === 'outline' ? 'true' : 'false'" :aria-label="uiString('pdf-viewer', 'outline')"
+          @click="panel = 'outline'"><pdx-icon name="list-tree" aria-hidden="true"></pdx-icon></button>
+      </div>
+      <div class="pdx-pdf-viewer-thumbs" data-part="thumbnails" role="group" :ref="thumbsEl"
+        :aria-label="uiString('pdf-viewer', 'thumbnails')" :hidden="panelShown() !== 'thumbnails'"></div>
+      @if (panelShown() === 'outline') {
+        <pdx-tree class="pdx-pdf-viewer-outline" data-part="outline" selection-mode="single" :default-expand-all="true"
+          :nodes="outlineTree.nodes" :label="uiString('pdf-viewer', 'outline')"
+          @pdx-select="openOutline($event.detail.selected[0])"></pdx-tree>
+      }
+    </div>
+    <!-- The pages: boxes the script lays out, drawn as they come near the viewport (pdf-viewer-pages.ts). -->
+    <div class="pdx-pdf-viewer-pages" data-part="pages" role="region" tabindex="0" :ref="pagesEl"
+      :aria-label="label || uiString('pdf-viewer', 'label')" :aria-busy="loading ? 'true' : 'false'"
+      @scroll="onScroll()" @keydown="onKey($event)"></div>
+  </div>
   @if (failure) {
     <p class="pdx-pdf-viewer-error" data-part="error" role="alert">{{ uiString('pdf-viewer', 'error') }}</p>
   }
@@ -36,28 +82,35 @@
  * A PDF document's pages, drawn by an engine given as a property (`@pdxui/pdf/pdfjs`, or any engine of
  * `@pdxui/ui/pdf-engine`'s contract). The pages scroll in one column and only those near the viewport
  * are drawn; each has an accessible name and its text as a layer that is selected, copied and read.
- * A toolbar goes to a page, zooms (fit width, fit page, 25–400%) and turns the pages; on the pages,
+ * A toolbar goes to a page, zooms (fit width, fit page, 25–400%), turns the pages, finds text, prints
+ * and downloads; a side panel shows the pages' thumbnails or the document's outline. On the pages,
  * N/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,
- * 0 fits the width, R and Shift+R turn.
+ * 0 fits the width, R and Shift+R turn, Ctrl+F finds.
  *
  * @cssstate loading - The document is being opened.
  * @cssstate failed - The document could not be opened, or a page could not be drawn.
  */
 // The engine is the app's: this component imports none, so an app that never shows a PDF ships no
 // engine. The arithmetic is pdf-viewer-zoom.ts, the page boxes pdf-viewer-pages.ts, the text layer
-// pdf-viewer-text.ts.
-import { onDestroy } from '@pdxui/core';
+// pdf-viewer-text.ts, the thumbnails pdf-viewer-thumbs.ts, the search pdf-viewer-search.ts, print and
+// download pdf-viewer-output.ts.
+import { onDestroy, saveBlob } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
-import type { PdfDocument, PdfEngine, PdfPageSize, PdfRotation, PdfSource } from '../shared/pdf-engine';
+import { searchPdf, type PdfDocument, type PdfEngine, type PdfMatch, type PdfOutlineItem, type PdfPageSize, type PdfRotation, type PdfSource } from '../shared/pdf-engine';
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEPS, pageAt, rotatedSize, scaleFor, stepZoom, toRotation, turn, zoomFromKey, zoomKey, type PdfZoom } from './pdf-viewer-zoom';
 import { createPages, type Pages } from './pdf-viewer-pages';
+import { createThumbs, type Thumbs } from './pdf-viewer-thumbs';
+import { outlineNodes } from './pdf-viewer-outline';
+import { firstMatchFrom, marksByPage, stepMatch } from './pdf-viewer-search';
+import { downloadName, printPdf, sourceBlob } from './pdf-viewer-output';
 import '../icon/pdx-icon.pdx';
 import '../select/pdx-select.pdx';
+import '../tree/pdx-tree.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
 import '@pdxui/design/components/pdf-viewer.css';
 
 // The contract's types, for an app that writes an engine or passes a document's bytes.
-export type { PdfDocument, PdfEngine, PdfPageSize, PdfRotation, PdfSource, PdfTextRun } from '../shared/pdf-engine';
+export type { PdfDocument, PdfEngine, PdfOutlineItem, PdfPageSize, PdfRotation, PdfSource, PdfTextRun } from '../shared/pdf-engine';
 export type { PdfZoom } from './pdf-viewer-zoom';
 
 /** The page shown: the one a third of the way down the viewport. Writing it scrolls there. */
@@ -66,24 +119,30 @@ export type { PdfZoom } from './pdf-viewer-zoom';
 @model zoom: PdfZoom = 'fit-width' { attribute: string };
 /** A quarter turn clockwise on top of each page's own: 0, 90, 180 or 270. */
 @model rotation: PdfRotation = 0 { attribute: number };
+/** The side panel: '' closed, `thumbnails`, or `outline` (the thumbnails for a document without one). */
+@model panel: '' | 'thumbnails' | 'outline' = '';
 /** The document opened: how many pages it has. */
 @event 'pdx-load': { pageCount: number };
-/** The document could not be opened, or a page could not be drawn. */
+/** The document could not be opened, a page could not be drawn, or it could not be printed or downloaded. */
 @event 'pdx-error': { error: unknown };
 @state loading = loading;
 @state failed = !!failure;
-@part toolbar, previous, next, pager, pageInput, pageCount, zoomOutButton, zoom, zoomInButton, rotateButton, pages, error, status;
+@part toolbar, panelButton, searchButton, previous, next, pager, pageInput, pageCount, zoomOutButton, zoom, zoomInButton, rotateButton;
+@part output, printButton, downloadButton, search, searchInput, searchCount, previousMatch, nextMatch, closeFind;
+@part body, sidePanel, views, thumbnailsButton, outlineButton, thumbnails, outline, pages, error, status;
 // Built by the script, one per page.
-@part(external) page, text;
+@part(external) page, text, thumbnail;
 /** What reads and draws the document: an engine of `@pdxui/ui/pdf-engine`. A property, not an attribute. */
 @prop engine: PdfEngine | null = null;
 /** The document: a URL, or its bytes (`ArrayBuffer`, `Uint8Array`, `Blob`) as a property. */
 @prop src: PdfSource | null = null { attribute: string };
 /** The pages' accessible name. Empty: the pdf-viewer.label component string, «PDF document». */
 @prop label: string = '';
+/** The name a download saves the document under. Empty: the URL's last segment, or «document.pdf». */
+@prop filename: string = '';
 @host host;
 
-@expose goToPage, zoomIn, zoomOut, rotate;
+@expose goToPage, zoomIn, zoomOut, rotate, find, findNext, findPrevious, print, download;
 
 let pagesEl = $signal<HTMLElement | null>(null);
 let doc = $signal<PdfDocument | null>(null);
@@ -106,6 +165,22 @@ let firstSize = $signal<PdfPageSize | null>(null);
 /** The page boxes of the document open; a signal, so the layout runs once they exist. */
 let laidOut = $signal<Pages | null>(null);
 const boxes = () => laidOut.peek() as Pages | null;
+/** The side panel's list of thumbnails, and the thumbnails built in it. */
+let thumbsEl = $signal<HTMLElement | null>(null);
+let thumbsMade = $signal<Thumbs | null>(null);
+/** The document's outline: empty for one without, or an engine that reads none. */
+let outlineItems = $signal<PdfOutlineItem[]>([]);
+/** The find field: open, its text, the matches, and the one it is on (an index into them, -1 for none). */
+let searching = $signal(false);
+let searchEl = $signal<HTMLInputElement | null>(null);
+let query = $signal('');
+let matches = $signal<PdfMatch[]>([]);
+let matchAt = $signal(-1);
+/** A search under way, until its matches are in. */
+let finding = $signal(false);
+/** Bumped by every search and by a document released: a search that ends after a newer one leaves nothing. */
+let searchTurn = 0;
+let printing = $signal(false);
 
 const rotationShown = () => toRotation(rotation);
 const zoomShown = () => zoomFromKey(zoom);
@@ -133,6 +208,12 @@ $effect(() => {
     doc = opened;
     loading = false;
     pdxLoad({ pageCount: opened.pageCount });
+    // The outline after the pages: the document shows without waiting for it.
+    opened.outline?.().then((items) => {
+      if (turnNow === opening) outlineItems = items;
+    }, (error: unknown) => {
+      if (turnNow === opening) pdxError({ error });
+    });
   }, (error: unknown) => {
     if (turnNow !== opening) return;
     fail(error);
@@ -148,6 +229,10 @@ function release(): void {
   count = 0;
   failure = null;
   loading = false;
+  outlineItems = [];
+  searchTurn++;
+  matches = [];
+  matchAt = -1;
   if (open) void open.destroy();
 }
 
@@ -212,6 +297,162 @@ $effect(() => {
   if (want !== current.peek()) goToPage(want);
 });
 
+// ─── The side panel ─────────────────────────────────────
+
+// A document opened: its thumbnails, in the panel's list, built while the panel is closed and drawn
+// only once it shows them.
+$effect(() => {
+  const opened = doc as PdfDocument | null;
+  const first = firstSize as PdfPageSize | null;
+  const list = thumbsEl as HTMLElement | null;
+  if (!opened || !first || !list) return;
+  const made = createThumbs({
+    list, doc: opened, firstSize: first, go: goToPage,
+    label: (n) => format(uiString('pdf-viewer', 'page'), { n, count: opened.pageCount }),
+  });
+  thumbsMade = made;
+  return () => { made.destroy(); if (thumbsMade.peek() === made) thumbsMade = null; };
+});
+$effect(() => {
+  const made = thumbsMade as Thumbs | null;
+  const at = current as number;
+  if (made) made.setCurrent(at);
+});
+$effect(() => {
+  const made = thumbsMade as Thumbs | null;
+  const r = rotationShown();
+  if (made) made.rotate(r);
+});
+
+/** The view the panel shows: the outline only for a document that has one, else the thumbnails. */
+const panelShown = (): '' | 'thumbnails' | 'outline' => {
+  const want = panel as string;
+  if (want === 'outline') return (outlineItems as PdfOutlineItem[]).length ? 'outline' : 'thumbnails';
+  return want === 'thumbnails' ? 'thumbnails' : '';
+};
+const outlineTree = $derived(outlineNodes(outlineItems as PdfOutlineItem[]));
+
+function togglePanel(): void { panel = panelShown() ? '' : 'thumbnails'; }
+
+/** An outline entry chosen: its page, if it goes to one. */
+function openOutline(id: string | undefined): void {
+  const to = id === undefined ? null : outlineTree.pages.get(id);
+  if (to) goToPage(to);
+}
+
+// ─── Find ───────────────────────────────────────────────
+
+// The text changes, or the field opens or closes: the document is searched, and its first match from
+// the page shown becomes current. A search that ends after a newer one leaves nothing.
+$effect(() => {
+  const text = query as string;
+  const opened = doc as PdfDocument | null;
+  const open = searching as boolean;
+  const turnNow = ++searchTurn;
+  if (!opened || !open || text.trim() === '') { finding = false; showMatches([], -1); return; }
+  finding = true;
+  searchPdf(opened, text).then((found) => {
+    if (turnNow !== searchTurn) return;
+    finding = false;
+    showMatches(found, firstMatchFrom(found, current.peek() as number));
+  }, (error: unknown) => {
+    if (turnNow !== searchTurn) return;
+    finding = false;
+    pdxError({ error });
+  });
+});
+
+// The field focused as it opens, wherever it was opened from.
+$effect(() => {
+  const field = searchEl as HTMLInputElement | null;
+  if (field) field.focus();
+});
+
+/** «2 of 5», «No matches», or nothing while there is no text or the search is under way. */
+const matchText = (): string => {
+  if ((query as string).trim() === '' || finding) return '';
+  const total = (matches as PdfMatch[]).length;
+  return total ? format(uiString('pdf-viewer', 'match'), { n: (matchAt as number) + 1, count: total }) : uiString('pdf-viewer', 'noMatches');
+};
+
+/** The matches marked on the pages, the one at `at` current: its page goes to it, and it is announced. */
+function showMatches(found: PdfMatch[], at: number): void {
+  matches = found;
+  matchAt = at;
+  const m = found[at];
+  boxes()?.mark(marksByPage(found, at), m ? m.page : null);
+  if (m && m.page !== current.peek()) { show(m.page); page = m.page; }
+  if ((query.peek() as string).trim() !== '') announcement = matchText();
+}
+
+function stepTo(step: 1 | -1): void {
+  const found = matches.peek() as PdfMatch[];
+  if (found.length) showMatches(found, stepMatch(found.length, matchAt.peek() as number, step));
+}
+/** Goes to the next match, from the last back to the first. */
+function findNext(): void { stepTo(1); }
+/** Goes to the previous match, from the first round to the last. */
+function findPrevious(): void { stepTo(-1); }
+/** Opens the find field on `text` and goes to its first match from the page shown. */
+function find(text: string): void {
+  searching = true;
+  query = text;
+}
+
+function openSearch(): void {
+  if (searching.peek()) (searchEl.peek() as HTMLInputElement | null)?.select();
+  else searching = true;
+}
+function closeSearch(): void {
+  searching = false;
+  query = '';
+  (pagesEl.peek() as HTMLElement | null)?.focus();
+}
+function toggleSearch(): void {
+  if (searching.peek()) closeSearch();
+  else searching = true;
+}
+
+/** The find field's keys: Enter the next match, Shift+Enter the previous, Escape closes it. */
+function onSearchKey(e: KeyboardEvent): void {
+  if (e.key === 'Enter') { e.preventDefault(); stepTo(e.shiftKey ? -1 : 1); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+}
+
+// ─── Print and download ─────────────────────────────────
+
+/**
+ * Prints the document: every page as the document has it (the view's zoom and rotation are the
+ * reader's, not the document's), one per sheet.
+ */
+async function print(): Promise<void> {
+  const opened = doc.peek() as PdfDocument | null;
+  if (!opened || printing.peek()) return;
+  printing = true;
+  announcement = uiString('pdf-viewer', 'preparingPrint');
+  try {
+    await printPdf(opened);
+  } catch (error) {
+    announcement = uiString('pdf-viewer', 'printError');
+    pdxError({ error });
+  } finally {
+    printing = false;
+  }
+}
+
+/** Saves the document under `filename`, or its URL's name. */
+async function download(): Promise<void> {
+  const source = src as PdfSource | null;
+  if (!doc.peek() || source === null || source === '') return;
+  try {
+    saveBlob(await sourceBlob(source), downloadName(source, filename as string));
+  } catch (error) {
+    pdxError({ error });
+  }
+}
+
+// ─── Pages ──────────────────────────────────────────────
+
 let scrolling = 0;
 function onScroll(): void {
   if (scrolling) return;
@@ -255,9 +496,15 @@ function zoomOut(): void { zoom = stepZoom(scale.peek() as number, -1); }
 /** A quarter turn: clockwise (`1`, the default) or counter-clockwise (`-1`). */
 function rotate(direction: 1 | -1 = 1): void { rotation = turn(rotationShown(), direction); }
 
-/** The pages' keys; a key with Ctrl, Alt or Meta is the browser's. */
+/** The pages' keys; a key with Ctrl, Alt or Meta is the browser's, but Ctrl+F (⌘F) finds in the document. */
 function onKey(e: KeyboardEvent): void {
-  if (e.ctrlKey || e.altKey || e.metaKey || !doc.peek()) return;
+  if (!doc.peek()) return;
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f') {
+    e.preventDefault();
+    openSearch();
+    return;
+  }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
   const at = current.peek() as number;
   const act: Record<string, () => void> = {
     n: () => goToPage(at + 1), j: () => goToPage(at + 1),

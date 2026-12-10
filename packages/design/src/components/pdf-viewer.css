@@ -1,8 +1,9 @@
 /* ==========================================================================
    pdx-pdf-viewer — a PDF document's pages over an engine (#1714)
-   The toolbar on one line (page, zoom, rotation), then the pages in a scroll area of their own: one
-   box per page, its canvas, and over it the text layer the viewer draws from the engine's runs,
-   transparent, so that the text is selected and read where the page shows it.
+   The toolbar (panel, find, page, zoom, rotation, print, download), the find field when open, then
+   the side panel (thumbnails or outline) beside the pages in a scroll area of their own: one box per
+   page, its canvas, and over it the text layer the viewer draws from the engine's runs, transparent,
+   so that the text is selected, found and read where the page shows it.
    ========================================================================== */
 
 pdx-pdf-viewer {
@@ -86,18 +87,164 @@ pdx-pdf-viewer {
 .pdx-pdf-viewer-separator {
     inline-size: 1px;
     block-size: 1.5rem;
-    margin-inline: var(--pdx-space-xs);
+    margin-inline: 0;
     background: var(--pdx-color-border);
 }
 
 .pdx-pdf-viewer-zoom {
-    inline-size: 9rem;
+    inline-size: 7rem;
+}
+
+/* Print and download, at the far end of the toolbar. */
+.pdx-pdf-viewer-output {
+    display: inline-flex;
+    gap: var(--pdx-space-xs);
+    margin-inline-start: auto;
+}
+
+.pdx-pdf-viewer-tool[aria-pressed="true"],
+.pdx-pdf-viewer-tool[aria-expanded="true"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+
+/* The find field, its count, and the steps between the matches. */
+.pdx-pdf-viewer-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-pdf-viewer-search-input {
+    inline-size: 16rem;
+    max-inline-size: 100%;
+}
+
+/* The panel and the pages side by side; under 30rem the panel lies over the pages instead. */
+.pdx-pdf-viewer-body {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    gap: var(--pdx-space-sm);
+    min-block-size: 0;
+    container-type: inline-size;
+}
+
+.pdx-pdf-viewer-panel {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    inline-size: 11rem;
+    min-block-size: 0;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+}
+
+/* `display` above would show it: the attribute closes it. */
+.pdx-pdf-viewer-panel[hidden],
+.pdx-pdf-viewer-thumbs[hidden] {
+    display: none;
+}
+
+@container (inline-size < 30rem) {
+    .pdx-pdf-viewer-panel {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 1;
+        box-shadow: var(--pdx-shadow-lg);
+    }
+}
+
+.pdx-pdf-viewer-views {
+    display: flex;
+    gap: var(--pdx-space-xs);
+    padding: var(--pdx-space-xs);
+    border-block-end: 1px solid var(--pdx-color-border);
+}
+
+/* The thumbnails' scroll area, their offset parent: the script keeps the current one in view. */
+.pdx-pdf-viewer-thumbs {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--pdx-space-sm);
+    min-block-size: 0;
+    overflow: auto;
+    padding: var(--pdx-space-sm);
+}
+
+.pdx-pdf-viewer-thumb {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--pdx-space-2xs);
+    padding: var(--pdx-space-xs);
+    border: 0;
+    border-radius: var(--pdx-radius-md);
+    background: transparent;
+    color: var(--pdx-color-muted);
+    font: inherit;
+    font-size: var(--pdx-text-xs);
+    cursor: pointer;
+}
+
+.pdx-pdf-viewer-thumb:hover {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-pdf-viewer-thumb:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+/* The paper: the script sets its height from the page's; white in every theme, as the pages are. */
+.pdx-pdf-viewer-thumb-paper {
+    display: block;
+    inline-size: 112px;
+    overflow: hidden;
+    background: var(--pdx-color-surface);
+    box-shadow: var(--pdx-shadow-sm);
+}
+
+.pdx-pdf-viewer-thumb[aria-current="page"] {
+    color: var(--pdx-color-primary-ink);
+    font-weight: var(--pdx-weight-semibold);
+}
+
+.pdx-pdf-viewer-thumb[aria-current="page"] .pdx-pdf-viewer-thumb-paper {
+    outline: 2px solid var(--pdx-color-primary);
+}
+
+.pdx-pdf-viewer-thumb-canvas {
+    display: block;
+}
+
+.pdx-pdf-viewer-outline {
+    display: block;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    padding: var(--pdx-space-xs);
+}
+
+/* A heading is read whole in a panel this narrow: it wraps, as a document's table of contents does. */
+.pdx-pdf-viewer-outline .pdx-tree-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 /* The scroll area is the pages' offset parent: the script reads each page's offsetTop from it. */
 .pdx-pdf-viewer-pages {
     position: relative;
     flex: 1 1 auto;
+    min-inline-size: 0;
     min-block-size: 0;
     overflow: auto;
     padding: var(--pdx-space-md);
@@ -149,13 +296,54 @@ pdx-pdf-viewer {
     cursor: text;
 }
 
-.pdx-pdf-viewer-text > span::selection {
+.pdx-pdf-viewer-text > span::selection,
+.pdx-pdf-viewer-match::selection {
     background: color-mix(in oklab, var(--pdx-color-primary) 30%, transparent);
     color: transparent;
+}
+
+/* A search's matches over the drawn words, the one it is on stronger. The text stays transparent:
+   the page shows through. */
+.pdx-pdf-viewer-match {
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--pdx-color-warning) 40%, transparent);
+    color: transparent;
+}
+
+.pdx-pdf-viewer-match[data-current] {
+    background: color-mix(in oklab, var(--pdx-color-primary) 45%, transparent);
+    outline: 2px solid var(--pdx-color-primary);
 }
 
 .pdx-pdf-viewer-error {
     margin: 0;
     color: var(--pdx-color-danger-ink);
     font-size: var(--pdx-text-sm);
+}
+
+/* Printing (pdf-viewer-output.ts): the pages as images in a sheet at the end of the body, the only
+   thing printed while <html> has the class. Off screen it never shows. */
+.pdx-pdf-print {
+    display: none;
+}
+
+@media print {
+    /* `!important`: the rest of the page is the app's, with displays of its own, inline ones too, and
+       none of it may print beside the document. The class is on <html> only while printing. */
+    html.pdx-pdf-printing body > :not(.pdx-pdf-print) {
+        display: none !important;
+    }
+
+    html.pdx-pdf-printing .pdx-pdf-print {
+        display: block;
+    }
+
+    /* A page per sheet, as large as the sheet allows without leaving it. */
+    .pdx-pdf-print > img {
+        display: block;
+        max-inline-size: 100%;
+        max-block-size: 100vh;
+        margin-inline: auto;
+        break-after: page;
+    }
 }

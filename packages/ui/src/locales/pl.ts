@@ -179,7 +179,7 @@ const pl: UiLocale = {
         'number-input': { increase: 'Zwiększ', decrease: 'Zmniejsz', negative: 'Ujemna', caretHint: 'Strzałki zmieniają cyfrę przed kursorem' },
         overlay: { close: 'Zamknij', ok: 'OK' },
         'page-header': { breadcrumb: 'Ścieżka nawigacji' },
-        'pdf-viewer': { label: 'Dokument PDF', toolbar: 'Narzędzia dokumentu', previous: 'Poprzednia strona', next: 'Następna strona', pageNumber: 'Numer strony', of: 'z {n}', page: 'Strona {n} z {count}', zoomOut: 'Pomniejsz', zoomIn: 'Powiększ', zoom: 'Powiększenie', fitWidth: 'Dopasuj do szerokości', fitPage: 'Dopasuj do strony', rotate: 'Obróć w prawo', error: 'Nie udało się otworzyć dokumentu.' },
+        'pdf-viewer': { label: 'Dokument PDF', toolbar: 'Narzędzia dokumentu', previous: 'Poprzednia strona', next: 'Następna strona', pageNumber: 'Numer strony', of: 'z {n}', page: 'Strona {n} z {count}', zoomOut: 'Pomniejsz', zoomIn: 'Powiększ', zoom: 'Powiększenie', fitWidth: 'Dopasuj do szerokości', fitPage: 'Dopasuj do strony', rotate: 'Obróć w prawo', error: 'Nie udało się otworzyć dokumentu.', panel: 'Panel boczny', thumbnails: 'Miniatury', outline: 'Konspekt', find: 'Znajdź w dokumencie', findPrevious: 'Poprzednie wystąpienie', findNext: 'Następne wystąpienie', closeFind: 'Zamknij wyszukiwanie', match: '{n} z {count}', noMatches: 'Brak wyników', print: 'Drukuj', preparingPrint: 'Przygotowywanie wydruku…', printError: 'Nie udało się wydrukować dokumentu.', download: 'Pobierz' },
         pagination: {
             label: 'Paginacja', previous: 'Poprzednia strona', next: 'Następna strona', first: 'Pierwsza strona', last: 'Ostatnia strona',
             pageSize: 'Wierszy na stronę', range: '{from}–{to} z {total}', none: '0 z 0', page: 'Strona {n}', all: 'Wszystkie',

@@ -170,7 +170,7 @@ const nl: UiLocale = {
         'number-input': { increase: 'Verhogen', decrease: 'Verlagen', negative: 'Negatief', caretHint: 'De pijltoetsen wijzigen het cijfer vóór de cursor' },
         overlay: { close: 'Sluiten', ok: 'OK' },
         'page-header': { breadcrumb: 'Kruimelpad' },
-        'pdf-viewer': { label: 'PDF-document', toolbar: 'Documenthulpmiddelen', previous: 'Vorige pagina', next: 'Volgende pagina', pageNumber: 'Paginanummer', of: 'van {n}', page: 'Pagina {n} van {count}', zoomOut: 'Uitzoomen', zoomIn: 'Inzoomen', zoom: 'Zoom', fitWidth: 'Paginabreedte', fitPage: 'Hele pagina', rotate: 'Rechtsom draaien', error: 'Het document kon niet worden geopend.' },
+        'pdf-viewer': { label: 'PDF-document', toolbar: 'Documenthulpmiddelen', previous: 'Vorige pagina', next: 'Volgende pagina', pageNumber: 'Paginanummer', of: 'van {n}', page: 'Pagina {n} van {count}', zoomOut: 'Uitzoomen', zoomIn: 'Inzoomen', zoom: 'Zoom', fitWidth: 'Paginabreedte', fitPage: 'Hele pagina', rotate: 'Rechtsom draaien', error: 'Het document kon niet worden geopend.', panel: 'Zijpaneel', thumbnails: 'Miniaturen', outline: 'Overzicht', find: 'Zoeken in document', findPrevious: 'Vorige overeenkomst', findNext: 'Volgende overeenkomst', closeFind: 'Zoeken sluiten', match: '{n} van {count}', noMatches: 'Geen overeenkomsten', print: 'Afdrukken', preparingPrint: 'Afdrukken voorbereiden…', printError: 'Het document kon niet worden afgedrukt.', download: 'Downloaden' },
         pagination: {
             label: 'Paginering', previous: 'Vorige pagina', next: 'Volgende pagina', first: 'Eerste pagina', last: 'Laatste pagina',
             pageSize: 'Rijen per pagina', range: '{from}–{to} van {total}', none: '0 van 0', page: 'Pagina {n}', all: 'Alle',

@@ -170,7 +170,7 @@ const id: UiLocale = {
         'number-input': { increase: 'Tambah', decrease: 'Kurangi', negative: 'Negatif', caretHint: 'Tombol panah mengubah digit sebelum kursor' },
         overlay: { close: 'Tutup', ok: 'OK' },
         'page-header': { breadcrumb: 'Jejak navigasi' },
-        'pdf-viewer': { label: 'Dokumen PDF', toolbar: 'Alat dokumen', previous: 'Halaman sebelumnya', next: 'Halaman berikutnya', pageNumber: 'Nomor halaman', of: 'dari {n}', page: 'Halaman {n} dari {count}', zoomOut: 'Perkecil', zoomIn: 'Perbesar', zoom: 'Zoom', fitWidth: 'Sesuaikan lebar', fitPage: 'Sesuaikan halaman', rotate: 'Putar searah jarum jam', error: 'Dokumen tidak dapat dibuka.' },
+        'pdf-viewer': { label: 'Dokumen PDF', toolbar: 'Alat dokumen', previous: 'Halaman sebelumnya', next: 'Halaman berikutnya', pageNumber: 'Nomor halaman', of: 'dari {n}', page: 'Halaman {n} dari {count}', zoomOut: 'Perkecil', zoomIn: 'Perbesar', zoom: 'Zoom', fitWidth: 'Sesuaikan lebar', fitPage: 'Sesuaikan halaman', rotate: 'Putar searah jarum jam', error: 'Dokumen tidak dapat dibuka.', panel: 'Panel samping', thumbnails: 'Gambar mini', outline: 'Kerangka', find: 'Cari di dokumen', findPrevious: 'Hasil sebelumnya', findNext: 'Hasil berikutnya', closeFind: 'Tutup pencarian', match: '{n} dari {count}', noMatches: 'Tidak ada hasil', print: 'Cetak', preparingPrint: 'Menyiapkan pencetakan…', printError: 'Dokumen tidak dapat dicetak.', download: 'Unduh' },
         pagination: {
             label: 'Paginasi', previous: 'Halaman sebelumnya', next: 'Halaman berikutnya', first: 'Halaman pertama', last: 'Halaman terakhir',
             pageSize: 'Baris per halaman', range: '{from}–{to} dari {total}', none: '0 dari 0', page: 'Halaman {n}', all: 'Semua',

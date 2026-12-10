@@ -6,10 +6,13 @@
       it: pdf.js from <code>@pdxui/pdf/pdfjs</code>, or any engine of the <code>@pdxui/ui/pdf-engine</code>
       contract. Only the pages near the viewport are drawn; each page has an accessible name and its text
       as a layer that is selected, copied and read. The toolbar goes to a page, zooms (fit width, fit page,
-      25–400%) and turns the pages. An app that never shows a PDF ships no engine.
+      25–400%), turns the pages, finds text, prints and downloads; a side panel shows the thumbnails or the
+      document's outline. An app that never shows a PDF ships no engine.
     </p>
 
     <app-demo-comp-pdf-viewer-basic class="demo-section"></app-demo-comp-pdf-viewer-basic>
+
+    <app-demo-comp-pdf-viewer-tools class="demo-section"></app-demo-comp-pdf-viewer-tools>
 
     <app-demo-comp-pdf-viewer-open class="demo-section"></app-demo-comp-pdf-viewer-open>
 
@@ -22,17 +25,23 @@
         <div class="opt-row"><code>page</code><span>model</span><span>The page shown; writing it scrolls there. <code>page-change</code> on a change</span></div>
         <div class="opt-row"><code>zoom</code><span>model</span><span><code>fit-width</code> (default), <code>fit-page</code>, or a factor: <code>1</code> is 100%</span></div>
         <div class="opt-row"><code>rotation</code><span>model</span><span>0, 90, 180 or 270: a quarter turn clockwise on top of each page's own</span></div>
+        <div class="opt-row"><code>panel</code><span>model</span><span>The side panel: <code>''</code> closed (default), <code>thumbnails</code>, or <code>outline</code> (the thumbnails for a document without one)</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The pages' accessible name; «PDF document» by default</span></div>
+        <div class="opt-row"><code>filename</code><span>string</span><span>The name a download saves under; the URL's own, or «document.pdf», by default</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and methods</h3>
       <div class="options-table">
         <div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div>
         <div class="opt-row"><code>pdx-load</code><span>{ pageCount }</span><span>The document opened</span></div>
-        <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The document could not be opened, or a page could not be drawn</span></div>
+        <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The document could not be opened, a page could not be drawn, or it could not be printed or downloaded</span></div>
         <div class="opt-row"><code>goToPage(n)</code><span>—</span><span>Scroll to page <code>n</code>, kept within the document</span></div>
         <div class="opt-row"><code>zoomIn() / zoomOut()</code><span>—</span><span>The next zoom step above or below the scale shown</span></div>
         <div class="opt-row"><code>rotate(direction?)</code><span>—</span><span>A quarter turn: clockwise (<code>1</code>) or counter-clockwise (<code>-1</code>)</span></div>
+        <div class="opt-row"><code>find(text)</code><span>—</span><span>Opens the find field on <code>text</code> and goes to its first match from the page shown</span></div>
+        <div class="opt-row"><code>findNext() / findPrevious()</code><span>—</span><span>The next or previous match, round the ends</span></div>
+        <div class="opt-row"><code>print()</code><span>Promise</span><span>Prints every page as the document has it, one per sheet</span></div>
+        <div class="opt-row"><code>download()</code><span>Promise</span><span>Saves the document under <code>filename</code></span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard, on the pages</h3>
@@ -44,6 +53,8 @@
         <div class="opt-row"><code>+ / −</code><span></span><span>Zoom in and out by a step</span></div>
         <div class="opt-row"><code>0</code><span></span><span>Fit the width</span></div>
         <div class="opt-row"><code>R / Shift+R</code><span></span><span>Turn clockwise, counter-clockwise</span></div>
+        <div class="opt-row"><code>Ctrl+F / ⌘F</code><span></span><span>Find in the document; in the field, Enter and Shift+Enter step through the matches, Escape closes it</span></div>
+        <div class="opt-row"><code>Arrows, Home, End</code><span></span><span>In the thumbnails: move between the pages; Enter goes to one</span></div>
         <div class="opt-row"><code>Arrows / Page Up / Page Down</code><span></span><span>Scroll, as any scroll area</span></div>
       </div>
     </section>

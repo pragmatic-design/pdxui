@@ -180,7 +180,7 @@ const he: UiLocale = {
         'number-input': { increase: 'הגדלה', decrease: 'הקטנה', negative: 'שלילי', caretHint: 'החצים משנים את הספרה שלפני הסמן' },
         overlay: { close: 'סגירה', ok: 'OK' },
         'page-header': { breadcrumb: 'נתיב ניווט' },
-        'pdf-viewer': { label: 'מסמך PDF', toolbar: 'כלי מסמך', previous: 'העמוד הקודם', next: 'העמוד הבא', pageNumber: 'מספר עמוד', of: 'מתוך {n}', page: 'עמוד {n} מתוך {count}', zoomOut: 'הקטנה', zoomIn: 'הגדלה', zoom: 'זום', fitWidth: 'התאמה לרוחב', fitPage: 'התאמה לעמוד', rotate: 'סיבוב עם כיוון השעון', error: 'לא ניתן לפתוח את המסמך.' },
+        'pdf-viewer': { label: 'מסמך PDF', toolbar: 'כלי מסמך', previous: 'העמוד הקודם', next: 'העמוד הבא', pageNumber: 'מספר עמוד', of: 'מתוך {n}', page: 'עמוד {n} מתוך {count}', zoomOut: 'הקטנה', zoomIn: 'הגדלה', zoom: 'זום', fitWidth: 'התאמה לרוחב', fitPage: 'התאמה לעמוד', rotate: 'סיבוב עם כיוון השעון', error: 'לא ניתן לפתוח את המסמך.', panel: 'חלונית צד', thumbnails: 'תמונות ממוזערות', outline: 'מתאר', find: 'חיפוש במסמך', findPrevious: 'ההתאמה הקודמת', findNext: 'ההתאמה הבאה', closeFind: 'סגירת החיפוש', match: '{n} מתוך {count}', noMatches: 'אין התאמות', print: 'הדפסה', preparingPrint: 'מתבצעת הכנה להדפסה…', printError: 'לא ניתן היה להדפיס את המסמך.', download: 'הורדה' },
         pagination: {
             label: 'עימוד', previous: 'הדף הקודם', next: 'הדף הבא', first: 'הדף הראשון', last: 'הדף האחרון',
             pageSize: 'שורות בדף', range: '{from}–{to} מתוך {total}', none: '0 מתוך 0', page: 'דף {n}', all: 'הכול',

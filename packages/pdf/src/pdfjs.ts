@@ -2,6 +2,7 @@ import type { PdfDocument, PdfEngine, PdfRenderOptions, PdfSource, PdfTextRun } 
 // Types only: erased from the emitted module, which reaches pdf.js through `import()` alone.
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFWorker } from 'pdfjs-dist';
 import { pdfjsRun, type PdfjsTextItem, type PdfjsTextStyle } from './pdfjs-runs.js';
+import { pdfjsOutline } from './pdfjs-outline.js';
 
 type Pdfjs = typeof import('pdfjs-dist');
 
@@ -92,6 +93,7 @@ function wrap(task: PDFDocumentLoadingTask, doc: PDFDocumentProxy): PdfDocument 
             }
             return r;
         },
+        outline: () => pdfjsOutline(doc),
         // The task owns the document; the worker is the engine's and stays for the next one.
         destroy: () => task.destroy(),
     };

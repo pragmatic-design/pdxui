@@ -170,7 +170,7 @@ const ja: UiLocale = {
         'number-input': { increase: '増やす', decrease: '減らす', negative: '負の値', caretHint: '矢印キーでカーソルの前の桁を変更します' },
         overlay: { close: '閉じる', ok: 'OK' },
         'page-header': { breadcrumb: 'パンくずリスト' },
-        'pdf-viewer': { label: 'PDF ドキュメント', toolbar: 'ドキュメントツール', previous: '前のページ', next: '次のページ', pageNumber: 'ページ番号', of: '/ {n}', page: '{count} ページ中 {n} ページ', zoomOut: '縮小', zoomIn: '拡大', zoom: 'ズーム', fitWidth: '幅に合わせる', fitPage: 'ページに合わせる', rotate: '時計回りに回転', error: 'ドキュメントを開けませんでした。' },
+        'pdf-viewer': { label: 'PDF ドキュメント', toolbar: 'ドキュメントツール', previous: '前のページ', next: '次のページ', pageNumber: 'ページ番号', of: '/ {n}', page: '{count} ページ中 {n} ページ', zoomOut: '縮小', zoomIn: '拡大', zoom: 'ズーム', fitWidth: '幅に合わせる', fitPage: 'ページに合わせる', rotate: '時計回りに回転', error: 'ドキュメントを開けませんでした。', panel: 'サイドパネル', thumbnails: 'サムネイル', outline: 'アウトライン', find: 'ドキュメント内を検索', findPrevious: '前の一致', findNext: '次の一致', closeFind: '検索を閉じる', match: '{n} / {count}', noMatches: '一致する項目はありません', print: '印刷', preparingPrint: '印刷の準備中…', printError: 'ドキュメントを印刷できませんでした。', download: 'ダウンロード' },
         pagination: {
             label: 'ページ送り', previous: '前のページ', next: '次のページ', first: '最初のページ', last: '最後のページ',
             pageSize: '1 ページの行数', range: '{from}–{to} / {total}', none: '0 / 0', page: 'ページ {n}', all: 'すべて',

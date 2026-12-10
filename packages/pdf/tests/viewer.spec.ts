@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { statSync } from 'node:fs';
 
 // pdx-pdf-viewer over the pdf.js engine, on the three-page fixture (fixtures/three-pages.ts), in the dev
 // server and in a production build: what the pages look like, where their text lies, what is drawn
@@ -106,6 +107,110 @@ test('the keyboard: N and P page, + zooms, R turns; going to a page is announced
     await expect.poll(() => viewer.evaluate((el) => (el as HTMLElement & { zoom: unknown }).zoom)).toBe(1.25);
     await page.keyboard.press('r');
     await expect.poll(() => viewer.evaluate((el) => (el as HTMLElement & { rotation: unknown }).rotation)).toBe(90);
+});
+
+test('the thumbnails: each page drawn small, page 2 with its square; a click goes to the page', async ({ page }) => {
+    await open(page, 600, { zoom: '1', panel: 'thumbnails' });
+    const viewer = page.locator('pdx-pdf-viewer');
+    const thumbs = viewer.getByRole('group', { name: 'Thumbnails' }).getByRole('button');
+    await expect(thumbs).toHaveText(['1', '2', '3']);
+    await expect(thumbs.nth(0)).toHaveAttribute('aria-current', 'page');
+    await expect(thumbs.nth(1).locator('canvas')).toHaveCount(1);
+    // 112 px wide over page 2's 792 points: the square's centre (200, 412) lands at (28.3, 58.3).
+    const dark = await thumbs.nth(1).locator('canvas').evaluate((c: HTMLCanvasElement) => {
+        const ratio = c.width / parseFloat(c.style.width);
+        return [...c.getContext('2d')!.getImageData(28 * ratio, 58 * ratio, 1, 1).data];
+    });
+    expect(dark[0]).toBeLessThan(64);
+    await thumbs.nth(2).click();
+    await expect.poll(() => viewer.evaluate((el) => (el as HTMLElement & { page: number }).page)).toBe(3);
+    await expect(thumbs.nth(2)).toHaveAttribute('aria-current', 'page');
+});
+
+test('the outline pdf.js reads: an entry goes to its page', async ({ page }) => {
+    await open(page, 600, { zoom: '1', panel: 'outline' });
+    const tree = page.locator('pdx-pdf-viewer').getByRole('tree', { name: 'Outline' });
+    await expect(tree.getByRole('treeitem')).toHaveText(['Introduction', 'Figures', 'The square', 'Appendix', 'Website']);
+    await tree.getByRole('treeitem', { name: 'Appendix' }).click();
+    await expect.poll(() => page.locator('pdx-pdf-viewer').evaluate((el) => (el as HTMLElement & { page: number }).page)).toBe(3);
+});
+
+test('find: Ctrl+F, a word found on page 3, marked over the drawn word and brought into view', async ({ page }) => {
+    await open(page, 400, { zoom: '1' });
+    const viewer = page.locator('pdx-pdf-viewer');
+    await viewer.getByRole('region', { name: 'PDF document' }).focus();
+    await page.keyboard.press('Control+f');
+    const field = viewer.getByRole('searchbox', { name: 'Find in document' });
+    await expect(field).toBeFocused();
+    await field.fill('ZEPHYR');
+    await expect(viewer.locator('[data-part="searchCount"]')).toHaveText('1 of 1');
+    await expect.poll(() => viewer.evaluate((el) => (el as HTMLElement & { page: number }).page)).toBe(3);
+    const mark = pageBox(page, 3).locator('mark[data-current]');
+    await expect(mark).toHaveText('zephyr');
+    // Inside the pages' viewport, and over the span that holds the word.
+    const [m, area, span] = await Promise.all([
+        mark.boundingBox(),
+        viewer.locator('[data-part="pages"]').boundingBox(),
+        pageBox(page, 3).locator('[data-part="text"] span', { hasText: 'zephyr' }).boundingBox(),
+    ]);
+    expect(m!.y).toBeGreaterThanOrEqual(area!.y);
+    expect(m!.y + m!.height).toBeLessThanOrEqual(area!.y + area!.height);
+    expect(m!.x).toBeGreaterThanOrEqual(span!.x - 1);
+    expect(m!.y + m!.height).toBeLessThanOrEqual(span!.y + span!.height + 1);
+    await field.press('Escape');
+    await expect(viewer.locator('mark')).toHaveCount(0);
+});
+
+test('print: every page as an image at 150 dpi in a sheet printed alone, taken away after', async ({ page }) => {
+    await open(page, 600, { zoom: '1' });
+    // The dialog is the browser's; what is measured is the page it is asked to print.
+    await page.evaluate(() => {
+        window.print = () => {
+            const sheet = document.querySelector('.pdx-pdf-print');
+            (window as unknown as { printed: unknown }).printed = {
+                printing: document.documentElement.classList.contains('pdx-pdf-printing'),
+                images: [...(sheet?.querySelectorAll('img') ?? [])].map((i) => [i.naturalWidth, i.naturalHeight]),
+                last: document.body.lastElementChild === sheet,
+            };
+        };
+    });
+    await page.locator('pdx-pdf-viewer [data-part="printButton"]').click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { printed?: unknown }).printed)).toEqual({
+        printing: true,
+        // Points × 150 / 72, whole pixels down (595 pt is 1239.6): page 3 as a reader sees it, its
+        // /Rotate applied.
+        images: [[1239, 1754], [1650, 1275], [1754, 1239]],
+        last: true,
+    });
+    await page.emulateMedia({ media: 'print' });
+    expect(await page.locator('pdx-pdf-viewer').isVisible()).toBe(false);
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(page.locator('.pdx-pdf-print')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.classList.contains('pdx-pdf-printing'))).toBe(false);
+});
+
+test('download saves the document\'s bytes, under the filename given', async ({ page }) => {
+    await open(page, 600, { zoom: '1', filename: 'agreement' });
+    const [saved] = await Promise.all([
+        page.waitForEvent('download'),
+        page.locator('pdx-pdf-viewer [data-part="downloadButton"]').click(),
+    ]);
+    expect(saved.suggestedFilename()).toBe('agreement.pdf');
+    const bytes = await page.evaluate(() => window.pdfTest.threePagesPdf().length);
+    expect(statSync(await saved.path()).size).toBe(bytes);
+});
+
+test('a narrow viewer lays the panel over the pages instead of beside them', async ({ page }) => {
+    await open(page, 600, { zoom: 'fit-width', panel: 'thumbnails', style: 'block-size: 600px; inline-size: 360px' });
+    const viewer = page.locator('pdx-pdf-viewer');
+    const [panel, pages] = await Promise.all([
+        viewer.locator('[data-part="sidePanel"]').boundingBox(),
+        viewer.locator('[data-part="pages"]').boundingBox(),
+    ]);
+    // Over: the pages keep the whole width under it.
+    expect(pages!.width).toBeGreaterThan(340);
+    expect(panel!.x).toBeLessThan(pages!.x + 2);
 });
 
 test('scrolling through the pages moves the page shown, and the field follows', async ({ page }) => {

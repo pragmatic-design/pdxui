@@ -332,6 +332,43 @@
         const drawn = () => { if (el.querySelector('[data-page="1"] canvas') && el.querySelector('[data-page="1"] [data-part="text"] span')) r(); else requestAnimationFrame(drawn); };
         drawn();
     }); },
+        "pdf-viewer-tools": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="pv"]');
+    const size = { width: 400, height: 520 };
+    el.engine = {
+        async load() {
+            return {
+                pageCount: 3,
+                async pageSize(n) { if (n < 1 || n > 3) throw new RangeError(String(n)); return size; },
+                async render(n, canvas, o) {
+                    const turned = (o.rotation || 0) % 180 !== 0;
+                    const w = (turned ? size.height : size.width) * o.scale, h = (turned ? size.width : size.height) * o.scale;
+                    const r = o.pixelRatio || 1;
+                    canvas.width = Math.floor(w * r); canvas.height = Math.floor(h * r);
+                    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+                    const ctx = canvas.getContext('2d');
+                    ctx.setTransform(r, 0, 0, r, 0, 0);
+                    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                    ctx.translate(w / 2, h / 2); ctx.rotate(((o.rotation || 0) * Math.PI) / 180);
+                    ctx.translate(-size.width * o.scale / 2, -size.height * o.scale / 2); ctx.scale(o.scale, o.scale);
+                    ctx.fillStyle = '#333'; ctx.fillRect(40, 40, 200, 24);
+                    ctx.fillStyle = '#bbb'; for (let i = 0; i < 4; i++) ctx.fillRect(40, 100 + i * 28, 320, 10);
+                },
+                async textRuns(n) { return [{ text: 'Page ' + n + ' heading', x: 40, y: 40, width: 200, fontSize: 24, angle: 0, endOfLine: true }]; },
+                async destroy() {},
+            };
+        },
+    };
+    el.src = 'fixture.pdf';
+    await new Promise((r) => {
+        const drawn = () => { if (el.querySelector('[data-page="1"] canvas') && el.querySelector('[data-page="1"] [data-part="text"] span')) r(); else requestAnimationFrame(drawn); };
+        drawn();
+    });
+    el.find('heading');
+    await new Promise((r) => {
+        const marked = () => { if (el.querySelector('mark[data-current]') && el.querySelector('[data-part="thumbnail"][data-page="1"] canvas')) r(); else requestAnimationFrame(marked); };
+        marked();
+    }); },
         "popover-open": async function () { 
                 const pop = document.querySelector('section:not([hidden]) [data-test="pop"]');
                 if (pop && typeof pop.show === 'function') pop.show(); },
@@ -544,6 +581,13 @@
         <h3>PDF viewer — 75%, turned a quarter</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-pdf-viewer data-test="pv" zoom="0.75" rotation="90" style="block-size: 460px"></pdx-pdf-viewer>
+                </div>
+    </section>
+
+    <section data-scenario="pdf-viewer-tools">
+        <h3>PDF viewer — the thumbnails beside the pages, a word found</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-pdf-viewer data-test="pv" panel="thumbnails" style="block-size: 460px"></pdx-pdf-viewer>
                 </div>
     </section>
 

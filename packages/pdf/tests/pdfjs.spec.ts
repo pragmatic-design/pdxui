@@ -33,6 +33,17 @@ test('pdf.js is fetched on the first load(), not with the page, and parses in a 
     expect(after.some((u) => u.includes('pdf-worker')), after.join('\n')).toBe(true);
 });
 
+// The conformance suite skips a capability an engine does not declare; pdf.js has these, so a skip
+// there would be a capability lost, and this says so.
+test('pdf.js declares the capabilities it has: text runs and the outline', async ({ page }) => {
+    await open(page);
+    const has = await page.evaluate(async () => {
+        const doc = await window.pdfTest.engines.pdfjs().load(window.pdfTest.threePagesPdf());
+        return { textRuns: typeof doc.textRuns, outline: typeof doc.outline };
+    });
+    expect(has).toEqual({ textRuns: 'function', outline: 'function' });
+});
+
 // The built page's chunks, read from disk: pdf.js is in a chunk of its own, never in the entry. The
 // marker is the one packages/showcase/tests/no-pdf-engine.spec.ts looks for in an app WITHOUT the
 // engine; here it is shown to be present where pdf.js is, so its absence there means something.

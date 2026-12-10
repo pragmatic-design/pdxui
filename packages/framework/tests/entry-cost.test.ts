@@ -407,7 +407,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // boxes, its text layer and its zoom arithmetic, and fourteen strings in the 24 languages. No
     // engine: pdf.js is in @pdxui/pdf, which this entry does not import. pdx-select and pdx-icon, which
     // its toolbar draws, were in the entry already.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 405.4 },
+    // 409.7 (the owner's standing rule; 409.4 here on rebuilt dists against 405.4): pdx-pdf-viewer's
+    // side panel, find, print and download (#1714). Four modules of their own (the thumbnails, the
+    // printing and saving, the search's arithmetic, the outline's tree), 3.0 KB minified and gzipped
+    // alone; the matches marked in the text layer and the element's new tools; and thirteen strings in
+    // the 24 languages. pdx-tree, which the outline is, was in the entry already.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 409.7 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

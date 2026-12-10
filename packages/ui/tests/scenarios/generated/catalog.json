@@ -2797,6 +2797,10 @@
         {
           "id": "pdf-viewer-rotated",
           "title": "PDF viewer — 75%, turned a quarter"
+        },
+        {
+          "id": "pdf-viewer-tools",
+          "title": "PDF viewer — the thumbnails beside the pages, a word found"
         }
       ]
     },

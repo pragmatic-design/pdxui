@@ -289,12 +289,19 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     overlay: { close: 'Close', ok: 'OK' },
     'page-header': { breadcrumb: 'Breadcrumb' },
     // pdx-pdf-viewer (#1714). `label` names the pages when the viewer's `label` is not set; `page` names
-    // each page, and is what going to a page announces; `of` follows the page number field.
+    // each page and each thumbnail, and is what going to a page announces; `of` follows the page number
+    // field. `panel` is the side panel's button, `find` the find button and field; `match` counts the
+    // matches beside the field and is what moving between them announces.
     'pdf-viewer': {
         label: 'PDF document', toolbar: 'Document tools', previous: 'Previous page', next: 'Next page',
         pageNumber: 'Page number', of: 'of {n}', page: 'Page {n} of {count}',
         zoomOut: 'Zoom out', zoomIn: 'Zoom in', zoom: 'Zoom', fitWidth: 'Fit width', fitPage: 'Fit page',
         rotate: 'Rotate clockwise', error: 'The document could not be opened.',
+        panel: 'Side panel', thumbnails: 'Thumbnails', outline: 'Outline',
+        find: 'Find in document', findPrevious: 'Previous match', findNext: 'Next match', closeFind: 'Close find',
+        match: '{n} of {count}', noMatches: 'No matches',
+        print: 'Print', preparingPrint: 'Preparing to print…', printError: 'The document could not be printed.',
+        download: 'Download',
     },
     pagination: {
         label: 'Pagination', previous: 'Previous page', next: 'Next page',

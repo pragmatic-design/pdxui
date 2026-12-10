@@ -7,7 +7,11 @@
  *        <div data-part="toolbar" role="toolbar">
  *          <button data-part="previous|next"/> <span data-part="pager"><input data-part="pageInput"/> <span data-part="pageCount"/></span>
  *          <button data-part="zoomOutButton"/> <pdx-select data-part="zoom"/> <button data-part="zoomInButton|rotateButton"/>
+ *          <span data-part="output"><button data-part="printButton|downloadButton"/></span>
  *        </div>
+ *        <div role="search"><input data-part="searchInput"/> …</div>   (while finding)
+ *        <div data-part="body">
+ *        <div data-part="sidePanel"> <div data-part="thumbnails"><button data-part="thumbnail" data-page="n"/>…</div> | <pdx-tree data-part="outline"/> </div>
  *        <div data-part="pages" role="region" tabindex="0">
  *          <div data-part="page" role="group" aria-label="Page n of N" data-page="n">
  *            <canvas aria-hidden="true"/> <div data-part="text"><span/>…</div>
@@ -83,6 +87,20 @@ export const pdfViewer: ComponentManifest = {
                 </div>`,
             setup: ENGINE,
         },
+        {
+            id: 'pdf-viewer-tools',
+            title: 'PDF viewer — the thumbnails beside the pages, a word found',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-pdf-viewer data-test="pv" panel="thumbnails" style="block-size: 460px"></pdx-pdf-viewer>
+                </div>`,
+            setup: `${ENGINE}
+    el.find('heading');
+    await new Promise((r) => {
+        const marked = () => { if (el.querySelector('mark[data-current]') && el.querySelector('[data-part="thumbnail"][data-page="1"] canvas')) r(); else requestAnimationFrame(marked); };
+        marked();
+    });`,
+        },
     ],
 
     contracts: {
@@ -128,11 +146,38 @@ export const pdfViewer: ComponentManifest = {
                     },
                 ],
             },
+            'pdf-viewer-tools': {
+                standalone: [
+                    { selector: `${PV} [data-part="searchInput"]`, description: 'the find field is a touch target: at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+                composition: [
+                    {
+                        description: 'the side panel lies beside the pages, its thumbnails inside it',
+                        parent: `${PV} [data-part="body"]`,
+                        children: { panel: `${PV} [data-part="sidePanel"]`, pages: `${PV} [data-part="pages"]`, thumb: `${PV} [data-part="thumbnail"][data-page="1"]` },
+                        relations: [
+                            { description: 'the panel ends where the pages begin', left: 'panel.right', op: '<=', right: 'pages.left', tolerance: 1 },
+                            { description: 'the panel as tall as the pages', left: 'panel.height', op: '==', right: 'pages.height', tolerance: 1 },
+                            { description: 'the thumbnail inside the panel (left)', left: 'thumb.left', op: '>=', right: 'panel.left', tolerance: 0 },
+                            { description: 'the thumbnail inside the panel (right)', left: 'thumb.right', op: '<=', right: 'panel.right', tolerance: 0 },
+                        ],
+                    },
+                    {
+                        description: 'the match is marked over the run it was found in',
+                        parent: `${PAGE(1)} [data-part="text"] span`,
+                        children: { mark: `${PAGE(1)} mark[data-current]` },
+                        relations: [
+                            { description: 'the mark starts inside the run', left: 'mark.left', op: '>', right: 'parent.left', tolerance: 0 },
+                            { description: 'the mark ends inside the run', left: 'mark.right', op: '<=', right: 'parent.right', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
     a11y: {
-        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated'],
+        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated', 'pdf-viewer-tools'],
     },
 
     isolation: {
@@ -148,11 +193,13 @@ export const pdfViewer: ComponentManifest = {
             { key: 'n', expectFocus: `${PV} [data-part="pages"]`, expectEvent: { selector: PV, name: 'page-change' } },
             { key: 'p', expectEvent: { selector: PV, name: 'page-change' } },
             { key: 'r', expectEvent: { selector: PV, name: 'rotation-change' } },
+            { key: 'Control+f', expectFocus: `${PV} [data-part="searchInput"]` },
+            { key: 'Escape', expectFocus: `${PV} [data-part="pages"]` },
         ],
     },
 
     visual: {
-        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated'],
+        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated', 'pdf-viewer-tools'],
     },
 };
 

@@ -25979,7 +25979,7 @@
           "tagName": "pdx-pdf-viewer",
           "category": "Overlay + Containers",
           "order": 107,
-          "description": "A PDF document's pages, drawn by an engine given as a property (`@pdxui/pdf/pdfjs`, or any engine of\n`@pdxui/ui/pdf-engine`'s contract). The pages scroll in one column and only those near the viewport\nare drawn; each has an accessible name and its text as a layer that is selected, copied and read.\nA toolbar goes to a page, zooms (fit width, fit page, 25–400%) and turns the pages; on the pages,\nN/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,\n0 fits the width, R and Shift+R turn.",
+          "description": "A PDF document's pages, drawn by an engine given as a property (`@pdxui/pdf/pdfjs`, or any engine of\n`@pdxui/ui/pdf-engine`'s contract). The pages scroll in one column and only those near the viewport\nare drawn; each has an accessible name and its text as a layer that is selected, copied and read.\nA toolbar goes to a page, zooms (fit width, fit page, 25–400%), turns the pages, finds text, prints\nand downloads; a side panel shows the pages' thumbnails or the document's outline. On the pages,\nN/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,\n0 fits the width, R and Shift+R turn, Ctrl+F finds.",
           "members": [
             {
               "kind": "field",
@@ -26012,6 +26012,16 @@
             },
             {
               "kind": "field",
+              "name": "filename",
+              "description": "The name a download saves the document under. Empty: the URL's last segment, or «document.pdf».",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "filename"
+            },
+            {
+              "kind": "field",
               "name": "page",
               "description": "The page shown: the one a third of the way down the viewport. Writing it scrolls there.",
               "type": {
@@ -26039,6 +26049,16 @@
               },
               "default": "0",
               "attribute": "rotation"
+            },
+            {
+              "kind": "field",
+              "name": "panel",
+              "description": "The side panel: '' closed, `thumbnails`, or `outline` (the thumbnails for a document without one).",
+              "type": {
+                "text": "'' | 'thumbnails' | 'outline'"
+              },
+              "default": "''",
+              "attribute": "panel"
             },
             {
               "kind": "method",
@@ -26078,12 +26098,50 @@
                 }
               ],
               "description": "A quarter turn: clockwise (`1`, the default) or counter-clockwise (`-1`)."
+            },
+            {
+              "kind": "method",
+              "name": "find",
+              "parameters": [
+                {
+                  "name": "text",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Opens the find field on `text` and goes to its first match from the page shown."
+            },
+            {
+              "kind": "method",
+              "name": "findNext",
+              "parameters": [],
+              "description": "Goes to the next match, from the last back to the first."
+            },
+            {
+              "kind": "method",
+              "name": "findPrevious",
+              "parameters": [],
+              "description": "Goes to the previous match, from the first round to the last."
+            },
+            {
+              "kind": "method",
+              "name": "print",
+              "parameters": [],
+              "description": "Prints the document: every page as the document has it (the view's zoom and rotation are the\nreader's, not the document's), one per sheet."
+            },
+            {
+              "kind": "method",
+              "name": "download",
+              "parameters": [],
+              "description": "Saves the document under `filename`, or its URL's name."
             }
           ],
           "models": [
             "page",
             "zoom",
-            "rotation"
+            "rotation",
+            "panel"
           ],
           "events": [
             {
@@ -26099,7 +26157,7 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "The document could not be opened, or a page could not be drawn.",
+              "description": "The document could not be opened, a page could not be drawn, or it could not be printed or downloaded.",
               "detail": "{ error: unknown }"
             },
             {
@@ -26125,12 +26183,21 @@
               },
               "description": "Fired when the component writes `rotation`. Does not bubble.",
               "detail": "{ value: PdfRotation }"
+            },
+            {
+              "name": "panel-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `panel`. Does not bubble.",
+              "detail": "{ value: '' | 'thumbnails' | 'outline' }"
             }
           ],
           "roles": [
             "alert",
             "group",
             "region",
+            "search",
             "status",
             "toolbar"
           ],
@@ -26148,6 +26215,15 @@
               "name": "label",
               "fieldName": "label",
               "description": "The pages' accessible name. Empty: the pdf-viewer.label component string, «PDF document».",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "filename",
+              "fieldName": "filename",
+              "description": "The name a download saves the document under. Empty: the URL's last segment, or «document.pdf».",
               "type": {
                 "text": "string"
               },
@@ -26179,12 +26255,29 @@
                 "text": "PdfRotation"
               },
               "default": "0"
+            },
+            {
+              "name": "panel",
+              "fieldName": "panel",
+              "description": "The side panel: '' closed, `thumbnails`, or `outline` (the thumbnails for a document without one).",
+              "type": {
+                "text": "'' | 'thumbnails' | 'outline'"
+              },
+              "default": "''"
             }
           ],
           "cssParts": [
             {
               "name": "toolbar",
               "description": "The element reached as `[data-part=\"toolbar\"]`."
+            },
+            {
+              "name": "panelButton",
+              "description": "The element reached as `[data-part=\"panelButton\"]`."
+            },
+            {
+              "name": "searchButton",
+              "description": "The element reached as `[data-part=\"searchButton\"]`."
             },
             {
               "name": "previous",
@@ -26223,6 +26316,70 @@
               "description": "The element reached as `[data-part=\"rotateButton\"]`."
             },
             {
+              "name": "output",
+              "description": "The element reached as `[data-part=\"output\"]`."
+            },
+            {
+              "name": "printButton",
+              "description": "The element reached as `[data-part=\"printButton\"]`."
+            },
+            {
+              "name": "downloadButton",
+              "description": "The element reached as `[data-part=\"downloadButton\"]`."
+            },
+            {
+              "name": "search",
+              "description": "The element reached as `[data-part=\"search\"]`."
+            },
+            {
+              "name": "searchInput",
+              "description": "The element reached as `[data-part=\"searchInput\"]`."
+            },
+            {
+              "name": "searchCount",
+              "description": "The element reached as `[data-part=\"searchCount\"]`."
+            },
+            {
+              "name": "previousMatch",
+              "description": "The element reached as `[data-part=\"previousMatch\"]`."
+            },
+            {
+              "name": "nextMatch",
+              "description": "The element reached as `[data-part=\"nextMatch\"]`."
+            },
+            {
+              "name": "closeFind",
+              "description": "The element reached as `[data-part=\"closeFind\"]`."
+            },
+            {
+              "name": "body",
+              "description": "The element reached as `[data-part=\"body\"]`."
+            },
+            {
+              "name": "sidePanel",
+              "description": "The element reached as `[data-part=\"sidePanel\"]`."
+            },
+            {
+              "name": "views",
+              "description": "The element reached as `[data-part=\"views\"]`."
+            },
+            {
+              "name": "thumbnailsButton",
+              "description": "The element reached as `[data-part=\"thumbnailsButton\"]`."
+            },
+            {
+              "name": "outlineButton",
+              "description": "The element reached as `[data-part=\"outlineButton\"]`."
+            },
+            {
+              "name": "thumbnails",
+              "description": "The element reached as `[data-part=\"thumbnails\"]`."
+            },
+            {
+              "name": "outline",
+              "description": "The element reached as `[data-part=\"outline\"]`."
+            },
+            {
               "name": "pages",
               "description": "The element reached as `[data-part=\"pages\"]`."
             },
@@ -26241,6 +26398,10 @@
             {
               "name": "text",
               "description": "The element reached as `[data-part=\"text\"]`."
+            },
+            {
+              "name": "thumbnail",
+              "description": "The element reached as `[data-part=\"thumbnail\"]`."
             }
           ],
           "cssStates": [

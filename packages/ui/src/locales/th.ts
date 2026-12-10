@@ -171,7 +171,7 @@ const th: UiLocale = {
         'number-input': { increase: 'เพิ่ม', decrease: 'ลด', negative: 'ค่าลบ', caretHint: 'ลูกศรจะเปลี่ยนหลักที่อยู่หน้าเคอร์เซอร์' },
         overlay: { close: 'ปิด', ok: 'ตกลง' },
         'page-header': { breadcrumb: 'เส้นทาง' },
-        'pdf-viewer': { label: 'เอกสาร PDF', toolbar: 'เครื่องมือเอกสาร', previous: 'หน้าก่อนหน้า', next: 'หน้าถัดไป', pageNumber: 'หมายเลขหน้า', of: 'จาก {n}', page: 'หน้า {n} จาก {count}', zoomOut: 'ย่อ', zoomIn: 'ขยาย', zoom: 'ซูม', fitWidth: 'พอดีความกว้าง', fitPage: 'พอดีหน้า', rotate: 'หมุนตามเข็มนาฬิกา', error: 'ไม่สามารถเปิดเอกสารได้' },
+        'pdf-viewer': { label: 'เอกสาร PDF', toolbar: 'เครื่องมือเอกสาร', previous: 'หน้าก่อนหน้า', next: 'หน้าถัดไป', pageNumber: 'หมายเลขหน้า', of: 'จาก {n}', page: 'หน้า {n} จาก {count}', zoomOut: 'ย่อ', zoomIn: 'ขยาย', zoom: 'ซูม', fitWidth: 'พอดีความกว้าง', fitPage: 'พอดีหน้า', rotate: 'หมุนตามเข็มนาฬิกา', error: 'ไม่สามารถเปิดเอกสารได้', panel: 'แผงด้านข้าง', thumbnails: 'ภาพขนาดย่อ', outline: 'โครงร่าง', find: 'ค้นหาในเอกสาร', findPrevious: 'ผลลัพธ์ก่อนหน้า', findNext: 'ผลลัพธ์ถัดไป', closeFind: 'ปิดการค้นหา', match: '{n} จาก {count}', noMatches: 'ไม่พบผลลัพธ์', print: 'พิมพ์', preparingPrint: 'กำลังเตรียมพิมพ์…', printError: 'ไม่สามารถพิมพ์เอกสารได้', download: 'ดาวน์โหลด' },
         pagination: {
             label: 'การแบ่งหน้า', previous: 'หน้าก่อนหน้า', next: 'หน้าถัดไป', first: 'หน้าแรก', last: 'หน้าสุดท้าย',
             pageSize: 'แถวต่อหน้า', range: '{from}–{to} จาก {total}', none: '0 จาก 0', page: 'หน้า {n}', all: 'ทั้งหมด',

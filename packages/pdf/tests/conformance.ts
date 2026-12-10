@@ -137,5 +137,15 @@ export function engineConformance(engine: string): void {
             expect(found!.pages).toEqual([3]);
             if (found!.words) expect(found!.words).toEqual(['zephyr']);
         });
+
+        test('the outline: every entry with its page, named and explicit destinations alike; a web link has none', async ({ page }) => {
+            await open(page);
+            const read = await page.evaluate(async (name) => {
+                const doc = await window.pdfTest.engines[name]().load(window.pdfTest.threePagesPdf());
+                return doc.outline ? { outline: await doc.outline(), expected: window.pdfTest.OUTLINE } : null;
+            }, engine);
+            test.skip(read === null, `the ${engine} engine reads no outline`);
+            expect(read!.outline).toEqual(read!.expected);
+        });
     });
 }
