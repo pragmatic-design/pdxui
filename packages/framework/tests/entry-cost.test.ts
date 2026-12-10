@@ -423,7 +423,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // +0.5 KB for a page with the grid alone: starting, drawing and committing an edit on a pinned row,
     // in the grid's edit module beside the body's (one editor path, the body's drawer moved there).
     // Loading it on demand would save about 0.25 KB at the price of an asynchronous first F2.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 415.4 },
+    // 415.4 → 410.8 (#1812): core's createTransformable, the move and resize pdx-dialog loads on demand,
+    // has a dist file of its own (tests/core-chunks.test.ts). It was inside the barrel's own file, which
+    // an app's bundler never splits, so the dynamic import saved nothing: 415.1 → 410.5 measured.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 410.8 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
