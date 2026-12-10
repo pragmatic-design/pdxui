@@ -51,6 +51,15 @@ export default defineConfig({
                 // again. Held by framework's tests/core-chunks.test.ts.
                 virtualizer: 'src/renderer/virtualizer.ts',
                 'list-empty': 'src/renderer/list-empty.ts',
+                // createTransformable and its transform-* modules (#1812), for the same reason: in the
+                // barrel's own file, every app that registered pdx-dialog carried the move and resize
+                // a floating dialog loads on demand. Held by the same test.
+                transformable: 'src/component/transformable.ts',
+                // What transformable shares with the barrel reaches the same set of entries, and without
+                // an entry each it went into transformable's file: any component announcing to a screen
+                // reader, or giving a widget's instructions, imported the move and resize again.
+                announcer: 'src/a11y/announcer.ts',
+                instructions: 'src/a11y/instructions.ts',
             },
             // The IIFE is built separately, by vite.config.iife.ts, because it is the one
             // artefact with no bundler after it: it needs `process.env.NODE_ENV` replaced, and

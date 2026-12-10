@@ -511,6 +511,10 @@ semver.
   never splits a file: the virtual rows were in the entry whether a list drew them or not. It has a
   file of its own now, and a page with `pdx-select` and `pdx-list` is 41.9 KB gzip, from 44.4. An app
   with `pdx-listbox` still carries it, because a listbox's template uses `@for … @virtual`.
+- An app that registers `pdx-dialog` no longer carries the move and resize of a floating dialog
+  unless one is `draggable` or `resizable` (#1812). `createTransformable` was inside core's main
+  file, which a bundler never splits, so the dialog's dynamic import of it saved nothing; it has a
+  file of its own now, and `@pdxui/framework/ui` is 410.5 KB gzip, from 415.1.
 - `pdx-flag`'s ring is darker in the dark scheme (#1820): it leaned toward the text as much as in
   light, was as bright as a flag's mid-tone stripes and, from a distance, merged with Italy's green.
   It now sits 1.72 to 2.35:1 against the page in the 13 themes, against 2.83 to 3.40 before. Light
