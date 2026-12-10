@@ -254,6 +254,11 @@
       "types": "./dist/shared/http-file-provider.d.ts",
       "import": "./dist/shared/http-file-provider.js"
     },
+    "./pdf-engine": {
+      "development": "./src/shared/pdf-engine.ts",
+      "types": "./dist/shared/pdf-engine.d.ts",
+      "import": "./dist/shared/pdf-engine.js"
+    },
     "./page-header": {
       "development": "./src/page-header/pdx-page-header.pdx",
       "types": "./dist/page-header/pdx-page-header.d.ts",

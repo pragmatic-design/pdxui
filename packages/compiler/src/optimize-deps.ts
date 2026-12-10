@@ -16,7 +16,7 @@ function installed(root: string, name: string): boolean {
  *   Pre-bundled, the module moves to `.vite/deps/` and the URL points at nothing: it is excluded.
  * - Excluded, its imports are not scanned, and neither is a worker's: `pdfjs-dist` and the worker
  *   module would be found when the first PDF opens, and the server reloads the page to optimise them
- *   (measured in `packages/pdf/tests/engine.spec.ts`). They are named up front instead — only when
+ *   (measured by `packages/pdf/tests/conformance.ts` in the dev server). They are named up front instead — only when
  *   the app has pdf.js installed, since naming a missing dependency fails the server's start.
  *
  * `root` is the app's root, where its `node_modules` are found.
