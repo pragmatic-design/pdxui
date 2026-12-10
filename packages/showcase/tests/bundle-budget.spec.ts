@@ -759,7 +759,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // fresh build, 535.1 and 103.5 in CI): pdx-pdf-viewer's signature fields (#1714). The showcase does
 // not render the viewer; what it pays is the 24 English strings of its fields in the registry every
 // component reads, which the first paint waits for. Entry and css unchanged.
-const BUDGET_KB = { entry: 37.8, js: 535.5, css: 72.9, blocking: 103.8 };
+// js 535.5 → 535.8 (the owner's standing rule; 535.5 here on a fresh build, 535.6 in CI): pdx-chart's
+// keyboard walk and pointer moved to their own modules (#1727), the pointer behind a port of getters
+// the engine gives it. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.8, js: 535.8, css: 72.9, blocking: 103.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
