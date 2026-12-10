@@ -13,6 +13,8 @@
 
     <app-demo-comp-listbox-form class="demo-section"></app-demo-comp-listbox-form>
 
+    <app-demo-comp-listbox-virtual class="demo-section"></app-demo-comp-listbox-virtual>
+
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
       <div class="options-table">
@@ -25,6 +27,7 @@
         <div class="opt-row"><code>group-field</code><span>string</span><span>The field to group by, a heading and a <code>role="group"</code> each</span></div>
         <div class="opt-row"><code>multiple</code><span>boolean</span><span>Several options can be chosen</span></div>
         <div class="opt-row"><code>checkmarks</code><span>boolean</span><span>With <code>multiple</code>, a check box in each option</span></div>
+        <div class="opt-row"><code>virtual</code><span>boolean</span><span>Only the options in view are in the page, for a long list; not with <code>group-field</code></span></div>
         <div class="opt-row"><code>filterable</code><span>boolean</span><span>A field above the list that narrows the options</span></div>
         <div class="opt-row"><code>name / required / disabled</code><span>—</span><span>As on any form field</span></div>
         <div class="opt-row"><code>label</code><span>string</span><span>The list's accessible name</span></div>

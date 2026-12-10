@@ -20749,6 +20749,16 @@
             },
             {
               "kind": "field",
+              "name": "virtual",
+              "description": "Only the options in view are in the DOM, for a list of thousands: each says its place in the set.\nNot with `group-field`, whose groups keep every option drawn.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "virtual"
+            },
+            {
+              "kind": "field",
               "name": "value",
               "description": "The chosen value: one value, or with `multiple` an array of values. A choice writes it and the\nwrite dispatches `value-change`; a form submits it, one entry per value, and resets it.",
               "type": {
@@ -20887,6 +20897,15 @@
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "virtual",
+              "fieldName": "virtual",
+              "description": "Only the options in view are in the DOM, for a list of thousands: each says its place in the set.\nNot with `group-field`, whose groups keep every option drawn.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "name": "value",

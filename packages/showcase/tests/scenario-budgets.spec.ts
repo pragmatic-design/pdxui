@@ -135,12 +135,16 @@ import { scenarioDist } from './scenarios-build';
  *
  * dashboard js 18.5 → 18.6 (the owner's OK; CI's figure): a @for row whose root is a block answers
  * its nodes from the live range between its markers (#1736), in core's list. The others within theirs.
+ *
+ * dashboard js 18.6 → 18.8 (CI's figure 18.7, plus its margin): its @virtual list's runtime learns a
+ * container that is itself the tab stop — rows without a tabindex, the row aria-activedescendant
+ * names kept while it has focus (#1721). The others within theirs.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
     benchmark: { js: 11.2, css: 0 },
     crud: { js: 52.6, css: 8.2 },
-    dashboard: { js: 18.6, css: 10.6 },
+    dashboard: { js: 18.8, css: 10.6 },
 };
 /**
  * How much headroom a budget may keep before it stops measuring anything, as a share of the

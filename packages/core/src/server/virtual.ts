@@ -7,7 +7,7 @@
 // has measured anything. With nothing to show, it writes `@empty`, after the spacers, as the client does.
 
 import { DEV } from '../utils/env';
-import { listOf, isPaged, setSize, implicitRole, rowAttributes, spacerStyle, DEFAULT_ESTIMATE } from '../renderer/virtual-set';
+import { listOf, isPaged, setSize, implicitRole, rowAttributes, containerOwnsFocus, spacerStyle, DEFAULT_ESTIMATE } from '../renderer/virtual-set';
 import type { VirtualCall } from '../renderer/virtual-list';
 import { serverBlock, serverElement, writtenElements, type ServerBlock } from './mode';
 
@@ -22,15 +22,16 @@ import { serverBlock, serverElement, writtenElements, type ServerBlock } from '.
  */
 export const DEFAULT_SERVER_ROWS = 40;
 
-/** The role of the element the list is written in, as the client reads it from the DOM (`roleOf`). */
-function containerRole(): string | null {
+/** The element the list is written in, and its role, as the client reads it from the DOM (`roleOf`). */
+function containerRole(): { role: string | null; tabindex: string | null } {
     const around = writtenElements();
     const container = around[around.length - 1];
-    if (!container) return null;
-    return implicitRole(container.tag, container.role, () => {
+    if (!container) return { role: null, tabindex: null };
+    const role = implicitRole(container.tag, container.role, () => {
         for (let i = around.length - 2; i >= 0; i--) if (around[i].tag === 'table') return around[i].role;
         return undefined;
     });
+    return { role, tabindex: container.tabindex };
 }
 
 /** The virtual list's block: its markers, the spacers, the first rows — or `@empty` — as markup. */
@@ -43,13 +44,15 @@ export function serverVirtual<T>(call: VirtualCall<T>): ServerBlock {
         const tag = options.tag ?? 'div';
         const estimate = options.estimate ?? DEFAULT_ESTIMATE;
         const count = Math.min(data.length, Math.max(0, options.serverRows ?? DEFAULT_SERVER_ROWS));
-        const role = containerRole();
+        const { role, tabindex } = containerRole();
+        // A container that keeps the focus itself gives its rows no roving tab stop (#1721).
+        const tabStop = containerOwnsFocus(role, tabindex) ? null : 0;
         const size = setSize(data, paged);
         const spacer = (height: number) => serverElement(tag, { 'aria-hidden': 'true', style: spacerStyle(height) });
 
         const rows = data.slice(0, count).map((item, index) => {
             // The roving tab stop is on the first row, as the client puts it before anything is focused.
-            const attributes = rowAttributes(role, index, size, 0, 0);
+            const attributes = rowAttributes(role, index, size, 0, tabStop);
             // A row index in a table counts the header rows outside the list, which are not known while
             // it is written: the client sets `aria-rowindex` when it takes the list over.
             delete attributes['aria-rowindex'];

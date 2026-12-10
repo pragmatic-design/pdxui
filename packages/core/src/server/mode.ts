@@ -77,6 +77,8 @@ export interface WrittenElement {
     readonly tag: string;
     /** Its `role` attribute, as written; null for none. */
     readonly role: string | null;
+    /** Its `tabindex` attribute, as written; null for none. A virtual list reads both (#1721). */
+    readonly tabindex: string | null;
 }
 
 const written: WrittenElement[] = [];

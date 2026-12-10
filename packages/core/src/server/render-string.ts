@@ -306,7 +306,7 @@ function element(n: ElementNode, values: readonly unknown[], slots: Projection |
     else if (s.text !== null) inner = escapeText(s.text);
     else {
         // A block among its children knows the element it is in: a virtual list reads its role.
-        inner = writingInside({ tag: n.name, role: attrs.get('role') ?? null }, () => {
+        inner = writingInside({ tag: n.name, role: attrs.get('role') ?? null, tabindex: attrs.get('tabindex') ?? null }, () => {
             if (n.name !== 'select' || s.selectValue === null) return nodes(n.children, values, slots);
             // Its options — written by this template, through an <optgroup>, by a list — know the value.
             const outer = selectValue;

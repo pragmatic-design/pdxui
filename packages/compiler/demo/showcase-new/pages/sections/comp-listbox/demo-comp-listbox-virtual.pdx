@@ -1,0 +1,24 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Virtual: a long list</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>virtual</code> only the options in view are in the page: 5,000 customers here, a
+      dozen drawn. Each option carries <code>aria-setsize</code> and <code>aria-posinset</code>, and
+      a key that reaches an option out of view (End, a letter) scrolls it in first. Not with
+      <code>group-field</code>: the groups keep every option drawn.
+    </p>
+    <pdx-listbox class="demo-box" label="Customer" virtual :items="customers" ::value="chosen"></pdx-listbox>
+    <p class="pdx-txt-small">Chosen: <strong>{{ chosen ?? '—' }}</strong></p>
+  </section>
+</template>
+
+<script>
+const customers = Array.from({ length: 5000 }, (_, i) => ({ value: 'c' + (i + 1), label: 'Customer ' + (i + 1) }));
+let chosen = $signal(null);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .demo-box { width: 18rem; }
+</style>

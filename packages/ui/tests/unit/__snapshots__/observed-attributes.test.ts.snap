@@ -940,6 +940,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "value",
     "value-field",
     "valuefield",
+    "virtual",
   ],
   "pdx-localized-input": [
     "aria-label",
