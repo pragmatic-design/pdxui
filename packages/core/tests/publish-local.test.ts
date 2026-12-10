@@ -99,7 +99,7 @@ describe('the local publish set is derived, not listed', () => {
         expect(pkgs.length, 'no packages found').toBeGreaterThan(8);
     });
 
-    it('plans exactly the eight packages the registry carries', () => {
+    it('plans exactly the nine packages the registry carries', () => {
         const p = real;
         expect([...p.publish].sort()).toEqual([
             '@pdxui/cli',
@@ -108,6 +108,8 @@ describe('the local publish set is derived, not listed', () => {
             '@pdxui/design',
             '@pdxui/framework',
             '@pdxui/lsp',
+            // The PDF engine and, later, its viewer (#1714).
+            '@pdxui/pdf',
             '@pdxui/router',
             '@pdxui/ui',
         ]);

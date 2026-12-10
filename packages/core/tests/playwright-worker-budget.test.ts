@@ -68,6 +68,8 @@ describe('every Playwright suite decides how much of the machine it takes', () =
             'builder/tests/playwright.config.ts',
             'builder/tests/playwright.static.config.ts',
             'design/tests/playwright.config.ts',
+            // The PDF engine in a browser, its dev server and a build of the same page (#1714).
+            'pdf/tests/playwright.config.ts',
             'showcase/tests/playwright.config.ts',
             // The packed packages installed into two apps and served in `vite dev`: CI only, a job of
             // its own, but capped like the rest when it runs here.

@@ -35,6 +35,7 @@ import { positionWarnings } from './compiler/position-warnings';
 import { parseIgnores, exemptionFor, applyIgnores } from './compiler/ignores';
 import { styleCssFor, parseStyleModuleId, STYLE_MODULE_PREFIX } from './compiler/codegen-styles';
 import { styleOnlyUpdate, styleSwapListener, STYLE_EVENT } from './hmr-style';
+import { pdfOptimizeDeps } from './optimize-deps';
 import type { ValidationWarning } from './compiler/validate';
 import { collectOrigins, mapFromOrigins, insertMapLines } from './compiler/sourcemap';
 import type { SourceMapJSON } from './compiler/sourcemap';
@@ -276,7 +277,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
         api: { components: componentDirs, prefix } satisfies PdxPluginApi,
 
         // Auto-configure @pdxui/* aliases and .pdx.ts handling
-        config(_config: UserConfig, { command }: { command: string }) {
+        config(userConfig: UserConfig, { command }: { command: string }) {
             const result: Partial<UserConfig> = {};
             const isBuild = command === 'build';
             isDevMode = !isBuild;
@@ -305,9 +306,12 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             // tokens through style queries, and setTheme stops mirroring them as attributes.
             result.define = { __PDX_TARGET__: JSON.stringify(target) };
 
-            // Exclude .pdx.ts from esbuild dep optimization (rune syntax breaks esbuild)
+            // Exclude .pdx.ts from esbuild dep optimization (rune syntax breaks esbuild); and what
+            // @pdxui/pdf's worker needs of the dev server, without the app saying it (#1714).
+            const pdf = pdfOptimizeDeps(resolve(userConfig.root ?? process.cwd()));
             result.optimizeDeps = {
-                exclude: ['*.pdx.ts'],
+                include: pdf.include,
+                exclude: ['*.pdx.ts', ...pdf.exclude],
                 esbuildOptions: {
                     loader: { '.pdx.ts': 'text' },
                 },

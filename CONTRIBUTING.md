@@ -32,6 +32,7 @@ belongs in Discussions: [SUPPORT.md](SUPPORT.md) says where each kind of request
 | `packages/cli` | The `pdx` command: `build`, `dev`, `check`, `new`, `analyze`, `theme`, … |
 | `packages/lsp`, `packages/vscode-pdx` | The language server and the VS Code extension |
 | `packages/framework` | The runtime in one install |
+| `packages/pdf` | PDF documents over a pluggable engine, pdf.js first (an optional peer) |
 | `packages/responsive` | The component certification harness (not published) |
 | `packages/showcase`, `packages/site`, `packages/builder` | The demo app, the documentation site, the theme builder (not published) |
 

@@ -8,7 +8,7 @@ detail this page points to.
 
 PDX UI: a signal-based UI framework whose compiler turns `.pdx` files into standard Web Components.
 A TypeScript monorepo of pnpm workspaces. The published packages are `@pdxui/core`, `compiler`,
-`router`, `ui`, `design`, `cli`, `lsp` and `framework`; `responsive` (the certification harness),
+`router`, `ui`, `design`, `cli`, `lsp`, `framework` and `pdf`; `responsive` (the certification harness),
 `showcase`, `site` and `builder` are not published. The table of packages is in CONTRIBUTING.
 
 The compiler is the product: when a developer has to write the same wiring twice, the framework

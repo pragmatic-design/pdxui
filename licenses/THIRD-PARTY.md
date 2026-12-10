@@ -3,6 +3,18 @@
 What the repository ships that someone else wrote, under which licence, and where it lives. The
 project's own licence is [LICENSE-MIT.txt](LICENSE-MIT.txt).
 
+## pdf.js
+
+- **What**: the PDF engine of `@pdxui/pdf/pdfjs` (`packages/pdf/src/pdfjs.ts`). Depended on, not
+  copied: `pdfjs-dist` is an **optional peer dependency** of `@pdxui/pdf`, which an app installs beside
+  it, and a development dependency of `packages/pdf` for its tests. No file of it is in the repository
+  or in a published package; an app that installs it ships it under its licence. Tested with 6.5.438.
+- **Source**: https://github.com/mozilla/pdf.js
+- **Licence**: Apache License 2.0, © Mozilla Foundation and contributors. The full text is in the
+  installed package, `node_modules/pdfjs-dist/LICENSE`.
+- **Note**: `pdfjs-dist` declares `@napi-rs/canvas` as an optional dependency, for rendering under
+  Node. A browser app never loads it; a package manager may still install it.
+
 ## flag-icons
 
 - **What**: the 4:3 flag drawings of `pdx-flag`, one module per region in

@@ -137,6 +137,8 @@ jobs:
       matrix:
         include:
           - { suite: design, run: 'pnpm --filter @pdxui/design run test' }
+          # The PDF engine in a browser, against the dev server and a production build (#1714).
+          - { suite: pdf, run: 'pnpm --filter @pdxui/pdf run test' }
           - { suite: site, shard: 1/3, run: 'pnpm --filter @pdxui/site exec playwright test --config tests/playwright.config.ts --shard=1/3 --workers=2' }
           - { suite: site, shard: 2/3, run: 'pnpm --filter @pdxui/site exec playwright test --config tests/playwright.config.ts --shard=2/3 --workers=2' }
           - { suite: site, shard: 3/3, run: 'pnpm --filter @pdxui/site exec playwright test --config tests/playwright.config.ts --shard=3/3 --workers=2' }

@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `@pdxui/pdf`, a new package: PDF documents over a pluggable engine (part of #1714). This first part
+  is the engine contract (`PdfEngine`, `PdfDocument`: page count, page size in points, drawing a page
+  into a canvas, its text, a text layer, search) and the pdf.js engine, `@pdxui/pdf/pdfjs`.
+  `pdfjs-dist` is an optional peer dependency (tested with 6.5.438, Apache 2.0): nothing of it is
+  downloaded until the first document opens, and it parses in a module worker. `pdx()` tells the dev
+  server not to pre-bundle `@pdxui/pdf` and to pre-bundle pdf.js and its worker at start, so opening
+  the first document does not reload the page. The viewer and the signature fields follow.
+
 - `pdx-file-manager` previews the entry selected with `show-preview` (#1710): an image as a picture,
   the provider's `thumbnail` when it has one, else its content; a PDF with a way to open it in a new
   tab; every entry's type, size and date. The pane goes under the files where the file manager is
