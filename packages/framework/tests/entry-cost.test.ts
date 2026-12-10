@@ -419,7 +419,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // pdx-dialog and pdx-signature-pad were in the entry already.
     // 414.0 → 415.0 (#1721): pdx-listbox's `virtual` branch is a compiled `@for … @virtual`, which
     // imports core's eachVirtual statically (pdx-list loads it on demand); measured 414.3.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 415.0 },
+    // 415.0 → 415.4 (the owner's standing rule; 415.1 in CI): pdx-data-grid's `pinned-editable` (#1809),
+    // +0.5 KB for a page with the grid alone: starting, drawing and committing an edit on a pinned row,
+    // in the grid's edit module beside the body's (one editor path, the body's drawer moved there).
+    // Loading it on demand would save about 0.25 KB at the price of an asynchronous first F2.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 415.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
