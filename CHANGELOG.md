@@ -702,6 +702,10 @@ semver.
   value is said with its sign, which `allow-negative` keeps out of the text; PageUp/PageDown and
   Home/End to the bounds stay the steppers' keys.
 
+- `@pdxui/design` depends on `@responsivejs/design` `^1.0.0`, the stable release, in place of the
+  pinned `1.0.0-alpha.0` (#1758). An app that installs `@pdxui/design` no longer gets an alpha of
+  ResponsiveJS, and the tools need Node 22.12 or later.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features

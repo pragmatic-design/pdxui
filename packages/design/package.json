@@ -905,7 +905,7 @@
     "test:ui": "npx playwright test --config tests/playwright.config.ts --ui"
   },
   "dependencies": {
-    "@responsivejs/design": "1.0.0-alpha.0"
+    "@responsivejs/design": "^1.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0",
