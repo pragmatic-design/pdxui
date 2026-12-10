@@ -1,0 +1,34 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Your own file</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>src</code> takes a URL, or the document's bytes as a property: a <code>Blob</code> (a
+      <code>File</code> from an input, or a download), an <code>ArrayBuffer</code> or a
+      <code>Uint8Array</code>. Choose a PDF from your computer: it is read in the page and sent nowhere.
+      A file that is not a PDF fires <code>pdx-error</code> and says so.
+    </p>
+    <div class="demo-row">
+      <input class="pdx-input" type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF" @change="choose($event)" />
+      @if (pages) { <span class="pdx-txt-small">{{ pages }} pages</span> }
+    </div>
+    <pdx-pdf-viewer :engine="engine" :src="file" zoom="fit-page" @pdx-load="pages = $event.detail.pageCount" @pdx-error="pages = 0"></pdx-pdf-viewer>
+  </section>
+</template>
+
+<script>
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+
+const engine = createPdfjsEngine();
+let file = $signal<File | null>(null);
+let pages = $signal(0);
+
+function choose(e: Event): void {
+  file = (e.target as HTMLInputElement).files?.[0] ?? null;
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-pdf-viewer { margin: var(--pdx-space-md) 0; block-size: 28rem; }
+</style>

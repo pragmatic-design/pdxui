@@ -1,0 +1,161 @@
+/* ==========================================================================
+   pdx-pdf-viewer — a PDF document's pages over an engine (#1714)
+   The toolbar on one line (page, zoom, rotation), then the pages in a scroll area of their own: one
+   box per page, its canvas, and over it the text layer the viewer draws from the engine's runs,
+   transparent, so that the text is selected and read where the page shows it.
+   ========================================================================== */
+
+pdx-pdf-viewer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+    min-width: 0;
+    /* A height of its own, so the pages scroll inside it; an app sets another on the element. */
+    block-size: 36rem;
+    color: var(--pdx-color-text);
+}
+
+/* Its own boxes declare what a host's bare `div`, `span` and `p` rules would otherwise set. Under
+   `:where()` they weigh nothing, so the rules below set what differs. */
+:where(.pdx-pdf-viewer-toolbar, .pdx-pdf-viewer-pager, .pdx-pdf-viewer-pages, .pdx-pdf-viewer-page, .pdx-pdf-viewer-error) {
+    border: 0;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: normal;
+    line-height: var(--pdx-line-normal);
+    color: inherit;
+}
+
+.pdx-pdf-viewer-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    min-width: 0;
+}
+
+.pdx-pdf-viewer-tool {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--pdx-target-min);
+    min-height: var(--pdx-target-min);
+    padding: var(--pdx-space-xs);
+    border: 0;
+    border-radius: var(--pdx-radius-md);
+    background: transparent;
+    color: var(--pdx-color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pdx-pdf-viewer-tool:hover:not(:disabled) {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-pdf-viewer-tool:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+.pdx-pdf-viewer-tool:disabled {
+    color: var(--pdx-color-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.pdx-pdf-viewer-pager {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    font-size: var(--pdx-text-sm);
+}
+
+/* As wide as four digits and the spinner the number field keeps. */
+.pdx-pdf-viewer-page-input {
+    inline-size: 5rem;
+    text-align: end;
+}
+
+.pdx-pdf-viewer-count {
+    color: var(--pdx-color-muted);
+    white-space: nowrap;
+}
+
+.pdx-pdf-viewer-separator {
+    inline-size: 1px;
+    block-size: 1.5rem;
+    margin-inline: var(--pdx-space-xs);
+    background: var(--pdx-color-border);
+}
+
+.pdx-pdf-viewer-zoom {
+    inline-size: 9rem;
+}
+
+/* The scroll area is the pages' offset parent: the script reads each page's offsetTop from it. */
+.pdx-pdf-viewer-pages {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow: auto;
+    padding: var(--pdx-space-md);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-inset);
+}
+
+.pdx-pdf-viewer-pages:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+/* A page: the script sets its size; the paper and its shadow are the page's own, in every theme. */
+.pdx-pdf-viewer-page {
+    position: relative;
+    margin-inline: auto;
+    overflow: hidden;
+    background: var(--pdx-color-surface);
+    box-shadow: var(--pdx-shadow-sm);
+}
+
+.pdx-pdf-viewer-page + .pdx-pdf-viewer-page {
+    margin-block-start: var(--pdx-space-md);
+}
+
+.pdx-pdf-viewer-canvas {
+    display: block;
+}
+
+/* The text layer: the page at rotation 0, turned with it by the script, its spans where the runs are,
+   transparent. Selecting shows the selection's colour over the drawn text. */
+.pdx-pdf-viewer-text {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    transform-origin: 0 0;
+    line-height: 1;
+    font-family: sans-serif;
+    /* Explicit, not `inherit`: a right-to-left page around the viewer must not move the spans. */
+    direction: ltr;
+    text-align: left;
+}
+
+.pdx-pdf-viewer-text > span {
+    position: absolute;
+    color: transparent;
+    white-space: pre;
+    transform-origin: 0 0;
+    cursor: text;
+}
+
+.pdx-pdf-viewer-text > span::selection {
+    background: color-mix(in oklab, var(--pdx-color-primary) 30%, transparent);
+    color: transparent;
+}
+
+.pdx-pdf-viewer-error {
+    margin: 0;
+    color: var(--pdx-color-danger-ink);
+    font-size: var(--pdx-text-sm);
+}

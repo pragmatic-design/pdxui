@@ -1,0 +1,37 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">A document</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The engine is a property: here pdf.js, from <code>@pdxui/pdf/pdfjs</code>, which is fetched when the
+      document opens. The pages scroll in one column and only those near the viewport are drawn; the text
+      over each page is a layer you can select and copy, and a screen reader reads. Page 3 is landscape and
+      keeps its own size. The page, the zoom and the rotation are models: the line under the viewer follows
+      them, and the buttons beside it write them.
+    </p>
+    <pdx-pdf-viewer :engine="engine" :src="sample" ::page="page" ::zoom="zoom" ::rotation="rotation"></pdx-pdf-viewer>
+    <div class="demo-row">
+      <span class="pdx-txt-small">Page <strong>{{ page }}</strong> · zoom <strong>{{ zoom }}</strong> · rotation <strong>{{ rotation }}°</strong></span>
+      <button class="pdx-outline" size="sm" type="button" @click="page = 4">Go to the signatures</button>
+      <button class="pdx-outline" size="sm" type="button" @click="zoom = 'fit-page'">Fit the page</button>
+    </div>
+  </section>
+</template>
+
+<script>
+import type { PdfRotation, PdfZoom } from '@pdxui/ui/pdf-viewer';
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+import { samplePdf } from './sample-pdf.pdx';
+
+// Creating the engine loads nothing: pdf.js is fetched when the first document opens.
+const engine = createPdfjsEngine();
+const sample = samplePdf();
+let page = $signal(1);
+let zoom = $signal<PdfZoom>('fit-width');
+let rotation = $signal<PdfRotation>(0);
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-pdf-viewer { margin: var(--pdx-space-md) 0; }
+</style>

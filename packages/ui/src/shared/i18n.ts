@@ -288,6 +288,14 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     // `ok` is the button of the `dialog.alert()` service.
     overlay: { close: 'Close', ok: 'OK' },
     'page-header': { breadcrumb: 'Breadcrumb' },
+    // pdx-pdf-viewer (#1714). `label` names the pages when the viewer's `label` is not set; `page` names
+    // each page, and is what going to a page announces; `of` follows the page number field.
+    'pdf-viewer': {
+        label: 'PDF document', toolbar: 'Document tools', previous: 'Previous page', next: 'Next page',
+        pageNumber: 'Page number', of: 'of {n}', page: 'Page {n} of {count}',
+        zoomOut: 'Zoom out', zoomIn: 'Zoom in', zoom: 'Zoom', fitWidth: 'Fit width', fitPage: 'Fit page',
+        rotate: 'Rotate clockwise', error: 'The document could not be opened.',
+    },
     pagination: {
         label: 'Pagination', previous: 'Previous page', next: 'Next page',
         first: 'First page', last: 'Last page', pageSize: 'Rows per page',

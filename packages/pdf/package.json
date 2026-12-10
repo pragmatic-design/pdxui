@@ -43,6 +43,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0",
+    "@pdxui/core": "workspace:*",
+    "@pdxui/design": "workspace:*",
     "@pdxui/ui": "workspace:*",
     "pdfjs-dist": "6.5.438",
     "typescript": "^5.8.0",

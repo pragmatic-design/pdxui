@@ -1,0 +1,276 @@
+<template>
+  <div class="pdx-pdf-viewer-toolbar" data-part="toolbar" role="toolbar" :aria-label="uiString('pdf-viewer', 'toolbar')">
+    <button class="pdx-pdf-viewer-tool" data-part="previous" type="button" :disabled="!doc || current <= 1"
+      :aria-label="uiString('pdf-viewer', 'previous')" @click="goToPage(current - 1)"><pdx-icon name="chevron-up" aria-hidden="true"></pdx-icon></button>
+    <span class="pdx-pdf-viewer-pager" data-part="pager">
+      <input class="pdx-input pdx-pdf-viewer-page-input" data-part="pageInput" type="number" min="1" inputmode="numeric"
+        :max="count" ::value="typed" :disabled="!doc" :aria-label="uiString('pdf-viewer', 'pageNumber')"
+        @change="goToPage(typedPage())" />
+      <span class="pdx-pdf-viewer-count" data-part="pageCount">{{ format(uiString('pdf-viewer', 'of'), { n: count }) }}</span>
+    </span>
+    <!-- Previous and next around the page field, as a reader's page counter reads: ‹ 3 of 12 ›. -->
+    <button class="pdx-pdf-viewer-tool" data-part="next" type="button" :disabled="!doc || current >= count"
+      :aria-label="uiString('pdf-viewer', 'next')" @click="goToPage(current + 1)"><pdx-icon name="chevron-down" aria-hidden="true"></pdx-icon></button>
+    <span class="pdx-pdf-viewer-separator" aria-hidden="true"></span>
+    <button class="pdx-pdf-viewer-tool" data-part="zoomOutButton" type="button" :disabled="!doc || scale <= MIN_ZOOM"
+      :aria-label="uiString('pdf-viewer', 'zoomOut')" @click="zoomOut()"><pdx-icon name="minus" aria-hidden="true"></pdx-icon></button>
+    <pdx-select class="pdx-pdf-viewer-zoom" data-part="zoom" size="sm" :options="zoomOptions()" :value="zoomKey(zoomShown())"
+      :disabled="!doc" :label="uiString('pdf-viewer', 'zoom')" @value-change="zoom = zoomFromKey($event.detail.value)"></pdx-select>
+    <button class="pdx-pdf-viewer-tool" data-part="zoomInButton" type="button" :disabled="!doc || scale >= MAX_ZOOM"
+      :aria-label="uiString('pdf-viewer', 'zoomIn')" @click="zoomIn()"><pdx-icon name="plus" aria-hidden="true"></pdx-icon></button>
+    <button class="pdx-pdf-viewer-tool" data-part="rotateButton" type="button" :disabled="!doc"
+      :aria-label="uiString('pdf-viewer', 'rotate')" @click="rotate(1)"><pdx-icon name="rotate-cw" aria-hidden="true"></pdx-icon></button>
+  </div>
+  <!-- The pages: boxes the script lays out, drawn as they come near the viewport (pdf-viewer-pages.ts). -->
+  <div class="pdx-pdf-viewer-pages" data-part="pages" role="region" tabindex="0" :ref="pagesEl"
+    :aria-label="label || uiString('pdf-viewer', 'label')" :aria-busy="loading ? 'true' : 'false'"
+    @scroll="onScroll()" @keydown="onKey($event)"></div>
+  @if (failure) {
+    <p class="pdx-pdf-viewer-error" data-part="error" role="alert">{{ uiString('pdf-viewer', 'error') }}</p>
+  }
+  <span class="pdx-sr-only" data-part="status" role="status" aria-live="polite">{{ announcement }}</span>
+</template>
+
+<script>
+/**
+ * A PDF document's pages, drawn by an engine given as a property (`@pdxui/pdf/pdfjs`, or any engine of
+ * `@pdxui/ui/pdf-engine`'s contract). The pages scroll in one column and only those near the viewport
+ * are drawn; each has an accessible name and its text as a layer that is selected, copied and read.
+ * A toolbar goes to a page, zooms (fit width, fit page, 25–400%) and turns the pages; on the pages,
+ * N/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,
+ * 0 fits the width, R and Shift+R turn.
+ *
+ * @cssstate loading - The document is being opened.
+ * @cssstate failed - The document could not be opened, or a page could not be drawn.
+ */
+// The engine is the app's: this component imports none, so an app that never shows a PDF ships no
+// engine. The arithmetic is pdf-viewer-zoom.ts, the page boxes pdf-viewer-pages.ts, the text layer
+// pdf-viewer-text.ts.
+import { onDestroy } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import type { PdfDocument, PdfEngine, PdfPageSize, PdfRotation, PdfSource } from '../shared/pdf-engine';
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEPS, pageAt, rotatedSize, scaleFor, stepZoom, toRotation, turn, zoomFromKey, zoomKey, type PdfZoom } from './pdf-viewer-zoom';
+import { createPages, type Pages } from './pdf-viewer-pages';
+import '../icon/pdx-icon.pdx';
+import '../select/pdx-select.pdx';
+// This component's styles travel with it, so an app ships the CSS of what it renders and no more.
+import '@pdxui/design/components/pdf-viewer.css';
+
+// The contract's types, for an app that writes an engine or passes a document's bytes.
+export type { PdfDocument, PdfEngine, PdfPageSize, PdfRotation, PdfSource, PdfTextRun } from '../shared/pdf-engine';
+export type { PdfZoom } from './pdf-viewer-zoom';
+
+/** The page shown: the one a third of the way down the viewport. Writing it scrolls there. */
+@model page: number = 1;
+/** `fit-width`, `fit-page`, or a factor: `1` is 100%, a point per CSS pixel. */
+@model zoom: PdfZoom = 'fit-width' { attribute: string };
+/** A quarter turn clockwise on top of each page's own: 0, 90, 180 or 270. */
+@model rotation: PdfRotation = 0 { attribute: number };
+/** The document opened: how many pages it has. */
+@event 'pdx-load': { pageCount: number };
+/** The document could not be opened, or a page could not be drawn. */
+@event 'pdx-error': { error: unknown };
+@state loading = loading;
+@state failed = !!failure;
+@part toolbar, previous, next, pager, pageInput, pageCount, zoomOutButton, zoom, zoomInButton, rotateButton, pages, error, status;
+// Built by the script, one per page.
+@part(external) page, text;
+/** What reads and draws the document: an engine of `@pdxui/ui/pdf-engine`. A property, not an attribute. */
+@prop engine: PdfEngine | null = null;
+/** The document: a URL, or its bytes (`ArrayBuffer`, `Uint8Array`, `Blob`) as a property. */
+@prop src: PdfSource | null = null { attribute: string };
+/** The pages' accessible name. Empty: the pdf-viewer.label component string, «PDF document». */
+@prop label: string = '';
+@host host;
+
+@expose goToPage, zoomIn, zoomOut, rotate;
+
+let pagesEl = $signal<HTMLElement | null>(null);
+let doc = $signal<PdfDocument | null>(null);
+let count = $signal(0);
+/** The page a third of the way down the viewport, as the scroll last left it. */
+let current = $signal(1);
+/**
+ * The page number field's text, two-way: `show()` writes the page into it on every move, so a number
+ * outside the document, taken to the nearest page, does not stay in the field.
+ */
+let typed = $signal('1');
+/** The scale the pages are drawn at, from the zoom and the viewport. */
+let scale = $signal(1);
+let loading = $signal(false);
+let failure = $signal<unknown>(null);
+let announcement = $signal('');
+/** The pages' viewport, as its ResizeObserver last measured it. */
+let box = $signal<PdfPageSize>({ width: 0, height: 0 });
+let firstSize = $signal<PdfPageSize | null>(null);
+/** The page boxes of the document open; a signal, so the layout runs once they exist. */
+let laidOut = $signal<Pages | null>(null);
+const boxes = () => laidOut.peek() as Pages | null;
+
+const rotationShown = () => toRotation(rotation);
+const zoomShown = () => zoomFromKey(zoom);
+const zoomOptions = () => [
+  { value: 'fit-width', label: uiString('pdf-viewer', 'fitWidth') },
+  { value: 'fit-page', label: uiString('pdf-viewer', 'fitPage') },
+  ...ZOOM_STEPS.map((s) => ({ value: zoomKey(s), label: `${Math.round(s * 100)}%` })),
+];
+
+// The engine or the source changes: the document open is released, and the new one opened.
+let opening = 0;
+$effect(() => {
+  const from = engine as PdfEngine | null;
+  const source = src as PdfSource | null;
+  const turnNow = ++opening;
+  release();
+  if (!from || source === null || source === '') return;
+  loading = true;
+  from.load(source).then(async (opened) => {
+    const size = await opened.pageSize(1);
+    if (turnNow !== opening) { void opened.destroy(); return; }
+    count = opened.pageCount;
+    show(1);
+    firstSize = size;
+    doc = opened;
+    loading = false;
+    pdxLoad({ pageCount: opened.pageCount });
+  }, (error: unknown) => {
+    if (turnNow !== opening) return;
+    fail(error);
+  });
+});
+
+function release(): void {
+  boxes()?.destroy();
+  laidOut = null;
+  const open = doc.peek() as PdfDocument | null;
+  doc = null;
+  firstSize = null;
+  count = 0;
+  failure = null;
+  loading = false;
+  if (open) void open.destroy();
+}
+
+function fail(error: unknown): void {
+  loading = false;
+  failure = error;
+  pdxError({ error });
+}
+
+// The viewport's size, for the fits.
+$effect(() => {
+  const el = pagesEl as HTMLElement | null;
+  if (!el) return;
+  const watch = new ResizeObserver(() => { box = { width: el.clientWidth, height: el.clientHeight }; });
+  watch.observe(el);
+  return () => watch.disconnect();
+});
+
+// A document opened: its page boxes, at page 1's size until each page's own is known.
+$effect(() => {
+  const opened = doc as PdfDocument | null;
+  const first = firstSize as PdfPageSize | null;
+  const el = pagesEl as HTMLElement | null;
+  if (!opened || !first || !el) return;
+  const made = createPages({
+    scroller: el, doc: opened, firstSize: first,
+    label: (n) => format(uiString('pdf-viewer', 'page'), { n, count: opened.pageCount }),
+    failed: fail,
+  });
+  laidOut = made;
+  return () => { made.destroy(); if (boxes() === made) laidOut = null; };
+});
+
+// The zoom, the rotation or the viewport changes: the pages are laid out again, and the page shown
+// keeps the same share of it at the top of the viewport.
+$effect(() => {
+  const laid = laidOut as Pages | null;
+  const z = zoomShown();
+  const r = rotationShown();
+  const viewport = box as PdfPageSize;
+  const el = pagesEl.peek() as HTMLElement | null;
+  if (!laid || !el || viewport.width === 0) return;
+  const at = current.peek() as number;
+  const before = laid.box(at);
+  const into = before && before.offsetHeight ? (el.scrollTop - before.offsetTop) / before.offsetHeight : 0;
+  const next = scaleFor(z, rotatedSize(laid.size(at), r), viewport, inset(el));
+  scale = next;
+  laid.layout(next, r);
+  const after = laid.box(at);
+  if (after) el.scrollTop = after.offsetTop + into * after.offsetHeight;
+});
+
+/** The pages area's padding: a fit leaves it around the page. */
+function inset(el: HTMLElement): number {
+  return parseFloat(getComputedStyle(el).paddingLeft) || 0;
+}
+
+// The page model written from outside: the pages scroll there.
+$effect(() => {
+  const want = page as number;
+  if (!laidOut) return;
+  if (want !== current.peek()) goToPage(want);
+});
+
+let scrolling = 0;
+function onScroll(): void {
+  if (scrolling) return;
+  scrolling = requestAnimationFrame(() => {
+    scrolling = 0;
+    const el = pagesEl.peek() as HTMLElement | null;
+    const laid = boxes();
+    if (!el || !laid) return;
+    const at = pageAt(laid.tops(), el.scrollTop, el.clientHeight);
+    if (at !== current.peek()) { show(at); page = at; }
+  });
+}
+
+/** Scroll to page `n`, kept within the document. */
+function goToPage(n: number): void {
+  const total = count.peek() as number;
+  const laid = boxes();
+  if (!laid || total === 0) return;
+  // Not a number (an emptied field): the page stays, and the field says which it is.
+  if (!Number.isFinite(n)) { show(current.peek() as number); return; }
+  const to = Math.min(total, Math.max(1, Math.round(n)));
+  laid.scrollTo(to);
+  show(to);
+  if (page.peek() !== to) page = to;
+  announcement = format(uiString('pdf-viewer', 'page'), { n: to, count: total });
+}
+
+/** The field's page; an emptied field is no number (`Number('')` would be page 0, then page 1). */
+const typedPage = () => ((typed as string).trim() === '' ? Number.NaN : Number(typed));
+
+/** Page `n` is the one shown: the toolbar's field says so, whatever was typed in it. */
+function show(n: number): void {
+  current = n;
+  typed = String(n);
+}
+
+/** Zoom in to the next step above the scale shown: from a fit, the step above the fit's scale. */
+function zoomIn(): void { zoom = stepZoom(scale.peek() as number, 1); }
+/** Zoom out to the next step below the scale shown. */
+function zoomOut(): void { zoom = stepZoom(scale.peek() as number, -1); }
+/** A quarter turn: clockwise (`1`, the default) or counter-clockwise (`-1`). */
+function rotate(direction: 1 | -1 = 1): void { rotation = turn(rotationShown(), direction); }
+
+/** The pages' keys; a key with Ctrl, Alt or Meta is the browser's. */
+function onKey(e: KeyboardEvent): void {
+  if (e.ctrlKey || e.altKey || e.metaKey || !doc.peek()) return;
+  const at = current.peek() as number;
+  const act: Record<string, () => void> = {
+    n: () => goToPage(at + 1), j: () => goToPage(at + 1),
+    p: () => goToPage(at - 1), k: () => goToPage(at - 1),
+    Home: () => goToPage(1), End: () => goToPage(count.peek() as number),
+    '+': zoomIn, '=': zoomIn, '-': zoomOut, '0': () => { zoom = 'fit-width'; },
+    r: () => rotate(1), R: () => rotate(-1),
+  };
+  const run = act[e.key];
+  if (!run) return;
+  e.preventDefault();
+  run();
+}
+
+onDestroy(() => { opening++; release(); });
+</script>

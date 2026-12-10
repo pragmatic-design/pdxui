@@ -12,7 +12,7 @@
           "name": "PdxAccordion",
           "tagName": "pdx-accordion",
           "category": "Overlay + Containers",
-          "order": 108,
+          "order": 109,
           "description": "Expandable sections with animated height, opened one at a time or several together, and navigated\nwith the arrow keys, Home and End.",
           "members": [
             {
@@ -1374,7 +1374,7 @@
           "name": "PdxAutoForm",
           "tagName": "pdx-auto-form",
           "category": "Data-bound",
-          "order": 118,
+          "order": 119,
           "description": "A form generated from field definitions or a form schema, so the same JSON that drives a data grid\nalso produces its edit form.",
           "members": [
             {
@@ -1604,7 +1604,7 @@
           "name": "PdxAutocomplete",
           "tagName": "pdx-autocomplete",
           "category": "Data-bound",
-          "order": 114,
+          "order": 115,
           "description": "A text input with suggestions whose value is free text: the user can type anything, or pick a\nsuggestion from a local list or a remote data source.",
           "generics": [
             "T"
@@ -2925,7 +2925,7 @@
           "name": "PdxBanner",
           "tagName": "pdx-banner",
           "category": "Overlay + Containers",
-          "order": 110,
+          "order": 111,
           "description": "An inline alert banner with an icon matched to its variant and slots for actions, which the user\ncan close or which dismisses itself.",
           "members": [
             {
@@ -3432,7 +3432,7 @@
           "name": "PdxBottomSheet",
           "tagName": "pdx-bottom-sheet",
           "category": "Overlay + Containers",
-          "order": 111,
+          "order": 112,
           "description": "A sheet that rises from the bottom edge and snaps to set heights: the user drags its handle to\nresize it and swipes down to dismiss it.",
           "members": [
             {
@@ -3910,7 +3910,7 @@
           "name": "PdxBulkActions",
           "tagName": "pdx-bulk-actions",
           "category": "Data-bound",
-          "order": 119,
+          "order": 120,
           "description": "A contextual action bar for a multi-selection: while items are selected it shows how many, a\nbutton per action and a clear button.",
           "members": [
             {
@@ -5016,7 +5016,7 @@
           "name": "PdxCard",
           "tagName": "pdx-card",
           "category": "Overlay + Containers",
-          "order": 109,
+          "order": 110,
           "description": "A structured card with header, body, footer and media slots, which can show a loading skeleton\nand be clickable or selectable.",
           "members": [
             {
@@ -6153,7 +6153,7 @@
           "name": "PdxChart",
           "tagName": "pdx-chart",
           "category": "Data-bound",
-          "order": 124,
+          "order": 125,
           "description": "A zero-dependency chart drawn on a canvas, styled by the design tokens, that resizes itself.",
           "members": [
             {
@@ -6927,7 +6927,7 @@
           "name": "PdxSparkline",
           "tagName": "pdx-sparkline",
           "category": "Data-bound",
-          "order": 125,
+          "order": 126,
           "description": "A tiny inline trend chart for tables, cards and KPIs: a line, area or bar with no axes, tooltip\nor legend.",
           "members": [
             {
@@ -8537,7 +8537,7 @@
           "name": "PdxCommand",
           "tagName": "pdx-command",
           "category": "Overlay + Containers",
-          "order": 112,
+          "order": 113,
           "description": "A command palette: a modal dialog with a search combobox over a listbox of commands. Open it with\n`show()`, close it with `close()` (or `toggle()`). Focus stays in the input, and the highlighted\ncommand is its `aria-activedescendant`; a disabled command is shown and skipped; a `shortcut` is\nannounced as `aria-keyshortcuts`.",
           "generics": [
             "T extends { label: string }"
@@ -9224,7 +9224,7 @@
           "name": "PdxDataGrid",
           "tagName": "pdx-data-grid",
           "category": "Data-bound",
-          "order": 116,
+          "order": 117,
           "description": "A data grid with sorting, pagination and type-aware cell rendering, whose cells and headers can be\nreplaced with slot templates.",
           "generics": [
             "T"
@@ -10677,7 +10677,7 @@
           "name": "PdxDataSource",
           "tagName": "pdx-data-source",
           "category": "Data-bound",
-          "order": 115,
+          "order": 116,
           "description": "A non-rendering element that creates a DataSource declaratively: the reactive data layer for lists,\ntables and selects.",
           "members": [
             {
@@ -13085,7 +13085,7 @@
           "name": "PdxEditDrawer",
           "tagName": "pdx-edit-drawer",
           "category": "Data-bound",
-          "order": 120,
+          "order": 121,
           "description": "A drawer hosting a schema-driven form to create or edit one entity: on Save it validates and emits\n`pdx-save` with the values.",
           "members": [
             {
@@ -13506,7 +13506,7 @@
           "name": "PdxEntityGrid",
           "tagName": "pdx-entity-grid",
           "category": "Data-bound",
-          "order": 121,
+          "order": 122,
           "description": "A CRUD surface over a data grid: the user creates, edits and deletes rows in a local optimistic copy,\nand `pdx-create`, `pdx-update` and `pdx-delete` let the app persist them.",
           "members": [
             {
@@ -13790,7 +13790,7 @@
           "name": "PdxErrorBoundary",
           "tagName": "pdx-error-boundary",
           "category": "Infrastructure",
-          "order": 128,
+          "order": 129,
           "description": "Catches render errors and effect failures from its children and shows a fallback UI with retry.",
           "members": [
             {
@@ -15991,7 +15991,7 @@
           "name": "PdxFilterBuilder",
           "tagName": "pdx-filter-builder",
           "category": "Data-bound",
-          "order": 117,
+          "order": 118,
           "description": "A chip-based filter bar driven by field definitions, for a DataSource, a data grid or any list.",
           "members": [
             {
@@ -19513,7 +19513,7 @@
           "name": "PdxJsonEditor",
           "tagName": "pdx-json-editor",
           "category": "Data-bound",
-          "order": 122,
+          "order": 123,
           "description": "A form, drawn from a schema, for editing a nested JSON value: scalars are edited inline, and each\nobject or list of objects in a sub-modal of its own.",
           "members": [
             {
@@ -25050,7 +25050,7 @@
           "name": "PdxOverlayOutlet",
           "tagName": "pdx-overlay-outlet",
           "category": "Infrastructure",
-          "order": 129,
+          "order": 130,
           "description": "Where the dialogs opened from code appear: it draws the page's dialog queue, stacking each dialog\nabove the last, trapping focus inside and closing the top one on Escape.",
           "members": [],
           "roles": [
@@ -25970,6 +25970,304 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/pdf-viewer/pdx-pdf-viewer.pdx",
+      "declarations": [
+        {
+          "kind": "class",
+          "customElement": true,
+          "name": "PdxPdfViewer",
+          "tagName": "pdx-pdf-viewer",
+          "category": "Overlay + Containers",
+          "order": 107,
+          "description": "A PDF document's pages, drawn by an engine given as a property (`@pdxui/pdf/pdfjs`, or any engine of\n`@pdxui/ui/pdf-engine`'s contract). The pages scroll in one column and only those near the viewport\nare drawn; each has an accessible name and its text as a layer that is selected, copied and read.\nA toolbar goes to a page, zooms (fit width, fit page, 25–400%) and turns the pages; on the pages,\nN/J and P/K go to the next and previous page, Home and End to the first and last, + and − zoom,\n0 fits the width, R and Shift+R turn.",
+          "members": [
+            {
+              "kind": "field",
+              "name": "engine",
+              "description": "What reads and draws the document: an engine of `@pdxui/ui/pdf-engine`. A property, not an attribute.",
+              "type": {
+                "text": "PdfEngine | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "src",
+              "description": "The document: a URL, or its bytes (`ArrayBuffer`, `Uint8Array`, `Blob`) as a property.",
+              "type": {
+                "text": "PdfSource | null"
+              },
+              "default": "null",
+              "attribute": "src"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "description": "The pages' accessible name. Empty: the pdf-viewer.label component string, «PDF document».",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "page",
+              "description": "The page shown: the one a third of the way down the viewport. Writing it scrolls there.",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "attribute": "page"
+            },
+            {
+              "kind": "field",
+              "name": "zoom",
+              "description": "`fit-width`, `fit-page`, or a factor: `1` is 100%, a point per CSS pixel.",
+              "type": {
+                "text": "PdfZoom"
+              },
+              "default": "'fit-width'",
+              "attribute": "zoom"
+            },
+            {
+              "kind": "field",
+              "name": "rotation",
+              "description": "A quarter turn clockwise on top of each page's own: 0, 90, 180 or 270.",
+              "type": {
+                "text": "PdfRotation"
+              },
+              "default": "0",
+              "attribute": "rotation"
+            },
+            {
+              "kind": "method",
+              "name": "goToPage",
+              "parameters": [
+                {
+                  "name": "n",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Scroll to page `n`, kept within the document."
+            },
+            {
+              "kind": "method",
+              "name": "zoomIn",
+              "parameters": [],
+              "description": "Zoom in to the next step above the scale shown: from a fit, the step above the fit's scale."
+            },
+            {
+              "kind": "method",
+              "name": "zoomOut",
+              "parameters": [],
+              "description": "Zoom out to the next step below the scale shown."
+            },
+            {
+              "kind": "method",
+              "name": "rotate",
+              "parameters": [
+                {
+                  "name": "direction",
+                  "type": {
+                    "text": "1 | -1"
+                  },
+                  "optional": true
+                }
+              ],
+              "description": "A quarter turn: clockwise (`1`, the default) or counter-clockwise (`-1`)."
+            }
+          ],
+          "models": [
+            "page",
+            "zoom",
+            "rotation"
+          ],
+          "events": [
+            {
+              "name": "pdx-load",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The document opened: how many pages it has.",
+              "detail": "{ pageCount: number }"
+            },
+            {
+              "name": "pdx-error",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "The document could not be opened, or a page could not be drawn.",
+              "detail": "{ error: unknown }"
+            },
+            {
+              "name": "page-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `page`. Does not bubble.",
+              "detail": "{ value: number }"
+            },
+            {
+              "name": "zoom-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `zoom`. Does not bubble.",
+              "detail": "{ value: PdfZoom }"
+            },
+            {
+              "name": "rotation-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `rotation`. Does not bubble.",
+              "detail": "{ value: PdfRotation }"
+            }
+          ],
+          "roles": [
+            "alert",
+            "group",
+            "region",
+            "status",
+            "toolbar"
+          ],
+          "attributes": [
+            {
+              "name": "src",
+              "fieldName": "src",
+              "description": "The document: a URL, or its bytes (`ArrayBuffer`, `Uint8Array`, `Blob`) as a property.",
+              "type": {
+                "text": "PdfSource | null"
+              },
+              "default": "null"
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "description": "The pages' accessible name. Empty: the pdf-viewer.label component string, «PDF document».",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "name": "page",
+              "fieldName": "page",
+              "description": "The page shown: the one a third of the way down the viewport. Writing it scrolls there.",
+              "type": {
+                "text": "number"
+              },
+              "default": "1"
+            },
+            {
+              "name": "zoom",
+              "fieldName": "zoom",
+              "description": "`fit-width`, `fit-page`, or a factor: `1` is 100%, a point per CSS pixel.",
+              "type": {
+                "text": "PdfZoom"
+              },
+              "default": "'fit-width'"
+            },
+            {
+              "name": "rotation",
+              "fieldName": "rotation",
+              "description": "A quarter turn clockwise on top of each page's own: 0, 90, 180 or 270.",
+              "type": {
+                "text": "PdfRotation"
+              },
+              "default": "0"
+            }
+          ],
+          "cssParts": [
+            {
+              "name": "toolbar",
+              "description": "The element reached as `[data-part=\"toolbar\"]`."
+            },
+            {
+              "name": "previous",
+              "description": "The element reached as `[data-part=\"previous\"]`."
+            },
+            {
+              "name": "next",
+              "description": "The element reached as `[data-part=\"next\"]`."
+            },
+            {
+              "name": "pager",
+              "description": "The element reached as `[data-part=\"pager\"]`."
+            },
+            {
+              "name": "pageInput",
+              "description": "The element reached as `[data-part=\"pageInput\"]`."
+            },
+            {
+              "name": "pageCount",
+              "description": "The element reached as `[data-part=\"pageCount\"]`."
+            },
+            {
+              "name": "zoomOutButton",
+              "description": "The element reached as `[data-part=\"zoomOutButton\"]`."
+            },
+            {
+              "name": "zoom",
+              "description": "The element reached as `[data-part=\"zoom\"]`."
+            },
+            {
+              "name": "zoomInButton",
+              "description": "The element reached as `[data-part=\"zoomInButton\"]`."
+            },
+            {
+              "name": "rotateButton",
+              "description": "The element reached as `[data-part=\"rotateButton\"]`."
+            },
+            {
+              "name": "pages",
+              "description": "The element reached as `[data-part=\"pages\"]`."
+            },
+            {
+              "name": "error",
+              "description": "The element reached as `[data-part=\"error\"]`."
+            },
+            {
+              "name": "status",
+              "description": "The element reached as `[data-part=\"status\"]`."
+            },
+            {
+              "name": "page",
+              "description": "The element reached as `[data-part=\"page\"]`."
+            },
+            {
+              "name": "text",
+              "description": "The element reached as `[data-part=\"text\"]`."
+            }
+          ],
+          "cssStates": [
+            {
+              "name": "loading",
+              "description": "The document is being opened."
+            },
+            {
+              "name": "failed",
+              "description": "The document could not be opened, or a page could not be drawn."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "pdx-pdf-viewer",
+          "declaration": {
+            "name": "PdxPdfViewer",
+            "module": "src/pdf-viewer/pdx-pdf-viewer.pdx"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/popconfirm/pdx-popconfirm.pdx",
       "declarations": [
         {
@@ -26780,7 +27078,7 @@
           "name": "PdxProvide",
           "tagName": "pdx-provide",
           "category": "Infrastructure",
-          "order": 127,
+          "order": 128,
           "description": "Makes a value available to everything it wraps, like Blazor's CascadingValue, under a context\ntoken; when two provide the same token, the nearest ancestor wins.",
           "members": [
             {
@@ -27878,7 +28176,7 @@
           "name": "PdxRelationPicker",
           "tagName": "pdx-relation-picker",
           "category": "Data-bound",
-          "order": 123,
+          "order": 124,
           "description": "Picks one or more existing rows for a many-to-many relation from a grid, and can ask for a new\none to be created.",
           "members": [
             {
@@ -28184,7 +28482,7 @@
           "name": "PdxRichText",
           "tagName": "pdx-rich-text",
           "category": "Data-bound",
-          "order": 126,
+          "order": 127,
           "description": "A rich text editor with no dependencies, with Markdown shortcuts, syntax highlighting and tables.",
           "members": [
             {
@@ -30678,7 +30976,7 @@
           "name": "PdxSelect",
           "tagName": "pdx-select",
           "category": "Data-bound",
-          "order": 113,
+          "order": 114,
           "description": "One control that is a select, a combobox or a multi-select, chosen by the searchable and multiple\nprops, fed by an array or a DataSource.",
           "generics": [
             "T"
@@ -33991,7 +34289,7 @@
           "name": "PdxTabs",
           "tagName": "pdx-tabs",
           "category": "Overlay + Containers",
-          "order": 107,
+          "order": 108,
           "description": "Tabs the user switches between, each showing its own panel, with keyboard navigation, lazy\nmounting and closable tabs. The user can also ask for a new tab, reorder the tabs, and reach the\nones a narrow strip cannot show from a \"More tabs\" menu.",
           "members": [
             {

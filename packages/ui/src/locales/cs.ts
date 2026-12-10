@@ -182,6 +182,7 @@ const cs: UiLocale = {
         'number-input': { increase: 'Zvýšit', decrease: 'Snížit', negative: 'Záporné', caretHint: 'Šipky mění číslici před kurzorem' },
         overlay: { close: 'Zavřít', ok: 'OK' },
         'page-header': { breadcrumb: 'Drobečková navigace' },
+        'pdf-viewer': { label: 'Dokument PDF', toolbar: 'Nástroje dokumentu', previous: 'Předchozí stránka', next: 'Další stránka', pageNumber: 'Číslo stránky', of: 'z {n}', page: 'Stránka {n} z {count}', zoomOut: 'Oddálit', zoomIn: 'Přiblížit', zoom: 'Lupa', fitWidth: 'Přizpůsobit šířce', fitPage: 'Přizpůsobit stránce', rotate: 'Otočit po směru hodinových ručiček', error: 'Dokument nelze otevřít.' },
         pagination: {
             label: 'Stránkování', previous: 'Předchozí stránka', next: 'Další stránka', first: 'První stránka', last: 'Poslední stránka',
             pageSize: 'Řádků na stránku', range: '{from}–{to} z {total}', none: '0 z 0', page: 'Stránka {n}', all: 'Vše',

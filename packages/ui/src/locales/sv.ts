@@ -169,6 +169,7 @@ const sv: UiLocale = {
         'number-input': { increase: 'Öka', decrease: 'Minska', negative: 'Negativt', caretHint: 'Piltangenterna ändrar siffran före markören' },
         overlay: { close: 'Stäng', ok: 'OK' },
         'page-header': { breadcrumb: 'Sökväg' },
+        'pdf-viewer': { label: 'PDF-dokument', toolbar: 'Dokumentverktyg', previous: 'Föregående sida', next: 'Nästa sida', pageNumber: 'Sidnummer', of: 'av {n}', page: 'Sida {n} av {count}', zoomOut: 'Zooma ut', zoomIn: 'Zooma in', zoom: 'Zoom', fitWidth: 'Anpassa till bredd', fitPage: 'Anpassa till sida', rotate: 'Rotera medurs', error: 'Dokumentet kunde inte öppnas.' },
         pagination: {
             label: 'Sidnumrering', previous: 'Föregående sida', next: 'Nästa sida', first: 'Första sidan', last: 'Sista sidan',
             pageSize: 'Rader per sida', range: '{from}–{to} av {total}', none: '0 av 0', page: 'Sida {n}', all: 'Alla',
