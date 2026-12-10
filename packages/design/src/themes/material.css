@@ -226,16 +226,17 @@
 }
 
 /* Tab: M3 keeps its UNDERLINE pattern, not the base 'enclosed folder' look — reset the folder borders
-   + panel border and re-show the animated 3dp indicator. */
-[pdx-theme="material"] .pdx-tabs:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-border); gap: 0; }
-[pdx-theme="material"] .pdx-tab:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border: none; margin-bottom: 0; }
-[pdx-theme="material"] :is([data-tab-panel], [role="tabpanel"]):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border: none; border-radius: 0; padding: var(--pdx-space-lg) 0; }
+   + panel border and re-show the animated 3dp indicator. Not segmented, whose frame is the tabs' own
+   borders and whose shape is its own in every theme (#1779); `:where()` keeps the rules' weight. */
+[pdx-theme="material"] .pdx-tabs:not(:where(pdx-tabs[variant="segmented"] .pdx-tabs)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-border); gap: 0; }
+[pdx-theme="material"] .pdx-tab:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border: none; margin-bottom: 0; }
+[pdx-theme="material"] :is([data-tab-panel], [role="tabpanel"]):not(:where(pdx-tabs[variant="segmented"] > *)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { border: none; border-radius: 0; padding: var(--pdx-space-lg) 0; }
 [pdx-theme="material"] .pdx-tab-indicator:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { display: block; }
 
 /* M3 primary tab — tonal state-layer bg + the 3dp indicator (top-rounded shape) */
-/* Not a pill, whose variant draws its own pair (#1090): this state layer left its white label on a
-   pale tint, 1.24:1 (#1522). */
-[pdx-theme="material"] :is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs[variant="pills"]) .pdx-tab):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+/* Not a pill or a segment, whose variant draws its own pair (#1090, #1779): this state layer left its
+   white label on a pale tint, 1.24:1 (#1522). */
+[pdx-theme="material"] :is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs:is([variant="pills"], [variant="segmented"])) .pdx-tab):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
     /* M3 state layer + top-rounded shape. The active line is the single animated .pdx-tab-indicator
        (3dp) on the divider — a border-bottom here added a SECOND offset line above it ("strana"). */
     background: light-dark(oklch(from var(--pdx-color-primary) l c h / 0.08), oklch(from var(--pdx-color-primary) l c h / 0.15));
@@ -245,11 +246,12 @@
 /* CSS-only tabs (no <pdx-tabs>, so no .pdx-tab-indicator element): the 3dp indicator on the active tab
    itself. An outer shadow offset by the indicator size is clipped out of the tab's own box,
    so it shows only as the strip under the tab — on the divider, where the element sits. No layout
-   change, and no second line. The focus variant keeps the base focus ring, a box-shadow too. */
-[pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+   change, and no second line. The focus variant keeps the base focus ring, a box-shadow too. A
+   segmented strip has no indicator either, and no line: its selected tab is filled (#1779). */
+[pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
     box-shadow: 0 var(--pdx-tab-indicator-size) 0 0 var(--pdx-color-primary);
 }
-[pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):focus-visible:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+[pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):focus-visible:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
     box-shadow: 0 var(--pdx-tab-indicator-size) 0 0 var(--pdx-color-primary),
                 inset 0 0 0 2px color-mix(in oklab, var(--pdx-color-primary) 40%, transparent);
 }

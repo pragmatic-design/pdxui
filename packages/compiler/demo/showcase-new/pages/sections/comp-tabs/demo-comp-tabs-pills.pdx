@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Pills Variant</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Segmented/pill style. No underline indicator. Good for filters and view modes.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Rounded buttons in a track. No underline indicator. Good for filters and view modes.</p>
 
     <pdx-tabs value="all" variant="pills" label="Filter">
       <div class="pdx-tabs" role="tablist">

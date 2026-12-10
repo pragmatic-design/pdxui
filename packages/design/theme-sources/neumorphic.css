@@ -63,17 +63,26 @@
 
 /* Tab: inset shadow on active (pressed feel) */
 @pdx-theme neumorphic {
-.pdx-tabs {
+/* Not segmented, whose frame is the tabs' borders and whose corners are its own (#1779); `:where()`
+   keeps the rules' weight. */
+.pdx-tabs:not(:where(pdx-tabs[variant="segmented"] .pdx-tabs)) {
     border-bottom: none;
     gap: var(--pdx-space-xs);
 }
-.pdx-tab {
+.pdx-tab:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)) {
     border-bottom: none;
+}
+.pdx-tab:not(:where(pdx-tabs:is([variant="pills"], [variant="segmented"]) .pdx-tab)) {
     border-radius: var(--pdx-radius-md);
 }
-/* Not a pill: the pills variant draws its own pair, the primary fill and its label, in every theme
-   (#1090). Over it, this background left the pill's white label on the inset grey: 1.22:1 (#1522). */
-:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs[variant="pills"]) .pdx-tab) {
+/* A pill keeps this theme's radius until --pdx-tab-radius sets one (#1779). */
+.pdx-tab:where(pdx-tabs[variant="pills"] .pdx-tab) {
+    border-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+}
+/* Not a pill or a segment: those variants draw their own pair, the primary fill and its label, in
+   every theme (#1090, #1779). Over it, this background left the pill's white label on the inset grey:
+   1.22:1 (#1522). */
+:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs:is([variant="pills"], [variant="segmented"])) .pdx-tab) {
     border-bottom: none;
     box-shadow: inset 2px 2px 4px oklch(0 0 0 / 0.08), inset -1px -1px 3px oklch(1 0 0 / 0.6);
     background: var(--pdx-color-inset);

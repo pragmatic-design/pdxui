@@ -62,6 +62,17 @@ describe('pdx-tabs\'s variant', () => {
         expect(classesLike(pills, /^pdx-tabs-(card|pills)$/)).toEqual([]);
         expect(pills.querySelector('.pdx-tab-indicator'), 'pills draw no indicator').toBeNull();
     });
+
+    it('segmented draws no indicator, and line does', async () => {
+        const line = tabs();
+        const segmented = tabs('segmented');
+        await tick(50);
+        expect(segmented.getAttribute('variant')).toBe('segmented');
+        expect(segmented.querySelector('.pdx-tab-indicator'), 'segmented draws no indicator').toBeNull();
+        expect(line.querySelector('.pdx-tab-indicator'), 'line draws its indicator').not.toBeNull();
+    });
+    // `full` is the host's :state(full): happy-dom has no custom states, so the tabs-full scenario
+    // of tabs.manifest.ts measures it in Chromium.
 });
 
 describe('pdx-description-list\'s size', () => {

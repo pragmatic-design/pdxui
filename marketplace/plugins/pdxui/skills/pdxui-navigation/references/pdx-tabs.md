@@ -4,6 +4,7 @@ Switch between panels.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
+| `full` | `full` | boolean | `false` | The strip takes the full width and its tabs share it equally, in every variant. Horizontal strips only. |
 | `orientation` | `orientation` | string | `'horizontal'` | Orientation: horizontal (default) or vertical |
 | `bordered` | `bordered` | boolean | `false` | Add border around entire tabs + panels |
 | `mount` | `mount` | string | `'eager'` | Mount strategy: eager (all mounted), lazy (mount on first activate), unmount (destroy on deactivate) |
@@ -13,7 +14,7 @@ Switch between panels.
 | `addable` | `addable` | boolean | `false` | A "+" button after the tabs, which emits `pdx-add`: the application adds the tab, with its content. |
 | `reorderable` | `reorderable` | boolean | `false` | The user can reorder the tabs: dragged along the strip, or moved with Ctrl+Shift and an arrow. Emits `pdx-reorder`. |
 | `overflow` | `overflow` | string | `'scroll'` | A strip too narrow for its tabs: `scroll` (the default) scrolls it; `menu` puts the tabs that do not fit in a "More tabs" menu, and keeps the active one on the strip. Horizontal strips only. |
-| `variant` | `variant` | 'line' \| 'card' \| 'pills' | `'line'` | line (the default), card (a bordered container) or pills (rounded buttons). |
+| `variant` | `variant` | 'line' \| 'card' \| 'pills' \| 'segmented' | `'line'` | line (the default), card (a bordered container), pills (rounded buttons) or segmented (the tabs joined in one frame, as a button group). |
 | `value` | `value` | string | `''` | The current value. |
 
 **API (via `:ref`)**
@@ -29,9 +30,11 @@ Switch between panels.
 
 **Renders:** roles `tab` · `tablist` · `tabpanel`
 
-**States:** `:state(loading)` — `loading` is set: the active panel is `aria-busy`.; `:state(bordered)` — `bordered` is set: a border around the strip and the panels.; `:state(overflow)` — The tabs do not fit in one row: the strip keeps one row and scrolls.; `:state(actions)` — The bar after the strip is there: the strip and the bar share a row.; `:state(collapsed)` — With `overflow="menu"`, some tabs are in the "More tabs" menu.
+**States:** `:state(loading)` — `loading` is set: the active panel is `aria-busy`.; `:state(bordered)` — `bordered` is set: a border around the strip and the panels.; `:state(overflow)` — The tabs do not fit in one row: the strip keeps one row and scrolls.; `:state(actions)` — The bar after the strip is there: the strip and the bar share a row.; `:state(collapsed)` — With `overflow="menu"`, some tabs are in the "More tabs" menu.; `:state(full)` — `full` is set: the strip takes the width and its tabs share it equally.
 
-**Parts:** `[data-part="list"]` — The strip of tabs, the `role="tablist"` element the author wrote (`.pdx-tabs`).; `[data-part="tab"]` — A tab, an element with `data-tab`.; `[data-part="panel"]` — A panel, an element with `data-tab-panel`.; `[data-part="indicator"]` — The bar under the active tab, which slides to it (not with `variant="pills"`).; `[data-part="actions"]` — The bar right after the strip, outside the tablist, holding the add button and the "More tabs" menu.; `[data-part="add"]` — The "+" button of `addable`.; `[data-part="more"]` — The "More tabs" menu of `overflow="menu"`, a `pdx-dropdown-menu`.
+**Parts:** `[data-part="list"]` — The strip of tabs, the `role="tablist"` element the author wrote (`.pdx-tabs`).; `[data-part="tab"]` — A tab, an element with `data-tab`.; `[data-part="panel"]` — A panel, an element with `data-tab-panel`.; `[data-part="indicator"]` — The bar under the active tab, which slides to it (not with `variant="pills"` or `"segmented"`).; `[data-part="actions"]` — The bar right after the strip, outside the tablist, holding the add button and the "More tabs" menu.; `[data-part="add"]` — The "+" button of `addable`.; `[data-part="more"]` — The "More tabs" menu of `overflow="menu"`, a `pdx-dropdown-menu`.
+
+**Tokens:** `--pdx-tab-radius` — The radius of `pills` (the group's corners and each tab's) and of `segmented` (the group's outer corners). Unset, each keeps its default.. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
@@ -114,7 +117,7 @@ are checked against the manifest above._
 </pdx-tabs>
 ```
 
-**Pills Variant** — Segmented/pill style. No underline indicator. Good for filters and view modes.
+**Pills Variant** — Rounded buttons in a track. No underline indicator. Good for filters and view modes.
 
 ```html
 <pdx-tabs value="all" variant="pills" label="Filter">
@@ -137,6 +140,60 @@ are checked against the manifest above._
     <p class="pdx-txt-small pdx-ink-muted">Showing 3 archived items.</p>
   </div>
 </pdx-tabs>
+```
+
+**Segmented Variant** — The tabs joined in one frame, as a button group: shared borders, the radius on the outer corners only, the selected tab filled. For a sidebar, a narrow panel or a toolbar. `full` shares the width equally, in every variant; `--pdx-tab-radius` sets the corners (`0` for square tabs).
+
+```html
+<div class="demo-stack">
+  <pdx-tabs value="week" variant="segmented" label="Range">
+    <div class="pdx-tabs" role="tablist">
+      <button class="pdx-tab" data-tab="day">Day</button>
+      <button class="pdx-tab" data-tab="week">Week</button>
+      <button class="pdx-tab" data-tab="month">Month</button>
+    </div>
+    <div data-tab-panel="day"><p class="pdx-txt-small pdx-ink-muted">Today's 6 appointments.</p></div>
+    <div data-tab-panel="week"><p class="pdx-txt-small pdx-ink-muted">This week's 23 appointments.</p></div>
+    <div data-tab-panel="month"><p class="pdx-txt-small pdx-ink-muted">This month's 91 appointments.</p></div>
+  </pdx-tabs>
+
+  <div class="narrow">
+    <pdx-tabs value="team" variant="segmented" full label="Plan">
+      <div class="pdx-tabs" role="tablist">
+        <button class="pdx-tab" data-tab="free">Free</button>
+        <button class="pdx-tab" data-tab="team">Team</button>
+        <button class="pdx-tab" data-tab="enterprise">Enterprise</button>
+      </div>
+      <div data-tab-panel="free"><p class="pdx-txt-small pdx-ink-muted">Up to 3 projects.</p></div>
+      <div data-tab-panel="team"><p class="pdx-txt-small pdx-ink-muted">Unlimited projects, 10 seats.</p></div>
+      <div data-tab-panel="enterprise"><p class="pdx-txt-small pdx-ink-muted">SSO, audit log, unlimited seats.</p></div>
+    </pdx-tabs>
+  </div>
+
+  <pdx-tabs value="security" variant="segmented" orientation="vertical" label="Settings">
+    <div class="pdx-tabs" role="tablist">
+      <button class="pdx-tab" data-tab="profile">Profile</button>
+      <button class="pdx-tab" data-tab="security">Security</button>
+      <button class="pdx-tab" data-tab="billing">Billing</button>
+    </div>
+    <div data-tab-panel="profile"><p class="pdx-txt-small pdx-ink-muted">Name, photo and language.</p></div>
+    <div data-tab-panel="security"><p class="pdx-txt-small pdx-ink-muted">Password and two-step sign-in.</p></div>
+    <div data-tab-panel="billing"><p class="pdx-txt-small pdx-ink-muted">Plan, invoices and payment method.</p></div>
+  </pdx-tabs>
+
+  <div class="square">
+    <pdx-tabs value="list" variant="segmented" label="View">
+      <div class="pdx-tabs" role="tablist">
+        <button class="pdx-tab" data-tab="list">List</button>
+        <button class="pdx-tab" data-tab="board">Board</button>
+        <button class="pdx-tab" data-tab="calendar">Calendar</button>
+      </div>
+      <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">--pdx-tab-radius: 0 on a container.</p></div>
+      <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
+      <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
+    </pdx-tabs>
+  </div>
+</div>
 ```
 
 **With Icons** — Locked — requires admin access.

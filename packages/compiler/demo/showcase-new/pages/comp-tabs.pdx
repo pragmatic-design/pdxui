@@ -17,6 +17,9 @@
     <!-- ═══ Pills Variant ═══ -->
     <app-demo-comp-tabs-pills class="demo-section"></app-demo-comp-tabs-pills>
 
+    <!-- ═══ Segmented Variant, full ═══ -->
+    <app-demo-comp-tabs-segmented class="demo-section"></app-demo-comp-tabs-segmented>
+
     <!-- ═══ With Icons ═══ -->
     <app-demo-comp-tabs-icons class="demo-section"></app-demo-comp-tabs-icons>
 
@@ -47,7 +50,8 @@
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Description</span></div>
         <div class="opt-row"><code>value</code><span>Active tab value (matches data-tab). A model: <code>::value</code> follows a click and the keyboard, announced by <code>value-change</code> { value }</span></div>
-        <div class="opt-row"><code>variant</code><span>"line" (default), "card" (bordered bg), "pills" (segmented)</span></div>
+        <div class="opt-row"><code>variant</code><span>"line" (default), "card" (bordered bg), "pills" (rounded buttons), "segmented" (joined in one frame)</span></div>
+        <div class="opt-row"><code>full</code><span>The strip takes the full width and its tabs share it equally, in every variant (horizontal only)</span></div>
         <div class="opt-row"><code>bordered</code><span>Add border container around tabs + panels (any variant)</span></div>
         <div class="opt-row"><code>orientation</code><span>"horizontal" (default) or "vertical"</span></div>
         <div class="opt-row"><code>mount</code><span>"eager" (default), "lazy", or "unmount"</span></div>
@@ -66,6 +70,8 @@
         <div class="opt-row"><code>:state(overflow)</code><span>The tabs do not fit one row: the strip scrolls</span></div>
         <div class="opt-row"><code>:state(actions)</code><span>The bar of <code>addable</code> / <code>overflow="menu"</code> follows the strip</span></div>
         <div class="opt-row"><code>:state(collapsed)</code><span>Some tabs are in the "More tabs" menu</span></div>
+        <div class="opt-row"><code>:state(full)</code><span><code>full</code> is set</span></div>
+        <div class="opt-row"><code>--pdx-tab-radius</code><span>The corners of <code>pills</code> (the group's and each tab's) and of <code>segmented</code> (the group's outer ones), set by a theme or a container</span></div>
         <div class="opt-row"><code>[data-part]</code><span><code>list</code> (the strip), <code>tab</code>, <code>panel</code>, <code>indicator</code>, <code>actions</code> (the bar), <code>add</code>, <code>more</code></span></div>
         <div class="opt-row"><code>next() / prev()</code><span>Move to the next or previous tab, also as <code>command="--next"</code> on a button</span></div>
       </div>

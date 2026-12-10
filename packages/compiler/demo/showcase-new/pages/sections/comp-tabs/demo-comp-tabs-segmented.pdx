@@ -1,0 +1,69 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Segmented Variant</h2>
+    <p class="pdx-txt-small pdx-ink-muted">The tabs joined in one frame, as a button group: shared borders, the radius on the outer corners only, the selected tab filled. For a sidebar, a narrow panel or a toolbar. <code>full</code> shares the width equally, in every variant; <code>--pdx-tab-radius</code> sets the corners (<code>0</code> for square tabs).</p>
+
+    <div class="demo-stack">
+      <pdx-tabs value="week" variant="segmented" label="Range">
+        <div class="pdx-tabs" role="tablist">
+          <button class="pdx-tab" data-tab="day">Day</button>
+          <button class="pdx-tab" data-tab="week">Week</button>
+          <button class="pdx-tab" data-tab="month">Month</button>
+        </div>
+        <div data-tab-panel="day"><p class="pdx-txt-small pdx-ink-muted">Today's 6 appointments.</p></div>
+        <div data-tab-panel="week"><p class="pdx-txt-small pdx-ink-muted">This week's 23 appointments.</p></div>
+        <div data-tab-panel="month"><p class="pdx-txt-small pdx-ink-muted">This month's 91 appointments.</p></div>
+      </pdx-tabs>
+
+      <div class="narrow">
+        <pdx-tabs value="team" variant="segmented" full label="Plan">
+          <div class="pdx-tabs" role="tablist">
+            <button class="pdx-tab" data-tab="free">Free</button>
+            <button class="pdx-tab" data-tab="team">Team</button>
+            <button class="pdx-tab" data-tab="enterprise">Enterprise</button>
+          </div>
+          <div data-tab-panel="free"><p class="pdx-txt-small pdx-ink-muted">Up to 3 projects.</p></div>
+          <div data-tab-panel="team"><p class="pdx-txt-small pdx-ink-muted">Unlimited projects, 10 seats.</p></div>
+          <div data-tab-panel="enterprise"><p class="pdx-txt-small pdx-ink-muted">SSO, audit log, unlimited seats.</p></div>
+        </pdx-tabs>
+      </div>
+
+      <pdx-tabs value="security" variant="segmented" orientation="vertical" label="Settings">
+        <div class="pdx-tabs" role="tablist">
+          <button class="pdx-tab" data-tab="profile">Profile</button>
+          <button class="pdx-tab" data-tab="security">Security</button>
+          <button class="pdx-tab" data-tab="billing">Billing</button>
+        </div>
+        <div data-tab-panel="profile"><p class="pdx-txt-small pdx-ink-muted">Name, photo and language.</p></div>
+        <div data-tab-panel="security"><p class="pdx-txt-small pdx-ink-muted">Password and two-step sign-in.</p></div>
+        <div data-tab-panel="billing"><p class="pdx-txt-small pdx-ink-muted">Plan, invoices and payment method.</p></div>
+      </pdx-tabs>
+
+      <div class="square">
+        <pdx-tabs value="list" variant="segmented" label="View">
+          <div class="pdx-tabs" role="tablist">
+            <button class="pdx-tab" data-tab="list">List</button>
+            <button class="pdx-tab" data-tab="board">Board</button>
+            <button class="pdx-tab" data-tab="calendar">Calendar</button>
+          </div>
+          <div data-tab-panel="list"><p class="pdx-txt-small pdx-ink-muted">--pdx-tab-radius: 0 on a container.</p></div>
+          <div data-tab-panel="board"><p class="pdx-txt-small pdx-ink-muted">The board view.</p></div>
+          <div data-tab-panel="calendar"><p class="pdx-txt-small pdx-ink-muted">The calendar view.</p></div>
+        </pdx-tabs>
+      </div>
+    </div>
+
+    <details class="source-block">
+      <summary>Source</summary>
+      <pre class="pdx-txt-mono"><code>&lt;pdx-tabs value="week" variant="segmented" label="Range"&gt; … &lt;/pdx-tabs&gt;
+&lt;pdx-tabs value="team" variant="segmented" full label="Plan"&gt; … &lt;/pdx-tabs&gt;
+&lt;pdx-tabs variant="segmented" orientation="vertical" label="Settings"&gt; … &lt;/pdx-tabs&gt;
+&lt;div style="--pdx-tab-radius: 0"&gt;&lt;pdx-tabs variant="segmented"&gt; … &lt;/pdx-tabs&gt;&lt;/div&gt;</code></pre>
+    </details>
+  </section>
+</template>
+
+<style scoped>
+  .narrow { max-width: 22rem; }
+  .square { --pdx-tab-radius: 0; }
+</style>

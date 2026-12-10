@@ -73,9 +73,9 @@
 
 /* Tab: thicker underline, subtle bg on active */
 @pdx-theme corporate {
-/* Not a pill, whose variant draws its own pair (#1090): this background left its white label on the
-   inset grey, 1.03:1 (#1522). */
-:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs[variant="pills"]) .pdx-tab) {
+/* Not a pill or a segment, whose variant draws its own pair (#1090, #1779): this background left its
+   white label on the inset grey, 1.03:1 (#1522). */
+:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs:is([variant="pills"], [variant="segmented"])) .pdx-tab) {
     border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-primary);
     background: var(--pdx-color-inset);
 }

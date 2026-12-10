@@ -11,7 +11,7 @@
  * @csspart list - The strip of tabs, the `role="tablist"` element the author wrote (`.pdx-tabs`).
  * @csspart tab - A tab, an element with `data-tab`.
  * @csspart panel - A panel, an element with `data-tab-panel`.
- * @csspart indicator - The bar under the active tab, which slides to it (not with `variant="pills"`).
+ * @csspart indicator - The bar under the active tab, which slides to it (not with `variant="pills"` or `"segmented"`).
  * @csspart actions - The bar right after the strip, outside the tablist, holding the add button and
  *   the "More tabs" menu.
  * @csspart add - The "+" button of `addable`.
@@ -22,6 +22,10 @@
  * @cssstate overflow - The tabs do not fit in one row: the strip keeps one row and scrolls.
  * @cssstate actions - The bar after the strip is there: the strip and the bar share a row.
  * @cssstate collapsed - With `overflow="menu"`, some tabs are in the "More tabs" menu.
+ * @cssstate full - `full` is set: the strip takes the width and its tabs share it equally.
+ *
+ * @cssprop --pdx-tab-radius - The radius of `pills` (the group's corners and each tab's) and of
+ *   `segmented` (the group's outer corners). Unset, each keeps its default.
  *
  * @alphaevent pdx-change
  * @alphadetail value $event.detail.value
@@ -55,14 +59,17 @@ import '@pdxui/design/components/tabs.css';
 @state overflow = overflowing;
 @state actions = barShown;
 @state collapsed = collapsing;
+@state full = !!full;
 // Every part is on an element the page wrote or the script built: the template is a slot.
 @part(external) list, tab, panel, indicator, actions, add, more;
 // The axis tabs.css keys by (#632), reflected on the host and drawn from it; the host is the
 // element the old `.pdx-tabs-card`/`.pdx-tabs-pills` classes went on, so no native class is kept.
 @variants {
-  /** line (the default), card (a bordered container) or pills (rounded buttons). */
-  variant: { line, card, pills } = line;
+  /** line (the default), card (a bordered container), pills (rounded buttons) or segmented (the tabs joined in one frame, as a button group). */
+  variant: { line, card, pills, segmented } = line;
 }
+/** The strip takes the full width and its tabs share it equally, in every variant. Horizontal strips only. */
+@prop full: boolean = false;
 /** Orientation: horizontal (default) or vertical */
 @prop orientation: string = 'horizontal';
 /** Add border around entire tabs + panels */
@@ -303,8 +310,9 @@ onNextFrame(() => {
     if (name) tabList.setAttribute('aria-label', name);
   }
 
-  // Create animated indicator (not for pills variant)
-  if (tabList && (variant.peek() as string) !== 'pills') {
+  // The animated indicator: not for pills or segmented, whose selected tab is filled.
+  const shape = variant.peek() as string;
+  if (tabList && shape !== 'pills' && shape !== 'segmented') {
     indicatorEl = document.createElement('span');
     indicatorEl.className = 'pdx-tab-indicator';
     indicatorEl.setAttribute('data-part', 'indicator');

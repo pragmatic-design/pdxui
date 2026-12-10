@@ -210,18 +210,20 @@ pdx-tabs [data-tab-panel], pdx-tabs [role="tabpanel"] {
    The host's `variant="pills"` (#632), weighed as for card. The variant chooses the shape in every
    theme (#1090): a pill theme (`--pdx-tab-indicator: pill`) styles this variant its own way, in its
    theme source, and leaves line and card their shape — it turned every variant into pills before. */
-:where(pdx-tabs[variant="pills"])[data-pdx-root] .pdx-tabs {
+/* `--pdx-tab-radius` (#1779), set by a theme or a container, gives the group and the tab one
+       radius; unset, each keeps its own. */
+    :where(pdx-tabs[variant="pills"])[data-pdx-root] .pdx-tabs {
         border-bottom: none;
         gap: var(--pdx-space-xs);
         background: var(--pdx-color-inset);
         padding: var(--pdx-space-2xs);
-        border-radius: var(--pdx-radius-md);
+        border-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
         display: flex;   /* full-width track — the grey spans the content width below */
     }
     :where(pdx-tabs[variant="pills"])[data-pdx-root] .pdx-tab {
         /* reset the enclosed folder look → a flat segment */
         border: none; margin-bottom: 0;
-        border-radius: var(--pdx-radius-sm);
+        border-radius: var(--pdx-tab-radius, var(--pdx-radius-sm));
         min-height: 2rem;
         padding: var(--pdx-space-xs) var(--pdx-space-md);
         font-size: var(--pdx-text-xs);
@@ -237,6 +239,84 @@ pdx-tabs [data-tab-panel], pdx-tabs [role="tabpanel"] {
         border: none; border-radius: 0; padding: var(--pdx-space-lg) var(--pdx-space-md);
     }
     :where(pdx-tabs[variant="pills"])[data-pdx-root] .pdx-tab-indicator { display: none; }
+
+/* ── Segmented variant — the tabs joined in one frame (#1779) ──
+   A button group's look over the tabs' pattern. The frame is the tabs' own borders: every tab but the
+   first lays its leading border over the previous one's, so the two share it and every tab has the
+   same two borders (dropping one instead left the first tab wider, by 2px in a 2px-border theme, in
+   `full`). The selected tab is raised over its neighbours, so its border shows on both sides. Only the
+   group's outer corners are rounded, by `--pdx-tab-radius`. First and last are the first
+   and last VISIBLE tabs (`of`): `overflow="menu"` hides the ones that do not fit. The ring is drawn
+   outside the tab: the fill would hide one drawn inside it. */
+:where(pdx-tabs[variant="segmented"])[data-pdx-root] .pdx-tabs {
+        border-bottom: none;
+        gap: 0;
+        width: fit-content;
+        max-width: 100%;
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root] .pdx-tab {
+        border: var(--pdx-border-width) solid var(--pdx-color-border-control);
+        border-radius: 0;
+        margin: 0;
+        min-height: 2rem;
+        padding: var(--pdx-space-xs) var(--pdx-space-md);
+        justify-content: center;
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root] .pdx-tab[aria-selected="true"] {
+        background: var(--pdx-color-primary);
+        color: var(--pdx-color-primary-text);
+        border-color: var(--pdx-color-primary);
+        z-index: 1;
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root] .pdx-tab:focus-visible {
+        box-shadow: none;
+        outline: var(--pdx-border-width-focus) solid var(--pdx-color-focus);
+        outline-offset: 2px;
+        z-index: 2;
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root]:not([orientation="vertical"]) .pdx-tab:not(:nth-child(1 of .pdx-tab:not([data-tab-overflow]))) {
+        margin-inline-start: calc(-1 * var(--pdx-border-width));
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root]:not([orientation="vertical"]) .pdx-tab:nth-child(1 of .pdx-tab:not([data-tab-overflow])) {
+        border-start-start-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+        border-end-start-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root]:not([orientation="vertical"]) .pdx-tab:nth-last-child(1 of .pdx-tab:not([data-tab-overflow])) {
+        border-start-end-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+        border-end-end-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+    }
+    /* Vertical: the shared border is the top one; the outer corners the first tab's top and the last's bottom. */
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root][orientation="vertical"] .pdx-tabs { border-right: none; }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root][orientation="vertical"] .pdx-tab:not(:nth-child(1 of .pdx-tab:not([data-tab-overflow]))) {
+        margin-block-start: calc(-1 * var(--pdx-border-width));
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root][orientation="vertical"] .pdx-tab:nth-child(1 of .pdx-tab:not([data-tab-overflow])) {
+        border-start-start-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+        border-start-end-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root][orientation="vertical"] .pdx-tab:nth-last-child(1 of .pdx-tab:not([data-tab-overflow])) {
+        border-end-start-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+        border-end-end-radius: var(--pdx-tab-radius, var(--pdx-radius-md));
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root] :is([data-tab-panel], [role="tabpanel"]) {
+        border: none; border-radius: 0; padding: var(--pdx-space-lg) var(--pdx-space-md);
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root] .pdx-tab-indicator { display: none; }
+
+/* ── Full (#1779): the strip takes the width and its tabs share it equally, in every variant ──
+   <pdx-tabs>' `full` state. A horizontal strip only: a vertical one's tabs already take its width. The
+   host stretches too, as pdx-segmented's (#1509): a host in a flex row shrank to its content. Placed
+   after the variants, whose weight it has, so it widens the segmented strip. */
+:where(pdx-tabs):state(full) {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    align-self: stretch;
+}
+:where(pdx-tabs:not([orientation="vertical"])):state(full) > .pdx-tabs { width: auto; }
+:where(pdx-tabs:not([orientation="vertical"])):state(full) > .pdx-tabs > .pdx-tab {
+    flex: 1 1 0;
+    justify-content: center;
+}
 
 /* ── Vertical Tabs ── */
 pdx-tabs[orientation="vertical"] {

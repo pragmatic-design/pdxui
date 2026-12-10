@@ -70,9 +70,9 @@
 /* Tab: pill variant driven by [pdx-tab-style="pill"] in tabs.css.
    Playful specifics: larger radius, filled primary on active. */
 @pdx-theme playful {
-[pdx-tab-style="pill"]& :where(pdx-tabs[variant="pills"]) .pdx-tabs { border-radius: var(--pdx-radius-xl); }
+[pdx-tab-style="pill"]& :where(pdx-tabs[variant="pills"]) .pdx-tabs { border-radius: var(--pdx-tab-radius, var(--pdx-radius-xl)); }
 [pdx-tab-style="pill"]& :where(pdx-tabs[variant="pills"]) .pdx-tab {
-    border-radius: var(--pdx-radius-lg);
+    border-radius: var(--pdx-tab-radius, var(--pdx-radius-lg));
     padding: var(--pdx-space-sm) var(--pdx-space-lg);
 }
 [pdx-tab-style="pill"]& :where(pdx-tabs[variant="pills"]) .pdx-tab[aria-selected="true"] {

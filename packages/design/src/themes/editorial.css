@@ -76,17 +76,20 @@
 }
 
 /* Tab: no border, bold serif, text-decoration underline offset */
-[pdx-theme="editorial"] .pdx-tabs:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
+/* The borders, the gap and the underlined selection are not segmented's, whose frame is the tabs'
+   borders and whose selected tab is filled (#1779); `:where()` keeps the rules' weight. */
+[pdx-theme="editorial"] .pdx-tabs:not(:where(pdx-tabs[variant="segmented"] .pdx-tabs)):not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
     border-bottom: none;
     gap: var(--pdx-space-md);
 }
 [pdx-theme="editorial"] .pdx-tab:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
-    border-bottom: none;
     font-family: var(--pdx-font-heading);
     letter-spacing: 0.02em;
 }
-[pdx-theme="editorial"] .pdx-tab.active:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)),
-[pdx-theme="editorial"] .pdx-tab[aria-selected="true"]:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
+[pdx-theme="editorial"] .pdx-tab:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
+    border-bottom: none;
+}
+[pdx-theme="editorial"] :is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
     border-bottom: none;
     text-decoration: underline;
     text-underline-offset: 6px;

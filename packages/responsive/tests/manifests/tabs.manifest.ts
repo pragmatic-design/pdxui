@@ -86,7 +86,7 @@ export const tabs: ComponentManifest = {
             // its inset background and left the pill's white label: 1.22:1. tabs-selected-contrast.spec.ts
             // measures the three labels in the 13 themes and both schemes.
             id: 'tabs-variants-selected',
-            title: 'Tabs — line, card and pills, one tab selected in each',
+            title: 'Tabs — line, card, pills and segmented, one tab selected in each',
             html: `
                 <div style="display: grid; gap: 16px; width: 640px; max-width: 100%;">
                     <pdx-tabs value="b" data-test="tabs-line">
@@ -100,6 +100,117 @@ export const tabs: ComponentManifest = {
                     <pdx-tabs value="b" variant="pills" data-test="tabs-pills">
                         <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
                         <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="segmented" data-test="tabs-segmented">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                </div>`,
+        },
+        {
+            // Pills, horizontal and vertical, and card: the variants #1779 must leave as they were. Its
+            // baselines were taken with the stylesheets before #1779 and pass with those after.
+            id: 'tabs-pills',
+            title: 'Tabs — pills horizontal and vertical, and card',
+            html: `
+                <div style="display: grid; gap: 16px; width: 480px;">
+                    <pdx-tabs value="b" variant="pills" label="Status">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button><button class="pdx-tab" data-tab="c">Closed</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div><div data-tab-panel="c">Closed.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="a" variant="pills" orientation="vertical" label="Status, vertical">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="a" variant="card" label="Status, card">
+                        <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
+                        <div data-tab-panel="a">All.</div><div data-tab-panel="b">Open.</div>
+                    </pdx-tabs>
+                </div>`,
+        },
+        {
+            // #1779: the tabs joined in one frame, the radius on the group's outer corners only;
+            // horizontal, and vertical where the outer corners are the first tab's top and the last's bottom.
+            id: 'tabs-segmented',
+            title: 'Tabs — segmented, horizontal and vertical',
+            html: `
+                <div style="display: grid; gap: 24px; width: 640px; max-width: 100%; justify-items: start;">
+                    <pdx-tabs value="two" variant="segmented" label="Range" data-test="seg">
+                        <div class="pdx-tabs" role="tablist" data-test="seg-list">
+                            <button class="pdx-tab" data-tab="one" data-test="seg-one">Day</button>
+                            <button class="pdx-tab" data-tab="two" data-test="seg-two">Week</button>
+                            <button class="pdx-tab" data-tab="three" data-test="seg-three">Month</button>
+                        </div>
+                        <div data-tab-panel="one" data-test="seg-panel-one">The day.</div>
+                        <div data-tab-panel="two" data-test="seg-panel-two">The week.</div>
+                        <div data-tab-panel="three" data-test="seg-panel-three">The month.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="b" variant="segmented" orientation="vertical" label="Section" data-test="segv">
+                        <div class="pdx-tabs" role="tablist" data-test="segv-list">
+                            <button class="pdx-tab" data-tab="a" data-test="segv-a">Profile</button>
+                            <button class="pdx-tab" data-tab="b" data-test="segv-b">Security</button>
+                            <button class="pdx-tab" data-tab="c" data-test="segv-c">Billing</button>
+                        </div>
+                        <div data-tab-panel="a">Profile.</div>
+                        <div data-tab-panel="b">Security.</div>
+                        <div data-tab-panel="c">Billing.</div>
+                    </pdx-tabs>
+                </div>`,
+        },
+        {
+            // #1779: --pdx-tab-radius set by a container, 0 and 12px, read by segmented and by pills, in
+            // every theme: the four themes that draw their own pills read it too.
+            id: 'tabs-tab-radius',
+            title: 'Tabs — --pdx-tab-radius at 0 and 12px, segmented and pills',
+            html: `
+                <div style="display: grid; gap: 24px; width: 640px; max-width: 100%; justify-items: start;">
+                    <div style="--pdx-tab-radius: 0px;">
+                        <pdx-tabs value="b" variant="segmented" label="Square" data-test="seg0">
+                            <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a" data-test="seg0-a">One</button><button class="pdx-tab" data-tab="b">Two</button><button class="pdx-tab" data-tab="c" data-test="seg0-c">Three</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div><div data-tab-panel="c">Three.</div>
+                        </pdx-tabs>
+                    </div>
+                    <div style="--pdx-tab-radius: 12px;">
+                        <pdx-tabs value="b" variant="segmented" label="Rounded" data-test="seg12">
+                            <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a" data-test="seg12-a">One</button><button class="pdx-tab" data-tab="b">Two</button><button class="pdx-tab" data-tab="c" data-test="seg12-c">Three</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div><div data-tab-panel="c">Three.</div>
+                        </pdx-tabs>
+                    </div>
+                    <div style="--pdx-tab-radius: 0px;">
+                        <pdx-tabs value="b" variant="pills" label="Square pills" data-test="pills0">
+                            <div class="pdx-tabs" role="tablist" data-test="pills0-list"><button class="pdx-tab" data-tab="a">One</button><button class="pdx-tab" data-tab="b" data-test="pills0-b">Two</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div>
+                        </pdx-tabs>
+                    </div>
+                    <div style="--pdx-tab-radius: 12px;">
+                        <pdx-tabs value="b" variant="pills" label="Rounded pills" data-test="pills12">
+                            <div class="pdx-tabs" role="tablist" data-test="pills12-list"><button class="pdx-tab" data-tab="a">One</button><button class="pdx-tab" data-tab="b" data-test="pills12-b">Two</button></div>
+                            <div data-tab-panel="a">One.</div><div data-tab-panel="b">Two.</div>
+                        </pdx-tabs>
+                    </div>
+                </div>`,
+        },
+        {
+            // #1779: `full` — the list takes the box's width and the tabs share it, segmented and line.
+            id: 'tabs-full',
+            title: 'Tabs — full, segmented and line',
+            html: `
+                <div data-test="full-box" style="display: grid; gap: 24px; width: 480px; max-width: 100%;">
+                    <pdx-tabs value="b" variant="segmented" full label="Plan" data-test="segf">
+                        <div class="pdx-tabs" role="tablist" data-test="segf-list">
+                            <button class="pdx-tab" data-tab="a" data-test="segf-a">Free</button>
+                            <button class="pdx-tab" data-tab="b" data-test="segf-b">Team</button>
+                            <button class="pdx-tab" data-tab="c" data-test="segf-c">Enterprise</button>
+                        </div>
+                        <div data-tab-panel="a">Free.</div><div data-tab-panel="b">Team.</div><div data-tab-panel="c">Enterprise.</div>
+                    </pdx-tabs>
+                    <pdx-tabs value="a" full label="Details" data-test="linef">
+                        <div class="pdx-tabs" role="tablist" data-test="linef-list">
+                            <button class="pdx-tab" data-tab="a" data-test="linef-a">Summary</button>
+                            <button class="pdx-tab" data-tab="b" data-test="linef-b">History</button>
+                            <button class="pdx-tab" data-tab="c" data-test="linef-c">Files</button>
+                        </div>
+                        <div data-tab-panel="a">Summary.</div><div data-tab-panel="b">History.</div><div data-tab-panel="c">Files.</div>
                     </pdx-tabs>
                 </div>`,
         },
@@ -500,6 +611,200 @@ export const tabs: ComponentManifest = {
                     },
                 ],
             },
+            // #1779: segmented. One frame, no gaps, the radius only on the group's outer corners, the
+            // selected tab filled: measured in every theme, since the variant chooses the shape (#1090).
+            'tabs-segmented': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="seg-two"]', description: 'segmented: the selected tab is filled',
+                      backgroundColor: { op: 'isNot', value: 'rgba(0, 0, 0, 0)' } },
+                    { selector: 'section:not([hidden]) [data-test="seg-one"]', description: 'segmented: a tab not selected is not filled',
+                      backgroundColor: { op: 'is', value: 'rgba(0, 0, 0, 0)' } },
+                    { selector: 'section:not([hidden]) [data-test="segv-b"]', description: 'segmented vertical: the selected tab is filled',
+                      backgroundColor: { op: 'isNot', value: 'rgba(0, 0, 0, 0)' } },
+                    { selector: 'section:not([hidden]) [data-test="segv-a"]', description: 'segmented vertical: a tab not selected is not filled',
+                      backgroundColor: { op: 'is', value: 'rgba(0, 0, 0, 0)' } },
+                    { selector: 'section:not([hidden]) [data-test="seg-list"] .pdx-tab-indicator', description: 'segmented: no sliding indicator',
+                      count: { op: '==', value: 0 } },
+                ],
+                composition: [
+                    {
+                        description: 'segmented: one row, one height, each tab starting where the previous ends',
+                        parent: 'section:not([hidden]) [data-test="seg-list"]',
+                        children: {
+                            one: 'section:not([hidden]) [data-test="seg-one"]',
+                            two: 'section:not([hidden]) [data-test="seg-two"]',
+                            three: 'section:not([hidden]) [data-test="seg-three"]',
+                        },
+                        relations: [
+                            { description: 'one/two same top', left: 'one.top', op: '==', right: 'two.top', tolerance: 0.5 },
+                            { description: 'two/three same top', left: 'two.top', op: '==', right: 'three.top', tolerance: 0.5 },
+                            { description: 'one/two same height', left: 'one.height', op: '==', right: 'two.height', tolerance: 0.5 },
+                            { description: 'two/three same height', left: 'two.height', op: '==', right: 'three.height', tolerance: 0.5 },
+                            { description: 'no gap: two\'s leading border lies on one\'s trailing border', left: 'two.left + two.borderLeftWidth', op: '==', right: 'one.right', tolerance: 0.5 },
+                            { description: 'no gap: three\'s leading border lies on two\'s trailing border', left: 'three.left + three.borderLeftWidth', op: '==', right: 'two.right', tolerance: 0.5 },
+                        ],
+                    },
+                    {
+                        description: 'segmented: the inner corners are square, the outer ones share one radius',
+                        parent: 'section:not([hidden]) [data-test="seg-list"]',
+                        children: {
+                            one: 'section:not([hidden]) [data-test="seg-one"]',
+                            two: 'section:not([hidden]) [data-test="seg-two"]',
+                            three: 'section:not([hidden]) [data-test="seg-three"]',
+                        },
+                        relations: [
+                            { description: 'first tab, top-right square', left: 'one.borderTopRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'first tab, bottom-right square', left: 'one.borderBottomRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, top-left square', left: 'two.borderTopLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, top-right square', left: 'two.borderTopRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, bottom-right square', left: 'two.borderBottomRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, bottom-left square', left: 'two.borderBottomLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'last tab, top-left square', left: 'three.borderTopLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'last tab, bottom-left square', left: 'three.borderBottomLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'first tab, the two outer corners equal', left: 'one.borderTopLeftRadius', op: '==', right: 'one.borderBottomLeftRadius', tolerance: 0 },
+                            { description: 'last tab, the two outer corners equal', left: 'three.borderTopRightRadius', op: '==', right: 'three.borderBottomRightRadius', tolerance: 0 },
+                            { description: 'first and last tabs, the same outer radius', left: 'one.borderTopLeftRadius', op: '==', right: 'three.borderTopRightRadius', tolerance: 0 },
+                        ],
+                    },
+                    {
+                        description: 'segmented vertical: one column, one width, each tab starting where the previous ends',
+                        parent: 'section:not([hidden]) [data-test="segv-list"]',
+                        children: {
+                            a: 'section:not([hidden]) [data-test="segv-a"]',
+                            b: 'section:not([hidden]) [data-test="segv-b"]',
+                            c: 'section:not([hidden]) [data-test="segv-c"]',
+                        },
+                        relations: [
+                            { description: 'a/b same left', left: 'a.left', op: '==', right: 'b.left', tolerance: 0.5 },
+                            { description: 'b/c same left', left: 'b.left', op: '==', right: 'c.left', tolerance: 0.5 },
+                            { description: 'a/b same width', left: 'a.width', op: '==', right: 'b.width', tolerance: 0.5 },
+                            { description: 'b/c same width', left: 'b.width', op: '==', right: 'c.width', tolerance: 0.5 },
+                            { description: 'no gap: b\'s top border lies on a\'s bottom border', left: 'b.top + b.borderTopWidth', op: '==', right: 'a.bottom', tolerance: 0.5 },
+                            { description: 'no gap: c\'s top border lies on b\'s bottom border', left: 'c.top + c.borderTopWidth', op: '==', right: 'b.bottom', tolerance: 0.5 },
+                        ],
+                    },
+                    {
+                        description: 'segmented vertical: the outer corners are the first tab\'s top and the last tab\'s bottom',
+                        parent: 'section:not([hidden]) [data-test="segv-list"]',
+                        children: {
+                            a: 'section:not([hidden]) [data-test="segv-a"]',
+                            b: 'section:not([hidden]) [data-test="segv-b"]',
+                            c: 'section:not([hidden]) [data-test="segv-c"]',
+                        },
+                        relations: [
+                            { description: 'first tab, bottom-left square', left: 'a.borderBottomLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'first tab, bottom-right square', left: 'a.borderBottomRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, top-left square', left: 'b.borderTopLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, top-right square', left: 'b.borderTopRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, bottom-right square', left: 'b.borderBottomRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'middle tab, bottom-left square', left: 'b.borderBottomLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'last tab, top-left square', left: 'c.borderTopLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'last tab, top-right square', left: 'c.borderTopRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'first tab, the two top corners equal', left: 'a.borderTopLeftRadius', op: '==', right: 'a.borderTopRightRadius', tolerance: 0 },
+                            { description: 'last tab, the two bottom corners equal', left: 'c.borderBottomLeftRadius', op: '==', right: 'c.borderBottomRightRadius', tolerance: 0 },
+                            { description: 'first and last tabs, the same outer radius', left: 'a.borderTopLeftRadius', op: '==', right: 'c.borderBottomRightRadius', tolerance: 0 },
+                        ],
+                    },
+                ],
+            },
+            // #1779: the radius token reaches the corners it names, set by a container, in every theme.
+            'tabs-tab-radius': {
+                composition: [
+                    {
+                        description: 'segmented, --pdx-tab-radius: 0 — every corner is square',
+                        parent: 'section:not([hidden]) [data-test="seg0"]',
+                        children: { a: 'section:not([hidden]) [data-test="seg0-a"]', c: 'section:not([hidden]) [data-test="seg0-c"]' },
+                        relations: [
+                            { description: 'first tab, top-left 0', left: 'a.borderTopLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'first tab, bottom-left 0', left: 'a.borderBottomLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'last tab, top-right 0', left: 'c.borderTopRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'last tab, bottom-right 0', left: 'c.borderBottomRightRadius', op: '==', right: '0', tolerance: 0 },
+                        ],
+                    },
+                    {
+                        description: 'segmented, --pdx-tab-radius: 12px — the outer corners are 12px, the inner ones 0',
+                        parent: 'section:not([hidden]) [data-test="seg12"]',
+                        children: { a: 'section:not([hidden]) [data-test="seg12-a"]', c: 'section:not([hidden]) [data-test="seg12-c"]' },
+                        relations: [
+                            { description: 'first tab, top-left 12', left: 'a.borderTopLeftRadius', op: '==', right: '12', tolerance: 0 },
+                            { description: 'first tab, bottom-left 12', left: 'a.borderBottomLeftRadius', op: '==', right: '12', tolerance: 0 },
+                            { description: 'first tab, top-right 0', left: 'a.borderTopRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'last tab, top-right 12', left: 'c.borderTopRightRadius', op: '==', right: '12', tolerance: 0 },
+                            { description: 'last tab, bottom-right 12', left: 'c.borderBottomRightRadius', op: '==', right: '12', tolerance: 0 },
+                            { description: 'last tab, bottom-left 0', left: 'c.borderBottomLeftRadius', op: '==', right: '0', tolerance: 0 },
+                        ],
+                    },
+                    {
+                        description: 'pills, --pdx-tab-radius: 0 — the tab and the group are square',
+                        parent: 'section:not([hidden]) [data-test="pills0"]',
+                        children: { list: 'section:not([hidden]) [data-test="pills0-list"]', tab: 'section:not([hidden]) [data-test="pills0-b"]' },
+                        relations: [
+                            { description: 'the tab, top-left 0', left: 'tab.borderTopLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'the tab, bottom-right 0', left: 'tab.borderBottomRightRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'the group, top-left 0', left: 'list.borderTopLeftRadius', op: '==', right: '0', tolerance: 0 },
+                            { description: 'the group, bottom-right 0', left: 'list.borderBottomRightRadius', op: '==', right: '0', tolerance: 0 },
+                        ],
+                    },
+                    {
+                        description: 'pills, --pdx-tab-radius: 12px — the tab and the group are 12px',
+                        parent: 'section:not([hidden]) [data-test="pills12"]',
+                        children: { list: 'section:not([hidden]) [data-test="pills12-list"]', tab: 'section:not([hidden]) [data-test="pills12-b"]' },
+                        relations: [
+                            { description: 'the tab, top-left 12', left: 'tab.borderTopLeftRadius', op: '==', right: '12', tolerance: 0 },
+                            { description: 'the tab, bottom-right 12', left: 'tab.borderBottomRightRadius', op: '==', right: '12', tolerance: 0 },
+                            { description: 'the group, top-left 12', left: 'list.borderTopLeftRadius', op: '==', right: '12', tolerance: 0 },
+                            { description: 'the group, bottom-right 12', left: 'list.borderBottomRightRadius', op: '==', right: '12', tolerance: 0 },
+                        ],
+                    },
+                ],
+            },
+            // #1779: `full` — the list spans the box, and the tabs share it equally.
+            'tabs-full': {
+                composition: [
+                    {
+                        description: 'segmented full: the tabs fill the list, which fills the box, in equal shares',
+                        parent: 'section:not([hidden]) [data-test="full-box"]',
+                        children: {
+                            box: 'section:not([hidden]) [data-test="full-box"]',
+                            list: 'section:not([hidden]) [data-test="segf-list"]',
+                            a: 'section:not([hidden]) [data-test="segf-a"]',
+                            b: 'section:not([hidden]) [data-test="segf-b"]',
+                            c: 'section:not([hidden]) [data-test="segf-c"]',
+                        },
+                        relations: [
+                            { description: 'the list is as wide as the box', left: 'list.width', op: '==', right: 'box.width', tolerance: 1 },
+                            { description: 'the tabs\' widths, less the borders they share, sum to the list\'s', left: 'a.width + b.width + c.width - b.borderLeftWidth - c.borderLeftWidth', op: '==', right: 'list.width', tolerance: 1 },
+                            { description: 'a and b share equally', left: 'a.width', op: '==', right: 'b.width', tolerance: 1 },
+                            { description: 'b and c share equally', left: 'b.width', op: '==', right: 'c.width', tolerance: 1 },
+                        ],
+                    },
+                    {
+                        description: 'line full: the tabs span the list in equal shares',
+                        parent: 'section:not([hidden]) [data-test="full-box"]',
+                        children: {
+                            list: 'section:not([hidden]) [data-test="linef-list"]',
+                            a: 'section:not([hidden]) [data-test="linef-a"]',
+                            b: 'section:not([hidden]) [data-test="linef-b"]',
+                            c: 'section:not([hidden]) [data-test="linef-c"]',
+                        },
+                        relations: [
+                            { description: 'the first tab starts at the list\'s left', left: 'a', op: 'flush-left', right: 'list' },
+                            { description: 'the last tab ends at the list\'s right', left: 'c', op: 'flush-right', right: 'list' },
+                            { description: 'a and b share equally', left: 'a.width', op: '==', right: 'b.width', tolerance: 1 },
+                            { description: 'b and c share equally', left: 'b.width', op: '==', right: 'c.width', tolerance: 1 },
+                        ],
+                    },
+                ],
+                states: [
+                    {
+                        description: 'full is the custom state :state(full)',
+                        selector: 'section:not([hidden]) [data-test="segf-list"]',
+                        trigger: 'attribute',
+                        customState: { host: 'section:not([hidden]) [data-test="segf"]', name: 'full' },
+                        changes: {},
+                    },
+                ],
+            },
         },
         // M3's 3dp active indicator. material.css draws it as the animated `.pdx-tab-indicator`, not
         // as a border-bottom on the active `.pdx-tab` (a border there would add a second line above
@@ -554,7 +859,7 @@ export const tabs: ComponentManifest = {
     // aria-selected, aria-controls/labelledby, aria-orientation. Every tab has text →
     // an accessible name. No disableRules: no known false positive.
     a11y: {
-        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-two-instances', 'tabs-nested', 'tabs-edit'],
+        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-two-instances', 'tabs-nested', 'tabs-edit', 'tabs-segmented', 'tabs-tab-radius', 'tabs-full'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -571,36 +876,68 @@ export const tabs: ComponentManifest = {
 
     // ── Dim. 4: keyboard (WAI-ARIA roving — pattern 'tabs') ──
     // focusGroup needs an ALREADY focused member to navigate → initialFocus on the ACTIVE tab
-    // ("two", the only one with tabindex=0 after activate). We do NOT use Tab (it would move the focus away).
-    // orientation horizontal → ArrowRight = the next tab; with activation=automatic (the default)
-    // the focus activates the tab → aria-selected="true". Home goes back to the first, End to the last.
+    // ("two", the only one with tabindex=0 after activate). With activation=automatic (the default)
+    // the focus activates the tab → aria-selected="true". Home goes to the first, End to the last.
+    // The segmented scenario (#1779): its keys are focusGroup's, as in every variant, and it holds a
+    // horizontal and a vertical strip. Tab leaves the first strip for its active panel (tabindex 0, no
+    // focusable content) and then reaches the second strip's active tab, whose arrows are Up and Down.
     keyboard: {
-        scenario: 'tabs-basic',
-        initialFocus: 'section:not([hidden]) [data-test="tab-two"]',
+        scenario: 'tabs-segmented',
+        initialFocus: 'section:not([hidden]) [data-test="seg-two"]',
         steps: [
             {
-                // ArrowRight from "two" → the focus on "three" (wrap:true, but three exists → no wrap).
                 key: 'ArrowRight',
-                expectFocus: 'section:not([hidden]) [data-test="tab-three"]',
-                expectAttr: { selector: 'section:not([hidden]) [data-test="tab-three"]', name: 'aria-selected', value: 'true' },
+                expectFocus: 'section:not([hidden]) [data-test="seg-three"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="seg-three"]', name: 'aria-selected', value: 'true' },
             },
             {
-                // ArrowLeft → back to "two".
                 key: 'ArrowLeft',
-                expectFocus: 'section:not([hidden]) [data-test="tab-two"]',
-                expectAttr: { selector: 'section:not([hidden]) [data-test="tab-two"]', name: 'aria-selected', value: 'true' },
+                expectFocus: 'section:not([hidden]) [data-test="seg-two"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="seg-two"]', name: 'aria-selected', value: 'true' },
             },
             {
-                // Home → primo tab "one".
                 key: 'Home',
-                expectFocus: 'section:not([hidden]) [data-test="tab-one"]',
-                expectAttr: { selector: 'section:not([hidden]) [data-test="tab-one"]', name: 'aria-selected', value: 'true' },
+                expectFocus: 'section:not([hidden]) [data-test="seg-one"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="seg-one"]', name: 'aria-selected', value: 'true' },
             },
             {
-                // End → ultimo tab "three".
                 key: 'End',
-                expectFocus: 'section:not([hidden]) [data-test="tab-three"]',
-                expectAttr: { selector: 'section:not([hidden]) [data-test="tab-three"]', name: 'aria-selected', value: 'true' },
+                expectFocus: 'section:not([hidden]) [data-test="seg-three"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="seg-three"]', name: 'aria-selected', value: 'true' },
+            },
+            {
+                // wrap: true — past the last tab, the first.
+                key: 'ArrowRight',
+                expectFocus: 'section:not([hidden]) [data-test="seg-one"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="seg-one"]', name: 'aria-selected', value: 'true' },
+            },
+            {
+                key: 'Tab',
+                expectFocus: 'section:not([hidden]) [data-test="seg-panel-one"]',
+            },
+            {
+                key: 'Tab',
+                expectFocus: 'section:not([hidden]) [data-test="segv-b"]',
+            },
+            {
+                key: 'ArrowDown',
+                expectFocus: 'section:not([hidden]) [data-test="segv-c"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="segv-c"]', name: 'aria-selected', value: 'true' },
+            },
+            {
+                key: 'ArrowUp',
+                expectFocus: 'section:not([hidden]) [data-test="segv-b"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="segv-b"]', name: 'aria-selected', value: 'true' },
+            },
+            {
+                key: 'Home',
+                expectFocus: 'section:not([hidden]) [data-test="segv-a"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="segv-a"]', name: 'aria-selected', value: 'true' },
+            },
+            {
+                key: 'End',
+                expectFocus: 'section:not([hidden]) [data-test="segv-c"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="segv-c"]', name: 'aria-selected', value: 'true' },
             },
         ],
     },
@@ -608,11 +945,15 @@ export const tabs: ComponentManifest = {
     // ── Dim. 5: visual regression (Docker) ──
     // basic (indicator + the active tab, per theme) + bordered (the container box/border, per theme).
     visual: {
-        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-edit'],
+        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-edit', 'tabs-segmented', 'tabs-full', 'tabs-pills'],
         // The ACTIVE tab, not the first: a tablist uses a roving tabindex, so tabbing into the
         // group lands on whichever tab is selected — here 'two'. Pointing at 'one' made the run
         // fail its own toBeFocused check, which is what that check is for.
-        focus: [{ scenario: 'tabs-basic', selector: 'section:not([hidden]) [data-test="tab-two"]' }],
+        // The segmented ring is drawn around a filled tab, whose fill would hide one drawn inside it.
+        focus: [
+            { scenario: 'tabs-basic', selector: 'section:not([hidden]) [data-test="tab-two"]' },
+            { scenario: 'tabs-segmented', selector: 'section:not([hidden]) [data-test="seg-two"]' },
+        ],
     },
 };
 

@@ -109,7 +109,7 @@
 /* Tab: pill variant driven by [pdx-tab-style="pill"] in tabs.css.
    Apple HIG specifics: 32pt height, tighter segmented control sizing. */
 [pdx-tab-style="pill"][pdx-theme="cupertino"] :where(pdx-tabs[variant="pills"]) .pdx-tabs:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
-    border-radius: 0.5rem;   /* 8px — Apple segmented control outer */
+    border-radius: var(--pdx-tab-radius, 0.5rem);   /* 8px — Apple segmented control outer; --pdx-tab-radius (#1779) */
     padding: 2px;
     gap: 2px;
     /* 32px — Apple segmented control height. A minimum, with the segment's 28px set on the segment:
@@ -118,7 +118,7 @@
     min-height: 2rem;
 }
 [pdx-tab-style="pill"][pdx-theme="cupertino"] :where(pdx-tabs[variant="pills"]) .pdx-tab:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
-    border-radius: 0.4375rem; /* 7px — 1px inset from container */
+    border-radius: var(--pdx-tab-radius, 0.4375rem); /* 7px — 1px inset from container */
     font-size: 0.8125rem;     /* 13px — Apple segmented control font */
     /* The segment fills the 28px inside the 32px control. The pill variant's 2rem min-height would
        make it 32px, running 2px past the control's rounded bottom. */

@@ -1538,6 +1538,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "activation",
     "addable",
     "bordered",
+    "full",
     "label",
     "loading",
     "mount",

@@ -33,7 +33,8 @@ A designer works at levels **1–2**. Level 3 is a *consumer*: when a component 
 | `--pdx-button-radius` | `0` · `0.5rem` · `9999px` (pill) |
 | `--pdx-input-style` | `outlined` · `filled` · `underlined` |
 | `--pdx-input-focus` | `ring` · `bottom` (the bottom accent of a focused field) |
-| `--pdx-tab-indicator` | `underline` · `pill` (the theme styles the `pills` variant its own way; `line` and `card` keep their shape in every theme, #1090) |
+| `--pdx-tab-indicator` | `underline` · `pill` (the theme styles the `pills` variant its own way; `line`, `card` and `segmented` keep their shape in every theme, #1090) |
+| `--pdx-tab-radius` | a length: the corners of `pdx-tabs`' `pills` (the group's and each tab's) and `segmented` (the group's outer ones), `0` for square tabs. Unset, each keeps its own default, a pill theme's included (#1779). Inherited, so a container can set it too |
 | `--pdx-card-style` | `bordered` · `elevated` · `flat` |
 | `--pdx-accordion-glyph` + `--pdx-accordion-transform-open` | the glyph, and how it rotates when open |
 | `--pdx-field-required-marker` | the `content` after a required field's label: `' *'` (unset) · any string · `none`. Inherited, so it can also be set on one form or one field; the control's `aria-required` is set whatever it is |
@@ -621,6 +622,7 @@ Shape is expressed by --pdx-button-radius (what the CSS actually reads);.
 |---|---|
 | `--pdx-tab-indicator` | `underline` |
 | `--pdx-tab-indicator-size` | `2px` |
+| `--pdx-tab-radius` | `initial` |
 
 ### Disclosure
 

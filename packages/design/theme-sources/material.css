@@ -244,16 +244,17 @@
 }
 
 /* Tab: M3 keeps its UNDERLINE pattern, not the base 'enclosed folder' look — reset the folder borders
-   + panel border and re-show the animated 3dp indicator. */
-.pdx-tabs { border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-border); gap: 0; }
-.pdx-tab { border: none; margin-bottom: 0; }
-:is([data-tab-panel], [role="tabpanel"]) { border: none; border-radius: 0; padding: var(--pdx-space-lg) 0; }
+   + panel border and re-show the animated 3dp indicator. Not segmented, whose frame is the tabs' own
+   borders and whose shape is its own in every theme (#1779); `:where()` keeps the rules' weight. */
+.pdx-tabs:not(:where(pdx-tabs[variant="segmented"] .pdx-tabs)) { border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-border); gap: 0; }
+.pdx-tab:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)) { border: none; margin-bottom: 0; }
+:is([data-tab-panel], [role="tabpanel"]):not(:where(pdx-tabs[variant="segmented"] > *)) { border: none; border-radius: 0; padding: var(--pdx-space-lg) 0; }
 .pdx-tab-indicator { display: block; }
 
 /* M3 primary tab — tonal state-layer bg + the 3dp indicator (top-rounded shape) */
-/* Not a pill, whose variant draws its own pair (#1090): this state layer left its white label on a
-   pale tint, 1.24:1 (#1522). */
-:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs[variant="pills"]) .pdx-tab) {
+/* Not a pill or a segment, whose variant draws its own pair (#1090, #1779): this state layer left its
+   white label on a pale tint, 1.24:1 (#1522). */
+:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs:is([variant="pills"], [variant="segmented"])) .pdx-tab) {
     /* M3 state layer + top-rounded shape. The active line is the single animated .pdx-tab-indicator
        (3dp) on the divider — a border-bottom here added a SECOND offset line above it ("strana"). */
     background: light-dark(oklch(from var(--pdx-color-primary) l c h / 0.08), oklch(from var(--pdx-color-primary) l c h / 0.15));
@@ -263,11 +264,12 @@
 /* CSS-only tabs (no <pdx-tabs>, so no .pdx-tab-indicator element): the 3dp indicator on the active tab
    itself. An outer shadow offset by the indicator size is clipped out of the tab's own box,
    so it shows only as the strip under the tab — on the divider, where the element sits. No layout
-   change, and no second line. The focus variant keeps the base focus ring, a box-shadow too. */
-.pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]) {
+   change, and no second line. The focus variant keeps the base focus ring, a box-shadow too. A
+   segmented strip has no indicator either, and no line: its selected tab is filled (#1779). */
+.pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)) {
     box-shadow: 0 var(--pdx-tab-indicator-size) 0 0 var(--pdx-color-primary);
 }
-.pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):focus-visible {
+.pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):focus-visible {
     box-shadow: 0 var(--pdx-tab-indicator-size) 0 0 var(--pdx-color-primary),
                 inset 0 0 0 2px color-mix(in oklab, var(--pdx-color-primary) 40%, transparent);
 }

@@ -3700,6 +3700,10 @@
         {
           "id": "tab-variant-pills",
           "title": "pdx-tabs — variant=\"pills\""
+        },
+        {
+          "id": "tab-variant-segmented",
+          "title": "pdx-tabs — variant=\"segmented\""
         }
       ]
     },
@@ -3729,7 +3733,23 @@
       "scenarios": [
         {
           "id": "tabs-variants-selected",
-          "title": "Tabs — line, card and pills, one tab selected in each"
+          "title": "Tabs — line, card, pills and segmented, one tab selected in each"
+        },
+        {
+          "id": "tabs-pills",
+          "title": "Tabs — pills horizontal and vertical, and card"
+        },
+        {
+          "id": "tabs-segmented",
+          "title": "Tabs — segmented, horizontal and vertical"
+        },
+        {
+          "id": "tabs-tab-radius",
+          "title": "Tabs — --pdx-tab-radius at 0 and 12px, segmented and pills"
+        },
+        {
+          "id": "tabs-full",
+          "title": "Tabs — full, segmented and line"
         },
         {
           "id": "tabs-basic",
@@ -3766,6 +3786,10 @@
         {
           "id": "tabs-variant-pills",
           "title": "pdx-tabs — variant=\"pills\""
+        },
+        {
+          "id": "tabs-variant-segmented",
+          "title": "pdx-tabs — variant=\"segmented\""
         }
       ]
     },
