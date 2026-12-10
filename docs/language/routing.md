@@ -754,8 +754,9 @@ expression — a template literal in backticks, a concatenation, a call — is a
 
 A static title compiles to `useHead({ title: 'Dashboard' })`. The literal is read as JavaScript reads
 it: `'It\'s here'` is the title `It's here`, and the route table carries the same text. A reactive one compiles to
-`ctx.track(() => { document.title = … })`, with the script's signals rewritten into reads, so the
-title follows them. On a page with `keepAlive` the title is written again in `onShow`.
+`useTitle(() => …)`, core's `useTitle`, with the script's signals rewritten into reads, so the title
+follows them; on the server it records the title a static page is written with. On a page with
+`keepAlive` the title is written again in `onShow`.
 
 #### Rules
 

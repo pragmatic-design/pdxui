@@ -1,6 +1,8 @@
 // Tests for @title/@meta runes — head management compilation.
 
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { compile } from '../src/plugin';
 
 function compileHead(source: string) {
@@ -42,6 +44,24 @@ let name = $signal('Widget');
         expect(code).toContain('useTitle(() => ');
         expect(code).not.toContain('document.title =');
         expect(code).not.toContain("useHead({ title:");
+    });
+
+    it('the language reference names the call a reactive @title compiles to (#1752)', () => {
+        const routing = readFileSync(join(__dirname, '../../../docs/language/routing.md'), 'utf-8').replace(/\r\n/g, '\n');
+        // Match: «A reactive one compiles to `…`», across a line break. Groups: [1]=the compiled form
+        const said = /A reactive one compiles to\s+`([^`]+)`/.exec(routing)?.[1];
+        expect(said, 'routing.md, @title: no «A reactive one compiles to `…`»').toBeDefined();
+        const { code } = compileHead(`
+<template><div>Page</div></template>
+<script>
+@page '/products';
+let name = $signal('Widget');
+@title name;
+</script>
+        `);
+        // What the page writes before its «…»: the call the compiler emits.
+        const call = said!.split('…')[0];
+        expect(code, `routing.md says a reactive @title compiles to \`${said}\``).toContain(call);
     });
 
     it('imports useHead for static title', () => {
