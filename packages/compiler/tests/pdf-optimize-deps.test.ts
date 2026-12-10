@@ -1,6 +1,6 @@
 // What pdx() tells the dev server about @pdxui/pdf (#1714). The behaviour it protects — no reload
 // when the first PDF opens, a worker URL that still points at its file — is measured in the browser
-// by packages/pdf/tests/engine.spec.ts (project `dev`); this pins the decision on a real tree.
+// by packages/pdf/tests/conformance.ts, run in the dev server (project `dev`); this pins the decision on a real tree.
 
 import { describe, it, expect, afterEach } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';

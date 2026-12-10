@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 // app built with ui, router and the framework, which is what the showcase is.
 //
 // The marker is a name pdf.js exports and a bundle keeps, since a dynamic import's namespace is
-// read by name: packages/pdf/tests/engine.spec.ts asserts that it IS in the pdf.js chunk of a build
+// read by name: packages/pdf/tests/pdfjs.spec.ts asserts that it IS in the pdf.js chunk of a build
 // that uses the engine, so its absence here means something.
 const MARKER = 'GlobalWorkerOptions';
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'assets');

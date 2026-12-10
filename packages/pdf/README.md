@@ -1,7 +1,9 @@
 # @pdxui/pdf
 
-PDF documents in a PDX UI app, drawn by a pluggable engine. The first engine is
-[pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), which the app installs beside this package:
+The engines that read and draw PDF documents for PDX UI's `pdx-pdf-viewer`. The viewer owns the
+contract (`@pdxui/ui/pdf-engine`); an engine implements it, and changing engine is changing one prop.
+The first engine is [pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), which the app installs
+beside this package:
 
 ```bash
 pnpm add @pdxui/pdf pdfjs-dist
@@ -17,18 +19,27 @@ const doc = await createPdfjsEngine().load('/contract.pdf');
 doc.pageCount;                                        // 3
 await doc.pageSize(2);                                // { width: 792, height: 612 }, in points
 await doc.render(2, canvas, { scale: 1.5, pixelRatio: devicePixelRatio });
-await doc.search?.('deadline');                       // [{ page: 3, index: 120, length: 8 }]
+await doc.textRuns?.(2);                              // [{ text, x, y, width, fontSize, angle, endOfLine }, …]
 await doc.destroy();
 ```
 
-Pages are numbered from 1, and sizes are in PDF points with the page's own rotation applied.
+Pages are numbered from 1; lengths are points, in the page as a reader sees it (its own rotation
+applied, origin at the top left). An engine gives data, the page drawn into a canvas and its text as
+runs; the viewer draws the text layer, the search highlights and the selection from them.
 
 ## Entry points
 
 | Import | Contents |
 |--------|----------|
-| `@pdxui/pdf` | The engine contract (`PdfEngine`, `PdfDocument`), and the search every engine shares |
+| `@pdxui/pdf` | The contract's types, re-exported from `@pdxui/ui/pdf-engine` |
 | `@pdxui/pdf/pdfjs` | `createPdfjsEngine()`, the pdf.js engine |
+
+## Another engine
+
+An engine is an object with `load(source)` that returns a `PdfDocument`. Drawing a page is required;
+`textRuns` and `search` are capabilities the viewer uses when they are there. Every engine passes the
+conformance suite in `tests/conformance.ts`, on the three-page fixture: run it for a new engine by
+registering it in `tests/app/main.ts` and adding a `conformance.<name>.spec.ts`.
 
 ## In a Vite app
 
