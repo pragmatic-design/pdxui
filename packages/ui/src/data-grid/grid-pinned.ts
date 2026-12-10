@@ -3,8 +3,9 @@
 // scroll area, kept in view while the body scrolls (sticky), and outside the virtualised body.
 //
 // They are the app's rows, not the source's: no sort, filter, paging, selection or change set
-// reaches them, and the body's listeners (grid-delegate.ts) are not bound on them, so a click, a
-// checkbox or a double-click to edit does nothing there. They share the body's columns: the same
+// reaches them, and the body's listeners (grid-delegate.ts) are not bound on them, so a click or a
+// checkbox does nothing there. With `pinned-editable` (#1809) a cell opens the body's editor, and
+// the commit writes to the row object and emits `pdx-pinned-edit` (grid-edit.ts). They share the body's columns: the same
 // cells, widths, frozen columns, `cell` snippet and `cellClass`, and the leading cells of an
 // expandable or selectable grid, empty, so the columns line up.
 
@@ -13,6 +14,7 @@ import { applyColSize } from './grid-context';
 import { getFieldValue } from '@pdxui/core';
 import { renderCellNode } from './grid-cell';
 import { i18nMark } from './grid-chrome-strings';
+import { appendCellEditor, commitOnPointerOutside, isEditableColumn, startPinnedEdit } from './grid-edit';
 
 export type PinnedPlace = 'top' | 'bottom';
 
@@ -58,8 +60,13 @@ export function buildPinnedSection(
             td.setAttribute('role', 'gridcell');
             td.setAttribute('data-field', col.field);
             td.setAttribute('data-label', col.header);
+            const editing = gc.editingCell?.pinned;
             // A command column acts on a source row: a pinned row's stays empty.
-            if (!col.def.command) {
+            if (editing && editing.place === place && editing.index === i && gc.editingCell!.field === col.field && isEditableColumn(col)) {
+                // `pinned-editable` (#1809): the body's editor, on the app's row.
+                appendCellEditor(gc, td, row as Record<string, unknown>, col, getFieldValue(row, col.field));
+                commitOnPointerOutside(gc, section);
+            } else if (!col.def.command) {
                 const value = col.def.compute ? col.def.compute(row) : getFieldValue(row, col.field);
                 td.appendChild(gc.customCell(row, col, value, i) ?? renderCellNode(value, col, row));
                 if (col.def.cellClass) {
@@ -70,6 +77,16 @@ export function buildPinnedSection(
             rowEl.appendChild(td);
         }
         section.appendChild(rowEl);
+    });
+    // A double-click opens a cell's editor where a body cell's does: in cell and batch mode (#1809).
+    // Enter and F2 are the grid's keys (grid-a11y), as on the body.
+    section.addEventListener('dblclick', (e) => {
+        const mode = gc.editMode();
+        if (mode !== 'cell' && mode !== 'batch') return;
+        const cell = (e.target as Element).closest?.<HTMLElement>('[data-field]');
+        const rowEl = cell?.closest<HTMLElement>('[data-pinned-index]');
+        if (!cell || !rowEl || !section.contains(rowEl)) return;
+        if (startPinnedEdit(gc, place, Number(rowEl.dataset.pinnedIndex), cell.dataset.field!)) e.stopPropagation();
     });
     return section;
 }

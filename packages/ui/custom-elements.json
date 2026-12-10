@@ -9656,7 +9656,7 @@
             {
               "kind": "field",
               "name": "pinnedTop",
-              "description": "Rows held above the body while it scrolls, of the same shape as the data: a \"current user\" row, a\ntemplate row. Drawn with the body's columns and `cell` snippet, in a row group of their own; not\nsorted, filtered, paged, selected or edited. Their id is read from `id-field` (#1707).",
+              "description": "Rows held above the body while it scrolls, of the same shape as the data: a \"current user\" row, a\ntemplate row. Drawn with the body's columns and `cell` snippet, in a row group of their own; not\nsorted, filtered, paged or selected, and edited only with `pinned-editable`. Their id is read from\n`id-field` (#1707).",
               "type": {
                 "text": "T[] | null"
               },
@@ -9670,6 +9670,16 @@
                 "text": "T[] | null"
               },
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "pinnedEditable",
+              "description": "On an `editable` grid, a pinned row's cells open the column's editor as a body cell's do (#1809).\nThe row is the app's: the edit writes to the row object and emits `pdx-pinned-edit`; it does not\nenter the source's change set, batch mode or the undo history.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "pinnededitable"
             },
             {
               "kind": "field",
@@ -10068,6 +10078,14 @@
               "detail": "{ start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } }"
             },
             {
+              "name": "pdx-pinned-edit",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "A pinned row's cell was edited, with `pinned-editable`: the row object already holds `value`.",
+              "detail": "{ place: 'top' | 'bottom'; index: number; row: T; field: string; value: unknown; oldValue: unknown }"
+            },
+            {
               "name": "pdx-column-reorder",
               "type": {
                 "text": "CustomEvent"
@@ -10428,6 +10446,15 @@
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "pinnededitable",
+              "fieldName": "pinnedEditable",
+              "description": "On an `editable` grid, a pinned row's cells open the column's editor as a body cell's do (#1809).\nThe row is the app's: the edit writes to the row object and emits `pdx-pinned-edit`; it does not\nenter the source's change set, batch mode or the undo history.",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             }
           ],
           "shapes": [
@@ -10470,6 +10497,8 @@
                 "editingRowId: unknown | null",
                 "editForm: Form<Record<string, unknown>> | null",
                 "batchChanges: Map<unknown, Record<string, unknown>>",
+                "isPinnedEditable: () => boolean",
+                "pinnedRows: (place: 'top' | 'bottom') => Record<string, unknown>[] | null",
                 "getLabel?: () => string",
                 "nav: { key: string; index: number; col: number; pending?: boolean } | null",
                 "navFocused: boolean",

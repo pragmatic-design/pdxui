@@ -7,8 +7,7 @@ import { getFieldValue, DEV, formField } from '@pdxui/core';
 import { renderExpandCell, renderDetailRow } from './grid-detail';
 import { renderCellNode, renderActions } from './grid-cell';
 import { t } from './grid-i18n';
-import { loadTag, type LazyTag } from '../shared/lazy-tags';
-import { startCellEdit, commitCellEdit, cancelCellEdit, createDefaultEditor, startRowEdit, commitRowEdit, cancelRowEdit, deleteRow, openEditDialog, readCellEditorValue } from './grid-edit';
+import { startCellEdit, createDefaultEditor, startRowEdit, commitRowEdit, cancelRowEdit, deleteRow, openEditDialog, appendCellEditor, commitOnPointerOutside } from './grid-edit';
 import { recordRow, onActivate, onDoubleActivate } from './grid-delegate';
 import { decorateTreeCell, applyTreeRowAria } from './grid-tree';
 
@@ -89,33 +88,14 @@ export function renderRows(
             }
 
             const isEditMode = gc.editMode() !== 'none';
-            const isCellEditing = gc.editingCell?.rowId === rowId && gc.editingCell?.field === col.field;
+            // A pinned row's edit (#1809) is not this row's, whatever id the two share.
+            const isCellEditing = !gc.editingCell?.pinned && gc.editingCell?.rowId === rowId && gc.editingCell?.field === col.field;
             const isRowEditing = gc.editingRowId === rowId;
             const isColEditable = col.def.editable !== false && !col.def.command && !col.def.compute;
 
             if (isCellEditing && isColEditable) {
                 // Cell edit mode — show editor for this cell
-                const customEditor = gc.customEditCell(row, col, value);
-                if (customEditor) {
-                    td.appendChild(customEditor);
-                } else {
-                    let editVal = value;
-                    td.appendChild(createDefaultEditor(col, value,
-                        (val) => { editVal = val; },
-                        () => { commitCellEdit(gc, editVal); },
-                        () => { cancelCellEdit(gc); },
-                    ));
-                }
-                td.classList.add('pdx-dg-cell-editing');
-                // Auto-focus the editor, once its module is in: a pdx-input that has not been
-                // upgraded yet has no <input> to focus (shared/lazy-tags.ts).
-                const focusEditor = () => requestAnimationFrame(() => {
-                    const input = td.querySelector('input, pdx-input, pdx-number-input, pdx-select, pdx-date-picker') as HTMLElement | null;
-                    if (input) (input.querySelector?.('input') ?? input).focus?.();
-                });
-                const pending = td.querySelector('pdx-input, pdx-number-input, pdx-select, pdx-date-picker');
-                if (pending) void loadTag(pending.localName as LazyTag).then(focusEditor);
-                else focusEditor();
+                appendCellEditor(gc, td, row, col, value);
             } else if (isRowEditing && isColEditable) {
                 // Row edit mode — all editable cells become editors
                 const fieldObj = gc.editForm ? formField(gc.editForm, col.field) : undefined;
@@ -207,26 +187,8 @@ export function renderRows(
         }
     }
 
-    // Click ANYWHERE outside editing cell → commit and exit edit
-    if (gc.editingCell && !append) {
-        const handler = (e: MouseEvent) => {
-            const target = e.target as HTMLElement;
-            const editingTd = container.querySelector('.pdx-dg-cell-editing');
-            if (!editingTd || editingTd.contains(target)) return;
-
-            document.removeEventListener('pointerdown', handler, true);
-            // Read current value from the editor before committing — the same reader as the keyboard.
-            const val = readCellEditorValue(editingTd);
-            if (val !== undefined) {
-                commitCellEdit(gc, val);
-            } else {
-                cancelCellEdit(gc);
-            }
-        };
-        // Listen on document (capture) — catches clicks on other cells, outside grid, header, etc.
-        requestAnimationFrame(() => {
-            document.addEventListener('pointerdown', handler, true);
-        });
-    }
+    // Click ANYWHERE outside editing cell → commit and exit edit. A pinned row's cell is not in the
+    // body: its section listens for it (#1809).
+    if (gc.editingCell && !gc.editingCell.pinned && !append) commitOnPointerOutside(gc, container);
 }
 

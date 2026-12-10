@@ -4,12 +4,23 @@
     <p class="pdx-txt-small pdx-ink-muted">
       <code>pinned-top</code> and <code>pinned-bottom</code> hold rows of the app's own above and below the
       body while it scrolls: here the warehouse the reader manages, and the totals the page computes.
-      They share the columns and the <code>cell</code> snippet, are not sorted, filtered, selected or
-      edited, and the arrows walk from them into the body. Sort a column or scroll: they stay.
+      They share the columns and the <code>cell</code> snippet, are not sorted, filtered or selected,
+      and the arrows walk from them into the body. Sort a column or scroll: they stay.
     </p>
     <div class="demo-container">
       <pdx-data-grid :data="stock" :columns="stockColumns" :pinned-top="mine" :pinned-bottom="totals"
         :max-height="280" label="Stock by warehouse" selection="multiple"></pdx-data-grid>
+    </div>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>pinned-editable</code> on an <code>editable</code> grid lets a pinned row be edited: here a
+      template row for a new warehouse. Double-click a cell, or press <kbd>F2</kbd>; <kbd>Enter</kbd>
+      writes the value to the row and the grid emits <code>pdx-pinned-edit</code>. The data source never
+      sees it, so it is not a pending change and not a step to undo.
+    </p>
+    <div class="demo-container">
+      <pdx-data-grid :data="stock" :columns="stockColumns" :pinned-top="draft" editable pinned-editable
+        :max-height="240" label="Stock, with a row to fill in" @pdx-pinned-edit="onDraftEdit"></pdx-data-grid>
+      <p class="pdx-txt-small pdx-ink-muted" data-test="pinned-edit-log">{{ lastEdit }}</p>
     </div>
   </section>
 </template>
@@ -40,6 +51,14 @@ const totals = [{
   units: stock.reduce((n, r) => n + r.units, 0),
   value: stock.reduce((n, r) => n + r.value, 0),
 }];
+
+// ─── A template row the reader fills in (`pinned-editable`) ───
+const draft = [{ id: 'draft', warehouse: 'New warehouse', city: '', units: 0, value: 0 }];
+let lastEdit = $signal('No pinned edit yet.');
+function onDraftEdit(e: CustomEvent<{ field: string; value: unknown; oldValue: unknown }>) {
+  const { field, value, oldValue } = e.detail;
+  lastEdit = `pdx-pinned-edit: ${field} ${JSON.stringify(oldValue)} → ${JSON.stringify(value)}`;
+}
 </script>
 
 <style scoped>

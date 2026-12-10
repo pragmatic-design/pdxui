@@ -31,6 +31,7 @@ export interface GridEventDetails {
     'pdx-grid-export': { rows: number; columns: number; format: string };
     'pdx-copy': { rows: number; columns: number };
     'pdx-range-change': { start: { rowId: unknown; field: string }; end: { rowId: unknown; field: string } };
+    'pdx-pinned-edit': { place: 'top' | 'bottom'; index: number; row: Record<string, unknown>; field: string; value: unknown; oldValue: unknown };
 }
 
 /**
@@ -139,6 +140,10 @@ export interface GridContext {
     editForm: Form<Record<string, unknown>> | null;
     /** Batch mode: accumulated changes per row. */
     batchChanges: Map<unknown, Record<string, unknown>>;
+    /** Whether a pinned row's cell can be edited, on an editable grid (the `pinned-editable` prop, #1809). */
+    isPinnedEditable: () => boolean;
+    /** The rows pinned above or below the body (`pinned-top`, `pinned-bottom`), as the app gave them. */
+    pinnedRows: (place: 'top' | 'bottom') => Record<string, unknown>[] | null;
     /** The grid's accessible name (the `label` prop). */
     getLabel?: () => string;
     /** Where the roving tab stop is: the row (by identity), its place, and the column the vertical

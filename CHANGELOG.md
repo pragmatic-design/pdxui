@@ -120,6 +120,11 @@ semver.
   selection or edit reaches them. Each set is a row group with a name, counted in `aria-rowcount`,
   and the arrows walk from them into the body. A new array draws them again without rebuilding the
   body; in a virtual grid the body gives up their height, so the grid keeps the one it was given.
+- `pdx-data-grid` edits a pinned row with `pinned-editable` (#1809), on an `editable` grid: a double
+  click in cell or batch mode, Enter or F2 open the column's editor (or the `editCell` snippet) on a
+  pinned cell, Enter commits, Escape cancels. The row is the app's: the value is written to the row
+  object and announced by `pdx-pinned-edit` with `{ place, index, row, field, value, oldValue }`; it
+  does not enter the source's change set, batch mode or the undo history. Off by default.
 - Undo and redo for edits (#1706). `createHistory({ limit })` from `@pdxui/core` is an undo stack:
   `push({ undo, redo, label? })`, `undo()`, `redo()`, `transact(fn)` (several pushes, one step),
   `clear()`, and `canUndo` / `canRedo` as signals. `createDataSource({ history: true })`, or a
