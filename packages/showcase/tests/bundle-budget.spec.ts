@@ -755,7 +755,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // what it pays is the component's English strings, 31 of them, in the registry every component
 // reads, which the first paint waits for, and matchAccept's wider parameter in file-upload. Entry
 // and css unchanged.
-const BUDGET_KB = { entry: 37.8, js: 534.9, css: 72.9, blocking: 103.2 };
+// js 534.9 → 535.5, blocking 103.2 → 103.8 (the owner's standing rule; 535.2 and 103.5 here on a
+// fresh build, 535.1 and 103.5 in CI): pdx-pdf-viewer's signature fields (#1714). The showcase does
+// not render the viewer; what it pays is the 24 English strings of its fields in the registry every
+// component reads, which the first paint waits for. Entry and css unchanged.
+const BUDGET_KB = { entry: 37.8, js: 535.5, css: 72.9, blocking: 103.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
