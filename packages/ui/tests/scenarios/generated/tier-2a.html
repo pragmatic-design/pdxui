@@ -29,6 +29,7 @@
         // Each component carries its own CSS, so that an app ships the styles of what it renders.
         // A barrel import here would register every component and load every stylesheet, and a
         // scenario could then rely on a neighbour's import without anything noticing.
+        import '@pdxui/design/components/transformable.css';
         import '@pdxui/design/surfaces/buttons.css';
         import '@pdxui/ui/alert-dialog';
         import '@pdxui/ui/bottom-sheet';
@@ -369,6 +370,95 @@
         const marked = () => { if (el.querySelector('mark[data-current]') && el.querySelector('[data-part="thumbnail"][data-page="1"] canvas')) r(); else requestAnimationFrame(marked); };
         marked();
     }); },
+        "pdf-viewer-sign": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="pv"]');
+    const size = { width: 400, height: 520 };
+    el.engine = {
+        async load() {
+            return {
+                pageCount: 3,
+                async pageSize(n) { if (n < 1 || n > 3) throw new RangeError(String(n)); return size; },
+                async render(n, canvas, o) {
+                    const turned = (o.rotation || 0) % 180 !== 0;
+                    const w = (turned ? size.height : size.width) * o.scale, h = (turned ? size.width : size.height) * o.scale;
+                    const r = o.pixelRatio || 1;
+                    canvas.width = Math.floor(w * r); canvas.height = Math.floor(h * r);
+                    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+                    const ctx = canvas.getContext('2d');
+                    ctx.setTransform(r, 0, 0, r, 0, 0);
+                    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                    ctx.translate(w / 2, h / 2); ctx.rotate(((o.rotation || 0) * Math.PI) / 180);
+                    ctx.translate(-size.width * o.scale / 2, -size.height * o.scale / 2); ctx.scale(o.scale, o.scale);
+                    ctx.fillStyle = '#333'; ctx.fillRect(40, 40, 200, 24);
+                    ctx.fillStyle = '#bbb'; for (let i = 0; i < 4; i++) ctx.fillRect(40, 100 + i * 28, 320, 10);
+                },
+                async textRuns(n) { return [{ text: 'Page ' + n + ' heading', x: 40, y: 40, width: 200, fontSize: 24, angle: 0, endOfLine: true }]; },
+                async destroy() {},
+            };
+        },
+    };
+    el.src = 'fixture.pdf';
+    await new Promise((r) => {
+        const drawn = () => { if (el.querySelector('[data-page="1"] canvas') && el.querySelector('[data-page="1"] [data-part="text"] span')) r(); else requestAnimationFrame(drawn); };
+        drawn();
+    });
+    el.fields = [
+        { id: 'sig', page: 1, kind: 'signature', required: true, rect: { x: 40, y: 230, width: 180, height: 48 } },
+        { id: 'when', page: 1, kind: 'date', required: true, rect: { x: 240, y: 254, width: 120, height: 24 } },
+        { id: 'note', page: 1, kind: 'text', required: false, rect: { x: 40, y: 300, width: 180, height: 24 } },];
+    // The text is filled in, not the date: today's date would change the baseline every day.
+    await new Promise((r) => {
+        const placed = () => {
+            const input = el.querySelector('[data-field="note"] input');
+            if (input) { input.value = 'Approved'; input.dispatchEvent(new Event('input', { bubbles: true })); r(); } else requestAnimationFrame(placed);
+        };
+        placed();
+    });
+    await new Promise((r) => {
+        const filled = () => { if (el.querySelector('[data-field="note"][data-filled]')) r(); else requestAnimationFrame(filled); };
+        filled();
+    }); },
+        "pdf-viewer-design": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="pv"]');
+    const size = { width: 400, height: 520 };
+    el.engine = {
+        async load() {
+            return {
+                pageCount: 3,
+                async pageSize(n) { if (n < 1 || n > 3) throw new RangeError(String(n)); return size; },
+                async render(n, canvas, o) {
+                    const turned = (o.rotation || 0) % 180 !== 0;
+                    const w = (turned ? size.height : size.width) * o.scale, h = (turned ? size.width : size.height) * o.scale;
+                    const r = o.pixelRatio || 1;
+                    canvas.width = Math.floor(w * r); canvas.height = Math.floor(h * r);
+                    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+                    const ctx = canvas.getContext('2d');
+                    ctx.setTransform(r, 0, 0, r, 0, 0);
+                    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                    ctx.translate(w / 2, h / 2); ctx.rotate(((o.rotation || 0) * Math.PI) / 180);
+                    ctx.translate(-size.width * o.scale / 2, -size.height * o.scale / 2); ctx.scale(o.scale, o.scale);
+                    ctx.fillStyle = '#333'; ctx.fillRect(40, 40, 200, 24);
+                    ctx.fillStyle = '#bbb'; for (let i = 0; i < 4; i++) ctx.fillRect(40, 100 + i * 28, 320, 10);
+                },
+                async textRuns(n) { return [{ text: 'Page ' + n + ' heading', x: 40, y: 40, width: 200, fontSize: 24, angle: 0, endOfLine: true }]; },
+                async destroy() {},
+            };
+        },
+    };
+    el.src = 'fixture.pdf';
+    await new Promise((r) => {
+        const drawn = () => { if (el.querySelector('[data-page="1"] canvas') && el.querySelector('[data-page="1"] [data-part="text"] span')) r(); else requestAnimationFrame(drawn); };
+        drawn();
+    });
+    el.fields = [
+        { id: 'sig', page: 1, kind: 'signature', required: true, rect: { x: 40, y: 230, width: 180, height: 48 } },
+        { id: 'when', page: 1, kind: 'date', required: true, rect: { x: 240, y: 254, width: 120, height: 24 } },
+        { id: 'note', page: 1, kind: 'text', required: false, rect: { x: 40, y: 300, width: 180, height: 24 } },];
+    el.selectField('sig');
+    await new Promise((r) => {
+        const handles = () => { if (el.querySelector('.pdx-transform-handle')) r(); else requestAnimationFrame(handles); };
+        handles();
+    }); },
         "popover-open": async function () { 
                 const pop = document.querySelector('section:not([hidden]) [data-test="pop"]');
                 if (pop && typeof pop.show === 'function') pop.show(); },
@@ -588,6 +678,20 @@
         <h3>PDF viewer — the thumbnails beside the pages, a word found</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-pdf-viewer data-test="pv" panel="thumbnails" style="block-size: 460px"></pdx-pdf-viewer>
+                </div>
+    </section>
+
+    <section data-scenario="pdf-viewer-sign">
+        <h3>PDF viewer — signing: a signature, a date, an optional text filled in</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-pdf-viewer data-test="pv" mode="sign" zoom="1" style="block-size: 460px"></pdx-pdf-viewer>
+                </div>
+    </section>
+
+    <section data-scenario="pdf-viewer-design">
+        <h3>PDF viewer — placing fields: the field bar, a field selected with its handles</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-pdf-viewer data-test="pv" mode="design" zoom="1" style="block-size: 460px"></pdx-pdf-viewer>
                 </div>
     </section>
 

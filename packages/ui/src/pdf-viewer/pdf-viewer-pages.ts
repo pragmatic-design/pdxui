@@ -15,6 +15,8 @@ export interface PagesOptions {
     label: (n: number) => string;
     /** A page that could not be drawn. */
     failed: (error: unknown) => void;
+    /** Page `n`'s box took a new size: a layer over it lays itself out again. */
+    placed?: (n: number) => void;
 }
 
 interface PageBox {
@@ -42,6 +44,8 @@ export interface Pages {
     scrollTo(n: number): void;
     /** The box of page `n`, or null. */
     box(n: number): HTMLElement | null;
+    /** The scale and the turn the pages are laid out at. */
+    view(): { scale: number; rotation: PdfRotation };
     /**
      * Marks a search's matches, by page, in the text layers drawn and in those drawn later. With
      * `reveal`, that page is scrolled to and its current match brought to the middle of the viewport,
@@ -70,6 +74,7 @@ export function createPages(o: PagesOptions): Pages {
         const shown = rotatedSize(sizeOf(n), rotation);
         b.el.style.width = `${shown.width * scale}px`;
         b.el.style.height = `${shown.height * scale}px`;
+        o.placed?.(n);
     }
 
     function release(b: PageBox): void {
@@ -195,6 +200,7 @@ export function createPages(o: PagesOptions): Pages {
         size: sizeOf,
         scrollTo,
         box: (n) => boxes[n - 1]?.el ?? null,
+        view: () => ({ scale, rotation }),
         mark(byPage, page) {
             marks = byPage;
             for (const b of boxes) {

@@ -61,6 +61,12 @@ const ENGINE = `
         drawn();
     });`;
 
+/** On page 1: a required signature under the heading's lines, a required date beside it, an optional text above. */
+const FIELDS = `
+        { id: 'sig', page: 1, kind: 'signature', required: true, rect: { x: 40, y: 230, width: 180, height: 48 } },
+        { id: 'when', page: 1, kind: 'date', required: true, rect: { x: 240, y: 254, width: 120, height: 24 } },
+        { id: 'note', page: 1, kind: 'text', required: false, rect: { x: 40, y: 300, width: 180, height: 24 } },`;
+
 export const pdfViewer: ComponentManifest = {
     name: 'pdf-viewer',
     tag: 'pdx-pdf-viewer',
@@ -99,6 +105,43 @@ export const pdfViewer: ComponentManifest = {
     await new Promise((r) => {
         const marked = () => { if (el.querySelector('mark[data-current]') && el.querySelector('[data-part="thumbnail"][data-page="1"] canvas')) r(); else requestAnimationFrame(marked); };
         marked();
+    });`,
+        },
+        {
+            id: 'pdf-viewer-sign',
+            title: 'PDF viewer — signing: a signature, a date, an optional text filled in',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-pdf-viewer data-test="pv" mode="sign" zoom="1" style="block-size: 460px"></pdx-pdf-viewer>
+                </div>`,
+            setup: `${ENGINE}
+    el.fields = [${FIELDS}];
+    // The text is filled in, not the date: today's date would change the baseline every day.
+    await new Promise((r) => {
+        const placed = () => {
+            const input = el.querySelector('[data-field="note"] input');
+            if (input) { input.value = 'Approved'; input.dispatchEvent(new Event('input', { bubbles: true })); r(); } else requestAnimationFrame(placed);
+        };
+        placed();
+    });
+    await new Promise((r) => {
+        const filled = () => { if (el.querySelector('[data-field="note"][data-filled]')) r(); else requestAnimationFrame(filled); };
+        filled();
+    });`,
+        },
+        {
+            id: 'pdf-viewer-design',
+            title: 'PDF viewer — placing fields: the field bar, a field selected with its handles',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-pdf-viewer data-test="pv" mode="design" zoom="1" style="block-size: 460px"></pdx-pdf-viewer>
+                </div>`,
+            setup: `${ENGINE}
+    el.fields = [${FIELDS}];
+    el.selectField('sig');
+    await new Promise((r) => {
+        const handles = () => { if (el.querySelector('.pdx-transform-handle')) r(); else requestAnimationFrame(handles); };
+        handles();
     });`,
         },
     ],
@@ -173,11 +216,45 @@ export const pdfViewer: ComponentManifest = {
                     },
                 ],
             },
+            'pdf-viewer-sign': {
+                standalone: [
+                    { selector: `${PV} [data-part="nextFieldButton"]`, description: 'a field step is a touch target: at least 24px tall', height: { op: '>=', value: 24 } },
+                    { selector: `${PV} [data-part="finish"]`, description: 'finish is a touch target: at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+                composition: [
+                    {
+                        description: 'at 100% a field is its points in pixels, where the page puts them',
+                        parent: PAGE(1),
+                        children: { sig: `${PAGE(1)} [data-field="sig"]`, when: `${PAGE(1)} [data-field="when"]` },
+                        relations: [
+                            { description: 'the signature 180 points wide', left: 'sig.width', op: '==', right: '180', tolerance: 1 },
+                            { description: 'the signature 48 points high', left: 'sig.height', op: '==', right: '48', tolerance: 1 },
+                            { description: 'the signature 40 points in', left: 'sig.left', op: '==', right: 'parent.left + 40', tolerance: 1 },
+                            { description: 'the signature 230 points down', left: 'sig.top', op: '==', right: 'parent.top + 230', tolerance: 1 },
+                            { description: 'the date beside the signature, on the same baseline', left: 'when.bottom', op: '==', right: 'sig.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'pdf-viewer-design': {
+                composition: [
+                    {
+                        description: 'the selected field is framed with its handles, the frame on the field',
+                        parent: `${PAGE(1)} [data-field="sig"]`,
+                        children: { frame: `${PAGE(1)} .pdx-transform-frame` },
+                        relations: [
+                            { description: 'the frame starts where the field does (left)', left: 'frame.left', op: '==', right: 'parent.left', tolerance: 1 },
+                            { description: 'the frame starts where the field does (top)', left: 'frame.top', op: '==', right: 'parent.top', tolerance: 1 },
+                            { description: 'the frame as wide as the field', left: 'frame.width', op: '==', right: 'parent.width', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
     a11y: {
-        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated', 'pdf-viewer-tools'],
+        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated', 'pdf-viewer-tools', 'pdf-viewer-sign', 'pdf-viewer-design'],
     },
 
     isolation: {
@@ -199,7 +276,7 @@ export const pdfViewer: ComponentManifest = {
     },
 
     visual: {
-        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated', 'pdf-viewer-tools'],
+        scenarios: ['pdf-viewer-default', 'pdf-viewer-rotated', 'pdf-viewer-tools', 'pdf-viewer-sign', 'pdf-viewer-design'],
     },
 };
 

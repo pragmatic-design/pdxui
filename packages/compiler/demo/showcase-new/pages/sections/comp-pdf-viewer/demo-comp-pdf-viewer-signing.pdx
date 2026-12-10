@@ -1,0 +1,49 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Signature fields: place them, then sign</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      In the <strong>design</strong> mode the author adds signature, initials, date and text fields to the page
+      shown, drags and resizes them (or moves them with the arrow keys, Alt+arrows to resize) and marks each
+      required or not; <code>fields</code> holds them in PDF points, whatever the zoom or the turn. In the
+      <strong>sign</strong> mode the signer is taken through them, the required ones first: a signature or
+      initials open a pad, a date fills itself in, a text field is typed in. Finish sends
+      <code>pdx-sign</code> with one value per field. Writing them into the PDF, and a cryptographic signature,
+      are the server's.
+    </p>
+    <div class="demo-row">
+      <pdx-segmented label="Mode" :options="modes" ::value="mode"></pdx-segmented>
+      <span class="pdx-txt-small">{{ fields.length }} field(s)</span>
+    </div>
+    <pdx-pdf-viewer :engine="engine" :src="sample" :mode="mode" ::fields="fields" @pdx-sign="onSign"></pdx-pdf-viewer>
+    @if (signed) {
+      <pre class="source-block" data-test="signed">{{ signed }}</pre>
+    }
+  </section>
+</template>
+
+<script>
+import type { PdfField, PdfFieldValue } from '@pdxui/ui/pdf-viewer';
+import { createPdfjsEngine } from '@pdxui/pdf/pdfjs';
+import { samplePdf } from './sample-pdf.pdx';
+
+const engine = createPdfjsEngine();
+const sample = samplePdf();
+const modes = [{ value: 'design', label: 'Design' }, { value: 'sign', label: 'Sign' }];
+let mode = $signal<'design' | 'sign'>('design');
+let fields = $signal<PdfField[]>([
+  { id: 'client', page: 1, kind: 'signature', required: true, rect: { x: 72, y: 640, width: 180, height: 48 } },
+  { id: 'signed-on', page: 1, kind: 'date', required: true, rect: { x: 300, y: 664, width: 120, height: 24 } },
+]);
+let signed = $signal('');
+
+/** What a server would receive: the images shortened, they are long data URLs. */
+function onSign(e: CustomEvent<{ values: PdfFieldValue[] }>): void {
+  signed = JSON.stringify(e.detail.values.map((v) => (v.image ? { ...v, image: `${v.image.slice(0, 32)}…` } : v)), null, 2);
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-pdf-viewer { margin: var(--pdx-space-md) 0; }
+</style>
