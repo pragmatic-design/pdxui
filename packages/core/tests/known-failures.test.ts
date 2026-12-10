@@ -117,6 +117,15 @@ const OCCURRENCES = [
             error: 'Error: /touch-targets.html?c=split-button&theme=corporate: the ready flag did not come in 10000ms. The page reported:\n  (nothing: no console error, no uncaught exception, no failed request)',
         },
     },
+    {
+        // The repository's folder is a stand-in: the recorded one was the maintainer's, which no published
+        // file names.
+        issue: 1823, why: 'a cli project refused as the root with no holder listed, in the pre-push (2026-12-09)',
+        failure: {
+            file: 'packages/cli/tests/dev-config-prefix.test.ts', title: 'compiles a component with the prefix pdx.config.ts names',
+            error: "Error: EBUSY: resource busy or locked, rmdir 'C:\\work\\pdxui\\packages\\cli\\tests\\.tmp-dev-prefix-1796856143837-654761'\nheld: the root (EBUSY)\nchildren: 81212 esbuild.exe\nholders: none",
+        },
+    },
 ];
 
 describe('the registry of known intermittent failures', () => {

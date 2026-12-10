@@ -176,6 +176,24 @@ describe('removeTree', () => {
         expect(() => removeTree('/p', fs)).toThrow(/held: the root \(EBUSY\)\nchildren: 38520 esbuild\.exe\nholders: not listed \(ENOENT\)/);
     });
 
+    // dev-config-prefix.test.ts (#1823): the root refused a rename with esbuild among the children, and
+    // the listing named no holder. Either what held it was something the listing does not read, or it let
+    // go in the seconds the listing took; asking again after it tells the two apart.
+    it('after the listing, says whether what refused still refuses', () => {
+        const { fs } = fakeFs(['/p'], false, ['38520 esbuild.exe']);
+        expect(() => removeTree('/p', fs)).toThrow(/holders: none\nafter the listing: the root \(EBUSY\) still refuses/);
+    });
+
+    it('after the listing, says so when what refused has been let go', () => {
+        const { fs } = fakeFs(['/p'], false, ['38520 esbuild.exe']);
+        const refuse = fs.rename;
+        let listed = false;
+        fs.holders = () => { listed = true; return []; };
+        fs.rename = (from, to) => { if (!listed) refuse(from, to); };
+        expect(() => removeTree('/p', fs)).toThrow(
+            /holders: none\nafter the listing: everything renames: what held it let go while the holders were listed/);
+    });
+
     it('a directory left behind by a holder outside the tree carries the holders too', () => {
         const { fs, warnings } = fakeFs([], false, [], [{ pid: 55, name: 'MsMpEng', kind: 'file', path: '/p/dist/index.html' }]);
         removeTree('/p', fs);

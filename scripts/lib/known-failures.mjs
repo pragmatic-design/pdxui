@@ -122,6 +122,13 @@ export const KNOWN = [
         matches: (f) => /the ready flag did not come in \d+ms/.test(f.error)
             && f.error.includes('(nothing: no console error, no uncaught exception, no failed request)'),
     },
+    {
+        issue: 1823,
+        says: 'a test project that refused removal, with no holder the listing could name',
+        evidence: 'the report\'s «after the listing» line: whether what refused still refused, or had let go while the holders were listed',
+        // removeTree's report: something in the tree refused a rename and no process was named as its holder.
+        matches: (f) => /\nheld: (?!nothing in the tree)/.test(f.error) && /\nholders: none/.test(f.error),
+    },
 ];
 
 /**
