@@ -21,7 +21,7 @@ import { rowIndex, type RowIndex } from './list';
 import { ListEmpty } from './list-empty';
 import { DEV } from '../utils/env';
 import { isDeferring, deferredBlock } from './deferred-block';
-import { isPaged, listOf, setSize, implicitRole, rowAttributes, DEFAULT_ESTIMATE, ROW_ROLES, KEY_ROLES, type PagedSource } from './virtual-set';
+import { isPaged, listOf, setSize, implicitRole, rowAttributes, containerOwnsFocus, DEFAULT_ESTIMATE, ROW_ROLES, KEY_ROLES, type PagedSource } from './virtual-set';
 import { blockDocument } from '../utils/block-document';
 
 export interface VirtualListOptions {
@@ -208,16 +208,31 @@ export function followVirtual<T>(call: VirtualCall<T>, nodes: VirtualNodes, adop
         return row;
     }
 
+    /** The container keeps the focus itself and names its active item (#1721): read as the rows are placed. */
+    const ownsFocus = (): boolean => {
+        const el = container.peek();
+        return !!el && containerOwnsFocus(role, el.getAttribute('tabindex'));
+    };
+    /**
+     * A row holds the focus when the focused element is in it — or, in a container that keeps the focus
+     * itself, when the focused container names it with `aria-activedescendant`: the name must not point
+     * at an element the window let go.
+     */
     const holdsFocus = (row: Row<T>): boolean => {
         const focused = row.node.ownerDocument.activeElement;
-        return !!focused && row.node.contains(focused);
+        if (!focused) return false;
+        if (row.node.contains(focused)) return true;
+        const el = container.peek();
+        return !!el && focused === el && !!row.node.id && ownsFocus()
+            && el.getAttribute('aria-activedescendant') === row.node.id;
     };
     const drop = (row: Row<T>): void => { row.dispose(); row.node.remove(); };
     const indexOfRow = (node: HTMLElement): number => Number(node.dataset.virtualIndex);
 
     /** What a rendered row says about itself, by the container's role (#284). */
-    function describe(node: HTMLElement, index: number, size: number, rowsBefore: number, tabStop: number): void {
+    function describe(node: HTMLElement, index: number, size: number, rowsBefore: number, tabStop: number | null): void {
         for (const [name, value] of Object.entries(rowAttributes(role, index, size, rowsBefore, tabStop))) node.setAttribute(name, value);
+        if (tabStop === null && role && KEY_ROLES.has(role)) node.removeAttribute('tabindex');
     }
 
     /**
@@ -328,8 +343,9 @@ export function followVirtual<T>(call: VirtualCall<T>, nodes: VirtualNodes, adop
             if (role && ROW_ROLES.has(role) && roleEl) roleEl.setAttribute('aria-rowcount', String(size < 0 ? -1 : size + rowsBefore));
             // The roving tab stop is the active item; when that one is not rendered, the first
             // rendered item, so Tab always enters the list.
+            // A container that keeps the focus itself has no roving tab stop among its rows (#1721).
             const indices = all.map((row) => indexOfRow(row.node));
-            const tabStop = indices.includes(active.peek()) ? active.peek() : Math.min(...indices);
+            const tabStop = ownsFocus() ? null : (indices.includes(active.peek()) ? active.peek() : Math.min(...indices));
             for (const row of all) describe(row.node, indexOfRow(row.node), size, rowsBefore, tabStop);
             const host = container.peek();
             if (host) containerTabStop(host, all);

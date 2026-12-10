@@ -10,30 +10,61 @@
         @input="onSearch"
         @keydown="onSearchKeydown">
     }
-    <div class="pdx-listbox-list" data-part="list" role="listbox" :ref="listEl"
-      :id="listId"
-      :tabindex="disabled ? '-1' : '0'"
-      :aria-label="(label as string) || uiString('listbox', 'listbox')"
-      :aria-multiselectable="multiple ? 'true' : null"
-      :aria-disabled="disabled ? 'true' : null"
-      :aria-required="required ? 'true' : null"
-      :aria-activedescendant="activeId"
-      @keydown="onKeydown"
-      @focus="onListFocus">
-      @if (shown.length === 0) {
-        <div class="pdx-listbox-empty" role="presentation">{{ uiString('listbox', 'noResults') }}</div>
-      }
-      @for (sections as s; track s.key) {
-        @if (s.name !== null) {
-          <div class="pdx-listbox-group" role="group" data-part="group" :aria-labelledby="s.headId">
-            <div class="pdx-listbox-group-header" role="presentation" :id="s.headId">{{ s.name }}</div>
-            @for (s.items as o; track o.key) { @render optionRow(o) }
+    @if (useVirtual) {
+      <!-- `virtual` (#1721): the @for is the list's only content and each option one element, the
+           shape @virtual takes; the list keeps the focus, so the options are no tab stops (core). -->
+      <div class="pdx-listbox-list" data-part="list" role="listbox" :ref="listEl"
+        :id="listId"
+        :tabindex="disabled ? '-1' : '0'"
+        :aria-label="(label as string) || uiString('listbox', 'listbox')"
+        :aria-multiselectable="multiple ? 'true' : null"
+        :aria-disabled="disabled ? 'true' : null"
+        :aria-required="required ? 'true' : null"
+        :aria-activedescendant="activeId"
+        @keydown="onKeydown"
+        @focus="onListFocus">
+        @for (shown as o; track o.key) @virtual(36) {
+          <div class="pdx-listbox-option" data-part="option" role="option"
+            :id="o.id"
+            :class="{ active: activeKey === o.key }"
+            :aria-selected="isChosen(o) ? 'true' : 'false'"
+            :aria-disabled="o.disabled ? 'true' : null"
+            @click="onOptionClick($event, o)">
+            @if (multiple && checkmarks) {
+              <span class="pdx-listbox-check" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"></polyline></svg></span>
+            }
+            @render item?.({ label: o.label, value: o.value, raw: o.raw as T }, isChosen(o)) @else {{{ o.label }}}
           </div>
-        } @else {
-          @for (s.items as o; track o.key) { @render optionRow(o) }
+        } @empty {
+          <div class="pdx-listbox-empty" role="presentation">{{ uiString('listbox', 'noResults') }}</div>
         }
-      }
-    </div>
+      </div>
+    } @else {
+      <div class="pdx-listbox-list" data-part="list" role="listbox" :ref="listEl"
+        :id="listId"
+        :tabindex="disabled ? '-1' : '0'"
+        :aria-label="(label as string) || uiString('listbox', 'listbox')"
+        :aria-multiselectable="multiple ? 'true' : null"
+        :aria-disabled="disabled ? 'true' : null"
+        :aria-required="required ? 'true' : null"
+        :aria-activedescendant="activeId"
+        @keydown="onKeydown"
+        @focus="onListFocus">
+        @if (shown.length === 0) {
+          <div class="pdx-listbox-empty" role="presentation">{{ uiString('listbox', 'noResults') }}</div>
+        }
+        @for (sections as s; track s.key) {
+          @if (s.name !== null) {
+            <div class="pdx-listbox-group" role="group" data-part="group" :aria-labelledby="s.headId">
+              <div class="pdx-listbox-group-header" role="presentation" :id="s.headId">{{ s.name }}</div>
+              @for (s.items as o; track o.key) { @render optionRow(o) }
+            </div>
+          } @else {
+            @for (s.items as o; track o.key) { @render optionRow(o) }
+          }
+        }
+      </div>
+    }
   </div>
 </template>
 
@@ -95,6 +126,11 @@ import '@pdxui/design/components/listbox.css';
 @prop name: string = '';
 /** The list's accessible name. */
 @prop label: string = '';
+/**
+ * Only the options in view are in the DOM, for a list of thousands: each says its place in the set.
+ * Not with `group-field`, whose groups keep every option drawn.
+ */
+@prop virtual: boolean = false;
 
 /** One option as the page draws it: `item(option, selected)`; `option.raw` is the original item. */
 @slot item?: (option: { label: string; value: unknown; raw: T }, selected: boolean);
@@ -165,6 +201,19 @@ function toSections(opts: Opt[]): { key: string; name: string | null; headId: st
   return order.map((g, i) => ({ key: 'g' + i + g, name: g, headId: `${uid}-g${i}`, items: by.get(g)! }));
 }
 
+let warnedVirtual = false;
+/** `virtual` takes the list over: not with groups, whose headings sit between the options. */
+const useVirtual = $derived(readVirtual());
+function readVirtual(): boolean {
+  if (!virtual) return false;
+  if (!(groupField as string)) return true;
+  if (DEV && !warnedVirtual) {
+    warnedVirtual = true;
+    console.warn('[pdx-listbox] virtual is ignored with group-field: the groups keep every option drawn. Drop group-field to render only the options in view.');
+  }
+  return false;
+}
+
 /** The options in the order the keys walk them, groups flattened. */
 const walk = $derived(sections.flatMap(s => s.items));
 
@@ -231,12 +280,32 @@ function onOptionClick(e: MouseEvent, o: Opt): void {
   if (!e.defaultPrevented) listEl?.focus({ preventScroll: true });
 }
 
-/** Bring the active option into the list's view, on the next frame, when it has been drawn. */
+/**
+ * Bring the active option into the list's view, on the next frame, when it has been drawn. Under
+ * `virtual` an option outside the window is not drawn: the list scrolls towards it — from an option
+ * that is drawn, by its place in the set and its height, since the offsets of the options not yet
+ * measured are estimates — and the window draws it a frame later. Then it is brought into view, so
+ * aria-activedescendant names an element that is there.
+ */
 function scrollActive(): void {
-  requestAnimationFrame(() => {
+  let frames = 0;
+  const attempt = (): void => {
     const id = activeId;
-    if (id) listEl?.querySelector<HTMLElement>(`[id="${id}"]`)?.scrollIntoView?.({ block: 'nearest' });
-  });
+    const box = listEl;
+    if (!id || !box) return;
+    const drawn = box.querySelector<HTMLElement>(`[id="${id}"]`);
+    if (drawn) { drawn.scrollIntoView?.({ block: 'nearest' }); return; }
+    if (!useVirtual || ++frames > 30) return;
+    const index = (shown as Opt[]).findIndex(o => o.id === id);
+    const from = box.querySelector<HTMLElement>('[role="option"][aria-posinset]');
+    if (index < 0 || !from) return;
+    const height = from.offsetHeight || 36;
+    const top = from.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    const at = Number(from.getAttribute('aria-posinset')) - 1;
+    box.scrollTop = Math.max(0, top + (index - at) * height - (box.clientHeight - height) / 2);
+    requestAnimationFrame(attempt);
+  };
+  requestAnimationFrame(attempt);
 }
 
 /**

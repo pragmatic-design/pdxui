@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `<pdx-listbox virtual>` draws only the options in view, for a long list (#1721). Each option
+  carries `aria-setsize` and `aria-posinset`; the focus stays on the list, so a key that reaches an
+  option out of view scrolls it in before `aria-activedescendant` names it, and the active option
+  stays drawn while the list has focus. Not with `group-field`, which keeps every option drawn and
+  warns in dev. In core, a `@virtual` list whose container is itself the tab stop (a listbox with a
+  `tabindex`, the activedescendant pattern) gives its rows no roving `tabindex`, on the client and
+  in server rendering alike.
 - PDF documents over a pluggable engine (#1714). `@pdxui/ui/pdf-engine` is the contract the viewer
   owns (`PdfEngine`, `PdfDocument`: page count, page size in points, a page drawn into a canvas, its
   text as runs with their position; search when the engine has its own, else the viewer's over the

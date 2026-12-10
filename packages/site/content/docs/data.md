@@ -737,6 +737,15 @@ is the first guess at a row's height; rows are measured as they render. A list w
 <pdx-list :items="contacts" virtual item-height="48" selection="multiple" ::selected="picked" />
 ```
 
+`<pdx-listbox virtual>` is the form field over the same runtime. Its focus stays on the list, which
+names the active option with `aria-activedescendant`, so a key that reaches an option out of view
+(End, a letter) scrolls it in before the name points at it, and the option stays drawn while the
+list has focus. Not with `group-field`: grouped options are all drawn, and a dev warning says so.
+
+```html
+<pdx-listbox label="Customer" name="customer" virtual :items="customers" ::value="chosen" />
+```
+
 Under all of them is the virtualizer itself, which code of your own can use directly. `<pdx-select>`
 is the library's own caller of it:
 

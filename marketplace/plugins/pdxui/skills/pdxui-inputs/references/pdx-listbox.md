@@ -19,6 +19,7 @@ An inline list to pick one option or several, for a form: groups, a filter, type
 | `required` | `required` | boolean | `false` | Marks the field as required. |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
 | `label` | `label` | string | `''` | The list's accessible name. |
+| `virtual` | `virtual` | boolean | `false` | Only the options in view are in the DOM, for a list of thousands: each says its place in the set. Not with `group-field`, whose groups keep every option drawn. |
 | `value` | `value` | unknown | `null` | The chosen value: one value, or with `multiple` an array of values. A choice writes it and the write dispatches `value-change`; a form submits it, one entry per value, and resets it. |
 
 **API (via `:ref`)**
@@ -102,5 +103,17 @@ function onSubmit(e) {
   e.preventDefault();
   submitted = new FormData(e.target).getAll('reviewers').join(', ');
 }
+```
+
+**Virtual: a long list** — With `virtual` only the options in view are in the page: 5,000 customers here, a dozen drawn. Each option carries `aria-setsize` and `aria-posinset`, and a key that reaches an option out of view (End, a letter) scrolls it in first. Not with `group-field`: the groups keep every option drawn.
+
+```html
+<pdx-listbox class="demo-box" label="Customer" virtual :items="customers" ::value="chosen"></pdx-listbox>
+<p class="pdx-txt-small">Chosen: <strong>{{ chosen ?? '—' }}</strong></p>
+```
+
+```js
+const customers = Array.from({ length: 5000 }, (_, i) => ({ value: 'c' + (i + 1), label: 'Customer ' + (i + 1) }));
+let chosen = $signal(null);
 ```
 

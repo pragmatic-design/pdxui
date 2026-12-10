@@ -1484,6 +1484,7 @@ export const scenarioPage: Record<string, string> = {
     "list-virtual": "tier-5b",
     "listbox-basic": "tier-6",
     "listbox-multiple-groups": "tier-6",
+    "listbox-virtual": "tier-6",
     "listbox-filterable": "tier-6",
     "localized-input-tabs": "tier-3c",
     "localized-input-stacked": "tier-3c",

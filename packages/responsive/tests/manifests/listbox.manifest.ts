@@ -14,6 +14,8 @@
  *                   aria-disabled> × N
  *      The focus stays on the list; aria-activedescendant names the active option. Single: the
  *      arrows move and choose. Multiple: Space toggles. Type-ahead. Form-associated.
+ *      `virtual` (#1721): the list is `@for … @virtual`, only the options in view in the DOM, each
+ *      with aria-setsize and aria-posinset.
  *  - CSS: packages/design/src/components/listbox.css
  *
  * Conservative rules, true in all 13 themes: the options inside the list, the chosen option's
@@ -56,6 +58,17 @@ export const listbox: ComponentManifest = {
                 value-field="id" disabled-field="off" group-field="team" items='${PEOPLE}'></pdx-listbox>`,
         },
         {
+            // `virtual` (#1721): 2,000 options, only those in view in the DOM. The guard in
+            // listbox-virtual.spec.ts walks it with the keyboard.
+            id: 'listbox-virtual',
+            title: 'Listbox — 2,000 options, only those in view rendered',
+            html: `<pdx-listbox data-test="lb" label="Customer" name="customer" virtual></pdx-listbox>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="lb"]');
+                host.items = Array.from({ length: 2000 }, (_, i) => ({ value: 'c' + i, label: 'Customer ' + (i + 1) }));
+                for (let i = 0; i < 60 && !host.querySelector('[role="option"]'); i++) await new Promise(r => requestAnimationFrame(r));`,
+        },
+        {
             id: 'listbox-filterable',
             title: 'Listbox — with a filter field',
             html: `<pdx-listbox data-test="lb" label="Owner" filterable label-field="name" value-field="id"
@@ -65,6 +78,24 @@ export const listbox: ComponentManifest = {
 
     contracts: {
         scenarios: {
+            // The window of a virtual list: its options stacked inside the list, the first at its top.
+            'listbox-virtual': {
+                composition: [
+                    {
+                        description: 'the options in view are inside the list, from its top',
+                        parent: `${LB} [role="listbox"]`,
+                        children: {
+                            first: `${LB} [role="option"][aria-posinset="1"]`,
+                            second: `${LB} [role="option"][aria-posinset="2"]`,
+                        },
+                        relations: [
+                            { description: 'first option within the list (left)', left: 'first.left', op: '>=', right: 'parent.left', tolerance: 1 },
+                            { description: 'first option within the list (right)', left: 'first.right', op: '<=', right: 'parent.right', tolerance: 1 },
+                            { description: 'the second option under the first', left: 'second.top', op: '>=', right: 'first.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
             // The value written as an attribute (a JSON array) chooses its options: their check boxes
             // are drawn checked. It was read as one string, and nothing was chosen.
             'listbox-multiple-groups': {
@@ -109,7 +140,7 @@ export const listbox: ComponentManifest = {
     },
 
     a11y: {
-        scenarios: ['listbox-basic', 'listbox-multiple-groups', 'listbox-filterable'],
+        scenarios: ['listbox-basic', 'listbox-multiple-groups', 'listbox-filterable', 'listbox-virtual'],
     },
 
     isolation: {

@@ -143,6 +143,13 @@ describe('eachVirtual() to a string', () => {
         expect([tabOf(0), tabOf(1), tabOf(2)]).toEqual(['0', '-1', '-1']);
     });
 
+    it('a composite container that is a tab stop itself gives its rows none, as the client does (#1721)', () => {
+        const m = renderToString(() => html`<div role="listbox" tabindex="0">${eachVirtual(() => letters.slice(0, 3), (r) => r, (r: string) => html`<div role="option">${r}</div>`, { estimate: 20 })}</div>`);
+        expect(rowsOf(m)).toHaveLength(3);
+        expect(m.match(/<div [^>]*data-virtual-index="\d"[^>]*>/g)!.filter((t) => t.includes('tabindex'))).toEqual([]);
+        expect(m).toContain('aria-posinset="1"');
+    });
+
     it('in a table, no aria-rowindex: the header rows around the list are not known while it is written', () => {
         const m = renderToString(() => html`<table><tbody>${eachVirtual(() => letters.slice(0, 2), (r) => r, (r: string) => html`<tr><td>${r}</td></tr>`, { estimate: 20, tag: 'tr' })}</tbody></table>`);
         expect(rowsOf(m)).toHaveLength(2);

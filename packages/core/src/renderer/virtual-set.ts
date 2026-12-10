@@ -61,10 +61,20 @@ export function implicitRole(tag: string, role: string | null, tableRole: () => 
 }
 
 /**
- * The attributes a rendered row carries, by the container's role: its place in the set, or its row index
- * after `rowsBefore` header rows, and under a composite role the roving tab stop.
+ * Whether the container keeps the focus itself (#1721): a composite role whose container the author made
+ * focusable, which names its active item with `aria-activedescendant` — as pdx-listbox does. Its items
+ * take no roving tabindex, and the list does not move the focus among them.
  */
-export function rowAttributes(role: string | null, index: number, size: number, rowsBefore: number, tabStop: number): Record<string, string> {
+export function containerOwnsFocus(role: string | null, tabindex: string | null): boolean {
+    return !!role && KEY_ROLES.has(role) && tabindex !== null;
+}
+
+/**
+ * The attributes a rendered row carries, by the container's role: its place in the set, or its row index
+ * after `rowsBefore` header rows, and under a composite role the roving tab stop — none when `tabStop`
+ * is null, for a container that keeps the focus itself.
+ */
+export function rowAttributes(role: string | null, index: number, size: number, rowsBefore: number, tabStop: number | null): Record<string, string> {
     const out: Record<string, string> = {};
     if (role && SET_ROLES.has(role)) {
         out['aria-setsize'] = String(size);
@@ -72,7 +82,7 @@ export function rowAttributes(role: string | null, index: number, size: number, 
     } else if (role && ROW_ROLES.has(role)) {
         out['aria-rowindex'] = String(index + 1 + rowsBefore);
     }
-    if (role && KEY_ROLES.has(role)) out.tabindex = index === tabStop ? '0' : '-1';
+    if (role && KEY_ROLES.has(role) && tabStop !== null) out.tabindex = index === tabStop ? '0' : '-1';
     return out;
 }
 
