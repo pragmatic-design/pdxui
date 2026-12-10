@@ -2,7 +2,7 @@
 /**
  * test-affected — the suites the pre-push runs (#1074): the vitest suites of the packages a push
  * changes and of every package that depends on them, plus core and cli. The browser suites (design,
- * builder, site, showcase) are left to CI, which shards them and runs everything on every pull
+ * builder, site, showcase, pdf) are left to CI, which shards them and runs everything on every pull
  * request. `pnpm test` stays the complete run, and `PDX_TEST_ALL=1` makes the hook run it.
  *
  * - core and cli always run: their suites read files across the repository (the docs, the showcase,
@@ -29,7 +29,7 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG = /^(vite|vitest)(\.[\w-]+)?\.config\.[cm]?[jt]s$/;
 
 /** The packages whose suites are browser suites: `test:browser` runs them, CI shards them. */
-export const BROWSER = ['@pdxui/design', '@pdxui/builder', '@pdxui/site', '@pdxui/showcase'];
+export const BROWSER = ['@pdxui/design', '@pdxui/builder', '@pdxui/site', '@pdxui/showcase', '@pdxui/pdf'];
 /** The packages that always run: their suites read the whole repository. */
 export const ALWAYS = ['@pdxui/core', '@pdxui/cli'];
 

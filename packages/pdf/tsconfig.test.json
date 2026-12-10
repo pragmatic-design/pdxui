@@ -1,0 +1,16 @@
+{
+    // The package's own project widened to its tests, the browser page and the configs; it emits
+    // nothing. `tsconfig.json` is the build (`rootDir: src`), which a test folder would break.
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": true,
+        // The repository root: the test page's config imports the compiler's source.
+        "rootDir": "../..",
+        "declaration": false,
+        "declarationMap": false,
+        "types": ["node"],
+        "typeRoots": ["../compiler/node_modules/@types"]
+    },
+    "include": ["*.ts", "src/**/*.ts", "tests/**/*.ts"],
+    "exclude": ["node_modules", "dist", "tests/app/dist"]
+}
