@@ -81,6 +81,20 @@ describe('pdx-transfer', () => {
         expect(btns.length).toBe(4); // move all right, move right, move left, move all left
     });
 
+    // A move button drew a text character (› ‹ » «): small, and sitting on the font's baseline rather
+    // than in the middle of the button. It draws the set's chevron glyph, centred like every icon.
+    it('draws each move button\'s arrow as the set\'s chevron glyph, not a character', async () => {
+        const el = await mountTransfer({ showAllButtons: true });
+        const btns = [...el.querySelectorAll('.pdx-transfer-btn')] as HTMLButtonElement[];
+        const drawn = btns.map((b) => [b.textContent?.trim(), b.querySelector('svg.pdx-glyph path')?.getAttribute('d')]);
+        expect(drawn).toEqual([
+            ['', 'M13 17l5-5-5-5'],
+            ['', 'M9 18l6-6-6-6'],
+            ['', 'M15 18l-6-6 6-6'],
+            ['', 'M11 17l-5-5 5-5'],
+        ]);
+    });
+
     it('renders panel headers with titles', async () => {
         const el = await mountTransfer({ sourceTitle: 'Available', targetTitle: 'Selected' });
         const headers = el.querySelectorAll('.pdx-transfer-header');

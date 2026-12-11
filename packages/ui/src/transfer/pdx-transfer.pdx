@@ -38,6 +38,7 @@
 import { onNextFrame } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
 import { buildPanel, makeBtn, renderList } from './transfer-dom';
+import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, GLYPH_CHEVRONS_LEFT, GLYPH_CHEVRONS_RIGHT } from '../shared/glyph-data';
 import type { ListContext, Side } from './transfer-dom';
 import type { TransferItem } from './transfer-types';
 import './transfer-strings';
@@ -401,18 +402,18 @@ onNextFrame(() => {
     const actions = document.createElement('div');
     actions.className = 'pdx-transfer-actions';
     if (showAll) {
-      moveAllRightBtn = makeBtn('»', () => uiString('transfer', 'moveAllRight'));
+      moveAllRightBtn = makeBtn(GLYPH_CHEVRONS_RIGHT, () => uiString('transfer', 'moveAllRight'));
       moveAllRightBtn.addEventListener('click', moveAllRight);
       actions.appendChild(moveAllRightBtn);
     }
-    moveRightBtn = makeBtn('›', () => uiString('transfer', 'moveRight'));
+    moveRightBtn = makeBtn(GLYPH_CHEVRON_RIGHT, () => uiString('transfer', 'moveRight'));
     moveRightBtn.addEventListener('click', moveRight);
     actions.appendChild(moveRightBtn);
-    moveLeftBtn = makeBtn('‹', () => uiString('transfer', 'moveLeft'));
+    moveLeftBtn = makeBtn(GLYPH_CHEVRON_LEFT, () => uiString('transfer', 'moveLeft'));
     moveLeftBtn.addEventListener('click', moveLeft);
     actions.appendChild(moveLeftBtn);
     if (showAll) {
-      moveAllLeftBtn = makeBtn('«', () => uiString('transfer', 'moveAllLeft'));
+      moveAllLeftBtn = makeBtn(GLYPH_CHEVRONS_LEFT, () => uiString('transfer', 'moveAllLeft'));
       moveAllLeftBtn.addEventListener('click', moveAllLeft);
       actions.appendChild(moveAllLeftBtn);
     }
