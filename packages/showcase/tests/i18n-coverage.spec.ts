@@ -21,7 +21,7 @@
  * translated, which is the difference between a guard and a one-off.
  */
 import { test, expect, type Page } from './fixture';
-import { pickLocale } from './locale';
+import { pickLocale, localeLoaded } from './locale';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -243,22 +243,23 @@ test('no library string is still in English on an Italian screen', async ({ page
     await expect(page.locator('app-app .app-bar')).toBeVisible();
     await pickLocale(page, 'it');
     await expect(page.locator('[data-test="tickets"] h1')).toHaveText('Ticket');
-    // The dictionary is a CHUNK, and `<html lang>` is what says it has landed: both registries
-    // hold Italian by the time it moves. Waiting on the app bar alone makes this test a race — it
-    // reads the page in the window before the fetch resolves, and passes or fails by timing rather
-    // than by the dictionary it is here to measure.
-    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+    // The dictionary is a CHUNK, and `data-locale-loaded` is what says it has landed: both
+    // registries hold Italian by the time it is set (`<html lang>` moves earlier, with the locale,
+    // #1879). Waiting on the app bar alone makes this test a race — it reads the page in the window
+    // before the fetch resolves, and passes or fails by timing rather than by the dictionary it is
+    // here to measure.
+    await localeLoaded(page, 'it');
 
     for (const route of ROUTES) {
         await page.goto(route);
         await expect(shellOrSignIn(page)).toBeVisible();
         await expect(page.locator('html'), 'the reload is still showing the dictionary it had')
-            .toHaveAttribute('lang', 'it');
+            .toHaveAttribute('data-locale-loaded', 'it');
         // POLLED, because what is asserted is a STEADY state and the screen reaches it in steps.
         //
         // The dictionary arrives as a chunk, and a component that renders through an effect — the
         // data grid rebuilds its header in a `requestAnimationFrame` — turns Italian a frame after
-        // `<html lang>` moves. Read once, `/intake`'s grid header is still English about one run in
+        // the dictionary lands. Read once, `/intake`'s grid header is still English about one run in
         // four: a real window, and not the defect the test is for.
         // A string that is never translated still fails here, after the timeout.
         await expect.poll(async () => {
@@ -276,7 +277,6 @@ test('a validation message is in the page\'s language', async ({ page }) => {
     await page.goto('/intake');
     await expect(page.locator('[data-test="wizard"] .pdx-stepper')).toBeVisible();
     await pickLocale(page, 'it');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'it');
     await page.locator('[data-wizard-next]').click();
     const error = page.locator('[data-test="intake"] .pdx-field-error').first();
     await expect(error, 'no validation message was shown to measure').toBeVisible();

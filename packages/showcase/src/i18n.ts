@@ -117,7 +117,7 @@ export async function applyComponentStrings(locale: string): Promise<void> {
         //
         // Both registries move on the same promise: `$t`'s and the library's. The strings reach
         // what is already on screen by themselves, so the switcher does not wait — but
-        // it is awaitable, and `<html lang>` below is what says the wait is over.
+        // it is awaitable, and `<html data-locale-loaded>` below is what says the wait is over.
         const { app, components } = await italian();
         loadTranslations('it', app as Parameters<typeof loadTranslations>[1]);
         setLocaleStrings(components);
@@ -133,15 +133,13 @@ export async function applyComponentStrings(locale: string): Promise<void> {
         return text === key ? undefined : text;
     });
     localeReady.set(true);
-    // The language the page is ACTUALLY in, for a screen reader and for anything that asks.
-    //
-    // `index.html` hard-codes `lang="en"`, and left there an Italian screen announces itself as
-    // English — in its own right a defect, and here also the one honest signal that the
-    // dictionary has landed: the second locale is FETCHED, and between
-    // the first paint and its arrival the library's strings are still the English the components
-    // registered with. Set last, once both registries hold the locale. Not on the server, which
-    // renders a static page (#160) and has no document: the page keeps `index.html`'s `lang`.
-    if (typeof document !== 'undefined') document.documentElement.lang = locale;
+    // `<html lang>` is core's: `setLocale` and `initI18n` write it (#1879). It moves when the locale
+    // does, which is BEFORE the second locale's dictionary arrives — it is FETCHED, and between the
+    // switch and its arrival the strings are still the English the components registered with.
+    // So the page says separately which locale's strings it holds, set last, once both registries
+    // hold it: `data-locale-loaded` is what the tests wait on instead of racing the fetch. Not on the
+    // server, which renders a static page (#160) and has no document.
+    if (typeof document !== 'undefined') document.documentElement.dataset.localeLoaded = locale;
 }
 
 // ─── A screen's strings travel with the screen ──────────────────────
