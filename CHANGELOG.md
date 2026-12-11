@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- `@pdxui/pragmatic`, a new package for apps on the Pragmatic .NET backend (#1711). It wires the
+  backend's conventions into core:
+  - `pragmaticHttp()` maps its problem details to an `HttpError`, with the 422 validation messages in
+    words;
+  - it sends `Accept-Language`, `X-Timezone`, `X-Tenant-Id`, a per-write `Idempotency-Key` (the same
+    on a retry) and the bearer token;
+  - `pragmaticAuth()` reads its JWT claims and keeps `setPermissions` on the signed-in user;
+  - `pragmaticPermissions()` follows its wildcard rule (`booking.*` grants
+    `booking.reservations.read`).
+
+  `@pdxui/framework` does not include it.
 - An `app-frame` block for `pdx add`, in the Navigation category: `pdx-app-shell` with grouped,
   searchable entries, favourites and recents, and a bar whose preferences are each switched on and
   given a form by a prop: the interface and the data language (select, menu, flags or popover), the

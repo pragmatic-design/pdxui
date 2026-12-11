@@ -251,6 +251,21 @@ importers:
         specifier: '>=4.1.0'
         version: 4.1.12(@types/node@26.6.11)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
 
+  packages/pragmatic:
+    devDependencies:
+      '@pdxui/core':
+        specifier: workspace:*
+        version: link:../core
+      happy-dom:
+        specifier: '>=21.0.4'
+        version: 21.0.4
+      typescript:
+        specifier: ^5.8.0
+        version: 5.9.3
+      vitest:
+        specifier: '>=4.1.0'
+        version: 4.1.12(@types/node@26.6.11)(@vitest/coverage-v8@4.1.12)(happy-dom@21.0.4)(vite@6.4.6(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0))
+
   packages/responsive:
     devDependencies:
       '@axe-core/playwright':

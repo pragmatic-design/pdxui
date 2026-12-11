@@ -27,7 +27,7 @@ const SITE = JSON.parse(readFileSync(join(UI, 'packages/core/package.json'), 'ut
 
 /** Topic skill → the docs pages its references are. */
 const TOPICS = [
-  { id: 'data-layer', pages: ['data', 'store', 'provide-inject'] },
+  { id: 'data-layer', pages: ['data', 'store', 'provide-inject', 'pragmatic'] },
   { id: 'validation', pages: ['forms'] },
   { id: 'routing', pages: ['router', 'head-scroll'] },
   { id: 'i18n', pages: ['i18n', 'formatting'] },

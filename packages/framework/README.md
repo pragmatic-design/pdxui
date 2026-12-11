@@ -35,6 +35,10 @@ The CLI is a separate dev dependency, and so is the compiler, which is a build-t
 Neither ships to the browser. An application that wants to choose its packages installs them one
 by one instead.
 
+`@pdxui/pragmatic`, which speaks to the Pragmatic .NET backend, is not included: an app on another
+backend pays nothing for it. An app on Pragmatic adds it beside the framework,
+`pnpm add @pdxui/pragmatic`.
+
 Start from [Getting Started](https://pdxui.com/docs/getting-started).
 
 ## License
