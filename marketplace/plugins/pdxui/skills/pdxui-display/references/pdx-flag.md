@@ -21,7 +21,7 @@ refuses the image, the element keeps its size and shows nothing, and only the co
 
 **Parts:** `[data-part="root"]` — The image of the flag, `--pdx-flag-size` tall and about four thirds of it wide, to a whole number of device pixels three stripes share.
 
-**Tokens:** `--pdx-flag-ring`; `--pdx-flag-size`; `--pdx-flag-width`. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-flag-size`; `--pdx-flag-width`. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples

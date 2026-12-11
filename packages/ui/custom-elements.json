@@ -16319,9 +16319,6 @@
           ],
           "cssProperties": [
             {
-              "name": "--pdx-flag-ring"
-            },
-            {
               "name": "--pdx-flag-size"
             },
             {
