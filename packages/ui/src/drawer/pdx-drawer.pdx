@@ -38,6 +38,7 @@ import { focusTrap, generatedId, overlayStack } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
 import { holdModalFocus } from '../shared/modal-focus';
+import { takeOpener, giveFocusBack } from '../shared/opener-focus';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/drawer.css';
@@ -156,18 +157,11 @@ function toggle() { if (open.peek()) close(); else open = true; }
 
 /** The element focused when the drawer opened — a button, a row, a menu item. */
 let openerEl: HTMLElement | null = null;
-/**
- * Put focus back on the opener, when the user was in the drawer (Escape, the close button, a
- * Cancel inside) or nowhere (a backdrop click, focus on <body>). Focus that has already moved
- * on to something else on the page stays there.
- */
+/** Put focus back on the opener (shared/opener-focus.ts says when). */
 function returnFocus(focusWasInside: boolean): void {
   const opener = openerEl;
   openerEl = null;
-  if (!opener || !opener.isConnected) return;
-  const active = document.activeElement;
-  if (!focusWasInside && active && active !== document.body) return;
-  opener.focus();
+  giveFocusBack(opener, focusWasInside);
 }
 
 function onBackdropClick() {
@@ -277,10 +271,7 @@ $effect(() => {
       // stranded). Focus moves into the drawer in the open rAF below, and back to the opener
       // on close. The trap below cannot do that part: it records the focus it finds, which
       // after this blur is <body>.
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && active !== document.body && !drawerEl?.contains(active)) {
-        openerEl = active;
-      }
+      openerEl = takeOpener(drawerEl) ?? openerEl;
       if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 
       overlayId = generatedId('pdx-drawer');

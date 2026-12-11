@@ -4,15 +4,18 @@ Collapsible side navigation.
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `open` | `open` | boolean | `true` | Sidebar open/expanded state |
 | `mini` | `mini` | boolean | `false` | Mini mode: show only icons when collapsed |
 | `width` | `width` | number | `260` | Width when expanded (px) |
 | `collapsedWidth` | `collapsedwidth` | number | `60` | Width when collapsed/mini (px) |
+| `drawerBelow` | `drawerbelow` | 'sm' \| 'md' \| 'lg' \| '' | `''` | Below this breakpoint (sm 640, md 768, lg 1024 px) the sidebar is a drawer over the page; '' never. |
 | `position` | `position` | 'left' \| 'right' | `'left'` | The edge it sits on: left (the default) or right. |
+| `open` | `open` | boolean | `true` | Sidebar open/expanded state |
 
-**Renders:** roles `complementary`
+**Events:** `open-change` → `detail: { value: boolean }` — Fired when the component writes `open`. Does not bubble.
 
-**States:** `:state(collapsed)` — `open` is off: no width, or the icon rail when `mini`.; `:state(mini)` — Collapsed as an icon rail, `collapsedWidth` wide.
+**Renders:** roles `complementary` · `dialog`
+
+**States:** `:state(collapsed)` — `open` is off: no width, or the icon rail when `mini`; off the page as a drawer.; `:state(mini)` — Collapsed as an icon rail, `collapsedWidth` wide.; `:state(drawer)` — The viewport is narrower than `drawerBelow`: the sidebar is a drawer over the page.
 
 
 #### Examples

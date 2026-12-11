@@ -765,7 +765,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 535.8 → 536.2 (the owner's standing rule; 535.9 in CI): pdx-data-grid's `pinned-editable`
 // (#1809), the pinned row's edit in the grid's edit module, and the pinned-rows demo's second grid,
 // a template row to fill in. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.8, js: 536.2, css: 72.9, blocking: 103.8 };
+// js 536.2 → 537.3, css 72.9 → 73.3, blocking 103.8 → 104.3 (the owner's standing rule; 537.0, 73.1
+// and 104.0 here on a fresh build against 535.9, 72.9 and 103.5, the same as main in CI):
+// pdx-sidebar's `drawer-below` (#1773). The shell's sidebar pays the breakpoint it watches, its
+// `open` model and the drawer rules of sidebar.css (blocking +0.5, css +0.2). The modal part is a
+// module loaded when a sidebar first becomes a drawer (0.4), with the opener's focus it shares with
+// pdx-drawer in a chunk of its own (0.2); with them in the shell, blocking was 104.7 in CI.
+const BUDGET_KB = { entry: 37.8, js: 537.3, css: 73.3, blocking: 104.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

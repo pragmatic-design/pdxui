@@ -15,7 +15,7 @@ one fits the screen; change its layout and text in the copy, never re-create it 
 Two levels: section headings and groups that fold, the entry of the current page marked.
 
 - Copy: `npx pdx add sidebar-groups`
-- Uses: `<pdx-nav-menu>`, `<pdx-sidebar>`
+- Uses: `<pdx-icon>`, `<pdx-nav-menu>`, `<pdx-sidebar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `sidebar-search` — Sidebar with search
@@ -23,7 +23,7 @@ Two levels: section headings and groups that fold, the entry of the current page
 Two levels with a box that filters the menu, the match marked and its group opened.
 
 - Copy: `npx pdx add sidebar-search`
-- Uses: `<pdx-nav-menu>`, `<pdx-search-input>`, `<pdx-sidebar>`
+- Uses: `<pdx-icon>`, `<pdx-nav-menu>`, `<pdx-search-input>`, `<pdx-sidebar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `sidebar-simple` — Simple sidebar
@@ -31,7 +31,7 @@ Two levels with a box that filters the menu, the match marked and its group open
 The app's name and one level of links, the entry of the current page marked.
 
 - Copy: `npx pdx add sidebar-simple`
-- Uses: `<pdx-nav-menu>`, `<pdx-sidebar>`
+- Uses: `<pdx-icon>`, `<pdx-nav-menu>`, `<pdx-sidebar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `sidebar-user` — Sidebar with the user
@@ -39,7 +39,7 @@ The app's name and one level of links, the entry of the current page marked.
 The signed-in user at the bottom: avatar, name and a menu with the profile and sign out.
 
 - Copy: `npx pdx add sidebar-user`
-- Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`, `<pdx-nav-menu>`, `<pdx-sidebar>`
+- Uses: `<pdx-avatar>`, `<pdx-dropdown-menu>`, `<pdx-icon>`, `<pdx-nav-menu>`, `<pdx-sidebar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `sidebar-workspace` — Sidebar with a workspace switcher
@@ -47,7 +47,7 @@ The signed-in user at the bottom: avatar, name and a menu with the profile and s
 The workspace or team the user is in at the top, switched from there, and its menu below.
 
 - Copy: `npx pdx add sidebar-workspace`
-- Uses: `<pdx-nav-menu>`, `<pdx-select>`, `<pdx-sidebar>`
+- Uses: `<pdx-icon>`, `<pdx-nav-menu>`, `<pdx-select>`, `<pdx-sidebar>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `topbar-mobile` — Mobile top bar

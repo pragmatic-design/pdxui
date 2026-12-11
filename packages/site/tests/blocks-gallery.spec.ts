@@ -35,8 +35,9 @@ for (const block of blocks) {
         await hydrated(page);
         const entry = page.locator(`[data-block="${block.name}"]`);
         await expect(entry.locator(`app-${block.name}`), 'the block is not rendered').toBeVisible();
-        // Live: the block's own components drew themselves, not only its tag.
-        await expect(entry.locator(`app-${block.name} > *`).first()).toBeVisible();
+        // Live: the block's own components drew themselves, not only its tag. A visible one: a child
+        // can be hidden at this width by design, as the sidebar blocks' menu button is beside the page.
+        await expect(entry.locator(`app-${block.name} > *:visible`).first()).toBeVisible();
         await expect(entry.locator('.block-add')).toHaveText(`npx pdx add ${block.name}`);
         await expect(entry.locator('.source-block code').first()).toContainText('<template>');
     });

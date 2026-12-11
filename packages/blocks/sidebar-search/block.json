@@ -8,5 +8,5 @@
     "@pdxui/core": "1.0.0-beta.2",
     "@pdxui/ui": "1.0.0-beta.2"
   },
-  "components": ["pdx-nav-menu", "pdx-search-input", "pdx-sidebar"]
+  "components": ["pdx-icon", "pdx-nav-menu", "pdx-search-input", "pdx-sidebar"]
 }

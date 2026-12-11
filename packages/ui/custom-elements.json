@@ -32107,18 +32107,8 @@
           "tagName": "pdx-sidebar",
           "category": "Navigation",
           "order": 59,
-          "description": "A collapsible sidebar container for a pdx-nav-menu or any content, expanded, collapsed or mini\n(icon-only).",
+          "description": "A collapsible sidebar container for a pdx-nav-menu or any content, expanded, collapsed or mini\n(icon-only), and a drawer over the page below `drawerBelow`.",
           "members": [
-            {
-              "kind": "field",
-              "name": "open",
-              "description": "Sidebar open/expanded state",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true",
-              "attribute": "open"
-            },
             {
               "kind": "field",
               "name": "mini",
@@ -32151,6 +32141,16 @@
             },
             {
               "kind": "field",
+              "name": "drawerBelow",
+              "description": "Below this breakpoint (sm 640, md 768, lg 1024 px) the sidebar is a drawer over the page; '' never.",
+              "type": {
+                "text": "'sm' | 'md' | 'lg' | ''"
+              },
+              "default": "''",
+              "attribute": "drawerbelow"
+            },
+            {
+              "kind": "field",
               "name": "position",
               "description": "The edge it sits on: left (the default) or right.",
               "type": {
@@ -32158,7 +32158,20 @@
               },
               "default": "'left'",
               "attribute": "position"
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "description": "Sidebar open/expanded state",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true",
+              "attribute": "open"
             }
+          ],
+          "models": [
+            "open"
           ],
           "variants": [
             {
@@ -32170,19 +32183,21 @@
               "default": "left"
             }
           ],
+          "events": [
+            {
+              "name": "open-change",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "Fired when the component writes `open`. Does not bubble.",
+              "detail": "{ value: boolean }"
+            }
+          ],
           "roles": [
-            "complementary"
+            "complementary",
+            "dialog"
           ],
           "attributes": [
-            {
-              "name": "open",
-              "fieldName": "open",
-              "description": "Sidebar open/expanded state",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "true"
-            },
             {
               "name": "mini",
               "fieldName": "mini",
@@ -32211,6 +32226,15 @@
               "default": "60"
             },
             {
+              "name": "drawerbelow",
+              "fieldName": "drawerBelow",
+              "description": "Below this breakpoint (sm 640, md 768, lg 1024 px) the sidebar is a drawer over the page; '' never.",
+              "type": {
+                "text": "'sm' | 'md' | 'lg' | ''"
+              },
+              "default": "''"
+            },
+            {
               "name": "position",
               "fieldName": "position",
               "description": "The edge it sits on: left (the default) or right.",
@@ -32218,6 +32242,15 @@
                 "text": "'left' | 'right'"
               },
               "default": "'left'"
+            },
+            {
+              "name": "open",
+              "fieldName": "open",
+              "description": "Sidebar open/expanded state",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
             }
           ],
           "slots": [
@@ -32229,11 +32262,15 @@
           "cssStates": [
             {
               "name": "collapsed",
-              "description": "`open` is off: no width, or the icon rail when `mini`."
+              "description": "`open` is off: no width, or the icon rail when `mini`; off the page as a drawer."
             },
             {
               "name": "mini",
               "description": "Collapsed as an icon rail, `collapsedWidth` wide."
+            },
+            {
+              "name": "drawer",
+              "description": "The viewport is narrower than `drawerBelow`: the sidebar is a drawer over the page."
             }
           ]
         }

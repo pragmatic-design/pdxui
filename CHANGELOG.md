@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `<pdx-sidebar drawer-below="sm|md|lg">`: below that breakpoint (640, 768, 1024 px) the sidebar is
+  a drawer (#1773). Closed, it is off the page and the content takes the whole width; opened, it is
+  over the content with a backdrop, modal (`role="dialog"`, `aria-modal`), the focus in it and given
+  back to the opener, and Escape or a click on the backdrop closes it. `open` is now a model: the
+  sidebar's own writes (closing itself, and crossing the breakpoint, which closes it below and gives
+  back its state above) announce `open-change` `{ value }`, which `::open` follows. An app that only
+  writes `open` keeps working; without `drawer-below` nothing changes. The five sidebar blocks bind
+  `::open`, use `drawer-below="md"`, show a menu button below it and close the drawer on a choice.
 - `<pdx-tabs variant="segmented">`: the tabs joined in one frame, as a button group, with the
   `tablist` pattern kept (#1779). The tabs share their borders with no gap, only the group's outer
   corners are rounded (in `orientation="vertical"`, the first tab's top and the last tab's bottom),

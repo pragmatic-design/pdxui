@@ -1408,6 +1408,8 @@ exports[`observed attributes > are the ones each component has always observed 1
   "pdx-sidebar": [
     "collapsed-width",
     "collapsedwidth",
+    "drawer-below",
+    "drawerbelow",
     "mini",
     "open",
     "position",

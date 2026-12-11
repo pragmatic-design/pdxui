@@ -1,5 +1,8 @@
 <template>
-  <pdx-sidebar class="sidebar-workspace">
+  <button type="button" class="sidebar-menu-button" :aria-label="menuLabel" :aria-expanded="navOpen ? 'true' : 'false'" @click="navOpen = true">
+    <pdx-icon name="menu" size="20"></pdx-icon>
+  </button>
+  <pdx-sidebar class="sidebar-workspace" drawer-below="md" ::open="navOpen" :ref="sidebarEl">
     <div class="sidebar-body">
       <pdx-select size="sm" :label="workspaceLabel" :options="workspaces" labelField="name" valueField="id"
         :value="workspace" @value-change="choose"></pdx-select>
@@ -76,13 +79,28 @@ function choose(e: CustomEvent<{ value: string | null }>) {
   if (e.detail.value && e.detail.value !== workspace) pdxSwitch({ workspace: e.detail.value });
 }
 
-/** A choice is the router's when one runs, so the page does not load again; else the link's own. */
+/**
+ * Open beside the page; below md the sidebar is a drawer, closed until the menu button opens it, and
+ * it writes this back when Escape or its backdrop closes it.
+ */
+let navOpen = $signal(true);
+let sidebarEl = $signal<HTMLElement | null>(null);
+const menuLabel = $derived(text('menu', 'Menu'));
+
+/**
+ * A choice is the router's when one runs, so the page does not load again; else the link's own. A
+ * drawer closes on it; beside the page the sidebar stays as it is.
+ */
 function go(e: CustomEvent<{ href?: string }>) {
+  if (sidebarEl?.matches(':state(drawer)')) navOpen = false;
   if (e.detail.href && navigateTo(e.detail.href)) e.preventDefault();
 }
 </script>
 
 <style scoped>
   .sidebar-workspace { height: 100%; }
+  .sidebar-menu-button { display: none; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 0; border-radius: var(--pdx-radius-md); background: transparent; color: var(--pdx-color-text); cursor: pointer; }
+  .sidebar-menu-button:hover { background: var(--pdx-color-inset); }
+  @media (max-width: 767px) { .sidebar-menu-button { display: grid; } }
   .sidebar-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); width: 100%; }
 </style>
