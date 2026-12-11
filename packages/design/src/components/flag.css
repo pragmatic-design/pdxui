@@ -17,12 +17,20 @@
    in both schemes. Both measured in flag-ring.spec.ts. A host with no flag drawn shows no ring.
    Dark draws none: no flag melts into a near-black page, and any ring there framed the flag's light
    stripes so that Italy's green looked narrower than its white and red (#1820 dimmed it; the owner
-   asked for none). The padding stays, transparent, so the layout is the same in both schemes. */
+   asked for none). The padding stays, transparent, so the layout is the same in both schemes.
+   The exception is a flag with a near-black edge (Germany's top stripe, Belgium's left one), which
+   would melt into the dark page: its image says so (`data-edge="dark"`, from the flag's module) and
+   keeps the ring in both schemes. */
 :where(pdx-flag):has(> [data-part="root"]) {
+    --pdx-flag-ring: color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%);
     padding: 1px;
     margin: -1px;
     border-radius: 3px;
-    background: light-dark(color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%), transparent);
+    background: light-dark(var(--pdx-flag-ring), transparent);
+}
+
+:where(pdx-flag):has(> [data-part="root"][data-edge="dark"]) {
+    background: var(--pdx-flag-ring);
 }
 
 :where(pdx-flag) > [data-part="root"] {

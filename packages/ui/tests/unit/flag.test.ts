@@ -37,6 +37,16 @@ describe('pdx-flag', () => {
         expect(img(el)?.hasAttribute('aria-hidden')).toBe(false);
     });
 
+    // The dark scheme rings only a flag whose edge is near black, which would melt into the page.
+    it('marks the image of a flag with a near-black edge, and only that', async () => {
+        const { settled } = spyLoads('de', 'it');
+        const de = flag({ region: 'de' });
+        const it_ = flag({ region: 'it' });
+        await settled();
+        expect(img(de)?.getAttribute('data-edge')).toBe('dark');
+        expect(img(it_)?.hasAttribute('data-edge')).toBe(false);
+    });
+
     it('a region is read in either case, and named in the locale asked', async () => {
         const { settled } = spyLoads('de');
         const el = flag({ region: 'de', locale: 'it' });

@@ -35,6 +35,33 @@ for (const theme of THEMES) {
         expect([m.padding, m.margin], 'the flag takes different room in dark').toEqual([1, -1]);
     });
 
+    // The exception: Germany's black top stripe would melt into the near-black page, so a flag with a
+    // near-black edge keeps the ring in dark, visible on the page by the same 1.5:1 as in light.
+    test(`${theme} dark: a flag with a near-black edge keeps its ring`, async ({ page }) => {
+        const DE = 'section:not([hidden]) [data-test="flag-de"] [data-part="root"]';
+        await goToScenario(page, 'flag-decorative', theme, { page: scenarioPage['flag-decorative'], scheme: 'dark' });
+        await page.locator(DE).first().waitFor();
+        await settle(page);
+        const ratio = await page.locator(DE).first().evaluate((img) => {
+            const rgb = (c: string) => {
+                const ctx = document.createElement('canvas').getContext('2d')!;
+                ctx.fillStyle = c;
+                ctx.fillRect(0, 0, 1, 1);
+                return [...ctx.getImageData(0, 0, 1, 1).data];
+            };
+            const lum = ([r, g, b]: number[]) => [r, g, b].map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; })
+                .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+            const ring = rgb(getComputedStyle(img.closest('pdx-flag')!).backgroundColor);
+            let el: Element | null = img.closest('pdx-flag')!.parentElement;
+            let bg = 'rgba(0, 0, 0, 0)';
+            while (el && rgb(bg)[3] === 0) { bg = getComputedStyle(el).backgroundColor; el = el.parentElement; }
+            if (ring[3] === 0) return 0;
+            const [a, b] = [lum(ring), lum(rgb(bg))].sort((x, y) => y - x);
+            return (a + 0.05) / (b + 0.05);
+        });
+        expect(ratio, 'the dark-edged flag has no ring visible on the dark page').toBeGreaterThanOrEqual(1.5);
+    });
+
     for (const scheme of ['light'] as const) {
         test(`${theme} ${scheme}: the ring is outside the flag and visible on the page`, async ({ page }) => {
             await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme });
