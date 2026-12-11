@@ -63,7 +63,9 @@ describe('the .pdx examples in the skills', () => {
         // panels are two @for over the open invoices.
         // + pdx-pdf-viewer's «Your own file» section (#1714): the page count shown under an @if.
         // + pdx-pdf-viewer's «Signing» section (#1714): the pdx-sign payload shown under an @if.
-        expect(COMPILED.map(e => e.where)).toHaveLength(51);
+        // + pdx-image-editor's three sections (#1713): the export, the avatar and the size read
+        // each shown under an @if.
+        expect(COMPILED.map(e => e.where)).toHaveLength(54);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

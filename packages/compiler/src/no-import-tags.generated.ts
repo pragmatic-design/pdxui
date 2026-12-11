@@ -55,6 +55,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-highlight',
     'pdx-icon',
     'pdx-image',
+    'pdx-image-editor',
     'pdx-infinite-scroll',
     'pdx-inline-edit',
     'pdx-input',

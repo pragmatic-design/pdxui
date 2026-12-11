@@ -335,6 +335,14 @@
       "development": "./src/components/layered/image.css",
       "default": "./dist/components/image.css"
     },
+    "./components/image-editor": {
+      "development": "./src/components/layered/image-editor.css",
+      "default": "./dist/components/image-editor.css"
+    },
+    "./components/image-editor.css": {
+      "development": "./src/components/layered/image-editor.css",
+      "default": "./dist/components/image-editor.css"
+    },
     "./components/infinite-scroll": {
       "development": "./src/components/layered/infinite-scroll.css",
       "default": "./dist/components/infinite-scroll.css"

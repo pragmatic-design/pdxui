@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-image-editor` (#1713): crop (free, to a ratio, or with a round guide), straighten, turn, flip
+  and resize an image, and export it as a file, on a canvas with no dependency. The source is never
+  changed: the edit is the `edits` model, a serializable `ImageEdits` you store beside the file and set
+  again to reopen it. Each step is one undo entry and one `edits-change`; Ctrl+wheel and a pinch zoom,
+  and under 600 px of its own width the toolbar goes below the image. `emptyEdits` and `isImageEdits`
+  are exported with it.
 - `@pdxui/pragmatic`, a new package for apps on the Pragmatic .NET backend (#1711). It wires the
   backend's conventions into core:
   - `pragmaticHttp()` maps its problem details to an `HttpError`, with the 422 validation messages in

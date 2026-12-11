@@ -6260,6 +6260,39 @@ __pdx_pushRoute({path:"/components/image",tag:"app-comp-image",title:"Image — 
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/comp-image-editor.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-sfngd5");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-sfngd5"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-sfngd5]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Image editor</h1> <p class="pdx-txt-body pdx-ink-muted intro"><code>&lt;pdx-image-editor&gt;</code> — crop, straighten, turn, flip and resize an image, and export it as a\\n      file, drawn on a canvas with no dependency. The source is never changed: what was done is the\\n      <code>edits</code> model, a serializable record you store beside the file and set again to reopen the edit.\\n      Each step is one entry of an undo history and one <code>edits-change</code>. Below 600 pixels of its own\\n      width the toolbar goes under the image and a tool\\'s panel docks at the bottom.</p> <app-demo-comp-image-editor-basic class="demo-section"></app-demo-comp-image-editor-basic> <app-demo-comp-image-editor-avatar class="demo-section"></app-demo-comp-image-editor-avatar> <app-demo-comp-image-editor-open class="demo-section"></app-demo-comp-image-editor-open> <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div> <div class="opt-row"><code>src</code><span>string | Blob</span><span>The image: a URL as an attribute, or a <code>Blob</code> or <code>File</code> as a property. Decoded upright by its EXIF orientation</span></div> <div class="opt-row"><code>edits</code><span>model</span><span>What was done, an <code>ImageEdits</code> (<code>version: 1</code>): crop, rotation, straighten, flips, resize. One of another version is refused with <code>pdx-error</code></span></div> <div class="opt-row"><code>tool</code><span>model</span><span>The open tool: <code>\\'\\'</code> (none), <code>crop</code>, <code>rotate</code>, <code>flip</code> or <code>resize</code></span></div> <div class="opt-row"><code>zoom</code><span>model</span><span><code>fit</code> (default), or a factor: <code>1</code> is one image pixel to one CSS pixel</span></div> <div class="opt-row"><code>tools</code><span>ImageEditorTool[]</span><span>The tools offered, in their order; every one by default</span></div> <div class="opt-row"><code>aspects</code><span>string[]</span><span>The crop\\'s ratio presets: <code>free</code>, <code>original</code>, or <code>w:h</code></span></div> <div class="opt-row"><code>aspect</code><span>string</span><span>A ratio the crop is locked to, such as <code>1:1</code>; the presets are hidden</span></div> <div class="opt-row"><code>crop-shape</code><span>\\'rect\\' | \\'circle\\'</span><span>A round guide over the crop; the export stays rectangular</span></div> <div class="opt-row"><code>max-width / max-height</code><span>number</span><span>The export is scaled down, its ratio kept, to fit</span></div> <div class="opt-row"><code>type / quality</code><span>string / number</span><span>The export\\'s type (the source\\'s by default; PNG for one a canvas cannot write) and its JPEG or WebP quality</span></div> <div class="opt-row"><code>label</code><span>string</span><span>The image\\'s accessible name; «Image» by default</span></div> <div class="opt-row"><code>disabled / readonly</code><span>boolean</span><span>Disabled leaves the tab order; readonly offers no tool and keeps the zoom</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and methods</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div> <div class="opt-row"><code>pdx-load</code><span>{ width, height, type }</span><span>The image was read, its size upright</span></div> <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The image could not be read, or an <code>edits</code> was refused (a <code>RangeError</code>)</span></div> <div class="opt-row"><code>pdx-save</code><span>{ blob }</span><span><code>save()</code> or <kbd>Ctrl</kbd>+<kbd>S</kbd> exported the result</span></div> <div class="opt-row"><code>toBlob(options?)</code><span>Promise&lt;Blob&gt;</span><span>The result as a file, with an optional <code>type</code> and <code>quality</code></span></div> <div class="opt-row"><code>save()</code><span>Promise</span><span>Exports and fires <code>pdx-save</code>; the history starts again</span></div> <div class="opt-row"><code>undo() / redo() / reset()</code><span>—</span><span>A step back, forward, or back to no edit (itself one step)</span></div> <div class="opt-row"><code>focus()</code><span>—</span><span>Focuses the image</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3> <div class="options-table"><div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div> <div class="opt-row"><code>Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z</code><span></span><span>Undo, redo</span></div> <div class="opt-row"><code>Ctrl+S</code><span></span><span>Save</span></div> <div class="opt-row"><code>+ / − / 0</code><span></span><span>On the image: zoom in, out, fit</span></div> <div class="opt-row"><code>Arrows, Shift+arrows</code><span></span><span>On the image: pan</span></div> <div class="opt-row"><code>Arrows, Shift+arrows, Alt+arrows</code><span></span><span>On the crop area: move it, further, resize it</span></div> <div class="opt-row"><code>Enter / Escape</code><span></span><span>On the crop area: apply the crop, put it back</span></div> <div class="opt-row"><code>Arrows, Home, End</code><span></span><span>In the toolbar: move between its buttons</span></div></div></section></div>'));
+defineComponent('app-comp-image-editor', {
+  props: {},
+  setup(ctx) {
+    useHead({ title: "Image editor" });
+    ctx.el.setAttribute('data-pdx-sfngd5', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+
+// Auto-route: @page '/components/image-editor'
+if(!globalThis.__pdx_routes)globalThis.__pdx_routes=[];
+const __pdx_pushRoute=(r)=>{const i=globalThis.__pdx_routes.findIndex(x=>x.path===r.path);if(i>=0)globalThis.__pdx_routes[i]=r;else globalThis.__pdx_routes.push(r);globalThis.__pdx_routeRegistered&&globalThis.__pdx_routeRegistered(r.path);};
+__pdx_pushRoute({path:"/components/image-editor",tag:"app-comp-image-editor",title:"Image editor",lazy:true,file:'./comp-image-editor.pdx'});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/comp-infinite-scroll.pdx 1`] = `
 "// 0 warning(s)
 
@@ -24474,6 +24507,154 @@ defineComponent('app-demo-comp-image-zoomable', {
 "
 `;
 
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-image-editor/demo-comp-image-editor-avatar.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindComponentProp, bindRef, bindUrl, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+                                                                    
+import { sampleImage } from './sample-image.pdx';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-bk98w");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-bk98w"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-bk98w]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope .avatar-row { align-items: flex-start; flex-wrap: wrap; }\\n  :scope pdx-image-editor { flex: 1 1 22rem; block-size: 24rem; }\\n  :scope .avatar { inline-size: 8rem; block-size: 8rem; border-radius: 50%; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<img class="avatar" alt="The avatar as exported">'));
+const __walk0=(r)=>{const n0=r.firstChild;return [n0];};
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">An avatar</h2> <p class="pdx-txt-small pdx-ink-muted"><code>tools</code> keeps only the crop, <code>aspect="1:1"</code> locks the ratio and\\n      <code>crop-shape="circle"</code> draws a round guide: the export is still a square, shown here in a\\n      circle. <code>max-width</code> and <code>type</code> make it a 256-pixel JPEG.</p> <div class="demo-row avatar-row"><pdx-image-editor tool="crop" aspect="1:1" crop-shape="circle" max-width="256" type="image/jpeg" label="Profile picture"></pdx-image-editor> <!----></div></section>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;return [n2,n3];};
+defineComponent('app-demo-comp-image-editor-avatar', {
+  props: {},
+  setup(ctx) {
+    const __photo = signal(null, { name: 'demo-comp-image-editor-avatar:photo' });
+    const __avatar = signal('', { name: 'demo-comp-image-editor-avatar:avatar' });
+    const __editor = signal(null, { name: 'demo-comp-image-editor-avatar:editor' });
+sampleImage().then((blob) => { __photo.setRaw(blob); });
+    
+    
+    async function preview()                {
+      const blob = await __editor()?.toBlob();
+      if (!blob) return;
+      if (__avatar()) URL.revokeObjectURL(__avatar());
+      __avatar.setRaw(URL.createObjectURL(blob));
+    }
+    ctx.el.setAttribute('data-pdx-bk98w', '');
+    return { photo: __photo, avatar: __avatar, editor: __editor, preview };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk1();
+    const [__el9,__m12]=__walk1(__frag);
+    bindUrl(__el9, "src", "src", ()=>ctx.photo());
+    bindComponentProp(__el9, "tools", ()=>['crop']);
+    bindRef(__el9,ctx.editor);
+    __el9.addEventListener('edits-change', eventHandler(() => ctx.preview(), ctx.el, 'edits-change'));
+    __el9.addEventListener('pdx-load', eventHandler(() => ctx.preview(), ctx.el, 'pdx-load'));
+    const __cf11=whenBlock(()=>ctx.avatar(),()=>{const __frag=__blk0();const [__el10]=__walk0(__frag);bindUrl(__el10, "src", "src", ()=>ctx.avatar());return __frag;},null);
+    __m12.replaceWith(__cf11);
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-image-editor/demo-comp-image-editor-basic.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindInterpolation, bindRef, bindTwoWay, bindUrl, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { emptyEdits,                                             } from '@pdxui/ui/image-editor';
+import { sampleImage } from './sample-image.pdx';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-nb716l");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-nb716l"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-nb716l]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope pdx-image-editor { margin: var(--pdx-space-md) 0; }\\n  :scope .edits { white-space: pre-wrap; word-break: break-all; font-size: var(--pdx-font-size-sm); margin-top: var(--pdx-space-sm); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<span class="pdx-txt-small">Exported <!----></span>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling;return [n1];};
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">An edit, and its export</h2> <p class="pdx-txt-small pdx-ink-muted">Crop, rotate, flip and resize from the toolbar; <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>\\n      undo and redo, <kbd>Ctrl</kbd>+wheel or a pinch zooms. The image itself never changes: what was done is the\\n      <code>edits</code> model, shown under the editor as the JSON you would store beside the file. Save exports\\n      the result as a PNG at most 800 pixels wide.</p> <pdx-image-editor max-width="800" label="Landscape photo"></pdx-image-editor> <div class="demo-row"><button class="pdx-primary" size="sm" type="button">Save</button> <!----></div> <pre class="edits"><code><!----></code></pre></section>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.nextSibling.nextSibling;const n3=n2.firstChild;const n4=n3.nextSibling.nextSibling;const n5=n2.nextSibling.nextSibling;const n6=n5.firstChild;const n7=n6.firstChild;return [n1,n3,n4,n7];};
+defineComponent('app-demo-comp-image-editor-basic', {
+  props: {},
+  setup(ctx) {
+    const __photo = signal(null, { name: 'demo-comp-image-editor-basic:photo' });
+    const __edits = signal(emptyEdits(), { name: 'demo-comp-image-editor-basic:edits' });
+    const __result = signal('', { name: 'demo-comp-image-editor-basic:result' });
+    const __editor = signal(null, { name: 'demo-comp-image-editor-basic:editor' });
+sampleImage().then((blob) => { __photo.setRaw(blob); });
+    
+    
+    function saved(blob      )       {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { __result.setRaw(\`\${img.naturalWidth} × \${img.naturalHeight}, \${Math.round(blob.size / 1024)} KB \${blob.type}\`); URL.revokeObjectURL(url); };
+      img.src = url;
+    }
+    ctx.el.setAttribute('data-pdx-nb716l', '');
+    return { photo: __photo, edits: __edits, result: __result, editor: __editor, saved };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk1();
+    const [__el9,__el11,__m15,__t18]=__walk1(__frag);
+    bindUrl(__el9, "src", "src", ()=>ctx.photo());
+    bindTwoWay(__el9, 'edits', ctx.edits);
+    bindRef(__el9,ctx.editor);
+    __el9.addEventListener('pdx-save', eventHandler(($event) => ctx.saved($event.detail.blob), ctx.el, 'pdx-save'));
+    __el11.addEventListener('click', eventHandler(() => ctx.editor()?.save(), ctx.el, 'click'));
+    const __cf14=whenBlock(()=>ctx.result(),()=>{const __frag=__blk0();const [__t13]=__walk0(__frag);bindInterpolation(__t13,()=>ctx.result());return __frag;},null);
+    __m15.replaceWith(__cf14);
+    bindInterpolation(__t18,()=>JSON.stringify(ctx.edits()));
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-image-editor/demo-comp-image-editor-open.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { bindInterpolation, bindUrl, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-gztnk1");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-gztnk1"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-gztnk1]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope pdx-image-editor { margin: var(--pdx-space-md) 0; }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<span class="pdx-txt-small"><!----></span>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild;return [n1];};
+const __blk1=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading section-heading">Your own photo</h2> <p class="pdx-txt-small pdx-ink-muted"><code>src</code> takes a URL, or a <code>Blob</code> such as the <code>File</code> of an input. Choose a\\n      photo from your computer: it is read in the page and sent nowhere. A phone photo taken upright is shown\\n      upright, by its EXIF orientation. A file that is not an image fires <code>pdx-error</code> and says so.</p> <div class="demo-row"><input class="pdx-input" type="file" accept="image/*" aria-label="Choose a photo"> <!----></div> <pdx-image-editor label="Your photo"></pdx-image-editor></section>'));
+const __walk1=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n2.nextSibling.nextSibling;const n4=n1.nextSibling.nextSibling;return [n2,n3,n4];};
+defineComponent('app-demo-comp-image-editor-open', {
+  props: {},
+  setup(ctx) {
+    const __file = signal(null, { name: 'demo-comp-image-editor-open:file' });
+    const __size = signal('', { name: 'demo-comp-image-editor-open:size' });
+function choose(e       )       {
+      __file.setRaw((e.target                    ).files?.[0] ?? null);
+    }
+    ctx.el.setAttribute('data-pdx-gztnk1', '');
+    return { file: __file, size: __size, choose };
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk1();
+    const [__el8,__m12,__el13]=__walk1(__frag);
+    __el8.addEventListener('change', eventHandler(($event) => ctx.choose($event), ctx.el, 'change'));
+    const __cf11=whenBlock(()=>ctx.size(),()=>{const __frag=__blk0();const [__t10]=__walk0(__frag);bindInterpolation(__t10,()=>ctx.size());return __frag;},null);
+    __m12.replaceWith(__cf11);
+    bindUrl(__el13, "src", "src", ()=>ctx.file());
+    __el13.addEventListener('pdx-load', eventHandler(($event) => ctx.size.setRaw($event.detail.width + ' × ' + $event.detail.height + ' ' + $event.detail.type), ctx.el, 'pdx-load'));
+    __el13.addEventListener('pdx-error', eventHandler(() => ctx.size.setRaw(''), ctx.el, 'pdx-error'));
+    return __frag;
+  })(),
+});
+"
+`;
+
 exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-infinite-scroll/demo-comp-infinite-scroll-basic.pdx 1`] = `
 "// 0 warning(s)
 
@@ -35307,7 +35488,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/
 ============================================================
 import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 131 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Basic</h2> <p class="pdx-txt-small pdx-ink-muted">Click or use arrow keys to navigate. Animated indicator slides between tabs.</p> <pdx-tabs value="overview" label="Product"><div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="overview">Overview</button> <button class="pdx-tab" data-tab="features">Features</button> <button class="pdx-tab" data-tab="pricing">Pricing</button> <button class="pdx-tab" data-tab="reviews">Reviews</button></div> <div data-tab-panel="overview" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Overview</h3> <p class="pdx-txt-small pdx-ink-muted">Pragmatic Design is a full-stack framework ecosystem. This panel is eager-mounted (always in DOM).</p></div> <div data-tab-panel="features" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Features</h3> <p class="pdx-txt-small pdx-ink-muted">Signal-based reactivity, .pdx compiler, 13 themes, auto-imports, 132 components.</p></div> <div data-tab-panel="pricing" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Pricing</h3> <p class="pdx-txt-small pdx-ink-muted">Open source. Free forever. Enterprise support available.</p></div> <div data-tab-panel="reviews" style="padding:var(--pdx-space-lg)"><h3 class="pdx-txt-subheading">Reviews</h3> <p class="pdx-txt-small pdx-ink-muted">"Best DX I\\'ve ever experienced." — A happy developer</p></div></pdx-tabs></section>'));
 defineComponent('app-demo-comp-tabs-basic', {
   props: {},
   setup(ctx) {

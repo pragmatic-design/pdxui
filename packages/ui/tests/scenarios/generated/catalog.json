@@ -1947,6 +1947,29 @@
       ]
     },
     {
+      "name": "image-editor",
+      "tags": [
+        "pdx-image-editor"
+      ],
+      "tier": "2A",
+      "status": "wip",
+      "page": "tier-2a",
+      "scenarios": [
+        {
+          "id": "image-editor-default",
+          "title": "Image editor — the image fitted, every tool offered"
+        },
+        {
+          "id": "image-editor-crop",
+          "title": "Image editor — cropping, locked square with a round guide"
+        },
+        {
+          "id": "image-editor-narrow",
+          "title": "Image editor — 390 px wide: the toolbar under the image, the rotate panel docked"
+        }
+      ]
+    },
+    {
       "name": "infinite-scroll",
       "tags": [
         "pdx-infinite-scroll"

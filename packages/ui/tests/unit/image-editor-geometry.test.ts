@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import { emptyEdits } from '../../src/image-editor/image-editor-edits';
 import type { ImageEdits } from '../../src/image-editor/image-editor-edits';
-import { outputSize, editTransform, sourceTransform, applyTransform, mapRect, cropLimit } from '../../src/image-editor/image-editor-geometry';
+import { outputSize, editTransform, sourceTransform, applyTransform, mapRect, cropLimit, invertTransform } from '../../src/image-editor/image-editor-geometry';
 
 const source = { width: 100, height: 50 };
 const edits = (patch: Partial<ImageEdits>): ImageEdits => ({ ...emptyEdits(), ...patch });
@@ -112,6 +112,18 @@ describe('mapRect', () => {
         const out = outputSize(source, e);
         expect(mapRect({ x: 0, y: 0, width: 10, height: 20 }, editTransform(source, e, out)))
             .toEqual({ x: 30, y: 0, width: 20, height: 10 });
+    });
+});
+
+describe('invertTransform', () => {
+    it('takes a point of the output back to the frame, through a turn, a flip, a crop and a scale', () => {
+        const e = edits({ rotation: 90, flipX: true, crop: { x: 10, y: 5, width: 60, height: 40 }, resize: { width: 20, height: 30 } });
+        const t = editTransform(source, e, outputSize(source, e));
+        const back = invertTransform(t);
+        const [ox, oy] = applyTransform(t, 37, 21);
+        const [x, y] = applyTransform(back, ox, oy);
+        expect(x).toBeCloseTo(37);
+        expect(y).toBeCloseTo(21);
     });
 });
 

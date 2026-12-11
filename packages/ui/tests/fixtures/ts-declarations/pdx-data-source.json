@@ -4,7 +4,7 @@
   "name": "PdxDataSource",
   "tagName": "pdx-data-source",
   "category": "Data-bound",
-  "order": 116,
+  "order": 117,
   "description": "A non-rendering element that creates a DataSource declaratively: the reactive data layer for lists,\ntables and selects.",
   "members": [
     {

@@ -1,0 +1,399 @@
+<template>
+  <div class="pdx-image-editor-toolbar" data-part="toolbar" role="toolbar" :aria-label="said('toolbar')" :ref="toolbarEl">
+    @for (toolList() as t; track t) {
+      <button class="pdx-image-editor-tool" data-part="toolButton" type="button" :data-tool="t" :disabled="!canEdit()"
+        :aria-pressed="activeTool() === t ? 'true' : 'false'" :aria-label="said(t)" @click="toggleTool(t)"><pdx-icon :name="TOOL_ICONS[t]" aria-hidden="true"></pdx-icon></button>
+    }
+    @if (toolList().length) {
+      <span class="pdx-image-editor-separator" aria-hidden="true"></span>
+      <button class="pdx-image-editor-tool" data-part="undoButton" type="button" :disabled="!canEdit() || !edited.steps.canUndo()"
+        :aria-label="said('undo')" @click="undo()"><pdx-icon name="undo" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-image-editor-tool" data-part="redoButton" type="button" :disabled="!canEdit() || !edited.steps.canRedo()"
+        :aria-label="said('redo')" @click="redo()"><pdx-icon name="redo" aria-hidden="true"></pdx-icon></button>
+      <span class="pdx-image-editor-separator" aria-hidden="true"></span>
+    }
+    <button class="pdx-image-editor-tool" data-part="zoomOutButton" type="button" :disabled="!ready()"
+      :aria-label="said('zoomOut')" @click="viewport.zoomTo(viewport.scale() / ZOOM_STEP)"><pdx-icon name="minus" aria-hidden="true"></pdx-icon></button>
+    <span class="pdx-image-editor-zoom" data-part="zoomValue">{{ zoomPercent() }}</span>
+    <button class="pdx-image-editor-tool" data-part="zoomInButton" type="button" :disabled="!ready()"
+      :aria-label="said('zoomIn')" @click="viewport.zoomTo(viewport.scale() * ZOOM_STEP)"><pdx-icon name="plus" aria-hidden="true"></pdx-icon></button>
+    <button class="pdx-image-editor-tool" data-part="fitButton" type="button" :disabled="!ready()"
+      :aria-label="said('fit')" @click="viewport.fit()"><pdx-icon name="maximize" aria-hidden="true"></pdx-icon></button>
+    @if (toolList().length) {
+      <button class="pdx-ghost pdx-image-editor-reset" size="sm" type="button" data-part="resetButton" :disabled="!canEdit()"
+        @click="reset()">{{ said('reset') }}</button>
+    }
+  </div>
+  <!-- The image: a canvas the size of the stage, the crop box over it while cropping (image-editor-crop-box.ts). -->
+  <div class="pdx-image-editor-stage" data-part="stage" :ref="stageEl">
+    <canvas class="pdx-image-editor-canvas" data-part="canvas" role="img" :ref="canvasEl" :tabindex="disabled ? -1 : 0"
+      :aria-label="label || said('label')" :aria-busy="image.loading() ? 'true' : 'false'" @keydown="onCanvasKey($event)"></canvas>
+  </div>
+  <!-- A tool's controls: under the image, and docked at the bottom under the toolbar on a narrow editor (image-editor.css). -->
+  @if (activeTool() === 'crop') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('crop')">
+      @if (!locked()) {
+        <div class="pdx-image-editor-aspects" data-part="aspects" role="group" :aria-label="said('aspect')">
+          @for (aspects as a; track a) {
+            <button class="pdx-outline" size="sm" type="button" data-part="aspectButton" :aria-pressed="chosenAspect === a ? 'true' : 'false'"
+              @click="chooseAspect(a)">{{ a === 'free' || a === 'original' ? said(a) : a }}</button>
+          }
+        </div>
+      }
+      <span class="pdx-image-editor-panel-end">
+        <button class="pdx-ghost" size="sm" type="button" data-part="cropCancel" @click="cancelCrop()">{{ said('cancel') }}</button>
+        <button class="pdx-primary" size="sm" type="button" data-part="cropDone" @click="finishCrop()">{{ said('done') }}</button>
+      </span>
+    </div>
+  }
+  @if (activeTool() === 'rotate') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('rotate')">
+      <button class="pdx-image-editor-tool" data-part="rotateLeftButton" type="button" :aria-label="said('rotateLeft')"
+        @click="step(turned(editsNow(), -90), 'rotateLeft')"><pdx-icon name="rotate-ccw" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-image-editor-tool" data-part="rotateRightButton" type="button" :aria-label="said('rotateRight')"
+        @click="step(turned(editsNow(), 90), 'rotateRight')"><pdx-icon name="rotate-cw" aria-hidden="true"></pdx-icon></button>
+      <span class="pdx-image-editor-field">
+        <span class="pdx-image-editor-field-label">{{ said('straighten') }}</span>
+        <pdx-slider class="pdx-image-editor-slider" data-part="straightenSlider" :min="-45" :max="45" :step="0.5"
+          :value="straightenShown()" :label="said('straighten')" @pointerdown.capture="sliding = true"
+          @value-change="slide($event.detail.value)" @pdx-change-end="endSlide()"></pdx-slider>
+        <span class="pdx-image-editor-value">{{ straightenShown() }}°</span>
+      </span>
+    </div>
+  }
+  @if (activeTool() === 'flip') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('flip')">
+      <button class="pdx-image-editor-tool" data-part="flipHorizontalButton" type="button" :aria-label="said('flipHorizontal')"
+        @click="step(flipped(editsNow(), 'flipX'), 'flipHorizontal')"><pdx-icon name="flip-horizontal" aria-hidden="true"></pdx-icon></button>
+      <button class="pdx-image-editor-tool" data-part="flipVerticalButton" type="button" :aria-label="said('flipVertical')"
+        @click="step(flipped(editsNow(), 'flipY'), 'flipVertical')"><pdx-icon name="flip-vertical" aria-hidden="true"></pdx-icon></button>
+    </div>
+  }
+  @if (activeTool() === 'resize') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('resize')">
+      <label class="pdx-image-editor-field">
+        <span class="pdx-image-editor-field-label">{{ said('width') }}</span>
+        <input class="pdx-input pdx-image-editor-number" data-part="widthInput" type="number" min="1" inputmode="numeric"
+          :value="sizeShown().width" @change="resizeTo('width', $event.target.valueAsNumber)" />
+      </label>
+      <label class="pdx-image-editor-field">
+        <span class="pdx-image-editor-field-label">{{ said('height') }}</span>
+        <input class="pdx-input pdx-image-editor-number" data-part="heightInput" type="number" min="1" inputmode="numeric"
+          :value="sizeShown().height" @change="resizeTo('height', $event.target.valueAsNumber)" />
+      </label>
+      <label class="pdx-checkbox-wrap">
+        <input type="checkbox" class="pdx-checkbox" data-part="keepRatioToggle" ::checked="keepSize" />
+        <span class="pdx-checkbox-label">{{ said('keepRatio') }}</span>
+      </label>
+    </div>
+  }
+  @if (image.failure()) {
+    <p class="pdx-image-editor-error" data-part="error" role="alert">{{ said('error') }}</p>
+  }
+  <span class="pdx-sr-only" data-part="status" role="status" aria-live="polite">{{ announcement }}</span>
+</template>
+
+<script>
+/**
+ * An image editor drawn on a canvas, with no dependency: it crops (free, to a ratio, or with a round
+ * guide), straightens, turns, flips and resizes an image, and exports it as a file. The source is a
+ * URL or a `Blob`/`File`, decoded upright by its EXIF orientation and never changed. What was done is
+ * the `edits` model, a serializable `ImageEdits`: stored beside the file and set again on an editor
+ * with the same `src`, it reopens the edit. Each committed step is one entry of an undo history
+ * (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) and one `edits-change`; Ctrl+S saves. Ctrl+wheel and a pinch zoom
+ * about the pointer, a drag on the image pans, `+`, `-` and `0` on the image zoom and fit, the arrows
+ * pan. Below 600 px of its own width the toolbar goes under the image and a tool's panel docks at
+ * the bottom.
+ *
+ * @cssstate loading - The image is being read.
+ * @cssstate failed - The image could not be read or decoded.
+ */
+// The edits are image-editor-edits.ts, their history -history.ts, the transforms -geometry.ts, each
+// tool's step -steps.ts, decoding, preview and export -render.ts, zoom and pan -viewport.ts, the crop
+// box -crop-box.ts, and the English strings -strings.ts, which only an app that renders the editor loads.
+import { focusGroup, onDestroy, type Dispose } from '@pdxui/core';
+import { uiString, format } from '../shared/i18n';
+import './image-editor-strings';
+import { emptyEdits, type ImageEdits, type ImageEditorTool } from './image-editor-edits';
+import { cropLimit, editTransform, multiplyTransform, outputSize, type Size, type Transform } from './image-editor-geometry';
+import { createImageSource, drawPreview, exportBlob, outputType, type ImageEditorSource, type ImageEditorType } from './image-editor-render';
+import { attachViewport, createViewport, ZOOM_STEP } from './image-editor-viewport';
+import { loadCropBox, parseAspect } from './image-editor-crop';
+import type { CropBox } from './image-editor-crop-box';
+import { createEditsHistory, listenHistoryKeys } from './image-editor-history';
+import { aspected, cropped, currentEdits, flipped, isEmptyEdit, lockedRatio, resized, sameCrop, straightened, turned } from './image-editor-steps';
+import '../icon/pdx-icon.pdx';
+import '../slider/pdx-slider.pdx';
+// This component's styles travel with it, so an app ships the CSS of what it renders and no more.
+import '@pdxui/design/components/image-editor.css';
+export type { ImageEdits, ImageAnnotation, ImageRedaction, ImageEditorTool, ImageFilterPreset } from './image-editor-edits';
+export type { ImageEditorZoom } from './image-editor-viewport';
+export type { ImageEditorSource, ImageEditorType } from './image-editor-render';
+export { emptyEdits, isImageEdits } from './image-editor-edits';
+
+/** The image: a URL, or a `Blob` or `File` as a property. */
+@prop src: ImageEditorSource | null = null { attribute: string };
+/** The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`. `['crop']` for an avatar. */
+@prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize'];
+/** The crop ratios offered: `free`, `original`, or `w:h`. */
+@prop aspects: string[] = ['free', 'original', '1:1', '4:3', '3:2', '16:9'];
+/** A ratio the crop is locked to (`'1:1'`); the presets are then hidden. */
+@prop aspect: string = '';
+/** `circle` draws a round guide and locks the crop to 1:1; the output stays square. */
+@prop cropShape: 'rect' | 'circle' = 'rect';
+/** The output's largest width, keeping its ratio; 0 for none. */
+@prop maxWidth: number = 0;
+/** The output's largest height, keeping its ratio; 0 for none. */
+@prop maxHeight: number = 0;
+/** The output's type; empty: the source's, PNG when the canvas cannot write that. */
+@prop type: '' | 'image/png' | 'image/jpeg' | 'image/webp' = '';
+/** 0..1, for JPEG and WebP. */
+@prop quality: number = 0.92;
+/** The image's accessible name. Empty: the image-editor.label component string, «Image». */
+@prop label: string = '';
+@prop disabled: boolean = false;
+/** Zoom and pan only: no tool. */
+@prop readonly: boolean = false;
+/** What was done to the image, a serializable `ImageEdits`. One set from outside that is not one is refused with `pdx-error`. */
+@model edits: ImageEdits = emptyEdits();
+/** The tool open, or '' for none. */
+@model tool: ImageEditorTool | '' = '';
+/** `fit`, or a factor: 1 is one output pixel per CSS pixel. */
+@model zoom: number | 'fit' = 'fit' { attribute: string };
+/** The image was read: its size upright and its type. */
+@event 'pdx-load': { width: number; height: number; type: string };
+/** The image could not be read or decoded, an export failed, or an `edits` set from outside was refused. */
+@event 'pdx-error': { error: unknown };
+/** `save()` exported the image. */
+@event 'pdx-save': { blob: Blob };
+@state loading = image.loading();
+@state failed = !!image.failure();
+@part toolbar, toolButton, undoButton, redoButton, zoomOutButton, zoomValue, zoomInButton, fitButton, resetButton, stage, canvas;
+@part panel, aspects, aspectButton, cropCancel, cropDone, rotateLeftButton, rotateRightButton, straightenSlider;
+@part flipHorizontalButton, flipVerticalButton, widthInput, heightInput, keepRatioToggle, error, status;
+// Built by the script while cropping.
+@part(external) crop;
+@host host;
+
+@expose toBlob, save, undo, redo, reset, focus;
+
+const BUILT: readonly ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize'];
+const TOOL_ICONS: Record<string, string> = { crop: 'crop', rotate: 'rotate-cw', flip: 'flip-horizontal', resize: 'expand' };
+
+let stageEl = $signal<HTMLElement | null>(null);
+let canvasEl = $signal<HTMLCanvasElement | null>(null);
+let toolbarEl = $signal<HTMLElement | null>(null);
+let announcement = $signal('');
+/** The straighten while its slider is dragged, null otherwise; and whether a pointer holds it. */
+let straightening = $signal<number | null>(null);
+let sliding = $signal(false);
+let chosenAspect = $signal('free');
+let keepSize = $signal(true);
+let cropBox = $signal<CropBox | null>(null);
+
+const said = (key: string): string => uiString('image-editor', key);
+const edited = createEditsHistory({
+  setModel: (next) => { edits = next; },
+  refused: (error) => pdxError({ error }),
+  announce: (step, how) => { announcement = how === 'done' ? step : format(said(how), { step }); },
+});
+const editsNow = (): ImageEdits => edited.good.peek();
+const image = createImageSource({
+  loaded: (d) => {
+    viewport.centre();
+    edited.steps.clear();
+    pdxLoad({ width: d.bitmap.width, height: d.bitmap.height, type: d.type });
+  },
+  failed: (error) => pdxError({ error }),
+});
+// The source changes: the image open is released, and the new one read.
+$effect(() => { image.open(src as ImageEditorSource | null); });
+onDestroy(() => image.release());
+
+/** The image's size, upright; null until it is read. */
+const source = (): Size | null => image.bitmap() && { width: image.bitmap()!.width, height: image.bitmap()!.height };
+const ready = (): boolean => !!image.bitmap() && !disabled;
+const toolList = (): ImageEditorTool[] => (readonly ? [] : (tools as ImageEditorTool[]).filter((t) => BUILT.includes(t)));
+const canEdit = (): boolean => ready() && !readonly;
+const activeTool = (): ImageEditorTool | '' => (canEdit() && toolList().includes(tool as ImageEditorTool) ? tool as ImageEditorTool : '');
+const lockOf = (e: ImageEdits): number | null => (source() ? lockedRatio(aspect as string, cropShape as 'rect' | 'circle', source()!, e) : null);
+const locked = (): boolean => lockOf(edited.good()) !== null;
+
+/** The edits now: the slider's straighten while it moves, the crop held to its limit and the locked ratio. */
+const current = (): ImageEdits => (source() ? currentEdits(edited.good(), source()!, straightening as number | null, lockOf) : edited.good());
+/** What the stage shows: while cropping, the whole image, with the box over it. */
+const shown = (): ImageEdits => (activeTool() === 'crop' ? { ...current(), crop: null, resize: null } : current());
+const content = (): Size => (source() ? outputSize(source()!, shown()) : { width: 1, height: 1 });
+const viewport = createViewport({ content, zoom: () => zoom, setZoom: (z) => { zoom = z; } });
+/** The edit frame to the stage, in CSS pixels. */
+function frameToStage(): Transform {
+  const v = viewport.view();
+  return multiplyTransform([v.scale, 0, 0, v.scale, v.x, v.y], editTransform(source()!, shown(), content()));
+}
+const zoomPercent = (): string => (image.bitmap() ? `${Math.round(viewport.scale() * 100)}%` : '');
+
+// The model set from outside: a new start when it is an ImageEdits of this version, refused otherwise.
+$effect(() => { edited.take(edits); });
+
+/** One step of a tool, named by its component string. */
+function step(next: ImageEdits | null, name: string): void {
+  if (canEdit()) edited.commit(next, said(name));
+}
+/** Takes back the last step. */
+function undo(): void { if (canEdit()) edited.undo(); }
+/** Applies again the last step taken back. */
+function redo(): void { if (canEdit()) edited.redo(); }
+/** Back to no edit: one step, undone as any other. */
+function reset(): void { if (!isEmptyEdit(editsNow())) step(emptyEdits(), 'reset'); }
+
+// The stage measured, and its gestures: Ctrl+wheel and a pinch zoom, a drag on the image pans.
+$effect(() => {
+  const stage = stageEl as HTMLElement | null;
+  if (!stage) return;
+  const stopMeasuring = viewport.observe(stage);
+  const stopGestures = attachViewport(stage, {
+    scale: viewport.scale,
+    zoomTo: viewport.zoomTo,
+    panBy: viewport.panBy,
+    pans: (target) => target === canvasEl.peek(),
+    enabled: () => !!image.bitmap.peek() && !disabled,
+  });
+  return () => { stopMeasuring(); stopGestures(); };
+});
+
+// The preview, redrawn once a frame whatever moved: the edits, the tool, the view, the stage.
+let frame = 0;
+$effect(() => {
+  const b = image.bitmap();
+  const canvas = canvasEl as HTMLCanvasElement | null;
+  const size = viewport.box();
+  if (!b || !canvas || size.width === 0) return;
+  const e = shown();
+  const c = content();
+  const v = viewport.view();
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(size.width * dpr);
+    canvas.height = Math.round(size.height * dpr);
+    drawPreview(canvas, b, e, c, v, dpr);
+  });
+});
+onDestroy(() => cancelAnimationFrame(frame));
+
+function toggleTool(t: ImageEditorTool): void {
+  if (!canEdit()) return;
+  tool = activeTool() === t ? '' : t;
+  viewport.centre();
+}
+
+/** The crop the tool had when it opened, which Escape puts back. */
+let entryCrop: ImageEdits['crop'] = null;
+// The crop tool open: its box over the stage, gone when it closes.
+$effect(() => {
+  const stage = stageEl as HTMLElement | null;
+  if (activeTool() !== 'crop' || !stage) return;
+  entryCrop = editsNow().crop;
+  const close = loadCropBox({
+    stage,
+    toStage: frameToStage,
+    limit: () => cropLimit(source()!, current().straighten),
+    onCommit: (rect) => step(cropped(editsNow(), source()!, rect), 'crop'),
+    describe: (r) => format(said('cropSize'), { width: Math.round(r.width), height: Math.round(r.height), x: Math.round(r.x), y: Math.round(r.y) }),
+    roleDescription: said('cropArea'),
+    instructions: said('cropInstructions'),
+    round: cropShape === 'circle',
+    onDone: finishCrop,
+    onCancel: cancelCrop,
+  }, (made) => { cropBox = made; });
+  return () => { close(); cropBox = null; };
+});
+// The box follows the crop and the view: an undo, a zoom, a turn.
+$effect(() => {
+  const made = cropBox as CropBox | null;
+  const s = source();
+  if (!made || !s) return;
+  made.place(current().crop ?? { x: 0, y: 0, width: s.width, height: s.height });
+  made.keepAspect(locked() || parseAspect(chosenAspect as string, s, edited.good().rotation) !== null);
+});
+
+/** Enter or Done: the crop stays, and the cropped image shows. */
+function finishCrop(): void {
+  tool = '';
+  viewport.centre();
+  focus();
+}
+/** Escape or Cancel: the crop the tool opened with, as one step. */
+function cancelCrop(): void {
+  const e = editsNow();
+  if (!sameCrop(e.crop, entryCrop)) step({ ...e, crop: entryCrop }, 'cancel');
+  finishCrop();
+}
+/** A preset chosen: the crop becomes the largest of its ratio, centred, and keeps it while resized. */
+function chooseAspect(a: string): void {
+  chosenAspect = a;
+  if (source()) step(aspected(editsNow(), source()!, a), 'crop');
+}
+
+const straightenShown = (): number => (straightening as number | null) ?? edited.good().straighten;
+/** The slider moved: live while a pointer drags it, a step for a key. */
+function slide(value: number): void {
+  straightening = value;
+  if (!sliding.peek()) endSlide();
+}
+function endSlide(): void {
+  sliding = false;
+  const v = straightening.peek() as number | null;
+  straightening = null;
+  if (v !== null && v !== editsNow().straighten) step(straightened(editsNow(), source()!, v), 'straighten');
+}
+
+/** The output's size before `maxWidth`/`maxHeight`: what the resize fields show. */
+const sizeShown = (): Size => (source() ? outputSize(source()!, current()) : { width: 0, height: 0 });
+function resizeTo(side: 'width' | 'height', value: number): void {
+  if (source()) step(resized(editsNow(), current(), source()!, side, value, keepSize.peek() as boolean), 'resize');
+}
+
+/** `+`, `-` and `0` on the image zoom and fit; the arrows pan. */
+function onCanvasKey(e: KeyboardEvent): void {
+  if (e.target === canvasEl.peek() && ready()) viewport.key(e);
+}
+
+// Undo, redo and save, wherever the focus is in the editor.
+$effect(() => listenHistoryKeys(host as HTMLElement, { enabled: () => !disabled, undo, redo, save: () => void save() }));
+
+// The toolbar is one tab stop and the arrows move in it (WAI-ARIA toolbar). Its buttons change with
+// the tools, the history and the image: the group is set again on the next frame.
+$effect(() => {
+  const bar = toolbarEl as HTMLElement | null;
+  if (!bar) return;
+  toolList();
+  canEdit();
+  edited.steps.canUndo();
+  edited.steps.canRedo();
+  let stop: Dispose | null = null;
+  const id = requestAnimationFrame(() => { stop = focusGroup(bar, { selector: 'button', orientation: 'horizontal' }); });
+  return () => { cancelAnimationFrame(id); stop?.(); };
+});
+
+/** The image with its edits, at full size, as a file of `type` (or the editor's). */
+async function toBlob(options: { type?: ImageEditorType; quality?: number } = {}): Promise<Blob> {
+  const b = image.bitmap.peek();
+  if (!b) throw new Error('pdx-image-editor: no image is loaded.');
+  const asked = outputType(options.type ?? (type as ImageEditorType), image.type());
+  return exportBlob(b, current(), { maxWidth: maxWidth as number, maxHeight: maxHeight as number }, asked, options.quality ?? (quality as number));
+}
+/** Exports the image and emits `pdx-save`; what is saved is no longer a step to take back. */
+async function save(): Promise<void> {
+  if (!image.bitmap.peek() || disabled) return;
+  try {
+    const blob = await toBlob();
+    edited.steps.clear();
+    pdxSave({ blob });
+  } catch (error) {
+    pdxError({ error });
+  }
+}
+/** Gives the image the focus. */
+function focus(): void { (canvasEl.peek() as HTMLCanvasElement | null)?.focus(); }
+</script>

@@ -429,7 +429,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 410.8 → 411.1 (the owner's standing rule; 410.9 measured): pdx-sidebar's `drawer-below` (#1773),
     // its stylesheet's drawer rules and the breakpoint it watches. The modal part (overlay stack, focus
     // trap, opener's focus) is a module loaded when a sidebar first becomes a drawer: 411.0 with it in.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 411.1 },
+    // 411.1 → 420.7 (the owner's standing rule; 420.4 measured on rebuilt dists): pdx-image-editor
+    // (#1713), a component of its own registered by this entry like every other: the element (5.9 KB
+    // gzipped alone), its view, preview and export, edits model, geometry, steps and history, and its
+    // English strings in a module of their own, so the shared table every component loads did not grow.
+    // The crop box and core's transformable are a chunk loaded when the crop tool first opens: 425.7
+    // with them in. pdx-icon and pdx-slider, which its toolbar and panels draw, were in the entry already.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 420.7 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

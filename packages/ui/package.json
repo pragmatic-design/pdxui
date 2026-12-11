@@ -764,6 +764,11 @@
       "types": "./dist/pdf-viewer/pdx-pdf-viewer.d.ts",
       "import": "./dist/pdf-viewer/pdx-pdf-viewer.js"
     },
+    "./image-editor": {
+      "development": "./src/image-editor/pdx-image-editor.pdx",
+      "types": "./dist/image-editor/pdx-image-editor.d.ts",
+      "import": "./dist/image-editor/pdx-image-editor.js"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": [
@@ -782,6 +787,7 @@
     "dist/field-list/field-list-strings.js",
     "dist/form-template/form-template-strings.js",
     "dist/icon/icon-setup.js",
+    "dist/image-editor/image-editor-strings.js",
     "dist/inline-edit/inline-edit-strings.js",
     "dist/mention/mention-strings.js",
     "dist/search-input/search-input-icons.js",
@@ -806,6 +812,7 @@
     "src/field-list/field-list-strings.ts",
     "src/form-template/form-template-strings.ts",
     "src/icon/icon-setup.ts",
+    "src/image-editor/image-editor-strings.ts",
     "src/inline-edit/inline-edit-strings.ts",
     "src/mention/mention-strings.ts",
     "src/search-input/search-input-icons.ts",
