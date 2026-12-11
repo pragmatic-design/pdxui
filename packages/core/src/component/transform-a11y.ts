@@ -35,6 +35,7 @@ export interface ItemVoice {
 }
 
 const DEFAULT_INSTRUCTIONS = 'Arrow keys move the item; with Shift, further. Alt with the arrow keys resizes it. Delete removes it, Escape clears the selection.';
+const ROTATE_INSTRUCTIONS = ' The square bracket keys rotate it; with Shift, by 15 degrees.';
 
 /** The default sentence for a rect: rounded, as a screen reader should say it. */
 function describeRect(r: TransformRect): string {
@@ -45,12 +46,20 @@ function describeRect(r: TransformRect): string {
 
 let nextId = 0;
 
-/** The voice of the items of one transformable surface. */
-export function createItemVoice(a11y: TransformableA11yOptions = {}): ItemVoice {
+/**
+ * The voice of the items of one transformable surface. `rotatable` adds the rotation keys to the
+ * default instructions; instructions of the caller's own are left as written.
+ */
+export function createItemVoice(a11y: TransformableA11yOptions = {}, rotatable = false): ItemVoice {
     const describe = a11y.describe === false ? null : a11y.describe ?? describeRect;
+    // The two defaults are two elements: a page with a rotatable surface and a plain one needs both.
     const instructionsId = a11y.instructions === false
         ? null
-        : offscreenInstructions('pdx-transformable-instructions', a11y.instructions ?? DEFAULT_INSTRUCTIONS);
+        : a11y.instructions !== undefined
+            ? offscreenInstructions('pdx-transformable-instructions', a11y.instructions)
+            : rotatable
+                ? offscreenInstructions('pdx-transformable-instructions-rotate', DEFAULT_INSTRUCTIONS + ROTATE_INSTRUCTIONS)
+                : offscreenInstructions('pdx-transformable-instructions', DEFAULT_INSTRUCTIONS);
     return {
         describe: (rect) => describe ? describe(rect) : null,
         mark(item, rect) {

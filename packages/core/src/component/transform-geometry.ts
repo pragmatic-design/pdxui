@@ -22,6 +22,27 @@ export interface Size {
     height: number;
 }
 
+/** The box items are held inside, in surface coordinates: it may start anywhere, as a letterboxed image does. */
+export interface TransformBounds {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+/**
+ * What `createTransformable`'s `bounds` option may be: the surface's client box, none, a box, or a
+ * function read at every step (each key, each pointer frame), for a box that follows zoom and pan.
+ */
+export type BoundsOption = 'surface' | 'none' | TransformBounds | (() => TransformBounds);
+
+/** The box an option names now; `surface` gives the surface's client size, read only when needed. */
+export function resolveBounds(option: BoundsOption | undefined, surface: () => Size): TransformBounds | null {
+    if (option === 'none') return null;
+    if (option === undefined || option === 'surface') return { x: 0, y: 0, ...surface() };
+    return typeof option === 'function' ? option() : option;
+}
+
 export interface ResizeLimits {
     minSize?: Size;
     maxSize?: Size;
@@ -108,6 +129,18 @@ export function resizeRect(r: TransformRect, h: TransformHandle, dx: number, dy:
     return { ...r, x: ncx - width / 2, y: ncy - height / 2, width, height };
 }
 
+/**
+ * The rotation, 0..359, that points a rect's rotation handle at `p`: the handle sits above the item,
+ * so pointing straight up is 0°. `snap15` rounds it to the nearest multiple of 15°.
+ */
+export function pointerAngle(r: TransformRect, p: { x: number; y: number }, snap15: boolean): number {
+    const cx = r.x + r.width / 2;
+    const cy = r.y + r.height / 2;
+    let deg = (Math.atan2(p.y - cy, p.x - cx) * 180) / Math.PI + 90;
+    if (snap15) deg = Math.round(deg / 15) * 15;
+    return ((deg % 360) + 360) % 360;
+}
+
 /** The axis-aligned box a rect covers once rotated. */
 export function boundingBox(r: TransformRect): { left: number; top: number; right: number; bottom: number } {
     const rot = r.rotation ?? 0;
@@ -121,21 +154,24 @@ export function boundingBox(r: TransformRect): { left: number; top: number; righ
 }
 
 /** Whether a rect, rotated, lies inside the bounds. */
-export function insideBounds(r: TransformRect, bounds: Size): boolean {
+export function insideBounds(r: TransformRect, bounds: TransformBounds): boolean {
     const b = boundingBox(r);
     const eps = 1e-6;
-    return b.left >= -eps && b.top >= -eps && b.right <= bounds.width + eps && b.bottom <= bounds.height + eps;
+    return b.left >= bounds.x - eps && b.top >= bounds.y - eps
+        && b.right <= bounds.x + bounds.width + eps && b.bottom <= bounds.y + bounds.height + eps;
 }
 
 /** The rect shifted, not resized, to lie inside the bounds as far as it fits. */
-export function clampRect(r: TransformRect, bounds: Size): TransformRect {
+export function clampRect(r: TransformRect, bounds: TransformBounds): TransformRect {
     const b = boundingBox(r);
+    const right = bounds.x + bounds.width;
+    const bottom = bounds.y + bounds.height;
     let dx = 0;
     let dy = 0;
-    if (b.left < 0) dx = -b.left;
-    else if (b.right > bounds.width) dx = Math.max(bounds.width - b.right, -b.left);
-    if (b.top < 0) dy = -b.top;
-    else if (b.bottom > bounds.height) dy = Math.max(bounds.height - b.bottom, -b.top);
+    if (b.left < bounds.x) dx = bounds.x - b.left;
+    else if (b.right > right) dx = Math.max(right - b.right, bounds.x - b.left);
+    if (b.top < bounds.y) dy = bounds.y - b.top;
+    else if (b.bottom > bottom) dy = Math.max(bottom - b.bottom, bounds.y - b.top);
     return dx || dy ? moveRect(r, dx, dy) : r;
 }
 
@@ -143,14 +179,14 @@ export function clampRect(r: TransformRect, bounds: Size): TransformRect {
  * A resized, unrotated rect with its moving edges held inside the bounds: the edges the handle does not
  * move stay where they are. A rotated rect is not clamped here; the caller keeps its last rect inside.
  */
-export function clampResize(r: TransformRect, h: TransformHandle, bounds: Size): TransformRect {
+export function clampResize(r: TransformRect, h: TransformHandle, bounds: TransformBounds): TransformRect {
     if (r.rotation) return r;
     const { sx, sy } = handleSigns(h);
     let { x, y, width, height } = r;
-    if (sx < 0 && x < 0) { width += x; x = 0; }
-    if (sx > 0 && x + width > bounds.width) width = bounds.width - x;
-    if (sy < 0 && y < 0) { height += y; y = 0; }
-    if (sy > 0 && y + height > bounds.height) height = bounds.height - y;
+    if (sx < 0 && x < bounds.x) { width -= bounds.x - x; x = bounds.x; }
+    if (sx > 0 && x + width > bounds.x + bounds.width) width = bounds.x + bounds.width - x;
+    if (sy < 0 && y < bounds.y) { height -= bounds.y - y; y = bounds.y; }
+    if (sy > 0 && y + height > bounds.y + bounds.height) height = bounds.y + bounds.height - y;
     return { ...r, x, y, width, height };
 }
 
@@ -163,13 +199,13 @@ function lines(r: TransformRect): { x: number[]; y: number[] } {
 /**
  * The rect snapped, and the guides to draw for the edges that snapped. `mode` is `'move'`, where the
  * whole rect shifts, or the resize handle, where only the edges it moves snap. `others` are the rects
- * of the items that are not moving; `bounds`, when given, adds the surface's edges and centre.
+ * of the items that are not moving; `bounds`, when given, adds the bounds' own edges and centre.
  */
 export function snapRect(
     r: TransformRect,
     snap: SnapOptions,
     others: readonly TransformRect[],
-    bounds: Size | null,
+    bounds: TransformBounds | null,
     mode: 'move' | TransformHandle,
 ): { rect: TransformRect; guides: SnapGuide[] } {
     let out = { ...r };
@@ -196,8 +232,8 @@ export function snapRect(
         targets.y.push(...l.y);
     }
     if (bounds) {
-        targets.x.push(0, bounds.width / 2, bounds.width);
-        targets.y.push(0, bounds.height / 2, bounds.height);
+        targets.x.push(bounds.x, bounds.x + bounds.width / 2, bounds.x + bounds.width);
+        targets.y.push(bounds.y, bounds.y + bounds.height / 2, bounds.y + bounds.height);
     }
     for (const axis of ['x', 'y'] as const) {
         const own = lines(out)[axis];

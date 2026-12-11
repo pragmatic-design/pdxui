@@ -771,7 +771,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // `open` model and the drawer rules of sidebar.css (blocking +0.5, css +0.2). The modal part is a
 // module loaded when a sidebar first becomes a drawer (0.4), with the opener's focus it shares with
 // pdx-drawer in a chunk of its own (0.2); with them in the shell, blocking was 104.7 in CI.
-const BUDGET_KB = { entry: 37.8, js: 537.3, css: 73.3, blocking: 104.3 };
+// js 537.3 → 537.9 (the owner's standing rule; 537.2 → 537.7 here on fresh builds of the same tree
+// with and without the change): createTransformable's bounds rect or function, its bracket-key
+// rotation and the second pointer that cancels a gesture (#1851), in the chunk of the primitive,
+// which only a draggable dialog or a field designer loads. Entry, css and blocking unchanged.
+const BUDGET_KB = { entry: 37.8, js: 537.9, css: 73.3, blocking: 104.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

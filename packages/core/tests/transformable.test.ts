@@ -1,6 +1,7 @@
 // createTransformable (#1708): select, move and resize items on a surface, from the keyboard and the
 // pointer, with bounds, snapping and undo. The pointer's geometry is measured in a browser
-// (packages/design/tests/transformable.spec.ts); here, what does not depend on layout.
+// (packages/responsive/tests/integration/ui-components/transformable.spec.ts); here, what does not
+// depend on layout.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createTransformable, type Transformable, type TransformableOptions, type TransformRect, type TransformChange } from '../src/component/transformable';
@@ -124,6 +125,64 @@ describe('createTransformable: the keyboard', () => {
         expect(t!.rect(a)).toBeDefined();
         key(a, 'Escape');
         expect(t!.selection()).toEqual([]);
+    });
+
+    it('keeps an item inside a bounds rect: a move and a resize stop at its edges', () => {
+        setup({ bounds: { x: 10, y: 10, width: 100, height: 50 } });
+        const a = item();
+        t!.add(a, { x: 10, y: 10, width: 20, height: 20 });
+        key(a, 'ArrowLeft');
+        key(a, 'ArrowUp');
+        expect(t!.rect(a)).toMatchObject({ x: 10, y: 10 });
+        for (let i = 0; i < 10; i++) key(a, 'ArrowRight', { shiftKey: true });
+        expect(t!.rect(a)).toMatchObject({ x: 90 });
+        for (let i = 0; i < 6; i++) key(a, 'ArrowDown', { altKey: true, shiftKey: true });
+        expect(t!.rect(a)).toMatchObject({ y: 10, height: 50 });
+    });
+
+    it('reads a bounds function at every step', () => {
+        let box = { x: 0, y: 0, width: 100, height: 100 };
+        setup({ bounds: () => box });
+        const a = item();
+        t!.add(a, { x: 80, y: 0, width: 10, height: 10 });
+        key(a, 'ArrowRight', { shiftKey: true });
+        expect(t!.rect(a)).toMatchObject({ x: 90 });
+        box = { x: 0, y: 0, width: 95, height: 100 };
+        key(a, 'ArrowRight');
+        expect(t!.rect(a)).toMatchObject({ x: 85 });
+    });
+
+    it('rotates a rotatable item with the bracket keys, by 15 degrees with Shift, one history entry each', () => {
+        const history = createHistory();
+        setup({ rotatable: true, history });
+        const a = item();
+        t!.add(a, { x: 100, y: 100, width: 40, height: 20 });
+        key(a, ']', { code: 'BracketRight' });
+        expect(t!.rect(a)).toMatchObject({ rotation: 1 });
+        // Shift changes `key` on most layouts ('}'): the key is read from `code`.
+        key(a, '}', { code: 'BracketRight', shiftKey: true });
+        expect(t!.rect(a)).toMatchObject({ rotation: 15 });
+        key(a, '{', { code: 'BracketLeft', shiftKey: true });
+        expect(t!.rect(a)).toMatchObject({ rotation: 0 });
+        key(a, '[', { code: 'BracketLeft' });
+        expect(t!.rect(a)).toMatchObject({ rotation: 359 });
+        expect(history.size()).toBe(4);
+        expect(history.undo()).toBe(true);
+        expect(t!.rect(a)!.rotation ?? 0).toBe(0);
+        // What the item says: its angle, and the keys that turn it.
+        const said = a.getAttribute('aria-describedby')!.split(' ').map((id) => document.getElementById(id)?.textContent).join(' ');
+        key(a, ']', { code: 'BracketRight' });
+        const now = a.getAttribute('aria-describedby')!.split(' ').map((id) => document.getElementById(id)?.textContent).join(' ');
+        expect(said).toContain('square bracket keys rotate it');
+        expect(now).toContain('rotated 1 degrees');
+    });
+
+    it('leaves the bracket keys to the page when the items are not rotatable', () => {
+        setup();
+        const a = item();
+        t!.add(a, { x: 100, y: 100, width: 40, height: 20 });
+        expect(key(a, ']', { code: 'BracketRight' }).defaultPrevented).toBe(false);
+        expect(t!.rect(a)).toEqual({ x: 100, y: 100, width: 40, height: 20 });
     });
 
     it('leaves keys it does not use to the page', () => {
@@ -322,6 +381,10 @@ describe('transform geometry', () => {
     });
 
     it('clamps a rect into the bounds', () => {
-        expect(clampRect({ x: -5, y: 290, width: 10, height: 20 }, { width: 400, height: 300 })).toMatchObject({ x: 0, y: 280 });
+        expect(clampRect({ x: -5, y: 290, width: 10, height: 20 }, { x: 0, y: 0, width: 400, height: 300 })).toMatchObject({ x: 0, y: 280 });
+    });
+
+    it('clamps a rect into a bounds box with an origin', () => {
+        expect(clampRect({ x: 0, y: 0, width: 20, height: 20 }, { x: 10, y: 10, width: 100, height: 50 })).toMatchObject({ x: 10, y: 10 });
     });
 });

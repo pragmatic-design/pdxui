@@ -13,15 +13,15 @@ import type { Dispose, ReadonlySignal } from '../utils/types';
 import type { History } from '../data/history';
 import { announce } from '../a11y/announcer';
 import {
-    moveRect, resizeRect, clampRect, clampResize, snapRect, insideBounds, boundingBox,
-    type TransformRect, type TransformHandle, type Size, type SnapOptions,
+    moveRect, resizeRect, clampRect, clampResize, snapRect, insideBounds, boundingBox, resolveBounds, pointerAngle,
+    type TransformRect, type TransformHandle, type Size, type SnapOptions, type BoundsOption,
 } from './transform-geometry';
 import { placeOver, createFrame, drawGuides, lassoRect, intersects } from './transform-overlay';
 import { startPointerGesture, type PointerGesture } from './transform-pointer';
-import { keyAction } from './transform-keys';
+import { keyAction, rotateBy } from './transform-keys';
 import { createItemVoice, type ItemMark, type TransformableA11yOptions } from './transform-a11y';
 
-export type { TransformRect, TransformHandle, SnapOptions, SnapGuide, Size } from './transform-geometry';
+export type { TransformRect, TransformHandle, SnapOptions, SnapGuide, Size, TransformBounds } from './transform-geometry';
 export type { TransformableA11yOptions } from './transform-a11y';
 
 /** One item's rect at the end of a step, and what it was before it. */
@@ -42,8 +42,11 @@ export interface TransformableOptions {
     keepAspect?: boolean;
     minSize?: Size;
     maxSize?: Size;
-    /** `'surface'` keeps every item inside the surface's client box. Default 'surface'. */
-    bounds?: 'surface' | 'none';
+    /**
+     * The box every item is kept inside: `'surface'` (the default) its client box, `'none'` none, or a
+     * `{ x, y, width, height }`, or a function returning one, read at every key and pointer frame.
+     */
+    bounds?: BoundsOption;
     snap?: SnapOptions;
     /** Each completed move, resize or rotation becomes one entry of it. */
     history?: History;
@@ -97,12 +100,14 @@ export function createTransformable(surface: HTMLElement, options: Transformable
     const frames = new Map<HTMLElement, HTMLElement>();
     const selection = signal<HTMLElement[]>([]);
     const resizable = options.resizable !== false;
-    const voice = createItemVoice(options.a11y);
+    const voice = createItemVoice(options.a11y, !!options.rotatable);
     let gesture: PointerGesture | null = null;
 
     surface.setAttribute('data-pdx-transform-surface', '');
 
-    const bounds = (): Size | null => options.bounds === 'none' ? null : { width: surface.clientWidth, height: surface.clientHeight };
+    const bounds = () => resolveBounds(options.bounds, () => ({ width: surface.clientWidth, height: surface.clientHeight }));
+    /** `rect` when it lies inside the bounds, else `last`: how a rotated item is held in. */
+    const held = (rect: TransformRect, last: TransformRect) => { const b = bounds(); return b && !insideBounds(rect, b) ? last : rect; };
     const limits = () => ({ minSize: options.minSize, maxSize: options.maxSize, keepAspect: options.keepAspect });
 
     function renderFrames(): void {
@@ -217,7 +222,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
         const item = e.target as HTMLElement;
         if (!items.has(item) || gesture) return;
         const start = items.get(item)!.rect;
-        const action = keyAction(e, { rect: start, resizable, grid: options.snap?.grid });
+        const action = keyAction(e, { rect: start, resizable, rotatable: options.rotatable, grid: options.snap?.grid });
         if (!action) return;
         if (action.kind === 'clear') {
             if (options.persistentSelection || selection.peek().length === 0) return;
@@ -234,6 +239,11 @@ export function createTransformable(surface: HTMLElement, options: Transformable
         if (action.kind === 'move' && options.movable === false) return;
         e.preventDefault();
         if (!selection.peek().includes(item)) setSelection([item]);
+        if (action.kind === 'rotate') {
+            const turned = { ...start, rotation: rotateBy(start.rotation ?? 0, action.by, action.snap) };
+            commit([{ item, rect: held(turned, start), from: start }], 'Rotate', item);
+            return;
+        }
         if (action.kind === 'resize') {
             const { rect } = resizeOne(item, start, action.handle, action.dx, action.dy, start, false);
             commit([{ item, rect, from: start }], 'Resize', item);
@@ -267,7 +277,10 @@ export function createTransformable(surface: HTMLElement, options: Transformable
     }
 
     function onPointerdown(e: PointerEvent): void {
-        if (e.button !== 0 || gesture) return;
+        // A second pointer while a gesture runs is a pinch, not the item's: put the gesture back and
+        // leave both pointers to whatever zooms (core's onPinch on the surface or above it).
+        if (gesture) { gesture.cancel(); return; }
+        if (e.button !== 0) return;
         const target = e.target as HTMLElement;
         const handle = target.closest<HTMLElement>('.pdx-transform-handle');
         const frameItem = handle ? [...frames].find(([, f]) => f.contains(handle))?.[0] ?? null : null;
@@ -288,7 +301,7 @@ export function createTransformable(surface: HTMLElement, options: Transformable
                     const start = starts.get(frameItem)!;
                     const last = items.get(frameItem)!.rect;
                     let next: { rect: TransformRect; guides: ReturnType<typeof snapRect>['guides'] };
-                    if (handle.dataset.handle === 'rotate') next = { rect: rotateTo(start, p, d.shiftKey, last), guides: [] };
+                    if (handle.dataset.handle === 'rotate') next = { rect: held({ ...start, rotation: pointerAngle(start, p, d.shiftKey) }, last), guides: [] };
                     else next = resizeOne(frameItem, start, handle.dataset.handle as TransformHandle, d.dx, d.dy, last, true);
                     drawGuides(surface, next.guides);
                     place(new Map([[frameItem, next.rect]]));
@@ -327,18 +340,6 @@ export function createTransformable(surface: HTMLElement, options: Transformable
                 if (starts.size) options.onChange?.(changesFrom(starts, starts));
             },
         });
-    }
-
-    function rotateTo(start: TransformRect, p: { x: number; y: number }, snap15: boolean, last: TransformRect): TransformRect {
-        const cx = start.x + start.width / 2;
-        const cy = start.y + start.height / 2;
-        // The handle sits above the item: pointing straight up is 0°.
-        let deg = (Math.atan2(p.y - cy, p.x - cx) * 180) / Math.PI + 90;
-        if (snap15) deg = Math.round(deg / 15) * 15;
-        deg = ((deg % 360) + 360) % 360;
-        const rect = { ...start, rotation: deg };
-        const b = bounds();
-        return b && !insideBounds(rect, b) ? last : rect;
     }
 
     let lasso: HTMLElement | null = null;
