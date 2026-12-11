@@ -68,6 +68,41 @@ function pageName(category) {
 }
 
 /**
+ * The tag of a block's own file, by the compiler's rule (`deriveTag`): `sidebar-search.pdx` is
+ * `<app-sidebar-search>`, and a file already named with the prefix keeps its name, `app-frame.pdx`
+ * `<app-frame>`.
+ */
+function tagOf(block) {
+    return block.name.startsWith('app-') ? block.name : `app-${block.name}`;
+}
+
+/**
+ * The block as the gallery shows it: once, at the page's width or in a phone's screen; or, when its
+ * block.json lists `examples`, once per example, each with its title, what it shows, the attributes it
+ * is rendered with, and its frame's size. A block whose value is its configuration shows it so.
+ */
+function renderPreviews(block) {
+    if (!block.examples) {
+        return `
+    <div class="${block.preview === 'phone' ? 'block-frame block-frame-phone' : 'block-frame'}">
+      <${tagOf(block)}></${tagOf(block)}>
+    </div>`;
+    }
+    return block.examples.map((example) => {
+        const size = [
+            example.width ? `inline-size: ${example.width}px; max-inline-size: 100%` : '',
+            example.height ? `block-size: ${example.height}px` : '',
+        ].filter(Boolean).join('; ');
+        return `
+    <h3 class="pdx-txt-subheading block-example-title">${escapeText(example.title)}</h3>
+    <p class="pdx-txt-small pdx-ink-muted">${escapeText(example.description)}</p>
+    <div class="block-frame block-frame-example"${size ? ` style="${size}"` : ''}>
+      <${tagOf(block)} ${example.attributes}></${tagOf(block)}>
+    </div>`;
+    }).join('');
+}
+
+/**
  * One block's entry, a section component of its page (`pages/sections/blocks-<category>/`): the page
  * composes them, as every showcase page composes its sections (CD-B2, PDX_ROUTE_RENDERS).
  */
@@ -81,16 +116,13 @@ function renderSection(block) {
 <template>
   <section class="block-entry" data-block="${block.name}">
     <h2 class="pdx-txt-heading section-heading">${escapeText(block.title)}</h2>
-    <p class="pdx-txt-small pdx-ink-muted">${escapeText(block.description)}</p>
-    <div class="${block.preview === 'phone' ? 'block-frame block-frame-phone' : 'block-frame'}">
-      <app-${block.name}></app-${block.name}>
-    </div>
+    <p class="pdx-txt-small pdx-ink-muted">${escapeText(block.description)}</p>${renderPreviews(block)}
     <pre class="pdx-txt-mono block-add"><code>npx pdx add ${block.name}</code></pre>${sources}
   </section>
 </template>
 
 <script>
-// <app-${block.name}> is the block's own file, resolved as a component of the showcase and of the site:
+// <${tagOf(block)}> is the block's own file, resolved as a component of the showcase and of the site:
 // both list packages/blocks among their component folders, pdx({ components }).
 
 /**
@@ -105,7 +137,13 @@ const sources: string[] = ${JSON.stringify(block.sources.map((s) => s.text), nul
   .block-frame { border: 1px solid var(--pdx-color-border); border-radius: var(--pdx-radius-md); overflow: hidden; margin-block: var(--pdx-space-md); }${block.preview === 'phone' ? `
   /* A phone's screen (block.json "preview": "phone"): layout containment makes it the box a fixed bar
      of the block is pinned to, as it would be to the screen. */
-  .block-frame-phone { inline-size: 390px; max-inline-size: 100%; block-size: 640px; contain: layout; }` : ''}
+  .block-frame-phone { inline-size: 390px; max-inline-size: 100%; block-size: 640px; contain: layout; }` : ''}${block.examples ? `
+  /* An example's frame (block.json "examples"): its own size, and the box a fixed part of the block (a
+     catalogue, a drawer) is pinned to, as a screen would be. */
+  /* Its height is the shell's: a shell is a window tall by default (100dvh), and in a frame it is the
+     frame's, read where the rail uses it, against this size container. */
+  .block-frame-example { contain: layout; container-type: size; --pdx-app-shell-height: 100cqb; }
+  .block-example-title { margin-block-start: var(--pdx-space-lg); }` : ''}
   .block-add { margin: 0 0 var(--pdx-space-md); }
 </style>
 `;

@@ -1,0 +1,137 @@
+<template>
+  <pdx-app-shell class="app-frame" :items="items" :home="home" :storage-key="storageKey" :default-favourites="['tickets']"
+    @before-navigate="onNavigate($event)">
+    <a slot="brand" class="frame-brand" :href="home.href" :aria-label="brand">{{ brand.slice(0, 1) }}</a>
+    <div slot="bar" class="frame-bar">
+      <span class="frame-title pdx-txt-heading">{{ title }}</span>
+      <app-frame-preferences :language="language" :content-language="contentLanguage" :locales="locales"
+        :content-locales="contentLocales" :scheme="scheme" :density="density" :theme="theme" :compact="compact"
+        :collapse="collapse" ::content-locale="contentLocale"></app-frame-preferences>
+      @if (userName) {
+        <pdx-dropdown-menu placement="bottom-end" :items="userItems" @pdx-select="onUser($event)">
+          <button slot="trigger" type="button" class="frame-user"><pdx-avatar size="sm" :alt="userName"></pdx-avatar></button>
+        </pdx-dropdown-menu>
+      }
+    </div>
+    <div class="frame-page">
+      <!-- The app's page goes here: its router outlet. -->
+      <h1 class="pdx-txt-title">{{ title }}</h1>
+      @if (contentLanguage !== 'none') {
+        <p class="pdx-txt-body pdx-ink-muted">{{ dataText }}: <strong :lang="contentLocale">{{ contentName }}</strong></p>
+      }
+    </div>
+  </pdx-app-shell>
+</template>
+
+<script>
+/**
+ * An app's whole frame: pdx-app-shell's rail and catalogue (home, favourites, recents, every entry in
+ * its group, searchable, by permission; icons only when narrower, a drawer on a phone) and a bar with
+ * the page's title, the preferences and the user's menu. Every preference is a prop of
+ * `app-frame-preferences`, beside this file: which ones the bar shows, and in which form. A block from
+ * `pdx add app-frame`: the app owns these files and writes its own entries in `items`. Its text is
+ * `blocks.app-frame.*` in the app's dictionary, with the English below when the app has none.
+ */
+import { navigateTo } from '@pdxui/core';
+
+/** The app's name; its initial heads the rail. */
+@prop brand: string = 'Acme';
+/** Where favourites, recents and the rail's state are kept. */
+@prop storageKey: string = 'app-frame';
+/** The user's name for the menu at the bar's end; empty, no menu. */
+@prop userName: string = 'Ada Lovelace';
+/** The user's email, under the name. */
+@prop userEmail: string = 'ada@example.com';
+/** `false`: a choice stays on this page and names the entry, as in a preview. */
+@prop navigate: boolean = true;
+/** How the interface language is chosen: `none`, `select`, `menu`, `flags` or `popover`. */
+@prop language: string = 'menu';
+/** The same forms for the language of the data; `none` by default. */
+@prop contentLanguage: string = 'none';
+/** The interface languages offered; empty, the app's own. */
+@prop locales: string[] = [];
+/** The data languages offered; empty, the interface languages. */
+@prop contentLocales: string[] = [];
+/** The colour scheme: `none`, `toggle`, `segmented` or `menu`. */
+@prop scheme: string = 'toggle';
+/** The density: `none`, `segmented` or `menu`. */
+@prop density: string = 'none';
+/** The theme: `none` or `menu`. */
+@prop theme: string = 'none';
+/** Flags without names: for a narrow bar. */
+@prop compact: boolean = false;
+/** The preferences behind one button: `never`, `auto` (when the bar is narrow) or `always`. */
+@prop collapse: string = 'auto';
+
+/** The user chose Sign out: the app ends the session. */
+@event 'pdx-sign-out': void;
+
+/**
+ * The app's text for `blocks.app-frame.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so `pdx i18n`
+ * reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.app-frame.' + key);
+  return translated === 'blocks.app-frame.' + key ? english : translated;
+}
+
+/** The language of the data, which the app applies to the records it loads. */
+let contentLocale = $signal('');
+const dataText = $derived(text('contentLanguage', 'Data language'));
+/** The data language's name in its own language: "Deutsch". */
+const contentName = $derived(contentLocale ? new Intl.DisplayNames([contentLocale], { type: 'language' }).of(contentLocale) ?? contentLocale : '');
+
+const home = $derived({ key: 'home', label: text('home', 'Dashboard'), href: '/', icon: 'home' });
+const items = $derived([
+  { key: 'work', label: text('work', 'Work'), items: [
+    { key: 'tickets', label: text('tickets', 'Tickets'), href: '/tickets', icon: 'list', badge: 12 },
+    { key: 'board', label: text('board', 'Board'), href: '/board', icon: 'layout-grid' },
+    { key: 'customers', label: text('customers', 'Customers'), href: '/customers', icon: 'users' },
+  ] },
+  { key: 'reports', label: text('reports', 'Reports'), items: [
+    { key: 'revenue', label: text('revenue', 'Revenue'), href: '/reports/revenue', icon: 'bar-chart' },
+    { key: 'service', label: text('service', 'Service levels'), href: '/reports/service', icon: 'activity' },
+  ] },
+  { key: 'admin', label: text('admin', 'Administration'), items: [
+    { key: 'members', label: text('members', 'Members'), href: '/admin/members', icon: 'user' },
+    { key: 'settings', label: text('settings', 'Settings'), href: '/admin/settings', icon: 'settings', exact: false },
+  ] },
+]);
+
+/** The entry chosen last, when a choice stays on the page. */
+let chosen = $signal('');
+const title = $derived(chosen || home.label);
+
+const userItems = $derived([
+  { key: 'who', label: userName, type: 'label' },
+  { key: 'email', label: userEmail, type: 'label' },
+  { key: 'sep', label: '', type: 'separator' },
+  { key: 'profile', label: text('profile', 'Profile'), icon: 'user' },
+  { key: 'sign-out', label: text('signOut', 'Sign out'), icon: 'log-out' },
+]);
+
+/** A choice of the rail or the catalogue: the router's, or kept on the page when `navigate` is off. */
+function onNavigate(e: CustomEvent<{ key: string; href: string }>) {
+  if (navigate) return;
+  e.preventDefault();
+  const all = [home, ...items.flatMap((g) => g.items)];
+  chosen = all.find((entry) => entry.key === e.detail.key)?.label ?? '';
+}
+
+function onUser(e: CustomEvent<{ key: string }>) {
+  if (e.detail.key === 'sign-out') pdxSignOut();
+  else if (e.detail.key === 'profile' && navigate) navigateTo('/profile');
+}
+</script>
+
+<style scoped>
+  .app-frame { display: block; }
+  .frame-brand { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); font-weight: 700; text-decoration: none; }
+  /* The preferences fold behind one button when this bar is narrow: they query it as `frame-bar`. */
+  .frame-bar { container: frame-bar / inline-size; display: flex; align-items: center; gap: var(--pdx-space-sm); flex: 1; min-inline-size: 0; }
+  .frame-title { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .frame-user { display: inline-flex; padding: 2px; border: 0; border-radius: var(--pdx-radius-full); background: transparent; cursor: pointer; }
+  .frame-user:hover { background: var(--pdx-color-inset); }
+  .frame-page { padding: var(--pdx-space-lg); }
+</style>
