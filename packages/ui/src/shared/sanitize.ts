@@ -57,7 +57,7 @@ const HTML_ATTRS = new Set([
     'href', 'rel', 'download',
     'src', 'alt', 'width', 'height', 'loading', 'decoding',
     'type', 'value', 'placeholder', 'disabled', 'readonly', 'checked',
-    'colspan', 'rowspan', 'scope', 'headers',
+    'colspan', 'rowspan', 'scope', 'headers', 'start',
     'data-test', 'data-key', 'data-index',
     // SVG attrs also allowed
     ...SVG_ATTRS,
@@ -122,11 +122,28 @@ export interface SanitizeOptions {
      * mail-merge variable (#1699): text an attribute holds, which loads and runs nothing.
      */
     readonly mentions?: boolean;
+    /**
+     * The attributes pdx-rich-text writes for itself (#1844), each on its element and with a keyword
+     * for a value, never a URL: the closed list is `EDITOR_ATTRIBUTES`.
+     */
+    readonly editorAttributes?: boolean;
 }
 
-/** A mention's id or a variable's key on a span, kept when asked (#1699). */
-function keptMentionAttr(name: string, tag: string, keep: SanitizeOptions): boolean {
-    return !!keep.mentions && tag === 'span' && (name === 'data-mention' || name === 'data-variable');
+/**
+ * The editor's own attributes, by name: the element each goes on and the value it must match.
+ * `data-pdx-align` is an image's alignment; `data-language` is read only, from what the editor wrote
+ * before #1844 (`<pre data-language="ts">`). A later attribute joins this list, not a new option.
+ */
+const EDITOR_ATTRIBUTES: ReadonlyMap<string, { readonly tag: string; readonly value: RegExp }> = new Map([
+    ['data-pdx-align', { tag: 'figure', value: /^(left|center|right|full)$/ }],
+    ['data-language', { tag: 'pre', value: /^\w{1,40}$/ }],
+]);
+
+/** A mention's id or a variable's key on a span (#1699), or one of the editor's attributes (#1844), kept when asked. */
+function keptEditorAttr(name: string, value: string, tag: string, keep: SanitizeOptions): boolean {
+    if (keep.mentions && tag === 'span' && (name === 'data-mention' || name === 'data-variable')) return true;
+    const own = keep.editorAttributes ? EDITOR_ATTRIBUTES.get(name) : undefined;
+    return !!own && own.tag === tag && own.value.test(value);
 }
 
 function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOptions = {}): void {
@@ -158,7 +175,7 @@ function stripDangerousAttrs(el: Element, allowed: Set<string>, keep: SanitizeOp
         } else if (name === 'target' && keep.newTabLinks && tag === 'a' && attr.value === '_blank') {
             // The new tab gets no hold on the page that opened it.
             el.setAttribute('rel', 'noopener noreferrer');
-        } else if (!allowed.has(name) && !keptMentionAttr(name, tag, keep)) {
+        } else if (!allowed.has(name) && !keptEditorAttr(name, attr.value, tag, keep)) {
             el.removeAttribute(attr.name);
         } else if (URL_ATTR_NAMES.has(name) && !safeUrlAttr(tag, name, attr.value)) {
             // sanitizeUrl rejects javascript:/data:/vbscript:, control-char-smuggled schemes
@@ -239,6 +256,7 @@ export function sanitizeSVG(input: string): string {
  * any other target, `target` goes. pdx-rich-text's links can open in a new tab (#1697).
  * `alignment`: a paragraph or heading keeps a `text-align` whose value is an alignment keyword
  * (#1698); combined with `colors`, a style keeps both.
+ * `editorAttributes`: the attributes pdx-rich-text writes for itself, from a closed list (#1844).
  */
 export function sanitizeHTML(input: string, options: SanitizeOptions = {}): string {
     if (!input || !input.includes('<')) return input;

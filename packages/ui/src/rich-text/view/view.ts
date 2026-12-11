@@ -16,7 +16,8 @@ import { DOMObserver, type DOMObserverCallbacks } from './dom-observer.js';
 import { CompositionHandler } from './composition.js';
 import { DecorationSet } from './decoration.js';
 import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from './dom-selection-points.js';
-import { serializeToClipboardHTML, parseClipboardHTML } from './clipboard.js';
+import { parseClipboardHTML } from './clipboard.js';
+import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
 import { sanitizeUrl } from '@pdxui/core';
@@ -217,7 +218,7 @@ export class EditorView {
         this.sourceView.style.cssText = 'padding:var(--pdx-space-md);font-family:var(--pdx-font-mono,monospace);font-size:var(--pdx-text-sm);white-space:pre-wrap;word-break:break-all;background:var(--pdx-color-surface-alt,#f5f5f5);border-top:1px solid var(--pdx-color-border);margin:0;overflow:auto;max-height:300px;';
       }
       // Use model serialization (not DOM innerHTML which includes editor UI like image toolbar)
-      const html = serializeToClipboardHTML(this.state.doc.content);
+      const html = toHTML(this.state.doc.content);
       const pretty = html.replace(/></g, '>\n<');
       this.sourceView.textContent = pretty;
       this.contentDOM.style.display = 'none';
@@ -1162,7 +1163,7 @@ export class EditorView {
 
     // Serialize selected content to HTML and plain text
     const slice = sliceBetween(this.state.doc, from, to);
-    const html = serializeToClipboardHTML(slice.content);
+    const html = toHTML(slice.content);
     const text = slice.content.map(n => textContent(n)).join('\n');
 
     e.clipboardData?.setData('text/html', html);

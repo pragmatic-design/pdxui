@@ -140,7 +140,7 @@ describe('pdx-rich-text — the link popover', () => {
         submit(f);
         await closed('link');
         expect(linksIn(view)).toEqual([{ text: 'the site', attrs: expect.objectContaining({ target: '_blank' }) }]);
-        expect(toHTML(view.state.doc)).toContain('<a href="https://example.com/" target="_blank" rel="noopener noreferrer">the site</a>');
+        expect(toHTML(view.state.doc.content)).toContain('<a href="https://example.com/" target="_blank" rel="noopener noreferrer">the site</a>');
     });
 
     it('at a caret it inserts the text as a link; with no text, the address is the text', async () => {
@@ -181,7 +181,7 @@ describe('pdx-rich-text — the image popover', () => {
         submit(f);
         await closed('image');
         expect(images(view)).toEqual([expect.objectContaining({ src: 'https://example.com/cat.png', alt: '' })]);
-        expect(toHTML(view.state.doc)).toContain('<img src="https://example.com/cat.png" alt="" />');
+        expect(toHTML(view.state.doc.content)).toContain('<img src="https://example.com/cat.png" alt="" />');
     });
 
     it('the URL, the alt text and a width are written; a script URL is refused', async () => {
@@ -230,7 +230,7 @@ describe('pdx-rich-text — the image popover', () => {
 });
 
 describe('pdx-rich-text — what the popovers write survives a reload of the value', () => {
-    const roundTrip = (html: string): string => toHTML(fromHTML(html));
+    const roundTrip = (html: string): string => toHTML(fromHTML(html).content);
 
     it('a link that opens in a new tab keeps it, with rel; any other target is dropped', () => {
         expect(roundTrip('<p><a href="https://example.com/" target="_blank">site</a></p>'))

@@ -47,8 +47,6 @@ export const Mention: Extension = {
       leaf: true,
       atom: true,
       attrs: { id: { default: '' }, label: { default: '' }, trigger: { default: '@' } },
-      parseDOM: [{ tag: 'span[data-mention]' }],
-      toDOM: (node) => ['span', { 'data-mention': node.attrs.id }, `${node.attrs.trigger}${node.attrs.label}`],
     },
   },
 };
@@ -62,8 +60,6 @@ export const Variable: Extension = {
       leaf: true,
       atom: true,
       attrs: { key: { default: '' } },
-      parseDOM: [{ tag: 'span[data-variable]' }],
-      toDOM: (node) => ['span', { 'data-variable': node.attrs.key }, `{{${node.attrs.key}}}`],
     },
   },
 };

@@ -1,14 +1,16 @@
 // ── Clipboard Handler ─────────────────────────────────────────────
-// Copy, cut, paste with sanitization for Word, Google Docs, and web content.
+// Paste with sanitization for Word, Google Docs, and web content, and the editor's one HTML parser:
+// setHTML(), an `html` value and a paste all read through parseClipboardHTML. What a copy writes is
+// format/html.ts, the one serializer, whose every attribute this reads back (#1844).
 // Paste handling is one of the hardest problems in rich text editing.
 // This sanitizer handles the most common sources of pasted content.
 
 import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
-import { readTextAlign, textAlignStyle } from '../commands/align.js';
+import { readTextAlign } from '../commands/align.js';
 import type { DocNode, Mark } from '../model/types.js';
-import { createNode, createText, isInlineNode, inlineAtomText } from '../model/node.js';
+import { createNode, createText, isInlineNode } from '../model/node.js';
 import { createMark, EMPTY_MARKS } from '../model/mark.js';
 import type { Schema } from '../model/schema.js';
 
@@ -17,94 +19,8 @@ function safeHref(href: string): string {
   return sanitizeUrl(href) ?? '';
 }
 
-// ── Copy/Cut ──────────────────────────────────────────────────
-
-/** Serialize nodes to HTML for clipboard */
-export function serializeToClipboardHTML(nodes: readonly DocNode[]): string {
-  return nodes.map(nodeToHTML).join('');
-}
-
-function nodeToHTML(node: DocNode): string {
-  if (node.type === 'text') {
-    let html = escapeHTML(node.text!);
-    // Wrap in mark tags (innermost first)
-    for (let i = node.marks.length - 1; i >= 0; i--) {
-      html = wrapMarkHTML(node.marks[i], html);
-    }
-    return html;
-  }
-  // A mention and a variable (#1699): the text they show, in a span that says what they are.
-  if (node.type === 'mention') return `<span data-mention="${escapeAttr(String(node.attrs.id ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
-  if (node.type === 'variable') return `<span data-variable="${escapeAttr(String(node.attrs.key ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
-
-  const tag = nodeToTag(node);
-  const attrs = nodeToHTMLAttrs(node);
-  const attrStr = (attrs ? ` ${attrs}` : '') + textAlignStyle(node.attrs);
-  const children = node.content.map(nodeToHTML).join('');
-
-  if (isSelfClosing(node.type)) return `<${tag}${attrStr} />`;
-  return `<${tag}${attrStr}>${children}</${tag}>`;
-}
-
-function nodeToTag(node: DocNode): string {
-  switch (node.type) {
-    case 'paragraph': return 'p';
-    case 'heading': return `h${node.attrs.level || 1}`;
-    case 'blockquote': return 'blockquote';
-    case 'codeBlock': return 'pre';
-    case 'bulletList': return 'ul';
-    case 'orderedList': return 'ol';
-    case 'taskList': return 'ul';
-    case 'listItem': return 'li';
-    case 'taskItem': return 'li';
-    case 'image': return 'img';
-    case 'horizontalRule': return 'hr';
-    case 'hardBreak': return 'br';
-    case 'table': return 'table';
-    case 'tableRow': return 'tr';
-    case 'tableCell': return node.attrs.header ? 'th' : 'td';
-    default: return 'div';
-  }
-}
-
-function nodeToHTMLAttrs(node: DocNode): string {
-  const parts: string[] = [];
-  if (node.type === 'image') {
-    if (node.attrs.src) parts.push(`src="${escapeAttr(node.attrs.src as string)}"`);
-    if (node.attrs.alt != null) parts.push(`alt="${escapeAttr(node.attrs.alt as string)}"`);
-  }
-  if (node.type === 'orderedList' && node.attrs.start && node.attrs.start !== 1) {
-    parts.push(`start="${node.attrs.start}"`);
-  }
-  if (node.type === 'codeBlock' && node.attrs.language) {
-    parts.push(`data-language="${escapeAttr(node.attrs.language as string)}"`);
-  }
-  return parts.join(' ');
-}
-
-function wrapMarkHTML(mark: Mark, html: string): string {
-  switch (mark.type) {
-    case 'bold': return `<strong>${html}</strong>`;
-    case 'italic': return `<em>${html}</em>`;
-    case 'underline': return `<u>${html}</u>`;
-    case 'strike': return `<s>${html}</s>`;
-    case 'code': return `<code>${html}</code>`;
-    case 'link': return mark.attrs.target === '_blank'
-      ? `<a href="${escapeAttr(safeHref(mark.attrs.href as string))}" target="_blank" rel="noopener noreferrer">${html}</a>`
-      : `<a href="${escapeAttr(safeHref(mark.attrs.href as string))}">${html}</a>`;
-    // A colour chosen in the toolbar is part of the value (#1696): written as the style it is read back from.
-    case 'highlight': return mark.attrs.color && mark.attrs.color !== 'yellow'
-      ? `<mark style="background-color:${escapeAttr(mark.attrs.color as string)}">${html}</mark>` : `<mark>${html}</mark>`;
-    case 'textColor': return `<span style="color:${escapeAttr(mark.attrs.color as string)}">${html}</span>`;
-    case 'subscript': return `<sub>${html}</sub>`;
-    case 'superscript': return `<sup>${html}</sup>`;
-    default: return `<span>${html}</span>`;
-  }
-}
-
-function isSelfClosing(type: string): boolean {
-  return type === 'image' || type === 'horizontalRule' || type === 'hardBreak';
-}
+/** An image's alignments, the values its `align` attribute and its figure's `data-pdx-align` take. */
+export const IMAGE_ALIGN: ReadonlySet<string> = new Set(['left', 'center', 'right', 'full']);
 
 // ── Paste Sanitization ────────────────────────────────────────
 
@@ -119,8 +35,8 @@ export function parseClipboardHTML(html: string, schema: Schema, options: ParseH
   //    (strips scripts/handlers/iframes) as defense in depth before we trust the DOM.
   //    The text and highlight colours are kept, and nothing else of a style (#1696); so is a link's
   //    new tab (#1697), a paragraph's or heading's alignment (#1698), and a mention's id and a
-  //    variable's key (#1699).
-  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true, alignment: true, mentions: true });
+  //    variable's key (#1699), and the attributes the editor writes for itself (#1844).
+  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true, alignment: true, mentions: true, editorAttributes: true });
 
   // 2. Parse to DOM
   const parser = new DOMParser();
@@ -210,6 +126,8 @@ function cleanPastedAttributes(el: HTMLElement): void {
   for (const attr of Array.from(el.attributes)) {
     // A mention's and a variable's are the editor's own (#1699).
     if (attr.name === 'data-mention' || attr.name === 'data-variable') continue;
+    // A code block's language as the editor wrote it before #1844.
+    if (attr.name === 'data-language' && el.tagName.toLowerCase() === 'pre') continue;
     if (attr.name.startsWith('data-') && !attr.name.startsWith('data-pdx')) el.removeAttribute(attr.name);
   }
 }
@@ -307,11 +225,13 @@ function domNodeToModel(
     case 'pre': {
       const code = el.querySelector('code');
       const text = (code ?? el).textContent ?? '';
-      const language = code?.className?.match(/language-(\w+)/)?.[1] ?? '';
+      // `<pre><code class="language-x">`, or the `<pre data-language="x">` written before #1844.
+      const language = code?.className?.match(/language-(\w+)/)?.[1] ?? el.getAttribute('data-language') ?? '';
       return [createNode('codeBlock', { language }, [createText(text)])];
     }
 
     case 'ul':
+      if (isTaskList(el)) return [createNode('taskList', {}, taskItemsToNodes(el, schema, marks))];
       return [createNode('bulletList', {}, listItemsToNodes(el, schema, marks))];
 
     case 'ol': {
@@ -333,7 +253,18 @@ function domNodeToModel(
       // null when the image has no alt; alt="" is a decorative image, and stays one (#1697).
       const alt = el.getAttribute('alt');
       if (!src) return null;
-      return [createNode('image', { src, alt })];
+      const attrs: Record<string, unknown> = { src, alt };
+      if (el.hasAttribute('title')) attrs.title = el.getAttribute('title');
+      const width = imageWidth(el);
+      if (width !== null) attrs.width = width;
+      return [createNode('image', attrs)];
+    }
+
+    case 'figure': {
+      // The figure the editor writes around an image (#1844): every attribute the image has.
+      const img = Array.from(el.children).find(c => c.tagName.toLowerCase() === 'img');
+      if (!img) return childrenToNodes(el, schema, marks);
+      return figureImage(el, img);
     }
 
     case 'table':
@@ -362,7 +293,7 @@ function domNodeToModel(
 
     // Div, span, etc. — pass through children
     case 'div': case 'section': case 'article': case 'main': case 'header': case 'footer':
-    case 'nav': case 'aside': case 'figure': case 'figcaption': case 'details': case 'summary':
+    case 'nav': case 'aside': case 'figcaption': case 'details': case 'summary':
       return childrenToNodes(el, schema, marks);
 
     case 'span': {
@@ -479,6 +410,63 @@ function listItemsToNodes(el: Element, schema: Schema, marks: readonly Mark[]): 
   return items;
 }
 
+/**
+ * A list whose items each start with a checkbox is a task list (#1844), whatever its class: the
+ * editor's `task-list`, GitHub's `contains-task-list`.
+ */
+function isTaskList(ul: Element): boolean {
+  const items = Array.from(ul.children).filter(c => c.tagName.toLowerCase() === 'li');
+  return items.length > 0 && items.length === ul.children.length && items.every(li => leadingCheckbox(li) !== null);
+}
+
+/** The checkbox an item starts with, nothing but whitespace before it, or null. */
+function leadingCheckbox(li: Element): Element | null {
+  for (const child of li.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE && !(child.textContent ?? '').trim()) continue;
+    if (child.nodeType !== Node.ELEMENT_NODE) return null;
+    const el = child as Element;
+    return el.tagName.toLowerCase() === 'input' && el.getAttribute('type')?.toLowerCase() === 'checkbox' ? el : null;
+  }
+  return null;
+}
+
+/** A task list's items: the checked state read from each box, the box itself not content. */
+function taskItemsToNodes(ul: Element, schema: Schema, marks: readonly Mark[]): DocNode[] {
+  const items: DocNode[] = [];
+  for (const li of Array.from(ul.children)) {
+    const box = leadingCheckbox(li)!;
+    const checked = box.hasAttribute('checked');
+    box.remove();
+    // The space a source puts between its box and the text is layout: `<input> done` is "done".
+    const first = li.firstChild;
+    if (first?.nodeType === Node.TEXT_NODE) first.textContent = (first.textContent ?? '').trimStart();
+    items.push(createNode('taskItem', { checked }, ensureBlockContent(childrenToNodes(li, schema, marks))));
+  }
+  return items;
+}
+
+/** An image's `width` attribute as the pixels the model holds, or null when it has none. */
+function imageWidth(img: Element): number | null {
+  const width = parseInt(img.getAttribute('width') ?? '', 10);
+  return Number.isFinite(width) && width > 0 ? width : null;
+}
+
+/** The image a figure holds, with its alignment and caption; nothing when the picture has no source. */
+function figureImage(figure: Element, img: Element): DocNode[] | null {
+  const src = img.getAttribute('src') ?? '';
+  if (!src) return null;
+  const align = figure.getAttribute('data-pdx-align') ?? '';
+  const caption = Array.from(figure.children).find(c => c.tagName.toLowerCase() === 'figcaption');
+  return [createNode('image', {
+    src,
+    alt: img.getAttribute('alt'),
+    title: img.getAttribute('title') ?? '',
+    width: imageWidth(img),
+    align: IMAGE_ALIGN.has(align) ? align : 'center',
+    caption: caption?.textContent ?? '',
+  })];
+}
+
 function convertTable(el: Element, schema: Schema, marks: readonly Mark[]): DocNode {
   const rows: DocNode[] = [];
   const trs = el.querySelectorAll('tr');
@@ -507,19 +495,4 @@ function ensureBlockContent(nodes: DocNode[]): DocNode[] {
   if (allInline) return [createNode('paragraph', {}, nodes)];
 
   return nodes;
-}
-
-// ── Utilities ─────────────────────────────────────────────────
-
-function escapeHTML(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
-/** `&` FIRST: escaped after the quote, it turned every `&quot;` into `&amp;quot;` (#64). */
-function escapeAttr(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 }

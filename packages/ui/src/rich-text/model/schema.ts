@@ -17,10 +17,6 @@ export interface NodeSpec {
   attrs?: Record<string, AttrSpec>;
   /** Which marks are allowed: '_all', 'bold italic', '' (none) */
   marks?: string;
-  /** DOM parse rules (for clipboard paste) */
-  parseDOM?: ParseRule[];
-  /** How to render to DOM: ['tag', attrs?, content-hole(0)?] */
-  toDOM?: (node: DocNode) => DOMOutputSpec;
   /** Whether the node is a leaf (no editable content) */
   leaf?: boolean;
   /** Whether the node is an atom (treated as single unit for selection) */
@@ -37,23 +33,12 @@ export interface MarkSpec {
   excludes?: string;
   /** Group for exclusion rules */
   group?: string;
-  parseDOM?: ParseRule[];
-  toDOM?: (mark: Mark) => DOMOutputSpec;
 }
 
 export interface AttrSpec {
   default?: unknown;
   validate?: (value: unknown) => boolean;
 }
-
-export interface ParseRule {
-  tag?: string;
-  style?: string;
-  priority?: number;
-  getAttrs?: (dom: HTMLElement | string) => Attrs | null | false;
-}
-
-export type DOMOutputSpec = string | [string, ...unknown[]];
 
 export interface SchemaSpec {
   nodes: Record<string, NodeSpec>;

@@ -22,8 +22,6 @@ export const Paragraph: Extension = {
       group: 'block',
       marks: '_all',
       attrs: { textAlign: TEXT_ALIGN_ATTR },
-      parseDOM: [{ tag: 'p' }],
-      toDOM: () => ['p', 0],
     },
   },
 };
@@ -56,15 +54,6 @@ export const Heading: Extension = {
       group: 'block',
       marks: '_all',
       attrs: { level: { default: 1, validate: (v) => typeof v === 'number' && v >= 1 && v <= 6 }, textAlign: TEXT_ALIGN_ATTR },
-      parseDOM: [
-        { tag: 'h1', getAttrs: () => ({ level: 1 }) },
-        { tag: 'h2', getAttrs: () => ({ level: 2 }) },
-        { tag: 'h3', getAttrs: () => ({ level: 3 }) },
-        { tag: 'h4', getAttrs: () => ({ level: 4 }) },
-        { tag: 'h5', getAttrs: () => ({ level: 5 }) },
-        { tag: 'h6', getAttrs: () => ({ level: 6 }) },
-      ],
-      toDOM: (node) => [`h${node.attrs.level}`, 0],
     },
   },
   commands: () => ({
@@ -91,8 +80,6 @@ export const Blockquote: Extension = {
     blockquote: {
       content: 'block+',
       group: 'block',
-      parseDOM: [{ tag: 'blockquote' }],
-      toDOM: () => ['blockquote', 0],
     },
   },
   commands: () => ({
@@ -110,15 +97,6 @@ export const CodeBlock: Extension = {
       group: 'block',
       marks: '',
       attrs: { language: { default: '' } },
-      parseDOM: [{
-        tag: 'pre',
-        getAttrs: (el) => {
-          const code = (el as HTMLElement).querySelector('code');
-          const lang = code?.className?.match(/language-(\w+)/)?.[1] ?? '';
-          return { language: lang };
-        },
-      }],
-      toDOM: (node) => ['pre', {}, ['code', node.attrs.language ? { class: `language-${node.attrs.language}` } : {}, 0]],
     },
   },
   commands: () => ({
@@ -140,8 +118,6 @@ export const BulletList: Extension = {
     bulletList: {
       content: 'listItem+',
       group: 'block',
-      parseDOM: [{ tag: 'ul' }],
-      toDOM: () => ['ul', 0],
     },
   },
   commands: () => ({ toggleBulletList: wrapInBulletList() }),
@@ -155,11 +131,6 @@ export const OrderedList: Extension = {
       content: 'listItem+',
       group: 'block',
       attrs: { start: { default: 1 } },
-      parseDOM: [{
-        tag: 'ol',
-        getAttrs: (el) => ({ start: parseInt((el as HTMLElement).getAttribute('start') ?? '1') }),
-      }],
-      toDOM: (node) => ['ol', node.attrs.start !== 1 ? { start: node.attrs.start } : {}, 0],
     },
   },
   commands: () => ({ toggleOrderedList: wrapInOrderedList() }),
@@ -172,19 +143,10 @@ export const TaskList: Extension = {
     taskList: {
       content: 'taskItem+',
       group: 'block',
-      parseDOM: [{ tag: 'ul.pdx-rt-task-list' }],
-      toDOM: () => ['ul', { class: 'pdx-rt-task-list' }, 0],
     },
     taskItem: {
       content: 'paragraph block*',
       attrs: { checked: { default: false } },
-      parseDOM: [{
-        tag: 'li.pdx-rt-task-item',
-        getAttrs: (el) => ({
-          checked: !!(el as HTMLElement).querySelector('input[type="checkbox"]')?.hasAttribute('checked'),
-        }),
-      }],
-      toDOM: (_node) => ['li', { class: 'pdx-rt-task-item' }, 0],
     },
   },
   commands: () => ({ toggleTaskList: wrapInTaskList() }),
@@ -195,8 +157,6 @@ export const ListItem: Extension = {
   nodes: {
     listItem: {
       content: 'paragraph block*',
-      parseDOM: [{ tag: 'li' }],
-      toDOM: () => ['li', 0],
     },
   },
   commands: () => ({
@@ -211,8 +171,6 @@ export const HardBreak: Extension = {
     hardBreak: {
       group: 'inline',
       inline: true,
-      parseDOM: [{ tag: 'br' }],
-      toDOM: () => ['br'],
     },
   },
   keymap: () => ({
@@ -235,8 +193,6 @@ export const HorizontalRule: Extension = {
       group: 'block',
       leaf: true,
       atom: true,
-      parseDOM: [{ tag: 'hr' }],
-      toDOM: () => ['hr'],
     },
   },
   commands: () => ({
@@ -293,15 +249,6 @@ export const Image: Extension = {
         align: { default: 'center' },
         caption: { default: '' },
       },
-      parseDOM: [{
-        tag: 'img[src]',
-        getAttrs: (el) => ({
-          src: (el as HTMLElement).getAttribute('src') ?? '',
-          alt: (el as HTMLElement).getAttribute('alt'),
-          title: (el as HTMLElement).getAttribute('title') ?? '',
-        }),
-      }],
-      toDOM: (node) => ['img', node.attrs.alt == null ? { src: node.attrs.src } : { src: node.attrs.src, alt: node.attrs.alt }],
     },
   },
   // An image is inserted from the toolbar's image popover (#1697), through insertImageBlock: a

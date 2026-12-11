@@ -55,7 +55,7 @@ describe('rich-text link href sanitization', () => {
     ]);
 
     it('strips javascript: in HTML export', () => {
-        expect(toHTML(doc)).not.toMatch(/javascript:/i);
+        expect(toHTML(doc.content)).not.toMatch(/javascript:/i);
     });
 
     it('strips javascript: in Markdown export', () => {
@@ -72,7 +72,7 @@ describe('rich-text link href sanitization', () => {
         const safe = createNode('doc', {}, [createNode('paragraph', {}, [
             createText('ok', [createMark('link', { href: 'https://example.com' })]),
         ])]);
-        expect(toHTML(safe)).toMatch(/https:\/\/example\.com/);
+        expect(toHTML(safe.content)).toMatch(/https:\/\/example\.com/);
     });
 });
 
@@ -89,19 +89,19 @@ describe('rich-text image src sanitization', () => {
     });
 
     it('an image node with a script src is written without it, to HTML and to Markdown', () => {
-        expect(toHTML(image('javascript:alert(1)'))).not.toMatch(/javascript:/i);
+        expect(toHTML(image('javascript:alert(1)').content)).not.toMatch(/javascript:/i);
         expect(toMarkdown(image('javascript:alert(1)'))).not.toMatch(/javascript:/i);
     });
 
     it('an SVG as data, which runs its script when opened, is dropped too', () => {
-        expect(toHTML(image('data:image/svg+xml,<svg onload=alert(1)>'))).not.toMatch(/svg/i);
+        expect(toHTML(image('data:image/svg+xml,<svg onload=alert(1)>').content)).not.toMatch(/svg/i);
     });
 
     it('https, blob: and a raster data:image survive Markdown in and both writers out', () => {
         for (const src of ['https://example.com/cat.png', 'blob:https://example.com/1', 'data:image/png;base64,AAAA']) {
             const doc = fromMarkdown(`![x](${src})`);
             expect(imagesOf(doc).map((n) => n.attrs.src)).toEqual([src]);
-            expect(toHTML(image(src))).toContain(`src="${src}"`);
+            expect(toHTML(image(src).content)).toContain(`src="${src}"`);
             expect(toMarkdown(image(src))).toContain(`(${src})`);
         }
     });

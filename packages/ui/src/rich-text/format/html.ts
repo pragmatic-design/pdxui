@@ -1,18 +1,34 @@
 // ── HTML Serializer / Deserializer ────────────────────────────────
 // Convert between DocNode tree and HTML strings.
 // Uses the clipboard module for DOM→model conversion.
+//
+// toHTML is the editor's one serializer (#1844): getHTML(), the `html` output, the source view and a
+// copy all call it, and parseClipboardHTML reads back every attribute it writes.
 
 import { sanitizeUrl, sanitizeMediaUrl } from '@pdxui/core';
 import type { DocNode, Mark } from '../model/types.js';
-import { createNode, createText, isText, inlineAtomText } from '../model/node.js';
-import { parseClipboardHTML } from '../view/clipboard.js';
+import { createNode, createText, isText, isInlineNode, inlineAtomText } from '../model/node.js';
+import { parseClipboardHTML, IMAGE_ALIGN } from '../view/clipboard.js';
 import { textAlignStyle } from '../commands/align.js';
 import type { Schema } from '../model/schema.js';
 import { defaultSchema } from '../model/schema.js';
 
-/** Serialize document to HTML string */
-export function toHTML(doc: DocNode): string {
-  return doc.content.map(nodeToHTML).join('\n');
+/**
+ * Serialize nodes to an HTML string: the document's content, or a slice of it for a copy. Two blocks
+ * side by side are joined with a newline; inline nodes, which a slice can start or end with, are not,
+ * since a newline between them would be read back as a space.
+ */
+export function toHTML(nodes: readonly DocNode[]): string {
+  let html = '';
+  for (let i = 0; i < nodes.length; i++) {
+    if (i > 0 && isBlock(nodes[i - 1]) && isBlock(nodes[i])) html += '\n';
+    html += nodeToHTML(nodes[i]);
+  }
+  return html;
+}
+
+function isBlock(node: DocNode): boolean {
+  return !isText(node) && !isInlineNode(node);
 }
 
 function nodeToHTML(node: DocNode): string {
@@ -55,12 +71,11 @@ function wrapNodeTag(node: DocNode, children: string): string {
       // alt="" is a decorative image; no alt at all, one whose text alternative was never given (#1697).
       if (node.attrs.alt != null) attrs.push(`alt="${escapeAttr(node.attrs.alt as string)}"`);
       if (node.attrs.title) attrs.push(`title="${escapeAttr(node.attrs.title as string)}"`);
-      if (node.attrs.width) attrs.push(`width="${node.attrs.width}"`);
-      let img = `<img ${attrs.join(' ')} />`;
-      if (node.attrs.caption) {
-        img = `<figure>${img}<figcaption>${escapeHTML(node.attrs.caption as string)}</figcaption></figure>`;
-      }
-      return img;
+      if (node.attrs.width) attrs.push(`width="${escapeAttr(String(node.attrs.width))}"`);
+      // Always a figure: it carries the alignment, a keyword the parser reads back (#1844).
+      const align = IMAGE_ALIGN.has(node.attrs.align as string) ? node.attrs.align as string : 'center';
+      const caption = node.attrs.caption ? `<figcaption>${escapeHTML(node.attrs.caption as string)}</figcaption>` : '';
+      return `<figure data-pdx-align="${align}"><img ${attrs.join(' ')} />${caption}</figure>`;
     }
     case 'horizontalRule': return '<hr />';
     case 'hardBreak': return '<br />';

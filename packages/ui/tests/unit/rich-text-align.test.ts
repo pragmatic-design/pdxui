@@ -7,7 +7,7 @@ import { StarterKit } from '../../src/rich-text/extensions/starter-kit';
 import { createNode, createText } from '../../src/rich-text/model/node';
 import { createSelection } from '../../src/rich-text/model/selection';
 import { toHTML, fromHTML } from '../../src/rich-text/format/html';
-import { serializeToClipboardHTML, parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
 import { defaultSchema } from '../../src/rich-text/model/schema';
 import { renderToolbar, parseToolbarConfig } from '../../src/rich-text/toolbar/toolbar';
 import { sanitizeHTML } from '../../src/shared/sanitize';
@@ -42,7 +42,7 @@ describe('pdx-rich-text — aligning a paragraph', () => {
         const { view } = mount(docOf(para('Hello'), para('World')), 2);
         expect(view.execCommand('alignCenter')).toBe(true);
         expect(aligns(view.state.doc)).toEqual(['center', null]);
-        expect(toHTML(view.state.doc)).toBe('<p style="text-align:center">Hello</p>\n<p>World</p>');
+        expect(toHTML(view.state.doc.content)).toBe('<p style="text-align:center">Hello</p>\n<p>World</p>');
         expect(view.contentDOM.querySelector('p')!.style.textAlign).toBe('center');
     });
 
@@ -62,7 +62,7 @@ describe('pdx-rich-text — aligning a paragraph', () => {
         const { view } = mount(docOf(para('Hello', { textAlign: 'justify' })), 2);
         view.execCommand('alignStart');
         expect(aligns(view.state.doc)).toEqual([null]);
-        expect(toHTML(view.state.doc)).toBe('<p>Hello</p>');
+        expect(toHTML(view.state.doc.content)).toBe('<p>Hello</p>');
     });
 
     it('Ctrl+Shift+L, E, R and J align start, centre, end and justify', () => {
@@ -111,8 +111,7 @@ describe('pdx-rich-text — alignment in and out', () => {
 
     it('the HTML value round-trips, and a copy carries the alignment', () => {
         const html = '<h2 style="text-align:end">a</h2>\n<p style="text-align:justify">b</p>';
-        expect(toHTML(fromHTML(html))).toBe(html);
-        expect(serializeToClipboardHTML(fromHTML(html).content)).toBe(html.replace('\n', ''));
+        expect(toHTML(fromHTML(html).content)).toBe(html);
     });
 
     it('the sanitizer keeps text-align on a block, only with a value it knows, and nothing else of the style', () => {
