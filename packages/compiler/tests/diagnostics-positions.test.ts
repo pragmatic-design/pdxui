@@ -50,6 +50,7 @@ const ROWS: Record<string, Row> = {
     PDX_MODEL_ATTRIBUTE_AMBIGUOUS: { src: pdx('<p>{{ value }}</p>', 'let a = $signal(1);\n@model value: string | number = 1;'), at: '@model value' },
     PDX_PROP_NAME_RESERVED: { src: pdx('<p>x</p>', "let a = $signal(1);\n@prop for: string = '';"), at: '@prop for' },
     PDX_PROP_ATTRIBUTE_AMBIGUOUS: { src: pdx('<p>{{ columns }}</p>', "let a = $signal(1);\n@prop columns: number | 'auto' = 3;"), at: '@prop columns' },
+    PDX_PROP_DATA_NAME: { src: pdx('<p>{{ dataLocales.length }}</p>', 'let a = $signal(1);\n@prop dataLocales: string[] = [];'), at: '@prop dataLocales' },
     PDX_MODEL_ATTRIBUTE_UNKNOWN: { src: pdx('<p>{{ value }}</p>', "let a = $signal(1);\n@model value: string = '' { attribute: date };"), at: '@model value' },
     PDX_DUP_PROP: { src: pdx('<p>{{ a }}</p>', "@prop a: string = 'x';\n@prop a: string = 'y';"), at: "@prop a: string = 'y';" },
     PDX_MALFORMED_EVENT: { src: pdx('<p>x</p>', 'let a = $signal(1);\n@event (saved): number;'), at: '@event (saved)' },

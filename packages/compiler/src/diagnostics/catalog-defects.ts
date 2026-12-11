@@ -236,6 +236,16 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
             good: pdx('<label :for="htmlFor">x</label>', "@prop for as htmlFor: string = '';"),
         },
     },
+    PDX_PROP_DATA_NAME: {
+        severity: 'warn', category: 'defect',
+        summary: "A `@prop`'s or a `@model`'s attribute starts with `data-`, so a binding can only write it as a string.",
+        explanation: "A binding `:data-x=\"…\"` writes the dataset on every element, a component's included. `@prop dataLocales: string[]` has the attribute `data-locales`, so `:data-locales=\"list\"` reaches it through `setAttribute`: the array arrives as one string, and the property is never set (#1878).",
+        fix: "Rename the prop to a name that does not start with `data`: `@prop contentLocales: string[] = [];`, bound as `:content-locales`.",
+        example: {
+            bad: pdx('<p>{{ dataLocales.length }}</p>', '@prop dataLocales: string[] = [];'),
+            good: pdx('<p>{{ contentLocales.length }}</p>', '@prop contentLocales: string[] = [];'),
+        },
+    },
     PDX_PROP_ATTRIBUTE_AMBIGUOUS: {
         severity: 'warn', category: 'defect',
         summary: "A `@prop`'s type unites values whose attribute is read differently, so its attribute is not observed.",
