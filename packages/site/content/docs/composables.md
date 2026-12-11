@@ -466,11 +466,18 @@ t.add(tileEl, { x: 24, y: 24, width: 160, height: 96 });
   one with `rotatable`); several move together.
 - **The keyboard**, on a focused item (`add` makes it focusable): the arrows move it 1 px, Shift+arrows
   10 px or one grid step, Alt+arrows resize it, Delete asks to remove, Escape clears the selection.
-  Each step is said: the item carries `aria-roledescription="movable item"` and a description of where
+  With `rotatable`, `]` and `[` turn it 1° each way, and with Shift to the next multiple of 15°: the
+  keyboard's way to do what the rotation handle does. They are read by the physical key, so a layout
+  that puts other characters there turns it the same. Each step is said: the item carries `aria-roledescription="movable item"` and a description of where
   it is, kept current, and a keyboard step is announced. The words are `a11y: { roleDescription,
   describe, instructions }`, since core has no dictionary.
 - **Bounds**: `bounds: 'surface'` (the default) keeps every item inside the surface; `'none'` lets it
-  leave. `minSize`, `maxSize` and `keepAspect` hold a resize.
+  leave. A box, `{ x, y, width, height }`, keeps them inside a part of it, as a crop box stays on a
+  letterboxed image; a function returning one is read at every key and every frame of a drag, so a
+  box that follows zoom and pan is always current. Edges snap to the box's own edges and centre.
+  `minSize`, `maxSize` and `keepAspect` hold a resize.
+- **A second finger** during a drag puts the items back where the drag began and records nothing. The
+  primitive does not take that pointer, so a pinch on the surface or above it (`onPinch`) gets both.
 - **Undo**: with `history`, a gesture is one entry, a move of five items too. An undo reaches you as
   an `onCommit`, like any other step, so the one place that renders a rect is the one that renders
   it back.

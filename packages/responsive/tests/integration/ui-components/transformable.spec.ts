@@ -24,8 +24,8 @@ declare global {
 
 const ORIGIN = { x: 101, y: 81 };
 
-async function open(page: Page): Promise<void> {
-    await openPage(page, '/transformable.html');
+async function open(page: Page, query = ''): Promise<void> {
+    await openPage(page, `/transformable.html${query}`);
 }
 
 /** Press at `from`, walk to `to` in steps, one frame after each, and leave the button down. */
@@ -137,5 +137,36 @@ test.describe('createTransformable, dragged for real', () => {
         await page.mouse.up();
         expect(await rect(page, 'a')).toMatchObject({ x: 40, y: 40 });
         expect(await page.evaluate(() => window.__tf.commits.length)).toBe(0);
+    });
+
+    test('a drag stops at the edge of a bounds rect', async ({ page }) => {
+        // A box from (20, 30), 300 by 200: its right edge is at x 320 of the surface.
+        await open(page, '?bounds=20,30,300,200');
+        const from = { x: ORIGIN.x + 100, y: ORIGIN.y + 80 };
+        await drag(page, from, { x: from.x + 400, y: from.y });
+        await page.mouse.up();
+        const r = await rect(page, 'a');
+        expect(r.x + r.width, `right edge at ${r.x + r.width}`).toBe(320);
+        const box = await page.locator('[data-test="a"]').boundingBox();
+        expect(box!.x + box!.width).toBeCloseTo(ORIGIN.x + 320, 0);
+    });
+
+    test('a second pointer during a drag puts the item back and records nothing', async ({ page }) => {
+        await open(page);
+        const from = { x: ORIGIN.x + 100, y: ORIGIN.y + 80 };
+        await drag(page, from, { x: from.x + 37, y: from.y + 13 });
+        expect(await rect(page, 'a'), 'the first pointer did not drag').toMatchObject({ x: 77, y: 53 });
+        // A second finger: another pointerId, as a pinch begins. The mouse is the first pointer.
+        const taken = await page.evaluate(({ x, y }) => {
+            const e = new PointerEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: false, button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true });
+            document.querySelector('[data-test="a"]')!.dispatchEvent(e);
+            return e.defaultPrevented;
+        }, { x: from.x + 60, y: from.y });
+        expect(taken, 'the second pointer was taken: a pinch above would not get it').toBe(false);
+        expect(await rect(page, 'a')).toMatchObject({ x: 40, y: 40 });
+        await page.mouse.up();
+        expect(await rect(page, 'a')).toMatchObject({ x: 40, y: 40 });
+        expect(await page.evaluate(() => window.__tf.commits.length)).toBe(0);
+        expect(await page.evaluate(() => window.__tf.undo())).toBe(false);
     });
 });

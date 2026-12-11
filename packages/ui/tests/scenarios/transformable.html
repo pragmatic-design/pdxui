@@ -42,7 +42,10 @@
         el.style.transform = r.rotation ? `rotate(${r.rotation}deg)` : '';
     };
 
+    // `?bounds=x,y,w,h` holds the items in that box instead of the surface (#1851).
+    const box = new URLSearchParams(location.search).get('bounds')?.split(',').map(Number);
     const t = createTransformable(surface, {
+        bounds: box ? { x: box[0], y: box[1], width: box[2], height: box[3] } : 'surface',
         rotatable: true,
         snap: { edges: true, threshold: 6 },
         history,
