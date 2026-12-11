@@ -56,7 +56,7 @@ ScriptItem     ::= Declaration | RuneStatement | Statement
 Declaration    ::= ComponentDecl | RouteDecl | DataDecl | ModuleDecl
 
 ComponentDecl  ::= PropDecl | ModelDecl | EventDecl | SlotDecl | GenericDecl | StateDecl | PartDecl
-                 | HostDecl | ExposeDecl | ProvideDecl | InjectDecl | VariantsDecl | TagDecl | HydrateDecl | InternalDecl
+                 | HostDecl | ExposeDecl | ProvideDecl | InjectDecl | VariantsDecl | TagDecl | HydrateDecl | InternalDecl | LazyDecl
 ModuleDecl     ::= UseDecl | SnippetDecl | I18nDecl | RawScriptBlock                                    († `@mixin` removed — decisions.md 6)
 RouteDecl      ::= PageDecl | GuardDecl | LoaderDecl | LayoutDecl | OutletDecl | ScrollDecl | RedirectDecl
                  | ParamsDecl | SearchDecl | TitleDecl | MetaDecl
@@ -90,6 +90,8 @@ VariantAxis    ::= Identifier S? ":" S? "{" S? VariantValue ( S? "," S? VariantV
 VariantValue   ::= VariantWord ( S? ":" S? StringLiteral )?                                         (β #986: every value of an axis names its native selector, or none does)
 TagDecl        ::= "@tag" S StringLiteral End
 InternalDecl   ::= "@internal" End                                                                  (β #1102: rendered only from its own folder)
+LazyDecl       ::= "@lazy" S LazyTag ( S? "," S? LazyTag )* End                                     (#1778: rendered, loaded by the script, never imported)
+LazyTag        ::= [a-z] [a-z0-9]* ( "-" [a-z0-9]+ )+
 ```
 
 ### Module declarations

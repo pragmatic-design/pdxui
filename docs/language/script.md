@@ -1044,6 +1044,60 @@ and its folder is its scope:
 
 beta (#1102)
 
+### @lazy
+
+#### Syntax
+
+```ebnf
+LazyDecl ::= "@lazy" S LazyTag ( S? "," S? LazyTag )* S? ";"?
+LazyTag  ::= [a-z] [a-z0-9]* ( "-" [a-z0-9]+ )+
+```
+
+The analyzer's form: `@lazy pdx-icon;`
+
+#### Semantics
+
+Names tags this component loads itself. The template renders them as it renders any element, so a
+server render writes them in the markup, and the component resolver leaves them out of the imports it
+adds to the component: the script loads each definition where it needs it, in an effect, which runs
+only in a browser. A segmented control of labels never loads `pdx-icon`; one whose option names an
+icon loads it the first time it renders one.
+
+A server render that has not loaded the tag writes the element without its props, as a client render
+does before the definition arrives: a prop is the client's property, never an attribute. The client's
+binding gives it its props when it hydrates, and the element takes them over when its definition loads.
+Where the server has loaded the tag for another component, it renders it as that component.
+
+`@lazy` changes nothing in the compiled module: only the imports differ.
+
+#### Rules
+
+- A name that is not a custom element's tag raises `PDX_LAZY_NOT_A_TAG`.
+- A tag that no element of the template names raises `PDX_LAZY_UNUSED`: nothing is left out of the
+  imports, and the declaration is either stale or misspelled.
+
+#### Examples
+
+```pdx
+<template>
+  @for (options as opt; track opt.value) {
+    <button>@if (opt.icon) { <pdx-icon :name="opt.icon"></pdx-icon> } {{ opt.label }}</button>
+  }
+</template>
+
+<script>
+@lazy pdx-icon;
+@prop options: { label: string; value: string; icon?: string }[] = [];
+$effect(() => {
+  if (options.some((o) => o.icon) && !customElements.get('pdx-icon')) void import('@pdxui/ui/icon');
+});
+</script>
+```
+
+#### Since
+
+beta (#1778)
+
 ### @use
 
 #### Syntax

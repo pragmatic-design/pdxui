@@ -236,11 +236,16 @@ The full vocabulary the analyzer accepts:
 
 `@prop` `@model` `@event` `@page` `@tag` `@guard` `@loader` `@store` `@form` `@fetch` `@action` `@slot` `@generic` `@title` `@meta`
 `@params` `@search` `@redirect` `@provide` `@inject` `@expose` `@part` `@host` `@state` `@variants` `@scroll`
-`@i18n` `@raw` `@layout` `@outlet` `@snippet` `@use` `@hydrate` `@internal`
+`@i18n` `@raw` `@layout` `@outlet` `@snippet` `@use` `@hydrate` `@internal` `@lazy`
 
 **`@internal;`** splits a large component by view: the view file says it, the component that renders
 it imports it from the same folder (`import './month-view.pdx';`, never auto-imported), and a template
 or script of another folder that reaches it is `PDX_INTERNAL_COMPONENT`.
+
+**`@lazy pdx-icon;`** names a tag the component loads itself: the template renders it (on the server
+too) and it is not imported with the component. The script loads it in
+an effect, `if (!customElements.get('pdx-icon')) void import('@pdxui/ui/icon');`, so only in a browser.
+A `@lazy` tag the template does not render is `PDX_LAZY_UNUSED`.
 
 **`@page` holds every route field**: `@page '/users', '/people' { prefetch: 'hover', transition: 'fade', meta: { requiresAuth: true } };`
 — further paths are aliases; the options are `keepAlive`, `preload`, `prefetch`, `label`, `transition`,

@@ -57,9 +57,9 @@ const densityText = $derived(text('density', 'Density'));
 const themeChoices = $derived(((themes as string[]).length ? (themes as string[]) : SHIPPED)
   .map((name) => ({ value: name, label: themeName(name) })));
 const schemeChoices = $derived([
-  { value: 'light', label: text('light', 'Light') },
-  { value: 'dark', label: text('dark', 'Dark') },
-  { value: 'system', label: text('system', 'System') },
+  { value: 'light', label: text('light', 'Light'), icon: 'sun' },
+  { value: 'dark', label: text('dark', 'Dark'), icon: 'moon' },
+  { value: 'system', label: text('system', 'System'), icon: 'monitor' },
 ]);
 const densityChoices = $derived([
   { value: 'compact', label: text('compact', 'Compact') },

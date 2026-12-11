@@ -25,6 +25,8 @@ Severity is the catalogue's (`error`, `warn`, `info`). Codes marked *(design)* a
 | `PDX_TAG_COLLISION_RESOLVER` | warn | Two component files derive the same tag; the second is not auto-importable. | [The tag](file.md#the-tag) |
 | `PDX_INTERNAL_COMPONENT` | error | A template outside its folder renders, or a script outside it imports, an `@internal` component (#1102). | [@internal](script.md#internal) |
 | `PDX_INTERNAL_NAMED_PUBLIC` | error | A file named `pdx-…` declares `@internal` (#1102). | [@internal](script.md#internal) |
+| `PDX_LAZY_NOT_A_TAG` | error | `@lazy` names something that is not a custom element's tag (#1778). | [@lazy](script.md#lazy) |
+| `PDX_LAZY_UNUSED` | warn | A `@lazy` tag that the template does not render (#1778). | [@lazy](script.md#lazy) |
 | `PDX_REMOVED_FORM` | error | A form the beta removed from the language, with the form that replaces it. | [One language, no levels](file.md#one-language-no-levels) |
 
 ## Script declarations and runes
