@@ -20,12 +20,14 @@
    asked for none). The padding stays, transparent, so the layout is the same in both schemes.
    The exception is a flag with a near-black edge (Germany's top stripe, Belgium's left one), which
    would melt into the dark page: its image says so (`data-edge="dark"`, from the flag's module) and
-   keeps the ring in both schemes. */
+   keeps the ring in both schemes.
+   The corners are square, the ring's and the image's: rounded, they took a pixel or two off the green
+   and the red at each corner and none off the white between them, a step a dark page shows
+   (flag-stripes.spec.ts). */
 :where(pdx-flag):has(> [data-part="root"]) {
     --pdx-flag-ring: color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%);
     padding: 1px;
     margin: -1px;
-    border-radius: 3px;
     background: light-dark(var(--pdx-flag-ring), transparent);
 }
 
@@ -38,7 +40,6 @@
     height: var(--pdx-flag-size, 20px);
     width: calc(var(--pdx-flag-size, 20px) * 4 / 3);
     object-fit: cover;
-    border-radius: 2px;
     user-select: none;
 }
 
