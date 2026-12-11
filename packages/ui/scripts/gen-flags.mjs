@@ -13,7 +13,8 @@
 //
 // Only regions: the two-letter files, which are BCP 47 region subtags (`it`, `gb`, `eu`). Sub-national
 // flags (`gb-eng`, `es-ct`) and groupings (`arab`, `asean`) are not a culture's region. The root's
-// `id` is dropped and the space between tags collapsed; the rest is the drawing as published. A flag is
+// `id` is dropped, the space between tags collapsed, and the straight horizontal and vertical shapes are
+// drawn on whole pixels (`crispStripes`); the rest is the drawing as published. A flag is
 // drawn as an <img> from a data URL, so the ids inside one never meet another's.
 //
 // Without `--from`, the loader map is written again from the modules there are; `--check` writes
@@ -35,6 +36,43 @@ const REGION = /^(?!xx$)[a-z]{2}$/;
 /** A flag's SVG as a module holds it: its root `id` gone, the space between tags collapsed. */
 export function compactSvg(svg) {
     return svg.replace(/<svg([^>]*?)\s+id="[^"]*"/, '<svg$1').replace(/>\s+</g, '><').trim();
+}
+
+/** A path drawn only with moves and straight horizontal and vertical lines. */
+const STRAIGHT_PATH = /^[MmHhVvZz0-9.,\s-]+$/;
+
+/**
+ * The flag with its straight horizontal and vertical shapes drawn on whole pixels
+ * (`shape-rendering="crispEdges"`). A stripe's edge falls inside a device pixel at most sizes — Italy
+ * 20px tall on a screen scaled by 1.5 has stripes 13⅓ pixels wide — and anti-aliased it is a seam of a
+ * third colour between two stripes, a light line a dark page shows. A slanted or curved shape (a
+ * saltire, a star, a coat of arms) keeps its anti-aliasing, and so does any shape that may be drawn
+ * turned: one under a transform (a group's holds for every shape inside it), and one drawn again
+ * elsewhere, by its id or its group's (`href="#…"`, `url(#…)`), as Europe's five-pointed stars are one
+ * point used five times, turned.
+ */
+export function crispStripes(svg) {
+    const reused = new Set([...svg.matchAll(/(?:href="#|url\(#)([^")]+)/g)].map((m) => m[1]));
+    let turned = 0;
+    const open = [];
+    return svg.replace(/<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g, (tag, close, name, attrs, selfClose) => {
+        if (close) {
+            if (open.pop()) turned--;
+            return tag;
+        }
+        const id = attrs.match(/\sid="([^"]*)"/)?.[1];
+        const mayTurn = /\stransform="/.test(attrs) || (id !== undefined && reused.has(id));
+        let straight = false;
+        if (!turned && !mayTurn) {
+            if (name === 'path') straight = STRAIGHT_PATH.test(attrs.match(/\sd="([^"]*)"/)?.[1] ?? '-');
+            else if (name === 'rect') straight = !/\sr[xy]="/.test(attrs);
+        }
+        if (!selfClose) {
+            open.push(mayTurn);
+            if (mayTurn) turned++;
+        }
+        return straight ? `<${name} shape-rendering="crispEdges"${attrs}${selfClose}>` : tag;
+    });
 }
 
 /** The loader map's text, from the regions there are modules for. */
@@ -60,7 +98,7 @@ function main() {
         mkdirSync(MODULE_DIR, { recursive: true });
         for (const r of moduleRegions()) rmSync(join(MODULE_DIR, `${r}.ts`));
         for (const f of files) {
-            const svg = compactSvg(readFileSync(join(from, f), 'utf8'));
+            const svg = crispStripes(compactSvg(readFileSync(join(from, f), 'utf8')));
             if (!svg.startsWith('<svg') || /<script|\son\w+=/i.test(svg)) throw new Error(`[gen-flags] ${f} is not a plain SVG drawing`);
             writeFileSync(join(MODULE_DIR, `${f.slice(0, -4)}.ts`), `${MODULE_HEADER}export default ${JSON.stringify(svg)};\n`);
         }
