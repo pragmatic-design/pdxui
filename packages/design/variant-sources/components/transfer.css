@@ -188,6 +188,13 @@ pdx-transfer {
     transition: background 0.15s, border-color 0.15s;
 }
 
+/* The arrow is the set's chevron glyph, a quarter larger than the button's text, in the middle of the
+   button: a text character (› «) was small and sat on the font's baseline, below the middle. */
+.pdx-transfer-btn > .pdx-glyph {
+    width: 1.25em;
+    height: 1.25em;
+}
+
 .pdx-transfer-btn:hover:not(:disabled) {
     background: var(--pdx-color-inset);
     border-color: var(--pdx-color-primary);

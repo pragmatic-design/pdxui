@@ -16314,12 +16314,15 @@
           "cssParts": [
             {
               "name": "root",
-              "description": "The image of the flag, `--pdx-flag-size` tall and four thirds of it wide."
+              "description": "The image of the flag, `--pdx-flag-size` tall and about four thirds of it wide, to a whole number of device pixels three stripes share."
             }
           ],
           "cssProperties": [
             {
               "name": "--pdx-flag-size"
+            },
+            {
+              "name": "--pdx-flag-width"
             }
           ]
         }

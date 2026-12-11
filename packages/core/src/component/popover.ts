@@ -151,6 +151,15 @@ export function usePopover(options?: PopoverOptions): PopoverReturn {
         content.style.position = 'fixed';
         content.style.left = `${pos.x}px`;
         content.style.top = `${pos.y}px`;
+        // `fixed` counts from the viewport unless an ancestor has a transform, a filter or
+        // `contain: layout` (a framed preview, a dialog animating in): then it counts from that
+        // ancestor, and the panel lands shifted by the ancestor's position. Where it landed says by
+        // how much; the difference is taken off.
+        const landed = content.getBoundingClientRect();
+        const dx = landed.left - pos.x;
+        const dy = landed.top - pos.y;
+        if (Math.abs(dx) > 0.5) content.style.left = `${pos.x - dx}px`;
+        if (Math.abs(dy) > 0.5) content.style.top = `${pos.y - dy}px`;
         // Expose the RESOLVED placement (after flip) so arrow CSS — e.g.
         // .pdx-tooltip-float[data-placement^="bottom"] .pdx-tooltip-arrow — can position correctly.
         content.setAttribute('data-placement', pos.placement);

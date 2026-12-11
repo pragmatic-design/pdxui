@@ -12,16 +12,41 @@ import { settle } from './contracts/assertions';
 import { scenarioPage } from './contracts/generated/manifests';
 import { THEMES } from '../../manifests/_themes';
 
-// In dark the ring has only a dark flag to keep apart from a near-black page, and a ring as bright as the
-// light one (2.83 to 3.40:1 there) is close to a flag's mid-tone stripes: from a distance it merged with
-// Italy's green and made the flag look heavier on that side (#1820). Dark mixes the border 10% toward the
-// text instead of 25%: measured 1.72 (glass) to 2.35 (cyberpunk), the plain border fell under the floor
-// (glass 1.29). The ceiling keeps it there; light is the same mix as before.
-const DARK_CEILING = 2.5;
+// Dark rings every flag, as light does. Without a ring a flag's stripes met the near-black page
+// directly, and the white one, brighter, looked taller than a dark green or blue beside it: a step at
+// the top and bottom of Italy's and France's flags that no pixel showed (rows measured equal in the
+// owner's screenshot), and that the ring takes away, as Germany's showed. The ring is the light one.
 
 const IMG = 'section:not([hidden]) [data-test="flag-it"] [data-part="root"]';
 
 for (const theme of THEMES) {
+    // Germany's black top stripe would melt into the near-black page without one: visible on the page
+    // by the same 1.5:1 as in light.
+    test(`${theme} dark: a flag with a near-black edge keeps its ring`, async ({ page }) => {
+        const DE = 'section:not([hidden]) [data-test="flag-de"] [data-part="root"]';
+        await goToScenario(page, 'flag-decorative', theme, { page: scenarioPage['flag-decorative'], scheme: 'dark' });
+        await page.locator(DE).first().waitFor();
+        await settle(page);
+        const ratio = await page.locator(DE).first().evaluate((img) => {
+            const rgb = (c: string) => {
+                const ctx = document.createElement('canvas').getContext('2d')!;
+                ctx.fillStyle = c;
+                ctx.fillRect(0, 0, 1, 1);
+                return [...ctx.getImageData(0, 0, 1, 1).data];
+            };
+            const lum = ([r, g, b]: number[]) => [r, g, b].map((v) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; })
+                .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+            const ring = rgb(getComputedStyle(img.closest('pdx-flag')!).backgroundColor);
+            let el: Element | null = img.closest('pdx-flag')!.parentElement;
+            let bg = 'rgba(0, 0, 0, 0)';
+            while (el && rgb(bg)[3] === 0) { bg = getComputedStyle(el).backgroundColor; el = el.parentElement; }
+            if (ring[3] === 0) return 0;
+            const [a, b] = [lum(ring), lum(rgb(bg))].sort((x, y) => y - x);
+            return (a + 0.05) / (b + 0.05);
+        });
+        expect(ratio, 'the dark-edged flag has no ring visible on the dark page').toBeGreaterThanOrEqual(1.5);
+    });
+
     for (const scheme of ['light', 'dark'] as const) {
         test(`${theme} ${scheme}: the ring is outside the flag and visible on the page`, async ({ page }) => {
             await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme });
@@ -65,7 +90,6 @@ for (const theme of THEMES) {
             expect(m.width, 'the flag has a ring').toBeGreaterThan(0);
             expect(m.inset, `the image is ${m.inset}px inside the ring: the ring is over the flag`).toBeGreaterThanOrEqual(m.width - 0.01);
             expect(m.ratio, `the ring is ${m.ratio.toFixed(2)}:1 on the page`).toBeGreaterThanOrEqual(1.5);
-            if (scheme === 'dark') expect(m.ratio, `the ring is ${m.ratio.toFixed(2)}:1 on the dark page: it reads as part of the flag`).toBeLessThanOrEqual(DARK_CEILING);
         });
     }
 }
@@ -117,7 +141,8 @@ function pageShares(px: number[][], page: number[], ring: number[], stripe: numb
 for (const dpr of [1, 1.25, 1.5]) {
     test.describe(`devicePixelRatio ${dpr}`, () => {
         test.use({ deviceScaleFactor: dpr });
-        for (const [theme, scheme] of [['pragmatic-gold', 'dark'], ['neutral', 'light']] as const) {
+        // Light only: dark draws no ring (#1820).
+        for (const [theme, scheme] of [['pragmatic-gold', 'light'], ['neutral', 'light']] as const) {
             test(`${theme} ${scheme}: no page between the ring and a vertical stripe, on either side`, async ({ page }) => {
                 await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme });
                 const img = page.locator(IMG).first();

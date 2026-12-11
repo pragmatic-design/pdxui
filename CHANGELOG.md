@@ -11,13 +11,24 @@ semver.
 
 ### Features
 
+- An `app-frame` block for `pdx add`, in the Navigation category: `pdx-app-shell` with grouped,
+  searchable entries, favourites and recents, and a bar whose preferences are each switched on and
+  given a form by a prop: the interface and the data language (select, menu, flags or popover), the
+  scheme (toggle, segmented, menu), the density, the theme, and a user menu. In a narrow bar they fold
+  behind one button; on a phone the rail is a drawer. A block's `block.json` can list `examples`, and
+  the gallery draws one frame for each.
+- The result blocks draw their own page: `result-403`, `result-404`, `result-500`, `result-maintenance`
+  and `result-success` each have an illustration in the theme's colours, still under reduced motion,
+  a title and two actions. `login-sso` shows each provider's logo (Simple Icons, CC0).
+- The `locale-picker`, `theme-picker` and `user-menu` blocks, and their "Preferences" category, are
+  gone before a release carried them: `app-frame`'s bar holds the same preferences.
 - `@lazy pdx-icon;`: a script declaration naming tags the component loads itself (#1778). The template
   renders them as any element, on the server too, and the compiler leaves them out of the imports it
   adds; the script loads each in an effect, so only in a browser. A name that is not a tag is
   `PDX_LAZY_NOT_A_TAG`, a tag the template does not render `PDX_LAZY_UNUSED`. `<pdx-segmented>` uses it
   for its options' icons: a segmented whose options name an icon now renders on the server (`pdx build
   --ssg` stopped on it, `<pdx-segmented> reads document`), and one of labels still never loads
-  `pdx-icon`. The theme picker block's colour scheme control has its icons back.
+  `pdx-icon`.
 - `<pdx-sidebar drawer-below="sm|md|lg">`: below that breakpoint (640, 768, 1024 px) the sidebar is
   a drawer (#1773). Closed, it is off the page and the content takes the whole width; opened, it is
   over the content with a backdrop, modal (`role="dialog"`, `aria-modal`), the focus in it and given
@@ -249,12 +260,6 @@ semver.
   a function of the file), `field`, `downloadUrl(file)`, `deleteUrl(file)`; events `pdx-uploaded`,
   `pdx-deleted`, `pdx-downloaded`. The showcase's ticket page uses it in place of its own panel.
   (#1695)
-- Three preference blocks for `pdx add`, in a "Preferences" category: `user-menu` (the user's picture
-  as the button, their name and email, Profile and Settings, an Appearance submenu with the scheme and
-  the theme, a Language submenu, Sign out as `pdx-sign-out`), `locale-picker` (the app's languages,
-  each with its flag and its own name, a choice calling `setLocale`; `compact` shows the flag only)
-  and `theme-picker` (the theme, light, dark or the system's scheme, and the density, kept for the
-  next visit). (#1694)
 - Four result blocks for `pdx add`, beside `result-404`, in the Results category: `result-403` (a
   guard refused the address, which it names), `result-500` (a load failed: **Try again** announces
   `pdx-retry` and calls `retryNavigation()`, with the failure's id for support), `result-maintenance`
@@ -521,6 +526,16 @@ semver.
 
 ### Fixes
 
+- `pdx-flag` draws its stripes on whole device pixels, and equal: the width is four thirds of the
+  height rounded so that three vertical stripes share it exactly at the screen's scale, followed when
+  the scale changes; the straight shapes draw with crisp edges, so no blended column shows between two
+  stripes on a scaled screen. Its corners are square, and the dark scheme rings every flag as the light
+  one does.
+- `pdx-transfer`'s move buttons draw chevron glyphs, centred, instead of the characters › ‹ » «.
+- A popover opens at its trigger inside a transformed, filtered or contained ancestor, which made the
+  ancestor the containing block of its fixed position and shifted it.
+- SVG elements in the body of a block inside an `<svg>` (an `@for` of `<path>`s) are created in the SVG
+  namespace: they were HTML elements, and nothing was drawn.
 - A `virtual` `pdx-list` loads its rows' runtime on demand in an app that also uses `pdx-select`
   (#1802). `eachVirtual` shared a file of core's dist with the code pdx-select imports, and a bundler
   never splits a file: the virtual rows were in the entry whether a list drew them or not. It has a

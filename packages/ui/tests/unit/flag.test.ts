@@ -6,6 +6,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import '../../src/flag/pdx-flag.pdx';
 import { FLAG_LOADERS } from '../../src/flag/flag-loaders';
+import { flagWidth } from '../../src/flag/device-scale';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
@@ -35,6 +36,28 @@ describe('pdx-flag', () => {
         expect(img(el)?.getAttribute('src')).toMatch(/^blob:/);
         expect(img(el)?.getAttribute('alt')).toBe('Italy');
         expect(img(el)?.hasAttribute('aria-hidden')).toBe(false);
+    });
+
+    // Four thirds of the height is rarely three whole stripes (64px is 21, 22, 21): the width is
+    // rounded to a whole number of device pixels that three divides, at the screen's scale.
+    it('its width is four thirds of the height, in device pixels three stripes share', () => {
+        const devicePx = (h: number, s: number) => flagWidth(h, s) * s;
+        expect([12, 16, 20, 24, 32, 48].map((h) => devicePx(h, 1))).toEqual([15, 21, 27, 33, 42, 63]);
+        expect([12, 16, 20, 24, 32, 48].map((h) => Math.round(devicePx(h, 1.25)))).toEqual([21, 27, 33, 39, 54, 81]);
+        expect([12, 16, 20, 24, 32, 48].map((h) => Math.round(devicePx(h, 1.5)))).toEqual([24, 33, 39, 48, 63, 96]);
+        for (const s of [1, 1.25, 1.5, 2]) for (const h of [10, 12, 16, 20, 24, 32, 48, 64]) {
+            expect(Math.abs(flagWidth(h, s) - (h * 4) / 3), `${h} at ${s}`).toBeLessThanOrEqual(1.5 / s + 1e-9);
+        }
+    });
+
+    // The dark scheme rings only a flag whose edge is near black, which would melt into the page.
+    it('marks the image of a flag with a near-black edge, and only that', async () => {
+        const { settled } = spyLoads('de', 'it');
+        const de = flag({ region: 'de' });
+        const it_ = flag({ region: 'it' });
+        await settled();
+        expect(img(de)?.getAttribute('data-edge')).toBe('dark');
+        expect(img(it_)?.hasAttribute('data-edge')).toBe(false);
     });
 
     it('a region is read in either case, and named in the locale asked', async () => {

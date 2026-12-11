@@ -74,14 +74,17 @@ export function buildPanel(side: Side, title: () => string, searchable: boolean,
     return panel;
 }
 
-/** A move button: `icon` is its glyph, `label` its name, read again when the language changes. */
-export function makeBtn(icon: string, label: () => string): HTMLButtonElement {
+/**
+ * A move button: `glyph` is its arrow, one of the set's glyphs (`shared/glyph-data.ts`, generated
+ * markup), `label` its name, read again when the language changes.
+ */
+export function makeBtn(glyph: string, label: () => string): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'pdx-transfer-btn';
     btn.setAttribute('data-part', 'move');
     uiAttr(btn, 'aria-label', label);
-    btn.textContent = icon;
+    btn.innerHTML = glyph;
     return btn;
 }
 

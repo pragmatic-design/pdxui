@@ -16,7 +16,13 @@
     <app-app></app-app>
     <script type="module">
         import '@pdxui/design';
+        import { initI18n } from '@pdxui/core';
+        import { installUiLocales } from '@pdxui/ui/locales';
         import './app.pdx';
+        // The languages the demos offer (the app frame's and the locale picker's). The showcase opens
+        // in English whatever the browser speaks; a choice switches the components' own strings too.
+        initI18n({ locales: ['en', 'it', 'de', 'fr'], default: 'en', detect: false });
+        installUiLocales();
         // No page glob: the plugin scans pages/ and gives the dev server a route table, and the
         // outlet imports the page it shows. An eager glob of every page made each full load ask for
         // every page and section, and the tenth in one tab stalled in the browser's cache (#1559).

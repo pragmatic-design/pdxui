@@ -1,19 +1,41 @@
 <template>
-  <section class="result-success">
-    <pdx-empty-state icon="circle-check" :headingLevel="1" :title="title" :description="description"
-      :actionLabel="primaryText" @pdx-action="goNext"></pdx-empty-state>
-    @if (again) {
-      <a class="result-link" :href="again">{{ secondaryText }}</a>
-    }
+  <section class="result">
+    <div class="result-inner">
+      <div class="result-stage" aria-hidden="true">
+        <svg class="result-art" viewBox="0 0 240 200">
+          <circle class="art-ray" cx="120" cy="96" r="88"></circle>
+          <circle class="art-halo" cx="120" cy="96" r="70"></circle>
+          <circle class="art-disc" cx="120" cy="96" r="54"></circle>
+          <path class="art-check" pathLength="1" d="M94 97l18 18 34-36"></path>
+          <rect class="art-bit art-bit-1" x="34" y="44" width="10" height="5" rx="2"></rect>
+          <rect class="art-bit art-bit-2" x="196" y="38" width="9" height="9" rx="2"></rect>
+          <circle class="art-bit art-bit-3" cx="210" cy="132" r="5"></circle>
+          <rect class="art-bit art-bit-4" x="26" y="128" width="8" height="8" rx="4"></rect>
+          <path class="art-bit art-bit-5" d="M70 18l4 8 8 1-6 5 2 8-8-4-7 4 2-8-6-5 8-1z"></path>
+          <path class="art-bit art-bit-6" d="M174 170l3 6 6 1-4 4 1 6-6-3-5 3 1-6-4-4 6-1z"></path>
+        </svg>
+      </div>
+      <span class="result-code">{{ codeText }}</span>
+      <h1 class="result-title">{{ title }}</h1>
+      <p class="result-text">{{ description }}</p>
+      <div class="result-actions">
+        <pdx-button :label="primaryText" @click="goNext"></pdx-button>
+        @if (again) {
+          <pdx-button variant="outline" :label="secondaryText" @click="goAgain"></pdx-button>
+        }
+      </div>
+    </div>
   </section>
 </template>
 
 <script>
 /**
- * The page an app shows when something is done: an order placed, an account created. A title, a line
- * that says so, the next step as its main action and a second one as a link. A block from
- * `pdx add result-success`: the app owns this file and changes it freely. Its text is
- * `blocks.result-success.*` in the app's dictionary, with the English below when the app has none.
+ * The page an app shows when something is done: an order placed, an account created. A check that
+ * draws itself in a burst of confetti, a title, a line that says so, the next step as its main action
+ * and a second one beside it. A block from `pdx add result-success`: the app owns this file and changes
+ * it freely. The drawing takes its colours from the theme, so it follows the app's in light and dark.
+ * Its text is `blocks.result-success.*` in the app's dictionary, with the English below when the app
+ * has none.
  */
 import { navigate } from '@pdxui/router';
 
@@ -32,6 +54,7 @@ function text(key: string, english: string): string {
   return translated === 'blocks.result-success.' + key ? english : translated;
 }
 
+const codeText = $derived(text('code', 'Completed'));
 const title = $derived(text('title', 'All done'));
 const description = $derived(text('description', 'Your request was received. We sent you an email with the details.'));
 const primaryText = $derived(text('primary', 'Continue'));
@@ -40,16 +63,62 @@ const secondaryText = $derived(text('secondary', 'Start another'));
 function goNext() {
   navigate(next);
 }
+
+function goAgain() {
+  navigate(again);
+}
 </script>
 
 <style scoped>
-  .result-success { display: grid; place-content: center; justify-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
-  .result-success pdx-empty-state { padding-block-end: var(--pdx-space-sm); }
-  .result-link { color: var(--pdx-color-primary-ink); font-size: var(--pdx-text-sm); text-decoration: underline; }
-</style>
-
-<style>
-  /* The icon in the success colour, at full strength: the page says "done" before it is read. A part
-     of pdx-empty-state, which a scoped rule does not reach (docs/language/styles.md). */
-  .result-success pdx-empty-state [data-part="icon"] { color: var(--pdx-color-success-ink); opacity: 1; }
+  .result {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; place-items: center; min-block-size: 60vh; padding: var(--pdx-space-2xl) var(--pdx-space-lg);
+  }
+  /* A field of dots that fades out from the middle, and the success colour glowing behind the drawing. */
+  .result::before, .result::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .result::before {
+    background-image: radial-gradient(color-mix(in oklch, var(--pdx-color-text) 16%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 25%, transparent 75%);
+  }
+  .result::after { background: radial-gradient(38% 32% at 50% 28%, color-mix(in oklch, var(--pdx-color-success) 22%, transparent), transparent 70%); }
+  .result-inner { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-md); max-inline-size: 34rem; text-align: center; }
+  .result-stage { position: relative; display: grid; place-items: center; }
+  .result-art { inline-size: min(15rem, 62vw); block-size: auto; overflow: visible; }
+  .art-ray {
+    fill: none; stroke: color-mix(in oklch, var(--pdx-color-success) 35%, transparent); stroke-width: 2; stroke-dasharray: 2 12; stroke-linecap: round;
+    transform-origin: 120px 96px; animation: result-success-spin 24s linear infinite;
+  }
+  .art-halo { fill: var(--pdx-color-success-soft); transform-origin: 120px 96px; animation: result-success-breathe 3.2s ease-in-out infinite; }
+  .art-disc { fill: var(--pdx-color-success); }
+  .art-check {
+    fill: none; stroke: var(--pdx-color-success-text); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1; stroke-dashoffset: 0; animation: result-success-draw 0.7s 0.25s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+  .art-bit { transform-box: fill-box; transform-origin: center; animation: result-success-pop 0.9s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards, result-success-drift 5s 1.4s ease-in-out infinite; }
+  .art-bit-1, .art-bit-4 { fill: var(--pdx-color-primary); }
+  .art-bit-2, .art-bit-6 { fill: var(--pdx-color-accent); }
+  .art-bit-3 { fill: var(--pdx-color-success); }
+  .art-bit-5 { fill: var(--pdx-color-warning); }
+  .art-bit-2 { rotate: 20deg; animation-delay: 0.6s, 1.6s; }
+  .art-bit-3 { animation-delay: 0.7s, 1.9s; }
+  .art-bit-4 { animation-delay: 0.55s, 2.2s; }
+  .art-bit-6 { animation-delay: 0.65s, 1.7s; }
+  .result-code {
+    padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--pdx-color-success-soft); color: var(--pdx-color-success-ink);
+    font: 600 var(--pdx-text-xs) var(--pdx-font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .result-title { margin: 0; font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .result-text { margin: 0; max-inline-size: 28rem; color: var(--pdx-color-muted); font-size: var(--pdx-text-lg, 1.125rem); line-height: 1.55; }
+  .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pdx-space-sm); margin-block-start: var(--pdx-space-sm); }
+  /* The check is drawn at rest and hidden only while the animation runs (backwards keeps it hidden
+     through the delay): wherever the animation does not run, the check is there. */
+  @keyframes result-success-draw { from { stroke-dashoffset: 1; } }
+  @keyframes result-success-spin { to { rotate: 360deg; } }
+  @keyframes result-success-breathe { 50% { scale: 1.06; } }
+  @keyframes result-success-pop { from { scale: 0; opacity: 0; } }
+  @keyframes result-success-drift { 50% { translate: 0 -5px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .art-ray, .art-halo, .art-bit, .art-check { animation: none; }
+  }
 </style>

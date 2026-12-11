@@ -184,6 +184,9 @@ function keeps(n: MarkupNode, parent: string | null = null): boolean {
         const tag = n.tag!;
         const lower = tag.toLowerCase();
         if (n.svg) {
+            // The parser puts an element in the SVG namespace only inside an <svg>: the body of a block
+            // inside one (an @for of <path>s) starts with no <svg> around it, and would parse as HTML.
+            if (lower !== 'svg' && parent !== '#svg') return false;
             // The parser lowercases SVG names and puts back the case of those it knows (viewBox,
             // linearGradient); the compiler keeps them as written. A name reads back the same only when
             // both agree. A prefixed attribute (xlink:href) and xmlns get a namespace from the parser

@@ -9,5 +9,5 @@
     "@pdxui/router": "1.0.0-beta.2",
     "@pdxui/ui": "1.0.0-beta.2"
   },
-  "components": ["pdx-empty-state"]
+  "components": ["pdx-button"]
 }

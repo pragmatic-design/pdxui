@@ -46,7 +46,8 @@ import { designItems, componentItems } from './nav-items';
 
 let menuOpen = $signal(false);
 const path = $derived(currentPath());
-const section = $derived(path.startsWith('/components') || path.startsWith('/infra') ? 'components' : 'design');
+// The blocks' gallery is listed under Components (nav-items.ts): its pages keep that menu open.
+const section = $derived(path.startsWith('/components') || path.startsWith('/infra') || path.startsWith('/blocks') ? 'components' : 'design');
 const activeKey = $derived(path);
 const currentItems = $derived(section === 'design' ? designItems : componentItems);
 // The sidebar's search: pdx-nav-menu filters its own entries by it (#1689).

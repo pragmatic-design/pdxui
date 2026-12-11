@@ -1,23 +1,52 @@
 <template>
-  <section class="result-404">
-    <pdx-empty-state icon="compass" :headingLevel="1" :title="title" :description="description"
-      :actionLabel="back" @pdx-action="goHome"></pdx-empty-state>
+  <section class="result">
+    <div class="result-inner">
+      <div class="result-stage" aria-hidden="true">
+        <span class="result-ghost"><span>4</span><span>4</span></span>
+        <svg class="result-art" viewBox="0 0 240 200">
+          <ellipse class="art-shadow" cx="120" cy="186" rx="62" ry="7"></ellipse>
+          <circle class="art-disc" cx="120" cy="96" r="78"></circle>
+          <circle class="art-ring" cx="120" cy="96" r="62"></circle>
+          <path class="art-ticks" d="M120 24v12M120 156v12M48 96h12M180 96h12"></path>
+          <text class="art-letter" x="120" y="52" text-anchor="middle">N</text>
+          <g class="art-needle">
+            <path class="art-needle-north" d="M120 50 132 96h-24z"></path>
+            <path class="art-needle-south" d="M120 142 108 96h24z"></path>
+            <circle class="art-pin" cx="120" cy="96" r="7"></circle>
+          </g>
+          <circle class="art-dot" cx="28" cy="40" r="4"></circle>
+          <circle class="art-dot art-dot-2" cx="214" cy="58" r="3"></circle>
+          <circle class="art-dot art-dot-3" cx="204" cy="150" r="5"></circle>
+        </svg>
+      </div>
+      <span class="result-code">{{ codeText }}</span>
+      <h1 class="result-title">{{ title }}</h1>
+      <p class="result-text">
+        {{ description }}
+        @if (path) { <code class="result-path">{{ path }}</code> }
+      </p>
+      <div class="result-actions">
+        <pdx-button :label="back" @click="goHome"></pdx-button>
+        <pdx-button variant="outline" :label="previous" @click="goBack"></pdx-button>
+      </div>
+    </div>
   </section>
 </template>
 
 <script>
 /**
- * The page an app shows for an address it has no route for: a title, a line that says so, and a way
- * back to the start. A block from `pdx add result-404`: the app owns this file and changes it freely.
- * The router hands its 404 page the address it found nothing at as `path`: an app's `_404.pdx` renders
- * this block with `:path="path"`. Its text is `blocks.result-404.*` in the app's dictionary, with the
- * English below when the app has none.
+ * The page an app shows for an address it has no route for: a compass that has lost its north, a title,
+ * a line that says so with the address, and two ways out: the start and the page before. A block from
+ * `pdx add result-404`: the app owns this file and changes it freely. The router hands its 404 page the
+ * address it found nothing at as `path`: an app's `_404.pdx` renders this block with `:path="path"`. The
+ * drawing takes its colours from the theme, so it follows the app's in light and dark. Its text is
+ * `blocks.result-404.*` in the app's dictionary, with the English below when the app has none.
  */
 import { navigate } from '@pdxui/router';
 
 /** The address with no page; empty, the page does not name one. */
 @prop path: string = '';
-/** Where the action goes. */
+/** Where the first action goes. */
 @prop home: string = '/';
 
 /**
@@ -30,17 +59,75 @@ function text(key: string, english: string): string {
   return translated === 'blocks.result-404.' + key ? english : translated;
 }
 
-const title = $derived(text('title', 'Page not found'));
+const codeText = $derived(text('code', 'Error 404'));
+const title = $derived(text('title', 'This page is off the map'));
 const description = $derived(path
-  ? text('description-path', 'Nothing is at {path}. The address may be mistyped, or the page has moved.').replace('{path}', path)
+  ? text('description-path', 'The address may be mistyped, or the page has moved. Nothing is at')
   : text('description', 'The address may be mistyped, or the page has moved.'));
 const back = $derived(text('back', 'Back to the start'));
+const previous = $derived(text('previous', 'Go back'));
 
 function goHome() {
   navigate(home);
 }
+
+/** The page before, or the start when this one was opened first. */
+function goBack() {
+  if (history.length > 1) history.back();
+  else navigate(home);
+}
 </script>
 
 <style scoped>
-  .result-404 { display: grid; place-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
+  .result {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; place-items: center; min-block-size: 60vh; padding: var(--pdx-space-2xl) var(--pdx-space-lg);
+  }
+  /* A field of dots that fades out from the middle, and the theme's colour glowing behind the drawing. */
+  .result::before, .result::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .result::before {
+    background-image: radial-gradient(color-mix(in oklch, var(--pdx-color-text) 16%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 25%, transparent 75%);
+  }
+  .result::after { background: radial-gradient(38% 32% at 50% 28%, color-mix(in oklch, var(--pdx-color-primary) 20%, transparent), transparent 70%); }
+  .result-inner { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-md); max-inline-size: 34rem; text-align: center; }
+  .result-stage { position: relative; display: grid; place-items: center; }
+  .result-ghost {
+    position: absolute; z-index: -1; display: flex; gap: min(11rem, 40vw); font-size: clamp(6rem, 4rem + 10vw, 10rem); font-weight: 800; line-height: 1;
+    color: transparent; background: linear-gradient(180deg, color-mix(in oklch, var(--pdx-color-primary-ink) 40%, transparent), transparent 90%);
+    background-clip: text; user-select: none;
+  }
+  .result-art { inline-size: min(15rem, 62vw); block-size: auto; overflow: visible; animation: result-404-float 6s ease-in-out infinite; }
+  .art-shadow { fill: color-mix(in oklch, var(--pdx-color-text) 10%, transparent); animation: result-404-shadow 6s ease-in-out infinite; transform-origin: 120px 186px; }
+  .art-disc { fill: var(--pdx-color-surface); stroke: var(--pdx-color-border); stroke-width: 2; }
+  .art-ring { fill: var(--pdx-color-primary-soft); stroke: color-mix(in oklch, var(--pdx-color-primary) 35%, transparent); stroke-width: 2; stroke-dasharray: 4 6; }
+  .art-ticks { stroke: var(--pdx-color-muted); stroke-width: 3; stroke-linecap: round; fill: none; }
+  .art-letter { fill: var(--pdx-color-muted); font: 700 13px var(--pdx-font-sans, sans-serif); }
+  .art-needle { transform-origin: 120px 96px; animation: result-404-needle 4.5s ease-in-out infinite; }
+  .art-needle-north { fill: var(--pdx-color-primary); }
+  .art-needle-south { fill: color-mix(in oklch, var(--pdx-color-text) 30%, var(--pdx-color-surface)); }
+  .art-pin { fill: var(--pdx-color-surface); stroke: var(--pdx-color-primary); stroke-width: 3; }
+  .art-dot { fill: var(--pdx-color-accent); opacity: 0.7; animation: result-404-twinkle 3s ease-in-out infinite; }
+  .art-dot-2 { fill: var(--pdx-color-primary); animation-delay: -1s; }
+  .art-dot-3 { animation-delay: -2s; }
+  .result-code {
+    padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink);
+    font: 600 var(--pdx-text-xs) var(--pdx-font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .result-title { margin: 0; font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .result-text { margin: 0; max-inline-size: 28rem; color: var(--pdx-color-muted); font-size: var(--pdx-text-lg, 1.125rem); line-height: 1.55; }
+  .result-path {
+    padding: 0.1em 0.4em; border-radius: var(--pdx-radius-sm); background: var(--pdx-color-inset); color: var(--pdx-color-text);
+    font-family: var(--pdx-font-mono); font-size: 0.9em; overflow-wrap: anywhere;
+  }
+  .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pdx-space-sm); margin-block-start: var(--pdx-space-sm); }
+  @keyframes result-404-float { 50% { translate: 0 -8px; } }
+  @keyframes result-404-shadow { 50% { scale: 0.85 1; opacity: 0.6; } }
+  @keyframes result-404-needle { 0%, 100% { rotate: -38deg; } 35% { rotate: 24deg; } 65% { rotate: -12deg; } }
+  @keyframes result-404-twinkle { 50% { opacity: 0.2; } }
+  @media (prefers-reduced-motion: reduce) {
+    .result-art, .art-shadow, .art-needle, .art-dot { animation: none; }
+    .art-needle { rotate: -28deg; }
+  }
 </style>

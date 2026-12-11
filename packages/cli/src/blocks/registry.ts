@@ -27,6 +27,23 @@ export interface BlockMeta {
      * screen's edge (#1691).
      */
     preview?: 'phone';
+    /**
+     * How the gallery shows a block whose value is its configuration: once per example, rendered with
+     * its attributes, in a frame of its size. Absent, the block is shown once, as `preview` says.
+     */
+    examples?: BlockExample[];
+}
+
+/** One configuration of a block, as the gallery shows it. */
+export interface BlockExample {
+    title: string;
+    /** What this configuration shows. */
+    description: string;
+    /** The attributes the block's tag is written with, as template markup: `scheme="menu" compact`. */
+    attributes: string;
+    /** The frame's height and width in px; absent, the block's own height and the page's width. */
+    height?: number;
+    width?: number;
 }
 
 export interface Registry {
@@ -88,6 +105,22 @@ function problemOf(meta: BlockMeta, folderName: string, folder: string): string 
     if (!Array.isArray(meta.components)) return '"components" is missing';
     if (meta.preview !== undefined && meta.preview !== 'phone') {
         return `"preview" is ${JSON.stringify(meta.preview)}: a block's preview is "phone" or absent`;
+    }
+    if (meta.examples !== undefined) return problemOfExamples(meta.examples);
+    return null;
+}
+
+/** What is wrong with a block's `examples`, or `null`. */
+function problemOfExamples(examples: unknown): string | null {
+    if (!Array.isArray(examples) || examples.length === 0) return '"examples" is not a list of examples';
+    for (const [i, example] of (examples as BlockExample[]).entries()) {
+        for (const key of ['title', 'description', 'attributes'] as const) {
+            if (typeof example[key] !== 'string' || !example[key]) return `example ${i + 1}: "${key}" is missing`;
+        }
+        for (const key of ['height', 'width'] as const) {
+            const size = example[key];
+            if (size !== undefined && (typeof size !== 'number' || !(size > 0))) return `example ${i + 1}: "${key}" is not a size in px`;
+        }
     }
     return null;
 }

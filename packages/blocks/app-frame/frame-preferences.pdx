@@ -1,0 +1,390 @@
+<template>
+  <div :class="'frame-prefs frame-prefs-' + collapse" role="group" :aria-label="groupLabel">
+    <div class="frame-prefs-inline">
+      @for (languageControls as control; track control.kind) {
+        @if (control.mode === 'select') {
+          <pdx-select size="sm" :class="compact ? 'prefs-language prefs-language-compact' : 'prefs-language'" :label="control.label" :options="control.choices" :value="control.value" @value-change="pick(control.kind, $event.detail.value)">
+            @snippet item(option) {
+              <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :lang="option.value">{{ option.label }}</span></span>
+            }
+            @snippet selected(option) {
+              <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :class="compact ? 'pdx-sr-only' : ''" :lang="option.value">{{ option.label }}</span></span>
+            }
+          </pdx-select>
+        }
+        @if (control.mode === 'menu') {
+          <pdx-dropdown-menu placement="bottom-end" :items="control.items" @pdx-check="pick(control.kind, $event.detail.key)">
+            <button slot="trigger" type="button" class="prefs-trigger" :aria-label="control.label + ': ' + control.name" :title="control.label">
+              @if (control.kind === 'data') { <pdx-icon name="database" size="14"></pdx-icon> }
+              <pdx-flag :region="control.region" size="sm" decorative></pdx-flag>
+              @if (!compact) { <span :lang="control.value">{{ control.name }}</span> }
+              <pdx-icon name="chevron-down" size="14"></pdx-icon>
+            </button>
+          </pdx-dropdown-menu>
+        }
+        @if (control.mode === 'flags') {
+          <div class="prefs-flags" role="group" :aria-label="control.label">
+            @for (control.choices as choice; track choice.value) {
+              <button type="button" class="prefs-flag" :aria-pressed="choice.value === control.value ? 'true' : 'false'" :aria-label="choice.label" :title="choice.label" @click="pick(control.kind, choice.value)">
+                <pdx-flag :region="choice.region" size="sm" decorative></pdx-flag>
+              </button>
+            }
+          </div>
+        }
+        @if (control.mode === 'popover') {
+          <span class="prefs-popover">
+            <button type="button" class="prefs-trigger" :aria-label="control.label + ': ' + control.name" :title="control.label">
+              @if (control.kind === 'data') { <pdx-icon name="database" size="14"></pdx-icon> }
+              <pdx-flag :region="control.region" size="md" decorative></pdx-flag>
+            </button>
+            <pdx-popover placement="bottom-end" :ariaLabel="control.label">
+              <div class="prefs-grid">
+                @for (control.choices as choice; track choice.value) {
+                  <button type="button" class="prefs-grid-item" :aria-pressed="choice.value === control.value ? 'true' : 'false'" @click="pick(control.kind, choice.value)">
+                    <pdx-flag :region="choice.region" size="lg" decorative></pdx-flag>
+                    <span :lang="choice.value">{{ choice.label }}</span>
+                  </button>
+                }
+              </div>
+            </pdx-popover>
+          </span>
+        }
+      }
+      @if (scheme === 'toggle') {
+        <button type="button" class="prefs-icon" :aria-label="schemeText + ': ' + schemeName" :title="schemeText + ': ' + schemeName" @click="nextScheme()">
+          <pdx-icon :name="schemeIcon" size="18"></pdx-icon>
+        </button>
+      }
+      @if (scheme === 'segmented') {
+        <pdx-segmented size="sm" :label="schemeText" :options="schemeChoices" :value="schemeValue" @value-change="chooseScheme($event.detail.value)"></pdx-segmented>
+      }
+      @if (scheme === 'menu') {
+        <pdx-dropdown-menu placement="bottom-end" :items="schemeItems" @pdx-check="chooseScheme($event.detail.key)">
+          <button slot="trigger" type="button" class="prefs-icon" :aria-label="schemeText + ': ' + schemeName" :title="schemeText"><pdx-icon :name="schemeIcon" size="18"></pdx-icon></button>
+        </pdx-dropdown-menu>
+      }
+      @if (density === 'segmented') {
+        <pdx-segmented size="sm" :label="densityText" :options="densityChoices" :value="densityValue" @value-change="chooseDensity($event.detail.value)"></pdx-segmented>
+      }
+      @if (density === 'menu') {
+        <pdx-dropdown-menu placement="bottom-end" :items="densityItems" @pdx-check="chooseDensity($event.detail.key)">
+          <button slot="trigger" type="button" class="prefs-icon" :aria-label="densityText + ': ' + densityValue" :title="densityText"><pdx-icon name="sliders-horizontal" size="18"></pdx-icon></button>
+        </pdx-dropdown-menu>
+      }
+      @if (theme === 'menu') {
+        <pdx-dropdown-menu placement="bottom-end" :items="themeItems" @pdx-check="chooseTheme($event.detail.key)">
+          <button slot="trigger" type="button" class="prefs-icon" :aria-label="themeText" :title="themeText"><pdx-icon name="palette" size="18"></pdx-icon></button>
+        </pdx-dropdown-menu>
+      }
+    </div>
+    <span class="frame-prefs-more">
+      <button type="button" class="prefs-icon" :aria-label="groupLabel" :title="groupLabel"><pdx-icon name="sliders" size="18"></pdx-icon></button>
+      <pdx-popover placement="bottom-end" :ariaLabel="groupLabel">
+        <div class="prefs-panel">
+          <div class="prefs-panel-head">
+            <span class="prefs-panel-icon"><pdx-icon name="sliders" size="16"></pdx-icon></span>
+            <strong>{{ groupLabel }}</strong>
+          </div>
+          @for (languageControls as control; track control.kind) {
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true">
+                <pdx-icon :name="control.kind === 'data' ? 'database' : 'globe'" size="14"></pdx-icon>{{ control.label }}
+              </span>
+              <pdx-select size="sm" :label="control.label" :options="control.choices" :value="control.value" @value-change="pick(control.kind, $event.detail.value)">
+                @snippet item(option) {
+                  <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :lang="option.value">{{ option.label }}</span></span>
+                }
+                @snippet selected(option) {
+                  <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :lang="option.value">{{ option.label }}</span></span>
+                }
+              </pdx-select>
+            </div>
+          }
+          @if (scheme !== 'none') {
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true"><pdx-icon :name="schemeIcon" size="14"></pdx-icon>{{ schemeText }}</span>
+              <pdx-segmented size="sm" full :label="schemeText" :options="schemeChoices" :value="schemeValue" @value-change="chooseScheme($event.detail.value)"></pdx-segmented>
+            </div>
+          }
+          @if (density !== 'none') {
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true"><pdx-icon name="sliders-horizontal" size="14"></pdx-icon>{{ densityText }}</span>
+              <pdx-segmented size="sm" full :label="densityText" :options="densityChoices" :value="densityValue" @value-change="chooseDensity($event.detail.value)"></pdx-segmented>
+            </div>
+          }
+          @if (theme !== 'none') {
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true"><pdx-icon name="palette" size="14"></pdx-icon>{{ themeText }}</span>
+              <div class="prefs-swatches" role="group" :aria-label="themeText">
+                @for (themeItems as t; track t.key) {
+                  <button type="button" class="prefs-swatch" :aria-pressed="t.checked ? 'true' : 'false'" :aria-label="t.label" :title="t.label" @click="chooseTheme(t.key)">
+                    <span class="prefs-swatch-paint" :pdx-theme="t.key"><span></span><span></span></span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </pdx-popover>
+    </span>
+  </div>
+</template>
+
+<script>
+/**
+ * The preferences of an app's bar, each one switched on and given its form by a prop: the language of
+ * the interface and the language of the data, the colour scheme, the density and the theme. Every form
+ * is a component of the library: a select, a menu, a row of flags, a popover, a segmented control, an
+ * icon button. `collapse="auto"` folds them all behind one button when the bar they sit in (a
+ * `frame-bar` container, as app-frame's) is narrow, `always` folds them anyway. Part of the block from
+ * `pdx add app-frame`: the app owns this file. The interface language goes through `setLocale`, the
+ * scheme and theme through `setScheme` and `setTheme`; the data language is `contentLocale`, a model the
+ * app binds with `::contentLocale` and applies to its records. The system scheme and the density are kept
+ * in `localStorage` under `pdx-preferences`. Its text is `blocks.app-frame.*` in the app's dictionary,
+ * with the English below when the app has none.
+ */
+import { getLocale, getSupportedLocales, setLocale, currentScheme, currentTheme, setScheme, setTheme } from '@pdxui/core';
+
+/** How the interface language is chosen: `none`, `select`, `menu`, `flags` (no dropdown) or `popover`. */
+@prop language: string = 'menu';
+/** The same forms for the language of the data the app shows; `none` by default. */
+@prop contentLanguage: string = 'none';
+/** The interface languages offered; empty, the app's own (`getSupportedLocales()`). */
+@prop locales: string[] = [];
+/** The data languages offered; empty, the interface languages. */
+@prop contentLocales: string[] = [];
+/** The language of the data, which the app applies to what it loads. */
+@model contentLocale: string = '';
+/** The colour scheme: `none`, `toggle` (one button: light, dark, system), `segmented` or `menu`. */
+@prop scheme: string = 'toggle';
+/** The density: `none`, `segmented` or `menu`. */
+@prop density: string = 'none';
+/** The theme: `none` or `menu`. */
+@prop theme: string = 'none';
+/** Flags without names, icons without labels: for a narrow bar. Names stay for assistive technology. */
+@prop compact: boolean = false;
+/** `never`, `auto` (folded when the bar is narrow) or `always` behind one button. */
+@prop collapse: string = 'auto';
+
+/**
+ * The app's text for `blocks.app-frame.<key>`, or the English this block was written in when the app
+ * has none: `$t` answers a missing key with the key. The prefix is written in the call, so `pdx i18n`
+ * reads every key under it as used.
+ */
+function text(key: string, english: string): string {
+  const translated = $t('blocks.app-frame.' + key);
+  return translated === 'blocks.app-frame.' + key ? english : translated;
+}
+
+const SHIPPED = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial',
+  'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
+
+const groupLabel = $derived(text('preferences', 'Preferences'));
+const schemeText = $derived(text('scheme', 'Colour scheme'));
+const densityText = $derived(text('density', 'Density'));
+const themeText = $derived(text('theme', 'Theme'));
+
+/** A locale's name in its own language, with its first letter as that language writes it. */
+function ownName(code: string): string {
+  const name = new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
+}
+
+/** The region whose flag stands for a locale: its own (`pt-BR`), or the likeliest one (`de` → DE). */
+function regionOf(code: string): string {
+  return new Intl.Locale(code).maximize().region ?? '';
+}
+
+interface LanguageControl {
+  kind: 'ui' | 'data';
+  mode: string;
+  label: string;
+  value: string;
+  name: string;
+  region: string;
+  choices: { value: string; label: string; region: string }[];
+  items: { key: string; label: string; lang: string; type: 'radio'; radioGroup: string; checked: boolean }[];
+}
+
+/** One language control: its choices, the one chosen, and the radios its menu shows. */
+function controlOf(kind: 'ui' | 'data', mode: string, label: string, codes: string[], now: string): LanguageControl {
+  const offered = codes.length ? codes : [now];
+  const value = offered.includes(now) ? now : offered[0];
+  const choices = offered.map((code) => ({ value: code, label: ownName(code), region: regionOf(code) }));
+  return {
+    kind, mode, label, value, name: ownName(value), region: regionOf(value), choices,
+    items: choices.map((c) => ({ key: c.value, label: c.label, lang: c.value, type: 'radio', radioGroup: kind, checked: c.value === value })),
+  };
+}
+
+const uiLocale = $derived(getLocale()());
+const languageControls = $derived(((): LanguageControl[] => {
+  const ui = (locales as string[]).length ? (locales as string[]) : getSupportedLocales();
+  const data = (contentLocales as string[]).length ? (contentLocales as string[]) : ui;
+  const list: LanguageControl[] = [];
+  if (language !== 'none') list.push(controlOf('ui', language as string, text('language', 'Language'), ui, uiLocale));
+  if (contentLanguage !== 'none') list.push(controlOf('data', contentLanguage as string, text('contentLanguage', 'Data language'), data, (contentLocale as string) || data[0] || uiLocale));
+  return list;
+})());
+
+/** The data language starts as the first offered, so the app has one to load its records in. */
+$effect(() => {
+  if (contentLanguage === 'none' || contentLocale) return;
+  const first = languageControls.find((c) => c.kind === 'data')?.value;
+  if (first) contentLocale = first;
+});
+
+/** A language chosen: the interface's goes to `setLocale`, the data's to the `contentLocale` model. */
+function pick(kind: 'ui' | 'data', code: unknown) {
+  if (typeof code !== 'string' || !code) return;
+  if (kind === 'ui') setLocale(code);
+  else contentLocale = code;
+}
+
+// ── Scheme, density, theme ─────────────────────────────────────
+
+const KEPT = 'pdx-preferences';
+interface Kept { scheme?: string; density?: string }
+
+function readKept(): Kept {
+  if (typeof localStorage === 'undefined') return {};
+  const raw = localStorage.getItem(KEPT);
+  if (!raw) return {};
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // Not what this block wrote: the defaults, and the next choice writes the key again.
+    return {};
+  }
+  return parsed && typeof parsed === 'object' ? (parsed as Kept) : {};
+}
+
+function keep(change: Kept) {
+  if (typeof localStorage === 'undefined') return;
+  localStorage.setItem(KEPT, JSON.stringify({ ...readKept(), ...change }));
+}
+
+const kept = readKept();
+/** `system` while the user follows the system; the scheme in force otherwise. */
+let followSystem = $signal(kept.scheme === 'system');
+let densityChosen = $signal(kept.density ?? '');
+const schemeValue = $derived(followSystem ? 'system' : currentScheme());
+const densityValue = $derived(densityChosen || 'normal');
+
+const SCHEME_ICON: Record<string, string> = { light: 'sun', dark: 'moon', system: 'monitor' };
+const schemeChoices = $derived([
+  { value: 'light', label: text('light', 'Light'), icon: 'sun' },
+  { value: 'dark', label: text('dark', 'Dark'), icon: 'moon' },
+  { value: 'system', label: text('system', 'System'), icon: 'monitor' },
+]);
+const schemeName = $derived(text(schemeValue, schemeValue.charAt(0).toUpperCase() + schemeValue.slice(1)));
+const schemeIcon = $derived(SCHEME_ICON[schemeValue] ?? 'sun');
+const schemeItems = $derived(['light', 'dark', 'system'].map((v) => ({
+  key: v, label: text(v, v.charAt(0).toUpperCase() + v.slice(1)), icon: SCHEME_ICON[v], type: 'radio', radioGroup: 'scheme', checked: schemeValue === v,
+})));
+const densityChoices = $derived([
+  { value: 'compact', label: text('compact', 'Compact') },
+  { value: 'normal', label: text('normal', 'Normal') },
+  { value: 'comfort', label: text('comfort', 'Comfort') },
+]);
+const densityItems = $derived(densityChoices.map((c) => ({ key: c.value, label: c.label, type: 'radio', radioGroup: 'density', checked: densityValue === c.value })));
+const themeItems = $derived(SHIPPED.map((t) => ({
+  key: t, label: t.charAt(0).toUpperCase() + t.slice(1).replace(/-/g, ' '), type: 'radio', radioGroup: 'theme', checked: currentTheme() === t,
+})));
+
+/** The system's scheme, followed while it is the choice: the OS can switch at dusk with the page open. */
+$effect(() => {
+  const follow = followSystem;
+  const factor = densityChosen;
+  if (typeof window === 'undefined') return;
+  if (factor) document.documentElement.setAttribute('pdx-density', factor);
+  if (!follow) return;
+  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  const apply = () => setScheme(query.matches ? 'dark' : 'light');
+  apply();
+  query.addEventListener('change', apply);
+  return () => query.removeEventListener('change', apply);
+});
+
+function chooseScheme(mode: unknown) {
+  if (mode !== 'light' && mode !== 'dark' && mode !== 'system') return;
+  followSystem = mode === 'system';
+  keep({ scheme: mode });
+  if (mode !== 'system') setScheme(mode);
+}
+
+/** The toggle's next scheme: light, dark, system, and round again. */
+function nextScheme() {
+  const order = ['light', 'dark', 'system'];
+  chooseScheme(order[(order.indexOf(schemeValue) + 1) % order.length]);
+}
+
+function chooseDensity(factor: unknown) {
+  if (factor !== 'compact' && factor !== 'normal' && factor !== 'comfort') return;
+  densityChosen = factor;
+  keep({ density: factor });
+}
+
+function chooseTheme(name: unknown) {
+  if (typeof name === 'string' && SHIPPED.includes(name)) setTheme(name);
+}
+</script>
+
+<style scoped>
+  .frame-prefs { display: flex; align-items: center; gap: var(--pdx-space-xs); }
+  .frame-prefs-inline { display: flex; align-items: center; gap: var(--pdx-space-xs); }
+  .frame-prefs-more { display: none; }
+  .frame-prefs-always .frame-prefs-inline { display: none; }
+  .frame-prefs-always .frame-prefs-more { display: inline-flex; }
+  @container frame-bar (max-width: 560px) {
+    .frame-prefs-auto .frame-prefs-inline { display: none; }
+    .frame-prefs-auto .frame-prefs-more { display: inline-flex; }
+  }
+  .prefs-language { inline-size: 11rem; }
+  .prefs-language-compact { inline-size: auto; }
+  .prefs-option { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); }
+  .prefs-trigger, .prefs-icon, .prefs-flag {
+    display: inline-flex; align-items: center; gap: var(--pdx-space-xs);
+    min-block-size: 2rem; padding: 0 var(--pdx-space-sm);
+    border: 0; border-radius: var(--pdx-radius-md); background: transparent; color: var(--pdx-color-text);
+    font: inherit; font-size: var(--pdx-text-sm); cursor: pointer;
+  }
+  .prefs-trigger pdx-flag, .prefs-flag pdx-flag, .prefs-grid-item pdx-flag { flex: none; }
+  .prefs-icon { inline-size: 2rem; justify-content: center; padding: 0; }
+  .prefs-trigger:hover, .prefs-icon:hover, .prefs-flag:hover { background: var(--pdx-color-inset); }
+  .prefs-flags { display: inline-flex; gap: 2px; }
+  .prefs-flag { padding: 0 6px; opacity: 0.55; }
+  .prefs-flag[aria-pressed="true"] { opacity: 1; background: var(--pdx-color-inset); }
+  .prefs-popover { display: inline-flex; }
+  .prefs-grid { display: grid; grid-template-columns: minmax(9rem, 1fr); gap: var(--pdx-space-xs); padding: var(--pdx-space-sm); }
+  .prefs-grid-item {
+    display: flex; align-items: center; gap: var(--pdx-space-sm); padding: var(--pdx-space-sm);
+    border: 1px solid transparent; border-radius: var(--pdx-radius-md); background: transparent;
+    color: var(--pdx-color-text); font: inherit; cursor: pointer; text-align: start;
+  }
+  .prefs-grid-item:hover { background: var(--pdx-color-inset); }
+  .prefs-grid-item[aria-pressed="true"] { border-color: var(--pdx-color-primary); }
+  .prefs-panel { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); inline-size: 18rem; }
+  .prefs-panel-head { display: flex; align-items: center; gap: var(--pdx-space-sm); padding-block-end: var(--pdx-space-sm); border-block-end: 1px solid var(--pdx-color-border); }
+  .prefs-panel-icon {
+    display: inline-flex; align-items: center; justify-content: center; inline-size: 1.75rem; block-size: 1.75rem;
+    border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink);
+  }
+  .prefs-row { display: flex; flex-direction: column; gap: var(--pdx-space-xs); }
+  .prefs-caption { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); font-size: var(--pdx-text-xs); font-weight: 600; color: var(--pdx-color-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .prefs-swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--pdx-space-xs); }
+  .prefs-swatch {
+    padding: 2px; border: 2px solid transparent; border-radius: 50%; background: transparent; cursor: pointer; aspect-ratio: 1;
+  }
+  .prefs-swatch:hover { border-color: var(--pdx-color-border); }
+  .prefs-swatch[aria-pressed="true"] { border-color: var(--pdx-color-primary); }
+  /* Each swatch is the theme itself, nested: its primary above its accent, on its own surface. */
+  .prefs-swatch-paint {
+    display: flex; flex-direction: column; inline-size: 100%; block-size: 100%; border-radius: 50%; overflow: hidden;
+    rotate: -45deg; box-shadow: inset 0 0 0 1px color-mix(in oklch, currentColor 15%, transparent);
+  }
+  .prefs-swatch-paint > span { flex: 1; }
+  .prefs-swatch-paint > span:first-child { background: var(--pdx-color-primary); }
+  .prefs-swatch-paint > span:last-child { background: var(--pdx-color-accent); }
+</style>
