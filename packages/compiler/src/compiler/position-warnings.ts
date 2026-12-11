@@ -118,6 +118,7 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
         case 'PDX_PROP_ATTRIBUTE_AMBIGUOUS':
         case 'PDX_MODEL_ATTRIBUTE_UNKNOWN':
         case 'PDX_PROP_NAME_RESERVED':
+        case 'PDX_PROP_DATA_NAME':
             // `@prop(icon) name` (#1317) is found as `@prop name` is, and so is the alias of
             // `@prop for as htmlFor` (#1239), whichever of the two the message names.
             return name ? find(source, script, new RegExp(`@(?:prop|model)(?:\\(\\s*icon\\s*\\))?\\s+(?:\\w+\\s+as\\s+)?${escape(name)}\\b`)) : undefined;

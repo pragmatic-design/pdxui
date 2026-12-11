@@ -4,7 +4,7 @@
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 133 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 134 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
@@ -1481,6 +1481,36 @@ write:
 </template>
 <script>
 @prop columns: number | 'auto' = 3 { attribute: string };
+</script>
+```
+
+### PDX_PROP_DATA_NAME
+
+*warn* — A `@prop`'s or a `@model`'s attribute starts with `data-`, so a binding can only write it as a string.
+
+A binding `:data-x="…"` writes the dataset on every element, a component's included. `@prop dataLocales: string[]` has the attribute `data-locales`, so `:data-locales="list"` reaches it through `setAttribute`: the array arrives as one string, and the property is never set (#1878).
+
+**Fix.** Rename the prop to a name that does not start with `data`: `@prop contentLocales: string[] = [];`, bound as `:content-locales`.
+
+Instead of:
+
+```html
+<template>
+  <p>{{ dataLocales.length }}</p>
+</template>
+<script>
+@prop dataLocales: string[] = [];
+</script>
+```
+
+write:
+
+```html
+<template>
+  <p>{{ contentLocales.length }}</p>
+</template>
+<script>
+@prop contentLocales: string[] = [];
 </script>
 ```
 

@@ -23,6 +23,7 @@ import {
 } from './script-analyzer-helpers';
 import { readLoaderOptions } from './loader-options';
 import { readModelOptions, propOptionsOf, attributeReadingIsAmbiguous, ATTRIBUTE_READINGS } from './model-options';
+import { propDataNameWarning } from './prop-data-name';
 import { maskNonCode, skipNonCode, findClosing, splitAtDepthZero } from './tokenizer';
 import { importedLocalNames } from './import-names';
 import { coreRuntimeNames } from './core-import-names';
@@ -459,6 +460,9 @@ export function analyzeScript(script: string, _filename: string, options: { orig
                 });
                 continue;
             }
+            // An attribute `data-…` (#1878): a binding writes it as a string, never the property.
+            const dataName = propDataNameWarning(rune === 'model' ? 'model' : 'prop', publicName);
+            if (dataName) warnings.push(dataName);
             const colonPos = propPrefix[0].length - 1; // position of `:` in trimmed
             // `@model name: T = d { form }` (#135): the trailing options are taken off before the type
             // and the default are read, which would otherwise swallow them. `{ form: () => expr }`
