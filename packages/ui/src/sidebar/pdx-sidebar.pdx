@@ -3,62 +3,147 @@
 <script>
 /**
  * A collapsible sidebar container for a pdx-nav-menu or any content, expanded, collapsed or mini
- * (icon-only).
+ * (icon-only), and a drawer over the page below `drawerBelow`.
  *
- * @cssstate collapsed - `open` is off: no width, or the icon rail when `mini`.
+ * @cssstate collapsed - `open` is off: no width, or the icon rail when `mini`; off the page as a drawer.
  * @cssstate mini - Collapsed as an icon rail, `collapsedWidth` wide.
+ * @cssstate drawer - The viewport is narrower than `drawerBelow`: the sidebar is a drawer over the page.
  */
 // pdx-sidebar — Collapsible sidebar container. Wraps pdx-nav-menu or any content.
-// Supports: expanded/collapsed/mini modes, header/footer slots, responsive.
-import { onNextFrame } from '@pdxui/core';
+// Supports: expanded/collapsed/mini modes, header/footer slots, a drawer on small screens.
+import { onNextFrame, onMount, onDestroy, focusTrap, generatedId, overlayStack } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
+import { takeOpener, giveFocusBack } from '../shared/opener-focus';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/sidebar.css';
 
-// `open` is the app's to write — the sidebar has no toggle of its own — so it is a prop, not a
-// model; it draws nothing of its own, so it has no parts. sidebar.css lays it out from its tag and
-// these states, as it does `.pdx-sidebar` in CSS-only markup (#289).
+// `open` is a model (#1773): the app writes it, and as a drawer the sidebar closes itself — Escape,
+// the backdrop — and crosses the breakpoint; its own writes announce `open-change` `{ value }`, which
+// `::open` follows. An app that only writes `open` keeps working. It draws nothing of its own, so it
+// has no parts: sidebar.css lays it out from its tag and these states, as it does `.pdx-sidebar` in
+// CSS-only markup (#289).
+/** Sidebar open/expanded state */
+@model open: boolean = true;
 @state collapsed = !open;
-@state mini = !!mini && !open;
+@state mini = !!mini && !open && !narrow;
+@state drawer = narrow;
 // The axis sidebar.css keys by (#633), reflected on the host and drawn from it; the host is the
 // element the old `.pdx-sidebar-right` class went on, so no native class is kept.
 @variants {
   /** The edge it sits on: left (the default) or right. */
   position: { left, right } = left;
 }
-/** Sidebar open/expanded state */
-@prop open: boolean = true;
 /** Mini mode: show only icons when collapsed */
 @prop mini: boolean = false;
 /** Width when expanded (px) */
 @prop width: number = 260;
 /** Width when collapsed/mini (px) */
 @prop collapsedWidth: number = 60;
+/** Below this breakpoint (sm 640, md 768, lg 1024 px) the sidebar is a drawer over the page; '' never. */
+@prop drawerBelow: 'sm' | 'md' | 'lg' | '' = '';
 @host el;
 
-// A frame after mount, its landmark.
+/** The breakpoints `drawerBelow` names, in px: the grid's (pdx-col). */
+const BREAKPOINTS: Record<string, number> = { sm: 640, md: 768, lg: 1024 };
+
+/** The viewport is narrower than `drawerBelow`. */
+let narrow = $signal(false);
+/** `open` beside the page, kept while it is a drawer and given back when the viewport widens. */
+let wideOpen = true;
+
+// A frame after mount, its landmark; a drawer opened before then has already made itself a dialog.
 onNextFrame(() => {
-  el.setAttribute('role', 'complementary');
+  if (!el.hasAttribute('aria-modal')) el.setAttribute('role', 'complementary');
   uiAttr(el, 'aria-label', () => uiString('sidebar', 'label'));
 });
 
-// Its width a frame after each change, and the collapse handed to the nav menus inside it.
+// Crossing the breakpoint: narrower, the sidebar starts as a closed drawer; wider, it is open or
+// closed as it was beside the page. Both are its own writes, so the app's `::open` follows them.
+$effect(() => {
+  const below = BREAKPOINTS[drawerBelow as string];
+  if (!below || typeof matchMedia !== 'function') {
+    if (narrow.peek()) widen();
+    return;
+  }
+  const query = matchMedia(`(max-width: ${below - 1}px)`);
+  const update = () => {
+    if (query.matches === narrow.peek()) return;
+    if (query.matches) {
+      wideOpen = open.peek() as boolean;
+      narrow = true;
+      open = false;
+    } else widen();
+  };
+  update();
+  query.addEventListener('change', update);
+  return () => query.removeEventListener('change', update);
+});
+function widen(): void {
+  narrow = false;
+  open = wideOpen;
+}
+
+// Its width a frame after each change, and the collapse handed to the nav menus inside it. A drawer
+// is always its full width: closed, it is off the page instead.
 $effect(() => {
   const isOpen = open as boolean;
   const isMini = mini as boolean;
   const full = width as number;
   const rail = collapsedWidth as number;
+  const isDrawer = narrow as boolean;
   requestAnimationFrame(() => {
-    const currentWidth = isOpen ? full : (isMini ? rail : 0);
+    const currentWidth = isOpen || isDrawer ? full : (isMini ? rail : 0);
     el.style.width = currentWidth + 'px';
     el.style.minWidth = currentWidth + 'px';
 
     // Propagate collapsed to inner pdx-nav-menu
     el.querySelectorAll('pdx-nav-menu').forEach((nm) => {
       const menu = nm as HTMLElement & { collapsed?: boolean };
-      if (menu.collapsed !== undefined) menu.collapsed = !isOpen && isMini;
+      if (menu.collapsed !== undefined) menu.collapsed = !isOpen && isMini && !isDrawer;
     });
   });
 });
+
+// Open as a drawer it is modal, with pdx-drawer's pieces: the overlay stack's place and Escape, a
+// focus trap, and the focus taken from its opener and given back (shared/opener-focus.ts).
+$effect(() => {
+  if (!(narrow as boolean) || !(open as boolean)) return;
+  const opener = takeOpener(el);
+  const id = generatedId('pdx-sidebar');
+  el.style.zIndex = String(overlayStack.push(id, { modal: true }));
+  const undismiss = overlayStack.onDismiss(id, close);
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('tabindex', '-1');
+  const untrap = focusTrap(el, { restoreFocus: false, escapeDeactivates: false });
+  // Once it is drawn on the page: hidden, it cannot take the focus.
+  const frame = requestAnimationFrame(() => el.focus());
+  return () => {
+    cancelAnimationFrame(frame);
+    const focusWasInside = el.contains(document.activeElement);
+    untrap();
+    undismiss();
+    overlayStack.pop(id);
+    el.style.zIndex = '';
+    el.setAttribute('role', 'complementary');
+    el.removeAttribute('aria-modal');
+    el.removeAttribute('tabindex');
+    giveFocusBack(opener, focusWasInside);
+  };
+});
+
+function close(): void {
+  open = false;
+}
+
+// The backdrop is the sidebar's own ::before, so a click on it is a click on the host outside its
+// box; a click on the panel itself is inside it.
+function onHostClick(e: MouseEvent): void {
+  if (!narrow.peek() || !open.peek() || e.target !== el) return;
+  const box = el.getBoundingClientRect();
+  if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) close();
+}
+onMount(() => el.addEventListener('click', onHostClick));
+onDestroy(() => el.removeEventListener('click', onHostClick));
 </script>

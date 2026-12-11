@@ -22,4 +22,52 @@ pdx-sidebar { display: block; }
         border-left: 1px solid var(--pdx-color-border);
     }
 
-:is(.pdx-sidebar-collapsed:not(.pdx-sidebar-mini), :where(pdx-sidebar):state(collapsed):not(:state(mini))) { width: 0 !important; min-width: 0 !important; }
+:is(.pdx-sidebar-collapsed:not(.pdx-sidebar-mini), :where(pdx-sidebar):state(collapsed):not(:state(mini)):not(:state(drawer))) { width: 0 !important; min-width: 0 !important; }
+
+/* ── Below `drawerBelow` (#1773): a drawer over the page ──
+   Out of the page's flow, so the content takes the whole width. The backdrop is the host's own
+   ::before, so a click on it is a click on the host outside its box; the panel's surface and edge are
+   its ::after, painted after the backdrop, because the host's own background and border would be
+   painted under it. It fades, which leaves the fixed backdrop sized by the viewport; a transform
+   would make the host its containing block, so it slides only on the way out, once the backdrop has
+   gone. */
+pdx-sidebar:state(drawer) {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
+    z-index: var(--pdx-z-overlay, 40);
+    background: transparent;
+    border: none;
+    outline: none;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--pdx-duration-base, 0.2s) ease-out, visibility 0ms;
+}
+pdx-sidebar:state(drawer)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--pdx-color-surface);
+    border-right: 1px solid var(--pdx-color-border);
+    box-shadow: var(--pdx-shadow-lg);
+}
+pdx-sidebar:state(drawer):not(:state(collapsed))::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--pdx-color-backdrop);
+}
+pdx-sidebar:state(drawer):state(collapsed) {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: opacity var(--pdx-duration-base, 0.2s) ease-in, transform var(--pdx-duration-base, 0.2s) ease-in,
+        visibility 0ms var(--pdx-duration-base, 0.2s);
+}
+pdx-sidebar[position="right"]:state(drawer) { left: auto; right: 0; }
+pdx-sidebar[position="right"]:state(drawer)::after { border-right: none; border-left: 1px solid var(--pdx-color-border); }
+pdx-sidebar[position="right"]:state(drawer):state(collapsed) { transform: translateX(100%); }

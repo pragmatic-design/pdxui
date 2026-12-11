@@ -136,10 +136,10 @@ const DONE: Row[] = [
     },
     {
         tag: 'pdx-sidebar',
-        // `open` is the app's to write: the sidebar has no toggle of its own, so it never writes it.
-        models: [],
-        // `collapsed` while closed; `mini` while closed as an icon rail.
-        states: ['collapsed', 'mini'],
+        // `open` is a model (#1773): as a drawer below `drawerBelow` the sidebar closes itself.
+        models: ['open'],
+        // `collapsed` while closed; `mini` while closed as an icon rail; `drawer` below `drawerBelow`.
+        states: ['collapsed', 'mini', 'drawer'],
         // It wraps the app's content and draws nothing of its own.
         parts: [],
         verbs: [],

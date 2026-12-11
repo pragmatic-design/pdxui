@@ -1,5 +1,8 @@
 <template>
-  <pdx-sidebar class="sidebar-simple">
+  <button type="button" class="sidebar-menu-button" :aria-label="menuLabel" :aria-expanded="navOpen ? 'true' : 'false'" @click="navOpen = true">
+    <pdx-icon name="menu" size="20"></pdx-icon>
+  </button>
+  <pdx-sidebar class="sidebar-simple" drawer-below="md" ::open="navOpen" :ref="sidebarEl">
     <div class="sidebar-body">
       <a class="sidebar-brand" :href="home">
         <span class="sidebar-logo" aria-hidden="true">{{ brand.slice(0, 1) }}</span>
@@ -65,14 +68,29 @@ function entryOf(path: string, list: NavMenuItem[]): string {
 
 const activeKey = $derived(entryOf(locationPath(), items));
 
-/** A choice is the router's when one runs, so the page does not load again; else the link's own. */
+/**
+ * Open beside the page; below md the sidebar is a drawer, closed until the menu button opens it, and
+ * it writes this back when Escape or its backdrop closes it.
+ */
+let navOpen = $signal(true);
+let sidebarEl = $signal<HTMLElement | null>(null);
+const menuLabel = $derived(text('menu', 'Menu'));
+
+/**
+ * A choice is the router's when one runs, so the page does not load again; else the link's own. A
+ * drawer closes on it; beside the page the sidebar stays as it is.
+ */
 function go(e: CustomEvent<{ href?: string }>) {
+  if (sidebarEl?.matches(':state(drawer)')) navOpen = false;
   if (e.detail.href && navigateTo(e.detail.href)) e.preventDefault();
 }
 </script>
 
 <style scoped>
   .sidebar-simple { height: 100%; }
+  .sidebar-menu-button { display: none; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border: 0; border-radius: var(--pdx-radius-md); background: transparent; color: var(--pdx-color-text); cursor: pointer; }
+  .sidebar-menu-button:hover { background: var(--pdx-color-inset); }
+  @media (max-width: 767px) { .sidebar-menu-button { display: grid; } }
   .sidebar-body { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); width: 100%; }
   .sidebar-brand { display: flex; align-items: center; gap: var(--pdx-space-sm); color: var(--pdx-color-text); font-weight: 600; text-decoration: none; padding-inline: var(--pdx-space-sm); }
   .sidebar-logo { display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); }
