@@ -12,31 +12,16 @@ import { settle } from './contracts/assertions';
 import { scenarioPage } from './contracts/generated/manifests';
 import { THEMES } from '../../manifests/_themes';
 
-// Dark draws no ring. A ring as bright as the light one (2.83 to 3.40:1 there) merged with a flag's
-// mid-tone stripes and made Italy's green look narrower (#1820); dimmed to 1.72–2.35:1 it still framed
-// the white and the red, and the owner asked for none: no flag melts into a near-black page. The
-// padding stays, transparent, so a flag takes the same room in both schemes.
+// Dark rings every flag, as light does. Without a ring a flag's stripes met the near-black page
+// directly, and the white one, brighter, looked taller than a dark green or blue beside it: a step at
+// the top and bottom of Italy's and France's flags that no pixel showed (rows measured equal in the
+// owner's screenshot), and that the ring takes away, as Germany's showed. The ring is the light one.
 
 const IMG = 'section:not([hidden]) [data-test="flag-it"] [data-part="root"]';
 
 for (const theme of THEMES) {
-    test(`${theme} dark: no ring, the same room as in light`, async ({ page }) => {
-        await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme: 'dark' });
-        await page.locator(IMG).first().waitFor();
-        await settle(page);
-        const m = await page.locator(IMG).first().evaluate((img) => {
-            const ctx = document.createElement('canvas').getContext('2d')!;
-            ctx.fillStyle = getComputedStyle(img.closest('pdx-flag')!).backgroundColor;
-            ctx.fillRect(0, 0, 1, 1);
-            const host = getComputedStyle(img.closest('pdx-flag')!);
-            return { alpha: ctx.getImageData(0, 0, 1, 1).data[3], padding: parseFloat(host.paddingLeft), margin: parseFloat(host.marginLeft) };
-        });
-        expect(m.alpha, 'a ring is drawn round the flag in dark').toBe(0);
-        expect([m.padding, m.margin], 'the flag takes different room in dark').toEqual([1, -1]);
-    });
-
-    // The exception: Germany's black top stripe would melt into the near-black page, so a flag with a
-    // near-black edge keeps the ring in dark, visible on the page by the same 1.5:1 as in light.
+    // Germany's black top stripe would melt into the near-black page without one: visible on the page
+    // by the same 1.5:1 as in light.
     test(`${theme} dark: a flag with a near-black edge keeps its ring`, async ({ page }) => {
         const DE = 'section:not([hidden]) [data-test="flag-de"] [data-part="root"]';
         await goToScenario(page, 'flag-decorative', theme, { page: scenarioPage['flag-decorative'], scheme: 'dark' });
@@ -62,7 +47,7 @@ for (const theme of THEMES) {
         expect(ratio, 'the dark-edged flag has no ring visible on the dark page').toBeGreaterThanOrEqual(1.5);
     });
 
-    for (const scheme of ['light'] as const) {
+    for (const scheme of ['light', 'dark'] as const) {
         test(`${theme} ${scheme}: the ring is outside the flag and visible on the page`, async ({ page }) => {
             await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme });
             await page.locator(IMG).first().waitFor();
