@@ -24511,7 +24511,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-image
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, bindRef, bindUrl, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { bindComponentProp, bindRef, bindUrl, defineComponent, eventHandler, onMount, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
                                                                     
 import { sampleImage } from './sample-image.pdx';
 
@@ -24531,7 +24531,7 @@ defineComponent('app-demo-comp-image-editor-avatar', {
     const __photo = signal(null, { name: 'demo-comp-image-editor-avatar:photo' });
     const __avatar = signal('', { name: 'demo-comp-image-editor-avatar:avatar' });
     const __editor = signal(null, { name: 'demo-comp-image-editor-avatar:editor' });
-sampleImage().then((blob) => { __photo.setRaw(blob); });
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
     
     
     async function preview()                {
@@ -24540,6 +24540,7 @@ sampleImage().then((blob) => { __photo.setRaw(blob); });
       if (__avatar()) URL.revokeObjectURL(__avatar());
       __avatar.setRaw(URL.createObjectURL(blob));
     }
+    onMount(() => { sampleImage().then((blob) => { __photo.setRaw(blob); }); });
     ctx.el.setAttribute('data-pdx-bk98w', '');
     return { photo: __photo, avatar: __avatar, editor: __editor, preview };
   },
@@ -24563,7 +24564,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-image
 "// 0 warning(s)
 
 ============================================================
-import { bindInterpolation, bindRef, bindTwoWay, bindUrl, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { bindInterpolation, bindRef, bindTwoWay, bindUrl, defineComponent, eventHandler, onMount, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 import { emptyEdits,                                             } from '@pdxui/ui/image-editor';
 import { sampleImage } from './sample-image.pdx';
 
@@ -24584,7 +24585,7 @@ defineComponent('app-demo-comp-image-editor-basic', {
     const __edits = signal(emptyEdits(), { name: 'demo-comp-image-editor-basic:edits' });
     const __result = signal('', { name: 'demo-comp-image-editor-basic:result' });
     const __editor = signal(null, { name: 'demo-comp-image-editor-basic:editor' });
-sampleImage().then((blob) => { __photo.setRaw(blob); });
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
     
     
     function saved(blob      )       {
@@ -24593,6 +24594,7 @@ sampleImage().then((blob) => { __photo.setRaw(blob); });
       img.onload = () => { __result.setRaw(\`\${img.naturalWidth} × \${img.naturalHeight}, \${Math.round(blob.size / 1024)} KB \${blob.type}\`); URL.revokeObjectURL(url); };
       img.src = url;
     }
+    onMount(() => { sampleImage().then((blob) => { __photo.setRaw(blob); }); });
     ctx.el.setAttribute('data-pdx-nb716l', '');
     return { photo: __photo, edits: __edits, result: __result, editor: __editor, saved };
   },

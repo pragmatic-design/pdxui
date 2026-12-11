@@ -61,6 +61,7 @@ are checked against the manifest above._
 
 ```js
 import { emptyEdits, type ImageEdits, type PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
 import { sampleImage } from './sample-image.pdx';
 
 let photo = $signal<Blob | null>(null);
@@ -68,7 +69,8 @@ let edits = $signal<ImageEdits>(emptyEdits());
 let result = $signal('');
 let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
 
-sampleImage().then((blob) => { photo = blob; });
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
 
 function saved(blob: Blob): void {
   const url = URL.createObjectURL(blob);
@@ -89,13 +91,15 @@ function saved(blob: Blob): void {
 
 ```js
 import type { PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
 import { sampleImage } from './sample-image.pdx';
 
 let photo = $signal<Blob | null>(null);
 let avatar = $signal('');
 let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
 
-sampleImage().then((blob) => { photo = blob; });
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
 
 async function preview(): Promise<void> {
   const blob = await editor?.toBlob();
