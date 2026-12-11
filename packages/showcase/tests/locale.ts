@@ -17,6 +17,7 @@ export async function pickLocale(page: Page, value: 'en' | 'it', control?: strin
         await entry.click();
         // Closed once picked: the panel leaves the document.
         await expect(page.locator('.pdx-dropdown-menu-panel')).toHaveCount(0);
+        await localeLoaded(page, value);
         return;
     }
     // The profile menu: Settings opens a submenu whose radios are the languages.
@@ -25,5 +26,17 @@ export async function pickLocale(page: Page, value: 'en' | 'it', control?: strin
     await page.locator('.pdx-dropdown-menu-panel').getByRole('menuitem', { name: /^(Settings|Impostazioni)$/ }).focus();
     await page.keyboard.press('ArrowRight');
     await page.locator(`[data-submenu-key="settings"] [role="menuitemradio"][lang="${value}"]`).click();
+    await localeLoaded(page, value);
+}
+
+/**
+ * Wait until the page holds `value`'s strings.
+ *
+ * `<html lang>` moves with the locale (core writes it, #1879), which is before the second locale's
+ * dictionary — a fetched chunk — has landed. `data-locale-loaded` is set once both registries hold
+ * it: waiting on `lang` alone reads the page in the window before the fetch resolves.
+ */
+export async function localeLoaded(page: Page, value: 'en' | 'it'): Promise<void> {
     await expect(page.locator('html')).toHaveAttribute('lang', value);
+    await expect(page.locator('html')).toHaveAttribute('data-locale-loaded', value);
 }

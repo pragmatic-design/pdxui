@@ -200,9 +200,9 @@ test('and the choice survives a reload', async ({ page }) => {
 
 test('the page says which language it is in', async ({ page }) => {
     // `index.html` hard-codes `lang="en"`, and unless it moves an Italian screen announces itself
-    // as English to a screen reader. It is also the one honest readiness signal: the second locale
-    // is a CHUNK, and `lang` moves when both registries hold it —
-    // which is what `i18n-coverage.spec.ts` waits on instead of racing the fetch.
+    // as English to a screen reader. Core moves it with the locale (#1879); the app writes no `lang`
+    // of its own. Readiness is a separate signal, `data-locale-loaded` (`localeLoaded` in
+    // `locale.ts`): `lang` moves before the second locale's chunk has landed.
     await open(page, '/tickets');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 

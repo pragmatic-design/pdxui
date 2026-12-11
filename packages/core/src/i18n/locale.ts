@@ -48,6 +48,7 @@ export function getSupportedLocales(): string[] {
 export function setLocale(loc: string): void {
     const resolved = resolveLocale(loc);
     _locale.set(resolved);
+    writeDocumentLang(resolved);
     persistLocale(resolved);
 }
 
@@ -60,6 +61,7 @@ export function initI18n(config: I18nConfig): void {
 
     const detected = detectLocale(config);
     _locale.set(detected);
+    writeDocumentLang(detected);
 }
 
 /** Reset i18n state (for testing). */
@@ -103,6 +105,14 @@ function detectLocale(config: I18nConfig): string {
 
     // 3. Default
     return defaultLocale;
+}
+
+/**
+ * `<html lang>` is the locale (#1879): a screen reader picks its voice by it, and the browser hyphenates,
+ * spell-checks and matches `:lang()` with it. In the browser only, as `setDirection` writes `dir`.
+ */
+function writeDocumentLang(loc: string): void {
+    if (typeof document !== 'undefined') document.documentElement.lang = loc;
 }
 
 function readPersistedLocale(persist: I18nConfig['persist']): string | null {
