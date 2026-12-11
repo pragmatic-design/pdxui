@@ -6,6 +6,7 @@
 // straight horizontal and vertical shapes on whole pixels (`crispStripes` in scripts/gen-flags.mjs),
 // so the row through the middle of the flag is green, white and red only, with no column between.
 // The flag's outer edges are not measured: they meet the page, wherever the layout puts them.
+import { chromium } from '@playwright/test';
 import { test, expect } from './contracts/fixture';
 import { goToScenario } from './contracts/measure';
 import { settle } from './contracts/assertions';
@@ -65,6 +66,66 @@ for (const dpr of [1.25, 1.5]) {
     });
 }
 
+// Italy's three stripes are as wide as each other, in device pixels, at every size and scale. A width
+// of four thirds of the height is rarely three whole stripes (64px is 21, 22, 21), and the white a
+// pixel wider than the green made the green look narrow on a dark page (the owner saw it at 100%).
+// Each scale is a browser launched at it (--force-device-scale-factor), not an emulated one: an
+// emulated scale lays the page out in whole CSS pixels and draws a stripe a pixel short at 1.25 that a
+// real screen at 1.25 draws whole, measured both ways.
+for (const dpr of [1, 1.25, 1.5]) {
+    test.describe(`device scale ${dpr}`, () => {
+        test('neutral dark: Italy\'s three stripes are equally wide', async () => {
+            const browser = await chromium.launch({ args: [`--force-device-scale-factor=${dpr}`] });
+            const page = await browser.newPage({ viewport: null });
+            const sizes = [12, 16, 20, 24, 32, 48];
+            await goToScenario(page, 'flag-named', 'neutral', { page: scenarioPage['flag-named'], scheme: 'dark' });
+            await page.evaluate((list) => {
+                for (const s of list) {
+                    const row = document.createElement('div');
+                    row.dataset.probe = `w${s}`;
+                    row.style.padding = '4px 8px';
+                    const flag = document.createElement('pdx-flag');
+                    flag.setAttribute('region', 'it');
+                    flag.setAttribute('size', String(s));
+                    row.append(flag);
+                    document.body.append(row);
+                }
+            }, sizes);
+            await page.locator('[data-probe] pdx-flag [data-part="root"]').nth(sizes.length - 1).waitFor();
+            await settle(page);
+            const unequal: string[] = [];
+            for (const s of sizes) {
+                const root = page.locator(`[data-probe="w${s}"] [data-part="root"]`);
+                await root.evaluate((img: HTMLImageElement) => img.decode());
+                const r = (await root.boundingBox())!;
+                const clip = { x: Math.floor(r.x) - 2, y: Math.floor(r.y + r.height / 2), width: Math.ceil(r.width) + 4, height: 1 };
+                const png = (await page.screenshot({ clip })).toString('base64');
+                const runs = await page.evaluate(async ({ data, stripes }) => {
+                    const im = new Image();
+                    im.src = `data:image/png;base64,${data}`;
+                    await im.decode();
+                    const c = document.createElement('canvas');
+                    c.width = im.width;
+                    c.height = im.height;
+                    const g = c.getContext('2d')!;
+                    g.drawImage(im, 0, 0);
+                    const d = g.getImageData(0, Math.floor(im.height / 2), im.width, 1).data;
+                    const count = [0, 0, 0];
+                    for (let x = 0; x < im.width; x++) {
+                        const i = stripes.findIndex((st: number[]) => st.every((v, k) => Math.abs(v - d[x * 4 + k]) <= 2));
+                        if (i >= 0) count[i]++;
+                    }
+                    return count;
+                }, { data: png, stripes: STRIPES });
+                if (new Set(runs).size !== 1) unequal.push(`size ${s}: ${runs.join('/')}`);
+            }
+            expect(await page.evaluate(() => devicePixelRatio), 'the browser is not at the scale asked').toBe(dpr);
+            await browser.close();
+            expect(unequal, 'the stripes are not equally wide').toEqual([]);
+        });
+    });
+}
+
 // A flag's corners are square. Rounded by 2px they took a pixel or two off the green and the red at
 // each corner and none off the white between them, which stands out as a step on a dark page, and
 // most on the green, whose blended corner pixel is the darkest (the owner saw it at 100%).
@@ -83,8 +144,8 @@ test('neutral dark: the four corners of a flag are its stripes\' colours', async
     await root.evaluate((img: HTMLImageElement) => img.decode());
     await settle(page);
     const r = (await root.boundingBox())!;
-    expect([r.x, r.y, r.width, r.height], 'the probe is not on whole pixels').toEqual([40, 40, 40, 30]);
-    const png = (await page.screenshot({ clip: { x: 40, y: 40, width: 40, height: 30 } })).toString('base64');
+    expect([r.x, r.y, r.width, r.height], 'the probe is not on whole pixels').toEqual([40, 40, 39, 30]);
+    const png = (await page.screenshot({ clip: { x: 40, y: 40, width: 39, height: 30 } })).toString('base64');
     const corners = await page.evaluate(async (data) => {
         const im = new Image();
         im.src = `data:image/png;base64,${data}`;

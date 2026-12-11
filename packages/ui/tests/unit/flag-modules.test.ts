@@ -23,6 +23,9 @@ describe('the flag modules', () => {
             const svg = JSON.parse(readFileSync(join(FLAG_DIR, 'flags', f), 'utf8').match(/export default (".*");/)![1]) as string;
             expect(svg.startsWith('<svg'), f).toBe(true);
             expect(/<script|\son\w+=|<foreignObject/i.test(svg), f).toBe(false);
+            // Stretched to the width pdx-flag gives it (a whole number of device pixels a stripe),
+            // not letterboxed: that width is four thirds of the height to a pixel or so.
+            expect(/^<svg[^>]*\spreserveAspectRatio="none"/.test(svg), f).toBe(true);
         }
     });
 

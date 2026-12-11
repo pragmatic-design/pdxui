@@ -1,5 +1,6 @@
 /* pdx-flag — a region's flag, 4:3 (#1091).
-   The image is --pdx-flag-size tall (the component writes it) and four thirds of it wide. A thin ring
+   The image is --pdx-flag-size tall and --pdx-flag-width wide, both written by the component: four
+   thirds of the height, to a whole number of device pixels three vertical stripes share. A thin ring
    of the theme's border keeps a white flag (Japan's, Finland's) from melting into a white surface; it
    takes nothing from the layout: the host's -1px margin gives back its 1px padding. */
 
@@ -38,8 +39,8 @@
 :where(pdx-flag) > [data-part="root"] {
     display: block;
     height: var(--pdx-flag-size, 20px);
-    width: calc(var(--pdx-flag-size, 20px) * 4 / 3);
-    object-fit: cover;
+    width: var(--pdx-flag-width, calc(var(--pdx-flag-size, 20px) * 4 / 3));
+    object-fit: fill;
     user-select: none;
 }
 

@@ -19,9 +19,9 @@ refuses the image, the element keeps its size and shows nothing, and only the co
 | `label` | `label` | string | `''` | Its name instead of the region's. |
 | `locale` | `locale` | string | `''` | The language of the region's name. Empty: the page's (`lang`), then the browser's. |
 
-**Parts:** `[data-part="root"]` — The image of the flag, `--pdx-flag-size` tall and four thirds of it wide.
+**Parts:** `[data-part="root"]` — The image of the flag, `--pdx-flag-size` tall and about four thirds of it wide, to a whole number of device pixels three stripes share.
 
-**Tokens:** `--pdx-flag-size`. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-flag-ring`; `--pdx-flag-size`; `--pdx-flag-width`. Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
@@ -46,7 +46,7 @@ are checked against the manifest above._
 </div>
 ```
 
-**Sizes** — The size is the height, as for an icon; the width is four thirds of it.
+**Sizes** — The size is the height, as for an icon; the width is four thirds of it, rounded so that three vertical stripes are whole and equal on the screen (Italy's, France's).
 
 ```html
 <div class="demo-row">
