@@ -1,0 +1,122 @@
+---
+title: Using PDX with Pragmatic
+description: The Pragmatic .NET backend's conventions — its errors and validation messages, the headers it reads, its tokens and its permission wildcards — wired into PDX by one package, @pdxui/pragmatic.
+order: 16.5
+---
+
+# Using PDX with Pragmatic
+
+An app on the Pragmatic .NET backend talks to it in the same way on every endpoint:
+- errors come back as problem details;
+- validation failures carry message keys;
+- a few headers pick the language, the time zone and the tenant;
+- the token carries the user's roles and permissions.
+
+`@pdxui/pragmatic` wires all of that into PDX, so the app does not write it by hand. An app on
+another backend does not install it, and pays nothing for it. `@pdxui/framework` does not include
+it.
+
+```bash
+pnpm add @pdxui/pragmatic
+```
+
+It was written against Pragmatic.Design 1.0.0-alpha.6.
+
+## Set it up
+
+```ts
+// src/session.ts
+import { configureClient, createAuthStore } from '@pdxui/core';
+import { pragmaticHttp, pragmaticAuth } from '@pdxui/pragmatic';
+
+const auth = pragmaticAuth();
+export const session = createAuthStore({ storageKey: 'session', decodeUser: auth.decodeUser });
+auth.syncPermissions(session);
+
+configureClient({
+    baseUrl: '/api',
+    middleware: pragmaticHttp({ auth: session, tenant: () => session.user()?.tenantId }),
+});
+```
+
+From there, every request of the default client — `@fetch`, a mutation, a form's save — speaks the
+backend's conventions. Put `pragmaticHttp()` first in `middleware`.
+
+## Errors and validation
+
+Every error the backend sends is an RFC 9457 `application/problem+json` body. The request rejects
+with an `HttpError` whose `data` carries:
+- `status`, `title` and `detail`;
+- `code`, the error's code;
+- `retryAfter`, in seconds, for a transient error.
+
+A validation failure is a 422 with `code: "VALIDATION_ERROR"`. The backend puts message keys in its
+`errors` map, and the text in the caller's language in `messages` when it can resolve them. The
+package rewrites `data.errors` so that each path carries words. For each key it takes:
+1. the server's message;
+2. else the key translated by the app's own translations (`$t`);
+3. else the key itself.
+
+The keys stay in `data.keys`, for code that matches on them.
+
+A form saved through `handleSubmit` needs nothing more. When the save rejects with that error, each
+message lands on its field. A message whose path names no field becomes the form's own error.
+
+```ts
+const onSubmit = order.handleSubmit(values => http.post('/orders', values));
+```
+
+```html
+<form @submit="onSubmit"> … </form>
+```
+
+A save run from `<pdx-form>`'s `pdx-submit` does not bring the messages back to the fields yet
+(#1888).
+
+## Headers
+
+| Header | Sent |
+|---|---|
+| `Accept-Language` | The app's locale, once `initI18n` has run |
+| `X-Timezone` | The browser's IANA time zone, which the backend's dates are converted to |
+| `X-Tenant-Id` | What `tenant()` returns, when it returns something |
+| `Idempotency-Key` | A new UUID on every POST, PUT, PATCH and DELETE; a retry of the same request sends the same key, so an `[Idempotent]` endpoint applies it once |
+| `Authorization` | `Bearer` and the session's token |
+
+## Users and permissions
+
+`decodeUser` reads the claims Pragmatic.Identity writes into a token:
+- `sub` becomes `id`;
+- `name` stays `name`;
+- `tenant_id` becomes `tenantId`;
+- every `role` goes into `roles`;
+- every `permission` goes into `permissions`.
+
+`syncPermissions(session)` gives core's checker the signed-in user's permissions whenever the user
+changes, and none after a sign-out. `hasPermission`, `requirePermission` and `@guard` then follow the
+backend's rule:
+- matching ignores case;
+- `*` grants everything;
+- a trailing `*` grants the node and everything under it (`booking.*` grants
+  `booking.reservations.read`);
+- a `*` anywhere else matches exactly one segment (`booking.*.read`).
+
+```ts
+import { hasPermission } from '@pdxui/core';
+
+const canCancel = hasPermission('booking.reservations.cancel');
+```
+
+The same rule is `pragmaticPermissions(granted)`, for a list of permissions that comes from somewhere
+other than the token.
+
+## What it does not cover yet
+
+Some parts of the backend have no HTTP surface yet, so the package has nothing to adapt for them:
+- files (Storage);
+- notifications;
+- the audit trail;
+- token refresh.
+
+Until a refresh exists, a 401 means signing in again. The token's `permission` claim is the
+source of the user's permissions.

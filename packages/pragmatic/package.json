@@ -1,0 +1,38 @@
+{
+  "name": "@pdxui/pragmatic",
+  "version": "1.0.0-beta.2",
+  "license": "MIT",
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/pragmatic-design/pdxui.git", "directory": "packages/pragmatic" },
+  "homepage": "https://pdxui.com",
+  "bugs": { "url": "https://github.com/pragmatic-design/pdxui/issues" },
+  "type": "module",
+  "description": "PDX UI on the Pragmatic .NET backend: its errors, validation, headers, claims and permission wildcards",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@pdxui/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@pdxui/core": "workspace:*",
+    "typescript": "^5.8.0",
+    "vitest": "^4.1.11",
+    "happy-dom": "^21.0.4"
+  }
+}
