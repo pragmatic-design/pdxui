@@ -18,9 +18,10 @@ function scene() {
     const trigger = document.createElement('button');
     const content = document.createElement('div');
     document.body.append(trigger, content);
-    // happy-dom lays nothing out, so the geometry is stated rather than measured.
+    // happy-dom lays nothing out, so the geometry is stated rather than measured. The content is
+    // where its fixed `left`/`top` put it, as in a browser: the composable reads where it landed.
     trigger.getBoundingClientRect = () => rect(100, 100, 50, 20);
-    content.getBoundingClientRect = () => rect(0, 0, 80, 40);
+    content.getBoundingClientRect = () => rect(parseFloat(content.style.left) || 0, parseFloat(content.style.top) || 0, 80, 40);
     return { trigger, content };
 }
 
