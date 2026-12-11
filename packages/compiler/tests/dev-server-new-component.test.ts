@@ -19,7 +19,7 @@
 //      runs twice would turn the watcher into a stream of false warnings.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { ComponentResolver } from '../src/component-resolver';
@@ -132,6 +132,74 @@ describe('the dev server notices a new .pdx', () => {
         // already transformed without its import, so patching one module would leave them stale.
         expect(server.sent, 'the page must be reloaded so the new tag resolves')
             .toContainEqual(expect.objectContaining({ type: 'full-reload' }));
+    });
+
+    /** A plugin started on `root`, as the dev server starts it, with its route table readable. */
+    function startedPlugin() {
+        const plugin = pdx()[0] as unknown as {
+            configureServer: (s: unknown) => void;
+            buildStart: () => void;
+            configResolved: (c: { root: string }) => void;
+            load: (id: string) => string | undefined;
+        };
+        plugin.configResolved({ root });
+        plugin.buildStart();
+        const server = fakeServer();
+        server.moduleGraph.idToModuleMap.set('\0virtual:pdx-routes', { id: '\0virtual:pdx-routes' });
+        plugin.configureServer(server);
+        return { server, table: () => plugin.load('\0virtual:pdx-routes') ?? '' };
+    }
+
+    const page = (path: string) => `<template>\n  <p>page</p>\n</template>\n\n<script>\n@page '${path}';\n</script>\n`;
+    const routeTypes = () => readFileSync(join(root, '.pdx', 'routes.d.ts'), 'utf-8');
+
+    it('drops a deleted page from the route table, the route types and the components (#1877)', () => {
+        writeFileSync(join(root, 'src', 'kept.pdx'), page('/kept'));
+        writeFileSync(join(root, 'src', 'old.pdx'), page('/old'));
+        const { server, table } = startedPlugin();
+        expect(table(), 'the page is routed before it is deleted').toContain('"/old"');
+        expect(routeTypes(), 'and typed').toMatch(/["'`]\/old["'`]/);
+
+        rmSync(join(root, 'src', 'old.pdx'));
+        server.fire('unlink', join(root, 'src', 'old.pdx'));
+
+        expect(table(), 'the deleted page is still in the table the dev server serves').not.toContain('"/old"');
+        expect(table()).toContain('"/kept"');
+        expect(routeTypes(), 'the route types still list the deleted page').not.toMatch(/["'`]\/old["'`]/);
+        expect(server.invalidated, 'the route table module was not invalidated').toContain('\0virtual:pdx-routes');
+        expect(server.sent).toContainEqual(expect.objectContaining({ type: 'full-reload' }));
+    });
+
+    it('empties the route types when the deleted page was the only one', () => {
+        writeFileSync(join(root, 'src', 'old.pdx'), page('/old'));
+        const { server, table } = startedPlugin();
+        expect(routeTypes()).toMatch(/["'`]\/old["'`]/);
+
+        rmSync(join(root, 'src', 'old.pdx'));
+        server.fire('unlink', join(root, 'src', 'old.pdx'));
+
+        expect(table()).not.toContain('"/old"');
+        expect(routeTypes(), 'the last route deleted is still typed').not.toMatch(/["'`]\/old["'`]/);
+    });
+
+    it('routes a page created while the server runs', () => {
+        writeFileSync(join(root, 'src', 'kept.pdx'), page('/kept'));
+        const { server, table } = startedPlugin();
+
+        writeFileSync(join(root, 'src', 'fresh.pdx'), page('/fresh'));
+        server.fire('add', join(root, 'src', 'fresh.pdx'));
+
+        expect(table(), 'the new page is not in the table the dev server serves').toContain('"/fresh"');
+        expect(server.invalidated).toContain('\0virtual:pdx-routes');
+    });
+
+    it('does nothing for a deleted file that is not a component', () => {
+        const { server } = startedPlugin();
+        writeFileSync(join(root, 'src', 'notes.txt'), 'hello');
+        rmSync(join(root, 'src', 'notes.txt'));
+        server.fire('unlink', join(root, 'src', 'notes.txt'));
+        expect(server.sent).toEqual([]);
+        expect(server.invalidated).toEqual([]);
     });
 
     it('ignores files that are not components', () => {
