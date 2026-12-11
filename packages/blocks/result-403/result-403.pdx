@@ -1,23 +1,48 @@
 <template>
-  <section class="result-403">
-    <pdx-empty-state icon="shield-alert" :headingLevel="1" :title="title" :description="description"
-      :actionLabel="back" @pdx-action="goHome"></pdx-empty-state>
+  <section class="result">
+    <div class="result-inner">
+      <div class="result-stage" aria-hidden="true">
+        <span class="result-ghost"><span>4</span><span>3</span></span>
+        <svg class="result-art" viewBox="0 0 240 200">
+          <ellipse class="art-shadow" cx="120" cy="190" rx="56" ry="7"></ellipse>
+          <path class="art-shield" d="M120 14 186 38v56c0 46-28 74-66 90-38-16-66-44-66-90V38z"></path>
+          <path class="art-shield-inner" d="M120 30 172 49v45c0 36-21 59-52 72-31-13-52-36-52-72V49z"></path>
+          <path class="art-shackle" d="M104 96V82a16 16 0 0 1 32 0v14"></path>
+          <rect class="art-body" x="94" y="94" width="52" height="44" rx="9"></rect>
+          <circle class="art-hole" cx="120" cy="112" r="6"></circle>
+          <rect class="art-hole" x="117.5" y="114" width="5" height="13" rx="2"></rect>
+          <path class="art-spark" d="M30 52v14M23 59h14"></path>
+          <path class="art-spark art-spark-2" d="M210 126v10M205 131h10"></path>
+        </svg>
+      </div>
+      <span class="result-code">{{ codeText }}</span>
+      <h1 class="result-title">{{ title }}</h1>
+      <p class="result-text">
+        {{ description }}
+        @if (path) { <code class="result-path">{{ path }}</code> }
+      </p>
+      <div class="result-actions">
+        <pdx-button :label="back" @click="goHome"></pdx-button>
+        <pdx-button variant="outline" :label="previous" @click="goBack"></pdx-button>
+      </div>
+    </div>
   </section>
 </template>
 
 <script>
 /**
- * The page an app shows when a guard refuses an address: a title, a line naming the address, and a way
- * back to the start. A block from `pdx add result-403`: the app owns this file and changes it freely.
- * The router hands its 403 page the refused address as `path`: an app's `_error-403.pdx` renders this
- * block with `:path="path"`. Its text is `blocks.result-403.*` in the app's dictionary, with the English
- * below when the app has none.
+ * The page an app shows when a guard refuses an address: a locked shield, a title, a line naming the
+ * address, and two ways out: the start and the page before. A block from `pdx add result-403`: the app
+ * owns this file and changes it freely. The router hands its 403 page the refused address as `path`: an
+ * app's `_error-403.pdx` renders this block with `:path="path"`. The drawing takes its colours from the
+ * theme, so it follows the app's in light and dark. Its text is `blocks.result-403.*` in the app's
+ * dictionary, with the English below when the app has none.
  */
 import { navigate } from '@pdxui/router';
 
 /** The address that was refused; empty, the page does not name one. */
 @prop path: string = '';
-/** Where the action goes. */
+/** Where the first action goes. */
 @prop home: string = '/';
 
 /**
@@ -30,17 +55,72 @@ function text(key: string, english: string): string {
   return translated === 'blocks.result-403.' + key ? english : translated;
 }
 
-const title = $derived(text('title', 'You do not have access'));
+const codeText = $derived(text('code', 'Error 403'));
+const title = $derived(text('title', 'This door is locked'));
 const description = $derived(path
-  ? text('description-path', 'Your account is not allowed to open {path}. Ask an administrator if you need it.').replace('{path}', path)
-  : text('description','Your account is not allowed to open this page. Ask an administrator if you need it.'));
+  ? text('description-path', 'Your account is not allowed here. Ask an administrator if you need it. You asked for')
+  : text('description', 'Your account is not allowed to open this page. Ask an administrator if you need it.'));
 const back = $derived(text('back', 'Back to the start'));
+const previous = $derived(text('previous', 'Go back'));
 
 function goHome() {
   navigate(home);
 }
+
+/** The page before, or the start when this one was opened first. */
+function goBack() {
+  if (history.length > 1) history.back();
+  else navigate(home);
+}
 </script>
 
 <style scoped>
-  .result-403 { display: grid; place-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
+  .result {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; place-items: center; min-block-size: 60vh; padding: var(--pdx-space-2xl) var(--pdx-space-lg);
+  }
+  /* A field of dots that fades out from the middle, and the theme's colour glowing behind the drawing. */
+  .result::before, .result::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .result::before {
+    background-image: radial-gradient(color-mix(in oklch, var(--pdx-color-text) 16%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 25%, transparent 75%);
+  }
+  .result::after { background: radial-gradient(38% 32% at 50% 28%, color-mix(in oklch, var(--pdx-color-primary) 20%, transparent), transparent 70%); }
+  .result-inner { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-md); max-inline-size: 34rem; text-align: center; }
+  .result-stage { position: relative; display: grid; place-items: center; }
+  .result-ghost {
+    position: absolute; z-index: -1; display: flex; gap: min(11rem, 40vw); font-size: clamp(6rem, 4rem + 10vw, 10rem); font-weight: 800; line-height: 1;
+    color: transparent; background: linear-gradient(180deg, color-mix(in oklch, var(--pdx-color-primary-ink) 40%, transparent), transparent 90%);
+    background-clip: text; user-select: none;
+  }
+  .result-art { inline-size: min(15rem, 62vw); block-size: auto; overflow: visible; animation: result-403-float 6s ease-in-out infinite; }
+  .art-shadow { fill: color-mix(in oklch, var(--pdx-color-text) 10%, transparent); animation: result-403-shadow 6s ease-in-out infinite; transform-origin: 120px 190px; }
+  .art-shield { fill: var(--pdx-color-surface); stroke: var(--pdx-color-border); stroke-width: 2; stroke-linejoin: round; }
+  .art-shield-inner { fill: var(--pdx-color-primary-soft); stroke: color-mix(in oklch, var(--pdx-color-primary) 35%, transparent); stroke-width: 2; stroke-dasharray: 4 6; }
+  .art-shackle { fill: none; stroke: var(--pdx-color-primary); stroke-width: 8; stroke-linecap: round; animation: result-403-tug 3.2s ease-in-out infinite; }
+  .art-body { fill: var(--pdx-color-primary); }
+  .art-hole { fill: var(--pdx-color-primary-text); }
+  .art-spark { stroke: var(--pdx-color-accent); stroke-width: 3; stroke-linecap: round; animation: result-403-twinkle 2.6s ease-in-out infinite; }
+  .art-spark-2 { stroke: var(--pdx-color-primary); animation-delay: -1.3s; }
+  .result-code {
+    padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink);
+    font: 600 var(--pdx-text-xs) var(--pdx-font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .result-title { margin: 0; font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .result-text { margin: 0; max-inline-size: 28rem; color: var(--pdx-color-muted); font-size: var(--pdx-text-lg, 1.125rem); line-height: 1.55; }
+  .result-path {
+    padding: 0.1em 0.4em; border-radius: var(--pdx-radius-sm); background: var(--pdx-color-inset); color: var(--pdx-color-text);
+    font-family: var(--pdx-font-mono); font-size: 0.9em; overflow-wrap: anywhere;
+  }
+  .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pdx-space-sm); margin-block-start: var(--pdx-space-sm); }
+  @keyframes result-403-float { 50% { translate: 0 -8px; } }
+  @keyframes result-403-shadow { 50% { scale: 0.85 1; opacity: 0.6; } }
+  /* Someone tries the lock: it lifts a little and holds. */
+  @keyframes result-403-tug { 0%, 60%, 100% { translate: 0 0; } 70% { translate: 0 -5px; } 80% { translate: 0 0; } 88% { translate: 0 -3px; } }
+  @keyframes result-403-twinkle { 50% { opacity: 0.2; scale: 0.8; } }
+  .art-spark { transform-box: fill-box; transform-origin: center; }
+  @media (prefers-reduced-motion: reduce) {
+    .result-art, .art-shadow, .art-shackle, .art-spark { animation: none; }
+  }
 </style>

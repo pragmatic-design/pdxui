@@ -1,26 +1,49 @@
 <template>
-  <section class="result-500">
-    <pdx-empty-state icon="server" :headingLevel="1" :title="title" :description="description"
-      :actionLabel="retryText" @pdx-action="retry"></pdx-empty-state>
-    <div class="result-more">
+  <section class="result">
+    <div class="result-inner">
+      <div class="result-stage" aria-hidden="true">
+        <span class="result-ghost"><span>5</span><span>0</span></span>
+        <svg class="result-art" viewBox="0 0 240 200">
+          <ellipse class="art-shadow" cx="120" cy="188" rx="64" ry="7"></ellipse>
+          <rect class="art-unit" x="64" y="30" width="112" height="40" rx="10"></rect>
+          <rect class="art-unit" x="64" y="78" width="112" height="40" rx="10"></rect>
+          <rect class="art-unit art-unit-down" x="64" y="126" width="112" height="40" rx="10"></rect>
+          <path class="art-slots" d="M118 50h40M118 98h40M118 146h40"></path>
+          <circle class="art-led" cx="86" cy="50" r="5"></circle>
+          <circle class="art-led art-led-2" cx="86" cy="98" r="5"></circle>
+          <circle class="art-led-down" cx="86" cy="146" r="5"></circle>
+          <circle class="art-led-off" cx="102" cy="146" r="5"></circle>
+          <g class="art-alert">
+            <circle class="art-alert-disc" cx="182" cy="128" r="20"></circle>
+            <path class="art-bolt" d="M185 113 173 131h9l-4 13 13-19h-9z"></path>
+          </g>
+        </svg>
+      </div>
+      <span class="result-code">{{ codeText }}</span>
+      <h1 class="result-title">{{ title }}</h1>
+      <p class="result-text">{{ description }}</p>
+      <div class="result-actions">
+        <pdx-button :label="retryText" @click="retry"></pdx-button>
+        <pdx-button variant="outline" :label="backText" @click="goHome"></pdx-button>
+      </div>
       @if (errorId) {
         <p class="result-id">{{ idText }} <code>{{ errorId }}</code></p>
       }
-      <a class="result-link" :href="home">{{ backText }}</a>
     </div>
   </section>
 </template>
 
 <script>
 /**
- * The page an app shows when loading a page failed on the server: a title, a line that says so, a way
- * to try again, the id of the failure for support, and a way back to the start. A block from
- * `pdx add result-500`: the app owns this file and changes it freely. "Try again" announces
- * `pdx-retry` and asks the router to load the address again (`retryNavigation`), as the router's own
- * error page does. The router's 500 page is an app's `_error-500.pdx` that renders this block. Its text
- * is `blocks.result-500.*` in the app's dictionary, with the English below when the app has none.
+ * The page an app shows when loading a page failed on the server: a server whose last unit is down, a
+ * title, a line that says so, a way to try again, a way back to the start, and the id of the failure
+ * for support. A block from `pdx add result-500`: the app owns this file and changes it freely.
+ * "Try again" announces `pdx-retry` and asks the router to load the address again (`retryNavigation`),
+ * as the router's own error page does. The router's 500 page is an app's `_error-500.pdx` that renders
+ * this block. The drawing takes its colours from the theme, so it follows the app's in light and dark.
+ * Its text is `blocks.result-500.*` in the app's dictionary, with the English below when the app has none.
  */
-import { retryNavigation } from '@pdxui/router';
+import { navigate, retryNavigation } from '@pdxui/router';
 
 /** The id of the failure, for the user to quote to support; empty, no id is shown. */
 @prop errorId: string = '';
@@ -40,8 +63,9 @@ function text(key: string, english: string): string {
   return translated === 'blocks.result-500.' + key ? english : translated;
 }
 
-const title = $derived(text('title', 'Something went wrong'));
-const description = $derived(text('description', 'The page could not be loaded. Try again in a moment.'));
+const codeText = $derived(text('code', 'Error 500'));
+const title = $derived(text('title', 'Something broke on our side'));
+const description = $derived(text('description', 'The page could not be loaded. It is not something you did: try again in a moment.'));
 const retryText = $derived(text('retry', 'Try again'));
 const idText = $derived(text('id', 'Error id:'));
 const backText = $derived(text('back', 'Back to the start'));
@@ -50,13 +74,61 @@ function retry() {
   pdxRetry();
   retryNavigation();
 }
+
+function goHome() {
+  navigate(home);
+}
 </script>
 
 <style scoped>
-  .result-500 { display: grid; place-content: center; justify-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
-  .result-500 pdx-empty-state { padding-block-end: var(--pdx-space-sm); }
-  .result-more { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-xs); color: var(--pdx-color-muted); font-size: var(--pdx-text-sm); }
-  .result-id { margin: 0; }
-  .result-id code { color: var(--pdx-color-text); font-family: var(--pdx-font-mono); user-select: all; }
-  .result-link { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+  .result {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; place-items: center; min-block-size: 60vh; padding: var(--pdx-space-2xl) var(--pdx-space-lg);
+  }
+  /* A field of dots that fades out from the middle, and the danger colour glowing behind the drawing. */
+  .result::before, .result::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .result::before {
+    background-image: radial-gradient(color-mix(in oklch, var(--pdx-color-text) 16%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 25%, transparent 75%);
+  }
+  .result::after { background: radial-gradient(38% 32% at 50% 28%, color-mix(in oklch, var(--pdx-color-danger) 16%, transparent), transparent 70%); }
+  .result-inner { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-md); max-inline-size: 34rem; text-align: center; }
+  .result-stage { position: relative; display: grid; place-items: center; }
+  .result-ghost {
+    position: absolute; z-index: -1; display: flex; gap: min(11rem, 40vw); font-size: clamp(6rem, 4rem + 10vw, 10rem); font-weight: 800; line-height: 1;
+    color: transparent; background: linear-gradient(180deg, color-mix(in oklch, var(--pdx-color-primary-ink) 40%, transparent), transparent 90%);
+    background-clip: text; user-select: none;
+  }
+  .result-art { inline-size: min(15rem, 62vw); block-size: auto; overflow: visible; animation: result-500-float 6s ease-in-out infinite; }
+  .art-shadow { fill: color-mix(in oklch, var(--pdx-color-text) 10%, transparent); animation: result-500-shadow 6s ease-in-out infinite; transform-origin: 120px 188px; }
+  .art-unit { fill: var(--pdx-color-surface); stroke: var(--pdx-color-border); stroke-width: 2; }
+  .art-unit-down { fill: var(--pdx-color-danger-soft); stroke: color-mix(in oklch, var(--pdx-color-danger) 40%, transparent); }
+  .art-slots { stroke: var(--pdx-color-border); stroke-width: 4; stroke-linecap: round; }
+  .art-led { fill: var(--pdx-color-success); animation: result-500-blink 2.4s steps(2, jump-none) infinite; }
+  .art-led-2 { animation-delay: -0.9s; }
+  .art-led-down { fill: var(--pdx-color-danger); animation: result-500-blink 0.9s steps(2, jump-none) infinite; }
+  .art-led-off { fill: var(--pdx-color-border); }
+  .art-alert { transform-box: fill-box; transform-origin: center; animation: result-500-pulse 2s ease-in-out infinite; }
+  .art-alert-disc { fill: var(--pdx-color-danger); stroke: var(--pdx-color-surface); stroke-width: 4; }
+  .art-bolt { fill: var(--pdx-color-danger-text); }
+  .result-code {
+    padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--pdx-color-danger-soft); color: var(--pdx-color-danger-ink);
+    font: 600 var(--pdx-text-xs) var(--pdx-font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .result-title { margin: 0; font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .result-text { margin: 0; max-inline-size: 28rem; color: var(--pdx-color-muted); font-size: var(--pdx-text-lg, 1.125rem); line-height: 1.55; }
+  .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pdx-space-sm); margin-block-start: var(--pdx-space-sm); }
+  .result-id { margin: 0; color: var(--pdx-color-muted); font-size: var(--pdx-text-sm); }
+  .result-id code {
+    padding: 0.1em 0.4em; border-radius: var(--pdx-radius-sm); background: var(--pdx-color-inset); color: var(--pdx-color-text);
+    font-family: var(--pdx-font-mono); user-select: all;
+  }
+  @keyframes result-500-float { 50% { translate: 0 -8px; } }
+  @keyframes result-500-shadow { 50% { scale: 0.85 1; opacity: 0.6; } }
+  @keyframes result-500-blink { 50% { opacity: 0.35; } }
+  @keyframes result-500-pulse { 50% { scale: 1.08; } }
+  @media (prefers-reduced-motion: reduce) {
+    .result-art, .art-shadow, .art-led, .art-led-down, .art-alert { animation: none; }
+  }
 </style>

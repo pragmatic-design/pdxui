@@ -17,10 +17,10 @@
       "height": 460
     },
     {
-      "title": "Compact: flags and icons",
-      "description": "The same preferences in a narrow bar: a flag that opens the languages in a popover, the scheme, the density and the theme behind their icons.",
-      "attributes": "storage-key=\"frame-compact\" :navigate=\"false\" language=\"popover\" content-language=\"popover\" :locales=\"['en', 'it', 'de', 'fr']\" scheme=\"menu\" density=\"menu\" theme=\"menu\" compact collapse=\"never\"",
-      "height": 460
+      "title": "One button, every preference",
+      "description": "Every preference behind one button: a panel with both languages, the scheme and the density, and the themes as swatches, each painted by the theme it chooses.",
+      "attributes": "storage-key=\"frame-compact\" :navigate=\"false\" language=\"select\" content-language=\"select\" :locales=\"['en', 'it', 'de', 'fr']\" :content-locales=\"['en', 'it', 'de']\" scheme=\"segmented\" density=\"segmented\" theme=\"menu\" collapse=\"always\"",
+      "height": 600
     },
     {
       "title": "Flags, no dropdown",

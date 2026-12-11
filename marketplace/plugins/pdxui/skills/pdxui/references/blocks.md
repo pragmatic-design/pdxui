@@ -10,6 +10,14 @@ one fits the screen; change its layout and text in the copy, never re-create it 
 
 ## Navigation
 
+### `app-frame` — App frame
+
+The whole frame of an app: a rail with home, favourites and recents, every entry in its group and searchable, a drawer on a phone; and a bar whose preferences (interface and data language, scheme, density, theme) are each switched on and given a form by a prop.
+
+- Copy: `npx pdx add app-frame`
+- Uses: `<pdx-app-shell>`, `<pdx-avatar>`, `<pdx-dropdown-menu>`, `<pdx-flag>`, `<pdx-icon>`, `<pdx-popover>`, `<pdx-segmented>`, `<pdx-select>`
+- Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
+
 ### `sidebar-groups` — Sidebar with groups
 
 Two levels: section headings and groups that fold, the entry of the current page marked.
@@ -125,7 +133,7 @@ A record's files: a drop zone, each upload with its progress and Cancel, the sto
 The page for an address a guard refused: a title, the address it names, a way back.
 
 - Copy: `npx pdx add result-403`
-- Uses: `<pdx-empty-state>`
+- Uses: `<pdx-button>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `result-404` — Page not found
@@ -133,7 +141,7 @@ The page for an address a guard refused: a title, the address it names, a way ba
 The page for an address with no route: a title, a line that says so, a way back.
 
 - Copy: `npx pdx add result-404`
-- Uses: `<pdx-empty-state>`
+- Uses: `<pdx-button>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `result-500` — Server error
@@ -141,7 +149,7 @@ The page for an address with no route: a title, a line that says so, a way back.
 The page for a load that failed: try again, the failure's id for support, a way back.
 
 - Copy: `npx pdx add result-500`
-- Uses: `<pdx-empty-state>`
+- Uses: `<pdx-button>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `result-maintenance` — Maintenance

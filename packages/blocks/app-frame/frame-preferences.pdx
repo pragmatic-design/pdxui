@@ -80,25 +80,49 @@
     <span class="frame-prefs-more">
       <button type="button" class="prefs-icon" :aria-label="groupLabel" :title="groupLabel"><pdx-icon name="sliders" size="18"></pdx-icon></button>
       <pdx-popover placement="bottom-end" :ariaLabel="groupLabel">
-        <div class="prefs-stack">
+        <div class="prefs-panel">
+          <div class="prefs-panel-head">
+            <span class="prefs-panel-icon"><pdx-icon name="sliders" size="16"></pdx-icon></span>
+            <strong>{{ groupLabel }}</strong>
+          </div>
           @for (languageControls as control; track control.kind) {
-            <span class="prefs-caption" aria-hidden="true">{{ control.label }}</span>
-            <pdx-select size="sm" :label="control.label" :options="control.choices" :value="control.value" @value-change="pick(control.kind, $event.detail.value)">
-              @snippet item(option) {
-                <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :lang="option.value">{{ option.label }}</span></span>
-              }
-              @snippet selected(option) {
-                <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :lang="option.value">{{ option.label }}</span></span>
-              }
-            </pdx-select>
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true">
+                <pdx-icon :name="control.kind === 'data' ? 'database' : 'globe'" size="14"></pdx-icon>{{ control.label }}
+              </span>
+              <pdx-select size="sm" :label="control.label" :options="control.choices" :value="control.value" @value-change="pick(control.kind, $event.detail.value)">
+                @snippet item(option) {
+                  <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :lang="option.value">{{ option.label }}</span></span>
+                }
+                @snippet selected(option) {
+                  <span class="prefs-option"><pdx-flag :region="option.raw.region" size="sm" decorative></pdx-flag><span :lang="option.value">{{ option.label }}</span></span>
+                }
+              </pdx-select>
+            </div>
           }
           @if (scheme !== 'none') {
-            <span class="prefs-caption" aria-hidden="true">{{ schemeText }}</span>
-            <pdx-segmented size="sm" full :label="schemeText" :options="schemeChoices" :value="schemeValue" @value-change="chooseScheme($event.detail.value)"></pdx-segmented>
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true"><pdx-icon :name="schemeIcon" size="14"></pdx-icon>{{ schemeText }}</span>
+              <pdx-segmented size="sm" full :label="schemeText" :options="schemeChoices" :value="schemeValue" @value-change="chooseScheme($event.detail.value)"></pdx-segmented>
+            </div>
           }
           @if (density !== 'none') {
-            <span class="prefs-caption" aria-hidden="true">{{ densityText }}</span>
-            <pdx-segmented size="sm" full :label="densityText" :options="densityChoices" :value="densityValue" @value-change="chooseDensity($event.detail.value)"></pdx-segmented>
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true"><pdx-icon name="sliders-horizontal" size="14"></pdx-icon>{{ densityText }}</span>
+              <pdx-segmented size="sm" full :label="densityText" :options="densityChoices" :value="densityValue" @value-change="chooseDensity($event.detail.value)"></pdx-segmented>
+            </div>
+          }
+          @if (theme !== 'none') {
+            <div class="prefs-row">
+              <span class="prefs-caption" aria-hidden="true"><pdx-icon name="palette" size="14"></pdx-icon>{{ themeText }}</span>
+              <div class="prefs-swatches" role="group" :aria-label="themeText">
+                @for (themeItems as t; track t.key) {
+                  <button type="button" class="prefs-swatch" :aria-pressed="t.checked ? 'true' : 'false'" :aria-label="t.label" :title="t.label" @click="chooseTheme(t.key)">
+                    <span class="prefs-swatch-paint" :pdx-theme="t.key"><span></span><span></span></span>
+                  </button>
+                }
+              </div>
+            </div>
           }
         </div>
       </pdx-popover>
@@ -341,6 +365,26 @@ function chooseTheme(name: unknown) {
   }
   .prefs-grid-item:hover { background: var(--pdx-color-inset); }
   .prefs-grid-item[aria-pressed="true"] { border-color: var(--pdx-color-primary); }
-  .prefs-caption { font-size: var(--pdx-text-xs); color: var(--pdx-color-muted); margin-block-end: calc(-1 * var(--pdx-space-sm)); }
-  .prefs-stack { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); inline-size: 16rem; }
+  .prefs-panel { display: flex; flex-direction: column; gap: var(--pdx-space-md); padding: var(--pdx-space-md); inline-size: 18rem; }
+  .prefs-panel-head { display: flex; align-items: center; gap: var(--pdx-space-sm); padding-block-end: var(--pdx-space-sm); border-block-end: 1px solid var(--pdx-color-border); }
+  .prefs-panel-icon {
+    display: inline-flex; align-items: center; justify-content: center; inline-size: 1.75rem; block-size: 1.75rem;
+    border-radius: var(--pdx-radius-md); background: var(--pdx-color-primary-soft); color: var(--pdx-color-primary-ink);
+  }
+  .prefs-row { display: flex; flex-direction: column; gap: var(--pdx-space-xs); }
+  .prefs-caption { display: inline-flex; align-items: center; gap: var(--pdx-space-xs); font-size: var(--pdx-text-xs); font-weight: 600; color: var(--pdx-color-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .prefs-swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--pdx-space-xs); }
+  .prefs-swatch {
+    padding: 2px; border: 2px solid transparent; border-radius: 50%; background: transparent; cursor: pointer; aspect-ratio: 1;
+  }
+  .prefs-swatch:hover { border-color: var(--pdx-color-border); }
+  .prefs-swatch[aria-pressed="true"] { border-color: var(--pdx-color-primary); }
+  /* Each swatch is the theme itself, nested: its primary above its accent, on its own surface. */
+  .prefs-swatch-paint {
+    display: flex; flex-direction: column; inline-size: 100%; block-size: 100%; border-radius: 50%; overflow: hidden;
+    rotate: -45deg; box-shadow: inset 0 0 0 1px color-mix(in oklch, currentColor 15%, transparent);
+  }
+  .prefs-swatch-paint > span { flex: 1; }
+  .prefs-swatch-paint > span:first-child { background: var(--pdx-color-primary); }
+  .prefs-swatch-paint > span:last-child { background: var(--pdx-color-accent); }
 </style>
