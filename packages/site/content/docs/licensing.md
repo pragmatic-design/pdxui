@@ -21,6 +21,7 @@ paid tier.
 | `@pdxui/ui` | MIT | The component library |
 | `@pdxui/framework` | MIT | The runtime in one install |
 | `@pdxui/pdf` | MIT | PDF documents over a pluggable engine |
+| `@pdxui/pragmatic` | MIT | The Pragmatic .NET backend's conventions |
 
 Each package carries the full text in its `LICENSE` file and declares `"license": "MIT"` in its
 `package.json`. The JavaScript the compiler emits into your project is yours.
