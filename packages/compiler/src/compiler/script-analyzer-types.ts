@@ -338,6 +338,8 @@ export interface ScriptAnalysis {
     customTag?: string;      // @tag 'app-custom-name' — overrides file-derived tag
     /** `@internal;` (#1102): rendered only by the components of its own folder, never public. */
     internal?: true;
+    /** `@lazy pdx-icon;` (#1778): tags the component loads itself, never imported with it. */
+    lazyTags?: string[];
     i18n?: I18nInfo;         // @i18n configuration block
     head: HeadInfo;          // @title/@meta head management
     provides: ProvideDecl[];  // @provide Token = expr;

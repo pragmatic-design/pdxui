@@ -13,7 +13,7 @@
         :disabled="disabled || !!opt.disabled"
         :data-value="opt.value"
         @click="!(disabled || opt.disabled) && selectValue(opt.value)">
-        @if (opt.icon) { {{ optionIcon(opt.icon) }} }
+        @if (opt.icon) { <pdx-icon :name="opt.icon"></pdx-icon> }
         {{ opt.label }}
       </button>
     }
@@ -101,13 +101,12 @@ function getOptions(): SegmentOption[] {
   );
 }
 
-/** An option's icon, loading `pdx-icon` the first time one is named: a control of labels never pays for the set. */
-function optionIcon(icon: string): Node {
-  if (!customElements.get('pdx-icon')) void import('../icon/pdx-icon.pdx');
-  const node = document.createElement('pdx-icon') as HTMLElement & { name: string };
-  node.setAttribute('name', icon);
-  return node;
-}
+// An option's icon is markup, on the server too (#1778), and `pdx-icon` is loaded the first time an
+// option names one: a control of labels never pays for the set. An effect, so only in a browser.
+@lazy pdx-icon;
+$effect(() => {
+  if (getOptions().some((o) => o.icon) && !customElements.get('pdx-icon')) void import('../icon/pdx-icon.pdx');
+});
 
 function selectValue(val: string) {
   if (disabled) return;

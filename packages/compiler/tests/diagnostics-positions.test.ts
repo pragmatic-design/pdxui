@@ -68,6 +68,8 @@ const ROWS: Record<string, Row> = {
     PDX_TWO_WAY_NOT_MODEL: { src: pdx('<p>{{ a }}</p>\n<app-field\n  ::label="a"></app-field>', 'let a = $signal(1);'), at: '::label="a"' },
     PDX_TAG_RESERVED: { src: pdx('<p>{{ a }}</p>', 'let a = $signal(1);\n@tag \'pdx-badge\';'), at: "@tag 'pdx-badge';" },
     PDX_INTERNAL_NAMED_PUBLIC: { src: pdx('<p>{{ a }}</p>', 'let a = $signal(1);\n@internal;'), at: '@internal;', file: 'pdx-x.pdx' },
+    PDX_LAZY_NOT_A_TAG: { src: pdx('<p>{{ a }}</p>', 'let a = $signal(1);\n@lazy icon;'), at: '@lazy icon;' },
+    PDX_LAZY_UNUSED: { src: pdx('<p>{{ a }}</p>', 'let a = $signal(1);\n@lazy pdx-icon;'), at: '@lazy pdx-icon;' },
     PDX_INTERNAL_COMPONENT: { src: pdx('<p>x</p>\n  <app-inner></app-inner>', ''), at: '<app-inner>' },
     PDX_PROP_REQUIRED: { src: pdx('<p>{{ a }}</p>\n<app-card :id="a"></app-card>\n  <app-card></app-card>', 'let a = $signal(1);'), at: '<app-card></app-card>' },
     PDX_NAME_RESERVED: { src: pdx('<p>{{ a }}</p>', 'let a = $signal(1);\n@prop label: string;\n@prop track: string;'), at: '@prop track' },

@@ -133,6 +133,13 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
         case 'PDX_PART_IN_VIEW':
             // Match: the `@part` line that declares the name the message quotes (#1110).
             return name ? find(source, script, new RegExp(`@part\\b[^;\\n]*\\b${escape(name)}\\b`)) : undefined;
+        case 'PDX_LAZY_NOT_A_TAG':
+        case 'PDX_LAZY_UNUSED': {
+            // The `@lazy` line that names the tag the message quotes (#1778): a tag has a hyphen,
+            // which `quotedName` does not read. Groups: [1]=the tag
+            const tag = /@lazy '([\w-]+)'/.exec(w.message)?.[1];
+            return tag ? find(source, script, new RegExp(`@lazy\\b[^;\\n]*${escape(tag)}`)) : undefined;
+        }
         case 'PDX_INTERNAL_NAMED_PUBLIC':
             // Match: the `@internal` line (#1102).
             return find(source, script, /@internal\b/);

@@ -49,6 +49,7 @@ import type { ScannedRoute } from './plugin-utils';
 import { ComponentResolver } from './component-resolver';
 import { runtimeClassWarnings, type ClassSheets } from './class-sheet-imports';
 import { importedInternals, checkInternalUses, viewParts, type ReadComponent } from './internal-components';
+import { checkLazyTagsUsed } from './lazy-tags';
 import { importedPartWrites } from './imported-part-writes';
 import { injectSplash, type SplashOptions } from './splash';
 import type { PropsLookup, BrowserTarget } from './compiler/compile-context';
@@ -614,7 +615,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
 
                 // Auto-import: detect <pdx-*> tags and inject component imports
                 // Pass resolved template for <template src="..."> external templates
-                output = injectComponentImports(output, id, code, componentResolver, result.resolvedTemplate, shiftMap, result.internalTags);
+                output = injectComponentImports(output, id, code, componentResolver, result.resolvedTemplate, shiftMap, result.internalTags, result.lazyTags);
 
                 // Tag collision detection: two .pdx files must not derive the same CE tag
                 // Match: the tag the module defines, `defineComponent('app-x'` (#1246). Groups: [1]=the tag
@@ -758,6 +759,8 @@ export interface CompileResult {
      * import, so auto-import neither adds one nor calls them unresolved.
      */
     internalTags?: string[];
+    /** The tags `@lazy` names (#1778): the component loads them itself, so auto-import adds none. */
+    lazyTags?: string[];
 }
 
 /**
@@ -1054,6 +1057,9 @@ function compileModule(
         allWarnings.push(...imported.warnings);
     }
     if (options?.internalFileOf) allWarnings.push(...checkInternalUses(ast, filename, options.internalFileOf));
+    // `@lazy` tags (#1778): the component loads them itself, so the imports leave them out.
+    const lazyTags = cachedAnalysis?.lazyTags ?? [];
+    allWarnings.push(...checkLazyTagsUsed(lazyTags, templateContent));
     // A CSS-only class built at run time from a prefix nothing bounds: no sheet can be imported for it (#1564).
     if (options?.classSheets) allWarnings.push(...runtimeClassWarnings(templateContent, scriptContent, options.classSheets, source));
     // What the styles say that the browser will not read.
@@ -1157,7 +1163,7 @@ function compileModule(
     // Each finding points to where its code is explained.
     for (const w of warnings) w.url ??= diagnosticUrl(w.code);
 
-    return { code, map, warnings, resolvedTemplate: descriptor.template?.content, ...(internalTags.length ? { internalTags } : {}) };
+    return { code, map, warnings, resolvedTemplate: descriptor.template?.content, ...(internalTags.length ? { internalTags } : {}), ...(lazyTags.length ? { lazyTags } : {}) };
 }
 
 /** Count newlines in source from `start` to `end` position. */

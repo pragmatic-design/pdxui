@@ -4,7 +4,7 @@
 
 > **Formal reference:** [docs/language/diagnostics.md](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/diagnostics.md) indexes the same codes by the construct that raises them.
 
-Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 131 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
+Every finding the compiler, `pdx check` and the editor report carries a `PDX_*` code — 133 of them. Each is listed here with what it means and what to write instead, generated from the catalog in `packages/compiler/src/diagnostics/`. From a terminal, `pdx explain <CODE>` prints the same entry; `--json` prints it for an agent. A finding in `pdx check --json` links its entry with `url`.
 
 ## Defects
 
@@ -903,6 +903,22 @@ let view = $signal('pdx-a');
 The route contributes no crumb to the breadcrumb.
 
 **Fix.** Declare it: `function crumb(params) { … }`, or write the crumb as a string.
+
+### PDX_LAZY_NOT_A_TAG
+
+*error* — `@lazy` names something that is not a custom element's tag (#1778).
+
+`@lazy` names the tags of components this one loads itself, so that the template renders them and auto-import leaves them out. A tag is the element's name as the template writes it: lowercase, starting with a letter, with a hyphen. Any other name matches no element, and the tag it was meant to be is imported with the component after all.
+
+**Fix.** Write the tag as the template does: `@lazy pdx-icon;`.
+
+### PDX_LAZY_UNUSED
+
+*warn* — A `@lazy` tag that the template does not render (#1778).
+
+`@lazy` is for a tag the template writes and the script loads. One the template never names leaves nothing out of the imports: either the element was removed and the declaration stayed, or its tag is misspelled here and the element is imported with the component after all.
+
+**Fix.** Render the tag in the template, correct its spelling, or remove it from `@lazy`.
 
 ### PDX_LIBRARY_INTERNALS
 

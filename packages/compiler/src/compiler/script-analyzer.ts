@@ -208,6 +208,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     let globalStore: GlobalStoreDirective | undefined;
     let customTag: string | undefined;
     let internal = false;
+    const lazyTags: string[] = [];
     let i18nInfo: I18nInfo | undefined;
     const head: HeadInfo = { meta: [] };
     const provides: ProvideDecl[] = [];
@@ -1012,6 +1013,26 @@ export function analyzeScript(script: string, _filename: string, options: { orig
             continue;
         }
 
+        // ─── @lazy pdx-icon, app-x; — tags the component loads itself (#1778) ───
+        // Match: @lazy tag-a, tag-b;  Groups: [1]=the comma-separated names
+        const lazyMatch = trimmed.match(/^@lazy\s+([^;]+?)\s*;?\s*$/);
+        if (lazyMatch) {
+            for (const name of lazyMatch[1].split(',').map((n) => n.trim()).filter(Boolean)) {
+                // A custom element's name: lowercase, starting with a letter, with a hyphen.
+                if (/^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(name)) {
+                    if (!lazyTags.includes(name)) lazyTags.push(name);
+                    continue;
+                }
+                warnings.push({
+                    code: 'PDX_LAZY_NOT_A_TAG',
+                    severity: 'error',
+                    message: `@lazy '${name}' is not a custom element's tag: @lazy names the tags of components this one loads itself.`,
+                    hint: 'Name the tag as the template writes it, lowercase with a hyphen: @lazy pdx-icon;',
+                });
+            }
+            continue;
+        }
+
         // ─── Route and head forms the beta removed (#277) ───
         // `@route { … }`, `@alias`, `@prefetch`, the script's `@transition`, `@meta { … }` and
         // `@head { … }`: `@page` is the one home of every route field, and `@title` and `@meta` write the
@@ -1554,6 +1575,7 @@ export function analyzeScript(script: string, _filename: string, options: { orig
         globalStore,
         customTag,
         ...(internal ? { internal: true as const } : {}),
+        ...(lazyTags.length ? { lazyTags } : {}),
         i18n: i18nInfo,
         head,
         provides,

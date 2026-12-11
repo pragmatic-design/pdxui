@@ -11,6 +11,13 @@ semver.
 
 ### Features
 
+- `@lazy pdx-icon;`: a script declaration naming tags the component loads itself (#1778). The template
+  renders them as any element, on the server too, and the compiler leaves them out of the imports it
+  adds; the script loads each in an effect, so only in a browser. A name that is not a tag is
+  `PDX_LAZY_NOT_A_TAG`, a tag the template does not render `PDX_LAZY_UNUSED`. `<pdx-segmented>` uses it
+  for its options' icons: a segmented whose options name an icon now renders on the server (`pdx build
+  --ssg` stopped on it, `<pdx-segmented> reads document`), and one of labels still never loads
+  `pdx-icon`. The theme picker block's colour scheme control has its icons back.
 - `<pdx-sidebar drawer-below="sm|md|lg">`: below that breakpoint (640, 768, 1024 px) the sidebar is
   a drawer (#1773). Closed, it is off the page and the content takes the whole width; opened, it is
   over the content with a backdrop, modal (`role="dialog"`, `aria-modal`), the focus in it and given

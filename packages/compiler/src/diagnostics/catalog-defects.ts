@@ -888,6 +888,20 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         fix: 'Rename the file without the `pdx-` prefix, or drop `@internal`.',
         reproducedIn: `${T}internal-component.test.ts`,
     },
+    PDX_LAZY_NOT_A_TAG: {
+        severity: 'error', category: 'defect',
+        summary: '`@lazy` names something that is not a custom element\'s tag (#1778).',
+        explanation: '`@lazy` names the tags of components this one loads itself, so that the template renders them and auto-import leaves them out. A tag is the element\'s name as the template writes it: lowercase, starting with a letter, with a hyphen. Any other name matches no element, and the tag it was meant to be is imported with the component after all.',
+        fix: 'Write the tag as the template does: `@lazy pdx-icon;`.',
+        reproducedIn: `${T}lazy-tags.test.ts`,
+    },
+    PDX_LAZY_UNUSED: {
+        severity: 'warn', category: 'defect',
+        summary: 'A `@lazy` tag that the template does not render (#1778).',
+        explanation: '`@lazy` is for a tag the template writes and the script loads. One the template never names leaves nothing out of the imports: either the element was removed and the declaration stayed, or its tag is misspelled here and the element is imported with the component after all.',
+        fix: 'Render the tag in the template, correct its spelling, or remove it from `@lazy`.',
+        reproducedIn: `${T}lazy-tags.test.ts`,
+    },
     PDX_EMPTY_SOURCE: {
         severity: 'error', category: 'defect',
         summary: 'An empty `.pdx` file (build error).',

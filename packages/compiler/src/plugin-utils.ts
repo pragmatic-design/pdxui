@@ -645,6 +645,8 @@ export function injectComponentImports(
     onInsert?: (line: number, count: number) => void,
     /** The `@internal` components the script imports itself (#1102): registered by that import. */
     importedInternal: readonly string[] = [],
+    /** The tags `@lazy` names (#1778): the component loads each itself, in the browser. */
+    lazyTags: readonly string[] = [],
 ): string {
     // Use resolved template if available (for <template src="..."> external files),
     // otherwise extract from original source
@@ -680,6 +682,8 @@ export function injectComponentImports(
     }
     // An internal component is registered by the script's own import of it, and by nothing else.
     for (const tag of importedInternal) usedTags.delete(tag);
+    // A `@lazy` tag is markup the component registers itself, and is neither imported nor unresolved.
+    for (const tag of lazyTags) usedTags.delete(tag);
 
     // warnUnsaved (in @form or in a createForm written in script) asks through the in-app dialog,
     // which <pdx-overlay-outlet> draws. No template names it, and without it registered the
