@@ -233,12 +233,7 @@ const componentList: NavItem[] = [
     { key: '/components/provide', label: 'Provide', icon: 'share-2' },
   ]},
   // ─── Blocks: generated from packages/blocks (#1683) ───
-  // HACK: Preferences and Records are hidden until their blocks are removed from packages/blocks
-  // (their parts live in app-frame; attachments-panel repeats a component). Remove with them.
-  ...blocksNav.map((group) => ({
-    ...group,
-    children: group.children?.filter((c) => c.key !== '/blocks/preferences' && c.key !== '/blocks/records'),
-  })),
+  ...blocksNav,
   // ─── Infrastructure (7) ───
   { key: 'infra', label: 'Infrastructure', icon: 'cpu', expanded: true, children: [
     { key: '/infra/overlay', label: 'Overlay System', icon: 'layers' },

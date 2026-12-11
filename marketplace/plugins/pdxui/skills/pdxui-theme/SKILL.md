@@ -181,9 +181,8 @@ a hardcoded `rgb(255,255,255)` expectation breaks in dark mode.
      density back. Do not write the factor as an inline style: it works, but it is the workaround for a
      layer order that is fixed.
 - **Letting the user choose** the theme, the scheme and the density is a block, not wiring to write:
-  `npx pdx add theme-picker` (theme through `setTheme`, light or dark through `setScheme`, which keep
-  them for the next visit; the system scheme and the density in one `localStorage` key of its own), or
-  the Appearance submenu of `user-menu`. See the `pdxui` skill, `references/blocks.md`.
+  `npx pdx add app-frame`, whose bar switches the theme (`setTheme`), the scheme (`setScheme`) and the
+  density, each turned on and given a form by a prop. See the `pdxui` skill, `references/blocks.md`.
 - **Behavior tokens** drive structural variants app-wide: `--pdx-button-radius`, `--pdx-input-style`
   (`outlined|filled|underlined`), `--pdx-input-focus` (`bottom`), `--pdx-tab-indicator`
   (`underline|pill|filled`), `--pdx-card-style`, `--pdx-accordion-glyph` +
