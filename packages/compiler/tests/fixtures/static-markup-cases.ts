@@ -42,6 +42,8 @@ export const EXCLUDED_CASES: ExcludedCase[] = [
     { name: 'SVG with a mixed-case name the parser does not know', tree: root(el('svg', [], [['dataValue', 'x']], { svg: true })), parses: 'differs' },
     { name: 'SVG xmlns, which the parser puts in a namespace', tree: root(el('svg', [], [['xmlns', 'http://www.w3.org/2000/svg']], { svg: true })), parses: 'differs' },
     { name: 'SVG with a prefixed attribute', tree: root(el('svg', [el('use', [], [['xlink:href', '#a']], { svg: true })], [], { svg: true })), parses: 'differs' },
+    { name: 'an SVG element at the root of a block inside an <svg> (an @for row): the parser makes it HTML', tree: root(el('path', [], [['d', 'M0 0']], { svg: true, isVoid: true })), parses: 'differs' },
+    { name: 'an SVG element inside an HTML one: the parser makes it HTML', tree: root(el('div', [el('circle', [], [['r', '1']], { svg: true, isVoid: true })])), parses: 'differs' },
     { name: 'two attributes of one name', tree: root(el('div', [], [['id', 'a'], ['ID', 'b']])), parses: 'differs' },
     { name: 'two text nodes side by side', tree: root(el('p', [text('a'), text('b')])), parses: 'differs' },
     { name: 'an empty text node that is not an anchor', tree: root(el('p', [text('')])), parses: 'differs' },
