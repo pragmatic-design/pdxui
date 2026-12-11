@@ -93,7 +93,7 @@ function goAgain() {
   .art-disc { fill: var(--pdx-color-success); }
   .art-check {
     fill: none; stroke: var(--pdx-color-success-text); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round;
-    stroke-dasharray: 1; stroke-dashoffset: 1; animation: result-success-draw 0.7s 0.25s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    stroke-dasharray: 1; stroke-dashoffset: 0; animation: result-success-draw 0.7s 0.25s cubic-bezier(0.65, 0, 0.35, 1) backwards;
   }
   .art-bit { transform-box: fill-box; transform-origin: center; animation: result-success-pop 0.9s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards, result-success-drift 5s 1.4s ease-in-out infinite; }
   .art-bit-1, .art-bit-4 { fill: var(--pdx-color-primary); }
@@ -111,13 +111,14 @@ function goAgain() {
   .result-title { margin: 0; font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; }
   .result-text { margin: 0; max-inline-size: 28rem; color: var(--pdx-color-muted); font-size: var(--pdx-text-lg, 1.125rem); line-height: 1.55; }
   .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pdx-space-sm); margin-block-start: var(--pdx-space-sm); }
-  @keyframes result-success-draw { to { stroke-dashoffset: 0; } }
+  /* The check is drawn at rest and hidden only while the animation runs (backwards keeps it hidden
+     through the delay): wherever the animation does not run, the check is there. */
+  @keyframes result-success-draw { from { stroke-dashoffset: 1; } }
   @keyframes result-success-spin { to { rotate: 360deg; } }
   @keyframes result-success-breathe { 50% { scale: 1.06; } }
   @keyframes result-success-pop { from { scale: 0; opacity: 0; } }
   @keyframes result-success-drift { 50% { translate: 0 -5px; } }
   @media (prefers-reduced-motion: reduce) {
-    .art-ray, .art-halo, .art-bit { animation: none; }
-    .art-check { animation: none; stroke-dashoffset: 0; }
+    .art-ray, .art-halo, .art-bit, .art-check { animation: none; }
   }
 </style>
