@@ -10,7 +10,7 @@ import { createNode, createText, readableText } from '../../src/rich-text/model/
 import { createSelection } from '../../src/rich-text/model/selection';
 import { toHTML, fromHTML } from '../../src/rich-text/format/html';
 import { toMarkdown } from '../../src/rich-text/format/markdown';
-import { serializeToClipboardHTML, parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
 import { defaultSchema } from '../../src/rich-text/model/schema';
 import { renderToolbar, parseToolbarConfig } from '../../src/rich-text/toolbar/toolbar';
 import { mentionNode, variableNode } from '../../src/rich-text/extensions/inline-atoms';
@@ -172,9 +172,8 @@ describe('pdx-rich-text — mentioning a person', () => {
 
     it('the HTML round-trips: a span with the id, read back into the same mention', () => {
         const doc = docOf(p(t('Ask '), mentionNode('u1', 'Mara Rossi'), t(' now')));
-        expect(toHTML(doc)).toBe('<p>Ask <span data-mention="u1">@Mara Rossi</span> now</p>');
-        expect(serializeToClipboardHTML(doc.content)).toBe('<p>Ask <span data-mention="u1">@Mara Rossi</span> now</p>');
-        const back = fromHTML(toHTML(doc));
+        expect(toHTML(doc.content)).toBe('<p>Ask <span data-mention="u1">@Mara Rossi</span> now</p>');
+        const back = fromHTML(toHTML(doc.content));
         expect(back.content[0].content.map(n => n.text ?? n.type)).toEqual(['Ask ', 'mention', ' now']);
         expect(back.content[0].content[1].attrs).toEqual({ id: 'u1', label: 'Mara Rossi', trigger: '@' });
         // And through the component, as output="html".
@@ -206,12 +205,12 @@ describe('pdx-rich-text — mail-merge variables', () => {
         const node = view.state.doc.content[0].content[1];
         expect(node.type).toBe('variable');
         expect(node.attrs.key).toBe('customer.name');
-        expect(toHTML(view.state.doc)).toBe('<p>Dear <span data-variable="customer.name">{{customer.name}}</span></p>');
+        expect(toHTML(view.state.doc.content)).toBe('<p>Dear <span data-variable="customer.name">{{customer.name}}</span></p>');
         const chip = view.contentDOM.querySelector<HTMLElement>('.pdx-rt-variable')!;
         expect(chip.textContent).toBe('{{customer.name}}');
         expect(chip.contentEditable).toBe('false');
 
-        const back = parseClipboardHTML(toHTML(view.state.doc), defaultSchema);
+        const back = parseClipboardHTML(toHTML(view.state.doc.content), defaultSchema);
         expect(back[0].content.map(n => n.text ?? n.type)).toEqual(['Dear ', 'variable']);
         expect(back[0].content[1].attrs).toEqual({ key: 'customer.name' });
     });

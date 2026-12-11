@@ -1,7 +1,6 @@
 // ── Mark Extensions ───────────────────────────────────────────────
-// Each mark extension defines: schema, commands, keybindings, parseDOM, toDOM.
+// Each mark extension defines: schema, commands, keybindings. Its HTML is format/html.ts.
 
-import { sanitizeUrl } from '@pdxui/core';
 import type { Extension } from '../state/plugin.js';
 import { toggleMark } from '../commands/base.js';
 import { createTransaction } from '../state/state.js';
@@ -12,23 +11,10 @@ import type { Mark } from '../model/types.js';
 import type { CommandFn } from '../state/plugin.js';
 import { linkAt, removeLink } from '../commands/link.js';
 
-/** Link hrefs enter the model from paste, parse rules and user prompts; strip
- *  javascript:/data:/vbscript: at the frontier so no export path can emit a live one. */
-function safeHref(href: string): string {
-  return sanitizeUrl(href) ?? '';
-}
-
 export const Bold: Extension = {
   name: 'bold',
   marks: {
-    bold: {
-      parseDOM: [
-        { tag: 'strong' },
-        { tag: 'b', getAttrs: (el) => (el as HTMLElement).style.fontWeight !== 'normal' ? {} : null },
-        { style: 'font-weight', getAttrs: (v) => /^(bold|[6-9]\d{2}|[1-9]\d{3,})$/.test(v as string) ? {} : null },
-      ],
-      toDOM: () => ['strong', 0],
-    },
+    bold: {},
   },
   commands: () => ({ toggleBold: toggleMark('bold') }),
   keymap: () => ({ 'Mod-b': toggleMark('bold') }),
@@ -37,14 +23,7 @@ export const Bold: Extension = {
 export const Italic: Extension = {
   name: 'italic',
   marks: {
-    italic: {
-      parseDOM: [
-        { tag: 'em' },
-        { tag: 'i' },
-        { style: 'font-style', getAttrs: (v) => v === 'italic' ? {} : null },
-      ],
-      toDOM: () => ['em', 0],
-    },
+    italic: {},
   },
   commands: () => ({ toggleItalic: toggleMark('italic') }),
   keymap: () => ({ 'Mod-i': toggleMark('italic') }),
@@ -53,13 +32,7 @@ export const Italic: Extension = {
 export const Underline: Extension = {
   name: 'underline',
   marks: {
-    underline: {
-      parseDOM: [
-        { tag: 'u' },
-        { style: 'text-decoration', getAttrs: (v) => (v as string).includes('underline') ? {} : null },
-      ],
-      toDOM: () => ['u', 0],
-    },
+    underline: {},
   },
   commands: () => ({ toggleUnderline: toggleMark('underline') }),
   keymap: () => ({ 'Mod-u': toggleMark('underline') }),
@@ -68,15 +41,7 @@ export const Underline: Extension = {
 export const Strike: Extension = {
   name: 'strike',
   marks: {
-    strike: {
-      parseDOM: [
-        { tag: 's' },
-        { tag: 'del' },
-        { tag: 'strike' },
-        { style: 'text-decoration', getAttrs: (v) => (v as string).includes('line-through') ? {} : null },
-      ],
-      toDOM: () => ['s', 0],
-    },
+    strike: {},
   },
   commands: () => ({ toggleStrike: toggleMark('strike') }),
   keymap: () => ({ 'Mod-Shift-x': toggleMark('strike') }),
@@ -87,8 +52,6 @@ export const Code: Extension = {
   marks: {
     code: {
       excludes: '_all',
-      parseDOM: [{ tag: 'code' }],
-      toDOM: () => ['code', 0],
     },
   },
   commands: () => ({ toggleCode: toggleMark('code') }),
@@ -101,17 +64,6 @@ export const Link: Extension = {
     link: {
       attrs: { href: { default: '' }, title: { default: '' }, target: { default: '' } },
       inclusive: false,
-      parseDOM: [{
-        tag: 'a[href]',
-        getAttrs: (el) => ({
-          href: safeHref((el as HTMLElement).getAttribute('href') ?? ''),
-          title: (el as HTMLElement).getAttribute('title') ?? '',
-          target: (el as HTMLElement).getAttribute('target') ?? '',
-        }),
-      }],
-      toDOM: (mark) => ['a', mark.attrs.target
-        ? { href: mark.attrs.href, target: mark.attrs.target, rel: 'noopener noreferrer' }
-        : { href: mark.attrs.href, rel: 'noopener noreferrer' }, 0],
     },
   },
   commands: () => ({
@@ -209,11 +161,6 @@ export const Highlight: Extension = {
   marks: {
     highlight: {
       attrs: { color: { default: 'yellow' } },
-      parseDOM: [
-        { tag: 'mark' },
-        { style: 'background-color', getAttrs: (v) => v ? { color: v } : null },
-      ],
-      toDOM: (mark) => ['mark', mark.attrs.color !== 'yellow' ? { style: `background-color:${mark.attrs.color}` } : {}, 0],
     },
   },
   commands: () => ({ toggleHighlight: toggleMark('highlight'), unsetHighlight: unsetMarkType('highlight') }),
@@ -225,10 +172,6 @@ export const TextColor: Extension = {
   marks: {
     textColor: {
       attrs: { color: { default: '' } },
-      parseDOM: [
-        { style: 'color', getAttrs: (v) => v ? { color: v } : null },
-      ],
-      toDOM: (mark) => ['span', { style: `color:${mark.attrs.color}` }, 0],
     },
   },
   commands: () => ({ unsetTextColor: unsetMarkType('textColor') }),
@@ -239,8 +182,6 @@ export const Subscript: Extension = {
   marks: {
     subscript: {
       excludes: 'superscript',
-      parseDOM: [{ tag: 'sub' }],
-      toDOM: () => ['sub', 0],
     },
   },
   commands: () => ({ toggleSubscript: toggleExcluding('subscript', 'superscript') }),
@@ -274,8 +215,6 @@ export const Superscript: Extension = {
   marks: {
     superscript: {
       excludes: 'subscript',
-      parseDOM: [{ tag: 'sup' }],
-      toDOM: () => ['sup', 0],
     },
   },
   commands: () => ({ toggleSuperscript: toggleExcluding('superscript', 'subscript') }),

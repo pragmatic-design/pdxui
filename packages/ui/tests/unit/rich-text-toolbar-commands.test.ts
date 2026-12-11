@@ -7,7 +7,8 @@ import { StarterKit } from '../../src/rich-text/extensions/starter-kit';
 import { createNode, createText, isText } from '../../src/rich-text/model/node';
 import { createMark } from '../../src/rich-text/model/mark';
 import { createSelection } from '../../src/rich-text/model/selection';
-import { serializeToClipboardHTML, parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { toHTML } from '../../src/rich-text/format/html';
 import { insertTable } from '../../src/rich-text/table/table-commands';
 import { setTextColor, setHighlight } from '../../src/rich-text/extensions/marks';
 import type { DocNode } from '../../src/rich-text/model/types';
@@ -34,7 +35,7 @@ function viewWith(doc: DocNode, anchor: number, head = anchor): EditorView {
 }
 
 const run = (view: EditorView, command: CommandFn): boolean => command(view.state, (tr) => view.dispatch(tr as never));
-const html = (view: EditorView): string => serializeToClipboardHTML(view.state.doc.content);
+const html = (view: EditorView): string => toHTML(view.state.doc.content);
 
 afterEach(() => { document.body.innerHTML = ''; document.getSelection()?.removeAllRanges(); });
 
@@ -183,7 +184,7 @@ describe('pdx-rich-text — clear formatting', () => {
         const view = viewWith(doc, 0, 20);
         expect(view.execCommand('clearFormatting')).toBe(true);
         expect(shape(view.state.doc)).toBe('p(Title),p(quoted red)');
-        expect(html(view)).toBe('<p>Title</p><p>quoted red</p>');
+        expect(html(view)).toBe('<p>Title</p>\n<p>quoted red</p>');
     });
 
     it('clears only the marks inside the selection', () => {

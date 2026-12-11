@@ -6,7 +6,8 @@
 // must keep doing.
 
 import { describe, it, expect } from 'vitest';
-import { parseClipboardHTML, serializeToClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { toHTML } from '../../src/rich-text/format/html';
 import { defaultSchema } from '../../src/rich-text/model/schema';
 import { createNode } from '../../src/rich-text/model/node';
 import type { DocNode } from '../../src/rich-text/model/types';
@@ -23,7 +24,7 @@ function shape(nodes: readonly DocNode[]): string {
 
 describe('copy', () => {
     it('escapes an attribute value once: & first, then the quote', () => {
-        const html = serializeToClipboardHTML([createNode('image', { src: 'a.png', alt: 'say "hi" & go' })]);
+        const html = toHTML([createNode('image', { src: 'a.png', alt: 'say "hi" & go' })]);
         expect(html).toContain('alt="say &quot;hi&quot; &amp; go"');
         expect(html, 'the quote was escaped twice').not.toContain('&amp;quot;');
     });

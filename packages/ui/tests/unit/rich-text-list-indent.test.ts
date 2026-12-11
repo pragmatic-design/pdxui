@@ -9,7 +9,8 @@ import { EditorView } from '../../src/rich-text/view/view';
 import { StarterKit } from '../../src/rich-text/extensions/starter-kit';
 import { createNode, createText, isText } from '../../src/rich-text/model/node';
 import { createSelection } from '../../src/rich-text/model/selection';
-import { serializeToClipboardHTML, parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { toHTML } from '../../src/rich-text/format/html';
 import type { DocNode } from '../../src/rich-text/model/types';
 
 const para = (txt: string): DocNode => createNode('paragraph', {}, [createText(txt)]);
@@ -128,7 +129,7 @@ describe('pdx-rich-text — a nested list survives the HTML round trip', () => {
     it('getHTML → setHTML keeps the nesting', () => {
         // The serializer and the parser on their own, on a document that is nested to begin with.
         const view = viewWith(docOf(ul(item('a', ol(item('b'), item('c', ul(item('d'))))), item('e'))), 3);
-        const html = serializeToClipboardHTML(view.state.doc.content);
+        const html = toHTML(view.state.doc.content);
         const back = createNode('doc', {}, parseClipboardHTML(html, view.state.schema));
         expect(shape(back)).toBe('ul(li(p(a),ol(li(p(b)),li(p(c),ul(li(p(d)))))),li(p(e)))');
     });

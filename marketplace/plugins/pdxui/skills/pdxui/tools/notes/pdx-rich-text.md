@@ -9,6 +9,14 @@ ways.
 | `'text'` | a JSON document (plain text in is not parsed) | the plain text |
 | `'all'` | the document object, or its JSON string | the document object; `getHTML()` gives the HTML |
 
+The HTML — `getHTML()`, the `html` output, the source view and a copy — is one shape, and loading it
+gives back the same document, every attribute kept. Blocks are joined with a newline. A task list is
+`<ul class="task-list">` whose items start with `<input type="checkbox" disabled>` (`checked` when
+done); an image is always `<figure data-pdx-align="left|center|right|full">` around
+`<img src alt title width>`, with a `<figcaption>` when it has a caption; a merged cell has
+`colspan`/`rowspan`; a code block is `<pre><code class="language-x">`. Loading also reads a GitHub
+task list and the `<pre data-language>` of earlier versions.
+
 The word count is `getWordCount()`. A `value` set from outside after mount replaces the content
 without rebuilding the editor.
 

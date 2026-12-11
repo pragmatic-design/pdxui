@@ -726,6 +726,15 @@ semver.
 
 ### Changed
 
+- `<pdx-rich-text>`'s HTML keeps every attribute of the document (#1844): `getHTML()`, the `html`
+  output, the source view and a copy now write one shape, which `setHTML()` and an `html` value read
+  back as the same document. A task item keeps its checked state, an image its width, alignment,
+  caption and title, a merged cell its `colspan`/`rowspan`, a code block its language, an ordered list
+  its start and a link its title; before, a value saved as HTML and loaded again lost them. The shape
+  changes: blocks are joined with a newline, an image is always a `<figure data-pdx-align>`, a task
+  list is `<ul class="task-list">` with a checkbox in each item, a code block is `<pre><code
+  class="language-x">`. HTML written by earlier versions still loads, and so does a GitHub task list.
+  An image `src` is now filtered by the media policy on the way out too.
 - The strings of an event's repetition fields moved from the `scheduler` namespace to
   `recurrence-editor`, the component that now renders them (#1681): `repeats`, `repeatNever`,
   `everyDay`, `everyWeek`, `everyMonth`, `everyYear`, `customRule`, `every`, `unitDays`, `unitWeeks`,
