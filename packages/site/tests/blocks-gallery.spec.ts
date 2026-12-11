@@ -14,6 +14,8 @@ const blocks = readdirSync(BLOCKS, { withFileTypes: true })
     .filter((e) => e.isDirectory() && !['scripts', 'node_modules'].includes(e.name))
     .map((e) => JSON.parse(readFileSync(join(BLOCKS, e.name, 'block.json'), 'utf8')) as { name: string; title: string; category: string });
 const slug = (category: string) => category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/** The block's tag, by the compiler's rule: a file already named with the prefix keeps its name (`app-frame`). */
+const tagOf = (name: string) => (name.startsWith('app-') ? name : `app-${name}`);
 
 test('the registry has blocks to show', () => {
     // A zero here would make every test below pass by checking nothing.
@@ -34,10 +36,10 @@ for (const block of blocks) {
         await page.goto(`/blocks/${slug(block.category)}`);
         await hydrated(page);
         const entry = page.locator(`[data-block="${block.name}"]`);
-        await expect(entry.locator(`app-${block.name}`), 'the block is not rendered').toBeVisible();
+        await expect(entry.locator(tagOf(block.name)).first(), 'the block is not rendered').toBeVisible();
         // Live: the block's own components drew themselves, not only its tag. A visible one: a child
         // can be hidden at this width by design, as the sidebar blocks' menu button is beside the page.
-        await expect(entry.locator(`app-${block.name} > *:visible`).first()).toBeVisible();
+        await expect(entry.locator(`${tagOf(block.name)} > *:visible`).first()).toBeVisible();
         await expect(entry.locator('.block-add')).toHaveText(`npx pdx add ${block.name}`);
         await expect(entry.locator('.source-block code').first()).toContainText('<template>');
     });

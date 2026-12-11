@@ -56,7 +56,9 @@ const sources: string[] = [
      catalogue, a drawer) is pinned to, as a screen would be. */
   /* Its height is the shell's: a shell is a window tall by default (100dvh), and in a frame it is the
      frame's, read where the rail uses it, against this size container. */
-  .block-frame-example { contain: layout; container-type: size; --pdx-app-shell-height: 100cqb; }
+  /* An example drawn for a wide screen (a bar whose preferences never fold) is wider than a phone:
+     it scrolls sideways there, as a code block does, instead of losing its end past the edge. */
+  .block-frame-example { contain: layout; container-type: size; --pdx-app-shell-height: 100cqb; overflow-x: auto; overflow-y: hidden; }
   .block-example-title { margin-block-start: var(--pdx-space-lg); }
   .block-add { margin: 0 0 var(--pdx-space-md); }
 </style>
