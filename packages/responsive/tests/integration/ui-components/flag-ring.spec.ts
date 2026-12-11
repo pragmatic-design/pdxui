@@ -12,17 +12,30 @@ import { settle } from './contracts/assertions';
 import { scenarioPage } from './contracts/generated/manifests';
 import { THEMES } from '../../manifests/_themes';
 
-// In dark the ring has only a dark flag to keep apart from a near-black page, and a ring as bright as the
-// light one (2.83 to 3.40:1 there) is close to a flag's mid-tone stripes: from a distance it merged with
-// Italy's green and made the flag look heavier on that side (#1820). Dark mixes the border 10% toward the
-// text instead of 25%: measured 1.72 (glass) to 2.35 (cyberpunk), the plain border fell under the floor
-// (glass 1.29). The ceiling keeps it there; light is the same mix as before.
-const DARK_CEILING = 2.5;
+// Dark draws no ring. A ring as bright as the light one (2.83 to 3.40:1 there) merged with a flag's
+// mid-tone stripes and made Italy's green look narrower (#1820); dimmed to 1.72–2.35:1 it still framed
+// the white and the red, and the owner asked for none: no flag melts into a near-black page. The
+// padding stays, transparent, so a flag takes the same room in both schemes.
 
 const IMG = 'section:not([hidden]) [data-test="flag-it"] [data-part="root"]';
 
 for (const theme of THEMES) {
-    for (const scheme of ['light', 'dark'] as const) {
+    test(`${theme} dark: no ring, the same room as in light`, async ({ page }) => {
+        await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme: 'dark' });
+        await page.locator(IMG).first().waitFor();
+        await settle(page);
+        const m = await page.locator(IMG).first().evaluate((img) => {
+            const ctx = document.createElement('canvas').getContext('2d')!;
+            ctx.fillStyle = getComputedStyle(img.closest('pdx-flag')!).backgroundColor;
+            ctx.fillRect(0, 0, 1, 1);
+            const host = getComputedStyle(img.closest('pdx-flag')!);
+            return { alpha: ctx.getImageData(0, 0, 1, 1).data[3], padding: parseFloat(host.paddingLeft), margin: parseFloat(host.marginLeft) };
+        });
+        expect(m.alpha, 'a ring is drawn round the flag in dark').toBe(0);
+        expect([m.padding, m.margin], 'the flag takes different room in dark').toEqual([1, -1]);
+    });
+
+    for (const scheme of ['light'] as const) {
         test(`${theme} ${scheme}: the ring is outside the flag and visible on the page`, async ({ page }) => {
             await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme });
             await page.locator(IMG).first().waitFor();
@@ -65,7 +78,6 @@ for (const theme of THEMES) {
             expect(m.width, 'the flag has a ring').toBeGreaterThan(0);
             expect(m.inset, `the image is ${m.inset}px inside the ring: the ring is over the flag`).toBeGreaterThanOrEqual(m.width - 0.01);
             expect(m.ratio, `the ring is ${m.ratio.toFixed(2)}:1 on the page`).toBeGreaterThanOrEqual(1.5);
-            if (scheme === 'dark') expect(m.ratio, `the ring is ${m.ratio.toFixed(2)}:1 on the dark page: it reads as part of the flag`).toBeLessThanOrEqual(DARK_CEILING);
         });
     }
 }
@@ -117,7 +129,8 @@ function pageShares(px: number[][], page: number[], ring: number[], stripe: numb
 for (const dpr of [1, 1.25, 1.5]) {
     test.describe(`devicePixelRatio ${dpr}`, () => {
         test.use({ deviceScaleFactor: dpr });
-        for (const [theme, scheme] of [['pragmatic-gold', 'dark'], ['neutral', 'light']] as const) {
+        // Light only: dark draws no ring (#1820).
+        for (const [theme, scheme] of [['pragmatic-gold', 'light'], ['neutral', 'light']] as const) {
             test(`${theme} ${scheme}: no page between the ring and a vertical stripe, on either side`, async ({ page }) => {
                 await goToScenario(page, 'flag-named', theme, { page: scenarioPage['flag-named'], scheme });
                 const img = page.locator(IMG).first();

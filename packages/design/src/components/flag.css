@@ -15,17 +15,14 @@
    the ring and one edge of the flag, which made a vertical stripe look unringed. Outside the image,
    never over the flag's own edge (#1492); the border leaned toward the text stays visible on the page
    in both schemes. Both measured in flag-ring.spec.ts. A host with no flag drawn shows no ring.
-   Dark leans it less (#1820): on a near-black page the light scheme's mix was as bright as a flag's
-   mid-tone stripes and merged with them from a distance; the plain border falls under the spec's floor
-   in glass. */
+   Dark draws none: no flag melts into a near-black page, and any ring there framed the flag's light
+   stripes so that Italy's green looked narrower than its white and red (#1820 dimmed it; the owner
+   asked for none). The padding stays, transparent, so the layout is the same in both schemes. */
 :where(pdx-flag):has(> [data-part="root"]) {
     padding: 1px;
     margin: -1px;
     border-radius: 3px;
-    background: light-dark(
-        color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%),
-        color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 10%)
-    );
+    background: light-dark(color-mix(in oklch, var(--pdx-color-border), var(--pdx-color-text) 25%), transparent);
 }
 
 :where(pdx-flag) > [data-part="root"] {
