@@ -44,7 +44,7 @@ import type { CompilerPlugin } from './plugin-system';
 import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
 import { generateRouteTable, routerSeamModule, devRouteTableModule, buildSpecifier, devSpecifier, ROUTE_TABLE_ID } from './route-table';
 import { generateLoaderModule, LOADER_MODULE_PREFIX } from './loader-module';
-import { writeRouteTypes } from './route-types';
+import { writeRouteTypes, ROUTE_TYPES_FILE } from './route-types';
 import type { ScannedRoute } from './plugin-utils';
 import { ComponentResolver } from './component-resolver';
 import { runtimeClassWarnings, type ClassSheets } from './class-sheet-imports';
@@ -237,8 +237,8 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
 
     /**
      * Scan the routes again and rewrite `.pdx/routes.d.ts` if they changed (#150): the dev server's
-     * answer to a page saved, added or stripped of its `@page`. The route table itself is left to
-     * the reload that follows a structural change; only the types are refreshed here.
+     * answer to a page saved, added or stripped of its `@page`. Only the types are refreshed here; the
+     * route table is scanned again when a page file is added or deleted (`configureServer`, #1877).
      */
     /**
      * The routes `.pdx/routes.d.ts` is written from while the server runs: the whole tree scanned once,
@@ -266,7 +266,9 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 }
             }
         }
-        if (typedRoutes.length > 0) writeRouteTypes(root, typedRoutes.map((r) => r.path));
+        // An app with no route has no types file; one whose last page was deleted (#1877) has one that
+        // still names it, and is rewritten empty.
+        if (typedRoutes.length > 0 || existsSync(resolve(root, ROUTE_TYPES_FILE))) writeRouteTypes(root, typedRoutes.map((r) => r.path));
     }
 
     const main: Plugin = {
@@ -667,6 +669,33 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
          * that has just been created is in nobody's graph. The watcher's `add` is the event.
          */
         configureServer(server: ViteDevServer) {
+            /**
+             * The route table the dev server serves, scanned again (#1877): it is built at
+             * `buildStart`, once, so a page created or deleted while the server runs was missing from
+             * it or left in it. Its module is invalidated, so the reload that follows imports the new one.
+             */
+            const rescanRoutes = (): void => {
+                const root = viteRoot ?? process.cwd();
+                scannedRoutes.length = 0;
+                for (const sub of ROUTE_DIRS) scanForRoutes(resolve(root, sub), scannedRoutes, (tag) => componentResolver.has(tag), defaultLayout, prefix);
+                for (const mod of server.moduleGraph.idToModuleMap.values()) {
+                    if (mod.id === RESOLVED_ROUTE_TABLE_ID) server.moduleGraph.invalidateModule(mod);
+                }
+            };
+            // Every module that uses a tag that came or went was transformed with or without its
+            // import, so patching one module would leave the rest stale. Drop the compiled .pdx modules
+            // and reload: adding or deleting a component is rare, and a correct page beats a cheap update.
+            const reloadAll = (why: string): void => {
+                for (const mod of server.moduleGraph.idToModuleMap.values()) {
+                    if (mod.id && extensions.some(ext => mod.id!.endsWith(ext))) {
+                        server.moduleGraph.invalidateModule(mod);
+                    }
+                }
+                server.ws.send({ type: 'full-reload' });
+                // Said out loud: a silent reload is the problem this exists to avoid.
+                console.log(`[pdx] ${why}`);
+            };
+
             server.watcher.on('add', (file: string) => {
                 if (!extensions.some(ext => file.endsWith(ext))) return;
                 refreshRouteTypes();
@@ -675,18 +704,18 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 const before = componentResolver.size;
                 componentResolver.registerProjectComponents(root, componentDirs, prefix);
                 if (componentResolver.size === before) return;   // nothing new to tell anyone about
+                rescanRoutes();
+                reloadAll(`new component ${basename(file)} — reloading so its tag resolves`);
+            });
 
-                // Every module that USES the new tag was already transformed without its import, so
-                // patching one module would leave the rest stale. Drop the compiled .pdx modules and
-                // reload: adding a component is rare, and a correct page beats a cheap update.
-                for (const mod of server.moduleGraph.idToModuleMap.values()) {
-                    if (mod.id && extensions.some(ext => mod.id!.endsWith(ext))) {
-                        server.moduleGraph.invalidateModule(mod);
-                    }
-                }
-                server.ws.send({ type: 'full-reload' });
-                // Said out loud: a silent reload is the problem this exists to avoid.
-                console.log(`[pdx] new component ${basename(file)} — reloading so its tag resolves`);
+            server.watcher.on('unlink', (file: string) => {
+                if (!extensions.some(ext => file.endsWith(ext))) return;
+                if (!componentResolver.forgetProjectFile(file)) return;   // not one of ours
+                // A file that lost a tag collision to the deleted one takes the tag now.
+                componentResolver.registerProjectComponents(viteRoot ?? process.cwd(), componentDirs, prefix);
+                refreshRouteTypes(file.replace(/\\/g, '/'));
+                rescanRoutes();
+                reloadAll(`${basename(file)} deleted — reloading without it`);
             });
         },
 

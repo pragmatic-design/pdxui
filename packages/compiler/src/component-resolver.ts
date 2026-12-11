@@ -617,6 +617,24 @@ export class ComponentResolver {
     }
 
     /**
+     * Forget a project file the dev server saw deleted (#1877): its tag and what was read from it.
+     * Whether it was a component here. A rescan after it lets a file that lost a collision to this one
+     * take the tag.
+     */
+    forgetProjectFile(file: string): boolean {
+        const path = normalizePath(file);
+        let found = false;
+        for (const [tag, entry] of this.map) {
+            if (entry.source === 'project' && entry.importPath === path) { this.map.delete(tag); found = true; }
+        }
+        this.declaredTags.delete(path);
+        this.projectModels.delete(path);
+        this.projectReactiveExposed.delete(path);
+        this.projectRequired.delete(path);
+        return found;
+    }
+
+    /**
      * Generate import statements for a list of tags used in a template.
      * Only returns imports for tags that are in the registry AND not already imported.
      */
