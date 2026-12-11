@@ -2,12 +2,12 @@
   "name": "result-success",
   "title": "Done",
   "category": "Results",
-  "description": "The page when something is done: the next step as its action, a second one as a link.",
+  "description": "The page when something is done: a check drawn in confetti, the next step and a second one.",
   "files": ["result-success.pdx"],
   "requires": {
     "@pdxui/core": "1.0.0-beta.2",
     "@pdxui/router": "1.0.0-beta.2",
     "@pdxui/ui": "1.0.0-beta.2"
   },
-  "components": ["pdx-empty-state"]
+  "components": ["pdx-button"]
 }

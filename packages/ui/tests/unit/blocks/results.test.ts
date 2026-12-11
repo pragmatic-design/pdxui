@@ -1,5 +1,4 @@
-// The result blocks (#1693): 403, 404 and 500 drawn on their own, maintenance and success on
-// pdx-empty-state. What the
+// The result blocks (#1693), each drawn on its own: 403, 404, 500, maintenance and success. What the
 // app passes reaches the text (the refused address, the failure's id, the time it will be back), and
 // each action goes where its prop says. The router is mocked: a block calls it, and the test reads
 // what it was asked.
@@ -31,8 +30,7 @@ async function block(tag: string, props: Record<string, unknown> = {}): Promise<
     return el;
 }
 
-const part = (el: Element, name: string) => el.querySelector(`[data-part="${name}"]`) as HTMLElement | null;
-/** The `n`th action (0 the first) of a 403, 404 or 500 page, drawn on its own (no pdx-empty-state). */
+/** The `n`th action (0 the first) of a result page. */
 const action = (el: Element, n: number) => el.querySelectorAll('.result-actions pdx-button')[n]?.querySelector('button') as HTMLElement | null;
 
 describe('result blocks', () => {
@@ -85,22 +83,25 @@ describe('result blocks', () => {
 
     it('result-maintenance says when it will be back, and links the status page only when given', async () => {
         const el = await block('pdx-result-maintenance', { until: '14:00 UTC', status: 'https://status.example.com' });
-        expect(part(el, 'description')?.textContent).toContain('14:00 UTC');
+        expect(el.querySelector('.result-text')?.textContent).toContain('14:00 UTC');
+        expect(el.querySelector('.result-code')?.textContent).toBe('Back by 14:00 UTC');
         expect(el.querySelector('.result-link')?.getAttribute('href')).toBe('https://status.example.com');
         cleanup();
         const bare = await block('pdx-result-maintenance');
-        expect(part(bare, 'description')?.textContent).not.toContain('{until}');
+        expect(bare.querySelector('.result-text')?.textContent).not.toContain('{until}');
+        expect(bare.querySelector('.result-code')?.textContent).toBe('Maintenance');
         expect(bare.querySelector('.result-link')).toBeNull();
-        expect(part(bare, 'action')?.textContent).toBe('Try again');
+        expect(action(bare, 0)?.textContent?.trim()).toBe('Try again');
     });
 
-    it('result-success goes to `next` from its action, and to `again` from its link', async () => {
+    it('result-success goes to `next` from its first action, and to `again` from its second', async () => {
         const el = await block('pdx-result-success', { next: '/orders/42', again: '/orders/new' });
-        part(el, 'action')?.click();
+        action(el, 0)?.click();
         expect(router.navigate).toHaveBeenCalledWith('/orders/42');
-        expect(el.querySelector('.result-link')?.getAttribute('href')).toBe('/orders/new');
+        action(el, 1)?.click();
+        expect(router.navigate).toHaveBeenCalledWith('/orders/new');
         cleanup();
         const single = await block('pdx-result-success', { again: '' });
-        expect(single.querySelector('.result-link')).toBeNull();
+        expect(single.querySelectorAll('.result-actions pdx-button')).toHaveLength(1);
     });
 });

@@ -157,15 +157,15 @@ The page for a load that failed: try again, the failure's id for support, a way 
 The page while the app is down: when it will be back, and a link to a status page.
 
 - Copy: `npx pdx add result-maintenance`
-- Uses: `<pdx-empty-state>`
+- Uses: `<pdx-button>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ### `result-success` — Done
 
-The page when something is done: the next step as its action, a second one as a link.
+The page when something is done: a check drawn in confetti, the next step and a second one.
 
 - Copy: `npx pdx add result-success`
-- Uses: `<pdx-empty-state>`
+- Uses: `<pdx-button>`
 - Needs: `@pdxui/core` 1.0.0-beta.2, `@pdxui/router` 1.0.0-beta.2, `@pdxui/ui` 1.0.0-beta.2
 
 ## Sign in & up

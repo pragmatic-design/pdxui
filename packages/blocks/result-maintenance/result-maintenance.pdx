@@ -1,19 +1,47 @@
 <template>
-  <section class="result-maintenance">
-    <pdx-empty-state icon="wrench" :headingLevel="1" :title="title" :description="description"
-      :actionLabel="retryText" @pdx-action="retry"></pdx-empty-state>
-    @if (status) {
-      <a class="result-link" :href="status">{{ statusText }}</a>
-    }
+  <section class="result">
+    <div class="result-inner">
+      <div class="result-stage" aria-hidden="true">
+        <span class="result-ghost"><span>5</span><span>3</span></span>
+        <svg class="result-art" viewBox="0 0 240 200">
+          <ellipse class="art-shadow" cx="120" cy="190" rx="70" ry="6"></ellipse>
+          <g class="art-gear art-gear-big">
+            <circle class="art-gear-teeth" cx="104" cy="84" r="52"></circle>
+            <circle class="art-gear-body" cx="104" cy="84" r="44"></circle>
+            <circle class="art-gear-hole" cx="104" cy="84" r="15"></circle>
+          </g>
+          <g class="art-gear art-gear-small">
+            <circle class="art-gear-teeth" cx="176" cy="44" r="27"></circle>
+            <circle class="art-gear-body" cx="176" cy="44" r="21"></circle>
+            <circle class="art-gear-hole" cx="176" cy="44" r="7"></circle>
+          </g>
+          <path class="art-post" d="M62 168v20M178 168v20"></path>
+          <rect class="art-barrier" x="40" y="146" width="160" height="24" rx="5"></rect>
+          <path class="art-stripes" d="M58 146h14l-13 24H45zM86 146h14l-13 24H73zM114 146h14l-13 24h-14zM142 146h14l-13 24h-14zM170 146h14l-13 24h-14z"></path>
+          <circle class="art-lamp" cx="56" cy="138" r="6"></circle>
+          <circle class="art-lamp art-lamp-2" cx="184" cy="138" r="6"></circle>
+        </svg>
+      </div>
+      <span class="result-code"><span class="result-pulse"></span>{{ codeText }}</span>
+      <h1 class="result-title">{{ title }}</h1>
+      <p class="result-text">{{ description }}</p>
+      <div class="result-actions">
+        <pdx-button :label="retryText" @click="retry"></pdx-button>
+        @if (status) {
+          <a class="result-link" :href="status">{{ statusText }}</a>
+        }
+      </div>
+    </div>
   </section>
 </template>
 
 <script>
 /**
- * The page an app shows while it is down for maintenance: a title, a line that says so and, when the
- * app knows it, when it will be back; "Try again" loads the page again, and a link goes to a status
- * page when the app has one. A block from
- * `pdx add result-maintenance`: the app owns this file and changes it freely. Its text is
+ * The page an app shows while it is down for maintenance: two gears at work behind a barrier, a title,
+ * a line that says so and, when the app knows it, when it will be back; "Try again" loads the page
+ * again, and a link goes to a status page when the app has one. A block from
+ * `pdx add result-maintenance`: the app owns this file and changes it freely. The drawing takes its
+ * colours from the theme, so it follows the app's in light and dark. Its text is
  * `blocks.result-maintenance.*` in the app's dictionary, with the English below when the app has none.
  */
 
@@ -32,6 +60,9 @@ function text(key: string, english: string): string {
   return translated === 'blocks.result-maintenance.' + key ? english : translated;
 }
 
+const codeText = $derived(until
+  ? text('code-until', 'Back by {until}').replace('{until}', until)
+  : text('code', 'Maintenance'));
 const title = $derived(text('title', 'Down for maintenance'));
 const description = $derived(until
   ? text('description-until', 'We are improving the service and expect to be back by {until}.').replace('{until}', until)
@@ -46,7 +77,55 @@ function retry() {
 </script>
 
 <style scoped>
-  .result-maintenance { display: grid; place-content: center; justify-items: center; min-height: 60vh; padding: var(--pdx-space-xl); }
-  .result-maintenance pdx-empty-state { padding-block-end: var(--pdx-space-sm); }
-  .result-link { color:var(--pdx-color-primary-ink); font-size: var(--pdx-text-sm); text-decoration: underline; }
+  .result {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; place-items: center; min-block-size: 60vh; padding: var(--pdx-space-2xl) var(--pdx-space-lg);
+  }
+  /* A field of dots that fades out from the middle, and the warning's amber glowing behind the drawing. */
+  .result::before, .result::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .result::before {
+    background-image: radial-gradient(color-mix(in oklch, var(--pdx-color-text) 16%, transparent) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 60% 55% at 50% 35%, #000 25%, transparent 75%);
+  }
+  .result::after { background: radial-gradient(38% 32% at 50% 28%, color-mix(in oklch, var(--pdx-color-warning) 22%, transparent), transparent 70%); }
+  .result-inner { display: flex; flex-direction: column; align-items: center; gap: var(--pdx-space-md); max-inline-size: 34rem; text-align: center; }
+  .result-stage { position: relative; display: grid; place-items: center; }
+  .result-ghost {
+    position: absolute; z-index: -1; display: flex; gap: min(11rem, 40vw); font-size: clamp(6rem, 4rem + 10vw, 10rem); font-weight: 800; line-height: 1;
+    color: transparent; background: linear-gradient(180deg, color-mix(in oklch, var(--pdx-color-primary-ink) 40%, transparent), transparent 90%);
+    background-clip: text; user-select: none;
+  }
+  .result-art { inline-size: min(15rem, 62vw); block-size: auto; overflow: visible; }
+  .art-shadow { fill: color-mix(in oklch, var(--pdx-color-text) 10%, transparent); }
+  /* A gear is a disc ringed by a thick dashed stroke: the dashes are its teeth. */
+  .art-gear-teeth { fill: none; stroke-width: 12; }
+  .art-gear-big .art-gear-teeth { stroke: var(--pdx-color-primary); stroke-dasharray: 13.6 13.6; }
+  .art-gear-big .art-gear-body { fill: var(--pdx-color-primary); }
+  .art-gear-small .art-gear-teeth { stroke: var(--pdx-color-accent); stroke-dasharray: 10.6 10.6; }
+  .art-gear-small .art-gear-body { fill: var(--pdx-color-accent); }
+  .art-gear-hole { fill: var(--pdx-color-surface); stroke: color-mix(in oklch, var(--pdx-color-text) 20%, transparent); stroke-width: 2; }
+  .art-gear-big { transform-origin: 104px 84px; animation: result-maintenance-turn 9s linear infinite; }
+  .art-gear-small { transform-origin: 176px 44px; animation: result-maintenance-turn 4.5s linear infinite reverse; }
+  .art-post { stroke: var(--pdx-color-muted); stroke-width: 6; stroke-linecap: round; }
+  .art-barrier { fill: var(--pdx-color-warning); }
+  .art-stripes { fill: color-mix(in oklch, var(--pdx-color-warning-text) 85%, transparent); }
+  .art-lamp { fill: var(--pdx-color-warning); stroke: var(--pdx-color-surface); stroke-width: 2; animation: result-maintenance-blink 1.4s steps(1) infinite; }
+  .art-lamp-2 { animation-delay: -0.7s; }
+  .result-code {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.25rem 0.75rem; border-radius: 999px; background: var(--pdx-color-warning-soft); color: var(--pdx-color-warning-ink);
+    font: 600 var(--pdx-text-xs) var(--pdx-font-mono); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .result-pulse { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: currentColor; animation: result-maintenance-pulse 1.6s ease-in-out infinite; }
+  .result-title { margin: 0; font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.02em; }
+  .result-text { margin: 0; max-inline-size: 28rem; color: var(--pdx-color-muted); font-size: var(--pdx-text-lg, 1.125rem); line-height: 1.55; }
+  .result-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--pdx-space-md); margin-block-start: var(--pdx-space-sm); }
+  .result-link { color: var(--pdx-color-primary-ink); font-size: var(--pdx-text-sm); text-decoration: underline; }
+  @keyframes result-maintenance-turn { to { rotate: 360deg; } }
+  @keyframes result-maintenance-blink { 50% { opacity: 0.25; } }
+  @keyframes result-maintenance-pulse { 50% { opacity: 0.3; scale: 0.7; } }
+  @media (prefers-reduced-motion: reduce) {
+    .art-gear-big, .art-gear-small, .art-lamp, .result-pulse { animation: none; }
+  }
 </style>
