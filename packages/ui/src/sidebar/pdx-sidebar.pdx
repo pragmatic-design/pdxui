@@ -11,9 +11,9 @@
  */
 // pdx-sidebar — Collapsible sidebar container. Wraps pdx-nav-menu or any content.
 // Supports: expanded/collapsed/mini modes, header/footer slots, a drawer on small screens.
-import { onNextFrame, onMount, onDestroy, focusTrap, generatedId, overlayStack } from '@pdxui/core';
+import { onNextFrame } from '@pdxui/core';
+import type { Dispose } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
-import { takeOpener, giveFocusBack } from '../shared/opener-focus';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/sidebar.css';
@@ -73,6 +73,7 @@ $effect(() => {
       wideOpen = open.peek() as boolean;
       narrow = true;
       open = false;
+      loadDrawer();
     } else widen();
   };
   update();
@@ -105,45 +106,25 @@ $effect(() => {
   });
 });
 
-// Open as a drawer it is modal, with pdx-drawer's pieces: the overlay stack's place and Escape, a
-// focus trap, and the focus taken from its opener and given back (shared/opener-focus.ts).
+/**
+ * What makes an open drawer modal (sidebar-drawer.ts), loaded the first time this sidebar becomes a
+ * drawer — closed then, so it is here before the app opens it. A sidebar beside the page ships none
+ * of it. Kept in an object: a function given to a signal's write is taken as an updater.
+ */
+let drawerApi = $signal<{ open: (el: HTMLElement, close: () => void) => Dispose } | null>(null);
+function loadDrawer(): void {
+  if (drawerApi.peek()) return;
+  void import('./sidebar-drawer').then(({ openSidebarDrawer }) => { drawerApi = { open: openSidebarDrawer }; });
+}
+
+// Open as a drawer it is modal, until it closes or widens.
 $effect(() => {
-  if (!(narrow as boolean) || !(open as boolean)) return;
-  const opener = takeOpener(el);
-  const id = generatedId('pdx-sidebar');
-  el.style.zIndex = String(overlayStack.push(id, { modal: true }));
-  const undismiss = overlayStack.onDismiss(id, close);
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-modal', 'true');
-  el.setAttribute('tabindex', '-1');
-  const untrap = focusTrap(el, { restoreFocus: false, escapeDeactivates: false });
-  // Once it is drawn on the page: hidden, it cannot take the focus.
-  const frame = requestAnimationFrame(() => el.focus());
-  return () => {
-    cancelAnimationFrame(frame);
-    const focusWasInside = el.contains(document.activeElement);
-    untrap();
-    undismiss();
-    overlayStack.pop(id);
-    el.style.zIndex = '';
-    el.setAttribute('role', 'complementary');
-    el.removeAttribute('aria-modal');
-    el.removeAttribute('tabindex');
-    giveFocusBack(opener, focusWasInside);
-  };
+  const api = drawerApi as { open: (el: HTMLElement, close: () => void) => Dispose } | null;
+  if (!api || !(narrow as boolean) || !(open as boolean)) return;
+  return api.open(el, close);
 });
 
 function close(): void {
   open = false;
 }
-
-// The backdrop is the sidebar's own ::before, so a click on it is a click on the host outside its
-// box; a click on the panel itself is inside it.
-function onHostClick(e: MouseEvent): void {
-  if (!narrow.peek() || !open.peek() || e.target !== el) return;
-  const box = el.getBoundingClientRect();
-  if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom) close();
-}
-onMount(() => el.addEventListener('click', onHostClick));
-onDestroy(() => el.removeEventListener('click', onHostClick));
 </script>

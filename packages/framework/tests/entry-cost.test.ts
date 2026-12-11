@@ -426,7 +426,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 415.4 → 410.8 (#1812): core's createTransformable, the move and resize pdx-dialog loads on demand,
     // has a dist file of its own (tests/core-chunks.test.ts). It was inside the barrel's own file, which
     // an app's bundler never splits, so the dynamic import saved nothing: 415.1 → 410.5 measured.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 410.8 },
+    // 410.8 → 411.1 (the owner's standing rule; 410.9 measured): pdx-sidebar's `drawer-below` (#1773),
+    // its stylesheet's drawer rules and the breakpoint it watches. The modal part (overlay stack, focus
+    // trap, opener's focus) is a module loaded when a sidebar first becomes a drawer: 411.0 with it in.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 411.1 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
