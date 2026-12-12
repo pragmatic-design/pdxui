@@ -42,7 +42,15 @@ the translatable `rich-text.label` string.
 and task. Each item runs its own command, and a choice returns the focus to the text. Other names:
 `code`, `highlight`, `heading1`–`heading3`, `bulletList`, `orderedList`, `taskList`, one button
 each. An unknown name is skipped. `toolbarMode="bubble"` replaces the top bar with a floating one over the
-selection, with its own fixed set (`bold italic underline strike | link highlight code`).
+selection; `toolbar` then says what it offers (`toolbar="bold italic | link"`), and left at `standard`
+or set to `false` it keeps its own set (`bold italic underline strike | link highlight code`).
+
+The top toolbar is one row at any width: the groups it has no room for are hidden from the end, and a
+More button (`…`) at the end of the row offers their items in a menu; a menu button in it (`heading`,
+`list`, `align`…) opens its own menu from More, a panel (`table`, colours) opens under More. The menu
+lists items, not their pressed state. `stickyToolbar` keeps the toolbar at the top of the window while
+a long document scrolls under it; `--pdx-rt-sticky-offset` (the height of the app's fixed header,
+`0px` by default) is where it stops.
 
 `table` opens an 8×8 grid that sizes a new table (its first row a header); with the caret in a table
 it opens a menu instead: insert a row above or below, a column before or after, delete the row, the
@@ -101,7 +109,8 @@ buttons that toggle a mark carry `aria-pressed`; the `align` menu's items are `m
 current one `aria-checked`.
 
 The toolbar is one tab stop: Tab reaches its first button, ←/→ move between buttons (wrapping),
-Home/End jump to the ends, Enter/Space run the button, Tab leaves into the text. On a menu button,
+Home/End jump to the ends (End reaches More when it is shown), Enter/Space run the button, Tab leaves
+into the text. In the More menu the arrows skip an item that cannot run now (Redo with nothing to redo). On a menu button,
 Enter, Space or ↓ open the menu on its first item, ↑/↓ move between items, and Escape closes it and
 returns the focus to the button. `table`, `textColor` and `highlightColor` open their panel the same
 way; in the size grid the arrows move, Enter inserts, and Escape closes it back to the button.

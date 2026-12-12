@@ -471,7 +471,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // strings, the two host states, the element's own commands in the view, Escape on the host, and the
     // fullscreen and print rules in rich-text.css. Nothing here is worth a chunk of its own: printing is a
     // call and a mark, fullscreen a state.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 435.3 },
+    // 435.3 → 435.9 (the owner's standing rule; 435.0 → 435.6 measured on rebuilt dists, main against the
+    // change): pdx-rich-text's toolbar overflow, sticky toolbar and configurable bubble (#1869). The More
+    // button with its icon and string, the fit on resize, an activator per item so the menu runs what the
+    // button runs, and the sticky and one-row rules in rich-text.css. It runs on every toolbar's first
+    // layout, so it is not a chunk.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 435.9 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

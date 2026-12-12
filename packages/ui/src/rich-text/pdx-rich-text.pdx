@@ -12,6 +12,9 @@
  * @cssstate fullscreen - The editor fills the window, over the page, which does not scroll; Escape leaves it.
  * @cssstate printing - The page is printing this editor's document, alone and at its full length.
  *
+ * @cssprop --pdx-rt-sticky-offset - How far below the top of the window a `sticky-toolbar` stops: the
+ *   height of the app's fixed header. `0px` by default.
+ *
  * @alphaevent pdx-change
  * @alphadetail doc $event.detail.value
  * @alphadetail html $event.detail.value
@@ -70,6 +73,11 @@ import '@pdxui/design/components/menu.css';
 @prop preset: string = 'starter';
 @prop toolbar: string = 'standard';
 @prop toolbarMode: string = 'top';
+/**
+ * The top toolbar stays at the top of the window while the document scrolls under it, below
+ * `--pdx-rt-sticky-offset` (#1869).
+ */
+@prop stickyToolbar: boolean = false;
 @prop placeholder: string = '';
 @prop readonly: boolean = false;
 @prop autofocus: boolean = false;
@@ -117,6 +125,8 @@ import '@pdxui/design/components/menu.css';
 // The editor, once built.
 let editorView: EditorView | null = null;
 let toolbarEl: HTMLElement | null = null;
+// Stops the top toolbar's overflow observer (#1869).
+let stopToolbar: (() => void) | null = null;
 let wrapperEl: HTMLElement | null = null;
 let bubbleToolbar: BubbleToolbar | null = null;
 
@@ -297,6 +307,8 @@ $effect(() => {
     if (toolbarModeCfg === 'top' && toolbarCfg !== 'false' && (toolbarCfg as unknown) !== false) {
       toolbarEl = document.createElement('div');
       toolbarEl.dataset.part = 'toolbar';
+      // Sticky from the start; its own effect below follows the prop after (#1869).
+      toolbarEl.classList.toggle('pdx-rt-toolbar-sticky', untracked(() => !!stickyToolbar));
       el.appendChild(toolbarEl);
     }
 
@@ -358,12 +370,18 @@ $effect(() => {
     // Render toolbar
     if (toolbarEl) {
       const groups = parseToolbarConfig(toolbarCfg);
-      renderToolbar(groups, view, toolbarEl, { variables: () => variableItems(inlineRefs.variables()) });
+      stopToolbar = renderToolbar(groups, view, toolbarEl, {
+        variables: () => variableItems(inlineRefs.variables()),
+        overflow: true,
+      });
     }
 
-    // Bubble toolbar
+    // Bubble toolbar: what `toolbar` names, or its own set when `toolbar` is left at its default (#1869).
+    // `false` too keeps its set: before the bubble read `toolbar`, `false` beside `toolbar-mode="bubble"`
+    // only turned the top bar off, and that is what pages wrote. No toolbar at all is `toolbar-mode="none"`.
     if (toolbarModeCfg === 'bubble') {
-      bubbleToolbar = new BubbleToolbar(view, wrapper);
+      const ownSet = toolbarCfg === 'standard' || toolbarCfg === 'false' || (toolbarCfg as unknown) === false;
+      bubbleToolbar = new BubbleToolbar(view, wrapper, ownSet ? undefined : toolbarCfg);
     }
 
     // Placeholder: drawn by the editing area's ::before from its own data-placeholder, while the
@@ -405,11 +423,19 @@ $effect(() => {
     bubbleToolbar = null;
     editorView?.destroy();
     editorView = null;
+    stopToolbar?.();
+    stopToolbar = null;
     toolbarEl?.remove();
     toolbarEl = null;
     wrapperEl?.remove();
     wrapperEl = null;
   };
+});
+
+// ── Sticky toolbar: follows the prop, without a rebuild (#1869) ──
+$effect(() => {
+  const on = !!stickyToolbar;
+  whenBuilt(() => { toolbarEl?.classList.toggle('pdx-rt-toolbar-sticky', on); });
 });
 
 // ── Variables in: the toolbar's variable button follows the list, without a rebuild (#1699) ──

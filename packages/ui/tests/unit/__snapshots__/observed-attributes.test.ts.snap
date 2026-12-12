@@ -1308,6 +1308,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "readonly",
     "record-id",
     "recordid",
+    "sticky-toolbar",
+    "stickytoolbar",
     "toolbar",
     "toolbar-mode",
     "toolbarmode",

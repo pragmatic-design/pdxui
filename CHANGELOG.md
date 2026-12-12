@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx-rich-text`'s toolbar fits its width, can stay in view, and configures the bubble (#1869). The
+  top toolbar is one row: the groups it has no room for are hidden from the end and a More button
+  offers their items in a menu (a menu button opens its own menu from there, a panel opens under
+  More; disabled items are skipped by the arrows), and they come back when the room does. The new
+  `sticky-toolbar` keeps the toolbar at the top of the window while the document scrolls, below
+  `--pdx-rt-sticky-offset`; the host's `overflow` is now `clip`, so it is not a scroll container. With
+  `toolbar-mode="bubble"`, `toolbar` says what the bubble shows; left at `standard` or set to `false`
+  it keeps its own set, as before. One new string, `rich-text.more`.
 - `pdx-rich-text` goes fullscreen and prints its document (#1868): two toolbar items in the `full`
   preset, also run by `execCommand`. `fullscreen` (`toggleFullscreen`, a toggle with `aria-pressed`)
   lays the editor over the window with CSS, not the Fullscreen API, whose top layer would hide the

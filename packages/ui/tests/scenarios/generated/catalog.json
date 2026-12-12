@@ -3149,6 +3149,18 @@
         {
           "id": "rich-text-fullscreen",
           "title": "Rich text — fullscreen"
+        },
+        {
+          "id": "rich-text-toolbar-overflow",
+          "title": "Rich text — the full toolbar, as wide as the page"
+        },
+        {
+          "id": "rich-text-toolbar-more",
+          "title": "Rich text — the full toolbar in 360px, with its More menu"
+        },
+        {
+          "id": "rich-text-sticky",
+          "title": "Rich text — a sticky toolbar under a fixed header, the page scrolled"
         }
       ]
     },

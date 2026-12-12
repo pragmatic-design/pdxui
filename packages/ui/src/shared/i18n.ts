@@ -346,6 +346,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         insertSymbol: 'Special characters',
         // The editor over the whole window, and the document printed alone (#1868).
         fullscreen: 'Full screen', print: 'Print',
+        // The toolbar's menu of the groups a narrow toolbar cannot show (#1869).
+        more: 'More',
         removeImage: 'Remove image',
         // The link and image popovers (#1697): their fields, buttons, and why a value is refused.
         linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',

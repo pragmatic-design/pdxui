@@ -6,7 +6,9 @@
   border: 1px solid var(--pdx-color-border-control);
   border-radius: var(--pdx-radius-md);
   background: var(--pdx-color-surface);
-  overflow: hidden;
+  /* clip, not hidden (#1869): the corners are clipped the same, and the host does not become a scroll
+     container, which would hold a sticky toolbar to the host instead of the page. */
+  overflow: clip;
 }
 
 .pdx-rich-text:focus-within {
@@ -23,7 +25,8 @@
   padding: 4px 8px;
   border-bottom: 1px solid var(--pdx-color-border);
   background: var(--pdx-color-inset);
-  flex-wrap: wrap;
+  /* One row (#1869): the groups that do not fit are hidden, and the More menu offers them. */
+  flex-wrap: nowrap;
   min-height: 36px;
 }
 
@@ -31,6 +34,20 @@
   display: flex;
   align-items: center;
   gap: 1px;
+  flex-shrink: 0;
+}
+
+/* A group, its separator or the More button the row has no room for; `hidden` alone loses to the
+   display of the classes above. */
+.pdx-rt-toolbar [hidden] {
+  display: none;
+}
+
+/* `sticky-toolbar` (#1869): on top of the text it scrolls over, under the app's fixed header. */
+.pdx-rt-toolbar.pdx-rt-toolbar-sticky {
+  position: sticky;
+  top: var(--pdx-rt-sticky-offset, 0px);
+  z-index: 1;
 }
 
 .pdx-rt-toolbar-sep {

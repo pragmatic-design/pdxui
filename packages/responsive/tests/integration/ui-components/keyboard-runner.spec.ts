@@ -16,9 +16,16 @@ import { goToScenario } from './contracts/measure';
 import { settle } from './contracts/assertions';
 import { expectActiveDescendant } from './contracts/active-descendant';
 import { manifests as componentManifests, blockManifests, scenarioPage } from './contracts/generated/manifests';
+import type { KeyboardSpec } from '../../manifests/_types';
 
 // The library's components, and the blocks `pdx add` copies (#1683).
 const manifests = [...componentManifests, ...blockManifests];
+
+/** A manifest's sequences: one, or several when one scenario cannot hold them all (#1869). */
+function keyboardSpecs(m: (typeof manifests)[number]): KeyboardSpec[] {
+    if (!m.keyboard) return [];
+    return Array.isArray(m.keyboard) ? m.keyboard : [m.keyboard];
+}
 
 /** How many times the trap check presses Tab, then Shift+Tab: more than any trapped panel's tab stops. */
 const TRAP_PRESSES = 10;
@@ -45,9 +52,11 @@ async function boxOf(page: any, selector: string): Promise<Box> {
 test('keyboard: every step field a manifest writes is one this runner checks', () => {
     const unread: string[] = [];
     for (const m of manifests) {
-        for (const [i, step] of (m.keyboard?.steps ?? []).entries()) {
-            for (const field of Object.keys(step)) {
-                if (!HANDLED_STEP_FIELDS.has(field)) unread.push(`${m.name} step ${i + 1}: ${field}`);
+        for (const k of keyboardSpecs(m)) {
+            for (const [i, step] of (k.steps ?? []).entries()) {
+                for (const field of Object.keys(step)) {
+                    if (!HANDLED_STEP_FIELDS.has(field)) unread.push(`${m.name} (${k.scenario}) step ${i + 1}: ${field}`);
+                }
             }
         }
     }
@@ -63,8 +72,10 @@ const HANDLED_SPEC_FIELDS = new Set<string>(['scenario', 'initialFocus', 'steps'
 test('keyboard: every spec field a manifest writes is one this runner reads', () => {
     const unread: string[] = [];
     for (const m of manifests) {
-        for (const field of Object.keys(m.keyboard ?? {})) {
-            if (!HANDLED_SPEC_FIELDS.has(field)) unread.push(`${m.name}: ${field}`);
+        for (const k of keyboardSpecs(m)) {
+            for (const field of Object.keys(k)) {
+                if (!HANDLED_SPEC_FIELDS.has(field)) unread.push(`${m.name} (${k.scenario}): ${field}`);
+            }
         }
     }
     expect(unread).toEqual([]);
@@ -95,91 +106,92 @@ async function focusProbe(page: any, container: string): Promise<{ inside: boole
 }
 
 for (const m of manifests) {
-    if (!m.keyboard) continue;
-    const k = m.keyboard;
-    const pageSlug = scenarioPage[k.scenario];
-    const steps = k.steps ?? [];
+    for (const [n, k] of keyboardSpecs(m).entries()) {
+        const pageSlug = scenarioPage[k.scenario];
+        const steps = k.steps ?? [];
 
-    test(`keyboard: ${m.name}`, async ({ page }) => {
-        await goToScenario(page, k.scenario, 'neutral', { page: pageSlug });
-        // Settle: the components with a focusGroup (radio-group/segmented) set the roving
-        // tabindex in a rAF after the mount; without the wait the first Tab finds no focusable.
-        await settle(page);
-        if (k.initialFocus) await page.locator(k.initialFocus).first().focus();
-
-        for (const [i, step] of steps.entries()) {
-            // A counter on the element, installed before the key and removed after the read, so the
-            // listeners of earlier steps do not add up.
-            if (step.expectEvent) {
-                await page.evaluate(({ selector, name }) => {
-                    const target = document.querySelector(selector);
-                    if (!target) throw new Error(`expectEvent: ${selector} matches nothing`);
-                    const probe = { n: 0, off: () => {} };
-                    const count = () => { probe.n++; };
-                    target.addEventListener(name, count);
-                    probe.off = () => target.removeEventListener(name, count);
-                    (window as unknown as { __pdxKeyProbe: typeof probe }).__pdxKeyProbe = probe;
-                }, step.expectEvent);
-            }
-            // The rect before the key, compared after it: the element must have moved or resized.
-            const before = step.expectGeometryChange ? await boxOf(page, step.expectGeometryChange) : null;
-            await page.keyboard.press(step.key);
+        // The first sequence keeps the name it always had; the others are named by their scenario.
+        test(n === 0 ? `keyboard: ${m.name}` : `keyboard: ${m.name} (${k.scenario})`, async ({ page }) => {
+            await goToScenario(page, k.scenario, 'neutral', { page: pageSlug });
+            // Settle: the components with a focusGroup (radio-group/segmented) set the roving
+            // tabindex in a rAF after the mount; without the wait the first Tab finds no focusable.
             await settle(page);
-            const at = `after step ${i + 1} (${step.key})`;
+            if (k.initialFocus) await page.locator(k.initialFocus).first().focus();
 
-            if (step.expectGeometryChange && before) {
-                const after = await boxOf(page, step.expectGeometryChange);
-                const moved = (['x', 'y', 'width', 'height'] as const).some((k) => Math.abs(after[k] - before[k]) > 0.5);
-                expect(moved, `${at}: ${step.expectGeometryChange} did not move or resize — before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`).toBe(true);
-            }
+            for (const [i, step] of steps.entries()) {
+                // A counter on the element, installed before the key and removed after the read, so the
+                // listeners of earlier steps do not add up.
+                if (step.expectEvent) {
+                    await page.evaluate(({ selector, name }) => {
+                        const target = document.querySelector(selector);
+                        if (!target) throw new Error(`expectEvent: ${selector} matches nothing`);
+                        const probe = { n: 0, off: () => {} };
+                        const count = () => { probe.n++; };
+                        target.addEventListener(name, count);
+                        probe.off = () => target.removeEventListener(name, count);
+                        (window as unknown as { __pdxKeyProbe: typeof probe }).__pdxKeyProbe = probe;
+                    }, step.expectEvent);
+                }
+                // The rect before the key, compared after it: the element must have moved or resized.
+                const before = step.expectGeometryChange ? await boxOf(page, step.expectGeometryChange) : null;
+                await page.keyboard.press(step.key);
+                await settle(page);
+                const at = `after step ${i + 1} (${step.key})`;
 
-            if (step.expectEvent) {
-                const n = await page.evaluate(() => {
-                    const probe = (window as unknown as { __pdxKeyProbe: { n: number; off: () => void } }).__pdxKeyProbe;
-                    probe.off();
-                    return probe.n;
-                });
-                expect(n, `${at}: ${step.expectEvent.name} on ${step.expectEvent.selector}`).toBe(step.expectEvent.count ?? 1);
-            }
+                if (step.expectGeometryChange && before) {
+                    const after = await boxOf(page, step.expectGeometryChange);
+                    const moved = (['x', 'y', 'width', 'height'] as const).some((k) => Math.abs(after[k] - before[k]) > 0.5);
+                    expect(moved, `${at}: ${step.expectGeometryChange} did not move or resize — before ${JSON.stringify(before)}, after ${JSON.stringify(after)}`).toBe(true);
+                }
 
-            // Waited for, as toBeFocused() waits: a key can open what takes the focus from a module that
-            // is still arriving (the image lightbox's viewer, #1612). A focus that never gets there
-            // still fails, at the expect timeout.
-            if (step.expectFocus) {
-                await expect.poll(() => focusMatches(page, step.expectFocus!), { message: `${at}: focus on ${step.expectFocus}` }).toBe(true);
-            }
-            if (step.expectFocusWithin) {
-                await expect.poll(() => focusWithin(page, step.expectFocusWithin!), { message: `${at}: focus within ${step.expectFocusWithin}` }).toBe(true);
-            }
-            if (step.expectAttr) {
-                const val = await page.locator(step.expectAttr.selector).first().getAttribute(step.expectAttr.name);
-                expect(val, `${at}: ${step.expectAttr.selector}[${step.expectAttr.name}]`).toBe(step.expectAttr.value);
-            }
-            if (step.expectActiveDescendant) {
-                await expectActiveDescendant(page, at, step.expectActiveDescendant);
-            }
-        }
+                if (step.expectEvent) {
+                    const n = await page.evaluate(() => {
+                        const probe = (window as unknown as { __pdxKeyProbe: { n: number; off: () => void } }).__pdxKeyProbe;
+                        probe.off();
+                        return probe.n;
+                    });
+                    expect(n, `${at}: ${step.expectEvent.name} on ${step.expectEvent.selector}`).toBe(step.expectEvent.count ?? 1);
+                }
 
-        // The focus trap, after the last step: Tab and then Shift+Tab, TRAP_PRESSES times each, must
-        // leave the focus inside the container. One Tab from a panel's first control reaches its second
-        // with or without a trap, so a single expectFocusWithin step cannot tell the two apart.
-        if (k.trapContainer) {
-            const container = k.trapContainer;
-            expect(await page.locator(container).count(), `trapContainer ${container} matches nothing after the last step`).toBeGreaterThan(0);
-            for (const key of ['Tab', 'Shift+Tab']) {
-                for (let n = 1; n <= TRAP_PRESSES; n++) {
-                    await page.keyboard.press(key);
-                    await settle(page);
-                    const probe = await focusProbe(page, container);
-                    expect(probe.inside, `trap: ${key} ×${n} took the focus out of ${container}, to ${probe.focused}`).toBe(true);
+                // Waited for, as toBeFocused() waits: a key can open what takes the focus from a module that
+                // is still arriving (the image lightbox's viewer, #1612). A focus that never gets there
+                // still fails, at the expect timeout.
+                if (step.expectFocus) {
+                    await expect.poll(() => focusMatches(page, step.expectFocus!), { message: `${at}: focus on ${step.expectFocus}` }).toBe(true);
+                }
+                if (step.expectFocusWithin) {
+                    await expect.poll(() => focusWithin(page, step.expectFocusWithin!), { message: `${at}: focus within ${step.expectFocusWithin}` }).toBe(true);
+                }
+                if (step.expectAttr) {
+                    const val = await page.locator(step.expectAttr.selector).first().getAttribute(step.expectAttr.name);
+                    expect(val, `${at}: ${step.expectAttr.selector}[${step.expectAttr.name}]`).toBe(step.expectAttr.value);
+                }
+                if (step.expectActiveDescendant) {
+                    await expectActiveDescendant(page, at, step.expectActiveDescendant);
                 }
             }
-        }
 
-        // Tab reach (#1683): from the top of the page, Tab must give the focus to every interactive
-        // element the container holds.
-        if (k.tabReachesAll) await expectTabReachesAll(page, k.tabReachesAll);
-    });
+            // The focus trap, after the last step: Tab and then Shift+Tab, TRAP_PRESSES times each, must
+            // leave the focus inside the container. One Tab from a panel's first control reaches its second
+            // with or without a trap, so a single expectFocusWithin step cannot tell the two apart.
+            if (k.trapContainer) {
+                const container = k.trapContainer;
+                expect(await page.locator(container).count(), `trapContainer ${container} matches nothing after the last step`).toBeGreaterThan(0);
+                for (const key of ['Tab', 'Shift+Tab']) {
+                    for (let n = 1; n <= TRAP_PRESSES; n++) {
+                        await page.keyboard.press(key);
+                        await settle(page);
+                        const probe = await focusProbe(page, container);
+                        expect(probe.inside, `trap: ${key} ×${n} took the focus out of ${container}, to ${probe.focused}`).toBe(true);
+                    }
+                }
+            }
+
+            // Tab reach (#1683): from the top of the page, Tab must give the focus to every interactive
+            // element the container holds.
+            if (k.tabReachesAll) await expectTabReachesAll(page, k.tabReachesAll);
+        });
+    }
 }
 
 /**

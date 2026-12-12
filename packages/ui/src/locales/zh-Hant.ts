@@ -197,6 +197,7 @@ const zhHant: UiLocale = {
             findNext: '下一個相符項目', matchCase: '大小寫須相符', wholeWord: '全字拼寫須相符', toggleReplace: '顯示或隱藏取代',
             replace: '取代', replaceAll: '全部取代', closeFind: '關閉', findCount: '第 {current} 個，共 {total} 個',
             fullscreen: '全螢幕', print: '列印',
+            more: '更多',
             insertSymbol: '特殊字元', symbolsTab: '符號', emojiTab: '表情符號', symbolSearch: '搜尋字元',
             recentSymbols: '最近使用', symbolResults: '{n, plural, other {# 個結果}}', emojiLoading: '正在載入表情符號…', symbolsCurrency: '貨幣',
             symbolsMath: '數學', symbolsArrows: '箭頭', symbolsPunctuation: '標點與排版', symbolsLatin: '拉丁字母',

@@ -7,7 +7,7 @@ import type { EditorState, EditorTransaction } from '../state/state.js';
 import { insertInlineAtom, variableNode } from '../extensions/inline-atoms.js';
 import type { MentionItem } from '../../mention/mention-types';
 import { uiString, uiAttr} from '../../shared/i18n';
-import { openGridMenu } from '../../data-grid/grid-menu';
+import { openGridMenu, type GridMenuItem } from '../../data-grid/grid-menu';
 import { defineToolbarIcons, itemName, TOOLBAR_ITEMS, TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 
 export { TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
@@ -43,14 +43,25 @@ export function parseToolbarConfig(config: string | boolean): ToolbarItem[][] {
 export interface ToolbarOptions {
   /** The mail-merge variables the `variable` menu offers, read when it opens (#1699). */
   readonly variables?: () => readonly MentionItem[];
+  /**
+   * Keep the toolbar to one row (#1869): the groups that do not fit go, in order, into a More menu
+   * button at its end. The editor's top toolbar; not the bubble, which is as wide as its buttons.
+   */
+  readonly overflow?: boolean;
 }
 
+/**
+ * Draw the toolbar into `container`. Returns what stops it: the overflow's observer, when it has one.
+ * A second render into the same container stops the first's on its own.
+ */
 export function renderToolbar(
   groups: ToolbarItem[][],
   view: EditorView,
   container: HTMLElement,
   options: ToolbarOptions = {},
-): void {
+): () => void {
+  toolbarOverflow.get(container)?.();
+  toolbarOverflow.delete(container);
   defineToolbarIcons();
   container.innerHTML = '';
   container.classList.add('pdx-rt-toolbar');
@@ -75,6 +86,8 @@ export function renderToolbar(
     container.appendChild(group);
   }
 
+  const stopOverflow = options.overflow ? overflowIntoMenu(container) : null;
+
   // One tab stop, arrow keys inside it (WAI-ARIA toolbar), so the keyboard reaches the toolbar.
   // Not core's focusGroup: it
   // focuses the item on pointerdown, and a click must leave the focus in the editor.
@@ -87,15 +100,125 @@ export function renderToolbar(
   container.addEventListener('keydown', onKeydown);
   // The state at the caret now, before the first edit: indent outside a list is already unavailable.
   updateToolbarState(container, view.state);
+
+  if (!stopOverflow) return () => {};
+  toolbarOverflow.set(container, stopOverflow);
+  return () => {
+    stopOverflow();
+    if (toolbarOverflow.get(container) === stopOverflow) toolbarOverflow.delete(container);
+  };
 }
 
 /** The keydown listener each toolbar container holds, so a re-render replaces it instead of adding one. */
 const toolbarKeydown = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
 
-/** Left/Right/Home/End between the enabled buttons, wrapping; the focused one becomes the tab stop. */
+/** The overflow each toolbar container runs, stopped by the next render into it. */
+const toolbarOverflow = new WeakMap<HTMLElement, () => void>();
+
+/**
+ * What a button does when it is chosen from the More menu instead of pressed (#1869): its own action,
+ * with `anchor` (the More button) in its place for what opens next to it — the heading menu, the table
+ * grid, the colour swatches. Set by each button's maker.
+ */
+const activators = new WeakMap<HTMLElement, (anchor: HTMLElement) => void>();
+
+/** A button the toolbar shows: not hidden, and not inside a hidden group. */
+const shownButton = (b: HTMLElement): boolean => b.closest('[hidden]') === null;
+
+/**
+ * The toolbar on one row (#1869). The More button goes at its end; when the groups are wider than
+ * the toolbar, the last ones are hidden, with the separator before each, until the row fits, and the
+ * More menu offers their items in order. A `ResizeObserver` does it again when the toolbar's width
+ * changes, so a group comes back when there is room. Returns what stops the observer.
+ */
+function overflowIntoMenu(container: HTMLElement): () => void {
+  const groups = Array.from(container.querySelectorAll<HTMLElement>(':scope > .pdx-rt-toolbar-group'));
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.classList.add('pdx-rt-toolbar-btn', 'pdx-rt-toolbar-more');
+  more.dataset.menu = 'more';
+  const name = () => uiString('rich-text', 'more');
+  uiAttr(more, 'title', name);
+  uiAttr(more, 'aria-label', name);
+  more.setAttribute('aria-haspopup', 'menu');
+  more.setAttribute('aria-expanded', 'false');
+  more.tabIndex = -1;
+  more.hidden = true;
+  const icon = document.createElement('pdx-icon');
+  icon.setAttribute('name', 'more-horizontal');
+  icon.setAttribute('size', '16');
+  more.appendChild(icon);
+  container.appendChild(more);
+
+  const overflows = (): boolean => container.scrollWidth > container.clientWidth;
+  const fit = (): void => {
+    for (const child of Array.from(container.children)) (child as HTMLElement).hidden = false;
+    more.hidden = true;
+    if (overflows()) {
+      more.hidden = false;
+      for (let i = groups.length - 1; i >= 0 && overflows(); i--) {
+        groups[i].hidden = true;
+        const sep = groups[i].previousElementSibling as HTMLElement | null;
+        if (sep?.classList.contains('pdx-rt-toolbar-sep')) sep.hidden = true;
+      }
+    }
+    keepTabStop(container);
+  };
+
+  const open = (): void => {
+    const items: GridMenuItem[] = [];
+    for (const group of groups) {
+      if (!group.hidden) continue;
+      for (const btn of Array.from(group.querySelectorAll<HTMLElement>('.pdx-rt-toolbar-btn'))) {
+        items.push({
+          label: btn.getAttribute('aria-label') ?? '',
+          icon: btn.querySelector('pdx-icon')?.getAttribute('name') ?? undefined,
+          // What updateToolbarState said of the button: undo with nothing to undo is unavailable here too.
+          disabled: btn.getAttribute('aria-disabled') === 'true',
+          select: () => activators.get(btn)?.(more),
+        });
+      }
+    }
+    openGridMenu(more, items, {
+      label: name(),
+      menuClass: 'pdx-menu pdx-rt-menu',
+      itemClass: 'pdx-menu-item',
+      place: placeUnder,
+    });
+  };
+  more.addEventListener('mousedown', (e) => e.preventDefault());
+  more.addEventListener('click', open);
+  more.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    if (more.getAttribute('aria-expanded') !== 'true') open();
+  });
+
+  fit();
+  const observer = new ResizeObserver(fit);
+  observer.observe(container);
+  return () => observer.disconnect();
+}
+
+/** The one tab stop on a button the toolbar shows: the first one, if the stop's own button was hidden. */
+function keepTabStop(container: HTMLElement): void {
+  const all = Array.from(container.querySelectorAll<HTMLButtonElement>('.pdx-rt-toolbar-btn'));
+  const stop = all.find(b => b.tabIndex === 0);
+  if (stop && shownButton(stop)) return;
+  const first = all.find(shownButton);
+  for (const b of all) b.tabIndex = b === first ? 0 : -1;
+}
+
+/** A toolbar menu under its button, from its start. */
+function placeUnder(menu: HTMLElement, rect: DOMRect): void {
+  menu.style.top = `${rect.bottom + 4}px`;
+  menu.style.left = `${rect.left}px`;
+}
+
+/** Left/Right/Home/End between the enabled buttons the toolbar shows, wrapping; the focused one becomes the tab stop. */
 function moveToolbarFocus(container: HTMLElement, e: KeyboardEvent): void {
   const all = Array.from(container.querySelectorAll<HTMLButtonElement>('.pdx-rt-toolbar-btn'));
-  const enabled = all.filter(b => !b.disabled);
+  const enabled = all.filter(b => !b.disabled && shownButton(b));
   const at = enabled.indexOf(document.activeElement as HTMLButtonElement);
   if (at < 0 || enabled.length === 0) return;
   let next: number;
@@ -147,6 +270,12 @@ function createToolbarButton(item: ToolbarItem, view: EditorView, options: Toolb
   btn.addEventListener('click', (e) => {
     if (e.detail === 0 && !unavailable()) view.execCommand(item.command);
   });
+  // From the More menu: the command, and the focus back in the text, as a menu choice does.
+  activators.set(btn, () => {
+    if (unavailable()) return;
+    view.execCommand(item.command);
+    view.focus();
+  });
 
   return btn;
 }
@@ -179,10 +308,12 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
   // whether it is open.
   if (panel === 'find') {
     btn.removeAttribute('aria-haspopup');
-    btn.addEventListener('mousedown', (e) => e.preventDefault());
-    btn.addEventListener('click', () => import('../view/find-panel.js')
+    const openFind = (): Promise<void> => import('../view/find-panel.js')
       .then(({ openFindPanel }) => openFindPanel(view, 'find', () => expanded(false)))
-      .then(() => expanded(true)));
+      .then(() => expanded(true));
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', openFind);
+    activators.set(btn, () => { void openFind(); });
     return btn;
   }
   if (panel === 'link' || panel === 'image' || panel === 'symbol') {
@@ -195,28 +326,32 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
     ).then(() => expanded(true));
     btn.addEventListener('mousedown', (e) => e.preventDefault());
     btn.addEventListener('click', openPopover);
+    // At the selection either way: from the More menu as from the button.
+    activators.set(btn, () => { void openPopover(); });
     return btn;
   }
 
   // The panels are loaded when one is first opened: an editor whose toolbar is never used to insert
-  // a table or pick a colour does not carry them (#1696).
-  const open = (): Promise<void> => import('./toolbar-panels.js').then(({ openTableSizePanel, openTableMenu, openColorPanel }) => {
+  // a table or pick a colour does not carry them (#1696). Next to `anchor`: the button, or the More
+  // button when the button is in its menu (#1869).
+  const open = (anchor: HTMLElement): Promise<void> => import('./toolbar-panels.js').then(({ openTableSizePanel, openTableMenu, openColorPanel }) => {
     if (panel === 'table') {
-      if (view.canExecCommand('deleteTable')) openTableMenu(btn, view);
-      else openTableSizePanel(btn, view);
+      if (view.canExecCommand('deleteTable')) openTableMenu(anchor, view);
+      else openTableSizePanel(anchor, view);
     } else {
-      openColorPanel(btn, view, panel === 'textColor' ? 'text' : 'highlight');
+      openColorPanel(anchor, view, panel === 'textColor' ? 'text' : 'highlight');
     }
   });
 
   // A mouse press leaves the focus in the editor, as on the other buttons; the click opens.
   btn.addEventListener('mousedown', (e) => e.preventDefault());
-  btn.addEventListener('click', open);
+  btn.addEventListener('click', () => open(btn));
   btn.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown') return;
     e.preventDefault();
-    if (btn.getAttribute('aria-expanded') !== 'true') open();
+    if (btn.getAttribute('aria-expanded') !== 'true') open(btn);
   });
+  activators.set(btn, (anchor) => { void open(anchor); });
 
   return btn;
 }
@@ -251,7 +386,8 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
   icon.setAttribute('size', '16');
   btn.appendChild(icon);
 
-  const open = (): void => openGridMenu(btn, children.map(child => ({
+  // From `anchor`: the button, or the More button when the button is in its menu (#1869).
+  const open = (anchor: HTMLElement): void => openGridMenu(anchor, children.map(child => ({
     label: uiString('rich-text', (rtl() && child.labelRtl) || child.label),
     icon: (rtl() && child.iconRtl) || child.icon,
     // One choice among them: the current one is checked, and the menu opens on it.
@@ -265,21 +401,19 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
     radio: item.radio,
     menuClass: 'pdx-menu pdx-rt-menu',
     itemClass: 'pdx-menu-item',
-    place: (menu, rect) => {
-      menu.style.top = `${rect.bottom + 4}px`;
-      menu.style.left = `${rect.left}px`;
-    },
+    place: placeUnder,
   });
 
   // A mouse press does not take the focus from the editor, as on the other buttons; the click opens.
   btn.addEventListener('mousedown', (e) => e.preventDefault());
-  btn.addEventListener('click', open);
+  btn.addEventListener('click', () => open(btn));
   // ArrowDown opens the menu as well (WAI-ARIA menu button); Enter and Space click.
   btn.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown') return;
     e.preventDefault();
-    if (btn.getAttribute('aria-expanded') !== 'true') open();
+    if (btn.getAttribute('aria-expanded') !== 'true') open(btn);
   });
+  activators.set(btn, open);
 
   return btn;
 }
@@ -326,10 +460,11 @@ function createVariableButton(item: ToolbarItem, view: EditorView, variables: ()
   refresh();
   variableButtons.set(btn, refresh);
 
-  const open = (): void => {
+  // From `anchor`: the button, or the More button when the button is in its menu (#1869).
+  const open = (anchor: HTMLElement): void => {
     const list = refresh();
     if (!list.length) return;
-    openGridMenu(btn, list.map(v => ({
+    openGridMenu(anchor, list.map(v => ({
       label: v.description ? `${v.description} › ${v.label}` : v.label,
       select: () => {
         insertInlineAtom(variableNode(v.value))(view.state, (tr) => view.dispatch(tr as EditorTransaction));
@@ -339,19 +474,17 @@ function createVariableButton(item: ToolbarItem, view: EditorView, variables: ()
       label: name(),
       menuClass: 'pdx-menu pdx-rt-menu',
       itemClass: 'pdx-menu-item',
-      place: (menu, rect) => {
-        menu.style.top = `${rect.bottom + 4}px`;
-        menu.style.left = `${rect.left}px`;
-      },
+      place: placeUnder,
     });
   };
   btn.addEventListener('mousedown', (e) => e.preventDefault());
-  btn.addEventListener('click', open);
+  btn.addEventListener('click', () => open(btn));
   btn.addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowDown') return;
     e.preventDefault();
-    if (btn.getAttribute('aria-expanded') !== 'true') open();
+    if (btn.getAttribute('aria-expanded') !== 'true') open(btn);
   });
+  activators.set(btn, open);
   return btn;
 }
 

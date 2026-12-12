@@ -281,8 +281,11 @@ export interface ComponentManifest {
     a11y?: A11ySpec;
     /** Dim. 3 — immunity to external style */
     isolation?: IsolationSpec;
-    /** Dim. 4 — WAI-ARIA keyboard interaction */
-    keyboard?: KeyboardSpec;
+    /**
+     * Dim. 4 — WAI-ARIA keyboard interaction. Several sequences when one scenario cannot hold them
+     * all: rich-text's More menu needs a toolbar too narrow for its other buttons (#1869).
+     */
+    keyboard?: KeyboardSpec | KeyboardSpec[];
     /** Dim. 5 — visual regression (Docker screenshots) */
     visual?: VisualSpec;
 

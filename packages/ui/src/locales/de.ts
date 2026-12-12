@@ -199,6 +199,7 @@ const de: UiLocale = {
             findNext: 'Nächster Treffer', matchCase: 'Groß-/Kleinschreibung beachten', wholeWord: 'Ganzes Wort', toggleReplace: 'Ersetzen ein-/ausblenden',
             replace: 'Ersetzen', replaceAll: 'Alle ersetzen', closeFind: 'Schließen', findCount: '{current} von {total}',
             fullscreen: 'Vollbild', print: 'Drucken',
+            more: 'Mehr',
             insertSymbol: 'Sonderzeichen', symbolsTab: 'Symbole', emojiTab: 'Emoji', symbolSearch: 'Zeichen suchen',
             recentSymbols: 'Zuletzt verwendet', symbolResults: '{n, plural, one {# Ergebnis} other {# Ergebnisse}}', emojiLoading: 'Emoji werden geladen…', symbolsCurrency: 'Währungen',
             symbolsMath: 'Mathematik', symbolsArrows: 'Pfeile', symbolsPunctuation: 'Satzzeichen und Typografie', symbolsLatin: 'Lateinische Buchstaben',

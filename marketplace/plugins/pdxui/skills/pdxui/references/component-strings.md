@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1049 keys in 91 components.
+> Generated from the sources. 1050 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -787,6 +787,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `markStroke` | `stroke` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markTilde` | `tilde` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `matchCase` | `Match case` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `more` | `More` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/shared/i18n.ts` |

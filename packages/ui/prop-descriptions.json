@@ -65,7 +65,7 @@
   "pdx-rich-text:output": "Output format: 'html' or 'json'.",
   "pdx-rich-text:extensions": "Editor extensions to enable.",
   "pdx-rich-text:preset": "A named toolbar/feature preset.",
-  "pdx-rich-text:toolbar": "A preset ('full', 'standard', 'compact', 'minimal'), button names with '|' between groups, or 'false' for none.",
+  "pdx-rich-text:toolbar": "A preset ('full', 'standard', 'compact', 'minimal'), button names with '|' between groups, or 'false' for none. With toolbarMode 'bubble' it is what the bubble shows; left at 'standard' or set to 'false', the bubble keeps its own set: bold, italic, underline, strike, link, highlight, code.",
   "pdx-rich-text:toolbarMode": "Toolbar layout: 'top' (a bar above the text) or 'bubble' (floating over the selection).",
   "pdx-rich-text:autofocus": "Focuses the editor on mount.",
   "pdx-rich-text:height": "Fixed editor height.",

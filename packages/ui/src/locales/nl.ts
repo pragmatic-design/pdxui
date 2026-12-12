@@ -198,6 +198,7 @@ const nl: UiLocale = {
             findNext: 'Volgende overeenkomst', matchCase: 'Hoofdlettergevoelig', wholeWord: 'Heel woord', toggleReplace: 'Vervangen tonen of verbergen',
             replace: 'Vervangen', replaceAll: 'Alles vervangen', closeFind: 'Sluiten', findCount: '{current} van {total}',
             fullscreen: 'Volledig scherm', print: 'Afdrukken',
+            more: 'Meer',
             insertSymbol: 'Speciale tekens', symbolsTab: 'Symbolen', emojiTab: 'Emoji', symbolSearch: 'Tekens zoeken',
             recentSymbols: 'Onlangs gebruikt', symbolResults: '{n, plural, one {# resultaat} other {# resultaten}}', emojiLoading: 'Emoji laden…', symbolsCurrency: 'Valuta',
             symbolsMath: 'Wiskunde', symbolsArrows: 'Pijlen', symbolsPunctuation: 'Leestekens en typografie', symbolsLatin: 'Latijnse letters',

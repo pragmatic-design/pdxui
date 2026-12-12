@@ -211,6 +211,7 @@ const ru: UiLocale = {
             findNext: 'Следующее совпадение', matchCase: 'Учитывать регистр', wholeWord: 'Слово целиком', toggleReplace: 'Показать или скрыть замену',
             replace: 'Заменить', replaceAll: 'Заменить все', closeFind: 'Закрыть', findCount: '{current} из {total}',
             fullscreen: 'Во весь экран', print: 'Печать',
+            more: 'Ещё',
             insertSymbol: 'Специальные символы', symbolsTab: 'Символы', emojiTab: 'Эмодзи', symbolSearch: 'Поиск символов',
             recentSymbols: 'Недавно использованные', symbolResults: '{n, plural, one {# результат} few {# результата} many {# результатов} other {# результата}}', emojiLoading: 'Загрузка эмодзи…', symbolsCurrency: 'Валюты',
             symbolsMath: 'Математика', symbolsArrows: 'Стрелки', symbolsPunctuation: 'Пунктуация и типографика', symbolsLatin: 'Латинские буквы',

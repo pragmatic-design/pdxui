@@ -47,6 +47,7 @@ import iconSearch from '../../icon/pragmatic/search';
 import iconOmega from '../../icon/pragmatic/omega';
 import iconMaximize from '../../icon/pragmatic/maximize';
 import iconPrinter from '../../icon/pragmatic/printer';
+import iconMoreHorizontal from '../../icon/pragmatic/more-horizontal';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -59,7 +60,7 @@ export function defineToolbarIcons(): void {
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
     'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch, omega: iconOmega,
-    maximize: iconMaximize, printer: iconPrinter,
+    maximize: iconMaximize, printer: iconPrinter, 'more-horizontal': iconMoreHorizontal,
   });
 }
 

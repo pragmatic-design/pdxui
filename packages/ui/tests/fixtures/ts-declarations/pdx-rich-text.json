@@ -39,7 +39,7 @@
     {
       "kind": "field",
       "name": "toolbar",
-      "description": "A preset ('full', 'standard', 'compact', 'minimal'), button names with '|' between groups, or 'false' for none.",
+      "description": "A preset ('full', 'standard', 'compact', 'minimal'), button names with '|' between groups, or 'false' for none. With toolbarMode 'bubble' it is what the bubble shows; left at 'standard' or set to 'false', the bubble keeps its own set: bold, italic, underline, strike, link, highlight, code.",
       "type": {
         "text": "string"
       },
@@ -55,6 +55,16 @@
       },
       "default": "'top'",
       "attribute": "toolbarmode"
+    },
+    {
+      "kind": "field",
+      "name": "stickyToolbar",
+      "description": "The top toolbar stays at the top of the window while the document scrolls under it, below\n`--pdx-rt-sticky-offset` (#1869).",
+      "type": {
+        "text": "boolean"
+      },
+      "default": "false",
+      "attribute": "stickytoolbar"
     },
     {
       "kind": "field",
@@ -361,7 +371,7 @@
     {
       "name": "toolbar",
       "fieldName": "toolbar",
-      "description": "A preset ('full', 'standard', 'compact', 'minimal'), button names with '|' between groups, or 'false' for none.",
+      "description": "A preset ('full', 'standard', 'compact', 'minimal'), button names with '|' between groups, or 'false' for none. With toolbarMode 'bubble' it is what the bubble shows; left at 'standard' or set to 'false', the bubble keeps its own set: bold, italic, underline, strike, link, highlight, code.",
       "type": {
         "text": "string"
       },
@@ -375,6 +385,15 @@
         "text": "string"
       },
       "default": "'top'"
+    },
+    {
+      "name": "stickytoolbar",
+      "fieldName": "stickyToolbar",
+      "description": "The top toolbar stays at the top of the window while the document scrolls under it, below\n`--pdx-rt-sticky-offset` (#1869).",
+      "type": {
+        "text": "boolean"
+      },
+      "default": "false"
     },
     {
       "name": "placeholder",
@@ -485,6 +504,12 @@
     {
       "name": "input",
       "description": "The editing area, a contenteditable `role=\"textbox\"`."
+    }
+  ],
+  "cssProperties": [
+    {
+      "name": "--pdx-rt-sticky-offset",
+      "description": "How far below the top of the window a `sticky-toolbar` stops: the\nheight of the app's fixed header. `0px` by default."
     }
   ],
   "cssStates": [
