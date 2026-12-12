@@ -193,9 +193,8 @@
 
     --pdx-color-accent:          light-dark(oklch(0.55 0.12 170), oklch(0.65 0.12 170));
     --pdx-color-accent-hover:    light-dark(oklch(0.48 0.14 170), oklch(0.58 0.14 170));
-    /* The label on an accent FILL — the info button, a filled info chip or badge are painted with
-       the accent, not with --pdx-color-info. Themes whose accent is light set it dark; checked against
-       the label of --pdx-color-info instead, cyberpunk's info button reads 1.88:1. */
+    /* The label on an accent FILL. No status is painted with the accent: info has its own colour
+       (#1914). Themes whose accent is light set it dark. */
     --pdx-color-accent-text:     light-dark(white, var(--pdx-gray-900));
 
     --pdx-color-danger:          light-dark(oklch(0.55 0.20 25),  oklch(0.575 0.18 25));

@@ -34,8 +34,8 @@
 /* ===== Variants — keyed on the host's `variant` (#631); on native markup `.pdx-banner-{variant}` ===== */
 
 :where(pdx-banner[variant="info"]) > [data-part="root"], .pdx-banner-info {
-        background: var(--pdx-color-primary);
-        color: var(--pdx-color-primary-text);
+        background: var(--pdx-color-info);
+        color: var(--pdx-color-info-text);
     }
 
 :where(pdx-banner[variant="success"]) > [data-part="root"], .pdx-banner-success {

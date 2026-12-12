@@ -39,7 +39,8 @@
     --pdx-color-danger:       light-dark(oklch(0.575 0.22 28), oklch(0.57 0.18 28));
     --pdx-color-danger-hover: light-dark(oklch(0.50 0.24 28), oklch(0.60 0.20 28));
     --pdx-color-success:      light-dark(oklch(0.53 0.17 150), oklch(0.535 0.14 150));
-    --pdx-color-warning:      light-dark(oklch(0.78 0.16 70), oklch(0.75 0.13 70));
+    /* Warning at 73°, 45° from danger, so the two statuses are told apart by hue (#1914). */
+    --pdx-color-warning:      light-dark(oklch(0.78 0.16 73), oklch(0.75 0.13 73));
     --pdx-color-info:         light-dark(oklch(0.55 0.15 255), oklch(0.555 0.13 255));
 
     /* Spacious density */

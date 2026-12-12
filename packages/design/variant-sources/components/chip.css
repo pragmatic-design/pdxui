@@ -112,12 +112,12 @@
 
 @variant variant(info) {
     :scope > [data-part="root"] {
-        border-color: var(--pdx-color-accent);
-        color: var(--pdx-color-accent-ink);
+        border-color: var(--pdx-color-info);
+        color: var(--pdx-color-info-ink);
     }
     :scope:state(selected) > [data-part="root"] {
-        background: var(--pdx-color-accent);
-        color: var(--pdx-color-accent-text);
+        background: var(--pdx-color-info);
+        color: var(--pdx-color-info-text);
     }
 }
 
@@ -165,7 +165,7 @@
 pdx-chip.pdx-success > .pdx-chip { background: var(--pdx-color-success); color: var(--pdx-color-success-text); border-color: var(--pdx-color-success); }
 pdx-chip.pdx-danger > .pdx-chip { background: var(--pdx-color-danger); color: var(--pdx-color-danger-text); border-color: var(--pdx-color-danger); }
 pdx-chip.pdx-warning > .pdx-chip { background: var(--pdx-color-warning); color: var(--pdx-color-warning-text); border-color: var(--pdx-color-warning); }
-pdx-chip.pdx-info > .pdx-chip { background: var(--pdx-color-accent, var(--pdx-color-primary)); color: var(--pdx-color-accent-text); border-color: var(--pdx-color-accent, var(--pdx-color-primary)); }
+pdx-chip.pdx-info > .pdx-chip { background: var(--pdx-color-info); color: var(--pdx-color-info-text); border-color: var(--pdx-color-info); }
 pdx-chip.pdx-primary > .pdx-chip { background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); border-color: var(--pdx-color-primary); }
 pdx-chip.pdx-secondary > .pdx-chip { background: var(--pdx-color-secondary, var(--pdx-gray-200)); color: var(--pdx-color-text); border-color: var(--pdx-color-secondary, var(--pdx-gray-200)); }
 
