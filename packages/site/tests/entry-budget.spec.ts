@@ -44,8 +44,13 @@ import { join } from 'node:path';
  * 84 → 77 with #1595: each module compiled to hydrate registers the adoption of the blocks it uses,
  * and the entry installs none (`installCompiledHydration()`). Measured at 183.1 kB, 61.55 kB gzip,
  * and no virtual list's code in it; the budget keeps the same ~25%.
+ *
+ * 77 → 78 with pdx-image-editor (#1713): measured at 228.7 kB, 77.06 kB gzip (77.04 in CI). What the
+ * component adds to the entry is names only: Vite's preload map lists its chunk, its stylesheet and
+ * its four new icons. Its page, its summary and its code are not in the entry. The ~1 kB above the
+ * measure is CI's margin, not room for growth.
  */
-const ENTRY_BUDGET_KB = 77;
+const ENTRY_BUDGET_KB = 78;
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
