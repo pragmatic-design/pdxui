@@ -238,6 +238,17 @@ export function describeFileProvider(name: string, factory: (seed: SeedEntry[]) 
                 await refuses(p.upload('/locked', new File(['x'], 'a.txt')), 'forbidden');
             });
 
+            it('refuses a second upload of a name taken while the first was in flight', async () => {
+                const p = factory(SEED);
+                const results = await Promise.allSettled([
+                    p.upload('/docs', new File(['first'], 'x.txt')),
+                    p.upload('/docs', new File(['second'], 'x.txt')),
+                ]);
+                expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected']);
+                await refuses(Promise.reject((results[1] as PromiseRejectedResult).reason), 'conflict');
+                expect(await text(await p.download('/docs/x.txt'), p)).toBe('first');
+            });
+
             it('refuses to download a folder or a missing file', async () => {
                 const p = factory(SEED);
                 await refuses(p.download('/docs'), 'not-found');

@@ -194,6 +194,8 @@ export function createMemoryFileProvider(options: MemoryFileProviderOptions = {}
             await Promise.resolve();
             options.signal?.throwIfAborted();
             options.onProgress?.({ loaded: file.size, total: file.size });
+            // Again after the await: another upload of the same name may have written it meanwhile.
+            free(target);
             const node: Node = { kind: 'file', blob: file, mime: file.type || undefined, modified: new Date().toISOString() };
             nodes.set(target, node);
             return entryOf(target, node);
