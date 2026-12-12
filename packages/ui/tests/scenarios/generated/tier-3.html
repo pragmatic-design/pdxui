@@ -323,6 +323,13 @@
                 field.value = 'o';
                 field.dispatchEvent(new Event('input', { bubbles: true }));
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "rich-text-symbols": async function () { 
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-symbols"] .pdx-rt-toolbar-btn[data-panel="symbol"]');
+                if (trigger) trigger.click();
+                while (!document.activeElement?.matches('.pdx-rt-symbol-popover [name="symbolSearch"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "splitter-horizontal": async function () { 
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
@@ -1009,7 +1016,7 @@
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-panels"
-                        toolbar="bold link table textColor"
+                        toolbar="bold link table textColor insertSymbol"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>
@@ -1082,6 +1089,18 @@
                     <pdx-rich-text
                         data-test="rt-find"
                         toolbar="bold find"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-symbols">
+        <h3>Rich text — the special characters panel, open</h3>
+        <div style="width: 560px; max-width: 100%; min-height: 480px;">
+                    <pdx-rich-text
+                        data-test="rt-symbols"
+                        toolbar="bold insertSymbol"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>

@@ -181,7 +181,7 @@ export const richText: ComponentManifest = {
                 <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-panels"
-                        toolbar="bold link table textColor"
+                        toolbar="bold link table textColor insertSymbol"
                         value="${VALUE}"
                         aria-label="Article body"
                     ></pdx-rich-text>
@@ -345,6 +345,28 @@ export const richText: ComponentManifest = {
                 const field = document.activeElement;
                 field.value = 'o';
                 field.dispatchEvent(new Event('input', { bubbles: true }));
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            // The symbol panel (#1866), opened from its button: the search, the Symbols and Emoji tabs,
+            // and the character groups, Currency first, the focus in the search.
+            id: 'rich-text-symbols',
+            title: 'Rich text — the special characters panel, open',
+            html: `
+                <div style="width: 560px; max-width: 100%; min-height: 480px;">
+                    <pdx-rich-text
+                        data-test="rt-symbols"
+                        toolbar="bold insertSymbol"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const trigger = document.querySelector('section:not([hidden]) [data-test="rt-symbols"] .pdx-rt-toolbar-btn[data-panel="symbol"]');
+                if (trigger) trigger.click();
+                while (!document.activeElement?.matches('.pdx-rt-symbol-popover [name="symbolSearch"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
@@ -626,6 +648,47 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-symbols': {
+                standalone: [
+                    {
+                        // A group's name, in the muted colour, on the popover's surface.
+                        selector: '.pdx-rt-symbol-popover .pdx-rt-symbol-heading',
+                        description: 'a group heading reads on the popover',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: '.pdx-rt-symbol-popover .pdx-rt-symbol[aria-label="Euro sign"]',
+                        description: 'a character is a 28px target or larger',
+                        height: { op: '>=', value: 28 },
+                        width: { op: '>=', value: 28 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the search, the tabs and the grid sit in the popover, in that order',
+                        parent: 'body',
+                        children: {
+                            popover: '.pdx-rt-symbol-popover .pdx-popover-float',
+                            search: '.pdx-rt-symbol-popover [name="symbolSearch"]',
+                            tabs: '.pdx-rt-symbol-popover [role="tablist"]',
+                            panel: '.pdx-rt-symbol-popover [role="tabpanel"]:not([hidden])',
+                            heading: '.pdx-rt-symbol-popover .pdx-rt-symbol-heading',
+                            first: '.pdx-rt-symbol-popover .pdx-rt-symbol[aria-label="Euro sign"]',
+                            second: '.pdx-rt-symbol-popover .pdx-rt-symbol[aria-label="Pound sign"]',
+                        },
+                        relations: [
+                            { description: 'search within the popover', left: 'search', op: 'contained-in', right: 'popover' },
+                            { description: 'tabs under the search', left: 'tabs.top', op: '>=', right: 'search.bottom' },
+                            { description: 'panel under the tabs', left: 'panel.top', op: '>=', right: 'tabs.bottom' },
+                            { description: 'panel within the popover', left: 'panel', op: 'contained-in', right: 'popover' },
+                            // A page's own `section { padding }` once pushed every group in (#1866).
+                            { description: 'the groups line up with the search', left: 'heading.left', op: '==', right: 'search.left', tolerance: 1 },
+                            { description: 'the first character under its heading, close', left: 'first.top', op: '<=', right: 'heading.bottom', tolerance: 8 },
+                            { description: 'the characters run in a row', left: 'second.top', op: '==', right: 'first.top', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -635,7 +698,7 @@ export const richText: ComponentManifest = {
     // on it (from label/placeholder, falling back to 'Rich text editor'). No disableRule.
     a11y: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find'],
+            'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -680,9 +743,22 @@ export const richText: ComponentManifest = {
                 expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="table"]',
                 expectAttr: { selector: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="table"]', name: 'aria-expanded', value: 'false' },
             },
-            { key: 'End', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="textColor"]' },
+            { key: 'End', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="symbol"]' },
+            { key: 'ArrowLeft', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="textColor"]' },
             { key: 'Enter', expectFocus: '.pdx-rt-panel .pdx-rt-swatch' },
             { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="textColor"]' },
+            // The symbol panel (#1866): the focus in its search, ↓ into the grid, the arrows across it,
+            // Enter inserts the character and gives the focus back to the text.
+            { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="symbol"]' },
+            { key: 'Enter', expectFocus: '.pdx-rt-symbol-popover [name="symbolSearch"]' },
+            { key: 'ArrowDown', expectFocus: '.pdx-rt-symbol-popover .pdx-rt-symbol[aria-label="Euro sign"]' },
+            { key: 'ArrowRight', expectFocus: '.pdx-rt-symbol-popover .pdx-rt-symbol[aria-label="Pound sign"]' },
+            { key: 'Enter', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            // Opened again and closed with Escape: the focus goes back to the text.
+            { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="symbol"]' },
+            { key: 'Enter', expectFocus: '.pdx-rt-symbol-popover [name="symbolSearch"]' },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-panel="symbol"]' },
             { key: 'ArrowRight', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
@@ -691,7 +767,9 @@ export const richText: ComponentManifest = {
             { key: 'Control+f', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-find [name="find"]' },
             { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             // `@ma` opens the mention suggestions (#1699): the text keeps the focus and points at the
-            // active option, which ↓ moves; Escape closes the list.
+            // active option, which ↓ moves; Escape closes the list. A trigger opens at the start of a
+            // word, and the caret is right after the £ the symbol panel inserted: a space first.
+            { key: 'Space', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             { key: '@', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             { key: 'm' },
             {
@@ -717,9 +795,9 @@ export const richText: ComponentManifest = {
     // fixed and, with material's taller inputs, runs past the section: it is shot in the viewport.
     visual: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find'],
+            'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are.
-        viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions'],
+        viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols'],
         // Not on the mentions scenario: its suggestion list overlaps the text, and a mask would hide the
         // names; the runner shoots with `caret: 'hide'`, which is what the caret needs.
         mask: ['section:not([hidden]) [data-test="rt"] [data-part="input"]'],

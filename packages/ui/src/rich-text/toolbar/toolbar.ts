@@ -170,7 +170,7 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
   icon.setAttribute('size', '16');
   btn.appendChild(icon);
 
-  // The link and image buttons open a popover at the selection (#1697); the button says it is open
+  // The link, image and symbol buttons open a popover at the selection (#1697); the button says it is open
   // until the popover is gone.
   const expanded = (on: boolean): void => btn.setAttribute('aria-expanded', String(on));
   // The find panel (#1864) opens inside the editor's frame, not as a popup: the button says only
@@ -183,10 +183,13 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
       .then(() => expanded(true)));
     return btn;
   }
-  if (panel === 'link' || panel === 'image') {
+  if (panel === 'link' || panel === 'image' || panel === 'symbol') {
     const openPopover = (): Promise<void> => (panel === 'link'
       ? import('../view/link-popover.js').then(({ openLinkPopover }) => openLinkPopover(view, () => expanded(false)))
-      : import('../view/image-popover.js').then(({ openImagePopover }) => openImagePopover(view, { onClose: () => expanded(false) }))
+      : panel === 'image'
+        ? import('../view/image-popover.js').then(({ openImagePopover }) => openImagePopover(view, { onClose: () => expanded(false) }))
+        // The symbol panel (#1866) at the selection, the same way.
+        : import('../view/symbol-panel.js').then(({ openSymbolPanel }) => openSymbolPanel(view, () => expanded(false)))
     ).then(() => expanded(true));
     btn.addEventListener('mousedown', (e) => e.preventDefault());
     btn.addEventListener('click', openPopover);

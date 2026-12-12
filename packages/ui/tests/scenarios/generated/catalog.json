@@ -3141,6 +3141,10 @@
         {
           "id": "rich-text-find",
           "title": "Rich text — the find and replace panel, open"
+        },
+        {
+          "id": "rich-text-symbols",
+          "title": "Rich text — the special characters panel, open"
         }
       ]
     },

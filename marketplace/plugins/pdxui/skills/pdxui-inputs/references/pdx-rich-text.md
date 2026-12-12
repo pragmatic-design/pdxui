@@ -387,6 +387,29 @@ const sampleDoc = {
 };
 ```
 
+**Special characters and emoji** — The Ω button opens a panel of characters a keyboard lacks: currency, math, arrows, typographic punctuation, accented Latin letters and Greek, each named in the app's language, and every Unicode emoji on a tab of its own, loaded when it is opened. The search finds a character by its name ("arrow", "euro", "smile"); the arrows move across the grid and Enter inserts at the caret, in the formatting there. The last characters used come first.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    :value="sampleDoc"
+    toolbar="bold italic | insertSymbol | undo redo"
+    label="Price list"
+  ></pdx-rich-text>
+</div>
+```
+
+```js
+const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const sampleDoc = {
+  type: 'doc',
+  content: [
+    line('Annual plan: 120 € per seat, 10% off above 50 seats.'),
+    line('Delivery in 3–5 working days → see the terms §4.'),
+  ],
+};
+```
+
 **Read Only** — Content renderer — same styling, no editing.
 
 ```html

@@ -106,6 +106,77 @@ export function popoverButton(className: string, label: () => string, type: 'but
   return button;
 }
 
+/** A tab of a popover: its name, and what fills its panel the first time it is chosen. */
+export interface PopoverTab {
+  readonly label: () => string;
+  render(panel: HTMLElement): void;
+}
+
+let tabIds = 0;
+
+/**
+ * A tab list over `tabs`, each panel filled the first time its tab is chosen; the first is chosen to
+ * begin with. The tabs are one tab stop: the arrows, Home and End move between them (the WAI-ARIA tabs
+ * pattern, selection following focus). `onSelect` hears every choice, the first one included.
+ */
+export function popoverTabs(tabs: readonly PopoverTab[], onSelect?: (index: number, panel: HTMLElement) => void): HTMLElement {
+  const wrap = document.createElement('div');
+  wrap.className = 'pdx-rt-popover-tabs';
+  const list = document.createElement('div');
+  list.setAttribute('role', 'tablist');
+  wrap.append(list);
+  const base = `pdx-rt-tab-${++tabIds}`;
+  const rendered = new Set<number>();
+
+  const entries = tabs.map((source, i) => {
+    const tab = document.createElement('button');
+    tab.type = 'button';
+    tab.className = 'pdx-rt-popover-tab';
+    tab.id = `${base}-${i}`;
+    tab.setAttribute('role', 'tab');
+    uiText(tab, source.label);
+    const panel = document.createElement('div');
+    panel.id = `${base}-panel-${i}`;
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tab.id);
+    tab.setAttribute('aria-controls', panel.id);
+    list.append(tab);
+    wrap.append(panel);
+    return { tab, panel, source };
+  });
+
+  function select(index: number, focus: boolean): void {
+    entries.forEach(({ tab, panel }, i) => {
+      const on = i === index;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+    const { tab, panel, source } = entries[index];
+    if (!rendered.has(index)) {
+      rendered.add(index);
+      source.render(panel);
+    }
+    onSelect?.(index, panel);
+    if (focus) tab.focus();
+  }
+
+  entries.forEach(({ tab }, i) => {
+    tab.addEventListener('click', () => select(i, false));
+    tab.addEventListener('keydown', (e) => {
+      const last = entries.length - 1;
+      const to = e.key === 'ArrowRight' ? (i === last ? 0 : i + 1)
+        : e.key === 'ArrowLeft' ? (i === 0 ? last : i - 1)
+          : e.key === 'Home' ? 0 : e.key === 'End' ? last : -1;
+      if (to < 0) return;
+      e.preventDefault();
+      select(to, true);
+    });
+  });
+  select(0, false);
+  return wrap;
+}
+
 /** Close the open editor popover, if any, leaving the focus where it is. */
 export function closeEditorPopover(): void {
   current?.dismiss();

@@ -244,6 +244,66 @@
   outline-offset: -2px;
 }
 
+/* ── Symbol panel (#1866) ──────────────────────────────────────────
+   The search, the Symbols and Emoji tabs, and a grid of characters per group. The tab panel
+   scrolls inside the popover, which stays the size of the link popover. */
+.pdx-rt-symbol-search { width: 100%; }
+
+.pdx-rt-symbol-popover .pdx-rt-popover-tabs [role="tablist"] { margin-block-end: var(--pdx-space-xs); }
+
+.pdx-rt-symbol-popover [role="tabpanel"] {
+  max-height: 16rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pdx-rt-symbol-section + .pdx-rt-symbol-section { margin-block-start: var(--pdx-space-sm); }
+
+.pdx-rt-symbol-heading {
+  margin: 0 0 var(--pdx-space-2xs, 2px);
+  font-size: var(--pdx-text-xs);
+  font-weight: var(--pdx-font-semibold, 600);
+  color: var(--pdx-color-muted);
+}
+
+.pdx-rt-symbol-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  gap: 2px;
+}
+
+/* A character the size of a touch target, drawn large enough to tell é from è; an emoji in the
+   platform's colour font. */
+.pdx-rt-symbol {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--pdx-radius-sm);
+  background: transparent;
+  color: var(--pdx-color-text);
+  font-family: var(--pdx-font-sans), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pdx-rt-symbol:hover {
+  background: var(--pdx-color-surface-hover, oklch(from var(--pdx-color-text) l c h / 0.08));
+}
+
+.pdx-rt-symbol:focus-visible {
+  outline: 2px solid var(--pdx-color-focus, var(--pdx-color-primary));
+  outline-offset: -2px;
+}
+
+/* How many characters a search leaves, or that it found none; empty otherwise. */
+.pdx-rt-symbol-status {
+  margin: 0;
+  color: var(--pdx-color-muted);
+  font-size: var(--pdx-text-xs);
+}
+
 /* ── Find and replace (#1864) ──────────────────────────────────────
    A bar at the top of the editing area, inside its frame, that stays there while the text scrolls
    under it. The matches are CSS highlights: the document is not touched to show them. */
