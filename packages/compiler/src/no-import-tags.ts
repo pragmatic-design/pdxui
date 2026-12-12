@@ -59,7 +59,10 @@ function collectNoImportTags(dir: string, out: Set<string>, depth: number): void
             // An ELEMENT selector — `pdx-split {`, or inside `:is(pdx-split, …)`. A tag that
             // merely APPEARS in a comment or a value is not a declaration, so the match must
             // be anchored to a selector position: start of line, or after `(`/`,` in :is().
-            for (const m of text.matchAll(/(?:^|[(,])\s*(pdx-[a-z0-9-]+)\s*(?=[{,)[:.]|$)/gmi)) {
+            // The `(` of a pseudo-ELEMENT is not one: `::highlight(pdx-rt-find)` and
+            // `::view-transition-group(x)` take a name, never a selector (#1864).
+            // Groups: [1]=the tag.
+            for (const m of text.matchAll(/(?:^|(?<!::[a-z-]+)\(|,)\s*(pdx-[a-z0-9-]+)\s*(?=[{,)[:.]|$)/gmi)) {
                 out.add(m[1].toLowerCase());
             }
         } else if (name.endsWith('.ts') || name.endsWith('.js')) {
