@@ -140,6 +140,7 @@ const it: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'File troppo grande (max {size})', notAccepted: 'Tipo di file non accettato',
             tooMany: 'Troppi file (max {n})', uploadFailed: 'Caricamento non riuscito ({status})', networkError: 'Errore di rete',
             dropFolder: 'Trascina qui una cartella o fai clic per sfogliare', unreadable: 'Impossibile leggerla',
+            editTitle: 'Modifica {name}', editApply: 'Applica', editCancel: 'Annulla',
         },
         'filter-builder': {
             clearAll: 'Cancella tutto', removeFilter: 'Rimuovi il filtro: {filter}', editFilter: 'Modifica il filtro: {filter}',

@@ -775,7 +775,13 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // with and without the change): createTransformable's bounds rect or function, its bracket-key
 // rotation and the second pointer that cancels a gesture (#1851), in the chunk of the primitive,
 // which only a draggable dialog or a field designer loads. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.8, js: 537.9, css: 73.3, blocking: 104.3 };
+// js 537.9 → 571.6, css 73.3 → 75.1 (the owner's standing rule; 571.3 and 74.8 here on a fresh build):
+// pdx-file-upload's `edit` (#1861). The showcase uses pdx-file-upload, which imports the edit step on
+// the first image edited, and the step imports pdx-dialog and pdx-image-editor: pdx-image-editor, its
+// tool chunks and its stylesheet are now files of this app's dist, which the total counts though the
+// showcase never sets `edit` and never loads them. Only a dynamic import reaches them: entry and
+// blocking unchanged, and no route loads them before it paints.
+const BUDGET_KB = { entry: 37.8, js: 571.6, css: 75.1, blocking: 104.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

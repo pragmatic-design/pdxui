@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `pdx-file-upload` edits an image before it is added, with `edit` (#1861): each image picked opens in
+  a `pdx-image-editor`, in a dialog; Apply adds the edit under the picked name, Cancel or Escape the
+  image as it was. The attribute offers every tool, an array of tools as a property only those
+  (`['crop', 'rotate']` for an avatar), and `max-size` is checked on the edited file, so a photo cropped
+  under it is taken. The editor and the dialog load the first time an image is edited; without `edit`
+  nothing changes.
 - `pdx-image-editor` (#1713): crop (free, to a ratio, or with a round guide), straighten, turn, flip
   and resize an image, and export it as a file, on a canvas with no dependency. The source is never
   changed: the edit is the `edits` model, a serializable `ImageEdits` you store beside the file and set

@@ -1325,6 +1325,7 @@ export const scenarioPage: Record<string, string> = {
     "file-upload-snippet": "tier-3",
     "file-upload-paste": "tier-3",
     "file-upload-directory": "tier-3",
+    "file-upload-edit": "tier-3",
     "file-upload-size-md": "tier-3",
     "file-upload-size-sm": "tier-3",
     "file-upload-size-lg": "tier-3",

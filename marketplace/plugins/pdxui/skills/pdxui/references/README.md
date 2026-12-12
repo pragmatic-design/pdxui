@@ -108,7 +108,7 @@ Every input and selection control.
 - `<pdx-checkbox-group>` — A managed set of checkboxes.
 - `<pdx-color-picker>` — Choose a color visually.
 - `<pdx-date-picker>` — Pick a date from a calendar.
-- `<pdx-file-upload>` — Drag-and-drop or browse to upload.
+- `<pdx-file-upload>` — Drag-and-drop or browse to upload; an image can be edited before it is added.
 - `<pdx-image-editor>` — Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and export it; the edit is a model that reopens. A redaction is in the export only: the source is not changed, so keep only the export where what was hidden matters.
 - `<pdx-input>` — Text field with sizes, states and addons.
 - `<pdx-listbox>` — An inline list to pick one option or several, for a form: groups, a filter, type-ahead.

@@ -68,6 +68,15 @@
         }
       </div>
     }
+    @if (editing) {
+      <pdx-dialog data-part="editDialog" ::open="editOpen" :title="format(uiString('file-upload', 'editTitle'), { name: editing.name })">
+        <pdx-image-editor data-part="editor" :src="editing" :label="editing.name" :tools="Array.isArray(edit) ? edit : null"></pdx-image-editor>
+        <span slot="footer">
+          <button class="pdx-ghost" size="sm" type="button" data-part="editCancel" @click="finishEdit(false)">{{ uiString('file-upload', 'editCancel') }}</button>
+          <button class="pdx-primary" size="sm" type="button" data-part="editApply" @click="finishEdit(true)">{{ uiString('file-upload', 'editApply') }}</button>
+        </span>
+      </pdx-dialog>
+    }
   </div>
 </template>
 
@@ -87,6 +96,10 @@
  * @csspart file - A file of the list.
  * @csspart remove - A file's remove button.
  * @csspart progress - A file's `role="progressbar"`, while it uploads.
+ * @csspart editDialog - With `edit`, the dialog an image is edited in before it is added.
+ * @csspart editor - The `pdx-image-editor` in it.
+ * @csspart editCancel - Its Cancel button: the picked image is added as it is.
+ * @csspart editApply - Its Apply button: the edited image is added in its place.
  *
  * @cssstate disabled - `disabled` is set.
  * @cssstate dragover - A drag is over the drop zone.
@@ -102,12 +115,15 @@ import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { generatedId, onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { resolveLocale } from '../shared/locale';
-import { admit, hintOf, sizeText } from './file-upload-checks';
+import { admit, hintOf, isImage, sizeText } from './file-upload-checks';
+import type { Admission } from './file-upload-checks';
 import { createPreviews } from './file-upload-previews';
 import { sendFile, sendThrough } from './file-upload-request';
 import type { FileUploader, RunningUpload } from './file-upload-request';
 import { pastedFiles, pickedArrivals, takeDrop } from './file-upload-sources';
-import type { Arrival } from './file-upload-sources';
+import type { Arrival, Picked } from './file-upload-sources';
+import type { ImageEditorTool } from '../image-editor/image-editor-edits';
+import type { EditStep } from './file-upload-edit';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/file-upload.css';
@@ -137,7 +153,7 @@ export type { FileUploader, FileUploaderOptions } from './file-upload-request';
 @state disabled = !!disabled;
 @state dragover = dragging;
 // pdx-ignore PDX_PART_NAME_TAKEN: `file` is the theme's part on each row; the script's `file` is the snippet
-@part root, dropzone, list, file, remove, progress;
+@part root, dropzone, list, file, remove, progress, editDialog, editor, editCancel, editApply;
 @prop accept: string = '';
 @prop multiple: boolean = false;
 @prop maxSize: number = 0;
@@ -158,6 +174,14 @@ export type { FileUploader, FileUploaderOptions } from './file-upload-request';
 @prop pasteable: boolean = true;
 /** The picker opens a folder, and a dropped folder is read with everything in it; each file keeps its path. */
 @prop directory: boolean = false;
+/**
+ * Each image picked is edited in a `pdx-image-editor`, in a dialog, before it is added: Apply adds the
+ * edit, Cancel or Escape the image as picked. `edit` as the attribute offers every tool; an array, as a
+ * property, those tools (`['crop', 'rotate']` for an avatar). `max-size` is checked on the edited file.
+ */
+@prop edit: boolean | ImageEditorTool[] = false { attribute: boolean };
+// Loaded the first time an image is edited (file-upload-edit.ts): a page without `edit` loads neither.
+@lazy pdx-dialog, pdx-image-editor;
 // A parent's `@snippet` sets it, positional arguments; the alpha scoped slot is not read (#492).
 @slot file?: (file: File, status: 'pending' | 'uploading' | 'success' | 'error', progress: number);
 // The drop area's content (#1623): the area itself stays here, so its name is what the snippet shows.
@@ -257,19 +281,64 @@ function addFiles(files: FileList | File[]) {
  */
 function addArrivals(arrivals: Arrival[]) {
   if (disabled) return;
-  const { added, refused } = admit(arrivals, entries.peek().length,
-    { accept: accept as string, maxSize: maxSize as number, maxFiles: maxFiles as number, locale: resolveLocale(el) });
+  if (waiting) { waiting.push(arrivals); return; }
+  const limits = { accept: accept as string, maxSize: maxSize as number, maxFiles: maxFiles as number, locale: resolveLocale(el) };
+  const { added, refused } = admit(arrivals, entries.peek().length, { ...limits, sizeLater: !!edit });
+  rejections = [];
+  refuse(refused);
+  if (!edit || !added.some((p) => isImage(p.file))) { take(added); return; }
+  // With `edit` the images are edited first, one after the other (#1861); what arrives meanwhile waits.
+  waiting = [];
+  void import('./file-upload-edit')
+    .then((step) => { editStep = step.createEditStep(editView); return editStep.run(added, limits.maxSize, limits.locale); })
+    // The editor could not be loaded: the images go in as picked, checked as without `edit`.
+    .catch(() => admit([{ folder: '', items: added }], entries.peek().length, limits))
+    .then((edited) => {
+      if (destroyed) return;
+      refuse(edited.refused);
+      take(edited.added);
+      editing = null;
+      // The dialog gives the focus back to what had it, which a drop from the desktop leaves as nothing.
+      el.querySelector<HTMLElement>('.pdx-file-dropzone')?.focus();
+      const next = waiting ?? [];
+      waiting = null;
+      for (const later of next) addArrivals(later);
+    });
+}
+
+/** Each refusal emitted as `pdx-error` and shown under the zone. */
+function refuse(refused: Admission['refused']): void {
   for (const r of refused) {
     if (r.file) pdxError({ file: r.file, error: r.reason, relativePath: r.relativePath, ...(r.files ? { files: r.files } : {}) });
   }
-  rejections = refused.map(({ name, reason }) => ({ name, reason }));
-  if (added.length > 0) {
-    entries = [...entries.peek(), ...added.map((p) => makeEntry(p.file, p.relativePath))];
-    writeValue();
-    pdxSelect({ files: added.map((p) => p.file), relativePaths: added.map((p) => p.relativePath) });
-    if (auto && (uploader || action)) uploadAll();
-  }
+  rejections = [...rejections.peek(), ...refused.map(({ name, reason }) => ({ name, reason }))];
 }
+
+/** The files of one arrival into the list: the model written, one `pdx-select`, and an `auto` upload. */
+function take(added: Picked[]): void {
+  if (added.length === 0) return;
+  entries = [...entries.peek(), ...added.map((p) => makeEntry(p.file, p.relativePath))];
+  writeValue();
+  pdxSelect({ files: added.map((p) => p.file), relativePaths: added.map((p) => p.relativePath) });
+  if (auto && (uploader || action)) uploadAll();
+}
+
+/** The image in the edit dialog and the dialog's open state; the step (file-upload-edit.ts) drives them. */
+let editing = $signal<File | null>(null);
+let editOpen = $signal(false);
+let editStep: EditStep | null = null;
+const editView = { open: (file: File) => { editing = file; editOpen = true; }, close: () => { editOpen = false; } };
+/** Arrivals that came while images were edited, added after them, in order. */
+let waiting: Arrival[][] | null = null;
+
+/** Apply hands the step the editor's export; Cancel, nothing. */
+function finishEdit(apply: boolean): void {
+  const editor = el.querySelector('[data-part="editor"]') as (HTMLElement & { toBlob(): Promise<Blob> }) | null;
+  editStep?.finish(apply && editor ? editor.toBlob() : null);
+}
+
+// The dialog closed itself (Escape, the backdrop, its ✕): the image goes in as picked.
+$effect(() => { if (!editOpen) editStep?.finish(null); });
 
 /** Remove the file at this index, aborting its upload when one is running, and move focus off the row it deletes. */
 function removeFile(index: number) {

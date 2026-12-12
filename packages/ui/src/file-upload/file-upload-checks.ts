@@ -56,7 +56,14 @@ export interface Admission {
     refused: { name: string; reason: string; file?: File; files?: File[]; relativePath: string }[];
 }
 
-export interface Limits { accept: string; maxSize: number; maxFiles: number; locale: string }
+/**
+ * `sizeLater`: an image is edited before it enters the list (#1861), and its size is checked on the file
+ * the edit returns, so a large photo cropped under the limit is taken.
+ */
+export interface Limits { accept: string; maxSize: number; maxFiles: number; locale: string; sizeLater?: boolean }
+
+/** Whether `f` goes through the edit step when `edit` is set. */
+export const isImage = (f: File): boolean => f.type.startsWith('image/');
 
 /**
  * Which arrived files the list takes, `held` being how many it holds already. A folder over max-files
@@ -78,7 +85,8 @@ export function admit(arrivals: Arrival[], held: number, limits: Limits): Admiss
             continue;
         }
         for (const picked of arrival.items) {
-            const reason = full(1) ? tooMany() : refusalOf(picked.file, limits.accept, limits.maxSize, limits.locale);
+            const max = limits.sizeLater && isImage(picked.file) ? 0 : limits.maxSize;
+            const reason = full(1) ? tooMany() : refusalOf(picked.file, limits.accept, max, limits.locale);
             if (reason) refused.push({ name: picked.relativePath || picked.file.name, reason, file: picked.file, relativePath: picked.relativePath });
             else added.push(picked);
         }

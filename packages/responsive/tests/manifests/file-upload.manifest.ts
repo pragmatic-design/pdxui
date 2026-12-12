@@ -165,6 +165,26 @@ export const fileUpload: ComponentManifest = {
                 upload.addFiles(files);
                 for (let i = 0; i < 30 && upload.querySelectorAll('[data-part="file"]').length < 2; i++) await new Promise(r => requestAnimationFrame(r));`,
         },
+        {
+            // \`edit\` (#1861): a picked image opens in pdx-image-editor, in a dialog, before it is added. The
+            // image is a 100 × 50 PNG drawn in the page; the editor and the dialog load on the first pick.
+            id: 'file-upload-edit',
+            title: 'File Upload — An image picked with edit, open in the editor',
+            html: `
+                <div style="max-width: 480px;">
+                    <pdx-file-upload data-test="fu-edit" edit accept="image/*"></pdx-file-upload>
+                </div>`,
+            setup: `
+                const upload = document.querySelector('section:not([hidden]) [data-test="fu-edit"]');
+                for (let i = 0; i < 30 && typeof upload.addFiles !== 'function'; i++) await new Promise(r => requestAnimationFrame(r));
+                const canvas = document.createElement('canvas');
+                canvas.width = 100; canvas.height = 50;
+                canvas.getContext('2d').fillRect(0, 0, 100, 50);
+                const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+                upload.addFiles([new File([blob], 'photo.png', { type: 'image/png' })]);
+                for (let i = 0; i < 300 && !upload.querySelector('[data-part="editor"] [data-part="zoomValue"]')?.textContent; i++) await new Promise(r => requestAnimationFrame(r));
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -290,6 +310,29 @@ export const fileUpload: ComponentManifest = {
                     { selector: 'section:not([hidden]) [data-test="fu-dir"] [data-part="dropzone"]', description: 'with directory, the area keeps its drop size (min-height honored)', height: { op: '>=', value: 100 } },
                 ],
             },
+            'file-upload-edit': {
+                composition: [
+                    {
+                        description: 'the editor and the Apply and Cancel buttons sit inside the edit dialog\'s panel',
+                        parent: 'section:not([hidden]) [data-test="fu-edit"] [data-part="editDialog"] [data-part="root"]',
+                        children: {
+                            panel: 'section:not([hidden]) [data-test="fu-edit"] [data-part="editDialog"] [data-part="root"]',
+                            editor: 'section:not([hidden]) [data-test="fu-edit"] [data-part="editor"]',
+                            apply: 'section:not([hidden]) [data-test="fu-edit"] [data-part="editApply"]',
+                            cancel: 'section:not([hidden]) [data-test="fu-edit"] [data-part="editCancel"]',
+                        },
+                        relations: [
+                            { description: 'the editor within the panel', left: 'editor', op: 'contained-in', right: 'panel' },
+                            { description: 'Apply within the panel', left: 'apply', op: 'contained-in', right: 'panel' },
+                            { description: 'Cancel within the panel', left: 'cancel', op: 'contained-in', right: 'panel' },
+                            { description: 'the buttons below the editor', left: 'apply.top', op: '>=', right: 'editor.bottom' },
+                        ],
+                    },
+                ],
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="fu-edit"] [data-part="editor"]', description: 'the editor has room to edit in', height: { op: '>=', value: 200 } },
+                ],
+            },
             'file-upload-disabled': {
                 standalone: [
                     {
@@ -326,9 +369,9 @@ export const fileUpload: ComponentManifest = {
     // The dropzone is role="button" with an aria-label → its accessible name is there. The file input is
     // hidden (out of the a11y tree, ignored by axe). No disableRule is needed.
     // The paste and folder scenarios (#1704) hold a list: its rows, their remove buttons named after the
-    // file's path, and the area's folder label.
+    // file's path, and the area's folder label. The edit scenario (#1861) holds the dialog open on the editor.
     a11y: {
-        scenarios: ['file-upload-empty', 'file-upload-disabled', 'file-upload-snippet', 'file-upload-paste', 'file-upload-directory'],
+        scenarios: ['file-upload-empty', 'file-upload-disabled', 'file-upload-snippet', 'file-upload-paste', 'file-upload-directory', 'file-upload-edit'],
     },
 
     // ── Dim. 3: style isolation ──

@@ -48,7 +48,7 @@ export const summaries: Record<string, string> = {
     'pdx-color-picker': 'Choose a color visually.',
     'pdx-file-manager': 'A folder\'s files over a provider: browse, upload, rename, delete, or pick files.',
     'pdx-pdf-viewer': 'A PDF document\'s pages over an engine: zoom, rotate, go to a page, select its text.',
-    'pdx-file-upload': 'Drag-and-drop or browse to upload.',
+    'pdx-file-upload': 'Drag-and-drop or browse to upload; an image can be edited before it is added.',
     'pdx-cascader': 'Drill through nested options.',
     'pdx-tree-select': 'Select from a tree of options.',
     'pdx-transfer': 'Move items between two lists.',

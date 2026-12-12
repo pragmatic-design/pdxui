@@ -1,0 +1,49 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Edit before upload</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>edit</code>, each image picked opens in <code>&lt;pdx-image-editor&gt;</code>, in a dialog, before it
+      is added: Apply adds the edit under the picked name, Cancel or Escape the image as it was. As an attribute
+      it offers every tool; as an array, those tools. Here an avatar: crop and rotate only, and
+      <code>max-size</code> of 200 KB checked on the edited file, so a large photo cropped small is taken. The editor
+      and the dialog load the first time an image is edited.
+    </p>
+
+    <div class="demo-stack">
+      <pdx-file-upload accept="image/*" :edit="avatarTools" max-size="204800" label="Drop your photo, or click to pick it"
+        @pdx-select="onSelect" @pdx-error="onError"></pdx-file-upload>
+      <div class="result-box">
+        <span class="pdx-txt-small pdx-ink-muted">Held: </span>
+        <span class="pdx-txt-small">{{ held }}</span>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+const avatarTools = ['crop', 'rotate'];
+let held = $signal('None');
+
+async function onSelect(e) {
+  const out = [];
+  for (const file of e.detail.files) {
+    const bitmap = await createImageBitmap(file);
+    out.push(`${file.name} · ${bitmap.width}×${bitmap.height} · ${Math.round(file.size / 1024)} KB`);
+    bitmap.close();
+  }
+  held = out.join(', ') || 'None';
+}
+
+function onError(e) {
+  held = `${e.detail.file.name}: ${e.detail.error}`;
+}
+</script>
+
+<style scoped>
+  .result-box {
+    padding: var(--pdx-space-sm) var(--pdx-space-md);
+    background: var(--pdx-color-inset);
+    border-radius: var(--pdx-radius-md);
+    border: 1px solid var(--pdx-color-border);
+  }
+</style>

@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 909 keys in 91 components.
+> Generated from the sources. 912 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -324,6 +324,9 @@ placeholders, filled at render: keep them in the translation.
 | `file-manager` | `view` | `View` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `drop` | `Drop files here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `dropFolder` | `Drop a folder here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-upload` | `editApply` | `Apply` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-upload` | `editCancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
+| `file-upload` | `editTitle` | `Edit {name}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `maxSize` | `Max {size}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `networkError` | `Network error` | `@pdxui/ui/src/shared/i18n.ts` |
 | `file-upload` | `notAccepted` | `File type not accepted` | `@pdxui/ui/src/shared/i18n.ts` |

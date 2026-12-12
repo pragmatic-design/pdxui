@@ -144,6 +144,7 @@ const vi: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Tệp quá lớn (tối đa {size})', notAccepted: 'Loại tệp không được chấp nhận',
             tooMany: 'Quá nhiều tệp (tối đa {n})', uploadFailed: 'Tải lên thất bại ({status})', networkError: 'Lỗi mạng',
             dropFolder: 'Thả thư mục vào đây hoặc nhấp để duyệt', unreadable: 'Không thể đọc',
+            editTitle: 'Chỉnh sửa {name}', editApply: 'Áp dụng', editCancel: 'Hủy',
         },
         'filter-builder': {
             clearAll: 'Xóa tất cả', removeFilter: 'Xóa bộ lọc: {filter}', editFilter: 'Chỉnh sửa bộ lọc: {filter}',

@@ -157,6 +157,16 @@
                 });
                 upload.addFiles(files);
                 for (let i = 0; i < 30 && upload.querySelectorAll('[data-part="file"]').length < 2; i++) await new Promise(r => requestAnimationFrame(r)); },
+        "file-upload-edit": async function () { 
+                const upload = document.querySelector('section:not([hidden]) [data-test="fu-edit"]');
+                for (let i = 0; i < 30 && typeof upload.addFiles !== 'function'; i++) await new Promise(r => requestAnimationFrame(r));
+                const canvas = document.createElement('canvas');
+                canvas.width = 100; canvas.height = 50;
+                canvas.getContext('2d').fillRect(0, 0, 100, 50);
+                const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+                upload.addFiles([new File([blob], 'photo.png', { type: 'image/png' })]);
+                for (let i = 0; i < 300 && !upload.querySelector('[data-part="editor"] [data-part="zoomValue"]')?.textContent; i++) await new Promise(r => requestAnimationFrame(r));
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "filter-builder-empty": async function () { 
                 const fb = document.querySelector('section:not([hidden]) [data-test="filter-builder"]');
                 if (fb) {
@@ -770,6 +780,13 @@
         <h3>File Upload — A folder, its files listed under their paths</h3>
         <div style="max-width: 480px;">
                     <pdx-file-upload data-test="fu-dir" directory multiple></pdx-file-upload>
+                </div>
+    </section>
+
+    <section data-scenario="file-upload-edit">
+        <h3>File Upload — An image picked with edit, open in the editor</h3>
+        <div style="max-width: 480px;">
+                    <pdx-file-upload data-test="fu-edit" edit accept="image/*"></pdx-file-upload>
                 </div>
     </section>
 

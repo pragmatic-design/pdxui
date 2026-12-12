@@ -143,6 +143,7 @@ const ja: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'ファイルが大きすぎます (最大 {size})', notAccepted: 'このファイル形式は使用できません',
             tooMany: 'ファイルが多すぎます (最大 {n})', uploadFailed: 'アップロードに失敗しました ({status})', networkError: 'ネットワークエラー',
             dropFolder: 'ここにフォルダーをドロップするか、クリックして選択', unreadable: '読み取れませんでした',
+            editTitle: '{name} を編集', editApply: '適用', editCancel: 'キャンセル',
         },
         'filter-builder': {
             clearAll: 'すべてクリア', removeFilter: 'フィルターを削除: {filter}', editFilter: 'フィルターを編集: {filter}',

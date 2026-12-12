@@ -145,6 +145,7 @@ const hi: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'फ़ाइल बहुत बड़ी है (अधिकतम {size})', notAccepted: 'यह फ़ाइल प्रकार स्वीकार्य नहीं है',
             tooMany: 'बहुत अधिक फ़ाइलें (अधिकतम {n})', uploadFailed: 'अपलोड विफल रहा ({status})', networkError: 'नेटवर्क त्रुटि',
             dropFolder: 'फ़ोल्डर यहाँ छोड़ें या ब्राउज़ करने के लिए क्लिक करें', unreadable: 'पढ़ा नहीं जा सका',
+            editTitle: '{name} संपादित करें', editApply: 'लागू करें', editCancel: 'रद्द करें',
         },
         'filter-builder': {
             clearAll: 'सभी साफ़ करें', removeFilter: 'फ़िल्टर हटाएँ: {filter}', editFilter: 'फ़िल्टर संपादित करें: {filter}',

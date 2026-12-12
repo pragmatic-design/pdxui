@@ -250,6 +250,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         tooMany: 'Too many files (max {n})', uploadFailed: 'Upload failed ({status})', networkError: 'Network error',
         // With `directory` (#1704): the zone's label, and why a dropped folder is refused when it cannot be read.
         dropFolder: 'Drop a folder here or click to browse', unreadable: 'Could not be read',
+        // With `edit` (#1861): the dialog an image is edited in before it is added, and its two buttons.
+        editTitle: 'Edit {name}', editApply: 'Apply', editCancel: 'Cancel',
     },
     // `dialog` names the field picker, the popover "+ Add Filter" opens.
     // A chip's label and its ✕ are named after the chip, so two chips do not read the same.
