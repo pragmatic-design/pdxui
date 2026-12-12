@@ -2,7 +2,7 @@
 // Every region pdx-flag can draw: the import that loads its flag, for the component to call when the
 // region is shown. Written out, not an import over a variable, so every bundler sees each chunk.
 
-export const FLAG_LOADERS: Record<string, () => Promise<{ default: string; darkEdge?: boolean }>> = {
+export const FLAG_LOADERS: Record<string, () => Promise<{ default: string }>> = {
     ad: () => import('./flags/ad'),
     ae: () => import('./flags/ae'),
     af: () => import('./flags/af'),

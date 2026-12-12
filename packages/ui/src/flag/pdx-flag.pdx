@@ -1,7 +1,7 @@
 <template>
   @if (src) {
     <img class="pdx-flag" data-part="root" :src="src" :alt="decorative ? '' : name" :aria-hidden="decorative ? 'true' : null"
-      :data-edge="darkEdge ? 'dark' : null" :style="'--pdx-flag-size:' + px + 'px;--pdx-flag-width:' + width + 'px'" draggable="false" />
+      :style="'--pdx-flag-size:' + px + 'px;--pdx-flag-width:' + width + 'px'" draggable="false" />
   }
 </template>
 
@@ -46,8 +46,6 @@ function urlOf(c: string, svg: string): string {
 }
 
 let src = $signal('');
-/** Whether the flag shown has a near-black edge (its module's `darkEdge`): the dark scheme rings it. */
-let darkEdge = $signal(false);
 
 const code = $derived(region.trim().toLowerCase());
 const px = $derived(SIZES[size] ?? (Number(size) > 0 ? Number(size) : 20));
@@ -67,6 +65,6 @@ $watch(code, (c) => {
   src = '';
   const load = FLAG_LOADERS[c];
   if (!load) return;
-  void load().then((m) => { if (code === c) { darkEdge = m.darkEdge === true; src = urlOf(c, m.default); } });
+  void load().then((m) => { if (code === c) src = urlOf(c, m.default); });
 }, { immediate: true });
 </script>
