@@ -144,6 +144,7 @@ const de: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Datei zu groß (max. {size})', notAccepted: 'Dateityp nicht zulässig',
             tooMany: 'Zu viele Dateien (max. {n})', uploadFailed: 'Hochladen fehlgeschlagen ({status})', networkError: 'Netzwerkfehler',
             dropFolder: 'Ordner hierher ziehen oder zum Durchsuchen klicken', unreadable: 'Konnte nicht gelesen werden',
+            editTitle: '{name} bearbeiten', editApply: 'Übernehmen', editCancel: 'Abbrechen',
         },
         'filter-builder': {
             clearAll: 'Alle löschen', removeFilter: 'Filter entfernen: {filter}', editFilter: 'Filter bearbeiten: {filter}',

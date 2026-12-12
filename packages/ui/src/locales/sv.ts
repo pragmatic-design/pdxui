@@ -142,6 +142,7 @@ const sv: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Filen är för stor (max {size})', notAccepted: 'Filtypen accepteras inte',
             tooMany: 'För många filer (max {n})', uploadFailed: 'Uppladdningen misslyckades ({status})', networkError: 'Nätverksfel',
             dropFolder: 'Släpp en mapp här eller klicka för att bläddra', unreadable: 'Kunde inte läsas',
+            editTitle: 'Redigera {name}', editApply: 'Använd', editCancel: 'Avbryt',
         },
         'filter-builder': {
             clearAll: 'Rensa alla', removeFilter: 'Ta bort filtret: {filter}', editFilter: 'Redigera filtret: {filter}',

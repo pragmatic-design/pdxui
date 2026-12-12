@@ -15667,6 +15667,16 @@
             },
             {
               "kind": "field",
+              "name": "edit",
+              "description": "Each image picked is edited in a `pdx-image-editor`, in a dialog, before it is added: Apply adds the\nedit, Cancel or Escape the image as picked. `edit` as the attribute offers every tool; an array, as a\nproperty, those tools (`['crop', 'rotate']` for an avatar). `max-size` is checked on the edited file.",
+              "type": {
+                "text": "boolean | ImageEditorTool[]"
+              },
+              "default": "false",
+              "attribute": "edit"
+            },
+            {
+              "kind": "field",
               "name": "size",
               "description": "sm, md (the default) or lg: the dropzone's size.",
               "type": {
@@ -15909,6 +15919,15 @@
               "default": "false"
             },
             {
+              "name": "edit",
+              "fieldName": "edit",
+              "description": "Each image picked is edited in a `pdx-image-editor`, in a dialog, before it is added: Apply adds the\nedit, Cancel or Escape the image as picked. `edit` as the attribute offers every tool; an array, as a\nproperty, those tools (`['crop', 'rotate']` for an avatar). `max-size` is checked on the edited file.",
+              "type": {
+                "text": "boolean | ImageEditorTool[]"
+              },
+              "default": "false"
+            },
+            {
               "name": "size",
               "fieldName": "size",
               "description": "sm, md (the default) or lg: the dropzone's size.",
@@ -15920,10 +15939,24 @@
           ],
           "shapes": [
             {
+              "name": "Admission",
+              "fields": [
+                "added: Picked[]",
+                "refused: { name: string; reason: string; file?: File; files?: File[]; relativePath: string }[]"
+              ]
+            },
+            {
               "name": "FileUploaderOptions",
               "fields": [
                 "relativePath: string",
                 "signal: AbortSignal"
+              ]
+            },
+            {
+              "name": "Picked",
+              "fields": [
+                "file: File",
+                "relativePath: string"
               ]
             },
             {
@@ -15971,6 +16004,22 @@
             {
               "name": "progress",
               "description": "A file's `role=\"progressbar\"`, while it uploads."
+            },
+            {
+              "name": "editDialog",
+              "description": "With `edit`, the dialog an image is edited in before it is added."
+            },
+            {
+              "name": "editor",
+              "description": "The `pdx-image-editor` in it."
+            },
+            {
+              "name": "editCancel",
+              "description": "Its Cancel button: the picked image is added as it is."
+            },
+            {
+              "name": "editApply",
+              "description": "Its Apply button: the edited image is added in its place."
             }
           ],
           "cssStates": [

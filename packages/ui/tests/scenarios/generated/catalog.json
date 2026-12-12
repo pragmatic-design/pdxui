@@ -1675,6 +1675,10 @@
           "title": "File Upload — A folder, its files listed under their paths"
         },
         {
+          "id": "file-upload-edit",
+          "title": "File Upload — An image picked with edit, open in the editor"
+        },
+        {
           "id": "file-upload-size-md",
           "title": "pdx-file-upload — size=\"md\""
         },

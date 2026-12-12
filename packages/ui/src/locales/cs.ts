@@ -155,6 +155,7 @@ const cs: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Soubor je příliš velký (max. {size})', notAccepted: 'Typ souboru není povolen',
             tooMany: 'Příliš mnoho souborů (max. {n})', uploadFailed: 'Nahrání se nezdařilo ({status})', networkError: 'Chyba sítě',
             dropFolder: 'Přetáhněte sem složku nebo klikněte pro procházení', unreadable: 'Nelze přečíst',
+            editTitle: 'Upravit {name}', editApply: 'Použít', editCancel: 'Zrušit',
         },
         'filter-builder': {
             clearAll: 'Vymazat vše', removeFilter: 'Odebrat filtr: {filter}', editFilter: 'Upravit filtr: {filter}',

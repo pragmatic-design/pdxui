@@ -143,6 +143,7 @@ const nl: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Bestand te groot (max. {size})', notAccepted: 'Bestandstype niet toegestaan',
             tooMany: 'Te veel bestanden (max. {n})', uploadFailed: 'Uploaden mislukt ({status})', networkError: 'Netwerkfout',
             dropFolder: 'Sleep een map hierheen of klik om te bladeren', unreadable: 'Kan niet worden gelezen',
+            editTitle: '{name} bewerken', editApply: 'Toepassen', editCancel: 'Annuleren',
         },
         'filter-builder': {
             clearAll: 'Alles wissen', removeFilter: 'Filter verwijderen: {filter}', editFilter: 'Filter bewerken: {filter}',

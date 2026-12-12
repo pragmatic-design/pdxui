@@ -144,6 +144,7 @@ const th: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'ไฟล์มีขนาดใหญ่เกินไป (สูงสุด {size})', notAccepted: 'ไม่รองรับไฟล์ประเภทนี้',
             tooMany: 'ไฟล์มากเกินไป (สูงสุด {n})', uploadFailed: 'อัปโหลดไม่สำเร็จ ({status})', networkError: 'ข้อผิดพลาดของเครือข่าย',
             dropFolder: 'วางโฟลเดอร์ที่นี่ หรือคลิกเพื่อเลือก', unreadable: 'อ่านไม่ได้',
+            editTitle: 'แก้ไข {name}', editApply: 'ใช้', editCancel: 'ยกเลิก',
         },
         'filter-builder': {
             clearAll: 'ล้างทั้งหมด', removeFilter: 'นำตัวกรองออก: {filter}', editFilter: 'แก้ไขตัวกรอง: {filter}',

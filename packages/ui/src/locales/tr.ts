@@ -145,6 +145,7 @@ const tr: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Dosya çok büyük (en fazla {size})', notAccepted: 'Dosya türü kabul edilmiyor',
             tooMany: 'Çok fazla dosya (en fazla {n})', uploadFailed: 'Yükleme başarısız oldu ({status})', networkError: 'Ağ hatası',
             dropFolder: 'Klasörü buraya sürükleyin veya göz atmak için tıklayın', unreadable: 'Okunamadı',
+            editTitle: '{name} düzenle', editApply: 'Uygula', editCancel: 'İptal',
         },
         'filter-builder': {
             clearAll: 'Tümünü temizle', removeFilter: 'Filtreyi kaldır: {filter}', editFilter: 'Filtreyi düzenle: {filter}',

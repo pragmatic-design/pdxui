@@ -703,6 +703,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "auto",
     "directory",
     "disabled",
+    "edit",
     "label",
     "max-files",
     "max-size",

@@ -457,7 +457,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // saving through a file provider (#1860). The `provider` and `path` props, opening the file from the
     // provider, the save that says where it wrote, and its three strings. Choosing between a replace and a
     // copy, and naming the copy, is a chunk loaded on the first save through a provider: 433.1 with it in.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 433.1 },
+    // 433.1 → 433.9 (the owner's standing rule; 432.9 → 433.6 measured on rebuilt dists, main against the
+    // change): pdx-file-upload's `edit` (#1861). The prop, the dialog the image is edited in with its two
+    // buttons in the template, holding what arrives during an edit, and size checked after the edit
+    // (pdx-file-upload's own file 4.52 → 5.23 KB gzipped). Running the edits in turn and naming the edited
+    // file is a chunk loaded with pdx-dialog and pdx-image-editor when an image is first edited.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 433.9 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

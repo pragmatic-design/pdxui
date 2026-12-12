@@ -21,7 +21,7 @@ Each page has the props, events, slots and API, the notes, and the examples of t
 - [`<pdx-checkbox-group>`](references/pdx-checkbox-group.md) — A managed set of checkboxes.
 - [`<pdx-color-picker>`](references/pdx-color-picker.md) — Choose a color visually.
 - [`<pdx-date-picker>`](references/pdx-date-picker.md) — Pick a date from a calendar.
-- [`<pdx-file-upload>`](references/pdx-file-upload.md) — Drag-and-drop or browse to upload.
+- [`<pdx-file-upload>`](references/pdx-file-upload.md) — Drag-and-drop or browse to upload; an image can be edited before it is added.
 - [`<pdx-image-editor>`](references/pdx-image-editor.md) — Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and export it; the edit is a model that reopens. A redaction is in the export only: the source is not changed, so keep only the export where what was hidden matters.
 - [`<pdx-input>`](references/pdx-input.md) — Text field with sizes, states and addons.
 - [`<pdx-listbox>`](references/pdx-listbox.md) — An inline list to pick one option or several, for a form: groups, a filter, type-ahead.

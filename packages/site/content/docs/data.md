@@ -466,7 +466,7 @@ a callback that pokes at the DOM. `abort()` is a real cancel: the upload's reque
 merely ignored.
 
 For the user-facing end of picking files — the drop zone, a paste from the clipboard, a whole
-folder (`directory`), the file list, the size and type rules — use [`<pdx-file-upload>`](/docs/components). It does **not** drive `uploadFile`: given an
+folder (`directory`), an image cropped or turned before it is added (`edit`), the file list, the size and type rules — use [`<pdx-file-upload>`](/docs/components). It does **not** drive `uploadFile`: given an
 `action` it uploads through an `XMLHttpRequest` of its own and hands you `pdx-progress` events, and
 it never exposes a handle. So when you want the handle — a bar bound to a signal, a real `abort()`,
 the bytes — leave `action` off and let the component do what it is best at (the picking and the

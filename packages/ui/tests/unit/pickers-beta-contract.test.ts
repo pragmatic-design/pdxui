@@ -170,7 +170,8 @@ const DONE: Row[] = [
         model: 'value',
         // A drop zone and a list, no popup; busy while a file uploads is the list's aria-busy.
         states: ['disabled', 'dragover'],
-        parts: ['root', 'dropzone', 'list', 'file', 'remove', 'progress'],
+        // The four edit parts (#1861): the dialog an image is edited in, the editor, Cancel and Apply.
+        parts: ['root', 'dropzone', 'list', 'file', 'remove', 'progress', 'editDialog', 'editor', 'editCancel', 'editApply'],
         popup: false,
         methods: ['addFiles', 'removeFile', 'uploadAll', 'clear'],
         removedMethods: [],

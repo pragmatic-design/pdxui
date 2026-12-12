@@ -144,6 +144,7 @@ const zhHans: UiLocale = {
             rejected: '{name}：{reason}', tooLarge: '文件过大（最大 {size}）', notAccepted: '不支持的文件类型',
             tooMany: '文件过多（最多 {n} 个）', uploadFailed: '上传失败（{status}）', networkError: '网络错误',
             dropFolder: '将文件夹拖到此处，或点击浏览', unreadable: '无法读取',
+            editTitle: '编辑 {name}', editApply: '应用', editCancel: '取消',
         },
         'filter-builder': {
             clearAll: '全部清除', removeFilter: '移除筛选条件：{filter}', editFilter: '编辑筛选条件：{filter}',

@@ -156,6 +156,7 @@ const ru: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Файл слишком большой (макс. {size})', notAccepted: 'Недопустимый тип файла',
             tooMany: 'Слишком много файлов (макс. {n})', uploadFailed: 'Не удалось загрузить ({status})', networkError: 'Ошибка сети',
             dropFolder: 'Перетащите папку сюда или нажмите, чтобы выбрать', unreadable: 'Не удалось прочитать',
+            editTitle: 'Редактировать {name}', editApply: 'Применить', editCancel: 'Отмена',
         },
         'filter-builder': {
             clearAll: 'Очистить всё', removeFilter: 'Удалить фильтр: {filter}', editFilter: 'Изменить фильтр: {filter}',

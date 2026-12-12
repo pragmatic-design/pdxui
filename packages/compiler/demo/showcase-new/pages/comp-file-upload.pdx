@@ -14,6 +14,9 @@
     <!-- ═══ Image Only ═══ -->
     <app-demo-comp-file-upload-image-only class="demo-section"></app-demo-comp-file-upload-image-only>
 
+    <!-- ═══ Edit before upload ═══ -->
+    <app-demo-comp-file-upload-edit class="demo-section"></app-demo-comp-file-upload-edit>
+
     <!-- ═══ Size Limit ═══ -->
     <app-demo-comp-file-upload-size-limit class="demo-section"></app-demo-comp-file-upload-size-limit>
 
@@ -71,6 +74,7 @@
         <div class="opt-row"><code>size</code><span>string</span><span>Drop zone size: sm, (default), lg</span></div>
         <div class="opt-row"><code>pasteable</code><span>boolean</span><span>Files pasted while the focus is in the component are added (default: true)</span></div>
         <div class="opt-row"><code>directory</code><span>boolean</span><span>The picker opens a folder and a dropped folder is read whole; each file keeps its path</span></div>
+        <div class="opt-row"><code>edit</code><span>boolean | ImageEditorTool[]</span><span>Each image picked is edited in pdx-image-editor, in a dialog, before it is added; an array (a property) offers those tools. max-size is checked on the edited file</span></div>
       </div>
     </section>
 

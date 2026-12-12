@@ -154,6 +154,7 @@ const uk: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Файл завеликий (макс. {size})', notAccepted: 'Непідтримуваний тип файлу',
             tooMany: 'Забагато файлів (макс. {n})', uploadFailed: 'Не вдалося завантажити ({status})', networkError: 'Помилка мережі',
             dropFolder: 'Перетягніть папку сюди або клацніть, щоб вибрати', unreadable: 'Не вдалося прочитати',
+            editTitle: 'Редагувати {name}', editApply: 'Застосувати', editCancel: 'Скасувати',
         },
         'filter-builder': {
             clearAll: 'Очистити все', removeFilter: 'Вилучити фільтр: {filter}', editFilter: 'Редагувати фільтр: {filter}',

@@ -145,6 +145,7 @@ const zhHant: UiLocale = {
             rejected: '{name}：{reason}', tooLarge: '檔案太大（上限 {size}）', notAccepted: '不支援此檔案類型',
             tooMany: '檔案太多（上限 {n} 個）', uploadFailed: '上傳失敗（{status}）', networkError: '網路錯誤',
             dropFolder: '將資料夾拖曳至此，或按一下以瀏覽', unreadable: '無法讀取',
+            editTitle: '編輯 {name}', editApply: '套用', editCancel: '取消',
         },
         'filter-builder': {
             clearAll: '全部清除', removeFilter: '移除篩選條件：{filter}', editFilter: '編輯篩選條件：{filter}',

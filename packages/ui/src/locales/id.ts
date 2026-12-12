@@ -143,6 +143,7 @@ const id: UiLocale = {
             rejected: '{name}: {reason}', tooLarge: 'Berkas terlalu besar (maks. {size})', notAccepted: 'Jenis berkas tidak diterima',
             tooMany: 'Terlalu banyak berkas (maks. {n})', uploadFailed: 'Unggahan gagal ({status})', networkError: 'Kesalahan jaringan',
             dropFolder: 'Letakkan folder di sini atau klik untuk menelusuri', unreadable: 'Tidak dapat dibaca',
+            editTitle: 'Edit {name}', editApply: 'Terapkan', editCancel: 'Batal',
         },
         'filter-builder': {
             clearAll: 'Hapus semua', removeFilter: 'Hapus filter: {filter}', editFilter: 'Edit filter: {filter}',
