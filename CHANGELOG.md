@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- `@pdxui/pragmatic` has `pragmaticTransport` (#1881): a DataSource transport for a Pragmatic
+  backend's paged `[Query]` endpoints, with writes to the app's `[Endpoint]` routes. Paging, sorts as
+  `<field>Sort=Ascending|Descending`, an `eq` filter as the field, other operators as the parameters
+  `filters` names or as members of the `[ComplexFilter]` JSON; an edited row is a PATCH of its changed
+  fields. A filter with nowhere to go throws instead of being sent and ignored.
 - `pdx-rich-text` lists its keyboard shortcuts (#1871). Alt+0 in the text, the `shortcuts` toolbar
   item (new, in the `full` preset) or `execCommand('showShortcuts')` opens a modal dialog of the
   editor's shortcuts, read from its extensions' keymaps when it opens and grouped as text, blocks,

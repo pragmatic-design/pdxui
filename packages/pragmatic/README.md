@@ -28,6 +28,40 @@ configureClient({ baseUrl: '/api', middleware: pragmaticHttp({ auth: session, te
 | `pragmaticPermissions(granted)` | The checker `setPermissions` takes, with the backend's wildcard rule |
 | `matchesPermission(pattern, permission)` | That rule for one pattern |
 | `readProblem(body, status, translate)` | What `pragmaticHttp` does to a problem, for a body read some other way |
+| `pragmaticTransport(options)` | A DataSource transport for a paged `[Query]` endpoint and the app's `[Endpoint]` writes |
+| `pragmaticQueryString(request, options)` | The query string `pragmaticTransport` sends for a `DataRequest` |
+
+## Grids on paged queries
+
+`pragmaticTransport` lets a grid, a `pdx-data-source` or `createDataSource` read a paged `[Query]`
+endpoint and write through the app's own `[Endpoint]` routes. It sends through core's client, so
+`pragmaticHttp` applies to it.
+
+```ts
+const orders = createDataSource<Order>({
+    transport: pragmaticTransport({
+        query: '/v1/orders',
+        routes: { create: '/v1/orders', patch: '/v1/orders/{id}', destroy: '/v1/orders/{id}' },
+        filters: { total: { gte: 'minTotal' } },
+        complexFilter: { param: 'where', fields: { number: { contains: 'number' } } },
+    }),
+    pageSize: 20,
+});
+```
+
+| The grid's | Goes to the backend as |
+|---|---|
+| page and page size | `page` and `pageSize` |
+| a sort on `total` | `totalSort=Ascending` or `Descending`, for a `[Sort] SortDirection? TotalSort` |
+| an `eq` filter on `status` | `status=Open`, the query's `Status` property |
+| another operator, named in `filters` | that parameter (`minTotal=100`); an `in` repeats it once a value |
+| another operator, named in `complexFilter` | a member of the `[ComplexFilter]` parameter's JSON; `'customer.city'` nests it |
+| an edited row | a PATCH of only the changed fields: one left out is unchanged, a `null` clears it |
+
+The answer's `items` and `totalCount` become the grid's rows and count. A filter with nowhere to go
+throws a `TypeError` that names its field and operator: the backend ignores a parameter its query
+does not declare, so sending one anyway would show every row as if they were filtered. An `or` of
+filters throws for the same reason.
 
 ## Errors
 

@@ -69,6 +69,50 @@ const onSubmit = order.handleSubmit(values => http.post('/orders', values));
 A save run from `<pdx-form>`'s `pdx-submit` does not bring the messages back to the fields yet
 (#1888).
 
+## Grids on paged queries
+
+`pragmaticTransport` connects a grid, a `pdx-data-source` or `createDataSource` to a paged `[Query]`
+endpoint. Writes go to the app's own `[Endpoint]` routes, with `{id}` standing for the row's id. The
+requests go through the default client, so the errors are the problems described above.
+
+```ts
+import { createDataSource } from '@pdxui/core';
+import { pragmaticTransport } from '@pdxui/pragmatic';
+
+const orders = createDataSource<Order>({
+    transport: pragmaticTransport({
+        query: '/v1/orders',
+        routes: { create: '/v1/orders', patch: '/v1/orders/{id}', destroy: '/v1/orders/{id}' },
+        filters: { total: { gte: 'minTotal' } },
+        complexFilter: { param: 'where', fields: { number: { contains: 'number' } } },
+    }),
+    pageSize: 20,
+});
+```
+
+```html
+<pdx-data-grid :source="orders" :columns="columns" filter-mode="row" />
+```
+
+What the grid asks for reaches the backend like this:
+- the page and its size are `page` and `pageSize`;
+- a sort on `total` is `totalSort=Ascending` or `totalSort=Descending`, for a
+  `[Sort] SortDirection? TotalSort` property; several sorts apply in the order the query declares;
+- an `eq` filter on `status` is `status=Open`, the query's `Status` property. An enum value travels
+  as its name. An `[OptionSet]` enum travels as its key after 1.0.0-alpha.6, and as its name in
+  alpha.6;
+- an operator the query gives a property of its own, such as
+  `[Filter(Operator = GreaterThanOrEqual)] MinTotal`, is named in `filters`. An `in` repeats the
+  parameter once a value;
+- any other filter goes into the `[ComplexFilter]` parameter, at the `[FilterDto]` member
+  `complexFilter` names for it. `'customer.city'` reaches a member inside a `[FilterGroup]`;
+- an edited row is a PATCH of only the changed fields, so the backend leaves the others alone. A
+  `null` clears a field.
+
+A filter that has nowhere to go throws a `TypeError` naming its field and operator. The backend
+ignores a parameter its query does not declare, so the rows would come back unfiltered and look
+filtered. An `or` of filters throws for the same reason: query parameters all hold at once.
+
 ## Headers
 
 | Header | Sent |

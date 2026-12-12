@@ -947,7 +947,26 @@ browser?" — the request the transport received answers it.
 
 ## The idiomatic backend grid (Pragmatic `[Query]+[Endpoint]`)
 When the backend exposes its grids through `[Query<Entity,Dto>]+[Endpoint]` (see the backend skill), the contract is
-**`GET /api/v1/{e}/grid?<flat filters>&<field>Sort=Ascending|Descending&page&pageSize`** → a `PagedResult` of `{items,totalCount}`
-(NOT a POST of `{filter:{…}}`). The frontend transport builds the query string from the filters plus `{sortField}Sort` from the grid's sort.
-A gradual migration with no big bang: a **dual-mode** `gridFetch(endpoint,f)` helper (the idiomatic GET for the entities in an
-`IDIOMATIC_GRIDS` set, the legacy POST for the rest), used by createCrud, owned-source and entityOpts. The canonical example: `Pragmatic.Design.Builder/profiler/app/src/lib/grid-fetch.ts`.
+**`GET <query route>?<filters>&<field>Sort=Ascending|Descending&page&pageSize`** → a `PagedResult` whose `items` and
+`totalCount` are the rows and the count (NOT a POST of `{filter:{…}}`). Do not write a `parameterMap` for it:
+`pragmaticTransport` from `@pdxui/pragmatic` speaks it.
+
+```ts
+import { pragmaticTransport } from '@pdxui/pragmatic';
+
+const orders = createDataSource<Order>({
+    transport: pragmaticTransport({
+        query: '/v1/orders',
+        routes: { create: '/v1/orders', patch: '/v1/orders/{id}', destroy: '/v1/orders/{id}' },
+        filters: { total: { gte: 'minTotal' } },                                   // a [Filter(Operator = …)] property
+        complexFilter: { param: 'where', fields: { number: { contains: 'number' } } }, // the [ComplexFilter] DTO
+    }),
+    pageSize: 20,
+});
+```
+
+- An `eq` filter is sent as the field (`status=Open`); every other operator must be named in `filters` or `complexFilter`.
+- A filter with nowhere to go throws a `TypeError` naming field and operator, and so does an `or` of filters: the backend
+  ignores an undeclared parameter, so sending one would return unfiltered rows that look filtered.
+- An edited row is a PATCH of only its changed fields (`Optional<T>`: left out = unchanged, `null` = cleared).
+- The requests go through core's default client, so `pragmaticHttp()` turns errors into problems.

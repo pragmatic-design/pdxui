@@ -1,5 +1,6 @@
 // DataSource transport interface — pluggable backends.
-// Adapters: restTransport, pragmaticTransport, odataTransport, devexpressTransport, graphqlTransport.
+// Adapters: restTransport here; arrayTransport, fakeTransport and delayTransport beside it; and
+// pragmaticTransport, for a Pragmatic backend's paged queries, in @pdxui/pragmatic.
 
 import type { GroupDescriptor, GroupResult } from './data-utils';
 export type { GroupDescriptor, AggregateDescriptor, GroupResult } from './data-utils';
