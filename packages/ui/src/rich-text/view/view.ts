@@ -5,7 +5,7 @@
 
 import { GLYPH_CLOSE, glyphElement } from '../../shared/glyph-data';
 import type { DocNode, Mark, Pos, Selection } from '../model/types.js';
-import { createNode, createText, isText, nodeSize, contentSize, textAt, textContent, sliceBetween, resolvePos, isInlineAtom, inlineAtomText } from '../model/node.js';
+import { createNode, createText, isText, nodeSize, contentSize, textAt, textContent, sliceBetween, isInlineAtom, inlineAtomText } from '../model/node.js';
 import { marksEq } from '../model/mark.js';
 import { createSelection, selFrom, selTo, isCollapsed } from '../model/selection.js';
 import {
@@ -16,6 +16,7 @@ import { DOMObserver, type DOMObserverCallbacks } from './dom-observer.js';
 import { CompositionHandler } from './composition.js';
 import { DecorationSet } from './decoration.js';
 import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from './dom-selection-points.js';
+import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
 import { parseClipboardHTML } from './clipboard.js';
 import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
@@ -70,7 +71,8 @@ export class EditorView {
 
   constructor(config: EditorViewConfig) {
     this.config = config;
-    this.state = createEditorState(config);
+    // The commands and bindings read the editor element when they run, not now: it is created below.
+    this.state = createEditorState({ ...config, getEditorElement: () => this.contentDOM ?? null });
 
     // Create or use provided DOM element
     this.dom = config.element ?? document.createElement('div');
@@ -179,7 +181,7 @@ export class EditorView {
       getEditorElement: () => this.contentDOM,
     };
     for (const ext of this.state.extensions) {
-      ext.onUpdate?.(ctx, prevState);
+      ext.onUpdate?.(ctx, prevState, tr);
     }
 
     // Collect decorations from extensions
@@ -910,7 +912,7 @@ export class EditorView {
     switch (type) {
       case 'insertText':
         if (data) {
-          if (this.tryInputRules(data)) return;
+          if (this.tryInputRules(data) !== 'none') return;
           tr.insertText(data);
           tr.scrollIntoView();
           this.dispatch(tr);
@@ -918,12 +920,17 @@ export class EditorView {
         break;
 
       case 'insertParagraph': {
+        // A rule Enter fires (a code fence, an autolink); one that takes the Enter's place ends here.
+        const ruled = this.tryInputRules('\n');
+        if (ruled === 'consumed') return;
         // Enter key — check if cursor is in an empty paragraph inside a wrapper
         // If so, exit the wrapper instead of splitting
         if (this.tryExitWrapper()) return;
-        tr.split();
-        tr.scrollIntoView();
-        this.dispatch(tr);
+        // A rule that applied changed the document: the split starts from the state it left.
+        const splitTr = ruled === 'applied' ? this.createTransaction() : tr;
+        splitTr.split();
+        splitTr.scrollIntoView();
+        this.dispatch(splitTr);
         break;
       }
 
@@ -1510,79 +1517,59 @@ export class EditorView {
 
   // ── Input Rules ─────────────────────────────────────────────
 
-  private tryInputRules(text: string): boolean {
-    if (text.length !== 1) return false;
+  /**
+   * Run the input rules for `text`, a typed character or '\n' for Enter. When a rule matches a typed
+   * character, the character is inserted first as ordinary typing, and the rule then applies in a
+   * transaction of its own (meta `inputRule`), so undo gives back what was typed (#1854). Enter is
+   * never inserted: it fires only the rules that declare `enter`.
+   *
+   * 'none': nothing happened, the caller handles the input. 'consumed': the input was handled.
+   * 'applied': a rule applied on Enter and the Enter must still be handled (`enter: 'after'`).
+   */
+  private tryInputRules(text: string): 'none' | 'consumed' | 'applied' {
+    const viaEnter = text === '\n';
+    if (text.length !== 1) return 'none';
 
     const sel = this.state.selection;
-    if (!isCollapsed(sel)) return false;
-
+    if (!isCollapsed(sel)) return 'none';
     const pos = sel.head;
 
-    // Find text content before cursor in current block
-    // Resolve pos to find the parent block and text offset
+    let context: InputRuleContext | null;
     try {
-      const resolved = resolvePos(this.state.doc, pos);
-      const parent = resolved.parent;
-      // Collect text before cursor from the parent's content
-      let textBefore = '';
-      let offset = 0;
-      for (const child of parent.content) {
-        if (isText(child)) {
-          const childEnd = offset + child.text!.length;
-          if (childEnd <= resolved.parentOffset) {
-            textBefore += child.text!;
-          } else if (offset < resolved.parentOffset) {
-            textBefore += child.text!.slice(0, resolved.parentOffset - offset);
-          }
-          offset = childEnd;
-        } else {
-          offset += nodeSize(child);
-        }
-      }
-
-      const lineText = textBefore + text;
-
-      for (const rule of this.state.inputRules) {
-        const match = rule.pattern.exec(lineText);
-        if (!match) continue;
-
-        // Calculate positions: from/to in doc content space.
-        // A RECURSIVE search for the parent's absolute position: a single-level
-        // search gets the blockStart wrong for deep nesting (list > listItem >
-        // paragraph), and the input rule would apply at the wrong position.
-        const findBlockStart = (container: DocNode, target: DocNode, base: number): number => {
-          let off = base;
-          for (const child of container.content ?? []) {
-            if (child === target) return off + 1; // inside the target's open tag
-            if (child.content && child.content.length > 0) {
-              const inner = findBlockStart(child, target, off + 1);
-              if (inner >= 0) return inner;
-            }
-            off += nodeSize(child);
-          }
-          return -1;
-        };
-        let blockStart = findBlockStart(this.state.doc, parent, 0);
-        const found = blockStart >= 0;
-        if (!found) blockStart = 0;
-
-        const matchFrom = blockStart + match.index;
-        const matchTo = pos;
-
-        const handler = rule.handler(this.state, match, matchFrom, matchTo + 1);
-        if (handler) {
-          const tr = this.createTransaction();
-          handler(tr);
-          tr.scrollIntoView();
-          this.dispatch(tr);
-          return true;
-        }
-      }
+      context = inputRuleContext(this.state.doc, pos);
     } catch {
       // resolvePos failed — skip input rules
+      return 'none';
     }
+    // No rule inside a code block: what is typed there is code.
+    if (!context || context.block.type === 'codeBlock') return 'none';
 
-    return false;
+    const lineText = context.textBefore + text;
+    let inserted = false;
+    for (const rule of this.state.inputRules) {
+      if (viaEnter && !rule.enter) continue;
+      const match = rule.pattern.exec(lineText);
+      if (!match) continue;
+
+      if (!viaEnter && !inserted) {
+        const typing = this.createTransaction();
+        typing.insertText(text);
+        this.dispatch(typing);
+        inserted = true;
+      }
+      const from = context.blockStart + match.index;
+      const to = viaEnter ? pos : pos + 1;
+      const handler = rule.handler(this.state, match, from, to);
+      if (!handler) continue;
+
+      const tr = this.createTransaction();
+      handler(tr);
+      if (tr.getMeta('inputRule') === undefined) tr.setMeta('inputRule', {});
+      tr.scrollIntoView();
+      this.dispatch(tr);
+      return viaEnter && rule.enter === 'after' ? 'applied' : 'consumed';
+    }
+    return inserted ? 'consumed' : 'none';
   }
 
   private scrollCursorIntoView(): void {

@@ -28,14 +28,31 @@ export interface TransactionRef {
   removeMark(from: Pos, to: Pos, mark: Mark): TransactionRef;
   setNodeAttrs(pos: Pos, attrs: Attrs): TransactionRef;
   setSelection(sel: Selection): TransactionRef;
+  /** The marks the next typed text takes at a collapsed caret (null: those of the text at the caret). */
+  setStoredMarks(marks: readonly Mark[] | null): TransactionRef;
   setMeta(key: string, value: unknown): TransactionRef;
+  getMeta(key: string): unknown;
 }
 
-/** Input rule: pattern + handler */
+/**
+ * Input rule: pattern + handler.
+ *
+ * The pattern is matched against the text of the block before the caret plus the character just
+ * typed; an inline atom counts as U+FFFC, so a match's index is its offset in the block. When a rule
+ * matches, the typed character is first inserted as ordinary typing, and the rule then runs on that
+ * document in a transaction of its own (meta `inputRule`): undo gives back the characters as typed.
+ * `from` is where the match starts and `to` where it ends, both in that document.
+ */
 export interface InputRule {
   /** Regex to match against text before cursor (must end with $) */
   pattern: RegExp;
-  /** Handler: return replacement text, or null to skip */
+  /**
+   * Whether Enter fires the rule too, with '\n' as the typed character (which is never inserted):
+   * 'replace', the rule takes the Enter's place; 'after', the rule applies and the Enter still splits.
+   * Unset, Enter never fires it.
+   */
+  enter?: 'replace' | 'after';
+  /** Handler: return the change to make, or null to skip */
   handler: (
     state: EditorStateRef,
     match: RegExpMatchArray,
@@ -88,7 +105,8 @@ export interface Extension {
 
   /** View lifecycle hooks */
   onInit?: (ctx: ExtensionContext) => void;
-  onUpdate?: (ctx: ExtensionContext, prevState: EditorStateRef) => void;
+  /** After a transaction was applied; `tr` is that transaction, to read its meta. */
+  onUpdate?: (ctx: ExtensionContext, prevState: EditorStateRef, tr?: TransactionRef) => void;
   onDestroy?: (ctx: ExtensionContext) => void;
 
   /** Pure decorations (don't mutate document) */
@@ -154,8 +172,8 @@ export function bundle(extensions: Extension[]): Extension {
       for (const ext of extensions) ext.onInit?.(ctx);
     },
 
-    onUpdate(ctx, prev) {
-      for (const ext of extensions) ext.onUpdate?.(ctx, prev);
+    onUpdate(ctx, prev, tr) {
+      for (const ext of extensions) ext.onUpdate?.(ctx, prev, tr);
     },
 
     onDestroy(ctx) {

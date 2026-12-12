@@ -173,7 +173,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` for headings, `**bold**`, `*italic*`, `` `code` ``, `- ` for lists. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative.
+**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` to `###### ` for headings, `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `> ` for a quote, `- ` and `1. ` for lists, `[ ] ` for a task, `` ```js `` for a code block, `---` for a rule; an address followed by a space becomes a link, and Backspace right after a shortcut undoes it. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative.
 
 ```html
 <div class="demo-area">
@@ -398,7 +398,7 @@ const sampleDoc = {
 <div class="feature-grid">
   <a class="feature-card" href="#rt-standard-editor">
     <strong>Markdown Shortcuts</strong>
-    <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, `, >, -, 1.</span>
+    <span class="pdx-txt-small pdx-ink-muted">#, **, *, ~~, `, >, -, 1., [ ], ```, ---, links</span>
   </a>
   <a class="feature-card" href="#rt-bubble-toolbar">
     <strong>Bubble Toolbar</strong>

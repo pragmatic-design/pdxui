@@ -37,6 +37,11 @@ export interface EditorStateConfig {
   schema?: Schema | SchemaSpec;
   selection?: Selection;
   extensions?: Extension[];
+  /**
+   * The editor element, read when a command or a binding runs: the history keys its steps by it, and
+   * a command built without it read another store than the one onUpdate records in (#1854).
+   */
+  getEditorElement?: () => HTMLElement | null;
 }
 
 /** Create initial editor state */
@@ -64,7 +69,7 @@ export function createEditorState(config: EditorStateConfig = {}): EditorState {
   const selection = config.selection ?? createSelection(1); // inside first paragraph
 
   // Build commands, keymap, input rules from extensions
-  const ctx = createExtensionContext(mergedSchema, () => state, () => {});
+  const ctx = createExtensionContext(mergedSchema, () => state, () => {}, config.getEditorElement);
   const commands: Record<string, CommandFn> = {};
   const keymap: Keymap = {};
   const inputRules: InputRule[] = [];
@@ -397,11 +402,12 @@ function createExtensionContext(
   schema: Schema,
   getState: () => EditorState,
   dispatch: (tr: EditorTransaction) => void,
+  getEditorElement: () => HTMLElement | null = () => null,
 ) {
   return {
     schema,
     getState,
     dispatch: dispatch as any,
-    getEditorElement: () => null,
+    getEditorElement,
   };
 }

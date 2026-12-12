@@ -4,8 +4,11 @@
     <p class="pdx-txt-small pdx-ink-muted">
       Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript,
       headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts:
-      <code># </code> for headings, <code>**bold**</code>, <code>*italic*</code>,
-      <code>&#96;code&#96;</code>, <code>- </code> for lists. <kbd>Ctrl+K</kbd> on a selection, or the link button,
+      <code># </code> to <code>###### </code> for headings, <code>**bold**</code>, <code>*italic*</code>,
+      <code>~~strike~~</code>, <code>&#96;code&#96;</code>, <code>&gt; </code> for a quote, <code>- </code> and
+      <code>1. </code> for lists, <code>[ ] </code> for a task, <code>&#96;&#96;&#96;js </code> for a code block,
+      <code>---</code> for a rule; an address followed by a space becomes a link, and Backspace right after
+      a shortcut undoes it. <kbd>Ctrl+K</kbd> on a selection, or the link button,
       opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image
       button asks for an address and an alt text, or marks the image decorative.
     </p>

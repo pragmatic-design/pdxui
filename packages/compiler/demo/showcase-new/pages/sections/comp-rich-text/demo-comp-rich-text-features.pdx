@@ -5,7 +5,7 @@
     <div class="feature-grid">
       <a class="feature-card" href="#rt-standard-editor">
         <strong>Markdown Shortcuts</strong>
-        <span class="pdx-txt-small pdx-ink-muted"># H1, ## H2, **, *, ~~, &#96;, >, -, 1.</span>
+        <span class="pdx-txt-small pdx-ink-muted">#, **, *, ~~, &#96;, >, -, 1., [ ], &#96;&#96;&#96;, ---, links</span>
       </a>
       <a class="feature-card" href="#rt-bubble-toolbar">
         <strong>Bubble Toolbar</strong>
