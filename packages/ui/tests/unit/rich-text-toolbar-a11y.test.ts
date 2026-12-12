@@ -19,8 +19,10 @@ async function mountEditor(toolbar = 'full'): Promise<HTMLElement> {
     return el;
 }
 
+/** The items' buttons. The More button (#1869) is not an item: happy-dom lays nothing out, so the row
+ *  never runs out of room and More stays hidden; its own tests are in rich-text-toolbar-overflow. */
 const buttons = (el: HTMLElement): HTMLButtonElement[] =>
-    Array.from(el.querySelectorAll<HTMLButtonElement>('.pdx-rt-toolbar-btn'));
+    Array.from(el.querySelectorAll<HTMLButtonElement>('.pdx-rt-toolbar-btn:not(.pdx-rt-toolbar-more)'));
 const button = (el: HTMLElement, command: string): HTMLButtonElement =>
     el.querySelector(`.pdx-rt-toolbar-btn[data-command="${command}"]`) as HTMLButtonElement;
 const key = (target: Element, k: string): void => {

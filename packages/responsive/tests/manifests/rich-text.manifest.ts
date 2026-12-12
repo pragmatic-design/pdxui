@@ -112,6 +112,16 @@ const LONG = JSON.stringify({
     })),
 }).replace(/"/g, '&quot;');
 
+// A document taller than the page scrolls by in the sticky scenario (#1869): forty-eight paragraphs.
+const TALL = JSON.stringify({
+    type: 'doc',
+    content: Array.from({ length: 48 }, (_, i) => ({
+        type: 'paragraph', content: [{ type: 'text', text: `Paragraph ${i + 1} of a document the page scrolls through.` }],
+    })),
+}).replace(/"/g, '&quot;');
+
+const MORE_MENU = '.pdx-rt-menu[role="menu"]';
+
 // A highlighted word (#1521): a <mark> took a fixed yellow and the page's text, 1.14:1 in dark.
 const HIGHLIGHTED = JSON.stringify({
     type: 'doc',
@@ -399,6 +409,61 @@ export const richText: ComponentManifest = {
                     await new Promise(r => requestAnimationFrame(r));
                 }
                 el.querySelector('.pdx-rt-toolbar-btn[data-command="toggleFullscreen"]').click();
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            // The full toolbar as wide as the page (#1869): one row at 1280px with every button, and
+            // one row at 390px with a More button for the groups that do not fit.
+            id: 'rich-text-toolbar-overflow',
+            title: 'Rich text — the full toolbar, as wide as the page',
+            html: `
+                <div style="width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-overflow"
+                        toolbar="full"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // The full toolbar in 360px (#1869): the first two groups, and the More menu for the rest.
+            // The keyboard walks the menu through every hidden item.
+            id: 'rich-text-toolbar-more',
+            title: 'Rich text — the full toolbar in 360px, with its More menu',
+            html: `
+                <div style="width: 360px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-more"
+                        toolbar="full"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // sticky-toolbar under an app's fixed 48px header (#1869), the page scrolled by 1000px: the
+            // toolbar stops under the header while the text goes on under it.
+            id: 'rich-text-sticky',
+            title: 'Rich text — a sticky toolbar under a fixed header, the page scrolled',
+            html: `
+                <div data-test="rt-header" style="position: fixed; top: 0; left: 0; right: 0; height: 48px; background: var(--pdx-color-surface); z-index: 2;"></div>
+                <div style="width: 560px; max-width: 100%; padding-top: 48px; padding-bottom: 1200px;">
+                    <pdx-rich-text
+                        data-test="rt-sticky"
+                        sticky-toolbar
+                        toolbar="bold italic"
+                        value="${TALL}"
+                        style="--pdx-rt-sticky-offset: 48px;"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-sticky"]');
+                while (!el.querySelector('.pdx-rt-content p')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                window.scrollTo(0, 1000);
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
@@ -743,6 +808,81 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            // One row (#1869): at most its 36px min-height plus its 8px of padding; a second row of
+            // 28px buttons is past it. At 1280px every button fits and the More button is hidden; at
+            // 390px the row keeps its height and the More button shows.
+            'rich-text-toolbar-overflow': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-overflow"] [data-part="toolbar"]',
+                        description: 'the full toolbar is one row',
+                        height: { op: '<=', value: 44 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-overflow"] [data-menu="more"]',
+                        description: 'with room for every button, no More button',
+                        display: { op: 'is', value: 'none' },
+                    },
+                ],
+                responsive: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-overflow"] [data-part="toolbar"]',
+                        description: 'the full toolbar is one row on a phone',
+                        viewport: 390,
+                        expect: { height: { op: '<=', value: 44 } },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-overflow"] [data-menu="more"]',
+                        description: 'the More button shows on a phone',
+                        viewport: 390,
+                        expect: { display: { op: 'is', value: 'flex' }, width: { op: '>=', value: 24 } },
+                    },
+                ],
+            },
+            'rich-text-toolbar-more': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-more"] [data-part="toolbar"]',
+                        description: 'in 360px the full toolbar is one row',
+                        height: { op: '<=', value: 44 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the More button ends the row, inside the toolbar',
+                        parent: 'section:not([hidden]) [data-test="rt-more"]',
+                        children: {
+                            toolbar: 'section:not([hidden]) [data-test="rt-more"] [data-part="toolbar"]',
+                            bold: 'section:not([hidden]) [data-test="rt-more"] .pdx-rt-toolbar-btn[data-command="toggleBold"]',
+                            more: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]',
+                        },
+                        relations: [
+                            { description: 'the More button inside the toolbar', left: 'more', op: 'contained-in', right: 'toolbar' },
+                            { description: 'on the row of the first button', left: 'more.top', op: '==', right: 'bold.top', tolerance: 1 },
+                            { description: 'after the first button', left: 'more.left', op: '>', right: 'bold.right' },
+                        ],
+                    },
+                ],
+            },
+            // The toolbar under the fixed header, the page scrolled by 1000px (#1869).
+            'rich-text-sticky': {
+                composition: [
+                    {
+                        description: 'sticky-toolbar: the toolbar stops under the header while the text scrolls on',
+                        parent: 'body',
+                        children: {
+                            header: '[data-test="rt-header"]',
+                            host: 'section:not([hidden]) [data-test="rt-sticky"]',
+                            toolbar: 'section:not([hidden]) [data-test="rt-sticky"] [data-part="toolbar"]',
+                        },
+                        relations: [
+                            { description: 'the page has scrolled the editor up past the header', left: 'host.top', op: '<', right: 'header.bottom' },
+                            { description: 'the toolbar at the offset, under the header', left: 'toolbar.top', op: '==', right: 'header.bottom', tolerance: 1 },
+                            { description: 'the toolbar as wide as its editor', left: 'toolbar.width', op: '==', right: 'host.width', tolerance: 2 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -753,7 +893,7 @@ export const richText: ComponentManifest = {
     a11y: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
             'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols',
-            'rich-text-fullscreen'],
+            'rich-text-fullscreen', 'rich-text-toolbar-more', 'rich-text-sticky'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -779,7 +919,7 @@ export const richText: ComponentManifest = {
     // gives the focus back to the text (#1697). The table and colour buttons open their panel from the
     // keyboard (#1696): ArrowDown or Enter, focus in the panel, the arrows across the size grid, Escape
     // back to the button.
-    keyboard: {
+    keyboard: [{
         scenario: 'rich-text-panels',
         steps: [
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
@@ -840,7 +980,60 @@ export const richText: ComponentManifest = {
             // With the list open, Tab would pick a suggestion and keep the focus: leaving proves it closed.
             { key: 'Tab', expectFocus: 'body' },
         ],
-    },
+    }, {
+        // The More menu (#1869), in 360px: End reaches it after the buttons the row shows, Enter opens
+        // it on its first item, and ↓ walks every hidden item that can run, in the toolbar's order;
+        // the ones that cannot (indent and outdent outside a list, undo and redo with nothing to undo)
+        // are there and unavailable, and the arrows pass them, as in every menu of the library. The
+        // eighteenth item is the last; ↓ wraps. Escape gives the focus back to the More button, a
+        // menu item of it opens its own menu from there, and Tab leaves the toolbar for the text.
+        scenario: 'rich-text-toolbar-more',
+        steps: [
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-more"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
+            { key: 'End', expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]' },
+            {
+                key: 'Enter',
+                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)`,
+                expectAttr: { selector: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]', name: 'aria-expanded', value: 'true' },
+            },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(2)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(3)` },
+            {
+                key: 'ArrowDown',
+                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(6)`,
+                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(4)`, name: 'aria-disabled', value: 'true' },
+            },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(7)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(8)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(9)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(10)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(11)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(12)` },
+            {
+                key: 'ArrowDown',
+                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(15)`,
+                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(14)`, name: 'aria-disabled', value: 'true' },
+            },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(16)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(17)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(18):last-child` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)` },
+            {
+                key: 'Escape',
+                expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]', name: 'aria-expanded', value: 'false' },
+            },
+            // ↓ opens it too; Enter on its first item, Heading, opens the heading menu from the More button.
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)` },
+            {
+                key: 'Enter',
+                expectFocus: '.pdx-rt-menu[role="menu"] [role="menuitem"]:nth-child(1):has(pdx-icon[name="heading-1"])',
+                expectAttr: { selector: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]', name: 'aria-expanded', value: 'true' },
+            },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-part="input"]' },
+        ],
+    }],
 
     // ── Dim. 5: visual regression (Docker) ──
     // One scenario: the whole layout (the toolbar plus the editor with fixed content) per theme.
@@ -850,7 +1043,9 @@ export const richText: ComponentManifest = {
     // fixed and, with material's taller inputs, runs past the section: it is shot in the viewport.
     visual: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols', 'rich-text-fullscreen'],
+            'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols', 'rich-text-fullscreen',
+            // The full toolbar in 360px, its More button at the end of the row (#1869).
+            'rich-text-toolbar-more'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the
         // editor in fullscreen (#1868).
         viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen'],

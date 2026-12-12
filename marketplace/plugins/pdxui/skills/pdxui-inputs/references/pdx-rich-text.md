@@ -48,7 +48,15 @@ the translatable `rich-text.label` string.
 and task. Each item runs its own command, and a choice returns the focus to the text. Other names:
 `code`, `highlight`, `heading1`–`heading3`, `bulletList`, `orderedList`, `taskList`, one button
 each. An unknown name is skipped. `toolbarMode="bubble"` replaces the top bar with a floating one over the
-selection, with its own fixed set (`bold italic underline strike | link highlight code`).
+selection; `toolbar` then says what it offers (`toolbar="bold italic | link"`), and left at `standard`
+or set to `false` it keeps its own set (`bold italic underline strike | link highlight code`).
+
+The top toolbar is one row at any width: the groups it has no room for are hidden from the end, and a
+More button (`…`) at the end of the row offers their items in a menu; a menu button in it (`heading`,
+`list`, `align`…) opens its own menu from More, a panel (`table`, colours) opens under More. The menu
+lists items, not their pressed state. `stickyToolbar` keeps the toolbar at the top of the window while
+a long document scrolls under it; `--pdx-rt-sticky-offset` (the height of the app's fixed header,
+`0px` by default) is where it stops.
 
 `table` opens an 8×8 grid that sizes a new table (its first row a header); with the caret in a table
 it opens a menu instead: insert a row above or below, a column before or after, delete the row, the
@@ -107,7 +115,8 @@ buttons that toggle a mark carry `aria-pressed`; the `align` menu's items are `m
 current one `aria-checked`.
 
 The toolbar is one tab stop: Tab reaches its first button, ←/→ move between buttons (wrapping),
-Home/End jump to the ends, Enter/Space run the button, Tab leaves into the text. On a menu button,
+Home/End jump to the ends (End reaches More when it is shown), Enter/Space run the button, Tab leaves
+into the text. In the More menu the arrows skip an item that cannot run now (Redo with nothing to redo). On a menu button,
 Enter, Space or ↓ open the menu on its first item, ↑/↓ move between items, and Escape closes it and
 returns the focus to the button. `table`, `textColor` and `highlightColor` open their panel the same
 way; in the size grid the arrows move, Enter inserts, and Escape closes it back to the button.
@@ -135,8 +144,9 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `output` | `output` | string | `'json'` | Output format: 'html' or 'json'. |
 | `extensions` | — | unknown[] \| null | `null` | Editor extensions to enable. |
 | `preset` | `preset` | string | `'starter'` | A named toolbar/feature preset. |
-| `toolbar` | `toolbar` | string | `'standard'` | A preset ('full', 'standard', 'compact', 'minimal'), button names with '\|' between groups, or 'false' for none. |
+| `toolbar` | `toolbar` | string | `'standard'` | A preset ('full', 'standard', 'compact', 'minimal'), button names with '\|' between groups, or 'false' for none. With toolbarMode 'bubble' it is what the bubble shows; left at 'standard' or set to 'false', the bubble keeps its own set: bold, italic, underline, strike, link, highlight, code. |
 | `toolbarMode` | `toolbarmode` | string | `'top'` | Toolbar layout: 'top' (a bar above the text) or 'bubble' (floating over the selection). |
+| `stickyToolbar` | `stickytoolbar` | boolean | `false` | The top toolbar stays at the top of the window while the document scrolls under it, below `--pdx-rt-sticky-offset` (#1869). |
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
 | `readonly` | `readonly` | boolean | `false` | Makes the value read-only — visible but not editable. |
 | `autofocus` | `autofocus` | boolean | `false` | Focuses the editor on mount. |
@@ -174,6 +184,8 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 **States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.
 
 **Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.
+
+**Tokens:** `--pdx-rt-sticky-offset` — How far below the top of the window a `sticky-toolbar` stops: the height of the app's fixed header. `0px` by default.. Set one at `:root`, on a subtree, or on the element itself.
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
@@ -278,6 +290,108 @@ function selectDraft() {
     return;
   }
 }
+```
+
+**A toolbar that fits** — The toolbar is one row at any width: the groups it has no room for go into the More menu at its end, from the last one back, and come out again when the room does. Here the full toolbar in a narrow column; every item is reached from More, with the mouse or the arrow keys. _(from the live demo)_
+
+```html
+<div class="demo-area narrow">
+  <pdx-rich-text
+    toolbar="full"
+    :value="shortDoc"
+    label="Narrow editor"
+    min-height="120px"
+  ></pdx-rich-text>
+</div>
+```
+
+**Sticky toolbar** — With `sticky-toolbar` the toolbar stays at the top of the window while a long document scrolls under it; `--pdx-rt-sticky-offset` stops it below the app's own header. Scroll the page through this document. _(from the live demo)_
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    sticky-toolbar
+    toolbar="bold italic underline | heading list | link | undo redo"
+    :value="longDoc"
+    label="Long document"
+  ></pdx-rich-text>
+</div>
+```
+
+**A bubble of your own** — With `toolbar-mode="bubble"`, `toolbar` says what the bubble offers. This one has bold, italic and link only; select a word to see it.
+
+```html
+<section>
+  <h2 class="pdx-txt-heading" id="rt-toolbar-overflow">A toolbar that fits</h2>
+  <p class="pdx-txt-small pdx-ink-muted">
+    The toolbar is one row at any width: the groups it has no room for go into the More menu at its
+    end, from the last one back, and come out again when the room does. Here the full toolbar in a
+    narrow column; every item is reached from More, with the mouse or the arrow keys.
+  </p>
+
+  <div class="demo-area narrow">
+    <pdx-rich-text
+      toolbar="full"
+      :value="shortDoc"
+      label="Narrow editor"
+      min-height="120px"
+    ></pdx-rich-text>
+  </div>
+</section>
+
+<section>
+  <h2 class="pdx-txt-heading" id="rt-sticky-toolbar">Sticky toolbar</h2>
+  <p class="pdx-txt-small pdx-ink-muted">
+    With <code>sticky-toolbar</code> the toolbar stays at the top of the window while a long
+    document scrolls under it; <code>--pdx-rt-sticky-offset</code> stops it below the app's own
+    header. Scroll the page through this document.
+  </p>
+
+  <div class="demo-area">
+    <pdx-rich-text
+      sticky-toolbar
+      toolbar="bold italic underline | heading list | link | undo redo"
+      :value="longDoc"
+      label="Long document"
+    ></pdx-rich-text>
+  </div>
+</section>
+
+<section>
+  <h2 class="pdx-txt-heading" id="rt-bubble-config">A bubble of your own</h2>
+  <p class="pdx-txt-small pdx-ink-muted">
+    With <code>toolbar-mode="bubble"</code>, <code>toolbar</code> says what the bubble offers. This one
+    has bold, italic and link only; select a word to see it.
+  </p>
+
+  <div class="demo-area">
+    <pdx-rich-text
+      toolbar-mode="bubble"
+      toolbar="bold italic | link"
+      :value="shortDoc"
+      label="Comment"
+      min-height="100px"
+    ></pdx-rich-text>
+  </div>
+</section>
+```
+
+```js
+const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const shortDoc = {
+  type: 'doc',
+  content: [line('Select a word, or open More at the end of the toolbar for what did not fit.')],
+};
+const topics = ['Scope', 'Timeline', 'Budget', 'Risks', 'Team', 'Next steps'];
+const longDoc = {
+  type: 'doc',
+  content: topics.flatMap((topic) => [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: topic }] },
+    line(`${topic}: the part of the plan that the review looks at first, written out at length so the page has something to scroll through.`),
+    line('Each section keeps the toolbar in reach: it stays at the top of the window while the text moves under it.'),
+    line('Format a line here, then scroll on: the buttons are still where they were.'),
+  ]),
+};
 ```
 
 **Compact (Comments)** — Minimal toolbar for comment fields, chat input, etc.

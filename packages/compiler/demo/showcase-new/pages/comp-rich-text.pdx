@@ -12,6 +12,9 @@
     <!-- ═══ Bubble Toolbar ═══ -->
     <app-demo-comp-rich-text-bubble class="demo-section"></app-demo-comp-rich-text-bubble>
 
+    <!-- ═══ Toolbar: overflow, sticky, the bubble's buttons ═══ -->
+    <app-demo-comp-rich-text-toolbar class="demo-section"></app-demo-comp-rich-text-toolbar>
+
     <!-- ═══ Compact / Comments ═══ -->
     <app-demo-comp-rich-text-compact class="demo-section"></app-demo-comp-rich-text-compact>
 
@@ -73,8 +76,9 @@
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Default</span><span>Description</span></div>
         <div class="opt-row"><code>value</code><span>object</span><span>null</span><span>Document content (JSON or string)</span></div>
         <div class="opt-row"><code>output</code><span>string</span><span>"json"</span><span>json, html, text</span></div>
-        <div class="opt-row"><code>toolbar</code><span>string|bool</span><span>"standard"</span><span>Toolbar config DSL or preset name</span></div>
+        <div class="opt-row"><code>toolbar</code><span>string|bool</span><span>"standard"</span><span>Toolbar config DSL or preset name; with <code>toolbar-mode="bubble"</code>, the bubble's buttons</span></div>
         <div class="opt-row"><code>toolbar-mode</code><span>string</span><span>"top"</span><span>top, bubble, none</span></div>
+        <div class="opt-row"><code>sticky-toolbar</code><span>boolean</span><span>false</span><span>The toolbar stays at the top of the window, below <code>--pdx-rt-sticky-offset</code></span></div>
         <div class="opt-row"><code>preset</code><span>string</span><span>"starter"</span><span>starter, minimal, document</span></div>
         <div class="opt-row"><code>placeholder</code><span>string</span><span>""</span><span>Placeholder when empty</span></div>
         <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div>

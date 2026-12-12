@@ -6,14 +6,16 @@ import type { EditorView } from '../view/view.js';
 import { isCollapsed } from '../model/selection.js';
 import { parseToolbarConfig, renderToolbar, updateToolbarState } from './toolbar.js';
 
-const BUBBLE_CONFIG = 'bold italic underline strike | link highlight code';
+/** What the bubble shows when the element's `toolbar` is left at its default (#1869). */
+export const BUBBLE_DEFAULT = 'bold italic underline strike | link highlight code';
 
 export class BubbleToolbar {
   private container: HTMLElement;
   private visible = false;
   private view: EditorView;
 
-  constructor(view: EditorView, _parent: HTMLElement) {
+  /** `config` is a preset name or a list of item names, as for the top toolbar (#1869). */
+  constructor(view: EditorView, _parent: HTMLElement, config: string = BUBBLE_DEFAULT) {
     this.view = view;
     this.container = document.createElement('div');
     this.container.classList.add('pdx-rt-bubble');
@@ -23,7 +25,7 @@ export class BubbleToolbar {
     this.container.style.zIndex = '9999';
     document.body.appendChild(this.container);
 
-    const groups = parseToolbarConfig(BUBBLE_CONFIG);
+    const groups = parseToolbarConfig(config);
     renderToolbar(groups, view, this.container);
   }
 

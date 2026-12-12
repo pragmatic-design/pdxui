@@ -1,0 +1,79 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-toolbar-overflow">A toolbar that fits</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The toolbar is one row at any width: the groups it has no room for go into the More menu at its
+      end, from the last one back, and come out again when the room does. Here the full toolbar in a
+      narrow column; every item is reached from More, with the mouse or the arrow keys.
+    </p>
+
+    <div class="demo-area narrow">
+      <pdx-rich-text
+        toolbar="full"
+        :value="shortDoc"
+        label="Narrow editor"
+        min-height="120px"
+      ></pdx-rich-text>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-sticky-toolbar">Sticky toolbar</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>sticky-toolbar</code> the toolbar stays at the top of the window while a long
+      document scrolls under it; <code>--pdx-rt-sticky-offset</code> stops it below the app's own
+      header. Scroll the page through this document.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        sticky-toolbar
+        toolbar="bold italic underline | heading list | link | undo redo"
+        :value="longDoc"
+        label="Long document"
+      ></pdx-rich-text>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-bubble-config">A bubble of your own</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>toolbar-mode="bubble"</code>, <code>toolbar</code> says what the bubble offers. This one
+      has bold, italic and link only; select a word to see it.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        toolbar-mode="bubble"
+        toolbar="bold italic | link"
+        :value="shortDoc"
+        label="Comment"
+        min-height="100px"
+      ></pdx-rich-text>
+    </div>
+  </section>
+</template>
+
+<script>
+const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const shortDoc = {
+  type: 'doc',
+  content: [line('Select a word, or open More at the end of the toolbar for what did not fit.')],
+};
+const topics = ['Scope', 'Timeline', 'Budget', 'Risks', 'Team', 'Next steps'];
+const longDoc = {
+  type: 'doc',
+  content: topics.flatMap((topic) => [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: topic }] },
+    line(`${topic}: the part of the plan that the review looks at first, written out at length so the page has something to scroll through.`),
+    line('Each section keeps the toolbar in reach: it stays at the top of the window while the text moves under it.'),
+    line('Format a line here, then scroll on: the buttons are still where they were.'),
+  ]),
+};
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); }
+  .demo-area.narrow { max-width: 360px; }
+</style>

@@ -196,6 +196,7 @@ const sv: UiLocale = {
             findNext: 'Nästa träff', matchCase: 'Matcha versaler/gemener', wholeWord: 'Hela ord', toggleReplace: 'Visa eller dölj ersätt',
             replace: 'Ersätt', replaceAll: 'Ersätt alla', closeFind: 'Stäng', findCount: '{current} av {total}',
             fullscreen: 'Helskärm', print: 'Skriv ut',
+            more: 'Mer',
             insertSymbol: 'Specialtecken', symbolsTab: 'Symboler', emojiTab: 'Emoji', symbolSearch: 'Sök tecken',
             recentSymbols: 'Senast använda', symbolResults: '{n, plural, one {# resultat} other {# resultat}}', emojiLoading: 'Läser in emoji…', symbolsCurrency: 'Valutor',
             symbolsMath: 'Matematik', symbolsArrows: 'Pilar', symbolsPunctuation: 'Skiljetecken och typografi', symbolsLatin: 'Latinska bokstäver',

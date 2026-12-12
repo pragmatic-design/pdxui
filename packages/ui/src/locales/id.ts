@@ -198,6 +198,7 @@ const id: UiLocale = {
             findNext: 'Kecocokan berikutnya', matchCase: 'Cocokkan huruf besar/kecil', wholeWord: 'Seluruh kata', toggleReplace: 'Tampilkan atau sembunyikan ganti',
             replace: 'Ganti', replaceAll: 'Ganti semua', closeFind: 'Tutup', findCount: '{current} dari {total}',
             fullscreen: 'Layar penuh', print: 'Cetak',
+            more: 'Lainnya',
             insertSymbol: 'Karakter khusus', symbolsTab: 'Simbol', emojiTab: 'Emoji', symbolSearch: 'Cari karakter',
             recentSymbols: 'Baru digunakan', symbolResults: '{n, plural, other {# hasil}}', emojiLoading: 'Memuat emoji…', symbolsCurrency: 'Mata uang',
             symbolsMath: 'Matematika', symbolsArrows: 'Panah', symbolsPunctuation: 'Tanda baca dan tipografi', symbolsLatin: 'Huruf Latin',

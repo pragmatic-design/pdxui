@@ -200,6 +200,7 @@ const fr: UiLocale = {
             findNext: 'Occurrence suivante', matchCase: 'Respecter la casse', wholeWord: 'Mot entier', toggleReplace: 'Afficher ou masquer le remplacement',
             replace: 'Remplacer', replaceAll: 'Tout remplacer', closeFind: 'Fermer', findCount: '{current} sur {total}',
             fullscreen: 'Plein écran', print: 'Imprimer',
+            more: 'Plus',
             insertSymbol: 'Caractères spéciaux', symbolsTab: 'Symboles', emojiTab: 'Emoji', symbolSearch: 'Rechercher des caractères',
             recentSymbols: 'Utilisés récemment', symbolResults: '{n, plural, one {# résultat} other {# résultats}}', emojiLoading: 'Chargement des emoji…', symbolsCurrency: 'Devises',
             symbolsMath: 'Mathématiques', symbolsArrows: 'Flèches', symbolsPunctuation: 'Ponctuation et typographie', symbolsLatin: 'Lettres latines',

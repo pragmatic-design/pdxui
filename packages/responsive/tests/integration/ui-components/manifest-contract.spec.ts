@@ -9,7 +9,7 @@ import { test, expect, type Page } from './contracts/fixture';
 import { goToScenario, applyTheme, measureElement } from './contracts/measure';
 import {
     assertStandaloneRule, assertContrast, assertMark, assertColorVar, assertBackgroundVar, assertComposition, assertState,
-    assertPositioning, assertOverlay, freezeAnimations, assertNumeric,
+    assertPositioning, assertOverlay, freezeAnimations, assertNumeric, settle,
 } from './contracts/assertions';
 import { buildContractUnits } from './contracts/from-manifests';
 
@@ -30,9 +30,9 @@ import { buildContractUnits } from './contracts/from-manifests';
 // a dirtied page in exactly one of them — the hardest kind of failure to attribute.
 const UNITS = buildContractUnits();
 
-/** Does this block touch the page, rather than only measure it? */
+/** Does this block touch the page, rather than only measure it? A `responsive` rule resizes it. */
 const interacts = (b: (typeof UNITS)[number]['block']) =>
-    Boolean(b.positioning?.length || b.overlay?.length || b.states?.length);
+    Boolean(b.positioning?.length || b.overlay?.length || b.states?.length || b.responsive?.length);
 
 const groups = new Map<string, typeof UNITS>();
 for (const u of UNITS) {
@@ -75,6 +75,22 @@ async function runUnit(page: Page, unit: (typeof UNITS)[number]): Promise<void> 
         for (const r of b.composition ?? []) await assertComposition(page, r);
         for (const r of b.positioning ?? []) await assertPositioning(page, r);
         for (const r of b.overlay ?? []) await assertOverlay(page, r);
+        // At another width (#1869): the page resized, laid out again and a frame later measured, as
+        // a standalone rule. The type had the rule and no runner read it: one written in a manifest
+        // passed whatever the component did.
+        if (b.responsive?.length) {
+            const size = page.viewportSize() ?? { width: 1280, height: 800 };
+            for (const r of b.responsive) {
+                await page.setViewportSize({ width: r.viewport, height: size.height });
+                await settle(page);
+                const rule = { ...r.expect, selector: r.selector, description: `${r.description} (at ${r.viewport}px)` };
+                const m = await measureElement(page, r.selector);
+                expect(m, `Element not found: ${r.selector} (${rule.description})`).not.toBeNull();
+                assertStandaloneRule(m!, rule);
+            }
+            await page.setViewportSize(size);
+            await settle(page);
+        }
         // States last: they interact, and can navigate
         for (const r of b.states ?? []) await assertState(page, r);
 }

@@ -210,6 +210,7 @@ const cs: UiLocale = {
             findNext: 'Další shoda', matchCase: 'Rozlišovat velikost písmen', wholeWord: 'Celá slova', toggleReplace: 'Přepnout nahrazování',
             replace: 'Nahradit', replaceAll: 'Nahradit vše', closeFind: 'Zavřít', findCount: '{current} z {total}',
             fullscreen: 'Celá obrazovka', print: 'Tisk',
+            more: 'Více',
             insertSymbol: 'Speciální znaky', symbolsTab: 'Symboly', emojiTab: 'Emoji', symbolSearch: 'Hledat znaky',
             recentSymbols: 'Naposledy použité', symbolResults: '{n, plural, one {# výsledek} few {# výsledky} other {# výsledků}}', emojiLoading: 'Načítání emoji…', symbolsCurrency: 'Měny',
             symbolsMath: 'Matematika', symbolsArrows: 'Šipky', symbolsPunctuation: 'Interpunkce a typografie', symbolsLatin: 'Latinková písmena',

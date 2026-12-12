@@ -32,7 +32,8 @@ describe('pdx-rich-text toolbar icons', () => {
 
     it('draws the numbered heading buttons, whose icons the set lacked (#332)', async () => {
         const icons = await toolbarIcons('heading1 heading2 heading3');
-        expect(icons.map(i => i.getAttribute('name'))).toEqual(['heading-1', 'heading-2', 'heading-3']);
+        // The last is the More button's (#1869), there for when the row runs out of room.
+        expect(icons.map(i => i.getAttribute('name'))).toEqual(['heading-1', 'heading-2', 'heading-3', 'more-horizontal']);
         const empty = icons.filter(i => !i.querySelector('svg')).map(i => i.getAttribute('name'));
         expect(empty, 'toolbar icons drawn with nothing inside').toEqual([]);
     });
