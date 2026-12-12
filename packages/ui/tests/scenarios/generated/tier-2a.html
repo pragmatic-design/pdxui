@@ -216,6 +216,33 @@
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     el.edits = { ...el.edits, filter: 'sepia' };
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "image-editor-annotate": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="ie"]');
+    const c = document.createElement('canvas');
+    c.width = 400; c.height = 200;
+    const g = c.getContext('2d');
+    for (const [fill, x, y] of [['#d33', 0, 0], ['#2a2', 200, 0], ['#33c', 0, 100], ['#db2', 200, 100]]) { g.fillStyle = fill; g.fillRect(x, y, 200, 100); }
+    const loaded = new Promise((r) => el.addEventListener('pdx-load', r, { once: true }));
+    el.src = await new Promise((r) => c.toBlob(r, 'image/png'));
+    await loaded;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const stroke = { stroke: '#111111', strokeWidth: 4 };
+    el.edits = { ...el.edits, annotations: [
+        { id: 'box', kind: 'rect', x: 40, y: 30, width: 120, height: 60, rotation: 0, fill: null, ...stroke },
+        { id: 'ring', kind: 'ellipse', x: 240, y: 120, width: 110, height: 60, rotation: 0, fill: '#ffffff', ...stroke },
+        { id: 'arrow', kind: 'arrow', x1: 190, y1: 60, x2: 260, y2: 120, ...stroke },
+        { id: 'note', kind: 'text', x: 40, y: 130, width: 120, height: 30, rotation: 0, text: 'Check', color: '#111111', fontSize: 24, fontFamily: 'sans-serif', bold: true },
+    ] };
+    await new Promise((r) => {
+        const placed = () => { if (el.querySelectorAll('[data-part="annotation"]').length === 4) r(); else requestAnimationFrame(placed); };
+        placed();
+    });
+    // Selected from the keyboard, as a person would: right then left, back where it was.
+    const box = el.querySelector('[data-part="annotation"][data-id="box"]');
+    box.focus();
+    for (const key of ['ArrowRight', 'ArrowLeft']) box.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+    box.blur();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "navigation-menu-bar": async function () { 
     const el = document.querySelector('section:not([hidden]) [data-test="nm"]');
     const column = (links) => {
@@ -710,6 +737,13 @@
         <h3>Image editor — the filter panel open, sepia chosen (#1857)</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-image-editor data-test="ie" label="Product photo" tool="filter" style="block-size: 480px"></pdx-image-editor>
+                </div>
+    </section>
+
+    <section data-scenario="image-editor-annotate">
+        <h3>Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Screenshot" tool="annotate" style="block-size: 480px"></pdx-image-editor>
                 </div>
     </section>
 

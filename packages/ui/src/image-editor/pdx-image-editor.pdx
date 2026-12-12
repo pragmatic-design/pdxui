@@ -27,13 +27,14 @@
   <!-- The image: a canvas the size of the stage, the crop box over it while cropping (image-editor-crop-box.ts). -->
   <div class="pdx-image-editor-stage" data-part="stage" :ref="stageEl">
     <canvas class="pdx-image-editor-canvas" data-part="canvas" role="img" :ref="canvasEl" :tabindex="disabled ? -1 : 0"
-      :aria-label="label || said('label')" :aria-busy="image.loading() ? 'true' : 'false'" @keydown="onCanvasKey($event)"></canvas>
+      :aria-label="label || said('label')" :aria-busy="image.loading() ? 'true' : 'false'" @keydown="onCanvasKey($event)"
+      @pointerdown="activeTool() === 'annotate' && annotator.canvasDown($event)"></canvas>
   </div>
   <!-- A tool's controls: under the image, and docked at the bottom under the toolbar on a narrow editor (image-editor.css). -->
   @if (activeTool() === 'crop') {
     <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('crop')">
-      <pdx-image-editor-crop-panel :aspects="aspects" :chosen="chosenAspect" :locked="locked()"
-        @choose="chooseAspect($event.detail.aspect)" @cancel="cancelCrop()" @done="finishCrop()"></pdx-image-editor-crop-panel>
+      <pdx-image-editor-crop-panel :aspects="aspects" :chosen="crop.chosen()" :locked="locked()"
+        @choose="crop.choose($event.detail.aspect)" @cancel="crop.cancel()" @done="crop.finish()"></pdx-image-editor-crop-panel>
     </div>
   }
   @if (activeTool() === 'rotate') {
@@ -69,6 +70,12 @@
         @choose="$event.detail.id !== editsNow().filter && step({ ...editsNow(), filter: $event.detail.id }, 'filter')"></pdx-image-editor-filter>
     </div>
   }
+  @if (activeTool() === 'annotate') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('annotate')">
+      <pdx-image-editor-annotate-panel :mode="annotator.mode()" :selected="marked()" :angle="marked() ? annotationAngle(marked()!) : 0"
+        :stickers="stickers" @act="annotator.act($event.detail)"></pdx-image-editor-annotate-panel>
+    </div>
+  }
   @if (image.failure()) {
     <p class="pdx-image-editor-error" data-part="error" role="alert">{{ said('error') }}</p>
   }
@@ -78,7 +85,8 @@
 <script>
 /**
  * An image editor drawn on a canvas, with no dependency: it crops (free, to a ratio, or with a round
- * guide), straightens, turns, flips and resizes an image, and exports it as a file. The source is a
+ * guide), straightens, turns, flips, resizes, colours and annotates an image (shapes, arrows, a pen,
+ * text, pictures), and exports it as a file. The source is a
  * URL or a `Blob`/`File`, decoded upright by its EXIF orientation and never changed. What was done is
  * the `edits` model, a serializable `ImageEdits`: stored beside the file and set again on an editor
  * with the same `src`, it reopens the edit. Each committed step is one entry of an undo history
@@ -92,12 +100,13 @@
  */
 // The edits are image-editor-edits.ts, their history -history.ts, the transforms -geometry.ts, each
 // tool's step -steps.ts, decoding, preview and export -render.ts, zoom and pan -viewport.ts, the crop
-// box -crop-box.ts, the colour -colour.ts, the rotate, resize, adjust and filter panels their own views
-// (-rotate.pdx …), and the English strings -strings.ts, which only an app that renders the editor loads.
+// box -crop-box.ts, the colour -colour.ts, the annotate tool -annotator.ts (its items -annotate.ts, their
+// drawing -annotation-draw.ts), the panels their own views (-rotate.pdx …), and the English strings
+// -strings.ts, which only an app that renders the editor loads.
 import { focusGroup, onDestroy, type Dispose } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import './image-editor-strings';
-import { emptyEdits, type ImageAdjustment, type ImageEdits, type ImageEditorTool, type ImageFilterPreset } from './image-editor-edits';
+import { annotationAngle, emptyEdits, type ImageAdjustment, type ImageEdits, type ImageEditorTool, type ImageFilterPreset } from './image-editor-edits';
 import { imageFilterPresets } from './image-editor-filters';
 import { createProxy } from './image-editor-colour';
 import './image-editor-crop-panel.pdx';
@@ -105,13 +114,14 @@ import './image-editor-rotate.pdx';
 import './image-editor-resize.pdx';
 import './image-editor-adjust.pdx';
 import './image-editor-filter.pdx';
-import { cropLimit, editTransform, multiplyTransform, outputSize, type Size, type Transform } from './image-editor-geometry';
+import './image-editor-annotate-panel.pdx';
+import { createAnnotator } from './image-editor-annotator';
+import { editTransform, multiplyTransform, outputSize, type Size, type Transform } from './image-editor-geometry';
 import { createImageSource, drawPreview, exportBlob, outputType, type ImageEditorSource, type ImageEditorType } from './image-editor-render';
 import { attachViewport, createViewport, ZOOM_STEP } from './image-editor-viewport';
-import { loadCropBox, parseAspect } from './image-editor-crop';
-import type { CropBox } from './image-editor-crop-box';
+import { createCropTool } from './image-editor-crop-tool';
 import { createEditsHistory, listenHistoryKeys } from './image-editor-history';
-import { adjustCleared, adjusted, aspected, cropped, currentEdits, flipped, isEmptyEdit, lockedRatio, resized, sameCrop, straightened, turned } from './image-editor-steps';
+import { adjustCleared, adjusted, currentEdits, flipped, isEmptyEdit, lockedRatio, resized, straightened, turned } from './image-editor-steps';
 import '../icon/pdx-icon.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
 import '@pdxui/design/components/image-editor.css';
@@ -122,8 +132,10 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 
 /** The image: a URL, or a `Blob` or `File` as a property. */
 @prop src: ImageEditorSource | null = null { attribute: string };
-/** The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`. `['crop']` for an avatar. */
-@prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter'];
+/** The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`. `['crop']` for an avatar. */
+@prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate'];
+/** Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown). */
+@prop stickers: { id: string; label: string; src: string }[] = [];
 /** The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. */
 @prop filters: ImageFilterPreset[] = [...imageFilterPresets];
 /** The crop ratios offered: `free`, `original`, or `w:h`. */
@@ -164,14 +176,17 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 @part flipHorizontalButton, flipVerticalButton, widthInput, heightInput, keepRatioToggle, error, status;
 // The adjust and filter panels' (image-editor-adjust.pdx, image-editor-filter.pdx).
 @part adjustSlider, adjustValue, adjustReset, adjustResetAll, filterList, filterOption;
-// Built by the script while cropping.
-@part(external) crop;
+// The annotate panel's (image-editor-annotate-panel.pdx).
+@part annotateKind, annotateAdd, annotateAddImage, annotateSticker, annotateColor, annotateStrokeWidth, annotateFillToggle, annotateFill;
+@part annotateFontSize, annotateBold, annotateOpacity, annotateAngle, annotateDuplicate, annotateForward, annotateBackward, annotateDelete;
+// Built by the script while cropping and annotating.
+@part(external) crop, annotation, annotationText;
 @host host;
 
 @expose toBlob, save, undo, redo, reset, focus;
 
-const BUILT: readonly ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter'];
-const TOOL_ICONS: Record<string, string> = { crop: 'crop', rotate: 'rotate-cw', flip: 'flip-horizontal', resize: 'expand', adjust: 'sliders-horizontal', filter: 'wand-sparkles' };
+const BUILT: readonly ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate'];
+const TOOL_ICONS: Record<string, string> = { crop: 'crop', rotate: 'rotate-cw', flip: 'flip-horizontal', resize: 'expand', adjust: 'sliders-horizontal', filter: 'wand-sparkles', annotate: 'pen-line' };
 
 let stageEl = $signal<HTMLElement | null>(null);
 let canvasEl = $signal<HTMLCanvasElement | null>(null);
@@ -180,8 +195,6 @@ let announcement = $signal('');
 /** The straighten, or an adjustment, while its slider is dragged; null otherwise. */
 let straightening = $signal<number | null>(null);
 let adjusting = $signal<{ key: ImageAdjustment; value: number } | null>(null);
-let chosenAspect = $signal('free');
-let cropBox = $signal<CropBox | null>(null);
 
 const said = (key: string): string => uiString('image-editor', key);
 const edited = createEditsHistory({
@@ -228,6 +241,12 @@ function frameToStage(): Transform {
 }
 const zoomPercent = (): string => (image.bitmap() ? `${Math.round(viewport.scale() * 100)}%` : '');
 
+// The annotate tool: its items over the image while it is open, placed again as the annotations and the view move.
+const annotator = createAnnotator({ host: () => host as HTMLElement, stage: () => stageEl.peek(), edits: editsNow, source, step, toStage: frameToStage, said, format, failed: (error) => pdxError({ error }) });
+const marked = () => annotator.selected(current().annotations);
+$effect(() => (activeTool() === 'annotate' && stageEl ? annotator.open(stageEl as HTMLElement) : undefined));
+$effect(() => { if (activeTool() === 'annotate' && source()) annotator.sync(current().annotations); });
+
 // The model set from outside: a new start when it is an ImageEdits of this version, refused otherwise.
 $effect(() => { edited.take(edits); });
 
@@ -256,7 +275,8 @@ $effect(() => {
     scale: viewport.scale,
     zoomTo: viewport.zoomTo,
     panBy: viewport.panBy,
-    pans: (target) => target === canvasEl.peek(),
+    // While annotating, a drag on the image draws or is the items' lasso.
+    pans: (target) => target === canvasEl.peek() && activeTool() !== 'annotate',
     enabled: () => !!image.bitmap.peek() && !disabled,
   });
   return () => { stopMeasuring(); stopGestures(); };
@@ -275,12 +295,13 @@ $effect(() => {
   const c = content();
   const v = viewport.view();
   const presets = filters as ImageFilterPreset[];
+  const annotations = annotator.drawn(e.annotations);
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(size.width * dpr);
     canvas.height = Math.round(size.height * dpr);
-    drawPreview(canvas, b, e, c, v, dpr, proxyOf(b, e, presets));
+    drawPreview(canvas, b, e, c, v, dpr, { proxy: proxyOf(b, e, presets), annotations, images: annotator.images });
   });
 });
 onDestroy(() => cancelAnimationFrame(frame));
@@ -291,53 +312,13 @@ function toggleTool(t: ImageEditorTool): void {
   viewport.centre();
 }
 
-/** The crop the tool had when it opened, which Escape puts back. */
-let entryCrop: ImageEdits['crop'] = null;
-// The crop tool open: its box over the stage, gone when it closes.
-$effect(() => {
-  const stage = stageEl as HTMLElement | null;
-  if (activeTool() !== 'crop' || !stage) return;
-  entryCrop = editsNow().crop;
-  const close = loadCropBox({
-    stage,
-    toStage: frameToStage,
-    limit: () => cropLimit(source()!, current().straighten),
-    onCommit: (rect) => step(cropped(editsNow(), source()!, rect), 'crop'),
-    describe: (r) => format(said('cropSize'), { width: Math.round(r.width), height: Math.round(r.height), x: Math.round(r.x), y: Math.round(r.y) }),
-    roleDescription: said('cropArea'),
-    instructions: said('cropInstructions'),
-    round: cropShape === 'circle',
-    onDone: finishCrop,
-    onCancel: cancelCrop,
-  }, (made) => { cropBox = made; });
-  return () => { close(); cropBox = null; };
+// The crop tool: its box while it is open, the ratio chosen, Enter and Escape (image-editor-crop-tool.ts).
+const crop = createCropTool({
+  open: () => (activeTool() === 'crop' ? stageEl as HTMLElement | null : null), source, edits: editsNow, good: () => edited.good(),
+  current, locked, round: () => cropShape === 'circle', toStage: frameToStage, step, said, format,
+  close: () => { tool = ''; viewport.centre(); focus(); },
 });
-// The box follows the crop and the view: an undo, a zoom, a turn.
-$effect(() => {
-  const made = cropBox as CropBox | null;
-  const s = source();
-  if (!made || !s) return;
-  made.place(current().crop ?? { x: 0, y: 0, width: s.width, height: s.height });
-  made.keepAspect(locked() || parseAspect(chosenAspect as string, s, edited.good().rotation) !== null);
-});
-
-/** Enter or Done: the crop stays, and the cropped image shows. */
-function finishCrop(): void {
-  tool = '';
-  viewport.centre();
-  focus();
-}
-/** Escape or Cancel: the crop the tool opened with, as one step. */
-function cancelCrop(): void {
-  const e = editsNow();
-  if (!sameCrop(e.crop, entryCrop)) step({ ...e, crop: entryCrop }, 'cancel');
-  finishCrop();
-}
-/** A preset chosen: the crop becomes the largest of its ratio, centred, and keeps it while resized. */
-function chooseAspect(a: string): void {
-  chosenAspect = a;
-  if (source()) step(aspected(editsNow(), source()!, a), 'crop');
-}
+onDestroy(crop.dispose);
 
 const straightenShown = (): number => (straightening as number | null) ?? edited.good().straighten;
 /** The straighten to keep: the drag it ends, or a key on the slider. */

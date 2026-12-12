@@ -2,7 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">Image editor</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      <code>&lt;pdx-image-editor&gt;</code> — crop, straighten, turn, flip, resize, adjust and filter an image, and export it as a
+      <code>&lt;pdx-image-editor&gt;</code> — crop, straighten, turn, flip, resize, adjust, filter and annotate an image, and export it as a
       file, drawn on a canvas with no dependency. The source is never changed: what was done is the
       <code>edits</code> model, a serializable record you store beside the file and set again to reopen the edit.
       Each step is one entry of an undo history and one <code>edits-change</code>. Below 600 pixels of its own
@@ -13,6 +13,8 @@
 
     <app-demo-comp-image-editor-colour class="demo-section"></app-demo-comp-image-editor-colour>
 
+    <app-demo-comp-image-editor-annotate class="demo-section"></app-demo-comp-image-editor-annotate>
+
     <app-demo-comp-image-editor-avatar class="demo-section"></app-demo-comp-image-editor-avatar>
 
     <app-demo-comp-image-editor-open class="demo-section"></app-demo-comp-image-editor-open>
@@ -22,11 +24,12 @@
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>src</code><span>string | Blob</span><span>The image: a URL as an attribute, or a <code>Blob</code> or <code>File</code> as a property. Decoded upright by its EXIF orientation</span></div>
-        <div class="opt-row"><code>edits</code><span>model</span><span>What was done, an <code>ImageEdits</code> (<code>version: 1</code>): crop, rotation, straighten, flips, resize, adjustments, filter. One of another version is refused with <code>pdx-error</code></span></div>
-        <div class="opt-row"><code>tool</code><span>model</span><span>The open tool: <code>''</code> (none), <code>crop</code>, <code>rotate</code>, <code>flip</code>, <code>resize</code>, <code>adjust</code> or <code>filter</code></span></div>
+        <div class="opt-row"><code>edits</code><span>model</span><span>What was done, an <code>ImageEdits</code> (<code>version: 1</code>): crop, rotation, straighten, flips, resize, adjustments, filter, annotations. One of another version is refused with <code>pdx-error</code></span></div>
+        <div class="opt-row"><code>tool</code><span>model</span><span>The open tool: <code>''</code> (none), <code>crop</code>, <code>rotate</code>, <code>flip</code>, <code>resize</code>, <code>adjust</code>, <code>filter</code> or <code>annotate</code></span></div>
         <div class="opt-row"><code>zoom</code><span>model</span><span><code>fit</code> (default), or a factor: <code>1</code> is one image pixel to one CSS pixel</span></div>
         <div class="opt-row"><code>tools</code><span>ImageEditorTool[]</span><span>The tools offered, in their order; every one by default</span></div>
         <div class="opt-row"><code>filters</code><span>ImageFilterPreset[]</span><span>The presets the filter tool offers: the twelve of <code>imageFilterPresets</code> by default; add one with <code>[...imageFilterPresets, mine]</code></span></div>
+        <div class="opt-row"><code>stickers</code><span>{ id, label, src }[]</span><span>Ready images the annotate tool offers to lay over the image: a logo for a watermark, a stamp</span></div>
         <div class="opt-row"><code>aspects</code><span>string[]</span><span>The crop's ratio presets: <code>free</code>, <code>original</code>, or <code>w:h</code></span></div>
         <div class="opt-row"><code>aspect</code><span>string</span><span>A ratio the crop is locked to, such as <code>1:1</code>; the presets are hidden</span></div>
         <div class="opt-row"><code>crop-shape</code><span>'rect' | 'circle'</span><span>A round guide over the crop; the export stays rectangular</span></div>
@@ -60,6 +63,10 @@
         <div class="opt-row"><code>Arrows, Home, End</code><span></span><span>In the toolbar: move between its buttons</span></div>
         <div class="opt-row"><code>Arrows, Page Up / Down</code><span></span><span>On an adjustment slider: one step each</span></div>
         <div class="opt-row"><code>Arrows, Enter</code><span></span><span>In the presets: move between them, choose one</span></div>
+        <div class="opt-row"><code>Arrows, Shift+arrows, Alt+arrows</code><span></span><span>On an annotation: move it, further, resize it</span></div>
+        <div class="opt-row"><code>[ / ], Shift+[ / ]</code><span></span><span>On an annotation: turn it by 1 degree, or to the next 15</span></div>
+        <div class="opt-row"><code>Enter, Delete</code><span></span><span>On an annotation: edit a text, remove it</span></div>
+        <div class="opt-row"><code>Escape</code><span></span><span>In a text being typed: keep it; on an annotation: clear the selection</span></div>
       </div>
     </section>
   </div>

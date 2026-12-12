@@ -17810,7 +17810,7 @@
           "tagName": "pdx-image-editor",
           "category": "Overlay + Containers",
           "order": 108,
-          "description": "An image editor drawn on a canvas, with no dependency: it crops (free, to a ratio, or with a round\nguide), straightens, turns, flips and resizes an image, and exports it as a file. The source is a\nURL or a `Blob`/`File`, decoded upright by its EXIF orientation and never changed. What was done is\nthe `edits` model, a serializable `ImageEdits`: stored beside the file and set again on an editor\nwith the same `src`, it reopens the edit. Each committed step is one entry of an undo history\n(Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) and one `edits-change`; Ctrl+S saves. Ctrl+wheel and a pinch zoom\nabout the pointer, a drag on the image pans, `+`, `-` and `0` on the image zoom and fit, the arrows\npan. Below 600 px of its own width the toolbar goes under the image and a tool's panel docks at\nthe bottom.",
+          "description": "An image editor drawn on a canvas, with no dependency: it crops (free, to a ratio, or with a round\nguide), straightens, turns, flips, resizes, colours and annotates an image (shapes, arrows, a pen,\ntext, pictures), and exports it as a file. The source is a\nURL or a `Blob`/`File`, decoded upright by its EXIF orientation and never changed. What was done is\nthe `edits` model, a serializable `ImageEdits`: stored beside the file and set again on an editor\nwith the same `src`, it reopens the edit. Each committed step is one entry of an undo history\n(Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) and one `edits-change`; Ctrl+S saves. Ctrl+wheel and a pinch zoom\nabout the pointer, a drag on the image pans, `+`, `-` and `0` on the image zoom and fit, the arrows\npan. Below 600 px of its own width the toolbar goes under the image and a tool's panel docks at\nthe bottom.",
           "members": [
             {
               "kind": "field",
@@ -17825,11 +17825,20 @@
             {
               "kind": "field",
               "name": "tools",
-              "description": "The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`. `['crop']` for an avatar.",
+              "description": "The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`. `['crop']` for an avatar.",
               "type": {
                 "text": "ImageEditorTool[]"
               },
-              "default": "['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter']"
+              "default": "['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate']"
+            },
+            {
+              "kind": "field",
+              "name": "stickers",
+              "description": "Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown).",
+              "type": {
+                "text": "{ id: string; label: string; src: string }[]"
+              },
+              "default": "[]"
             },
             {
               "kind": "field",
@@ -18179,12 +18188,6 @@
           ],
           "shapes": [
             {
-              "name": "CropBox",
-              "fields": [
-                "el: HTMLElement"
-              ]
-            },
-            {
               "name": "ImageRedaction",
               "fields": [
                 "id: string",
@@ -18353,8 +18356,80 @@
               "description": "The element reached as `[data-part=\"filterOption\"]`."
             },
             {
+              "name": "annotateKind",
+              "description": "The element reached as `[data-part=\"annotateKind\"]`."
+            },
+            {
+              "name": "annotateAdd",
+              "description": "The element reached as `[data-part=\"annotateAdd\"]`."
+            },
+            {
+              "name": "annotateAddImage",
+              "description": "The element reached as `[data-part=\"annotateAddImage\"]`."
+            },
+            {
+              "name": "annotateSticker",
+              "description": "The element reached as `[data-part=\"annotateSticker\"]`."
+            },
+            {
+              "name": "annotateColor",
+              "description": "The element reached as `[data-part=\"annotateColor\"]`."
+            },
+            {
+              "name": "annotateStrokeWidth",
+              "description": "The element reached as `[data-part=\"annotateStrokeWidth\"]`."
+            },
+            {
+              "name": "annotateFillToggle",
+              "description": "The element reached as `[data-part=\"annotateFillToggle\"]`."
+            },
+            {
+              "name": "annotateFill",
+              "description": "The element reached as `[data-part=\"annotateFill\"]`."
+            },
+            {
+              "name": "annotateFontSize",
+              "description": "The element reached as `[data-part=\"annotateFontSize\"]`."
+            },
+            {
+              "name": "annotateBold",
+              "description": "The element reached as `[data-part=\"annotateBold\"]`."
+            },
+            {
+              "name": "annotateOpacity",
+              "description": "The element reached as `[data-part=\"annotateOpacity\"]`."
+            },
+            {
+              "name": "annotateAngle",
+              "description": "The element reached as `[data-part=\"annotateAngle\"]`."
+            },
+            {
+              "name": "annotateDuplicate",
+              "description": "The element reached as `[data-part=\"annotateDuplicate\"]`."
+            },
+            {
+              "name": "annotateForward",
+              "description": "The element reached as `[data-part=\"annotateForward\"]`."
+            },
+            {
+              "name": "annotateBackward",
+              "description": "The element reached as `[data-part=\"annotateBackward\"]`."
+            },
+            {
+              "name": "annotateDelete",
+              "description": "The element reached as `[data-part=\"annotateDelete\"]`."
+            },
+            {
               "name": "crop",
               "description": "The element reached as `[data-part=\"crop\"]`."
+            },
+            {
+              "name": "annotation",
+              "description": "The element reached as `[data-part=\"annotation\"]`."
+            },
+            {
+              "name": "annotationText",
+              "description": "The element reached as `[data-part=\"annotationText\"]`."
             }
           ],
           "cssStates": [

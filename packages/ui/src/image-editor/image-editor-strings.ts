@@ -24,4 +24,12 @@ registerComponentStrings('image-editor', {
     filterMono: 'Mono', filterNoir: 'Noir', filterSepia: 'Sepia', filterWarm: 'Warm', filterCool: 'Cool',
     filterFaded: 'Faded', filterVivid: 'Vivid', filterPastel: 'Pastel', filterMatte: 'Matte',
     filterVintage: 'Vintage', filterBright: 'Bright', filterInvert: 'Invert',
+    annotate: 'Annotate', annotation: 'annotation',
+    annotationInstructions: 'Arrow keys move the annotation; with Shift, further. Alt with the arrow keys resizes it. The square bracket keys turn it; with Shift, by 15 degrees. Enter edits a text, Delete removes the annotation, Escape clears the selection.',
+    select: 'Select', rect: 'Rectangle', ellipse: 'Ellipse', line: 'Line', arrow: 'Arrow', pen: 'Pen', text: 'Text', picture: 'Image',
+    add: 'Add {kind}', addImage: 'Add image', addSticker: 'Add {name}', annotationText: 'Annotation text',
+    stroke: 'Colour', strokeWidth: 'Stroke width', fill: 'Fill', fontSize: 'Font size', bold: 'Bold', opacity: 'Opacity', angle: 'Angle',
+    duplicate: 'Duplicate', bringForward: 'Bring forward', sendBackward: 'Send backward', deleteAnnotation: 'Delete annotation',
+    addAnnotation: 'Add annotation', moveAnnotation: 'Move annotation', resizeAnnotation: 'Resize annotation',
+    turnAnnotation: 'Turn annotation', editAnnotation: 'Edit annotation',
 });

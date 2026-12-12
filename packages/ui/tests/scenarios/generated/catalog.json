@@ -1974,6 +1974,10 @@
         {
           "id": "image-editor-filter",
           "title": "Image editor — the filter panel open, sepia chosen (#1857)"
+        },
+        {
+          "id": "image-editor-annotate",
+          "title": "Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)"
         }
       ]
     },
