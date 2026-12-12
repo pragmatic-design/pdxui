@@ -781,7 +781,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // tool chunks and its stylesheet are now files of this app's dist, which the total counts though the
 // showcase never sets `edit` and never loads them. Only a dynamic import reaches them: entry and
 // blocking unchanged, and no route loads them before it paints.
-const BUDGET_KB = { entry: 37.8, js: 571.6, css: 75.1, blocking: 104.3 };
+// blocking 104.3 → 104.5 (the owner's standing rule; 104.4 in CI): pdx-rich-text's keyboard shortcuts
+// (#1871). The fifteen English strings of the dialog and of the shortcuts no button names, in the
+// registry every component reads, which the first paint waits for. The dialog is a chunk of its own.
+const BUDGET_KB = { entry: 37.8, js: 571.6, css: 75.1, blocking: 104.5 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
