@@ -435,7 +435,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // English strings in a module of their own, so the shared table every component loads did not grow.
     // The crop box and core's transformable are a chunk loaded when the crop tool first opens: 425.7
     // with them in. pdx-icon and pdx-slider, which its toolbar and panels draw, were in the entry already.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 420.7 },
+    // 420.7 → 422.4 (the owner's standing rule; 420.4 → 422.1 measured on rebuilt dists, main against
+    // the change): pdx-rich-text's Markdown shortcuts (#1854), the inline rules and the autolink, the
+    // code fence and task item rules, block rules that keep the inline content, and an undo step per
+    // rule with Backspace reverting it. Its code only: sanitizeUrl and the code block's languages were
+    // in the entry already.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 422.4 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
