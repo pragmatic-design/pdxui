@@ -199,6 +199,7 @@ const hi: UiLocale = {
             find: 'खोजें', findReplace: 'खोजें और बदलें', replaceWith: 'इससे बदलें', findPrevious: 'पिछला मिलान',
             findNext: 'अगला मिलान', matchCase: 'अक्षरों का केस मिलाएँ', wholeWord: 'पूरा शब्द', toggleReplace: 'बदलें दिखाएँ या छिपाएँ',
             replace: 'बदलें', replaceAll: 'सभी बदलें', closeFind: 'बंद करें', findCount: '{total} में से {current}',
+            fullscreen: 'पूर्ण स्क्रीन', print: 'प्रिंट करें',
             insertSymbol: 'विशेष वर्ण', symbolsTab: 'चिह्न', emojiTab: 'इमोजी', symbolSearch: 'वर्ण खोजें',
             recentSymbols: 'हाल में उपयोग किए गए', symbolResults: '{n, plural, one {# परिणाम} other {# परिणाम}}', emojiLoading: 'इमोजी लोड हो रहे हैं…', symbolsCurrency: 'मुद्राएँ',
             symbolsMath: 'गणित', symbolsArrows: 'तीर', symbolsPunctuation: 'विराम चिह्न और टाइपोग्राफ़ी', symbolsLatin: 'लैटिन अक्षर',

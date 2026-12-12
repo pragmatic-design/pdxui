@@ -197,6 +197,7 @@ const vi: UiLocale = {
             find: 'Tìm', findReplace: 'Tìm và thay thế', replaceWith: 'Thay thế bằng', findPrevious: 'Kết quả trước',
             findNext: 'Kết quả tiếp theo', matchCase: 'Phân biệt chữ hoa/thường', wholeWord: 'Toàn bộ từ', toggleReplace: 'Hiện hoặc ẩn thay thế',
             replace: 'Thay thế', replaceAll: 'Thay thế tất cả', closeFind: 'Đóng', findCount: '{current} trên {total}',
+            fullscreen: 'Toàn màn hình', print: 'In',
             insertSymbol: 'Ký tự đặc biệt', symbolsTab: 'Ký hiệu', emojiTab: 'Biểu tượng cảm xúc', symbolSearch: 'Tìm ký tự',
             recentSymbols: 'Dùng gần đây', symbolResults: '{n, plural, other {# kết quả}}', emojiLoading: 'Đang tải biểu tượng cảm xúc…', symbolsCurrency: 'Tiền tệ',
             symbolsMath: 'Toán học', symbolsArrows: 'Mũi tên', symbolsPunctuation: 'Dấu câu và kiểu chữ', symbolsLatin: 'Chữ cái Latinh',

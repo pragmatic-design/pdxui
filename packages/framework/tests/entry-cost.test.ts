@@ -466,7 +466,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // change): pdx-rich-text's find and replace (#1864). The search, the replace and the shortcuts are
     // in StarterKit and DocumentKit, with the toolbar item and its strings; the panel is a chunk loaded
     // when it first opens.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 434.7 },
+    // 434.7 → 435.3 (the owner's standing rule; 434.6 → 435.0 measured on rebuilt dists, main against the
+    // change): pdx-rich-text's fullscreen and print (#1868). Two toolbar items with their icons and
+    // strings, the two host states, the element's own commands in the view, Escape on the host, and the
+    // fullscreen and print rules in rich-text.css. Nothing here is worth a chunk of its own: printing is a
+    // call and a mark, fullscreen a state.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 435.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

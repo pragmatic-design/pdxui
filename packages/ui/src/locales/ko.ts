@@ -195,6 +195,7 @@ const ko: UiLocale = {
             find: '찾기', findReplace: '찾기 및 바꾸기', replaceWith: '바꿀 내용', findPrevious: '이전 결과',
             findNext: '다음 결과', matchCase: '대/소문자 구분', wholeWord: '단어 단위로', toggleReplace: '바꾸기 표시 전환',
             replace: '바꾸기', replaceAll: '모두 바꾸기', closeFind: '닫기', findCount: '{current}/{total}',
+            fullscreen: '전체 화면', print: '인쇄',
             insertSymbol: '특수 문자', symbolsTab: '기호', emojiTab: '이모지', symbolSearch: '문자 검색',
             recentSymbols: '최근 사용', symbolResults: '{n, plural, other {결과 #개}}', emojiLoading: '이모지를 불러오는 중…', symbolsCurrency: '통화',
             symbolsMath: '수학', symbolsArrows: '화살표', symbolsPunctuation: '문장 부호 및 타이포그래피', symbolsLatin: '라틴 문자',

@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1047 keys in 91 components.
+> Generated from the sources. 1049 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -718,6 +718,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `findNext` | `Next match` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `findPrevious` | `Previous match` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `findReplace` | `Find and replace` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `fullscreen` | `Full screen` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `greekAlpha` | `alpha` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekBeta` | `beta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekCapital` | `Greek capital letter {name}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -789,6 +790,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `print` | `Print` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `recentSymbols` | `Recently used` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `redo` | `Redo` | `@pdxui/ui/src/shared/i18n.ts` |

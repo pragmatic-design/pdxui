@@ -33,7 +33,7 @@ the translatable `rich-text.label` string.
 
 | Preset | Buttons |
 |---|---|
-| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading align list indent outdent quote codeblock \| link image table hr \| undo redo \| source` |
+| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading align list indent outdent quote codeblock \| link image table hr insertSymbol \| undo redo \| find source \| fullscreen print` |
 | `standard` (default) | `bold italic underline \| textColor highlightColor clearFormatting \| heading list \| link image table \| undo redo \| source` |
 | `compact` | `bold italic \| link \| undo redo` |
 | `minimal` | `bold italic code` |
@@ -71,6 +71,17 @@ or the address itself when the text is empty. A new-tab link is written as `targ
 a width in pixels; the alt is required unless «Decorative» is checked, which writes `alt=""`. Enter
 applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
 every label is a `rich-text` string.
+
+`find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
+popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
+
+`fullscreen` lays the editor over the whole window — the page behind it stops scrolling — and says
+whether it is on with `aria-pressed`. Escape leaves it, unless a popover, menu or the mention list is
+open: that closes first. It is drawn with CSS (`:state(fullscreen)`), not the Fullscreen API, so the
+editor's popovers and menus still show. `print` prints the document alone, at its full length and in
+the theme's type: while the page prints, the host is `:state(printing)` and everything else on the page,
+the toolbar included, is hidden; there are no page breaks and no export. Both run from code too:
+`el.execCommand('toggleFullscreen')`, `el.execCommand('print')`.
 
 **Mentions and mail-merge variables.** With `mentionSource` — an array of `{ id, label }`, filtered by
 what is typed, or `(query) => Promise<{ id, label }[]>` that searches — typing `@` at the start of a

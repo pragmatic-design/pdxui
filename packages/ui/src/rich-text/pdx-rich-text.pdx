@@ -9,6 +9,8 @@
  * @csspart input - The editing area, a contenteditable `role="textbox"`.
  *
  * @cssstate readonly - `readonly` is set; the text is not editable and the textbox is aria-readonly.
+ * @cssstate fullscreen - The editor fills the window, over the page, which does not scroll; Escape leaves it.
+ * @cssstate printing - The page is printing this editor's document, alone and at its full length.
  *
  * @alphaevent pdx-change
  * @alphadetail doc $event.detail.value
@@ -58,6 +60,9 @@ import '@pdxui/design/components/menu.css';
 @event 'pdx-ready': { editor: EditorView };
 // On the host as a custom state (#132); the editing area carries no class for it.
 @state readonly = !!readonly;
+// Set by the toolbar's fullscreen and print buttons, or execCommand (#1868); rich-text.css draws both.
+@state fullscreen;
+@state printing;
 // Every element is built by the script, a frame after mount.
 @part(external) toolbar, field, input;
 @prop output: string = 'json';
@@ -216,6 +221,40 @@ function setJSON(json: unknown) {
 function setHTML(markup: string) { whenBuilt(view => replaceDoc(view, htmlToDoc(markup, view))); }
 function clear() { whenBuilt(view => replaceDoc(view, emptyDoc())); }
 
+// ── Fullscreen and print (#1868): states of the host, drawn by rich-text.css ──
+// Fullscreen is CSS, not the Fullscreen API: the API's top layer would hide what the editor draws
+// outside its host — the bubble toolbar, the popovers and menus on document.body.
+let isFullscreen = false;
+function setFullscreen(on: boolean): void {
+  isFullscreen = on;
+  fullscreen = on;
+  // Pressed as a mark's button is: aria-pressed for assistive technology, .pdx-rt-active to draw it.
+  const button = toolbarEl?.querySelector('[data-command="toggleFullscreen"]');
+  button?.setAttribute('aria-pressed', String(on));
+  button?.classList.toggle('pdx-rt-active', on);
+}
+function toggleFullscreen(): boolean {
+  setFullscreen(!isFullscreen);
+  return true;
+}
+/** Print the document alone: the host is marked until the browser says the print is over. */
+function printDocument(): boolean {
+  printing = true;
+  window.addEventListener('afterprint', () => { printing = false; }, { once: true });
+  window.print();
+  return true;
+}
+/**
+ * Escape leaves fullscreen. A popover, panel or menu of the editor takes its own Escape and stops it,
+ * and the mention list marks it handled: those close first, and this one goes no further.
+ */
+function leaveFullscreenOnEscape(e: KeyboardEvent): void {
+  if (e.key !== 'Escape' || !isFullscreen || e.defaultPrevented) return;
+  e.preventDefault();
+  e.stopPropagation();
+  setFullscreen(false);
+}
+
 function countWords(doc: DocNode): number {
   const text = readableText(doc);
   return text.split(/\s+/).filter(w => w.length > 0).length;
@@ -300,6 +339,7 @@ $effect(() => {
       },
       onFocus: () => pdxFocus(),
       onBlur: () => pdxBlur(),
+      hostCommands: { toggleFullscreen, print: printDocument },
     };
 
     const view = new EditorView(config);
@@ -345,6 +385,8 @@ $effect(() => {
       requestAnimationFrame(() => editorView?.focus());
     }
 
+    el.addEventListener('keydown', leaveFullscreenOnEscape);
+
     // Calls made before the editor existed, in order.
     for (const fn of pending.splice(0)) fn(view);
 
@@ -356,6 +398,9 @@ $effect(() => {
   // leaving the old wrapper and toolbar in place would stack a second editor on every rebuild.
   return () => {
     cancelled = true;
+    // A rebuilt editor starts out of fullscreen, its button unpressed: the state goes with the old one.
+    el.removeEventListener('keydown', leaveFullscreenOnEscape);
+    if (isFullscreen) setFullscreen(false);
     bubbleToolbar?.destroy();
     bubbleToolbar = null;
     editorView?.destroy();

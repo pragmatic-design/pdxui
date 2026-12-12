@@ -206,6 +206,7 @@ const he: UiLocale = {
             find: 'חיפוש', findReplace: 'חיפוש והחלפה', replaceWith: 'החלפה ב', findPrevious: 'ההתאמה הקודמת',
             findNext: 'ההתאמה הבאה', matchCase: 'התאמת רישיות', wholeWord: 'מילה שלמה', toggleReplace: 'הצגה או הסתרה של ההחלפה',
             replace: 'החלפה', replaceAll: 'החלפת הכול', closeFind: 'סגירה', findCount: '{current} מתוך {total}',
+            fullscreen: 'מסך מלא', print: 'הדפסה',
             insertSymbol: 'תווים מיוחדים', symbolsTab: 'סמלים', emojiTab: 'אמוג׳י', symbolSearch: 'חיפוש תווים',
             recentSymbols: 'בשימוש לאחרונה', symbolResults: '{n, plural, one {תוצאה אחת} two {שתי תוצאות} other {# תוצאות}}', emojiLoading: 'טוען אמוג׳י…', symbolsCurrency: 'מטבעות',
             symbolsMath: 'מתמטיקה', symbolsArrows: 'חצים', symbolsPunctuation: 'פיסוק וטיפוגרפיה', symbolsLatin: 'אותיות לטיניות',

@@ -491,6 +491,14 @@
     {
       "name": "readonly",
       "description": "`readonly` is set; the text is not editable and the textbox is aria-readonly."
+    },
+    {
+      "name": "fullscreen",
+      "description": "The editor fills the window, over the page, which does not scroll; Escape leaves it."
+    },
+    {
+      "name": "printing",
+      "description": "The page is printing this editor's document, alone and at its full length."
     }
   ]
 }

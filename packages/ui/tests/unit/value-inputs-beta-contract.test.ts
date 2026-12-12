@@ -81,7 +81,8 @@ const DONE: Row[] = [
     {
         tag: 'pdx-rich-text',
         model: 'value',
-        states: ['readonly'],
+        // fullscreen and printing: the toolbar's fullscreen and print buttons (#1868).
+        states: ['readonly', 'fullscreen', 'printing'],
         parts: ['toolbar', 'field', 'input'],
     },
     {

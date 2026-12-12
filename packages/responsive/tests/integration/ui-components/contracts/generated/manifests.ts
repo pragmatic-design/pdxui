@@ -1555,6 +1555,7 @@ export const scenarioPage: Record<string, string> = {
     "rich-text-image-popover": "tier-3",
     "rich-text-find": "tier-3",
     "rich-text-symbols": "tier-3",
+    "rich-text-fullscreen": "tier-3",
     "row-cols": "tier-3",
     "scheduler-allday-one": "tier-3c",
     "scheduler-allday-two": "tier-3c",

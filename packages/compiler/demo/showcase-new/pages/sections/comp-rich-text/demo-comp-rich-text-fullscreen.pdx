@@ -1,0 +1,40 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-fullscreen">Fullscreen and print</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The fullscreen button lays the editor over the whole window for long writing, the page behind it
+      still; Escape, or the button again, puts it back. The print button prints the document alone, at
+      its full length and in the theme's type: not the toolbar, not the page around it, and not cut at
+      the editor's height, here 180px.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        :value="sampleDoc"
+        toolbar="bold italic | heading list | undo redo | fullscreen print"
+        max-height="180px"
+        label="Meeting notes"
+      ></pdx-rich-text>
+    </div>
+  </section>
+</template>
+
+<script>
+const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const sampleDoc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Quarterly review' }] },
+    line('Revenue grew in every region, the north most of all, on the new contracts signed in the spring.'),
+    line('Support tickets fell by a fifth after the onboarding guide was rewritten.'),
+    line('Hiring: two engineers and a designer join next month; the open roles stay open until filled.'),
+    line('Next steps: close the year with the migration done, and plan the spring release in January.'),
+    line('Risks: the supplier change in March, and the holidays falling on the release week.'),
+  ],
+};
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); }
+</style>

@@ -45,6 +45,8 @@ import iconAlignJustify from '../../icon/pragmatic/align-justify';
 import iconBraces from '../../icon/pragmatic/braces';
 import iconSearch from '../../icon/pragmatic/search';
 import iconOmega from '../../icon/pragmatic/omega';
+import iconMaximize from '../../icon/pragmatic/maximize';
+import iconPrinter from '../../icon/pragmatic/printer';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -57,6 +59,7 @@ export function defineToolbarIcons(): void {
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
     'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch, omega: iconOmega,
+    maximize: iconMaximize, printer: iconPrinter,
   });
 }
 
@@ -85,6 +88,12 @@ export interface ToolbarItem {
    * image popovers at the selection (#1697), and the menu of the mail-merge variables (#1699).
    */
   panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'variable' | 'find' | 'symbol';
+  /**
+   * A command of the element around the editor, not of its document (#1868): it can always run, and
+   * the document's state says nothing about it. A `toggle` says whether it is on with aria-pressed,
+   * which the element keeps.
+   */
+  host?: 'toggle' | 'action';
 }
 
 // ── Built-in toolbar items ────────────────────────────────────
@@ -167,6 +176,9 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   source: { name: 'source', icon: 'code', label: 'source', command: 'toggleSource' },
   // The find and replace panel (#1864), at the top of the editing area.
   find: { name: 'find', icon: 'search', label: 'find', shortcut: 'Ctrl+F', command: '', panel: 'find' },
+  // The editor over the whole window, and the document printed alone (#1868): the element's own.
+  fullscreen: { name: 'fullscreen', icon: 'maximize', label: 'fullscreen', command: 'toggleFullscreen', host: 'toggle' },
+  print: { name: 'print', icon: 'printer', label: 'print', command: 'print', host: 'action' },
 };
 
 /** A button's name: the registered string, then the shortcut, so a translation cannot drop it. */
@@ -179,7 +191,7 @@ export function itemName(item: ToolbarItem): string {
 
 export const TOOLBAR_PRESETS: Record<string, string> = {
   full: 'bold italic underline strike subscript superscript | textColor highlightColor clearFormatting'
-    + ' | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source',
+    + ' | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source | fullscreen print',
   standard: 'bold italic underline | textColor highlightColor clearFormatting | heading list | link image table | undo redo | source',
   compact: 'bold italic | link | undo redo',
   minimal: 'bold italic code',

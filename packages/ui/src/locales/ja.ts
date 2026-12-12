@@ -195,6 +195,7 @@ const ja: UiLocale = {
             find: '検索', findReplace: '検索と置換', replaceWith: '置換後の文字列', findPrevious: '前の一致',
             findNext: '次の一致', matchCase: '大文字と小文字を区別', wholeWord: '単語単位', toggleReplace: '置換の表示を切り替え',
             replace: '置換', replaceAll: 'すべて置換', closeFind: '閉じる', findCount: '{current} / {total}',
+            fullscreen: '全画面表示', print: '印刷',
             insertSymbol: '特殊文字', symbolsTab: '記号', emojiTab: '絵文字', symbolSearch: '文字を検索',
             recentSymbols: '最近使用した文字', symbolResults: '{n, plural, other {# 件}}', emojiLoading: '絵文字を読み込み中…', symbolsCurrency: '通貨',
             symbolsMath: '数学', symbolsArrows: '矢印', symbolsPunctuation: '句読点と組版記号', symbolsLatin: 'ラテン文字',
