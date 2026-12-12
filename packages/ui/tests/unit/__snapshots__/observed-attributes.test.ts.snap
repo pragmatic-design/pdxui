@@ -829,6 +829,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "max-width",
     "maxheight",
     "maxwidth",
+    "path",
     "quality",
     "readonly",
     "redact-fill",

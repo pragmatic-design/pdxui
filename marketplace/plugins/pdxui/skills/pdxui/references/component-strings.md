@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 906 keys in 91 components.
+> Generated from the sources. 909 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -454,6 +454,9 @@ placeholders, filled at render: keep them in the translation.
 | `image-editor` | `rotateLeft` | `Rotate left` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rotateRight` | `Rotate right` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `saturation` | `Saturation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `saved` | `Saved` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `savedAs` | `Saved as {name}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `saveFailed` | `The image could not be saved.` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `select` | `Select` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `sendBackward` | `Send backward` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `sharpen` | `Sharpen` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |

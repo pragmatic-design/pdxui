@@ -199,6 +199,22 @@ export function createMemoryFileProvider(options: MemoryFileProviderOptions = {}
             return entryOf(target, node);
         },
 
+        async replace(path: string, file: File, options: FileUploadOptions = {}): Promise<FileEntry> {
+            const p = normalizePath(path);
+            options.signal?.throwIfAborted();
+            const node = get(p);
+            if (node.kind !== 'file') throw new FileProviderError('not-found', p, `${p} is a folder`);
+            if (!canWrite(node)) throw new FileProviderError('forbidden', p);
+            options.onProgress?.({ loaded: Math.floor(file.size / 2), total: file.size });
+            await Promise.resolve();
+            options.signal?.throwIfAborted();
+            options.onProgress?.({ loaded: file.size, total: file.size });
+            node.blob = file;
+            node.mime = file.type || undefined;
+            node.modified = new Date().toISOString();
+            return entryOf(p, node);
+        },
+
         async download(path: string): Promise<Blob> {
             const p = normalizePath(path);
             const node = get(p);

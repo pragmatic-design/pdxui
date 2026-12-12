@@ -21,11 +21,14 @@
 
     <app-demo-comp-image-editor-open class="demo-section"></app-demo-comp-image-editor-open>
 
+    <app-demo-comp-image-editor-provider class="demo-section"></app-demo-comp-image-editor-provider>
+
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>src</code><span>string | Blob</span><span>The image: a URL as an attribute, or a <code>Blob</code> or <code>File</code> as a property. Decoded upright by its EXIF orientation</span></div>
+        <div class="opt-row"><code>provider / path</code><span>FileProvider / string</span><span>A file store and the file in it: with no <code>src</code> the file is opened from there, and <code>save()</code> writes over it (the file written is then the source, and <code>edits</code> start again empty), or a copy <code>&lt;name&gt; (edited).&lt;ext&gt;</code> when the provider cannot replace it, the file is read-only or the type changed. A save does not change <code>path</code></span></div>
         <div class="opt-row"><code>edits</code><span>model</span><span>What was done, an <code>ImageEdits</code> (<code>version: 1</code>): crop, rotation, straighten, flips, resize, adjustments, filter, annotations, redactions. One of another version is refused with <code>pdx-error</code></span></div>
         <div class="opt-row"><code>tool</code><span>model</span><span>The open tool: <code>''</code> (none), <code>crop</code>, <code>rotate</code>, <code>flip</code>, <code>resize</code>, <code>adjust</code>, <code>filter</code>, <code>annotate</code> or <code>redact</code></span></div>
         <div class="opt-row"><code>zoom</code><span>model</span><span><code>fit</code> (default), or a factor: <code>1</code> is one image pixel to one CSS pixel</span></div>
@@ -46,10 +49,10 @@
       <div class="options-table">
         <div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div>
         <div class="opt-row"><code>pdx-load</code><span>{ width, height, type }</span><span>The image was read, its size upright</span></div>
-        <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The image could not be read, or an <code>edits</code> was refused (a <code>RangeError</code>)</span></div>
-        <div class="opt-row"><code>pdx-save</code><span>{ blob }</span><span><code>save()</code> or <kbd>Ctrl</kbd>+<kbd>S</kbd> exported the result</span></div>
+        <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The image could not be read, a save failed (the history is kept), or an <code>edits</code> was refused (a <code>RangeError</code>)</span></div>
+        <div class="opt-row"><code>pdx-save</code><span>{ blob, entry? }</span><span><code>save()</code> or <kbd>Ctrl</kbd>+<kbd>S</kbd> exported the result; with a <code>provider</code>, <code>entry</code> is the file written</span></div>
         <div class="opt-row"><code>toBlob(options?)</code><span>Promise&lt;Blob&gt;</span><span>The result as a file, with an optional <code>type</code> and <code>quality</code></span></div>
-        <div class="opt-row"><code>save()</code><span>Promise</span><span>Exports and fires <code>pdx-save</code>; the history starts again</span></div>
+        <div class="opt-row"><code>save()</code><span>Promise</span><span>Exports, writes through the <code>provider</code> when there is one, and fires <code>pdx-save</code>; the history starts again</span></div>
         <div class="opt-row"><code>undo() / redo() / reset()</code><span>—</span><span>A step back, forward, or back to no edit (itself one step)</span></div>
         <div class="opt-row"><code>focus()</code><span>—</span><span>Focuses the image</span></div>
       </div>

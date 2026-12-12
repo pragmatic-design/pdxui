@@ -17815,12 +17815,31 @@
             {
               "kind": "field",
               "name": "src",
-              "description": "The image: a URL, or a `Blob` or `File` as a property.",
+              "description": "The image: a URL, or a `Blob` or `File` as a property. Null with `provider` and `path`: the file at `path`.",
               "type": {
                 "text": "ImageEditorSource | null"
               },
               "default": "null",
               "attribute": "src"
+            },
+            {
+              "kind": "field",
+              "name": "provider",
+              "description": "Where `save()` writes: over the file at `path` when the provider can replace it and the type is kept (the file written is then the source, and `edits` start again empty), else a copy beside it, `<name> (edited).<ext>`.",
+              "type": {
+                "text": "FileProvider | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "path",
+              "description": "The file's path in `provider`. A save does not change it.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "path"
             },
             {
               "kind": "field",
@@ -18004,7 +18023,7 @@
               "kind": "method",
               "name": "save",
               "parameters": [],
-              "description": "Exports the image and emits `pdx-save`; what is saved is no longer a step to take back."
+              "description": "Exports the image, writes it through the provider when there is one, and emits `pdx-save`; what is saved is no longer a step to take back."
             },
             {
               "kind": "method",
@@ -18050,7 +18069,7 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "The image could not be read or decoded, an export failed, or an `edits` set from outside was refused.",
+              "description": "The image could not be read or decoded, an export or a save failed (the history is kept), or an `edits` set from outside was refused.",
               "detail": "{ error: unknown }"
             },
             {
@@ -18058,8 +18077,8 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "`save()` exported the image.",
-              "detail": "{ blob: Blob }"
+              "description": "`save()` exported the image; with a `provider`, `entry` is the file written.",
+              "detail": "{ blob: Blob; entry?: FileEntry }"
             },
             {
               "name": "edits-change",
@@ -18099,11 +18118,20 @@
             {
               "name": "src",
               "fieldName": "src",
-              "description": "The image: a URL, or a `Blob` or `File` as a property.",
+              "description": "The image: a URL, or a `Blob` or `File` as a property. Null with `provider` and `path`: the file at `path`.",
               "type": {
                 "text": "ImageEditorSource | null"
               },
               "default": "null"
+            },
+            {
+              "name": "path",
+              "fieldName": "path",
+              "description": "The file's path in `provider`. A save does not change it.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
             },
             {
               "name": "redactfill",

@@ -65,7 +65,9 @@ describe('the .pdx examples in the skills', () => {
         // + pdx-pdf-viewer's «Signing» section (#1714): the pdx-sign payload shown under an @if.
         // + pdx-image-editor's three sections (#1713): the export, the avatar and the size read
         // each shown under an @if.
-        expect(COMPILED.map(e => e.where)).toHaveLength(54);
+        // + pdx-image-editor's «Saving to a file store» section (#1860): the folder a @for, the
+        // failure under an @if.
+        expect(COMPILED.map(e => e.where)).toHaveLength(55);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

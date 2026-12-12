@@ -35,8 +35,8 @@ async function serve(store: FileProvider, method: string, url: URL, body: unknow
     }
 }
 
-/** The upload route, reached through XMLHttpRequest as core's uploadFile sends it. */
-function fakeXhr(store: () => FileProvider, seen: { headers: Record<string, string>[] }) {
+/** The upload and replace routes, reached through XMLHttpRequest as core's uploadFile sends them. */
+function fakeXhr(store: () => FileProvider, seen: { headers: Record<string, string>[]; xhr: { method: string; url: string }[] }) {
     return class {
         upload: { onprogress: ((e: { lengthComputable: boolean; loaded: number; total: number }) => void) | null } = { onprogress: null };
         onload: (() => void) | null = null;
@@ -45,23 +45,31 @@ function fakeXhr(store: () => FileProvider, seen: { headers: Record<string, stri
         status = 0;
         statusText = '';
         responseText = '';
+        private method = '';
         private url = '';
         private headers: Record<string, string> = {};
         private aborted = false;
-        open(_m: string, u: string) { this.url = u; }
+        open(m: string, u: string) { this.method = m; this.url = u; }
         setRequestHeader(k: string, v: string) { this.headers[k] = v; }
         abort() { this.aborted = true; this.onabort?.(); }
         send(fd: FormData) {
             seen.headers.push(this.headers);
+            seen.xhr.push({ method: this.method, url: this.url });
             const file = fd.get('file') as File;
-            const folder = new URL(this.url).searchParams.get('path') ?? '';
+            const target = new URL(this.url);
+            const path = target.searchParams.get('path') ?? '';
+            const write = (): Promise<unknown> => {
+                if (target.pathname.endsWith('/upload')) return store().upload(path, file);
+                if (target.pathname.endsWith('/replace')) return store().replace!(path, file);
+                throw new Error(`no such route: ${target.pathname}`);
+            };
             // A task later, as a network answers: a test can abort between the send and the answer.
             setTimeout(async () => {
                 if (this.aborted) return;
                 this.upload.onprogress?.({ lengthComputable: true, loaded: file.size, total: file.size });
                 try {
-                    const entry = await store().upload(folder, file);
-                    this.status = 201;
+                    const entry = await write();
+                    this.status = target.pathname.endsWith('/upload') ? 201 : 200;
                     this.responseText = JSON.stringify(entry);
                 } catch (error) {
                     if (!(error instanceof FileProviderError)) throw error;
@@ -76,7 +84,7 @@ function fakeXhr(store: () => FileProvider, seen: { headers: Record<string, stri
 
 function httpOver(seed: Parameters<typeof createMemoryFileProvider>[0], extra: Partial<Parameters<typeof createHttpFileProvider>[0]> = {}) {
     const store = createMemoryFileProvider(seed);
-    const seen = { headers: [] as Record<string, string>[], requests: [] as { url: string; headers: Record<string, string> }[] };
+    const seen = { headers: [] as Record<string, string>[], xhr: [] as { method: string; url: string }[], requests: [] as { url: string; headers: Record<string, string> }[] };
     vi.stubGlobal('XMLHttpRequest', fakeXhr(() => store, seen));
     const provider = createHttpFileProvider({
         baseUrl: BASE,
@@ -92,7 +100,7 @@ function httpOver(seed: Parameters<typeof createMemoryFileProvider>[0], extra: P
 
 afterEach(() => vi.unstubAllGlobals());
 
-describeFileProvider('createHttpFileProvider', (seed) => httpOver({ entries: seed }).provider);
+describeFileProvider('createHttpFileProvider', (seed) => httpOver({ entries: seed }, { replace: true }).provider);
 
 describe('createHttpFileProvider', () => {
     it('sends the path in the query of a read and in the JSON body of a change', async () => {
@@ -153,6 +161,17 @@ describe('createHttpFileProvider', () => {
         controller.abort(reason);
         await expect(upload).rejects.toBe(reason);
         expect((await provider.list('/docs')).entries.map((e) => e.name)).not.toContain('cut.txt');
+    });
+
+    it('has no replace without replace: true', () => {
+        expect(httpOver({ entries: SEED }).provider.replace).toBeUndefined();
+    });
+
+    it('sends a replace to POST {baseUrl}/replace with the file path', async () => {
+        const { provider, seen } = httpOver({ entries: SEED }, { replace: true });
+        const entry = await provider.replace!('/images/logo.png', new File(['new'], 'x.png', { type: 'image/png' }));
+        expect(seen.xhr).toEqual([{ method: 'POST', url: `${BASE}/replace?path=%2Fimages%2Flogo.png` }]);
+        expect(entry).toMatchObject({ path: '/images/logo.png', size: 3 });
     });
 
     it('offers thumbnails only when the server has them', async () => {

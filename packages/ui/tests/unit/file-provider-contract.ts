@@ -244,5 +244,40 @@ export function describeFileProvider(name: string, factory: (seed: SeedEntry[]) 
                 await refuses(p.download('/docs/none.txt'), 'not-found');
             });
         });
+
+        describe('replace', () => {
+            it('replaces a file\'s content and type, and keeps its path and name', async () => {
+                const p = factory(SEED);
+                if (!p.replace) return;
+                const entry = await p.replace('/images/logo.png', new File(['jpeg-bytes!'], 'other.jpg', { type: 'image/jpeg' }));
+                expect(entry).toMatchObject({ path: '/images/logo.png', name: 'logo.png', kind: 'file', size: 11, mime: 'image/jpeg' });
+                expect(await p.stat('/images/logo.png')).toMatchObject({ size: 11, mime: 'image/jpeg' });
+                expect(await names(p, '/images')).toEqual(['logo.png']);
+                expect(await text(await p.download('/images/logo.png'), p)).toBe('jpeg-bytes!');
+            });
+
+            it('refuses a folder and a missing path with not-found, and a file it may not write with forbidden', async () => {
+                const p = factory(SEED);
+                if (!p.replace) return;
+                await refuses(p.replace('/docs', new File(['x'], 'x.txt')), 'not-found');
+                await refuses(p.replace('/docs/none.txt', new File(['x'], 'x.txt')), 'not-found');
+                await refuses(p.replace('/locked/kept.txt', new File(['x'], 'x.txt')), 'forbidden');
+                expect(await text(await p.download('/locked/kept.txt'), p)).toBe('kept');
+            });
+
+            it('reports progress, and an abort keeps the old content', async () => {
+                const p = factory(SEED);
+                if (!p.replace) return;
+                const seen: number[] = [];
+                await p.replace('/notes.txt', new File(['12345'], 'n.txt', { type: 'text/plain' }), { onProgress: (x) => seen.push(x.loaded) });
+                expect(seen.length).toBeGreaterThan(0);
+                expect(seen[seen.length - 1]).toBe(5);
+                const controller = new AbortController();
+                controller.abort();
+                const error = await p.replace('/notes.txt', new File(['cut'], 'n.txt'), { signal: controller.signal }).then(() => null, (e: unknown) => e);
+                expect((error as Error)?.name).toBe('AbortError');
+                expect(await text(await p.download('/notes.txt'), p)).toBe('12345');
+            });
+        });
     });
 }

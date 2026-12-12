@@ -84,6 +84,13 @@ export interface FileProvider {
     remove(paths: string[]): Promise<void>;
     /** Puts `file` in the folder at `path`, under the file's name. Returns the new entry. */
     upload(path: string, file: File, options?: FileUploadOptions): Promise<FileEntry>;
+    /**
+     * Gives the file at `path` the content and type of `file`; its path and name stay, its size, type and
+     * modified time follow the new content. Returns the entry as it is now. Refuses a missing path or a
+     * folder with `not-found`, a file it may not write with `forbidden`; an aborted replace keeps the old
+     * content. Without it a component that saves an edited file saves a copy beside it.
+     */
+    replace?(path: string, file: File, options?: FileUploadOptions): Promise<FileEntry>;
     /** The file's content, or a URL it can be fetched from. */
     download(path: string): Promise<Blob | string>;
     /** A URL of a picture of the file at about `size` px. Without it the component shows an icon. */

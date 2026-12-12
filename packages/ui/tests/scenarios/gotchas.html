@@ -45,6 +45,8 @@
         // For a spec that builds its own markup (form-value-once): register its tags BEFORE inserting
         // it, as the page does for a case.
         api.load = (markup) => loadTags(tagsIn(markup));
+        // An in-memory file provider holding `entries`, for a spec that saves through one (#1860).
+        api.memoryFileProvider = async (entries) => (await import('@pdxui/ui/file-provider/memory')).createMemoryFileProvider({ entries });
         // pdx-app-shell (#1023) reads permissions and the current path through core: a spec grants the
         // first, and drives the second as a router would, with a navigator that records the clicks.
         api.setPermissions = setPermissions;
