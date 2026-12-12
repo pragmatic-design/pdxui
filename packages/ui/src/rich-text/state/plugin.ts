@@ -64,16 +64,54 @@ export interface InputRule {
 /** Key binding map */
 export type Keymap = Record<string, CommandFn>;
 
+/** Where the shortcuts dialog lists a binding (#1871). */
+export type ShortcutGroup = 'text' | 'blocks' | 'lists' | 'editing';
+
+/** What a binding does, for the shortcuts dialog and the toolbar's names: a `rich-text` string key. */
+export interface ShortcutLabel {
+  readonly label: string;
+  readonly group: ShortcutGroup;
+}
+
+/** The labels of the functions bound to a key; a key two extensions share carries both. */
+const shortcutLabelsOf = new WeakMap<CommandFn, readonly ShortcutLabel[]>();
+
+/**
+ * A key binding that says what it does (#1871): `label` is the key of its name in the `rich-text`
+ * component strings. The shortcuts dialog and the toolbar's names are built from these, so a binding
+ * an extension adds or drops changes them. A binding without one runs, and is listed nowhere.
+ */
+export function shortcut(label: string, group: ShortcutGroup, run: CommandFn): CommandFn {
+  const fn: CommandFn = (state, dispatch) => run(state, dispatch);
+  shortcutLabelsOf.set(fn, [{ label, group }]);
+  return fn;
+}
+
+/** What the binding `fn` does, as the extensions that bound it said; empty when they said nothing. */
+export function shortcutLabels(fn: CommandFn | undefined): readonly ShortcutLabel[] {
+  return (fn && shortcutLabelsOf.get(fn)) ?? [];
+}
+
 /**
  * Add `bindings` to `keymap`. A key bound twice runs the later binding first and, when it declines
  * (returns false), the earlier one: two extensions can share a key, each taking it only when it
  * applies — the two suggestion lists of #1699 both bind Enter and the arrows, and only an open one
- * takes them.
+ * takes them. The joined binding keeps the labels of both (#1871).
  */
 export function addKeymap(keymap: Keymap, bindings: Keymap): void {
   for (const [key, next] of Object.entries(bindings)) {
     const prev = keymap[key];
-    keymap[key] = prev ? (state, dispatch) => next(state, dispatch) || prev(state, dispatch) : next;
+    if (!prev) {
+      keymap[key] = next;
+      continue;
+    }
+    const joined: CommandFn = (state, dispatch) => next(state, dispatch) || prev(state, dispatch);
+    const labels = [...shortcutLabels(next)];
+    for (const l of shortcutLabels(prev)) {
+      if (!labels.some((m) => m.label === l.label)) labels.push(l);
+    }
+    if (labels.length > 0) shortcutLabelsOf.set(joined, labels);
+    keymap[key] = joined;
   }
 }
 

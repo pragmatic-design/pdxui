@@ -3161,6 +3161,14 @@
         {
           "id": "rich-text-sticky",
           "title": "Rich text — a sticky toolbar under a fixed header, the page scrolled"
+        },
+        {
+          "id": "rich-text-shortcuts",
+          "title": "Rich text — Alt+0 opens the keyboard shortcuts"
+        },
+        {
+          "id": "rich-text-shortcuts-open",
+          "title": "Rich text — the keyboard shortcuts dialog"
         }
       ]
     },

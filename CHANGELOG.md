@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx-rich-text` lists its keyboard shortcuts (#1871). Alt+0 in the text, the `shortcuts` toolbar
+  item (new, in the `full` preset) or `execCommand('showShortcuts')` opens a modal dialog of the
+  editor's shortcuts, read from its extensions' keymaps when it opens and grouped as text, blocks,
+  lists and editing; Escape closes it with the caret where it was. The toolbar's tooltips read their
+  shortcut from the same keymaps, so Strikethrough, Highlight, Blockquote and the others now name
+  theirs, and on a Mac they read ⌘ and ⌥. Behaviour that changes with it: on a Mac `Mod` is Cmd only
+  (Ctrl+B no longer bolds there; it did on both); Ctrl+Shift+8 and Ctrl+Shift+7 make the bullet and
+  numbered lists again, which never matched on a keyboard where those keys type `*` and `&`. Fifteen new `rich-text` strings in the 22 locale packs.
 - `pdx-rich-text`'s toolbar fits its width, can stay in view, and configures the bubble (#1869). The
   top toolbar is one row: the groups it has no room for are hidden from the end and a More button
   offers their items in a menu (a menu button opens its own menu from there, a panel opens under

@@ -8,7 +8,7 @@
 // and its DOM (view/suggestion-popup.ts) are a chunk loaded the first time a trigger is typed, so an
 // editor no one mentions in does not carry them.
 
-import type { Extension, ExtensionContext, CommandFn } from '../state/plugin.js';
+import { shortcut, type Extension, type ExtensionContext, type CommandFn } from '../state/plugin.js';
 import type { DocNode, Pos } from '../model/types.js';
 import { isText, nodeSize, walkNode } from '../model/node.js';
 import { isCollapsed } from '../model/selection.js';
@@ -107,9 +107,13 @@ export function suggestions(config: SuggestConfig): Extension {
 
   return {
     name: config.name,
+    // The labels say what each key does in the open list (#1871); the two lists of an editor share them.
     keymap: () => ({
-      ArrowDown: key('ArrowDown'), ArrowUp: key('ArrowUp'),
-      Enter: key('Enter'), Tab: key('Tab'), Escape: key('Escape'),
+      ArrowDown: shortcut('suggestionNext', 'editing', key('ArrowDown')),
+      ArrowUp: shortcut('suggestionPrevious', 'editing', key('ArrowUp')),
+      Enter: shortcut('suggestionInsert', 'editing', key('Enter')),
+      Tab: shortcut('suggestionInsert', 'editing', key('Tab')),
+      Escape: shortcut('suggestionClose', 'editing', key('Escape')),
     }),
     onInit(c) {
       ctx = c;

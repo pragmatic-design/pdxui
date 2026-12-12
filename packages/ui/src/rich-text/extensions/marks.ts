@@ -1,7 +1,7 @@
 // ── Mark Extensions ───────────────────────────────────────────────
 // Each mark extension defines: schema, commands, keybindings. Its HTML is format/html.ts.
 
-import type { Extension } from '../state/plugin.js';
+import { shortcut, type Extension } from '../state/plugin.js';
 import { toggleMark } from '../commands/base.js';
 import { createTransaction } from '../state/state.js';
 import { createMark } from '../model/mark.js';
@@ -17,7 +17,7 @@ export const Bold: Extension = {
     bold: {},
   },
   commands: () => ({ toggleBold: toggleMark('bold') }),
-  keymap: () => ({ 'Mod-b': toggleMark('bold') }),
+  keymap: () => ({ 'Mod-b': shortcut('bold', 'text', toggleMark('bold')) }),
 };
 
 export const Italic: Extension = {
@@ -26,7 +26,7 @@ export const Italic: Extension = {
     italic: {},
   },
   commands: () => ({ toggleItalic: toggleMark('italic') }),
-  keymap: () => ({ 'Mod-i': toggleMark('italic') }),
+  keymap: () => ({ 'Mod-i': shortcut('italic', 'text', toggleMark('italic')) }),
 };
 
 export const Underline: Extension = {
@@ -35,7 +35,7 @@ export const Underline: Extension = {
     underline: {},
   },
   commands: () => ({ toggleUnderline: toggleMark('underline') }),
-  keymap: () => ({ 'Mod-u': toggleMark('underline') }),
+  keymap: () => ({ 'Mod-u': shortcut('underline', 'text', toggleMark('underline')) }),
 };
 
 export const Strike: Extension = {
@@ -44,7 +44,7 @@ export const Strike: Extension = {
     strike: {},
   },
   commands: () => ({ toggleStrike: toggleMark('strike') }),
-  keymap: () => ({ 'Mod-Shift-x': toggleMark('strike') }),
+  keymap: () => ({ 'Mod-Shift-x': shortcut('strike', 'text', toggleMark('strike')) }),
 };
 
 export const Code: Extension = {
@@ -55,7 +55,7 @@ export const Code: Extension = {
     },
   },
   commands: () => ({ toggleCode: toggleMark('code') }),
-  keymap: () => ({ 'Mod-e': toggleMark('code') }),
+  keymap: () => ({ 'Mod-e': shortcut('code', 'text', toggleMark('code')) }),
 };
 
 export const Link: Extension = {
@@ -73,34 +73,17 @@ export const Link: Extension = {
       return removeLink(link?.from ?? selFrom(state.selection), link?.to ?? selTo(state.selection))(state, dispatch);
     },
   }),
-  // Ctrl+K (Cmd+K) opens the link popover (#1697). Not a keymap entry: a command has no editor to
-  // put a popover beside, and onInit is where the extension meets the editor.
-  onInit: (ctx) => {
-    const element = ctx.getEditorElement();
-    if (!element) return;
-    const onKeyDown = (e: KeyboardEvent): void => {
-      if (e.key.toLowerCase() !== 'k' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      void import('../view/link-popover.js').then(({ openLinkPopover }) => openLinkPopover({
-        get state() { return ctx.getState(); },
-        dispatch: (tr) => ctx.dispatch(tr),
-        contentDOM: element,
-      }));
-    };
-    element.addEventListener('keydown', onKeyDown);
-    linkShortcuts.set(element, onKeyDown);
-  },
-  onDestroy: (ctx) => {
-    const element = ctx.getEditorElement();
-    const onKeyDown = element && linkShortcuts.get(element);
-    if (!element || !onKeyDown) return;
-    element.removeEventListener('keydown', onKeyDown);
-    linkShortcuts.delete(element);
-  },
+  // Ctrl+K (Cmd+K) opens the link popover (#1697) at the editor the binding belongs to, which the
+  // popover's module reaches from its element; a keymap entry, so the shortcuts dialog lists it (#1871).
+  keymap: (ctx) => ({
+    'Mod-k': shortcut('link', 'text', (_state, dispatch) => {
+      const element = ctx.getEditorElement();
+      if (!element) return false;
+      if (dispatch) void import('../view/link-popover.js').then(({ openLinkPopoverAt }) => openLinkPopoverAt(element));
+      return true;
+    }),
+  }),
 };
-
-/** The Ctrl+K listener of each editor element, taken off when the editor is destroyed. */
-const linkShortcuts = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
 
 /**
  * Give the selection the mark `type` with `attrs`, in place of one of the same type it had: a word
@@ -164,7 +147,7 @@ export const Highlight: Extension = {
     },
   },
   commands: () => ({ toggleHighlight: toggleMark('highlight'), unsetHighlight: unsetMarkType('highlight') }),
-  keymap: () => ({ 'Mod-Shift-h': toggleMark('highlight') }),
+  keymap: () => ({ 'Mod-Shift-h': shortcut('highlight', 'text', toggleMark('highlight')) }),
 };
 
 export const TextColor: Extension = {

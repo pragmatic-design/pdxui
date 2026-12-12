@@ -7,8 +7,15 @@ import { uiString } from '../../shared/i18n';
 import { applyLink, removeLink, linkAt, textBetween, safeLinkHref } from '../commands/link.js';
 import { selFrom, selTo } from '../model/selection.js';
 import { openEditorPopover, popoverField, popoverTitle, popoverButton, type EditorHandle } from './editor-popover.js';
+import { editorViewOf } from './view.js';
 
 const str = (key: string) => (): string => uiString('rich-text', key);
+
+/** Ctrl+K (#1697): the link popover of the editor whose editing element is `element`, while it lives. */
+export function openLinkPopoverAt(element: HTMLElement): void {
+  const view = editorViewOf(element);
+  if (view) openLinkPopover(view);
+}
 
 /** Open the link popover on the editor's selection. */
 export function openLinkPopover(editor: EditorHandle, onClose?: () => void): void {

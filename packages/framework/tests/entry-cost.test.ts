@@ -476,7 +476,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // button with its icon and string, the fit on resize, an activator per item so the menu runs what the
     // button runs, and the sticky and one-row rules in rich-text.css. It runs on every toolbar's first
     // layout, so it is not a chunk.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 435.9 },
+    // 435.9 → 437.0 (the owner's standing rule; 435.6 → 436.7 measured on rebuilt dists, main against the
+    // change): pdx-rich-text's keyboard shortcuts (#1871). The tooltips write their shortcut from the
+    // keymap, so the key formatting and the labels on every keymap entry are on the first toolbar's
+    // render; with them the fifteen English strings, the shortcuts item and its icon, and the dialog's
+    // rules in rich-text.css. The dialog itself is a chunk loaded when it first opens.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 437.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

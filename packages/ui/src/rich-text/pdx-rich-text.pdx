@@ -44,6 +44,7 @@ import type { Extension } from './state/plugin.js';
 import type { DocNode } from './model/types.js';
 import { readableText, textLength, createNode, createText } from './model/node.js';
 import { inlineRefExtensions, variableItems } from './extensions/inline-refs.js';
+import { ShortcutsHelp } from './extensions/shortcuts-help.js';
 import { uiString, uiAttr } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -327,7 +328,8 @@ $effect(() => {
     const config: EditorViewConfig = {
       element: wrapper,
       doc: initialIsHtml ? undefined : valueToDoc(initialValue, outputCfg),
-      extensions: [...getExtensions(), ...inlineRefExtensions(inlineRefs)],
+      // The shortcuts dialog (#1871) in every configuration, the app's own extensions included.
+      extensions: [...getExtensions(), ...inlineRefExtensions(inlineRefs), ShortcutsHelp],
       onUpdate: (state) => {
         if (toolbarEl) updateToolbarState(toolbarEl, state);
         if (bubbleToolbar) bubbleToolbar.update(state);

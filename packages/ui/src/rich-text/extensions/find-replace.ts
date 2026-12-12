@@ -8,7 +8,8 @@
 // replace commands, and the shortcuts that open the panel while the focus is in the editor.
 
 import type { DocNode, Mark, Pos } from '../model/types.js';
-import type { CommandFn, EditorStateRef, Extension } from '../state/plugin.js';
+import { shortcut, type CommandFn, type EditorStateRef, type Extension } from '../state/plugin.js';
+import { applePlatform, keyString } from '../view/keys.js';
 import { createText, isInlineNode, isText, nodeSize } from '../model/node.js';
 import { createSelection } from '../model/selection.js';
 import { createTransaction, type EditorTransaction } from '../state/state.js';
@@ -131,54 +132,36 @@ export function onFindUpdate(element: HTMLElement, listener: () => void): () => 
   };
 }
 
-/** Whether the page runs on an Apple platform, where the shortcuts take Cmd. */
-const apple = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
-
 /**
- * The panel a key press opens: `find` for Ctrl+F (Cmd+F), `replace` for Ctrl+H on Windows and Linux
- * and Cmd+Option+F on macOS; null for any other key. Ctrl+Shift+H stays the highlight. Option+F types
- * a character on a Mac keyboard, so the letter is read from the key's code there.
+ * The panel each key opens: `find` for Ctrl+F (Cmd+F), `replace` for Ctrl+H on Windows and Linux and
+ * Cmd+Option+F on macOS, where Cmd+H hides the app. Ctrl+Shift+H stays the highlight. The editor's
+ * keymap binds these, and the open panel reads its own keys from the same table.
  */
-export function findShortcut(e: KeyboardEvent): 'find' | 'replace' | null {
-  const mod = apple ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
-  if (!mod || e.shiftKey) return null;
-  const key = e.key.toLowerCase();
-  if (apple && e.altKey && e.code === 'KeyF') return 'replace';
-  if (e.altKey) return null;
-  if (key === 'f') return 'find';
-  if (!apple && key === 'h') return 'replace';
-  return null;
-}
+const FIND_KEYS: Readonly<Record<string, 'find' | 'replace'>> = applePlatform
+  ? { 'Mod-f': 'find', 'Mod-Alt-f': 'replace' }
+  : { 'Mod-f': 'find', 'Mod-h': 'replace' };
 
-/** The shortcut listener of each editor element, taken off when the editor is destroyed. */
-const shortcuts = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
+/** The panel a key press opens, or null for any other key. */
+export function findShortcut(e: KeyboardEvent): 'find' | 'replace' | null {
+  return FIND_KEYS[keyString(e)] ?? null;
+}
 
 export const FindReplace: Extension = {
   name: 'findReplace',
-  // Not a keymap entry: a command has no editor to put the panel in, and onInit is where the
-  // extension meets the editor — as Ctrl+K does for the link popover.
-  onInit: (ctx) => {
-    const element = ctx.getEditorElement();
-    if (!element) return;
-    const onKeyDown = (e: KeyboardEvent): void => {
-      const mode = findShortcut(e);
-      if (!mode) return;
-      e.preventDefault();
-      void import('../view/find-panel.js').then(({ openFindPanel }) => openFindPanel(element, mode));
-    };
-    element.addEventListener('keydown', onKeyDown);
-    shortcuts.set(element, onKeyDown);
-  },
+  // The panel opens at the editor the binding belongs to; a keymap entry, so the shortcuts dialog
+  // lists it (#1871).
+  keymap: (ctx) => Object.fromEntries(Object.entries(FIND_KEYS).map(([key, mode]) => [
+    key,
+    shortcut(mode === 'find' ? 'find' : 'findReplace', 'editing', (_state, dispatch) => {
+      const element = ctx.getEditorElement();
+      if (!element) return false;
+      if (dispatch) void import('../view/find-panel.js').then(({ openFindPanel }) => openFindPanel(element, mode));
+      return true;
+    }),
+  ])),
   // A change of the document only: the panel's own selection changes must not search again.
   onUpdate: (ctx, prevState) => {
     const element = ctx.getEditorElement();
     if (element && ctx.getState().doc !== prevState.doc) updateListeners.get(element)?.();
-  },
-  onDestroy: (ctx) => {
-    const element = ctx.getEditorElement();
-    const onKeyDown = element && shortcuts.get(element);
-    if (!element || !onKeyDown) return;
-    element.removeEventListener('keydown', onKeyDown);
-    shortcuts.delete(element);
   },
 };

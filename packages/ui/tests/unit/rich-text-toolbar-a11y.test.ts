@@ -46,7 +46,8 @@ describe('pdx-rich-text toolbar — labels come from the string registry', () =>
         const labels = buttons(el).map(b => b.getAttribute('aria-label'));
         expect(labels.length, 'the full toolbar rendered no buttons').toBeGreaterThan(10);
         expect(labels.every(l => !!l)).toBe(true);
-        expect(button(el, 'toggleStrike').getAttribute('aria-label')).toBe('Strikethrough');
+        // Its shortcut from the keymap since #1871, as bold and undo had theirs written by hand before.
+        expect(button(el, 'toggleStrike').getAttribute('aria-label')).toBe('Strikethrough (Ctrl+Shift+X)');
         expect(el.querySelector('.pdx-rt-toolbar-btn[data-panel="image"]')!.getAttribute('aria-label')).toBe('Insert image');
         expect(button(el, 'undo').getAttribute('aria-label')).toBe('Undo (Ctrl+Z)');
     });

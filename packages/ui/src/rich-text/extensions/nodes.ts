@@ -1,7 +1,7 @@
 // ── Node Extensions ───────────────────────────────────────────────
 // Block-level node type definitions: paragraph, heading, blockquote, code, lists, etc.
 
-import type { Extension } from '../state/plugin.js';
+import { shortcut, type Extension } from '../state/plugin.js';
 import type { DocNode } from '../model/types.js';
 import { toggleHeading, wrapIn, lift, selectAllCommand } from '../commands/base.js';
 import { wrapInBulletList, wrapInOrderedList, wrapInTaskList, liftListItem, sinkListItem } from '../commands/list.js';
@@ -39,10 +39,10 @@ export const TextAlignment: Extension = {
     alignJustify: setTextAlign('justify'),
   }),
   keymap: () => ({
-    'Mod-Shift-l': setTextAlign('start'),
-    'Mod-Shift-e': setTextAlign('center'),
-    'Mod-Shift-r': setTextAlign('end'),
-    'Mod-Shift-j': setTextAlign('justify'),
+    'Mod-Shift-l': shortcut('alignLeft', 'blocks', setTextAlign('start')),
+    'Mod-Shift-e': shortcut('alignCenter', 'blocks', setTextAlign('center')),
+    'Mod-Shift-r': shortcut('alignRight', 'blocks', setTextAlign('end')),
+    'Mod-Shift-j': shortcut('alignFull', 'blocks', setTextAlign('justify')),
   }),
 };
 
@@ -65,12 +65,12 @@ export const Heading: Extension = {
     setHeading6: toggleHeading(6),
   }),
   keymap: () => ({
-    'Mod-Alt-1': toggleHeading(1),
-    'Mod-Alt-2': toggleHeading(2),
-    'Mod-Alt-3': toggleHeading(3),
-    'Mod-Alt-4': toggleHeading(4),
-    'Mod-Alt-5': toggleHeading(5),
-    'Mod-Alt-6': toggleHeading(6),
+    'Mod-Alt-1': shortcut('heading1', 'blocks', toggleHeading(1)),
+    'Mod-Alt-2': shortcut('heading2', 'blocks', toggleHeading(2)),
+    'Mod-Alt-3': shortcut('heading3', 'blocks', toggleHeading(3)),
+    'Mod-Alt-4': shortcut('heading4', 'blocks', toggleHeading(4)),
+    'Mod-Alt-5': shortcut('heading5', 'blocks', toggleHeading(5)),
+    'Mod-Alt-6': shortcut('heading6', 'blocks', toggleHeading(6)),
   }),
 };
 
@@ -86,7 +86,7 @@ export const Blockquote: Extension = {
     toggleBlockquote: wrapIn('blockquote'),
     liftBlockquote: lift(),
   }),
-  keymap: () => ({ 'Mod-Shift-b': wrapIn('blockquote') }),
+  keymap: () => ({ 'Mod-Shift-b': shortcut('quote', 'blocks', wrapIn('blockquote')) }),
 };
 
 export const CodeBlock: Extension = {
@@ -121,7 +121,7 @@ export const BulletList: Extension = {
     },
   },
   commands: () => ({ toggleBulletList: wrapInBulletList() }),
-  keymap: () => ({ 'Mod-Shift-8': wrapInBulletList() }),
+  keymap: () => ({ 'Mod-Shift-8': shortcut('bulletList', 'lists', wrapInBulletList()) }),
 };
 
 export const OrderedList: Extension = {
@@ -134,7 +134,7 @@ export const OrderedList: Extension = {
     },
   },
   commands: () => ({ toggleOrderedList: wrapInOrderedList() }),
-  keymap: () => ({ 'Mod-Shift-7': wrapInOrderedList() }),
+  keymap: () => ({ 'Mod-Shift-7': shortcut('orderedList', 'lists', wrapInOrderedList()) }),
 };
 
 export const TaskList: Extension = {
@@ -163,6 +163,12 @@ export const ListItem: Extension = {
     liftListItem: liftListItem(),
     sinkListItem: sinkListItem(),
   }),
+  // Tab and Shift+Tab in a list item, and only where they apply: elsewhere they decline and keep their
+  // default, moving the focus — taking them always would trap the keyboard in the text (WCAG 2.1.2).
+  keymap: () => ({
+    Tab: shortcut('indent', 'lists', sinkListItem()),
+    'Shift-Tab': shortcut('outdent', 'lists', liftListItem()),
+  }),
 };
 
 export const HardBreak: Extension = {
@@ -174,7 +180,7 @@ export const HardBreak: Extension = {
     },
   },
   keymap: () => ({
-    'Shift-Enter': (state, dispatch) => {
+    'Shift-Enter': shortcut('hardBreak', 'editing', (state, dispatch) => {
       if (dispatch) {
         const tr = createTransaction(state);
         const pos = selFrom(state.selection);
@@ -182,7 +188,7 @@ export const HardBreak: Extension = {
         dispatch(tr);
       }
       return true;
-    },
+    }),
   }),
 };
 
@@ -257,5 +263,5 @@ export const Image: Extension = {
 
 export const SelectAll: Extension = {
   name: 'selectAll',
-  keymap: () => ({ 'Mod-a': selectAllCommand() }),
+  keymap: () => ({ 'Mod-a': shortcut('selectAll', 'editing', selectAllCommand()) }),
 };

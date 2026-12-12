@@ -122,8 +122,14 @@ returns the focus to the button. `table`, `textColor` and `highlightColor` open 
 way; in the size grid the arrows move, Enter inserts, and Escape closes it back to the button.
 Every button's name
 is a `rich-text` component string named like the button (`rich-text.bold`, `rich-text.image`, …) —
-translate those, not the DOM. The shortcut is appended outside the string: `bold: 'Grassetto'`
-reads «Grassetto (Ctrl+B)».
+translate those, not the DOM. The shortcut is appended outside the string, read from the editor's
+keymap (so an extension that rebinds bold renames the button too): `bold: 'Grassetto'` reads
+«Grassetto (Ctrl+B)», and on a Mac «Grassetto (⌘B)».
+
+Alt+0 in the text, the `shortcuts` toolbar item (in `full`) or `execCommand('showShortcuts')` opens a
+modal dialog of the editor's shortcuts, built from its extensions' keymaps when it opens, grouped as
+text, blocks, lists and editing; Escape closes it with the caret back where it was. Ctrl reads ⌘ on a
+Mac, where Ctrl+Y redo is ⌘Y and Ctrl+Shift+Z is ⌘⇧Z.
 
 **Use it when** the text carries formatting — headings, lists, links, images — edited in place, or rendered
 read-only in the same styling. **Not when** it is plain multi-line text → `pdx-textarea`.
@@ -561,6 +567,19 @@ const sampleDoc = {
     line('Risks: the supplier change in March, and the holidays falling on the release week.'),
   ],
 };
+```
+
+**Keyboard shortcuts dialog** — Alt+0 in the text, or the keyboard button at the end of the toolbar, opens the editor's shortcuts, grouped as text, blocks, lists and editing. The list is read from the editor's extensions when it opens, so an editor built with fewer extensions lists fewer keys, and the toolbar's tooltips read their shortcut from the same place. On a Mac the keys read ⌘ and ⌥. Escape closes it and puts the caret back where it was.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    value="<p>Put the caret here and press Alt+0.</p>"
+    output="html"
+    toolbar="bold italic underline | heading list | link | undo redo | shortcuts"
+    label="Notes"
+  ></pdx-rich-text>
+</div>
 ```
 
 **Read Only** — Content renderer — same styling, no editing.

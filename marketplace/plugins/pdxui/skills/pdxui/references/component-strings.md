@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1050 keys in 91 components.
+> Generated from the sources. 1065 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -745,10 +745,18 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `greekUpsilon` | `upsilon` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekXi` | `xi` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekZeta` | `zeta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `groupBlocks` | `Blocks` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `groupEditing` | `Editing` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `groupLists` | `Lists` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `groupText` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `hardBreak` | `Line break` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading` | `Heading` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading1` | `Heading 1` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading2` | `Heading 2` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading3` | `Heading 3` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `heading4` | `Heading 4` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `heading5` | `Heading 5` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `heading6` | `Heading 6` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `highlight` | `Highlight` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `highlightColor` | `Highlight color` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `hr` | `Horizontal rule` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -801,9 +809,15 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `replace` | `Replace` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `replaceAll` | `Replace all` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `replaceWith` | `Replace with` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `selectAll` | `Select all` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `shortcuts` | `Keyboard shortcuts` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `source` | `View HTML source` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `suggestionClose` | `Close suggestions` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `suggestionInsert` | `Insert suggestion` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `suggestionNext` | `Next suggestion` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `suggestionPrevious` | `Previous suggestion` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `superscript` | `Superscript` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `symbolAlmostEqual` | `Almost equal to` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `symbolArrowDown` | `Downwards arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -883,6 +897,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `toolbar` | `Text formatting` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `underline` | `Underline` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `undo` | `Undo` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `undoInputRule` | `Undo automatic formatting` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `variables` | `Variables` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `wholeWord` | `Whole word` | `@pdxui/ui/src/shared/i18n.ts` |
 | `router` | `backHome` | `← Back to home` | `@pdxui/router/src/outlet.ts` |

@@ -348,6 +348,13 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         fullscreen: 'Full screen', print: 'Print',
         // The toolbar's menu of the groups a narrow toolbar cannot show (#1869).
         more: 'More',
+        // The keyboard shortcuts dialog (#1871): its title (also its toolbar button), its groups, and the
+        // names of the shortcuts no toolbar button names.
+        shortcuts: 'Keyboard shortcuts', groupText: 'Text', groupBlocks: 'Blocks', groupLists: 'Lists',
+        groupEditing: 'Editing', heading4: 'Heading 4', heading5: 'Heading 5', heading6: 'Heading 6',
+        hardBreak: 'Line break', undoInputRule: 'Undo automatic formatting', selectAll: 'Select all',
+        suggestionNext: 'Next suggestion', suggestionPrevious: 'Previous suggestion',
+        suggestionInsert: 'Insert suggestion', suggestionClose: 'Close suggestions',
         removeImage: 'Remove image',
         // The link and image popovers (#1697): their fields, buttons, and why a value is refused.
         linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',

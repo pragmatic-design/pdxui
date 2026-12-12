@@ -1,0 +1,26 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-shortcuts">Keyboard shortcuts dialog</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Alt+0 in the text, or the keyboard button at the end of the toolbar, opens the editor's shortcuts,
+      grouped as text, blocks, lists and editing. The list is read from the editor's extensions when it
+      opens, so an editor built with fewer extensions lists fewer keys, and the toolbar's tooltips read
+      their shortcut from the same place. On a Mac the keys read ⌘ and ⌥. Escape closes it and puts the
+      caret back where it was.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        value="<p>Put the caret here and press Alt+0.</p>"
+        output="html"
+        toolbar="bold italic underline | heading list | link | undo redo | shortcuts"
+        label="Notes"
+      ></pdx-rich-text>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); }
+</style>

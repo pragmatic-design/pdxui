@@ -743,6 +743,51 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   background: var(--pdx-color-inset);
 }
 
+/* ── Keyboard shortcuts dialog (#1871) ─────────────────────────────
+   In a pdx-dialog on the page's body: the groups side by side where the dialog is wide enough, each
+   a list of names with their keys at the end of the line. */
+
+.pdx-rt-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--pdx-space-md) var(--pdx-space-xl);
+  font-size: var(--pdx-text-sm);
+  color: var(--pdx-color-text);
+}
+
+.pdx-rt-shortcuts-group > h3 {
+  margin: 0 0 var(--pdx-space-xs);
+  font-size: var(--pdx-text-xs);
+  font-weight: var(--pdx-weight-semibold);
+  color: var(--pdx-color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pdx-rt-shortcuts-group > dl { margin: 0; }
+
+.pdx-rt-shortcuts-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--pdx-space-sm);
+  padding-block: var(--pdx-space-2xs);
+  border-bottom: 1px solid var(--pdx-color-border);
+}
+
+.pdx-rt-shortcuts-row > dt,
+.pdx-rt-shortcuts-row > dd { margin: 0; }
+
+/* The keys stay on one line each, and wrap between them. */
+.pdx-rt-shortcuts-row > dd {
+  flex: none;
+  max-width: 60%;
+  text-align: end;
+  color: var(--pdx-color-muted);
+}
+
+.pdx-rt-shortcuts-row kbd { white-space: nowrap; }
+
 /* ── Bubble Toolbar ────────────────────────────────────────────── */
 
 .pdx-rt-bubble {

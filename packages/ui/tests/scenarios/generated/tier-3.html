@@ -344,6 +344,16 @@
                 }
                 window.scrollTo(0, 1000);
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "rich-text-shortcuts-open": async function () { 
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-shortcuts-open"]');
+                while (!el.querySelector('.pdx-rt-content p')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                el.execCommand('showShortcuts');
+                while (!document.querySelector('.pdx-rt-shortcuts-dialog .pdx-rt-shortcuts-row')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "splitter-horizontal": async function () { 
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
@@ -1170,6 +1180,22 @@
                         style="--pdx-rt-sticky-offset: 48px;"
                         aria-label="Article body"
                     ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-shortcuts">
+        <h3>Rich text — Alt+0 opens the keyboard shortcuts</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-shortcuts" toolbar="bold italic" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Notes"></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-shortcuts-open">
+        <h3>Rich text — the keyboard shortcuts dialog</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-shortcuts-open" toolbar="bold italic" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Notes"></pdx-rich-text>
                 </div>
     </section>
 
