@@ -1,0 +1,211 @@
+/* ==========================================================================
+   pdx-image-editor — an image cropped, straightened, turned, flipped and resized (#1713)
+   The toolbar (the tools, undo and redo, zoom), the stage (a canvas the size of the stage, and the
+   crop box over it while cropping), and under them the open tool's panel. Below 600 px of the
+   editor's own width the toolbar goes under the image and the panel docks at the bottom, in flow:
+   the image stays visible and usable while a slider moves.
+   ========================================================================== */
+
+pdx-image-editor {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pdx-space-sm);
+    min-width: 0;
+    /* A height of its own, so the image fits inside it; an app sets another on the element. */
+    block-size: 30rem;
+    color: var(--pdx-color-text);
+    container-type: inline-size;
+}
+
+/* Its own boxes declare what a host's bare `div`, `span` and `p` rules would otherwise set. Under
+   `:where()` they weigh nothing, so the rules below set what differs. */
+:where(.pdx-image-editor-toolbar, .pdx-image-editor-stage, .pdx-image-editor-panel, .pdx-image-editor-field, .pdx-image-editor-error) {
+    border: 0;
+    font-family: inherit;
+    font-size: inherit;
+    letter-spacing: normal;
+    line-height: var(--pdx-line-normal);
+    color: inherit;
+}
+
+.pdx-image-editor-toolbar,
+.pdx-image-editor-panel {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    min-width: 0;
+}
+
+.pdx-image-editor-tool {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--pdx-target-min);
+    min-height: var(--pdx-target-min);
+    padding: var(--pdx-space-xs);
+    border: 0;
+    border-radius: var(--pdx-radius-md);
+    background: transparent;
+    color: var(--pdx-color-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.pdx-image-editor-tool:hover:not(:disabled) {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-image-editor-tool:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+.pdx-image-editor-tool:disabled {
+    color: var(--pdx-color-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.pdx-image-editor-tool[aria-pressed="true"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+
+.pdx-image-editor-separator {
+    inline-size: 1px;
+    block-size: 1.5rem;
+    background: var(--pdx-color-border);
+}
+
+.pdx-image-editor-zoom {
+    min-inline-size: 3.5rem;
+    color: var(--pdx-color-muted);
+    font-size: var(--pdx-text-sm);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.pdx-image-editor-reset {
+    margin-inline-start: auto;
+}
+
+/* The image's area: the canvas fills it, the crop box and its handles are placed over it. Gestures
+   on it are the editor's (pan, pinch), not the page's scroll. */
+.pdx-image-editor-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-block-size: 8rem;
+    overflow: hidden;
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-inset);
+    touch-action: none;
+    user-select: none;
+}
+
+.pdx-image-editor-canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: grab;
+}
+
+.pdx-image-editor-canvas:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-width));
+}
+
+/* The crop box: what lies outside it is dimmed by its own shadow, so a gesture moves an element and
+   redraws nothing. The round guide is the same box with its corners rounded; the output stays square. */
+.pdx-image-editor-crop {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px solid oklch(1 0 0 / 0.9);
+    box-shadow: 0 0 0 100vmax oklch(0 0 0 / 0.5);
+}
+
+.pdx-image-editor-crop-round {
+    border-radius: 50%;
+}
+
+.pdx-image-editor-aspects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-xs);
+}
+
+.pdx-image-editor-aspects [aria-pressed="true"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+
+.pdx-image-editor-panel-end {
+    display: inline-flex;
+    gap: var(--pdx-space-xs);
+    margin-inline-start: auto;
+}
+
+/* A labelled control: the label visible beside it. */
+.pdx-image-editor-field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-image-editor-field-label {
+    color: var(--pdx-color-muted);
+}
+
+.pdx-image-editor-slider {
+    inline-size: 12rem;
+}
+
+.pdx-image-editor-value {
+    min-inline-size: 3rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.pdx-image-editor-number {
+    inline-size: 6rem;
+}
+
+.pdx-image-editor-error {
+    margin: 0;
+    color: var(--pdx-color-danger-ink);
+    font-size: var(--pdx-text-sm);
+}
+
+/* A narrow editor (a phone): the image first, then the toolbar under it, then the open tool's panel
+   docked at the bottom as a sheet, in flow. Not a modal sheet: the image stays usable. */
+@container (inline-size < 37.5rem) {
+    .pdx-image-editor-stage { order: 1; }
+    /* One strip that scrolls sideways, as a phone's photo editor has it: wrapped, it split the zoom
+       group over two rows. The arrow keys bring the focused button into view. */
+    .pdx-image-editor-toolbar {
+        order: 2;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+    }
+    .pdx-image-editor-toolbar > * { flex: none; }
+    .pdx-image-editor-panel {
+        order: 3;
+        padding: var(--pdx-space-sm);
+        border-block-start: 1px solid var(--pdx-color-border);
+        border-start-start-radius: var(--pdx-radius-lg);
+        border-start-end-radius: var(--pdx-radius-lg);
+        background: var(--pdx-color-surface);
+        box-shadow: var(--pdx-shadow-md);
+    }
+    .pdx-image-editor-error { order: 4; }
+    /* The straighten field takes a row of its own, and the slider the field's room: beside the turn
+       buttons its track was too short to drag in the larger themes, and a percentage of a field sized
+       by its content is a size of nothing. */
+    .pdx-image-editor-field { flex: 1 1 100%; min-inline-size: 0; }
+    .pdx-image-editor-slider { inline-size: auto; flex: 1 1 8rem; }
+}

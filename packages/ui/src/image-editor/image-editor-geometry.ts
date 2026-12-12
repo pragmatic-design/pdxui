@@ -41,6 +41,13 @@ export function multiplyTransform(m: Transform, n: Transform): Transform {
     ];
 }
 
+/** The transform that undoes `t`: a point of the output back to the frame it came from. */
+export function invertTransform(t: Transform): Transform {
+    const [a, b, c, d, e, f] = t;
+    const det = a * d - b * c;
+    return [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det];
+}
+
 export function applyTransform(t: Transform, x: number, y: number): [number, number] {
     return [t[0] * x + t[2] * y + t[4], t[1] * x + t[3] * y + t[5]];
 }

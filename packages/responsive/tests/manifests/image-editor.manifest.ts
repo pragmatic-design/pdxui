@@ -1,0 +1,193 @@
+/**
+ * MANIFEST — pdx-image-editor (#1713)
+ *
+ * Derived from:
+ *  - source: packages/ui/src/image-editor/pdx-image-editor.pdx
+ *      <pdx-image-editor tool zoom aspect crop-shape readonly>  (.src set in script)
+ *        <div data-part="toolbar" role="toolbar">
+ *          <button data-part="toolButton" data-tool="crop|rotate|flip|resize" aria-pressed/>…
+ *          <button data-part="undoButton|redoButton"/> <button data-part="zoomOutButton"/> <span data-part="zoomValue"/>
+ *          <button data-part="zoomInButton|fitButton"/> <button data-part="resetButton"/>
+ *        </div>
+ *        <div data-part="stage"> <canvas data-part="canvas" role="img" tabindex="0"/> <div data-part="crop"/> (cropping) </div>
+ *        <div data-part="panel" role="group"> the open tool's controls </div>
+ *  - CSS: packages/design/src/components/image-editor.css
+ *      the host is a size container: under 37.5rem the stage comes first, then the toolbar, then the panel.
+ *
+ * The image is drawn by each scenario's setup: a 400 × 200 PNG of four coloured quadrants, made in the
+ * page, so no file is served and the pixels are the same on every machine.
+ */
+import type { ComponentManifest } from './_types';
+
+const IE = 'section:not([hidden]) [data-test="ie"]';
+
+/** Give the scenario's editor its image, and wait until it is read and drawn. */
+const IMAGE = `
+    const el = document.querySelector('${IE}');
+    const c = document.createElement('canvas');
+    c.width = 400; c.height = 200;
+    const g = c.getContext('2d');
+    for (const [fill, x, y] of [['#d33', 0, 0], ['#2a2', 200, 0], ['#33c', 0, 100], ['#db2', 200, 100]]) { g.fillStyle = fill; g.fillRect(x, y, 200, 100); }
+    const loaded = new Promise((r) => el.addEventListener('pdx-load', r, { once: true }));
+    el.src = await new Promise((r) => c.toBlob(r, 'image/png'));
+    await loaded;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`;
+
+export const imageEditor: ComponentManifest = {
+    name: 'image-editor',
+    tag: 'pdx-image-editor',
+    tier: '2A',
+    status: 'wip',
+    imports: ['@pdxui/ui/image-editor'],
+
+    scenarios: [
+        {
+            id: 'image-editor-default',
+            title: 'Image editor — the image fitted, every tool offered',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Product photo" style="block-size: 420px"></pdx-image-editor>
+                </div>`,
+            setup: IMAGE,
+        },
+        {
+            id: 'image-editor-crop',
+            title: 'Image editor — cropping, locked square with a round guide',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Avatar" tool="crop" crop-shape="circle" style="block-size: 420px"></pdx-image-editor>
+                </div>`,
+            setup: `${IMAGE}
+    await new Promise((r) => {
+        const placed = () => { if (el.querySelector('[data-part="crop"]')) r(); else requestAnimationFrame(placed); };
+        placed();
+    });`,
+        },
+        {
+            id: 'image-editor-narrow',
+            title: 'Image editor — 390 px wide: the toolbar under the image, the rotate panel docked',
+            html: `
+                <div style="padding: 8px; width: 390px; box-sizing: border-box;">
+                    <pdx-image-editor data-test="ie" label="Receipt" tool="rotate" style="block-size: 520px"></pdx-image-editor>
+                </div>`,
+            setup: IMAGE,
+        },
+    ],
+
+    contracts: {
+        scenarios: {
+            'image-editor-default': {
+                standalone: [
+                    {
+                        selector: `${IE} [data-part="stage"]`,
+                        description: 'the stage keeps room for the image',
+                        height: { op: '>=', value: 128 },
+                    },
+                    {
+                        selector: `${IE} [data-part="toolButton"][data-tool="crop"]`,
+                        description: 'a tool button is a touch target',
+                        height: { op: '>=', value: 24 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the toolbar sits above the image, and the canvas fills the stage',
+                        parent: 'body',
+                        children: {
+                            toolbar: `${IE} [data-part="toolbar"]`,
+                            stage: `${IE} [data-part="stage"]`,
+                            canvas: `${IE} [data-part="canvas"]`,
+                        },
+                        relations: [
+                            { description: 'toolbar.bottom <= stage.top', left: 'toolbar.bottom', op: '<=', right: 'stage.top' },
+                            { description: 'canvas width ≈ stage width', left: 'canvas.width', op: '>=', right: 'stage.width', tolerance: 2 },
+                            { description: 'canvas height ≈ stage height', left: 'canvas.height', op: '>=', right: 'stage.height', tolerance: 2 },
+                        ],
+                    },
+                ],
+            },
+            'image-editor-crop': {
+                composition: [
+                    {
+                        description: 'the crop box lies on the stage, and is square',
+                        parent: 'body',
+                        children: {
+                            stage: `${IE} [data-part="stage"]`,
+                            crop: `${IE} [data-part="crop"]`,
+                        },
+                        relations: [
+                            { description: 'crop.left >= stage.left', left: 'crop.left', op: '>=', right: 'stage.left' },
+                            { description: 'crop.right <= stage.right', left: 'crop.right', op: '<=', right: 'stage.right' },
+                            { description: 'crop.width ≈ crop.height', left: 'crop.width', op: '==', right: 'crop.height', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'image-editor-narrow': {
+                standalone: [
+                    {
+                        // The straighten slider is a flex item of a field that sized to its content:
+                        // docked, it shrank to nothing and its thumb lay over the value.
+                        selector: `${IE} [data-part="straightenSlider"] [data-part="track"]`,
+                        description: 'the docked straighten slider keeps a track to drag along',
+                        width: { op: '>=', value: 120 },
+                    },
+                    {
+                        // One strip that scrolls sideways, not two rows that split the zoom group.
+                        selector: `${IE} [data-part="toolbar"]`,
+                        description: 'the narrow toolbar is one row',
+                        height: { op: '<=', value: 60 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'under 600 px: the image, then the toolbar, then the panel docked at the bottom',
+                        parent: 'body',
+                        children: {
+                            host: IE,
+                            toolbar: `${IE} [data-part="toolbar"]`,
+                            stage: `${IE} [data-part="stage"]`,
+                            panel: `${IE} [data-part="panel"]`,
+                        },
+                        relations: [
+                            { description: 'stage.bottom <= toolbar.top', left: 'stage.bottom', op: '<=', right: 'toolbar.top' },
+                            { description: 'toolbar.bottom <= panel.top', left: 'toolbar.bottom', op: '<=', right: 'panel.top' },
+                            { description: 'panel.bottom ≈ host.bottom', left: 'panel.bottom', op: '>=', right: 'host.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+        },
+    },
+
+    // ── Dim. 2: axe-core ── the toolbar and its buttons named, the image named by its label.
+    a11y: {
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow'],
+    },
+
+    // ── Dim. 3: style isolation ──
+    isolation: {
+        scenario: 'image-editor-default',
+        targets: [
+            { selector: `${IE} [data-part="stage"]`, tolerancePx: 12 },
+            { selector: `${IE} [data-part="toolbar"]`, tolerancePx: 12 },
+        ],
+    },
+
+    // ── Dim. 4: keyboard ── the toolbar is one tab stop, the arrows move in it, then the image.
+    keyboard: {
+        scenario: 'image-editor-default',
+        steps: [
+            { key: 'Tab', expectFocus: '[data-test="ie"] [data-part="toolButton"][data-tool="crop"]' },
+            { key: 'ArrowRight', expectFocus: '[data-test="ie"] [data-part="toolButton"][data-tool="rotate"]' },
+            { key: 'Tab', expectFocus: '[data-test="ie"] [data-part="canvas"]' },
+        ],
+    },
+
+    // ── Dim. 5: visual regression (Docker) ──
+    visual: {
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow'],
+    },
+};
+
+export default imageEditor;

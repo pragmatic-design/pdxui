@@ -1,0 +1,70 @@
+<template>
+  <div class="page">
+    <h1 class="pdx-txt-title">Image editor</h1>
+    <p class="pdx-txt-body pdx-ink-muted intro">
+      <code>&lt;pdx-image-editor&gt;</code> — crop, straighten, turn, flip and resize an image, and export it as a
+      file, drawn on a canvas with no dependency. The source is never changed: what was done is the
+      <code>edits</code> model, a serializable record you store beside the file and set again to reopen the edit.
+      Each step is one entry of an undo history and one <code>edits-change</code>. Below 600 pixels of its own
+      width the toolbar goes under the image and a tool's panel docks at the bottom.
+    </p>
+
+    <app-demo-comp-image-editor-basic class="demo-section"></app-demo-comp-image-editor-basic>
+
+    <app-demo-comp-image-editor-avatar class="demo-section"></app-demo-comp-image-editor-avatar>
+
+    <app-demo-comp-image-editor-open class="demo-section"></app-demo-comp-image-editor-open>
+
+    <section>
+      <h2 class="pdx-txt-heading section-heading">Reference</h2>
+      <div class="options-table">
+        <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
+        <div class="opt-row"><code>src</code><span>string | Blob</span><span>The image: a URL as an attribute, or a <code>Blob</code> or <code>File</code> as a property. Decoded upright by its EXIF orientation</span></div>
+        <div class="opt-row"><code>edits</code><span>model</span><span>What was done, an <code>ImageEdits</code> (<code>version: 1</code>): crop, rotation, straighten, flips, resize. One of another version is refused with <code>pdx-error</code></span></div>
+        <div class="opt-row"><code>tool</code><span>model</span><span>The open tool: <code>''</code> (none), <code>crop</code>, <code>rotate</code>, <code>flip</code> or <code>resize</code></span></div>
+        <div class="opt-row"><code>zoom</code><span>model</span><span><code>fit</code> (default), or a factor: <code>1</code> is one image pixel to one CSS pixel</span></div>
+        <div class="opt-row"><code>tools</code><span>ImageEditorTool[]</span><span>The tools offered, in their order; every one by default</span></div>
+        <div class="opt-row"><code>aspects</code><span>string[]</span><span>The crop's ratio presets: <code>free</code>, <code>original</code>, or <code>w:h</code></span></div>
+        <div class="opt-row"><code>aspect</code><span>string</span><span>A ratio the crop is locked to, such as <code>1:1</code>; the presets are hidden</span></div>
+        <div class="opt-row"><code>crop-shape</code><span>'rect' | 'circle'</span><span>A round guide over the crop; the export stays rectangular</span></div>
+        <div class="opt-row"><code>max-width / max-height</code><span>number</span><span>The export is scaled down, its ratio kept, to fit</span></div>
+        <div class="opt-row"><code>type / quality</code><span>string / number</span><span>The export's type (the source's by default; PNG for one a canvas cannot write) and its JPEG or WebP quality</span></div>
+        <div class="opt-row"><code>label</code><span>string</span><span>The image's accessible name; «Image» by default</span></div>
+        <div class="opt-row"><code>disabled / readonly</code><span>boolean</span><span>Disabled leaves the tab order; readonly offers no tool and keeps the zoom</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events and methods</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Name</span><span>Detail</span><span>When</span></div>
+        <div class="opt-row"><code>pdx-load</code><span>{ width, height, type }</span><span>The image was read, its size upright</span></div>
+        <div class="opt-row"><code>pdx-error</code><span>{ error }</span><span>The image could not be read, or an <code>edits</code> was refused (a <code>RangeError</code>)</span></div>
+        <div class="opt-row"><code>pdx-save</code><span>{ blob }</span><span><code>save()</code> or <kbd>Ctrl</kbd>+<kbd>S</kbd> exported the result</span></div>
+        <div class="opt-row"><code>toBlob(options?)</code><span>Promise&lt;Blob&gt;</span><span>The result as a file, with an optional <code>type</code> and <code>quality</code></span></div>
+        <div class="opt-row"><code>save()</code><span>Promise</span><span>Exports and fires <code>pdx-save</code>; the history starts again</span></div>
+        <div class="opt-row"><code>undo() / redo() / reset()</code><span>—</span><span>A step back, forward, or back to no edit (itself one step)</span></div>
+        <div class="opt-row"><code>focus()</code><span>—</span><span>Focuses the image</span></div>
+      </div>
+
+      <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Keyboard</h3>
+      <div class="options-table">
+        <div class="opt-header"><span>Key</span><span>—</span><span>Does</span></div>
+        <div class="opt-row"><code>Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z</code><span></span><span>Undo, redo</span></div>
+        <div class="opt-row"><code>Ctrl+S</code><span></span><span>Save</span></div>
+        <div class="opt-row"><code>+ / − / 0</code><span></span><span>On the image: zoom in, out, fit</span></div>
+        <div class="opt-row"><code>Arrows, Shift+arrows</code><span></span><span>On the image: pan</span></div>
+        <div class="opt-row"><code>Arrows, Shift+arrows, Alt+arrows</code><span></span><span>On the crop area: move it, further, resize it</span></div>
+        <div class="opt-row"><code>Enter / Escape</code><span></span><span>On the crop area: apply the crop, put it back</span></div>
+        <div class="opt-row"><code>Arrows, Home, End</code><span></span><span>In the toolbar: move between its buttons</span></div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script>
+@page '/components/image-editor';
+@title 'Image editor';
+</script>
+
+<style scoped>
+  .page { }
+</style>

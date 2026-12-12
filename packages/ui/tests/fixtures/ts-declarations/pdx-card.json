@@ -4,7 +4,7 @@
   "name": "PdxCard",
   "tagName": "pdx-card",
   "category": "Overlay + Containers",
-  "order": 110,
+  "order": 111,
   "description": "A structured card with header, body, footer and media slots, which can show a loading skeleton\nand be clickable or selectable.",
   "members": [
     {

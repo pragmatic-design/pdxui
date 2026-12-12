@@ -1,0 +1,130 @@
+### `<pdx-image-editor>`
+
+Crop, straighten, turn, flip and resize an image, and export it; the edit is a model that reopens.
+
+| Prop | Attr | Type | Default | Notes |
+|---|---|---|---|---|
+| `src` | `src` | ImageEditorSource \| null | `null` | The image: a URL, or a `Blob` or `File` as a property. |
+| `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`. `['crop']` for an avatar. |
+| `aspects` | — | string[] | `['free', 'original', '1:1', '4:3', '3:2', '16:9']` | The crop ratios offered: `free`, `original`, or `w:h`. |
+| `aspect` | `aspect` | string | `''` | A ratio the crop is locked to (`'1:1'`); the presets are then hidden. |
+| `cropShape` | `cropshape` | 'rect' \| 'circle' | `'rect'` | `circle` draws a round guide and locks the crop to 1:1; the output stays square. |
+| `maxWidth` | `maxwidth` | number | `0` | The output's largest width, keeping its ratio; 0 for none. |
+| `maxHeight` | `maxheight` | number | `0` | The output's largest height, keeping its ratio; 0 for none. |
+| `type` | `type` | '' \| 'image/png' \| 'image/jpeg' \| 'image/webp' | `''` | The output's type; empty: the source's, PNG when the canvas cannot write that. |
+| `quality` | `quality` | number | `0.92` | 0..1, for JPEG and WebP. |
+| `label` | `label` | string | `''` | The image's accessible name. Empty: the image-editor.label component string, «Image». |
+| `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
+| `readonly` | `readonly` | boolean | `false` | Zoom and pan only: no tool. |
+| `edits` | — | ImageEdits | `emptyEdits()` | What was done to the image, a serializable `ImageEdits`. One set from outside that is not one is refused with `pdx-error`. |
+| `tool` | — | ImageEditorTool \| '' | `''` | The tool open, or '' for none. |
+| `zoom` | `zoom` | number \| 'fit' | `'fit'` | `fit`, or a factor: 1 is one output pixel per CSS pixel. |
+
+**API (via `:ref`)**
+
+| Call | Notes |
+|---|---|
+| `toBlob(options?)` | The image with its edits, at full size, as a file of `type` (or the editor's). |
+| `save()` | Exports the image and emits `pdx-save`; what is saved is no longer a step to take back. |
+| `undo()` | Takes back the last step. |
+| `redo()` | Applies again the last step taken back. |
+| `reset()` | Back to no edit: one step, undone as any other. |
+| `focus()` | Gives the image the focus. |
+
+**Events:** `edits-change` → `detail: { value: ImageEdits }` — Fired when the component writes `edits`. Does not bubble.; `pdx-error` → `detail: { error: unknown }` — The image could not be read or decoded, an export failed, or an `edits` set from outside was refused.; `pdx-load` → `detail: { width: number; height: number; type: string }` — The image was read: its size upright and its type.; `pdx-save` → `detail: { blob: Blob }` — `save()` exported the image.; `tool-change` → `detail: { value: ImageEditorTool | '' }` — Fired when the component writes `tool`. Does not bubble.; `zoom-change` → `detail: { value: number | 'fit' }` — Fired when the component writes `zoom`. Does not bubble.
+
+**Renders:** roles `alert` · `group` · `img` · `status` · `toolbar`
+
+**States:** `:state(loading)` — The image is being read.; `:state(failed)` — The image could not be read or decoded.
+
+**Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="toolButton"]` — The element reached as `[data-part="toolButton"]`.; `[data-part="undoButton"]` — The element reached as `[data-part="undoButton"]`.; `[data-part="redoButton"]` — The element reached as `[data-part="redoButton"]`.; `[data-part="zoomOutButton"]` — The element reached as `[data-part="zoomOutButton"]`.; `[data-part="zoomValue"]` — The element reached as `[data-part="zoomValue"]`.; `[data-part="zoomInButton"]` — The element reached as `[data-part="zoomInButton"]`.; `[data-part="fitButton"]` — The element reached as `[data-part="fitButton"]`.; `[data-part="resetButton"]` — The element reached as `[data-part="resetButton"]`.; `[data-part="stage"]` — The element reached as `[data-part="stage"]`.; `[data-part="canvas"]` — The element reached as `[data-part="canvas"]`.; `[data-part="panel"]` — The element reached as `[data-part="panel"]`.; `[data-part="aspects"]` — The element reached as `[data-part="aspects"]`.; `[data-part="aspectButton"]` — The element reached as `[data-part="aspectButton"]`.; `[data-part="cropCancel"]` — The element reached as `[data-part="cropCancel"]`.; `[data-part="cropDone"]` — The element reached as `[data-part="cropDone"]`.; `[data-part="rotateLeftButton"]` — The element reached as `[data-part="rotateLeftButton"]`.; `[data-part="rotateRightButton"]` — The element reached as `[data-part="rotateRightButton"]`.; `[data-part="straightenSlider"]` — The element reached as `[data-part="straightenSlider"]`.; `[data-part="flipHorizontalButton"]` — The element reached as `[data-part="flipHorizontalButton"]`.; `[data-part="flipVerticalButton"]` — The element reached as `[data-part="flipVerticalButton"]`.; `[data-part="widthInput"]` — The element reached as `[data-part="widthInput"]`.; `[data-part="heightInput"]` — The element reached as `[data-part="heightInput"]`.; `[data-part="keepRatioToggle"]` — The element reached as `[data-part="keepRatioToggle"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.; `[data-part="crop"]` — The element reached as `[data-part="crop"]`.
+
+**Shapes:** `CropBox { el: HTMLElement }` · `ImageRedaction { id: string; mode: 'fill' | 'pixelate' }` · `ImageFilterPreset { id: string; label: string; matrix: number[] }` · `ImageEdits { version: 1; crop: ImageRect | null; straighten: number; rotation: 0 | 90 | 180 | 270; flipX: boolean; flipY: boolean; resize: { width: number; height: number } | null; adjust: Partial<Record<ImageAdjustment, number>>; filter: string | null; annotations: ImageAnnotation[]; redactions: ImageRedaction[] }` · `Size { width: number; height: number }`
+
+
+#### Examples
+
+_From the component's demo, one per section. They illustrate the markup and the calls: `...` marks
+code left out, and a script is the part that matters, not a whole file. The props and events they use
+are checked against the manifest above._
+
+**An edit, and its export** — Crop, rotate, flip and resize from the toolbar; Ctrl+Z and Ctrl+Y undo and redo, Ctrl+wheel or a pinch zooms. The image itself never changes: what was done is the `edits` model, shown under the editor as the JSON you would store beside the file. Save exports the result as a PNG at most 800 pixels wide.
+
+```html
+<pdx-image-editor :src="photo" ::edits="edits" max-width="800" label="Landscape photo" :ref="editor" @pdx-save="saved($event.detail.blob)"></pdx-image-editor>
+<div class="demo-row">
+  <button class="pdx-primary" size="sm" type="button" @click="editor?.save()">Save</button>
+  @if (result) { <span class="pdx-txt-small">Exported {{ result }}</span> }
+</div>
+<pre class="edits"><code>{{ JSON.stringify(edits) }}</code></pre>
+```
+
+```js
+import { emptyEdits, type ImageEdits, type PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let photo = $signal<Blob | null>(null);
+let edits = $signal<ImageEdits>(emptyEdits());
+let result = $signal('');
+let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
+
+function saved(blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => { result = `${img.naturalWidth} × ${img.naturalHeight}, ${Math.round(blob.size / 1024)} KB ${blob.type}`; URL.revokeObjectURL(url); };
+  img.src = url;
+}
+```
+
+**An avatar** — `tools` keeps only the crop, `aspect="1:1"` locks the ratio and `crop-shape="circle"` draws a round guide: the export is still a square, shown here in a circle. `max-width` and `type` make it a 256-pixel JPEG.
+
+```html
+<div class="demo-row avatar-row">
+  <pdx-image-editor :src="photo" :tools="['crop']" tool="crop" aspect="1:1" crop-shape="circle" max-width="256" type="image/jpeg" label="Profile picture" :ref="editor" @edits-change="preview()" @pdx-load="preview()"></pdx-image-editor>
+  @if (avatar) { <img class="avatar" :src="avatar" alt="The avatar as exported" /> }
+</div>
+```
+
+```js
+import type { PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let photo = $signal<Blob | null>(null);
+let avatar = $signal('');
+let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
+
+async function preview(): Promise<void> {
+  const blob = await editor?.toBlob();
+  if (!blob) return;
+  if (avatar) URL.revokeObjectURL(avatar);
+  avatar = URL.createObjectURL(blob);
+}
+```
+
+**Your own photo** — `src` takes a URL, or a `Blob` such as the `File` of an input. Choose a photo from your computer: it is read in the page and sent nowhere. A phone photo taken upright is shown upright, by its EXIF orientation. A file that is not an image fires `pdx-error` and says so.
+
+```html
+<div class="demo-row">
+  <input class="pdx-input" type="file" accept="image/*" aria-label="Choose a photo" @change="choose($event)" />
+  @if (size) { <span class="pdx-txt-small">{{ size }}</span> }
+</div>
+<pdx-image-editor :src="file" label="Your photo" @pdx-load="size = $event.detail.width + ' × ' + $event.detail.height + ' ' + $event.detail.type" @pdx-error="size = ''"></pdx-image-editor>
+```
+
+```js
+let file = $signal<File | null>(null);
+let size = $signal('');
+
+function choose(e: Event): void {
+  file = (e.target as HTMLInputElement).files?.[0] ?? null;
+}
+```
+

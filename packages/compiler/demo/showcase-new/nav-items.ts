@@ -163,6 +163,7 @@ const componentList: NavItem[] = [
     { key: '/components/json-editor', label: 'JSON Editor', icon: 'braces' },
     { key: '/components/file-manager', label: 'File manager', icon: 'folder' },
     { key: '/components/pdf-viewer', label: 'PDF viewer', icon: 'file-text' },
+    { key: '/components/image-editor', label: 'Image editor', icon: 'image' },
   ]},
   // ─── Containers (7) ───
   { key: 'containers', label: 'Containers', icon: 'square', expanded: true, children: [

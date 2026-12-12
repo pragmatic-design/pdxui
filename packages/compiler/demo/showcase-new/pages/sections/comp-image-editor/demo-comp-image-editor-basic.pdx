@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">An edit, and its export</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Crop, rotate, flip and resize from the toolbar; <kbd>Ctrl</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd>
+      undo and redo, <kbd>Ctrl</kbd>+wheel or a pinch zooms. The image itself never changes: what was done is the
+      <code>edits</code> model, shown under the editor as the JSON you would store beside the file. Save exports
+      the result as a PNG at most 800 pixels wide.
+    </p>
+    <pdx-image-editor :src="photo" ::edits="edits" max-width="800" label="Landscape photo" :ref="editor" @pdx-save="saved($event.detail.blob)"></pdx-image-editor>
+    <div class="demo-row">
+      <button class="pdx-primary" size="sm" type="button" @click="editor?.save()">Save</button>
+      @if (result) { <span class="pdx-txt-small">Exported {{ result }}</span> }
+    </div>
+    <pre class="edits"><code>{{ JSON.stringify(edits) }}</code></pre>
+  </section>
+</template>
+
+<script>
+import { emptyEdits, type ImageEdits, type PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let photo = $signal<Blob | null>(null);
+let edits = $signal<ImageEdits>(emptyEdits());
+let result = $signal('');
+let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
+
+function saved(blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => { result = `${img.naturalWidth} × ${img.naturalHeight}, ${Math.round(blob.size / 1024)} KB ${blob.type}`; URL.revokeObjectURL(url); };
+  img.src = url;
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-image-editor { margin: var(--pdx-space-md) 0; }
+  .edits { white-space: pre-wrap; word-break: break-all; font-size: var(--pdx-font-size-sm); margin-top: var(--pdx-space-sm); }
+</style>

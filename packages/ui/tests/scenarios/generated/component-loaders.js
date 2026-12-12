@@ -62,6 +62,7 @@ export const LOADERS = new Map([
     ['pdx-highlight', () => import('@pdxui/ui/highlight')],
     ['pdx-icon', () => import('@pdxui/ui/icon/pdx-icon')],
     ['pdx-image', () => import('@pdxui/ui/image')],
+    ['pdx-image-editor', () => import('@pdxui/ui/image-editor')],
     ['pdx-infinite-scroll', () => import('@pdxui/ui/infinite-scroll')],
     ['pdx-inline-edit', () => import('@pdxui/ui/inline-edit')],
     ['pdx-input', () => import('@pdxui/ui/input')],

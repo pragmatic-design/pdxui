@@ -4,7 +4,7 @@
   "name": "PdxSelect",
   "tagName": "pdx-select",
   "category": "Data-bound",
-  "order": 114,
+  "order": 115,
   "description": "One control that is a select, a combobox or a multi-select, chosen by the searchable and multiple\nprops, fed by an array or a DataSource.",
   "generics": [
     "T"

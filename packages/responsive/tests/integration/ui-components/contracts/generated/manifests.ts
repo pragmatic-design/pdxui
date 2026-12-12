@@ -60,6 +60,7 @@ import { formTemplate } from '../../../../manifests/form-template.manifest';
 import { form } from '../../../../manifests/form.manifest';
 import { highlight } from '../../../../manifests/highlight.manifest';
 import { icon } from '../../../../manifests/icon.manifest';
+import { imageEditor } from '../../../../manifests/image-editor.manifest';
 import { image } from '../../../../manifests/image.manifest';
 import { infiniteScroll } from '../../../../manifests/infinite-scroll.manifest';
 import { inlineEdit } from '../../../../manifests/inline-edit.manifest';
@@ -196,7 +197,7 @@ const variantAxes: Record<string, ManifestVariantAxis[]> = {
 };
 
 /** Every component manifest, with the scenarios its variants generate. */
-export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, pdfViewer, popconfirm, popover, progress, provide, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
+export const manifests: ComponentManifest[] = [accordion, affix, alertDialog, appLayout, appShell, aspectRatio, autoForm, autocomplete, avatarGroup, avatar, badge, banner, blockUi, bottomNav, bottomSheet, breadcrumb, bulkActions, buttonGroup, button, calendar, card, carousel, cascader, chart, checkboxGroup, checkbox, chip, col, colorPicker, command, contextMenu, copyButton, dataGrid, dataSource, datePicker, descriptionList, dialog, divider, drawer, dropdownMenu, editDrawer, emptyState, entityGrid, errorBoundary, fab, fieldGroup, fieldList, fieldset, fileManager, fileUpload, filterBuilder, flag, formActions, formField, formSection, formTemplate, form, highlight, icon, imageEditor, image, infiniteScroll, inlineEdit, inputGroup, input, jsonEditor, kanban, kbd, label, list, listbox, localizedInput, maskedInput, masonry, mention, menu, menubar, meter, navMenu, navbar, navigationMenu, notificationCenter, numberInput, otpInput, overlayOutlet, pageHeader, pagination, passwordInput, pdfViewer, popconfirm, popover, progress, provide, radioGroup, radio, rating, recurrenceEditor, relationPicker, relativeTime, richText, row, scheduler, scrollArea, scrollSpy, searchInput, segmented, select, sidebar, signaturePad, slider, sortableList, sparkline, spinner, splitButton, splitter, statistic, switchToggle, tab, table, tabs, tagInput, textarea, timePicker, timeline, toast, toggleButton, toggleGroup, toggle, toolbar, tooltip, transfer, treeSelect, tree, wizard].map((m) => withVariantScenarios(m, variantAxes[m.name]));
 
 /**
  * The blocks of `packages/blocks` (#1683), each as one scenario: axe, Tab reach and visual, in three
@@ -1357,6 +1358,9 @@ export const scenarioPage: Record<string, string> = {
     "icon-decorative": "tier-1a",
     "icon-semantic": "tier-1a",
     "icon-sizes": "tier-1a",
+    "image-editor-default": "tier-2a",
+    "image-editor-crop": "tier-2a",
+    "image-editor-narrow": "tier-2a",
     "image-basic": "tier-7",
     "image-rounded": "tier-7",
     "image-lightbox": "tier-7",

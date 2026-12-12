@@ -1,0 +1,42 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">An avatar</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>tools</code> keeps only the crop, <code>aspect="1:1"</code> locks the ratio and
+      <code>crop-shape="circle"</code> draws a round guide: the export is still a square, shown here in a
+      circle. <code>max-width</code> and <code>type</code> make it a 256-pixel JPEG.
+    </p>
+    <div class="demo-row avatar-row">
+      <pdx-image-editor :src="photo" :tools="['crop']" tool="crop" aspect="1:1" crop-shape="circle" max-width="256" type="image/jpeg" label="Profile picture" :ref="editor" @edits-change="preview()" @pdx-load="preview()"></pdx-image-editor>
+      @if (avatar) { <img class="avatar" :src="avatar" alt="The avatar as exported" /> }
+    </div>
+  </section>
+</template>
+
+<script>
+import type { PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let photo = $signal<Blob | null>(null);
+let avatar = $signal('');
+let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
+
+async function preview(): Promise<void> {
+  const blob = await editor?.toBlob();
+  if (!blob) return;
+  if (avatar) URL.revokeObjectURL(avatar);
+  avatar = URL.createObjectURL(blob);
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  .avatar-row { align-items: flex-start; flex-wrap: wrap; }
+  pdx-image-editor { flex: 1 1 22rem; block-size: 24rem; }
+  .avatar { inline-size: 8rem; block-size: 8rem; border-radius: 50%; }
+</style>

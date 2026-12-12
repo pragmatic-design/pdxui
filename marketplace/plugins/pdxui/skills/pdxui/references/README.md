@@ -1,6 +1,6 @@
 # Component catalogue — index by area
 
-> 133 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
+> 134 components across 8 areas. Each area is a **skill of its own**, `pdxui-<area>`
 > (with its props/events catalogue). **Look here before building: the component almost always exists already.**
 
 ## Layout & shell — skill `pdxui-layout`
@@ -109,6 +109,7 @@ Every input and selection control.
 - `<pdx-color-picker>` — Choose a color visually.
 - `<pdx-date-picker>` — Pick a date from a calendar.
 - `<pdx-file-upload>` — Drag-and-drop or browse to upload.
+- `<pdx-image-editor>` — Crop, straighten, turn, flip and resize an image, and export it; the edit is a model that reopens.
 - `<pdx-input>` — Text field with sizes, states and addons.
 - `<pdx-listbox>` — An inline list to pick one option or several, for a form: groups, a filter, type-ahead.
 - `<pdx-localized-input>` — One text in several languages, a tab each, and a dialog to edit them all at once.
