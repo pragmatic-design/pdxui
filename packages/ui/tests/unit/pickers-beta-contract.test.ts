@@ -31,7 +31,7 @@ type Decl = {
 // The tokens of a picker drawn by the text input's frame, `.pdx-input-wrap` (#761): the frame keeps
 // pdx-input's names, and the manifest lists the ones the frame reads for it. A picker with the
 // invalid, success and warning states reads the frame's tokens for them as well.
-const FRAME = ['--pdx-input-border-color', '--pdx-input-border-color-focus', '--pdx-input-border-width', '--pdx-input-focus-ring', '--pdx-input-min-height'];
+const FRAME = ['--pdx-input-border-color', '--pdx-input-border-color-focus', '--pdx-input-border-width', '--pdx-input-min-height'];
 const FRAME_STATES = [...FRAME, '--pdx-input-border-color-invalid', '--pdx-input-border-color-success', '--pdx-input-border-color-warning'];
 // The trigger's caret, pdx-select's, which the cascader and the tree-select draw too (#1461).
 const CARET = ['--pdx-select-caret-size', '--pdx-select-caret-stroke'];

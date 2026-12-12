@@ -164,8 +164,8 @@ pdx-notification-center {
 }
 
 .pdx-notification-center-action:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* An unread one: a dot before it, in the tone's colour, and its title in bold. */

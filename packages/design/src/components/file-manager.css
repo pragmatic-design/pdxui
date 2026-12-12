@@ -64,9 +64,15 @@ pdx-file-manager {
     background: var(--pdx-color-inset);
 }
 
+/* Inside the tool: the view switch's two tools touch, and outside, the ring lies on the pressed one's
+   tint (#1912). */
 .pdx-file-manager-tool:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: 2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
+/* On the pressed tool's tint, its label's colour, the ink that tint is paired with. */
+.pdx-file-manager-tool[aria-pressed="true"]:focus-visible {
+    outline-color: currentColor;
 }
 
 .pdx-file-manager-tool:disabled {
@@ -364,8 +370,8 @@ pdx-file-manager {
 }
 
 .pdx-file-manager-entry:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-file-manager-icon {

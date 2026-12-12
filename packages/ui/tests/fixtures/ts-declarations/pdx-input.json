@@ -590,9 +590,6 @@
       "default": "var(--pdx-border-width)"
     },
     {
-      "name": "--pdx-input-focus-ring"
-    },
-    {
       "name": "--pdx-input-min-height",
       "default": "2.5rem"
     }

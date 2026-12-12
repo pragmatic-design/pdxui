@@ -133,7 +133,7 @@ body {
 
         &:hover { color: var(--pdx-color-primary-hover); }
         &:visited { opacity: 0.85; }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; border-radius: var(--pdx-radius-sm); }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); border-radius: var(--pdx-radius-sm); }
     }
 
 /* ==========================================================================

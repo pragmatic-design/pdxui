@@ -58,7 +58,7 @@
 }
 
 .pdx-form-section-toggle:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
     outline-offset: 2px;
 }
 
@@ -124,7 +124,7 @@
 }
 
 .pdx-field-group-toggle:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
     outline-offset: 2px;
 }
 
@@ -246,7 +246,7 @@
         color: var(--pdx-color-text);
         background: var(--pdx-color-inset);
     }
-    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
 }
 .pdx-field-list-remove:is(:hover, :focus-visible) {
     color: var(--pdx-color-danger-ink);

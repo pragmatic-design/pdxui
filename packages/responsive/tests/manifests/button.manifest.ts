@@ -421,8 +421,7 @@ export const button: ComponentManifest = {
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
         scenarios: ['button-variants'],
-        // The ring here is `box-shadow: var(--pdx-focus-ring)` with `outline: none` — the
-        // button opts out of the global outline, so it is the one that gates that token.
+        // The focus outline, in the theme's colour, width and offset (#1912).
         focus: [{ scenario: 'button-variants', selector: 'section:not([hidden]) [data-test="primary"] button' }],
     },
 };

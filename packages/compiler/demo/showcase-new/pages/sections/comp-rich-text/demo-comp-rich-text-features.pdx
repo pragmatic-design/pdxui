@@ -39,7 +39,6 @@
     color: inherit; text-decoration: none;
   }
   .feature-card:hover { border-color: var(--pdx-color-border-strong); }
-  .feature-card:focus-visible { outline: none; box-shadow: var(--pdx-focus-ring); }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   section { margin-bottom: var(--pdx-space-3xl); }

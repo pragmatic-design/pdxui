@@ -44,7 +44,10 @@
 }
 .pdx-fab:hover { transform: scale(1.05); box-shadow: var(--pdx-shadow-xl); }
 .pdx-fab:active { transform: scale(0.95); }
-.pdx-fab:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-primary); outline-offset: var(--pdx-focus-offset); }
+/* Inside the button, in its label's colour: outside, the ring lies on the button's own large shadow,
+   which darkens the page under it below what the focus colour is held to; the label holds 4.5:1 on
+   the fill (#1912). */
+.pdx-fab:focus-visible { outline: var(--pdx-focus-inset-width) solid currentColor; outline-offset: calc(-1 * var(--pdx-focus-inset-width)); }
 
 /* Icon centering */
 .pdx-fab pdx-icon, .pdx-fab-action pdx-icon {
@@ -123,7 +126,7 @@
     transform: scale(1.1);
     box-shadow: var(--pdx-shadow-lg);
 }
-.pdx-fab-action:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-primary); outline-offset: var(--pdx-focus-offset); }
+.pdx-fab-action:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
 
 /* ===== Tooltip ===== */
 .pdx-fab-tooltip {

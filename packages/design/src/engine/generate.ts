@@ -111,13 +111,19 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     const accentL = fillLightnessForLabel(accent?.l ?? 0.60, accentC, accentHue);
     tokens['--pdx-color-accent'] = oklchCSS(accentL, accentC, accentHue);
     tokens['--pdx-color-accent-text'] = autoTextColor({ l: accentL, c: accentC, h: accentHue });
-    // Explicit focus colour wins over the brand-derived ring (see ThemeInput.focusColor). Either one
-    // keeps its hue and chroma, and its lightness moves per scheme until it clears 3:1 on the
-    // grounds set above (#1912).
-    const focus = input.focusColor
-        ? parseBrandColor(input.focusColor, 'focus')
-        : { l: 0.60, c: brand.c > 0.01 ? brand.c : 0.18, h: brand.h };
-    tokens['--pdx-color-focus'] = focusColorFor(tokens, focus);
+    // Explicit focus colour wins over the language's and the brand-derived ring (see
+    // ThemeInput.focusColor). Either one keeps its hue and chroma, and its lightness moves per scheme
+    // until it clears 3:1 on the grounds set above (#1912). A language that draws focus in the text
+    // colour (Fluent) takes it as it is: the text colour already clears 4.5:1 on those grounds.
+    if (!input.focusColor && lang.tokens.focusColor === 'text') {
+        tokens['--pdx-color-focus'] = 'var(--pdx-color-text)';
+    } else {
+        const focus = input.focusColor
+            ? parseBrandColor(input.focusColor, 'focus')
+            : { l: 0.60, c: brand.c > 0.01 ? brand.c : 0.18, h: brand.h };
+        tokens['--pdx-color-focus'] = focusColorFor(tokens, focus);
+    }
+    if (lang.tokens.focusOffset) tokens['--pdx-focus-offset'] = lang.tokens.focusOffset;
 
     // Semantic colors (+ auto-contrast label color for each fill)
     tokens['--pdx-color-danger'] = semanticColors.danger.color;
@@ -166,9 +172,6 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     for (const [name, value] of Object.entries(shadows)) {
         tokens[`--pdx-shadow-${name}`] = value;
     }
-
-    // Focus
-    tokens['--pdx-focus-ring'] = `0 0 0 3px oklch(from var(--pdx-color-primary) l c h / 0.3)`;
 
     // Motion — ONLY when the caller asked, like the type scale above. The motion scale is the
     // page's (tokens.css declares it on :root alone, and no shipped theme does). Emitted always, a

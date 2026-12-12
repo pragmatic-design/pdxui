@@ -40,9 +40,12 @@ pdx-splitter { display: block; }
 .pdx-splitter-handle-active {
     background: var(--pdx-color-primary);
 }
+/* Round the gutter, on the panes: the gutter's own grey is not a colour the focus colour holds 3:1
+   against, the panes' background is. Its two ends are clipped by the splitter, so the two long sides
+   carry the area, a pixel thicker (#1912). */
 .pdx-splitter-handle:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
-    outline-offset: -1px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: 0;
 }
 
 /* Dot indicator on handle */

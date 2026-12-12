@@ -62,9 +62,6 @@
     --pdx-shadow-lg:  0 6px 16px oklch(0 0 0 / 0.09), 0 0 2px oklch(0.3 0.06 235 / 0.08);
     --pdx-shadow-xl:  0 12px 32px oklch(0 0 0 / 0.11), 0 0 2px oklch(0.3 0.06 235 / 0.08);
 
-    /* Blue focus ring */
-    --pdx-focus-ring: 0 0 0 3px oklch(0.55 0.20 235 / 0.3);
-
     /* Borders — cool blue tint */
     --pdx-color-border: light-dark(oklch(0.88 0.005 235), oklch(0.30 0.008 235));
     --pdx-color-border-strong: light-dark(oklch(0.78 0.007 235), oklch(0.42 0.010 235));
@@ -135,13 +132,6 @@
            via filter: brightness(0.95); overriding `background` here wiped the solid fill out. */
         border-color: var(--pdx-color-primary);
     }
-
-/* ── Input: blue focus — standalone only; the wrapped ones use .pdx-input-wrap:focus-within
-   (base) → niente doppio bordo interno+esterno. ── */
-[pdx-theme="pragmatic"] .pdx-input:not(.pdx-input-wrap > *):focus-visible:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) {
-    border-color: var(--pdx-color-primary);
-    box-shadow: var(--pdx-focus-ring);
-}
 
 /* ── Pagination: pill style for active page ── */
 [pdx-theme="pragmatic"] .pdx-page[aria-current="page"]:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) {

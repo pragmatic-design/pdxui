@@ -52,7 +52,7 @@ pdx-navbar {
 }
 
 .pdx-navbar-hamburger:hover { background: var(--pdx-color-inset); }
-.pdx-navbar-hamburger:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: -1px; }
+.pdx-navbar-hamburger:focus-visible { outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus); outline-offset: calc(-1 * var(--pdx-focus-inset-width)); }
 
 /* ─── Desktop Nav ─── */
 .pdx-navbar-nav {

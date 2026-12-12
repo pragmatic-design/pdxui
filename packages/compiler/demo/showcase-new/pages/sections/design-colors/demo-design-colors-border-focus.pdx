@@ -13,7 +13,7 @@
         <span class="pdx-txt-caption pdx-ink-muted">Emphasized borders</span>
       </div>
       <div class="border-box focus-ring-demo">
-        <code>--pdx-focus-ring</code>
+        <code>--pdx-color-focus</code>
         <span class="pdx-txt-caption pdx-ink-muted">Keyboard focus indicator</span>
       </div>
     </div>
@@ -38,7 +38,8 @@
   }
   .focus-ring-demo {
     border: 1px solid var(--pdx-color-border);
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
   }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */

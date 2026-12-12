@@ -46,13 +46,18 @@
 /* The focus ring is the tree's ONE tab stop, so it has to be unmissable: a roving tabindex means
    the ring is the only thing telling the user where they are in a hundred rows. */
 .pdx-tree-item:focus-visible {
-    outline: var(--pdx-focus-ring-width, 2px) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-tree-item[aria-selected="true"] {
     background: var(--pdx-color-primary-soft);
     color: var(--pdx-color-primary-ink);
+}
+/* On the selected row's tint the ring is its label's colour, the ink that tint is paired with: the
+   focus colour is held to the page, not to the tint (#1912). */
+.pdx-tree-item[aria-selected="true"]:focus-visible {
+    outline-color: currentColor;
 }
 
 /* The twisty is the 1rem column at the start of a row. A branch's is the disclosure arrow

@@ -13,9 +13,11 @@ pdx-cascader {
     gap: var(--pdx-space-xs);
 }
 
+/* Outside the trigger, as every field's frame (#1912): inside, the ring covers its border, a grey the
+   focus colour need not hold 3:1 against. */
 .pdx-cascader-trigger:focus-visible {
     outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* The component's states are custom states of the host (#287); native markup keeps the classes.
@@ -54,7 +56,7 @@ pdx-cascader {
     background: var(--pdx-color-surface);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
-    box-shadow: var(--pdx-shadow-lg);
+    box-shadow: var(--pdx-float-shadow);
     overflow: hidden;
     min-width: 180px;
 }
@@ -99,8 +101,8 @@ pdx-cascader {
    option carries the ring. */
 .pdx-cascader-item.focus,
 .pdx-cascader-flat-item.focus {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: calc(-1 * var(--pdx-focus-width));
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-cascader-item.disabled {

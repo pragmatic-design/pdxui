@@ -19,7 +19,11 @@ describe('a generated theme gets a focus colour visible in both schemes', () => 
         for (const brand of BRANDS) {
             it(`${language} · brand ${brand}`, () => {
                 const theme = createTheme({ name: 'focus', brandColor: brand, language });
-                expect(theme.tokens['--pdx-color-focus']).toMatch(/^light-dark\(/);
+                // One value per scheme. A language that draws focus in the text colour (Fluent) emits
+                // a reference to it, which is checked as what it names.
+                const focus = theme.tokens['--pdx-color-focus'];
+                const ref = /^var\((--pdx-[\w-]+)\)$/.exec(focus)?.[1];
+                expect(ref ? theme.tokens[ref] : focus, focus).toMatch(/^light-dark\(/);
                 const focusIssues = theme.validate().filter((i) => i.code.startsWith('CONTRAST_FOCUS'));
                 expect(focusIssues).toEqual([]);
             });

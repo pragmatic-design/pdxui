@@ -141,7 +141,7 @@ pdx-timeline { display: block; }
 /* ===== Clickable: a state of the host; the events, not the pending row ===== */
 :where(pdx-timeline):state(clickable) [data-part="item"] { cursor: pointer; border-radius: var(--pdx-radius-sm); transition: background 150ms ease; }
 :where(pdx-timeline):state(clickable) [data-part="item"]:hover { background: var(--pdx-color-inset); }
-:where(pdx-timeline):state(clickable) [data-part="item"]:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-primary); outline-offset: var(--pdx-focus-offset); }
+:where(pdx-timeline):state(clickable) [data-part="item"]:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
 
 /* ===== Right mode ===== */
 @variant mode(right) {

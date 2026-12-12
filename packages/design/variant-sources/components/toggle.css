@@ -121,8 +121,8 @@
 
 /* Focus */
 .pdx-toggle-btn:focus-visible {
-    box-shadow: var(--pdx-focus-ring);
-    outline: none;
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* ===== Toggle Group ===== */
@@ -157,6 +157,17 @@
 /* Collapse adjacent borders — skip first */
 .pdx-toggle-group > pdx-toggle:not(:first-child) .pdx-toggle-btn {
     margin-left: calc(-1 * var(--pdx-border-width));
+}
+
+/* Inside a joined toggle, clear of its border, as a segmented control's: outside, the ring lies on
+   its neighbours, a pressed one's border and tint among them. On a pressed one's tint it is the
+   label's colour, the ink that tint is paired with (#1912). */
+.pdx-toggle-group .pdx-toggle-btn:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * (var(--pdx-focus-inset-width) + var(--pdx-border-width)));
+}
+.pdx-toggle-group .pdx-toggle-btn:is([aria-pressed="true"], [aria-checked="true"]):focus-visible {
+    outline-color: currentColor;
 }
 
 /* Vertical group, keyed on pdx-toggle-group's `orientation` (#286). `:scope.pdx-toggle-group` keeps

@@ -69,8 +69,6 @@
     --pdx-color-info:         light-dark(oklch(0.52 0.14 245), oklch(0.55 0.12 245));
 
     /* M3 focus */
-    --pdx-focus-ring: 0 0 0 3px oklch(from var(--pdx-color-primary) l c h / 0.3);
-
     /* M3 type weights */
     --pdx-weight-medium: 500;
     --pdx-weight-semibold: 500;
@@ -246,14 +244,10 @@
 /* CSS-only tabs (no <pdx-tabs>, so no .pdx-tab-indicator element): the 3dp indicator on the active tab
    itself. An outer shadow offset by the indicator size is clipped out of the tab's own box,
    so it shows only as the strip under the tab — on the divider, where the element sits. No layout
-   change, and no second line. The focus variant keeps the base focus ring, a box-shadow too. A
-   segmented strip has no indicator either, and no line: its selected tab is filled (#1779). */
+   change, and no second line. The focus outline is
+   the base one, which leaves the shadow alone. A segmented strip has no indicator either, and no line: its selected tab is filled (#1779). */
 [pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
     box-shadow: 0 var(--pdx-tab-indicator-size) 0 0 var(--pdx-color-primary);
-}
-[pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):focus-visible:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
-    box-shadow: 0 var(--pdx-tab-indicator-size) 0 0 var(--pdx-color-primary),
-                inset 0 0 0 2px color-mix(in oklab, var(--pdx-color-primary) 40%, transparent);
 }
 
 /* ── Breadcrumb: dot separator (M3 style) ── */

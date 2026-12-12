@@ -34,7 +34,8 @@ pdx-list { display: block; position: relative; }
     contain-intrinsic-size: auto 24px;
 }
 .pdx-list-item-text:focus-visible {
-    outline-offset: calc(-1 * var(--pdx-focus-width));
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-list-item-clickable {
@@ -84,8 +85,8 @@ pdx-list { display: block; position: relative; }
     color: var(--pdx-color-primary-ink);
 }
 .pdx-list-item[role="option"]:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: calc(-1 * var(--pdx-focus-width));
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* The box of `selection="multiple"`: drawn, the option is the control. The tick is a turned corner. */

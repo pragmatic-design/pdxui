@@ -20,7 +20,7 @@
     /* type="search" inputs (pdx-search-input) render a native clear button — suppress it so the
        component's own clear control isn't doubled. */
     &::-webkit-search-cancel-button, &::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
-    &:focus-visible { border-color: var(--pdx-input-border-color-focus, var(--pdx-color-primary)); box-shadow: var(--pdx-input-focus-ring, var(--pdx-focus-ring)); outline: none; transition: box-shadow var(--pdx-duration-fast); }
+    &:focus-visible { border-color: var(--pdx-input-border-color-focus, var(--pdx-color-primary)); outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; background: var(--pdx-color-inset); }
     &[aria-invalid="true"],
     &:invalid:not(:placeholder-shown) {
@@ -64,12 +64,13 @@
 .pdx-input-wrap > input::placeholder,
 .pdx-input-wrap > textarea::placeholder { color: var(--pdx-color-muted); }
 
-/* Focus state — on wrapper when input inside is focused. A theme's focus look is the two tokens,
-   never a rule of its own: in the themes' layer a rule would beat the states below (#521). */
+/* Focus state — on the wrapper when the field inside is focused: the one focus indicator, the
+   outline every focusable draws (#1912). A theme sets its colour, width and offset tokens, never a
+   rule of its own: in the themes' layer a rule would beat the states below (#521). */
 .pdx-input-wrap:focus-within {
     border-color: var(--pdx-input-border-color-focus, var(--pdx-color-primary));
-    box-shadow: var(--pdx-input-focus-ring, var(--pdx-focus-ring));
-    transition: box-shadow var(--pdx-duration-fast);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* The states. A native field takes them as classes on its frame (`.pdx-input-wrap.error`); a
@@ -98,32 +99,16 @@
 .pdx-input-wrap:has([aria-invalid="true"]) {
     border-color: var(--pdx-input-border-color-invalid, var(--pdx-color-danger));
 }
-.pdx-input-wrap.error:focus-within,
-:state(invalid) > .pdx-input-wrap:focus-within,
-:where(:state(invalid) > [data-part="root"]) > .pdx-input-wrap[data-part="field"]:focus-within,
-.pdx-input-wrap:has([aria-invalid="true"]):focus-within {
-    box-shadow: 0 0 0 2px oklch(from var(--pdx-input-border-color-invalid, var(--pdx-color-danger)) l c h / 0.15);
-}
 
 /* Success state */
 .pdx-input-wrap.success,
 :state(success) > .pdx-input-wrap,
 :where(:state(success) > [data-part="root"]) > .pdx-input-wrap[data-part="field"] { border-color: var(--pdx-input-border-color-success, var(--pdx-color-success)); }
-.pdx-input-wrap.success:focus-within,
-:state(success) > .pdx-input-wrap:focus-within,
-:where(:state(success) > [data-part="root"]) > .pdx-input-wrap[data-part="field"]:focus-within {
-    box-shadow: 0 0 0 2px oklch(from var(--pdx-input-border-color-success, var(--pdx-color-success)) l c h / 0.15);
-}
 
 /* Warning state */
 .pdx-input-wrap.warning,
 :state(warning) > .pdx-input-wrap,
 :where(:state(warning) > [data-part="root"]) > .pdx-input-wrap[data-part="field"] { border-color: var(--pdx-input-border-color-warning, var(--pdx-color-warning)); }
-.pdx-input-wrap.warning:focus-within,
-:state(warning) > .pdx-input-wrap:focus-within,
-:where(:state(warning) > [data-part="root"]) > .pdx-input-wrap[data-part="field"]:focus-within {
-    box-shadow: 0 0 0 2px oklch(from var(--pdx-input-border-color-warning, var(--pdx-color-warning)) l c h / 0.15);
-}
 
 /* ── Prefix / Suffix ── */
 .pdx-input-prefix,
@@ -335,6 +320,26 @@ pdx-row > .pdx-input {
 :is(.pdx-input-group, pdx-input-group) > pdx-button button[data-part="root"]:focus-visible {
     z-index: 1;
     position: relative;
+}
+/* The members are joined: outside, a focused field's ring would lie on its neighbour (a solid button
+   in the focus colour's own hue), and inside on whatever relief a theme draws in a field. The group
+   reads as one control while its field has the focus, so the ring goes round the group, on the page
+   (#1912). */
+:is(.pdx-input-group, pdx-input-group):has(> .pdx-input-wrap:focus-within, > pdx-input .pdx-input-wrap:focus-within) {
+    border-radius: var(--pdx-group-radius);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
+}
+:is(.pdx-input-group, pdx-input-group) > .pdx-input-wrap:focus-within,
+:is(.pdx-input-group, pdx-input-group) > pdx-input .pdx-input-wrap:focus-within {
+    outline: none;
+}
+/* A button in the group: inside, as a button group's, in its label's colour, which its fill holds at
+   4.5:1. */
+:is(.pdx-input-group, pdx-input-group) > button:focus-visible,
+:is(.pdx-input-group, pdx-input-group) > pdx-button button[data-part="root"]:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-input-addon {
@@ -549,6 +554,12 @@ pdx-row > .pdx-input {
     user-select: none;
 }
 .pdx-number-btn-sm:hover { background: var(--pdx-color-border); color: var(--pdx-color-text); }
+/* Inside the step button: it sits against the field's border and its twin, which an outline outside
+   it would cover (#1912). */
+.pdx-number-btn-sm:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
 .pdx-number-btn-sm:first-child { border-bottom: var(--pdx-border-width) solid var(--pdx-color-border); }
 
 /* ── OTP / PIN input cells ── */
@@ -574,7 +585,8 @@ pdx-row > .pdx-input {
 }
 .pdx-otp-cell:focus {
     border-color: var(--pdx-color-primary);
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 .pdx-otp-cell:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; }
 
@@ -630,7 +642,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="filled"] .pdx-input-wrap:focus-within {
     border-bottom-color: var(--pdx-color-primary);
     border-bottom-width: var(--pdx-border-width-focus);
-    box-shadow: none;
 }
 
 [pdx-input-style="filled"] .pdx-input-wrap.error,
@@ -639,12 +650,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="filled"] .pdx-input-wrap:has([aria-invalid="true"]) {
     border-bottom-color: var(--pdx-input-border-color-invalid, var(--pdx-color-danger));
 }
-[pdx-input-style="filled"] .pdx-input-wrap.error:focus-within,
-[pdx-input-style="filled"] :state(invalid) > .pdx-input-wrap:focus-within,
-[pdx-input-style="filled"] :where(:state(invalid) > [data-part="root"]) > .pdx-input-wrap[data-part="field"]:focus-within,
-[pdx-input-style="filled"] .pdx-input-wrap:has([aria-invalid="true"]):focus-within {
-    box-shadow: none;
-}
 
 [pdx-input-style="filled"] .pdx-input-wrap.success,
 [pdx-input-style="filled"] :state(success) > .pdx-input-wrap,
@@ -652,9 +657,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="filled"] .pdx-input-wrap.warning,
 [pdx-input-style="filled"] :state(warning) > .pdx-input-wrap,
 [pdx-input-style="filled"] :where(:state(warning) > [data-part="root"]) > .pdx-input-wrap[data-part="field"] { border-bottom-color: var(--pdx-input-border-color-warning, var(--pdx-color-warning)); }
-[pdx-input-style="filled"] :is(.pdx-input-wrap.success, .pdx-input-wrap.warning):focus-within,
-[pdx-input-style="filled"] :is(:state(success), :state(warning)) > .pdx-input-wrap:focus-within,
-[pdx-input-style="filled"] :where(:is(:state(success), :state(warning)) > [data-part="root"]) > .pdx-input-wrap[data-part="field"]:focus-within { box-shadow: none; }
 
 /* Standalone input (no wrapper) */
 [pdx-input-style="filled"] .pdx-input:not(.pdx-input-wrap > *) {
@@ -666,8 +668,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="filled"] .pdx-input:not(.pdx-input-wrap > *):focus-visible {
     border-bottom-color: var(--pdx-color-primary);
     border-bottom-width: var(--pdx-border-width-focus);
-    box-shadow: none;
-    outline: none;
 }
 
 /* Input group */
@@ -742,7 +742,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="underlined"] .pdx-input-wrap:focus-within {
     border-bottom-color: var(--pdx-input-border-color-focus, var(--pdx-color-primary));
     border-bottom-width: var(--pdx-border-width-focus);
-    box-shadow: var(--pdx-input-focus-ring, none);
 }
 
 [pdx-input-style="underlined"] .pdx-input-wrap.error,
@@ -751,12 +750,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="underlined"] .pdx-input-wrap:has([aria-invalid="true"]) {
     border-bottom-color: var(--pdx-input-border-color-invalid, var(--pdx-color-danger));
 }
-[pdx-input-style="underlined"] .pdx-input-wrap.error:focus-within,
-[pdx-input-style="underlined"] :state(invalid) > .pdx-input-wrap:focus-within,
-[pdx-input-style="underlined"] :where(:state(invalid) > [data-part="root"]) > .pdx-input-wrap[data-part="field"]:focus-within,
-[pdx-input-style="underlined"] .pdx-input-wrap:has([aria-invalid="true"]):focus-within {
-    box-shadow: none;
-}
 
 [pdx-input-style="underlined"] .pdx-input-wrap.success,
 [pdx-input-style="underlined"] :state(success) > .pdx-input-wrap,
@@ -764,9 +757,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="underlined"] .pdx-input-wrap.warning,
 [pdx-input-style="underlined"] :state(warning) > .pdx-input-wrap,
 [pdx-input-style="underlined"] :where(:state(warning) > [data-part="root"]) > .pdx-input-wrap[data-part="field"] { border-bottom-color: var(--pdx-input-border-color-warning, var(--pdx-color-warning)); }
-[pdx-input-style="underlined"] :is(.pdx-input-wrap.success, .pdx-input-wrap.warning):focus-within,
-[pdx-input-style="underlined"] :is(:state(success), :state(warning)) > .pdx-input-wrap:focus-within,
-[pdx-input-style="underlined"] :where(:is(:state(success), :state(warning)) > [data-part="root"]) > .pdx-input-wrap[data-part="field"]:focus-within { box-shadow: none; }
 
 /* Standalone input (no wrapper) */
 [pdx-input-style="underlined"] .pdx-input:not(.pdx-input-wrap > *) {
@@ -778,8 +768,6 @@ pdx-row > .pdx-input {
 [pdx-input-style="underlined"] .pdx-input:not(.pdx-input-wrap > *):focus-visible {
     border-bottom-color: var(--pdx-input-border-color-focus, var(--pdx-color-primary));
     border-bottom-width: var(--pdx-border-width-focus);
-    box-shadow: var(--pdx-input-focus-ring, none);
-    outline: none;
 }
 
 /* Input group */
@@ -846,11 +834,8 @@ pdx-row > .pdx-input {
 [pdx-input-focus="bottom"] .pdx-input-wrap:focus-within {
     border-bottom-color: var(--pdx-color-primary);
     border-bottom-width: var(--pdx-border-width-focus);
-    box-shadow: none;
 }
 [pdx-input-focus="bottom"] .pdx-input:not(.pdx-input-wrap > *):focus-visible {
     border-bottom-color: var(--pdx-color-primary);
     border-bottom-width: var(--pdx-border-width-focus);
-    box-shadow: none;
-    outline: none;
 }

@@ -35,6 +35,14 @@
     min-width: 0;
 }
 
+/* The rail scrolls, so it clips what overflows it, and what it holds runs to its edges (a list of
+   links): a focus ring is drawn inside the element, where the rail cannot cut it (#1912). At the
+   reset's weight, so a component in the rail that draws its own still does. */
+:where(.pdx-app-navbar) :focus-visible {
+    outline-width: var(--pdx-focus-inset-width);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
+
 /* The states are the host's (#290), each at the weight of the class it replaced. */
 :where(pdx-app-layout):state(navbar-collapsed) > :where(.pdx-app-navbar) {
     overflow: hidden;

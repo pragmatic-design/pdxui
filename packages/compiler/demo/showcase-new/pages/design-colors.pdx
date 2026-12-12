@@ -98,7 +98,7 @@
           <code>--pdx-{color}-{50-900}</code><span>Shade ramp</span><span>10-step lightness scale per color</span>
         </div>
         <div class="opt-row">
-          <code>--pdx-focus-ring</code><span>Focus</span><span>3px ring, primary-derived</span>
+          <code>--pdx-color-focus</code><span>Focus</span><span>outline colour, 3:1 on every surface</span>
         </div>
         <div class="opt-row">
           <code>--pdx-shadow-color</code><span>Elevation</span><span>black/0.08 / black/0.4</span>

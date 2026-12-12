@@ -176,8 +176,8 @@ export const GAP_FAMILIES = [
     },
     {
         name: 'shadows and focus',
-        question: 'Do your shadows and focus ring carry your colour?',
-        match: (t) => ['--pdx-shadow-color', '--pdx-shadow-xl', '--pdx-focus-ring'].includes(t),
+        question: 'Do your shadows and focus outline carry your colour?',
+        match: (t) => ['--pdx-shadow-color', '--pdx-shadow-xl', '--pdx-color-focus'].includes(t),
         see: 'button-variants-focused',
     },
     {

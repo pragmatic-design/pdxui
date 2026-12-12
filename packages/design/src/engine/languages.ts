@@ -102,6 +102,10 @@ const fluent: DesignLanguage = {
         fontWeightMedium: 500,
         fontWeightSemibold: 600,
         shadowIntensity: 'subtle',
+        // Fluent 2's focus is a neutral stroke, black on light and white on dark, 1px off the
+        // control: the shipped fluent.css's ring (#1912).
+        focusColor: 'text',
+        focusOffset: '1px',
     },
     fonts: {
         sans: "'Segoe UI', system-ui, sans-serif",
@@ -585,7 +589,7 @@ ${buttonVariantRule('primary')} { background: linear-gradient(135deg, oklch(from
 ${buttonVariantRule('primary', ':hover')} { background: linear-gradient(135deg, oklch(from var(--pdx-color-primary) l c h), oklch(from var(--pdx-color-primary) calc(l - 0.05) c calc(h + 15))); box-shadow: 0 4px 16px oklch(from var(--pdx-color-primary) l c h / 0.35); transform: translateY(-1px); }
 ${buttonVariantRule('secondary')} { border-color: oklch(from var(--pdx-color-primary) l c h / 0.3); }
 ${buttonVariantRule('secondary', ':hover')} { border-color: var(--pdx-color-primary); }
-& .pdx-input:not(.pdx-input-wrap > *):focus-visible { border-color: var(--pdx-color-primary); box-shadow: var(--pdx-focus-ring); }
+& .pdx-input:not(.pdx-input-wrap > *):focus-visible { border-color: var(--pdx-color-primary); }
 & .pdx-page[aria-current="page"] { border-radius: var(--pdx-radius-full); }
 /* Brand accent on controls */
 & .pdx-toggle:checked { background: var(--pdx-color-primary); }

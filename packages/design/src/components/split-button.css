@@ -31,6 +31,13 @@ pdx-split-button { display: inline-block; }
 }
 .pdx-split-arrow svg { display: block; }
 
+/* Inside each part: the group clips what overflows it, to round its corners. In the label's colour,
+   which every fill holds at 4.5:1, where the focus colour on a primary fill would not (#1912). */
+.pdx-split-button-group > :is(button, a, [role="button"]):is(.pdx-split-primary, .pdx-split-arrow):focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
+
 /* Ensure consistent height — no size change on hover */
 .pdx-split-primary, .pdx-split-arrow {
     display: inline-flex;

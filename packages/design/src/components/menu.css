@@ -52,8 +52,8 @@
 
 .pdx-menu-item:focus-visible {
     background: var(--pdx-color-inset);
-    outline: none;
-    box-shadow: inset 0 0 0 2px var(--pdx-color-primary);
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* Active/selected */
@@ -249,16 +249,11 @@ pdx-menubar {
     color: var(--pdx-color-primary-ink);
 }
 
-/* No outline by default — only show on keyboard Tab navigation */
-.pdx-menubar-trigger:focus,
+/* The keyboard's ring, inside the trigger: the bar packs its triggers edge to edge (#1912). A pointer's
+   focus draws none, as :focus-visible already says. */
 .pdx-menubar-trigger:focus-visible {
-    outline: none;
-    box-shadow: none;
-}
-
-/* Keyboard focus ring: only when navigating via Tab (not mouse/hover) */
-.pdx-menubar-bar:focus-within .pdx-menubar-trigger:focus-visible {
-    box-shadow: inset 0 0 0 2px var(--pdx-color-focus);
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-menubar-trigger:disabled {

@@ -88,12 +88,13 @@ export const tab: ComponentManifest = {
                     ],
                     states: [
                         {
-                            // The indicator is a box-shadow, and so is the base focus ring: a rule that
-                            // set only the indicator would take the ring off the focused active tab.
-                            description: 'material: focusing the active tab still adds the focus ring, over the indicator',
+                            // The indicator is a box-shadow; focus is the outline (#1912), measured on
+                            // every tab by focus-indicator.spec.ts. Focused, the active tab keeps its
+                            // indicator, and the shadow is the indicator alone: no halo added after it.
+                            description: 'material: focusing the active tab keeps its indicator, and adds no shadow to it',
                             selector: '[data-test="tab-active"]',
                             trigger: 'focus',
-                            changes: { boxShadow: { op: 'matches', value: ' 0px 3px 0px 0px, .+ 0px 0px 0px 2px inset$' } },
+                            changes: { boxShadow: { op: 'matches', value: '^oklch\\([^)]*\\) 0px 3px 0px 0px$' } },
                         },
                     ],
                 },

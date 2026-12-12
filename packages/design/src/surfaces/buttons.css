@@ -56,7 +56,7 @@
     color: var(--pdx-color-primary-text);
 
     &:hover { background: var(--pdx-color-primary-hover); }
-    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
 }
 :where(pdx-button:is([variant="primary"],[variant="solid"])) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]).pdx-primary {
@@ -65,7 +65,7 @@
         color: var(--pdx-color-primary-text);
 
         &:hover { background: var(--pdx-color-primary-hover); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -74,7 +74,7 @@
     color: var(--pdx-color-secondary-text);
 
     &:hover { filter: brightness(0.95); }
-    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
 }
 :where(pdx-button[variant="secondary"]) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]).pdx-secondary {
@@ -86,7 +86,7 @@
            on hover and went dark-on-dark (caught by the hover-contrast contract). brightness() preserves
            the text↔bg contrast ratio since it scales both. */
         &:hover { filter: brightness(0.95); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -98,7 +98,7 @@
         /* keep the readable text colour on hover — switching it to --pdx-color-primary went dark-on-dark
            on the inset background in low-chroma themes (caught by the hover-contrast contract). */
         &:hover { background: var(--pdx-color-inset); border-color: var(--pdx-color-primary); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -118,7 +118,7 @@
         color: var(--pdx-color-muted);
 
         &:hover { background: var(--pdx-color-inset); color: var(--pdx-color-text); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -127,7 +127,7 @@
     color: var(--pdx-color-danger-text, white);
 
     &:hover { background: var(--pdx-color-danger-hover); }
-    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
 }
 :where(pdx-button[variant="danger"]) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]).pdx-danger {
@@ -135,7 +135,7 @@
         color: var(--pdx-color-danger-text, white);
 
         &:hover { background: var(--pdx-color-danger-hover); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -143,14 +143,14 @@
     background: var(--pdx-color-success);
     color: var(--pdx-color-success-text, white);
     &:hover { filter: brightness(1.1); }
-    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
 }
 :where(pdx-button[variant="success"]) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]).pdx-success {
         background: var(--pdx-color-success);
         color: var(--pdx-color-success-text, white);
         &:hover { filter: brightness(1.1); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -158,14 +158,14 @@
     background: var(--pdx-color-warning);
     color: var(--pdx-color-warning-text, var(--pdx-gray-900));
     &:hover { filter: brightness(0.92); }
-    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
 }
 :where(pdx-button[variant="warning"]) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]).pdx-warning {
         background: var(--pdx-color-warning);
         color: var(--pdx-color-warning-text, var(--pdx-gray-900));
         &:hover { filter: brightness(0.92); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -175,14 +175,14 @@
     background: var(--pdx-color-accent);
     color: var(--pdx-color-accent-text);
     &:hover { filter: brightness(1.1); }
-    &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
 }
 :where(pdx-button[variant="info"]) > :is(button, a, [role="button"])[data-part="root"], :is(button, a, [role="button"]).pdx-info {
         background: var(--pdx-color-accent);
         color: var(--pdx-color-accent-text);
         &:hover { filter: brightness(1.1); }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -196,7 +196,7 @@
         text-underline-offset: 2px;
 
         &:hover { color: var(--pdx-color-primary-hover); text-decoration-thickness: 2px; }
-        &:focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+        &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled, &[aria-disabled="true"] { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
     }
 
@@ -343,6 +343,15 @@
 /* Overlap borders: WC children (margin on inner button since pdx-button is display:contents) */
 .pdx-btn-group > pdx-button:not(:first-child) > button[data-part="root"] {
     margin-left: calc(-1 * var(--pdx-border-width));
+}
+
+/* Joined buttons share their edges: outside, a focused one's ring lies on its neighbours' fill, which
+   may be neither near the focus colour nor near the page (a mid grey fill measured 2.3:1 and 1.8:1).
+   Inside, in the label's colour, which every fill holds at 4.5:1, as a split button's parts (#1912). */
+:is(.pdx-btn-group, .pdx-btn-group-vertical) > :is(button, a, [role="button"]):focus-visible,
+:is(.pdx-btn-group, .pdx-btn-group-vertical) > pdx-button > button[data-part="root"]:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid currentColor;
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* ── Vertical ── */

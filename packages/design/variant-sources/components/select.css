@@ -156,7 +156,8 @@ pdx-select {
 }
 .pdx-select-dropdown-search:focus {
     border-color: var(--pdx-color-primary);
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 .pdx-select-dropdown-search::placeholder {
     color: var(--pdx-color-muted);

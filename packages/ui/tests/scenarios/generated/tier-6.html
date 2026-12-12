@@ -275,7 +275,9 @@
                             <a href="#" data-test="al-nav-link" style="display:block; padding:8px;">Dashboard</a>
                             <a href="#" style="display:block; padding:8px;">Settings</a>
                         </div>
-                        <div data-test="al-main-content">
+                        <!-- A page's own padding, as a real page has: flush against the scrolling main's
+                             edge, a focused control's ring would be clipped by it (#1912). -->
+                        <div data-test="al-main-content" style="padding: 16px;">
                             <h1>Page title</h1>
                             <p>Deterministic main content area body text.</p>
                             <button data-test="al-main-btn" type="button">Action</button>

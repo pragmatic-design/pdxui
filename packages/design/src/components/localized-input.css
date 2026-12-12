@@ -40,8 +40,8 @@
 }
 
 .pdx-localized-tab:focus-visible {
-    outline: none;
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* A culture with no text: a dot in the warning ink beside its name. */
@@ -121,8 +121,8 @@
 }
 
 .pdx-localized-culture-button:focus-visible {
-    outline: none;
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
     position: relative;
 }
 
@@ -217,8 +217,8 @@
 }
 
 .pdx-localized-expand:focus-visible {
-    outline: none;
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
     position: relative;
 }
 

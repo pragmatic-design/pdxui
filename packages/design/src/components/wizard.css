@@ -95,9 +95,10 @@ pdx-wizard {
     opacity: 0.5;
 }
 
+/* Inside the step: the stepper clips what overflows it, so its steps never push it wider (#1912). */
 :where(pdx-wizard):state(ready) .pdx-step:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: var(--pdx-focus-offset);
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
     border-radius: var(--pdx-radius-sm);
 }
 

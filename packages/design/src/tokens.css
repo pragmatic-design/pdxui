@@ -265,7 +265,6 @@
 
     /* Focus — single ring via outline (no double-border effect); one colour per scheme, ≥ 3:1 on bg, surface and inset (WCAG 2.4.11, #1912) */
     --pdx-color-focus: light-dark(oklch(0.58 0.20 250), oklch(0.65 0.20 250));
-    --pdx-focus-ring:  0 0 0 3px oklch(from var(--pdx-color-focus) l c h / 0.4);
 
     /* ======================================================================
        C. Spacing (density-scaled)
@@ -415,8 +414,14 @@
     --pdx-opacity-focus:      0.10;
     --pdx-opacity-pressed:    0.10;
     --pdx-opacity-dragged:    0.16;
-    --pdx-focus-width:        3px;
+    /* The one focus indicator: an outline of --pdx-color-focus, this wide, this far off the control.
+       2px at 3:1 is WCAG 2.4.13's minimum area; a theme moves these, never draws its own (#1912). */
+    --pdx-focus-width:        2px;
     --pdx-focus-offset:       2px;
+    /* The ring drawn INSIDE an element whose outside is clipped or packed (a row, a cell, a tab in a
+       scrolling list): inside the edge its perimeter is shorter, so it needs a pixel more to cover the
+       2px perimeter's area (WCAG 2.4.13). Rules write it with outline-offset: calc(-1 * this). */
+    --pdx-focus-inset-width:  calc(var(--pdx-focus-width) + 1px);
 
     /* ======================================================================
        K. Behavior Tokens — control structural patterns, not just colors.
@@ -429,10 +434,9 @@
     --pdx-input-focus:       ring;         /* ring | bottom */
     --pdx-input-border-color: initial;     /* unset: --pdx-color-border; the resting border, which a state replaces (#519) */
     --pdx-input-border-color-focus: initial; /* unset: --pdx-color-primary; the focused border, which a state replaces (#521) */
-    --pdx-input-border-color-invalid: initial; /* unset: --pdx-color-danger; the border and its focus glow under :state(invalid) (#286) */
+    --pdx-input-border-color-invalid: initial; /* unset: --pdx-color-danger; the border under :state(invalid) (#286) */
     --pdx-input-border-color-success: initial; /* unset: --pdx-color-success; the same under :state(success) */
     --pdx-input-border-color-warning: initial; /* unset: --pdx-color-warning; the same under :state(warning) */
-    --pdx-input-focus-ring:  initial;      /* unset: --pdx-focus-ring (none when underlined); a state replaces it */
     --pdx-input-min-height:  2.5rem;       /* 40px default */
     --pdx-input-border-width: var(--pdx-border-width);
 

@@ -185,9 +185,12 @@ a.pdx-surface-card:hover {
     transform: translateY(-1px);
 }
 
+/* A card's ring is inside its border, on its surface: outside, it lies on the card's shadow, which
+   darkens the page under it below what the focus colour is held to in the themes that lift cards
+   (#1912). */
 a.pdx-surface-card:focus-visible {
-    box-shadow: var(--pdx-focus-ring);
-    outline: none;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * (var(--pdx-focus-inset-width) + var(--pdx-border-width)));
 }
 
 /* Card — variant modifiers, keyed on pdx-card's `variant` (#632); on native markup `.pdx-card-outline`. */
@@ -241,7 +244,11 @@ a.pdx-surface-card:focus-visible {
 :is(.pdx-card-clickable, :where(pdx-card:state(clickable)) > [data-part="root"]) [role='button'], :is(.pdx-card-clickable, :where(pdx-card:state(clickable)) > [data-part="root"]) pdx-button {
     position: relative; z-index: 1;
 }
-:is(.pdx-card-clickable, :where(pdx-card:state(clickable)) > [data-part="root"]):focus-visible { box-shadow: var(--pdx-focus-ring); outline: none; }
+:is(.pdx-card-clickable, :where(pdx-card:state(clickable)) > [data-part="root"]):focus-visible { outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus); outline-offset: calc(-1 * (var(--pdx-focus-inset-width) + var(--pdx-border-width))); }
+/* pdx-card's tab stop is its host (the role and the tabindex are there), and the host is inline: its
+   ring is drawn round the card it holds (#1912). */
+pdx-card:focus-visible { outline: none; }
+:where(pdx-card:focus-visible) > [data-part="root"] { outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus); outline-offset: calc(-1 * (var(--pdx-focus-inset-width) + var(--pdx-border-width))); }
 :is(.pdx-card-selected, :where(pdx-card:state(selected)) > [data-part="root"]) { border-color: var(--pdx-color-primary); box-shadow: 0 0 0 2px var(--pdx-color-primary); }
 :is(.pdx-card-disabled, :where(pdx-card:state(disabled)) > [data-part="root"]) { opacity: var(--pdx-opacity-disabled); pointer-events: none; }
 :is(.pdx-card-loading, :where(pdx-card:state(loading)) > [data-part="root"]) .pdx-skeleton {

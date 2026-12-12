@@ -182,8 +182,8 @@ pdx-nav-menu {
 }
 
 .pdx-nav-heading-toggle:focus-visible {
-    outline: 2px solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* A collapsed menu's group, opened BESIDE its icon: a floating surface with the group's

@@ -200,7 +200,7 @@ Stated plainly, because a guarantee you have to guess at is worth nothing:
   run [axe](https://github.com/dequelabs/axe-core) or the builder's oracle for that.
 - **WCAG 2.x, not APCA.** The ratio formula is the one WCAG 2.1 defines. APCA (WCAG 3 draft) is
   a better model of perceived contrast and is not what this measures.
-- **Non-text contrast** (borders, icons, focus rings against their surround) is not gated.
+- **Non-text contrast** (borders, icons against their surround) is not gated. The focus colour is: it reaches 3:1 on the background, the surface and the inset in both schemes, and the certification measures the focus outline itself in the browser.
 - **Out-of-gamut values are possible.** OKLCH can express colours sRGB cannot; browsers clamp
   them on display.
 

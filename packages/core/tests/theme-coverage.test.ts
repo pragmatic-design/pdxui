@@ -32,9 +32,10 @@ describe('the theme contract', () => {
         // control height is a design decision and not an implementation detail.
         expect(coverage.contract).toContain('--pdx-button-min-height');
         expect(coverage.contract).toContain('--pdx-input-min-height');
-        // 50 since #1618: every theme but the base declares its spinner shape.
+        // 50 since #1618: every theme but the base declares its spinner shape. 49 since #1912: the
+        // focus halo --pdx-focus-ring is gone, focus is the outline alone.
         expect(coverage.contract).toContain('--pdx-spinner-shape');
-        expect(coverage.contract.length).toBe(50);
+        expect(coverage.contract.length).toBe(49);
     });
 
     it('excludes the base theme from the report, and only the base', () => {
@@ -81,7 +82,7 @@ describe('what each theme inherits', () => {
         expect(counts).toEqual({
             material: 4, fluent: 3, cupertino: 1, metro: 2,
             pragmatic: 4, 'pragmatic-gold': 4, editorial: 5, corporate: 9,
-            playful: 11, cyberpunk: 8, neumorphic: 9, glass: 8,
+            playful: 11, cyberpunk: 8, neumorphic: 8, glass: 8,
         });
     });
 });

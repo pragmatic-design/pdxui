@@ -119,6 +119,13 @@ export interface DesignLanguage {
         fontWeightMedium: number;
         fontWeightSemibold: number;
         shadowIntensity: 'none' | 'subtle' | 'medium' | 'strong';
+        /** What the focus ring is drawn in when the caller names no focus colour: `'brand'` (the
+         *  default) derives it from the brand colour, `'text'` takes the text colour, as Fluent 2's
+         *  neutral stroke does (#1912). An explicit `focusColor` still wins. */
+        focusColor?: 'brand' | 'text';
+        /** The gap between a control and its focus ring, when the language prescribes one
+         *  (Fluent 2: 1px); otherwise the base's `--pdx-focus-offset` applies. */
+        focusOffset?: string;
     };
     fonts: {
         sans: string;

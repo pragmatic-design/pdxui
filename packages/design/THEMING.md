@@ -103,6 +103,8 @@ Every text/background pair meets **WCAG AA** (4.5:1 for normal text, 3:1 for UI 
 
 **The rule for the focus colour**: `--pdx-color-focus` reaches **3:1** (WCAG 2.4.11) on `bg`, `surface` and `inset`, in both schemes. One value cannot: a colour light enough for the dark page is too light for the white one. So a theme declares it with `light-dark()`, the same hue twice at two lightnesses. The engine derives both from the brand, or from `focusColor`, moving only the lightness; `validate()` reports `CONTRAST_FOCUS_ON_*` when a value falls short.
 
+**The focus indicator is one outline** (#1912): every focusable control draws `outline: var(--pdx-focus-width) solid var(--pdx-color-focus)` at `outline-offset: var(--pdx-focus-offset)` — 2px and 2px by default, WCAG 2.4.13's minimum area. A theme changes those three tokens and nothing else: no halo, no glow, no rule of its own (Fluent's focus stroke is its text colour, 1px off the control). The certification measures it: `focus-indicator.spec.ts` tabs through every component in every theme and scheme and checks that the pixels that change on focus add up to a 2px perimeter at 3:1.
+
 An automatic **gate** measures the contrast of every theme: a pair that fails is reported, with its line and its ratio. **Current audit: 14 themes × light/dark → 0 failures.**
 
 Other rules: colour is never the only signal of a state (an icon or a word carries it too); `prefers-reduced-motion` disables the animations; disabled elements are exempt from the contrast requirement.
@@ -173,8 +175,8 @@ A theme's **frame** is 100% tokens; its **rich personality** is still partly per
 - **Colours**: all of them
 - **Scales**: spacing, radius, typography, shadows (5 levels), durations and easings, z-index
 - **Tonal elevation**: levels 2 and 3 are read by dialog/drawer/menu/toast to lift off the background — in dark, higher means lighter (Material 3); in light it stays near the base.
-- **Opt-in decoration** (value tokens, off by default, no JS): `--pdx-primary-gradient` (a gradient on primary), `--pdx-button-transform-hover` + `--pdx-button-shadow-hover` (the premium lift/glow, a lone button's: a button joined in a button group, an input group or a split button keeps its place, and `composition.css` turns both off there, #1086). A card's accent edge is the `.pdx-card-accent-*` classes; a single or double focus ring is already a value of `--pdx-focus-ring`.
-- **Base behaviour**: `input-style`, `button-radius`, `button/input-min-height`, `tab-indicator` (+ `size`), `card-style`, `focus-ring`, `density-factor`
+- **Opt-in decoration** (value tokens, off by default, no JS): `--pdx-primary-gradient` (a gradient on primary), `--pdx-button-transform-hover` + `--pdx-button-shadow-hover` (the premium lift/glow, a lone button's: a button joined in a button group, an input group or a split button keeps its place, and `composition.css` turns both off there, #1086). A card's accent edge is the `.pdx-card-accent-*` classes.
+- **Base behaviour**: `input-style`, `button-radius`, `button/input-min-height`, `tab-indicator` (+ `size`), `card-style`, `density-factor`, and the focus outline: `--pdx-color-focus`, `--pdx-focus-width`, `--pdx-focus-offset`
 
 ### 🟡 Partly tokenised
 - **Glyphs** (the breadcrumb separator, the accordion icon): the glyph itself is a token (`--pdx-accordion-glyph`, `--pdx-breadcrumb-separator`), but its font-size and weight are still per-theme, written by hand in the `content:` rule.
@@ -192,7 +194,7 @@ Hardcoded patterns counted across the themes: `box-shadow` ×61 · `transform` �
 |---|---|---|---|
 | `--pdx-breadcrumb-separator` (the glyph) | value | low | a partial win — font-size and weight remain |
 
-> **Why value tokens:** the "flags" that look as though they need an attribute plus JS (gradient, hover, accent) are expressible as **value tokens with a neutral default** (`initial`/`none`), read by the component with a fallback → a pure-CSS opt-in, no JS. That is what `primary-gradient` and `button-hover` are; `card-accent` is a class system; and single/double focus is a value of `--pdx-focus-ring`.
+> **Why value tokens:** the "flags" that look as though they need an attribute plus JS (gradient, hover, accent) are expressible as **value tokens with a neutral default** (`initial`/`none`), read by the component with a fallback → a pure-CSS opt-in, no JS. That is what `primary-gradient` and `button-hover` are; and `card-accent` is a class system.
 
 ### Intrinsically CSS (an escape hatch, and rightly so)
 `backdrop-filter` (vibrancy / Liquid Glass, Acrylic / Mica), real **icon glyphs**, and `transform` **animations**. Forcing these into tokens is not worth it: a theme writes them in its own file.
@@ -439,7 +441,6 @@ Single ring via outline (no double-border effect); one colour per scheme, ≥ 3:
 | Token | Default |
 |---|---|
 | `--pdx-color-focus` | `light-dark(oklch(0.58 0.20 250), oklch(0.65 0.20 250))` |
-| `--pdx-focus-ring` | `0 0 0 3px oklch(from var(--pdx-color-focus) l c h / 0.4)` |
 
 ### C. Spacing (density-scaled)
 
@@ -552,8 +553,19 @@ Extracted from hardcoded values.
 | Token | Default |
 |---|---|
 | `--pdx-opacity-disabled` | `0.5` |
-| `--pdx-focus-width` | `3px` |
+
+### The one focus indicator: an outline of --pdx-color-focus, this wide, this far off the control
+
+| Token | Default |
+|---|---|
+| `--pdx-focus-width` | `2px` |
 | `--pdx-focus-offset` | `2px` |
+
+### The ring drawn INSIDE an element whose outside is clipped or packed (a row, a cell, a tab in a
+
+| Token | Default |
+|---|---|
+| `--pdx-focus-inset-width` | `calc(var(--pdx-focus-width) + 1px)` |
 
 ### Input
 
@@ -566,7 +578,6 @@ Extracted from hardcoded values.
 | `--pdx-input-border-color-invalid` | `initial` |
 | `--pdx-input-border-color-success` | `initial` |
 | `--pdx-input-border-color-warning` | `initial` |
-| `--pdx-input-focus-ring` | `initial` |
 | `--pdx-input-min-height` | `2.5rem` |
 | `--pdx-input-border-width` | `var(--pdx-border-width)` |
 

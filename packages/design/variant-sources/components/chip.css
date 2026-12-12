@@ -199,6 +199,14 @@ pdx-chip.pdx-secondary > .pdx-chip { background: var(--pdx-color-secondary, var(
     margin-right: -0.2rem;
 }
 
+/* Focused: the mark at full strength — at 0.6 the outline fades with it — and its ring inside the
+   button, because a chip may clip what overflows it (a tag input's do). */
+.pdx-chip-remove:focus-visible {
+    opacity: 1;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
+
 .pdx-chip-remove:hover {
     opacity: 1;
     background: light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.15));
@@ -264,7 +272,8 @@ pdx-chip.pdx-secondary > .pdx-chip { background: var(--pdx-color-secondary, var(
 
 .pdx-chip-field:focus-within {
     border-color: var(--pdx-color-primary);
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* Chips inside field are smaller */

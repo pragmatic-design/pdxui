@@ -63,8 +63,8 @@ pdx-listbox {
 
 /* The active option, which the keyboard moves: a ring, since the focus stays on the list. */
 .pdx-listbox-list:focus-visible .pdx-listbox-option.active {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-listbox-option[aria-selected="true"] {
