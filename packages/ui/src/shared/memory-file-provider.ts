@@ -83,6 +83,12 @@ export function createMemoryFileProvider(options: MemoryFileProviderOptions = {}
     function writableFolder(path: string): void {
         if (!canWrite(folder(path))) throw new FileProviderError('forbidden', path);
     }
+    function writableFile(path: string): Node {
+        const node = get(path);
+        if (node.kind !== 'file') throw new FileProviderError('not-found', path, `${path} is a folder`);
+        if (!canWrite(node)) throw new FileProviderError('forbidden', path);
+        return node;
+    }
     function free(path: string): void {
         if (nodes.has(path)) throw new FileProviderError('conflict', path);
     }
@@ -204,13 +210,13 @@ export function createMemoryFileProvider(options: MemoryFileProviderOptions = {}
         async replace(path: string, file: File, options: FileUploadOptions = {}): Promise<FileEntry> {
             const p = normalizePath(path);
             options.signal?.throwIfAborted();
-            const node = get(p);
-            if (node.kind !== 'file') throw new FileProviderError('not-found', p, `${p} is a folder`);
-            if (!canWrite(node)) throw new FileProviderError('forbidden', p);
+            writableFile(p);
             options.onProgress?.({ loaded: Math.floor(file.size / 2), total: file.size });
             await Promise.resolve();
             options.signal?.throwIfAborted();
             options.onProgress?.({ loaded: file.size, total: file.size });
+            // Read again after the await: the file may have been removed, or replaced by a folder, meanwhile.
+            const node = writableFile(p);
             node.blob = file;
             node.mime = file.type || undefined;
             node.modified = new Date().toISOString();
