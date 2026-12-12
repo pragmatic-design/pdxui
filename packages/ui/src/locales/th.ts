@@ -197,6 +197,7 @@ const th: UiLocale = {
             find: 'ค้นหา', findReplace: 'ค้นหาและแทนที่', replaceWith: 'แทนที่ด้วย', findPrevious: 'รายการก่อนหน้า',
             findNext: 'รายการถัดไป', matchCase: 'ตรงตามตัวพิมพ์', wholeWord: 'ทั้งคำ', toggleReplace: 'แสดงหรือซ่อนการแทนที่',
             replace: 'แทนที่', replaceAll: 'แทนที่ทั้งหมด', closeFind: 'ปิด', findCount: '{current} จาก {total}',
+            fullscreen: 'เต็มหน้าจอ', print: 'พิมพ์',
             insertSymbol: 'อักขระพิเศษ', symbolsTab: 'สัญลักษณ์', emojiTab: 'อีโมจิ', symbolSearch: 'ค้นหาอักขระ',
             recentSymbols: 'ใช้ล่าสุด', symbolResults: '{n, plural, other {# ผลลัพธ์}}', emojiLoading: 'กำลังโหลดอีโมจิ…', symbolsCurrency: 'สกุลเงิน',
             symbolsMath: 'คณิตศาสตร์', symbolsArrows: 'ลูกศร', symbolsPunctuation: 'เครื่องหมายวรรคตอนและการพิมพ์', symbolsLatin: 'อักษรละติน',

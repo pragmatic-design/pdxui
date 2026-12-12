@@ -39,7 +39,7 @@ the translatable `rich-text.label` string.
 
 | Preset | Buttons |
 |---|---|
-| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading align list indent outdent quote codeblock \| link image table hr \| undo redo \| source` |
+| `full` | `bold italic underline strike subscript superscript \| textColor highlightColor clearFormatting \| heading align list indent outdent quote codeblock \| link image table hr insertSymbol \| undo redo \| find source \| fullscreen print` |
 | `standard` (default) | `bold italic underline \| textColor highlightColor clearFormatting \| heading list \| link image table \| undo redo \| source` |
 | `compact` | `bold italic \| link \| undo redo` |
 | `minimal` | `bold italic code` |
@@ -77,6 +77,17 @@ or the address itself when the text is empty. A new-tab link is written as `targ
 a width in pixels; the alt is required unless «Decorative» is checked, which writes `alt=""`. Enter
 applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
 every label is a `rich-text` string.
+
+`find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
+popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
+
+`fullscreen` lays the editor over the whole window — the page behind it stops scrolling — and says
+whether it is on with `aria-pressed`. Escape leaves it, unless a popover, menu or the mention list is
+open: that closes first. It is drawn with CSS (`:state(fullscreen)`), not the Fullscreen API, so the
+editor's popovers and menus still show. `print` prints the document alone, at its full length and in
+the theme's type: while the page prints, the host is `:state(printing)` and everything else on the page,
+the toolbar included, is hidden; there are no page breaks and no export. Both run from code too:
+`el.execCommand('toggleFullscreen')`, `el.execCommand('print')`.
 
 **Mentions and mail-merge variables.** With `mentionSource` — an array of `{ id, label }`, filtered by
 what is typed, or `(query) => Promise<{ id, label }[]>` that searches — typing `@` at the start of a
@@ -160,7 +171,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 
 **Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-mention-add` → `detail: { id: string; label: string }` — A mention was inserted.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
 
-**States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.
+**States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.
 
 **Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.
 
@@ -406,6 +417,34 @@ const sampleDoc = {
   content: [
     line('Annual plan: 120 € per seat, 10% off above 50 seats.'),
     line('Delivery in 3–5 working days → see the terms §4.'),
+  ],
+};
+```
+
+**Fullscreen and print** — The fullscreen button lays the editor over the whole window for long writing, the page behind it still; Escape, or the button again, puts it back. The print button prints the document alone, at its full length and in the theme's type: not the toolbar, not the page around it, and not cut at the editor's height, here 180px.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    :value="sampleDoc"
+    toolbar="bold italic | heading list | undo redo | fullscreen print"
+    max-height="180px"
+    label="Meeting notes"
+  ></pdx-rich-text>
+</div>
+```
+
+```js
+const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const sampleDoc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Quarterly review' }] },
+    line('Revenue grew in every region, the north most of all, on the new contracts signed in the spring.'),
+    line('Support tickets fell by a fifth after the onboarding guide was rewritten.'),
+    line('Hiring: two engineers and a designer join next month; the open roles stay open until filled.'),
+    line('Next steps: close the year with the migration done, and plan the spring release in January.'),
+    line('Risks: the supplier change in March, and the holidays falling on the release week.'),
   ],
 };
 ```

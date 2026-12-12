@@ -209,6 +209,7 @@ const uk: UiLocale = {
             find: 'Знайти', findReplace: 'Знайти й замінити', replaceWith: 'Замінити на', findPrevious: 'Попередній збіг',
             findNext: 'Наступний збіг', matchCase: 'Враховувати регістр', wholeWord: 'Ціле слово', toggleReplace: 'Показати або сховати заміну',
             replace: 'Замінити', replaceAll: 'Замінити все', closeFind: 'Закрити', findCount: '{current} з {total}',
+            fullscreen: 'На весь екран', print: 'Друк',
             insertSymbol: 'Спеціальні символи', symbolsTab: 'Символи', emojiTab: 'Емодзі', symbolSearch: 'Пошук символів',
             recentSymbols: 'Нещодавно використані', symbolResults: '{n, plural, one {# результат} few {# результати} many {# результатів} other {# результату}}', emojiLoading: 'Завантаження емодзі…', symbolsCurrency: 'Валюти',
             symbolsMath: 'Математика', symbolsArrows: 'Стрілки', symbolsPunctuation: 'Пунктуація й типографіка', symbolsLatin: 'Латинські літери',

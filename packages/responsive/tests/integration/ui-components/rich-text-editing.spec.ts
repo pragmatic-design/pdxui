@@ -90,3 +90,85 @@ test.describe('pdx-rich-text list indentation', () => {
         expect(await html(page)).toBe('<ul><li><p>a</p></li></ul><p>bY</p>');
     });
 });
+
+// Fullscreen and print (#1868), measured in the browser: the geometry against the window, and the
+// print media with the host marked as printing.
+test.describe('pdx-rich-text fullscreen and print', () => {
+    const HOST_SEL = 'section:not([hidden]) [data-test="rt-fullscreen"]';
+    const FS_CONTENT = `${HOST_SEL} .pdx-rt-content`;
+
+    type Box = { x: number; y: number; width: number; height: number };
+    const box = async (page: Page, selector: string): Promise<Box> => {
+        const b = await page.locator(selector).boundingBox();
+        if (!b) throw new Error(`${selector} has no box`);
+        return b;
+    };
+
+    /** The scenario turns fullscreen on from its button; the focus goes into the text. */
+    async function openFullscreen(page: Page): Promise<void> {
+        await goToScenario(page, 'rich-text-fullscreen', 'neutral', { page: scenarioPage['rich-text-fullscreen'] });
+        await settle(page);
+        await page.locator(FS_CONTENT).click();
+    }
+
+    for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+        test(`at ${width}px the editor covers the window, and Escape puts it back where it was`, async ({ page }) => {
+            await page.setViewportSize({ width, height });
+            await openFullscreen(page);
+            const viewport = { x: 0, y: 0, width, height };
+            const near = (a: Box, b: Box): void => {
+                for (const k of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(a[k] - b[k]), `${k}: ${a[k]} vs ${b[k]}`).toBeLessThanOrEqual(1);
+            };
+            near(await box(page, HOST_SEL), viewport);
+            const scrollable = await page.evaluate(() => getComputedStyle(document.documentElement).overflow);
+            expect(scrollable, 'the page behind scrolls while the editor is fullscreen').toBe('hidden');
+
+            await page.keyboard.press('Escape');
+            const before = await box(page, HOST_SEL);
+            expect(before.width, 'out of fullscreen it is back in its 560px box').toBeLessThan(width === 390 ? 391 : 561);
+            await expect(page.locator(FS_CONTENT), 'Escape took the focus out of the text').toBeFocused();
+            expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+
+            // On again from the button, off again with Escape: the same box as before.
+            await page.locator(`${HOST_SEL} [data-command="toggleFullscreen"]`).click();
+            near(await box(page, HOST_SEL), viewport);
+            await expect(page.locator(`${HOST_SEL} [data-command="toggleFullscreen"]`)).toHaveAttribute('aria-pressed', 'true');
+            await page.keyboard.press('Escape');
+            near(await box(page, HOST_SEL), before);
+            await expect(page.locator(`${HOST_SEL} [data-command="toggleFullscreen"]`)).toHaveAttribute('aria-pressed', 'false');
+        });
+    }
+
+    test('printing shows the document alone, at its full length', async ({ page }) => {
+        await openFullscreen(page);
+        await page.keyboard.press('Escape');
+        // Something of the page's own beside the editor, which the print must leave out; and the
+        // browser's print, which would open a dialog, stood in for: the mark stays until afterprint.
+        await page.evaluate(() => {
+            const note = document.createElement('p');
+            note.id = 'outside';
+            note.textContent = 'Not part of the document';
+            document.body.prepend(note);
+            window.print = (): void => undefined;
+        });
+        await page.locator(`${HOST_SEL} [data-command="print"]`).click();
+        await page.emulateMedia({ media: 'print' });
+
+        await expect(page.locator('#outside'), 'the page around the editor prints').toBeHidden();
+        await expect(page.locator(`${HOST_SEL} [data-part="toolbar"]`), 'the toolbar prints').toBeHidden();
+        await expect(page.locator(FS_CONTENT)).toBeVisible();
+        const sizes = await page.evaluate((sel) => {
+            const content = document.querySelector<HTMLElement>(sel)!;
+            const field = content.parentElement!;
+            return { content: content.getBoundingClientRect().height, scroll: content.scrollHeight, field: field.getBoundingClientRect().height };
+        }, FS_CONTENT);
+        expect(sizes.content, 'the document is cut at the 160px max-height').toBeGreaterThan(160);
+        expect(Math.abs(sizes.content - sizes.scroll), 'the document is cut inside its own box').toBeLessThanOrEqual(1);
+        expect(sizes.field, 'the frame around the text cuts it').toBeGreaterThanOrEqual(sizes.content - 1);
+
+        // The control: once the browser says the print is over, a print shows the page as it is.
+        await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+        await expect(page.locator('#outside')).toBeVisible();
+        await expect(page.locator(`${HOST_SEL} [data-part="toolbar"]`)).toBeVisible();
+    });
+});

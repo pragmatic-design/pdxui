@@ -748,6 +748,76 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   pointer-events: auto;
 }
 
+/* ── Fullscreen (#1868) ────────────────────────────────────────── */
+/* The editor over the window, drawn here rather than by the Fullscreen API, whose top layer would hide
+   the bubble toolbar, popovers and menus the editor puts on document.body: they stack above
+   --pdx-z-overlay. The wrapper takes the height left under the toolbar; `!important` because the
+   `height`, `min-height` and `max-height` props are written on it inline. The page does not scroll. */
+
+pdx-rich-text:state(fullscreen) {
+  position: fixed;
+  inset: 0;
+  z-index: var(--pdx-z-overlay);
+  border-radius: 0;
+}
+
+pdx-rich-text:state(fullscreen) > .pdx-rt-wrapper {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+}
+
+:root:has(pdx-rich-text:state(fullscreen)) {
+  overflow: hidden;
+}
+
+/* ── Print (#1868) ─────────────────────────────────────────────── */
+/* While the editor's print button runs, the page prints that editor's document alone, at its full
+   length: the rest of the page is hidden, as the scheduler does, and the editor's own controls with it.
+   `!important`: the rest of the page is the app's, with displays of its own, and the wrapper's height
+   limits are inline. The elements around the editor give up their own height limits, or they would
+   cut the document where they end. */
+
+@media print {
+  :root:has(pdx-rich-text:state(printing)) body :not(:has(pdx-rich-text:state(printing)), pdx-rich-text:state(printing), pdx-rich-text:state(printing) *) {
+    display: none !important;
+  }
+
+  :root:has(pdx-rich-text:state(printing)) :has(pdx-rich-text:state(printing)) {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  pdx-rich-text:state(printing) {
+    display: block;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+    overflow: visible;
+  }
+
+  pdx-rich-text:state(printing) > :not(.pdx-rt-wrapper),
+  pdx-rich-text:state(printing) > .pdx-rt-wrapper > :not(.pdx-rt-content) {
+    display: none !important;
+  }
+
+  pdx-rich-text:state(printing) > .pdx-rt-wrapper {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* The document, even while the source view hides it on screen. */
+  pdx-rich-text:state(printing) .pdx-rt-content {
+    display: block !important;
+  }
+}
+
 /* ── Syntax Highlighting ───────────────────────────────────────── */
 
 .pdx-hl-keyword  { color: oklch(0.55 0.2 280); font-weight: 600; }

@@ -11,6 +11,15 @@ semver.
 
 ### Features
 
+- `pdx-rich-text` goes fullscreen and prints its document (#1868): two toolbar items in the `full`
+  preset, also run by `execCommand`. `fullscreen` (`toggleFullscreen`, a toggle with `aria-pressed`)
+  lays the editor over the window with CSS, not the Fullscreen API, whose top layer would hide the
+  editor's popovers and menus; the page behind stops scrolling, the text takes the height under the
+  toolbar past `max-height`, and Escape leaves it once no popover, menu or mention list of the editor
+  is open. `print` prints the document alone, at its full length, in the theme's type: the host is
+  `:state(printing)` until `afterprint`, and `@media print` rules hide the rest of the page and the
+  toolbar. No page breaks and no export. Two new states, `:state(fullscreen)` and
+  `:state(printing)`, and two new strings, `rich-text.fullscreen` and `rich-text.print`.
 - `pdx-rich-text` inserts special characters and emoji (#1866): the toolbar item `insertSymbol`, in the
   `full` preset, opens a panel with a search and two tabs. Symbols holds currency, math, arrows,
   typographic punctuation, accented Latin letters and Greek, each named in the 22 language packs;

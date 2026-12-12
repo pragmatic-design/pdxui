@@ -330,6 +330,13 @@
                     await new Promise(r => requestAnimationFrame(r));
                 }
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "rich-text-fullscreen": async function () { 
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-fullscreen"]');
+                while (!el.querySelector('.pdx-rt-toolbar-btn[data-command="toggleFullscreen"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                el.querySelector('.pdx-rt-toolbar-btn[data-command="toggleFullscreen"]').click();
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "splitter-horizontal": async function () { 
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
@@ -1102,6 +1109,19 @@
                         data-test="rt-symbols"
                         toolbar="bold insertSymbol"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-fullscreen">
+        <h3>Rich text — fullscreen</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-fullscreen"
+                        toolbar="bold italic | fullscreen print"
+                        max-height="160px"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 1 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 2 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 3 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 4 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 5 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 6 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 7 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 8 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 9 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 10 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 11 of a document longer than the editor is tall.&quot;}]},{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Paragraph 12 of a document longer than the editor is tall.&quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>
                 </div>

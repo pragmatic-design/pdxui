@@ -196,6 +196,7 @@ const pt: UiLocale = {
             find: 'Localizar', findReplace: 'Localizar e substituir', replaceWith: 'Substituir por', findPrevious: 'Ocorrência anterior',
             findNext: 'Próxima ocorrência', matchCase: 'Diferenciar maiúsculas e minúsculas', wholeWord: 'Palavra inteira', toggleReplace: 'Mostrar ou ocultar substituição',
             replace: 'Substituir', replaceAll: 'Substituir tudo', closeFind: 'Fechar', findCount: '{current} de {total}',
+            fullscreen: 'Tela cheia', print: 'Imprimir',
             insertSymbol: 'Caracteres especiais', symbolsTab: 'Símbolos', emojiTab: 'Emoji', symbolSearch: 'Pesquisar caracteres',
             recentSymbols: 'Usados recentemente', symbolResults: '{n, plural, one {# resultado} other {# resultados}}', emojiLoading: 'Carregando emoji…', symbolsCurrency: 'Moedas',
             symbolsMath: 'Matemática', symbolsArrows: 'Setas', symbolsPunctuation: 'Pontuação e tipografia', symbolsLatin: 'Letras latinas',

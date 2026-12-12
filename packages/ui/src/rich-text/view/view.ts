@@ -51,6 +51,12 @@ export interface EditorViewConfig extends EditorStateConfig {
   onBlur?: () => void;
   /** Intercept transactions before they're applied */
   filterTransaction?: (tr: EditorTransaction) => boolean;
+  /**
+   * Commands of the element around the editor, not of its document (#1868): fullscreen and print. They
+   * always run, take no state and change none; `execCommand` and the toolbar reach them by name, as
+   * they reach the document's.
+   */
+  hostCommands?: Record<string, () => boolean>;
 }
 
 /** The view of each editing element: what reaches an extension is the element, and a panel opened from its shortcut needs the view. */
@@ -213,6 +219,8 @@ export class EditorView {
   execCommand(name: string): boolean {
     // Built-in commands
     if (name === 'toggleSource') return this.toggleSourceView();
+    const host = this.config.hostCommands?.[name];
+    if (host) return host();
 
     const cmd = this.state.commands[name];
     if (!cmd) return false;
@@ -245,6 +253,7 @@ export class EditorView {
 
   /** Check if a command can execute (without dispatching) */
   canExecCommand(name: string): boolean {
+    if (this.config.hostCommands?.[name]) return true;
     const cmd = this.state.commands[name];
     if (!cmd) return false;
     return cmd(this.state); // no dispatch = dry run

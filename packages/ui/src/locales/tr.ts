@@ -198,6 +198,7 @@ const tr: UiLocale = {
             find: 'Bul', findReplace: 'Bul ve değiştir', replaceWith: 'Şununla değiştir', findPrevious: 'Önceki eşleşme',
             findNext: 'Sonraki eşleşme', matchCase: 'Büyük/küçük harf eşleştir', wholeWord: 'Tam sözcük', toggleReplace: 'Değiştirmeyi göster veya gizle',
             replace: 'Değiştir', replaceAll: 'Tümünü değiştir', closeFind: 'Kapat', findCount: '{current}/{total}',
+            fullscreen: 'Tam ekran', print: 'Yazdır',
             insertSymbol: 'Özel karakterler', symbolsTab: 'Simgeler', emojiTab: 'Emoji', symbolSearch: 'Karakter ara',
             recentSymbols: 'Son kullanılanlar', symbolResults: '{n, plural, one {# sonuç} other {# sonuç}}', emojiLoading: 'Emoji yükleniyor…', symbolsCurrency: 'Para birimleri',
             symbolsMath: 'Matematik', symbolsArrows: 'Oklar', symbolsPunctuation: 'Noktalama ve tipografi', symbolsLatin: 'Latin harfleri',

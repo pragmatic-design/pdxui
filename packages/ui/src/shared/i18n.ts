@@ -344,6 +344,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         insertVariable: 'Insert variable', variables: 'Variables',
         // The symbol panel's button and title (#1866); the panel's own strings are in rich-text/symbol-strings.ts.
         insertSymbol: 'Special characters',
+        // The editor over the whole window, and the document printed alone (#1868).
+        fullscreen: 'Full screen', print: 'Print',
         removeImage: 'Remove image',
         // The link and image popovers (#1697): their fields, buttons, and why a value is refused.
         linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',

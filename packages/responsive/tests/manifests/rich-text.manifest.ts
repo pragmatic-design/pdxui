@@ -104,6 +104,14 @@ const MENTIONS = JSON.stringify({
 // The people the mention scenarios suggest: `@ma` finds the first two.
 const PEOPLE = `[{ id: 'u1', label: 'Mara Rossi' }, { id: 'u2', label: 'Marco Bianchi' }, { id: 'u3', label: 'Luca Verdi' }]`;
 
+// A document longer than the 160px the fullscreen scenario allows (#1868): twelve numbered paragraphs.
+const LONG = JSON.stringify({
+    type: 'doc',
+    content: Array.from({ length: 12 }, (_, i) => ({
+        type: 'paragraph', content: [{ type: 'text', text: `Paragraph ${i + 1} of a document longer than the editor is tall.` }],
+    })),
+}).replace(/"/g, '&quot;');
+
 // A highlighted word (#1521): a <mark> took a fixed yellow and the page's text, 1.14:1 in dark.
 const HIGHLIGHTED = JSON.stringify({
     type: 'doc',
@@ -367,6 +375,30 @@ export const richText: ComponentManifest = {
                 while (!document.activeElement?.matches('.pdx-rt-symbol-popover [name="symbolSearch"]')) {
                     await new Promise(r => requestAnimationFrame(r));
                 }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            // Fullscreen (#1868), turned on from its button: the editor over the window, its toolbar at
+            // the top and the text under it down to the bottom, past the 160px max-height it has inline.
+            // rich-text-editing.spec.ts measures it against the viewport, Escape, and the print.
+            id: 'rich-text-fullscreen',
+            title: 'Rich text — fullscreen',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-fullscreen"
+                        toolbar="bold italic | fullscreen print"
+                        max-height="160px"
+                        value="${LONG}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-fullscreen"]');
+                while (!el.querySelector('.pdx-rt-toolbar-btn[data-command="toggleFullscreen"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                el.querySelector('.pdx-rt-toolbar-btn[data-command="toggleFullscreen"]').click();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
@@ -689,6 +721,28 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-fullscreen': {
+                composition: [
+                    {
+                        description: 'fullscreen: the editor spans the page, the text fills it under the toolbar',
+                        parent: 'body',
+                        children: {
+                            page: 'html',
+                            host: 'section:not([hidden]) [data-test="rt-fullscreen"]',
+                            toolbar: 'section:not([hidden]) [data-test="rt-fullscreen"] [data-part="toolbar"]',
+                            field: 'section:not([hidden]) [data-test="rt-fullscreen"] [data-part="field"]',
+                        },
+                        relations: [
+                            // Not the 560px of the box it sits in.
+                            { description: 'as wide as the page', left: 'host.width', op: '==', right: 'page.width', tolerance: 1 },
+                            { description: 'the toolbar at the top', left: 'toolbar.top', op: '==', right: 'host.top', tolerance: 1 },
+                            { description: 'the text under the toolbar', left: 'field.top', op: '>=', right: 'toolbar.bottom', tolerance: 1 },
+                            // Not the 160px max-height it has inline.
+                            { description: 'the text down to the bottom', left: 'field.bottom', op: '==', right: 'host.bottom', tolerance: 2 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -698,7 +752,8 @@ export const richText: ComponentManifest = {
     // on it (from label/placeholder, falling back to 'Rich text editor'). No disableRule.
     a11y: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols'],
+            'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols',
+            'rich-text-fullscreen'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -795,9 +850,10 @@ export const richText: ComponentManifest = {
     // fixed and, with material's taller inputs, runs past the section: it is shot in the viewport.
     visual: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols'],
-        // The suggestions (#1699) are fixed against the viewport, as the popovers are.
-        viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols'],
+            'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols', 'rich-text-fullscreen'],
+        // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the
+        // editor in fullscreen (#1868).
+        viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen'],
         // Not on the mentions scenario: its suggestion list overlaps the text, and a mask would hide the
         // names; the runner shoots with `caret: 'hide'`, which is what the caret needs.
         mask: ['section:not([hidden]) [data-test="rt"] [data-part="input"]'],

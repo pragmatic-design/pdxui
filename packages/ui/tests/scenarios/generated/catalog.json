@@ -3145,6 +3145,10 @@
         {
           "id": "rich-text-symbols",
           "title": "Rich text — the special characters panel, open"
+        },
+        {
+          "id": "rich-text-fullscreen",
+          "title": "Rich text — fullscreen"
         }
       ]
     },

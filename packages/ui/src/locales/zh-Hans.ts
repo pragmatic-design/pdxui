@@ -195,6 +195,7 @@ const zhHans: UiLocale = {
             find: '查找', findReplace: '查找和替换', replaceWith: '替换为', findPrevious: '上一个匹配项',
             findNext: '下一个匹配项', matchCase: '区分大小写', wholeWord: '全字匹配', toggleReplace: '显示或隐藏替换',
             replace: '替换', replaceAll: '全部替换', closeFind: '关闭', findCount: '第 {current} 个，共 {total} 个',
+            fullscreen: '全屏', print: '打印',
             insertSymbol: '特殊字符', symbolsTab: '符号', emojiTab: '表情符号', symbolSearch: '搜索字符',
             recentSymbols: '最近使用', symbolResults: '{n, plural, other {# 个结果}}', emojiLoading: '正在加载表情符号…', symbolsCurrency: '货币',
             symbolsMath: '数学', symbolsArrows: '箭头', symbolsPunctuation: '标点和排版', symbolsLatin: '拉丁字母',

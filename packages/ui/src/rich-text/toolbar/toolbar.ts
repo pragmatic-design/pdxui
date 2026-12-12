@@ -124,6 +124,8 @@ function createToolbarButton(item: ToolbarItem, view: EditorView, options: Toolb
   btn.dataset.command = item.command;
   uiAttr(btn, 'aria-label', name);
   btn.tabIndex = -1;
+  // Fullscreen (#1868): off until the element turns it on, and says so from the start.
+  if (item.host === 'toggle') btn.setAttribute('aria-pressed', 'false');
 
   // Icon — use pdx-icon custom element
   const icon = document.createElement('pdx-icon');
@@ -370,6 +372,9 @@ export function updateToolbarState(container: HTMLElement, state: any): void {
 
     const item = Object.values(TOOLBAR_ITEMS).find(i => i.command === cmd);
     if (!item) continue;
+    // The element's own commands (#1868): the document cannot disable them, and the element keeps
+    // their aria-pressed.
+    if (item.host) continue;
 
     if (item.isActive) {
       const active = item.isActive(state);

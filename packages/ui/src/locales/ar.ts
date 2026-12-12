@@ -215,6 +215,7 @@ const ar: UiLocale = {
             find: 'بحث', findReplace: 'بحث واستبدال', replaceWith: 'استبدال بـ', findPrevious: 'التطابق السابق',
             findNext: 'التطابق التالي', matchCase: 'مطابقة حالة الأحرف', wholeWord: 'كلمة كاملة', toggleReplace: 'إظهار الاستبدال أو إخفاؤه',
             replace: 'استبدال', replaceAll: 'استبدال الكل', closeFind: 'إغلاق', findCount: '{current} من {total}',
+            fullscreen: 'ملء الشاشة', print: 'طباعة',
             insertSymbol: 'أحرف خاصة', symbolsTab: 'رموز', emojiTab: 'رموز تعبيرية', symbolSearch: 'البحث عن أحرف',
             recentSymbols: 'المستخدمة مؤخرًا', symbolResults: '{n, plural, zero {لا توجد نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}', emojiLoading: 'جارٍ تحميل الرموز التعبيرية…', symbolsCurrency: 'العملات',
             symbolsMath: 'الرياضيات', symbolsArrows: 'الأسهم', symbolsPunctuation: 'علامات الترقيم والطباعة', symbolsLatin: 'الحروف اللاتينية',
