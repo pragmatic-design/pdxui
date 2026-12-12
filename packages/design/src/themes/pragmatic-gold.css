@@ -24,7 +24,7 @@
        neither a white label (4.43) nor a dark one. */
     --pdx-color-accent:        oklch(0.52 0.18 235);
     --pdx-color-accent-text:   white;
-    --pdx-color-focus:         oklch(0.78 0.18 85);
+    --pdx-color-focus:         light-dark(oklch(0.62 0.18  85), oklch(0.78 0.18  85));
 
     /* Warning shifted to orange (avoid gold conflict) */
     --pdx-hue-warning: 55;

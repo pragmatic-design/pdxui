@@ -8,6 +8,7 @@ import { assignSemanticHues, generatePalette, generateGrays, generateSurfaces, g
 import { TEXT_HUES, derivedTextTokens } from './text-colors.js';
 import { generateTypeScale, generateSpacing, generateRadius, generateShadows, densityFactor } from './scale.js';
 import { getLanguage } from './languages.js';
+import { focusColorFor, focusGrounds, FOCUS_MIN_CONTRAST } from './focus-color.js';
 import { guardThemeRules } from './nested-theme-guard.js';
 
 /**
@@ -110,9 +111,13 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     const accentL = fillLightnessForLabel(accent?.l ?? 0.60, accentC, accentHue);
     tokens['--pdx-color-accent'] = oklchCSS(accentL, accentC, accentHue);
     tokens['--pdx-color-accent-text'] = autoTextColor({ l: accentL, c: accentC, h: accentHue });
-    // Explicit focus colour wins over the brand-derived ring (see ThemeInput.focusColor).
-    const focus = input.focusColor ? parseBrandColor(input.focusColor, 'focus') : null;
-    tokens['--pdx-color-focus'] = focus ? oklchCSS(focus.l, focus.c, focus.h) : primaryColors.focus;
+    // Explicit focus colour wins over the brand-derived ring (see ThemeInput.focusColor). Either one
+    // keeps its hue and chroma, and its lightness moves per scheme until it clears 3:1 on the
+    // grounds set above (#1912).
+    const focus = input.focusColor
+        ? parseBrandColor(input.focusColor, 'focus')
+        : { l: 0.60, c: brand.c > 0.01 ? brand.c : 0.18, h: brand.h };
+    tokens['--pdx-color-focus'] = focusColorFor(tokens, focus);
 
     // Semantic colors (+ auto-contrast label color for each fill)
     tokens['--pdx-color-danger'] = semanticColors.danger.color;
@@ -389,6 +394,22 @@ function contrastIssues(tokens: Record<string, string>): ThemeIssue[] {
     check('--pdx-color-success-text', '--pdx-color-success', 'success-label');
     check('--pdx-color-warning-text', '--pdx-color-warning', 'warning-label');
     check('--pdx-color-info-text', '--pdx-color-info', 'info-label');
+    // The focus ring against every ground it is drawn on: WCAG 2.4.11's 3:1, not a text threshold.
+    for (const scheme of ['light', 'dark'] as const) {
+        const focus = resolveColorToken(all, '--pdx-color-focus', scheme);
+        const grounds = focusGrounds(all, scheme);
+        if (!focus || !grounds) continue;
+        for (const [where, g] of Object.entries(grounds)) {
+            const ratio = wcagContrast(focus, g);
+            if (ratio >= FOCUS_MIN_CONTRAST) continue;
+            out.push({
+                level: 'error',
+                code: `CONTRAST_FOCUS_ON_${where.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}`,
+                message: `Focus colour contrast on ${where} is ${ratio.toFixed(2)}:1 in ${scheme} mode — below WCAG 2.4.11 (${FOCUS_MIN_CONTRAST}:1).`,
+                fix: 'Declare --pdx-color-focus with light-dark(), and move each value\'s lightness away from that scheme\'s surfaces.',
+            });
+        }
+    }
     return out;
 }
 

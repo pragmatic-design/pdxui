@@ -595,6 +595,13 @@ semver.
 
 ### Fixes
 
+- The focus colour reaches 3:1 on the page, a card and an inset field, in light and in dark (#1912,
+  WCAG 2.4.11). `--pdx-color-focus` is now `light-dark()` in `tokens.css` and in eight themes whose
+  single value failed one scheme: neutral's charcoal was 2.18:1 on the dark page, pragmatic-gold's
+  gold 1.91:1 on the light one. Each keeps its hue and chroma; only the lightness moves, in the scheme
+  that needed it. A generated theme derives both values the same way, from the brand or `focusColor`,
+  and `validate()` reports `CONTRAST_FOCUS_ON_*` for a value under 3:1. A theme that sets its own
+  focus colour should write it with `light-dark()`.
 - `pdx-flag` draws its stripes on whole device pixels, and equal: the width is four thirds of the
   height rounded so that three vertical stripes share it exactly at the screen's scale, followed when
   the scale changes; the straight shapes draw with crisp edges, so no blended column shows between two

@@ -209,7 +209,6 @@ export function generatePrimaryColors(hue: number, chroma = 0.18, lightness = 0.
         primary:      `light-dark(${oklchCSS(lL, chroma, hue)}, ${oklchCSS(dL, chroma * 0.85, hue)})`,
         primaryHover: `light-dark(${oklchCSS(Math.max(0.30, lL - 0.07), chroma + 0.02, hue)}, ${oklchCSS(Math.min(0.82, dL - 0.08), chroma * 0.9, hue)})`,
         primaryText:  `light-dark(${autoTextColor(lightFill)}, ${autoTextColor(darkFill)})`,
-        focus:        oklchCSS(0.60, chroma, hue),
     };
 }
 

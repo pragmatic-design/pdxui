@@ -101,6 +101,8 @@ Every text/background pair meets **WCAG AA** (4.5:1 for normal text, 3:1 for UI 
 - Both are **derived** from the theme's own colour with relative colour syntax, in `tokens.css`. Ink is darkened in light (L ≤ 0.46) and lightened in dark (L ≥ 0.72). A theme that re-hues danger gets a matching ink and tint without declaring either.
 - `--pdx-color-muted` must hold on `bg` and `inset` as well as on `surface`: it carries every description.
 
+**The rule for the focus colour**: `--pdx-color-focus` reaches **3:1** (WCAG 2.4.11) on `bg`, `surface` and `inset`, in both schemes. One value cannot: a colour light enough for the dark page is too light for the white one. So a theme declares it with `light-dark()`, the same hue twice at two lightnesses. The engine derives both from the brand, or from `focusColor`, moving only the lightness; `validate()` reports `CONTRAST_FOCUS_ON_*` when a value falls short.
+
 An automatic **gate** measures the contrast of every theme: a pair that fails is reported, with its line and its ratio. **Current audit: 14 themes × light/dark → 0 failures.**
 
 Other rules: colour is never the only signal of a state (an icon or a word carries it too); `prefers-reduced-motion` disables the animations; disabled elements are exempt from the contrast requirement.
@@ -432,11 +434,11 @@ The info button, a filled info chip or badge are painted with.
 
 ### Focus
 
-Single ring via outline (no double-border effect).
+Single ring via outline (no double-border effect); one colour per scheme, ≥ 3:1 on bg, surface and inset (WCAG 2.4.11, #1912).
 
 | Token | Default |
 |---|---|
-| `--pdx-color-focus` | `oklch(0.65 0.20 250)` |
+| `--pdx-color-focus` | `light-dark(oklch(0.58 0.20 250), oklch(0.65 0.20 250))` |
 | `--pdx-focus-ring` | `0 0 0 3px oklch(from var(--pdx-color-focus) l c h / 0.4)` |
 
 ### C. Spacing (density-scaled)
