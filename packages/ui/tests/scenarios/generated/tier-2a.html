@@ -192,6 +192,30 @@
     el.src = await new Promise((r) => c.toBlob(r, 'image/png'));
     await loaded;
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "image-editor-adjust": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="ie"]');
+    const c = document.createElement('canvas');
+    c.width = 400; c.height = 200;
+    const g = c.getContext('2d');
+    for (const [fill, x, y] of [['#d33', 0, 0], ['#2a2', 200, 0], ['#33c', 0, 100], ['#db2', 200, 100]]) { g.fillStyle = fill; g.fillRect(x, y, 200, 100); }
+    const loaded = new Promise((r) => el.addEventListener('pdx-load', r, { once: true }));
+    el.src = await new Promise((r) => c.toBlob(r, 'image/png'));
+    await loaded;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.edits = { ...el.edits, adjust: { brightness: 20, saturation: -40 } };
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "image-editor-filter": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="ie"]');
+    const c = document.createElement('canvas');
+    c.width = 400; c.height = 200;
+    const g = c.getContext('2d');
+    for (const [fill, x, y] of [['#d33', 0, 0], ['#2a2', 200, 0], ['#33c', 0, 100], ['#db2', 200, 100]]) { g.fillStyle = fill; g.fillRect(x, y, 200, 100); }
+    const loaded = new Promise((r) => el.addEventListener('pdx-load', r, { once: true }));
+    el.src = await new Promise((r) => c.toBlob(r, 'image/png'));
+    await loaded;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.edits = { ...el.edits, filter: 'sepia' };
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "navigation-menu-bar": async function () { 
     const el = document.querySelector('section:not([hidden]) [data-test="nm"]');
     const column = (links) => {
@@ -672,6 +696,20 @@
         <h3>Image editor — 390 px wide: the toolbar under the image, the rotate panel docked</h3>
         <div style="padding: 8px; width: 390px; box-sizing: border-box;">
                     <pdx-image-editor data-test="ie" label="Receipt" tool="rotate" style="block-size: 520px"></pdx-image-editor>
+                </div>
+    </section>
+
+    <section data-scenario="image-editor-adjust">
+        <h3>Image editor — the adjust panel open, brightness and saturation moved (#1857)</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Product photo" tool="adjust" style="block-size: 480px"></pdx-image-editor>
+                </div>
+    </section>
+
+    <section data-scenario="image-editor-filter">
+        <h3>Image editor — the filter panel open, sepia chosen (#1857)</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Product photo" tool="filter" style="block-size: 480px"></pdx-image-editor>
                 </div>
     </section>
 

@@ -1,0 +1,32 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Adjustments and filters</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The adjust tool has a slider for each of brightness, contrast, saturation, exposure, temperature, hue, gamma,
+      sharpen, blur and vignette, each with its value and a reset; the filter tool, twelve presets shown on the image
+      itself. A drag shows the change as it moves and is one step when it ends; an arrow key on a slider is one
+      step. The preset and the adjustments are one colour pass, in the preview and in the export alike.
+    </p>
+    <pdx-image-editor :src="photo" ::edits="edits" tool="adjust" :tools="['adjust', 'filter']" label="Landscape photo"></pdx-image-editor>
+    <pre class="edits"><code>{{ JSON.stringify({ adjust: edits.adjust, filter: edits.filter }) }}</code></pre>
+  </section>
+</template>
+
+<script>
+import { emptyEdits, type ImageEdits } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let photo = $signal<Blob | null>(null);
+let edits = $signal<ImageEdits>({ ...emptyEdits(), adjust: { saturation: 25, vignette: 40 }, filter: 'warm' });
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-image-editor { margin: var(--pdx-space-md) 0; }
+  .edits { white-space: pre-wrap; word-break: break-all; font-size: var(--pdx-font-size-sm); margin-top: var(--pdx-space-sm); }
+</style>

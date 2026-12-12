@@ -1,0 +1,34 @@
+<template>
+  <label class="pdx-image-editor-field">
+    <span class="pdx-image-editor-field-label">{{ said('width') }}</span>
+    <input class="pdx-input pdx-image-editor-number" data-part="widthInput" type="number" min="1" inputmode="numeric"
+      :value="width" @change="resize({ side: 'width', value: $event.target.valueAsNumber, keep: keepSize })" />
+  </label>
+  <label class="pdx-image-editor-field">
+    <span class="pdx-image-editor-field-label">{{ said('height') }}</span>
+    <input class="pdx-input pdx-image-editor-number" data-part="heightInput" type="number" min="1" inputmode="numeric"
+      :value="height" @change="resize({ side: 'height', value: $event.target.valueAsNumber, keep: keepSize })" />
+  </label>
+  <label class="pdx-checkbox-wrap">
+    <input type="checkbox" class="pdx-checkbox" data-part="keepRatioToggle" ::checked="keepSize" />
+    <span class="pdx-checkbox-label">{{ said('keepRatio') }}</span>
+  </label>
+</template>
+
+<script>
+// pdx-image-editor's resize panel (#1713, a view of its own since #1857): the output's width and
+// height, and whether one follows the other. The editor turns a field's value into the step. Its parts
+// are the editor's.
+@internal;
+import { uiString } from '../shared/i18n';
+
+/** The output's size now, before the editor's limits. */
+@prop width: number = 0;
+@prop height: number = 0;
+/** A side typed, and whether the other keeps the ratio. */
+@event resize: { side: 'width' | 'height'; value: number; keep: boolean };
+
+let keepSize = $signal(true);
+
+const said = (key: string): string => uiString('image-editor', key);
+</script>

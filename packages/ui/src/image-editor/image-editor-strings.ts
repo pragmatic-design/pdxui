@@ -2,7 +2,8 @@
 // the component, not in shared/i18n.ts's table, so an app that renders no image editor does not load
 // them before its first paint. `label` names the image when the editor's `label` is not set. The tool
 // names are the toolbar's buttons and the steps the history announces; `undone` and `redone` wrap a
-// step's name. `cropSize` is what the crop box says of itself, in the image's pixels.
+// step's name. `cropSize` is what the crop box says of itself, in the image's pixels. The `filter…`
+// keys are the labels of the built-in presets (image-editor-filters.ts); an app's preset brings its own.
 import { registerComponentStrings } from '@pdxui/core';
 
 registerComponentStrings('image-editor', {
@@ -16,4 +17,11 @@ registerComponentStrings('image-editor', {
     rotateLeft: 'Rotate left', rotateRight: 'Rotate right', straighten: 'Straighten',
     flipHorizontal: 'Flip horizontally', flipVertical: 'Flip vertically',
     width: 'Width', height: 'Height', keepRatio: 'Keep the ratio',
+    adjust: 'Adjust', filter: 'Filter', filters: 'Filters', none: 'None',
+    brightness: 'Brightness', contrast: 'Contrast', saturation: 'Saturation', exposure: 'Exposure',
+    temperature: 'Temperature', hue: 'Hue', gamma: 'Gamma', sharpen: 'Sharpen', blur: 'Blur', vignette: 'Vignette',
+    resetAdjustment: 'Reset {name}', resetAdjustments: 'Reset adjustments',
+    filterMono: 'Mono', filterNoir: 'Noir', filterSepia: 'Sepia', filterWarm: 'Warm', filterCool: 'Cool',
+    filterFaded: 'Faded', filterVivid: 'Vivid', filterPastel: 'Pastel', filterMatte: 'Matte',
+    filterVintage: 'Vintage', filterBright: 'Bright', filterInvert: 'Invert',
 });

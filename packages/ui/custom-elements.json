@@ -17825,11 +17825,20 @@
             {
               "kind": "field",
               "name": "tools",
-              "description": "The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`. `['crop']` for an avatar.",
+              "description": "The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`. `['crop']` for an avatar.",
               "type": {
                 "text": "ImageEditorTool[]"
               },
-              "default": "['crop', 'rotate', 'flip', 'resize']"
+              "default": "['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter']"
+            },
+            {
+              "kind": "field",
+              "name": "filters",
+              "description": "The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string.",
+              "type": {
+                "text": "ImageFilterPreset[]"
+              },
+              "default": "[...imageFilterPresets]"
             },
             {
               "kind": "field",
@@ -18062,6 +18071,8 @@
             "alert",
             "group",
             "img",
+            "listbox",
+            "option",
             "status",
             "toolbar"
           ],
@@ -18316,6 +18327,30 @@
             {
               "name": "status",
               "description": "The element reached as `[data-part=\"status\"]`."
+            },
+            {
+              "name": "adjustSlider",
+              "description": "The element reached as `[data-part=\"adjustSlider\"]`."
+            },
+            {
+              "name": "adjustValue",
+              "description": "The element reached as `[data-part=\"adjustValue\"]`."
+            },
+            {
+              "name": "adjustReset",
+              "description": "The element reached as `[data-part=\"adjustReset\"]`."
+            },
+            {
+              "name": "adjustResetAll",
+              "description": "The element reached as `[data-part=\"adjustResetAll\"]`."
+            },
+            {
+              "name": "filterList",
+              "description": "The element reached as `[data-part=\"filterList\"]`."
+            },
+            {
+              "name": "filterOption",
+              "description": "The element reached as `[data-part=\"filterOption\"]`."
             },
             {
               "name": "crop",

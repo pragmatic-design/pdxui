@@ -1,7 +1,7 @@
 // The steps of pdx-image-editor's geometry tools (#1713), as pure functions: each takes the edits and
 // gives the next ones, which the component writes as one history entry. No DOM.
 
-import { emptyEdits, type ImageEdits } from './image-editor-edits';
+import { emptyEdits, type ImageAdjustment, type ImageEdits } from './image-editor-edits';
 import { cropLimit, outputSize, type Size } from './image-editor-geometry';
 import { aspectRect, clipRect, effectiveCrop, frameRatio, parseAspect, roundCrop } from './image-editor-crop';
 
@@ -65,6 +65,19 @@ export function resized(e: ImageEdits, now: ImageEdits, source: Size, side: 'wid
     return { ...e, resize };
 }
 
-export const isEmptyEdit = (e: ImageEdits): boolean => JSON.stringify(e) === JSON.stringify(emptyEdits());
+/** One adjustment set; 0 drops its key, as a missing key is 0. Null when it changes nothing. */
+export function adjusted(e: ImageEdits, key: ImageAdjustment, value: number): ImageEdits | null {
+    if ((e.adjust[key] ?? 0) === value) return null;
+    const { [key]: _old, ...rest } = e.adjust;
+    return { ...e, adjust: value === 0 ? rest : { ...rest, [key]: value } };
+}
+
+/** Back to 0: one adjustment, or every one (`null`). Null when it changes nothing. */
+export function adjustCleared(e: ImageEdits, key: ImageAdjustment | null): ImageEdits | null {
+    if (key !== null) return adjusted(e, key, 0);
+    return Object.keys(e.adjust).length ? { ...e, adjust: {} } : null;
+}
+
+export const isEmptyEdit =(e: ImageEdits): boolean => JSON.stringify(e) === JSON.stringify(emptyEdits());
 
 export const sameCrop = (a: ImageEdits['crop'], b: ImageEdits['crop']): boolean => JSON.stringify(a) === JSON.stringify(b);

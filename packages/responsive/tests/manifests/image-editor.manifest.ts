@@ -5,12 +5,14 @@
  *  - source: packages/ui/src/image-editor/pdx-image-editor.pdx
  *      <pdx-image-editor tool zoom aspect crop-shape readonly>  (.src set in script)
  *        <div data-part="toolbar" role="toolbar">
- *          <button data-part="toolButton" data-tool="crop|rotate|flip|resize" aria-pressed/>…
+ *          <button data-part="toolButton" data-tool="crop|rotate|flip|resize|adjust|filter" aria-pressed/>…
  *          <button data-part="undoButton|redoButton"/> <button data-part="zoomOutButton"/> <span data-part="zoomValue"/>
  *          <button data-part="zoomInButton|fitButton"/> <button data-part="resetButton"/>
  *        </div>
  *        <div data-part="stage"> <canvas data-part="canvas" role="img" tabindex="0"/> <div data-part="crop"/> (cropping) </div>
- *        <div data-part="panel" role="group"> the open tool's controls </div>
+ *        <div data-part="panel" role="group"> the open tool's controls, a view of its own (image-editor-*.pdx):
+ *          adjust: <pdx-slider data-part="adjustSlider" data-adjust="…"/> ×10, filter: <div data-part="filterList"
+ *          role="listbox"> <button data-part="filterOption" role="option" data-filter="…"/>… </div> </div>
  *  - CSS: packages/design/src/components/image-editor.css
  *      the host is a size container: under 37.5rem the stage comes first, then the toolbar, then the panel.
  *
@@ -71,6 +73,28 @@ export const imageEditor: ComponentManifest = {
                     <pdx-image-editor data-test="ie" label="Receipt" tool="rotate" style="block-size: 520px"></pdx-image-editor>
                 </div>`,
             setup: IMAGE,
+        },
+        {
+            id: 'image-editor-adjust',
+            title: 'Image editor — the adjust panel open, brightness and saturation moved (#1857)',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Product photo" tool="adjust" style="block-size: 480px"></pdx-image-editor>
+                </div>`,
+            setup: `${IMAGE}
+    el.edits = { ...el.edits, adjust: { brightness: 20, saturation: -40 } };
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            id: 'image-editor-filter',
+            title: 'Image editor — the filter panel open, sepia chosen (#1857)',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Product photo" tool="filter" style="block-size: 480px"></pdx-image-editor>
+                </div>`,
+            setup: `${IMAGE}
+    el.edits = { ...el.edits, filter: 'sepia' };
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
 
@@ -157,12 +181,59 @@ export const imageEditor: ComponentManifest = {
                     },
                 ],
             },
+            'image-editor-adjust': {
+                standalone: [
+                    {
+                        selector: `${IE} [data-part="adjustSlider"][data-adjust="vignette"] [data-part="track"]`,
+                        description: 'an adjustment slider keeps a track to drag along',
+                        width: { op: '>=', value: 96 },
+                    },
+                    {
+                        // Ten sliders do not push the image out: the panel scrolls past a few rows.
+                        selector: `${IE} [data-part="stage"]`,
+                        description: 'the stage keeps room for the image with the adjust panel open',
+                        height: { op: '>=', value: 160 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the adjust panel lies under the stage, inside the editor',
+                        parent: 'body',
+                        children: {
+                            host: IE,
+                            stage: `${IE} [data-part="stage"]`,
+                            panel: `${IE} [data-part="panel"]`,
+                        },
+                        relations: [
+                            { description: 'stage.bottom <= panel.top', left: 'stage.bottom', op: '<=', right: 'panel.top' },
+                            { description: 'panel.bottom <= host.bottom', left: 'panel.bottom', op: '<=', right: 'host.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'image-editor-filter': {
+                standalone: [
+                    {
+                        selector: `${IE} [data-part="filterOption"][data-filter="sepia"]`,
+                        description: 'a preset is a touch target',
+                        height: { op: '>=', value: 44 },
+                        width: { op: '>=', value: 44 },
+                    },
+                    {
+                        // One strip that scrolls sideways, not rows that push the image out.
+                        selector: `${IE} [data-part="filterList"]`,
+                        description: 'the presets are one row',
+                        height: { op: '<=', value: 140 },
+                    },
+                ],
+            },
         },
     },
 
-    // ── Dim. 2: axe-core ── the toolbar and its buttons named, the image named by its label.
+    // ── Dim. 2: axe-core ── the toolbar and its buttons named, the image named by its label, the
+    //    sliders and the presets' listbox named.
     a11y: {
-        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow'],
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -186,7 +257,7 @@ export const imageEditor: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
-        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow'],
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter'],
     },
 };
 

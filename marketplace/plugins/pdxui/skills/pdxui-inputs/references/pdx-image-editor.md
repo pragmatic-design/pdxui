@@ -5,7 +5,8 @@ Crop, straighten, turn, flip and resize an image, and export it; the edit is a m
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `src` | `src` | ImageEditorSource \| null | `null` | The image: a URL, or a `Blob` or `File` as a property. |
-| `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`. `['crop']` for an avatar. |
+| `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`. `['crop']` for an avatar. |
+| `filters` | — | ImageFilterPreset[] | `[...imageFilterPresets]` | The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. |
 | `aspects` | — | string[] | `['free', 'original', '1:1', '4:3', '3:2', '16:9']` | The crop ratios offered: `free`, `original`, or `w:h`. |
 | `aspect` | `aspect` | string | `''` | A ratio the crop is locked to (`'1:1'`); the presets are then hidden. |
 | `cropShape` | `cropshape` | 'rect' \| 'circle' | `'rect'` | `circle` draws a round guide and locks the crop to 1:1; the output stays square. |
@@ -33,11 +34,11 @@ Crop, straighten, turn, flip and resize an image, and export it; the edit is a m
 
 **Events:** `edits-change` → `detail: { value: ImageEdits }` — Fired when the component writes `edits`. Does not bubble.; `pdx-error` → `detail: { error: unknown }` — The image could not be read or decoded, an export failed, or an `edits` set from outside was refused.; `pdx-load` → `detail: { width: number; height: number; type: string }` — The image was read: its size upright and its type.; `pdx-save` → `detail: { blob: Blob }` — `save()` exported the image.; `tool-change` → `detail: { value: ImageEditorTool | '' }` — Fired when the component writes `tool`. Does not bubble.; `zoom-change` → `detail: { value: number | 'fit' }` — Fired when the component writes `zoom`. Does not bubble.
 
-**Renders:** roles `alert` · `group` · `img` · `status` · `toolbar`
+**Renders:** roles `alert` · `group` · `img` · `listbox` · `option` · `status` · `toolbar`
 
 **States:** `:state(loading)` — The image is being read.; `:state(failed)` — The image could not be read or decoded.
 
-**Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="toolButton"]` — The element reached as `[data-part="toolButton"]`.; `[data-part="undoButton"]` — The element reached as `[data-part="undoButton"]`.; `[data-part="redoButton"]` — The element reached as `[data-part="redoButton"]`.; `[data-part="zoomOutButton"]` — The element reached as `[data-part="zoomOutButton"]`.; `[data-part="zoomValue"]` — The element reached as `[data-part="zoomValue"]`.; `[data-part="zoomInButton"]` — The element reached as `[data-part="zoomInButton"]`.; `[data-part="fitButton"]` — The element reached as `[data-part="fitButton"]`.; `[data-part="resetButton"]` — The element reached as `[data-part="resetButton"]`.; `[data-part="stage"]` — The element reached as `[data-part="stage"]`.; `[data-part="canvas"]` — The element reached as `[data-part="canvas"]`.; `[data-part="panel"]` — The element reached as `[data-part="panel"]`.; `[data-part="aspects"]` — The element reached as `[data-part="aspects"]`.; `[data-part="aspectButton"]` — The element reached as `[data-part="aspectButton"]`.; `[data-part="cropCancel"]` — The element reached as `[data-part="cropCancel"]`.; `[data-part="cropDone"]` — The element reached as `[data-part="cropDone"]`.; `[data-part="rotateLeftButton"]` — The element reached as `[data-part="rotateLeftButton"]`.; `[data-part="rotateRightButton"]` — The element reached as `[data-part="rotateRightButton"]`.; `[data-part="straightenSlider"]` — The element reached as `[data-part="straightenSlider"]`.; `[data-part="flipHorizontalButton"]` — The element reached as `[data-part="flipHorizontalButton"]`.; `[data-part="flipVerticalButton"]` — The element reached as `[data-part="flipVerticalButton"]`.; `[data-part="widthInput"]` — The element reached as `[data-part="widthInput"]`.; `[data-part="heightInput"]` — The element reached as `[data-part="heightInput"]`.; `[data-part="keepRatioToggle"]` — The element reached as `[data-part="keepRatioToggle"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.; `[data-part="crop"]` — The element reached as `[data-part="crop"]`.
+**Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="toolButton"]` — The element reached as `[data-part="toolButton"]`.; `[data-part="undoButton"]` — The element reached as `[data-part="undoButton"]`.; `[data-part="redoButton"]` — The element reached as `[data-part="redoButton"]`.; `[data-part="zoomOutButton"]` — The element reached as `[data-part="zoomOutButton"]`.; `[data-part="zoomValue"]` — The element reached as `[data-part="zoomValue"]`.; `[data-part="zoomInButton"]` — The element reached as `[data-part="zoomInButton"]`.; `[data-part="fitButton"]` — The element reached as `[data-part="fitButton"]`.; `[data-part="resetButton"]` — The element reached as `[data-part="resetButton"]`.; `[data-part="stage"]` — The element reached as `[data-part="stage"]`.; `[data-part="canvas"]` — The element reached as `[data-part="canvas"]`.; `[data-part="panel"]` — The element reached as `[data-part="panel"]`.; `[data-part="aspects"]` — The element reached as `[data-part="aspects"]`.; `[data-part="aspectButton"]` — The element reached as `[data-part="aspectButton"]`.; `[data-part="cropCancel"]` — The element reached as `[data-part="cropCancel"]`.; `[data-part="cropDone"]` — The element reached as `[data-part="cropDone"]`.; `[data-part="rotateLeftButton"]` — The element reached as `[data-part="rotateLeftButton"]`.; `[data-part="rotateRightButton"]` — The element reached as `[data-part="rotateRightButton"]`.; `[data-part="straightenSlider"]` — The element reached as `[data-part="straightenSlider"]`.; `[data-part="flipHorizontalButton"]` — The element reached as `[data-part="flipHorizontalButton"]`.; `[data-part="flipVerticalButton"]` — The element reached as `[data-part="flipVerticalButton"]`.; `[data-part="widthInput"]` — The element reached as `[data-part="widthInput"]`.; `[data-part="heightInput"]` — The element reached as `[data-part="heightInput"]`.; `[data-part="keepRatioToggle"]` — The element reached as `[data-part="keepRatioToggle"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.; `[data-part="adjustSlider"]` — The element reached as `[data-part="adjustSlider"]`.; `[data-part="adjustValue"]` — The element reached as `[data-part="adjustValue"]`.; `[data-part="adjustReset"]` — The element reached as `[data-part="adjustReset"]`.; `[data-part="adjustResetAll"]` — The element reached as `[data-part="adjustResetAll"]`.; `[data-part="filterList"]` — The element reached as `[data-part="filterList"]`.; `[data-part="filterOption"]` — The element reached as `[data-part="filterOption"]`.; `[data-part="crop"]` — The element reached as `[data-part="crop"]`.
 
 **Shapes:** `CropBox { el: HTMLElement }` · `ImageRedaction { id: string; mode: 'fill' | 'pixelate' }` · `ImageFilterPreset { id: string; label: string; matrix: number[] }` · `ImageEdits { version: 1; crop: ImageRect | null; straighten: number; rotation: 0 | 90 | 180 | 270; flipX: boolean; flipY: boolean; resize: { width: number; height: number } | null; adjust: Partial<Record<ImageAdjustment, number>>; filter: string | null; annotations: ImageAnnotation[]; redactions: ImageRedaction[] }` · `Size { width: number; height: number }`
 
@@ -78,6 +79,25 @@ function saved(blob: Blob): void {
   img.onload = () => { result = `${img.naturalWidth} × ${img.naturalHeight}, ${Math.round(blob.size / 1024)} KB ${blob.type}`; URL.revokeObjectURL(url); };
   img.src = url;
 }
+```
+
+**Adjustments and filters** — The adjust tool has a slider for each of brightness, contrast, saturation, exposure, temperature, hue, gamma, sharpen, blur and vignette, each with its value and a reset; the filter tool, twelve presets shown on the image itself. A drag shows the change as it moves and is one step when it ends; an arrow key on a slider is one step. The preset and the adjustments are one colour pass, in the preview and in the export alike.
+
+```html
+<pdx-image-editor :src="photo" ::edits="edits" tool="adjust" :tools="['adjust', 'filter']" label="Landscape photo"></pdx-image-editor>
+<pre class="edits"><code>{{ JSON.stringify({ adjust: edits.adjust, filter: edits.filter }) }}</code></pre>
+```
+
+```js
+import { emptyEdits, type ImageEdits } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let photo = $signal<Blob | null>(null);
+let edits = $signal<ImageEdits>({ ...emptyEdits(), adjust: { saturation: 25, vignette: 40 }, filter: 'warm' });
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
 ```
 
 **An avatar** — `tools` keeps only the crop, `aspect="1:1"` locks the ratio and `crop-shape="circle"` draws a round guide: the export is still a square, shown here in a circle. `max-width` and `type` make it a 256-pixel JPEG.

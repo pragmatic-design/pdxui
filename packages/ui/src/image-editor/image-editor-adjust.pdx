@@ -1,0 +1,57 @@
+<template>
+  @for (ADJUSTMENTS as key; track key) {
+    <span class="pdx-image-editor-field pdx-image-editor-adjust-field">
+      <span class="pdx-image-editor-field-label">{{ said(key) }}</span>
+      <pdx-slider class="pdx-image-editor-slider" data-part="adjustSlider" :data-adjust="key" :min="ADJUSTMENT_RANGE[key][0]"
+        :max="ADJUSTMENT_RANGE[key][1]" :step="1" :value="valueOf(key)" :label="said(key)" @pointerdown.capture="dragging = key"
+        @value-change="moved(key, $event.detail.value)" @pdx-change-end="ended(key, $event.detail.value)"></pdx-slider>
+      <span class="pdx-image-editor-value" data-part="adjustValue">{{ valueOf(key) }}</span>
+      <button class="pdx-image-editor-tool" data-part="adjustReset" type="button" :disabled="valueOf(key) === 0"
+        :aria-label="format(said('resetAdjustment'), { name: said(key) })" @click="clear({ key })"><pdx-icon name="rotate-ccw" aria-hidden="true"></pdx-icon></button>
+    </span>
+  }
+  <span class="pdx-image-editor-panel-end">
+    <button class="pdx-ghost" size="sm" type="button" data-part="adjustResetAll" :disabled="ADJUSTMENTS.every((k) => valueOf(k) === 0)"
+      @click="clear({ key: null })">{{ said('resetAdjustments') }}</button>
+  </span>
+</template>
+
+<script>
+// pdx-image-editor's adjust panel (#1857): one labelled slider per adjustment, in the order of
+// ADJUSTMENTS, each with its value and a reset, and a reset for the panel. A drag is shown live
+// (`slide`) and is one step when it ends (`commit`); a key on a slider is one step at once, as no
+// pointer holds it. The editor owns the edits; this only says what moved. Its parts are the editor's.
+@internal;
+import { uiString, format } from '../shared/i18n';
+import { ADJUSTMENT_RANGE, type ImageAdjustment } from './image-editor-edits';
+import '../icon/pdx-icon.pdx';
+import '../slider/pdx-slider.pdx';
+
+/** The adjustments now, a drag included; a missing key is 0. */
+@prop values: Partial<Record<ImageAdjustment, number>> = {};
+/** A slider is being dragged: its value, to show and not yet to keep. */
+@event slide: { key: ImageAdjustment; value: number };
+/** A slider's value to keep, as one step. */
+@event commit: { key: ImageAdjustment; value: number };
+/** Back to 0: one adjustment, or every one (`key: null`), as one step. */
+@event clear: { key: ImageAdjustment | null };
+
+const ADJUSTMENTS: readonly ImageAdjustment[] = ['brightness', 'contrast', 'saturation', 'exposure', 'temperature', 'hue', 'gamma', 'sharpen', 'blur', 'vignette'];
+
+/** The slider a pointer is pressed on, or null. */
+let dragging = $signal<ImageAdjustment | null>(null);
+
+const said = (key: string): string => uiString('image-editor', key);
+const valueOf = (key: ImageAdjustment): number => (values as Partial<Record<ImageAdjustment, number>>)[key] ?? 0;
+
+/** A slider moved: live under a pointer, a step for a key. */
+function moved(key: ImageAdjustment, value: number): void {
+  if (dragging.peek() === key) slide({ key, value });
+  else commit({ key, value });
+}
+/** The drag let go: what it reached is one step. */
+function ended(key: ImageAdjustment, value: number): void {
+  dragging = null;
+  commit({ key, value });
+}
+</script>
