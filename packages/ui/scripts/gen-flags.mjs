@@ -1,7 +1,6 @@
 // The flags of pdx-flag (#1091): one module per region, and the loader map pdx-flag reads.
 //
-//   src/flag/flags/<xx>.ts    `export default '<svg>'`, the 4:3 flag of region XX, and `darkEdge` when an
-//                             edge of it is near black: the dark scheme rings only those
+//   src/flag/flags/<xx>.ts    `export default '<svg>'`, the 4:3 flag of region XX
 //   src/flag/flag-loaders.ts  region → `() => import('./flags/<xx>')`, written from the modules
 //
 // The drawings are flag-icons' (https://github.com/lipis/flag-icons), MIT, © 2013 Panayiotis Lipiridis;
@@ -83,132 +82,12 @@ export function crispStripes(svg) {
     });
 }
 
-/** Elements whose shapes are not painted where they stand: a clip, a mask, a definition used elsewhere. */
-const UNPAINTED = /^(?:defs|clipPath|mask|pattern|symbol|marker|linearGradient|radialGradient)$/;
-
-/** CSS named colours a flag fills with, as hex; any other name is read as not dark. */
-const NAMED = { black: '#000', white: '#fff', red: '#f00', blue: '#00f', green: '#008000', yellow: '#ff0', navy: '#000080' };
-
-/** The relative luminance of a fill (`#rgb`, `#rrggbb` or a name above); undefined when it is not one. */
-function luminance(fill) {
-    let hex = (NAMED[fill] ?? fill).replace(/^#/, '');
-    if (/^[0-9a-f]{3}$/i.test(hex)) hex = hex.replace(/./g, '$&$&');
-    if (!/^[0-9a-f]{6}$/i.test(hex)) return undefined;
-    const [r, g, b] = [0, 2, 4].map((i) => {
-        const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** The outline of a path drawn only with moves and straight lines, as polygons; undefined for any other. */
-function polygons(d) {
-    if (!STRAIGHT_PATH.test(d)) return undefined;
-    const out = [];
-    let x = 0, y = 0, poly;
-    for (const [, cmd, args] of d.matchAll(/([MmHhVvZz])([^MmHhVvZz]*)/g)) {
-        const n = (args.match(/-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []).map(Number);
-        if (cmd === 'M' || cmd === 'm') {
-            for (let i = 0; i + 1 < n.length; i += 2) {
-                x = cmd === 'M' ? n[i] : x + n[i];
-                y = cmd === 'M' ? n[i + 1] : y + n[i + 1];
-                if (i === 0) { poly = [[x, y]]; out.push(poly); } else poly.push([x, y]);
-            }
-        } else if (cmd === 'H' || cmd === 'h') for (const v of n) { x = cmd === 'H' ? v : x + v; poly?.push([x, y]); }
-        else if (cmd === 'V' || cmd === 'v') for (const v of n) { y = cmd === 'V' ? v : y + v; poly?.push([x, y]); }
-        else if (poly) { [x, y] = poly[0]; }
-    }
-    return out;
-}
-
-/** Whether `[px, py]` is inside the polygons, by the even-odd rule. */
-function inside(polys, px, py) {
-    let hit = false;
-    for (const p of polys) {
-        for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-            const [xi, yi] = p[i], [xj, yj] = p[j];
-            if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) hit = !hit;
-        }
-    }
-    return hit;
-}
-
-/**
- * A transform of moves and scales only, as [scale x, scale y, move x, move y]; null when it holds
- * anything that may turn a shape (a rotation, a skew, a matrix).
- */
-function axisTransform(t) {
-    let m = [1, 1, 0, 0];
-    for (const [, fn, args] of t.matchAll(/(\w+)\s*\(([^)]*)\)/g)) {
-        const n = args.trim().split(/[\s,]+/).map(Number);
-        if (fn === 'translate') m = compose(m, [1, 1, n[0], n[1] ?? 0]);
-        else if (fn === 'scale') m = compose(m, [n[0], n[1] ?? n[0], 0, 0]);
-        else return null;
-    }
-    return m;
-}
-
-/** `outer` applied after `inner`: a shape's point goes through `inner` first. */
-function compose(outer, inner) {
-    if (!inner) return null;
-    return [outer[0] * inner[0], outer[1] * inner[1], outer[0] * inner[2] + outer[2], outer[1] * inner[3] + outer[3]];
-}
-
-/**
- * Whether the flag's edge is near black somewhere along a good stretch of it (Germany's top stripe,
- * Belgium's left one): a dark page draws no ring round a flag, and such an edge melts into it. Read at
- * points just inside the four edges, each taking the fill of the last straight shape painted over it
- * (a group's fill is inherited, and its moves and scales applied); a shape that is not straight, or that
- * a rotation or a skew may turn, is not read.
- */
-export function darkEdge(svg) {
-    const [, , w = 640, h = 480] = (svg.match(/viewBox="([^"]+)"/)?.[1] ?? '').split(/[\s,]+/).map(Number);
-    const shapes = [];
-    // Each open element: its fill, its transform as [scale x, scale y, move x, move y] (null when it may
-    // turn what it holds), and whether what it holds is painted.
-    const open = [{ fill: undefined, m: [1, 1, 0, 0], painted: true }];
-    for (const [, close, name, attrs, selfClose] of svg.matchAll(/<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g)) {
-        if (close) { if (open.length > 1) open.pop(); continue; }
-        const parent = open.at(-1);
-        const own = attrs.match(/\sfill="([^"]*)"/)?.[1];
-        const fill = own === undefined || own === 'inherit' ? parent.fill : own;
-        const t = attrs.match(/\stransform="([^"]*)"/)?.[1];
-        const m = parent.m && (t === undefined ? parent.m : compose(parent.m, axisTransform(t)));
-        const painted = parent.painted && !UNPAINTED.test(name);
-        if (painted && m && fill !== 'none') {
-            let polys;
-            if (name === 'path') polys = polygons(attrs.match(/\sd="([^"]*)"/)?.[1] ?? '');
-            else if (name === 'rect' && !/\sr[xy]="/.test(attrs)) {
-                const n = (k) => Number(attrs.match(new RegExp(`\\s${k}="([^"]*)"`))?.[1] ?? 0);
-                const [x, y] = [n('x'), n('y')];
-                polys = [[[x, y], [x + n('width'), y], [x + n('width'), y + n('height')], [x, y + n('height')]]];
-            }
-            if (polys) shapes.push({ polys: polys.map((p) => p.map(([x, y]) => [m[0] * x + m[2], m[1] * y + m[3]])), fill });
-        }
-        if (!selfClose && name !== 'svg') open.push({ fill, m, painted });
-    }
-    const steps = 40;
-    let dark = 0, read = 0;
-    for (let i = 0; i < steps; i++) {
-        const t = (i + 0.5) / steps;
-        for (const [px, py] of [[t * w, 0.5], [t * w, h - 0.5], [0.5, t * h], [w - 0.5, t * h]]) {
-            const top = shapes.findLast((s) => inside(s.polys, px, py));
-            if (!top) continue;
-            read++;
-            const l = luminance(top.fill ?? '#000');
-            if (l !== undefined && l < 0.012) dark++;
-        }
-    }
-    // A tenth of the edge: a whole stripe of one side is a quarter of it, a black canton's corner is not.
-    return read > 0 && dark >= steps * 4 / 10;
-}
-
 /** The loader map's text, from the regions there are modules for. */
 export function loaderText(regions) {
     const entries = [...regions].sort().map((r) => `    ${r}: () => import('./flags/${r}'),`).join('\n');
     return `${LOADER_HEADER}// Every region pdx-flag can draw: the import that loads its flag, for the component to call when the\n`
         + `// region is shown. Written out, not an import over a variable, so every bundler sees each chunk.\n\n`
-        + `export const FLAG_LOADERS: Record<string, () => Promise<{ default: string; darkEdge?: boolean }>> = {\n${entries}\n};\n`;
+        + `export const FLAG_LOADERS: Record<string, () => Promise<{ default: string }>> = {\n${entries}\n};\n`;
 }
 
 /** The regions there are modules for. */
@@ -228,8 +107,7 @@ function main() {
         for (const f of files) {
             const svg = crispStripes(compactSvg(readFileSync(join(from, f), 'utf8')));
             if (!svg.startsWith('<svg') || /<script|\son\w+=/i.test(svg)) throw new Error(`[gen-flags] ${f} is not a plain SVG drawing`);
-            const edge = darkEdge(svg) ? 'export const darkEdge = true;\n' : '';
-            writeFileSync(join(MODULE_DIR, `${f.slice(0, -4)}.ts`), `${MODULE_HEADER}export default ${JSON.stringify(svg)};\n${edge}`);
+            writeFileSync(join(MODULE_DIR, `${f.slice(0, -4)}.ts`), `${MODULE_HEADER}export default ${JSON.stringify(svg)};\n`);
         }
         console.log(`[gen-flags] ${files.length} flags from ${from}.`);
     }

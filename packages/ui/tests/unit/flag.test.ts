@@ -50,13 +50,14 @@ describe('pdx-flag', () => {
         }
     });
 
-    // The dark scheme rings only a flag whose edge is near black, which would melt into the page.
-    it('marks the image of a flag with a near-black edge, and only that', async () => {
+    // Every flag has its ring since #1876: the image carries no mark of a dark edge, Germany's included (#1880).
+    it('marks no flag\'s image with a dark edge, not even one whose edge is near black', async () => {
         const { settled } = spyLoads('de', 'it');
         const de = flag({ region: 'de' });
         const it_ = flag({ region: 'it' });
         await settled();
-        expect(img(de)?.getAttribute('data-edge')).toBe('dark');
+        expect(img(de)?.getAttribute('src'), 'the flag did not load').toBeTruthy();
+        expect(img(de)?.hasAttribute('data-edge')).toBe(false);
         expect(img(it_)?.hasAttribute('data-edge')).toBe(false);
     });
 

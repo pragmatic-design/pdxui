@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 // @ts-expect-error — an .mjs script without types: the test reads its exports.
-import { loaderText, crispStripes, darkEdge } from '../../scripts/gen-flags.mjs';
+import { loaderText, crispStripes } from '../../scripts/gen-flags.mjs';
 
 const FLAG_DIR = join(__dirname, '..', '..', 'src', 'flag');
 const modules = readdirSync(join(FLAG_DIR, 'flags')).filter((f) => f.endsWith('.ts'));
@@ -38,27 +38,13 @@ describe('the flag modules', () => {
         expect(it.match(/shape-rendering="crispEdges"/g)).toHaveLength(3);
     });
 
-    // A dark page draws no ring round a flag, and a near-black edge (Germany's top stripe, Belgium's
-    // left one) melts into it: those flags, and only those, say so, for the dark scheme to ring them.
-    it('a flag with a near-black edge says so; one without does not', () => {
-        const exportsOf = (r: string) => readFileSync(join(FLAG_DIR, 'flags', `${r}.ts`), 'utf8');
-        for (const r of ['de', 'be', 'ee', 'ug']) expect(exportsOf(r), r).toContain('export const darkEdge = true;');
-        for (const r of ['it', 'fr', 'es', 'jp', 'gb', 'us', 'eu']) expect(exportsOf(r), r).not.toContain('darkEdge');
-    });
-
-    it('reads the edge from the shape painted last over it, inside a group\'s fill', () => {
-        expect(darkEdge('<svg viewBox="0 0 640 480"><path fill="#000" d="M0 0h640v160H0z"/><path fill="red" d="M0 160h640v320H0z"/></svg>')).toBe(true);
-        expect(darkEdge('<svg viewBox="0 0 640 480"><path fill="#000" d="M0 0h640v480H0z"/><path fill="#fff" d="M0 0h640v480H0z"/></svg>')).toBe(false);
-        expect(darkEdge('<svg viewBox="0 0 640 480"><g fill="#000001"><rect width="213" height="480"/></g></svg>')).toBe(true);
-        expect(darkEdge('<svg viewBox="0 0 640 480"><path fill="#012169" d="M0 0h640v480H0z"/></svg>')).toBe(false);
-        expect(darkEdge('<svg viewBox="0 0 640 480"><path fill="#000" d="M100 100h100v100H100z"/></svg>')).toBe(false);
-        // A group's moves and scales are applied (Uganda's stripes are drawn scaled); a rotation is not read.
-        expect(darkEdge('<svg viewBox="0 0 640 480"><g transform="translate(0 240)scale(2)"><path fill="#000" d="M0 0h320v120H0z"/></g></svg>')).toBe(true);
-        expect(darkEdge('<svg viewBox="0 0 640 480"><g transform="translate(0 480)scale(2)"><path fill="#000" d="M0 0h320v120H0z"/></g></svg>')).toBe(false);
-        expect(darkEdge('<svg viewBox="0 0 640 480"><g transform="rotate(90)"><path fill="#000" d="M0 0h640v480H0z"/></g></svg>')).toBe(false);
-        // A clip path's shape is not painted, and has no fill: it reads as black, and must not be read.
-        expect(darkEdge('<svg viewBox="0 0 640 480"><defs><clipPath id="a"><path d="M0 0h640v480H0z"/></clipPath></defs><path fill="#fff" d="M0 0h640v480H0z"/></svg>')).toBe(false);
-        expect(darkEdge('<svg viewBox="0 0 640 480"><path fill="#fff" d="M0 0h640v480H0z"/><defs><clipPath id="a"><path d="M0 0h640v480H0z"/></clipPath></defs></svg>')).toBe(false);
+    // Every flag has its ring since #1876, so no module marks a dark edge any more (#1880): each holds
+    // its drawing and nothing else, and the loader map promises nothing else.
+    it('a flag module exports its drawing and no dark-edge mark', () => {
+        for (const f of readdirSync(join(FLAG_DIR, 'flags')).filter((n) => n.endsWith('.ts'))) {
+            expect(readFileSync(join(FLAG_DIR, 'flags', f), 'utf8'), f).not.toContain('darkEdge');
+        }
+        expect(readFileSync(join(FLAG_DIR, 'flag-loaders.ts'), 'utf8')).not.toContain('darkEdge');
     });
 
     it('marks a straight shape, not a slanted or curved one, nor one a transform may turn', () => {
