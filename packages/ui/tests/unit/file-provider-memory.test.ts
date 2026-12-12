@@ -13,6 +13,10 @@ describe('createMemoryFileProvider', () => {
         expect((await p.list('/a')).entries.map((e) => e.path)).toEqual(['/a/b']);
     });
 
+    it('has replace, so the contract\'s replace block runs on it', () => {
+        expect(createMemoryFileProvider().replace).toBeTypeOf('function');
+    });
+
     it('starts empty, with the root', async () => {
         expect((await createMemoryFileProvider().list('/')).entries).toEqual([]);
     });

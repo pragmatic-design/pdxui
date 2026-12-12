@@ -101,6 +101,7 @@ Paths are absolute and use `/`: the root is `/`, and a folder's children are `/<
 | `copy(paths, to)` | no | Copies each entry, a folder with what is inside it. Without it, a component offers no copy. |
 | `remove(paths)` | yes | Removes each entry, a folder with everything in it. |
 | `upload(path, file, { onProgress, signal })` | yes | Puts the file in a folder under its own name, and returns the new entry. `signal` aborts it. |
+| `replace(path, file, { onProgress, signal })` | no | Gives the file at `path` the new content and type; its path and name stay, and it returns the entry as it is now. An aborted replace keeps the old content. Without it, a component saves a copy. |
 | `download(path)` | yes | The file's content as a `Blob`, or a URL it can be fetched from. |
 | `thumbnail(path, size)` | no | A URL of a picture of the file. Without it, a component shows an icon. |
 
@@ -122,7 +123,7 @@ A change that is refused changes nothing: a `move` of three entries where one is
 
 ### Over HTTP
 
-`createHttpFileProvider({ baseUrl, headers?, fetch?, thumbnails? })` speaks a small REST contract.
+`createHttpFileProvider({ baseUrl, headers?, fetch?, thumbnails?, replace? })` speaks a small REST contract.
 A server that implements it needs no adapter on the client. A read sends the path in the query; a
 change sends JSON.
 
@@ -136,6 +137,7 @@ change sends JSON.
 | `POST {baseUrl}/copy` | `{ paths, to }` | nothing |
 | `POST {baseUrl}/remove` | `{ paths }` | nothing |
 | `POST {baseUrl}/upload?path=` | multipart, the file in the field `file` | the new entry |
+| `POST {baseUrl}/replace?path=` | multipart, the file in the field `file`; `path` is the file's | the entry; asked for only with `replace: true` |
 | `GET {baseUrl}/download?path=` | | the file's bytes |
 | `GET {baseUrl}/thumbnail?path=&size=` | | an image; asked for only with `thumbnails: true` |
 

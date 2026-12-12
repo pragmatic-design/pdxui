@@ -453,7 +453,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // redaction (#1859). The redact panel, an internal view this entry must register, its strings, the
     // redactor's state, and painting the regions, which the export does with the tool closed. The
     // regions as items, their gestures and the steps they make are a chunk loaded when the tool opens.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 432.7 },
+    // 432.7 → 433.1 (the owner's standing rule; 432.4 → 432.8 measured on rebuilt dists): pdx-image-editor
+    // saving through a file provider (#1860). The `provider` and `path` props, opening the file from the
+    // provider, the save that says where it wrote, and its three strings. Choosing between a replace and a
+    // copy, and naming the copy, is a chunk loaded on the first save through a provider: 433.1 with it in.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 433.1 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

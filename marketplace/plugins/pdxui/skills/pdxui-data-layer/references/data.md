@@ -515,6 +515,12 @@ upload.uploader = (file, { onProgress, signal }) =>
 
 The file provider and its REST contract are on the [Providers](https://pdxui.com/docs/providers) page.
 
+A provider that can overwrite a file has `replace`; over HTTP it is asked for, because the server must
+have `POST /replace`: `createHttpFileProvider({ baseUrl: '/api/files', replace: true })`. That is what
+lets `<pdx-image-editor :provider="files" path="/images/photo.jpg">` save an edit back where the file
+came from. Without `replace`, when the file is read-only, or when the export changes the type, the
+editor saves a copy beside it, `photo (edited).jpg`, and never a different type under the same name.
+
 `uploader` is a property, not an attribute; with `auto`, each file uploads as it arrives.
 
 That panel, with the list the server holds, Download and a confirmed Delete, is a block:

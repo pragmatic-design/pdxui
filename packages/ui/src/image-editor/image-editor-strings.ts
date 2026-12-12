@@ -4,10 +4,12 @@
 // names are the toolbar's buttons and the steps the history announces; `undone` and `redone` wrap a
 // step's name. `cropSize` is what the crop box says of itself, in the image's pixels. The `filter…`
 // keys are the labels of the built-in presets (image-editor-filters.ts); an app's preset brings its own.
+// `saved`, `savedAs` and `saveFailed` say a save through a file provider (image-editor-save.ts).
 import { registerComponentStrings } from '@pdxui/core';
 
 registerComponentStrings('image-editor', {
     label: 'Image', toolbar: 'Image tools', error: 'The image could not be opened.',
+    saved: 'Saved', savedAs: 'Saved as {name}', saveFailed: 'The image could not be saved.',
     crop: 'Crop', rotate: 'Rotate', flip: 'Flip', resize: 'Resize',
     undo: 'Undo', redo: 'Redo', reset: 'Reset', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'Fit to view',
     undone: 'Undone: {step}', redone: 'Redone: {step}',

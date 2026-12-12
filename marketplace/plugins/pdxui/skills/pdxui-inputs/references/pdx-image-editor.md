@@ -4,7 +4,9 @@ Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and 
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
-| `src` | `src` | ImageEditorSource \| null | `null` | The image: a URL, or a `Blob` or `File` as a property. |
+| `src` | `src` | ImageEditorSource \| null | `null` | The image: a URL, or a `Blob` or `File` as a property. Null with `provider` and `path`: the file at `path`. |
+| `provider` | — | FileProvider \| null | `null` | Where `save()` writes: over the file at `path` when the provider can replace it and the type is kept (the file written is then the source, and `edits` start again empty), else a copy beside it, `<name> (edited).<ext>`. |
+| `path` | `path` | string | `''` | The file's path in `provider`. A save does not change it. |
 | `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate', 'redact']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`, `redact`. `['crop']` for an avatar. |
 | `stickers` | — | { id: string; label: string; src: string }[] | `[]` | Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown). |
 | `redactFill` | `redactfill` | string | `'#000'` | The colour of the redact tool's `fill` regions, painted into the export. |
@@ -28,13 +30,13 @@ Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and 
 | Call | Notes |
 |---|---|
 | `toBlob(options?)` | The image with its edits, at full size, as a file of `type` (or the editor's). |
-| `save()` | Exports the image and emits `pdx-save`; what is saved is no longer a step to take back. |
+| `save()` | Exports the image, writes it through the provider when there is one, and emits `pdx-save`; what is saved is no longer a step to take back. |
 | `undo()` | Takes back the last step. |
 | `redo()` | Applies again the last step taken back. |
 | `reset()` | Back to no edit: one step, undone as any other. |
 | `focus()` | Gives the image the focus. |
 
-**Events:** `edits-change` → `detail: { value: ImageEdits }` — Fired when the component writes `edits`. Does not bubble.; `pdx-error` → `detail: { error: unknown }` — The image could not be read or decoded, an export failed, or an `edits` set from outside was refused.; `pdx-load` → `detail: { width: number; height: number; type: string }` — The image was read: its size upright and its type.; `pdx-save` → `detail: { blob: Blob }` — `save()` exported the image.; `tool-change` → `detail: { value: ImageEditorTool | '' }` — Fired when the component writes `tool`. Does not bubble.; `zoom-change` → `detail: { value: number | 'fit' }` — Fired when the component writes `zoom`. Does not bubble.
+**Events:** `edits-change` → `detail: { value: ImageEdits }` — Fired when the component writes `edits`. Does not bubble.; `pdx-error` → `detail: { error: unknown }` — The image could not be read or decoded, an export or a save failed (the history is kept), or an `edits` set from outside was refused.; `pdx-load` → `detail: { width: number; height: number; type: string }` — The image was read: its size upright and its type.; `pdx-save` → `detail: { blob: Blob; entry?: FileEntry }` — `save()` exported the image; with a `provider`, `entry` is the file written.; `tool-change` → `detail: { value: ImageEditorTool | '' }` — Fired when the component writes `tool`. Does not bubble.; `zoom-change` → `detail: { value: number | 'fit' }` — Fired when the component writes `zoom`. Does not bubble.
 
 **Renders:** roles `alert` · `group` · `img` · `listbox` · `option` · `status` · `toolbar`
 
@@ -224,6 +226,57 @@ let size = $signal('');
 
 function choose(e: Event): void {
   file = (e.target as HTMLInputElement).files?.[0] ?? null;
+}
+```
+
+**Saving to a file store** — With a `provider` and a `path`, the editor opens the file from the store and `save()` writes the edit back: over the file when the provider has `replace`, the file may be written and the type is kept, and the file written is then the image being edited, with `edits` empty again; otherwise as a copy beside it, `landscape (edited).png`, then `(edited 2)`. A different type never goes under the same name. Here the store is the in-memory provider, and the folder is listed under the editor after each save. Turn replace off and save twice.
+
+```html
+<div class="demo-row">
+  <pdx-switch ::checked="replaces" label="The store can replace a file"></pdx-switch>
+</div>
+<pdx-image-editor :provider="replaces ? store : copyOnly" path="/photos/landscape.png" label="Landscape photo" :ref="editor"
+  @pdx-save="list()" @pdx-error="failure = String($event.detail.error)"></pdx-image-editor>
+<div class="demo-row">
+  <button class="pdx-primary" size="sm" type="button" @click="editor?.save()">Save</button>
+  @if (failure) { <span class="pdx-txt-small">{{ failure }}</span> }
+</div>
+<ul class="files pdx-txt-small">
+  @for (files as file; track file) { <li><code>{{ file }}</code></li> }
+</ul>
+```
+
+```js
+import type { PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import type { FileProvider } from '@pdxui/ui/file-provider';
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let store = $signal<FileProvider | null>(null);
+let copyOnly = $signal<FileProvider | null>(null);
+let replaces = $signal(true);
+let files = $signal<string[]>([]);
+let failure = $signal('');
+let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => {
+  sampleImage().then((blob) => {
+    const memory = createMemoryFileProvider({ entries: [{ path: '/photos/landscape.png', content: blob, mime: 'image/png' }] });
+    // The same store without replace: what a server without POST /replace gives.
+    const { replace: _replace, ...rest } = memory;
+    copyOnly = rest;
+    store = memory;
+    list();
+  });
+});
+
+async function list(): Promise<void> {
+  failure = '';
+  const from = store as FileProvider | null;
+  if (!from) return;
+  files = (await from.list('/photos')).entries.map((e) => `${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
 }
 ```
 

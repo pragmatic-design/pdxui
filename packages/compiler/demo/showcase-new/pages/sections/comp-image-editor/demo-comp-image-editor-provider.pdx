@@ -1,0 +1,66 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Saving to a file store</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With a <code>provider</code> and a <code>path</code>, the editor opens the file from the store and
+      <code>save()</code> writes the edit back: over the file when the provider has <code>replace</code>, the file
+      may be written and the type is kept, and the file written is then the image being edited, with
+      <code>edits</code> empty again; otherwise as a copy beside it, <code>landscape (edited).png</code>, then
+      <code>(edited 2)</code>. A different type never goes under the same name. Here the store is the in-memory
+      provider, and the folder is listed under the editor after each save. Turn replace off and save twice.
+    </p>
+    <div class="demo-row">
+      <pdx-switch ::checked="replaces" label="The store can replace a file"></pdx-switch>
+    </div>
+    <pdx-image-editor :provider="replaces ? store : copyOnly" path="/photos/landscape.png" label="Landscape photo" :ref="editor"
+      @pdx-save="list()" @pdx-error="failure = String($event.detail.error)"></pdx-image-editor>
+    <div class="demo-row">
+      <button class="pdx-primary" size="sm" type="button" @click="editor?.save()">Save</button>
+      @if (failure) { <span class="pdx-txt-small">{{ failure }}</span> }
+    </div>
+    <ul class="files pdx-txt-small">
+      @for (files as file; track file) { <li><code>{{ file }}</code></li> }
+    </ul>
+  </section>
+</template>
+
+<script>
+import type { PdxImageEditorExposed } from '@pdxui/ui/image-editor';
+import type { FileProvider } from '@pdxui/ui/file-provider';
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let store = $signal<FileProvider | null>(null);
+let copyOnly = $signal<FileProvider | null>(null);
+let replaces = $signal(true);
+let files = $signal<string[]>([]);
+let failure = $signal('');
+let editor = $signal<(HTMLElement & PdxImageEditorExposed) | null>(null);
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => {
+  sampleImage().then((blob) => {
+    const memory = createMemoryFileProvider({ entries: [{ path: '/photos/landscape.png', content: blob, mime: 'image/png' }] });
+    // The same store without replace: what a server without POST /replace gives.
+    const { replace: _replace, ...rest } = memory;
+    copyOnly = rest;
+    store = memory;
+    list();
+  });
+});
+
+async function list(): Promise<void> {
+  failure = '';
+  const from = store as FileProvider | null;
+  if (!from) return;
+  files = (await from.list('/photos')).entries.map((e) => `${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
+}
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-image-editor { margin: var(--pdx-space-md) 0; }
+  .files { margin-top: var(--pdx-space-sm); padding-left: var(--pdx-space-lg); }
+</style>

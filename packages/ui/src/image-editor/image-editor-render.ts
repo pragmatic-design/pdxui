@@ -45,8 +45,11 @@ export interface ImageSource {
     loading: ReadonlySignal<boolean>;
     /** Why the last source could not be read; null when it was, or is being read. */
     failure: ReadonlySignal<unknown>;
-    /** Read `src`, releasing the image open. A read that ends after a newer one is dropped. */
-    open(src: ImageEditorSource | null): void;
+    /**
+     * Read `src`, releasing the image open; a function is called for the source first (a file provider's
+     * download). A read that ends after a newer one is dropped.
+     */
+    open(src: ImageEditorSource | (() => Promise<ImageEditorSource>) | null): void;
     release(): void;
 }
 
@@ -75,7 +78,8 @@ export function createImageSource(o: { loaded(d: Decoded): void; failed(error: u
             if (src === null || src === '') return;
             const now = turn;
             loading.set(true);
-            decodeSource(src).then((d) => {
+            const read = typeof src === 'function' ? src().then(decodeSource) : decodeSource(src);
+            read.then((d) => {
                 if (now !== turn) { d.bitmap.close(); return; }
                 loading.set(false);
                 type = d.type;

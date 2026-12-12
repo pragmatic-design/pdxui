@@ -22,6 +22,8 @@ export interface HttpFileProviderOptions {
     fetch?: typeof fetch;
     /** The server has `GET /thumbnail`: images show a picture instead of an icon. Default false. */
     thumbnails?: boolean;
+    /** The server has `POST /replace`: an edited file is saved over itself instead of as a copy. Default false. */
+    replace?: boolean;
 }
 
 const CODES: Record<number, FileErrorCode> = { 400: 'invalid', 403: 'forbidden', 404: 'not-found', 409: 'conflict', 422: 'invalid' };
@@ -71,6 +73,34 @@ export function createHttpFileProvider(options: HttpFileProviderOptions): FilePr
         return parsed as T;
     }
 
+    /**
+     * A file sent multipart in the field `file` to `route?path=<path>`, through core's uploadFile, whose
+     * answer is the entry: an upload names the folder, a replace the file.
+     */
+    async function sendFile(route: 'upload' | 'replace', path: string, file: File, opts: FileUploadOptions = {}): Promise<FileEntry> {
+        const sent = await headers();
+        // Checked after the headers are read, which may wait for a token: nothing is sent once aborted.
+        opts.signal?.throwIfAborted();
+        const handle = uploadFile(url(route, { path }), file, { fieldName: 'file', headers: sent });
+        const onAbort = () => handle.abort();
+        opts.signal?.addEventListener('abort', onAbort, { once: true });
+        // The handle's progress is signals: a reader that only wants the numbers gets them as they change.
+        const stop = opts.onProgress ? effect(() => opts.onProgress!({ loaded: handle.loaded(), total: handle.total() })) : null;
+        try {
+            const entry = (await handle.result) as FileEntry;
+            opts.onProgress?.({ loaded: file.size, total: file.size });
+            return entry;
+        } catch (error) {
+            // Aborted through the signal: its reason, as every provider rejects, not core's own AbortError.
+            opts.signal?.throwIfAborted();
+            if (error instanceof HttpError) throw refusal(error.status, error.data, path) ?? error;
+            throw error;
+        } finally {
+            stop?.();
+            opts.signal?.removeEventListener('abort', onAbort);
+        }
+    }
+
     const provider: FileProvider = {
         list: (path) => call<FileListing>('GET', 'list', path, { path: normalizePath(path) }),
         stat: (path) => call<FileEntry>('GET', 'stat', path, { path: normalizePath(path) }),
@@ -80,30 +110,7 @@ export function createHttpFileProvider(options: HttpFileProviderOptions): FilePr
         copy: async (paths, to) => { await call('POST', 'copy', to, {}, { paths: paths.map(normalizePath), to: normalizePath(to) }); },
         remove: async (paths) => { await call('POST', 'remove', paths[0] ?? '/', {}, { paths: paths.map(normalizePath) }); },
 
-        async upload(path: string, file: File, opts: FileUploadOptions = {}): Promise<FileEntry> {
-            const folder = normalizePath(path);
-            const sent = await headers();
-            // Checked after the headers are read, which may wait for a token: nothing is sent once aborted.
-            opts.signal?.throwIfAborted();
-            const handle = uploadFile(url('upload', { path: folder }), file, { fieldName: 'file', headers: sent });
-            const onAbort = () => handle.abort();
-            opts.signal?.addEventListener('abort', onAbort, { once: true });
-            // The handle's progress is signals: a reader that only wants the numbers gets them as they change.
-            const stop = opts.onProgress ? effect(() => opts.onProgress!({ loaded: handle.loaded(), total: handle.total() })) : null;
-            try {
-                const entry = (await handle.result) as FileEntry;
-                opts.onProgress?.({ loaded: file.size, total: file.size });
-                return entry;
-            } catch (error) {
-                // Aborted through the signal: its reason, as every provider rejects, not core's own AbortError.
-                opts.signal?.throwIfAborted();
-                if (error instanceof HttpError) throw refusal(error.status, error.data, folder) ?? error;
-                throw error;
-            } finally {
-                stop?.();
-                opts.signal?.removeEventListener('abort', onAbort);
-            }
-        },
+        upload: (path, file, opts) => sendFile('upload', normalizePath(path), file, opts),
 
         async download(path: string): Promise<Blob> {
             const p = normalizePath(path);
@@ -113,6 +120,9 @@ export function createHttpFileProvider(options: HttpFileProviderOptions): FilePr
         },
     };
 
+    if (options.replace) {
+        provider.replace = (path, file, opts) => sendFile('replace', normalizePath(path), file, opts);
+    }
     if (options.thumbnails) {
         provider.thumbnail = async (path, size) => url('thumbnail', { path: normalizePath(path), size: String(size) });
     }

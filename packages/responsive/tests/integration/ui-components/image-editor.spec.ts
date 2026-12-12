@@ -110,6 +110,43 @@ test('rotating by 90° exports 50×100, and undo exports 100×50 again', async (
     expect(size(await exported(page))).toBe('100×50');
 });
 
+test('a rotated image saved through the memory provider is read back rotated', async ({ page }) => {
+    await mount(page, '<pdx-image-editor></pdx-image-editor>');
+    // The quadrant PNG, put in a memory provider at /images/photo.png and opened from there.
+    const loaded = await page.locator(ED).evaluate(async (el) => {
+        const c = document.createElement('canvas');
+        c.width = 100; c.height = 50;
+        const g = c.getContext('2d')!;
+        for (const [fill, x, y] of [['#ff0000', 0, 0], ['#00ff00', 50, 0], ['#0000ff', 0, 25], ['#ffff00', 50, 25]] as const) {
+            g.fillStyle = fill; g.fillRect(x, y, 50, 25);
+        }
+        const blob = await new Promise<Blob>((r) => c.toBlob((b) => r(b!), 'image/png'));
+        const make = (window as unknown as { __gotcha: { memoryFileProvider(e: unknown[]): Promise<unknown> } }).__gotcha.memoryFileProvider;
+        const provider = await make([{ path: '/images/photo.png', content: blob, mime: 'image/png' }]);
+        (window as unknown as { __files: unknown }).__files = provider;
+        const load = new Promise<{ width: number; height: number }>((r) => el.addEventListener('pdx-load', (e) => r((e as CustomEvent).detail), { once: true }));
+        Object.assign(el, { provider, path: '/images/photo.png' });
+        return load;
+    });
+    expect(loaded).toMatchObject({ width: 100, height: 50 });
+    await setProp(page, 'tool', 'rotate');
+    await page.locator(`${ED} [data-part="rotateRightButton"]`).click();
+    const back = await page.locator(ED).evaluate(async (el) => {
+        const saved = new Promise<{ entry: { path: string } }>((r) => el.addEventListener('pdx-save', (e) => r((e as CustomEvent).detail), { once: true }));
+        await (el as unknown as { save(): Promise<void> }).save();
+        const { entry } = await saved;
+        const files = (window as unknown as { __files: { download(p: string): Promise<Blob> } }).__files;
+        const bmp = await createImageBitmap(await files.download('/images/photo.png'));
+        return { path: entry.path, width: bmp.width, height: bmp.height };
+    });
+    expect(back).toEqual({ path: '/images/photo.png', width: 50, height: 100 });
+    // The file written holds the turn: it is the source now, and the edits start again empty, so the
+    // turn is not applied a second time.
+    expect(await edits(page)).toMatchObject({ rotation: 0 });
+    // The written file is decoded again first: the export answers once it is.
+    await expect.poll(async () => size(await exported(page))).toBe('50×100');
+});
+
 test('a horizontal flip swaps the columns', async ({ page }) => {
     await mount(page, '<pdx-image-editor></pdx-image-editor>');
     await load(page);
