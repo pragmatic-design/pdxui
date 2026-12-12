@@ -17,6 +17,7 @@ import { CompositionHandler } from './composition.js';
 import { DecorationSet } from './decoration.js';
 import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from './dom-selection-points.js';
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
+import { nearestTextPos } from '../model/text-position.js';
 import { parseClipboardHTML } from './clipboard.js';
 import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
@@ -752,6 +753,12 @@ export class EditorView {
     const head = domSel.isCollapsed ? anchor : this.domToPos(domSel.focusNode!, domSel.focusOffset);
 
     if (anchor === null || head === null) return null;
+    // A caret the browser put between blocks (after a list's last item, say) has no text to type
+    // into: it is read as the nearest place that has (#1893). A range keeps its ends.
+    if (anchor === head) {
+      const caret = nearestTextPos(this.state.doc, anchor, this.state.schema);
+      return createSelection(caret, caret);
+    }
     return createSelection(anchor, head);
   }
 

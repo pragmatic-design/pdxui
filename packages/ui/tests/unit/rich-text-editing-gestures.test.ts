@@ -138,3 +138,36 @@ describe('pdx-rich-text — select-all then delete', () => {
         expect(view.state.selection.head).toBe(1);
     });
 });
+
+describe('pdx-rich-text — a DOM caret between blocks (#1893)', () => {
+    const list = (): DocNode => createNode('bulletList', {}, [createNode('listItem', {}, [para('x')])]);
+
+    /** A collapsed DOM caret at `offset` among `node`'s children: between blocks, not in any text. */
+    function domCaret(node: Node, offset: number): void {
+        const range = document.createRange();
+        range.setStart(node, offset);
+        range.collapse(true);
+        const sel = document.getSelection()!;
+        sel.removeAllRanges();
+        sel.addRange(range);
+    }
+
+    it('a caret after the last list item is read as the end of its text', () => {
+        const view = viewWith(docOf(list(), para('y')), 7);
+        domCaret(view.contentDOM.querySelector('ul')!, 1);
+        keydown(view, 'Shift');
+        expect(view.state.selection.anchor).toBe(4);
+        expect(view.state.selection.head).toBe(4);
+    });
+
+    it('Enter twice from there, then «abc», gives a paragraph «abc» after the list', () => {
+        const view = viewWith(docOf(list()), 4);
+        domCaret(view.contentDOM.querySelector('ul')!, 1);
+        keydown(view, 'Enter');
+        input(view, 'insertParagraph');
+        keydown(view, 'Enter');
+        input(view, 'insertParagraph');
+        type(view, 'abc');
+        expect(html(view)).toBe('<ul><li><p>x</p></li></ul><p>abc</p>');
+    });
+});
