@@ -25,7 +25,7 @@ describe('the theme contract', () => {
         expect(coverage.majority).toBe(7);
         expect(coverage.contract).toContain('--pdx-color-primary');
         expect(coverage.contract).toContain('--pdx-button-radius');
-        // Every theme declares --pdx-color-accent-text, the info button's label.
+        // Every theme declares --pdx-color-accent-text, the label on an accent fill.
         expect(coverage.contract).toContain('--pdx-color-accent-text');
         // The two control heights are past the majority: eight themes declare them, so they are
         // part of what a theme is expected to have a position on — which they should be, since a
@@ -33,9 +33,11 @@ describe('the theme contract', () => {
         expect(coverage.contract).toContain('--pdx-button-min-height');
         expect(coverage.contract).toContain('--pdx-input-min-height');
         // 50 since #1618: every theme but the base declares its spinner shape. 49 since #1912: the
-        // focus halo --pdx-focus-ring is gone, focus is the outline alone.
+        // focus halo --pdx-focus-ring is gone, focus is the outline alone. 51 since #1914: pragmatic
+        // and pragmatic-gold declare their danger and its hover, seven themes of thirteen.
         expect(coverage.contract).toContain('--pdx-spinner-shape');
-        expect(coverage.contract.length).toBe(49);
+        expect(coverage.contract).toContain('--pdx-color-danger');
+        expect(coverage.contract.length).toBe(51);
     });
 
     it('excludes the base theme from the report, and only the base', () => {
@@ -56,14 +58,16 @@ describe('what each theme inherits', () => {
         // header indistinguishable from the base. This number falls as themes take positions; a
         // RISE means a theme lost one it had, OR that the contract grew under it.
         //
-        // Two of the eight are the control heights, which glass does not declare — it inherits
-        // 40px from tokens.css, correctly, since it carries no density factor.
+        // Two of the ten are the control heights, which glass does not declare — it inherits
+        // 40px from tokens.css, correctly, since it carries no density factor. Two more are the
+        // danger fill and its hover, in the contract since #1914; glass keeps the base red.
         // A gap is a question ("has this theme taken a position?"), not a defect.
         const glass = gaps.get('glass')!;
         expect(glass).toContain('--pdx-font-mono');
         expect(glass).toContain('--pdx-breadcrumb-separator');
         expect(glass).toContain('--pdx-button-min-height');
-        expect(glass).toHaveLength(8);
+        expect(glass).toContain('--pdx-color-danger');
+        expect(glass).toHaveLength(10);
     });
 
     it('names the colour gaps that are a design question, not a typo', () => {
@@ -78,11 +82,12 @@ describe('what each theme inherits', () => {
     it('reproduces every row', () => {
         const counts = Object.fromEntries([...gaps.entries()].map(([t, m]) => [t, m.length]));
         // Four of these — glass, playful, pragmatic, pragmatic-gold — include the 2 control
-        // heights, which they do not declare; the eight that declare them do not count them.
+        // heights, which they do not declare; the eight that declare them do not count them. Five —
+        // corporate, cyberpunk, editorial, glass, neumorphic — keep the base danger and its hover.
         expect(counts).toEqual({
             material: 4, fluent: 3, cupertino: 1, metro: 2,
-            pragmatic: 4, 'pragmatic-gold': 4, editorial: 5, corporate: 9,
-            playful: 11, cyberpunk: 8, neumorphic: 8, glass: 8,
+            pragmatic: 4, 'pragmatic-gold': 4, editorial: 7, corporate: 11,
+            playful: 11, cyberpunk: 10, neumorphic: 10, glass: 10,
         });
     });
 });

@@ -13,8 +13,8 @@
 }
 
 .pdx-alert-info {
-    border-left-color: var(--pdx-color-primary);
-    background: light-dark(oklch(from var(--pdx-color-primary) l c h / 0.08), oklch(from var(--pdx-color-primary) l c h / 0.2));
+    border-left-color: var(--pdx-color-info);
+    background: var(--pdx-color-info-soft);
 }
 
 .pdx-alert-success {
@@ -56,7 +56,7 @@
 @variant pdx-badge variant(success)   { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: var(--pdx-color-success-soft); color: var(--pdx-color-success-ink); } }
 @variant pdx-badge variant(danger)    { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: var(--pdx-color-danger-soft); color: var(--pdx-color-danger-ink); } }
 @variant pdx-badge variant(warning)   { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: var(--pdx-color-warning-soft); color: var(--pdx-color-warning-ink); } }
-@variant pdx-badge variant(info)      { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: var(--pdx-color-accent-soft); color: var(--pdx-color-accent-ink); } }
+@variant pdx-badge variant(info)      { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: var(--pdx-color-info-soft); color: var(--pdx-color-info-ink); } }
 
 /* Badge outline variants — border + text colored, transparent bg */
 @variant pdx-badge variant(outline)         { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: transparent; border: var(--pdx-border-width) solid var(--pdx-color-border); color: var(--pdx-color-text); } }
@@ -331,7 +331,7 @@
     background: var(--pdx-color-surface);
 }
 
-.pdx-callout-info    { border-color: var(--pdx-color-primary); }
+.pdx-callout-info    { border-color: var(--pdx-color-info); }
 .pdx-callout-tip     { border-color: var(--pdx-color-success); }
 .pdx-callout-warning { border-color: var(--pdx-color-warning); }
 .pdx-callout-danger  { border-color: var(--pdx-color-danger); }

@@ -30,9 +30,9 @@ const AA = 4.5;
 
 /**
  * The fills that carry a label, with the token that colours that label. Secondary and accent are
- * among them: a secondary button can lighten in dark under a white label (3.25), and the info
- * button — and every `.pdx-info` chip and badge — is filled with the ACCENT, not with
- * `--pdx-color-info`, so a gate without it passes on a pair nothing paints (cyberpunk: 1.88).
+ * among them: a secondary button can lighten in dark under a white label (3.25), and an accent
+ * fill carries `--pdx-color-accent-text`. The info button, chip and badge fill with
+ * `--pdx-color-info` (#1914), so the info pair is the one they paint.
  */
 const PAIRS: [fill: string, label: string][] = [
     ['--pdx-color-primary', '--pdx-color-primary-text'],

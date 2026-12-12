@@ -186,19 +186,17 @@
     }
 }
 
-/* Filled with the ACCENT, so labelled with the accent's label — not info-text, which is the label of
-   --pdx-color-info: the gate can pass on that pair while cyberpunk's info button reads 1.88. */
 :is(.pdx-chip, .pdx-badge).pdx-info {
-    background: var(--pdx-color-accent);
-    color: var(--pdx-color-accent-text);
+    background: var(--pdx-color-info);
+    color: var(--pdx-color-info-text);
     &:hover { filter: brightness(1.1); }
     &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
     &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
 }
 @variant pdx-button variant(info) {
     :scope > :is(button, a, [role="button"])[data-part="root"] {
-        background: var(--pdx-color-accent);
-        color: var(--pdx-color-accent-text);
+        background: var(--pdx-color-info);
+        color: var(--pdx-color-info-text);
         &:hover { filter: brightness(1.1); }
         &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); }
         &:disabled { opacity: var(--pdx-opacity-disabled); cursor: not-allowed; pointer-events: none; }
@@ -277,9 +275,9 @@
 }
 @variant pdx-button variant(info) {
     :scope > :is(button, a, [role="button"])[data-part="root"] {
-        background: var(--pdx-button-bg, var(--pdx-color-accent));
-        color: var(--pdx-button-color, var(--pdx-color-accent-text));
-        &:hover { background: var(--pdx-button-bg-hover, var(--pdx-button-bg, var(--pdx-color-accent))); }
+        background: var(--pdx-button-bg, var(--pdx-color-info));
+        color: var(--pdx-button-color, var(--pdx-color-info-text));
+        &:hover { background: var(--pdx-button-bg-hover, var(--pdx-button-bg, var(--pdx-color-info))); }
     }
 }
 @variant pdx-button variant(link) {

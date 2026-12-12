@@ -159,7 +159,7 @@
     border-left: 3px solid var(--pdx-color-warning);
 }
 .pdx-toast-info {
-    border-left: 3px solid var(--pdx-color-primary);
+    border-left: 3px solid var(--pdx-color-info);
 }
 
 /* ===== Filled variant — solid tinted background ===== */
@@ -178,10 +178,11 @@
     border: var(--pdx-border-width) solid light-dark(#fde68a, #854d0e);
     border-left: 3px solid var(--pdx-color-warning);
 }
+/* Info reads its own colour, so its tint follows the theme's info (#1914). */
 .pdx-toast-info:not(.pdx-toast-bordered):not(.pdx-toast-minimal) {
-    background: light-dark(#eff6ff, #0a1628);
-    border: var(--pdx-border-width) solid light-dark(#bfdbfe, #1e3a5f);
-    border-left: 3px solid var(--pdx-color-primary);
+    background: var(--pdx-color-info-soft);
+    border: var(--pdx-border-width) solid oklch(from var(--pdx-color-info) l c h / 0.35);
+    border-left: 3px solid var(--pdx-color-info);
 }
 
 /* ===== Bordered variant — left border accent, neutral bg ===== */
@@ -192,7 +193,7 @@
 .pdx-toast-bordered.pdx-toast-success { border-left: 3px solid var(--pdx-color-success); }
 .pdx-toast-bordered.pdx-toast-error { border-left: 3px solid var(--pdx-color-danger); }
 .pdx-toast-bordered.pdx-toast-warning { border-left: 3px solid var(--pdx-color-warning); }
-.pdx-toast-bordered.pdx-toast-info { border-left: 3px solid var(--pdx-color-primary); }
+.pdx-toast-bordered.pdx-toast-info { border-left: 3px solid var(--pdx-color-info); }
 
 /* ===== Minimal variant — no border, no background tint ===== */
 .pdx-toast-minimal {
@@ -251,7 +252,7 @@
 .pdx-toast-success > .pdx-toast-icon { color: var(--pdx-color-success-ink); }
 .pdx-toast-error > .pdx-toast-icon   { color: var(--pdx-color-danger-ink); }
 .pdx-toast-warning > .pdx-toast-icon { color: var(--pdx-color-warning-ink); }
-.pdx-toast-info > .pdx-toast-icon    { color: var(--pdx-color-primary-ink); }
+.pdx-toast-info > .pdx-toast-icon    { color: var(--pdx-color-info-ink); }
 
 /* ===== Parts ===== */
 
@@ -327,7 +328,7 @@
 .pdx-toast-success > .pdx-toast-progress { background: var(--pdx-color-success); }
 .pdx-toast-error > .pdx-toast-progress   { background: var(--pdx-color-danger); }
 .pdx-toast-warning > .pdx-toast-progress { background: var(--pdx-color-warning); }
-.pdx-toast-info > .pdx-toast-progress    { background: var(--pdx-color-primary); }
+.pdx-toast-info > .pdx-toast-progress    { background: var(--pdx-color-info); }
 
 @keyframes pdx-toast-timer {
     from { transform: scaleX(1); }

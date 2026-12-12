@@ -91,8 +91,10 @@ Every text/background pair meets **WCAG AA** (4.5:1 for normal text, 3:1 for UI 
 **The rule for coloured buttons** (it matters):
 - **A WHITE label** on every coloured fill (primary, danger, success, info).
 - When white is not legible on it, **the FILL is darkened** until it is — a coloured button does **not** get dark text.
-- **The one exception is `warning`** (a light yellow), which takes dark text.
-- The **info** button, and a filled `.pdx-info` chip or badge, is painted with the **accent**, so its label is **`--pdx-color-accent-text`**: dark where a theme's accent is light. If neither label reaches 4.5:1, the accent is darkened. `secondary` keeps the same fill in dark as in light. The gate checks both pairs.
+- **The status exception is `warning`** (a light yellow), which takes dark text.
+- **The theme exception is `pragmatic-gold`'s primary**: a gold fill, where white reaches 2.02:1 and the dark label 9.72:1. It keeps the dark label; darkening the gold until white held would make it brown.
+- **One fill, one label.** Each status — `success`, `warning`, `danger`, `info` — fills with its own colour, `--pdx-color-{status}`, and labels with that fill's `--pdx-color-{status}-text`, in every component that fills with it: button, banner, chip, badge. Info reads the info colour, not the primary or the accent. `secondary` keeps the same fill in dark as in light. The gate checks every pair.
+- **Statuses are told apart by hue**: in every shipped theme, the hues of `info`, `success`, `warning` and `danger` are at least 45° apart in OKLCH.
 
 **The rule for coloured text**:
 - A fill colour is **never** a text colour. A fill tuned for a white label is too light for text on the light page and too dark for text on the dark one, and warning's amber is unreadable as text on white. Written in the fill colour, tinted badges, outline and tonal chips, links and error messages fail AA in 26 of 26 theme×scheme combinations.
@@ -374,9 +376,7 @@ Functional, deliberately unbranded.
 | `--pdx-color-accent` | `light-dark(oklch(0.55 0.12 170), oklch(0.65 0.12 170))` |
 | `--pdx-color-accent-hover` | `light-dark(oklch(0.48 0.14 170), oklch(0.58 0.14 170))` |
 
-### The label on an accent FILL
-
-The info button, a filled info chip or badge are painted with.
+### The label on an accent FILL. No status is painted with the accent: info has its own colour
 
 | Token | Default |
 |---|---|

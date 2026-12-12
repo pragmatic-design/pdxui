@@ -103,10 +103,10 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     tokens['--pdx-color-primary'] = primaryColors.primary;
     tokens['--pdx-color-primary-hover'] = primaryColors.primaryHover;
     tokens['--pdx-color-primary-text'] = primaryColors.primaryText;
-    // The info button, and every filled `.pdx-info` chip and badge, is painted with the accent: it
-    // carries a label, so it follows the label rule the brand follows — its lightness nudged only
-    // when no label reaches AA on it (the default 0.60 sat on the saddle: 4.14 at best) — and the
-    // label is picked for contrast like every other.
+    // An accent fill carries a label, so it follows the label rule the brand follows — its lightness
+    // nudged only when no label reaches AA on it (the default 0.60 sat on the saddle: 4.14 at best) —
+    // and the label is picked for contrast like every other. No status is painted with it: info has
+    // its own colour (#1914).
     const accentC = accent?.c ?? 0.12;
     const accentL = fillLightnessForLabel(accent?.l ?? 0.60, accentC, accentHue);
     tokens['--pdx-color-accent'] = oklchCSS(accentL, accentC, accentHue);

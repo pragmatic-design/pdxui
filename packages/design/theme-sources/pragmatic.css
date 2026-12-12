@@ -29,6 +29,11 @@
     /* Warning stays orange (no hue conflict with blue primary) */
     --pdx-hue-warning: 55;
     --pdx-color-warning: light-dark(oklch(0.72 0.16 55), oklch(0.68 0.12 55));
+    /* Danger a crimson at 10°, 45° from the orange warning, so the two statuses are told apart by
+       hue (#1914); the default red at 25° sat 30° from it. */
+    --pdx-hue-danger: 10;
+    --pdx-color-danger:       light-dark(oklch(0.55 0.20 10), oklch(0.575 0.18 10));
+    --pdx-color-danger-hover: light-dark(oklch(0.48 0.22 10), oklch(0.50 0.20 10));
 
     /* Cool blue-tinted grays — premium, not sterile */
     --pdx-gray-50:  oklch(0.985 0.004 235);
@@ -152,8 +157,7 @@ details.pdx-accordion[open] summary::after {
 .pdx-step[data-status="done"] .pdx-step-number { background: var(--pdx-color-primary); border-color: var(--pdx-color-primary); color: var(--pdx-color-primary-text); }
 .pdx-step-connector[data-status="done"] { background: var(--pdx-color-primary); }
 
-/* ── Alert/Badge: blue accent ── */
-.pdx-alert-info { border-left-color: var(--pdx-color-primary); }
+/* ── Badge: blue accent. An info alert keeps the info colour (#1914). ── */
 @variant pdx-badge variant(primary) { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); } }
 
 /* ── Table: blue header accent ── */

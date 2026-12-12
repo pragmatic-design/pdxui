@@ -14,8 +14,8 @@
 }
 
 .pdx-alert-info {
-    border-left-color: var(--pdx-color-primary);
-    background: light-dark(oklch(from var(--pdx-color-primary) l c h / 0.08), oklch(from var(--pdx-color-primary) l c h / 0.2));
+    border-left-color: var(--pdx-color-info);
+    background: var(--pdx-color-info-soft);
 }
 
 .pdx-alert-success {
@@ -57,7 +57,7 @@
 :where(pdx-badge[variant="success"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-success { background: var(--pdx-color-success-soft); color: var(--pdx-color-success-ink); }
 :where(pdx-badge[variant="danger"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-danger { background: var(--pdx-color-danger-soft); color: var(--pdx-color-danger-ink); }
 :where(pdx-badge[variant="warning"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-warning { background: var(--pdx-color-warning-soft); color: var(--pdx-color-warning-ink); }
-:where(pdx-badge[variant="info"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-info { background: var(--pdx-color-accent-soft); color: var(--pdx-color-accent-ink); }
+:where(pdx-badge[variant="info"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-info { background: var(--pdx-color-info-soft); color: var(--pdx-color-info-ink); }
 
 /* Badge outline variants — border + text colored, transparent bg */
 :where(pdx-badge[variant="outline"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-outline { background: transparent; border: var(--pdx-border-width) solid var(--pdx-color-border); color: var(--pdx-color-text); }
@@ -332,7 +332,7 @@
     background: var(--pdx-color-surface);
 }
 
-.pdx-callout-info    { border-color: var(--pdx-color-primary); }
+.pdx-callout-info    { border-color: var(--pdx-color-info); }
 .pdx-callout-tip     { border-color: var(--pdx-color-success); }
 .pdx-callout-warning { border-color: var(--pdx-color-warning); }
 .pdx-callout-danger  { border-color: var(--pdx-color-danger); }

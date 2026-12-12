@@ -142,8 +142,9 @@ the two values with `--pdx-target-min-fine` and `--pdx-target-min-coarse`; do no
   colour of the one focus indicator, an outline `--pdx-focus-width` wide at `--pdx-focus-offset`
   (2px and 2px): a theme moves those tokens, never writes a focus shadow of its own.
 - Fills (7 families), each with `-hover` and `-text` (the label on the fill): `primary` · `secondary`
-  · `accent` · `danger` · `success` · `warning` · `info`. An accent fill is labelled with
-  `--pdx-color-accent-text`, which the WCAG gate checks like the others.
+  · `accent` · `danger` · `success` · `warning` · `info`. Each status fills with its own colour and
+  labels with that fill's `-text`, in buttons, banners, chips and badges: info reads
+  `--pdx-color-info`, never the primary or the accent. The WCAG gate checks every pair.
 - Text in a semantic colour, and the tint behind it (12, derived from the fills, so a theme declares
   none): `--pdx-color-{primary,accent,danger,success,warning,info}-ink` for the text,
   `…-soft` for the tint. A fill is never a text colour.

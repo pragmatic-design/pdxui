@@ -48,6 +48,9 @@ const DEVIATIONS = {
     // pragmatic pulls warning to hue 55 so it harmonises with the gold accent (75)
     // instead of sitting at the canonical 85.
     pragmaticWarning: { dH: 32 },
+    // and so moves danger to a crimson at 10°, 45° from that orange warning, where the canonical
+    // red at 25° sat 30° from it: the statuses are told apart by hue (#1914).
+    pragmaticDanger: { dH: 15 },
 } as const;
 
 /** Brand/accent/neutral read off each shipped theme's own token block. OKLCH (not hex) so
@@ -72,7 +75,7 @@ const SPECS: Record<string, Spec> = {
     neumorphic: { brand: 'oklch(0.555 0.10 260)', accent: 'oklch(0.68 0.08 220)', neutralHue: 260, language: 'neumorphic' },
     // Signature + canvas
     pragmatic:  { brand: 'oklch(0.525 0.20 235)', accent: 'oklch(0.78 0.15 75)',  neutralHue: 235, language: 'pragmatic',
-                  tolerance: { '--pdx-color-warning': DEVIATIONS.pragmaticWarning } },
+                  tolerance: { '--pdx-color-warning': DEVIATIONS.pragmaticWarning, '--pdx-color-danger': DEVIATIONS.pragmaticDanger } },
     // the canvas keeps a darker, low-chroma ring instead of the canonical 0.60 lightness.
     neutral:    { brand: 'oklch(0.35 0.02 260)',  accent: 'oklch(0.55 0.10 170)', neutralHue: 260, language: 'neutral',
                   focus: 'oklch(0.40 0.04 260)' },

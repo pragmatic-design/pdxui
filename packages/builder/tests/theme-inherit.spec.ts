@@ -31,7 +31,7 @@ async function open(page: Page, theme: string): Promise<void> {
 
 test('it reports the count for the selected theme, and the count differs per theme', async ({ page }) => {
     await open(page, 'glass');
-    await expect(page.locator('[data-test="inherit-count"]')).toHaveText('8 tokens');
+    await expect(page.locator('[data-test="inherit-count"]')).toHaveText('10 tokens');
 
     await open(page, 'cupertino');
     await expect(page.locator('[data-test="inherit-count"]')).toHaveText('1 token');
@@ -50,6 +50,10 @@ test('it names the tokens, not just how many', async ({ page }) => {
     // declare them.
     expect(listed).toContain('--pdx-button-min-height');
     expect(listed).toContain('--pdx-input-min-height');
+    // The danger fill and its hover: in the contract since #1914, when pragmatic and pragmatic-gold
+    // declared theirs (seven themes of thirteen). glass keeps the base red.
+    expect(listed).toContain('--pdx-color-danger');
+    expect(listed).toContain('--pdx-color-danger-hover');
     // The six absent from this list are the table-header tokens glass sets itself. Asserting
     // their absence pins the reason for the count, so a number that drifts back says which change
     // moved it rather than only that something did.
@@ -64,7 +68,7 @@ test('it names the tokens, not just how many', async ({ page }) => {
         expect(listed, `${gone} is inherited again — glass lost its own table header`)
             .not.toContain(gone);
     }
-    expect(listed).toHaveLength(8);
+    expect(listed).toHaveLength(10);
 });
 
 test('the base theme reports zero, and shows no list', async ({ page }) => {
@@ -77,5 +81,5 @@ test('the base theme reports zero, and shows no list', async ({ page }) => {
 test('it follows the theme picker, not only the URL', async ({ page }) => {
     await open(page, 'neutral');
     await page.locator('[data-test="theme"]').selectOption('glass');
-    await expect(page.locator('[data-test="inherit-count"]')).toHaveText('8 tokens');
+    await expect(page.locator('[data-test="inherit-count"]')).toHaveText('10 tokens');
 });

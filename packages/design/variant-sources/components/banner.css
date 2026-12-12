@@ -34,8 +34,8 @@
 
 @variant variant(info) {
     :scope > [data-part="root"] {
-        background: var(--pdx-color-primary);
-        color: var(--pdx-color-primary-text);
+        background: var(--pdx-color-info);
+        color: var(--pdx-color-info-text);
     }
 }
 

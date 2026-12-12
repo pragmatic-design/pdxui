@@ -860,6 +860,14 @@ semver.
   of the stack, and a focused field in `pdx-input-group` rings the whole group. A new certification
   check tabs through every scenario in 13 themes × 2 schemes and measures each stop.
 
+- Info has its own colour (#1914). The info banner, alert, toast (its border, tint, icon and progress)
+  and callout took the primary, and the info button, chip and badge the accent: every one now reads
+  `--pdx-color-info`, its label `--pdx-color-info-text`, its tint `-soft` and its text `-ink`. In
+  `neutral` the info banner was charcoal and the info button teal, 15° from success; in
+  `pragmatic-gold` the info banner was gold. The four statuses are now at least 45° apart in hue in
+  every theme: `cupertino`'s warning moves from 70° to 73°, and `pragmatic` and `pragmatic-gold` paint
+  danger a crimson at 10°, 45° from their orange warning, where the red at 25° sat 30° from it.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features
