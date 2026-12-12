@@ -72,13 +72,29 @@ function wire(field: string, operator: string, value: unknown): string {
     return String(value);
 }
 
-/** Sets `path` (`a.b.c`) in `target` to `value`. */
+/** Names that would reach an object's prototype rather than a member of it; no `[FilterDto]` has one. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/**
+ * Sets `path` (`a.b.c`) in `target` to `value`. The objects it makes have no prototype, and a segment
+ * that names one is refused: a path is configuration, and one carrying `__proto__` must not reach
+ * `Object.prototype`.
+ */
 function setPath(target: Record<string, unknown>, path: string, value: unknown): void {
     const keys = path.split('.');
+    for (const key of keys) {
+        if (UNSAFE_KEYS.has(key)) throw new TypeError(`pragmaticTransport: "${path}" is not a member path of a filter`);
+    }
     let node = target;
     for (const key of keys.slice(0, -1)) {
-        const next = node[key];
-        node = (next && typeof next === 'object' ? next : (node[key] = {})) as Record<string, unknown>;
+        const next = Object.prototype.hasOwnProperty.call(node, key) ? node[key] : undefined;
+        if (next !== null && typeof next === 'object') {
+            node = next as Record<string, unknown>;
+        } else {
+            const child: Record<string, unknown> = Object.create(null);
+            node[key] = child;
+            node = child;
+        }
     }
     node[keys[keys.length - 1]] = value;
 }
@@ -122,7 +138,7 @@ export function pragmaticQueryString<T>(request: DataRequest, options: Pragmatic
         if (path === undefined) {
             throw new TypeError(`pragmaticTransport: no query parameter takes the "${f.operator}" filter on "${f.field}"; declare it in \`filters\` or \`complexFilter\``);
         }
-        setPath((complex ??= {}), path, f.value instanceof Date ? f.value.toISOString() : f.value);
+        setPath((complex ??= Object.create(null) as Record<string, unknown>), path, f.value instanceof Date ? f.value.toISOString() : f.value);
     }
     if (complex) qs.set(options.complexFilter!.param, JSON.stringify(complex));
     for (const [k, v] of Object.entries(request.params ?? {})) {

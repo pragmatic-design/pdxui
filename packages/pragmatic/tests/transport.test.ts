@@ -124,6 +124,16 @@ describe('a filter the query cannot take throws, and is never dropped', () => {
             .toThrow(/"contains" filter on "number"/);
     });
 
+    it('a complex filter path through __proto__ is refused, and Object.prototype is untouched', () => {
+        const options: PragmaticTransportOptions<Order> = {
+            query: '/v1/orders',
+            complexFilter: { param: 'where', fields: { number: { contains: '__proto__.polluted' } } },
+        };
+        expect(() => pragmaticQueryString(request({ filter: [{ field: 'number', operator: 'contains', value: 'yes' }] }), options))
+            .toThrow(/"__proto__.polluted" is not a member path/);
+        expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    });
+
     it('an or of filters cannot be separate parameters', () => {
         expect(() => pragmaticQueryString(request({ filter: [{ logic: 'or', filters: [
             { field: 'status', operator: 'eq', value: 'Open' },
