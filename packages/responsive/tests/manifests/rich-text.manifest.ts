@@ -321,6 +321,32 @@ export const richText: ComponentManifest = {
                 form.requestSubmit();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
+        {
+            // The find panel (#1864), opened with Ctrl+H in replace mode, «o» searched: two matches in
+            // «Hello world», drawn as highlights, the panel at the top of the editing area.
+            id: 'rich-text-find',
+            title: 'Rich text — the find and replace panel, open',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-find"
+                        toolbar="bold find"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const content = document.querySelector('section:not([hidden]) [data-test="rt-find"] .pdx-rt-content');
+                content.focus();
+                content.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', code: 'KeyH', ctrlKey: true, bubbles: true, cancelable: true }));
+                while (!document.activeElement?.matches('.pdx-rt-find [name="find"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                const field = document.activeElement;
+                field.value = 'o';
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -564,6 +590,42 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-find': {
+                standalone: [
+                    {
+                        // The count, in the muted colour, on the panel's inset ground.
+                        selector: 'section:not([hidden]) [data-test="rt-find"] .pdx-rt-find-count',
+                        description: 'the count of matches reads on the panel',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-find"] .pdx-rt-find [data-action="next"]',
+                        description: 'the panel\'s icon buttons are 28px targets',
+                        height: { op: '>=', value: 28 },
+                        width: { op: '>=', value: 28 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the panel sits at the top of the editing area, inside its frame, above the text',
+                        parent: 'body',
+                        children: {
+                            frame: 'section:not([hidden]) [data-test="rt-find"] [data-part="field"]',
+                            panel: 'section:not([hidden]) [data-test="rt-find"] .pdx-rt-find',
+                            find: 'section:not([hidden]) [data-test="rt-find"] .pdx-rt-find [name="find"]',
+                            replace: 'section:not([hidden]) [data-test="rt-find"] .pdx-rt-find [name="replace"]',
+                            text: 'section:not([hidden]) [data-test="rt-find"] [data-part="input"]',
+                        },
+                        relations: [
+                            { description: 'panel within the frame', left: 'panel', op: 'contained-in', right: 'frame' },
+                            { description: 'panel at the frame\'s top', left: 'panel.top', op: '==', right: 'frame.top', tolerance: 1 },
+                            { description: 'search field within the panel', left: 'find', op: 'contained-in', right: 'panel' },
+                            { description: 'replace row under the search row', left: 'replace.top', op: '>=', right: 'find.bottom' },
+                            { description: 'the text starts under the panel', left: 'text.top', op: '>=', right: 'panel.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -573,7 +635,7 @@ export const richText: ComponentManifest = {
     // on it (from label/placeholder, falling back to 'Rich text editor'). No disableRule.
     a11y: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions'],
+            'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -625,6 +687,9 @@ export const richText: ComponentManifest = {
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             { key: 'Shift+Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
+            // Ctrl+F opens the find panel (#1864) with the focus in its field, and Escape gives it back.
+            { key: 'Control+f', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] .pdx-rt-find [name="find"]' },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
             // `@ma` opens the mention suggestions (#1699): the text keeps the focus and points at the
             // active option, which ↓ moves; Escape closes the list.
             { key: '@', expectFocus: 'section:not([hidden]) [data-test="rt-panels"] [data-part="input"]' },
@@ -652,7 +717,7 @@ export const richText: ComponentManifest = {
     // fixed and, with material's taller inputs, runs past the section: it is shot in the viewport.
     visual: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors',
-            'rich-text-image-popover', 'rich-text-mentions'],
+            'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are.
         viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions'],
         // Not on the mentions scenario: its suggestion list overlaps the text, and a mask would hide the

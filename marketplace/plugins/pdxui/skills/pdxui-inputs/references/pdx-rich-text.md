@@ -353,6 +353,40 @@ const doc = '<p>Dear <span data-variable="customer.name">{{customer.name}}</span
   + '<span data-mention="u3">@Luca Verdi</span> will follow up.</p>';
 ```
 
+**Find and replace** — Ctrl+F (Cmd+F) in the text opens the search at the top of the editor; Ctrl+H (Cmd+Option+F on a Mac) opens it with a replacement. Enter and Shift+Enter move between the matches, Escape closes it and puts the caret back. A word split between formats is one match; Replace all is one undo step.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    :value="sampleDoc"
+    toolbar="bold italic | find | undo redo"
+    max-height="220px"
+    label="Release notes"
+  ></pdx-rich-text>
+</div>
+```
+
+```js
+const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const sampleDoc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Release notes' }] },
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'The ' },
+      { type: 'text', text: 'edi', marks: [{ type: 'bold' }] },
+      { type: 'text', text: 'tor now finds text across formats.' },
+    ]},
+    line('The editor keeps the marks of the text it replaces.'),
+    line('Search the editor for "editor", then replace it with "composer".'),
+    line('Match case and whole word narrow the search.'),
+    line('A long document scrolls under the search bar, which stays on top.'),
+    line('The current match is scrolled into view below the bar.'),
+    line('Every editor on a page has a search of its own.'),
+  ],
+};
+```
+
 **Read Only** — Content renderer — same styling, no editing.
 
 ```html

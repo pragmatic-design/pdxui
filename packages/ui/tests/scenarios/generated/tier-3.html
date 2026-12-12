@@ -312,6 +312,17 @@
                 form.querySelector('[name="src"]').value = 'https://example.com/cat.png';
                 form.requestSubmit();
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "rich-text-find": async function () { 
+                const content = document.querySelector('section:not([hidden]) [data-test="rt-find"] .pdx-rt-content');
+                content.focus();
+                content.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', code: 'KeyH', ctrlKey: true, bubbles: true, cancelable: true }));
+                while (!document.activeElement?.matches('.pdx-rt-find [name="find"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                const field = document.activeElement;
+                field.value = 'o';
+                field.dispatchEvent(new Event('input', { bubbles: true }));
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "splitter-horizontal": async function () { 
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
  },
@@ -1059,6 +1070,18 @@
                     <pdx-rich-text
                         data-test="rt-image"
                         toolbar="bold link image"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-find">
+        <h3>Rich text — the find and replace panel, open</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-find"
+                        toolbar="bold find"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"
                     ></pdx-rich-text>

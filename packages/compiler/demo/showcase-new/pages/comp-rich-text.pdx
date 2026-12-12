@@ -21,6 +21,9 @@
     <!-- ═══ Mentions and variables ═══ -->
     <app-demo-comp-rich-text-mentions class="demo-section"></app-demo-comp-rich-text-mentions>
 
+    <!-- ═══ Find and replace ═══ -->
+    <app-demo-comp-rich-text-find class="demo-section"></app-demo-comp-rich-text-find>
+
     <!-- ═══ Read Only ═══ -->
     <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>
 
@@ -38,6 +41,8 @@
         <div class="opt-row"><code>Ctrl+E</code><span>Code</span></div>
         <div class="opt-row"><code>Ctrl+K</code><span>Insert or edit a link (popover)</span></div>
         <div class="opt-row"><code>Ctrl+Shift+H</code><span>Highlight</span></div>
+        <div class="opt-row"><code>Ctrl+F</code><span>Find (Cmd+F on a Mac)</span></div>
+        <div class="opt-row"><code>Ctrl+H</code><span>Find and replace (Cmd+Option+F on a Mac)</span></div>
         <div class="opt-row"><code>Ctrl+Shift+X</code><span>Strikethrough</span></div>
         <div class="opt-row"><code>Ctrl+Alt+1-6</code><span>Heading 1-6</span></div>
         <div class="opt-row"><code>Ctrl+Shift+8</code><span>Bullet List</span></div>

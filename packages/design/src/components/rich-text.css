@@ -244,6 +244,110 @@
   outline-offset: -2px;
 }
 
+/* ── Find and replace (#1864) ──────────────────────────────────────
+   A bar at the top of the editing area, inside its frame, that stays there while the text scrolls
+   under it. The matches are CSS highlights: the document is not touched to show them. */
+
+.pdx-rt-find {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pdx-space-xs);
+  padding: var(--pdx-space-xs) var(--pdx-space-sm);
+  border-bottom: 1px solid var(--pdx-color-border);
+  background: var(--pdx-color-inset);
+  color: var(--pdx-color-text);
+  font-size: var(--pdx-text-sm);
+}
+
+.pdx-rt-find-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.pdx-rt-find-field { flex: 1 1 10rem; min-width: 0; }
+
+/* The replace row's field under the search field: past the toggle that opens the row (28px and the gap). */
+.pdx-rt-find-row + .pdx-rt-find-row { padding-inline-start: 30px; }
+
+.pdx-rt-find-count {
+  min-width: 5.5em;
+  padding-inline: var(--pdx-space-xs);
+  color: var(--pdx-color-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pdx-rt-find-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--pdx-radius-sm);
+  background: transparent;
+  color: var(--pdx-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdx-rt-find-btn:hover:not(:disabled) {
+  background: var(--pdx-color-surface-hover, oklch(from var(--pdx-color-text) l c h / 0.08));
+}
+
+.pdx-rt-find-btn:focus-visible {
+  outline: 2px solid var(--pdx-color-focus, var(--pdx-color-primary));
+  outline-offset: -2px;
+}
+
+.pdx-rt-find-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Match case and whole word, on: as a toolbar button that is on. */
+.pdx-rt-find-btn[aria-pressed="true"] {
+  background: oklch(from var(--pdx-color-primary) l c h / 0.12);
+  color: var(--pdx-color-primary-ink);
+}
+
+/* Their glyphs, with an empty alternative: the button's name is its aria-label, and text in it that
+   the name does not contain would contradict it for speech input (WCAG 2.5.3). */
+.pdx-rt-find-toggle::before { font-size: var(--pdx-text-xs); font-weight: var(--pdx-font-semibold, 600); }
+.pdx-rt-find-toggle[data-action="matchCase"]::before { content: "Aa" / ""; }
+.pdx-rt-find-toggle[data-action="wholeWord"]::before {
+  content: "ab" / "";
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* The replace row's toggle points at the row it opens. */
+.pdx-rt-find-btn[data-action="toggleReplace"] > pdx-icon { transition: transform 120ms; }
+.pdx-rt-find-btn[data-action="toggleReplace"]:dir(rtl) > pdx-icon { transform: scaleX(-1); }
+.pdx-rt-find-btn[data-action="toggleReplace"][aria-expanded="true"] > pdx-icon { transform: rotate(90deg); }
+
+.pdx-rt-find-action { flex: none; }
+
+/* Every match, and the current one. The text keeps the page's text colour on its tint, which is what
+   the soft tokens are made for (#1521). */
+::highlight(pdx-rt-find) {
+  background-color: var(--pdx-color-warning-soft);
+  color: var(--pdx-color-text);
+}
+
+/* The current one is also underlined: a theme whose primary and warning are of one hue (editorial,
+   in dark) gives the two tints the same colour, and the current match has to stand out anyway. */
+::highlight(pdx-rt-find-current) {
+  background-color: var(--pdx-color-primary-soft);
+  color: var(--pdx-color-text);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--pdx-color-text);
+}
+
 /* ── Content Area ──────────────────────────────────────────────── */
 
 .pdx-rt-wrapper {

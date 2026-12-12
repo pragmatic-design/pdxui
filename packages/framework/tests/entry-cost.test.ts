@@ -462,7 +462,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // buttons in the template, holding what arrives during an edit, and size checked after the edit
     // (pdx-file-upload's own file 4.52 → 5.23 KB gzipped). Running the edits in turn and naming the edited
     // file is a chunk loaded with pdx-dialog and pdx-image-editor when an image is first edited.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 433.9 },
+    // 433.9 → 434.7 (the owner's standing rule; 433.6 → 434.4 measured on rebuilt dists, main against the
+    // change): pdx-rich-text's find and replace (#1864). The search, the replace and the shortcuts are
+    // in StarterKit and DocumentKit, with the toolbar item and its strings; the panel is a chunk loaded
+    // when it first opens.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 434.7 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -474,7 +478,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // A pdx-list loads its virtual rows on demand, and pdx-select (render-snippet) is in the entry (#1802).
     // 44.4 when eachVirtual shared a dist file of core with render-snippet: the rows a list may never
     // draw were in the entry with it. 41.9 since it has a file of its own (tests/core-chunks.test.ts).
-    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.0 },
+    // 42.0 → 42.4 (the owner's standing rule; 42.0 → 42.1 measured, main against the change): the English
+    // strings every component carries, in one table, took the find panel's thirteen (#1864).
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.4 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9

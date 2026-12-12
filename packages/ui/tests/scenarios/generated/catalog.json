@@ -3137,6 +3137,10 @@
         {
           "id": "rich-text-image-popover",
           "title": "Rich text — the image popover, an empty alt refused"
+        },
+        {
+          "id": "rich-text-find",
+          "title": "Rich text — the find and replace panel, open"
         }
       ]
     },
