@@ -361,6 +361,11 @@ const DEFAULTS: Record<string, Record<string, string>> = {
         colorWarning: 'Warning', colorSuccess: 'Success', colorInfo: 'Info',
         subscript: 'Subscript', superscript: 'Superscript', indent: 'Increase indent', outdent: 'Decrease indent',
         clearFormatting: 'Clear formatting',
+        // The find and replace panel (#1864): its name, fields, buttons, and the count of matches.
+        find: 'Find', findReplace: 'Find and replace', replaceWith: 'Replace with', findPrevious: 'Previous match',
+        findNext: 'Next match', matchCase: 'Match case', wholeWord: 'Whole word', toggleReplace: 'Toggle replace',
+        replace: 'Replace', replaceAll: 'Replace all', closeFind: 'Close', findCount: '{current} of {total}',
+        noResults: 'No results',
     },
     'search-input': { clear: 'Clear search', searching: 'Searching', placeholder: 'Search...' },
     select: {

@@ -173,6 +173,16 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
   // The link and image buttons open a popover at the selection (#1697); the button says it is open
   // until the popover is gone.
   const expanded = (on: boolean): void => btn.setAttribute('aria-expanded', String(on));
+  // The find panel (#1864) opens inside the editor's frame, not as a popup: the button says only
+  // whether it is open.
+  if (panel === 'find') {
+    btn.removeAttribute('aria-haspopup');
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => import('../view/find-panel.js')
+      .then(({ openFindPanel }) => openFindPanel(view, 'find', () => expanded(false)))
+      .then(() => expanded(true)));
+    return btn;
+  }
   if (panel === 'link' || panel === 'image') {
     const openPopover = (): Promise<void> => (panel === 'link'
       ? import('../view/link-popover.js').then(({ openLinkPopover }) => openLinkPopover(view, () => expanded(false)))

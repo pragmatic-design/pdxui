@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 912 keys in 91 components.
+> Generated from the sources. 925 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -688,6 +688,7 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `bulletList` | `Bullet list` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `clearFormatting` | `Clear formatting` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `closeFind` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `code` | `Code` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `codeblock` | `Code block` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `colorAccent` | `Accent` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -701,6 +702,11 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `deleteColumn` | `Delete column` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `deleteRow` | `Delete row` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `deleteTable` | `Delete table` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `find` | `Find` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `findCount` | `{current} of {total}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `findNext` | `Next match` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `findPrevious` | `Previous match` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `findReplace` | `Find and replace` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading` | `Heading` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading1` | `Heading 1` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading2` | `Heading 2` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -727,6 +733,8 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `linkText` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `linkUrl` | `Link URL` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `list` | `List` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `matchCase` | `Match case` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -734,6 +742,9 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `removeColor` | `Remove color` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `removeImage` | `Remove image` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `removeLink` | `Remove link` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `replace` | `Replace` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `replaceAll` | `Replace all` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `replaceWith` | `Replace with` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `source` | `View HTML source` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -743,10 +754,12 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `taskList` | `Task list` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `textColor` | `Text color` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `toggleHeaderRow` | `Header row` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `toggleReplace` | `Toggle replace` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `toolbar` | `Text formatting` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `underline` | `Underline` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `undo` | `Undo` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `variables` | `Variables` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `wholeWord` | `Whole word` | `@pdxui/ui/src/shared/i18n.ts` |
 | `router` | `backHome` | `← Back to home` | `@pdxui/router/src/outlet.ts` |
 | `router` | `error` | `Error {code}` | `@pdxui/router/src/outlet.ts` |
 | `router` | `loaderFailed` | `This page could not load its data` | `@pdxui/router/src/outlet.ts` |

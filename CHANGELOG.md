@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx-rich-text` finds and replaces (#1864): Ctrl+F (Cmd+F) with the focus in the text opens a search
+  bar at the top of the editing area, Ctrl+H (Cmd+Option+F on macOS) opens it with a replacement, and
+  the toolbar item `find`, in the `full` preset, opens it too. A word split between a bold and a plain
+  run is one match; match case and whole word narrow the search; the matches are drawn as CSS
+  highlights, the current one underlined and scrolled into view; Replace keeps the marks of the text it
+  replaces and Replace all is one undo step. A read-only editor searches without replacing. The search
+  is in `StarterKit` and `DocumentKit` as the `FindReplace` extension, and the panel is loaded the first
+  time it opens.
 - `pdx-file-upload` edits an image before it is added, with `edit` (#1861): each image picked opens in
   a `pdx-image-editor`, in a dialog; Apply adds the edit under the picked name, Cancel or Escape the
   image as it was. The attribute offers every tool, an array of tools as a property only those

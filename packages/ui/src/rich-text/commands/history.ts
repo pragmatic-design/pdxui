@@ -1,7 +1,8 @@
 // ── History (Undo/Redo) ───────────────────────────────────────────
 // Operation-based undo/redo. Stores previous doc snapshots (compact).
 // Consecutive typing within 500ms is merged into a single undo step; an input rule is a step of its
-// own, so undo right after one gives back the characters as typed (#1854).
+// own, so undo right after one gives back the characters as typed (#1854). A transaction with the
+// meta `historyStep` is a step of its own too (#1864).
 //
 // PER-INSTANCE state: module variables would be shared by ALL the editors on
 // the page — the second one's init would zero the first one's history, and an
@@ -175,6 +176,17 @@ export const History: Extension = {
       return;
     }
     h.lastRule = null;
+
+    if (tr?.getMeta('historyStep')) {
+      // A step of its own (find and replace, #1864): never merged with the typing before it, and the
+      // typing after it starts the next one, so one undo gives back exactly this change.
+      h.undoStack.push({ doc: prevState.doc, selection: prevState.selection, timestamp: Date.now() });
+      if (h.undoStack.length > MAX_HISTORY) h.undoStack.shift();
+      h.redoStack.length = 0;
+      h.lastTimestamp = 0;
+      h.lastDoc = state.doc;
+      return;
+    }
 
     const now = Date.now();
     const timeSinceLast = now - h.lastTimestamp;

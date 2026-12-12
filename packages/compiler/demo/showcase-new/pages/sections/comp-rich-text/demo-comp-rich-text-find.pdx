@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-find">Find and replace</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Ctrl+F (Cmd+F) in the text opens the search at the top of the editor; Ctrl+H (Cmd+Option+F on a Mac)
+      opens it with a replacement. Enter and Shift+Enter move between the matches, Escape closes it and
+      puts the caret back. A word split between formats is one match; Replace all is one undo step.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        :value="sampleDoc"
+        toolbar="bold italic | find | undo redo"
+        max-height="220px"
+        label="Release notes"
+      ></pdx-rich-text>
+    </div>
+  </section>
+</template>
+
+<script>
+const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
+const sampleDoc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'Release notes' }] },
+    { type: 'paragraph', content: [
+      { type: 'text', text: 'The ' },
+      { type: 'text', text: 'edi', marks: [{ type: 'bold' }] },
+      { type: 'text', text: 'tor now finds text across formats.' },
+    ]},
+    line('The editor keeps the marks of the text it replaces.'),
+    line('Search the editor for "editor", then replace it with "composer".'),
+    line('Match case and whole word narrow the search.'),
+    line('A long document scrolls under the search bar, which stays on top.'),
+    line('The current match is scrolled into view below the bar.'),
+    line('Every editor on a page has a search of its own.'),
+  ],
+};
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); }
+</style>

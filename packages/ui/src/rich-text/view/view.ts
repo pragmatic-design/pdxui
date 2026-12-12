@@ -53,6 +53,14 @@ export interface EditorViewConfig extends EditorStateConfig {
   filterTransaction?: (tr: EditorTransaction) => boolean;
 }
 
+/** The view of each editing element: what reaches an extension is the element, and a panel opened from its shortcut needs the view. */
+const viewsByElement = new WeakMap<HTMLElement, EditorView>();
+
+/** The view whose editing element (`contentDOM`) is `element`, while it lives. */
+export function editorViewOf(element: HTMLElement): EditorView | undefined {
+  return viewsByElement.get(element);
+}
+
 export class EditorView {
   state: EditorState;
   readonly dom: HTMLElement;
@@ -96,6 +104,7 @@ export class EditorView {
     this.contentDOM.style.overflowWrap = 'break-word';
 
     this.dom.appendChild(this.contentDOM);
+    viewsByElement.set(this.contentDOM, this);
 
     // Setup DOM observer
     this.domObserver = new DOMObserver(this.contentDOM, this.createObserverCallbacks());
@@ -251,6 +260,20 @@ export class EditorView {
     this.contentDOM.blur();
   }
 
+  /**
+   * A DOM range over the model positions [from, to] of the drawn document, or null when either has
+   * no place in it. The find panel draws its matches with these (#1864).
+   */
+  domRange(from: Pos, to: Pos): Range | null {
+    const start = this.posToDOM(from);
+    const end = this.posToDOM(to);
+    if (!start || !end) return null;
+    const range = this.contentDOM.ownerDocument.createRange();
+    range.setStart(start.node, start.offset);
+    range.setEnd(end.node, end.offset);
+    return range;
+  }
+
   get isFocused(): boolean { return this.focused; }
   get isComposing(): boolean { return this.composition.isComposing; }
 
@@ -286,6 +309,7 @@ export class EditorView {
     this.composition.destroy();
     this.domObserver.destroy();
     this.contentDOM.removeAttribute('contenteditable');
+    viewsByElement.delete(this.contentDOM);
   }
 
   // ── DOM Rendering ───────────────────────────────────────────

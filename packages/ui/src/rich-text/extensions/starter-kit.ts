@@ -14,6 +14,7 @@ import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subs
 // Nodes
 import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll, TextAlignment } from './nodes.js';
 import { Mention, Variable } from './inline-atoms.js';
+import { FindReplace } from './find-replace.js';
 
 /** All mark extensions */
 export const AllMarks = bundle([
@@ -46,6 +47,8 @@ export const StarterKit = bundle([
   TextAlignment,
   // Mentions and mail-merge variables (#1699): read from a value and kept even without a source.
   Mention, Variable,
+  // Find and replace (#1864): the search and the shortcuts; the panel is loaded when first opened.
+  FindReplace,
 ]);
 
 /** Minimal kit: basic formatting only (for compact use cases like comments) */
@@ -71,5 +74,6 @@ export const DocumentKit = bundle([
   ClearFormatting,
   TextAlignment,
   Mention, Variable,
+  FindReplace,
   // Additional nodes for documents would go here (table, etc.)
 ]);
