@@ -1966,6 +1966,14 @@
         {
           "id": "image-editor-narrow",
           "title": "Image editor — 390 px wide: the toolbar under the image, the rotate panel docked"
+        },
+        {
+          "id": "image-editor-adjust",
+          "title": "Image editor — the adjust panel open, brightness and saturation moved (#1857)"
+        },
+        {
+          "id": "image-editor-filter",
+          "title": "Image editor — the filter panel open, sepia chosen (#1857)"
         }
       ]
     },

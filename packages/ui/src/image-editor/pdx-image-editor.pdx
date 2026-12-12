@@ -32,33 +32,14 @@
   <!-- A tool's controls: under the image, and docked at the bottom under the toolbar on a narrow editor (image-editor.css). -->
   @if (activeTool() === 'crop') {
     <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('crop')">
-      @if (!locked()) {
-        <div class="pdx-image-editor-aspects" data-part="aspects" role="group" :aria-label="said('aspect')">
-          @for (aspects as a; track a) {
-            <button class="pdx-outline" size="sm" type="button" data-part="aspectButton" :aria-pressed="chosenAspect === a ? 'true' : 'false'"
-              @click="chooseAspect(a)">{{ a === 'free' || a === 'original' ? said(a) : a }}</button>
-          }
-        </div>
-      }
-      <span class="pdx-image-editor-panel-end">
-        <button class="pdx-ghost" size="sm" type="button" data-part="cropCancel" @click="cancelCrop()">{{ said('cancel') }}</button>
-        <button class="pdx-primary" size="sm" type="button" data-part="cropDone" @click="finishCrop()">{{ said('done') }}</button>
-      </span>
+      <pdx-image-editor-crop-panel :aspects="aspects" :chosen="chosenAspect" :locked="locked()"
+        @choose="chooseAspect($event.detail.aspect)" @cancel="cancelCrop()" @done="finishCrop()"></pdx-image-editor-crop-panel>
     </div>
   }
   @if (activeTool() === 'rotate') {
     <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('rotate')">
-      <button class="pdx-image-editor-tool" data-part="rotateLeftButton" type="button" :aria-label="said('rotateLeft')"
-        @click="step(turned(editsNow(), -90), 'rotateLeft')"><pdx-icon name="rotate-ccw" aria-hidden="true"></pdx-icon></button>
-      <button class="pdx-image-editor-tool" data-part="rotateRightButton" type="button" :aria-label="said('rotateRight')"
-        @click="step(turned(editsNow(), 90), 'rotateRight')"><pdx-icon name="rotate-cw" aria-hidden="true"></pdx-icon></button>
-      <span class="pdx-image-editor-field">
-        <span class="pdx-image-editor-field-label">{{ said('straighten') }}</span>
-        <pdx-slider class="pdx-image-editor-slider" data-part="straightenSlider" :min="-45" :max="45" :step="0.5"
-          :value="straightenShown()" :label="said('straighten')" @pointerdown.capture="sliding = true"
-          @value-change="slide($event.detail.value)" @pdx-change-end="endSlide()"></pdx-slider>
-        <span class="pdx-image-editor-value">{{ straightenShown() }}°</span>
-      </span>
+      <pdx-image-editor-rotate :straighten="straightenShown()" @slide="straightening = $event.detail.value" @commit="endSlide($event.detail.value)"
+        @turn="step(turned(editsNow(), $event.detail.by), $event.detail.by < 0 ? 'rotateLeft' : 'rotateRight')"></pdx-image-editor-rotate>
     </div>
   }
   @if (activeTool() === 'flip') {
@@ -71,20 +52,21 @@
   }
   @if (activeTool() === 'resize') {
     <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('resize')">
-      <label class="pdx-image-editor-field">
-        <span class="pdx-image-editor-field-label">{{ said('width') }}</span>
-        <input class="pdx-input pdx-image-editor-number" data-part="widthInput" type="number" min="1" inputmode="numeric"
-          :value="sizeShown().width" @change="resizeTo('width', $event.target.valueAsNumber)" />
-      </label>
-      <label class="pdx-image-editor-field">
-        <span class="pdx-image-editor-field-label">{{ said('height') }}</span>
-        <input class="pdx-input pdx-image-editor-number" data-part="heightInput" type="number" min="1" inputmode="numeric"
-          :value="sizeShown().height" @change="resizeTo('height', $event.target.valueAsNumber)" />
-      </label>
-      <label class="pdx-checkbox-wrap">
-        <input type="checkbox" class="pdx-checkbox" data-part="keepRatioToggle" ::checked="keepSize" />
-        <span class="pdx-checkbox-label">{{ said('keepRatio') }}</span>
-      </label>
+      <pdx-image-editor-resize :width="sizeShown().width" :height="sizeShown().height"
+        @resize="resizeTo($event.detail.side, $event.detail.value, $event.detail.keep)"></pdx-image-editor-resize>
+    </div>
+  }
+  @if (activeTool() === 'adjust') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('adjust')">
+      <pdx-image-editor-adjust :values="current().adjust" @slide="adjusting = $event.detail"
+        @commit="commitAdjust(adjusted(editsNow(), $event.detail.key, $event.detail.value), $event.detail.key)"
+        @clear="commitAdjust(adjustCleared(editsNow(), $event.detail.key), $event.detail.key ?? 'resetAdjustments')"></pdx-image-editor-adjust>
+    </div>
+  }
+  @if (activeTool() === 'filter') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('filter')">
+      <pdx-image-editor-filter :bitmap="image.bitmap()" :edits="current()" :presets="filters" :chosen="current().filter"
+        @choose="$event.detail.id !== editsNow().filter && step({ ...editsNow(), filter: $event.detail.id }, 'filter')"></pdx-image-editor-filter>
     </div>
   }
   @if (image.failure()) {
@@ -110,20 +92,27 @@
  */
 // The edits are image-editor-edits.ts, their history -history.ts, the transforms -geometry.ts, each
 // tool's step -steps.ts, decoding, preview and export -render.ts, zoom and pan -viewport.ts, the crop
-// box -crop-box.ts, and the English strings -strings.ts, which only an app that renders the editor loads.
+// box -crop-box.ts, the colour -colour.ts, the rotate, resize, adjust and filter panels their own views
+// (-rotate.pdx …), and the English strings -strings.ts, which only an app that renders the editor loads.
 import { focusGroup, onDestroy, type Dispose } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import './image-editor-strings';
-import { emptyEdits, type ImageEdits, type ImageEditorTool } from './image-editor-edits';
+import { emptyEdits, type ImageAdjustment, type ImageEdits, type ImageEditorTool, type ImageFilterPreset } from './image-editor-edits';
+import { imageFilterPresets } from './image-editor-filters';
+import { createProxy } from './image-editor-colour';
+import './image-editor-crop-panel.pdx';
+import './image-editor-rotate.pdx';
+import './image-editor-resize.pdx';
+import './image-editor-adjust.pdx';
+import './image-editor-filter.pdx';
 import { cropLimit, editTransform, multiplyTransform, outputSize, type Size, type Transform } from './image-editor-geometry';
 import { createImageSource, drawPreview, exportBlob, outputType, type ImageEditorSource, type ImageEditorType } from './image-editor-render';
 import { attachViewport, createViewport, ZOOM_STEP } from './image-editor-viewport';
 import { loadCropBox, parseAspect } from './image-editor-crop';
 import type { CropBox } from './image-editor-crop-box';
 import { createEditsHistory, listenHistoryKeys } from './image-editor-history';
-import { aspected, cropped, currentEdits, flipped, isEmptyEdit, lockedRatio, resized, sameCrop, straightened, turned } from './image-editor-steps';
+import { adjustCleared, adjusted, aspected, cropped, currentEdits, flipped, isEmptyEdit, lockedRatio, resized, sameCrop, straightened, turned } from './image-editor-steps';
 import '../icon/pdx-icon.pdx';
-import '../slider/pdx-slider.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
 import '@pdxui/design/components/image-editor.css';
 export type { ImageEdits, ImageAnnotation, ImageRedaction, ImageEditorTool, ImageFilterPreset } from './image-editor-edits';
@@ -133,8 +122,10 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 
 /** The image: a URL, or a `Blob` or `File` as a property. */
 @prop src: ImageEditorSource | null = null { attribute: string };
-/** The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`. `['crop']` for an avatar. */
-@prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize'];
+/** The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`. `['crop']` for an avatar. */
+@prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter'];
+/** The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. */
+@prop filters: ImageFilterPreset[] = [...imageFilterPresets];
 /** The crop ratios offered: `free`, `original`, or `w:h`. */
 @prop aspects: string[] = ['free', 'original', '1:1', '4:3', '3:2', '16:9'];
 /** A ratio the crop is locked to (`'1:1'`); the presets are then hidden. */
@@ -171,24 +162,25 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 @part toolbar, toolButton, undoButton, redoButton, zoomOutButton, zoomValue, zoomInButton, fitButton, resetButton, stage, canvas;
 @part panel, aspects, aspectButton, cropCancel, cropDone, rotateLeftButton, rotateRightButton, straightenSlider;
 @part flipHorizontalButton, flipVerticalButton, widthInput, heightInput, keepRatioToggle, error, status;
+// The adjust and filter panels' (image-editor-adjust.pdx, image-editor-filter.pdx).
+@part adjustSlider, adjustValue, adjustReset, adjustResetAll, filterList, filterOption;
 // Built by the script while cropping.
 @part(external) crop;
 @host host;
 
 @expose toBlob, save, undo, redo, reset, focus;
 
-const BUILT: readonly ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize'];
-const TOOL_ICONS: Record<string, string> = { crop: 'crop', rotate: 'rotate-cw', flip: 'flip-horizontal', resize: 'expand' };
+const BUILT: readonly ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter'];
+const TOOL_ICONS: Record<string, string> = { crop: 'crop', rotate: 'rotate-cw', flip: 'flip-horizontal', resize: 'expand', adjust: 'sliders-horizontal', filter: 'wand-sparkles' };
 
 let stageEl = $signal<HTMLElement | null>(null);
 let canvasEl = $signal<HTMLCanvasElement | null>(null);
 let toolbarEl = $signal<HTMLElement | null>(null);
 let announcement = $signal('');
-/** The straighten while its slider is dragged, null otherwise; and whether a pointer holds it. */
+/** The straighten, or an adjustment, while its slider is dragged; null otherwise. */
 let straightening = $signal<number | null>(null);
-let sliding = $signal(false);
+let adjusting = $signal<{ key: ImageAdjustment; value: number } | null>(null);
 let chosenAspect = $signal('free');
-let keepSize = $signal(true);
 let cropBox = $signal<CropBox | null>(null);
 
 const said = (key: string): string => uiString('image-editor', key);
@@ -219,8 +211,12 @@ const activeTool = (): ImageEditorTool | '' => (canEdit() && toolList().includes
 const lockOf = (e: ImageEdits): number | null => (source() ? lockedRatio(aspect as string, cropShape as 'rect' | 'circle', source()!, e) : null);
 const locked = (): boolean => lockOf(edited.good()) !== null;
 
-/** The edits now: the slider's straighten while it moves, the crop held to its limit and the locked ratio. */
-const current = (): ImageEdits => (source() ? currentEdits(edited.good(), source()!, straightening as number | null, lockOf) : edited.good());
+/** The edits now: a slider's value while it moves, the crop held to its limit and the locked ratio. */
+function current(): ImageEdits {
+  const e = source() ? currentEdits(edited.good(), source()!, straightening as number | null, lockOf) : edited.good();
+  const live = adjusting as { key: ImageAdjustment; value: number } | null;
+  return (live && adjusted(e, live.key, live.value)) || e;
+}
 /** What the stage shows: while cropping, the whole image, with the box over it. */
 const shown = (): ImageEdits => (activeTool() === 'crop' ? { ...current(), crop: null, resize: null } : current());
 const content = (): Size => (source() ? outputSize(source()!, shown()) : { width: 1, height: 1 });
@@ -243,6 +239,11 @@ function step(next: ImageEdits | null, name: string): void {
 function undo(): void { if (canEdit()) edited.undo(); }
 /** Applies again the last step taken back. */
 function redo(): void { if (canEdit()) edited.redo(); }
+/** An adjustment's step, the drag it ends over; `name` is an adjustment or `resetAdjustments`. */
+function commitAdjust(next: ImageEdits | null, name: string): void {
+  adjusting = null;
+  step(next, name);
+}
 /** Back to no edit: one step, undone as any other. */
 function reset(): void { if (!isEmptyEdit(editsNow())) step(emptyEdits(), 'reset'); }
 
@@ -262,7 +263,9 @@ $effect(() => {
 });
 
 // The preview, redrawn once a frame whatever moved: the edits, the tool, the view, the stage.
+// The colour is drawn from a smaller copy of the source, coloured again only when it changes.
 let frame = 0;
+const proxyOf = createProxy();
 $effect(() => {
   const b = image.bitmap();
   const canvas = canvasEl as HTMLCanvasElement | null;
@@ -271,12 +274,13 @@ $effect(() => {
   const e = shown();
   const c = content();
   const v = viewport.view();
+  const presets = filters as ImageFilterPreset[];
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(size.width * dpr);
     canvas.height = Math.round(size.height * dpr);
-    drawPreview(canvas, b, e, c, v, dpr);
+    drawPreview(canvas, b, e, c, v, dpr, proxyOf(b, e, presets));
   });
 });
 onDestroy(() => cancelAnimationFrame(frame));
@@ -336,22 +340,16 @@ function chooseAspect(a: string): void {
 }
 
 const straightenShown = (): number => (straightening as number | null) ?? edited.good().straighten;
-/** The slider moved: live while a pointer drags it, a step for a key. */
-function slide(value: number): void {
-  straightening = value;
-  if (!sliding.peek()) endSlide();
-}
-function endSlide(): void {
-  sliding = false;
-  const v = straightening.peek() as number | null;
+/** The straighten to keep: the drag it ends, or a key on the slider. */
+function endSlide(v: number): void {
   straightening = null;
-  if (v !== null && v !== editsNow().straighten) step(straightened(editsNow(), source()!, v), 'straighten');
+  if (v !== editsNow().straighten) step(straightened(editsNow(), source()!, v), 'straighten');
 }
 
 /** The output's size before `maxWidth`/`maxHeight`: what the resize fields show. */
 const sizeShown = (): Size => (source() ? outputSize(source()!, current()) : { width: 0, height: 0 });
-function resizeTo(side: 'width' | 'height', value: number): void {
-  if (source()) step(resized(editsNow(), current(), source()!, side, value, keepSize.peek() as boolean), 'resize');
+function resizeTo(side: 'width' | 'height', value: number, keep: boolean): void {
+  if (source()) step(resized(editsNow(), current(), source()!, side, value, keep), 'resize');
 }
 
 /** `+`, `-` and `0` on the image zoom and fit; the arrows pan. */
@@ -381,7 +379,8 @@ async function toBlob(options: { type?: ImageEditorType; quality?: number } = {}
   const b = image.bitmap.peek();
   if (!b) throw new Error('pdx-image-editor: no image is loaded.');
   const asked = outputType(options.type ?? (type as ImageEditorType), image.type());
-  return exportBlob(b, current(), { maxWidth: maxWidth as number, maxHeight: maxHeight as number }, asked, options.quality ?? (quality as number));
+  const limits = { maxWidth: maxWidth as number, maxHeight: maxHeight as number };
+  return exportBlob(b, current(), limits, asked, options.quality ?? (quality as number), filters as ImageFilterPreset[]);
 }
 /** Exports the image and emits `pdx-save`; what is saved is no longer a step to take back. */
 async function save(): Promise<void> {

@@ -1,0 +1,37 @@
+<template>
+  @if (!locked) {
+    <div class="pdx-image-editor-aspects" data-part="aspects" role="group" :aria-label="said('aspect')">
+      @for (aspects as a; track a) {
+        <button class="pdx-outline" size="sm" type="button" data-part="aspectButton" :aria-pressed="chosen === a ? 'true' : 'false'"
+          @click="choose({ aspect: a })">{{ a === 'free' || a === 'original' ? said(a) : a }}</button>
+      }
+    </div>
+  }
+  <span class="pdx-image-editor-panel-end">
+    <button class="pdx-ghost" size="sm" type="button" data-part="cropCancel" @click="cancel({})">{{ said('cancel') }}</button>
+    <button class="pdx-primary" size="sm" type="button" data-part="cropDone" @click="done({})">{{ said('done') }}</button>
+  </span>
+</template>
+
+<script>
+// pdx-image-editor's crop panel (#1713, a view of its own since #1857): the ratios, unless one is
+// locked, and Cancel and Done. The crop box itself is the editor's, over the stage. Its parts are the
+// editor's.
+@internal;
+import { uiString } from '../shared/i18n';
+
+/** The ratios offered: `free`, `original`, or `w:h`. */
+@prop aspects: string[] = [];
+/** The ratio chosen. */
+@prop chosen: string = 'free';
+/** A ratio is locked: no presets. */
+@prop locked: boolean = false;
+/** A ratio chosen. */
+@event choose: { aspect: string };
+/** Cancel: the crop the tool opened with. */
+@event cancel: {};
+/** Done: the crop stays. */
+@event done: {};
+
+const said = (key: string): string => uiString('image-editor', key);
+</script>

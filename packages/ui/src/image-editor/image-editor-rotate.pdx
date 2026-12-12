@@ -1,0 +1,46 @@
+<template>
+  <button class="pdx-image-editor-tool" data-part="rotateLeftButton" type="button" :aria-label="said('rotateLeft')"
+    @click="turn({ by: -90 })"><pdx-icon name="rotate-ccw" aria-hidden="true"></pdx-icon></button>
+  <button class="pdx-image-editor-tool" data-part="rotateRightButton" type="button" :aria-label="said('rotateRight')"
+    @click="turn({ by: 90 })"><pdx-icon name="rotate-cw" aria-hidden="true"></pdx-icon></button>
+  <span class="pdx-image-editor-field">
+    <span class="pdx-image-editor-field-label">{{ said('straighten') }}</span>
+    <pdx-slider class="pdx-image-editor-slider" data-part="straightenSlider" :min="-45" :max="45" :step="0.5"
+      :value="straighten" :label="said('straighten')" @pointerdown.capture="sliding = true"
+      @value-change="moved($event.detail.value)" @pdx-change-end="ended($event.detail.value)"></pdx-slider>
+    <span class="pdx-image-editor-value">{{ straighten }}°</span>
+  </span>
+</template>
+
+<script>
+// pdx-image-editor's rotate panel (#1713, a view of its own since #1857): the quarter turns and the
+// straighten slider. A drag is shown live (`slide`) and is one step when it ends (`commit`); a key on
+// the slider is one step at once, as no pointer holds it. Its parts are the editor's.
+@internal;
+import { uiString } from '../shared/i18n';
+import '../icon/pdx-icon.pdx';
+import '../slider/pdx-slider.pdx';
+
+/** The straighten now, a drag included. */
+@prop straighten: number = 0;
+/** A quarter turn, left (-90) or right. */
+@event turn: { by: 90 | -90 };
+/** The slider is being dragged: its value, to show and not yet to keep. */
+@event slide: { value: number };
+/** The straighten to keep, as one step. */
+@event commit: { value: number };
+
+/** Whether a pointer holds the slider. */
+let sliding = $signal(false);
+
+const said = (key: string): string => uiString('image-editor', key);
+
+function moved(value: number): void {
+  if (sliding.peek()) slide({ value });
+  else commit({ value });
+}
+function ended(value: number): void {
+  sliding = false;
+  commit({ value });
+}
+</script>

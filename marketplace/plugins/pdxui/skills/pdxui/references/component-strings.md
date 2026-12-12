@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 836 keys in 91 components.
+> Generated from the sources. 864 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -369,34 +369,62 @@ placeholders, filled at render: keep them in the translation.
 | `image` | `zoom` | `Zoom {alt}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `image` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/shared/i18n.ts` |
 | `image` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image-editor` | `adjust` | `Adjust` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `aspect` | `Aspect ratio` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `blur` | `Blur` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `brightness` | `Brightness` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `cancel` | `Cancel` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `contrast` | `Contrast` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `crop` | `Crop` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `cropArea` | `crop area` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `cropInstructions` | `Arrow keys move the crop area; with Shift, further. Alt with the arrow keys resizes it. Enter applies the crop, Escape puts it back.` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `cropSize` | `{width} by {height} pixels, from {x}, {y}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `done` | `Done` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `error` | `The image could not be opened.` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `exposure` | `Exposure` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filter` | `Filter` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterBright` | `Bright` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterCool` | `Cool` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterFaded` | `Faded` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterInvert` | `Invert` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterMatte` | `Matte` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterMono` | `Mono` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterNoir` | `Noir` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterPastel` | `Pastel` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filters` | `Filters` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterSepia` | `Sepia` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterVintage` | `Vintage` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterVivid` | `Vivid` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filterWarm` | `Warm` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `fit` | `Fit to view` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `flip` | `Flip` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `flipHorizontal` | `Flip horizontally` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `flipVertical` | `Flip vertically` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `free` | `Free` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `gamma` | `Gamma` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `height` | `Height` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `hue` | `Hue` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `keepRatio` | `Keep the ratio` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `label` | `Image` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `none` | `None` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `original` | `Original` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `redo` | `Redo` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `redone` | `Redone: {step}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `reset` | `Reset` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `resetAdjustment` | `Reset {name}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `resetAdjustments` | `Reset adjustments` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `resize` | `Resize` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rotate` | `Rotate` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rotateLeft` | `Rotate left` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rotateRight` | `Rotate right` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `saturation` | `Saturation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `sharpen` | `Sharpen` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `straighten` | `Straighten` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `temperature` | `Temperature` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `toolbar` | `Image tools` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `undo` | `Undo` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `undone` | `Undone: {step}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `vignette` | `Vignette` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `width` | `Width` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |

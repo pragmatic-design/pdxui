@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { emptyEdits, type ImageEdits } from '../../src/image-editor/image-editor-edits';
 import { aspectRect, clipRect, effectiveCrop, parseAspect, roundCrop } from '../../src/image-editor/image-editor-crop';
-import { aspected, resized, straightened, turned } from '../../src/image-editor/image-editor-steps';
+import { adjustCleared, adjusted, aspected, resized, straightened, turned } from '../../src/image-editor/image-editor-steps';
 import { clampPan, fitScale, layoutView, panAbout, scaleOf, toZoom, MAX_ZOOM } from '../../src/image-editor/image-editor-viewport';
 import { historyKey } from '../../src/image-editor/image-editor-history';
 
@@ -80,6 +80,21 @@ describe('steps', () => {
         expect(resized(emptyEdits(), emptyEdits(), source, 'height', 30, false)!.resize).toEqual({ width: 100, height: 30 });
         expect(resized(emptyEdits(), emptyEdits(), source, 'width', 100, true)!.resize).toBeNull();
         expect(resized(emptyEdits(), emptyEdits(), source, 'width', 0, true)).toBeNull();
+    });
+
+    it('an adjustment set to 0 drops its key, and one that changes nothing is no step (#1857)', () => {
+        expect(adjusted(emptyEdits(), 'brightness', 20)!.adjust).toEqual({ brightness: 20 });
+        expect(adjusted(edits({ adjust: { brightness: 20, hue: 5 } }), 'brightness', 0)!.adjust).toEqual({ hue: 5 });
+        expect(adjusted(edits({ adjust: { brightness: 20 } }), 'brightness', 20)).toBeNull();
+        expect(adjusted(emptyEdits(), 'blur', 0)).toBeNull();
+    });
+
+    it('clearing one adjustment or all of them; nothing to clear is no step (#1857)', () => {
+        const e = edits({ adjust: { contrast: -10, gamma: 30 }, filter: 'mono' });
+        expect(adjustCleared(e, 'gamma')!.adjust).toEqual({ contrast: -10 });
+        expect(adjustCleared(e, null)).toEqual({ ...e, adjust: {} });
+        expect(adjustCleared(emptyEdits(), null)).toBeNull();
+        expect(adjustCleared(e, 'hue')).toBeNull();
     });
 });
 

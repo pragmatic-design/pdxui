@@ -440,7 +440,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // code fence and task item rules, block rules that keep the inline content, and an undo step per
     // rule with Backspace reverting it. Its code only: sanitizeUrl and the code block's languages were
     // in the entry already.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 422.4 },
+    // 422.4 → 427.0 (the owner's standing rule; 422.3 → 426.7 measured on rebuilt dists, main against
+    // the change): pdx-image-editor's adjust and filter tools (#1857). The colour pass and its pixel
+    // arithmetic, the twelve presets, the adjust and filter panels with their strings, and the crop,
+    // rotate and resize panels moved into views of their own so the element stays one responsibility.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 427.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

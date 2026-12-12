@@ -1,0 +1,64 @@
+<template>
+  <div class="pdx-image-editor-filters" data-part="filterList" role="listbox" aria-orientation="horizontal"
+    :aria-label="said('filters')" :ref="listEl">
+    @for (choices() as choice; track choice.id) {
+      <button class="pdx-image-editor-filter" data-part="filterOption" type="button" role="option" :data-filter="choice.id"
+        :aria-selected="choice.id === (chosen ?? '') ? 'true' : 'false'" @click="choose({ id: choice.id || null })">
+        <img class="pdx-image-editor-filter-thumb" alt="" :src="thumbs[choice.id] ?? null" />
+        <span class="pdx-image-editor-filter-label">{{ choice.label }}</span>
+      </button>
+    }
+  </div>
+</template>
+
+<script>
+// pdx-image-editor's filter panel (#1857): «None» and each preset, as a listbox of thumbnails that
+// show the image through the preset and the adjustments already made. A choice is one step, which the
+// editor takes. A built-in preset's label is a component string; an app's preset that names no string
+// shows its own label, which is what uiString gives back for a key it does not know.
+@internal;
+import { focusGroup, type Dispose } from '@pdxui/core';
+import { uiString } from '../shared/i18n';
+import type { ImageEdits, ImageFilterPreset } from './image-editor-edits';
+import { presetThumbnail } from './image-editor-colour';
+
+/** The image, upright. */
+@prop bitmap: ImageBitmap | null = null;
+/** The edits now: the thumbnails carry their adjustments. */
+@prop edits: ImageEdits | null = null;
+@prop presets: ImageFilterPreset[] = [];
+/** The preset's id, or null for none. */
+@prop chosen: string | null = null;
+/** A preset chosen, or none (`id: null`). */
+@event choose: { id: string | null };
+
+/** The thumbnails' longer side, in pixels. */
+const THUMB_SIDE = 64;
+
+let listEl = $signal<HTMLElement | null>(null);
+
+const said = (key: string): string => uiString('image-editor', key);
+/** «None» first, then the presets; '' is none's id in the list. */
+const choices = (): { id: string; label: string }[] => [
+  { id: '', label: said('none') },
+  ...(presets as ImageFilterPreset[]).map((p) => ({ id: p.id, label: said(p.label) })),
+];
+/** Each choice's thumbnail as a data URL, made again when the image or the adjustments change. */
+const thumbs = $derived(makeThumbs(bitmap as ImageBitmap | null, edits as ImageEdits | null, presets as ImageFilterPreset[]));
+function makeThumbs(b: ImageBitmap | null, e: ImageEdits | null, all: ImageFilterPreset[]): Record<string, string> {
+  if (!b || !e) return {};
+  const made: Record<string, string> = { '': presetThumbnail(b, e, null, all, THUMB_SIDE) };
+  for (const p of all) made[p.id] = presetThumbnail(b, e, p, all, THUMB_SIDE);
+  return made;
+}
+
+// The list is one tab stop and the arrows move in it.
+$effect(() => {
+  const list = listEl as HTMLElement | null;
+  if (!list) return;
+  choices();
+  let stop: Dispose | null = null;
+  const id = requestAnimationFrame(() => { stop = focusGroup(list, { selector: '[role="option"]', orientation: 'horizontal' }); });
+  return () => { cancelAnimationFrame(id); stop?.(); };
+});
+</script>

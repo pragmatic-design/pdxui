@@ -142,6 +142,82 @@ pdx-image-editor {
     color: var(--pdx-color-primary-ink);
 }
 
+/* A panel's own view (image-editor-*.pdx) is no box: its controls are the panel's flex items. */
+:is(pdx-image-editor-crop-panel, pdx-image-editor-rotate, pdx-image-editor-resize, pdx-image-editor-adjust, pdx-image-editor-filter) {
+    display: contents;
+}
+
+/* The adjustments: ten fields, as many to a row as fit, the panel scrolling past a few rows so the
+   image keeps its room. */
+.pdx-image-editor-panel:has(> pdx-image-editor-adjust) {
+    max-block-size: 9.5rem;
+    overflow-y: auto;
+}
+
+.pdx-image-editor-adjust-field {
+    flex: 1 1 20rem;
+    min-inline-size: 0;
+}
+
+.pdx-image-editor-adjust-field .pdx-image-editor-field-label {
+    min-inline-size: 6rem;
+}
+
+.pdx-image-editor-adjust-field .pdx-image-editor-slider {
+    flex: 1 1 8rem;
+    inline-size: auto;
+}
+
+/* The presets: one strip of thumbnails that scrolls sideways. */
+.pdx-image-editor-filters {
+    display: flex;
+    flex: 1 1 100%;
+    gap: var(--pdx-space-xs);
+    min-inline-size: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+}
+
+.pdx-image-editor-filter {
+    display: inline-flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--pdx-space-2xs);
+    padding: var(--pdx-space-xs);
+    border: 0;
+    border-radius: var(--pdx-radius-md);
+    background: transparent;
+    color: var(--pdx-color-text);
+    font: inherit;
+    font-size: var(--pdx-text-sm);
+    cursor: pointer;
+}
+
+.pdx-image-editor-filter:hover {
+    background: var(--pdx-color-inset);
+}
+
+.pdx-image-editor-filter:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+.pdx-image-editor-filter[aria-selected="true"] {
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-primary-ink);
+}
+
+.pdx-image-editor-filter-thumb {
+    display: block;
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: var(--pdx-radius-sm);
+    background: var(--pdx-color-inset);
+    object-fit: cover;
+}
+
 .pdx-image-editor-panel-end {
     display: inline-flex;
     gap: var(--pdx-space-xs);

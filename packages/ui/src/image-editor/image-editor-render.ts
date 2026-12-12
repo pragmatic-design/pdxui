@@ -3,8 +3,9 @@
 // (image-editor-geometry.ts), so the preview is the export at another scale.
 
 import { signal, type ReadonlySignal } from '@pdxui/core';
-import type { ImageEdits } from './image-editor-edits';
-import { multiplyTransform, outputSize, sourceTransform, type OutputLimits, type Size } from './image-editor-geometry';
+import type { ImageEdits, ImageFilterPreset } from './image-editor-edits';
+import { multiplyTransform, outputSize, sourceTransform, type OutputLimits, type Size, type Transform } from './image-editor-geometry';
+import { colourCanvas, drawVignette, hasColour, type Proxy } from './image-editor-colour';
 import type { View } from './image-editor-viewport';
 
 export type ImageEditorSource = string | Blob | File;
@@ -104,21 +105,32 @@ function context(canvas: HTMLCanvasElement): CanvasRenderingContext2D | null {
 
 /**
  * Draw the preview: `edits` (what the tool shows of them) at `view` on a canvas the stage's size
- * times `dpr`. `content` is the size the edits' output has before any limit.
+ * times `dpr`. `content` is the size the edits' output has before any limit. `proxy`, when the edit
+ * has colour, is the source in colour at a smaller scale, drawn in its place (image-editor-colour.ts).
  */
-export function drawPreview(canvas: HTMLCanvasElement, bitmap: ImageBitmap, edits: ImageEdits, content: Size, view: View, dpr: number): void {
+export function drawPreview(canvas: HTMLCanvasElement, bitmap: ImageBitmap, edits: ImageEdits, content: Size, view: View, dpr: number, proxy: Proxy | null = null): void {
     const ctx = context(canvas);
     if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const source = { width: bitmap.width, height: bitmap.height };
-    const place: [number, number, number, number, number, number] = [dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.x, dpr * view.y];
-    ctx.setTransform(...multiplyTransform(place, sourceTransform(source, edits, content)));
-    ctx.drawImage(bitmap, 0, 0);
+    const place: Transform = [dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.x, dpr * view.y];
+    const toStage = multiplyTransform(place, sourceTransform(source, edits, content));
+    if (proxy) {
+        // The proxy's pixel is 1 / scale of the source's: the same transform, after scaling back.
+        ctx.setTransform(...multiplyTransform(toStage, [1 / proxy.scale, 0, 0, 1 / proxy.scale, 0, 0]));
+        ctx.drawImage(proxy.canvas, 0, 0);
+    } else {
+        ctx.setTransform(...toStage);
+        ctx.drawImage(bitmap, 0, 0);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const scale = dpr * view.scale;
+    drawVignette(ctx, { x: dpr * view.x, y: dpr * view.y, width: content.width * scale, height: content.height * scale }, edits.adjust.vignette ?? 0);
 }
 
-/** The output at its full size, on a canvas of its own. */
-export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits): HTMLCanvasElement {
+/** The output at its full size, on a canvas of its own, with its colour (`presets` names the edit's). */
+export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits, presets: readonly ImageFilterPreset[] = []): HTMLCanvasElement {
     const source = { width: bitmap.width, height: bitmap.height };
     const out = outputSize(source, edits, limits);
     const canvas = document.createElement('canvas');
@@ -128,6 +140,14 @@ export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: Out
     if (!ctx) throw new Error('This browser gives no 2D canvas to draw the image on.');
     ctx.setTransform(...sourceTransform(source, edits, out));
     ctx.drawImage(bitmap, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (hasColour(edits)) {
+        // The source's longer side in output pixels: what the blur's share is taken of.
+        const natural = outputSize(source, { ...edits, resize: null });
+        const side = Math.max(source.width, source.height) * (out.width / natural.width);
+        colourCanvas(canvas, edits, presets, side);
+    }
+    drawVignette(ctx, { x: 0, y: 0, width: out.width, height: out.height }, edits.adjust.vignette ?? 0);
     return canvas;
 }
 
@@ -135,8 +155,8 @@ export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: Out
  * The output as a file. The blob's own `type` is the truth: a browser that cannot write the type
  * asked (WebP in some) gives back a PNG.
  */
-export function exportBlob(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits, type: string, quality: number): Promise<Blob> {
-    const canvas = renderOutput(bitmap, edits, limits);
+export function exportBlob(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits, type: string, quality: number, presets: readonly ImageFilterPreset[] = []): Promise<Blob> {
+    const canvas = renderOutput(bitmap, edits, limits, presets);
     return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => {
             if (blob) resolve(blob);
