@@ -289,6 +289,16 @@ export function describeFileProvider(name: string, factory: (seed: SeedEntry[]) 
                 expect((error as Error)?.name).toBe('AbortError');
                 expect(await text(await p.download('/notes.txt'), p)).toBe('12345');
             });
+
+            it('refuses a replace of a file removed while it was in flight', async () => {
+                const p = factory(SEED);
+                if (!p.replace) return;
+                const replacing = p.replace('/notes.txt', new File(['late'], 'n.txt'));
+                const removing = p.remove(['/notes.txt']);
+                await refuses(replacing, 'not-found');
+                await removing;
+                await refuses(p.stat('/notes.txt'), 'not-found');
+            });
         });
     });
 }
