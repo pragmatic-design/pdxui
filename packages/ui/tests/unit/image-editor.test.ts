@@ -63,10 +63,10 @@ describe('pdx-image-editor: the toolbar', () => {
         expect(buttons[0].tabIndex).toBe(-1);
     });
 
-    it('offers every geometry, colour and annotate tool by default, named, in order', async () => {
+    it('offers every geometry, colour, annotate and redact tool by default, named, in order', async () => {
         const el = await mount();
-        expect(tools(el).map((b) => b.dataset.tool)).toEqual(['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate']);
-        expect(tools(el).map((b) => b.getAttribute('aria-label'))).toEqual(['Crop', 'Rotate', 'Flip', 'Resize', 'Adjust', 'Filter', 'Annotate']);
+        expect(tools(el).map((b) => b.dataset.tool)).toEqual(['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate', 'redact']);
+        expect(tools(el).map((b) => b.getAttribute('aria-label'))).toEqual(['Crop', 'Rotate', 'Flip', 'Resize', 'Adjust', 'Filter', 'Annotate', 'Redact']);
     });
 
     it('with tools ["crop"] renders only the crop controls', async () => {

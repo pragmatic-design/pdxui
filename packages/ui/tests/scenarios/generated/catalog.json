@@ -1978,6 +1978,10 @@
         {
           "id": "image-editor-annotate",
           "title": "Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)"
+        },
+        {
+          "id": "image-editor-redact",
+          "title": "Image editor — the redact panel open, a filled and a pixelated region, the filled one selected (#1859)"
         }
       ]
     },

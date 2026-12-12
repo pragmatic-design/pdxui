@@ -120,6 +120,34 @@ test('an annotation moved with the arrows and undone returns to its rect', async
     expect((await edits(page)).annotations[0]).toEqual(original);
 });
 
+test('Add pressed as the tool opens, before its chunk has loaded, still makes the annotation (#1859)', async ({ page }) => {
+    await mount(page);
+    await load(page);
+    // In one task: the tool opened, its panel drawn, a kind and Add pressed, with no wait for the
+    // tool's chunk. An action asked before it loads waits for it instead of being lost.
+    await page.locator(ED).evaluate(async (el) => {
+        const frame = () => new Promise((r) => requestAnimationFrame(r));
+        (el as unknown as { tool: string }).tool = 'annotate';
+        await frame();
+        (el.querySelector('[data-part="annotateKind"][data-kind="rect"]') as HTMLButtonElement).click();
+        await frame();
+        (el.querySelector('[data-part="annotateAdd"]') as HTMLButtonElement).click();
+    });
+    await expect.poll(async () => (await edits(page)).annotations.map((a) => a.kind)).toEqual(['rect']);
+});
+
+test('an annotation\'s item follows the view when it zooms', async ({ page }) => {
+    await mount(page);
+    await load(page);
+    await setEdits(page, { annotations: [rect('r', 20, 10, 30, 20)] });
+    await setTool(page, 'annotate');
+    await expect(item(page, 'r')).toBeVisible();
+    await settle(page);
+    const before = (await item(page, 'r').boundingBox())!;
+    await page.locator(`${ED} [data-part="zoomInButton"]`).click();
+    await expect.poll(async () => Math.round((await item(page, 'r').boundingBox())!.width)).toBeGreaterThan(Math.round(before.width));
+});
+
 test('text typed from the keyboard is stored and drawn', async ({ page }) => {
     await mount(page);
     const source = await load(page);

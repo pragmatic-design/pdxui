@@ -109,7 +109,7 @@ Every input and selection control.
 - `<pdx-color-picker>` — Choose a color visually.
 - `<pdx-date-picker>` — Pick a date from a calendar.
 - `<pdx-file-upload>` — Drag-and-drop or browse to upload.
-- `<pdx-image-editor>` — Crop, straighten, turn, flip and resize an image, and export it; the edit is a model that reopens.
+- `<pdx-image-editor>` — Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and export it; the edit is a model that reopens. A redaction is in the export only: the source is not changed, so keep only the export where what was hidden matters.
 - `<pdx-input>` — Text field with sizes, states and addons.
 - `<pdx-listbox>` — An inline list to pick one option or several, for a form: groups, a filter, type-ahead.
 - `<pdx-localized-input>` — One text in several languages, a tab each, and a dialog to edit them all at once.

@@ -28,7 +28,7 @@ export const summaries: Record<string, string> = {
     'pdx-slider': 'Pick a number by dragging.',
     'pdx-rating': 'Star rating with halves and tooltips.',
     'pdx-signature-pad': 'Draw or type a signature; the form gets a PNG.',
-    'pdx-image-editor': 'Crop, straighten, turn, flip and resize an image, and export it; the edit is a model that reopens.',
+    'pdx-image-editor': 'Crop, straighten, turn, flip, resize, colour, annotate and redact an image, and export it; the edit is a model that reopens. A redaction is in the export only: the source is not changed, so keep only the export where what was hidden matters.',
     'pdx-kanban': 'Columns of cards, moved by pointer, keyboard or menu.',
     'pdx-scheduler': 'Events in time: day, week, month, year, agenda and timeline views, by resource.',
     'pdx-localized-input': 'One text in several languages, a tab each, and a dialog to edit them all at once.',

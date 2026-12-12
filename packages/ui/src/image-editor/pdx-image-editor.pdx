@@ -28,7 +28,7 @@
   <div class="pdx-image-editor-stage" data-part="stage" :ref="stageEl">
     <canvas class="pdx-image-editor-canvas" data-part="canvas" role="img" :ref="canvasEl" :tabindex="disabled ? -1 : 0"
       :aria-label="label || said('label')" :aria-busy="image.loading() ? 'true' : 'false'" @keydown="onCanvasKey($event)"
-      @pointerdown="activeTool() === 'annotate' && annotator.canvasDown($event)"></canvas>
+      @pointerdown="canvasDown($event)"></canvas>
   </div>
   <!-- A tool's controls: under the image, and docked at the bottom under the toolbar on a narrow editor (image-editor.css). -->
   @if (activeTool() === 'crop') {
@@ -76,6 +76,12 @@
         :stickers="stickers" @act="annotator.act($event.detail)"></pdx-image-editor-annotate-panel>
     </div>
   }
+  @if (activeTool() === 'redact') {
+    <div class="pdx-image-editor-panel" data-part="panel" role="group" :aria-label="said('redact')">
+      <pdx-image-editor-redact-panel :mode="redactor.shownMode(current().redactions)" :selected="redactor.hasSelection()"
+        @act="redactor.act($event.detail)"></pdx-image-editor-redact-panel>
+    </div>
+  }
   @if (image.failure()) {
     <p class="pdx-image-editor-error" data-part="error" role="alert">{{ said('error') }}</p>
   }
@@ -86,8 +92,9 @@
 /**
  * An image editor drawn on a canvas, with no dependency: it crops (free, to a ratio, or with a round
  * guide), straightens, turns, flips, resizes, colours and annotates an image (shapes, arrows, a pen,
- * text, pictures), and exports it as a file. The source is a
- * URL or a `Blob`/`File`, decoded upright by its EXIF orientation and never changed. What was done is
+ * text, pictures), redacts parts of it (filled or pixelated, in the export only), and exports it as a
+ * file. The source is a URL or a `Blob`/`File`, decoded upright by its EXIF orientation and never
+ * changed, so a page that keeps it keeps what was redacted. What was done is
  * the `edits` model, a serializable `ImageEdits`: stored beside the file and set again on an editor
  * with the same `src`, it reopens the edit. Each committed step is one entry of an undo history
  * (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) and one `edits-change`; Ctrl+S saves. Ctrl+wheel and a pinch zoom
@@ -101,9 +108,10 @@
 // The edits are image-editor-edits.ts, their history -history.ts, the transforms -geometry.ts, each
 // tool's step -steps.ts, decoding, preview and export -render.ts, zoom and pan -viewport.ts, the crop
 // box -crop-box.ts, the colour -colour.ts, the annotate tool -annotator.ts (its items -annotate.ts, their
-// drawing -annotation-draw.ts), the panels their own views (-rotate.pdx …), and the English strings
-// -strings.ts, which only an app that renders the editor loads.
-import { focusGroup, onDestroy, type Dispose } from '@pdxui/core';
+// drawing -annotation-draw.ts), the redact tool -redactor.ts (its regions -redact.ts, their painting
+// -redaction-draw.ts), the toolbar's focus -toolbar.ts, the panels their own views (-rotate.pdx …), and
+// the English strings -strings.ts, which only an app that renders the editor loads.
+import { onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import './image-editor-strings';
 import { annotationAngle, emptyEdits, type ImageAdjustment, type ImageEdits, type ImageEditorTool, type ImageFilterPreset } from './image-editor-edits';
@@ -115,10 +123,13 @@ import './image-editor-resize.pdx';
 import './image-editor-adjust.pdx';
 import './image-editor-filter.pdx';
 import './image-editor-annotate-panel.pdx';
+import './image-editor-redact-panel.pdx';
 import { createAnnotator } from './image-editor-annotator';
+import { createRedactor } from './image-editor-redactor';
 import { editTransform, multiplyTransform, outputSize, type Size, type Transform } from './image-editor-geometry';
-import { createImageSource, drawPreview, exportBlob, outputType, type ImageEditorSource, type ImageEditorType } from './image-editor-render';
+import { createImageSource, drawPreview, exportBlob, outputType, previewNextFrame, type ImageEditorSource, type ImageEditorType } from './image-editor-render';
 import { attachViewport, createViewport, ZOOM_STEP } from './image-editor-viewport';
+import { toolbarFocus } from './image-editor-toolbar';
 import { createCropTool } from './image-editor-crop-tool';
 import { createEditsHistory, listenHistoryKeys } from './image-editor-history';
 import { adjustCleared, adjusted, currentEdits, flipped, isEmptyEdit, lockedRatio, resized, straightened, turned } from './image-editor-steps';
@@ -132,10 +143,12 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 
 /** The image: a URL, or a `Blob` or `File` as a property. */
 @prop src: ImageEditorSource | null = null { attribute: string };
-/** The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`. `['crop']` for an avatar. */
-@prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate'];
+/** The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`, `redact`. `['crop']` for an avatar. */
+@prop tools: ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate', 'redact'];
 /** Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown). */
 @prop stickers: { id: string; label: string; src: string }[] = [];
+/** The colour of the redact tool's `fill` regions, painted into the export. */
+@prop redactFill: string = '#000';
 /** The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. */
 @prop filters: ImageFilterPreset[] = [...imageFilterPresets];
 /** The crop ratios offered: `free`, `original`, or `w:h`. */
@@ -179,14 +192,16 @@ export { emptyEdits, isImageEdits } from './image-editor-edits';
 // The annotate panel's (image-editor-annotate-panel.pdx).
 @part annotateKind, annotateAdd, annotateAddImage, annotateSticker, annotateColor, annotateStrokeWidth, annotateFillToggle, annotateFill;
 @part annotateFontSize, annotateBold, annotateOpacity, annotateAngle, annotateDuplicate, annotateForward, annotateBackward, annotateDelete;
-// Built by the script while cropping and annotating.
-@part(external) crop, annotation, annotationText;
+// The redact panel's (image-editor-redact-panel.pdx).
+@part redactMode, redactAdd, redactDelete;
+// Built by the script while cropping, annotating and redacting.
+@part(external) crop, annotation, annotationText, redaction;
 @host host;
 
 @expose toBlob, save, undo, redo, reset, focus;
 
-const BUILT: readonly ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate'];
-const TOOL_ICONS: Record<string, string> = { crop: 'crop', rotate: 'rotate-cw', flip: 'flip-horizontal', resize: 'expand', adjust: 'sliders-horizontal', filter: 'wand-sparkles', annotate: 'pen-line' };
+const BUILT: readonly ImageEditorTool[] = ['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate', 'redact'];
+const TOOL_ICONS: Record<string, string> = { crop: 'crop', rotate: 'rotate-cw', flip: 'flip-horizontal', resize: 'expand', adjust: 'sliders-horizontal', filter: 'wand-sparkles', annotate: 'pen-line', redact: 'eye-off' };
 
 let stageEl = $signal<HTMLElement | null>(null);
 let canvasEl = $signal<HTMLCanvasElement | null>(null);
@@ -246,6 +261,17 @@ const annotator = createAnnotator({ host: () => host as HTMLElement, stage: () =
 const marked = () => annotator.selected(current().annotations);
 $effect(() => (activeTool() === 'annotate' && stageEl ? annotator.open(stageEl as HTMLElement) : undefined));
 $effect(() => { if (activeTool() === 'annotate' && source()) annotator.sync(current().annotations); });
+// The redact tool: it opens and follows the regions by itself while it is the tool (image-editor-redactor.ts).
+const redactor = createRedactor({
+  open: () => (activeTool() === 'redact' ? stageEl as HTMLElement | null : null), regions: () => current().redactions,
+  edits: editsNow, source, step, toStage: frameToStage, said, format,
+});
+onDestroy(redactor.dispose);
+/** A press on the image: the annotate or the redact tool draws, if one is open. */
+function canvasDown(e: PointerEvent): void {
+  if (activeTool() === 'annotate') annotator.canvasDown(e);
+  else if (activeTool() === 'redact') redactor.canvasDown(e);
+}
 
 // The model set from outside: a new start when it is an ImageEdits of this version, refused otherwise.
 $effect(() => { edited.take(edits); });
@@ -275,8 +301,8 @@ $effect(() => {
     scale: viewport.scale,
     zoomTo: viewport.zoomTo,
     panBy: viewport.panBy,
-    // While annotating, a drag on the image draws or is the items' lasso.
-    pans: (target) => target === canvasEl.peek() && activeTool() !== 'annotate',
+    // While annotating or redacting, a drag on the image draws or is the items' lasso.
+    pans: (target) => target === canvasEl.peek() && activeTool() !== 'annotate' && activeTool() !== 'redact',
     enabled: () => !!image.bitmap.peek() && !disabled,
   });
   return () => { stopMeasuring(); stopGestures(); };
@@ -284,7 +310,6 @@ $effect(() => {
 
 // The preview, redrawn once a frame whatever moved: the edits, the tool, the view, the stage.
 // The colour is drawn from a smaller copy of the source, coloured again only when it changes.
-let frame = 0;
 const proxyOf = createProxy();
 $effect(() => {
   const b = image.bitmap();
@@ -296,15 +321,11 @@ $effect(() => {
   const v = viewport.view();
   const presets = filters as ImageFilterPreset[];
   const annotations = annotator.drawn(e.annotations);
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(() => {
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.round(size.width * dpr);
-    canvas.height = Math.round(size.height * dpr);
-    drawPreview(canvas, b, e, c, v, dpr, { proxy: proxyOf(b, e, presets), annotations, images: annotator.images });
-  });
+  const redactions = redactor.drawn(e.redactions);
+  const redactFillNow = redactFill as string;
+  return previewNextFrame(canvas, size, (dpr) =>
+    drawPreview(canvas, b, e, c, v, dpr, { proxy: proxyOf(b, e, presets), annotations, images: annotator.images, redactions, redactFill: redactFillNow }));
 });
-onDestroy(() => cancelAnimationFrame(frame));
 
 function toggleTool(t: ImageEditorTool): void {
   if (!canEdit()) return;
@@ -341,8 +362,8 @@ function onCanvasKey(e: KeyboardEvent): void {
 // Undo, redo and save, wherever the focus is in the editor.
 $effect(() => listenHistoryKeys(host as HTMLElement, { enabled: () => !disabled, undo, redo, save: () => void save() }));
 
-// The toolbar is one tab stop and the arrows move in it (WAI-ARIA toolbar). Its buttons change with
-// the tools, the history and the image: the group is set again on the next frame.
+// The toolbar is one tab stop and the arrows move in it (image-editor-toolbar.ts), set again as its
+// buttons change with the tools, the history and the image.
 $effect(() => {
   const bar = toolbarEl as HTMLElement | null;
   if (!bar) return;
@@ -350,9 +371,7 @@ $effect(() => {
   canEdit();
   edited.steps.canUndo();
   edited.steps.canRedo();
-  let stop: Dispose | null = null;
-  const id = requestAnimationFrame(() => { stop = focusGroup(bar, { selector: 'button', orientation: 'horizontal' }); });
-  return () => { cancelAnimationFrame(id); stop?.(); };
+  return toolbarFocus(bar);
 });
 
 /** The image with its edits, at full size, as a file of `type` (or the editor's). */
@@ -361,7 +380,7 @@ async function toBlob(options: { type?: ImageEditorType; quality?: number } = {}
   if (!b) throw new Error('pdx-image-editor: no image is loaded.');
   const asked = outputType(options.type ?? (type as ImageEditorType), image.type());
   const limits = { maxWidth: maxWidth as number, maxHeight: maxHeight as number };
-  return exportBlob(b, current(), limits, asked, options.quality ?? (quality as number), filters as ImageFilterPreset[]);
+  return exportBlob(b, current(), limits, asked, options.quality ?? (quality as number), filters as ImageFilterPreset[], redactFill as string);
 }
 /** Exports the image and emits `pdx-save`; what is saved is no longer a step to take back. */
 async function save(): Promise<void> {

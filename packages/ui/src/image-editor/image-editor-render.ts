@@ -3,10 +3,11 @@
 // (image-editor-geometry.ts), so the preview is the export at another scale.
 
 import { signal, type ReadonlySignal } from '@pdxui/core';
-import type { ImageAnnotation, ImageEdits, ImageFilterPreset } from './image-editor-edits';
+import type { ImageAnnotation, ImageEdits, ImageFilterPreset, ImageRedaction } from './image-editor-edits';
 import { editTransform, multiplyTransform, outputSize, sourceTransform, type OutputLimits, type Size, type Transform } from './image-editor-geometry';
 import { colourCanvas, drawVignette, hasColour, type Proxy } from './image-editor-colour';
 import { drawAnnotations, loadAnnotationImages, type AnnotationImages } from './image-editor-annotation-draw';
+import { drawRedactions } from './image-editor-redaction-draw';
 import type { View } from './image-editor-viewport';
 
 export type ImageEditorSource = string | Blob | File;
@@ -112,16 +113,34 @@ export interface PreviewExtras {
     annotations?: readonly ImageAnnotation[];
     /** The image annotations' pictures. */
     images?: AnnotationImages;
+    /** The redactions as a gesture has them now; the edits' own when not given. */
+    redactions?: readonly ImageRedaction[];
+    /** The colour of `fill` regions. */
+    redactFill?: string;
 }
 
 const noImages: AnnotationImages = () => null;
+
+/**
+ * On the next frame, size `canvas` to `size` in device pixels and `draw` on it with the device pixel
+ * ratio; returns what cancels a frame not drawn yet, so a preview asked again replaces it.
+ */
+export function previewNextFrame(canvas: HTMLCanvasElement, size: Size, draw: (dpr: number) => void): () => void {
+    const id = requestAnimationFrame(() => {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(size.width * dpr);
+        canvas.height = Math.round(size.height * dpr);
+        draw(dpr);
+    });
+    return () => cancelAnimationFrame(id);
+}
 
 /**
  * Draw the preview: `edits` (what the tool shows of them) at `view` on a canvas the stage's size
  * times `dpr`. `content` is the size the edits' output has before any limit.
  */
 export function drawPreview(canvas: HTMLCanvasElement, bitmap: ImageBitmap, edits: ImageEdits, content: Size, view: View, dpr: number, extras: PreviewExtras = {}): void {
-    const { proxy = null, annotations = edits.annotations, images = noImages } = extras;
+    const { proxy = null, annotations = edits.annotations, images = noImages, redactions = edits.redactions, redactFill = '#000' } = extras;
     const ctx = context(canvas);
     if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -140,14 +159,17 @@ export function drawPreview(canvas: HTMLCanvasElement, bitmap: ImageBitmap, edit
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const scale = dpr * view.scale;
     drawVignette(ctx, { x: dpr * view.x, y: dpr * view.y, width: content.width * scale, height: content.height * scale }, edits.adjust.vignette ?? 0);
-    if (annotations.length) drawAnnotations(ctx, annotations, multiplyTransform(place, editTransform(source, edits, content)), images);
+    const toCanvas = multiplyTransform(place, editTransform(source, edits, content));
+    if (annotations.length) drawAnnotations(ctx, annotations, toCanvas, images);
+    if (redactions.length) drawRedactions(ctx, redactions, toCanvas, redactFill, scale);
 }
 
 /**
- * The output at its full size, on a canvas of its own, with its colour (`presets` names the edit's)
- * and its annotations (`images` their pictures, decoded).
+ * The output at its full size, on a canvas of its own, with its colour (`presets` names the edit's),
+ * its annotations (`images` their pictures, decoded), and last its redactions (`redactFill` the colour
+ * of `fill` regions).
  */
-export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits, presets: readonly ImageFilterPreset[] = [], images: AnnotationImages = noImages): HTMLCanvasElement {
+export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits, presets: readonly ImageFilterPreset[] = [], images: AnnotationImages = noImages, redactFill = '#000'): HTMLCanvasElement {
     const source = { width: bitmap.width, height: bitmap.height };
     const out = outputSize(source, edits, limits);
     const canvas = document.createElement('canvas');
@@ -165,7 +187,9 @@ export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: Out
         colourCanvas(canvas, edits, presets, side);
     }
     drawVignette(ctx, { x: 0, y: 0, width: out.width, height: out.height }, edits.adjust.vignette ?? 0);
-    if (edits.annotations.length) drawAnnotations(ctx, edits.annotations, editTransform(source, edits, out), images);
+    const toOutput = editTransform(source, edits, out);
+    if (edits.annotations.length) drawAnnotations(ctx, edits.annotations, toOutput, images);
+    if (edits.redactions.length) drawRedactions(ctx, edits.redactions, toOutput, redactFill);
     return canvas;
 }
 
@@ -173,8 +197,8 @@ export function renderOutput(bitmap: ImageBitmap, edits: ImageEdits, limits: Out
  * The output as a file. The blob's own `type` is the truth: a browser that cannot write the type
  * asked (WebP in some) gives back a PNG.
  */
-export async function exportBlob(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits, type: string, quality: number, presets: readonly ImageFilterPreset[] = []): Promise<Blob> {
-    const canvas = renderOutput(bitmap, edits, limits, presets, await loadAnnotationImages(edits.annotations));
+export async function exportBlob(bitmap: ImageBitmap, edits: ImageEdits, limits: OutputLimits, type: string, quality: number, presets: readonly ImageFilterPreset[] = [], redactFill = '#000'): Promise<Blob> {
+    const canvas = renderOutput(bitmap, edits, limits, presets, await loadAnnotationImages(edits.annotations), redactFill);
     return new Promise((resolve, reject) => {
         canvas.toBlob((blob) => {
             if (blob) resolve(blob);

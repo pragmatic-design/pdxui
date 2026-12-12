@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 895 keys in 91 components.
+> Generated from the sources. 906 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -372,6 +372,7 @@ placeholders, filled at render: keep them in the translation.
 | `image-editor` | `add` | `Add {kind}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `addAnnotation` | `Add annotation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `addImage` | `Add image` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `addRedaction` | `Add redaction` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `addSticker` | `Add {name}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `adjust` | `Adjust` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `angle` | `Angle` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
@@ -392,6 +393,7 @@ placeholders, filled at render: keep them in the translation.
 | `image-editor` | `cropInstructions` | `Arrow keys move the crop area; with Shift, further. Alt with the arrow keys resizes it. Enter applies the crop, Escape puts it back.` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `cropSize` | `{width} by {height} pixels, from {x}, {y}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `deleteAnnotation` | `Delete annotation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `deleteRedaction` | `Delete redaction` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `done` | `Done` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `duplicate` | `Duplicate` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `editAnnotation` | `Edit annotation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
@@ -399,6 +401,7 @@ placeholders, filled at render: keep them in the translation.
 | `image-editor` | `error` | `The image could not be opened.` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `exposure` | `Exposure` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `fill` | `Fill` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `filledRegion` | `Filled region` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `filter` | `Filter` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `filterBright` | `Bright` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `filterCool` | `Cool` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
@@ -426,12 +429,19 @@ placeholders, filled at render: keep them in the translation.
 | `image-editor` | `label` | `Image` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `line` | `Line` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `moveAnnotation` | `Move annotation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `moveRedaction` | `Move redaction` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `none` | `None` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `opacity` | `Opacity` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `original` | `Original` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `pen` | `Pen` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `picture` | `Image` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `pixelate` | `Pixelate` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `pixelatedRegion` | `Pixelated region` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rect` | `Rectangle` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `redact` | `Redact` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `redaction` | `redaction` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `redactionInstructions` | `Arrow keys move the region; with Shift, further. Alt with the arrow keys resizes it. Delete removes it, Escape clears the selection.` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `redactMode` | `Change redaction` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `redo` | `Redo` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `redone` | `Redone: {step}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `reset` | `Reset` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
@@ -439,6 +449,7 @@ placeholders, filled at render: keep them in the translation.
 | `image-editor` | `resetAdjustments` | `Reset adjustments` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `resize` | `Resize` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `resizeAnnotation` | `Resize annotation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
+| `image-editor` | `resizeRedaction` | `Resize redaction` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rotate` | `Rotate` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rotateLeft` | `Rotate left` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `rotateRight` | `Rotate right` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |

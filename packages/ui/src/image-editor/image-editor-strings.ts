@@ -32,4 +32,9 @@ registerComponentStrings('image-editor', {
     duplicate: 'Duplicate', bringForward: 'Bring forward', sendBackward: 'Send backward', deleteAnnotation: 'Delete annotation',
     addAnnotation: 'Add annotation', moveAnnotation: 'Move annotation', resizeAnnotation: 'Resize annotation',
     turnAnnotation: 'Turn annotation', editAnnotation: 'Edit annotation',
+    redact: 'Redact', redaction: 'redaction',
+    redactionInstructions: 'Arrow keys move the region; with Shift, further. Alt with the arrow keys resizes it. Delete removes it, Escape clears the selection.',
+    pixelate: 'Pixelate', filledRegion: 'Filled region', pixelatedRegion: 'Pixelated region',
+    addRedaction: 'Add redaction', moveRedaction: 'Move redaction', resizeRedaction: 'Resize redaction',
+    deleteRedaction: 'Delete redaction', redactMode: 'Change redaction',
 });
