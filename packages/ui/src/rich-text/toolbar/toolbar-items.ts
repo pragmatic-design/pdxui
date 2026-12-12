@@ -44,6 +44,7 @@ import iconAlignRight from '../../icon/pragmatic/align-right';
 import iconAlignJustify from '../../icon/pragmatic/align-justify';
 import iconBraces from '../../icon/pragmatic/braces';
 import iconSearch from '../../icon/pragmatic/search';
+import iconOmega from '../../icon/pragmatic/omega';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -55,7 +56,7 @@ export function defineToolbarIcons(): void {
     undo: iconUndo, redo: iconRedo, table: iconTable, palette: iconPalette, subscript: iconSubscript,
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
-    'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch,
+    'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch, omega: iconOmega,
   });
 }
 
@@ -83,7 +84,7 @@ export interface ToolbarItem {
    * A button that opens a panel instead of running `command`: toolbar-panels.ts, and the link and
    * image popovers at the selection (#1697), and the menu of the mail-merge variables (#1699).
    */
-  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'variable' | 'find';
+  panel?: 'table' | 'textColor' | 'highlightColor' | 'link' | 'image' | 'variable' | 'find' | 'symbol';
 }
 
 // ── Built-in toolbar items ────────────────────────────────────
@@ -159,6 +160,8 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   hr: { name: 'hr', icon: 'minus', label: 'hr', command: 'insertHR' },
   // A menu of the editor's `variables` (#1699); with none it cannot run, and says so.
   variable: { name: 'variable', icon: 'braces', label: 'insertVariable', command: '', panel: 'variable' },
+  // Special characters and emoji (#1866), in a popover at the selection.
+  insertSymbol: { name: 'insertSymbol', icon: 'omega', label: 'insertSymbol', command: '', panel: 'symbol' },
   undo: { name: 'undo', icon: 'undo', label: 'undo', shortcut: 'Ctrl+Z', command: 'undo' },
   redo: { name: 'redo', icon: 'redo', label: 'redo', shortcut: 'Ctrl+Y', command: 'redo' },
   source: { name: 'source', icon: 'code', label: 'source', command: 'toggleSource' },
@@ -176,7 +179,7 @@ export function itemName(item: ToolbarItem): string {
 
 export const TOOLBAR_PRESETS: Record<string, string> = {
   full: 'bold italic underline strike subscript superscript | textColor highlightColor clearFormatting'
-    + ' | heading align list indent outdent quote codeblock | link image table hr | undo redo | find source',
+    + ' | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source',
   standard: 'bold italic underline | textColor highlightColor clearFormatting | heading list | link image table | undo redo | source',
   compact: 'bold italic | link | undo redo',
   minimal: 'bold italic code',

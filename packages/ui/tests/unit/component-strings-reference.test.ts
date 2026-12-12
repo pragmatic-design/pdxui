@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 // The generated table of component strings is every key the library registers, and nothing else.
 //
 // To stop shipping "Close dialog" in its accessibility tree, an Italian app needs the list of keys,
@@ -30,6 +31,10 @@ vi.mock('@pdxui/core', async (importOriginal) => {
 // hoisted over these, so every registration is still recorded.
 import '../../src/index';
 import '../../../router/src/outlet';
+// A strings module of a part loaded on demand is not reached from the index: the symbol panel's
+// (rich-text/symbol-strings.ts, #1866) comes with the panel's chunk. Every `*-strings.ts` is read, as
+// locales.test.ts reads them.
+import.meta.glob('../../src/**/*-strings.ts', { eager: true });
 
 const REFERENCE = join(__dirname, '../../../../marketplace/plugins/pdxui/skills/pdxui/references/component-strings.md');
 

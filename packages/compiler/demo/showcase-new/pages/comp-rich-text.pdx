@@ -24,6 +24,9 @@
     <!-- ═══ Find and replace ═══ -->
     <app-demo-comp-rich-text-find class="demo-section"></app-demo-comp-rich-text-find>
 
+    <!-- ═══ Special characters and emoji ═══ -->
+    <app-demo-comp-rich-text-symbols class="demo-section"></app-demo-comp-rich-text-symbols>
+
     <!-- ═══ Read Only ═══ -->
     <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>
 

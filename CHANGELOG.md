@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `pdx-rich-text` inserts special characters and emoji (#1866): the toolbar item `insertSymbol`, in the
+  `full` preset, opens a panel with a search and two tabs. Symbols holds currency, math, arrows,
+  typographic punctuation, accented Latin letters and Greek, each named in the 22 language packs;
+  Emoji holds the fully-qualified emoji of Unicode 18.0 without skin-tone or hair variants, with their
+  English names, loaded in a chunk of its own when the tab first opens. The search matches a
+  character by its name ("smile" finds 😄); the arrows move across the grid, Enter inserts at the
+  caret in the formatting there, and the last 16 characters used come first. The image popover's
+  tabs and this panel's are the same `popoverTabs`.
 - `pdx-rich-text` finds and replaces (#1864): Ctrl+F (Cmd+F) with the focus in the text opens a search
   bar at the top of the editing area, Ctrl+H (Cmd+Option+F on macOS) opens it with a replacement, and
   the toolbar item `find`, in the `full` preset, opens it too. A word split between a bold and a plain

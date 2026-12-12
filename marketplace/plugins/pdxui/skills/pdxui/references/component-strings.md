@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 925 keys in 91 components.
+> Generated from the sources. 1047 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -702,11 +702,48 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `deleteColumn` | `Delete column` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `deleteRow` | `Delete row` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `deleteTable` | `Delete table` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `emojiActivities` | `Activities` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiAnimals` | `Animals and nature` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiFlags` | `Flags` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiFood` | `Food and drink` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiLoading` | `Loading emoji…` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiObjects` | `Objects` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiPeople` | `People and body` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiSmileys` | `Smileys and emotion` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiSymbols` | `Symbols` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiTab` | `Emoji` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `emojiTravel` | `Travel and places` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `find` | `Find` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `findCount` | `{current} of {total}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `findNext` | `Next match` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `findPrevious` | `Previous match` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `findReplace` | `Find and replace` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `greekAlpha` | `alpha` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekBeta` | `beta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekCapital` | `Greek capital letter {name}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekChi` | `chi` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekDelta` | `delta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekEpsilon` | `epsilon` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekEta` | `eta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekGamma` | `gamma` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekIota` | `iota` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekKappa` | `kappa` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekLambda` | `lambda` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekMu` | `mu` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekNu` | `nu` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekOmega` | `omega` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekOmicron` | `omicron` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekPhi` | `phi` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekPi` | `pi` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekPsi` | `psi` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekRho` | `rho` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekSigma` | `sigma` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekSmall` | `Greek small letter {name}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekTau` | `tau` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekTheta` | `theta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekUpsilon` | `upsilon` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekXi` | `xi` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `greekZeta` | `zeta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `heading` | `Heading` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading1` | `Heading 1` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `heading2` | `Heading 2` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -722,22 +759,38 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `imageWidth` | `Width (px)` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `indent` | `Increase indent` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `insert` | `Insert` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `insertSymbol` | `Special characters` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `insertTable` | `Insert table` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `insertVariable` | `Insert variable` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `invalidUrl` | `Enter a valid address` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `invalidWidth` | `Enter a width in whole pixels` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `italic` | `Italic` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `label` | `Rich text editor` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `latinAe` | `Latin small letter ae` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `latinCapital` | `Latin capital letter {letter} with {mark}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `latinOe` | `Latin small ligature oe` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `latinSharpS` | `Latin small letter sharp s` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `latinSmall` | `Latin small letter {letter} with {mark}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `link` | `Link` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `linkNewTab` | `Open in a new tab` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `linkText` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `linkUrl` | `Link URL` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `list` | `List` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `markAcute` | `acute` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markCaron` | `caron` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markCedilla` | `cedilla` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markCircumflex` | `circumflex` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markDiaeresis` | `diaeresis` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markGrave` | `grave` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markRing` | `ring above` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markStroke` | `stroke` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `markTilde` | `tilde` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `matchCase` | `Match case` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `recentSymbols` | `Recently used` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `redo` | `Redo` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `removeColor` | `Remove color` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `removeImage` | `Remove image` | `@pdxui/ui/src/shared/i18n.ts` |
@@ -749,6 +802,75 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `superscript` | `Superscript` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `symbolAlmostEqual` | `Almost equal to` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolArrowDown` | `Downwards arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolArrowLeft` | `Leftwards arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolArrowLeftRight` | `Left right arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolArrowRight` | `Rightwards arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolArrowUp` | `Upwards arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolArrowUpDown` | `Up down arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolBitcoin` | `Bitcoin sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolBullet` | `Bullet` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolCent` | `Cent sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolCopyright` | `Copyright sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolCurrency` | `Currency sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolDagger` | `Dagger` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolDegree` | `Degree sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolDivide` | `Division sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolDoubleArrowLeftRight` | `Left right double arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolDoubleArrowRight` | `Rightwards double arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolDoubleDagger` | `Double dagger` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolEllipsis` | `Ellipsis` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolEmDash` | `Em dash` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolEnDash` | `En dash` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolEuro` | `Euro sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolGreaterEqual` | `Greater-than or equal to` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolGuillemetLeft` | `Left-pointing double angle quotation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolGuillemetRight` | `Right-pointing double angle quotation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolHalf` | `One half` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolInfinity` | `Infinity` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolIntegral` | `Integral` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolInvertedExclamation` | `Inverted exclamation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolInvertedQuestion` | `Inverted question mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolLeftDoubleQuote` | `Left double quotation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolLeftSingleQuote` | `Left single quotation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolLessEqual` | `Less-than or equal to` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolLira` | `Turkish lira sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolLowQuote` | `Double low-9 quotation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolMiddleDot` | `Middle dot` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolMinus` | `Minus sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolNotEqual` | `Not equal to` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolPerMille` | `Per mille sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolPilcrow` | `Pilcrow sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolPlusMinus` | `Plus-minus sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolPound` | `Pound sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolQuarter` | `One quarter` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolRegistered` | `Registered sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolResults` | `{n, plural, one {# result} other {# results}}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolReturnArrow` | `Return arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolRightDoubleQuote` | `Right double quotation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolRightSingleQuote` | `Right single quotation mark` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolRuble` | `Ruble sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolRupee` | `Indian rupee sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolsArrows` | `Arrows` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolsCurrency` | `Currency` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolSearch` | `Search characters` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolSection` | `Section sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolsGreek` | `Greek letters` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolsLatin` | `Latin letters` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolsMath` | `Math` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolsPunctuation` | `Punctuation and typography` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolSquareRoot` | `Square root` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolsTab` | `Symbols` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolSum` | `Summation` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolSuperOne` | `Superscript one` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolSuperThree` | `Superscript three` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolSuperTwo` | `Superscript two` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolThreeQuarters` | `Three quarters` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolTimes` | `Multiplication sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolTradeMark` | `Trade mark sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolWon` | `Won sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `symbolYen` | `Yen sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `table` | `Table` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `tableSize` | `{rows} × {cols}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `rich-text` | `taskList` | `Task list` | `@pdxui/ui/src/shared/i18n.ts` |
