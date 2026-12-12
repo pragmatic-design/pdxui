@@ -17810,7 +17810,7 @@
           "tagName": "pdx-image-editor",
           "category": "Overlay + Containers",
           "order": 108,
-          "description": "An image editor drawn on a canvas, with no dependency: it crops (free, to a ratio, or with a round\nguide), straightens, turns, flips, resizes, colours and annotates an image (shapes, arrows, a pen,\ntext, pictures), and exports it as a file. The source is a\nURL or a `Blob`/`File`, decoded upright by its EXIF orientation and never changed. What was done is\nthe `edits` model, a serializable `ImageEdits`: stored beside the file and set again on an editor\nwith the same `src`, it reopens the edit. Each committed step is one entry of an undo history\n(Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) and one `edits-change`; Ctrl+S saves. Ctrl+wheel and a pinch zoom\nabout the pointer, a drag on the image pans, `+`, `-` and `0` on the image zoom and fit, the arrows\npan. Below 600 px of its own width the toolbar goes under the image and a tool's panel docks at\nthe bottom.",
+          "description": "An image editor drawn on a canvas, with no dependency: it crops (free, to a ratio, or with a round\nguide), straightens, turns, flips, resizes, colours and annotates an image (shapes, arrows, a pen,\ntext, pictures), redacts parts of it (filled or pixelated, in the export only), and exports it as a\nfile. The source is a URL or a `Blob`/`File`, decoded upright by its EXIF orientation and never\nchanged, so a page that keeps it keeps what was redacted. What was done is\nthe `edits` model, a serializable `ImageEdits`: stored beside the file and set again on an editor\nwith the same `src`, it reopens the edit. Each committed step is one entry of an undo history\n(Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z) and one `edits-change`; Ctrl+S saves. Ctrl+wheel and a pinch zoom\nabout the pointer, a drag on the image pans, `+`, `-` and `0` on the image zoom and fit, the arrows\npan. Below 600 px of its own width the toolbar goes under the image and a tool's panel docks at\nthe bottom.",
           "members": [
             {
               "kind": "field",
@@ -17825,11 +17825,11 @@
             {
               "kind": "field",
               "name": "tools",
-              "description": "The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`. `['crop']` for an avatar.",
+              "description": "The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`, `redact`. `['crop']` for an avatar.",
               "type": {
                 "text": "ImageEditorTool[]"
               },
-              "default": "['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate']"
+              "default": "['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate', 'redact']"
             },
             {
               "kind": "field",
@@ -17839,6 +17839,16 @@
                 "text": "{ id: string; label: string; src: string }[]"
               },
               "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "redactFill",
+              "description": "The colour of the redact tool's `fill` regions, painted into the export.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'#000'",
+              "attribute": "redactfill"
             },
             {
               "kind": "field",
@@ -18094,6 +18104,15 @@
                 "text": "ImageEditorSource | null"
               },
               "default": "null"
+            },
+            {
+              "name": "redactfill",
+              "fieldName": "redactFill",
+              "description": "The colour of the redact tool's `fill` regions, painted into the export.",
+              "type": {
+                "text": "string"
+              },
+              "default": "'#000'"
             },
             {
               "name": "aspect",
@@ -18420,6 +18439,18 @@
               "description": "The element reached as `[data-part=\"annotateDelete\"]`."
             },
             {
+              "name": "redactMode",
+              "description": "The element reached as `[data-part=\"redactMode\"]`."
+            },
+            {
+              "name": "redactAdd",
+              "description": "The element reached as `[data-part=\"redactAdd\"]`."
+            },
+            {
+              "name": "redactDelete",
+              "description": "The element reached as `[data-part=\"redactDelete\"]`."
+            },
+            {
               "name": "crop",
               "description": "The element reached as `[data-part=\"crop\"]`."
             },
@@ -18430,6 +18461,10 @@
             {
               "name": "annotationText",
               "description": "The element reached as `[data-part=\"annotationText\"]`."
+            },
+            {
+              "name": "redaction",
+              "description": "The element reached as `[data-part=\"redaction\"]`."
             }
           ],
           "cssStates": [

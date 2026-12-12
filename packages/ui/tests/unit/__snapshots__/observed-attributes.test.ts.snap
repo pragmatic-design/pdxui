@@ -831,6 +831,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "maxwidth",
     "quality",
     "readonly",
+    "redact-fill",
+    "redactfill",
     "src",
     "type",
     "zoom",

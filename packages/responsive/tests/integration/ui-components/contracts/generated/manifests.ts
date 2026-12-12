@@ -1364,6 +1364,7 @@ export const scenarioPage: Record<string, string> = {
     "image-editor-adjust": "tier-2a",
     "image-editor-filter": "tier-2a",
     "image-editor-annotate": "tier-2a",
+    "image-editor-redact": "tier-2a",
     "image-basic": "tier-7",
     "image-rounded": "tier-7",
     "image-lightbox": "tier-7",

@@ -1,0 +1,36 @@
+<template>
+  @for (MODES as m; track m) {
+    <button class="pdx-image-editor-tool" data-part="redactMode" type="button" :data-mode="m" :aria-pressed="mode === m ? 'true' : 'false'"
+      :aria-label="said(m)" @click="act({ action: 'mode', mode: m })"><pdx-icon :name="ICONS[m]" aria-hidden="true"></pdx-icon></button>
+  }
+  <button class="pdx-ghost" size="sm" type="button" data-part="redactAdd" @click="act({ action: 'add' })">{{ said('addRedaction') }}</button>
+  @if (selected) {
+    <span class="pdx-image-editor-panel-end">
+      <button class="pdx-image-editor-tool" data-part="redactDelete" type="button" :aria-label="said('deleteRedaction')"
+        @click="act({ action: 'delete' })"><pdx-icon name="trash" aria-hidden="true"></pdx-icon></button>
+    </span>
+  }
+</template>
+
+<script>
+// pdx-image-editor's redact panel (#1859): the mode of the next regions and of the selected ones (fill
+// or pixelate; there is no blur, which can be partly undone), an Add (the keyboard's way to make a
+// region), and Delete for the selection. It says what was asked in one `act` event; the editor turns
+// each into a step (image-editor-redactor.ts). Its parts are the editor's.
+@internal;
+import { uiString } from '../shared/i18n';
+import type { RedactAction, RedactMode } from './image-editor-redactor';
+import '../icon/pdx-icon.pdx';
+
+/** The mode shown: the selected regions' when they share one, else the next regions'. */
+@prop mode: RedactMode = 'fill';
+/** Whether a region is selected. */
+@prop selected: boolean = false;
+/** A mode chosen, a region added, the selection deleted. */
+@event act: RedactAction;
+
+const MODES: readonly RedactMode[] = ['fill', 'pixelate'];
+const ICONS: Record<RedactMode, string> = { fill: 'square', pixelate: 'grid' };
+
+const said = (key: string): string => uiString('image-editor', key);
+</script>

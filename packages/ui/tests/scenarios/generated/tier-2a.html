@@ -243,6 +243,30 @@
     for (const key of ['ArrowRight', 'ArrowLeft']) box.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
     box.blur();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
+        "image-editor-redact": async function () { 
+    const el = document.querySelector('section:not([hidden]) [data-test="ie"]');
+    const c = document.createElement('canvas');
+    c.width = 400; c.height = 200;
+    const g = c.getContext('2d');
+    for (const [fill, x, y] of [['#d33', 0, 0], ['#2a2', 200, 0], ['#33c', 0, 100], ['#db2', 200, 100]]) { g.fillStyle = fill; g.fillRect(x, y, 200, 100); }
+    const loaded = new Promise((r) => el.addEventListener('pdx-load', r, { once: true }));
+    el.src = await new Promise((r) => c.toBlob(r, 'image/png'));
+    await loaded;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    el.edits = { ...el.edits, redactions: [
+        { id: 'name', mode: 'fill', x: 40, y: 30, width: 140, height: 40 },
+        { id: 'face', mode: 'pixelate', x: 160, y: 80, width: 120, height: 90 },
+    ] };
+    await new Promise((r) => {
+        const placed = () => { if (el.querySelectorAll('[data-part="redaction"]').length === 2) r(); else requestAnimationFrame(placed); };
+        placed();
+    });
+    // Selected from the keyboard, as a person would: right then left, back where it was.
+    const name = el.querySelector('[data-part="redaction"][data-id="name"]');
+    name.focus();
+    for (const key of ['ArrowRight', 'ArrowLeft']) name.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+    name.blur();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "navigation-menu-bar": async function () { 
     const el = document.querySelector('section:not([hidden]) [data-test="nm"]');
     const column = (links) => {
@@ -707,7 +731,7 @@
 
     <section data-scenario="image-editor-default">
         <h3>Image editor — the image fitted, every tool offered</h3>
-        <div style="padding: 8px; max-width: 760px;">
+        <div style="padding: 8px; max-width: 800px;">
                     <pdx-image-editor data-test="ie" label="Product photo" style="block-size: 420px"></pdx-image-editor>
                 </div>
     </section>
@@ -744,6 +768,13 @@
         <h3>Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-image-editor data-test="ie" label="Screenshot" tool="annotate" style="block-size: 480px"></pdx-image-editor>
+                </div>
+    </section>
+
+    <section data-scenario="image-editor-redact">
+        <h3>Image editor — the redact panel open, a filled and a pixelated region, the filled one selected (#1859)</h3>
+        <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Screenshot" tool="redact" style="block-size: 480px"></pdx-image-editor>
                 </div>
     </section>
 

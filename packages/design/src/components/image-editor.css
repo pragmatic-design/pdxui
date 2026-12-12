@@ -164,6 +164,29 @@ pdx-image-editor {
     outline-offset: 2px;
 }
 
+/* The redactions (#1859): the canvas paints them; each item is the box over one, outlined so a region
+   painted in the image's own colours is still found. A drag on the image draws while the tool is open. */
+.pdx-image-editor-redactions {
+    display: contents;
+}
+
+.pdx-image-editor-stage:has(> .pdx-image-editor-redactions) .pdx-image-editor-canvas {
+    cursor: crosshair;
+}
+
+.pdx-image-editor-redaction {
+    position: absolute;
+    box-sizing: border-box;
+    border: 1px dashed var(--pdx-color-muted);
+    cursor: move;
+    touch-action: none;
+}
+
+.pdx-image-editor-redaction:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
 /* A text being typed: laid over its annotation, which is not drawn meanwhile. */
 .pdx-image-editor-text {
     position: absolute;
@@ -209,7 +232,7 @@ pdx-image-editor {
 }
 
 /* A panel's own view (image-editor-*.pdx) is no box: its controls are the panel's flex items. */
-:is(pdx-image-editor-crop-panel, pdx-image-editor-rotate, pdx-image-editor-resize, pdx-image-editor-adjust, pdx-image-editor-filter, pdx-image-editor-annotate-panel) {
+:is(pdx-image-editor-crop-panel, pdx-image-editor-rotate, pdx-image-editor-resize, pdx-image-editor-adjust, pdx-image-editor-filter, pdx-image-editor-annotate-panel, pdx-image-editor-redact-panel) {
     display: contents;
 }
 

@@ -1,0 +1,47 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Redaction</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The redact tool hides a part of the image: a drag on the image draws a region, and Add puts one in the middle of
+      the view from the keyboard. A region is filled with <code>redact-fill</code> (black by default) or pixelated in
+      blocks large enough that the detail cannot be read back; there is no blur, which can be partly undone. A region
+      is pressed or reached with <kbd>Tab</kbd>, moved with the arrows, resized with <kbd>Alt</kbd>+arrows and removed
+      with <kbd>Delete</kbd>; the panel sets the mode of the next regions and of the selected ones. Regions are
+      painted last, over the annotations, and follow the image when it turns, flips or is cropped.
+    </p>
+    <p class="pdx-txt-small pdx-ink-muted">
+      What is redacted is gone from the export, not from the source: the source is never changed, and the
+      <code>edits</code> model only says where the regions are. A page that keeps the original file beside its
+      <code>edits</code> keeps what was redacted. Where that matters, store only the export.
+    </p>
+    <pdx-image-editor :src="photo" ::edits="edits" tool="redact" label="Landscape photo"></pdx-image-editor>
+    <pre class="edits"><code>{{ JSON.stringify(edits.redactions.map((r) => r.mode)) }}</code></pre>
+  </section>
+</template>
+
+<script>
+import { emptyEdits, type ImageEdits } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+let photo = $signal<Blob | null>(null);
+let edits = $signal<ImageEdits>({
+  ...emptyEdits(),
+  redactions: [
+    { id: 'plate', mode: 'fill', x: 120, y: 620, width: 360, height: 90 },
+    { id: 'face', mode: 'pixelate', x: 700, y: 180, width: 300, height: 220 },
+  ],
+});
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => {
+  sampleImage().then((blob) => { photo = blob; });
+});
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-image-editor { margin: var(--pdx-space-md) 0; }
+  .edits { white-space: pre-wrap; word-break: break-all; font-size: var(--pdx-font-size-sm); margin-top: var(--pdx-space-sm); }
+</style>

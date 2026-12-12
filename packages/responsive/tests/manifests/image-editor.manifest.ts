@@ -5,7 +5,7 @@
  *  - source: packages/ui/src/image-editor/pdx-image-editor.pdx
  *      <pdx-image-editor tool zoom aspect crop-shape readonly>  (.src set in script)
  *        <div data-part="toolbar" role="toolbar">
- *          <button data-part="toolButton" data-tool="crop|rotate|flip|resize|adjust|filter|annotate" aria-pressed/>…
+ *          <button data-part="toolButton" data-tool="crop|rotate|flip|resize|adjust|filter|annotate|redact" aria-pressed/>…
  *          <button data-part="undoButton|redoButton"/> <button data-part="zoomOutButton"/> <span data-part="zoomValue"/>
  *          <button data-part="zoomInButton|fitButton"/> <button data-part="resetButton"/>
  *        </div>
@@ -46,8 +46,11 @@ export const imageEditor: ComponentManifest = {
         {
             id: 'image-editor-default',
             title: 'Image editor — the image fitted, every tool offered',
+            // 800 px: the eight tools, the history, the zoom and Reset fill ~741 px of one row in
+            // material, so a narrower page wraps Reset — by design, but then the isolation run would
+            // measure the host's border on this wrapper narrowing the row, not a leak (#1859).
             html: `
-                <div style="padding: 8px; max-width: 760px;">
+                <div style="padding: 8px; max-width: 800px;">
                     <pdx-image-editor data-test="ie" label="Product photo" style="block-size: 420px"></pdx-image-editor>
                 </div>`,
             setup: IMAGE,
@@ -120,6 +123,29 @@ export const imageEditor: ComponentManifest = {
     box.focus();
     for (const key of ['ArrowRight', 'ArrowLeft']) box.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
     box.blur();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            id: 'image-editor-redact',
+            title: 'Image editor — the redact panel open, a filled and a pixelated region, the filled one selected (#1859)',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Screenshot" tool="redact" style="block-size: 480px"></pdx-image-editor>
+                </div>`,
+            setup: `${IMAGE}
+    el.edits = { ...el.edits, redactions: [
+        { id: 'name', mode: 'fill', x: 40, y: 30, width: 140, height: 40 },
+        { id: 'face', mode: 'pixelate', x: 160, y: 80, width: 120, height: 90 },
+    ] };
+    await new Promise((r) => {
+        const placed = () => { if (el.querySelectorAll('[data-part="redaction"]').length === 2) r(); else requestAnimationFrame(placed); };
+        placed();
+    });
+    // Selected from the keyboard, as a person would: right then left, back where it was.
+    const name = el.querySelector('[data-part="redaction"][data-id="name"]');
+    name.focus();
+    for (const key of ['ArrowRight', 'ArrowLeft']) name.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+    name.blur();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
@@ -293,13 +319,49 @@ export const imageEditor: ComponentManifest = {
                     },
                 ],
             },
+            'image-editor-redact': {
+                standalone: [
+                    {
+                        selector: `${IE} [data-part="redactMode"][data-mode="pixelate"]`,
+                        description: 'a mode is a touch target',
+                        height: { op: '>=', value: 24 },
+                        width: { op: '>=', value: 24 },
+                    },
+                    {
+                        // Selected, the region can be deleted from the panel.
+                        selector: `${IE} [data-part="redactDelete"]`,
+                        description: 'the selected region offers Delete',
+                        height: { op: '>=', value: 24 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the panel lies under the stage, each region on the image',
+                        parent: 'body',
+                        children: {
+                            host: IE,
+                            stage: `${IE} [data-part="stage"]`,
+                            panel: `${IE} [data-part="panel"]`,
+                            name: `${IE} [data-part="redaction"][data-id="name"]`,
+                            face: `${IE} [data-part="redaction"][data-id="face"]`,
+                        },
+                        relations: [
+                            { description: 'stage.bottom <= panel.top', left: 'stage.bottom', op: '<=', right: 'panel.top' },
+                            { description: 'panel.bottom <= host.bottom', left: 'panel.bottom', op: '<=', right: 'host.bottom', tolerance: 1 },
+                            { description: 'name.left >= stage.left', left: 'name.left', op: '>=', right: 'stage.left' },
+                            { description: 'face.bottom <= stage.bottom', left: 'face.bottom', op: '<=', right: 'stage.bottom' },
+                            { description: 'name.top < face.top', left: 'name.top', op: '<', right: 'face.top' },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
     // ── Dim. 2: axe-core ── the toolbar and its buttons named, the image named by its label, the
     //    sliders and the presets' listbox named.
     a11y: {
-        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter', 'image-editor-annotate'],
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter', 'image-editor-annotate', 'image-editor-redact'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -323,7 +385,7 @@ export const imageEditor: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
-        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter', 'image-editor-annotate'],
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter', 'image-editor-annotate', 'image-editor-redact'],
     },
 };
 

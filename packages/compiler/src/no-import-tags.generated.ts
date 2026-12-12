@@ -60,6 +60,7 @@ export const NO_IMPORT_TAGS: readonly string[] = [
     'pdx-image-editor-annotate-panel',
     'pdx-image-editor-crop-panel',
     'pdx-image-editor-filter',
+    'pdx-image-editor-redact-panel',
     'pdx-image-editor-resize',
     'pdx-image-editor-rotate',
     'pdx-infinite-scroll',

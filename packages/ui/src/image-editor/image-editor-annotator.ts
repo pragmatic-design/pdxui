@@ -59,25 +59,34 @@ export function createAnnotator(o: AnnotatorOptions) {
     };
     const picturesReady = signal(0);
     const images = createImageCache(() => picturesReady.set(picturesReady.peek() + 1));
-    let tool: AnnotateTool | null = null;
-    let last: readonly ImageAnnotation[] = [];
+    /** The tool's chunk, loaded and laid over the stage; a signal, so the items are placed once it is. */
+    const tool = signal<AnnotateTool | null>(null);
+    /** The tool being loaded for the tool open now; null while it is closed. */
+    let loading: Promise<AnnotateTool | null> | null = null;
 
-    /** The annotations now, as an undo, a step or the view moved them. */
+    /**
+     * The annotations now, as an undo, a step or the view moved them. Read in an effect: it reads the
+     * tool, so the effect runs again once the tool has loaded, and from then on the view its items
+     * are placed by (#1859: before, a zoom after the load did not move them).
+     */
     function sync(list: readonly ImageAnnotation[]): void {
-        last = list;
-        tool?.sync(list);
+        tool()?.sync(list);
     }
 
     return {
         mode: s.mode,
-        /** One of the panel's actions. Choosing what to draw needs no tool; the rest waits for it to load. */
+        /**
+         * One of the panel's actions. Choosing what to draw needs no tool. The rest is the tool's: one asked
+         * before its chunk has loaded waits for it, rather than being lost.
+         */
         act(d: AnnotateAction): void {
             if (d.action === 'mode') s.mode.set(d.mode);
-            else tool?.act(d);
+            else if (tool.peek()) tool.peek()!.act(d);
+            else void loading?.then((t) => t?.act(d));
         },
         /** A press on the image while the tool is open. */
         canvasDown(e: PointerEvent): void {
-            tool?.canvasDown(e);
+            tool.peek()?.canvasDown(e);
         },
         /** The one annotation selected, or null. */
         selected(list: readonly ImageAnnotation[]): ImageAnnotation | null {
@@ -95,15 +104,17 @@ export function createAnnotator(o: AnnotatorOptions) {
         /** The tool opened on `stage`: its items laid over the image. Returns what closes it. */
         open(stage: HTMLElement): () => void {
             let closed = false;
-            void import('./image-editor-annotate-tool').then(({ createAnnotateTool }) => {
-                if (closed) return;
-                tool = createAnnotateTool(s, o, stage);
-                tool.sync(last);
+            loading = import('./image-editor-annotate-tool').then(({ createAnnotateTool }) => {
+                if (closed) return null;
+                const made = createAnnotateTool(s, o, stage);
+                tool.set(made);
+                return made;
             });
             return () => {
                 closed = true;
-                tool?.close();
-                tool = null;
+                loading = null;
+                tool.peek()?.close();
+                tool.set(null);
                 s.live.set(null);
                 s.draft.set(null);
                 s.editing.set(null);
