@@ -138,6 +138,13 @@ table {
     outline-offset: var(--pdx-focus-offset);
 }
 
+/* A control refused but kept in the tab order, to say why (aria-disabled), fades by its opacity, and
+   the opacity fades its focus outline too, under 3:1. Focused, it is drawn at full strength: the token
+   every faded state reads, set on the element, wins whatever rule reads it (#1912). */
+[aria-disabled="true"]:focus-visible {
+    --pdx-opacity-disabled: 1;
+}
+
 /* Remove default focus outline (replaced by :focus-visible) */
 :focus:not(:focus-visible) {
     outline: none;

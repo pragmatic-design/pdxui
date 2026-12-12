@@ -52,8 +52,8 @@ pdx-inline-edit:state(editing) {
 }
 
 .pdx-inline-edit-display:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -1px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-inline-edit-text {
@@ -208,6 +208,6 @@ pdx-inline-edit:state(editing) {
 
 .pdx-inline-edit-save:focus-visible,
 .pdx-inline-edit-cancel:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -1px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }

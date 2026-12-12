@@ -82,6 +82,11 @@
     user-select: none;
 }
 
+.pdx-time-value:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
+
 .pdx-time-value:hover {
     background: var(--pdx-color-inset);
 }

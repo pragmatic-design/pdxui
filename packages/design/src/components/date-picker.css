@@ -8,9 +8,11 @@
     gap: var(--pdx-space-xs);
 }
 
+/* Outside the trigger, as every field's frame (#1912): inside, the ring covers its border, a grey the
+   focus colour need not hold 3:1 against. */
 .pdx-date-picker-trigger:focus-visible {
     outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* Disabled: not clickable → cursor not-allowed + reduced opacity. The component marks it with the
@@ -59,7 +61,7 @@
 
 .pdx-date-picker-trigger:has(.pdx-date-picker-input:focus-visible) {
     outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline-offset: var(--pdx-focus-offset);
 }
 
 .pdx-date-picker-trigger:has(.pdx-date-picker-input[aria-invalid="true"]) {
@@ -109,7 +111,7 @@ button.pdx-date-picker-icon:focus-visible {
     background: var(--pdx-color-surface);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-lg);
-    box-shadow: var(--pdx-shadow-lg);
+    box-shadow: var(--pdx-float-shadow);
     overflow: hidden;
     min-width: 300px;
 }
@@ -154,8 +156,8 @@ button.pdx-date-picker-icon:focus-visible {
 }
 
 .pdx-date-picker-preset-btn:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* Main content area */

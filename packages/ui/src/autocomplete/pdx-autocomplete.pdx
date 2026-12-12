@@ -96,7 +96,6 @@
  * @cssprop --pdx-input-border-color-success - The frame's border in the success state.
  * @cssprop --pdx-input-border-color-warning - The frame's border in the warning state.
  * @cssprop --pdx-input-border-width - The frame's bottom border, in the filled input style.
- * @cssprop --pdx-input-focus-ring - The ring around the frame while focused.
  * @cssprop --pdx-input-min-height - The frame's height, at the md size.
  *
  * @alphaevent pdx-input

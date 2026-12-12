@@ -663,10 +663,6 @@
       "description": "The frame's bottom border, in the filled input style."
     },
     {
-      "name": "--pdx-input-focus-ring",
-      "description": "The ring around the frame while focused."
-    },
-    {
       "name": "--pdx-input-min-height",
       "description": "The frame's height, at the md size."
     },

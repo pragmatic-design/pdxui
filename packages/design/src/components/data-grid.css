@@ -1090,8 +1090,8 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
 }
 
 .pdx-dg-tree-toggle:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* ─── Command column ──────────────────────────────────────── */
@@ -1507,8 +1507,8 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
 .pdx-dg-filter-op-item:focus-visible,
 .pdx-dg-row-menu-item:focus-visible,
 .pdx-dg-col-menu-item[role="menuitem"]:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* The pointer was the last thing used on the grid (`data-pdx-pointer`, grid-input-modality.ts): no

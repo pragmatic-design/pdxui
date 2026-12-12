@@ -58,8 +58,8 @@
 }
 
 .pdx-cal-nav-btn:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-cal-title {
@@ -188,9 +188,12 @@
     background: var(--pdx-color-inset);
 }
 
+/* Outside the cell, raised over its neighbours: inside it is .pdx-cal-focused's ring, which marks the
+   roving cell while the grid is not focused, in the same colour, so a ring drawn there would change
+   nothing on focus (#1912). */
 .pdx-cal-cell:focus-visible {
     outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline-offset: var(--pdx-focus-offset);
     z-index: 1;
 }
 
@@ -333,6 +336,6 @@
 
 .pdx-cal-month-cell:focus-visible,
 .pdx-cal-year-cell:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }

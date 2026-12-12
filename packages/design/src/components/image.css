@@ -72,10 +72,12 @@
     line-height: 1.4;
 }
 
-/* The zoom / lightbox trigger is focusable: it shows where the keyboard is. */
-.pdx-img-wrapper[role="button"]:focus-visible {
-    outline: none;
-    box-shadow: var(--pdx-focus-ring);
+/* The zoom / lightbox trigger is focusable: it shows where the keyboard is. The ring is the host's,
+   which clips what overflows it: the trigger's own would be cut away (#1912). */
+.pdx-img-wrapper[role="button"]:focus-visible { outline: none; }
+:is(.pdx-img-root, pdx-image):has(> .pdx-img-wrapper[role="button"]:focus-visible) {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* Zoomed: the host's state (#291). Zoom-in is the frame's cursor, which the image inherits. */

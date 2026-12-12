@@ -31,6 +31,15 @@ pdx-scroll-area {
     );
 }
 
+/* The viewport takes the focus (the keys scroll it), but its edge-fade mask, the overflow of the
+   wrapper the overlay scrollbar puts round it (core's useScrollbar) and the host's own cut away any
+   ring it draws: the ring is the host's (#1912). */
+.pdx-scroll-area-viewport:focus-visible { outline: none; }
+:is(.pdx-scroll-area, pdx-scroll-area):has(> .pdx-scroll-area-viewport:focus-visible, > div > .pdx-scroll-area-viewport:focus-visible) {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
+}
+
 /* Hide native scrollbar */
 .pdx-scroll-area-hide-native::-webkit-scrollbar {
     display: none;

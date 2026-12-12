@@ -107,6 +107,14 @@
     opacity: 1;
 }
 
+/* On the banner's fill the focus colour can sink into it (blue on the primary): the ring is the
+   banner's own label colour, which the fill holds at 4.5:1 by construction, and the mark at full
+   strength, since its opacity fades the ring too (#1912). */
+:is(.pdx-banner-close, .pdx-banner-action):focus-visible {
+    opacity: 1;
+    outline-color: currentColor;
+}
+
 /* ===== Centered content ===== */
 
 .pdx-banner-centered {

@@ -49,7 +49,8 @@
 }
 
 .pdx-signature-surface:has(.pdx-signature-canvas:focus-visible) {
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* The signing line, at the height the typed name sits on (surface.ts BASELINE). */

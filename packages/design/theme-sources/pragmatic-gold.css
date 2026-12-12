@@ -60,9 +60,6 @@
     --pdx-shadow-lg:  0 6px 16px oklch(0 0 0 / 0.09), 0 0 2px oklch(0.6 0.10 85 / 0.10);
     --pdx-shadow-xl:  0 12px 32px oklch(0 0 0 / 0.11), 0 0 2px oklch(0.6 0.10 85 / 0.10);
 
-    /* Gold focus ring */
-    --pdx-focus-ring: 0 0 0 3px oklch(0.78 0.16 85 / 0.35);
-
     /* Warm borders */
     --pdx-color-border: light-dark(oklch(0.88 0.006 75), oklch(0.30 0.008 75));
     --pdx-color-border-strong: light-dark(oklch(0.78 0.008 75), oklch(0.42 0.010 75));
@@ -126,13 +123,6 @@ details.pdx-accordion[open] summary::after { transform: rotate(90deg); }
            gold tint wiped the solid fill out (button "disappeared" on hover, broken normal↔hover). */
         border-color: var(--pdx-color-primary);
     }
-}
-
-/* Input: gold focus — standalone only; the wrapped ones use .pdx-input-wrap:focus-within
-   (the base rule, already on gold tokens) → no doubled inner+outer border. */
-.pdx-input:not(.pdx-input-wrap > *):focus-visible {
-    border-color: var(--pdx-color-primary);
-    box-shadow: var(--pdx-focus-ring);
 }
 
 /* Toggle/Checkbox/Radio/Progress: gold accent */

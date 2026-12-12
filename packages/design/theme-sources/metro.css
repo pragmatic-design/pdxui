@@ -53,8 +53,6 @@
     --pdx-shadow-color: transparent;
 
     /* Bold focus — thick colored outline (Metro style) */
-    --pdx-focus-ring: 0 0 0 2px var(--pdx-color-primary);
-
     /* Stronger borders */
     --pdx-color-border: light-dark(oklch(0.82 0 0), oklch(0.32 0 0));
     --pdx-color-border-strong: light-dark(oklch(0.65 0 0), oklch(0.50 0 0));
@@ -239,12 +237,6 @@ details.pdx-accordion[open] summary::after {
 .pdx-cal-year-cell {
     border-radius: 0;
 }
-/* Metro focus: thick colored outline */
-.pdx-cal-cell:focus-visible {
-    outline: 2px solid var(--pdx-color-primary);
-    outline-offset: -2px;
-}
-
 /* ── Date Picker: Metro — flat panel, sharp edges, primary border ── */
 .pdx-date-picker-panel {
     border-radius: 0;
@@ -264,8 +256,6 @@ details.pdx-accordion[open] summary::after {
 }
 .pdx-time-value:focus {
     background: var(--pdx-time-picker-segment-bg-focus, var(--pdx-color-inset));
-    outline: 2px solid var(--pdx-color-primary);
-    outline-offset: -2px;
 }
 .pdx-time-arrow {
     border-radius: 0;

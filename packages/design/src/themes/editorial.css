@@ -63,8 +63,6 @@
     --pdx-shadow-xl: 0 2px 8px oklch(0 0 0 / 0.08);
 
     /* Subtle focus ring */
-    --pdx-focus-ring: 0 0 0 2px oklch(0.72 0.14 80 / 0.5);
-
     /* Editorial behavior tokens */
     --pdx-button-radius: 0;
     --pdx-input-style: underlined;

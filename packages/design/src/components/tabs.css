@@ -66,7 +66,10 @@ pdx-tabs { display: block; }
 .pdx-tab[aria-selected="true"]:hover {
     background: color-mix(in oklab, var(--pdx-color-primary) 5%, var(--pdx-color-bg));
 }
-.pdx-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--pdx-color-primary) 40%, transparent); }
+/* Inside the tab, clear of its edges: the strip clips what overflows it, and the selected tab's
+   indicator and a theme's border run along them, in colours the focus colour need not differ from
+   (#1912). */
+.pdx-tab:focus-visible { outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus); outline-offset: calc(-1 * (var(--pdx-focus-inset-width) + var(--pdx-tab-indicator-size))); }
 .pdx-tab[aria-selected="true"] {
     color: var(--pdx-color-text);
     font-weight: var(--pdx-weight-semibold, 600);
@@ -82,6 +85,12 @@ pdx-tabs [data-tab-panel], pdx-tabs [role="tabpanel"] {
     border: 1px solid var(--pdx-color-border); border-top: none;
     border-radius: 0 0 var(--pdx-radius-md) var(--pdx-radius-md);
     padding: var(--pdx-space-lg);
+}
+/* A focused panel's ring inside its border: outside, it runs over the strip, the selected tab's fill
+   among it (#1912). */
+pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * (var(--pdx-focus-inset-width) + var(--pdx-border-width)));
 }
 .pdx-tab-indicator { display: none; }    /* enclosed uses tab borders, not the animated bar */
 
@@ -163,8 +172,8 @@ pdx-tabs [data-tab-panel], pdx-tabs [role="tabpanel"] {
     background: color-mix(in oklab, var(--pdx-color-primary) 8%, transparent);
 }
 .pdx-tabs-add:focus-visible, .pdx-tabs-more:focus-visible {
-    outline: none;
-    box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--pdx-color-primary) 40%, transparent);
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 /* A tab `overflow="menu"` sent to the menu: off the strip, still in the document for its panel. */
 .pdx-tabs [data-tab][data-tab-overflow] { display: none; }
@@ -268,11 +277,16 @@ pdx-tabs [data-tab-panel], pdx-tabs [role="tabpanel"] {
         border-color: var(--pdx-color-primary);
         z-index: 1;
     }
+    /* Inside the tab: the strip clips what overflows it, and outside the ring would lie on the joined
+       neighbours. On the selected tab's fill it is the label's colour, which the fill holds (#1912). */
     :where(pdx-tabs[variant="segmented"])[data-pdx-root] .pdx-tab:focus-visible {
         box-shadow: none;
-        outline: var(--pdx-border-width-focus) solid var(--pdx-color-focus);
-        outline-offset: 2px;
+        outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+        outline-offset: calc(-1 * var(--pdx-focus-inset-width));
         z-index: 2;
+    }
+    :where(pdx-tabs[variant="segmented"])[data-pdx-root] .pdx-tab[aria-selected="true"]:focus-visible {
+        outline-color: currentColor;
     }
     :where(pdx-tabs[variant="segmented"])[data-pdx-root]:not([orientation="vertical"]) .pdx-tab:not(:nth-child(1 of .pdx-tab:not([data-tab-overflow]))) {
         margin-inline-start: calc(-1 * var(--pdx-border-width));

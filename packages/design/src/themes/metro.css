@@ -54,8 +54,6 @@
     --pdx-shadow-color: transparent;
 
     /* Bold focus — thick colored outline (Metro style) */
-    --pdx-focus-ring: 0 0 0 2px var(--pdx-color-primary);
-
     /* Stronger borders */
     --pdx-color-border: light-dark(oklch(0.82 0 0), oklch(0.32 0 0));
     --pdx-color-border-strong: light-dark(oklch(0.65 0 0), oklch(0.50 0 0));
@@ -233,12 +231,6 @@
 [pdx-theme="metro"] .pdx-cal-year-cell:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
     border-radius: 0;
 }
-/* Metro focus: thick colored outline */
-[pdx-theme="metro"] .pdx-cal-cell:focus-visible:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
-    outline: 2px solid var(--pdx-color-primary);
-    outline-offset: -2px;
-}
-
 /* ── Date Picker: Metro — flat panel, sharp edges, primary border ── */
 [pdx-theme="metro"] .pdx-date-picker-panel:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
     border-radius: 0;
@@ -258,8 +250,6 @@
 }
 [pdx-theme="metro"] .pdx-time-value:focus:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
     background: var(--pdx-time-picker-segment-bg-focus, var(--pdx-color-inset));
-    outline: 2px solid var(--pdx-color-primary);
-    outline-offset: -2px;
 }
 [pdx-theme="metro"] .pdx-time-arrow:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
     border-radius: 0;

@@ -69,7 +69,8 @@
     transform: translateX(-50%) scale(1.1);
 }
 .pdx-slider-thumb:focus-visible {
-    box-shadow: 0 0 0 3px light-dark(oklch(from var(--pdx-color-primary) l c h / 0.25), oklch(from var(--pdx-color-primary) l c h / 0.35));
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 /* `:where()` keeps the weight the dragging class had, so a vertical thumb's own transform still wins. */
 .pdx-slider-thumb:active,

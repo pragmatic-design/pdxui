@@ -72,7 +72,7 @@ Then apply — the CSS block is scoped to `[pdx-theme="acme"]`:
 language + different brands = same personality, different palette.
 
 `neutral` (unopinionated canvas — the default) · `material` (M3: pill buttons, filled inputs, elevation)
-· `fluent` (compact, 32px controls, double-ring focus) · `cupertino` (Apple HIG, 44pt targets, ultra-soft
+· `fluent` (compact, 32px controls, text-coloured focus outline) · `cupertino` (Apple HIG, 44pt targets, ultra-soft
 shadows) · `metro` (Win8: zero radius, flat, uppercase) · `corporate` (dense enterprise, 36px controls)
 · `playful` (large radius, bouncy) · `cyberpunk` (neon, underlined inputs, zero radius) · `editorial`
 (serif headings, underlined inputs) · `neumorphic` (soft inset/outset shadows) · `glass` (translucent,
@@ -138,7 +138,9 @@ the two values with `--pdx-target-min-fine` and `--pdx-target-min-coarse`; do no
 **Semantic colors (43 — the whole surface):**
 - Neutrals/structure (10): `--pdx-color-` `bg` · `surface` · `inset` · `overlay` · `text` · `muted` ·
   `subtle` · `border` · `border-strong` · `focus`. A theme writes `focus` with `light-dark()`: it
-  must reach 3:1 on `bg`, `surface` and `inset` in both schemes, which one value cannot.
+  must reach 3:1 on `bg`, `surface` and `inset` in both schemes, which one value cannot. It is the
+  colour of the one focus indicator, an outline `--pdx-focus-width` wide at `--pdx-focus-offset`
+  (2px and 2px): a theme moves those tokens, never writes a focus shadow of its own.
 - Fills (7 families), each with `-hover` and `-text` (the label on the fill): `primary` · `secondary`
   · `accent` · `danger` · `success` · `warning` · `info`. An accent fill is labelled with
   `--pdx-color-accent-text`, which the WCAG gate checks like the others.

@@ -5,7 +5,10 @@
          holding only the ✕ (#1527). -->
     <h2 slot="header" class="pdx-txt-heading" style="margin:0;font-weight:600" data-part="header">{{ resolvedTitle() }}</h2>
     <div class="pdx-edit-drawer" style="display:flex;flex-direction:column;height:100%;gap:var(--pdx-space-md)">
-      <div class="pdx-edit-drawer-body" data-part="body" style="flex:1;overflow:auto;min-height:0"></div>
+      <!-- It scrolls, so it clips: the ring's reach (offset and width) kept inside it as padding, given
+           back as a negative margin so the form sits where it did, and a full-width field keeps the
+           sides of its focus ring (#1912). -->
+      <div class="pdx-edit-drawer-body" data-part="body" style="flex:1;overflow:auto;min-height:0;padding:calc(var(--pdx-focus-offset) + var(--pdx-focus-inset-width));margin:calc(-1 * (var(--pdx-focus-offset) + var(--pdx-focus-inset-width)))"></div>
     </div>
     <div slot="footer" data-part="actions" style="display:flex;justify-content:flex-end;align-items:center;gap:var(--pdx-space-sm)">
       <button type="button" size="sm" class="pdx-ghost" data-part="cancel" :disabled="busy"

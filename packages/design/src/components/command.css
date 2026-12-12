@@ -56,7 +56,7 @@
     z-index: calc(var(--pdx-z-overlay, 40) + 21);
     width: 90%;
     max-width: 36rem;
-    background: var(--pdx-color-surface);
+    background: var(--pdx-surface-3, var(--pdx-color-surface));   /* the dialog's: a raised panel, opaque where a theme's surface is not (#1912) */
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-lg);
     box-shadow: var(--pdx-shadow-xl), 0 0 60px oklch(0 0 0 / 0.3);
@@ -96,7 +96,6 @@
     flex: 1;
     border: none;
     background: transparent;
-    outline: none;
     font-family: inherit;
     font-size: 0.9rem;
     color: var(--pdx-color-text);
@@ -166,7 +165,8 @@
 
 .pdx-command-item:focus-visible {
     background: var(--pdx-color-inset);
-    outline: none;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* Disabled: listed, skipped by the arrows, never run. */

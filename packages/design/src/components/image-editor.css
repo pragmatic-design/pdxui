@@ -114,8 +114,8 @@ pdx-image-editor {
 }
 
 .pdx-image-editor-canvas:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: calc(-1 * var(--pdx-focus-width));
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* The crop box: what lies outside it is dimmed by its own shadow, so a gesture moves an element and

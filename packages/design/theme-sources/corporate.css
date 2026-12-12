@@ -51,8 +51,6 @@
     --pdx-density-factor: 0.88;
 
     /* Focus — single pixel precise */
-    --pdx-focus-ring: 0 0 0 2px var(--pdx-color-primary);
-
     /* Corporate behavior tokens */
     --pdx-button-radius: var(--pdx-radius-sm);
     /* The rendered height is `min-height × --pdx-density-factor`, and corporate's own factor is
@@ -63,7 +61,6 @@
     --pdx-input-min-height: calc(2.25rem / 0.88);    /* the same, so a row of both aligns */
     --pdx-input-style: outlined;
     --pdx-input-border-color: var(--pdx-color-border-control);   /* 3:1, as a control's boundary (#1511) */
-    --pdx-input-focus-ring: 0 0 0 1px var(--pdx-color-primary);
     --pdx-card-style: bordered;
     --pdx-spinner-shape: spinner;
     --pdx-tab-indicator: underline;
@@ -119,7 +116,7 @@ details.pdx-accordion[open] summary::after {
 }
 
 /* Input: outlined with border-strong (--pdx-input-border-color, #519) — sharper, structured.
-   Focus ring = single pixel primary (--pdx-input-focus-ring, #521). */
+   Its focus is the outline every field draws (#1912). */
 
 /* ── Select: corporate — smaller caret, sharp corners ── */
 .pdx-select-dropdown {

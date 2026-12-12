@@ -80,6 +80,9 @@ function renderGroup(): void {
   containerEl.className = 'pdx-avatar-group';
   containerEl.setAttribute('data-part', 'root');
   if (isReverse) containerEl.classList.add('pdx-avatar-group-reverse');
+  // The overlap is applied by the stylesheet, from this property, on every item but the first: a
+  // focused avatar steps out of it, so its focus ring lies on the page and not on its neighbours (#1912).
+  containerEl.style.setProperty('--_avatar-group-overlap', overlapPx + 'px');
 
   const visible = allItems.slice(0, maxCount);
   const hidden = allItems.length - maxCount;
@@ -95,12 +98,6 @@ function renderGroup(): void {
     if (isBordered) avatar.classList.add('pdx-avatar-group-bordered');
     // First avatar on top, decreasing z-index for overlap stacking
     avatar.style.zIndex = String(visible.length + 1 - idx);
-
-    // Overlap: first item has no negative margin
-    if (idx > 0) {
-      if (isReverse) avatar.style.marginRight = overlapPx + 'px';
-      else avatar.style.marginLeft = overlapPx + 'px';
-    }
 
     if (isClickable) {
       avatar.classList.add('pdx-avatar-group-clickable');
@@ -120,8 +117,6 @@ function renderGroup(): void {
     badge.className = 'pdx-avatar-group-overflow pdx-avatar-group-item';
     badge.setAttribute('data-part', 'overflow');
     if (isBordered) badge.classList.add('pdx-avatar-group-bordered');
-    if (isReverse) badge.style.marginRight = overlapPx + 'px';
-    else badge.style.marginLeft = overlapPx + 'px';
     badge.textContent = '+' + hidden;
     // "+3" alone says nothing about what it counts: it is named "3 more" —
     // a button when the group is clickable, an image otherwise.

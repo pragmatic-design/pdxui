@@ -12,7 +12,7 @@ pdx-tree-select {
     background: var(--pdx-color-surface);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
-    box-shadow: var(--pdx-shadow-lg);
+    box-shadow: var(--pdx-float-shadow);
     min-width: 240px;
     max-height: 320px;
     overflow: hidden;

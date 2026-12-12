@@ -60,7 +60,8 @@ pdx-mention {
 
 .pdx-mention-textarea:focus {
     border-color: var(--pdx-color-focus);
-    box-shadow: 0 0 0 2px color-mix(in oklch, var(--pdx-color-focus) 20%, transparent);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 .pdx-mention-textarea::placeholder {

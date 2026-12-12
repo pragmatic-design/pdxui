@@ -26,6 +26,11 @@ details.pdx-accordion summary {
 }
 
 details.pdx-accordion summary:hover { background: var(--pdx-color-inset); }
+/* Inside the item, as the trigger of pdx-accordion: outside, it lies on the item's border (#1912). */
+details.pdx-accordion summary:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
 details.pdx-accordion summary::-webkit-details-marker { display: none; }
 
 details.pdx-accordion summary::after {
@@ -73,8 +78,10 @@ pdx-accordion {
     transition: background var(--pdx-transition);
 }
 [data-accordion-trigger]:hover { background: var(--pdx-color-inset); }
+/* Inside: the accordion clips what overflows it. */
 [data-accordion-trigger]:focus-visible {
-    outline: none;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
     background: var(--pdx-color-inset);
 }
 

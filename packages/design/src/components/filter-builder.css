@@ -38,7 +38,7 @@ pdx-filter-builder { display: block; }
 }
 
 .pdx-fb-chip-label:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
     outline-offset: 2px;
 }
 
@@ -204,7 +204,7 @@ pdx-filter-builder { display: block; }
 .pdx-fb-saved-ok:focus-visible,
 .pdx-fb-saved-cancel:focus-visible,
 .pdx-fb-saved-name:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-primary);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
     outline-offset: 2px;
 }
 

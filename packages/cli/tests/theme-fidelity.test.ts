@@ -284,7 +284,9 @@ describe('engine ↔ shipped theme fidelity', () => {
                     // guard blindest exactly where a theme is least specified — six of twelve themes
                     // declare no semantic colours at all.
                     const s = oklch(effective(shipped, token));
-                    const g = oklch(generated.tokens[token] ?? '');
+                    // Expanded too: the engine may emit a reference (a language that draws focus in
+                    // the text colour), and an unexpanded var() would parse to nothing and skip.
+                    const g = oklch(expandVars(generated.tokens[token] ?? '', generated.tokens));
                     if (!g) return; // the engine emits nothing → the base applies to both sides
                     expect(s, `no value for ${token}: neither the theme nor tokens.css declares it`).not.toBeNull();
                     expect(hueDelta(s!.h, g.h), 'hue').toBeLessThanOrEqual(tol.dH);

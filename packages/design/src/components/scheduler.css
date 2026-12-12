@@ -126,8 +126,18 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-button:focus-visible {
-    outline: none;
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
+}
+/* The views sit a hair apart, so outside, a view's ring lies on its neighbour, the pressed one's
+   primary border among them: inside, clear of its own border, and on the pressed one's tint in its
+   label's colour, the ink that tint is paired with (#1912). */
+.pdx-scheduler-views .pdx-scheduler-button:focus-visible {
+    outline-width: var(--pdx-focus-inset-width);
+    outline-offset: calc(-1 * (var(--pdx-focus-inset-width) + 1px));
+}
+.pdx-scheduler-views .pdx-scheduler-button[aria-pressed="true"]:focus-visible {
+    outline-color: currentColor;
 }
 
 .pdx-scheduler-button:disabled {
@@ -267,7 +277,8 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-cell:focus-visible {
-    box-shadow: inset var(--pdx-focus-ring);
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* The all-day row stays under the headers while the slots scroll: a grid opened at 08:00 would
@@ -347,7 +358,8 @@ pdx-scheduler {
 
 .pdx-scheduler-event:has(> .pdx-scheduler-event-button:focus-visible) {
     z-index: 2;
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* The ⋯: in the event's top right corner, shown when the event is hovered or holds the focus, and
@@ -376,8 +388,8 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-event-menu-button:focus-visible {
-    outline: none;
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 .pdx-scheduler-event:is(:hover, :focus-within) > .pdx-scheduler-event-menu .pdx-scheduler-event-menu-button,
@@ -541,8 +553,8 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-more:focus-visible {
-    outline: none;
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* ===== Year ===== */
@@ -618,7 +630,8 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-mini-day:focus-visible {
-    box-shadow: var(--pdx-focus-ring);
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
 }
 
 /* ===== Agenda ===== */
@@ -692,8 +705,8 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-agenda-event:focus-visible {
-    outline: none;
-    box-shadow: inset var(--pdx-focus-ring);
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-scheduler-agenda-time {
@@ -822,7 +835,8 @@ pdx-scheduler {
 }
 
 .pdx-scheduler-timeline-resource:focus-visible {
-    box-shadow: inset var(--pdx-focus-ring);
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* A parent: its name is bold and a chevron says whether its children show. */

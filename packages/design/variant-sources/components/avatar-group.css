@@ -17,6 +17,27 @@
     flex-shrink: 0;
 }
 
+/* The overlap, the `overlap` prop the component writes on the row: every item but the first slides
+   under the one before it (left in a row, right in a reversed one, as the prop always did). */
+.pdx-avatar-group > .pdx-avatar-group-item + .pdx-avatar-group-item {
+    margin-left: var(--_avatar-group-overlap, -8px);
+}
+.pdx-avatar-group-reverse > .pdx-avatar-group-item + .pdx-avatar-group-item {
+    margin-left: 0;
+    margin-right: var(--_avatar-group-overlap, -8px);
+}
+
+/* A focused avatar steps out of the stack: the avatars on both sides of it move clear by the ring's
+   reach (its offset and width) and a pixel more, so the ring lies on the page, the colour the focus
+   colour holds 3:1 against, not on a neighbour's pastel (#1912). */
+.pdx-avatar-group > :is(.pdx-avatar-group-item:focus-visible, .pdx-avatar-group-item:focus-visible + .pdx-avatar-group-item):not(:first-child) {
+    margin-left: calc(var(--pdx-focus-offset) + var(--pdx-focus-inset-width) + 1px);
+}
+.pdx-avatar-group-reverse > :is(.pdx-avatar-group-item:focus-visible, .pdx-avatar-group-item:focus-visible + .pdx-avatar-group-item):not(:first-child) {
+    margin-left: 0;
+    margin-right: calc(var(--pdx-focus-offset) + var(--pdx-focus-inset-width) + 1px);
+}
+
 .pdx-avatar-group-bordered {
     box-shadow: 0 0 0 2px var(--pdx-color-surface, #fff);
     border-radius: 50%;
@@ -54,11 +75,14 @@
     z-index: 10;
 }
 
-/* Keyboard focus on a clickable avatar or "+N" — they are buttons */
+/* Keyboard focus on a clickable avatar or "+N" — they are buttons, clear of their neighbours (above).
+   Each is a circle: on its curve a 2px ring's edge pixels are part-covered, and where the focus colour
+   holds barely 3:1 (3.3:1 on the light themes) they fall under it, 91–97% of the area WCAG 2.4.13 asks
+   for (more so in Linux's rendering). A pixel more, as the ring drawn inside a packed element takes. */
 .pdx-avatar-group-clickable:focus-visible,
 .pdx-avatar-group-overflow[role="button"]:focus-visible {
-    outline: 2px solid var(--pdx-color-focus);
-    outline-offset: 2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
     z-index: 10;
 }
 

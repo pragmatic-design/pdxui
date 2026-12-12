@@ -845,6 +845,21 @@ semver.
   pinned `1.0.0-alpha.0` (#1758). An app that installs `@pdxui/design` no longer gets an alpha of
   ResponsiveJS, and the tools need Node 22.12 or later.
 
+- Keyboard focus has one indicator, an outline, and every focusable control in every theme and scheme
+  meets WCAG 2.4.13 (#1912): at least 2 px thick, its area changing by 3:1 against what it covers.
+  `--pdx-focus-width` is now `2px`, and `--pdx-focus-ring` and `--pdx-input-focus-ring` are removed: a
+  theme styles focus with `--pdx-color-focus`, `--pdx-focus-width` and `--pdx-focus-offset` only, and
+  a rule that set either removed token sets the outline tokens instead. `--pdx-focus-inset-width` is
+  new, the ring drawn inside an element its container clips or packs (a row, a cell, a joined button).
+  Fluent draws its ring in the text colour, 1 px off the control. On a selected or pressed fill the
+  ring takes the label's colour. A focused `aria-disabled` control is drawn at full opacity. What looks
+  different besides the ring: carousel arrows rest on the page colour, the command palette and the
+  bottom sheet sit on the dialog's opaque surface (no longer see-through in `glass`), the light
+  highlight of `neumorphic`'s shadows is dimmer in dark and its floating panels cast the shadow below
+  only, `neumorphic`'s light focus colour is darker, a focused avatar in `pdx-avatar-group` steps out
+  of the stack, and a focused field in `pdx-input-group` rings the whole group. A new certification
+  check tabs through every scenario in 13 themes × 2 schemes and measures each stop.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features

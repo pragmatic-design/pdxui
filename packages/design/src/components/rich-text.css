@@ -13,7 +13,8 @@
 
 .pdx-rich-text:focus-within {
   border-color: var(--pdx-color-primary);
-  box-shadow: var(--pdx-focus-ring);
+  outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+  outline-offset: var(--pdx-focus-offset);
 }
 
 /* ── Toolbar ───────────────────────────────────────────────────── */
@@ -257,8 +258,8 @@
 }
 
 .pdx-rt-popover-tab:focus-visible {
-  outline: 2px solid var(--pdx-color-focus, var(--pdx-color-primary));
-  outline-offset: -2px;
+  outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+  outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* ── Symbol panel (#1866) ──────────────────────────────────────────
@@ -310,8 +311,8 @@
 }
 
 .pdx-rt-symbol:focus-visible {
-  outline: 2px solid var(--pdx-color-focus, var(--pdx-color-primary));
-  outline-offset: -2px;
+  outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+  outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* How many characters a search leaves, or that it found none; empty otherwise. */
@@ -379,8 +380,8 @@
 }
 
 .pdx-rt-find-btn:focus-visible {
-  outline: 2px solid var(--pdx-color-focus, var(--pdx-color-primary));
-  outline-offset: -2px;
+  outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+  outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-rt-find-btn:disabled { opacity: 0.4; cursor: default; }

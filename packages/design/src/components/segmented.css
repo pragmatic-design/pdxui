@@ -64,6 +64,13 @@
     color: var(--pdx-color-text);
 }
 
+/* Inside the item: outside, the ring lies on the track's border, a grey the focus colour need not
+   hold 3:1 against (#1912). */
+.pdx-segmented-item:focus-visible {
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
+}
+
 /* Active state */
 .pdx-segmented-item.active,
 .pdx-segmented-item[aria-selected="true"],

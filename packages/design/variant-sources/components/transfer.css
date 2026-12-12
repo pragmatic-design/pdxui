@@ -99,7 +99,8 @@ pdx-transfer {
     contain-intrinsic-size: auto 24px;
 }
 .pdx-transfer-item:focus-visible {
-    outline-offset: calc(-1 * var(--pdx-focus-width));
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 .pdx-transfer-item:hover {
@@ -207,8 +208,8 @@ pdx-transfer {
 }
 
 .pdx-transfer-btn:focus-visible {
-    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
-    outline-offset: -2px;
+    outline: var(--pdx-focus-inset-width) solid var(--pdx-color-focus);
+    outline-offset: calc(-1 * var(--pdx-focus-inset-width));
 }
 
 /* Direct mode: clickable items with hover arrow hint */
