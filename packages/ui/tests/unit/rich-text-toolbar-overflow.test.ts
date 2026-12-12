@@ -137,7 +137,7 @@ describe('pdx-rich-text toolbar — the groups that do not fit go into a More me
         mouseClick(more(toolbar));
         await settle();
         const quote = Array.from(openMenu()!.querySelectorAll<HTMLElement>('[role="menuitem"]'))
-            .find(i => (i.textContent ?? '').trim() === 'Blockquote');
+            .find(i => (i.textContent ?? '').trim() === 'Blockquote (Ctrl+Shift+B)');
         expect(quote, 'Blockquote is not in the More menu at this width').toBeTruthy();
         mouseClick(quote!);
         await settle();

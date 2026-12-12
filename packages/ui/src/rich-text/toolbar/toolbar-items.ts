@@ -6,6 +6,8 @@ import { marksAtSelection } from '../model/selection.js';
 import { textAlignAt } from '../commands/align.js';
 import type { Mark } from '../model/types.js';
 import { uiString } from '../../shared/i18n';
+import type { Keymap } from '../state/plugin.js';
+import { shortcutFor } from '../view/shortcuts.js';
 // Every button is a <pdx-icon>, so the toolbar registers it: nothing else in the editor did, and on a
 // page where the editor drew the only icons every button stayed empty. With it, the icons of the
 // buttons below, which are on screen with the editor (#47).
@@ -48,6 +50,7 @@ import iconOmega from '../../icon/pragmatic/omega';
 import iconMaximize from '../../icon/pragmatic/maximize';
 import iconPrinter from '../../icon/pragmatic/printer';
 import iconMoreHorizontal from '../../icon/pragmatic/more-horizontal';
+import iconKeyboard from '../../icon/pragmatic/keyboard';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -60,7 +63,7 @@ export function defineToolbarIcons(): void {
     superscript: iconSuperscript, 'indent-increase': iconIndentIncrease, 'indent-decrease': iconIndentDecrease,
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
     'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch, omega: iconOmega,
-    maximize: iconMaximize, printer: iconPrinter, 'more-horizontal': iconMoreHorizontal,
+    maximize: iconMaximize, printer: iconPrinter, 'more-horizontal': iconMoreHorizontal, keyboard: iconKeyboard,
   });
 }
 
@@ -69,8 +72,6 @@ export interface ToolbarItem {
   icon: string;
   /** Key of the button's name in the `rich-text` component strings — never the text itself. */
   label: string;
-  /** Shortcut appended to the name at render, outside the translatable text. */
-  shortcut?: string;
   command: string;
   isActive?: (state: any) => boolean;
   isDisabled?: (state: any) => boolean;
@@ -102,17 +103,17 @@ export interface ToolbarItem {
 // `label` is a key, not text: the names live in the component-string registry (shared/i18n.ts,
 // `rich-text`), so an app translates them.
 export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
-  bold: { name: 'bold', icon: 'bold', label: 'bold', shortcut: 'Ctrl+B', command: 'toggleBold',
+  bold: { name: 'bold', icon: 'bold', label: 'bold', command: 'toggleBold',
     isActive: (s) => hasMarkInSelection(s, 'bold') },
-  italic: { name: 'italic', icon: 'italic', label: 'italic', shortcut: 'Ctrl+I', command: 'toggleItalic',
+  italic: { name: 'italic', icon: 'italic', label: 'italic', command: 'toggleItalic',
     isActive: (s) => hasMarkInSelection(s, 'italic') },
-  underline: { name: 'underline', icon: 'underline', label: 'underline', shortcut: 'Ctrl+U', command: 'toggleUnderline',
+  underline: { name: 'underline', icon: 'underline', label: 'underline', command: 'toggleUnderline',
     isActive: (s) => hasMarkInSelection(s, 'underline') },
   strike: { name: 'strike', icon: 'strikethrough', label: 'strike', command: 'toggleStrike',
     isActive: (s) => hasMarkInSelection(s, 'strike') },
-  code: { name: 'code', icon: 'code', label: 'code', shortcut: 'Ctrl+E', command: 'toggleCode',
+  code: { name: 'code', icon: 'code', label: 'code', command: 'toggleCode',
     isActive: (s) => hasMarkInSelection(s, 'code') },
-  link: { name: 'link', icon: 'link', label: 'link', shortcut: 'Ctrl+K', command: '', panel: 'link' },
+  link: { name: 'link', icon: 'link', label: 'link', command: '', panel: 'link' },
   highlight: { name: 'highlight', icon: 'highlighter', label: 'highlight', command: 'toggleHighlight',
     isActive: (s) => hasMarkInSelection(s, 'highlight') },
   subscript: { name: 'subscript', icon: 'subscript', label: 'subscript', command: 'toggleSubscript',
@@ -172,27 +173,33 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   variable: { name: 'variable', icon: 'braces', label: 'insertVariable', command: '', panel: 'variable' },
   // Special characters and emoji (#1866), in a popover at the selection.
   insertSymbol: { name: 'insertSymbol', icon: 'omega', label: 'insertSymbol', command: '', panel: 'symbol' },
-  undo: { name: 'undo', icon: 'undo', label: 'undo', shortcut: 'Ctrl+Z', command: 'undo' },
-  redo: { name: 'redo', icon: 'redo', label: 'redo', shortcut: 'Ctrl+Y', command: 'redo' },
+  undo: { name: 'undo', icon: 'undo', label: 'undo', command: 'undo' },
+  redo: { name: 'redo', icon: 'redo', label: 'redo', command: 'redo' },
   source: { name: 'source', icon: 'code', label: 'source', command: 'toggleSource' },
   // The find and replace panel (#1864), at the top of the editing area.
-  find: { name: 'find', icon: 'search', label: 'find', shortcut: 'Ctrl+F', command: '', panel: 'find' },
+  find: { name: 'find', icon: 'search', label: 'find', command: '', panel: 'find' },
   // The editor over the whole window, and the document printed alone (#1868): the element's own.
   fullscreen: { name: 'fullscreen', icon: 'maximize', label: 'fullscreen', command: 'toggleFullscreen', host: 'toggle' },
   print: { name: 'print', icon: 'printer', label: 'print', command: 'print', host: 'action' },
+  // The dialog of the editor's keyboard shortcuts (#1871), also opened by Alt+0.
+  shortcuts: { name: 'shortcuts', icon: 'keyboard', label: 'shortcuts', command: 'showShortcuts' },
 };
 
-/** A button's name: the registered string, then the shortcut, so a translation cannot drop it. */
-export function itemName(item: ToolbarItem): string {
+/**
+ * A button's name: the registered string, then the shortcut the editor's keymap binds to it (#1871),
+ * outside the translatable text so a translation cannot drop it.
+ */
+export function itemName(item: ToolbarItem, keymap: Readonly<Keymap>): string {
   const text = uiString('rich-text', item.label);
-  return item.shortcut ? `${text} (${item.shortcut})` : text;
+  const keys = shortcutFor(keymap, item.label);
+  return keys ? `${text} (${keys})` : text;
 }
 
 // ── Preset toolbar configs ────────────────────────────────────
 
 export const TOOLBAR_PRESETS: Record<string, string> = {
   full: 'bold italic underline strike subscript superscript | textColor highlightColor clearFormatting'
-    + ' | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source | fullscreen print',
+    + ' | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source | fullscreen print shortcuts',
   standard: 'bold italic underline | textColor highlightColor clearFormatting | heading list | link image table | undo redo | source',
   compact: 'bold italic | link | undo redo',
   minimal: 'bold italic code',

@@ -10,7 +10,7 @@
 // The key is the editor element (ExtensionContext.getEditorElement()).
 
 import type { DocNode, Selection } from '../model/types.js';
-import type { Extension, CommandFn, ExtensionContext } from '../state/plugin.js';
+import { shortcut, type Extension, type CommandFn, type ExtensionContext } from '../state/plugin.js';
 import { createTransaction } from '../state/state.js';
 
 interface HistoryEntry {
@@ -138,11 +138,12 @@ export const History: Extension = {
     undoInputRule: undoInputRule(ctx),
   }),
 
+  // Ctrl+Y before Ctrl+Shift+Z: the redo button names the first (#1871).
   keymap: (ctx) => ({
-    'Mod-z': undo(ctx),
-    'Mod-Shift-z': redo(ctx),
-    'Mod-y': redo(ctx),
-    Backspace: undoInputRule(ctx),
+    'Mod-z': shortcut('undo', 'editing', undo(ctx)),
+    'Mod-y': shortcut('redo', 'editing', redo(ctx)),
+    'Mod-Shift-z': shortcut('redo', 'editing', redo(ctx)),
+    Backspace: shortcut('undoInputRule', 'editing', undoInputRule(ctx)),
   }),
 
   onInit: (ctx) => {

@@ -466,6 +466,36 @@ export const richText: ComponentManifest = {
                 window.scrollTo(0, 1000);
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
+        {
+            // The keyboard shortcuts dialog (#1871), opened from the keyboard: Alt+0 in the text.
+            id: 'rich-text-shortcuts',
+            title: 'Rich text — Alt+0 opens the keyboard shortcuts',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-shortcuts" toolbar="bold italic" value="${VALUE}"
+                        aria-label="Notes"></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // The same dialog open, for axe, the geometry of its rows, and its look in every theme.
+            id: 'rich-text-shortcuts-open',
+            title: 'Rich text — the keyboard shortcuts dialog',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-shortcuts-open" toolbar="bold italic" value="${VALUE}"
+                        aria-label="Notes"></pdx-rich-text>
+                </div>`,
+            setup: `
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-shortcuts-open"]');
+                while (!el.querySelector('.pdx-rt-content p')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                el.execCommand('showShortcuts');
+                while (!document.querySelector('.pdx-rt-shortcuts-dialog .pdx-rt-shortcuts-row')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -883,6 +913,39 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            // The shortcuts dialog (#1871): a name and its keys on one line, the keys after the name.
+            'rich-text-shortcuts-open': {
+                composition: [
+                    {
+                        description: 'a shortcut\'s keys are on its name\'s line, after it, inside the row',
+                        parent: 'body',
+                        children: {
+                            panel: '.pdx-rt-shortcuts-dialog [role="dialog"]',
+                            row: '.pdx-rt-shortcuts-dialog .pdx-rt-shortcuts-row',
+                            name: '.pdx-rt-shortcuts-dialog .pdx-rt-shortcuts-row > dt',
+                            keys: '.pdx-rt-shortcuts-dialog .pdx-rt-shortcuts-row > dd',
+                        },
+                        relations: [
+                            { description: 'the row inside the dialog', left: 'row', op: 'contained-in', right: 'panel' },
+                            { description: 'the keys inside the row', left: 'keys', op: 'contained-in', right: 'row' },
+                            { description: 'the keys after the name', left: 'keys.left', op: '>', right: 'name.right' },
+                            { description: 'on the name\'s line', left: 'keys.top', op: '<', right: 'name.bottom' },
+                        ],
+                    },
+                    {
+                        // The dialog gives the list its height; the groups must not spread to fill it.
+                        description: 'a group ends where its list ends: no empty space before the next group',
+                        parent: '.pdx-rt-shortcuts-dialog [role="dialog"]',
+                        children: {
+                            group: '.pdx-rt-shortcuts-dialog .pdx-rt-shortcuts-group:nth-child(1)',
+                            list: '.pdx-rt-shortcuts-dialog .pdx-rt-shortcuts-group:nth-child(1) > dl',
+                        },
+                        relations: [
+                            { description: 'the first group\'s bottom is its list\'s bottom', left: 'group.bottom', op: '==', right: 'list.bottom', tolerance: 2 },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
@@ -893,7 +956,7 @@ export const richText: ComponentManifest = {
     a11y: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
             'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols',
-            'rich-text-fullscreen', 'rich-text-toolbar-more', 'rich-text-sticky'],
+            'rich-text-fullscreen', 'rich-text-toolbar-more', 'rich-text-sticky', 'rich-text-shortcuts-open'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -985,7 +1048,7 @@ export const richText: ComponentManifest = {
         // it on its first item, and ↓ walks every hidden item that can run, in the toolbar's order;
         // the ones that cannot (indent and outdent outside a list, undo and redo with nothing to undo)
         // are there and unavailable, and the arrows pass them, as in every menu of the library. The
-        // eighteenth item is the last; ↓ wraps. Escape gives the focus back to the More button, a
+        // nineteenth item, the shortcuts dialog (#1871), is the last; ↓ wraps. Escape gives the focus back to the More button, a
         // menu item of it opens its own menu from there, and Tab leaves the toolbar for the text.
         scenario: 'rich-text-toolbar-more',
         steps: [
@@ -1016,7 +1079,8 @@ export const richText: ComponentManifest = {
             },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(16)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(17)` },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(18):last-child` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(18)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(19):last-child` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)` },
             {
                 key: 'Escape',
@@ -1033,6 +1097,19 @@ export const richText: ComponentManifest = {
             { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]' },
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-part="input"]' },
         ],
+    }, {
+        // The keyboard shortcuts dialog (#1871): Alt+0 in the text opens it with the focus inside, Tab
+        // stays inside (its close button is its only stop), and Escape closes it and gives the focus
+        // back to the text.
+        scenario: 'rich-text-shortcuts',
+        steps: [
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-shortcuts"] .pdx-rt-toolbar-btn[data-command="toggleBold"]' },
+            { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="rt-shortcuts"] [data-part="input"]' },
+            { key: 'Alt+0', expectFocus: '.pdx-rt-shortcuts-dialog [data-part="close"]' },
+            { key: 'Tab', expectFocus: '.pdx-rt-shortcuts-dialog [data-part="close"]' },
+            { key: 'Shift+Tab', expectFocus: '.pdx-rt-shortcuts-dialog [data-part="close"]' },
+            { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-shortcuts"] [data-part="input"]' },
+        ],
     }],
 
     // ── Dim. 5: visual regression (Docker) ──
@@ -1045,10 +1122,13 @@ export const richText: ComponentManifest = {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-table-grid', 'rich-text-colors',
             'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols', 'rich-text-fullscreen',
             // The full toolbar in 360px, its More button at the end of the row (#1869).
-            'rich-text-toolbar-more'],
+            'rich-text-toolbar-more',
+            // The keyboard shortcuts dialog (#1871).
+            'rich-text-shortcuts-open'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the
-        // editor in fullscreen (#1868).
-        viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen'],
+        // editor in fullscreen (#1868) and the shortcuts dialog (#1871).
+        viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen',
+            'rich-text-shortcuts-open'],
         // Not on the mentions scenario: its suggestion list overlaps the text, and a mask would hide the
         // names; the runner shoots with `caret: 'hide'`, which is what the caret needs.
         mask: ['section:not([hidden]) [data-test="rt"] [data-part="input"]'],

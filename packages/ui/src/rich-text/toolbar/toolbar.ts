@@ -242,7 +242,7 @@ function createToolbarButton(item: ToolbarItem, view: EditorView, options: Toolb
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
-  const name = () => itemName(item);
+  const name = () => itemName(item, view.state.keymap);
   uiAttr(btn, 'title', name);
   btn.dataset.command = item.command;
   uiAttr(btn, 'aria-label', name);
@@ -288,7 +288,7 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
-  const name = () => itemName(item);
+  const name = () => itemName(item, view.state.keymap);
   uiAttr(btn, 'title', name);
   uiAttr(btn, 'aria-label', name);
   btn.dataset.panel = panel;
@@ -369,7 +369,7 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
-  const name = () => itemName(item);
+  const name = () => itemName(item, view.state.keymap);
   uiAttr(btn, 'title', name);
   // No data-command: the trigger runs none, and updateToolbarState gives a command's button its
   // aria-pressed, which a menu button does not have.
@@ -438,7 +438,7 @@ function createVariableButton(item: ToolbarItem, view: EditorView, variables: ()
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.classList.add('pdx-rt-toolbar-btn');
-  const name = () => itemName(item);
+  const name = () => itemName(item, view.state.keymap);
   uiAttr(btn, 'title', name);
   uiAttr(btn, 'aria-label', name);
   btn.dataset.menu = item.name;

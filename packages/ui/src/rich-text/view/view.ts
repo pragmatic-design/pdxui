@@ -17,6 +17,7 @@ import { CompositionHandler } from './composition.js';
 import { DecorationSet } from './decoration.js';
 import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from './dom-selection-points.js';
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
+import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
 import { parseClipboardHTML } from './clipboard.js';
 import { toHTML } from '../format/html.js';
@@ -1160,24 +1161,10 @@ export class EditorView {
     // would run the shortcut on the previous caret. Not while composing: the IME owns it.
     if (!e.isComposing && !this.composition.isComposing) this.handleSelectionChange();
 
-    // Try keymap bindings
-    const key = buildKeyString(e);
-    const binding = this.state.keymap[key];
-    if (binding) {
-      const handled = binding(this.state, (tr) => this.dispatch(tr as EditorTransaction));
-      if (handled) {
-        e.preventDefault();
-        return;
-      }
-    }
-
-    // Tab in lists — and only where the list command applies. Everywhere else Tab and Shift+Tab keep
-    // their default and move focus: preventing it always would make the text a keyboard trap, which
-    // no Tab or Shift+Tab could leave (WCAG 2.1.2).
-    if (e.key === 'Tab') {
-      const applied = this.execCommand(e.shiftKey ? 'liftListItem' : 'sinkListItem');
-      if (applied) e.preventDefault();
-    }
+    // The keymap's binding for the key, if it takes it. One that declines leaves the key its default:
+    // Tab outside a list moves the focus (ListItem binds it only where it applies, #1871).
+    const binding = this.state.keymap[keyString(e)];
+    if (binding?.(this.state, (tr) => this.dispatch(tr as EditorTransaction))) e.preventDefault();
   }
 
   private handleFocus(): void {
@@ -1650,23 +1637,4 @@ function aligned(el: HTMLElement, node: DocNode): HTMLElement {
 /** The direction the editor's text runs in: the nearest `dir` above it, left to right without one. */
 export function editorDirection(view: EditorView): 'ltr' | 'rtl' {
   return view.contentDOM.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
-}
-
-/** Build a key string from a keyboard event (e.g. 'Mod-b', 'Shift-Enter') */
-function buildKeyString(e: KeyboardEvent): string {
-  const parts: string[] = [];
-  if (e.ctrlKey || e.metaKey) parts.push('Mod');
-  if (e.shiftKey) parts.push('Shift');
-  if (e.altKey) parts.push('Alt');
-
-  let key = e.key;
-  if (key.length === 1) key = key.toLowerCase();
-  if (key === ' ') key = 'Space';
-
-  // Don't add modifier keys as the key itself
-  if (!['Control', 'Meta', 'Shift', 'Alt'].includes(key)) {
-    parts.push(key);
-  }
-
-  return parts.join('-');
 }

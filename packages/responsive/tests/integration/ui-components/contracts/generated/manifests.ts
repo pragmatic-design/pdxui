@@ -1559,6 +1559,8 @@ export const scenarioPage: Record<string, string> = {
     "rich-text-toolbar-overflow": "tier-3",
     "rich-text-toolbar-more": "tier-3",
     "rich-text-sticky": "tier-3",
+    "rich-text-shortcuts": "tier-3",
+    "rich-text-shortcuts-open": "tier-3",
     "row-cols": "tier-3",
     "scheduler-allday-one": "tier-3c",
     "scheduler-allday-two": "tier-3c",

@@ -116,8 +116,14 @@ returns the focus to the button. `table`, `textColor` and `highlightColor` open 
 way; in the size grid the arrows move, Enter inserts, and Escape closes it back to the button.
 Every button's name
 is a `rich-text` component string named like the button (`rich-text.bold`, `rich-text.image`, …) —
-translate those, not the DOM. The shortcut is appended outside the string: `bold: 'Grassetto'`
-reads «Grassetto (Ctrl+B)».
+translate those, not the DOM. The shortcut is appended outside the string, read from the editor's
+keymap (so an extension that rebinds bold renames the button too): `bold: 'Grassetto'` reads
+«Grassetto (Ctrl+B)», and on a Mac «Grassetto (⌘B)».
+
+Alt+0 in the text, the `shortcuts` toolbar item (in `full`) or `execCommand('showShortcuts')` opens a
+modal dialog of the editor's shortcuts, built from its extensions' keymaps when it opens, grouped as
+text, blocks, lists and editing; Escape closes it with the caret back where it was. Ctrl reads ⌘ on a
+Mac, where Ctrl+Y redo is ⌘Y and Ctrl+Shift+Z is ⌘⇧Z.
 
 **Use it when** the text carries formatting — headings, lists, links, images — edited in place, or rendered
 read-only in the same styling. **Not when** it is plain multi-line text → `pdx-textarea`.

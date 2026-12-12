@@ -33,6 +33,9 @@
     <!-- ═══ Fullscreen and print ═══ -->
     <app-demo-comp-rich-text-fullscreen class="demo-section"></app-demo-comp-rich-text-fullscreen>
 
+    <!-- ═══ Keyboard shortcuts dialog ═══ -->
+    <app-demo-comp-rich-text-shortcuts class="demo-section"></app-demo-comp-rich-text-shortcuts>
+
     <!-- ═══ Read Only ═══ -->
     <app-demo-comp-rich-text-read-only class="demo-section"></app-demo-comp-rich-text-read-only>
 
@@ -44,6 +47,7 @@
       <h2 class="pdx-txt-heading">Keyboard Shortcuts</h2>
       <div class="options-table">
         <div class="opt-header"><span>Shortcut</span><span>Action</span></div>
+        <div class="opt-row"><code>Alt+0</code><span>This list, in a dialog built from the editor's extensions; Ctrl reads Cmd on a Mac</span></div>
         <div class="opt-row"><code>Ctrl+B</code><span>Bold</span></div>
         <div class="opt-row"><code>Ctrl+I</code><span>Italic</span></div>
         <div class="opt-row"><code>Ctrl+U</code><span>Underline</span></div>
@@ -59,7 +63,7 @@
         <div class="opt-row"><code>Ctrl+Shift+B</code><span>Blockquote</span></div>
         <div class="opt-row"><code>Ctrl+Shift+L / E / R / J</code><span>Align start, center, end, justify</span></div>
         <div class="opt-row"><code>Ctrl+Z</code><span>Undo</span></div>
-        <div class="opt-row"><code>Ctrl+Shift+Z</code><span>Redo</span></div>
+        <div class="opt-row"><code>Ctrl+Y / Ctrl+Shift+Z</code><span>Redo</span></div>
         <div class="opt-row"><code>Ctrl+A</code><span>Select All</span></div>
         <div class="opt-row"><code>Tab</code><span>Indent list item</span></div>
         <div class="opt-row"><code>Shift+Tab</code><span>Outdent list item</span></div>
