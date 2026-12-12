@@ -13,7 +13,7 @@
     --pdx-color-primary-text:  oklch(0.98 0.01 330);
     --pdx-color-accent:        oklch(0.75 0.20 190);
     --pdx-color-accent-text:   var(--pdx-gray-900);
-    --pdx-color-focus:         oklch(0.65 0.25 330);
+    --pdx-color-focus:         light-dark(oklch(0.63 0.25 330), oklch(0.65 0.25 330));
 
     /* Very dark, magenta-tinted grays */
     --pdx-gray-50:  oklch(0.96  0.005 330);

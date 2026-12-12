@@ -16,7 +16,7 @@
     --pdx-color-primary-text:  light-dark(oklch(0.97 0.01 80), oklch(0.22 0.02 80));
     --pdx-color-accent:        oklch(0.72 0.12  80);
     --pdx-color-accent-text:   var(--pdx-gray-900);
-    --pdx-color-focus:         oklch(0.72 0.14  80);
+    --pdx-color-focus:         light-dark(oklch(0.61 0.14  80), oklch(0.72 0.14  80));
 
     /* Warm paper-like grays */
     --pdx-gray-50:  oklch(0.975 0.008 50);

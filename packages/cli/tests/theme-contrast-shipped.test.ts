@@ -186,6 +186,41 @@ describe('every shipped theme keeps its coloured and muted text legible on its o
 });
 
 /**
+ * The focus indicator, against every ground it is drawn on (#1912). WCAG 2.4.11 asks a focus
+ * indicator for 3:1 against what is next to it. `--pdx-color-focus` had one value for both schemes,
+ * so a colour tuned for one failed the other: neutral's charcoal ring was 2.18:1 on the dark page,
+ * pragmatic-gold's gold 1.91:1 on the light one.
+ */
+const FOCUS_MIN = 3;
+
+describe('every shipped theme keeps its focus colour visible on its own surfaces', () => {
+    for (const file of themeFiles) {
+        const theme = file.replace('.css', '');
+        const tokens = new Map([...base, ...declarations(join(THEMES, file))]);
+
+        for (const scheme of ['light', 'dark'] as const) {
+            it(`${theme} · ${scheme}`, () => {
+                const read = (name: string) => resolveColorToken(tokens, name, scheme);
+                const focus = read('--pdx-color-focus');
+                const bgTok = read('--pdx-color-bg'), surfaceTok = read('--pdx-color-surface'), insetTok = read('--pdx-color-inset');
+                expect([focus, bgTok, surfaceTok, insetTok].every(Boolean), `${theme}/${scheme}: focus or grounds not resolved`).toBe(true);
+                const canvas = parseColorToken(scheme === 'light' ? 'white' : 'oklch(0.2 0 0)', scheme)!;
+                const bg = compositeOver(bgTok!, canvas);
+                const surface = compositeOver(surfaceTok!, bg);
+                const grounds = { bg, surface, 'inset on bg': compositeOver(insetTok!, bg), 'inset on surface': compositeOver(insetTok!, surface) };
+
+                const failures: string[] = [];
+                for (const [where, ground] of Object.entries(grounds)) {
+                    const ratio = wcagContrast(focus!, ground);
+                    if (ratio < FOCUS_MIN) failures.push(`on ${where}: ${ratio.toFixed(2)}`);
+                }
+                expect(failures, `${theme}/${scheme}: --pdx-color-focus below ${FOCUS_MIN}:1`).toEqual([]);
+            });
+        }
+    }
+});
+
+/**
  * Secondary is not danger (#1504). It was `oklch(0.55 0.18 30)` in tokens.css and no theme set its own,
  * so in all 13 themes a secondary button was the orange-red of danger (`oklch(0.55 0.20 25)`), ΔE ≈ 0.02:
  * an "Export" or "Save draft" read as a destructive action. Secondary is now the tonal version of the

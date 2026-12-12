@@ -137,7 +137,8 @@ the two values with `--pdx-target-min-fine` and `--pdx-target-min-coarse`; do no
 
 **Semantic colors (43 — the whole surface):**
 - Neutrals/structure (10): `--pdx-color-` `bg` · `surface` · `inset` · `overlay` · `text` · `muted` ·
-  `subtle` · `border` · `border-strong` · `focus`.
+  `subtle` · `border` · `border-strong` · `focus`. A theme writes `focus` with `light-dark()`: it
+  must reach 3:1 on `bg`, `surface` and `inset` in both schemes, which one value cannot.
 - Fills (7 families), each with `-hover` and `-text` (the label on the fill): `primary` · `secondary`
   · `accent` · `danger` · `success` · `warning` · `info`. An accent fill is labelled with
   `--pdx-color-accent-text`, which the WCAG gate checks like the others.

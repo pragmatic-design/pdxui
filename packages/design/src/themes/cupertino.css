@@ -14,7 +14,7 @@
     --pdx-color-primary-text:  oklch(0.98 0.01 230);
     --pdx-color-accent:        oklch(0.65 0.16 350);
     --pdx-color-accent-text:   var(--pdx-gray-900);
-    --pdx-color-focus:         oklch(0.65 0.18 230);
+    --pdx-color-focus:         light-dark(oklch(0.59 0.18 230), oklch(0.65 0.18 230));
 
     /* Warm subtle grays (very low chroma) */
     --pdx-gray-50:  oklch(0.985 0.002 60);
