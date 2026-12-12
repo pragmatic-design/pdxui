@@ -6,7 +6,7 @@ Crop, straighten, turn, flip and resize an image, and export it; the edit is a m
 |---|---|---|---|---|
 | `src` | `src` | ImageEditorSource \| null | `null` | The image: a URL, or a `Blob` or `File` as a property. |
 | `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`. `['crop']` for an avatar. |
-| `stickers` | — | { id: string; label: string; src: string }[] | `[]` | Ready images the annotate panel offers to lay over the image: a logo for a watermark, a stamp. |
+| `stickers` | — | { id: string; label: string; src: string }[] | `[]` | Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown). |
 | `filters` | — | ImageFilterPreset[] | `[...imageFilterPresets]` | The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. |
 | `aspects` | — | string[] | `['free', 'original', '1:1', '4:3', '3:2', '16:9']` | The crop ratios offered: `free`, `original`, or `w:h`. |
 | `aspect` | `aspect` | string | `''` | A ratio the crop is locked to (`'1:1'`); the presets are then hidden. |

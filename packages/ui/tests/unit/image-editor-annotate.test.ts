@@ -46,6 +46,8 @@ async function annotating(annotations: ImageAnnotation[] = []): Promise<Editor> 
     el.edits = { ...emptyEdits(), annotations };
     el.tool = 'annotate';
     await settle();
+    // The tool's items are a chunk loaded when it opens: its layer over the image says it has.
+    await vi.waitFor(() => expect(el.querySelector('.pdx-image-editor-annotations')).not.toBeNull(), { timeout: 5000 });
     return el;
 }
 
