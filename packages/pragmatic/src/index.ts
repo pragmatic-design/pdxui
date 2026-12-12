@@ -11,3 +11,5 @@ export type { PragmaticProblem } from './problem.js';
 export { pragmaticAuth } from './auth.js';
 export type { PragmaticAuth, PragmaticUser, PragmaticAuthStore } from './auth.js';
 export { pragmaticPermissions, matchesPermission } from './permissions.js';
+export { pragmaticTransport, pragmaticQueryString } from './transport.js';
+export type { PragmaticTransportOptions, PragmaticFieldFilters } from './transport.js';
