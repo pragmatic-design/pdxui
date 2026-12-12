@@ -444,7 +444,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // the change): pdx-image-editor's adjust and filter tools (#1857). The colour pass and its pixel
     // arithmetic, the twelve presets, the adjust and filter panels with their strings, and the crop,
     // rotate and resize panels moved into views of their own so the element stays one responsibility.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 427.0 },
+    // 427.0 → 431.3 (the owner's standing rule; 426.7 → 431.0 measured on rebuilt dists): pdx-image-editor's
+    // annotations (#1858). The annotate panel, an internal view this entry must register, its strings,
+    // the annotator's state, and drawing annotations, which the preview and the export do with the tool
+    // closed. The gestures, the panel's actions, the items over the image and the steps they make are a
+    // chunk loaded when the tool first opens: 433.9 with them in.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 431.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

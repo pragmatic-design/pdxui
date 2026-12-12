@@ -110,6 +110,21 @@ export const ADJUSTMENT_RANGE: Readonly<Record<ImageAdjustment, readonly [number
     vignette: [0, 100],
 };
 
+/** The angle of an annotation, in degrees 0..359; a pen has none, and says 0. */
+export function annotationAngle(a: ImageAnnotation): number {
+    switch (a.kind) {
+        case 'pen':
+            return 0;
+        case 'line':
+        case 'arrow': {
+            const deg = (Math.atan2(a.y2 - a.y1, a.x2 - a.x1) * 180) / Math.PI;
+            return Math.round(((deg % 360) + 360) % 360 * 100) / 100;
+        }
+        default:
+            return a.rotation;
+    }
+}
+
 /** An edit that changes nothing: a new object every call. */
 export function emptyEdits(): ImageEdits {
     return {

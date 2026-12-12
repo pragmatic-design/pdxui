@@ -1,0 +1,60 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">Annotations</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The annotate tool draws a rectangle, an ellipse, a line, an arrow, a freehand pen stroke or a text by a drag on
+      the image, and Add puts one in the middle of the view from the keyboard. An image comes from a file or from the
+      app's <code>stickers</code>, here a stamp. With Select chosen, an annotation is pressed or reached with
+      <kbd>Tab</kbd>, moved with the arrows, resized with <kbd>Alt</kbd>+arrows and turned with the bracket keys;
+      <kbd>Enter</kbd> edits a text and <kbd>Delete</kbd> removes it. The panel sets its colour, stroke, fill, font,
+      opacity and angle, duplicates it and changes the drawing order. Annotations turn and flip with the image.
+    </p>
+    <pdx-image-editor :src="photo" ::edits="edits" tool="annotate" :stickers="stickers" label="Landscape photo"></pdx-image-editor>
+    <pre class="edits"><code>{{ JSON.stringify(edits.annotations.map((a) => a.kind)) }}</code></pre>
+  </section>
+</template>
+
+<script>
+import { emptyEdits, type ImageEdits } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+/** A stamp drawn on a canvas, as a PNG data URL: a bound `src` does not take an SVG data URL. */
+function stamp(): string {
+  const c = document.createElement('canvas');
+  c.width = 240; c.height = 96;
+  const g = c.getContext('2d')!;
+  g.strokeStyle = g.fillStyle = '#c0262d';
+  g.lineWidth = 10;
+  g.strokeRect(5, 5, 230, 86);
+  g.font = 'bold 40px sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('APPROVED', 120, 50);
+  return c.toDataURL('image/png');
+}
+
+let stickers = $signal<{ id: string; label: string; src: string }[]>([]);
+let photo = $signal<Blob | null>(null);
+let edits = $signal<ImageEdits>({
+  ...emptyEdits(),
+  annotations: [
+    { id: 'peak', kind: 'ellipse', x: 620, y: 150, width: 420, height: 260, rotation: 0, stroke: '#e11d48', strokeWidth: 12, fill: null },
+    { id: 'pointer', kind: 'arrow', x1: 220, y1: 640, x2: 580, y2: 380, stroke: '#e11d48', strokeWidth: 12 },
+    { id: 'caption', kind: 'text', x: 90, y: 660, width: 420, height: 80, rotation: 0, text: 'The summit', color: '#ffffff', fontSize: 64, fontFamily: 'sans-serif', bold: true },
+  ],
+});
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => {
+  sampleImage().then((blob) => { photo = blob; });
+  stickers = [{ id: 'approved', label: 'Approved stamp', src: stamp() }];
+});
+</script>
+
+<style scoped>
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .section-heading { margin-bottom: var(--pdx-space-sm); }
+  pdx-image-editor { margin: var(--pdx-space-md) 0; }
+  .edits { white-space: pre-wrap; word-break: break-all; font-size: var(--pdx-font-size-sm); margin-top: var(--pdx-space-sm); }
+</style>

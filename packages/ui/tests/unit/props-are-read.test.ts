@@ -11,7 +11,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { describeComponent } from '@pdxui/compiler';
+import { describeComponent, parseSFC } from '@pdxui/compiler';
 import { NOT_READ } from './props-not-read';
 
 const SRC = join(__dirname, '..', '..', 'src');
@@ -65,19 +65,28 @@ function declaredPdxProps(src: string, file: string): Declared[] {
 }
 
 /**
- * `src` without its block and HTML comments. Removed until none is left: one pass over `<!<!---->--`
- * leaves a comment behind, which would count the name inside it as a read.
+ * `src` without its comments: block comments inside its script, HTML comments outside it, the script
+ * found as the compiler finds it. Each kind only where it is one: `accept="image/*"` in a template
+ * opens no comment (#1858). Removed until none is left: one pass over `<!<!---->--` leaves a comment
+ * behind, which would count the name inside it as a read.
  */
 function withoutComments(src: string): string {
-    // Match: a block comment, JSDoc included, and an HTML comment. Groups: none
-    const COMMENT = /\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g;
-    let out = src;
-    let before: string;
-    do {
-        before = out;
-        out = out.replace(COMMENT, '');
-    } while (out !== before);
-    return out;
+    // Match: a block comment, JSDoc included. Groups: none
+    const BLOCK = /\/\*[\s\S]*?\*\//g;
+    // Match: an HTML comment. Groups: none
+    const HTML = /<!--[\s\S]*?-->/g;
+    const strip = (text: string, comment: RegExp): string => {
+        let out = text;
+        let before: string;
+        do {
+            before = out;
+            out = out.replace(comment, '');
+        } while (out !== before);
+        return out;
+    };
+    const script = parseSFC(src).script;
+    if (!script || script.src) return strip(src, HTML);
+    return strip(src.slice(0, script.start), HTML) + strip(script.content, BLOCK) + strip(src.slice(script.end), HTML);
 }
 
 /** A prop read in `rest`: through `ctx`, called, quoted — or, in a .pdx, by its bare name. */
@@ -199,6 +208,14 @@ describe('the props a component declares', () => {
         const source = readFileSync(FORM_MODEL, 'utf8');
         const gone = Object.entries(READ_BY_FORM_MODEL).filter(([, line]) => !line.test(source)).map(([name]) => name);
         expect(gone, 'wireFormModel no longer reads these: a component that declares them reads them itself, or drops them').toEqual([]);
+    });
+
+    it('keep a template\'s `/*` that is not a comment (#1858)', () => {
+        // `accept="image/*"` read as a block comment ran to the next JSDoc's `*/`, and every prop the
+        // template read in between counted as unread.
+        const src = '<template><input accept="image/*" />{{ size }}</template>\n<script>\n/** A constant. */\nconst k = 1;\n</script>';
+        expect(isRead('size', withoutComments(src), true)).toBe(true);
+        expect(isRead('size', withoutComments('<template><!-- size --></template><script>/* size */</script>'), true)).toBe(false);
     });
 
     it('reach the components that open their descriptor with models (#658)', () => {

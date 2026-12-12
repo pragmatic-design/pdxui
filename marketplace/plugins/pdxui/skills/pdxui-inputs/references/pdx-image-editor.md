@@ -5,7 +5,8 @@ Crop, straighten, turn, flip and resize an image, and export it; the edit is a m
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
 | `src` | `src` | ImageEditorSource \| null | `null` | The image: a URL, or a `Blob` or `File` as a property. |
-| `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`. `['crop']` for an avatar. |
+| `tools` | — | ImageEditorTool[] | `['crop', 'rotate', 'flip', 'resize', 'adjust', 'filter', 'annotate']` | The tools offered, in toolbar order: `crop`, `rotate`, `flip`, `resize`, `adjust`, `filter`, `annotate`. `['crop']` for an avatar. |
+| `stickers` | — | { id: string; label: string; src: string }[] | `[]` | Ready images the annotate panel offers to lay over the image: a logo, a stamp. A URL or a raster data URL (an SVG one is not shown). |
 | `filters` | — | ImageFilterPreset[] | `[...imageFilterPresets]` | The filter presets offered; add one with `[...imageFilterPresets, mine]`. A built-in label is a component string. |
 | `aspects` | — | string[] | `['free', 'original', '1:1', '4:3', '3:2', '16:9']` | The crop ratios offered: `free`, `original`, or `w:h`. |
 | `aspect` | `aspect` | string | `''` | A ratio the crop is locked to (`'1:1'`); the presets are then hidden. |
@@ -38,9 +39,9 @@ Crop, straighten, turn, flip and resize an image, and export it; the edit is a m
 
 **States:** `:state(loading)` — The image is being read.; `:state(failed)` — The image could not be read or decoded.
 
-**Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="toolButton"]` — The element reached as `[data-part="toolButton"]`.; `[data-part="undoButton"]` — The element reached as `[data-part="undoButton"]`.; `[data-part="redoButton"]` — The element reached as `[data-part="redoButton"]`.; `[data-part="zoomOutButton"]` — The element reached as `[data-part="zoomOutButton"]`.; `[data-part="zoomValue"]` — The element reached as `[data-part="zoomValue"]`.; `[data-part="zoomInButton"]` — The element reached as `[data-part="zoomInButton"]`.; `[data-part="fitButton"]` — The element reached as `[data-part="fitButton"]`.; `[data-part="resetButton"]` — The element reached as `[data-part="resetButton"]`.; `[data-part="stage"]` — The element reached as `[data-part="stage"]`.; `[data-part="canvas"]` — The element reached as `[data-part="canvas"]`.; `[data-part="panel"]` — The element reached as `[data-part="panel"]`.; `[data-part="aspects"]` — The element reached as `[data-part="aspects"]`.; `[data-part="aspectButton"]` — The element reached as `[data-part="aspectButton"]`.; `[data-part="cropCancel"]` — The element reached as `[data-part="cropCancel"]`.; `[data-part="cropDone"]` — The element reached as `[data-part="cropDone"]`.; `[data-part="rotateLeftButton"]` — The element reached as `[data-part="rotateLeftButton"]`.; `[data-part="rotateRightButton"]` — The element reached as `[data-part="rotateRightButton"]`.; `[data-part="straightenSlider"]` — The element reached as `[data-part="straightenSlider"]`.; `[data-part="flipHorizontalButton"]` — The element reached as `[data-part="flipHorizontalButton"]`.; `[data-part="flipVerticalButton"]` — The element reached as `[data-part="flipVerticalButton"]`.; `[data-part="widthInput"]` — The element reached as `[data-part="widthInput"]`.; `[data-part="heightInput"]` — The element reached as `[data-part="heightInput"]`.; `[data-part="keepRatioToggle"]` — The element reached as `[data-part="keepRatioToggle"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.; `[data-part="adjustSlider"]` — The element reached as `[data-part="adjustSlider"]`.; `[data-part="adjustValue"]` — The element reached as `[data-part="adjustValue"]`.; `[data-part="adjustReset"]` — The element reached as `[data-part="adjustReset"]`.; `[data-part="adjustResetAll"]` — The element reached as `[data-part="adjustResetAll"]`.; `[data-part="filterList"]` — The element reached as `[data-part="filterList"]`.; `[data-part="filterOption"]` — The element reached as `[data-part="filterOption"]`.; `[data-part="crop"]` — The element reached as `[data-part="crop"]`.
+**Parts:** `[data-part="toolbar"]` — The element reached as `[data-part="toolbar"]`.; `[data-part="toolButton"]` — The element reached as `[data-part="toolButton"]`.; `[data-part="undoButton"]` — The element reached as `[data-part="undoButton"]`.; `[data-part="redoButton"]` — The element reached as `[data-part="redoButton"]`.; `[data-part="zoomOutButton"]` — The element reached as `[data-part="zoomOutButton"]`.; `[data-part="zoomValue"]` — The element reached as `[data-part="zoomValue"]`.; `[data-part="zoomInButton"]` — The element reached as `[data-part="zoomInButton"]`.; `[data-part="fitButton"]` — The element reached as `[data-part="fitButton"]`.; `[data-part="resetButton"]` — The element reached as `[data-part="resetButton"]`.; `[data-part="stage"]` — The element reached as `[data-part="stage"]`.; `[data-part="canvas"]` — The element reached as `[data-part="canvas"]`.; `[data-part="panel"]` — The element reached as `[data-part="panel"]`.; `[data-part="aspects"]` — The element reached as `[data-part="aspects"]`.; `[data-part="aspectButton"]` — The element reached as `[data-part="aspectButton"]`.; `[data-part="cropCancel"]` — The element reached as `[data-part="cropCancel"]`.; `[data-part="cropDone"]` — The element reached as `[data-part="cropDone"]`.; `[data-part="rotateLeftButton"]` — The element reached as `[data-part="rotateLeftButton"]`.; `[data-part="rotateRightButton"]` — The element reached as `[data-part="rotateRightButton"]`.; `[data-part="straightenSlider"]` — The element reached as `[data-part="straightenSlider"]`.; `[data-part="flipHorizontalButton"]` — The element reached as `[data-part="flipHorizontalButton"]`.; `[data-part="flipVerticalButton"]` — The element reached as `[data-part="flipVerticalButton"]`.; `[data-part="widthInput"]` — The element reached as `[data-part="widthInput"]`.; `[data-part="heightInput"]` — The element reached as `[data-part="heightInput"]`.; `[data-part="keepRatioToggle"]` — The element reached as `[data-part="keepRatioToggle"]`.; `[data-part="error"]` — The element reached as `[data-part="error"]`.; `[data-part="status"]` — The element reached as `[data-part="status"]`.; `[data-part="adjustSlider"]` — The element reached as `[data-part="adjustSlider"]`.; `[data-part="adjustValue"]` — The element reached as `[data-part="adjustValue"]`.; `[data-part="adjustReset"]` — The element reached as `[data-part="adjustReset"]`.; `[data-part="adjustResetAll"]` — The element reached as `[data-part="adjustResetAll"]`.; `[data-part="filterList"]` — The element reached as `[data-part="filterList"]`.; `[data-part="filterOption"]` — The element reached as `[data-part="filterOption"]`.; `[data-part="annotateKind"]` — The element reached as `[data-part="annotateKind"]`.; `[data-part="annotateAdd"]` — The element reached as `[data-part="annotateAdd"]`.; `[data-part="annotateAddImage"]` — The element reached as `[data-part="annotateAddImage"]`.; `[data-part="annotateSticker"]` — The element reached as `[data-part="annotateSticker"]`.; `[data-part="annotateColor"]` — The element reached as `[data-part="annotateColor"]`.; `[data-part="annotateStrokeWidth"]` — The element reached as `[data-part="annotateStrokeWidth"]`.; `[data-part="annotateFillToggle"]` — The element reached as `[data-part="annotateFillToggle"]`.; `[data-part="annotateFill"]` — The element reached as `[data-part="annotateFill"]`.; `[data-part="annotateFontSize"]` — The element reached as `[data-part="annotateFontSize"]`.; `[data-part="annotateBold"]` — The element reached as `[data-part="annotateBold"]`.; `[data-part="annotateOpacity"]` — The element reached as `[data-part="annotateOpacity"]`.; `[data-part="annotateAngle"]` — The element reached as `[data-part="annotateAngle"]`.; `[data-part="annotateDuplicate"]` — The element reached as `[data-part="annotateDuplicate"]`.; `[data-part="annotateForward"]` — The element reached as `[data-part="annotateForward"]`.; `[data-part="annotateBackward"]` — The element reached as `[data-part="annotateBackward"]`.; `[data-part="annotateDelete"]` — The element reached as `[data-part="annotateDelete"]`.; `[data-part="crop"]` — The element reached as `[data-part="crop"]`.; `[data-part="annotation"]` — The element reached as `[data-part="annotation"]`.; `[data-part="annotationText"]` — The element reached as `[data-part="annotationText"]`.
 
-**Shapes:** `CropBox { el: HTMLElement }` · `ImageRedaction { id: string; mode: 'fill' | 'pixelate' }` · `ImageFilterPreset { id: string; label: string; matrix: number[] }` · `ImageEdits { version: 1; crop: ImageRect | null; straighten: number; rotation: 0 | 90 | 180 | 270; flipX: boolean; flipY: boolean; resize: { width: number; height: number } | null; adjust: Partial<Record<ImageAdjustment, number>>; filter: string | null; annotations: ImageAnnotation[]; redactions: ImageRedaction[] }` · `Size { width: number; height: number }`
+**Shapes:** `ImageRedaction { id: string; mode: 'fill' | 'pixelate' }` · `ImageFilterPreset { id: string; label: string; matrix: number[] }` · `ImageEdits { version: 1; crop: ImageRect | null; straighten: number; rotation: 0 | 90 | 180 | 270; flipX: boolean; flipY: boolean; resize: { width: number; height: number } | null; adjust: Partial<Record<ImageAdjustment, number>>; filter: string | null; annotations: ImageAnnotation[]; redactions: ImageRedaction[] }` · `Size { width: number; height: number }`
 
 
 #### Examples
@@ -98,6 +99,51 @@ let edits = $signal<ImageEdits>({ ...emptyEdits(), adjust: { saturation: 25, vig
 
 // The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
 onMount(() => { sampleImage().then((blob) => { photo = blob; }); });
+```
+
+**Annotations** — The annotate tool draws a rectangle, an ellipse, a line, an arrow, a freehand pen stroke or a text by a drag on the image, and Add puts one in the middle of the view from the keyboard. An image comes from a file or from the app's `stickers`, here a stamp. With Select chosen, an annotation is pressed or reached with Tab, moved with the arrows, resized with Alt+arrows and turned with the bracket keys; Enter edits a text and Delete removes it. The panel sets its colour, stroke, fill, font, opacity and angle, duplicates it and changes the drawing order. Annotations turn and flip with the image.
+
+```html
+<pdx-image-editor :src="photo" ::edits="edits" tool="annotate" :stickers="stickers" label="Landscape photo"></pdx-image-editor>
+<pre class="edits"><code>{{ JSON.stringify(edits.annotations.map((a) => a.kind)) }}</code></pre>
+```
+
+```js
+import { emptyEdits, type ImageEdits } from '@pdxui/ui/image-editor';
+import { onMount } from '@pdxui/core';
+import { sampleImage } from './sample-image.pdx';
+
+/** A stamp drawn on a canvas, as a PNG data URL: a bound `src` does not take an SVG data URL. */
+function stamp(): string {
+  const c = document.createElement('canvas');
+  c.width = 240; c.height = 96;
+  const g = c.getContext('2d')!;
+  g.strokeStyle = g.fillStyle = '#c0262d';
+  g.lineWidth = 10;
+  g.strokeRect(5, 5, 230, 86);
+  g.font = 'bold 40px sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('APPROVED', 120, 50);
+  return c.toDataURL('image/png');
+}
+
+let stickers = $signal<{ id: string; label: string; src: string }[]>([]);
+let photo = $signal<Blob | null>(null);
+let edits = $signal<ImageEdits>({
+  ...emptyEdits(),
+  annotations: [
+    { id: 'peak', kind: 'ellipse', x: 620, y: 150, width: 420, height: 260, rotation: 0, stroke: '#e11d48', strokeWidth: 12, fill: null },
+    { id: 'pointer', kind: 'arrow', x1: 220, y1: 640, x2: 580, y2: 380, stroke: '#e11d48', strokeWidth: 12 },
+    { id: 'caption', kind: 'text', x: 90, y: 660, width: 420, height: 80, rotation: 0, text: 'The summit', color: '#ffffff', fontSize: 64, fontFamily: 'sans-serif', bold: true },
+  ],
+});
+
+// The photo is drawn on a canvas: in the browser only, not when the page is generated on the server.
+onMount(() => {
+  sampleImage().then((blob) => { photo = blob; });
+  stickers = [{ id: 'approved', label: 'Approved stamp', src: stamp() }];
+});
 ```
 
 **An avatar** — `tools` keeps only the crop, `aspect="1:1"` locks the ratio and `crop-shape="circle"` draws a round guide: the export is still a square, shown here in a circle. `max-width` and `type` make it a 256-pixel JPEG.

@@ -5,7 +5,7 @@
  *  - source: packages/ui/src/image-editor/pdx-image-editor.pdx
  *      <pdx-image-editor tool zoom aspect crop-shape readonly>  (.src set in script)
  *        <div data-part="toolbar" role="toolbar">
- *          <button data-part="toolButton" data-tool="crop|rotate|flip|resize|adjust|filter" aria-pressed/>…
+ *          <button data-part="toolButton" data-tool="crop|rotate|flip|resize|adjust|filter|annotate" aria-pressed/>…
  *          <button data-part="undoButton|redoButton"/> <button data-part="zoomOutButton"/> <span data-part="zoomValue"/>
  *          <button data-part="zoomInButton|fitButton"/> <button data-part="resetButton"/>
  *        </div>
@@ -94,6 +94,32 @@ export const imageEditor: ComponentManifest = {
                 </div>`,
             setup: `${IMAGE}
     el.edits = { ...el.edits, filter: 'sepia' };
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
+            id: 'image-editor-annotate',
+            title: 'Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)',
+            html: `
+                <div style="padding: 8px; max-width: 760px;">
+                    <pdx-image-editor data-test="ie" label="Screenshot" tool="annotate" style="block-size: 480px"></pdx-image-editor>
+                </div>`,
+            setup: `${IMAGE}
+    const stroke = { stroke: '#111111', strokeWidth: 4 };
+    el.edits = { ...el.edits, annotations: [
+        { id: 'box', kind: 'rect', x: 40, y: 30, width: 120, height: 60, rotation: 0, fill: null, ...stroke },
+        { id: 'ring', kind: 'ellipse', x: 240, y: 120, width: 110, height: 60, rotation: 0, fill: '#ffffff', ...stroke },
+        { id: 'arrow', kind: 'arrow', x1: 190, y1: 60, x2: 260, y2: 120, ...stroke },
+        { id: 'note', kind: 'text', x: 40, y: 130, width: 120, height: 30, rotation: 0, text: 'Check', color: '#111111', fontSize: 24, fontFamily: 'sans-serif', bold: true },
+    ] };
+    await new Promise((r) => {
+        const placed = () => { if (el.querySelectorAll('[data-part="annotation"]').length === 4) r(); else requestAnimationFrame(placed); };
+        placed();
+    });
+    // Selected from the keyboard, as a person would: right then left, back where it was.
+    const box = el.querySelector('[data-part="annotation"][data-id="box"]');
+    box.focus();
+    for (const key of ['ArrowRight', 'ArrowLeft']) box.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+    box.blur();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
     ],
@@ -227,13 +253,53 @@ export const imageEditor: ComponentManifest = {
                     },
                 ],
             },
+            'image-editor-annotate': {
+                standalone: [
+                    {
+                        selector: `${IE} [data-part="annotateKind"][data-kind="arrow"]`,
+                        description: 'a kind is a touch target',
+                        height: { op: '>=', value: 24 },
+                        width: { op: '>=', value: 24 },
+                    },
+                    {
+                        // The kinds and the properties do not push the image out: the panel scrolls.
+                        selector: `${IE} [data-part="stage"]`,
+                        description: 'the stage keeps room for the image with the annotate panel open',
+                        height: { op: '>=', value: 160 },
+                    },
+                    {
+                        // Selected, the rectangle shows its properties: the angle among them.
+                        selector: `${IE} [data-part="annotateAngle"]`,
+                        description: 'the selected rectangle offers its angle field',
+                        width: { op: '>=', value: 40 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the panel lies under the stage, the selected annotation on the image',
+                        parent: 'body',
+                        children: {
+                            host: IE,
+                            stage: `${IE} [data-part="stage"]`,
+                            panel: `${IE} [data-part="panel"]`,
+                            box: `${IE} [data-part="annotation"][data-id="box"]`,
+                        },
+                        relations: [
+                            { description: 'stage.bottom <= panel.top', left: 'stage.bottom', op: '<=', right: 'panel.top' },
+                            { description: 'panel.bottom <= host.bottom', left: 'panel.bottom', op: '<=', right: 'host.bottom', tolerance: 1 },
+                            { description: 'box.left >= stage.left', left: 'box.left', op: '>=', right: 'stage.left' },
+                            { description: 'box.bottom <= stage.bottom', left: 'box.bottom', op: '<=', right: 'stage.bottom' },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
     // ── Dim. 2: axe-core ── the toolbar and its buttons named, the image named by its label, the
     //    sliders and the presets' listbox named.
     a11y: {
-        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter'],
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter', 'image-editor-annotate'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -257,7 +323,7 @@ export const imageEditor: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
-        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter'],
+        scenarios: ['image-editor-default', 'image-editor-crop', 'image-editor-narrow', 'image-editor-adjust', 'image-editor-filter', 'image-editor-annotate'],
     },
 };
 

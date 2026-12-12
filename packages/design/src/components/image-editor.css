@@ -142,9 +142,86 @@ pdx-image-editor {
     color: var(--pdx-color-primary-ink);
 }
 
-/* A panel's own view (image-editor-*.pdx) is no box: its controls are the panel's flex items. */
-:is(pdx-image-editor-crop-panel, pdx-image-editor-rotate, pdx-image-editor-resize, pdx-image-editor-adjust, pdx-image-editor-filter) {
+/* The annotations: the canvas draws them; each item is the transparent box over one that is pressed,
+   focused and named, turned as it is. A drag on the image draws while the tool is open. */
+.pdx-image-editor-annotations {
     display: contents;
+}
+
+.pdx-image-editor-stage:has(> .pdx-image-editor-annotations) .pdx-image-editor-canvas {
+    cursor: crosshair;
+}
+
+.pdx-image-editor-annotation {
+    position: absolute;
+    box-sizing: border-box;
+    cursor: move;
+    touch-action: none;
+}
+
+.pdx-image-editor-annotation:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+/* A text being typed: laid over its annotation, which is not drawn meanwhile. */
+.pdx-image-editor-text {
+    position: absolute;
+    box-sizing: content-box;
+    margin: 0;
+    padding: 0;
+    border: 1px dashed var(--pdx-color-focus);
+    background: transparent;
+    line-height: 1.25;
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+}
+
+.pdx-image-editor-text:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+.pdx-image-editor-sticker {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--pdx-target-min);
+    min-height: var(--pdx-target-min);
+    padding: var(--pdx-space-2xs);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-surface);
+    cursor: pointer;
+}
+
+.pdx-image-editor-sticker:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: 2px;
+}
+
+.pdx-image-editor-sticker img {
+    display: block;
+    max-inline-size: 2rem;
+    max-block-size: 2rem;
+}
+
+/* A panel's own view (image-editor-*.pdx) is no box: its controls are the panel's flex items. */
+:is(pdx-image-editor-crop-panel, pdx-image-editor-rotate, pdx-image-editor-resize, pdx-image-editor-adjust, pdx-image-editor-filter, pdx-image-editor-annotate-panel) {
+    display: contents;
+}
+
+/* The annotate panel: the kinds and the selected one's properties, scrolling past a few rows. */
+.pdx-image-editor-panel:has(> pdx-image-editor-annotate-panel) {
+    max-block-size: 9.5rem;
+    overflow-y: auto;
+}
+
+.pdx-image-editor-panel:has(> pdx-image-editor-annotate-panel) .pdx-image-editor-panel-end {
+    flex-wrap: wrap;
+    align-items: center;
 }
 
 /* The adjustments: ten fields, as many to a row as fit, the panel scrolling past a few rows so the
