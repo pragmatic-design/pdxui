@@ -1,6 +1,7 @@
 // ── History (Undo/Redo) ───────────────────────────────────────────
 // Operation-based undo/redo. Stores previous doc snapshots (compact).
-// Consecutive typing within 500ms is merged into a single undo step.
+// Consecutive typing within 500ms is merged into a single undo step; an input rule is a step of its
+// own, so undo right after one gives back the characters as typed (#1854).
 //
 // PER-INSTANCE state: module variables would be shared by ALL the editors on
 // the page — the second one's init would zero the first one's history, and an
@@ -23,6 +24,8 @@ interface HistoryState {
   lastTimestamp: number;
   lastDoc: DocNode | null;
   isHistoryOperation: boolean; // flag to skip recording during undo/redo
+  /** The input rule just applied that Backspace reverts: the document and selection it left. */
+  lastRule: { doc: DocNode; selection: Selection } | null;
 }
 
 const MERGE_WINDOW = 500;
@@ -33,7 +36,7 @@ const _stores = new WeakMap<object, HistoryState>();
 const _fallbackKey = {};
 
 function freshState(): HistoryState {
-  return { undoStack: [], redoStack: [], lastTimestamp: 0, lastDoc: null, isHistoryOperation: false };
+  return { undoStack: [], redoStack: [], lastTimestamp: 0, lastDoc: null, isHistoryOperation: false, lastRule: null };
 }
 
 function storeFor(key: object | null | undefined): HistoryState {
@@ -98,25 +101,54 @@ export function redo(ctx?: ExtensionContext): CommandFn {
   };
 }
 
+/**
+ * Backspace right after an input rule that asks for it (an inline mark, an autolink): put back the
+ * characters as they were typed, as ProseMirror's undoInputRule does. Declines once anything else
+ * happened — more typing, a caret move — so Backspace deletes as always.
+ */
+export function undoInputRule(ctx?: ExtensionContext): CommandFn {
+  return (state, dispatch) => {
+    const h = storeFor(ctx?.getEditorElement());
+    const rule = h.lastRule;
+    if (!rule || state.doc !== rule.doc) return false;
+    if (state.selection.anchor !== rule.selection.anchor || state.selection.head !== rule.selection.head) return false;
+    if (h.undoStack.length === 0) return false;
+
+    if (dispatch) {
+      // The rule's own step: the document as typed, just before the rule.
+      const entry = h.undoStack.pop()!;
+      h.lastRule = null;
+      h.isHistoryOperation = true;
+      const tr = createTransaction(state);
+      tr.setMeta('historyDoc', entry.doc);
+      tr.setMeta('historySel', entry.selection);
+      dispatch(tr);
+    }
+    return true;
+  };
+}
+
 export const History: Extension = {
   name: 'history',
 
   commands: (ctx) => ({
     undo: undo(ctx),
     redo: redo(ctx),
+    undoInputRule: undoInputRule(ctx),
   }),
 
   keymap: (ctx) => ({
     'Mod-z': undo(ctx),
     'Mod-Shift-z': redo(ctx),
     'Mod-y': redo(ctx),
+    Backspace: undoInputRule(ctx),
   }),
 
   onInit: (ctx) => {
     resetFor(ctx.getEditorElement());
   },
 
-  onUpdate: (ctx, prevState) => {
+  onUpdate: (ctx, prevState, tr) => {
     const state = ctx.getState();
     if (state.doc === prevState.doc) return;
 
@@ -126,8 +158,23 @@ export const History: Extension = {
     if (h.isHistoryOperation) {
       h.isHistoryOperation = false;
       h.lastDoc = state.doc;
+      h.lastRule = null;
       return;
     }
+
+    const rule = tr?.getMeta('inputRule') as { backspace?: boolean } | undefined;
+    if (rule) {
+      // An input rule is always a step of its own: never merged with the typing before it, and the
+      // typing after it starts the next one.
+      h.undoStack.push({ doc: prevState.doc, selection: prevState.selection, timestamp: Date.now() });
+      if (h.undoStack.length > MAX_HISTORY) h.undoStack.shift();
+      h.redoStack.length = 0;
+      h.lastTimestamp = 0;
+      h.lastDoc = state.doc;
+      h.lastRule = rule.backspace ? { doc: state.doc, selection: state.selection } : null;
+      return;
+    }
+    h.lastRule = null;
 
     const now = Date.now();
     const timeSinceLast = now - h.lastTimestamp;
