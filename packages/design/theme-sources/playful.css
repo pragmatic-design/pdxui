@@ -84,7 +84,7 @@
 /* Table: rounded rows, no uppercase */
 .pdx-table th {
     --pdx-table-header-transform: none;
-    --pdx-table-header-color: var(--pdx-color-primary);
+    --pdx-table-header-color: var(--pdx-color-primary-ink);
     --pdx-table-header-border-color: var(--pdx-color-primary);
 }
 .pdx-table td {

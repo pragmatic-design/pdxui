@@ -883,21 +883,15 @@ pdx-rich-text:state(fullscreen) > .pdx-rt-wrapper {
 
 /* ── Syntax Highlighting ───────────────────────────────────────── */
 
-.pdx-hl-keyword  { color: oklch(0.55 0.2 280); font-weight: 600; }
-.pdx-hl-string   { color: oklch(0.55 0.15 140); }
+/* Each token colour follows the scheme the page is in, `pdx-scheme` included, through light-dark():
+   a media query on the OS kept the light colours in an app set dark on a light OS (#1915). Each
+   reaches 4.5:1 on the code block's inset ground in its scheme, in every theme. */
+.pdx-hl-keyword  { color: light-dark(oklch(0.52 0.2 280), oklch(0.75 0.18 280)); font-weight: 600; }
+.pdx-hl-string   { color: light-dark(oklch(0.48 0.15 140), oklch(0.75 0.15 140)); }
 .pdx-hl-comment  { color: var(--pdx-color-muted); font-style: italic; }
-.pdx-hl-number   { color: oklch(0.55 0.18 40); }
-.pdx-hl-operator { color: oklch(0.5 0.15 330); }
-.pdx-hl-function { color: oklch(0.5 0.2 240); }
-.pdx-hl-type     { color: oklch(0.55 0.18 190); }
+.pdx-hl-number   { color: light-dark(oklch(0.52 0.18 40), oklch(0.75 0.16 40)); }
+.pdx-hl-operator { color: light-dark(oklch(0.5 0.15 330), oklch(0.7 0.13 330)); }
+.pdx-hl-function { color: light-dark(oklch(0.48 0.2 240), oklch(0.7 0.18 240)); }
+.pdx-hl-type     { color: light-dark(oklch(0.45 0.18 190), oklch(0.75 0.16 190)); }
 .pdx-hl-punctuation { color: var(--pdx-color-muted); }
 
-/* Dark mode adjustments */
-@media (prefers-color-scheme: dark) {
-  .pdx-hl-keyword  { color: oklch(0.75 0.18 280); }
-  .pdx-hl-string   { color: oklch(0.75 0.15 140); }
-  .pdx-hl-number   { color: oklch(0.75 0.16 40); }
-  .pdx-hl-operator { color: oklch(0.7 0.13 330); }
-  .pdx-hl-function { color: oklch(0.7 0.18 240); }
-  .pdx-hl-type     { color: oklch(0.75 0.16 190); }
-}

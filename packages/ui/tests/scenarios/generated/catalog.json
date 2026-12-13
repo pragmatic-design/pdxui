@@ -2807,6 +2807,10 @@
           "title": "Password Input — Sizes"
         },
         {
+          "id": "password-input-strength",
+          "title": "Password Input — Strength"
+        },
+        {
           "id": "password-input-size-md",
           "title": "pdx-password-input — size=\"md\""
         },
@@ -3105,6 +3109,10 @@
         {
           "id": "rich-text-highlight",
           "title": "Rich text — a highlighted word"
+        },
+        {
+          "id": "rich-text-code",
+          "title": "Rich text — a highlighted code block"
         },
         {
           "id": "rich-text-basic",

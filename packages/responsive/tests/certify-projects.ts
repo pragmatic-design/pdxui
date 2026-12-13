@@ -25,5 +25,8 @@ export const CERTIFY_PROJECTS: CertifyProject[] = [
     // tests share a page per scenario (beforeAll), and fullyParallel splits them within the file: a
     // scenario cut by a shard opens its page once more, nothing else.
     { name: 'contracts', files: ['manifest-contract.spec.ts'], shards: 3 },
+    // Every scenario × 13 themes × 2 schemes, about 29 worker-minutes (#1915): on its own, as the
+    // guards shards were already the longest jobs (17 and 23 minutes on 2026-12-12).
+    { name: 'text', files: ['text-contrast.spec.ts'], shards: 2 },
     { name: 'guards', files: 'rest', shards: 2 },
 ];

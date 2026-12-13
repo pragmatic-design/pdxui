@@ -463,6 +463,14 @@ pdx-row > .pdx-input {
     font-weight: var(--pdx-weight-medium);
     min-width: 3rem;
 }
+/* The level paints the meter: the bar takes the status fill, the label its ink, since a fill is
+   tuned for a white label on it and is under 4.5:1 as text on the page (#1915). */
+.pdx-password-strength[data-level="weak"] { --_strength-fill: var(--pdx-color-danger); --_strength-ink: var(--pdx-color-danger-ink); --_strength-width: 25%; }
+.pdx-password-strength[data-level="fair"] { --_strength-fill: var(--pdx-color-warning); --_strength-ink: var(--pdx-color-warning-ink); --_strength-width: 50%; }
+.pdx-password-strength[data-level="good"] { --_strength-fill: var(--pdx-color-info); --_strength-ink: var(--pdx-color-info-ink); --_strength-width: 75%; }
+.pdx-password-strength[data-level="strong"] { --_strength-fill: var(--pdx-color-success); --_strength-ink: var(--pdx-color-success-ink); --_strength-width: 100%; }
+.pdx-password-strength-fill { width: var(--_strength-width, 0); background: var(--_strength-fill); }
+.pdx-password-strength-label { color: var(--_strength-ink); }
 
 /* ── Number input — uses input-group pattern with addon buttons ── */
 .pdx-number-group {

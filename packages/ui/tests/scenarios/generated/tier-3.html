@@ -469,9 +469,9 @@
         <div style="width: 640px; max-width: 100%;">
                 <style>
                     .demo-slide { height: 160px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; }
-                    .demo-slide-1 { background: oklch(0.55 0.18 235); }
-                    .demo-slide-2 { background: oklch(0.55 0.18 155); }
-                    .demo-slide-3 { background: oklch(0.55 0.18 25); }
+                    .demo-slide-1 { background: oklch(0.5 0.18 235); }
+                    .demo-slide-2 { background: oklch(0.5 0.18 155); }
+                    .demo-slide-3 { background: oklch(0.5 0.18 25); }
                 </style>
                     <pdx-carousel
                         data-test="carousel"
@@ -485,9 +485,9 @@
         <div style="width: 640px; max-width: 100%;">
                 <style>
                     .demo-slide { height: 160px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; }
-                    .demo-slide-1 { background: oklch(0.55 0.18 235); }
-                    .demo-slide-2 { background: oklch(0.55 0.18 155); }
-                    .demo-slide-3 { background: oklch(0.55 0.18 25); }
+                    .demo-slide-1 { background: oklch(0.5 0.18 235); }
+                    .demo-slide-2 { background: oklch(0.5 0.18 155); }
+                    .demo-slide-3 { background: oklch(0.5 0.18 25); }
                 </style>
                     <pdx-carousel
                         data-test="carousel-fade"
@@ -576,8 +576,8 @@
         <h3>Col — two span=6 columns (halves) in a row</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-row data-test="row">
-                        <pdx-col data-test="col-a" span="6"><div data-test="content-A" style="height:80px;background:#cfe8ff;">A</div></pdx-col>
-                        <pdx-col data-test="col-b" span="6"><div data-test="content-B" style="height:80px;background:#ffd9cf;">B</div></pdx-col>
+                        <pdx-col data-test="col-a" span="6"><div data-test="content-A" style="height:80px;background:#cfe8ff;color:#1a1a1a;">A</div></pdx-col>
+                        <pdx-col data-test="col-b" span="6"><div data-test="content-B" style="height:80px;background:#ffd9cf;color:#1a1a1a;">B</div></pdx-col>
                     </pdx-row>
                 </div>
     </section>
@@ -586,8 +586,8 @@
         <h3>Col — span=4 + span=8 (narrow + wide) in a row</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-row data-test="row2">
-                        <pdx-col data-test="col-narrow" span="4"><div data-test="content-N" style="height:80px;background:#cfe8ff;">N</div></pdx-col>
-                        <pdx-col data-test="col-wide" span="8"><div data-test="content-W" style="height:80px;background:#d7f5cf;">W</div></pdx-col>
+                        <pdx-col data-test="col-narrow" span="4"><div data-test="content-N" style="height:80px;background:#cfe8ff;color:#1a1a1a;">N</div></pdx-col>
+                        <pdx-col data-test="col-wide" span="8"><div data-test="content-W" style="height:80px;background:#d7f5cf;color:#1a1a1a;">W</div></pdx-col>
                     </pdx-row>
                 </div>
     </section>
@@ -921,15 +921,15 @@
         <h3>Masonry — 3 columns, fixed-height items</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-masonry data-test="masonry" columns="3" gap="1rem">
-                    <div class="masonry-item" data-test="item-0" style="height:80px;background:#cfe8ff;">0</div>
-                    <div class="masonry-item" data-test="item-1" style="height:140px;background:#ffd9cf;">1</div>
-                    <div class="masonry-item" data-test="item-2" style="height:60px;background:#d7f5cf;">2</div>
-                    <div class="masonry-item" data-test="item-3" style="height:120px;background:#f5cfe8;">3</div>
-                    <div class="masonry-item" data-test="item-4" style="height:90px;background:#fff2cf;">4</div>
-                    <div class="masonry-item" data-test="item-5" style="height:160px;background:#cfd7f5;">5</div>
-                    <div class="masonry-item" data-test="item-6" style="height:70px;background:#cff5ef;">6</div>
-                    <div class="masonry-item" data-test="item-7" style="height:110px;background:#e8cff5;">7</div>
-                    <div class="masonry-item" data-test="item-8" style="height:100px;background:#f5e3cf;">8</div>
+                    <div class="masonry-item" data-test="item-0" style="height:80px;background:#cfe8ff;color:#1a1a1a;">0</div>
+                    <div class="masonry-item" data-test="item-1" style="height:140px;background:#ffd9cf;color:#1a1a1a;">1</div>
+                    <div class="masonry-item" data-test="item-2" style="height:60px;background:#d7f5cf;color:#1a1a1a;">2</div>
+                    <div class="masonry-item" data-test="item-3" style="height:120px;background:#f5cfe8;color:#1a1a1a;">3</div>
+                    <div class="masonry-item" data-test="item-4" style="height:90px;background:#fff2cf;color:#1a1a1a;">4</div>
+                    <div class="masonry-item" data-test="item-5" style="height:160px;background:#cfd7f5;color:#1a1a1a;">5</div>
+                    <div class="masonry-item" data-test="item-6" style="height:70px;background:#cff5ef;color:#1a1a1a;">6</div>
+                    <div class="masonry-item" data-test="item-7" style="height:110px;background:#e8cff5;color:#1a1a1a;">7</div>
+                    <div class="masonry-item" data-test="item-8" style="height:100px;background:#f5e3cf;color:#1a1a1a;">8</div>
                     </pdx-masonry>
                 </div>
     </section>
@@ -938,15 +938,15 @@
         <h3>Masonry — columns="auto", responsive from columnWidth</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-masonry data-test="masonry" columns="auto" gap="1rem">
-                    <div class="masonry-item" data-test="item-0" style="height:80px;background:#cfe8ff;">0</div>
-                    <div class="masonry-item" data-test="item-1" style="height:140px;background:#ffd9cf;">1</div>
-                    <div class="masonry-item" data-test="item-2" style="height:60px;background:#d7f5cf;">2</div>
-                    <div class="masonry-item" data-test="item-3" style="height:120px;background:#f5cfe8;">3</div>
-                    <div class="masonry-item" data-test="item-4" style="height:90px;background:#fff2cf;">4</div>
-                    <div class="masonry-item" data-test="item-5" style="height:160px;background:#cfd7f5;">5</div>
-                    <div class="masonry-item" data-test="item-6" style="height:70px;background:#cff5ef;">6</div>
-                    <div class="masonry-item" data-test="item-7" style="height:110px;background:#e8cff5;">7</div>
-                    <div class="masonry-item" data-test="item-8" style="height:100px;background:#f5e3cf;">8</div>
+                    <div class="masonry-item" data-test="item-0" style="height:80px;background:#cfe8ff;color:#1a1a1a;">0</div>
+                    <div class="masonry-item" data-test="item-1" style="height:140px;background:#ffd9cf;color:#1a1a1a;">1</div>
+                    <div class="masonry-item" data-test="item-2" style="height:60px;background:#d7f5cf;color:#1a1a1a;">2</div>
+                    <div class="masonry-item" data-test="item-3" style="height:120px;background:#f5cfe8;color:#1a1a1a;">3</div>
+                    <div class="masonry-item" data-test="item-4" style="height:90px;background:#fff2cf;color:#1a1a1a;">4</div>
+                    <div class="masonry-item" data-test="item-5" style="height:160px;background:#cfd7f5;color:#1a1a1a;">5</div>
+                    <div class="masonry-item" data-test="item-6" style="height:70px;background:#cff5ef;color:#1a1a1a;">6</div>
+                    <div class="masonry-item" data-test="item-7" style="height:110px;background:#e8cff5;color:#1a1a1a;">7</div>
+                    <div class="masonry-item" data-test="item-8" style="height:100px;background:#f5e3cf;color:#1a1a1a;">8</div>
                     </pdx-masonry>
                 </div>
     </section>
@@ -1007,6 +1007,18 @@
                         toolbar="minimal"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Read the &quot;},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;highlighted&quot;,&quot;marks&quot;:[{&quot;type&quot;:&quot;highlight&quot;}]},{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot; word.&quot;}]}]}"
                         aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-code">
+        <h3>Rich text — a highlighted code block</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-code"
+                        toolbar="minimal"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;codeBlock&quot;,&quot;attrs&quot;:{&quot;language&quot;:&quot;typescript&quot;},&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;// Totals the cart\nexport function total(items: Array<number>): number {\n  const tax = 0.2;\n  return items.reduce((a, b) => a + b, 0) * (1 + tax) + \&quot;€\&quot;.length;\n}&quot;}]}]}"
+                        aria-label="Snippet"
                     ></pdx-rich-text>
                 </div>
     </section>

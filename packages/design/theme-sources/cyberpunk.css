@@ -87,7 +87,7 @@
     --pdx-table-header-letter-spacing: 0.08em;
     --pdx-table-header-size: var(--pdx-text-xs);
     --pdx-table-header-border-color: var(--pdx-color-primary);
-    --pdx-table-header-color: var(--pdx-color-primary);
+    --pdx-table-header-color: var(--pdx-color-primary-ink);
 }
 .pdx-table td {
     border-bottom-color: light-dark(var(--pdx-color-border), oklch(0.2 0.01 330));

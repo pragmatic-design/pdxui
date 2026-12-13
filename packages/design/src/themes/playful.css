@@ -84,7 +84,7 @@
 /* Table: rounded rows, no uppercase */
 [pdx-theme="playful"] .pdx-table th:not(:where([pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]), [pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]) *)) {
     --pdx-table-header-transform: none;
-    --pdx-table-header-color: var(--pdx-color-primary);
+    --pdx-table-header-color: var(--pdx-color-primary-ink);
     --pdx-table-header-border-color: var(--pdx-color-primary);
 }
 [pdx-theme="playful"] .pdx-table td:not(:where([pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]), [pdx-theme="playful"] [pdx-theme]:not([pdx-theme="playful"]) *)) {

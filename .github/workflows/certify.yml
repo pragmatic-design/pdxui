@@ -59,6 +59,9 @@ jobs:
           - { project: contracts, shard: 1, of: 3 }
           - { project: contracts, shard: 2, of: 3 }
           - { project: contracts, shard: 3, of: 3 }
+          # The rendered-text check (#1915), every scenario in 13 themes × 2 schemes.
+          - { project: text, shard: 1, of: 2 }
+          - { project: text, shard: 2, of: 2 }
           - { project: guards, shard: 1, of: 2 }
           - { project: guards, shard: 2, of: 2 }
     steps:
