@@ -7,15 +7,18 @@
  *
  * @slot item - Renders one item: a snippet `item(item, index)`.
  * @slot empty - Shown when the list has no items: a snippet `empty()`.
+ * @slot error - Shown in place of the error alert's message and Retry when the source's load failed: a snippet `error(err, retry)`, the error and the function that loads it again.
  * @csspart list - The `role="list"` container of the items.
  * @csspart item - An item's row, `role="listitem"`, or `role="option"` with `aria-selected` under a `selection`. A page of a larger source, or a `virtual` list, gives each its `aria-setsize` and `aria-posinset` (A3).
  * @csspart check - The box drawn in each option of `selection="multiple"`, hidden from assistive technology: the option is the control.
  * @csspart empty - The empty state.
+ * @csspart error - The error alert, `role="alert"`, a message and a Retry button, while the source's last load has failed.
  * @csspart overlay - The loading overlay, drawn while the source loads.
  * @cssstate bordered - `bordered` is set (the default): the list is framed.
  * @cssstate dividers - `dividers` is set: a rule between items.
  * @cssstate loading - Its source is pending: the host is `aria-busy` too (A4).
- * @cssstate empty - It has no items, and is not loading.
+ * @cssstate empty - It has no items, is not loading, and its load did not fail.
+ * @cssstate error - Its source's load failed: the error alert says so, with Retry, and the empty state is not shown.
  * @cssstate virtual - `virtual` is set: the list element scrolls, and renders the rows in view.
  * @cssprop --pdx-list-max-height - The most a `virtual` list's element grows before it scrolls (default `24rem`; `none` to fill a host given a height).
  */
@@ -36,6 +39,8 @@ import type { DataSource } from '@pdxui/core';
 import { renderRow, markPositions, paintSelected, keyOf, pagedSource, type RowContext, type ListSelectionMode } from './list-rows';
 import { DataSourceContext } from '../data-source/data-source-context';
 import { uiString, uiText } from '../shared/i18n';
+// The error alert's module is loaded when a load first fails (`showError`); only its types are here.
+import type { DataErrorView, DataErrorSnippet } from '../shared/data-error';
 import { defineIcons } from '../icon/icon-map';
 import iconInbox from '../icon/pragmatic/inbox';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -90,6 +95,8 @@ import '@pdxui/design/components/block-ui.css';
 // A parent's `@snippet` sets these, positional arguments; the alpha scoped slot is not read (#492).
 @slot item?: (item: T, index: number);
 @slot empty?: ();
+// The error alert's content (#1916): the source's error, and the function that loads it again.
+@slot error?: (err: Error, retry: () => void);
 /** An item was activated, by a click or Enter/Space, in a `clickable` list: the item, its index, and its `id-field`. */
 @event 'pdx-click': { item: T; index: number; id: unknown };
 // Its looks and conditions are states of the host (#292): list.css draws them, and the host carries no class.
@@ -97,9 +104,10 @@ import '@pdxui/design/components/block-ui.css';
 @state dividers = !!dividers;
 @state loading = loadingNow;
 @state empty = emptyNow;
+@state error = !!errorNow;
 @state virtual = !!virtual;
 // Every element is built by the script, a frame after mount (#1284).
-@part(external) list, item, empty, overlay;
+@part(external) list, item, empty, error, overlay;
 // The nearest `<pdx-data-source>`, when `source` is not set.
 @inject injectedDS from DataSourceContext = null;
 // While it loads the host is aria-busy, pdx-block-ui's own rule (#299).
@@ -127,13 +135,61 @@ function isLoading(): boolean {
   return ds ? ds.isLoading() : false;
 }
 
-const loadingNow = $derived(isLoading());
-const emptyNow = $derived(getDataItems().length === 0 && !loadingNow);
+/** The error last shown: while a retry loads, the alert it was pressed in stays, with its focus. */
+let errorKept: Error | null = null;
 
-/** Reloads its data. */
+/** The error the alert shows (#1916): the source's, or while it loads again, the one already shown. */
+function loadError(): Error | null {
+  const ds = resolveDS();
+  const read = ds?.error as (() => Error | null) | undefined;
+  errorKept = loadingNow ? errorKept : (typeof read === 'function' ? read() : null);
+  return errorKept;
+}
+
+const loadingNow = $derived(isLoading());
+const errorNow = $derived(loadError());
+const emptyNow = $derived(getDataItems().length === 0 && !loadingNow && !errorNow);
+
+/** Reloads its data: the bound source, or the one a `<pdx-data-source>` around it provides. */
 function refresh(): void {
-  const ds = source as DataSource<unknown> | null;
-  if (ds) ds.refresh();
+  const ds = resolveDS();
+  if (ds) void ds.refresh();
+}
+
+/**
+ * The error alert, built the first time a load fails: its module and stylesheet are a chunk of their
+ * own, which a list whose loads answer never fetches (the first paint of a page with a list does not
+ * wait for them).
+ */
+let errorView: DataErrorView | null = null;
+let errorViewLoading = false;
+
+/**
+ * Show the error alert or hide it. A retry that answered took the focused Retry away: the focus goes
+ * to the list's first focusable item, or to the list itself, not to the page.
+ */
+function showError(err: Error | null): void {
+  if (!errorView) {
+    if (!err || errorViewLoading) return;
+    errorViewLoading = true;
+    // The alert and its stylesheet, a chunk the list fetches the first time a load fails.
+    void Promise.all([import('../shared/data-error'), import('@pdxui/design/components/data-error.css')]).then(([{ createDataError }]) => {
+      errorView = createDataError(refresh, () => error as DataErrorSnippet | undefined);
+      // In the empty state's place, before the list.
+      if (emptyEl) emptyEl.after(errorView.el);
+      else el.prepend(errorView.el);
+      showError(errorNow);
+    });
+    return;
+  }
+  if (!errorView.show(err) || !listEl) return;
+  const list = listEl;
+  requestAnimationFrame(() => {
+    const stop = list.querySelector<HTMLElement>('[tabindex="0"]');
+    if (stop) { stop.focus(); return; }
+    list.tabIndex = -1;
+    list.focus();
+  });
 }
 
 /** Show or hide the empty state; the first time it shows its icon, load `pdx-icon`. */
@@ -347,6 +403,7 @@ onNextFrame(() => {
   // Empty state
   emptyEl = buildEmptyState();
   el.appendChild(emptyEl);
+  // The error state (#1916) goes after it, built when a load first fails (`showError`).
 
   // List container
   listEl = document.createElement('div');
@@ -362,6 +419,7 @@ onNextFrame(() => {
 
   // Initial state
   showEmpty(emptyNow);
+  showError(errorNow);
   showBusy(loadingNow);
   markPositions(rows, listEl);
   built = true;
@@ -397,12 +455,14 @@ $effect(() => {
   void idField;
   const isEmpty = emptyNow;
   const isBusy = loadingNow;
+  const failed = errorNow;
   // What A3 reads, so a new total or page marks the items again.
   const paged = pagedSource(ds);
   if (paged) { void paged.total(); void paged.page(); void paged.pageSize(); }
   if (!built) return;
   requestAnimationFrame(() => {
     showEmpty(isEmpty);
+    showError(failed);
     showBusy(isBusy);
     requestAnimationFrame(() => { if (listEl) markPositions(rows, listEl); });
   });

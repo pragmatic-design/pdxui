@@ -481,7 +481,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // keymap, so the key formatting and the labels on every keymap entry are on the first toolbar's
     // render; with them the fifteen English strings, the shortcuts item and its icon, and the dialog's
     // rules in rich-text.css. The dialog itself is a chunk loaded when it first opens.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 437.0 },
+    // 437.0 → 437.3 (the owner's standing rule; 436.9 → 437.1 measured on rebuilt dists, main against
+    // the change): pdx-list's error state (#1916). The list's code that tells a failed load from no
+    // items and loads the alert, and the alert's two English strings in the shared table. The alert,
+    // its focus handling and its stylesheet are a chunk loaded the first time a load fails.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 437.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -495,7 +499,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // draw were in the entry with it. 41.9 since it has a file of its own (tests/core-chunks.test.ts).
     // 42.0 → 42.4 (the owner's standing rule; 42.0 → 42.1 measured, main against the change): the English
     // strings every component carries, in one table, took the find panel's thirteen (#1864).
-    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.4 },
+    // 42.4 → 42.6 (the owner's standing rule; 42.2 → 42.5 measured on rebuilt dists, main against the
+    // change): pdx-list's error state (#1916), as for /ui above. The alert is not in the entry.
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.6 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9

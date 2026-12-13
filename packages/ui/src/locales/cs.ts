@@ -30,6 +30,7 @@ const cs: UiLocale = {
         'field-group': { edit: 'Upravit', toggle: 'Zobrazit nebo skrýt oddíl' },
         'form-actions': { submit: 'Odeslat', reset: 'Obnovit' },
         list: { empty: 'Žádné položky' },
+        'data-error': { title: 'Data se nepodařilo načíst.', retry: 'Zkusit znovu' },
         'localized-input': {
             label: 'Text', languages: 'Jazyky', field: '{label} ({language})', missing: 'chybí',
             language: 'Jazyk: {language}', allLanguages: 'Všechny jazyky',

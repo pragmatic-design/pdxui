@@ -29,6 +29,7 @@ const ko: UiLocale = {
         'field-group': { edit: '편집', toggle: '섹션 표시/숨기기' },
         'form-actions': { submit: '제출', reset: '초기화' },
         list: { empty: '항목 없음' },
+        'data-error': { title: '데이터를 불러올 수 없습니다.', retry: '다시 시도' },
         'localized-input': {
             label: '텍스트', languages: '언어', field: '{label} ({language})', missing: '누락',
             language: '언어: {language}', allLanguages: '모든 언어',

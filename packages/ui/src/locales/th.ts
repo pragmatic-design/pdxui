@@ -30,6 +30,7 @@ const th: UiLocale = {
         'field-group': { edit: 'แก้ไข', toggle: 'แสดงหรือซ่อนส่วนนี้' },
         'form-actions': { submit: 'ส่ง', reset: 'รีเซ็ต' },
         list: { empty: 'ไม่มีรายการ' },
+        'data-error': { title: 'ไม่สามารถโหลดข้อมูลได้', retry: 'ลองอีกครั้ง' },
         'localized-input': {
             label: 'ข้อความ', languages: 'ภาษา', field: '{label} ({language})', missing: 'ขาดหาย',
             language: 'ภาษา: {language}', allLanguages: 'ทุกภาษา',

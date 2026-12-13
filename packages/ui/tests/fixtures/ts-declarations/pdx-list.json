@@ -162,7 +162,7 @@
       "kind": "method",
       "name": "refresh",
       "parameters": [],
-      "description": "Reloads its data."
+      "description": "Reloads its data: the bound source, or the one a `<pdx-data-source>` around it provides."
     }
   ],
   "models": [
@@ -312,6 +312,11 @@
       "name": "empty",
       "description": "Shown when the list has no items: a snippet `empty()`.",
       "signature": "()"
+    },
+    {
+      "name": "error",
+      "description": "Shown in place of the error alert's message and Retry when the source's load failed: a snippet `error(err, retry)`, the error and the function that loads it again.",
+      "signature": "(err: Error, retry: () => void)"
     }
   ],
   "cssParts": [
@@ -330,6 +335,10 @@
     {
       "name": "empty",
       "description": "The empty state."
+    },
+    {
+      "name": "error",
+      "description": "The error alert, `role=\"alert\"`, a message and a Retry button, while the source's last load has failed."
     },
     {
       "name": "overlay",
@@ -357,7 +366,11 @@
     },
     {
       "name": "empty",
-      "description": "It has no items, and is not loading."
+      "description": "It has no items, is not loading, and its load did not fail."
+    },
+    {
+      "name": "error",
+      "description": "Its source's load failed: the error alert says so, with Retry, and the empty state is not shown."
     },
     {
       "name": "virtual",

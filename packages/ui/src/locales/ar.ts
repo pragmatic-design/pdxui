@@ -37,6 +37,7 @@ const ar: UiLocale = {
         'field-group': { edit: 'تعديل', toggle: 'إظهار القسم أو إخفاؤه' },
         'form-actions': { submit: 'إرسال', reset: 'إعادة تعيين' },
         list: { empty: 'لا توجد عناصر' },
+        'data-error': { title: 'تعذر تحميل البيانات.', retry: 'إعادة المحاولة' },
         'localized-input': {
             label: 'النص', languages: 'اللغات', field: '{label} ({language})', missing: 'مفقود',
             language: 'اللغة: {language}', allLanguages: 'كل اللغات',

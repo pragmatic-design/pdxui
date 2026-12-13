@@ -30,6 +30,7 @@ const vi: UiLocale = {
         'field-group': { edit: 'Chỉnh sửa', toggle: 'Hiện hoặc ẩn phần này' },
         'form-actions': { submit: 'Gửi', reset: 'Đặt lại' },
         list: { empty: 'Không có mục nào' },
+        'data-error': { title: 'Không thể tải dữ liệu.', retry: 'Thử lại' },
         'localized-input': {
             label: 'Văn bản', languages: 'Ngôn ngữ', field: '{label} ({language})', missing: 'còn thiếu',
             language: 'Ngôn ngữ: {language}', allLanguages: 'Tất cả ngôn ngữ',

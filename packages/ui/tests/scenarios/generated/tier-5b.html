@@ -167,6 +167,18 @@
                 list.items = Array.from({ length: 2000 }, (_, i) => ({ id: i + 1, name: 'Contact ' + (i + 1) }));
                 const rows = () => list.querySelectorAll('[data-part="item"]').length;
                 for (let i = 0; i < 60 && rows() === 0; i++) await new Promise(r => requestAnimationFrame(r)); },
+        "list-error": async function () { 
+                const { createDataSource } = await import('@pdxui/core');
+                const list = document.querySelector('section:not([hidden]) [data-test="list-error"]');
+                list.source = createDataSource({
+                    transport: { read: () => Promise.reject(new Error('503 Service Unavailable')) },
+                    pageSize: 10,
+                });
+                const shown = () => list.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('list-error: the error state was not drawn');
+                if (!list.matches(':state(error)')) throw new Error('list-error: the host is not :state(error)');
+                if (list.matches(':state(empty)')) throw new Error('list-error: the host is :state(empty) beside the error'); },
         "relation-picker-basic": async function () { 
     const { createDataSource, arrayTransport } = await import('@pdxui/core');
     const rows = [
@@ -441,6 +453,13 @@
         <h3>List — Virtual rows</h3>
         <div style="max-width: 480px;">
                     <pdx-list data-test="list-virtual" virtual item-height="40" aria-label="Contacts"></pdx-list>
+                </div>
+    </section>
+
+    <section data-scenario="list-error">
+        <h3>List — the load failed</h3>
+        <div style="max-width: 480px;">
+                    <pdx-list data-test="list-error" aria-label="Contacts"></pdx-list>
                 </div>
     </section>
 

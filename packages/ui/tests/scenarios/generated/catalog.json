@@ -2257,6 +2257,10 @@
         {
           "id": "list-virtual",
           "title": "List — Virtual rows"
+        },
+        {
+          "id": "list-error",
+          "title": "List — the load failed"
         }
       ]
     },

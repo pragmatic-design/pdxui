@@ -29,6 +29,7 @@ const nl: UiLocale = {
         'field-group': { edit: 'Bewerken', toggle: 'Sectie tonen of verbergen' },
         'form-actions': { submit: 'Verzenden', reset: 'Herstellen' },
         list: { empty: 'Geen items' },
+        'data-error': { title: 'De gegevens konden niet worden geladen.', retry: 'Opnieuw proberen' },
         'localized-input': {
             label: 'Tekst', languages: 'Talen', field: '{label} ({language})', missing: 'ontbreekt',
             language: 'Taal: {language}', allLanguages: 'Alle talen',

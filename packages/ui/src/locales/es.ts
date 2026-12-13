@@ -28,6 +28,7 @@ const es: UiLocale = {
         'field-group': { edit: 'Editar', toggle: 'Mostrar u ocultar la sección' },
         'form-actions': { submit: 'Enviar', reset: 'Restablecer' },
         list: { empty: 'No hay elementos' },
+        'data-error': { title: 'No se pudieron cargar los datos.', retry: 'Reintentar' },
         'localized-input': {
             label: 'Texto', languages: 'Idiomas', field: '{label} ({language})', missing: 'falta',
             language: 'Idioma: {language}', allLanguages: 'Todos los idiomas',

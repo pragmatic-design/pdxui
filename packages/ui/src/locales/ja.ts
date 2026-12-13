@@ -29,6 +29,7 @@ const ja: UiLocale = {
         'field-group': { edit: '編集', toggle: 'セクションの表示を切り替え' },
         'form-actions': { submit: '送信', reset: 'リセット' },
         list: { empty: '項目がありません' },
+        'data-error': { title: 'データを読み込めませんでした。', retry: '再試行' },
         'localized-input': {
             label: 'テキスト', languages: '言語', field: '{label} ({language})', missing: '未入力',
             language: '言語: {language}', allLanguages: 'すべての言語',

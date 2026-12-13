@@ -26,7 +26,7 @@ Data-driven list with custom rows.
 
 | Call | Notes |
 |---|---|
-| `refresh()` | Reloads its data. |
+| `refresh()` | Reloads its data: the bound source, or the one a `<pdx-data-source>` around it provides. |
 
 **Events:** `pdx-click` → `detail: { item: T; index: number; id: unknown }` — An item was activated, by a click or Enter/Space, in a `clickable` list: the item, its index, and its `id-field`.; `selected-change` → `detail: { value: unknown[] }` — Fired when the component writes `selected`. Does not bubble.
 
@@ -34,11 +34,11 @@ Data-driven list with custom rows.
 
 **Injects:** `DataSourceContext` (optional)
 
-**Slot:** `item` — Renders one item: a snippet `item(item, index)`.; `empty` — Shown when the list has no items: a snippet `empty()`.
+**Slot:** `item` — Renders one item: a snippet `item(item, index)`.; `empty` — Shown when the list has no items: a snippet `empty()`.; `error` — Shown in place of the error alert's message and Retry when the source's load failed: a snippet `error(err, retry)`, the error and the function that loads it again.
 
-**States:** `:state(bordered)` — `bordered` is set (the default): the list is framed.; `:state(dividers)` — `dividers` is set: a rule between items.; `:state(loading)` — Its source is pending: the host is `aria-busy` too (A4).; `:state(empty)` — It has no items, and is not loading.; `:state(virtual)` — `virtual` is set: the list element scrolls, and renders the rows in view.
+**States:** `:state(bordered)` — `bordered` is set (the default): the list is framed.; `:state(dividers)` — `dividers` is set: a rule between items.; `:state(loading)` — Its source is pending: the host is `aria-busy` too (A4).; `:state(empty)` — It has no items, is not loading, and its load did not fail.; `:state(error)` — Its source's load failed: the error alert says so, with Retry, and the empty state is not shown.; `:state(virtual)` — `virtual` is set: the list element scrolls, and renders the rows in view.
 
-**Parts:** `[data-part="list"]` — The `role="list"` container of the items.; `[data-part="item"]` — An item's row, `role="listitem"`, or `role="option"` with `aria-selected` under a `selection`. A page of a larger source, or a `virtual` list, gives each its `aria-setsize` and `aria-posinset` (A3).; `[data-part="check"]` — The box drawn in each option of `selection="multiple"`, hidden from assistive technology: the option is the control.; `[data-part="empty"]` — The empty state.; `[data-part="overlay"]` — The loading overlay, drawn while the source loads.
+**Parts:** `[data-part="list"]` — The `role="list"` container of the items.; `[data-part="item"]` — An item's row, `role="listitem"`, or `role="option"` with `aria-selected` under a `selection`. A page of a larger source, or a `virtual` list, gives each its `aria-setsize` and `aria-posinset` (A3).; `[data-part="check"]` — The box drawn in each option of `selection="multiple"`, hidden from assistive technology: the option is the control.; `[data-part="empty"]` — The empty state.; `[data-part="error"]` — The error alert, `role="alert"`, a message and a Retry button, while the source's last load has failed.; `[data-part="overlay"]` — The loading overlay, drawn while the source loads.
 
 **Tokens:** `--pdx-list-max-height` — The most a `virtual` list's element grows before it scrolls (default `24rem`; `none` to fill a host given a height).. Set one at `:root`, on a subtree, or on the element itself.
 

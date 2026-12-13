@@ -30,6 +30,7 @@ const pl: UiLocale = {
         'field-group': { edit: 'Edytuj', toggle: 'Pokaż lub ukryj sekcję' },
         'form-actions': { submit: 'Wyślij', reset: 'Resetuj' },
         list: { empty: 'Brak elementów' },
+        'data-error': { title: 'Nie udało się wczytać danych.', retry: 'Spróbuj ponownie' },
         'localized-input': {
             label: 'Tekst', languages: 'Języki', field: '{label} ({language})', missing: 'brak',
             language: 'Język: {language}', allLanguages: 'Wszystkie języki',

@@ -31,6 +31,7 @@ const tr: UiLocale = {
         'field-group': { edit: 'Düzenle', toggle: 'Bölümü göster veya gizle' },
         'form-actions': { submit: 'Gönder', reset: 'Sıfırla' },
         list: { empty: 'Öğe yok' },
+        'data-error': { title: 'Veriler yüklenemedi.', retry: 'Yeniden dene' },
         'localized-input': {
             label: 'Metin', languages: 'Diller', field: '{label} ({language})', missing: 'eksik',
             language: 'Dil: {language}', allLanguages: 'Tüm diller',

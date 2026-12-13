@@ -30,6 +30,7 @@ const zhHans: UiLocale = {
         'field-group': { edit: '编辑', toggle: '显示或隐藏此部分' },
         'form-actions': { submit: '提交', reset: '重置' },
         list: { empty: '暂无项目' },
+        'data-error': { title: '无法加载数据。', retry: '重试' },
         'localized-input': {
             label: '文本', languages: '语言', field: '{label}（{language}）', missing: '缺失',
             language: '语言：{language}', allLanguages: '所有语言',
