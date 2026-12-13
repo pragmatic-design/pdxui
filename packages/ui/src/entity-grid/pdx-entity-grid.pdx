@@ -47,6 +47,9 @@
  * @csspart toolbar - The row above the grid: the title and the create button.
  * @csspart title - The title, from `title`.
  * @csspart add - The create button, while there is a `schema` and the grid is not `readonly`.
+ * @csspart error - The error alert, `role="alert"`, a message and a Retry button, in the grid's place while `load-error` is set.
+ * @slot error - Shown in place of the error alert's message and Retry while `load-error` is set: a snippet `error(err, retry)`, the error and the function that emits `pdx-retry`.
+ * @cssstate error - The app's load failed (`load-error`): the error alert says so, with Retry, in the place of the grid and its empty state.
  */
 // pdx-entity-grid — a CRUD grid: data-grid + a "New" toolbar + per-row edit/delete actions +
 // a bulk-actions bar + an edit-drawer, wired together. It keeps a local optimistic copy of the
@@ -59,6 +62,9 @@ import type { BulkAction } from '../bulk-actions/bulk-actions-types';
 import { uiString, format } from '../shared/i18n';
 import { firstTextField } from './entity-grid-rows';
 import type { PendingDelete, Row } from './entity-grid-rows';
+// The error alert's module is loaded when a load first fails (`showError`); only its type is here.
+import type { DataErrorSnippet } from '../shared/data-error';
+import { dataErrorSlot } from '../shared/data-error-slot';
 // Self-contained: register every composed custom element when this entry is imported directly
 // (e.g. @pdxui/ui/entity-grid), not only via the @pdxui/ui barrel.
 import '../data-grid/pdx-data-grid.pdx';
@@ -78,7 +84,18 @@ import './entity-grid-icons';
 @event 'pdx-delete': { ids: unknown[]; rows?: Record<string, unknown>[] };
 /** One of `bulkActions` was pressed, over the selection. */
 @event 'pdx-bulk': { key: string; ids: unknown[] };
+/** Retry was pressed in the error alert: load the rows again, and clear `load-error` when they answer. */
+@event 'pdx-retry': void;
 @part toolbar, title, add;
+@part(external) error;
+/**
+ * The error of the app's last load of the rows (#1916), or null. While it is set, the error alert takes
+ * the grid's place: a failed load is not "no records".
+ */
+@prop loadError: Error | null = null;
+/** The error alert's content: the error, and the function that emits `pdx-retry`. */
+@slot error?: (err: Error, retry: () => void);
+@state error = !!loadError;
 /** Grid columns (ColumnDef[]). An edit/delete actions column is appended unless readonly. */
 @prop columns: unknown[] = [];
 /** Entity rows. */
@@ -121,6 +138,40 @@ $effect(() => { rows = [...((data as Row[]) ?? [])]; });
 const idOf = (r: Row | null): unknown => (r ? r[idField.peek() as string] : undefined);
 const grid = (): { clearSelection?: () => void } | null =>
   host.querySelector('pdx-data-grid') as unknown as { clearSelection?: () => void } | null;
+
+// ─── A failed load (#1916) ─────────────────────────
+// The app loads the rows; when that fails it sets `loadError`, and the shared alert takes the grid's
+// place (the grid would say "no records"). Retry emits `pdx-retry` for the app to load again.
+
+/**
+ * Show the error alert or hide it, built the first time a load fails (shared/data-error-slot.ts). A
+ * cleared error took the focused Retry away: the focus goes into the grid, not to the page.
+ */
+const showError = dataErrorSlot({
+  styles: () => import('@pdxui/design/components/data-error.css'),
+  retry: () => pdxRetry(),
+  snippet: () => error as DataErrorSnippet | undefined,
+  // In the grid's place, after the grid it hides.
+  place: (alert) => {
+    const gridEl = host.querySelector('pdx-data-grid');
+    if (gridEl) gridEl.after(alert); else host.querySelector('.pdx-entity-grid')?.appendChild(alert);
+  },
+  current: () => (loadError as Error | null) ?? null,
+  refocus: () => {
+    const gridEl = host.querySelector<HTMLElement>('pdx-data-grid');
+    if (!gridEl) return;
+    requestAnimationFrame(() => (gridEl.querySelector<HTMLElement>('[tabindex="0"]') ?? gridEl).focus());
+  },
+});
+
+$effect(() => {
+  const failed = (loadError as Error | null) ?? null;
+  requestAnimationFrame(() => {
+    const gridEl = host.querySelector<HTMLElement>('pdx-data-grid');
+    if (gridEl) gridEl.style.display = failed ? 'none' : '';
+    showError(failed);
+  });
+});
 
 // The field that names a row: rowLabel, else the first text column, else the id.
 const labelField = $derived<string>(

@@ -9,6 +9,15 @@
   "members": [
     {
       "kind": "field",
+      "name": "loadError",
+      "description": "The error of the app's last load of the rows (#1916), or null. While it is set, the error alert takes\nthe grid's place: a failed load is not \"no records\".",
+      "type": {
+        "text": "Error | null"
+      },
+      "default": "null"
+    },
+    {
+      "kind": "field",
       "name": "columns",
       "description": "Grid columns (ColumnDef[]). An edit/delete actions column is appended unless readonly.",
       "type": {
@@ -178,6 +187,13 @@
       },
       "description": "One of `bulkActions` was pressed, over the selection.",
       "detail": "{ key: string; ids: unknown[] }"
+    },
+    {
+      "name": "pdx-retry",
+      "type": {
+        "text": "CustomEvent"
+      },
+      "description": "Retry was pressed in the error alert: load the rows again, and clear `load-error` when they answer."
     }
   ],
   "attributes": [
@@ -251,6 +267,13 @@
       "default": "''"
     }
   ],
+  "slots": [
+    {
+      "name": "error",
+      "description": "Shown in place of the error alert's message and Retry while `load-error` is set: a snippet `error(err, retry)`, the error and the function that emits `pdx-retry`.",
+      "signature": "(err: Error, retry: () => void)"
+    }
+  ],
   "cssParts": [
     {
       "name": "toolbar",
@@ -263,6 +286,16 @@
     {
       "name": "add",
       "description": "The create button, while there is a `schema` and the grid is not `readonly`."
+    },
+    {
+      "name": "error",
+      "description": "The error alert, `role=\"alert\"`, a message and a Retry button, in the grid's place while `load-error` is set."
+    }
+  ],
+  "cssStates": [
+    {
+      "name": "error",
+      "description": "The app's load failed (`load-error`): the error alert says so, with Retry, in the place of the grid and its empty state."
     }
   ]
 }
