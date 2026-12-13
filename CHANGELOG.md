@@ -878,6 +878,13 @@ semver.
   not the fill. A new certification check measures every text of every scenario against what is drawn
   under it, in 13 themes × 2 schemes.
 
+- `pdx-data-grid` tells a failed load from no data (#1916). When its source's `error()` is set, the
+  grid shows a `role="alert"` (`data-part="error"`, host state `error`) with a message and a Retry
+  button in place of its empty state; Retry calls the source's `refresh()`, so the page, sort and
+  filter are kept, and the rows replace the alert once the load answers. The alert stays, focus
+  included, while the retry loads; a retry that answers moves the focus into the grid. An
+  `@snippet error(err, retry)` replaces its content. Its strings are in every language pack.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features

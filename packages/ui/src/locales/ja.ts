@@ -340,7 +340,7 @@ const ja: UiLocale = {
             'toolbar.reload': '再読み込み', 'toolbar.columns': '列', 'toolbar.export': 'エクスポート', 'toolbar.exportMenu': 'エクスポート形式',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': '検索',
             'toolbar.label': '表のツール', 'toolbar.sort': '並べ替え', 'toolbar.filter': '絞り込み',
-            'groupBar.dropHere': 'ここに列をドラッグしてグループ化', 'empty.title': 'データがありません',
+            'groupBar.dropHere': 'ここに列をドラッグしてグループ化', 'empty.title': 'データがありません', 'error.title': 'データを読み込めませんでした。', 'error.retry': '再試行',
             'pagination.rows': '{count} 行', 'pagination.row': '{count} 行', 'sort.asc': '昇順', 'sort.desc': '降順',
             'toolbar.sortMenu': '並べ替えの基準', 'sort.option': '{column}、{dir}', 'columns.title': '列', selectAll: 'すべて選択',
             'edit.save': '保存', 'edit.cancel': 'キャンセル', 'edit.saveAll': 'すべて保存', 'edit.revert': '変更を破棄', 'edit.undo': '元に戻す', 'edit.redo': 'やり直し',

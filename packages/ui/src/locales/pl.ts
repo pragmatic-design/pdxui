@@ -357,7 +357,7 @@ const pl: UiLocale = {
             'toolbar.reload': 'Odśwież', 'toolbar.columns': 'Kolumny', 'toolbar.export': 'Eksportuj', 'toolbar.exportMenu': 'Eksportuj jako',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Szukaj',
             'toolbar.label': 'Narzędzia tabeli', 'toolbar.sort': 'Sortuj', 'toolbar.filter': 'Filtruj',
-            'groupBar.dropHere': 'Przeciągnij tutaj kolumny, aby grupować', 'empty.title': 'Brak danych',
+            'groupBar.dropHere': 'Przeciągnij tutaj kolumny, aby grupować', 'empty.title': 'Brak danych', 'error.title': 'Nie udało się wczytać danych.', 'error.retry': 'Spróbuj ponownie',
             'pagination.rows': '{count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}',
             'pagination.row': '{count} wiersz', 'sort.asc': 'Rosnąco', 'sort.desc': 'Malejąco',
             'toolbar.sortMenu': 'Sortuj według', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolumny', selectAll: 'Zaznacz wszystko',

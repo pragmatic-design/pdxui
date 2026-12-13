@@ -123,6 +123,17 @@
                     throw new Error('data-grid-cell-editing: no editor opened');
                 } },
         "data-grid-rtl": async function () { const { setDirection, initI18n, setLocale, setLibraryLocale } = await import('@pdxui/core'); setDirection('rtl'); const { default: language } = await import('@pdxui/ui/locales/ar'); document.documentElement.lang = 'ar'; initI18n({ locales: ['en', 'ar'], default: 'en' }); setLocale('ar'); setLibraryLocale(language.strings);  },
+        "data-grid-error": async function () { 
+                const { createDataSource } = await import('@pdxui/core');
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                host.source = createDataSource({
+                    transport: { read: () => Promise.reject(new Error('503 Service Unavailable')) },
+                    pageSize: 10,
+                });
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await frame();
+                if (!shown()) throw new Error('data-grid-error: the error state was not drawn'); },
         "data-grid-row-menu": async function () { 
                 const { rowMenu } = await import('@pdxui/core');
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
@@ -512,6 +523,15 @@
     {"field":"city","header":"City","sortable":false},
     {"field":"category","header":"Category","sortable":false}
 ]' data='[]'></pdx-data-grid>
+    </section>
+
+    <section data-scenario="data-grid-error">
+        <h3>Data grid — the load failed</h3>
+        <pdx-data-grid data-test="dg" label="People" columns='[
+    {"field":"name","header":"Name","sortable":true},
+    {"field":"city","header":"City","sortable":false},
+    {"field":"category","header":"Category","sortable":false}
+]'></pdx-data-grid>
     </section>
 
     <section data-scenario="data-grid-row-menu">

@@ -342,7 +342,7 @@ const pt: UiLocale = {
             'toolbar.reload': 'Recarregar', 'toolbar.columns': 'Colunas', 'toolbar.export': 'Exportar', 'toolbar.exportMenu': 'Exportar como',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Pesquisar',
             'toolbar.label': 'Ferramentas da tabela', 'toolbar.sort': 'Ordenar', 'toolbar.filter': 'Filtrar',
-            'groupBar.dropHere': 'Arraste colunas para cá para agrupar', 'empty.title': 'Sem dados',
+            'groupBar.dropHere': 'Arraste colunas para cá para agrupar', 'empty.title': 'Sem dados', 'error.title': 'Não foi possível carregar os dados.', 'error.retry': 'Tentar novamente',
             'pagination.rows': '{count} linhas', 'pagination.row': '{count} linha', 'sort.asc': 'Crescente', 'sort.desc': 'Decrescente',
             'toolbar.sortMenu': 'Ordenar por', 'sort.option': '{column}, {dir}', 'columns.title': 'Colunas', selectAll: 'Selecionar tudo',
             'edit.save': 'Salvar', 'edit.cancel': 'Cancelar', 'edit.saveAll': 'Salvar tudo', 'edit.revert': 'Reverter', 'edit.undo': 'Desfazer', 'edit.redo': 'Refazer',

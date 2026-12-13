@@ -10103,6 +10103,7 @@
             }
           ],
           "roles": [
+            "alert",
             "columnheader",
             "grid",
             "gridcell",
@@ -10555,6 +10556,11 @@
               "name": "empty",
               "description": "Draws the empty state in place of the grid's icon and title: `empty()`.",
               "signature": "()"
+            },
+            {
+              "name": "error",
+              "description": "Draws the error state in place of its message and Retry button: `error(err, retry)`, the source's error and the function that loads it again.",
+              "signature": "(err: Error, retry: () => void)"
             }
           ],
           "cssParts": [
@@ -10607,6 +10613,10 @@
               "description": "The empty status, while the source has settled with no row."
             },
             {
+              "name": "error",
+              "description": "The error alert, a message and a Retry button, while the source's last load has failed."
+            },
+            {
               "name": "loading",
               "description": "The loading overlay, while the source is pending."
             },
@@ -10647,6 +10657,10 @@
             {
               "name": "empty",
               "description": "The source has settled with no row; the empty status says so."
+            },
+            {
+              "name": "error",
+              "description": "The source's load failed; the error alert says so, with Retry, and the empty status is not shown."
             },
             {
               "name": "editing",

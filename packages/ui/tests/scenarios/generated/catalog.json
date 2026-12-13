@@ -1144,6 +1144,10 @@
           "title": "Data grid — no rows"
         },
         {
+          "id": "data-grid-error",
+          "title": "Data grid — the load failed"
+        },
+        {
           "id": "data-grid-row-menu",
           "title": "Data grid — a row's own menu, open"
         },

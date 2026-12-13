@@ -359,7 +359,7 @@ const cs: UiLocale = {
             'toolbar.reload': 'Načíst znovu', 'toolbar.columns': 'Sloupce', 'toolbar.export': 'Exportovat', 'toolbar.exportMenu': 'Exportovat jako',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Hledat',
             'toolbar.label': 'Nástroje tabulky', 'toolbar.sort': 'Seřadit', 'toolbar.filter': 'Filtrovat',
-            'groupBar.dropHere': 'Přetáhněte sem sloupce pro seskupení', 'empty.title': 'Žádná data',
+            'groupBar.dropHere': 'Přetáhněte sem sloupce pro seskupení', 'empty.title': 'Žádná data', 'error.title': 'Data se nepodařilo načíst.', 'error.retry': 'Zkusit znovu',
             'pagination.rows': '{count, plural, one {# řádek} few {# řádky} other {# řádků}}', 'pagination.row': '{count} řádek',
             'sort.asc': 'Vzestupně', 'sort.desc': 'Sestupně',
             'toolbar.sortMenu': 'Seřadit podle', 'sort.option': '{column}, {dir}', 'columns.title': 'Sloupce', selectAll: 'Vybrat vše',

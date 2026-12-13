@@ -340,7 +340,7 @@ const zhHans: UiLocale = {
             'toolbar.reload': '重新加载', 'toolbar.columns': '列', 'toolbar.export': '导出', 'toolbar.exportMenu': '导出为',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': '搜索',
             'toolbar.label': '表格工具', 'toolbar.sort': '排序', 'toolbar.filter': '筛选',
-            'groupBar.dropHere': '将列拖到此处进行分组', 'empty.title': '暂无数据',
+            'groupBar.dropHere': '将列拖到此处进行分组', 'empty.title': '暂无数据', 'error.title': '无法加载数据。', 'error.retry': '重试',
             'pagination.rows': '{count} 行', 'pagination.row': '{count} 行', 'sort.asc': '升序', 'sort.desc': '降序',
             'toolbar.sortMenu': '排序依据', 'sort.option': '{column}，{dir}', 'columns.title': '列', selectAll: '全选',
             'edit.save': '保存', 'edit.cancel': '取消', 'edit.saveAll': '全部保存', 'edit.revert': '还原', 'edit.undo': '撤销', 'edit.redo': '重做',

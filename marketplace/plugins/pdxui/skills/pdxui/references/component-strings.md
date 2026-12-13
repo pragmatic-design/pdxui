@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1065 keys in 91 components.
+> Generated from the sources. 1067 keys in 91 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -133,6 +133,8 @@ placeholders, filled at render: keep them in the translation.
 | `data-grid` | `edit.saveAll` | `Save All` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `edit.undo` | `Undo` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `empty.title` | `No data` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `error.retry` | `Retry` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `error.title` | `The data could not be loaded.` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.addFilter` | `+ Add Filter` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.addFilterMenu` | `Add a filter on` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `filter.after` | `After` | `@pdxui/ui/src/shared/filter-strings.ts` |

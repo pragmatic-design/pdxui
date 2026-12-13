@@ -341,7 +341,7 @@ const sv: UiLocale = {
             'toolbar.reload': 'Läs in igen', 'toolbar.columns': 'Kolumner', 'toolbar.export': 'Exportera', 'toolbar.exportMenu': 'Exportera som',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Sök',
             'toolbar.label': 'Tabellverktyg', 'toolbar.sort': 'Sortera', 'toolbar.filter': 'Filtrera',
-            'groupBar.dropHere': 'Dra kolumner hit för att gruppera', 'empty.title': 'Inga data',
+            'groupBar.dropHere': 'Dra kolumner hit för att gruppera', 'empty.title': 'Inga data', 'error.title': 'Det gick inte att läsa in data.', 'error.retry': 'Försök igen',
             'pagination.rows': '{count} rader', 'pagination.row': '{count} rad', 'sort.asc': 'Stigande', 'sort.desc': 'Fallande',
             'toolbar.sortMenu': 'Sortera efter', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolumner', selectAll: 'Markera alla',
             'edit.save': 'Spara', 'edit.cancel': 'Avbryt', 'edit.saveAll': 'Spara alla', 'edit.revert': 'Återställ', 'edit.undo': 'Ångra', 'edit.redo': 'Gör om',

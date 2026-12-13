@@ -340,7 +340,7 @@ const ko: UiLocale = {
             'toolbar.reload': '새로 고침', 'toolbar.columns': '열', 'toolbar.export': '내보내기', 'toolbar.exportMenu': '내보내기 형식',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': '검색',
             'toolbar.label': '표 도구', 'toolbar.sort': '정렬', 'toolbar.filter': '필터',
-            'groupBar.dropHere': '그룹화할 열을 여기로 끌어 놓으세요', 'empty.title': '데이터 없음',
+            'groupBar.dropHere': '그룹화할 열을 여기로 끌어 놓으세요', 'empty.title': '데이터 없음', 'error.title': '데이터를 불러올 수 없습니다.', 'error.retry': '다시 시도',
             'pagination.rows': '{count}행', 'pagination.row': '{count}행', 'sort.asc': '오름차순', 'sort.desc': '내림차순',
             'toolbar.sortMenu': '정렬 기준', 'sort.option': '{column}, {dir}', 'columns.title': '열', selectAll: '모두 선택',
             'edit.save': '저장', 'edit.cancel': '취소', 'edit.saveAll': '모두 저장', 'edit.revert': '되돌리기', 'edit.undo': '실행 취소', 'edit.redo': '다시 실행',

@@ -70,6 +70,9 @@ registerComponentStrings('data-grid', {
     'toolbar.filter': 'Filter',
     'groupBar.dropHere': 'Drag columns here to group',
     'empty.title': 'No data',
+    // A load that failed (#1916): what the error state says, and its button, which loads again.
+    'error.title': 'The data could not be loaded.',
+    'error.retry': 'Retry',
     'pagination.rows': '{count} rows',
     'pagination.row': '{count} row',
     'sort.asc': 'Ascending',

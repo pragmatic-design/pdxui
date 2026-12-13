@@ -341,7 +341,7 @@ const zhHant: UiLocale = {
             'toolbar.reload': '重新載入', 'toolbar.columns': '欄', 'toolbar.export': '匯出', 'toolbar.exportMenu': '匯出為',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': '搜尋',
             'toolbar.label': '表格工具', 'toolbar.sort': '排序', 'toolbar.filter': '篩選',
-            'groupBar.dropHere': '將欄拖曳至此以分組', 'empty.title': '沒有資料',
+            'groupBar.dropHere': '將欄拖曳至此以分組', 'empty.title': '沒有資料', 'error.title': '無法載入資料。', 'error.retry': '重試',
             'pagination.rows': '{count} 列', 'pagination.row': '{count} 列', 'sort.asc': '遞增', 'sort.desc': '遞減',
             'toolbar.sortMenu': '排序依據', 'sort.option': '{column}，{dir}', 'columns.title': '欄', selectAll: '全選',
             'edit.save': '儲存', 'edit.cancel': '取消', 'edit.saveAll': '全部儲存', 'edit.revert': '還原', 'edit.undo': '復原', 'edit.redo': '取消復原',

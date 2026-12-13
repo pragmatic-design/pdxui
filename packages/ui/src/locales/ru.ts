@@ -361,7 +361,7 @@ const ru: UiLocale = {
             'toolbar.reload': 'Обновить', 'toolbar.columns': 'Столбцы', 'toolbar.export': 'Экспортировать', 'toolbar.exportMenu': 'Экспортировать как',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Поиск',
             'toolbar.label': 'Инструменты таблицы', 'toolbar.sort': 'Сортировать', 'toolbar.filter': 'Фильтровать',
-            'groupBar.dropHere': 'Перетащите сюда столбцы для группировки', 'empty.title': 'Нет данных',
+            'groupBar.dropHere': 'Перетащите сюда столбцы для группировки', 'empty.title': 'Нет данных', 'error.title': 'Не удалось загрузить данные.', 'error.retry': 'Повторить',
             'pagination.rows': '{count, plural, one {# строка} few {# строки} many {# строк} other {# строки}}',
             'pagination.row': '{count} строка', 'sort.asc': 'По возрастанию', 'sort.desc': 'По убыванию',
             'toolbar.sortMenu': 'Сортировать по', 'sort.option': '{column}, {dir}', 'columns.title': 'Столбцы', selectAll: 'Выбрать все',

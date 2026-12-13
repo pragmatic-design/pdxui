@@ -367,7 +367,7 @@ const ar: UiLocale = {
             'toolbar.reload': 'إعادة التحميل', 'toolbar.columns': 'الأعمدة', 'toolbar.export': 'تصدير', 'toolbar.exportMenu': 'تصدير بتنسيق',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'بحث',
             'toolbar.label': 'أدوات الجدول', 'toolbar.sort': 'فرز', 'toolbar.filter': 'تصفية',
-            'groupBar.dropHere': 'اسحب الأعمدة إلى هنا للتجميع', 'empty.title': 'لا توجد بيانات',
+            'groupBar.dropHere': 'اسحب الأعمدة إلى هنا للتجميع', 'empty.title': 'لا توجد بيانات', 'error.title': 'تعذر تحميل البيانات.', 'error.retry': 'إعادة المحاولة',
             'pagination.rows': '{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}',
             'pagination.row': '{count} صف', 'sort.asc': 'تصاعدي', 'sort.desc': 'تنازلي',
             'toolbar.sortMenu': 'فرز حسب', 'sort.option': '{column}، {dir}', 'columns.title': 'الأعمدة', selectAll: 'تحديد الكل',
