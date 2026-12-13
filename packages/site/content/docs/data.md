@@ -848,6 +848,20 @@ paging, sorting, filtering and grouping descriptors go to the transport instead 
 change without being told to. `<pdx-data-grid>`, `<pdx-entity-grid>`, `<pdx-list>` and `<pdx-select>`
 all take one.
 
+A load that fails is not "no data". `<pdx-data-grid>` reads the source's `error()` and shows an alert
+with a **Retry** button in place of its empty state; Retry calls `refresh()`, so the page, sort and
+filter the source holds are asked for again. To say it your own way, give it an `error` snippet,
+which receives the error and the retry:
+
+```pdx
+<pdx-data-grid :source="users" :columns="cols">
+  @snippet error(err, retry) {
+    <p>The users could not be loaded: {{ err.message }}</p>
+    <pdx-button @click="retry">Try again</pdx-button>
+  }
+</pdx-data-grid>
+```
+
 ### Undo and redo
 
 A source keeps the edits it has not saved yet: `add`, `update`, `patch` and `remove` go into

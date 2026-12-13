@@ -343,7 +343,7 @@ const id: UiLocale = {
             'toolbar.reload': 'Muat ulang', 'toolbar.columns': 'Kolom', 'toolbar.export': 'Ekspor', 'toolbar.exportMenu': 'Ekspor sebagai',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Cari',
             'toolbar.label': 'Alat tabel', 'toolbar.sort': 'Urutkan', 'toolbar.filter': 'Filter',
-            'groupBar.dropHere': 'Seret kolom ke sini untuk mengelompokkan', 'empty.title': 'Tidak ada data',
+            'groupBar.dropHere': 'Seret kolom ke sini untuk mengelompokkan', 'empty.title': 'Tidak ada data', 'error.title': 'Data tidak dapat dimuat.', 'error.retry': 'Coba lagi',
             'pagination.rows': '{count} baris', 'pagination.row': '{count} baris', 'sort.asc': 'Naik', 'sort.desc': 'Turun',
             'toolbar.sortMenu': 'Urutkan menurut', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolom', selectAll: 'Pilih semua',
             'edit.save': 'Simpan', 'edit.cancel': 'Batal', 'edit.saveAll': 'Simpan semua', 'edit.revert': 'Kembalikan', 'edit.undo': 'Urungkan', 'edit.redo': 'Ulangi',

@@ -14,6 +14,7 @@
  * @slot toolbarStart - Draws at the start of the toolbar, after Reload: `toolbarStart(grid)`.
  * @slot toolbarEnd - Draws at the end of the toolbar, after the spacer: `toolbarEnd(grid)`.
  * @slot empty - Draws the empty state in place of the grid's icon and title: `empty()`.
+ * @slot error - Draws the error state in place of its message and Retry button: `error(err, retry)`, the source's error and the function that loads it again.
  *
  * @cssstate striped - `striped`: every other row is tinted.
  * @cssstate hover - `hover`: a row under the pointer is highlighted.
@@ -23,6 +24,7 @@
  * @cssstate fill-height - `fill-height`: the grid fills its parent's height and only its body scrolls.
  * @cssstate loading - The source is pending; the grid is `aria-busy` meanwhile.
  * @cssstate empty - The source has settled with no row; the empty status says so.
+ * @cssstate error - The source's load failed; the error alert says so, with Retry, and the empty status is not shown.
  * @cssstate editing - A cell or a row is being edited.
  * @cssstate cards - `mobile-layout="cards"`, and the grid is narrower than `cards-below`: its rows are drawn as cards.
  *
@@ -38,6 +40,7 @@
  * @csspart summary - The summary row, when a column declares an aggregate.
  * @csspart footer - The footer and its pager; above the grid too with `pagination-position`.
  * @csspart empty - The empty status, while the source has settled with no row.
+ * @csspart error - The error alert, a message and a Retry button, while the source's last load has failed.
  * @csspart loading - The loading overlay, while the source is pending.
  * @csspart tree-toggle - A tree row's toggle, which shows or hides its children, in the tree column.
  *
@@ -312,6 +315,8 @@ function warnTreeAndGroupBy(el: Element): void {
 @slot toolbarStart?: (grid: import('@pdxui/core').DataGrid<Record<string, unknown>>);
 @slot toolbarEnd?: (grid: import('@pdxui/core').DataGrid<Record<string, unknown>>);
 @slot empty?: ();
+// The error state's content (#1916): the source's error, and the function that loads it again.
+@slot error?: (err: Error, retry: () => void);
 
 // The events, with what each carries (#1210): the TypeScript version emitted them undeclared, from
 // its sub-modules, which still emit them through `gc.emit`.
@@ -354,10 +359,11 @@ function warnTreeAndGroupBy(el: Element): void {
 @state fill-height = !!fillHeight;
 @state loading as busy;
 @state empty as blank;
+@state error as failed;
 @state editing;
 @state cards = inCards;
 // Every element is built by the script and its sub-modules.
-@part(external) toolbar, group-bar, grid, header, column-header, filter-row, body, row, cell, summary, footer, empty, loading, tree-toggle;
+@part(external) toolbar, group-bar, grid, header, column-header, filter-row, body, row, cell, summary, footer, empty, error, loading, tree-toggle;
 @host host;
 // The imperative API flattened on the host element: e.g.
 // document.querySelector('pdx-data-grid').openColumnMenu(...) / .getSelectedIds().
@@ -382,6 +388,11 @@ let toolbarEl: HTMLElement | null = null;
 let groupBarEl: HTMLElement | null = null;
 let loadingEl: HTMLElement | null = null;
 let emptyEl: HTMLElement | null = null;
+let errorEl: HTMLElement | null = null;
+/** The error the error state shows now: drawn again only when it is another one. */
+let shownError: Error | null = null;
+/** The error alert had the focus when a retry answered and took it away. */
+let focusGridAfterError = false;
 
 // ─── Cards (#1614) ───────────────────────────
 // Whether the rows are drawn as cards: `mobile-layout="cards"` and the grid narrower than
@@ -466,6 +477,44 @@ function showEmpty(show: boolean): void {
   if (!show) { emptyEl.replaceChildren(); return; }
   if (!emptyEl.hasChildNodes()) fillEmptyState(emptyEl);
   if (emptyEl.querySelector('pdx-icon')) loadIcon();
+}
+
+/**
+ * Show the error state for the source's failed load, or hide it (#1916). An alert, so the failure is
+ * announced as it happens; its content is put in when it shows and taken out when it hides, as the
+ * empty status's is.
+ */
+function showError(err: Error | null): void {
+  if (!errorEl) return;
+  errorEl.style.display = err ? '' : 'none';
+  if (!err) {
+    // Retry answered: the button that had the focus goes, and the focus goes to the grid, not to the page.
+    if (errorEl.contains(document.activeElement)) focusGridAfterError = true;
+    errorEl.replaceChildren();
+    shownError = null;
+    return;
+  }
+  if (err === shownError && errorEl.hasChildNodes()) return;
+  // A retry that failed again: the default content says the same, and is kept with its focus.
+  // Only a snippet, which is given the error, is drawn again for a new one.
+  const keep = errorEl.hasChildNodes() && !error;
+  shownError = err;
+  if (keep) return;
+  errorEl.replaceChildren();
+  fillErrorState(errorEl, err);
+}
+
+/** After a successful retry took the focused button away, put the focus on the grid's tab stop. */
+function restoreFocusAfterError(): void {
+  if (!focusGridAfterError) return;
+  focusGridAfterError = false;
+  const stop = gridEl?.querySelector<HTMLElement>('[tabindex="0"]') ?? gridEl;
+  stop?.focus();
+}
+
+/** Load the source again, on the page, sort and filter it holds. */
+function retryLoad(): void {
+  void gc.grid?.source.refresh();
 }
 let gridEffect: Dispose | null = null;
 let virtualState: VirtualScrollState | null = null;
@@ -618,7 +667,10 @@ function refreshA11y(): void {
   if (pending) gridEl.setAttribute('aria-busy', 'true');
   else gridEl.removeAttribute('aria-busy');
   busy = pending;
-  blank = !pending && (gc.grid?.rows.peek().length ?? 0) === 0;
+  // What the error alert shows, which stays while a retry loads.
+  const loadFailed = shownError !== null;
+  failed = loadFailed;
+  blank = !pending && !loadFailed && (gc.grid?.rows.peek().length ?? 0) === 0;
   editing = gc.editingCell != null || gc.editingRowId != null;
 }
 
@@ -965,8 +1017,14 @@ function buildGrid(): void {
   emptyEl = buildEmptyState();
   const rows = bodyRows();
   const pending = gc.grid.isLoading.peek();
-  showEmpty(rows.length === 0 && !pending);
+  const loadError = pending ? null : sourceError();
+  showEmpty(rows.length === 0 && !pending && !loadError);
   wrap.appendChild(emptyEl);
+
+  // Error state (#1916), in the empty state's place.
+  errorEl = buildErrorState();
+  showError(loadError);
+  wrap.appendChild(errorEl);
 
   // Loading overlay
   loadingEl = document.createElement('div');
@@ -1019,10 +1077,14 @@ function buildGrid(): void {
     const newRows = gc.tree ? computeTreeRows(sourceRows) : sourceRows;
     const newCols = g.columns();
     const newLoading = g.isLoading();
+    // The source's failed load (#1916), tracked: a retry that answers clears it.
+    // While a retry loads, the alert it was pressed in stays, with its focus: the overlay says it is loading.
+    const lastError = sourceError();
+    const newError = newLoading ? shownError : lastError;
     // Read groups inside effect (tracked) — pass to rAF as snapshot
     const groupsFn = g.source.groups;
     const newGroups = typeof groupsFn === 'function' ? groupsFn() : undefined;
-    const reads: unknown[] = [strings, locale, newRows, newLoading, g.total(), g.page(), g.totalPages(),
+    const reads: unknown[] = [strings, locale, newRows, newLoading, newError, g.total(), g.page(), g.totalPages(),
       g.sortState(), g.source.filter(), g.source.group() /* group descriptors, for the group bar */, newGroups, ...treeReads];
     const leastWidthsOnly = lastReads !== null && reads.every((v, i) => Object.is(v, lastReads![i]))
       && onlyLeastWidthsChanged(lastCols, newCols);
@@ -1071,13 +1133,15 @@ function buildGrid(): void {
       rebuildSummary(newCols);
       rebuildPinned(newCols);
 
-      showEmpty(newRows.length === 0 && !newLoading);
+      showEmpty(newRows.length === 0 && !newLoading && !newError);
+      showError(newError);
       showLoading(newLoading);
       if (footerEl) updateFooter(gc, footerEl);
       if (footerTopEl) updateFooter(gc, footerTopEl);
       if (toolbarEl) updateToolbar(gc, toolbarEl);
       if (groupBarEl) updateGroupBar(gc, groupBarEl);
       refreshA11y();
+      restoreFocusAfterError();
       // Last, on the laid-out header and body: a column that cuts its text is given the width (#1493).
       if (headerEl && bodyEl) fitContentMins(gc, headerEl, bodyEl);
     });
@@ -1119,6 +1183,42 @@ function fillEmptyState(el: HTMLElement): void {
   const ownTitle = emptyTitle as string;
   uiText(txt, () => ownTitle || t('empty.title'));
   el.appendChild(txt);
+}
+
+// ─── Error state (#1916) ─────────────────────
+/** The source's error, read where it is called (tracked inside an effect); null for a source without one. */
+function sourceError(): Error | null {
+  const read = gc.grid?.source?.error as (() => Error | null) | undefined;
+  return typeof read === 'function' ? read() : null;
+}
+
+/** The error alert, built empty: `showError` fills it when the source's load has failed. */
+function buildErrorState(): HTMLElement {
+  const el = document.createElement('div');
+  el.className = 'pdx-dg-error';
+  el.dataset.part = 'error';
+  // An alert, not a status: a load that failed is news, and "no data" would be the wrong one.
+  el.setAttribute('role', 'alert');
+  return el;
+}
+
+/** What the error alert says: the page's `error` snippet, or a message and a Retry button. */
+function fillErrorState(el: HTMLElement, err: Error): void {
+  const custom = drawn(error?.(err, retryLoad));
+  if (custom) {
+    el.appendChild(custom);
+    return;
+  }
+  const txt = document.createElement('div');
+  txt.className = 'pdx-dg-error-text';
+  uiText(txt, () => t('error.title'));
+  el.appendChild(txt);
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'pdx-dg-toolbar-btn pdx-dg-error-retry';
+  uiText(retry, () => t('error.retry'));
+  retry.addEventListener('click', retryLoad);
+  el.appendChild(retry);
 }
 
 // ─── Pinned rows (#1707) ─────────────────────

@@ -343,7 +343,7 @@ const th: UiLocale = {
             'toolbar.reload': 'โหลดใหม่', 'toolbar.columns': 'คอลัมน์', 'toolbar.export': 'ส่งออก', 'toolbar.exportMenu': 'ส่งออกเป็น',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'ค้นหา',
             'toolbar.label': 'เครื่องมือตาราง', 'toolbar.sort': 'เรียงลำดับ', 'toolbar.filter': 'กรอง',
-            'groupBar.dropHere': 'ลากคอลัมน์มาที่นี่เพื่อจัดกลุ่ม', 'empty.title': 'ไม่มีข้อมูล',
+            'groupBar.dropHere': 'ลากคอลัมน์มาที่นี่เพื่อจัดกลุ่ม', 'empty.title': 'ไม่มีข้อมูล', 'error.title': 'ไม่สามารถโหลดข้อมูลได้', 'error.retry': 'ลองอีกครั้ง',
             'pagination.rows': '{count} แถว', 'pagination.row': '{count} แถว', 'sort.asc': 'จากน้อยไปมาก', 'sort.desc': 'จากมากไปน้อย',
             'toolbar.sortMenu': 'เรียงลำดับตาม', 'sort.option': '{column}, {dir}', 'columns.title': 'คอลัมน์', selectAll: 'เลือกทั้งหมด',
             'edit.save': 'บันทึก', 'edit.cancel': 'ยกเลิก', 'edit.saveAll': 'บันทึกทั้งหมด', 'edit.revert': 'ย้อนกลับ', 'edit.undo': 'เลิกทำ', 'edit.redo': 'ทำซ้ำ',

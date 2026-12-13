@@ -345,7 +345,7 @@ const tr: UiLocale = {
             'toolbar.reload': 'Yeniden yükle', 'toolbar.columns': 'Sütunlar', 'toolbar.export': 'Dışa aktar', 'toolbar.exportMenu': 'Dışa aktarma biçimi',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Ara',
             'toolbar.label': 'Tablo araçları', 'toolbar.sort': 'Sırala', 'toolbar.filter': 'Filtrele',
-            'groupBar.dropHere': 'Gruplamak için sütunları buraya sürükleyin', 'empty.title': 'Veri yok',
+            'groupBar.dropHere': 'Gruplamak için sütunları buraya sürükleyin', 'empty.title': 'Veri yok', 'error.title': 'Veriler yüklenemedi.', 'error.retry': 'Yeniden dene',
             'pagination.rows': '{count} satır', 'pagination.row': '{count} satır', 'sort.asc': 'Artan', 'sort.desc': 'Azalan',
             'toolbar.sortMenu': 'Sıralama ölçütü', 'sort.option': '{column}, {dir}', 'columns.title': 'Sütunlar', selectAll: 'Tümünü seç',
             'edit.save': 'Kaydet', 'edit.cancel': 'İptal', 'edit.saveAll': 'Tümünü kaydet', 'edit.revert': 'Geri döndür', 'edit.undo': 'Geri al', 'edit.redo': 'Yinele',

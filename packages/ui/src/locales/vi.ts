@@ -343,7 +343,7 @@ const vi: UiLocale = {
             'toolbar.reload': 'Tải lại', 'toolbar.columns': 'Cột', 'toolbar.export': 'Xuất', 'toolbar.exportMenu': 'Xuất dưới dạng',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Tìm kiếm',
             'toolbar.label': 'Công cụ bảng', 'toolbar.sort': 'Sắp xếp', 'toolbar.filter': 'Lọc',
-            'groupBar.dropHere': 'Kéo cột vào đây để nhóm', 'empty.title': 'Không có dữ liệu',
+            'groupBar.dropHere': 'Kéo cột vào đây để nhóm', 'empty.title': 'Không có dữ liệu', 'error.title': 'Không thể tải dữ liệu.', 'error.retry': 'Thử lại',
             'pagination.rows': '{count} hàng', 'pagination.row': '{count} hàng', 'sort.asc': 'Tăng dần', 'sort.desc': 'Giảm dần',
             'toolbar.sortMenu': 'Sắp xếp theo', 'sort.option': '{column}, {dir}', 'columns.title': 'Cột', selectAll: 'Chọn tất cả',
             'edit.save': 'Lưu', 'edit.cancel': 'Hủy', 'edit.saveAll': 'Lưu tất cả', 'edit.revert': 'Hoàn nguyên', 'edit.undo': 'Hoàn tác', 'edit.redo': 'Làm lại',

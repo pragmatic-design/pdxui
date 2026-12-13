@@ -354,7 +354,7 @@ const he: UiLocale = {
             'toolbar.reload': 'רענון', 'toolbar.columns': 'עמודות', 'toolbar.export': 'ייצוא', 'toolbar.exportMenu': 'ייצוא בתור',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'חיפוש',
             'toolbar.label': 'כלי הטבלה', 'toolbar.sort': 'מיון', 'toolbar.filter': 'סינון',
-            'groupBar.dropHere': 'יש לגרור עמודות לכאן כדי לקבץ', 'empty.title': 'אין נתונים',
+            'groupBar.dropHere': 'יש לגרור עמודות לכאן כדי לקבץ', 'empty.title': 'אין נתונים', 'error.title': 'לא ניתן היה לטעון את הנתונים.', 'error.retry': 'ניסיון חוזר',
             'pagination.rows': '{count, plural, one {שורה אחת} two {שתי שורות} other {# שורות}}', 'pagination.row': '{count} שורה',
             'sort.asc': 'סדר עולה', 'sort.desc': 'סדר יורד',
             'toolbar.sortMenu': 'מיון לפי', 'sort.option': '{column}, {dir}', 'columns.title': 'עמודות', selectAll: 'בחירת הכול',

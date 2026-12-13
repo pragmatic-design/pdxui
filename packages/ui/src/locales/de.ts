@@ -345,7 +345,7 @@ const de: UiLocale = {
             'toolbar.reload': 'Neu laden', 'toolbar.columns': 'Spalten', 'toolbar.export': 'Exportieren', 'toolbar.exportMenu': 'Exportieren als',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Suchen',
             'toolbar.label': 'Tabellenwerkzeuge', 'toolbar.sort': 'Sortieren', 'toolbar.filter': 'Filtern',
-            'groupBar.dropHere': 'Spalten zum Gruppieren hierher ziehen', 'empty.title': 'Keine Daten',
+            'groupBar.dropHere': 'Spalten zum Gruppieren hierher ziehen', 'empty.title': 'Keine Daten', 'error.title': 'Die Daten konnten nicht geladen werden.', 'error.retry': 'Erneut versuchen',
             'pagination.rows': '{count} Zeilen', 'pagination.row': '{count} Zeile', 'sort.asc': 'Aufsteigend', 'sort.desc': 'Absteigend',
             'toolbar.sortMenu': 'Sortieren nach', 'sort.option': '{column}, {dir}', 'columns.title': 'Spalten', selectAll: 'Alle auswählen',
             'edit.save': 'Speichern', 'edit.cancel': 'Abbrechen', 'edit.saveAll': 'Alle speichern', 'edit.revert': 'Verwerfen', 'edit.undo': 'Rückgängig', 'edit.redo': 'Wiederholen',

@@ -344,7 +344,7 @@ const nl: UiLocale = {
             'toolbar.reload': 'Vernieuwen', 'toolbar.columns': 'Kolommen', 'toolbar.export': 'Exporteren', 'toolbar.exportMenu': 'Exporteren als',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Zoeken',
             'toolbar.label': 'Tabelwerkbalk', 'toolbar.sort': 'Sorteren', 'toolbar.filter': 'Filteren',
-            'groupBar.dropHere': 'Sleep kolommen hierheen om te groeperen', 'empty.title': 'Geen gegevens',
+            'groupBar.dropHere': 'Sleep kolommen hierheen om te groeperen', 'empty.title': 'Geen gegevens', 'error.title': 'De gegevens konden niet worden geladen.', 'error.retry': 'Opnieuw proberen',
             'pagination.rows': '{count} rijen', 'pagination.row': '{count} rij', 'sort.asc': 'Oplopend', 'sort.desc': 'Aflopend',
             'toolbar.sortMenu': 'Sorteren op', 'sort.option': '{column}, {dir}', 'columns.title': 'Kolommen', selectAll: 'Alles selecteren',
             'edit.save': 'Opslaan', 'edit.cancel': 'Annuleren', 'edit.saveAll': 'Alles opslaan', 'edit.revert': 'Terugzetten', 'edit.undo': 'Ongedaan maken', 'edit.redo': 'Opnieuw',

@@ -289,6 +289,25 @@ export const dataGrid: ComponentManifest = {
                 <pdx-data-grid data-test="dg" label="People" columns='${COLUMNS}' data='[]'></pdx-data-grid>`,
         },
         {
+            // A load that failed (#1916): the error alert and its Retry, in the empty state's place.
+            // The transport always rejects, so Retry leaves the alert where it is.
+            id: 'data-grid-error',
+            title: 'Data grid — the load failed',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" columns='${COLUMNS}'></pdx-data-grid>`,
+            setup: `
+                const { createDataSource } = await import('@pdxui/core');
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                host.source = createDataSource({
+                    transport: { read: () => Promise.reject(new Error('503 Service Unavailable')) },
+                    pageSize: 10,
+                });
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await frame();
+                if (!shown()) throw new Error('data-grid-error: the error state was not drawn');`,
+        },
+        {
             // A row's own menu, OPEN. The panel is a surface: 13
             // themes have to agree on how wide it is, that a refused entry is dimmed, and that the
             // entries stay inside it. The columns are set from JS because `rowMenu` carries
@@ -571,6 +590,18 @@ export const dataGrid: ComponentManifest = {
             // collapsed funnel is 0px wide, which Playwright refuses to hover; and `.active` is set
             // only by the filter popover (grid-filter-popover.ts:21), which a scenario cannot drive.
             // The setup really left a filter active: the clear-all button axe is meant to see is shown.
+            'data-grid-error': {
+                standalone: [
+                    { selector: `${DG} [data-part="error"][role="alert"]`, description: 'the failed load is an alert, shown',
+                      height: { op: '>', value: 0 } },
+                    { selector: `${DG} [data-part="empty"]`, description: 'and the empty status is not shown beside it',
+                      display: { op: 'is', value: 'none' } },
+                    { selector: `${DG} .pdx-dg-error-text`, description: 'the message reads at 4.5:1, in the danger ink',
+                      contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-danger-ink' },
+                    { selector: `${DG} .pdx-dg-error-retry`, description: 'Retry is a button, at least 20px tall',
+                      height: { op: '>=', value: 20 } },
+                ],
+            },
             'data-grid-filtered-toolbar': {
                 standalone: [
                     { selector: `${DG} .pdx-dg-toolbar-chip-remove-all`, description: 'the clear-all-filters button is shown',
@@ -734,13 +765,13 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo', 'data-grid-cell-editing', 'data-grid-pinned'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo', 'data-grid-cell-editing', 'data-grid-pinned', 'data-grid-error'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──
     // The initial tab stop is "Name"'s sort button (the header's first cell). At HEAD the
     // cells were tabindex -1 and the arrows did nothing without `editable`.
-    keyboard: {
+    keyboard: [{
         scenario: 'data-grid-basic',
         initialFocus: `${DG} [role="columnheader"][data-field="name"] .pdx-dg-sort-btn`,
         steps: [
@@ -759,7 +790,16 @@ export const dataGrid: ComponentManifest = {
             // Katherine, Grace, Ada: the first row is Katherine now.
             { key: 'ArrowDown', expectFocus: `${DG} [data-row-id="3"] [role="gridcell"][data-field="name"]` },
         ],
-    },
+    }, {
+        // A failed load (#1916): Tab reaches Retry, and Enter on it loads again; the transport fails
+        // again, and the alert stays with the focus on Retry rather than dropping it to the page.
+        scenario: 'data-grid-error',
+        initialFocus: `${DG} .pdx-dg-error-retry`,
+        steps: [
+            { key: 'Enter', expectFocus: `${DG} .pdx-dg-error-retry` },
+        ],
+        tabReachesAll: `${DG} [data-part="error"]`,
+    }],
 
     // ── Dim. 5: visual regression (Docker) — the header with its sort button, and a group ──
     visual: {

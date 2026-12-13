@@ -662,6 +662,23 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     color: var(--pdx-color-muted);
 }
 
+/* ─── Error state (#1916): a failed load, in the empty state's place ─── */
+
+.pdx-dg-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--pdx-space-2xl) var(--pdx-space-md);
+    gap: var(--pdx-space-sm);
+}
+
+.pdx-dg-error-text {
+    font-size: var(--pdx-text-sm);
+    /* Text in the danger colour is its ink, never the fill. */
+    color: var(--pdx-color-danger-ink);
+}
+
 /* ─── Loading overlay ──────────────────────────────────────── */
 
 .pdx-dg-loading {

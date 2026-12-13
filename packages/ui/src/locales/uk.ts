@@ -360,7 +360,7 @@ const uk: UiLocale = {
             'toolbar.reload': 'Оновити', 'toolbar.columns': 'Стовпці', 'toolbar.export': 'Експортувати', 'toolbar.exportMenu': 'Експортувати як',
             'toolbar.exportCsv': 'CSV (.csv)', 'toolbar.exportXlsx': 'Excel (.xlsx)', 'toolbar.search': 'Пошук',
             'toolbar.label': 'Інструменти таблиці', 'toolbar.sort': 'Сортувати', 'toolbar.filter': 'Фільтрувати',
-            'groupBar.dropHere': 'Перетягніть сюди стовпці, щоб згрупувати', 'empty.title': 'Немає даних',
+            'groupBar.dropHere': 'Перетягніть сюди стовпці, щоб згрупувати', 'empty.title': 'Немає даних', 'error.title': 'Не вдалося завантажити дані.', 'error.retry': 'Повторити',
             'pagination.rows': '{count, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}',
             'pagination.row': '{count} рядок', 'sort.asc': 'За зростанням', 'sort.desc': 'За спаданням',
             'toolbar.sortMenu': 'Сортувати за', 'sort.option': '{column}, {dir}', 'columns.title': 'Стовпці', selectAll: 'Вибрати все',
