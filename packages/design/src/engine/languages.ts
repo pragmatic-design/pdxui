@@ -308,7 +308,7 @@ const playful: DesignLanguage = {
         breadcrumbSeparator: '→',
         tableHeader: {
             transform: 'none',
-            color: 'var(--pdx-color-primary)',
+            color: 'var(--pdx-color-primary-ink)',
             borderColor: 'var(--pdx-color-primary)',
         },
         focusStyle: 'ring',
@@ -355,7 +355,7 @@ const cyberpunk: DesignLanguage = {
             letterSpacing: '0.08em',
             size: 'var(--pdx-text-xs)',
             borderColor: 'var(--pdx-color-primary)',
-            color: 'var(--pdx-color-primary)',
+            color: 'var(--pdx-color-primary-ink)',
         },
         focusStyle: 'ring',
         inputMinHeight: '2.5rem',

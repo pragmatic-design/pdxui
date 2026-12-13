@@ -123,6 +123,15 @@ const TALL = JSON.stringify({
 const MORE_MENU = '.pdx-rt-menu[role="menu"]';
 
 // A highlighted word (#1521): a <mark> took a fixed yellow and the page's text, 1.14:1 in dark.
+// A code block with a language, so its tokens are highlighted: every token type of the tokenizer
+// appears once, for the rendered-text check in both schemes (#1915).
+const CODE = JSON.stringify({
+    type: 'doc',
+    content: [{ type: 'codeBlock', attrs: { language: 'typescript' }, content: [
+        { type: 'text', text: '// Totals the cart\nexport function total(items: Array<number>): number {\n  const tax = 0.2;\n  return items.reduce((a, b) => a + b, 0) * (1 + tax) + "€".length;\n}' },
+    ] }],
+}).replace(/"/g, '&quot;');
+
 const HIGHLIGHTED = JSON.stringify({
     type: 'doc',
     content: [{ type: 'paragraph', content: [
@@ -155,6 +164,19 @@ export const richText: ComponentManifest = {
                         toolbar="minimal"
                         value="${HIGHLIGHTED}"
                         aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+        },
+        {
+            id: 'rich-text-code',
+            title: 'Rich text — a highlighted code block',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text
+                        data-test="rt-code"
+                        toolbar="minimal"
+                        value="${CODE}"
+                        aria-label="Snippet"
                     ></pdx-rich-text>
                 </div>`,
         },
@@ -506,6 +528,20 @@ export const richText: ComponentManifest = {
                     {
                         selector: 'section:not([hidden]) [data-test="rt-mark"] .pdx-rt-content mark',
                         description: 'a highlighted word reads on its highlight (#1521)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                ],
+            },
+            'rich-text-code': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-code"] .pdx-hl-keyword',
+                        description: 'a highlighted keyword reads on the code block (#1915)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-code"] .pdx-hl-function',
+                        description: 'a highlighted function name reads on the code block (#1915)',
                         contrast: { op: '>=', value: 4.5 },
                     },
                 ],

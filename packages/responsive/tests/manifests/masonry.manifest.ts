@@ -75,7 +75,7 @@ const ITEMS = [
 ]
     .map(
         (it, i) =>
-            `<div class="masonry-item" data-test="item-${i}" style="height:${it.h}px;background:${it.bg};">${i}</div>`,
+            `<div class="masonry-item" data-test="item-${i}" style="height:${it.h}px;background:${it.bg};color:#1a1a1a;">${i}</div>`,
     )
     .join('\n                    ');
 

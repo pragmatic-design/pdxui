@@ -37,7 +37,7 @@ export const aspectRatio: ComponentManifest = {
             html: `
                 <div style="width:320px">
                     <pdx-aspect-ratio data-test="ar-16-9" ratio="16/9">
-                        <div data-test="ar-16-9-content" style="background:#888">16:9</div>
+                        <div data-test="ar-16-9-content" style="background:#888;color:#000">16:9</div>
                     </pdx-aspect-ratio>
                 </div>`,
         },
@@ -47,7 +47,7 @@ export const aspectRatio: ComponentManifest = {
             html: `
                 <div style="width:320px">
                     <pdx-aspect-ratio data-test="ar-1-1" ratio="1/1">
-                        <div data-test="ar-1-1-content" style="background:#888">1:1</div>
+                        <div data-test="ar-1-1-content" style="background:#888;color:#000">1:1</div>
                     </pdx-aspect-ratio>
                 </div>`,
         },

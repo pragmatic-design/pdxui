@@ -267,6 +267,16 @@
                 </div>
     </section>
 
+    <section data-scenario="password-input-strength">
+        <h3>Password Input — Strength</h3>
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
+                    <pdx-password-input data-test="weak" show-strength value="abc" aria-label="Weak"></pdx-password-input>
+                    <pdx-password-input data-test="fair" show-strength value="abcdefgh1" aria-label="Fair"></pdx-password-input>
+                    <pdx-password-input data-test="good" show-strength value="Abcdefgh1" aria-label="Good"></pdx-password-input>
+                    <pdx-password-input data-test="strong" show-strength value="Abcdefgh1!" aria-label="Strong"></pdx-password-input>
+                </div>
+    </section>
+
     <section data-scenario="password-input-size-md">
         <h3>pdx-password-input — size="md"</h3>
         <pdx-password-input data-test="variant" size="md"></pdx-password-input>

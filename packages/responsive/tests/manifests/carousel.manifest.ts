@@ -70,9 +70,9 @@ const ITEMS = JSON.stringify([
 const SLIDE_STYLE = `
                 <style>
                     .demo-slide { height: 160px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; }
-                    .demo-slide-1 { background: oklch(0.55 0.18 235); }
-                    .demo-slide-2 { background: oklch(0.55 0.18 155); }
-                    .demo-slide-3 { background: oklch(0.55 0.18 25); }
+                    .demo-slide-1 { background: oklch(0.5 0.18 235); }
+                    .demo-slide-2 { background: oklch(0.5 0.18 155); }
+                    .demo-slide-3 { background: oklch(0.5 0.18 25); }
                 </style>`;
 
 export const carousel: ComponentManifest = {

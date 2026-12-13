@@ -418,7 +418,8 @@ pdx-scheduler {
     max-width: 100%;
     overflow: hidden;
     font-variant-numeric: tabular-nums;
-    color: var(--pdx-color-muted);
+    /* The event's text colour, told from the title by weight: muted on the event's tint fell under
+       4.5:1 in two themes (#1915). */
     white-space: nowrap;
     text-overflow: ellipsis;
 }

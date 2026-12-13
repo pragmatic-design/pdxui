@@ -197,10 +197,10 @@
     z-index: 1;
 }
 
-/* Outside month */
+/* Outside month: a day that can still be picked, so its number reads at AA. The muted colour tells
+   it from the month's own days; an opacity on top of it took it to 1.8:1 (#1915). */
 .pdx-cal-outside {
     color: var(--pdx-color-muted);
-    opacity: 0.4;
 }
 
 /* Today. The colours of today, of a selected day and of a range are the component's tokens (#761),

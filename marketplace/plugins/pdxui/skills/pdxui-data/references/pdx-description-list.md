@@ -154,7 +154,7 @@ function renderCustomValue(item) {
   if (item.type === 'link') {
     const a = document.createElement('a');
     a.href = '#';
-    a.style.color = 'var(--pdx-color-primary)';
+    a.className = 'pdx-link';
     a.textContent = item.value;
     return a;
   }

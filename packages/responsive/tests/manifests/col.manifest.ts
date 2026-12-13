@@ -59,7 +59,7 @@ import type { ComponentManifest } from './_types';
 
 // A deterministic box inside every column: a fixed height, no images and nothing random.
 const box = (label: string, h = 80, bg = '#cfe8ff') =>
-    `<div data-test="content-${label}" style="height:${h}px;background:${bg};">${label}</div>`;
+    `<div data-test="content-${label}" style="height:${h}px;background:${bg};color:#1a1a1a;">${label}</div>`;
 
 export const col: ComponentManifest = {
     name: 'col',

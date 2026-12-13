@@ -868,6 +868,16 @@ semver.
   every theme: `cupertino`'s warning moves from 70° to 73°, and `pragmatic` and `pragmatic-gold` paint
   danger a crimson at 10°, 45° from their orange warning, where the red at 25° sat 30° from it.
 
+- Rendered text reaches 4.5:1 (#1915). `pdx-password-input`'s strength label is painted in its
+  status's `-ink` (the bar keeps the fill), from a `data-level` the stylesheet reads instead of an
+  inline colour: "Fair" was 2.15:1 in `neutral`. The rich text's syntax colours follow `pdx-scheme`
+  through `light-dark()`, where a media query on the OS kept the light colours in an app set dark,
+  and four light ones are darker to read on every theme's code block. A calendar's days outside the
+  month lose their 0.4 opacity (1.8:1; they can still be picked), a scheduler event's time is in the
+  event's text colour, and `playful` and `cyberpunk` paint table headers in `--pdx-color-primary-ink`,
+  not the fill. A new certification check measures every text of every scenario against what is drawn
+  under it, in 13 themes × 2 schemes.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features

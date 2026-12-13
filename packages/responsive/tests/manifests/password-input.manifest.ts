@@ -41,6 +41,19 @@ export const passwordInput: ComponentManifest = {
                     <pdx-password-input data-test="password-lg" size="lg" aria-label="Large"></pdx-password-input>
                 </div>`,
         },
+        {
+            // Every level of the meter, for the rendered-text check: its label is text in a status
+            // colour, on the page (#1915).
+            id: 'password-input-strength',
+            title: 'Password Input — Strength',
+            html: `
+                <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
+                    <pdx-password-input data-test="weak" show-strength value="abc" aria-label="Weak"></pdx-password-input>
+                    <pdx-password-input data-test="fair" show-strength value="abcdefgh1" aria-label="Fair"></pdx-password-input>
+                    <pdx-password-input data-test="good" show-strength value="Abcdefgh1" aria-label="Good"></pdx-password-input>
+                    <pdx-password-input data-test="strong" show-strength value="Abcdefgh1!" aria-label="Strong"></pdx-password-input>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (rules scoped to their scenario) ──
@@ -121,6 +134,33 @@ export const passwordInput: ComponentManifest = {
                             { description: 'sm < md', left: 'sm.height', op: '<', right: 'md.height' },
                             { description: 'md < lg', left: 'md.height', op: '<', right: 'lg.height' },
                         ],
+                    },
+                ],
+            },
+            'password-input-strength': {
+                // The bar's length comes from the level in the stylesheet, not an inline width.
+                composition: [
+                    {
+                        description: 'strength bar: weak < fair < good < strong',
+                        parent: 'body',
+                        children: {
+                            weak: '[data-test="weak"] .pdx-password-strength-fill',
+                            fair: '[data-test="fair"] .pdx-password-strength-fill',
+                            good: '[data-test="good"] .pdx-password-strength-fill',
+                            strong: '[data-test="strong"] .pdx-password-strength-fill',
+                        },
+                        relations: [
+                            { description: 'weak < fair', left: 'weak.width', op: '<', right: 'fair.width' },
+                            { description: 'fair < good', left: 'fair.width', op: '<', right: 'good.width' },
+                            { description: 'good < strong', left: 'good.width', op: '<', right: 'strong.width' },
+                        ],
+                    },
+                ],
+                standalone: [
+                    {
+                        selector: '[data-test="fair"] .pdx-password-strength-label',
+                        description: 'the fair label reads at AA on the page',
+                        contrast: { op: '>=', value: 4.5 },
                     },
                 ],
             },
