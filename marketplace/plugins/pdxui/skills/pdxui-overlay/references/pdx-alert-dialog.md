@@ -12,7 +12,7 @@ A confirm / cancel modal.
 | `confirmText` | `confirmtext` | string | `''` | If set, the user must type this text to enable confirm. |
 | `confirmDelay` | `confirmdelay` | number | `0` | Seconds the confirm button stays disabled (accidental-click guard). |
 | `loading` | `loading` | boolean | `false` | Shows a loading / busy state. |
-| `closeOnEscape` | `closeonescape` | boolean | `false` | Close when the Escape key is pressed. |
+| `closeOnEscape` | `closeonescape` | boolean | `true` | Escape runs Cancel: the same `pdx-cancel` and the same closing as the Cancel button, the safe answer, and the focus goes back to the trigger. `close-on-escape="false"` keeps Escape from closing it (#1920). |
 | `open` | `open` | boolean | `false` | Whether it is open. |
 
 **API (via `:ref`)**
@@ -26,7 +26,7 @@ A confirm / cancel modal.
 | `confirm()` | Confirm and close, as the confirm button does. Does nothing while that button is held back — loading, a countdown running, or a confirmation phrase not yet typed. |
 | `cancel()` | Close and emit `pdx-cancel`. |
 
-**Events:** `open-change` → `detail: { value: boolean }` — Fired when the component writes `open`. Does not bubble.; `pdx-cancel` — The user cancelled — Cancel, or Escape with `close-on-escape`; the dialog has closed.; `pdx-confirm` — The user confirmed; the dialog has closed.
+**Events:** `open-change` → `detail: { value: boolean }` — Fired when the component writes `open`. Does not bubble.; `pdx-cancel` — The user cancelled — Cancel, or Escape; the dialog has closed.; `pdx-confirm` — The user confirmed; the dialog has closed.
 
 **Renders:** roles `alertdialog`
 

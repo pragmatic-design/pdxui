@@ -828,6 +828,10 @@ semver.
 
 ### Changed
 
+- Escape closes `pdx-alert-dialog` (#1920): `closeOnEscape` defaults to `true`, and Escape runs the
+  Cancel path, with the same `pdx-cancel` and `open-change` as the Cancel button, the focus going back
+  to the trigger. It was the one popup of nineteen that Escape left open. `close-on-escape="false"`
+  keeps the old behaviour.
 - `<pdx-rich-text>`'s HTML keeps every attribute of the document (#1844): `getHTML()`, the `html`
   output, the source view and a copy now write one shape, which `setHTML()` and an `html` value read
   back as the same document. A task item keeps its checked state, an image its width, alignment,

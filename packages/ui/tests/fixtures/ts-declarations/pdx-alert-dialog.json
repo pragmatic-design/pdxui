@@ -5,7 +5,7 @@
   "tagName": "pdx-alert-dialog",
   "category": "Overlay + Containers",
   "order": 102,
-  "description": "A confirmation dialog that requires the user to act: the backdrop and Escape do not close it, and\nCancel takes the focus first.",
+  "description": "A confirmation dialog that requires the user to act: the backdrop does not close it, Cancel takes\nthe focus first, and Escape is Cancel.",
   "members": [
     {
       "kind": "field",
@@ -90,11 +90,11 @@
     {
       "kind": "field",
       "name": "closeOnEscape",
-      "description": "Close when the Escape key is pressed.",
+      "description": "Escape runs Cancel: the same `pdx-cancel` and the same closing as the Cancel button, the safe answer,\nand the focus goes back to the trigger. `close-on-escape=\"false\"` keeps Escape from closing it (#1920).",
       "type": {
         "text": "boolean"
       },
-      "default": "false",
+      "default": "true",
       "attribute": "closeonescape"
     },
     {
@@ -160,7 +160,7 @@
       "type": {
         "text": "CustomEvent"
       },
-      "description": "The user cancelled — Cancel, or Escape with `close-on-escape`; the dialog has closed."
+      "description": "The user cancelled — Cancel, or Escape; the dialog has closed."
     },
     {
       "name": "open-change",
@@ -250,11 +250,11 @@
     {
       "name": "closeonescape",
       "fieldName": "closeOnEscape",
-      "description": "Close when the Escape key is pressed.",
+      "description": "Escape runs Cancel: the same `pdx-cancel` and the same closing as the Cancel button, the safe answer,\nand the focus goes back to the trigger. `close-on-escape=\"false\"` keeps Escape from closing it (#1920).",
       "type": {
         "text": "boolean"
       },
-      "default": "false"
+      "default": "true"
     },
     {
       "name": "open",

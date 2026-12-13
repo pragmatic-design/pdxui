@@ -17,7 +17,7 @@
  *
  * How it differs from dialog: role="alertdialog" (not "dialog"), a panel FIXED at .pdx-dialog-sm
  * (360px), no close button, a footer ALWAYS present with cancel + confirm, a danger variant on the
- * confirm, and closeOnEscape false by default (Esc and the backdrop do not close it). The centring
+ * confirm, and Escape runs Cancel while the backdrop does not close it (#1920). The centring
  * is identical (the backdrop is a flex centre).
  *
  * Its pieces are parts (#288), and the contracts select them by part: `backdrop`, `root` (the panel),
@@ -199,21 +199,34 @@ export const alertDialog: ComponentManifest = {
     },
 
     // ── Dim. 4: keyboard (WAI-ARIA) — focus trap ──
-    keyboard: {
-        // The component auto-focuses cancel on setup. The initial focus is on cancel; Tab must keep
-        // the focus INSIDE the panel (focus trap). We do NOT test Esc — closeOnEscape is false by
-        // default anyway, and this keeps the test free of that dependency.
-        // trapContainer: after the steps, 10 Tabs and 10 Shift+Tabs stay in the panel.
-        scenario: 'alert-open',
-        initialFocus: 'section:not([hidden]) [data-test="alert"] [data-part="cancel"]',
-        trapContainer: 'section:not([hidden]) [data-test="alert"] [data-part="root"]',
-        steps: [
-            {
-                key: 'Tab',
-                expectFocusWithin: 'section:not([hidden]) [data-test="alert"] [data-part="root"]',
-            },
-        ],
-    },
+    keyboard: [
+        {
+            // The component auto-focuses cancel on setup. The initial focus is on cancel; Tab must keep
+            // the focus INSIDE the panel (focus trap).
+            // trapContainer: after the steps, 10 Tabs and 10 Shift+Tabs stay in the panel.
+            scenario: 'alert-open',
+            initialFocus: 'section:not([hidden]) [data-test="alert"] [data-part="cancel"]',
+            trapContainer: 'section:not([hidden]) [data-test="alert"] [data-part="root"]',
+            steps: [
+                {
+                    key: 'Tab',
+                    expectFocusWithin: 'section:not([hidden]) [data-test="alert"] [data-part="root"]',
+                },
+            ],
+        },
+        {
+            // Escape is Cancel by default (#1920): the same pdx-cancel as the Cancel button, once.
+            // A separate entry: the dialog closes, so the trap above cannot be measured after it.
+            scenario: 'alert-open',
+            initialFocus: 'section:not([hidden]) [data-test="alert"] [data-part="cancel"]',
+            steps: [
+                {
+                    key: 'Escape',
+                    expectEvent: { selector: 'section:not([hidden]) [data-test="alert"]', name: 'pdx-cancel', count: 1 },
+                },
+            ],
+        },
+    ],
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
