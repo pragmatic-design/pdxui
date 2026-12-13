@@ -1,0 +1,20 @@
+/* The error state of a data component (#1916): a load that failed, said in an alert with a Retry
+   button, in the place of the component's empty state. The list, chart, entity grid, kanban and
+   scheduler draw it (packages/ui/src/shared/data-error.ts); the data grid draws the same shape with
+   its own classes. No tag is named here: the compiler reads the tags this sheet's text names as
+   tags that need no import. */
+.pdx-data-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--pdx-space-2xl) var(--pdx-space-md);
+    gap: var(--pdx-space-sm);
+    text-align: center;
+}
+
+.pdx-data-error-text {
+    font-size: var(--pdx-text-sm);
+    /* Text in the danger colour is its ink, never the fill. */
+    color: var(--pdx-color-danger-ink);
+}

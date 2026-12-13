@@ -30,6 +30,7 @@ const de: UiLocale = {
         'field-group': { edit: 'Bearbeiten', toggle: 'Abschnitt ein- oder ausblenden' },
         'form-actions': { submit: 'Senden', reset: 'Zurücksetzen' },
         list: { empty: 'Keine Elemente' },
+        'data-error': { title: 'Die Daten konnten nicht geladen werden.', retry: 'Erneut versuchen' },
         'localized-input': {
             label: 'Text', languages: 'Sprachen', field: '{label} ({language})', missing: 'fehlt',
             language: 'Sprache: {language}', allLanguages: 'Alle Sprachen',

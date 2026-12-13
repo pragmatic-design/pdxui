@@ -29,6 +29,7 @@ const id: UiLocale = {
         'field-group': { edit: 'Edit', toggle: 'Tampilkan atau sembunyikan bagian' },
         'form-actions': { submit: 'Kirim', reset: 'Atur ulang' },
         list: { empty: 'Tidak ada item' },
+        'data-error': { title: 'Data tidak dapat dimuat.', retry: 'Coba lagi' },
         'localized-input': {
             label: 'Teks', languages: 'Bahasa', field: '{label} ({language})', missing: 'belum ada',
             language: 'Bahasa: {language}', allLanguages: 'Semua bahasa',

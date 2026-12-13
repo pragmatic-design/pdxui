@@ -32,6 +32,7 @@ const uk: UiLocale = {
         'field-group': { edit: 'Редагувати', toggle: 'Показати або приховати розділ' },
         'form-actions': { submit: 'Надіслати', reset: 'Скинути' },
         list: { empty: 'Немає елементів' },
+        'data-error': { title: 'Не вдалося завантажити дані.', retry: 'Повторити' },
         'localized-input': {
             label: 'Текст', languages: 'Мови', field: '{label} ({language})', missing: 'відсутній',
             language: 'Мова: {language}', allLanguages: 'Усі мови',

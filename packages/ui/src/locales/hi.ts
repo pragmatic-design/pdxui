@@ -31,6 +31,7 @@ const hi: UiLocale = {
         'field-group': { edit: 'संपादित करें', toggle: 'अनुभाग दिखाएँ या छिपाएँ' },
         'form-actions': { submit: 'सबमिट करें', reset: 'रीसेट करें' },
         list: { empty: 'कोई आइटम नहीं' },
+        'data-error': { title: 'डेटा लोड नहीं हो सका।', retry: 'फिर से प्रयास करें' },
         'localized-input': {
             label: 'टेक्स्ट', languages: 'भाषाएँ', field: '{label} ({language})', missing: 'अनुपलब्ध',
             language: 'भाषा: {language}', allLanguages: 'सभी भाषाएँ',

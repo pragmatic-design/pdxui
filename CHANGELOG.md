@@ -885,6 +885,13 @@ semver.
   included, while the retry loads; a retry that answers moves the focus into the grid. An
   `@snippet error(err, retry)` replaces its content. Its strings are in every language pack.
 
+- `pdx-list` tells a failed load from no items (#1916), with the same alert as the grid: its source's
+  `error()` shows a `role="alert"` (`data-part="error"`, host state `error`) with Retry in place of the
+  empty state, Retry refreshes the source (the bound one, or a `<pdx-data-source>`'s, which `refresh()`
+  now reloads too), and `@snippet error(err, retry)` replaces its content. The alert, its stylesheet
+  (`@pdxui/design/components/data-error.css`) and its strings (`data-error`) are shared by the data
+  components still to come, and are loaded the first time a load fails.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features

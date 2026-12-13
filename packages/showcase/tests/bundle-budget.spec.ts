@@ -787,7 +787,14 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 571.6 → 572.4 (the owner's standing rule; 572.2 in CI): pdx-data-grid's error state (#1916), the
 // alert, its Retry and the focus it keeps, in the grid's chunk, and its two strings in each of the 22
 // language packs, which are chunks of this app's dist. Entry, css and blocking unchanged.
-const BUDGET_KB = { entry: 37.8, js: 572.4, css: 75.1, blocking: 104.5 };
+// js 572.4 → 572.9, css 75.1 → 75.5, blocking 104.5 → 104.8 (the owner's standing rule; here on fresh
+// builds of the same tree with and without the change: js 572.0 → 572.7, css 75.1 → 75.4, blocking
+// 104.4 → 104.7): pdx-list's error state (#1916). The alert, its stylesheet and its focus handling are
+// a chunk the list imports the first time a load fails, which the showcase never does (0.26 KB of css
+// counted in the total); the list itself gains the code that decides when to load it, and the shared
+// registry the alert's two English strings, which is the blocking part. The 22 language packs carry
+// the two strings each.
+const BUDGET_KB = { entry: 37.8, js: 572.9, css: 75.5, blocking: 104.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

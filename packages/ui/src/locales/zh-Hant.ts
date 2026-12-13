@@ -31,6 +31,7 @@ const zhHant: UiLocale = {
         'field-group': { edit: '編輯', toggle: '顯示或隱藏此區段' },
         'form-actions': { submit: '送出', reset: '重設' },
         list: { empty: '沒有項目' },
+        'data-error': { title: '無法載入資料。', retry: '重試' },
         'localized-input': {
             label: '文字', languages: '語言', field: '{label}（{language}）', missing: '缺少',
             language: '語言：{language}', allLanguages: '所有語言',

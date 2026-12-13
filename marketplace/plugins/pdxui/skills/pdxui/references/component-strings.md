@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1067 keys in 91 components.
+> Generated from the sources. 1069 keys in 92 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -118,6 +118,8 @@ placeholders, filled at render: keep them in the translation.
 | `copy-button` | `copied` | `Copied` | `@pdxui/ui/src/shared/i18n.ts` |
 | `copy-button` | `copy` | `Copy` | `@pdxui/ui/src/shared/i18n.ts` |
 | `copy-button` | `failed` | `Copy failed` | `@pdxui/ui/src/shared/i18n.ts` |
+| `data-error` | `retry` | `Retry` | `@pdxui/ui/src/shared/i18n.ts` |
+| `data-error` | `title` | `The data could not be loaded.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `data-grid` | `columns.title` | `Columns` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `detail.collapse` | `Collapse row` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `detail.column` | `Details` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |

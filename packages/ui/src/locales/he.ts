@@ -38,6 +38,7 @@ const he: UiLocale = {
         'field-group': { edit: 'עריכה', toggle: 'הצגה או הסתרה של המקטע' },
         'form-actions': { submit: 'שליחה', reset: 'איפוס' },
         list: { empty: 'אין פריטים' },
+        'data-error': { title: 'לא ניתן היה לטעון את הנתונים.', retry: 'ניסיון חוזר' },
         'localized-input': {
             label: 'טקסט', languages: 'שפות', field: '{label} ({language})', missing: 'חסר',
             language: 'שפה: {language}', allLanguages: 'כל השפות',

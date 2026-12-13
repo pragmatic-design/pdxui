@@ -128,11 +128,47 @@ export const list: ComponentManifest = {
                 const rows = () => list.querySelectorAll('[data-part="item"]').length;
                 for (let i = 0; i < 60 && rows() === 0; i++) await new Promise(r => requestAnimationFrame(r));`,
         },
+        {
+            // A load that failed (#1916): the shared error alert and its Retry, in the empty state's
+            // place. The transport always rejects, so Retry leaves the alert where it is. The setup
+            // also asserts the host's states, which happy-dom cannot carry.
+            id: 'list-error',
+            title: 'List — the load failed',
+            html: `
+                <div style="max-width: 480px;">
+                    <pdx-list data-test="list-error" aria-label="Contacts"></pdx-list>
+                </div>`,
+            setup: `
+                const { createDataSource } = await import('@pdxui/core');
+                const list = document.querySelector('section:not([hidden]) [data-test="list-error"]');
+                list.source = createDataSource({
+                    transport: { read: () => Promise.reject(new Error('503 Service Unavailable')) },
+                    pageSize: 10,
+                });
+                const shown = () => list.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('list-error: the error state was not drawn');
+                if (!list.matches(':state(error)')) throw new Error('list-error: the host is not :state(error)');
+                if (list.matches(':state(empty)')) throw new Error('list-error: the host is :state(empty) beside the error');`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract ──
     contracts: {
         scenarios: {
+            'list-error': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="list-error"] [data-part="error"][role="alert"]',
+                      description: 'the failed load is an alert, shown', height: { op: '>', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="list-error"] [data-part="empty"]',
+                      description: 'and the empty state is not shown beside it', display: { op: 'is', value: 'none' } },
+                    { selector: 'section:not([hidden]) [data-test="list-error"] .pdx-data-error-text',
+                      description: 'the message reads at 4.5:1, in the danger ink',
+                      contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-danger-ink' },
+                    { selector: 'section:not([hidden]) [data-test="list-error"] .pdx-data-error-retry',
+                      description: 'Retry is a button, at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+            },
             'list-basic': {
                 standalone: [
                     {
@@ -258,7 +294,7 @@ export const list: ComponentManifest = {
     // The inner box uses role="list" + role="listitem", or role="listbox" + role="option" with a
     // selection; virtual rows carry aria-setsize/aria-posinset. No disableRules.
     a11y: {
-        scenarios: ['list-basic', 'list-named', 'list-selection', 'list-virtual'],
+        scenarios: ['list-basic', 'list-named', 'list-selection', 'list-virtual', 'list-error'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -271,7 +307,7 @@ export const list: ComponentManifest = {
     },
 
     // ── Dim. 4: keyboard (WAI-ARIA listbox, multi-select) ──
-    keyboard: {
+    keyboard: [{
         scenario: 'list-selection',
         initialFocus: 'section:not([hidden]) [data-test="list-select"] [data-list-index="0"]',
         steps: [
@@ -293,7 +329,16 @@ export const list: ComponentManifest = {
                 expectAttr: { selector: 'section:not([hidden]) [data-test="list-select"] [data-list-index="3"]', name: 'aria-selected', value: 'true' },
             },
         ],
-    },
+    }, {
+        // A failed load (#1916): Tab reaches Retry, and Enter on it loads again; the transport fails
+        // again, and the alert keeps the focus on Retry rather than dropping it to the page.
+        scenario: 'list-error',
+        initialFocus: 'section:not([hidden]) [data-test="list-error"] .pdx-data-error-retry',
+        steps: [
+            { key: 'Enter', expectFocus: 'section:not([hidden]) [data-test="list-error"] .pdx-data-error-retry' },
+        ],
+        tabReachesAll: 'section:not([hidden]) [data-test="list-error"] [data-part="error"]',
+    }],
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {

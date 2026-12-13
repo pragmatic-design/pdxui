@@ -39,6 +39,9 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     // the reset button). Registered by pdx-form-actions itself before it moved to .pdx (#1210).
     'form-actions': { submit: 'Submit', reset: 'Reset' },
     list: { empty: 'No items' },
+    // The error state of a data component (#1916), in the empty state's place when a load failed:
+    // pdx-list, pdx-chart, pdx-entity-grid, pdx-kanban and pdx-scheduler (shared/data-error.ts).
+    'data-error': { title: 'The data could not be loaded.', retry: 'Retry' },
     // `field` names one culture's field, `{label}` the field's and `{language}` the culture's own name;
     // `missing` follows a culture's name, in its tab, while it has no text.
     // `language` names the flag layout's prefix, the menu of the cultures; `{language}` is the active one's name.

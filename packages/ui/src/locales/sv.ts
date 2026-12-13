@@ -28,6 +28,7 @@ const sv: UiLocale = {
         'field-group': { edit: 'Redigera', toggle: 'Visa eller dölj avsnittet' },
         'form-actions': { submit: 'Skicka', reset: 'Återställ' },
         list: { empty: 'Inga objekt' },
+        'data-error': { title: 'Det gick inte att läsa in data.', retry: 'Försök igen' },
         'localized-input': {
             label: 'Text', languages: 'Språk', field: '{label} ({language})', missing: 'saknas',
             language: 'Språk: {language}', allLanguages: 'Alla språk',

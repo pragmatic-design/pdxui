@@ -263,6 +263,14 @@
       "development": "./src/components/layered/drawer.css",
       "default": "./dist/components/drawer.css"
     },
+    "./components/data-error": {
+      "development": "./src/components/layered/data-error.css",
+      "default": "./dist/components/data-error.css"
+    },
+    "./components/data-error.css": {
+      "development": "./src/components/layered/data-error.css",
+      "default": "./dist/components/data-error.css"
+    },
     "./components/empty-state": {
       "development": "./src/components/layered/empty-state.css",
       "default": "./dist/components/empty-state.css"

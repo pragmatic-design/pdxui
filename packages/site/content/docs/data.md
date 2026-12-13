@@ -848,7 +848,7 @@ paging, sorting, filtering and grouping descriptors go to the transport instead 
 change without being told to. `<pdx-data-grid>`, `<pdx-entity-grid>`, `<pdx-list>` and `<pdx-select>`
 all take one.
 
-A load that fails is not "no data". `<pdx-data-grid>` reads the source's `error()` and shows an alert
+A load that fails is not "no data". `<pdx-data-grid>` and `<pdx-list>` read the source's `error()` and show an alert
 with a **Retry** button in place of its empty state; Retry calls `refresh()`, so the page, sort and
 filter the source holds are asked for again. To say it your own way, give it an `error` snippet,
 which receives the error and the retry:

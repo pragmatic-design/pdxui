@@ -34,6 +34,7 @@ const ru: UiLocale = {
         'field-group': { edit: 'Изменить', toggle: 'Показать или скрыть раздел' },
         'form-actions': { submit: 'Отправить', reset: 'Сбросить' },
         list: { empty: 'Нет элементов' },
+        'data-error': { title: 'Не удалось загрузить данные.', retry: 'Повторить' },
         'localized-input': {
             label: 'Текст', languages: 'Языки', field: '{label} ({language})', missing: 'отсутствует',
             language: 'Язык: {language}', allLanguages: 'Все языки',
