@@ -716,6 +716,13 @@
       "default": "'none'"
     }
   ],
+  "slots": [
+    {
+      "name": "error",
+      "description": "Shown in place of the error alert's message and Retry when the source's load failed: a snippet `error(err, retry)`, the error and the function that loads it again.",
+      "signature": "(err: Error, retry: () => void)"
+    }
+  ],
   "cssParts": [
     {
       "name": "title",
@@ -748,6 +755,16 @@
     {
       "name": "canvas",
       "description": "The box the chart is drawn in."
+    },
+    {
+      "name": "error",
+      "description": "The error alert, `role=\"alert\"`, a message and a Retry button, in the plot's place while the source's last load has failed."
+    }
+  ],
+  "cssStates": [
+    {
+      "name": "error",
+      "description": "Its source's load failed: the error alert says so, with Retry, in the place of the legend and the plot."
     }
   ],
   "cssProperties": [

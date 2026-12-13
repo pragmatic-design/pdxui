@@ -39,8 +39,9 @@ import type { DataSource } from '@pdxui/core';
 import { renderRow, markPositions, paintSelected, keyOf, pagedSource, type RowContext, type ListSelectionMode } from './list-rows';
 import { DataSourceContext } from '../data-source/data-source-context';
 import { uiString, uiText } from '../shared/i18n';
-// The error alert's module is loaded when a load first fails (`showError`); only its types are here.
-import type { DataErrorView, DataErrorSnippet } from '../shared/data-error';
+// The error alert's module is loaded when a load first fails (`showError`); only its type is here.
+import type { DataErrorSnippet } from '../shared/data-error';
+import { dataErrorSlot } from '../shared/data-error-slot';
 import { defineIcons } from '../icon/icon-map';
 import iconInbox from '../icon/pragmatic/inbox';
 // This component's styles travel with it, so an app ships the CSS of what it renders
@@ -157,40 +158,28 @@ function refresh(): void {
 }
 
 /**
- * The error alert, built the first time a load fails: its module and stylesheet are a chunk of their
- * own, which a list whose loads answer never fetches (the first paint of a page with a list does not
- * wait for them).
+ * Show the error alert or hide it, built the first time a load fails (shared/data-error-slot.ts). A
+ * retry that answered took the focused Retry away: the focus goes to the list's first focusable item,
+ * or to the list itself, not to the page.
  */
-let errorView: DataErrorView | null = null;
-let errorViewLoading = false;
-
-/**
- * Show the error alert or hide it. A retry that answered took the focused Retry away: the focus goes
- * to the list's first focusable item, or to the list itself, not to the page.
- */
-function showError(err: Error | null): void {
-  if (!errorView) {
-    if (!err || errorViewLoading) return;
-    errorViewLoading = true;
-    // The alert and its stylesheet, a chunk the list fetches the first time a load fails.
-    void Promise.all([import('../shared/data-error'), import('@pdxui/design/components/data-error.css')]).then(([{ createDataError }]) => {
-      errorView = createDataError(refresh, () => error as DataErrorSnippet | undefined);
-      // In the empty state's place, before the list.
-      if (emptyEl) emptyEl.after(errorView.el);
-      else el.prepend(errorView.el);
-      showError(errorNow);
+const showError = dataErrorSlot({
+  styles: () => import('@pdxui/design/components/data-error.css'),
+  retry: refresh,
+  snippet: () => error as DataErrorSnippet | undefined,
+  // In the empty state's place, before the list.
+  place: (alert) => { if (emptyEl) emptyEl.after(alert); else el.prepend(alert); },
+  current: () => errorNow,
+  refocus: () => {
+    const list = listEl;
+    if (!list) return;
+    requestAnimationFrame(() => {
+      const stop = list.querySelector<HTMLElement>('[tabindex="0"]');
+      if (stop) { stop.focus(); return; }
+      list.tabIndex = -1;
+      list.focus();
     });
-    return;
-  }
-  if (!errorView.show(err) || !listEl) return;
-  const list = listEl;
-  requestAnimationFrame(() => {
-    const stop = list.querySelector<HTMLElement>('[tabindex="0"]');
-    if (stop) { stop.focus(); return; }
-    list.tabIndex = -1;
-    list.focus();
-  });
-}
+  },
+});
 
 /** Show or hide the empty state; the first time it shows its icon, load `pdx-icon`. */
 function showEmpty(show: boolean): void {

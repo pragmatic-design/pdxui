@@ -24,6 +24,9 @@
  * @csspart legend-item - A legend button: pressed while its series is shown.
  * @csspart swatch - A legend button's colour.
  * @csspart canvas - The box the chart is drawn in.
+ * @csspart error - The error alert, `role="alert"`, a message and a Retry button, in the plot's place while the source's last load has failed.
+ * @slot error - Shown in place of the error alert's message and Retry when the source's load failed: a snippet `error(err, retry)`, the error and the function that loads it again.
+ * @cssstate error - Its source's load failed: the error alert says so, with Retry, in the place of the legend and the plot.
  */
 // pdx-chart — Declarative chart Web Component.
 // Zero dependencies. Canvas-rendered. Design-token native.
@@ -42,6 +45,9 @@ import { treemapTree, treemapVisible, treemapFieldsOf } from './series/treemap';
 import { chartConfig, rowsOf, type RowSource } from './chart-config';
 import { uiString } from '../shared/i18n';
 import { resolveLocale, appLocale } from '../shared/locale';
+// The error alert's module is loaded when a load first fails (`showError`); only its type is here.
+import type { DataErrorSnippet } from '../shared/data-error';
+import { dataErrorSlot } from '../shared/data-error-slot';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/chart.css';
@@ -130,7 +136,10 @@ import '@pdxui/design/components/chart.css';
 @event 'pdx-drill': { path: string[] };
 @part title, breadcrumb, body, legend, canvas;
 // The legend's and the breadcrumb's buttons are built by the script.
-@part(external) legend-item, swatch, crumb;
+@part(external) legend-item, swatch, crumb, error;
+// The error alert's content (#1916): the source's error, and the function that loads it again.
+@slot error?: (err: Error, retry: () => void);
+@state error = !!errorNow;
 // A figure, named; not role="img", whose children are presentational. Focusable unless it is a
 // gauge, which has no points: the arrow keys walk them, and leaving the chart drops the point.
 @host host {
@@ -290,6 +299,58 @@ function buildConfig(): ChartConfig {
     currency: currency as string, selectable: canSelect() ? (selectable as Selectable) : 'none',
   });
 }
+
+// ─── A failed load (#1916) ─────────────────────────
+// A source whose load failed is not "no data": empty axes would say there is none. The shared alert
+// takes the legend's and the plot's place, with Retry, until a load answers.
+
+/** What the chart reads of a DataSource's state, duck-typed like the rest of `source`. */
+type LoadState = { error?: () => Error | null; isLoading?: () => boolean; refresh?: () => unknown };
+
+/** The error last shown: while a retry loads, the alert it was pressed in stays, with its focus. */
+let errorKept: Error | null = null;
+
+/** The error the alert shows: the source's, or while it loads again, the one already shown. */
+function loadError(): Error | null {
+  const src = source as LoadState | unknown[] | null;
+  if (!src || Array.isArray(src)) return null;
+  const loading = typeof src.isLoading === 'function' && src.isLoading();
+  if (!loading) errorKept = typeof src.error === 'function' ? src.error() : null;
+  return errorKept;
+}
+
+const errorNow = $derived(loadError());
+
+/** Retry: the source loads again, on the page, sort and filter it holds. */
+function retryLoad(): void {
+  const src = source as LoadState | unknown[] | null;
+  if (src && !Array.isArray(src) && typeof src.refresh === 'function') void src.refresh();
+}
+
+/**
+ * Show the error alert or hide it, built the first time a load fails (shared/data-error-slot.ts). A
+ * retry that answered took the focused Retry away: the focus goes to the chart, not to the page.
+ */
+const showError = dataErrorSlot({
+  styles: () => import('@pdxui/design/components/data-error.css'),
+  retry: retryLoad,
+  snippet: () => error as DataErrorSnippet | undefined,
+  // In the plot's place, after the legend and the plot it hides.
+  place: (alert) => { const body = q('.pdx-chart-body'); if (body) body.after(alert); else host.appendChild(alert); },
+  current: () => errorNow,
+  refocus: () => host.focus(),
+});
+
+$effect(() => {
+  const failed = errorNow;
+  requestAnimationFrame(() => {
+    if (!alive) return;
+    // The body's display is inline (the template's flex column), so it is set here, not with `hidden`.
+    const body = q('.pdx-chart-body');
+    if (body) body.style.display = failed ? 'none' : 'flex';
+    showError(failed);
+  });
+});
 
 // DataSource integration: a DataSource `.data` signal, legacy `.rows` (fn or array), `.subscribe`,
 // and a plain static array (rowsOf, chart-config.ts).

@@ -112,6 +112,26 @@ export const chart: ComponentManifest = {
                     </pdx-chart>
                 </div>`,
         },
+        {
+            // A failed load (#1916): the source rejects, and the alert takes the plot's place.
+            id: 'chart-error',
+            title: 'Chart — the load failed',
+            html: `
+                <div style="width:400px;height:300px">
+                    <pdx-chart data-test="chart" type="bar" x-field="month" y-field="sales" tooltip="false"></pdx-chart>
+                </div>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="chart"]');
+                const { createDataSource } = await import('@pdxui/core');
+                host.source = createDataSource({
+                    transport: { read: () => Promise.reject(new Error('503 Service Unavailable')) },
+                    pageSize: 10,
+                });
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('chart-error: the error state was not drawn');
+                if (!host.matches(':state(error)')) throw new Error('chart-error: the host is not :state(error)');`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, all 13 themes) ──
@@ -119,6 +139,19 @@ export const chart: ComponentManifest = {
     // the sizes and the geometric relations are identical in every theme.
     contracts: {
         scenarios: {
+            'chart-error': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="chart"] [data-part="error"][role="alert"]',
+                      description: 'the failed load is an alert, shown', height: { op: '>', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="chart"] [data-part="body"]',
+                      description: 'and the plot, which would read as no data, is not shown', display: { op: 'is', value: 'none' } },
+                    { selector: 'section:not([hidden]) [data-test="chart"] .pdx-data-error-text',
+                      description: 'the message reads at 4.5:1, in the danger ink',
+                      contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-danger-ink' },
+                    { selector: 'section:not([hidden]) [data-test="chart"] .pdx-data-error-retry',
+                      description: 'Retry is a button, at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+            },
             'chart-bar': {
                 standalone: [
                     {
@@ -203,7 +236,7 @@ export const chart: ComponentManifest = {
     a11y: {
         // The host is a figure (not an img: an img's children are presentational),
         // described by a data table; with two series the legend is made of buttons.
-        scenarios: ['chart-bar', 'chart-two-series', 'chart-doughnut'],
+        scenarios: ['chart-bar', 'chart-two-series', 'chart-doughnut', 'chart-error'],
         // Note: NO disableRules. ⚠️ axe-core has no base rule that reports a <canvas>
         // without an accessible name (the canvas's content is opaque to axe), so axe will pass
         // SILENTLY on this scenario. A canvas with no text alternative (WCAG 1.1.1, see the header)
@@ -227,7 +260,7 @@ export const chart: ComponentManifest = {
     // focusable (the arrows walk the points, announced by a live region — covered by the unit
     // test) and the legend is made of buttons: Tab reaches the chart, Tab the first button, Enter hides
     // the series (aria-pressed="false"). On a point (#1620): Space selects it, Enter clicks it.
-    keyboard: {
+    keyboard: [{
         scenario: 'chart-two-series',
         steps: [
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="chart2"]' },
@@ -240,7 +273,16 @@ export const chart: ComponentManifest = {
                 expectAttr: { selector: 'section:not([hidden]) [data-test="chart2"] [data-part="legend-item"]:nth-child(1)', name: 'aria-pressed', value: 'false' },
             },
         ],
-    },
+    }, {
+        // A failed load (#1916): Tab reaches Retry, and Enter on it loads again; the transport fails
+        // again, and the alert keeps the focus on Retry rather than dropping it to the page.
+        scenario: 'chart-error',
+        initialFocus: 'section:not([hidden]) [data-test="chart"] .pdx-data-error-retry',
+        steps: [
+            { key: 'Enter', expectFocus: 'section:not([hidden]) [data-test="chart"] .pdx-data-error-retry' },
+        ],
+        tabReachesAll: 'section:not([hidden]) [data-test="chart"] [data-part="error"]',
+    }],
 
     // ── Dim. 5: visual regression (Docker) — DELIBERATELY OMITTED ──
     // Render CANVAS 2D + animazione 400ms + scaling devicePixelRatio (HiDPI) + antialiasing:

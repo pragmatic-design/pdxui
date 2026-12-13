@@ -4,7 +4,7 @@
 // place of its empty one: a `role="alert"` with a message and a Retry button that refreshes the
 // source, which keeps its page, sort and filter; once that load answers, the list draws its items.
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createDataSource, type DataRequest, type DataResponse } from '@pdxui/core';
 import { cleanup, tick } from './helpers';
 import '../../src/list/pdx-list.pdx';
@@ -29,12 +29,14 @@ function flakyTransport() {
     };
 }
 
-async function mount(props: Record<string, unknown>, give?: (el: List) => void): Promise<List> {
+/** Mount, and unless `answers`, wait for the alert: a chunk loaded on the first error, not a fixed time. */
+async function mount(props: Record<string, unknown>, give?: (el: List) => void, answers = false): Promise<List> {
     const el = document.createElement('pdx-list') as List;
     Object.assign(el, props);
     give?.(el);
     document.body.appendChild(el);
     await tick(100);
+    if (!answers) await vi.waitFor(() => { if (!errorPart(el)?.hasChildNodes()) throw new Error('the alert is not built yet'); });
     return el;
 }
 
@@ -130,7 +132,7 @@ describe('pdx-list error state', () => {
     });
 
     it('control: a source that answers with no item shows the empty state and no error', async () => {
-        const el = await mount({ source: createDataSource<Row>({ transport: { read: async () => ({ data: [], total: 0 }) }, pageSize: 10 }) });
+        const el = await mount({ source: createDataSource<Row>({ transport: { read: async () => ({ data: [], total: 0 }) }, pageSize: 10 }) }, undefined, true);
         expect(hidden(el.querySelector('[data-part="empty"]'))).toBe(false);
         expect(hidden(errorPart(el))).toBe(true);
     });
