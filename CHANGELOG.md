@@ -606,6 +606,11 @@ semver.
 
 ### Fixes
 
+- An open menu has a name (#1920): `pdx-dropdown-menu`'s menu is `aria-labelledby` its trigger,
+  which is given an id when it has none, and a `pdx-menu` submenu is labelled by the entry that
+  opens it. A screen reader read only "menu". `pdx-menu` has a new `labelledBy` prop for it. An
+  author's trigger taken out of the dropdown loses `aria-haspopup`, `aria-expanded` and the id it
+  was given.
 - The focus colour reaches 3:1 on the page, a card and an inset field, in light and in dark (#1912,
   WCAG 2.4.11). `--pdx-color-focus` is now `light-dark()` in `tokens.css` and in eight themes whose
   single value failed one scheme: neutral's charcoal was 2.18:1 on the dark page, pragmatic-gold's

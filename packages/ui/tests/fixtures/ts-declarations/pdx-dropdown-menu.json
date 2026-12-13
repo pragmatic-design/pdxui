@@ -212,7 +212,7 @@
   "slots": [
     {
       "name": "trigger",
-      "description": "The menu button, when it is not this component's own: an avatar, a chip. The element\nplaced here gets `aria-haspopup`, `aria-expanded`, `aria-controls` while open, the keys (click,\nArrowDown/ArrowUp, and Enter/Space when it is not a native button) and the focus back on close.\n`label`, `icon`, `variant` and `size` are for the built-in button, and are ignored with it."
+      "description": "The menu button, when it is not this component's own: an avatar, a chip. The element\nplaced here gets `aria-haspopup`, `aria-expanded`, `aria-controls` while open, an `id` when it\nhas none (the open menu is `aria-labelledby` it), the keys (click, ArrowDown/ArrowUp, and\nEnter/Space when it is not a native button) and the focus back on close. Unwired, it loses them.\n`label`, `icon`, `variant` and `size` are for the built-in button, and are ignored with it."
     },
     {
       "name": "item",

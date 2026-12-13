@@ -41,6 +41,16 @@
     },
     {
       "kind": "field",
+      "name": "labelledBy",
+      "description": "The id of the element that names the menu, set as the `role=\"menu\"` element's `aria-labelledby`:\nthe trigger that opens it (WAI-ARIA APG, menu button). A submenu is named by its own entry (#1920).",
+      "type": {
+        "text": "string"
+      },
+      "default": "''",
+      "attribute": "labelledby"
+    },
+    {
+      "kind": "field",
       "name": "menuClass",
       "description": "Classes added to the element that is `role=\"menu\"`: the dropdown's panel is that element,\nand `.pdx-dropdown-menu-panel` is what apps and the certification select it by.",
       "type": {
@@ -150,6 +160,15 @@
       "name": "menuid",
       "fieldName": "menuId",
       "description": "The id of the element that is `role=\"menu\"`, for a trigger's `aria-controls`.",
+      "type": {
+        "text": "string"
+      },
+      "default": "''"
+    },
+    {
+      "name": "labelledby",
+      "fieldName": "labelledBy",
+      "description": "The id of the element that names the menu, set as the `role=\"menu\"` element's `aria-labelledby`:\nthe trigger that opens it (WAI-ARIA APG, menu button). A submenu is named by its own entry (#1920).",
       "type": {
         "text": "string"
       },

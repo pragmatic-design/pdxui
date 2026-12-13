@@ -1025,6 +1025,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "valuefield",
   ],
   "pdx-menu": [
+    "labelled-by",
+    "labelledby",
     "menu-class",
     "menu-id",
     "menuclass",

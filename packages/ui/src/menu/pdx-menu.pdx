@@ -12,7 +12,7 @@
 // Used by pdx-dropdown-menu and pdx-context-menu as the rendering engine.
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
-import { focusGroup, onDestroy, onNextFrame } from '@pdxui/core';
+import { focusGroup, generatedId, onDestroy, onNextFrame } from '@pdxui/core';
 import type { Dispose, SlotFunction } from '@pdxui/core';
 import { sanitizeSVG } from '../shared/sanitize';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
@@ -39,6 +39,11 @@ import '@pdxui/design/components/menu.css';
 @prop minWidth: number = 180;
 /** The id of the element that is `role="menu"`, for a trigger's `aria-controls`. */
 @prop menuId: string = '';
+/**
+ * The id of the element that names the menu, set as the `role="menu"` element's `aria-labelledby`:
+ * the trigger that opens it (WAI-ARIA APG, menu button). A submenu is named by its own entry (#1920).
+ */
+@prop labelledBy: string = '';
 /**
  * Classes added to the element that is `role="menu"`: the dropdown's panel is that element,
  * and `.pdx-dropdown-menu-panel` is what apps and the certification select it by.
@@ -94,8 +99,10 @@ function buildMenu(list: MenuItem[], isSubmenu = false): HTMLElement {
   if (!isSubmenu) menu.setAttribute('data-part', 'root');
   const id = menuId.peek() as string;
   const extra = menuClass.peek() as string;
+  const namedBy = labelledBy.peek() as string;
   if (!isSubmenu) {
     if (id) menu.id = id;
+    if (namedBy) menu.setAttribute('aria-labelledby', namedBy);
     if (extra) menu.classList.add(...extra.split(/\s+/).filter(Boolean));
   }
   menu.style.minWidth = (minWidth.peek() as number) + 'px';
@@ -266,6 +273,9 @@ function openSubmenu(triggerBtn: HTMLElement, entry: MenuItem): void {
 
   const subPanel = buildMenu(entry.children!, true);
   subPanel.setAttribute('data-submenu-key', entry.key);
+  // Named by the entry that opens it (#1920). The entry is this menu's own button: its id stays.
+  if (!triggerBtn.id) triggerBtn.id = generatedId('pdx-menu-sub');
+  subPanel.setAttribute('aria-labelledby', triggerBtn.id);
   activeSubPanel = subPanel;
 
   // Position submenu to the right of trigger. Fixed and hidden BEFORE it is measured: in the
