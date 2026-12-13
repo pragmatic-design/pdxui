@@ -385,6 +385,7 @@ const nl: UiLocale = {
             loaderFailed: 'Deze pagina kon haar gegevens niet laden', retry: 'Opnieuw proberen',
         },
         form: {
+            invalid: '{count, plural, one {# veld te corrigeren} other {# velden te corrigeren}}',
             unsavedTitle: 'Niet-opgeslagen wijzigingen', unsavedMessage: 'Je hebt niet-opgeslagen wijzigingen. Toch verlaten?',
             unsavedLeave: 'Verlaten', unsavedStay: 'Blijven',
         },

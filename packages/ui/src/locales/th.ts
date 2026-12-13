@@ -384,6 +384,7 @@ const th: UiLocale = {
             loaderFailed: 'หน้านี้โหลดข้อมูลไม่สำเร็จ', retry: 'ลองอีกครั้ง',
         },
         form: {
+            invalid: 'ช่องที่ต้องแก้ไข {count} ช่อง',
             unsavedTitle: 'มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก', unsavedMessage: 'คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก ต้องการออกหรือไม่',
             unsavedLeave: 'ออก', unsavedStay: 'อยู่ต่อ',
         },

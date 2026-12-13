@@ -383,6 +383,7 @@ const pt: UiLocale = {
             loaderFailed: 'Esta página não conseguiu carregar seus dados', retry: 'Tentar novamente',
         },
         form: {
+            invalid: '{count, plural, one {# campo a corrigir} other {# campos a corrigir}}',
             unsavedTitle: 'Alterações não salvas', unsavedMessage: 'Há alterações não salvas. Sair mesmo assim?',
             unsavedLeave: 'Sair', unsavedStay: 'Ficar',
         },

@@ -401,6 +401,7 @@ const cs: UiLocale = {
             loaderFailed: 'Této stránce se nepodařilo načíst data', retry: 'Zkusit znovu',
         },
         form: {
+            invalid: 'Pole k opravě: {count}',
             unsavedTitle: 'Neuložené změny', unsavedMessage: 'Máte neuložené změny. Přesto odejít?',
             unsavedLeave: 'Odejít', unsavedStay: 'Zůstat',
         },

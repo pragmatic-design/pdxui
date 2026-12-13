@@ -78,12 +78,12 @@ describe('recipe: a long form filled in more than one sitting', () => {
         const field = el.querySelector('pdx-form-field:has([name="shipper"])') as HTMLElement;
         typeInto(el, 'shipper', 'Ad');
         await tick();
-        expect(field.querySelector('[role="alert"]')?.textContent ?? '', 'no error under the field while typing').toContain('At least 3 characters');
+        expect(field.querySelector('[data-part="error"]')?.textContent ?? '', 'no error under the field while typing').toContain('At least 3 characters');
         expect(field.querySelector('input')!.getAttribute('aria-invalid')).toBe('true');
 
         typeInto(el, 'shipper', 'Adriatica');
         await tick();
-        expect(field.querySelector('[role="alert"]')?.textContent ?? '', 'the error stayed after the value became valid').not.toContain('At least 3');
+        expect(field.querySelector('[data-part="error"]')?.textContent ?? '', 'the error stayed after the value became valid').not.toContain('At least 3');
     });
 
     it('does not recreate the field as it is typed into — so it keeps focus', async () => {

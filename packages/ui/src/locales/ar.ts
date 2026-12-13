@@ -409,6 +409,7 @@ const ar: UiLocale = {
             loaderFailed: 'تعذر على هذه الصفحة تحميل بياناتها', retry: 'إعادة المحاولة',
         },
         form: {
+            invalid: 'حقول تحتاج إلى تصحيح: {count}',
             unsavedTitle: 'تغييرات غير محفوظة', unsavedMessage: 'لديك تغييرات غير محفوظة. هل تريد المغادرة على أي حال؟',
             unsavedLeave: 'مغادرة', unsavedStay: 'البقاء',
         },

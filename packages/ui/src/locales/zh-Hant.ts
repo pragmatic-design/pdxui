@@ -382,6 +382,7 @@ const zhHant: UiLocale = {
             loaderFailed: '此頁面無法載入資料', retry: '重試',
         },
         form: {
+            invalid: '{count} 個欄位需要修改',
             unsavedTitle: '未儲存的變更', unsavedMessage: '有未儲存的變更。仍要離開嗎？',
             unsavedLeave: '離開', unsavedStay: '留下',
         },

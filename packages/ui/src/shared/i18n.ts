@@ -38,6 +38,8 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     // The bar's two buttons, when `submit-label` / `reset-label` are not set (`reset-label="none"` hides
     // the reset button). Registered by pdx-form-actions itself before it moved to .pdx (#1210).
     'form-actions': { submit: 'Submit', reset: 'Reset' },
+    // What a refused submit says, once, in the form's polite status (#1920): the fields in error.
+    form: { invalid: '{count, plural, one {# field to fix} other {# fields to fix}}' },
     list: { empty: 'No items' },
     // The error state of a data component (#1916), in the empty state's place when a load failed:
     // pdx-list, pdx-chart, pdx-entity-grid, pdx-kanban and pdx-scheduler (shared/data-error.ts).

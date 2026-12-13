@@ -399,6 +399,7 @@ const pl: UiLocale = {
             loaderFailed: 'Ta strona nie mogła załadować swoich danych', retry: 'Spróbuj ponownie',
         },
         form: {
+            invalid: 'Pola do poprawienia: {count}',
             unsavedTitle: 'Niezapisane zmiany', unsavedMessage: 'Masz niezapisane zmiany. Opuścić mimo to?',
             unsavedLeave: 'Opuść', unsavedStay: 'Zostań',
         },

@@ -247,7 +247,8 @@ A `<script>` needs no rune to work: one with none is compiled like any other.
 What that gives you (`packages/ui/tests/unit/recipe-long-form.test.ts` runs this block):
 - **`form.setValues(draft)` reaches controls already on screen**, the `pdx-select` included — `pdx-form`
   pushes an outside change into the text inputs, the other controls are bound to the field.
-- **The error under the field while typing**, as `role="alert"` with `aria-invalid` on the input.
+- **The error under the field while typing**, with `aria-invalid` on the input, which is
+  `aria-describedby` the error: it is read when the user reaches the field, not announced on its own.
   With `validateOn: 'onChange'` every keystroke validates, and the field shows the error at once;
   with the default `'onBlur'` it appears on the first blur and then follows every keystroke.
 - **The field keeps its node, and so its focus.** The gotcha "a controlled `:value` plus `@input`

@@ -133,11 +133,14 @@ describe('pdx-form-field', () => {
         expect(el.querySelector('[data-part="label"]')?.getAttribute('class')).toBe('pdx-field-label');
     });
 
-    it('error element has role="alert"', async () => {
+    // #1920: ten fields in error were ten alerts at once. The error is read with its field, through the
+    // control's aria-describedby; a refused submit is announced once, by pdx-form.
+    it('error element is no alert', async () => {
         const el = await mount('pdx-form-field', { error: 'Bad', touched: '' });
         await tick(50);
         const errorEl = el.querySelector('.pdx-field-error');
-        expect(errorEl?.getAttribute('role')).toBe('alert');
+        expect(errorEl, 'the error is not shown: the test measures nothing').not.toBeNull();
+        expect(errorEl?.hasAttribute('role')).toBe(false);
     });
 
     it('error takes priority over warning', async () => {

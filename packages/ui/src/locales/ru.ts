@@ -403,6 +403,7 @@ const ru: UiLocale = {
             loaderFailed: 'Не удалось загрузить данные этой страницы', retry: 'Повторить',
         },
         form: {
+            invalid: 'Поля для исправления: {count}',
             unsavedTitle: 'Несохранённые изменения', unsavedMessage: 'Есть несохранённые изменения. Всё равно уйти?',
             unsavedLeave: 'Уйти', unsavedStay: 'Остаться',
         },

@@ -384,6 +384,7 @@ const vi: UiLocale = {
             loaderFailed: 'Trang này không tải được dữ liệu', retry: 'Thử lại',
         },
         form: {
+            invalid: '{count} trường cần sửa',
             unsavedTitle: 'Thay đổi chưa được lưu', unsavedMessage: 'Có thay đổi chưa được lưu. Vẫn rời đi?',
             unsavedLeave: 'Rời đi', unsavedStay: 'Ở lại',
         },

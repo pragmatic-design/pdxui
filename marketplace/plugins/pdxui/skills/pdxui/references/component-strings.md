@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1077 keys in 92 components.
+> Generated from the sources. 1078 keys in 93 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -366,6 +366,7 @@ placeholders, filled at render: keep them in the translation.
 | `filter-builder` | `saved` | `Saved filters` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `savedEmpty` | `No saved filters` | `@pdxui/ui/src/shared/i18n.ts` |
 | `filter-builder` | `selectField` | `Select field...` | `@pdxui/ui/src/shared/i18n.ts` |
+| `form` | `invalid` | `{count, plural, one {# field to fix} other {# fields to fix}}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `form-actions` | `reset` | `Reset` | `@pdxui/ui/src/shared/i18n.ts` |
 | `form-actions` | `submit` | `Submit` | `@pdxui/ui/src/shared/i18n.ts` |
 | `form-template` | `list.add` | `+ Add` | `@pdxui/ui/src/form-template/form-template-strings.ts` |

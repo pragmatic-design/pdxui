@@ -16806,9 +16806,6 @@
               "default": "md"
             }
           ],
-          "roles": [
-            "alert"
-          ],
           "attributes": [
             {
               "name": "name",
@@ -17475,6 +17472,9 @@
               "description": "The `source` refused the save.",
               "detail": "{ error: unknown }"
             }
+          ],
+          "roles": [
+            "status"
           ],
           "attributes": [
             {

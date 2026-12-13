@@ -386,6 +386,7 @@ const hi: UiLocale = {
             loaderFailed: 'यह पेज अपना डेटा लोड नहीं कर सका', retry: 'फिर से कोशिश करें',
         },
         form: {
+            invalid: 'सुधारने के लिए फ़ील्ड: {count}',
             unsavedTitle: 'बिना सहेजे गए बदलाव', unsavedMessage: 'आपके कुछ बदलाव सहेजे नहीं गए हैं। फिर भी बाहर निकलें?',
             unsavedLeave: 'बाहर निकलें', unsavedStay: 'यहीं रहें',
         },

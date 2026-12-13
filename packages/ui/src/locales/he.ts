@@ -396,6 +396,7 @@ const he: UiLocale = {
             loaderFailed: 'לא ניתן היה לטעון את הנתונים של הדף הזה', retry: 'ניסיון חוזר',
         },
         form: {
+            invalid: 'שדות לתיקון: {count}',
             unsavedTitle: 'שינויים שלא נשמרו', unsavedMessage: 'יש שינויים שלא נשמרו. לצאת בכל זאת?',
             unsavedLeave: 'יציאה', unsavedStay: 'הישארות בדף',
         },

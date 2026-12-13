@@ -386,6 +386,7 @@ const tr: UiLocale = {
             loaderFailed: 'Bu sayfa verilerini yükleyemedi', retry: 'Yeniden dene',
         },
         form: {
+            invalid: 'Düzeltilecek alan: {count}',
             unsavedTitle: 'Kaydedilmemiş değişiklikler', unsavedMessage: 'Kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?',
             unsavedLeave: 'Çık', unsavedStay: 'Kal',
         },

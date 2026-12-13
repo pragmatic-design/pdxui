@@ -180,9 +180,6 @@
       "default": "md"
     }
   ],
-  "roles": [
-    "alert"
-  ],
   "attributes": [
     {
       "name": "name",

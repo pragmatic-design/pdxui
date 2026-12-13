@@ -1,5 +1,5 @@
 <template>
-  <form :class="wrapperClass()" data-part="root" novalidate :autocomplete="autocomplete" @submit="onSubmit" @reset="onReset"><slot></slot></form>
+  <form :class="wrapperClass()" data-part="root" novalidate :autocomplete="autocomplete" @submit="onSubmit" @reset="onReset"><slot></slot><span class="pdx-sr-only" role="status" aria-live="polite" aria-atomic="true">{{ summaryText() }}</span></form>
 </template>
 
 <script>
@@ -19,6 +19,7 @@
 // The form prop is required: create it with createForm() or the @form rune.
 import { provideForm, useFormCoordinator, onDestroy, DEV } from '@pdxui/core';
 import { findRecord } from '../shared/find-record';
+import { uiString, format } from '../shared/i18n';
 // This component's styles travel with it, so an app ships the CSS of what it renders and no more.
 import '@pdxui/design/components/form.css';
 
@@ -80,6 +81,25 @@ $effect(() => {
 // it. Its fields are touched from then on, so an error that comes back is shown.
 let refused = $signal(false);
 
+// A refused submit is announced once, here, as the number of fields to fix (#1920): the field errors
+// are no live regions, and each is read with its field. 0 says nothing.
+let invalidCount = $signal(0);
+function summaryText(): string {
+  const n = invalidCount as number;
+  return n > 0 ? format(uiString('form', 'invalid'), { count: n }) : '';
+}
+
+/**
+ * Say how many fields are in error. Emptied first, then written a frame on: a second refused submit
+ * with the same count is the same text, and a status that does not change is not read again.
+ */
+function announceInvalid(f) {
+  invalidCount = 0;
+  requestAnimationFrame(() => {
+    invalidCount = Object.values(f.errors()).filter(Boolean).length;
+  });
+}
+
 function scrollToFirstError() {
   if (!scrollToError) return;
   requestAnimationFrame(() => {
@@ -120,9 +140,11 @@ function onSubmit(e) {
   f.validate().then((isValid) => {
     refused = !isValid;
     if (!isValid) {
+      announceInvalid(f);
       scrollToFirstError();
       return;
     }
+    invalidCount = 0;
     const values = f.getValues();
     const s = source;
     if (s) {
@@ -144,6 +166,7 @@ function onReset(e) {
   e.preventDefault();
   if (!form) return;
   refused = false;
+  invalidCount = 0;
   // Each control shows its field through its model binding, `::value="f.x"` (#128, #613).
   form.reset();
 }

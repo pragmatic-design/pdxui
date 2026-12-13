@@ -386,6 +386,7 @@ const de: UiLocale = {
             loaderFailed: 'Diese Seite konnte ihre Daten nicht laden', retry: 'Erneut versuchen',
         },
         form: {
+            invalid: '{count, plural, one {# Feld zu korrigieren} other {# Felder zu korrigieren}}',
             unsavedTitle: 'Ungespeicherte Änderungen', unsavedMessage: 'Sie haben ungespeicherte Änderungen. Trotzdem verlassen?',
             unsavedLeave: 'Verlassen', unsavedStay: 'Bleiben',
         },

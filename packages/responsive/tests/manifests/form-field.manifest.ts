@@ -10,7 +10,7 @@
  *       <label class="pdx-field-label" data-part="label" for="<inputId>">{label}</label>  ← only when label is set
  *       <span class="pdx-field-description" id="<descId>">{description}</span>   ← only with a description
  *       <div class="pdx-form-field-input"><slot></slot></div>                   ← the slotted control
- *       <span class="pdx-field-error"   id="<errorId>" role="alert">{error}</span>  ← when shouldShowError()
+ *       <span class="pdx-field-error"   id="<errorId>">{error}</span>               ← when shouldShowError()
  *       | <span class="pdx-field-warning">{warning}</span>
  *       | <span class="pdx-field-success">{success}</span>
  *       | <span class="pdx-field-hint" id="<hintId>">{hint}</span>              ← else-if cascade

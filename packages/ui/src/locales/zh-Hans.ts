@@ -381,6 +381,7 @@ const zhHans: UiLocale = {
             loaderFailed: '此页面未能加载其数据', retry: '重试',
         },
         form: {
+            invalid: '{count} 个字段需要修改',
             unsavedTitle: '未保存的更改', unsavedMessage: '有未保存的更改。仍要离开吗？',
             unsavedLeave: '离开', unsavedStay: '留下',
         },

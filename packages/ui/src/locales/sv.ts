@@ -382,6 +382,7 @@ const sv: UiLocale = {
             loaderFailed: 'Den här sidan kunde inte läsa in sina data', retry: 'Försök igen',
         },
         form: {
+            invalid: '{count} fält att rätta',
             unsavedTitle: 'Osparade ändringar', unsavedMessage: 'Du har osparade ändringar. Vill du lämna ändå?',
             unsavedLeave: 'Lämna', unsavedStay: 'Stanna',
         },
