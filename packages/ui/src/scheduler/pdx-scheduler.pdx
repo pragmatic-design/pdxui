@@ -22,7 +22,10 @@
         </pdx-dropdown-menu>
       }
     </div>
-    @if (view === 'month') {
+    @if (loadError) {
+      <!-- A failed load (#1916): no view, which would say there is nothing on. The error alert is
+           under the toolbar (`showError`), which stays so the period can still be moved. -->
+    } @else if (view === 'month') {
       <pdx-scheduler-month class="pdx-scheduler-grid pdx-scheduler-month" data-part="grid" role="grid" :aria-labelledby="periodId" :aria-describedby="createHint" aria-readonly="true"
         :style="'--_scheduler-cols:' + perWeek + ';--_scheduler-lanes:' + dayMaxEvents" :ref="gridEl"
         :weeks="monthWeeks" :heads="monthHeads" :ref-date="refDate" :today="todayDate" :tab-cell="tabCell" :locale="loc" :rules="moveRules" :draft="draft" :hint="hintId" :event="event"
@@ -87,6 +90,9 @@
  *
  * @csspart root - The scheduler, a `role="group"` named by `label`.
  * @csspart toolbar - The bar above the grid: previous, today, next, the period and the views.
+ * @csspart error - The error alert, `role="alert"`, a message and a Retry button, under the toolbar in the view's place while `load-error` is set.
+ * @slot error - Shown in place of the error alert's message and Retry while `load-error` is set: a snippet `error(err, retry)`, the error and the function that emits `pdx-retry`.
+ * @cssstate error - The app's load failed (`load-error`): the error alert says so, with Retry, in the place of the view; the toolbar stays.
  * @csspart prev - The button to the previous period.
  * @csspart todayButton - The button back to today.
  * @csspart next - The button to the next period.
@@ -134,6 +140,9 @@ import { DRAFT_ID, canDo, eventWhen } from './event-state';
 import { edgePoint, keyGesture, keySelect, keyStep, type KeyGesture } from './keyboard-move';
 import { exportName, exportTable, type ExportFormat } from './scheduler-export';
 import { parseIcs, toIcs, type IcsSkipped } from './ics';
+// The error alert's module is loaded when a load first fails (`showError`); only its type is here.
+import type { DataErrorSnippet } from '../shared/data-error';
+import { dataErrorSlot } from '../shared/data-error-slot';
 import './scheduler-agenda.pdx';
 import './scheduler-editor.pdx';
 import './scheduler-month.pdx';
@@ -253,7 +262,44 @@ type Range = { start: string; end: string; resource?: string | string[] };
 @state lifted = lift !== null;
 @state selecting = selection !== null;
 @state printing = printMode;
+/** Retry was pressed in the error alert: load the events again, and clear `load-error` when they answer. */
+@event 'pdx-retry': void;
+/**
+ * The error of the app's last load of the events (#1916), or null. While it is set, the error alert
+ * takes the view's place under the toolbar: a failed load is not an empty calendar.
+ */
+@prop loadError: Error | null = null;
+/** The error alert's content: the error, and the function that emits `pdx-retry`. */
+@slot error?: (err: Error, retry: () => void);
+@part(external) error;
+@state error = !!loadError;
 @host el;
+
+// ─── A failed load (#1916) ─────────────────────────
+// The app loads the events; when that fails it sets `loadError`. The template then draws no view, and
+// the shared alert goes under the toolbar. Retry emits `pdx-retry` for the app to load again.
+
+/**
+ * Show the error alert or hide it, built the first time a load fails (shared/data-error-slot.ts). A
+ * cleared error took the focused Retry away: the focus goes to the view's tab stop, not to the page.
+ */
+const showError = dataErrorSlot({
+  styles: () => import('@pdxui/design/components/data-error.css'),
+  retry: () => pdxRetry(),
+  snippet: () => error as DataErrorSnippet | undefined,
+  // Under the toolbar, where the view the template no longer draws was.
+  place: (alert) => { const bar = el.querySelector('.pdx-scheduler-toolbar'); if (bar) bar.after(alert); else el.appendChild(alert); },
+  current: () => (loadError as Error | null) ?? null,
+  refocus: () => requestAnimationFrame(() => {
+    const view = el.querySelector('.pdx-scheduler-toolbar ~ [data-part="error"]')?.nextElementSibling as HTMLElement | null;
+    (view?.querySelector<HTMLElement>('[tabindex="0"]') ?? view)?.focus();
+  }),
+});
+
+$effect(() => {
+  const failed = (loadError as Error | null) ?? null;
+  requestAnimationFrame(() => showError(failed));
+});
 @expose exportCsv, exportXlsx, exportIcs, importIcs, print;
 
 let gridEl = $signal<HTMLElement | null>(null);

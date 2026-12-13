@@ -844,7 +844,7 @@ paging, sorting, filtering and grouping descriptors go to the transport instead 
 change without being told to. `<pdx-data-grid>`, `<pdx-entity-grid>`, `<pdx-list>` and `<pdx-select>`
 all take one.
 
-A load that fails is not "no data". `<pdx-data-grid>` and `<pdx-list>` read the source's `error()` and show an alert
+A load that fails is not "no data". `<pdx-data-grid>`, `<pdx-list>` and `<pdx-chart>` read the source's `error()` and show an alert
 with a **Retry** button in place of its empty state; Retry calls `refresh()`, so the page, sort and
 filter the source holds are asked for again. To say it your own way, give it an `error` snippet,
 which receives the error and the retry:
@@ -856,6 +856,32 @@ which receives the error and the retry:
     <pdx-button @click="retry">Try again</pdx-button>
   }
 </pdx-data-grid>
+```
+
+`<pdx-entity-grid>`, `<pdx-kanban>` and `<pdx-scheduler>` take their rows, cards or events from the
+app, so the app is the one that knows a load failed: it says so with `loadError`, and loads again
+on `pdx-retry`. The same alert takes the place of the grid, of the board, or of the scheduler's view
+(its toolbar stays), and the same `error` snippet replaces its content:
+
+```pdx
+<script>
+const columns = [{ key: 'todo', label: 'To do' }, { key: 'done', label: 'Done' }];
+let cards = $signal([]);
+let failed = $signal(null);
+async function load() {
+  try {
+    const res = await fetch('/api/cards');
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    cards = await res.json();
+    failed = null;
+  } catch (e) { failed = e; }
+}
+load();
+</script>
+
+<template>
+  <pdx-kanban :columns="columns" :items="cards" :load-error="failed" @pdx-retry="load()" />
+</template>
 ```
 
 ### Undo and redo

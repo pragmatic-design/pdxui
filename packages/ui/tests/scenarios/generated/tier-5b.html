@@ -159,6 +159,13 @@
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(
         () => requestAnimationFrame(() => requestAnimationFrame(r)))));
  },
+        "entity-grid-error": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="entity-grid"]');
+                host.loadError = new Error('503 Service Unavailable');
+                const shown = () => host.querySelector('.pdx-entity-grid > [data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('entity-grid-error: the error state was not drawn');
+                if (!host.matches(':state(error)')) throw new Error('entity-grid-error: the host is not :state(error)'); },
         "list-selection": async function () { 
                 const first = () => document.querySelector('section:not([hidden]) [data-test="list-select"] [role="option"][data-list-index="0"]');
                 for (let i = 0; i < 60 && !(first() && first().getAttribute('tabindex') === '0'); i++) await new Promise(r => requestAnimationFrame(r)); },
@@ -372,6 +379,13 @@
         <h3>Entity grid — readonly: no create, no row actions</h3>
         <div style="width: 640px;">
                     <pdx-entity-grid data-test="egr" title="Customers" readonly></pdx-entity-grid>
+                </div>
+    </section>
+
+    <section data-scenario="entity-grid-error">
+        <h3>Entity grid — the load failed</h3>
+        <div style="width: 640px;">
+                    <pdx-entity-grid data-test="entity-grid" title="Customers"></pdx-entity-grid>
                 </div>
     </section>
 

@@ -892,6 +892,14 @@ semver.
   (`@pdxui/design/components/data-error.css`) and its strings (`data-error`) are shared by the data
   components still to come, and are loaded the first time a load fails.
 
+- `pdx-chart`, `pdx-entity-grid`, `pdx-kanban` and `pdx-scheduler` tell a failed load from no data
+  too (#1916), with the same alert, host state `error`, `data-part="error"` and
+  `@snippet error(err, retry)`. The chart reads its source's `error()`, puts the alert in the plot's
+  place and refreshes the source on Retry. The other three have no source: the app loads their data,
+  so they take a new prop `loadError` (`Error | null`) and emit `pdx-retry` on Retry. While it is set,
+  the alert takes the place of the grid, of the board with its empty columns, or of the scheduler's
+  view, whose toolbar stays. Clearing it brings the content back and moves the focus there from Retry.
+
 ## 1.0.0-beta.2 — 2026-12-01
 
 ### Features

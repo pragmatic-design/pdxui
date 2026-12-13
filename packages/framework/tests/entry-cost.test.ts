@@ -485,7 +485,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // the change): pdx-list's error state (#1916). The list's code that tells a failed load from no
     // items and loads the alert, and the alert's two English strings in the shared table. The alert,
     // its focus handling and its stylesheet are a chunk loaded the first time a load fails.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 437.3 },
+    // 437.3 → 438.3 (the owner's standing rule; 437.1 on main as #1952 measured it, 438.1 with the
+    // change, both on rebuilt dists): the error state of pdx-chart, pdx-entity-grid, pdx-kanban and pdx-scheduler (#1916).
+    // Each one's code that shows and hides the alert in its content's place, the `loadError` prop and
+    // `pdx-retry` event of the three without a source, and the loader they share with the list
+    // (shared/data-error-slot.ts). The alert itself stays a chunk loaded the first time a load fails.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 438.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
