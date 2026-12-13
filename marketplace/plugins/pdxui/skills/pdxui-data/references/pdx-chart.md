@@ -62,7 +62,11 @@ tiny inline trend in a table cell or a KPI card → `pdx-sparkline`.
 
 **Renders:** roles `figure` · `group`
 
-**Parts:** `[data-part="title"]` — The title, above the legend and the plot, from `title` (a gauge's is drawn in it).; `[data-part="breadcrumb"]` — A treemap's drill-down path, above the plot, while it is below the top level.; `[data-part="crumb"]` — A level of that path: a button back to it, or the level shown (`aria-current`).; `[data-part="body"]` — The legend and the plot, in a row or a column by `legend-position`.; `[data-part="legend"]` — The legend, a group of buttons, while there is more than one series or slice.; `[data-part="legend-item"]` — A legend button: pressed while its series is shown.; `[data-part="swatch"]` — A legend button's colour.; `[data-part="canvas"]` — The box the chart is drawn in.
+**Slot:** `error` — Shown in place of the error alert's message and Retry when the source's load failed: a snippet `error(err, retry)`, the error and the function that loads it again.
+
+**States:** `:state(error)` — Its source's load failed: the error alert says so, with Retry, in the place of the legend and the plot.
+
+**Parts:** `[data-part="title"]` — The title, above the legend and the plot, from `title` (a gauge's is drawn in it).; `[data-part="breadcrumb"]` — A treemap's drill-down path, above the plot, while it is below the top level.; `[data-part="crumb"]` — A level of that path: a button back to it, or the level shown (`aria-current`).; `[data-part="body"]` — The legend and the plot, in a row or a column by `legend-position`.; `[data-part="legend"]` — The legend, a group of buttons, while there is more than one series or slice.; `[data-part="legend-item"]` — A legend button: pressed while its series is shown.; `[data-part="swatch"]` — A legend button's colour.; `[data-part="canvas"]` — The box the chart is drawn in.; `[data-part="error"]` — The error alert, `role="alert"`, a message and a Retry button, in the plot's place while the source's last load has failed.
 
 **Tokens:** `--pdx-chart-crumb-separator`. Set one at `:root`, on a subtree, or on the element itself.
 

@@ -69,10 +69,39 @@ export const entityGrid: ComponentManifest = {
                 </div>`,
             setup: SETUP('egr'),
         },
+        {
+            // A failed load (#1916): the app sets load-error, and the alert takes the grid's place.
+            id: 'entity-grid-error',
+            title: 'Entity grid — the load failed',
+            html: `
+                <div style="width: 640px;">
+                    <pdx-entity-grid data-test="entity-grid" title="Customers"></pdx-entity-grid>
+                </div>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="entity-grid"]');
+                host.loadError = new Error('503 Service Unavailable');
+                const shown = () => host.querySelector('.pdx-entity-grid > [data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('entity-grid-error: the error state was not drawn');
+                if (!host.matches(':state(error)')) throw new Error('entity-grid-error: the host is not :state(error)');`,
+        },
     ],
 
     contracts: {
         scenarios: {
+            'entity-grid-error': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="entity-grid"] .pdx-entity-grid > [data-part="error"][role="alert"]',
+                      description: 'the failed load is an alert, shown', height: { op: '>', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="entity-grid"] pdx-data-grid',
+                      description: 'and the grid, which would read as no rows, is not shown', display: { op: 'is', value: 'none' } },
+                    { selector: 'section:not([hidden]) [data-test="entity-grid"] .pdx-entity-grid > [data-part="error"] .pdx-data-error-text',
+                      description: 'the message reads at 4.5:1, in the danger ink',
+                      contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-danger-ink' },
+                    { selector: 'section:not([hidden]) [data-test="entity-grid"] .pdx-entity-grid > [data-part="error"] .pdx-data-error-retry',
+                      description: 'Retry is a button, at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+            },
             'entity-grid-basic': {
                 standalone: [
                     {
@@ -125,7 +154,7 @@ export const entityGrid: ComponentManifest = {
 
     a11y: {
         // The grid is named by its rows' actions; the toolbar's heading names the surface.
-        scenarios: ['entity-grid-basic', 'entity-grid-readonly'],
+        scenarios: ['entity-grid-basic', 'entity-grid-readonly', 'entity-grid-error'],
     },
 
     isolation: {
@@ -136,12 +165,20 @@ export const entityGrid: ComponentManifest = {
     },
 
     // The create button is the first stop; the grid behind it is one tab stop (its own manifest walks it).
-    keyboard: {
+    keyboard: [{
         scenario: 'entity-grid-basic',
         steps: [
             { key: 'Tab', expectFocus: IN('eg', '[data-part="add"]') },
         ],
-    },
+    }, {
+        // A failed load (#1916): Tab reaches Retry, and Enter on it asks the app to load again.
+        scenario: 'entity-grid-error',
+        initialFocus: 'section:not([hidden]) [data-test="entity-grid"] .pdx-entity-grid > [data-part="error"] .pdx-data-error-retry',
+        steps: [
+            { key: 'Enter', expectEvent: { selector: 'section:not([hidden]) [data-test="entity-grid"]', name: 'pdx-retry' } },
+        ],
+        tabReachesAll: 'section:not([hidden]) [data-test="entity-grid"] .pdx-entity-grid > [data-part="error"]',
+    }],
 };
 
 export default entityGrid;

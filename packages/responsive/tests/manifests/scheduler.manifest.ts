@@ -129,10 +129,36 @@ export const scheduler: ComponentManifest = {
             title: 'Scheduler — A day of 500 resources',
             html: `<pdx-scheduler data-test="scheduler" label="Fleet" view="timeline" timeline-scale="day" ${CALENDAR} resources='${MANY}' events='${MANY_EVENTS}'></pdx-scheduler>`,
         },
+        {
+            // A failed load (#1916): the app sets load-error; the toolbar stays, the alert is in the view's place.
+            id: 'scheduler-error',
+            title: 'Scheduler — the load failed',
+            html: `<pdx-scheduler data-test="scheduler-error" label="Team" view="week" first-day="1" ${FIXED}></pdx-scheduler>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="scheduler-error"]');
+                host.loadError = new Error('503 Service Unavailable');
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('scheduler-error: the error state was not drawn');
+                if (!host.matches(':state(error)')) throw new Error('scheduler-error: the host is not :state(error)');`,
+        },
     ],
 
     contracts: {
         scenarios: {
+            'scheduler-error': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="scheduler-error"] [data-part="error"][role="alert"]',
+                      description: 'the failed load is an alert, shown', height: { op: '>', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="scheduler-error"] [data-part="toolbar"]',
+                      description: 'the toolbar stays, so the period can still be moved', height: { op: '>', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="scheduler-error"] .pdx-data-error-text',
+                      description: 'the message reads at 4.5:1, in the danger ink',
+                      contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-danger-ink' },
+                    { selector: 'section:not([hidden]) [data-test="scheduler-error"] .pdx-data-error-retry',
+                      description: 'Retry is a button, at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+            },
             'scheduler-week': {
                 standalone: [
                     {
@@ -283,7 +309,7 @@ export const scheduler: ComponentManifest = {
 
     // ── Dim. 2: axe-core ── the grid pattern: columnheaders, rowheaders, gridcells, named events.
     a11y: {
-        scenarios: ['scheduler-week', 'scheduler-resources', 'scheduler-month', 'scheduler-year', 'scheduler-agenda', 'scheduler-timeline'],
+        scenarios: ['scheduler-week', 'scheduler-resources', 'scheduler-month', 'scheduler-year', 'scheduler-agenda', 'scheduler-timeline', 'scheduler-error'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -295,7 +321,7 @@ export const scheduler: ComponentManifest = {
     },
 
     // ── Dim. 4: keyboard ── the bar's eleven buttons (with «Export»), then the grid's one tab stop; the arrows walk the cells.
-    keyboard: {
+    keyboard: [{
         scenario: 'scheduler-week',
         steps: [
             { key: 'Tab', expectFocus: '[data-test="scheduler"] [data-part="prev"]' },
@@ -315,7 +341,15 @@ export const scheduler: ComponentManifest = {
             { key: 'ArrowUp', expectFocus: '[data-test="scheduler"] [data-row="1"][data-col="1"]' },
             { key: 'ArrowUp', expectFocus: '[data-test="scheduler"] [data-row="0"][data-col="1"]' },
         ],
-    },
+    }, {
+        // A failed load (#1916): Tab reaches Retry, and Enter on it asks the app to load again.
+        scenario: 'scheduler-error',
+        initialFocus: 'section:not([hidden]) [data-test="scheduler-error"] .pdx-data-error-retry',
+        steps: [
+            { key: 'Enter', expectEvent: { selector: 'section:not([hidden]) [data-test="scheduler-error"]', name: 'pdx-retry' } },
+        ],
+        tabReachesAll: 'section:not([hidden]) [data-test="scheduler-error"] [data-part="error"]',
+    }],
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {

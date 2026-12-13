@@ -53,6 +53,17 @@
         // The per-scenario setup scripts (state markup cannot express). Run after the CEs upgrade
         // and after their initial render, before signalling ready.
         const __setups = {
+        "chart-error": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="chart"]');
+                const { createDataSource } = await import('@pdxui/core');
+                host.source = createDataSource({
+                    transport: { read: () => Promise.reject(new Error('503 Service Unavailable')) },
+                    pageSize: 10,
+                });
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('chart-error: the error state was not drawn');
+                if (!host.matches(':state(error)')) throw new Error('chart-error: the host is not :state(error)'); },
         "image-lightbox-open": async function () { 
                 const w = document.querySelector('section:not([hidden]) [data-test="image-lb-open"] .pdx-img-wrapper');
                 if (w) w.click();
@@ -142,6 +153,13 @@
                         tooltip="false"
                         data='[{"status":"Open","count":12},{"status":"Waiting","count":9},{"status":"Closed","count":15}]'>
                     </pdx-chart>
+                </div>
+    </section>
+
+    <section data-scenario="chart-error">
+        <h3>Chart — the load failed</h3>
+        <div style="width:400px;height:300px">
+                    <pdx-chart data-test="chart" type="bar" x-field="month" y-field="sales" tooltip="false"></pdx-chart>
                 </div>
     </section>
 

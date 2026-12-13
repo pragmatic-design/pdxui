@@ -793,6 +793,10 @@
         {
           "id": "chart-doughnut",
           "title": "Chart — doughnut, one series, a legend of its slices"
+        },
+        {
+          "id": "chart-error",
+          "title": "Chart — the load failed"
         }
       ]
     },
@@ -1452,6 +1456,10 @@
         {
           "id": "entity-grid-readonly",
           "title": "Entity grid — readonly: no create, no row actions"
+        },
+        {
+          "id": "entity-grid-error",
+          "title": "Entity grid — the load failed"
         }
       ]
     },
@@ -2152,6 +2160,10 @@
         {
           "id": "kanban-disabled",
           "title": "Kanban — Disabled"
+        },
+        {
+          "id": "kanban-error",
+          "title": "Kanban — the load failed"
         }
       ]
     },
@@ -3263,6 +3275,10 @@
         {
           "id": "scheduler-timeline-many",
           "title": "Scheduler — A day of 500 resources"
+        },
+        {
+          "id": "scheduler-error",
+          "title": "Scheduler — the load failed"
         }
       ]
     },

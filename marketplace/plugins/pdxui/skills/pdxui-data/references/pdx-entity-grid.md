@@ -22,6 +22,7 @@ and `pdx-alert-dialog`; extra bulk actions go in `bulkActions` and come back as 
 
 | Prop | Attr | Type | Default | Notes |
 |---|---|---|---|---|
+| `loadError` | — | Error \| null | `null` | The error of the app's last load of the rows (#1916), or null. While it is set, the error alert takes the grid's place: a failed load is not "no records". |
 | `columns` | — | unknown[] | `[]` | Grid columns (ColumnDef[]). An edit/delete actions column is appended unless readonly. |
 | `data` | — | unknown[] | `[]` | Entity rows. |
 | `schema` | — | Record<string, unknown> \| null | `null` | FormSchema for the create/edit drawer. Without it the CRUD affordances are hidden. |
@@ -43,9 +44,13 @@ and `pdx-alert-dialog`; extra bulk actions go in `bulkActions` and come back as 
 | `openEdit(row)` | Open the drawer on this row. |
 | `getSelectedIds()` | The ids currently checked. |
 
-**Events:** `pdx-bulk` → `detail: { key: string; ids: unknown[] }` — One of `bulkActions` was pressed, over the selection.; `pdx-create` → `detail: { values: Record<string, unknown>; clientId: unknown }` — A record was created in the drawer. `clientId` names its optimistic row until the app's id replaces it.; `pdx-delete` → `detail: { ids: unknown[]; rows?: Record<string, unknown>[] }` — Rows were deleted: one from its row's button (with the row), or the selection from the bulk bar.; `pdx-update` → `detail: { id: unknown; values: Record<string, unknown> }` — A record was edited in the drawer.
+**Events:** `pdx-bulk` → `detail: { key: string; ids: unknown[] }` — One of `bulkActions` was pressed, over the selection.; `pdx-create` → `detail: { values: Record<string, unknown>; clientId: unknown }` — A record was created in the drawer. `clientId` names its optimistic row until the app's id replaces it.; `pdx-delete` → `detail: { ids: unknown[]; rows?: Record<string, unknown>[] }` — Rows were deleted: one from its row's button (with the row), or the selection from the bulk bar.; `pdx-retry` — Retry was pressed in the error alert: load the rows again, and clear `load-error` when they answer.; `pdx-update` → `detail: { id: unknown; values: Record<string, unknown> }` — A record was edited in the drawer.
 
-**Parts:** `[data-part="toolbar"]` — The row above the grid: the title and the create button.; `[data-part="title"]` — The title, from `title`.; `[data-part="add"]` — The create button, while there is a `schema` and the grid is not `readonly`.
+**Slot:** `error` — Shown in place of the error alert's message and Retry while `load-error` is set: a snippet `error(err, retry)`, the error and the function that emits `pdx-retry`.
+
+**States:** `:state(error)` — The app's load failed (`load-error`): the error alert says so, with Retry, in the place of the grid and its empty state.
+
+**Parts:** `[data-part="toolbar"]` — The row above the grid: the title and the create button.; `[data-part="title"]` — The title, from `title`.; `[data-part="add"]` — The create button, while there is a `schema` and the grid is not `readonly`.; `[data-part="error"]` — The error alert, `role="alert"`, a message and a Retry button, in the grid's place while `load-error` is set.
 
 
 #### Examples

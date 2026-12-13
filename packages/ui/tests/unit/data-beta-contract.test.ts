@@ -52,7 +52,7 @@ const DONE: Row[] = [
     // and since #1527 the title above them and the body that holds them.
     // The selection is a model (#1620): selection-change. A treemap's drill-down path (#1676) adds the
     // breadcrumb and its crumbs.
-    { tag: 'pdx-chart', models: ['selection'], states: [], parts: ['title', 'breadcrumb', 'crumb', 'body', 'legend', 'legend-item', 'swatch', 'canvas'], removed: [] },
+    { tag: 'pdx-chart', models: ['selection'], states: ['error'], parts: ['title', 'breadcrumb', 'crumb', 'body', 'legend', 'legend-item', 'swatch', 'canvas', 'error'], removed: [] },
     // An image named by its data, declared on the host; its canvas is a part.
     { tag: 'pdx-sparkline', models: [], states: [], parts: ['canvas'], removed: [] },
     // Its looks and its conditions are states of the host; its row events are delegated to its body.
@@ -74,7 +74,7 @@ const DONE: Row[] = [
         declaredEvents: { 'pdx-save': "{ values: Record<string, unknown>; mode: 'edit' | 'create' }", 'pdx-cancel': undefined },
     },
     {
-        tag: 'pdx-entity-grid', models: [], states: [], parts: ['toolbar', 'title', 'add'], removed: [],
+        tag: 'pdx-entity-grid', models: [], states: ['error'], parts: ['toolbar', 'title', 'add', 'error'], removed: [],
         declaredEvents: {
             'pdx-create': '{ values: Record<string, unknown>; clientId: unknown }',
             'pdx-update': '{ id: unknown; values: Record<string, unknown> }',

@@ -110,8 +110,10 @@ Four, and the happy path with seeded data is only one of them:
 > **Check:** each of the four is reachable and asserted. The empty state must be distinguishable from
 > the error state in the DOM — same blank list for both is the defect.
 
-`pdx-data-grid` and `pdx-list` over a `DataSource` do this themselves: a failed load shows a `role="alert"` with Retry
+`pdx-data-grid`, `pdx-list` and `pdx-chart` over a `DataSource` do this themselves: a failed load shows a `role="alert"` with Retry
 (`data-part="error"`) instead of the empty state; an `@snippet error(err, retry)` replaces its content.
+`pdx-entity-grid`, `pdx-kanban` and `pdx-scheduler` get their data from you: pass the failure as
+`:load-error="err"` and load again on `@pdx-retry` — the same alert, never an empty board or calendar.
 
 ⚠️ **A panel that owns its own failure is not a try/catch.** When one source of a screen can fail
 while the rest keeps working, the tool is `@try / @catch` in the template — the `retry` comes with
