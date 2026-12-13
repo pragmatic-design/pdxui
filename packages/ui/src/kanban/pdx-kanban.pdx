@@ -47,6 +47,8 @@
  * @csspart card - A card, the list item the keyboard moves; `[data-key]` is its key.
  * @csspart moveButton - A card's Move menu button.
  * @csspart empty - What an empty column says.
+ * @csspart error - The error alert, `role="alert"`, a message and a Retry button, in the board's place while `load-error` is set.
+ * @slot error - Shown in place of the error alert's message and Retry while `load-error` is set: a snippet `error(err, retry)`, the error and the function that emits `pdx-retry`.
  *
  * @cssprop --pdx-kanban-drop-bg - A column's background while a card is held over it (default: the primary's soft tint).
  * @cssprop --pdx-kanban-drop-border - The ring inside a column a card is held over (default: the primary).
@@ -56,11 +58,15 @@
  * @cssstate lifted - A card is picked up from the keyboard.
  * @cssstate disabled - `disabled` is set.
  * @cssstate readonly - `readonly` is set.
+ * @cssstate error - The app's load failed (`load-error`): the error alert says so, with Retry, in the place of the board and its empty columns.
  */
 import { GLYPH_MORE } from '../shared/glyph-data';
 import { announce, effect, generatedId, useSortable } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
 import { arrange, moveItem } from './board';
+// The error alert's module is loaded when a load first fails (`showError`); only its type is here.
+import type { DataErrorSnippet } from '../shared/data-error';
+import { dataErrorSlot } from '../shared/data-error-slot';
 import '@pdxui/design/components/kanban.css';
 
 @generic T extends { [field: string]: unknown };
@@ -85,11 +91,56 @@ import '@pdxui/design/components/kanban.css';
 @event(cancelable) 'before-move': { item: T; from: { column: string; index: number }; to: { column: string; index: number } };
 /** A move was made: `items` holds it, and `item` is the moved copy. */
 @event move: { item: T; from: { column: string; index: number }; to: { column: string; index: number } };
+/** Retry was pressed in the error alert: load the cards again, and clear `load-error` when they answer. */
+@event 'pdx-retry': void;
+/**
+ * The error of the app's last load of the cards (#1916), or null. While it is set, the error alert
+ * takes the board's place: a failed load is not an empty board.
+ */
+@prop loadError: Error | null = null;
+/** The error alert's content: the error, and the function that emits `pdx-retry`. */
+@slot error?: (err: Error, retry: () => void);
 @part root, column, header, count, list, card, moveButton, empty;
+@part(external) error;
 @state lifted = lift !== null;
 @state disabled = !!disabled;
 @state readonly = !!readonly;
+@state error = !!loadError;
 @host el;
+
+// ─── A failed load (#1916) ─────────────────────────
+// The app loads the cards; when that fails it sets `loadError`, and the shared alert takes the board's
+// place. Retry emits `pdx-retry` for the app to load again.
+
+/**
+ * Show the error alert or hide it, built the first time a load fails (shared/data-error-slot.ts). A
+ * cleared error took the focused Retry away: the focus goes to the board's card, not to the page.
+ */
+const showError = dataErrorSlot({
+  styles: () => import('@pdxui/design/components/data-error.css'),
+  retry: () => pdxRetry(),
+  snippet: () => error as DataErrorSnippet | undefined,
+  // In the board's place, after the board it hides.
+  place: (alert) => { const root = el.querySelector('.pdx-kanban'); if (root) root.after(alert); else el.appendChild(alert); },
+  current: () => (loadError as Error | null) ?? null,
+  refocus: () => requestAnimationFrame(() => {
+    const root = el.querySelector<HTMLElement>('.pdx-kanban');
+    if (!root) return;
+    const card = root.querySelector<HTMLElement>('[tabindex="0"]');
+    if (card) { card.focus(); return; }
+    root.tabIndex = -1;
+    root.focus();
+  }),
+});
+
+$effect(() => {
+  const failed = (loadError as Error | null) ?? null;
+  requestAnimationFrame(() => {
+    const root = el.querySelector<HTMLElement>('.pdx-kanban');
+    if (root) root.style.display = failed ? 'none' : '';
+    showError(failed);
+  });
+});
 
 /** A place on the board: a column's key and an index in it. */
 type Place = { column: string; index: number };

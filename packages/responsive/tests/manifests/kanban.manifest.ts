@@ -41,10 +41,36 @@ export const kanban: ComponentManifest = {
             title: 'Kanban — Disabled',
             html: `<pdx-kanban data-test="board" label="Sprint" disabled columns='${COLUMNS}' items='${ITEMS}'></pdx-kanban>`,
         },
+        {
+            // A failed load (#1916): the app sets load-error, and the alert takes the board's place.
+            id: 'kanban-error',
+            title: 'Kanban — the load failed',
+            html: `<pdx-kanban data-test="kanban" label="Sprint" columns='${COLUMNS}'></pdx-kanban>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="kanban"]');
+                host.loadError = new Error('503 Service Unavailable');
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('kanban-error: the error state was not drawn');
+                if (!host.matches(':state(error)')) throw new Error('kanban-error: the host is not :state(error)');`,
+        },
     ],
 
     contracts: {
         scenarios: {
+            'kanban-error': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="kanban"] [data-part="error"][role="alert"]',
+                      description: 'the failed load is an alert, shown', height: { op: '>', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="kanban"] [data-part="root"]',
+                      description: 'and the board, its columns empty, is not shown', display: { op: 'is', value: 'none' } },
+                    { selector: 'section:not([hidden]) [data-test="kanban"] .pdx-data-error-text',
+                      description: 'the message reads at 4.5:1, in the danger ink',
+                      contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-danger-ink' },
+                    { selector: 'section:not([hidden]) [data-test="kanban"] .pdx-data-error-retry',
+                      description: 'Retry is a button, at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+            },
             'kanban-basic': {
                 standalone: [
                     {
@@ -95,7 +121,7 @@ export const kanban: ComponentManifest = {
 
     // ── Dim. 2: axe-core ── the columns are lists named by their titles, the cards list items.
     a11y: {
-        scenarios: ['kanban-basic', 'kanban-disabled'],
+        scenarios: ['kanban-basic', 'kanban-disabled', 'kanban-error'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -107,14 +133,22 @@ export const kanban: ComponentManifest = {
     },
 
     // ── Dim. 4: keyboard ── one tab stop on the first card, the arrows walk the cards.
-    keyboard: {
+    keyboard: [{
         scenario: 'kanban-basic',
         steps: [
             { key: 'Tab', expectFocus: '[data-test="board"] [data-key="a"]' },
             { key: 'ArrowDown', expectFocus: '[data-test="board"] [data-key="b"]' },
             { key: 'ArrowRight', expectFocus: '[data-test="board"] [data-key="c"]' },
         ],
-    },
+    }, {
+        // A failed load (#1916): Tab reaches Retry, and Enter on it asks the app to load again.
+        scenario: 'kanban-error',
+        initialFocus: 'section:not([hidden]) [data-test="kanban"] .pdx-data-error-retry',
+        steps: [
+            { key: 'Enter', expectEvent: { selector: 'section:not([hidden]) [data-test="kanban"]', name: 'pdx-retry' } },
+        ],
+        tabReachesAll: 'section:not([hidden]) [data-test="kanban"] [data-part="error"]',
+    }],
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
