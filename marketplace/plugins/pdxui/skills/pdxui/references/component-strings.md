@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1069 keys in 92 components.
+> Generated from the sources. 1077 keys in 92 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -52,8 +52,12 @@ placeholders, filled at render: keep them in the translation.
 | `breadcrumb` | `expand` | `Show path` | `@pdxui/ui/src/shared/i18n.ts` |
 | `breadcrumb` | `label` | `Breadcrumb` | `@pdxui/ui/src/shared/i18n.ts` |
 | `bulk-actions` | `clearSelection` | `Clear selection` | `@pdxui/ui/src/shared/i18n.ts` |
+| `bulk-actions` | `failed` | `{count} failed` | `@pdxui/ui/src/shared/i18n.ts` |
+| `bulk-actions` | `failedItem` | `{id}: {reason}` | `@pdxui/ui/src/shared/i18n.ts` |
 | `bulk-actions` | `label` | `Bulk actions` | `@pdxui/ui/src/shared/i18n.ts` |
+| `bulk-actions` | `retryFailed` | `Retry failed` | `@pdxui/ui/src/shared/i18n.ts` |
 | `bulk-actions` | `selected` | `{count} selected` | `@pdxui/ui/src/shared/i18n.ts` |
+| `bulk-actions` | `succeeded` | `{count} succeeded` | `@pdxui/ui/src/shared/i18n.ts` |
 | `calendar` | `label` | `Calendar` | `@pdxui/ui/src/shared/i18n.ts` |
 | `calendar` | `nextMonth` | `Next month` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
 | `calendar` | `nextYear` | `Next year` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
@@ -209,6 +213,10 @@ placeholders, filled at render: keep them in the translation.
 | `data-grid` | `selectAll` | `Select all` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `selection.column` | `Selection` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `selectRow` | `Select row {n}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `selectScope.all` | `All {count} selected.` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `selectScope.clear` | `Clear selection` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `selectScope.page` | `{count} selected on this page.` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
+| `data-grid` | `selectScope.selectAll` | `Select all {total}` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `sort.asc` | `Ascending` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `sort.desc` | `Descending` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `sort.hint` | `{column} · Shift+click to add to the sort` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |

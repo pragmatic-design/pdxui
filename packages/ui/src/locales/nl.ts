@@ -108,7 +108,7 @@ const nl: UiLocale = {
         'bottom-nav': { label: 'Onderste navigatie', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Sluiten', label: 'Onderpaneel', handle: 'Hoogte van het paneel', height: '{percent}% van het scherm' },
         breadcrumb: { label: 'Kruimelpad', expand: 'Pad tonen' },
-        'bulk-actions': { label: 'Bulkacties', clearSelection: 'Selectie wissen', selected: '{count, plural, one {# geselecteerd} other {# geselecteerd}}' },
+        'bulk-actions': { label: 'Bulkacties', clearSelection: 'Selectie wissen', selected: '{count, plural, one {# geselecteerd} other {# geselecteerd}}', succeeded: '{count} geslaagd', failed: '{count} mislukt', failedItem: '{id}: {reason}', retryFailed: 'Mislukte opnieuw proberen' },
         calendar: {
             label: 'Kalender', prevMonth: 'Vorige maand', nextMonth: 'Volgende maand', prevYear: 'Vorig jaar',
             nextYear: 'Volgend jaar', prevYears: 'Vorige jaren', nextYears: 'Volgende jaren', today: 'Vandaag',
@@ -332,7 +332,7 @@ const nl: UiLocale = {
             'filter.forColumn': '{column} filteren', 'filter.remove': 'Filter {column} verwijderen', 'sort.remove': 'Sortering {column} verwijderen',
             'sort.hint': '{column} · Shift+klik om aan de sortering toe te voegen', 'sort.position': 'Sortering {n} van {total}, {dir}',
             'group.remove': 'Groepering {column} verwijderen', 'group.by': 'Groeperen op', 'group.none': 'Geen',
-            'group.chip': 'Groep: {column}', selectRow: 'Rij {n} selecteren', 'detail.expand': 'Rij uitvouwen',
+            'group.chip': 'Groep: {column}', selectRow: 'Rij {n} selecteren', 'selectScope.page': '{count} geselecteerd op deze pagina.', 'selectScope.selectAll': 'Alle {total} selecteren', 'selectScope.all': 'Alle {count} geselecteerd.', 'selectScope.clear': 'Selectie wissen', 'detail.expand': 'Rij uitvouwen',
             'detail.collapse': 'Rij samenvouwen', 'tree.expand': 'Onderliggende rijen tonen', 'tree.collapse': 'Onderliggende rijen verbergen',
             'detail.column': 'Details', 'selection.column': 'Selectie', 'group.empty': '(Leeg)',
             'group.toggle': '{column}: {value}, {count} rijen', 'group.toggleOne': '{column}: {value}, {count} rij',

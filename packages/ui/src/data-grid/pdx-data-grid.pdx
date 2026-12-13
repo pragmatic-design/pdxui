@@ -30,6 +30,7 @@
  *
  * @csspart toolbar - The toolbar, with `show-toolbar`.
  * @csspart group-bar - The group bar, with `show-group-bar`.
+ * @csspart select-scope - What the header checkbox selected, a `role="status"` above the grid, when the source holds more rows than the page: "2 selected on this page. Select all 5", then "All 5 selected. Clear selection".
  * @csspart grid - The scroll area that is the `role="grid"` (a `treegrid` with tree data): header, filter row, body, summary.
  * @csspart header - The header row group.
  * @csspart column-header - A column's header cell.
@@ -73,6 +74,7 @@ import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
 import { buildFilterRow } from './grid-filter';
 import { toggleSelect, selectAll, clearSelection as clearSelectionOf, setSelection } from './grid-selection';
+import { buildSelectScope, renderSelectScope } from './grid-select-scope';
 import { renderGroupedRows } from './grid-grouping';
 import { setupVirtualScroll } from './grid-virtual';
 import type { VirtualScrollState } from './grid-virtual';
@@ -363,7 +365,7 @@ function warnTreeAndGroupBy(el: Element): void {
 @state editing;
 @state cards = inCards;
 // Every element is built by the script and its sub-modules.
-@part(external) toolbar, group-bar, grid, header, column-header, filter-row, body, row, cell, summary, footer, empty, error, loading, tree-toggle;
+@part(external) toolbar, group-bar, select-scope, grid, header, column-header, filter-row, body, row, cell, summary, footer, empty, error, loading, tree-toggle;
 @host host;
 // The imperative API flattened on the host element: e.g.
 // document.querySelector('pdx-data-grid').openColumnMenu(...) / .getSelectedIds().
@@ -949,6 +951,9 @@ function buildGrid(): void {
     wrap.appendChild(footerTopEl);
   }
 
+  // What the header checkbox selected (#1917), above the rows it is about.
+  wrap.appendChild(buildSelectScope(gc));
+
   scrollEl = document.createElement('div');
   scrollEl.className = 'pdx-dg-scroll';
   scrollEl.dataset.part = 'grid';
@@ -1140,6 +1145,8 @@ function buildGrid(): void {
       if (footerTopEl) updateFooter(gc, footerTopEl);
       if (toolbarEl) updateToolbar(gc, toolbarEl);
       if (groupBarEl) updateGroupBar(gc, groupBarEl);
+      // Another page, or another total, changes what the select-all message can truthfully say.
+      renderSelectScope(gc);
       refreshA11y();
       restoreFocusAfterError();
       // Last, on the laid-out header and body: a column that cuts its text is given the width (#1493).

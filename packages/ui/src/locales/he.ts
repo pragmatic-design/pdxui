@@ -118,7 +118,7 @@ const he: UiLocale = {
         'bottom-nav': { label: 'ניווט תחתון', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'סגירה', label: 'חלונית תחתונה', handle: 'גובה החלונית', height: '{percent}% מהמסך' },
         breadcrumb: { label: 'נתיב ניווט', expand: 'הצגת הנתיב' },
-        'bulk-actions': { label: 'פעולות על הנבחרים', clearSelection: 'ניקוי הבחירה', selected: '{count, plural, one {פריט אחד נבחר} two {שני פריטים נבחרו} other {# נבחרו}}' },
+        'bulk-actions': { label: 'פעולות על הנבחרים', clearSelection: 'ניקוי הבחירה', selected: '{count, plural, one {פריט אחד נבחר} two {שני פריטים נבחרו} other {# נבחרו}}', succeeded: 'הצליחו: {count}', failed: 'נכשלו: {count}', failedItem: '{id}: {reason}', retryFailed: 'ניסיון חוזר לכושלים' },
         calendar: {
             label: 'לוח שנה', prevMonth: 'החודש הקודם', nextMonth: 'החודש הבא', prevYear: 'השנה הקודמת',
             nextYear: 'השנה הבאה', prevYears: 'השנים הקודמות', nextYears: 'השנים הבאות', today: 'היום',
@@ -341,7 +341,7 @@ const he: UiLocale = {
             'filter.forColumn': 'סינון {column}', 'filter.remove': 'הסרת המסנן {column}', 'sort.remove': 'הסרת המיון {column}',
             'sort.hint': '{column} · Shift+לחיצה להוספה למיון', 'sort.position': 'מיון {n} מתוך {total}, {dir}',
             'group.remove': 'הסרת הקיבוץ {column}', 'group.by': 'קיבוץ לפי', 'group.none': 'ללא',
-            'group.chip': 'קבוצה: {column}', selectRow: 'בחירת שורה {n}', 'detail.expand': 'הרחבת השורה',
+            'group.chip': 'קבוצה: {column}', selectRow: 'בחירת שורה {n}', 'selectScope.page': 'נבחרו בדף זה: {count}.', 'selectScope.selectAll': 'בחירת הכול ({total})', 'selectScope.all': 'נבחרו הכול: {count}.', 'selectScope.clear': 'ניקוי הבחירה', 'detail.expand': 'הרחבת השורה',
             'detail.collapse': 'כיווץ השורה', 'tree.expand': 'הצגת שורות המשנה', 'tree.collapse': 'הסתרת שורות המשנה',
             'detail.column': 'פרטים', 'selection.column': 'בחירה', 'group.empty': '(ריק)',
             'group.toggle': '{column}: {value}, {count, plural, one {שורה אחת} two {שתי שורות} other {# שורות}}',

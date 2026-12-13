@@ -308,6 +308,27 @@ export const dataGrid: ComponentManifest = {
                 if (!shown()) throw new Error('data-grid-error: the error state was not drawn');`,
         },
         {
+            // What the header checkbox selected (#1917): three people, two a page. After it the grid
+            // says "2 selected on this page. Select all 3", above the rows.
+            id: 'data-grid-select-scope',
+            title: 'Data grid — a page selected, and every row offered',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" selection="multiple" columns='${COLUMNS}'></pdx-data-grid>`,
+            setup: `
+                const { createDataSource } = await import('@pdxui/core');
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                host.source = createDataSource({ data: ${PEOPLE}, pageSize: 2 });
+                // The grid is built again on its new source: the rows are drawn when it is.
+                const box = () => host.querySelector('.pdx-dg-row') && host.querySelector('.pdx-dg-header input[type="checkbox"]');
+                for (let i = 0; i < 120 && !box(); i++) await frame();
+                await frame();
+                box().click();
+                const shown = () => host.querySelector('[data-part="select-scope"]:not([hidden]) button');
+                for (let i = 0; i < 120 && !shown(); i++) await frame();
+                if (!shown()) throw new Error('data-grid-select-scope: the scope message was not drawn');`,
+        },
+        {
             // A row's own menu, OPEN. The panel is a surface: 13
             // themes have to agree on how wide it is, that a refused entry is dimmed, and that the
             // entries stay inside it. The columns are set from JS because `rowMenu` carries
@@ -590,6 +611,24 @@ export const dataGrid: ComponentManifest = {
             // collapsed funnel is 0px wide, which Playwright refuses to hover; and `.active` is set
             // only by the filter popover (grid-filter-popover.ts:21), which a scenario cannot drive.
             // The setup really left a filter active: the clear-all button axe is meant to see is shown.
+            'data-grid-select-scope': {
+                standalone: [
+                    { selector: `${DG} [data-part="select-scope"][role="status"]`, description: 'what the select-all covered is a status, shown',
+                      height: { op: '>', value: 0 } },
+                    { selector: `${DG} .pdx-dg-select-scope-text`, description: 'its text reads at 4.5:1',
+                      contrast: { op: '>=', value: 4.5 } },
+                    { selector: `${DG} .pdx-dg-select-scope-action`, description: 'its action reads at 4.5:1, in the primary ink',
+                      contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-primary-ink' },
+                    { selector: `${DG} .pdx-dg-select-scope-action`, description: 'its action is at least 24px tall',
+                      height: { op: '>=', value: 24 } },
+                ],
+                composition: [{
+                    description: 'the message sits above the rows it is about',
+                    parent: DG,
+                    children: { scope: `${DG} [data-part="select-scope"]`, grid: `${DG} [data-part="grid"]` },
+                    relations: [{ description: 'the message ends where the grid begins, or above', left: 'scope.bottom', op: '<=', right: 'grid.top', tolerance: 1 }],
+                }],
+            },
             'data-grid-error': {
                 standalone: [
                     { selector: `${DG} [data-part="error"][role="alert"]`, description: 'the failed load is an alert, shown',
@@ -765,7 +804,7 @@ export const dataGrid: ComponentManifest = {
     // with a role (the filter row and the totals row included); every control has a name. No
     // rule is disabled.
     a11y: {
-        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo', 'data-grid-cell-editing', 'data-grid-pinned', 'data-grid-error'],
+        scenarios: ['data-grid-basic', 'data-grid-select-filter', 'data-grid-single-select', 'data-grid-grouped-toolbar', 'data-grid-filtered-toolbar', 'data-grid-empty', 'data-grid-header-names', 'data-grid-cards', 'data-grid-tree', 'data-grid-cell-range', 'data-grid-undo', 'data-grid-cell-editing', 'data-grid-pinned', 'data-grid-error', 'data-grid-select-scope'],
     },
 
     // ── Dim. 4: keyboard (APG data grid) ──
@@ -799,6 +838,15 @@ export const dataGrid: ComponentManifest = {
             { key: 'Enter', expectFocus: `${DG} .pdx-dg-error-retry` },
         ],
         tabReachesAll: `${DG} [data-part="error"]`,
+    }, {
+        // "Select all 3" (#1917): every row is selected, and the focus stays on the action, now
+        // "Clear selection"; Enter on that clears it and hands the focus to the header checkbox.
+        scenario: 'data-grid-select-scope',
+        initialFocus: `${DG} .pdx-dg-select-scope-action`,
+        steps: [
+            { key: 'Enter', expectFocus: `${DG} .pdx-dg-select-scope-action` },
+            { key: 'Enter', expectFocus: `${DG} .pdx-dg-header input[type="checkbox"]` },
+        ],
     }],
 
     // ── Dim. 5: visual regression (Docker) — the header with its sort button, and a group ──

@@ -134,6 +134,23 @@
                 const shown = () => host.querySelector('[data-part="error"] button');
                 for (let i = 0; i < 120 && !shown(); i++) await frame();
                 if (!shown()) throw new Error('data-grid-error: the error state was not drawn'); },
+        "data-grid-select-scope": async function () { 
+                const { createDataSource } = await import('@pdxui/core');
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                host.source = createDataSource({ data: [
+    {"id":1,"name":"Ada","city":"Torino","category":"Books"},
+    {"id":2,"name":"Grace","city":"Milano","category":"Books"},
+    {"id":3,"name":"Katherine","city":"Torino","category":"Music"}
+], pageSize: 2 });
+                // The grid is built again on its new source: the rows are drawn when it is.
+                const box = () => host.querySelector('.pdx-dg-row') && host.querySelector('.pdx-dg-header input[type="checkbox"]');
+                for (let i = 0; i < 120 && !box(); i++) await frame();
+                await frame();
+                box().click();
+                const shown = () => host.querySelector('[data-part="select-scope"]:not([hidden]) button');
+                for (let i = 0; i < 120 && !shown(); i++) await frame();
+                if (!shown()) throw new Error('data-grid-select-scope: the scope message was not drawn'); },
         "data-grid-row-menu": async function () { 
                 const { rowMenu } = await import('@pdxui/core');
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
@@ -528,6 +545,15 @@
     <section data-scenario="data-grid-error">
         <h3>Data grid — the load failed</h3>
         <pdx-data-grid data-test="dg" label="People" columns='[
+    {"field":"name","header":"Name","sortable":true},
+    {"field":"city","header":"City","sortable":false},
+    {"field":"category","header":"Category","sortable":false}
+]'></pdx-data-grid>
+    </section>
+
+    <section data-scenario="data-grid-select-scope">
+        <h3>Data grid — a page selected, and every row offered</h3>
+        <pdx-data-grid data-test="dg" label="People" selection="multiple" columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},
     {"field":"category","header":"Category","sortable":false}

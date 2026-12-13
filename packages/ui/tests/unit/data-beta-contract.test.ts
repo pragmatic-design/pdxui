@@ -59,14 +59,14 @@ const DONE: Row[] = [
     {
         tag: 'pdx-data-grid', models: [],
         states: ['striped', 'hover', 'row-clickable', 'compact', 'sticky-header', 'fill-height', 'loading', 'empty', 'error', 'editing', 'cards'],
-        parts: ['toolbar', 'group-bar', 'grid', 'header', 'column-header', 'filter-row', 'body', 'row', 'cell', 'summary', 'footer', 'empty', 'error', 'loading', 'tree-toggle'],
+        parts: ['toolbar', 'group-bar', 'select-scope', 'grid', 'header', 'column-header', 'filter-row', 'body', 'row', 'cell', 'summary', 'footer', 'empty', 'error', 'loading', 'tree-toggle'],
         removed: [],
         // What an agent's page card says it can do (library.md, «Accessibility»).
         capabilities: ['sortable', 'filterable', 'selectable', 'editable'],
     },
     // Batch 4, the composites: their events declared, their pieces parts, no class on the host.
     {
-        tag: 'pdx-bulk-actions', models: [], states: [], parts: ['root', 'count', 'action', 'clear'], removed: [],
+        tag: 'pdx-bulk-actions', models: [], states: [], parts: ['root', 'count', 'action', 'clear', 'result', 'retry'], removed: [],
         declaredEvents: { 'pdx-action': '{ key: string; action: BulkAction }', 'pdx-clear': undefined },
     },
     {

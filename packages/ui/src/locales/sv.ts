@@ -107,7 +107,7 @@ const sv: UiLocale = {
         'bottom-nav': { label: 'Nedre navigering', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Stäng', label: 'Nedre panel', handle: 'Panelens höjd', height: '{percent} % av skärmen' },
         breadcrumb: { label: 'Sökväg', expand: 'Visa sökvägen' },
-        'bulk-actions': { label: 'Massåtgärder', clearSelection: 'Rensa markeringen', selected: '{count, plural, one {# vald} other {# valda}}' },
+        'bulk-actions': { label: 'Massåtgärder', clearSelection: 'Rensa markeringen', selected: '{count, plural, one {# vald} other {# valda}}', succeeded: '{count} lyckades', failed: '{count} misslyckades', failedItem: '{id}: {reason}', retryFailed: 'Försök igen med misslyckade' },
         calendar: {
             label: 'Kalender', prevMonth: 'Föregående månad', nextMonth: 'Nästa månad', prevYear: 'Föregående år',
             nextYear: 'Nästa år', prevYears: 'Föregående år', nextYears: 'Kommande år', today: 'Idag',
@@ -329,7 +329,7 @@ const sv: UiLocale = {
             'filter.forColumn': 'Filtrera {column}', 'filter.remove': 'Ta bort filtret {column}', 'sort.remove': 'Ta bort sorteringen {column}',
             'sort.hint': '{column} · Skift+klick för att lägga till i sorteringen', 'sort.position': 'Sortering {n} av {total}, {dir}',
             'group.remove': 'Ta bort grupperingen {column}', 'group.by': 'Gruppera efter', 'group.none': 'Ingen',
-            'group.chip': 'Grupp: {column}', selectRow: 'Markera rad {n}', 'detail.expand': 'Fäll ut raden',
+            'group.chip': 'Grupp: {column}', selectRow: 'Markera rad {n}', 'selectScope.page': '{count} markerade på den här sidan.', 'selectScope.selectAll': 'Markera alla {total}', 'selectScope.all': 'Alla {count} markerade.', 'selectScope.clear': 'Rensa markeringen', 'detail.expand': 'Fäll ut raden',
             'detail.collapse': 'Fäll ihop raden', 'tree.expand': 'Visa underordnade rader', 'tree.collapse': 'Dölj underordnade rader',
             'detail.column': 'Detaljer', 'selection.column': 'Markering', 'group.empty': '(Tom)',
             'group.toggle': '{column}: {value}, {count} rader', 'group.toggleOne': '{column}: {value}, {count} rad',

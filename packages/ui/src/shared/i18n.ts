@@ -181,7 +181,11 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     breadcrumb: { label: 'Breadcrumb', expand: 'Show path' },
     // `selected` is the count's text; a locale pluralises it with an ICU block:
     // `{count, plural, one {# selezionato} other {# selezionati}}`.
-    'bulk-actions': { label: 'Bulk actions', clearSelection: 'Clear selection', selected: '{count} selected' },
+    // The result of an action's `run` (#1917): its summary, a failed item, and the retry.
+    'bulk-actions': {
+        label: 'Bulk actions', clearSelection: 'Clear selection', selected: '{count} selected',
+        succeeded: '{count} succeeded', failed: '{count} failed', failedItem: '{id}: {reason}', retryFailed: 'Retry failed',
+    },
     calendar: { label: 'Calendar' },
     // `label` names the region; `slide` names each slide; the rotation control's two states.
     carousel: {

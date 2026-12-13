@@ -118,7 +118,7 @@ const cs: UiLocale = {
         breadcrumb: { label: 'Drobečková navigace', expand: 'Zobrazit cestu' },
         'bulk-actions': {
             label: 'Hromadné akce', clearSelection: 'Zrušit výběr',
-            selected: '{count, plural, one {# vybraná položka} few {# vybrané položky} other {# vybraných položek}}',
+            selected: '{count, plural, one {# vybraná položka} few {# vybrané položky} other {# vybraných položek}}', succeeded: 'Úspěšně: {count}', failed: 'Neúspěšně: {count}', failedItem: '{id}: {reason}', retryFailed: 'Zopakovat neúspěšné',
         },
         calendar: {
             label: 'Kalendář', prevMonth: 'Předchozí měsíc', nextMonth: 'Následující měsíc', prevYear: 'Předchozí rok',
@@ -346,7 +346,7 @@ const cs: UiLocale = {
             'filter.forColumn': 'Filtrovat {column}', 'filter.remove': 'Odebrat filtr {column}', 'sort.remove': 'Odebrat řazení {column}',
             'sort.hint': '{column} · Shift+kliknutí přidá do řazení', 'sort.position': 'Řazení {n} z {total}, {dir}',
             'group.remove': 'Odebrat seskupení {column}', 'group.by': 'Seskupit podle', 'group.none': 'Žádné',
-            'group.chip': 'Skupina: {column}', selectRow: 'Vybrat řádek {n}', 'detail.expand': 'Rozbalit řádek',
+            'group.chip': 'Skupina: {column}', selectRow: 'Vybrat řádek {n}', 'selectScope.page': 'Vybráno na této stránce: {count}.', 'selectScope.selectAll': 'Vybrat vše ({total})', 'selectScope.all': 'Vybráno vše: {count}.', 'selectScope.clear': 'Zrušit výběr', 'detail.expand': 'Rozbalit řádek',
             'detail.collapse': 'Sbalit řádek', 'tree.expand': 'Zobrazit podřízené řádky', 'tree.collapse': 'Skrýt podřízené řádky',
             'detail.column': 'Podrobnosti', 'selection.column': 'Výběr', 'group.empty': '(Prázdné)',
             'group.toggle': '{column}: {value}, {count, plural, one {# řádek} few {# řádky} other {# řádků}}',

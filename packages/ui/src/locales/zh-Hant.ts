@@ -110,7 +110,7 @@ const zhHant: UiLocale = {
         'bottom-nav': { label: '底部導覽', badge: '{badge} {label}' },
         'bottom-sheet': { close: '關閉', label: '底部面板', handle: '面板高度', height: '螢幕的 {percent}%' },
         breadcrumb: { label: '路徑', expand: '顯示完整路徑' },
-        'bulk-actions': { label: '批次動作', clearSelection: '取消選取', selected: '{count, plural, other {已選取 # 個}}' },
+        'bulk-actions': { label: '批次動作', clearSelection: '取消選取', selected: '{count, plural, other {已選取 # 個}}', succeeded: '{count} 項成功', failed: '{count} 項失敗', failedItem: '{id}: {reason}', retryFailed: '重試失敗項目' },
         calendar: {
             label: '行事曆', prevMonth: '上個月', nextMonth: '下個月', prevYear: '上一年',
             nextYear: '下一年', prevYears: '前幾年', nextYears: '後幾年', today: '今天',
@@ -329,7 +329,7 @@ const zhHant: UiLocale = {
             'filter.forColumn': '篩選 {column}', 'filter.remove': '移除 {column} 的篩選', 'sort.remove': '移除 {column} 的排序',
             'sort.hint': '{column} · Shift+按一下可加入排序', 'sort.position': '排序 {n}/{total}，{dir}',
             'group.remove': '移除 {column} 的群組', 'group.by': '分組依據', 'group.none': '無',
-            'group.chip': '群組：{column}', selectRow: '選取第 {n} 列', 'detail.expand': '展開列',
+            'group.chip': '群組：{column}', selectRow: '選取第 {n} 列', 'selectScope.page': '已選取本頁 {count} 項。', 'selectScope.selectAll': '選取全部 {total} 項', 'selectScope.all': '已選取全部 {count} 項。', 'selectScope.clear': '取消選取', 'detail.expand': '展開列',
             'detail.collapse': '收合列', 'tree.expand': '顯示子列', 'tree.collapse': '隱藏子列',
             'detail.column': '詳細資料', 'selection.column': '選取', 'group.empty': '（空白）',
             'group.toggle': '{column}：{value}，{count} 列', 'group.toggleOne': '{column}：{value}，{count} 列',

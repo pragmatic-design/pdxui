@@ -3930,6 +3930,15 @@
             },
             {
               "kind": "field",
+              "name": "ids",
+              "description": "The selected ids, which an action's `run` is called with (#1917).",
+              "type": {
+                "text": "unknown[]"
+              },
+              "default": "[]"
+            },
+            {
+              "kind": "field",
               "name": "label",
               "description": "Label template; `{count}` is substituted. Default: the `bulk-actions.selected` component string, \"{count} selected\".",
               "type": {
@@ -3967,6 +3976,8 @@
             }
           ],
           "roles": [
+            "alert",
+            "status",
             "toolbar"
           ],
           "attributes": [
@@ -4007,7 +4018,16 @@
                 "icon?: string",
                 "tone?: string",
                 "disabled?: boolean",
-                "disabledReason?: string"
+                "disabledReason?: string",
+                "run?: (ids: unknown[]) => BulkOutcome[] | void | Promise<BulkOutcome[] | void>"
+              ]
+            },
+            {
+              "name": "BulkOutcome",
+              "fields": [
+                "id: unknown",
+                "ok: boolean",
+                "reason?: string"
               ]
             }
           ],
@@ -4027,6 +4047,14 @@
             {
               "name": "clear",
               "description": "The clear button, while `clearable`."
+            },
+            {
+              "name": "result",
+              "description": "What the last action's `run` reported: how many succeeded and the failed items with their reason; a `role=\"status\"`, or `role=\"alert\"` when something failed. The bar stays while it shows."
+            },
+            {
+              "name": "retry",
+              "description": "«Retry failed», in the result while an item failed: runs the action again on the failed ids only."
             }
           ]
         }
@@ -10588,6 +10616,10 @@
             {
               "name": "group-bar",
               "description": "The group bar, with `show-group-bar`."
+            },
+            {
+              "name": "select-scope",
+              "description": "What the header checkbox selected, a `role=\"status\"` above the grid, when the source holds more rows than the page: \"2 selected on this page. Select all 5\", then \"All 5 selected. Clear selection\"."
             },
             {
               "name": "grid",

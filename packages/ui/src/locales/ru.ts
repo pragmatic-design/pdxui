@@ -119,7 +119,7 @@ const ru: UiLocale = {
         breadcrumb: { label: 'Навигационная цепочка', expand: 'Показать путь' },
         'bulk-actions': {
             label: 'Групповые действия', clearSelection: 'Снять выделение',
-            selected: '{count, plural, one {выбран #} few {выбрано #} many {выбрано #} other {выбрано #}}',
+            selected: '{count, plural, one {выбран #} few {выбрано #} many {выбрано #} other {выбрано #}}', succeeded: 'Успешно: {count}', failed: 'Не удалось: {count}', failedItem: '{id}: {reason}', retryFailed: 'Повторить неудачные',
         },
         calendar: {
             label: 'Календарь', prevMonth: 'Предыдущий месяц', nextMonth: 'Следующий месяц', prevYear: 'Предыдущий год',
@@ -348,7 +348,7 @@ const ru: UiLocale = {
             'filter.forColumn': 'Фильтр: {column}', 'filter.remove': 'Удалить фильтр {column}', 'sort.remove': 'Удалить сортировку {column}',
             'sort.hint': '{column} · Shift+щелчок, чтобы добавить к сортировке', 'sort.position': 'Сортировка {n} из {total}, {dir}',
             'group.remove': 'Удалить группировку {column}', 'group.by': 'Группировать по', 'group.none': 'Нет',
-            'group.chip': 'Группа: {column}', selectRow: 'Выбрать строку {n}', 'detail.expand': 'Развернуть строку',
+            'group.chip': 'Группа: {column}', selectRow: 'Выбрать строку {n}', 'selectScope.page': 'Выбрано на этой странице: {count}.', 'selectScope.selectAll': 'Выбрать все ({total})', 'selectScope.all': 'Выбраны все: {count}.', 'selectScope.clear': 'Снять выделение', 'detail.expand': 'Развернуть строку',
             'detail.collapse': 'Свернуть строку', 'tree.expand': 'Показать дочерние строки', 'tree.collapse': 'Скрыть дочерние строки',
             'detail.column': 'Подробности', 'selection.column': 'Выбор', 'group.empty': '(Пусто)',
             'group.toggle': '{column}: {value}, {count, plural, one {# строка} few {# строки} many {# строк} other {# строки}}',

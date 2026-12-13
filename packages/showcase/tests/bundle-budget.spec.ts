@@ -799,7 +799,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // of pdx-chart, pdx-entity-grid, pdx-kanban and pdx-scheduler (#1916), each one's code that shows the
 // alert in its content's place, and the loader they share with the list. The dashboard, the landing
 // route, draws two charts, which is the blocking part. The alert is still a chunk loaded on a failure.
-const BUDGET_KB = { entry: 37.8, js: 573.7, css: 75.5, blocking: 105.3 };
+// js 573.7 → 576.0 (the owner's standing rule; here on fresh builds of the same tree with and without
+// the change: js 573.5 → 575.8; entry, css and blocking unchanged): pdx-data-grid's select-all scope
+// and pdx-bulk-actions' result (#1917). 1.5 KB of it are the two chunks that draw them, loaded the first
+// time there is something to say (bulk-result 0.60, grid-select-scope-view 0.90); the rest is the bar's
+// `run` call and the grid's record of what a select-all covered, in their components' route chunks.
+const BUDGET_KB = { entry: 37.8, js: 576.0, css: 75.5, blocking: 105.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

@@ -1296,6 +1296,39 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
 
 /* ─── Group bar (drag drop zone) ──────────────────────────── */
 
+/* What the header checkbox selected (#1917): a line above the rows, the count and the action that
+   widens or clears it. The action reads as a link, in the primary's ink. */
+.pdx-dg-select-scope {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-xs);
+    padding: 6px var(--pdx-space-md);
+    border-bottom: 1px solid var(--pdx-color-border);
+    background: var(--pdx-color-primary-soft);
+    color: var(--pdx-color-text);
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-dg-select-scope[hidden] {
+    display: none;
+}
+
+.pdx-dg-select-scope-action {
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 2px 4px;
+    min-height: 24px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--pdx-color-primary-ink);
+    text-decoration: underline;
+    cursor: pointer;
+    border-radius: var(--pdx-radius-sm);
+}
+
 .pdx-dg-group-bar {
     display: flex;
     align-items: center;

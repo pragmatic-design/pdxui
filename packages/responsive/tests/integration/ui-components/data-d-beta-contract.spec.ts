@@ -166,7 +166,8 @@ test.describe('pdx-bulk-actions', () => {
             document.getElementById('parent')!.addEventListener('pdx-action', () => w.__parent.push('heard'));
         });
         await frames(page, 2);
-        expect(await ownParts(page, '#ba')).toEqual(['action', 'clear', 'count', 'root']);
+        // `result` (#1917) is there, hidden, until an action's run reports; `retry` only while an item failed.
+        expect(await ownParts(page, '#ba')).toEqual(['action', 'clear', 'count', 'result', 'root']);
         await page.locator('#ba [data-part="action"]').click();
         expect(await page.evaluate(() => (window as unknown as { __host: unknown[] }).__host)).toEqual(['archive']);
         expect(await page.evaluate(() => (window as unknown as { __parent: unknown[] }).__parent)).toEqual([]);

@@ -109,7 +109,7 @@ const de: UiLocale = {
         'bottom-nav': { label: 'Untere Navigation', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Schließen', label: 'Unteres Panel', handle: 'Höhe des Panels', height: '{percent}% des Bildschirms' },
         breadcrumb: { label: 'Brotkrümelnavigation', expand: 'Pfad anzeigen' },
-        'bulk-actions': { label: 'Sammelaktionen', clearSelection: 'Auswahl aufheben', selected: '{count} ausgewählt' },
+        'bulk-actions': { label: 'Sammelaktionen', clearSelection: 'Auswahl aufheben', selected: '{count} ausgewählt', succeeded: '{count} erfolgreich', failed: '{count} fehlgeschlagen', failedItem: '{id}: {reason}', retryFailed: 'Fehlgeschlagene wiederholen' },
         calendar: {
             label: 'Kalender', prevMonth: 'Vorheriger Monat', nextMonth: 'Nächster Monat', prevYear: 'Vorheriges Jahr',
             nextYear: 'Nächstes Jahr', prevYears: 'Vorherige Jahre', nextYears: 'Nächste Jahre', today: 'Heute',
@@ -333,7 +333,7 @@ const de: UiLocale = {
             'filter.forColumn': '{column} filtern', 'filter.remove': 'Filter {column} entfernen', 'sort.remove': 'Sortierung {column} entfernen',
             'sort.hint': '{column} · Umschalt+Klick, um zur Sortierung hinzuzufügen', 'sort.position': 'Sortierung {n} von {total}, {dir}',
             'group.remove': 'Gruppierung {column} entfernen', 'group.by': 'Gruppieren nach', 'group.none': 'Keine',
-            'group.chip': 'Gruppe: {column}', selectRow: 'Zeile {n} auswählen', 'detail.expand': 'Zeile ausklappen',
+            'group.chip': 'Gruppe: {column}', selectRow: 'Zeile {n} auswählen', 'selectScope.page': '{count} auf dieser Seite ausgewählt.', 'selectScope.selectAll': 'Alle {total} auswählen', 'selectScope.all': 'Alle {count} ausgewählt.', 'selectScope.clear': 'Auswahl aufheben', 'detail.expand': 'Zeile ausklappen',
             'detail.collapse': 'Zeile einklappen', 'tree.expand': 'Untergeordnete Zeilen anzeigen', 'tree.collapse': 'Untergeordnete Zeilen ausblenden',
             'detail.column': 'Details', 'selection.column': 'Auswahl', 'group.empty': '(Leer)',
             'group.toggle': '{column}: {value}, {count} Zeilen', 'group.toggleOne': '{column}: {value}, {count} Zeile',

@@ -3,6 +3,7 @@
 import type { GridContext } from './grid-context';
 import { GRID_WIDGET } from './grid-context';
 import { t } from './grid-i18n';
+import { pageScope, setSelectScope, type Scope } from './grid-select-scope';
 
 /** Each grid's radio group name: one per grid, so two single-selection grids never share one. */
 const radioGroups = new WeakMap<GridContext, string>();
@@ -48,8 +49,13 @@ export function selectionCell(gc: GridContext, rowId: unknown, index: number): H
  *
  * `setSelected` replaces in one operation: a shift-click over 200 rows is one gesture, and through
  * `select(id)` it would be 200 notifications and 200 persistence writes.
+ *
+ * `scope` is what the change covered, for the select-all message (#1917): only the two select-alls
+ * give one, so any other change — a row ticked by hand, a clear — drops the message it would falsify.
+ * Exported for the second, "select all matching", which is in the scope's own chunk.
  */
-function publishSelection(gc: GridContext): void {
+export function publishSelection(gc: GridContext, scope: Scope = null): void {
+    setSelectScope(gc, scope);
     const ids = Array.from(gc.selectedIds);
     const source = gc.grid?.source as { selectionEnabled?: boolean; setSelected?: (ids: unknown[]) => void } | undefined;
     if (source?.selectionEnabled && typeof source.setSelected === 'function') {
@@ -99,7 +105,7 @@ export function selectAll(gc: GridContext): void {
         for (const r of rows) gc.selectedIds.add((r as Record<string, unknown>)[idFieldName]);
     }
     updateSelectionUI(gc);
-    publishSelection(gc);
+    publishSelection(gc, allSelected ? null : pageScope(gc, rows.length));
 }
 
 /**
