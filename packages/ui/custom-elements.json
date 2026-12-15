@@ -15017,9 +15017,6 @@
               "detail": "{ value: boolean }"
             }
           ],
-          "roles": [
-            "alert"
-          ],
           "attributes": [
             {
               "name": "legend",

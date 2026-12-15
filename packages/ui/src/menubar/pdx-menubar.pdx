@@ -18,7 +18,7 @@
 //
 // The bar is built by the script, a frame after mount, and its panels when a menu opens, as the
 // TypeScript version built them.
-import { focusGroup, onNextFrame } from '@pdxui/core';
+import { focusGroup, generatedId, onNextFrame } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 // A menubar is painted by menu.css — the rules are named after the MENU, not after this
 // component, so the import is easy to miss, and without it a page that renders a menubar has to
@@ -112,10 +112,11 @@ function openMenu(key: string, focus: 'first' | 'last' = 'first'): void {
   open = true;
 
   // The open menu's trigger is its aria-expanded, which menu.css selects: no class (#289).
-  if (barEl) {
-    barEl.querySelectorAll('.pdx-menubar-trigger').forEach(t => {
-      t.setAttribute('aria-expanded', t.getAttribute('data-menubar-key') === key ? 'true' : 'false');
-    });
+  let opener: Element | null = null;
+  for (const t of barEl ? Array.from(barEl.querySelectorAll('.pdx-menubar-trigger')) : []) {
+    const mine = t.getAttribute('data-menubar-key') === key;
+    if (mine) opener = t;
+    t.setAttribute('aria-expanded', mine ? 'true' : 'false');
   }
 
   // Build panel
@@ -124,6 +125,8 @@ function openMenu(key: string, focus: 'first' | 'last' = 'first'): void {
   panelEl.className = 'pdx-menubar-panel' + (entry.mega ? ' pdx-menubar-mega' : '');
   panelEl.setAttribute('data-part', 'panel');
   panelEl.setAttribute('role', 'menu');
+  // Named by its entry in the bar, which makeTrigger gave an id (#1955): "File menu", not "menu".
+  if (opener) panelEl.setAttribute('aria-labelledby', opener.id);
   panelEl.style.position = 'fixed';
   panelEl.style.zIndex = '1000';
   panelEl.style.background = 'var(--pdx-color-surface)';
@@ -421,6 +424,10 @@ function openSubmenu(triggerBtn: HTMLElement, entry: MenuItem): void {
   const sub = document.createElement('div');
   sub.className = 'pdx-menu pdx-menu-sub-panel';
   sub.setAttribute('role', 'menu');
+  // Named by the item that opens it, as pdx-menu's submenus are (#1955). The item is this
+  // component's own, so the id it gets here is too.
+  if (!triggerBtn.id) triggerBtn.id = generatedId('pdx-menubar-item');
+  sub.setAttribute('aria-labelledby', triggerBtn.id);
   sub.setAttribute('data-submenu-key', entry.key);
   sub.style.minWidth = '160px';
   buildMenuItems(entry.children!, sub);
@@ -562,6 +569,8 @@ function makeTrigger(entry: MenubarItem): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'pdx-menubar-trigger';
+  // The id the open menu is labelled by (#1955).
+  btn.id = generatedId('pdx-menubar-trigger');
   btn.setAttribute('data-part', 'trigger');
   btn.setAttribute('role', 'menuitem');
   btn.setAttribute('data-menubar-key', entry.key);
