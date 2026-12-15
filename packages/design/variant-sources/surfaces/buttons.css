@@ -112,15 +112,17 @@
 }
 
 /* Outline color variants — border + text colored, tinted bg on hover. Native only: pdx-button has no
-   prop for them. */
+   prop for them. The hover tint is the status's `-soft`, which follows the scheme as its `-ink` label
+   does (#1927): a fixed ramp step (`--pdx-primary-50`) was near white in dark too, under a label made
+   for the dark page, about 2:1. */
 :is(button, a, [role="button"]).pdx-outline.pdx-outline-primary { border-color: var(--pdx-color-primary); color: var(--pdx-color-primary-ink); }
-:is(button, a, [role="button"]).pdx-outline.pdx-outline-primary:hover { background: var(--pdx-primary-50); }
+:is(button, a, [role="button"]).pdx-outline.pdx-outline-primary:hover { background: var(--pdx-color-primary-soft); }
 :is(button, a, [role="button"]).pdx-outline.pdx-outline-danger { border-color: var(--pdx-color-danger); color: var(--pdx-color-danger-ink); }
-:is(button, a, [role="button"]).pdx-outline.pdx-outline-danger:hover { background: var(--pdx-danger-50); }
+:is(button, a, [role="button"]).pdx-outline.pdx-outline-danger:hover { background: var(--pdx-color-danger-soft); }
 :is(button, a, [role="button"]).pdx-outline.pdx-outline-success { border-color: var(--pdx-color-success); color: var(--pdx-color-success-ink); }
-:is(button, a, [role="button"]).pdx-outline.pdx-outline-success:hover { background: var(--pdx-success-50); }
+:is(button, a, [role="button"]).pdx-outline.pdx-outline-success:hover { background: var(--pdx-color-success-soft); }
 :is(button, a, [role="button"]).pdx-outline.pdx-outline-warning { border-color: var(--pdx-color-warning); color: var(--pdx-color-warning-ink); }
-:is(button, a, [role="button"]).pdx-outline.pdx-outline-warning:hover { background: var(--pdx-warning-50); }
+:is(button, a, [role="button"]).pdx-outline.pdx-outline-warning:hover { background: var(--pdx-color-warning-soft); }
 
 @variant pdx-button variant(ghost) {
     :scope > :is(button, a, [role="button"])[data-part="root"] {
