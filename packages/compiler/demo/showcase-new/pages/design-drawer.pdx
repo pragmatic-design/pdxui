@@ -44,13 +44,16 @@
           <code>position="bottom"</code><span>Position</span><span>Bottom edge</span>
         </div>
         <div class="opt-row">
-          <code>size="sm"</code><span>Size</span><span>240px width (side drawers)</span>
+          <code>size="sm"</code><span>Size</span><span>280px (the width of a side drawer, the height of a top or bottom one)</span>
         </div>
         <div class="opt-row">
-          <code>size="md"</code><span>Size</span><span>320px width (default)</span>
+          <code>size="md"</code><span>Size</span><span>380px (the default)</span>
         </div>
         <div class="opt-row">
-          <code>size="lg"</code><span>Size</span><span>480px width</span>
+          <code>size="lg"</code><span>Size</span><span>520px</span>
+        </div>
+        <div class="opt-row">
+          <code>--pdx-drawer-width</code><span>Token</span><span>Any other size</span>
         </div>
         <div class="opt-row">
           <code>.pdx-drawer-header</code><span>Section</span><span>Top section with bottom border</span>

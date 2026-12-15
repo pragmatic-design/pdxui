@@ -388,6 +388,19 @@
 .v-item.even { background: var(--pdx-color-inset); }
 .v-item .muted { color: var(--pdx-color-muted); font-size: 0.8rem; }
 
+/* A drawer drawn in place, in the /design/drawer previews (#1938): the stylesheet fixes a drawer to
+   the viewport, moves it off the page and hides it until it opens. In a preview's frame it stands
+   where it is, open, as tall as the frame. Four sections use it, so it is here and not scoped. */
+.drawer-preview > .pdx-drawer {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    height: auto;
+    transform: none;
+    visibility: visible;
+    transition: none;
+}
+
 /* The error-boundary sections: the widget each one guards, the error card it falls back to, the log. */
 .page .demo-widget {
     display: flex;
