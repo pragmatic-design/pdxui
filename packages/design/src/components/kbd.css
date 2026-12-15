@@ -5,7 +5,7 @@
    Usage:
      <kbd class="pdx-kbd">K</kbd>
      <span class="pdx-kbd-combo"><kbd class="pdx-kbd">Ctrl</kbd><span class="pdx-kbd-sep" aria-hidden="true"></span><span class="pdx-sr-only">+</span><kbd class="pdx-kbd">K</kbd></span>
-     <span class="pdx-kbd-seq"><kbd class="pdx-kbd">G</kbd> then <kbd class="pdx-kbd">D</kbd></span>
+     <span class="pdx-kbd-seq"><kbd class="pdx-kbd">G</kbd><span class="pdx-kbd-then">then</span><kbd class="pdx-kbd">D</kbd></span>
 */
 
 /* ===== Single key ===== */
@@ -56,10 +56,16 @@
 
 /* ===== Sequence (G then D) ===== */
 
+/* The keys keep the size they have alone; only the word between them is smaller (#1932). The
+   wrapper's own smaller font shrank its keys too (0.75 of 0.75, about 9px), and a sequence written
+   without the word read as a combination. The word is text, read as it is written ("G then D"),
+   so it goes in the app's language. */
 .pdx-kbd-seq {
     display: inline-flex;
     align-items: center;
     gap: 0.25em;
+}
+.pdx-kbd-then {
     font-size: 0.75em;
     color: var(--pdx-color-muted);
 }

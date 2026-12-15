@@ -38,7 +38,10 @@
           <code>.pdx-kbd-combo</code><span>Layout</span><span>Keys pressed simultaneously (+)</span>
         </div>
         <div class="opt-row">
-          <code>.pdx-kbd-seq</code><span>Layout</span><span>Keys pressed in sequence (then)</span>
+          <code>.pdx-kbd-seq</code><span>Layout</span><span>Keys pressed in sequence; the keys keep their size</span>
+        </div>
+        <div class="opt-row">
+          <code>.pdx-kbd-then</code><span>Separator</span><span>The word between two keys of a sequence ("then"), smaller and muted</span>
         </div>
         <div class="opt-row">
           <code>.pdx-kbd-sm</code><span>Size</span><span>Small key</span>

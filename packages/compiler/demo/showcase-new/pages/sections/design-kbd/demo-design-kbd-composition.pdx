@@ -28,7 +28,7 @@
         </div>
         <div class="shortcut-row">
           <span class="pdx-txt-small">Go to issues</span>
-          <span class="pdx-kbd-seq"><kbd class="pdx-kbd pdx-kbd-sm">g</kbd><kbd class="pdx-kbd pdx-kbd-sm">i</kbd></span>
+          <span class="pdx-kbd-seq"><kbd class="pdx-kbd pdx-kbd-sm">g</kbd><span class="pdx-kbd-then">then</span><kbd class="pdx-kbd pdx-kbd-sm">i</kbd></span>
         </div>
       </div>
     </div>

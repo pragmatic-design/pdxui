@@ -134,6 +134,39 @@ test.describe('loading buttons', () => {
     }
 });
 
+test.describe('/design/kbd', () => {
+    // #1932: `.pdx-kbd-seq` set a smaller font on the wrapper, so its keys shrank to about 9px, and the
+    // demos wrote no "then" between them: `g i` read like a combination. A key in a sequence is the size
+    // it is alone, and a separator stands between two keys of a sequence.
+    test('a key in a sequence is the size it is alone, and a separator stands between the keys', async ({ page }) => {
+        await page.goto('/design/kbd', { waitUntil: 'networkidle' });
+        const seqs = page.locator('.pdx-kbd-seq');
+        expect(await seqs.count()).toBeGreaterThanOrEqual(2);
+        const found = await seqs.evaluateAll((list) => list.map((seq) => {
+            const keys = [...seq.querySelectorAll<HTMLElement>('.pdx-kbd')];
+            const sizes = keys.map((key) => {
+                // The same key, alone beside the sequence.
+                const alone = key.cloneNode(true) as HTMLElement;
+                seq.parentElement!.appendChild(alone);
+                const pair = [getComputedStyle(key).fontSize, getComputedStyle(alone).fontSize];
+                alone.remove();
+                return pair;
+            });
+            // What stands between two keys: some text drawn there.
+            const between = keys.slice(1).map((key) => {
+                let text = '';
+                for (let n = key.previousSibling; n && n !== keys[keys.indexOf(key) - 1]; n = n.previousSibling) text = (n.textContent ?? '') + text;
+                return text.trim();
+            });
+            return { text: seq.textContent!.replace(/\s+/g, ' ').trim(), sizes, between };
+        }));
+        for (const seq of found) {
+            for (const [inSeq, alone] of seq.sizes) expect(inSeq, `${seq.text}: key font size in the sequence`).toBe(alone);
+            for (const sep of seq.between) expect(sep, `${seq.text}: a separator between two keys`).not.toBe('');
+        }
+    });
+});
+
 test.describe('/design/menu', () => {
     // #1924: the checked items drew no mark and collapsed to 1rem, the label spilling out of them.
     // A checkable item shows one tick when checked and none when not, as wide as its menu, its label

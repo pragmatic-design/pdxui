@@ -1,17 +1,17 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Key Sequences</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Keys pressed in order (not simultaneously) via <code>.pdx-kbd-seq</code>.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Keys pressed in order (not together) via <code>.pdx-kbd-seq</code>, with a <code>.pdx-kbd-then</code> word between them. The keys keep their size.</p>
 
     <div class="key-row">
       <span class="pdx-kbd-seq">
-        <kbd class="pdx-kbd">g</kbd><kbd class="pdx-kbd">i</kbd>
+        <kbd class="pdx-kbd">g</kbd><span class="pdx-kbd-then">then</span><kbd class="pdx-kbd">i</kbd>
       </span>
       <span class="pdx-kbd-seq">
-        <kbd class="pdx-kbd">g</kbd><kbd class="pdx-kbd">p</kbd>
+        <kbd class="pdx-kbd">g</kbd><span class="pdx-kbd-then">then</span><kbd class="pdx-kbd">p</kbd>
       </span>
       <span class="pdx-kbd-seq">
-        <kbd class="pdx-kbd">d</kbd><kbd class="pdx-kbd">d</kbd>
+        <kbd class="pdx-kbd">d</kbd><span class="pdx-kbd-then">then</span><kbd class="pdx-kbd">d</kbd>
       </span>
     </div>
 
