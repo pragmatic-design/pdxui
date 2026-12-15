@@ -159,6 +159,9 @@
         "edit": "Modifica",
         "toggle": "Mostra o nascondi la sezione"
     },
+    "form": {
+        "invalid": "{count, plural, one {# campo da correggere} other {# campi da correggere}}"
+    },
     "progress": {
         "label": "Avanzamento"
     },
