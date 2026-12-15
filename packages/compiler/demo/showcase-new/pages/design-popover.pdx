@@ -2,7 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">Popover (CSS)</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      Floating surface with optional arrow, 12 placement positions, fade+scale animation.
+      Floating surface with optional arrow, 16 placements, fade+scale animation.
       <strong>CSS only</strong> — structure and appearance. Positioning handled by JS (<code>computePosition()</code>).
     </p>
 
@@ -41,7 +41,7 @@
           <code>.pdx-popover-trigger</code><span>Layout</span><span>Wrapper (position: relative)</span>
         </div>
         <div class="opt-row">
-          <code>.pdx-popover-{pos}</code><span>Placement</span><span>12 positions: top/bottom/left/right + start/end</span>
+          <code>.pdx-popover-{pos}</code><span>Placement</span><span>16 placements: top/bottom/left/right, each with -start and -end, and the corners top-left, top-right, bottom-left, bottom-right</span>
         </div>
       </div>
     </section>

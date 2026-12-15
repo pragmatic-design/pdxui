@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Placements</h2>
-    <p class="pdx-txt-small pdx-ink-muted">12 positions: 4 main (top, bottom, left, right) x 3 alignments (start, center, end).</p>
+    <p class="pdx-txt-small pdx-ink-muted">16 placements: 4 sides (top, bottom, left, right) × 3 alignments (start, center, end), and 4 corners, which draw no arrow.</p>
 
     <div class="placement-list">
       <div class="placement-row">
@@ -33,8 +33,40 @@
         <span class="pdx-txt-caption pdx-ink-muted">Left of trigger, centered</span>
       </div>
       <div class="placement-row">
+        <code>pdx-popover-left-start</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Left, top-aligned</span>
+      </div>
+      <div class="placement-row">
+        <code>pdx-popover-left-end</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Left, bottom-aligned</span>
+      </div>
+      <div class="placement-row">
         <code>pdx-popover-right</code>
         <span class="pdx-txt-caption pdx-ink-muted">Right of trigger, centered</span>
+      </div>
+      <div class="placement-row">
+        <code>pdx-popover-right-start</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Right, top-aligned</span>
+      </div>
+      <div class="placement-row">
+        <code>pdx-popover-right-end</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Right, bottom-aligned</span>
+      </div>
+      <div class="placement-row">
+        <code>pdx-popover-top-left</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Above and to the left of the trigger's corner, no arrow</span>
+      </div>
+      <div class="placement-row">
+        <code>pdx-popover-top-right</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Above and to the right, no arrow</span>
+      </div>
+      <div class="placement-row">
+        <code>pdx-popover-bottom-left</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Below and to the left, no arrow</span>
+      </div>
+      <div class="placement-row">
+        <code>pdx-popover-bottom-right</code>
+        <span class="pdx-txt-caption pdx-ink-muted">Below and to the right, no arrow</span>
       </div>
     </div>
 

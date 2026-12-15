@@ -69,3 +69,16 @@ test('/design/dialog: the Sizes section names and shows every size of the styles
     // The Reference table lists each size class.
     for (const s of sizes) await expect(page.locator('.opt-row code', { hasText: new RegExp(`^\\.pdx-dialog-${s}$`) })).toHaveCount(1);
 });
+
+test('/design/popover: the Placements section lists every placement of the stylesheet, and counts them right', async ({ page }) => {
+    const placements = all(css('components/popover.css'), /\.pdx-popover-((?:top|bottom|left|right)(?:-(?:start|end|left|right))?)\b/g).sort();
+    expect(placements.length, 'popover.css placements').toBe(16);
+
+    await page.goto('/design/popover', { waitUntil: 'networkidle' });
+    const listed = (await page.locator('.placement-row code').allTextContents()).map((t) => t.trim().replace(/^pdx-popover-/, '')).sort();
+    expect(listed).toEqual(placements);
+    const intro = await page.locator('.placement-list').locator('xpath=preceding-sibling::p[1]').textContent();
+    expect(intro).toContain(`${placements.length} placements`);
+    await expect(page.locator('.opt-row').filter({ has: page.locator('code', { hasText: '.pdx-popover-{pos}' }) }))
+        .toContainText(`${placements.length} placements`);
+});
