@@ -31,7 +31,7 @@ const PERSONALITY = [
     '--pdx-button-radius', '--pdx-button-min-height', '--pdx-input-style',
     '--pdx-input-min-height', '--pdx-tab-indicator', '--pdx-tab-indicator-size',
     '--pdx-card-style', '--pdx-toggle-width', '--pdx-toggle-height',
-    '--pdx-accordion-glyph', '--pdx-accordion-transform-open', '--pdx-breadcrumb-separator',
+    '--pdx-accordion-icon', '--pdx-breadcrumb-separator',
     '--pdx-table-header-transform', '--pdx-table-header-weight', '--pdx-table-header-size',
     '--pdx-table-header-letter-spacing', '--pdx-table-header-border-width',
     '--pdx-font-sans',
@@ -80,7 +80,7 @@ describe('archetype × any brand', () => {
 const BEHAVIOUR_TOKEN: Record<string, string> = {
     'pdx-input-style': '--pdx-input-style', 'pdx-input-focus': '--pdx-input-focus',
     'pdx-tab-style': '--pdx-tab-indicator', 'pdx-card-style': '--pdx-card-style',
-    'pdx-spinner-shape': '--pdx-spinner-shape',
+    'pdx-spinner-shape': '--pdx-spinner-shape', 'pdx-accordion-icon': '--pdx-accordion-icon',
 };
 
 describe('behaviour tokens', () => {

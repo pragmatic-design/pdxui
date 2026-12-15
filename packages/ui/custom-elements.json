@@ -46,6 +46,16 @@
               "attribute": "loading"
             },
             {
+              "kind": "field",
+              "name": "icon",
+              "description": "The disclosure mark: `chevron` (› turning to ⌄), `plus-minus` (+ becoming −), `caret` (▸ turning\nto ▾) or `none`. Unset, the theme's `--pdx-accordion-icon` decides, as for the CSS accordion (#1937).",
+              "type": {
+                "text": "'' | 'chevron' | 'plus-minus' | 'caret' | 'none'"
+              },
+              "default": "''",
+              "attribute": "icon"
+            },
+            {
               "kind": "method",
               "name": "expand",
               "parameters": [
@@ -144,6 +154,15 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "icon",
+              "fieldName": "icon",
+              "description": "The disclosure mark: `chevron` (› turning to ⌄), `plus-minus` (+ becoming −), `caret` (▸ turning\nto ▾) or `none`. Unset, the theme's `--pdx-accordion-icon` decides, as for the CSS accordion (#1937).",
+              "type": {
+                "text": "'' | 'chevron' | 'plus-minus' | 'caret' | 'none'"
+              },
+              "default": "''"
             }
           ],
           "slots": [
@@ -178,15 +197,8 @@
           ],
           "cssProperties": [
             {
-              "name": "--pdx-accordion-glyph",
-              "default": "'+'"
-            },
-            {
-              "name": "--pdx-accordion-glyph-size",
-              "default": "var(--pdx-text-lg)"
-            },
-            {
-              "name": "--pdx-accordion-transform-open"
+              "name": "--pdx-accordion-icon-color",
+              "default": "var(--pdx-color-muted)"
             }
           ]
         }

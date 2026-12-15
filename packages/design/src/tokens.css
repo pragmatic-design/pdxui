@@ -491,14 +491,10 @@
     --pdx-card-shadow:       var(--pdx-shadow-sm);
     --pdx-card-border-color: var(--pdx-color-border);
 
-    /* Accordion — the disclosure glyph + its open-state transform are behavior
-       tokens: the base reads them so a simple theme can set a glyph without a full
-       summary::after override (e.g. '+' rotates 45° → ×, a chevron rotates 90°).
-       Signature themes may still override for per-glyph size/color/weight. */
-    --pdx-accordion-glyph:          '+';
-    --pdx-accordion-glyph-size:     var(--pdx-text-lg);
-    --pdx-accordion-transform-open: initial;  /* rotate(45deg), accordion.css's fallback; unset so an older theme's --pdx-accordion-open-transform still applies */
-    --pdx-accordion-open-transform: initial;  /* the name before #154, read after --pdx-accordion-transform-open */
+    /* Accordion — the disclosure mark of both tiers, a behaviour (#1937).
+       A pair of states, never a character, so every value has an open state; accordion.css draws them. */
+    --pdx-accordion-icon:       chevron;   /* chevron | plus-minus | caret | none */
+    --pdx-accordion-icon-color: var(--pdx-color-muted);
 
     /* Breadcrumb — single source of truth for the separator glyph, read by BOTH
        the CSS breadcrumb (::after) and the WC (.pdx-breadcrumb-sep). A theme sets

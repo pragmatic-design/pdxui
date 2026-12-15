@@ -4009,7 +4009,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-kvdszq]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope .source-code { margin-top: var(--pdx-space-md); padding: var(--pdx-space-md); background: var(--pdx-color-inset); border-radius: var(--pdx-radius-md); font-size: var(--pdx-text-xs); overflow-x: auto; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Accordion</h1> <p class="pdx-txt-body pdx-ink-muted intro">Expandable sections with animated height. Covers single collapsible and multi-item accordion.\\n      Keyboard navigation (Arrow keys, Home/End), ARIA, single or multiple expand mode.</p>  <app-demo-comp-accordion-single class="demo-section"></app-demo-comp-accordion-single>  <app-demo-comp-accordion-multiple class="demo-section"></app-demo-comp-accordion-multiple>  <app-demo-comp-accordion-single-item class="demo-section"></app-demo-comp-accordion-single-item>  <app-demo-comp-accordion-keyboard class="demo-section"></app-demo-comp-accordion-keyboard>  <section><h2 class="pdx-txt-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Description</span></div> <div class="opt-row"><code>mode</code><span>"single" (default) or "multiple"</span></div> <div class="opt-row"><code>disabled</code><span>Disable all items</span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Item Structure</h3> <pre class="pdx-txt-mono source-code"><code>&lt;pdx-accordion mode="single"&gt;\\n  &lt;div data-accordion-item data-open&gt;\\n    &lt;button data-accordion-trigger&gt;Title&lt;/button&gt;\\n    &lt;div data-accordion-content&gt;Content&lt;/div&gt;\\n  &lt;/div&gt;\\n&lt;/pdx-accordion&gt;\\n\\n&lt;!-- Attributes --&gt;\\ndata-open         Start expanded\\ndata-disabled     Disable individual item</code></pre> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events, states and parts</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Description</span></div> <div class="opt-row"><code>open-change</code><span>An item opened or closed: <code>detail.value</code> lists the open items\\' keys (<code>data-accordion-item</code>, or the index). Read-only: the accordion has no prop for them</span></div> <div class="opt-row"><span><code>:state(loading)</code>, <code>:state(disabled)</code></span><span><code>loading</code> (the accordion is <code>aria-busy</code>) or <code>disabled</code> is set</span></div> <div class="opt-row"><code>[data-part]</code><span><code>item</code>, <code>trigger</code>, <code>panel</code>: your markup, marked as the accordion wires it</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Accordion</h1> <p class="pdx-txt-body pdx-ink-muted intro">Expandable sections with animated height. Covers single collapsible and multi-item accordion.\\n      Keyboard navigation (Arrow keys, Home/End), ARIA, single or multiple expand mode.</p>  <app-demo-comp-accordion-single class="demo-section"></app-demo-comp-accordion-single>  <app-demo-comp-accordion-multiple class="demo-section"></app-demo-comp-accordion-multiple>  <app-demo-comp-accordion-single-item class="demo-section"></app-demo-comp-accordion-single-item>  <app-demo-comp-accordion-icon class="demo-section"></app-demo-comp-accordion-icon>  <app-demo-comp-accordion-keyboard class="demo-section"></app-demo-comp-accordion-keyboard>  <section><h2 class="pdx-txt-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Prop</span><span>Description</span></div> <div class="opt-row"><code>mode</code><span>"single" (default) or "multiple"</span></div> <div class="opt-row"><code>disabled</code><span>Disable all items</span></div> <div class="opt-row"><code>icon</code><span>The disclosure mark: "chevron", "plus-minus", "caret" or "none". Unset, the theme\\'s <code>--pdx-accordion-icon</code></span></div></div> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Item Structure</h3> <pre class="pdx-txt-mono source-code"><code>&lt;pdx-accordion mode="single"&gt;\\n  &lt;div data-accordion-item data-open&gt;\\n    &lt;button data-accordion-trigger&gt;Title&lt;/button&gt;\\n    &lt;div data-accordion-content&gt;Content&lt;/div&gt;\\n  &lt;/div&gt;\\n&lt;/pdx-accordion&gt;\\n\\n&lt;!-- Attributes --&gt;\\ndata-open         Start expanded\\ndata-disabled     Disable individual item</code></pre> <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Events, states and parts</h3> <div class="options-table"><div class="opt-header"><span>Name</span><span>Description</span></div> <div class="opt-row"><code>open-change</code><span>An item opened or closed: <code>detail.value</code> lists the open items\\' keys (<code>data-accordion-item</code>, or the index). Read-only: the accordion has no prop for them</span></div> <div class="opt-row"><span><code>:state(loading)</code>, <code>:state(disabled)</code></span><span><code>loading</code> (the accordion is <code>aria-busy</code>) or <code>disabled</code> is set</span></div> <div class="opt-row"><code>[data-part]</code><span><code>item</code>, <code>trigger</code>, <code>panel</code>: your markup, marked as the accordion wires it</span></div></div></section></div>'));
 defineComponent('app-comp-accordion', {
   props: {},
   setup(ctx) {
@@ -8773,7 +8773,7 @@ import { defineComponent, staticBlock, staticMarkup, useHead } from '@pdxui/core
   __pdx_style.textContent = "\\n  @scope ([data-pdx-rgo26v]) to ([data-pdx-root] \\u003E *) {:scope .page { }\\n  :scope .intro { margin-bottom: var(--pdx-space-xl); }\\n  :scope .section-heading { margin-bottom: var(--pdx-space-sm); }\\n  :scope section { margin-bottom: var(--pdx-space-3xl); }\\n\\n  :scope .options-table { margin-top: var(--pdx-space-md); }\\n  :scope .options-table { --opt-cols-3: 220px 80px 1fr; }\\n  :scope .opt-header {\\n    font-weight: var(--pdx-weight-semibold);\\n    border-bottom: 2px solid var(--pdx-color-border);\\n    color: var(--pdx-color-muted);\\n    font-size: var(--pdx-text-xs);\\n    text-transform: uppercase;\\n    letter-spacing: 0.04em;\\n  }\\n  :scope .opt-row { border-bottom: 1px solid var(--pdx-color-border); }\\n  :scope .opt-row span { color: var(--pdx-color-muted); }\\n\\n  :scope code {\\n    font-family: var(--pdx-font-mono);\\n    font-size: 0.85em;\\n    padding: 1px 5px;\\n    background: var(--pdx-color-inset);\\n    border-radius: var(--pdx-radius-sm);\\n    color: var(--pdx-color-text);\\n  }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Accordion</h1> <p class="pdx-txt-body pdx-ink-muted intro">Collapsible content sections using native <code>&lt;details&gt;</code> elements.\\n      <strong>CSS only</strong> — apply <code>.pdx-accordion</code> to <code>&lt;details&gt;</code>.</p>  <app-demo-design-accordion-single class="demo-section"></app-demo-design-accordion-single>  <app-demo-design-accordion-multiple class="demo-section"></app-demo-design-accordion-multiple>  <app-demo-design-accordion-open-default class="demo-section"></app-demo-design-accordion-open-default>  <app-demo-design-accordion-composition class="demo-section"></app-demo-design-accordion-composition>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Class / Attribute</span><span>Element</span><span>Effect</span></div> <div class="opt-row"><code>.pdx-accordion</code><span>details</span><span>Styled collapsible section</span></div> <div class="opt-row"><code>summary</code><span>summary</span><span>Clickable header with chevron</span></div> <div class="opt-row"><code>.pdx-accordion-body</code><span>div</span><span>Content area with padding</span></div> <div class="opt-row"><code>.pdx-accordion-group</code><span>div</span><span>Merged borders for consecutive items</span></div> <div class="opt-row"><code>[open]</code><span>details</span><span>Initially expanded state</span></div></div></section></div>'));
+const __blk0=staticBlock(staticMarkup('<div class="page"><h1 class="pdx-txt-title">Accordion</h1> <p class="pdx-txt-body pdx-ink-muted intro">Collapsible content sections using native <code>&lt;details&gt;</code> elements.\\n      <strong>CSS only</strong> — apply <code>.pdx-accordion</code> to <code>&lt;details&gt;</code>.</p>  <app-demo-design-accordion-single class="demo-section"></app-demo-design-accordion-single>  <app-demo-design-accordion-multiple class="demo-section"></app-demo-design-accordion-multiple>  <app-demo-design-accordion-open-default class="demo-section"></app-demo-design-accordion-open-default>  <app-demo-design-accordion-icon class="demo-section"></app-demo-design-accordion-icon>  <app-demo-design-accordion-composition class="demo-section"></app-demo-design-accordion-composition>  <section><h2 class="pdx-txt-heading section-heading">Reference</h2> <div class="options-table"><div class="opt-header"><span>Class / Attribute</span><span>Element</span><span>Effect</span></div> <div class="opt-row"><code>.pdx-accordion</code><span>details</span><span>Styled collapsible section</span></div> <div class="opt-row"><code>summary</code><span>summary</span><span>Clickable header with the theme\\'s disclosure mark</span></div> <div class="opt-row"><code>.pdx-accordion-{chevron|plus-minus|caret|none}</code><span>details, or around</span><span>The disclosure mark for these accordions, over the theme\\'s <code>--pdx-accordion-icon</code></span></div> <div class="opt-row"><code>.pdx-accordion-body</code><span>div</span><span>Content area with padding</span></div> <div class="opt-row"><code>.pdx-accordion-group</code><span>div</span><span>Merged borders for consecutive items</span></div> <div class="opt-row"><code>[open]</code><span>details</span><span>Initially expanded state</span></div></div></section></div>'));
 defineComponent('app-design-accordion', {
   props: {},
   setup(ctx) {
@@ -10803,6 +10803,33 @@ defineComponent('app-demo-blocks-sign-in-up-signup', {
     const __frag=__blk0();
     const [__t11]=__walk0(__frag);
     bindInterpolation(__t11,()=>ctx.sources[0]);
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-accordion/demo-comp-accordion-icon.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-sl1kyu");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-sl1kyu"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-sl1kyu], [data-pdx-sl1kyu-in]) to ([data-pdx-root] \\u003E *) {:scope .marks, :where(:not([data-pdx-sl1kyu])):scope:is(.marks) { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--pdx-space-md); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Disclosure mark</h2> <p class="pdx-txt-small pdx-ink-muted">The theme chooses the mark with <code>--pdx-accordion-icon</code>, the same one the CSS accordion draws.\\n      <code>icon</code> chooses it for one accordion: <code>chevron</code> (› turning to ⌄), <code>plus-minus</code>\\n      (+ becoming −), <code>caret</code> (▸ turning to ▾) or <code>none</code>.</p> <div class="marks"><pdx-accordion mode="multiple" icon="chevron"><div data-accordion-item data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>chevron</button><div data-accordion-content data-pdx-sl1kyu-in>Closed above, open below.</div></div> <div data-accordion-item data-open data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>chevron, open</button><div data-accordion-content data-pdx-sl1kyu-in>A quarter turn, to point down.</div></div></pdx-accordion> <pdx-accordion mode="multiple" icon="plus-minus"><div data-accordion-item data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>plus-minus</button><div data-accordion-content data-pdx-sl1kyu-in>Closed above, open below.</div></div> <div data-accordion-item data-open data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>plus-minus, open</button><div data-accordion-content data-pdx-sl1kyu-in>The plus loses its upright bar.</div></div></pdx-accordion> <pdx-accordion mode="multiple" icon="caret"><div data-accordion-item data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>caret</button><div data-accordion-content data-pdx-sl1kyu-in>Closed above, open below.</div></div> <div data-accordion-item data-open data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>caret, open</button><div data-accordion-content data-pdx-sl1kyu-in>A quarter turn, to point down.</div></div></pdx-accordion> <pdx-accordion mode="multiple" icon="none"><div data-accordion-item data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>none</button><div data-accordion-content data-pdx-sl1kyu-in>The heading alone.</div></div> <div data-accordion-item data-open data-pdx-sl1kyu-in><button data-accordion-trigger data-pdx-sl1kyu-in>none, open</button><div data-accordion-content data-pdx-sl1kyu-in>No mark, open or closed.</div></div></pdx-accordion></div></section>'));
+defineComponent('app-demo-comp-accordion-icon', {
+  props: {},
+  setup(ctx) {
+    ctx.el.setAttribute('data-pdx-sl1kyu', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
     return __frag;
   })(),
 });
@@ -39214,6 +39241,33 @@ defineComponent('app-demo-design-accordion-composition', {
   props: {},
   setup(ctx) {
     ctx.el.setAttribute('data-pdx-tm0rrt', '');
+
+  },
+  render: (ctx) => (() => {
+    const __frag=__blk0();
+    return __frag;
+  })(),
+});
+"
+`;
+
+exports[`compile golden — demo corpus > showcase-new/pages/sections/design-accordion/demo-design-accordion-icon.pdx 1`] = `
+"// 0 warning(s)
+
+============================================================
+import { defineComponent, staticBlock, staticMarkup } from '@pdxui/core';
+
+{
+  let __pdx_style = document.getElementById("pdx-s-2cw62g");
+  if (!__pdx_style) { __pdx_style = document.createElement('style'); __pdx_style.id = "pdx-s-2cw62g"; document.head.appendChild(__pdx_style); }
+  __pdx_style.textContent = "\\n  @scope ([data-pdx-2cw62g]) to ([data-pdx-root] \\u003E *) {:scope .marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--pdx-space-md); }\\n}";
+}
+
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading">Disclosure mark</h2> <p class="pdx-txt-small pdx-ink-muted">The theme chooses the mark with <code>--pdx-accordion-icon</code>, the same one <code>pdx-accordion</code>\\n      draws. A <code>.pdx-accordion-{value}</code> class, on the <code>details</code> or on an element around it,\\n      chooses it for those: <code>chevron</code> (› turning to ⌄), <code>plus-minus</code> (+ becoming −),\\n      <code>caret</code> (▸ turning to ▾) or <code>none</code>.</p> <div class="marks"><div class="pdx-accordion-chevron"><details class="pdx-accordion"><summary>chevron</summary><div>Closed above, open below.</div></details> <details class="pdx-accordion" open><summary>chevron, open</summary><div>A quarter turn, to point down.</div></details></div> <div class="pdx-accordion-plus-minus"><details class="pdx-accordion"><summary>plus-minus</summary><div>Closed above, open below.</div></details> <details class="pdx-accordion" open><summary>plus-minus, open</summary><div>The plus loses its upright bar.</div></details></div> <div class="pdx-accordion-caret"><details class="pdx-accordion"><summary>caret</summary><div>Closed above, open below.</div></details> <details class="pdx-accordion" open><summary>caret, open</summary><div>A quarter turn, to point down.</div></details></div> <div class="pdx-accordion-none"><details class="pdx-accordion"><summary>none</summary><div>The heading alone.</div></details> <details class="pdx-accordion" open><summary>none, open</summary><div>No mark, open or closed.</div></details></div></div></section>'));
+defineComponent('app-demo-design-accordion-icon', {
+  props: {},
+  setup(ctx) {
+    ctx.el.setAttribute('data-pdx-2cw62g', '');
 
   },
   render: (ctx) => (() => {

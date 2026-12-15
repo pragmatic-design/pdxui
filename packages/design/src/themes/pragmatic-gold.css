@@ -93,10 +93,6 @@
 [pdx-theme="pragmatic-gold"] .pdx-breadcrumb:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) { --pdx-breadcrumb-separator: '›'; }
 [pdx-theme="pragmatic-gold"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *))::after { font-size: 1.1em; }
 
-/* Accordion: rotating chevron */
-[pdx-theme="pragmatic-gold"] details.pdx-accordion summary:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *))::after { content: '›'; font-size: 1.2em; font-weight: var(--pdx-weight-bold); }
-[pdx-theme="pragmatic-gold"] details.pdx-accordion[open] summary:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *))::after { transform: rotate(90deg); }
-
 /* Card: gold accent left border */
 [pdx-theme="pragmatic-gold"] .pdx-surface-card:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) { border-left: 3px solid var(--pdx-color-primary); }
 [pdx-theme="pragmatic-gold"] .pdx-surface-card[interactive]:hover:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) {

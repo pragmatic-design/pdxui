@@ -22,6 +22,14 @@
           "title": "Accordion — Basic"
         },
         {
+          "id": "accordion-icon-theme",
+          "title": "Accordion — the theme's disclosure mark, in both tiers"
+        },
+        {
+          "id": "accordion-icon-values",
+          "title": "Accordion — chevron, plus-minus, caret and none, in both tiers"
+        },
+        {
           "id": "accordion-loading",
           "title": "Accordion — loading"
         }

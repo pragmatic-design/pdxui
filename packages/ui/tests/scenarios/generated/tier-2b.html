@@ -130,6 +130,84 @@
                 </details>
     </section>
 
+    <section data-scenario="accordion-icon-theme">
+        <h3>Accordion — the theme's disclosure mark, in both tiers</h3>
+        <details class="pdx-accordion" data-test="css-closed">
+                    <summary>Shipping</summary>
+                    <div>Orders ship within two days.</div>
+                </details>
+                <details class="pdx-accordion" data-test="css-open" open>
+                    <summary>Returns</summary>
+                    <div>Returns are free for thirty days.</div>
+                </details>
+                <pdx-accordion mode="multiple" data-test="wc">
+                    <div data-accordion-item data-test="wc-closed">
+                        <button data-accordion-trigger>Billing</button>
+                        <div data-accordion-content>Invoices are sent monthly.</div>
+                    </div>
+                    <div data-accordion-item data-open data-test="wc-open">
+                        <button data-accordion-trigger>Support</button>
+                        <div data-accordion-content>Support answers within a day.</div>
+                    </div>
+                </pdx-accordion>
+    </section>
+
+    <section data-scenario="accordion-icon-values">
+        <h3>Accordion — chevron, plus-minus, caret and none, in both tiers</h3>
+        <div class="pdx-accordion-chevron">
+                        <details class="pdx-accordion" data-test="css-chevron-closed"><summary>chevron closed</summary><div>Content.</div></details>
+                        <details class="pdx-accordion" data-test="css-chevron-open" open><summary>chevron open</summary><div>Content.</div></details>
+                    </div>
+                <pdx-accordion mode="multiple" icon="chevron" data-test="wc-chevron">
+                    <div data-accordion-item data-test="wc-chevron-closed">
+                        <button data-accordion-trigger>chevron closed</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                    <div data-accordion-item data-open data-test="wc-chevron-open">
+                        <button data-accordion-trigger>chevron open</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                </pdx-accordion>
+                <div class="pdx-accordion-plus-minus">
+                        <details class="pdx-accordion" data-test="css-plus-minus-closed"><summary>plus-minus closed</summary><div>Content.</div></details>
+                        <details class="pdx-accordion" data-test="css-plus-minus-open" open><summary>plus-minus open</summary><div>Content.</div></details>
+                    </div>
+                <pdx-accordion mode="multiple" icon="plus-minus" data-test="wc-plus-minus">
+                    <div data-accordion-item data-test="wc-plus-minus-closed">
+                        <button data-accordion-trigger>plus-minus closed</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                    <div data-accordion-item data-open data-test="wc-plus-minus-open">
+                        <button data-accordion-trigger>plus-minus open</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                </pdx-accordion>
+                <details class="pdx-accordion pdx-accordion-caret" data-test="css-caret-closed"><summary>caret closed</summary><div>Content.</div></details>
+                    <details class="pdx-accordion pdx-accordion-caret" data-test="css-caret-open" open><summary>caret open</summary><div>Content.</div></details>
+                <pdx-accordion mode="multiple" icon="caret" data-test="wc-caret">
+                    <div data-accordion-item data-test="wc-caret-closed">
+                        <button data-accordion-trigger>caret closed</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                    <div data-accordion-item data-open data-test="wc-caret-open">
+                        <button data-accordion-trigger>caret open</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                </pdx-accordion>
+                <details class="pdx-accordion pdx-accordion-none" data-test="css-none-closed"><summary>none closed</summary><div>Content.</div></details>
+                    <details class="pdx-accordion pdx-accordion-none" data-test="css-none-open" open><summary>none open</summary><div>Content.</div></details>
+                <pdx-accordion mode="multiple" icon="none" data-test="wc-none">
+                    <div data-accordion-item data-test="wc-none-closed">
+                        <button data-accordion-trigger>none closed</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                    <div data-accordion-item data-open data-test="wc-none-open">
+                        <button data-accordion-trigger>none open</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                </pdx-accordion>
+    </section>
+
     <section data-scenario="accordion-loading">
         <h3>Accordion — loading</h3>
         <pdx-accordion data-test="acc-loading" loading>

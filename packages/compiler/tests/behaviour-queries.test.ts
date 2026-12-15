@@ -33,6 +33,12 @@ describe('behaviourQueries', () => {
             .toBe('@container style(--pdx-spinner-shape: arc) { :is(:root, *) .pdx-spinner-piece { opacity: 1; } }');
     });
 
+    // #1937: the accordion's disclosure mark is a theme behaviour, a value with a hyphen among them.
+    it('reads accordion-icon from --pdx-accordion-icon', () => {
+        expect(flat(behaviourQueries('[pdx-accordion-icon="plus-minus"] pdx-accordion { --x: 0; }')))
+            .toBe('@container style(--pdx-accordion-icon: plus-minus) { :is(:root, *) pdx-accordion { --x: 0; } }');
+    });
+
     it('maps the same attributes to the same tokens as core\'s setTheme, which copies them under baseline-2024', async () => {
         const { BEHAVIOR_TOKEN_MAP } = await import('../../core/src/component/style');
         const { BEHAVIOUR_TOKENS } = await import('../src/compiler/behaviour-queries');

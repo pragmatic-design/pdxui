@@ -15,6 +15,9 @@
     <!-- ═══ Open by Default ═══ -->
     <app-demo-design-accordion-open-default class="demo-section"></app-demo-design-accordion-open-default>
 
+    <!-- ═══ Disclosure mark ═══ -->
+    <app-demo-design-accordion-icon class="demo-section"></app-demo-design-accordion-icon>
+
     <!-- ═══ Composition ═══ -->
     <app-demo-design-accordion-composition class="demo-section"></app-demo-design-accordion-composition>
 
@@ -29,7 +32,10 @@
           <code>.pdx-accordion</code><span>details</span><span>Styled collapsible section</span>
         </div>
         <div class="opt-row">
-          <code>summary</code><span>summary</span><span>Clickable header with chevron</span>
+          <code>summary</code><span>summary</span><span>Clickable header with the theme's disclosure mark</span>
+        </div>
+        <div class="opt-row">
+          <code>.pdx-accordion-{chevron|plus-minus|caret|none}</code><span>details, or around</span><span>The disclosure mark for these accordions, over the theme's <code>--pdx-accordion-icon</code></span>
         </div>
         <div class="opt-row">
           <code>.pdx-accordion-body</code><span>div</span><span>Content area with padding</span>

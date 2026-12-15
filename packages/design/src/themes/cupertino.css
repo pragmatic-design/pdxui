@@ -177,15 +177,6 @@
 [pdx-theme="cupertino"] details.pdx-accordion:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
     border-radius: var(--pdx-radius-md);
 }
-[pdx-theme="cupertino"] details.pdx-accordion summary:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *))::after {
-    content: '›';
-    font-size: 1.2em;
-    font-weight: 300;
-    transition: transform 0.25s ease;
-}
-[pdx-theme="cupertino"] details.pdx-accordion[open] summary:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *))::after {
-    transform: rotate(90deg);
-}
 
 /* ── Card: Liquid Glass hint — translucent surface with subtle backdrop ── */
 [pdx-theme="cupertino"] .pdx-surface-card:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {

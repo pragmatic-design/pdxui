@@ -202,11 +202,8 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     tokens['--pdx-tab-indicator-size'] = behaviors.tabIndicatorSize;
     tokens['--pdx-card-style'] = behaviors.cardStyle;
     tokens['--pdx-spinner-shape'] = behaviors.spinnerShape;
-    // accordionIcon (semantic enum) → live glyph + open-transform tokens the base CSS reads.
-    const accordionGlyph = { plus: "'+'", chevron: "'▾'", arrow: "'▸'" } as const;
-    const accordionOpen = { plus: 'rotate(45deg)', chevron: 'rotate(180deg)', arrow: 'rotate(90deg)' } as const;
-    tokens['--pdx-accordion-glyph'] = accordionGlyph[behaviors.accordionIcon];
-    tokens['--pdx-accordion-transform-open'] = accordionOpen[behaviors.accordionIcon];
+    // The accordion's disclosure mark, a pair of states accordion.css draws in both tiers (#1937).
+    tokens['--pdx-accordion-icon'] = behaviors.accordionIcon;
     // Table header vocabulary → --pdx-table-header-*. Only the fields the language declares
     // are emitted; the rest inherit tokens.css.
     const TH_SUFFIX: Record<string, string> = {
@@ -258,6 +255,8 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     else if (behaviors.cardStyle === 'flat') attributes['pdx-card-style'] = 'flat';
     // The ring is the stylesheet's own drawing: only another shape needs the attribute.
     if (behaviors.spinnerShape !== 'spinner') attributes['pdx-spinner-shape'] = behaviors.spinnerShape;
+    // The chevron is the stylesheet's own drawing too.
+    if (behaviors.accordionIcon !== 'chevron') attributes['pdx-accordion-icon'] = behaviors.accordionIcon;
 
     return {
         name: input.name,
@@ -309,7 +308,7 @@ function applyToDocument(
         root.setAttribute(attr, value);
     }
     // Clean up attributes not in this theme
-    for (const attr of ['pdx-input-style', 'pdx-input-focus', 'pdx-tab-style', 'pdx-card-style', 'pdx-spinner-shape']) {
+    for (const attr of ['pdx-input-style', 'pdx-input-focus', 'pdx-tab-style', 'pdx-card-style', 'pdx-spinner-shape', 'pdx-accordion-icon']) {
         if (!attributes[attr]) root.removeAttribute(attr);
     }
 }

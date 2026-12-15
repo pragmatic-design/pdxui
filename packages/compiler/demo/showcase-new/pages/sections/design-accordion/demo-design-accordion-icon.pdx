@@ -1,0 +1,34 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Disclosure mark</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The theme chooses the mark with <code>--pdx-accordion-icon</code>, the same one <code>pdx-accordion</code>
+      draws. A <code>.pdx-accordion-{value}</code> class, on the <code>details</code> or on an element around it,
+      chooses it for those: <code>chevron</code> (› turning to ⌄), <code>plus-minus</code> (+ becoming −),
+      <code>caret</code> (▸ turning to ▾) or <code>none</code>.
+    </p>
+
+    <div class="marks">
+      <div class="pdx-accordion-chevron">
+        <details class="pdx-accordion"><summary>chevron</summary><div>Closed above, open below.</div></details>
+        <details class="pdx-accordion" open><summary>chevron, open</summary><div>A quarter turn, to point down.</div></details>
+      </div>
+      <div class="pdx-accordion-plus-minus">
+        <details class="pdx-accordion"><summary>plus-minus</summary><div>Closed above, open below.</div></details>
+        <details class="pdx-accordion" open><summary>plus-minus, open</summary><div>The plus loses its upright bar.</div></details>
+      </div>
+      <div class="pdx-accordion-caret">
+        <details class="pdx-accordion"><summary>caret</summary><div>Closed above, open below.</div></details>
+        <details class="pdx-accordion" open><summary>caret, open</summary><div>A quarter turn, to point down.</div></details>
+      </div>
+      <div class="pdx-accordion-none">
+        <details class="pdx-accordion"><summary>none</summary><div>The heading alone.</div></details>
+        <details class="pdx-accordion" open><summary>none, open</summary><div>No mark, open or closed.</div></details>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  .marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--pdx-space-md); }
+</style>

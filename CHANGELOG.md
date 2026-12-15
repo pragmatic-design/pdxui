@@ -877,6 +877,18 @@ semver.
 
 ### Changed
 
+- The accordion's disclosure mark is a pair of states, the same in both tiers (#1937):
+  `--pdx-accordion-icon` is `chevron` (› turning to ⌄, the default), `plus-minus` (+ becoming −),
+  `caret` (▸ turning to ▾) or `none`. A theme drew a character with `--pdx-accordion-glyph` and moved it
+  with a transform, so the default `+` turned into `×` when open, and the CSS accordion and
+  `pdx-accordion` drew different marks in the same theme. `pdx-accordion` takes **`icon`** for one
+  accordion, and the CSS tier a `.pdx-accordion-{value}` class on the `details` or around it; the mark's
+  colour is `--pdx-accordion-icon-color`. **Removed**: `--pdx-accordion-glyph`, `-glyph-size`,
+  `-transform-open` and its old name `--pdx-accordion-open-transform`, with no alias, since none has
+  an open state a value can keep; a theme that set them now sets `--pdx-accordion-icon`. In
+  `createTheme`, `behaviors.accordionIcon` takes the same four values (`arrow` is now `caret`, `plus`
+  is `plus-minus`). Editorial draws plus-minus; Corporate, Cyberpunk, Metro and Playful the caret; the
+  others the chevron, and the themes' own glyph sizes and timings are gone.
 - `pdx-avatar` takes a person's name from `name` (#1921): initials, accessible name and auto colour.
   `alt` is the name of an image's text alternative, and the avatar read the person from it, so a page
   that wrote `name="Ada Lovelace"` showed "?", hidden from screen readers. **`alt` is deprecated**: it

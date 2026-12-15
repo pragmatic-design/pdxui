@@ -189,9 +189,9 @@ a hardcoded `rgb(255,255,255)` expectation breaks in dark mode.
   density, each turned on and given a form by a prop. See the `pdxui` skill, `references/blocks.md`.
 - **Behavior tokens** drive structural variants app-wide: `--pdx-button-radius`, `--pdx-input-style`
   (`outlined|filled|underlined`), `--pdx-input-focus` (`bottom`), `--pdx-tab-indicator`
-  (`underline|pill|filled`), `--pdx-card-style`, `--pdx-accordion-glyph` +
-  `--pdx-accordion-transform-open` (the old `--pdx-accordion-open-transform` still applies),
-  `--pdx-breadcrumb-separator`, `--pdx-toggle-width/height`, and the measure the controls beside a
+  (`underline|pill|filled`), `--pdx-card-style`, `--pdx-accordion-icon`
+  (`chevron|plus-minus|caret|none`, the accordion's mark in both tiers; an accordion's `icon` or a
+  `.pdx-accordion-{value}` class keeps its own), `--pdx-breadcrumb-separator`, `--pdx-toggle-width/height`, and the measure the controls beside a
   button share, `--pdx-control-min-height` and `--pdx-control-radius` (the input frame, `pdx-toggle`
   and the tag input read them first, then their own token). The disclosure arrow every expandable row
   draws (tree, tree-select, data grid, nav menu, fieldset) is `--pdx-disclosure-shape`

@@ -39,7 +39,14 @@ import '@pdxui/design/components/accordion.css';
 @prop disabled: boolean = false;
 /** Show loading state */
 @prop loading: boolean = false;
-@host el;
+// A prop, not a `@variants` axis, as pdx-spinner's `variant`: an axis has a default, and the default
+// here is "the theme's". accordion.css reads it as `data-icon` on the host.
+/**
+ * The disclosure mark: `chevron` (› turning to ⌄), `plus-minus` (+ becoming −), `caret` (▸ turning
+ * to ▾) or `none`. Unset, the theme's `--pdx-accordion-icon` decides, as for the CSS accordion (#1937).
+ */
+@prop icon: '' | 'chevron' | 'plus-minus' | 'caret' | 'none' = '';
+@host el { :data-icon="icon || null" }
 
 // Imperative API: el.expand(id)/collapse(id)/toggle(id) (id = data-accordion-item or index) + expandAll/collapseAll
 @expose expand, collapse, toggle, expandAll, collapseAll;

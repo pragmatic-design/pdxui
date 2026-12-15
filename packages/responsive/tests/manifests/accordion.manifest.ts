@@ -88,6 +88,59 @@ export const accordion: ComponentManifest = {
                 </details>`,
         },
         {
+            // The disclosure mark the theme chooses, `--pdx-accordion-icon` (#1937): the CSS accordion
+            // and the component side by side, each closed and open, must draw the same mark.
+            id: 'accordion-icon-theme',
+            title: 'Accordion — the theme\'s disclosure mark, in both tiers',
+            html: `
+                <details class="pdx-accordion" data-test="css-closed">
+                    <summary>Shipping</summary>
+                    <div>Orders ship within two days.</div>
+                </details>
+                <details class="pdx-accordion" data-test="css-open" open>
+                    <summary>Returns</summary>
+                    <div>Returns are free for thirty days.</div>
+                </details>
+                <pdx-accordion mode="multiple" data-test="wc">
+                    <div data-accordion-item data-test="wc-closed">
+                        <button data-accordion-trigger>Billing</button>
+                        <div data-accordion-content>Invoices are sent monthly.</div>
+                    </div>
+                    <div data-accordion-item data-open data-test="wc-open">
+                        <button data-accordion-trigger>Support</button>
+                        <div data-accordion-content>Support answers within a day.</div>
+                    </div>
+                </pdx-accordion>`,
+        },
+        {
+            // Each value chosen by an instance, over whatever the theme chose (#1937): the component's
+            // `icon`, and the CSS tier's `.pdx-accordion-{value}` class, on an element around the
+            // accordion (chevron, plus-minus) or on the details itself (caret, none).
+            id: 'accordion-icon-values',
+            title: 'Accordion — chevron, plus-minus, caret and none, in both tiers',
+            html: ['chevron', 'plus-minus', 'caret', 'none'].map((v, i) => {
+                const css = i < 2
+                    ? `<div class="pdx-accordion-${v}">
+                        <details class="pdx-accordion" data-test="css-${v}-closed"><summary>${v} closed</summary><div>Content.</div></details>
+                        <details class="pdx-accordion" data-test="css-${v}-open" open><summary>${v} open</summary><div>Content.</div></details>
+                    </div>`
+                    : `<details class="pdx-accordion pdx-accordion-${v}" data-test="css-${v}-closed"><summary>${v} closed</summary><div>Content.</div></details>
+                    <details class="pdx-accordion pdx-accordion-${v}" data-test="css-${v}-open" open><summary>${v} open</summary><div>Content.</div></details>`;
+                return `
+                ${css}
+                <pdx-accordion mode="multiple" icon="${v}" data-test="wc-${v}">
+                    <div data-accordion-item data-test="wc-${v}-closed">
+                        <button data-accordion-trigger>${v} closed</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                    <div data-accordion-item data-open data-test="wc-${v}-open">
+                        <button data-accordion-trigger>${v} open</button>
+                        <div data-accordion-content>Content.</div>
+                    </div>
+                </pdx-accordion>`;
+            }).join(''),
+        },
+        {
             // Loading: the custom state and aria-busy (#290, A4).
             id: 'accordion-loading',
             title: 'Accordion — loading',
@@ -154,7 +207,7 @@ export const accordion: ComponentManifest = {
 
     // ── Dim. 2: axe-core ──
     a11y: {
-        scenarios: ['accordion-basic', 'accordion-two-instances', 'accordion-disabled-item'],
+        scenarios: ['accordion-basic', 'accordion-two-instances', 'accordion-disabled-item', 'accordion-icon-theme', 'accordion-icon-values'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -183,7 +236,7 @@ export const accordion: ComponentManifest = {
 
     // ── Dim. 5: visual regression (Docker) ──
     visual: {
-        scenarios: ['accordion-basic'],
+        scenarios: ['accordion-basic', 'accordion-icon-values'],
     },
 };
 

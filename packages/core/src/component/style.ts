@@ -294,6 +294,8 @@ export const BEHAVIOR_TOKEN_MAP: [string, string][] = [
     ['--pdx-disclosure-shape', 'pdx-disclosure-shape'],
     // The loading indicator's shape: spinner, dots, bar, pulse, bars, orbit or arc (#1618).
     ['--pdx-spinner-shape', 'pdx-spinner-shape'],
+    // The accordion's disclosure mark: chevron, plus-minus, caret or none (#1937).
+    ['--pdx-accordion-icon', 'pdx-accordion-icon'],
 ];
 
 /** Read behavior CSS custom properties and mirror as HTML attributes on <html>. */

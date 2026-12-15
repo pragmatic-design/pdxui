@@ -129,7 +129,7 @@ export const TOKEN_GROUPS: TokenGroup[] = [
             { name: '--pdx-tab-indicator', label: 'tab indicator', kind: 'text' },
             { name: '--pdx-tab-indicator-size', label: 'tab indicator size', kind: 'length' },
             { name: '--pdx-card-style', label: 'card style', kind: 'text' },
-            { name: '--pdx-accordion-glyph', label: 'accordion glyph', kind: 'text' },
+            { name: '--pdx-accordion-icon', label: 'accordion icon', kind: 'text' },
             { name: '--pdx-breadcrumb-separator', label: 'breadcrumb separator', kind: 'text' },
             { name: '--pdx-border-width', label: 'border width', kind: 'length' },
             { name: '--pdx-opacity-disabled', label: 'disabled opacity', kind: 'number' },

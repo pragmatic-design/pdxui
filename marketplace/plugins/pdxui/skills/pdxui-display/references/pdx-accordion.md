@@ -28,6 +28,7 @@ ids are unique per accordion, so two on a page never collide; ids you write are 
 | `mode` | `mode` | string | `'single'` | "single" = one open at a time (default), "multiple" = any number open |
 | `disabled` | `disabled` | boolean | `false` | Disable all items |
 | `loading` | `loading` | boolean | `false` | Show loading state |
+| `icon` | `icon` | '' \| 'chevron' \| 'plus-minus' \| 'caret' \| 'none' | `''` | The disclosure mark: `chevron` (› turning to ⌄), `plus-minus` (+ becoming −), `caret` (▸ turning to ▾) or `none`. Unset, the theme's `--pdx-accordion-icon` decides, as for the CSS accordion (#1937). |
 
 **API (via `:ref`)**
 
@@ -47,7 +48,7 @@ ids are unique per accordion, so two on a page never collide; ids you write are 
 
 **Parts:** `[data-part="item"]` — An item, `[data-accordion-item]`; open, it carries `data-open`.; `[data-part="trigger"]` — An item's header, `[data-accordion-trigger]`, `aria-expanded` while open.; `[data-part="panel"]` — An item's content, `[data-accordion-content]`, a `role="region"`.
 
-**Tokens:** `--pdx-accordion-glyph` (default `'+'`); `--pdx-accordion-glyph-size` (default `var(--pdx-text-lg)`); `--pdx-accordion-transform-open`. Set one at `:root`, on a subtree, or on the element itself.
+**Tokens:** `--pdx-accordion-icon-color` (default `var(--pdx-color-muted)`). Set one at `:root`, on a subtree, or on the element itself.
 
 
 #### Examples
@@ -163,6 +164,29 @@ are checked against the manifest above._
     </div>
   </div>
 </pdx-accordion>
+```
+
+**Disclosure mark** — The theme chooses the mark with `--pdx-accordion-icon`, the same one the CSS accordion draws. `icon` chooses it for one accordion: `chevron` (› turning to ⌄), `plus-minus` (+ becoming −), `caret` (▸ turning to ▾) or `none`.
+
+```html
+<div class="marks">
+  <pdx-accordion mode="multiple" icon="chevron">
+    <div data-accordion-item><button data-accordion-trigger>chevron</button><div data-accordion-content>Closed above, open below.</div></div>
+    <div data-accordion-item data-open><button data-accordion-trigger>chevron, open</button><div data-accordion-content>A quarter turn, to point down.</div></div>
+  </pdx-accordion>
+  <pdx-accordion mode="multiple" icon="plus-minus">
+    <div data-accordion-item><button data-accordion-trigger>plus-minus</button><div data-accordion-content>Closed above, open below.</div></div>
+    <div data-accordion-item data-open><button data-accordion-trigger>plus-minus, open</button><div data-accordion-content>The plus loses its upright bar.</div></div>
+  </pdx-accordion>
+  <pdx-accordion mode="multiple" icon="caret">
+    <div data-accordion-item><button data-accordion-trigger>caret</button><div data-accordion-content>Closed above, open below.</div></div>
+    <div data-accordion-item data-open><button data-accordion-trigger>caret, open</button><div data-accordion-content>A quarter turn, to point down.</div></div>
+  </pdx-accordion>
+  <pdx-accordion mode="multiple" icon="none">
+    <div data-accordion-item><button data-accordion-trigger>none</button><div data-accordion-content>The heading alone.</div></div>
+    <div data-accordion-item data-open><button data-accordion-trigger>none, open</button><div data-accordion-content>No mark, open or closed.</div></div>
+  </pdx-accordion>
+</div>
 ```
 
 **Keyboard**

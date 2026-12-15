@@ -109,14 +109,6 @@ details.pdx-accordion {
     box-shadow: var(--pdx-shadow-sm);
     background: var(--pdx-color-surface);
 }
-details.pdx-accordion summary::after {
-    content: '▾';
-    font-size: 1em;
-    transition: transform var(--pdx-duration-base) var(--pdx-ease-decelerate);
-}
-details.pdx-accordion[open] summary::after {
-    transform: rotate(180deg);
-}
 details.pdx-accordion[open] {
     box-shadow: inset 2px 2px 5px oklch(0 0 0 / 0.06), inset -2px -2px 5px oklch(1 0 0 / 0.5);
 }

@@ -36,11 +36,12 @@ A designer works at levels **1–2**. Level 3 is a *consumer*: when a component 
 | `--pdx-tab-indicator` | `underline` · `pill` (the theme styles the `pills` variant its own way; `line`, `card` and `segmented` keep their shape in every theme, #1090) |
 | `--pdx-tab-radius` | a length: the corners of `pdx-tabs`' `pills` (the group's and each tab's) and `segmented` (the group's outer ones), `0` for square tabs. Unset, each keeps its own default, a pill theme's included (#1779). Inherited, so a container can set it too |
 | `--pdx-card-style` | `bordered` · `elevated` · `flat` |
-| `--pdx-accordion-glyph` + `--pdx-accordion-transform-open` | the glyph, and how it rotates when open |
+| `--pdx-accordion-icon` | `chevron` (› turning to ⌄, the default) · `plus-minus` (+ becoming −) · `caret` (▸ turning to ▾) · `none`: the accordion's disclosure mark, the same in the CSS tier and `pdx-accordion` (#1937). An instance chooses its own with `pdx-accordion`'s `icon` or a `.pdx-accordion-{value}` class; `--pdx-accordion-icon-color` is its colour |
 | `--pdx-field-required-marker` | the `content` after a required field's label: `' *'` (unset) · any string · `none`. Inherited, so it can also be set on one form or one field; the control's `aria-required` is set whatever it is |
 | density | `compact` · `normal` · `comfort` — a theme may declare its own `--pdx-density-factor`; the reader's `pdx-density` attribute (on `<html>` or any element) overrides it, from the layer `pdx.preferences` after the themes |
 
-The CSS writes the four structural ones — input style and focus, tab indicator, card style — as
+The CSS writes the structural ones — input style and focus, tab indicator, card style, the accordion's
+icon — as
 rules on attributes, `[pdx-card-style="elevated"] .pdx-surface-card`. An app built with `pdx()` on the
 default target gets them rewritten into container style queries on the tokens (#156), so a
 `pdx-theme` subtree has its own behaviours; under `baseline-2024`, or with no `pdx()`, `setTheme`
@@ -55,9 +56,10 @@ component reads its own token first and falls back to the global value (or, for 
 variant's), so a theme sets one like any token, and a page sets it at `:root`, on a subtree, or on one
 element: `<pdx-button style="--pdx-button-bg: var(--pdx-color-accent)">`. Each component's tokens, with
 the default `tokens.css` gives, are in the manifest (`cssProperties`) and on the component's docs page.
-Three were renamed to the convention in #154 — `--pdx-button-hover-shadow` → `--pdx-button-shadow-hover`,
-`--pdx-button-hover-transform` → `--pdx-button-transform-hover`, `--pdx-accordion-open-transform` →
-`--pdx-accordion-transform-open` — and the old names still apply: they are read after the new ones.
+Two were renamed to the convention in #154 — `--pdx-button-hover-shadow` → `--pdx-button-shadow-hover`,
+`--pdx-button-hover-transform` → `--pdx-button-transform-hover` — and the old names still apply: they
+are read after the new ones. The accordion's open-state transform, renamed then too, went with its
+glyph tokens when the mark became `--pdx-accordion-icon` (#1937).
 
 ---
 
@@ -160,7 +162,7 @@ The **famous** themes (Material, Fluent, Cupertino) follow the official specs �
 
 ### New-theme checklist
 - [ ] Colours: primary, accent, semantic, greys, surfaces, borders, focus
-- [ ] Behaviour tokens: button-radius, input-style, tab-indicator, card-style, accordion-glyph
+- [ ] Behaviour tokens: button-radius, input-style, tab-indicator, card-style, accordion-icon
 - [ ] Dark mode: every token in `light-dark(...)`, off-white text, semantic fills dark enough for a white label (`warning` excepted)
 - [ ] Font and type scale
 - [ ] WCAG gate: 0 failures in light and dark
@@ -181,7 +183,7 @@ A theme's **frame** is 100% tokens; its **rich personality** is still partly per
 - **Base behaviour**: `input-style`, `button-radius`, `button/input-min-height`, `tab-indicator` (+ `size`), `card-style`, `density-factor`, and the focus outline: `--pdx-color-focus`, `--pdx-focus-width`, `--pdx-focus-offset`
 
 ### 🟡 Partly tokenised
-- **Glyphs** (the breadcrumb separator, the accordion icon): the glyph itself is a token (`--pdx-accordion-glyph`, `--pdx-breadcrumb-separator`), but its font-size and weight are still per-theme, written by hand in the `content:` rule.
+- **Glyphs** (the breadcrumb separator): the glyph itself is a token (`--pdx-breadcrumb-separator`), but its font-size and weight are still per-theme, written by hand in the `content:` rule. The accordion's mark is no longer a glyph: it is a value, `--pdx-accordion-icon`, drawn in CSS (#1937).
 
 ### ⚪ Declared, and read by nothing
 
@@ -669,14 +671,12 @@ The loading indicator's shape, a behaviour like the disclosure's (#1618, spinner
 
 ### Accordion
 
-The disclosure glyph + its open-state transform are behavior.
+The disclosure mark of both tiers, a behaviour (#1937).
 
 | Token | Default |
 |---|---|
-| `--pdx-accordion-glyph` | `'+'` |
-| `--pdx-accordion-glyph-size` | `var(--pdx-text-lg)` |
-| `--pdx-accordion-transform-open` | `initial` |
-| `--pdx-accordion-open-transform` | `initial` |
+| `--pdx-accordion-icon` | `chevron` |
+| `--pdx-accordion-icon-color` | `var(--pdx-color-muted)` |
 
 ### Breadcrumb
 

@@ -61,6 +61,7 @@
     --pdx-button-radius: 9999px;
     --pdx-input-style: outlined;
     --pdx-card-style: elevated;
+    --pdx-accordion-icon: caret;
     --pdx-spinner-shape: dots;
     --pdx-tab-indicator: pill;
 }
@@ -91,14 +92,7 @@
     border-bottom-style: dashed;
 }
 
-/* Accordion: playful arrow */
-details.pdx-accordion summary::after {
-    content: '▼';
-    font-size: 0.7em;
-}
-details.pdx-accordion[open] summary::after {
-    transform: rotate(180deg);
-}
+/* Accordion: rounded items */
 details.pdx-accordion {
     border-radius: var(--pdx-radius-lg);
 }

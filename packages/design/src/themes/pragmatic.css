@@ -96,16 +96,6 @@
     font-size: 1.1em;
 }
 
-/* ── Accordion: chevron that rotates ── */
-[pdx-theme="pragmatic"] details.pdx-accordion summary:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *))::after {
-    content: '›';
-    font-size: 1.2em;
-    font-weight: var(--pdx-weight-bold);
-}
-[pdx-theme="pragmatic"] details.pdx-accordion[open] summary:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *))::after {
-    transform: rotate(90deg);
-}
-
 /* ── Card: blue accent top border — distinct from Gold (left) ── */
 [pdx-theme="pragmatic"] .pdx-surface-card:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) {
     border-top: 3px solid var(--pdx-color-primary);
