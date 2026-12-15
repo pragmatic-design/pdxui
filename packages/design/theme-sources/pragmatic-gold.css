@@ -93,10 +93,6 @@
 .pdx-breadcrumb { --pdx-breadcrumb-separator: '›'; }
 .pdx-breadcrumb > *:not(:last-child)::after { font-size: 1.1em; }
 
-/* Accordion: rotating chevron */
-details.pdx-accordion summary::after { content: '›'; font-size: 1.2em; font-weight: var(--pdx-weight-bold); }
-details.pdx-accordion[open] summary::after { transform: rotate(90deg); }
-
 /* Card: gold accent left border */
 .pdx-surface-card { border-left: 3px solid var(--pdx-color-primary); }
 .pdx-surface-card[interactive]:hover {

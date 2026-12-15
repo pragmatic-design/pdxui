@@ -50,6 +50,38 @@ export const navMenu: ComponentManifest = {
             html: `<pdx-nav-menu data-test="nav-menu" active-key="dashboard" items='[{"key":"dashboard","label":"Dashboard"},{"key":"projects","label":"Projects"},{"key":"settings","label":"Settings","disabled":true}]'></pdx-nav-menu>`,
         },
         {
+            // An app's control beside each entry (the itemActions snippet), drawn 22px square as the
+            // showcase's pin: the row's actions take a target-size tap all the same (#1919). The menu
+            // is made here with its snippet, as a .pdx parent passes it: the menu reads its snippets
+            // when it builds its entries, and a snippet set after that is not drawn.
+            id: 'nav-menu-row-actions',
+            title: 'Nav Menu — Row actions',
+            html: `<div data-test="nav-menu-actions-host" style="width: 260px;"></div>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="nav-menu-actions-host"]');
+                if (host) {
+                    const nav = document.createElement('pdx-nav-menu');
+                    nav.setAttribute('data-test', 'nav-menu-actions');
+                    nav.setAttribute('active-key', 'inbox');
+                    nav.items = [
+                        { key: 'inbox', label: 'Inbox', href: '#inbox' },
+                        { key: 'drafts', label: 'Drafts', href: '#drafts' },
+                        { key: 'sent', label: 'Sent', href: '#sent' },
+                    ];
+                    nav.itemActions = (item) => {
+                        const pin = document.createElement('button');
+                        pin.type = 'button';
+                        pin.textContent = '☆';
+                        pin.setAttribute('aria-label', 'Pin ' + item.label);
+                        pin.style.cssText = 'width: 22px; height: 22px; padding: 0; border: 0;';
+                        return pin;
+                    };
+                    host.appendChild(nav);
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                }
+            `,
+        },
+        {
             // A section header (`type: 'header'` → .pdx-nav-heading), the smallest text the nav
             // draws: 12px uppercase. Painted with --pdx-color-subtle it would be 2.07–2.89:1 on the
             // page, so its contrast is measured in the browser.
@@ -364,7 +396,8 @@ export const navMenu: ComponentManifest = {
     a11y: {
         // The folding one too: a button heading with aria-expanded and an aria-controls that must
         // point at an element that exists.
-        scenarios: ['nav-menu-basic', 'nav-menu-folding', 'nav-menu-filter'],
+        // The row actions: an app's icon-only control beside each entry, measured for its tap area.
+        scenarios: ['nav-menu-basic', 'nav-menu-folding', 'nav-menu-filter', 'nav-menu-row-actions'],
     },
 
     // ── Dim. 3: style isolation ──

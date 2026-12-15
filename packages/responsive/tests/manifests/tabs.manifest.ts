@@ -373,11 +373,46 @@ export const tabs: ComponentManifest = {
                     && narrow.matches(':state(collapsed)');
                 for (let i = 0; i < 60 && !done(); i++) await new Promise(r => requestAnimationFrame(r));`,
         },
+        {
+            // #1931: closable tabs, written as the docs' demo wrote them — the close mark a span with
+            // role="button", tabindex="-1" and a name, inside the tab. axe reported it as
+            // nested-interactive. The component makes the mark a hidden pointer target: no role, no
+            // tabindex, aria-hidden. Delete and the tab's context menu close a tab from the keyboard.
+            id: 'tabs-closable',
+            title: 'Tabs — closable, the close mark inside each tab',
+            html: `
+                <pdx-tabs value="b" label="Open files" data-test="tabs-closable">
+                    <div class="pdx-tabs" role="tablist" data-test="tablist-closable">
+                        <button class="pdx-tab" data-tab="a">index.ts <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span></button>
+                        <button class="pdx-tab" data-tab="b" data-test="tabx-active">app.pdx <span data-tab-close role="button" tabindex="-1" aria-label="Close" data-test="tabx-close">&times;</span></button>
+                        <button class="pdx-tab" data-tab="c">styles.css</button>
+                    </div>
+                    <div data-tab-panel="a">index.ts</div>
+                    <div data-tab-panel="b">app.pdx</div>
+                    <div data-tab-panel="c">styles.css</div>
+                </pdx-tabs>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal across all 13 themes) ──
     contracts: {
         scenarios: {
+            'tabs-closable': {
+                composition: [
+                    {
+                        // #1931: the close mark is drawn inside its tab's box, in every theme.
+                        description: 'the close mark sits inside its tab',
+                        parent: 'section:not([hidden]) [data-test="tablist-closable"]',
+                        children: {
+                            tab: 'section:not([hidden]) [data-test="tabx-active"]',
+                            close: 'section:not([hidden]) [data-test="tabx-close"]',
+                        },
+                        relations: [
+                            { description: 'close mark within its tab', left: 'close', op: 'contained-in', right: 'tab' },
+                        ],
+                    },
+                ],
+            },
             'tabs-basic': {
                 standalone: [
                     {
@@ -859,7 +894,7 @@ export const tabs: ComponentManifest = {
     // aria-selected, aria-controls/labelledby, aria-orientation. Every tab has text →
     // an accessible name. No disableRules: no known false positive.
     a11y: {
-        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-two-instances', 'tabs-nested', 'tabs-edit', 'tabs-segmented', 'tabs-tab-radius', 'tabs-full'],
+        scenarios: ['tabs-basic', 'tabs-bordered', 'tabs-two-instances', 'tabs-nested', 'tabs-edit', 'tabs-segmented', 'tabs-tab-radius', 'tabs-full', 'tabs-closable'],
     },
 
     // ── Dim. 3: style isolation ──

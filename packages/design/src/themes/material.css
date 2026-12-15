@@ -261,14 +261,6 @@
 [pdx-theme="material"] details.pdx-accordion:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
     border-radius: var(--pdx-radius-md);
 }
-[pdx-theme="material"] details.pdx-accordion summary:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *))::after {
-    content: '▾';
-    font-size: 1.1em;
-    transition: transform var(--pdx-duration-base) var(--pdx-ease-standard);
-}
-[pdx-theme="material"] details.pdx-accordion[open] summary:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *))::after {
-    transform: rotate(180deg);
-}
 
 /* ── Table: M3 tonal header, no uppercase ── */
 [pdx-theme="material"] .pdx-table th:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {

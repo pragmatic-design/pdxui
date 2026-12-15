@@ -15,6 +15,9 @@
     <!-- ═══ Single Item (Collapsible) ═══ -->
     <app-demo-comp-accordion-single-item class="demo-section"></app-demo-comp-accordion-single-item>
 
+    <!-- ═══ Disclosure mark ═══ -->
+    <app-demo-comp-accordion-icon class="demo-section"></app-demo-comp-accordion-icon>
+
     <!-- ═══ Keyboard ═══ -->
     <app-demo-comp-accordion-keyboard class="demo-section"></app-demo-comp-accordion-keyboard>
 
@@ -25,6 +28,7 @@
         <div class="opt-header"><span>Prop</span><span>Description</span></div>
         <div class="opt-row"><code>mode</code><span>"single" (default) or "multiple"</span></div>
         <div class="opt-row"><code>disabled</code><span>Disable all items</span></div>
+        <div class="opt-row"><code>icon</code><span>The disclosure mark: "chevron", "plus-minus", "caret" or "none". Unset, the theme's <code>--pdx-accordion-icon</code></span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">Item Structure</h3>

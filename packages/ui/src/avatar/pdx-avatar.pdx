@@ -8,7 +8,7 @@
     :aria-label="spokenName || null"
     :aria-hidden="spokenName ? null : 'true'">
     @if (showImage) {
-      <img data-part="image" :src="src" :alt="alt" @error="imgError = true" />
+      <img data-part="image" :src="src" :alt="person" @error="imgError = true" />
     } @else {
       <span data-part="fallback">{{ initials }}</span>
     }
@@ -27,6 +27,7 @@
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/avatar.css';
+import { DEV, onNextFrame } from '@pdxui/core';
 import { colorStyle, initialsOf } from './avatar-color';
 
 // The axes avatar.css keys by (#291), reflected on the host: it draws the box at the same sizes it
@@ -41,11 +42,13 @@ import { colorStyle, initialsOf } from './avatar-color';
 @part root, image, fallback;
 @prop src: string = '';
 /** The person's name: initials, accessible name and auto color. Without it, or with `decorative`, the avatar is aria-hidden. */
+@prop name: string = '';
+/** @deprecated Use `name`. The person's name as `alt`, read when `name` is not set, until 1.0 (#1921). */
 @prop alt: string = '';
 /** 'auto' generates color from name. Or pass a CSS color. Default: 'auto'. */
 @prop color: string = 'auto';
 /**
- * Beside the person's name written out: the initials and the colour still come from `alt`, but
+ * Beside the person's name written out: the initials and the colour still come from `name`, but
  * the avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).
  */
 @prop decorative: boolean = false;
@@ -54,9 +57,19 @@ let imgError = $signal(false);
 // A new source is a new chance: the failure of the last one does not keep the initials up.
 $watch(src, () => { imgError = false; });
 
+// The person: `name`, or the deprecated `alt` when `name` is not set (#1921). `alt` is the name of an
+// image's text alternative, not of a person: an avatar given `name` showed "?" and was hidden.
+const person = $derived(name || alt);
 const showImage = $derived(!!src && !imgError);
-const initials = $derived(initialsOf(alt));
-const boxStyle = $derived(colorStyle(color, alt));
-/** The name it is announced by: `alt`, unless it is decorative. */
-const spokenName = $derived(decorative ? '' : alt);
+const initials = $derived(initialsOf(person));
+const boxStyle = $derived(colorStyle(color, person));
+/** The name it is announced by: the person's, unless it is decorative. */
+const spokenName = $derived(decorative ? '' : person);
+
+// In development, once, after the first props are in: `alt` alone still works, and says what to write.
+if (DEV) onNextFrame(() => {
+  if (alt.peek() && !name.peek()) {
+    console.warn(`[pdx-avatar] alt="${alt.peek()}" is deprecated for the person's name: write name="${alt.peek()}". alt is read until 1.0.`);
+  }
+});
 </script>

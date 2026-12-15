@@ -95,7 +95,8 @@ export interface BehaviorTokens {
     cardStyle: CardStyle;
     /** The shape every pdx-spinner draws when it is given no `variant`. */
     spinnerShape: SpinnerShape;
-    accordionIcon: 'plus' | 'chevron' | 'arrow';
+    /** The accordion's disclosure mark in both tiers (#1937): › to ⌄, + to −, ▸ to ▾, or none. */
+    accordionIcon: 'chevron' | 'plus-minus' | 'caret' | 'none';
     /** Raw breadcrumb separator glyph (e.g. '›', '/', '·'). Emitted as --pdx-breadcrumb-separator. */
     breadcrumbSeparator?: string;
     focusStyle: FocusStyle;

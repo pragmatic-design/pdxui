@@ -610,8 +610,9 @@ is a renamed token's old name, not part of the surface.
 #### Rules
 
 - A token renamed to the convention keeps its old name as the fallback of the new one, so a theme
-  written before the rename keeps working: `--pdx-button-hover-shadow`, `--pdx-button-hover-transform`
-  and `--pdx-accordion-open-transform` still apply.
+  written before the rename keeps working: `--pdx-button-hover-shadow` and
+  `--pdx-button-hover-transform` still apply. (`--pdx-accordion-open-transform` went with the
+  accordion's glyph tokens when its mark became the value `--pdx-accordion-icon`, #1937.)
 - A component's CSS reading another component's token — as the first argument of a `var()` — is a
   design lint error, `pnpm lint` (#514). A stylesheet's own components are the one its file name names
   and every one its selectors name (`pdx-x`, `.pdx-x`, `.pdx-surface-x`); a theme and `tokens.css` are

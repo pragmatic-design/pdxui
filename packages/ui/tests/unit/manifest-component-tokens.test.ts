@@ -30,8 +30,8 @@ describe('the manifest lists each component\'s tokens', () => {
 
     it('a renamed token is listed by its new name only, not the alias read after it', () => {
         expect(names('pdx-button')).not.toContain('--pdx-button-hover-shadow');
-        expect(names('pdx-accordion')).toContain('--pdx-accordion-transform-open');
-        expect(names('pdx-accordion')).not.toContain('--pdx-accordion-open-transform');
+        expect(names('pdx-button')).toContain('--pdx-button-transform-hover');
+        expect(names('pdx-button')).not.toContain('--pdx-button-hover-transform');
     });
 
     it('control — a token is its longest component\'s, and a global namespace is nobody\'s', () => {

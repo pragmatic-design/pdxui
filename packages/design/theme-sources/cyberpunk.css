@@ -56,6 +56,8 @@
     --pdx-button-radius: 0;
     --pdx-input-style: underlined;
     --pdx-card-style: bordered;
+    --pdx-accordion-icon: caret;
+    --pdx-accordion-icon-color: var(--pdx-color-primary-ink);
     --pdx-spinner-shape: orbit;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 3px;
@@ -95,14 +97,6 @@
 /* Accordion: sharp, neon border */
 details.pdx-accordion {
     border-color: light-dark(var(--pdx-color-border), oklch(0.25 0.02 330));
-}
-details.pdx-accordion summary::after {
-    content: '▶';
-    font-size: 0.65em;
-    color: var(--pdx-color-primary-ink);
-}
-details.pdx-accordion[open] summary::after {
-    transform: rotate(90deg);
 }
 
 /* Card: neon border glow */

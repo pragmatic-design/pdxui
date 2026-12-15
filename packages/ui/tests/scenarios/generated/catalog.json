@@ -22,6 +22,14 @@
           "title": "Accordion — Basic"
         },
         {
+          "id": "accordion-icon-theme",
+          "title": "Accordion — the theme's disclosure mark, in both tiers"
+        },
+        {
+          "id": "accordion-icon-values",
+          "title": "Accordion — chevron, plus-minus, caret and none, in both tiers"
+        },
+        {
           "id": "accordion-loading",
           "title": "Accordion — loading"
         }
@@ -1726,6 +1734,10 @@
           "title": "Filter Builder — Empty bar (Add Filter button)"
         },
         {
+          "id": "filter-builder-chips",
+          "title": "Filter Builder — Filters on"
+        },
+        {
           "id": "filter-builder-saved",
           "title": "Filter Builder — saved filters"
         }
@@ -2522,6 +2534,10 @@
         {
           "id": "nav-menu-basic",
           "title": "Nav Menu — Basic"
+        },
+        {
+          "id": "nav-menu-row-actions",
+          "title": "Nav Menu — Row actions"
         },
         {
           "id": "nav-menu-heading",
@@ -3889,6 +3905,10 @@
         {
           "id": "tabs-edit",
           "title": "Tabs — addable, reorderable, overflow=\"menu\" in a narrow box; a card strip with \"+\""
+        },
+        {
+          "id": "tabs-closable",
+          "title": "Tabs — closable, the close mark inside each tab"
         },
         {
           "id": "tabs-variant-line",

@@ -38,7 +38,7 @@
 import { focusGroup, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import type { TabsEditing } from './tabs-editing';
-import { linkTabs, showActive, revealTab, placeIndicator } from './tabs-dom';
+import { linkTabs, markClosable, closeMark, showActive, revealTab, placeIndicator } from './tabs-dom';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/tabs.css';
@@ -46,7 +46,7 @@ import '@pdxui/design/components/tabs.css';
 // The active tab (#289). A click, a key and `select()`/`next()`/`prev()` write it, and the write
 // dispatches `value-change` `{ value }`, which `::value` follows; a parent's write moves the tabs.
 @model value: string = '' { attribute: string };
-/** A tab's close button removed it and its panel; the value is the removed tab's. Does not bubble. */
+/** A closable tab was closed, with its panel: its close mark clicked, Delete pressed on it, or from its context menu. The value is the closed tab's, one event per tab. Does not bubble. */
 @event 'pdx-close': { value: string };
 /** The "+" button of `addable` was pressed. The application adds the tab and its panel. Does not bubble. */
 @event 'pdx-add': void;
@@ -234,35 +234,97 @@ function updateIndicator() {
   if (indicatorEl && tabList && tab) placeIndicator(indicatorEl, tabList, tab, (orientation.peek() as string) === 'vertical');
 }
 
-function onClick(e: MouseEvent) {
-  // A click in an inner pdx-tabs bubbles here too: its tab is not this instance's.
-  const tab = (e.target as HTMLElement).closest('[data-tab]') as HTMLElement;
-  if (!tab || tab.closest('pdx-tabs') !== el || tab.hasAttribute('disabled')) return;
+/** This instance's tab at the event's target, or null: an inner pdx-tabs' events bubble here too. */
+function ownTab(target: EventTarget | null): HTMLElement | null {
+  const tab = (target as HTMLElement | null)?.closest?.('[data-tab]') as HTMLElement | null;
+  return tab && tab.closest('pdx-tabs') === el && !tab.hasAttribute('disabled') ? tab : null;
+}
 
-  // Close button — remove tab + panel, activate neighbor
-  const closeBtn = (e.target as HTMLElement).closest('[data-tab-close]');
-  if (closeBtn) {
-    e.stopPropagation();
-    const closed = tab.getAttribute('data-tab') || '';
-    const tabs = getTabs();
-    const idx = tabs.indexOf(tab);
-    // Remove tab and panel
+/**
+ * Close `closing`, each with its panel, and say so with a `pdx-close` each, in order. When the active
+ * tab is among them, the next tab that stays takes over, or the one before when none follows (APG);
+ * `focus` moves the focus there too, as a key or the menu needs: the tab that held it is gone.
+ */
+function closeTabs(closing: HTMLElement[], focus: boolean): void {
+  const before = getTabs();
+  const gone = new Set(closing);
+  const activeTab = tabFor(activeValue);
+  let heir: HTMLElement | null = null;
+  if (activeTab && gone.has(activeTab)) {
+    const at = before.indexOf(activeTab);
+    heir = before.slice(at + 1).find(t => !gone.has(t)) ?? before.slice(0, at).reverse().find(t => !gone.has(t)) ?? null;
+  }
+  for (const tab of closing) {
+    const value = tab.getAttribute('data-tab') || '';
     tab.remove();
-    const panel = getPanels().find(p => p.getAttribute('data-tab-panel') === closed);
-    if (panel) panel.remove();
-    // Activate neighbor if this was active
-    if (closed === activeValue) {
-      const remaining = getTabs();
-      const nextIdx = Math.min(idx, remaining.length - 1);
-      const nextTab = remaining[nextIdx];
-      if (nextTab) activate(nextTab.getAttribute('data-tab') || '');
-    }
-    pdxClose({ value: closed });
+    getPanels().find(p => p.getAttribute('data-tab-panel') === value)?.remove();
+  }
+  if (heir) activate(heir.getAttribute('data-tab') || '');
+  if (focus) (heir ?? tabFor(activeValue))?.focus();
+  for (const tab of closing) pdxClose({ value: tab.getAttribute('data-tab') || '' });
+}
+
+function onClick(e: MouseEvent) {
+  const tab = ownTab(e.target);
+  if (!tab) return;
+
+  // The close mark: the tab and its panel go, and a neighbour takes over if it was active.
+  if ((e.target as HTMLElement).closest('[data-tab-close]')) {
+    e.stopPropagation();
+    closeTabs([tab], false);
     return;
   }
 
   const clicked = tab.getAttribute('data-tab') || '';
   if (clicked) activate(clicked);
+}
+
+/** The tab whose menu is loading, between the key or the click and the menu. */
+let menuLoading: HTMLElement | null = null;
+
+/** The context menu of a closable tab (#1931): its module is loaded the first time one opens. */
+function openMenu(tab: HTMLElement): void {
+  // Open, or on its way: a second request would close it (the menu toggles from its anchor). A key
+  // that opens a context menu can also bring the browser's own `contextmenu` event after it.
+  if (menuLoading === tab || tab.getAttribute('aria-expanded') === 'true') return;
+  menuLoading = tab;
+  const tabs = getTabs();
+  const closable = (t: HTMLElement) => t !== tab && !!closeMark(t);
+  const others = tabs.filter(closable);
+  const after = tabs.slice(tabs.indexOf(tab) + 1).filter(closable);
+  void import('./tabs-close-menu').then(({ openCloseMenu }) => {
+    menuLoading = null;
+    if (destroyed || !tab.isConnected) return;
+    openCloseMenu(tab, {
+      others: others.length,
+      after: after.length,
+      close: () => closeTabs([tab], true),
+      closeOthers: () => closeTabs(others.filter(t => t.isConnected), true),
+      closeAfter: () => closeTabs(after.filter(t => t.isConnected), true),
+    });
+  });
+}
+
+// Delete closes the focused tab; Shift+F10 or the context-menu key opens its menu (APG tabs pattern).
+// Only on a tab of this instance that can be closed, and only when the tab itself has the focus: a
+// Delete typed in a panel's field bubbles here too.
+function onKeydown(e: KeyboardEvent): void {
+  const tab = ownTab(e.target);
+  if (!tab || e.target !== tab || !closeMark(tab)) return;
+  if (e.key === 'Delete') {
+    e.preventDefault();
+    closeTabs([tab], true);
+  } else if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+    e.preventDefault();
+    openMenu(tab);
+  }
+}
+
+function onContextMenu(e: MouseEvent): void {
+  const tab = ownTab(e.target);
+  if (!tab || !closeMark(tab)) return;
+  e.preventDefault();
+  openMenu(tab);
 }
 
 /** Activate a tab by its `data-tab` value, not by its position. */
@@ -292,6 +354,8 @@ $effect(() => {
 // there; a setup a move destroyed does not build again. Its props are read in the frame,
 // untracked: nothing here runs again on a prop change.
 el.addEventListener('click', onClick);
+el.addEventListener('keydown', onKeydown);
+el.addEventListener('contextmenu', onContextMenu);
 bound = true;
 
 onNextFrame(() => {
@@ -300,6 +364,7 @@ onNextFrame(() => {
   const tabs = getTabs();
   const tabList = getTabList();
   linkTabs(tabs, getPanels(), uid);
+  markClosable(tabs);
 
   if (tabList) {
     tabList.setAttribute('role', 'tablist');
@@ -357,6 +422,7 @@ onNextFrame(() => {
   // fitted again. The active tab removed by the application hands over to the first.
   mutations = new MutationObserver(() => {
     linkTabs(getTabs(), getPanels(), uid);
+    markClosable(getTabs());
     const first = getTabs()[0]?.getAttribute('data-tab') || '';
     activate(tabFor(activeValue) ? activeValue : first);
     fitStrip();
@@ -368,6 +434,8 @@ onNextFrame(() => {
 
 onDestroy(() => {
   el.removeEventListener('click', onClick);
+  el.removeEventListener('keydown', onKeydown);
+  el.removeEventListener('contextmenu', onContextMenu);
   if (focusGroupDispose) { focusGroupDispose(); focusGroupDispose = null; }
   if (resizeObserver) { resizeObserver.disconnect(); resizeObserver = null; }
   mutations?.disconnect();

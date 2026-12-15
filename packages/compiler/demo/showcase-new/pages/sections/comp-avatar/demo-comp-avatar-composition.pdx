@@ -5,7 +5,7 @@
     <div class="comp-card">
       <h3 class="pdx-txt-subheading">User Profile Card</h3>
       <div class="profile-card">
-        <pdx-avatar src="/avatars/person-1.svg" alt="Jane Doe" size="xl"></pdx-avatar>
+        <pdx-avatar src="/avatars/person-1.svg" name="Jane Doe" size="xl"></pdx-avatar>
         <div>
           <span class="pdx-txt-subheading">Jane Doe</span>
           <span class="pdx-txt-small pdx-ink-muted">Product Designer</span>
@@ -18,7 +18,7 @@
       <div class="team-list">
         <div class="team-row">
           <span class="pdx-badge-anchor">
-            <pdx-avatar alt="Jane Doe" size="sm"></pdx-avatar>
+            <pdx-avatar name="Jane Doe" size="sm"></pdx-avatar>
             <pdx-badge label="Online" dot variant="success"></pdx-badge>
           </span>
           <div style="flex:1">
@@ -29,7 +29,7 @@
         </div>
         <div class="team-row">
           <span class="pdx-badge-anchor">
-            <pdx-avatar alt="Alex Smith" size="sm"></pdx-avatar>
+            <pdx-avatar name="Alex Smith" size="sm"></pdx-avatar>
             <pdx-badge label="Away" dot variant="warning"></pdx-badge>
           </span>
           <div style="flex:1">
@@ -40,7 +40,7 @@
         </div>
         <div class="team-row">
           <span class="pdx-badge-anchor">
-            <pdx-avatar alt="Mary Kim" size="sm"></pdx-avatar>
+            <pdx-avatar name="Mary Kim" size="sm"></pdx-avatar>
             <pdx-badge label="Offline" dot variant="muted"></pdx-badge>
           </span>
           <div style="flex:1">

@@ -47,12 +47,12 @@
     <section>
       <h3>Avatar</h3>
       <div class="row">
-        <pdx-avatar alt="John Doe" size="sm"></pdx-avatar>
-        <pdx-avatar alt="Jane Smith" size="md"></pdx-avatar>
-        <pdx-avatar alt="A" size="lg"></pdx-avatar>
+        <pdx-avatar name="John Doe" size="sm"></pdx-avatar>
+        <pdx-avatar name="Jane Smith" size="md"></pdx-avatar>
+        <pdx-avatar name="A" size="lg"></pdx-avatar>
         <!-- The showcase's own portrait, not a third-party service; served from compiler/demo, /infra/atoms.html. -->
-        <pdx-avatar src="../showcase-new/public/avatars/person-1.svg" alt="Photo" size="lg"></pdx-avatar>
-        <pdx-avatar alt="Bob Wilson" size="xl" shape="square"></pdx-avatar>
+        <pdx-avatar src="../showcase-new/public/avatars/person-1.svg" name="Photo" size="lg"></pdx-avatar>
+        <pdx-avatar name="Bob Wilson" size="xl" shape="square"></pdx-avatar>
       </div>
     </section>
 

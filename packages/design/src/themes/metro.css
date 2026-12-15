@@ -80,6 +80,8 @@
     --pdx-input-border-color: var(--pdx-color-border-strong);   /* sharp, strong border */
     --pdx-input-min-height: calc(2rem / 0.9);         /* 32px — match buttons */
     --pdx-card-style: bordered;
+    --pdx-accordion-icon: caret;
+    --pdx-accordion-icon-color: var(--pdx-color-primary-ink);
     --pdx-spinner-shape: bars;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 3px;
@@ -140,14 +142,6 @@
 /* Accordion: sharp, arrow rotates */
 [pdx-theme="metro"] details.pdx-accordion:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
     border-radius: 0;
-}
-[pdx-theme="metro"] details.pdx-accordion summary:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *))::after {
-    content: '▶';
-    font-size: 0.6em;
-    color: var(--pdx-color-primary-ink);
-}
-[pdx-theme="metro"] details.pdx-accordion[open] summary:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *))::after {
-    transform: rotate(90deg);
 }
 
 /* Card: flat, bold border, no shadow, tile-like */

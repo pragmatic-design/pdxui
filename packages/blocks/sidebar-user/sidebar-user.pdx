@@ -11,7 +11,7 @@
       <pdx-nav-menu class="sidebar-menu" :items="items" :activeKey="activeKey" :label="navLabel" @pdx-select="go"></pdx-nav-menu>
       <pdx-dropdown-menu class="sidebar-account" placement="top-start" :items="accountItems" @pdx-select="onAccount">
         <button slot="trigger" type="button" class="sidebar-user-trigger">
-          <pdx-avatar size="sm" decorative :alt="user" :src="avatar"></pdx-avatar>
+          <pdx-avatar size="sm" decorative :name="user" :src="avatar"></pdx-avatar>
           <span class="sidebar-user-text">
             <span class="sidebar-user-name">{{ user }}</span>
             <span class="sidebar-user-email">{{ email }}</span>

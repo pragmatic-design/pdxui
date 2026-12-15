@@ -53,6 +53,9 @@
     position: relative;
     display: flex;
     align-items: center;
+    /* A target tall at least (#1919): its controls' tap squares (adaptive.css) stand a target apart
+       from the next row's, which they would overlap under a coarse pointer, where an entry is 42. */
+    min-block-size: var(--pdx-target-min);
 }
 .pdx-nav-row > .pdx-nav-item { flex: 1 1 auto; min-width: 0; }
 .pdx-nav-actions { display: flex; align-items: center; gap: 2px; flex: none; }

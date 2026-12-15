@@ -1,0 +1,33 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading">Disclosure mark</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The theme chooses the mark with <code>--pdx-accordion-icon</code>, the same one the CSS accordion draws.
+      <code>icon</code> chooses it for one accordion: <code>chevron</code> (› turning to ⌄), <code>plus-minus</code>
+      (+ becoming −), <code>caret</code> (▸ turning to ▾) or <code>none</code>.
+    </p>
+
+    <div class="marks">
+      <pdx-accordion mode="multiple" icon="chevron">
+        <div data-accordion-item><button data-accordion-trigger>chevron</button><div data-accordion-content>Closed above, open below.</div></div>
+        <div data-accordion-item data-open><button data-accordion-trigger>chevron, open</button><div data-accordion-content>A quarter turn, to point down.</div></div>
+      </pdx-accordion>
+      <pdx-accordion mode="multiple" icon="plus-minus">
+        <div data-accordion-item><button data-accordion-trigger>plus-minus</button><div data-accordion-content>Closed above, open below.</div></div>
+        <div data-accordion-item data-open><button data-accordion-trigger>plus-minus, open</button><div data-accordion-content>The plus loses its upright bar.</div></div>
+      </pdx-accordion>
+      <pdx-accordion mode="multiple" icon="caret">
+        <div data-accordion-item><button data-accordion-trigger>caret</button><div data-accordion-content>Closed above, open below.</div></div>
+        <div data-accordion-item data-open><button data-accordion-trigger>caret, open</button><div data-accordion-content>A quarter turn, to point down.</div></div>
+      </pdx-accordion>
+      <pdx-accordion mode="multiple" icon="none">
+        <div data-accordion-item><button data-accordion-trigger>none</button><div data-accordion-content>The heading alone.</div></div>
+        <div data-accordion-item data-open><button data-accordion-trigger>none, open</button><div data-accordion-content>No mark, open or closed.</div></div>
+      </pdx-accordion>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  .marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--pdx-space-md); }
+</style>

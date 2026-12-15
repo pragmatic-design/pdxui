@@ -63,6 +63,7 @@
     --pdx-input-style: outlined;
     --pdx-input-border-color: var(--pdx-color-border-control);   /* 3:1, as a control's boundary (#1511) */
     --pdx-card-style: bordered;
+    --pdx-accordion-icon: caret;
     --pdx-spinner-shape: spinner;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 3px;
@@ -87,15 +88,6 @@
 [pdx-theme="corporate"] .pdx-table th:not(:where([pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]), [pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]) *)) {
     --pdx-table-header-border-width: 3px;
     --pdx-table-header-border-color: var(--pdx-color-primary);
-}
-
-/* Accordion: simple arrow */
-[pdx-theme="corporate"] details.pdx-accordion summary:not(:where([pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]), [pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]) *))::after {
-    content: '▸';
-    font-size: 0.9em;
-}
-[pdx-theme="corporate"] details.pdx-accordion[open] summary:not(:where([pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]), [pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]) *))::after {
-    transform: rotate(90deg);
 }
 
 /* Card: no accent, clean border, flat */

@@ -149,7 +149,7 @@ decisions that change *shape*:
 | `--pdx-input-style` | `outlined` / `filled` / `underlined` |
 | `--pdx-tab-indicator` / `-size` | `underline` or `pill`, and its thickness |
 | `--pdx-card-style` | `bordered` / `elevated` / `flat` |
-| `--pdx-accordion-glyph` / `-transform-open` | The glyph, and how it moves when open (the old `--pdx-accordion-open-transform` still applies) |
+| `--pdx-accordion-icon` / `-color` | The accordion's disclosure mark, the same in the CSS accordion and `pdx-accordion`: `chevron` (› turning to ⌄, the default), `plus-minus` (+ becoming −, Editorial), `caret` (▸ turning to ▾: Corporate, Cyberpunk, Metro, Playful) or `none`, and its colour. An accordion's `icon`, or a `.pdx-accordion-{value}` class in the CSS tier, keeps its own |
 | `--pdx-disclosure-shape` / `-size` / `-stroke` / `-rotation` | The arrow every expandable row draws (tree, data grid, nav menu, fieldset): `chevron`, `triangle` (Cupertino) or `plus`, its size and stroke, and its turn when open |
 | `--pdx-spinner-shape` | The loading indicator every spinner draws, the library's own (data grid, list, block-ui) included: `spinner` (a ring), `arc` (Material, Pragmatic), `dots` (Playful), `pulse` (Glass, Neumorphic), `bars` (Metro), `orbit` (Cyberpunk) or `bar` (Editorial). A `pdx-spinner` with a `variant` keeps its own |
 | `--pdx-breadcrumb-separator` | The separator character |
@@ -179,10 +179,9 @@ and falls back to a global one, so you restyle one component without touching th
 <pdx-button style="--pdx-button-bg: var(--pdx-color-danger)">Delete</pdx-button>   <!-- one button -->
 ```
 
-A component's page lists its tokens and their defaults. Three were renamed to this convention:
-`--pdx-button-hover-shadow` is `--pdx-button-shadow-hover`, `--pdx-button-hover-transform` is
-`--pdx-button-transform-hover`, and `--pdx-accordion-open-transform` is
-`--pdx-accordion-transform-open`; the old names still apply.
+A component's page lists its tokens and their defaults. Two were renamed to this convention:
+`--pdx-button-hover-shadow` is `--pdx-button-shadow-hover`, and `--pdx-button-hover-transform` is
+`--pdx-button-transform-hover`; the old names still apply.
 
 ### Restyling a library component
 

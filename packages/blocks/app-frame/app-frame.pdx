@@ -9,7 +9,7 @@
         :collapse="collapse" ::content-locale="contentLocale"></app-frame-preferences>
       @if (userName) {
         <pdx-dropdown-menu placement="bottom-end" :items="userItems" @pdx-select="onUser($event)">
-          <button slot="trigger" type="button" class="frame-user"><pdx-avatar size="sm" :alt="userName"></pdx-avatar></button>
+          <button slot="trigger" type="button" class="frame-user"><pdx-avatar size="sm" :name="userName"></pdx-avatar></button>
         </pdx-dropdown-menu>
       }
     </div>

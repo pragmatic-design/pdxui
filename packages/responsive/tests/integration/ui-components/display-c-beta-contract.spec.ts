@@ -38,7 +38,7 @@ const DOT = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w
 test.beforeEach(async ({ page }) => { await openPage(page, '/gotchas.html?case=display-c-beta-contract'); });
 
 test('pdx-avatar: size and shape are reflected variants, drawn at the same sizes, with no inline style', async ({ page }) => {
-    await mount(page, '<pdx-avatar id="a" alt="Ada Lovelace"></pdx-avatar><pdx-avatar id="b" alt="Bo" size="xl" shape="square"></pdx-avatar><pdx-avatar id="c" alt="Cy" size="xs"></pdx-avatar>');
+    await mount(page, '<pdx-avatar id="a" name="Ada Lovelace"></pdx-avatar><pdx-avatar id="b" name="Bo" size="xl" shape="square"></pdx-avatar><pdx-avatar id="c" name="Cy" size="xs"></pdx-avatar>');
     await expect(page.locator('#f [data-part="root"]')).toHaveCount(3);
     const box = (id: string) => page.locator(`#${id}`).evaluate((h) => {
         const r = h.querySelector('[data-part="root"]') as HTMLElement;
@@ -59,7 +59,7 @@ test('pdx-avatar: size and shape are reflected variants, drawn at the same sizes
 });
 
 test('pdx-avatar: a failed image is the broken state and falls back to the initials', async ({ page }) => {
-    await mount(page, `<pdx-avatar id="ok" alt="Ada Lovelace" src="${DOT}"></pdx-avatar><pdx-avatar id="bad" alt="Ada Lovelace" src="/no-such-avatar.png"></pdx-avatar>`);
+    await mount(page, `<pdx-avatar id="ok" name="Ada Lovelace" src="${DOT}"></pdx-avatar><pdx-avatar id="bad" name="Ada Lovelace" src="/no-such-avatar.png"></pdx-avatar>`);
     await expect(page.locator('#ok [data-part="image"]')).toHaveCount(1);
     await expect.poll(() => page.locator('#bad').evaluate((h) => h.matches(':state(broken)'))).toBe(true);
     await expect(page.locator('#bad [data-part="fallback"]')).toHaveText('AL');

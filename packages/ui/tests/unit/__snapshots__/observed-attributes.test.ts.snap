@@ -4,6 +4,7 @@ exports[`observed attributes > are the ones each component has always observed 1
 {
   "pdx-accordion": [
     "disabled",
+    "icon",
     "loading",
     "mode",
   ],
@@ -107,6 +108,7 @@ exports[`observed attributes > are the ones each component has always observed 1
     "alt",
     "color",
     "decorative",
+    "name",
     "shape",
     "size",
     "src",

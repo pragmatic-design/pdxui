@@ -179,6 +179,21 @@
                     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
                 }
              },
+        "filter-builder-chips": async function () { 
+                const fb = document.querySelector('section:not([hidden]) [data-test="filter-builder-chips"]');
+                if (fb) {
+                    fb.fields = [
+                        { field: 'name',   label: 'Name',   type: 'string' },
+                        { field: 'status', label: 'Status', type: 'string' },
+                        { field: 'age',    label: 'Age',    type: 'number' },
+                    ];
+                    fb.value = [
+                        { field: 'status', operator: 'eq', value: 'open' },
+                        { field: 'age', operator: 'gt', value: 40 },
+                    ];
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                }
+             },
         "filter-builder-saved": async function () { 
                 localStorage.setItem('pdx-filters:cert-orders', JSON.stringify([
                     { name: 'Open orders', value: [{ field: 'status', operator: 'eq', value: 'open' }], logic: 'and', savedAt: '2026-12-01T09:00:00Z' },
@@ -854,6 +869,13 @@
                 </div>
     </section>
 
+    <section data-scenario="filter-builder-chips">
+        <h3>Filter Builder — Filters on</h3>
+        <div style="max-width: 640px;">
+                    <pdx-filter-builder data-test="filter-builder-chips"></pdx-filter-builder>
+                </div>
+    </section>
+
     <section data-scenario="filter-builder-saved">
         <h3>Filter Builder — saved filters</h3>
         <div style="max-width: 640px;">
@@ -1495,6 +1517,20 @@
                         <div data-tab-panel="b">Draft B.</div>
                     </pdx-tabs>
                 </div>
+    </section>
+
+    <section data-scenario="tabs-closable">
+        <h3>Tabs — closable, the close mark inside each tab</h3>
+        <pdx-tabs value="b" label="Open files" data-test="tabs-closable">
+                    <div class="pdx-tabs" role="tablist" data-test="tablist-closable">
+                        <button class="pdx-tab" data-tab="a">index.ts <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span></button>
+                        <button class="pdx-tab" data-tab="b" data-test="tabx-active">app.pdx <span data-tab-close role="button" tabindex="-1" aria-label="Close" data-test="tabx-close">&times;</span></button>
+                        <button class="pdx-tab" data-tab="c">styles.css</button>
+                    </div>
+                    <div data-tab-panel="a">index.ts</div>
+                    <div data-tab-panel="b">app.pdx</div>
+                    <div data-tab-panel="c">styles.css</div>
+                </pdx-tabs>
     </section>
 
     <section data-scenario="tabs-variant-line">

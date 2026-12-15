@@ -158,7 +158,7 @@
   "pdx-label:hint": "Secondary hint text.",
 
   "pdx-avatar:src": "Image URL; falls back to initials if it fails.",
-  "pdx-avatar:alt": "Alt text for the image.",
+  "pdx-avatar:alt": "Deprecated: use name. The person's name, read when name is not set, until 1.0.",
   "pdx-avatar:shape": "Shape: 'circle' or 'square'.",
 
   "pdx-badge:dot": "Renders a small dot instead of a count.",

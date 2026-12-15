@@ -145,19 +145,19 @@
     <section data-scenario="avatar-sizes">
         <h3>Avatar — Sizes (xs/sm/md/lg/xl)</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-xs" size="xs" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-sm" size="sm" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-md" size="md" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-lg" size="lg" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-xl" size="xl" alt="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-xs" size="xs" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-sm" size="sm" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-md" size="md" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-lg" size="lg" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-xl" size="xl" name="Ada Lovelace"></pdx-avatar>
                 </div>
     </section>
 
     <section data-scenario="avatar-shapes">
         <h3>Avatar — Shapes (circle/square)</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-circle" size="lg" shape="circle" alt="Grace Hopper"></pdx-avatar>
-                    <pdx-avatar data-test="av-square" size="lg" shape="square" alt="Grace Hopper"></pdx-avatar>
+                    <pdx-avatar data-test="av-circle" size="lg" shape="circle" name="Grace Hopper"></pdx-avatar>
+                    <pdx-avatar data-test="av-square" size="lg" shape="square" name="Grace Hopper"></pdx-avatar>
                 </div>
     </section>
 
@@ -165,23 +165,23 @@
         <h3>Avatar — without a name (decorative)</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
                     <pdx-avatar data-test="av-anon" size="md"></pdx-avatar>
-                    <pdx-avatar data-test="av-named" size="md" alt="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-named" size="md" name="Ada Lovelace"></pdx-avatar>
                 </div>
     </section>
 
     <section data-scenario="avatar-decorative">
         <h3>Avatar — decorative, beside a written name</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-decorative" size="md" alt="Alice Johnson" decorative></pdx-avatar>
+                    <pdx-avatar data-test="av-decorative" size="md" name="Alice Johnson" decorative></pdx-avatar>
                     <strong>Alice Johnson</strong>
-                    <pdx-avatar data-test="av-named" size="md" alt="Alice Johnson"></pdx-avatar>
+                    <pdx-avatar data-test="av-named" size="md" name="Alice Johnson"></pdx-avatar>
                 </div>
     </section>
 
     <section data-scenario="avatar-broken">
         <h3>Avatar — a picture that fails to load</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-broken" size="md" alt="Ada Lovelace" src="data:image/png;base64,"></pdx-avatar>
+                    <pdx-avatar data-test="av-broken" size="md" name="Ada Lovelace" src="data:image/png;base64,"></pdx-avatar>
                 </div>
     </section>
 
@@ -690,7 +690,7 @@
         <h3>Dropdown Menu — Custom trigger (slot="trigger")</h3>
         <pdx-dropdown-menu data-test="dd-custom"
                     items='[{"key":"profile","label":"Profile"},{"key":"out","label":"Sign out"}]'>
-                    <span slot="trigger" data-test="dd-avatar" style="display:inline-flex;border-radius:50%;cursor:pointer"><pdx-avatar alt="Ada Smith" size="sm"></pdx-avatar></span>
+                    <span slot="trigger" data-test="dd-avatar" style="display:inline-flex;border-radius:50%;cursor:pointer"><pdx-avatar name="Ada Smith" size="sm"></pdx-avatar></span>
                 </pdx-dropdown-menu>
     </section>
 

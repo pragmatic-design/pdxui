@@ -8,7 +8,7 @@
       </button>
       <pdx-dropdown-menu class="topbar-account" placement="bottom-end" :items="accountItems" @pdx-select="onAccount">
         <button slot="trigger" type="button" class="topbar-user-trigger">
-          <pdx-avatar size="sm" decorative :alt="user" :src="avatar"></pdx-avatar>
+          <pdx-avatar size="sm" decorative :name="user" :src="avatar"></pdx-avatar>
           <span class="pdx-sr-only">{{ user }}</span>
         </button>
       </pdx-dropdown-menu>

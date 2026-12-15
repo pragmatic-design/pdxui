@@ -46,6 +46,16 @@
               "attribute": "loading"
             },
             {
+              "kind": "field",
+              "name": "icon",
+              "description": "The disclosure mark: `chevron` (› turning to ⌄), `plus-minus` (+ becoming −), `caret` (▸ turning\nto ▾) or `none`. Unset, the theme's `--pdx-accordion-icon` decides, as for the CSS accordion (#1937).",
+              "type": {
+                "text": "'' | 'chevron' | 'plus-minus' | 'caret' | 'none'"
+              },
+              "default": "''",
+              "attribute": "icon"
+            },
+            {
               "kind": "method",
               "name": "expand",
               "parameters": [
@@ -144,6 +154,15 @@
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "name": "icon",
+              "fieldName": "icon",
+              "description": "The disclosure mark: `chevron` (› turning to ⌄), `plus-minus` (+ becoming −), `caret` (▸ turning\nto ▾) or `none`. Unset, the theme's `--pdx-accordion-icon` decides, as for the CSS accordion (#1937).",
+              "type": {
+                "text": "'' | 'chevron' | 'plus-minus' | 'caret' | 'none'"
+              },
+              "default": "''"
             }
           ],
           "slots": [
@@ -178,15 +197,8 @@
           ],
           "cssProperties": [
             {
-              "name": "--pdx-accordion-glyph",
-              "default": "'+'"
-            },
-            {
-              "name": "--pdx-accordion-glyph-size",
-              "default": "var(--pdx-text-lg)"
-            },
-            {
-              "name": "--pdx-accordion-transform-open"
+              "name": "--pdx-accordion-icon-color",
+              "default": "var(--pdx-color-muted)"
             }
           ]
         }
@@ -2427,6 +2439,11 @@
               "name": "overflow",
               "description": "The «+N» counter for the avatars not shown."
             }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-avatar-group-ring"
+            }
           ]
         }
       ],
@@ -2466,8 +2483,18 @@
             },
             {
               "kind": "field",
-              "name": "alt",
+              "name": "name",
               "description": "The person's name: initials, accessible name and auto color. Without it, or with `decorative`, the avatar is aria-hidden.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "alt",
+              "description": "Deprecated: use name. The person's name, read when name is not set, until 1.0.",
               "type": {
                 "text": "string"
               },
@@ -2487,7 +2514,7 @@
             {
               "kind": "field",
               "name": "decorative",
-              "description": "Beside the person's name written out: the initials and the colour still come from `alt`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
+              "description": "Beside the person's name written out: the initials and the colour still come from `name`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
               "type": {
                 "text": "boolean"
               },
@@ -2550,9 +2577,18 @@
               "default": "''"
             },
             {
+              "name": "name",
+              "fieldName": "name",
+              "description": "The person's name: initials, accessible name and auto color. Without it, or with `decorative`, the avatar is aria-hidden.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
               "name": "alt",
               "fieldName": "alt",
-              "description": "The person's name: initials, accessible name and auto color. Without it, or with `decorative`, the avatar is aria-hidden.",
+              "description": "Deprecated: use name. The person's name, read when name is not set, until 1.0.",
               "type": {
                 "text": "string"
               },
@@ -2570,7 +2606,7 @@
             {
               "name": "decorative",
               "fieldName": "decorative",
-              "description": "Beside the person's name written out: the initials and the colour still come from `alt`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
+              "description": "Beside the person's name written out: the initials and the colour still come from `name`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
               "type": {
                 "text": "boolean"
               },
@@ -35868,7 +35904,7 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "A tab's close button removed it and its panel; the value is the removed tab's. Does not bubble.",
+              "description": "A closable tab was closed, with its panel: its close mark clicked, Delete pressed on it, or from its context menu. The value is the closed tab's, one event per tab. Does not bubble.",
               "detail": "{ value: string }"
             },
             {

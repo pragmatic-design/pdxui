@@ -33,16 +33,6 @@ details.pdx-accordion summary:focus-visible {
 }
 details.pdx-accordion summary::-webkit-details-marker { display: none; }
 
-details.pdx-accordion summary::after {
-    content: var(--pdx-accordion-glyph);
-    font-size: var(--pdx-accordion-glyph-size);
-    color: var(--pdx-color-muted);
-    transition: transform var(--pdx-transition);
-}
-
-/* `--pdx-accordion-open-transform`, the name before #154, read after the new one for older themes. */
-details.pdx-accordion[open] summary::after { transform: var(--pdx-accordion-transform-open, var(--pdx-accordion-open-transform, rotate(45deg))); }
-
 details.pdx-accordion > :not(summary) {
     padding: 0 var(--pdx-space-md) var(--pdx-space-md);
 }
@@ -85,20 +75,111 @@ pdx-accordion {
     background: var(--pdx-color-inset);
 }
 
-/* Chevron */
-[data-accordion-trigger]::after {
+/* ── The disclosure mark, the same in both tiers (#1937) ──
+   One drawing for details.pdx-accordion's summary and pdx-accordion's trigger, so a theme shows the
+   same mark in both. It is CSS, not a glyph: it needs no font, and every value has an open state.
+     chevron      › turning to ⌄ (90°), the default
+     plus-minus   + becoming −, nothing turns
+     caret        ▸ turning to ▾ (90°)
+     none         no mark, the heading alone
+   The theme chooses with `--pdx-accordion-icon`, a behaviour: the attribute setTheme copies on <html>
+   under baseline-2024, a style query under baseline-2026. An instance chooses its own: pdx-accordion's
+   `icon`, or a `.pdx-accordion-{value}` class on a details.pdx-accordion or on an element around it.
+   The value sets the `--_accordion-icon-*` variables; the drawing reads them, its fallbacks being the
+   chevron. The theme's are set on the accordion, an instance's on its trigger: nearer to the mark, an
+   instance's choice wins over the theme's whatever the weight of either rule. */
+:is(details.pdx-accordion > summary, [data-accordion-trigger])::after {
     content: '';
-    width: 0.5rem;
-    height: 0.5rem;
-    border-right: 2px solid var(--pdx-color-muted);
-    border-bottom: 2px solid var(--pdx-color-muted);
-    transform: rotate(-45deg);
-    transition: transform 0.25s ease;
-    margin-left: auto;
-    flex-shrink: 0;
+    display: var(--_accordion-icon-display, block);
+    flex: none;
+    margin-inline-start: auto;
+    box-sizing: border-box;
+    width: var(--_accordion-icon-size, 0.5rem);
+    height: var(--_accordion-icon-size, 0.5rem);
+    color: var(--pdx-accordion-icon-color);
+    border: 0 solid currentColor;
+    border-right-width: var(--_accordion-icon-stroke, 2px);
+    border-bottom-width: var(--_accordion-icon-stroke, 2px);
+    background: var(--_accordion-icon-closed, none);
+    clip-path: var(--_accordion-icon-clip, none);
+    transform: var(--_accordion-icon-turn-closed, rotate(-45deg));
+    /* The mark turns as the panel opens: an entrance, so it decelerates, on the curve a theme gives
+       (Material 3's emphasized decelerate, Fluent's). */
+    transition: transform var(--pdx-duration) var(--pdx-ease-decelerate);
 }
-[data-accordion-item][data-open] [data-accordion-trigger]::after {
-    transform: rotate(45deg);
+:is(details.pdx-accordion[open] > summary, [data-accordion-item][data-open] [data-accordion-trigger])::after {
+    background: var(--_accordion-icon-open, none);
+    transform: var(--_accordion-icon-turn-open, rotate(45deg));
+}
+/* Right-to-left: mirrored by `scale`, which applies after the turn, so a mark that points left when
+   closed still turns down. */
+:is(details.pdx-accordion > summary, [data-accordion-trigger]):dir(rtl)::after {
+    scale: -1 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    :is(details.pdx-accordion > summary, [data-accordion-trigger])::after { transition: none; }
+}
+
+/* The theme's value, on the accordion. Chevron needs no rule: it is the drawing's fallbacks. */
+[pdx-accordion-icon="plus-minus"] :is(details.pdx-accordion, pdx-accordion) {
+    --_accordion-icon-size: 0.625rem;
+    --_accordion-icon-stroke: 0;
+    --_accordion-icon-closed: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+    --_accordion-icon-open: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+    --_accordion-icon-turn-closed: none;
+    --_accordion-icon-turn-open: none;
+}
+[pdx-accordion-icon="caret"] :is(details.pdx-accordion, pdx-accordion) {
+    --_accordion-icon-stroke: 0;
+    --_accordion-icon-closed: currentColor;
+    --_accordion-icon-open: currentColor;
+    --_accordion-icon-clip: polygon(15% 0, 100% 50%, 15% 100%);
+    --_accordion-icon-turn-closed: none;
+    --_accordion-icon-turn-open: rotate(90deg);
+}
+[pdx-accordion-icon="none"] :is(details.pdx-accordion, pdx-accordion) {
+    --_accordion-icon-display: none;
+}
+
+/* An instance's value, on its trigger: every variable, so none of the theme's is left over. */
+:is(pdx-accordion[data-icon="chevron"] [data-accordion-trigger],
+    :is(details.pdx-accordion.pdx-accordion-chevron, .pdx-accordion-chevron details.pdx-accordion) > summary) {
+    --_accordion-icon-display: block;
+    --_accordion-icon-size: 0.5rem;
+    --_accordion-icon-stroke: 2px;
+    --_accordion-icon-closed: none;
+    --_accordion-icon-open: none;
+    --_accordion-icon-clip: none;
+    --_accordion-icon-turn-closed: rotate(-45deg);
+    --_accordion-icon-turn-open: rotate(45deg);
+}
+:is(pdx-accordion[data-icon="plus-minus"] [data-accordion-trigger],
+    :is(details.pdx-accordion.pdx-accordion-plus-minus, .pdx-accordion-plus-minus details.pdx-accordion) > summary) {
+    --_accordion-icon-display: block;
+    --_accordion-icon-size: 0.625rem;
+    --_accordion-icon-stroke: 0;
+    --_accordion-icon-closed: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+    --_accordion-icon-open: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+    --_accordion-icon-clip: none;
+    --_accordion-icon-turn-closed: none;
+    --_accordion-icon-turn-open: none;
+}
+:is(pdx-accordion[data-icon="caret"] [data-accordion-trigger],
+    :is(details.pdx-accordion.pdx-accordion-caret, .pdx-accordion-caret details.pdx-accordion) > summary) {
+    --_accordion-icon-display: block;
+    --_accordion-icon-size: 0.5rem;
+    --_accordion-icon-stroke: 0;
+    --_accordion-icon-closed: currentColor;
+    --_accordion-icon-open: currentColor;
+    --_accordion-icon-clip: polygon(15% 0, 100% 50%, 15% 100%);
+    --_accordion-icon-turn-closed: none;
+    --_accordion-icon-turn-open: rotate(90deg);
+}
+:is(pdx-accordion[data-icon="none"] [data-accordion-trigger],
+    :is(details.pdx-accordion.pdx-accordion-none, .pdx-accordion-none details.pdx-accordion) > summary) {
+    --_accordion-icon-display: none;
 }
 
 [data-accordion-content] {

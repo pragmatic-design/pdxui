@@ -175,7 +175,7 @@ const metro: DesignLanguage = {
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
         spinnerShape: 'bars',
-        accordionIcon: 'arrow',
+        accordionIcon: 'caret',
         breadcrumbSeparator: '\\',
         tableHeader: {
             transform: 'uppercase',
@@ -220,7 +220,7 @@ const neutral: DesignLanguage = {
         tabIndicatorSize: '1px',
         cardStyle: 'bordered',
         spinnerShape: 'spinner',
-        accordionIcon: 'plus',
+        accordionIcon: 'plus-minus',
         breadcrumbSeparator: '/',
         focusStyle: 'ring',
         inputMinHeight: '2.5rem',
@@ -260,7 +260,7 @@ const corporate: DesignLanguage = {
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
         spinnerShape: 'spinner',
-        accordionIcon: 'arrow',
+        accordionIcon: 'caret',
         breadcrumbSeparator: '|',
         tableHeader: {
             borderWidth: '3px',
@@ -347,7 +347,7 @@ const cyberpunk: DesignLanguage = {
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
         spinnerShape: 'orbit',
-        accordionIcon: 'arrow',
+        accordionIcon: 'caret',
         breadcrumbSeparator: '>>',
         tableHeader: {
             font: 'var(--pdx-font-mono)',
@@ -394,7 +394,7 @@ const editorial: DesignLanguage = {
         tabIndicatorSize: '1px',
         cardStyle: 'flat',
         spinnerShape: 'bar',
-        accordionIcon: 'plus',
+        accordionIcon: 'plus-minus',
         breadcrumbSeparator: '—',
         tableHeader: {
             transform: 'none',

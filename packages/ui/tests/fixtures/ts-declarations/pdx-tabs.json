@@ -186,7 +186,7 @@
       "type": {
         "text": "CustomEvent"
       },
-      "description": "A tab's close button removed it and its panel; the value is the removed tab's. Does not bubble.",
+      "description": "A closable tab was closed, with its panel: its close mark clicked, Delete pressed on it, or from its context menu. The value is the closed tab's, one event per tab. Does not bubble.",
       "detail": "{ value: string }"
     },
     {

@@ -279,14 +279,6 @@
 details.pdx-accordion {
     border-radius: var(--pdx-radius-md);
 }
-details.pdx-accordion summary::after {
-    content: '▾';
-    font-size: 1.1em;
-    transition: transform var(--pdx-duration-base) var(--pdx-ease-standard);
-}
-details.pdx-accordion[open] summary::after {
-    transform: rotate(180deg);
-}
 
 /* ── Table: M3 tonal header, no uppercase ── */
 .pdx-table th {

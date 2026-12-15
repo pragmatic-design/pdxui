@@ -179,15 +179,6 @@
 details.pdx-accordion {
     border-radius: var(--pdx-radius-md);
 }
-details.pdx-accordion summary::after {
-    content: '›';
-    font-size: 1.2em;
-    font-weight: 300;
-    transition: transform 0.25s ease;
-}
-details.pdx-accordion[open] summary::after {
-    transform: rotate(90deg);
-}
 
 /* ── Card: Liquid Glass hint — translucent surface with subtle backdrop ── */
 .pdx-surface-card {

@@ -35,11 +35,11 @@ export const avatar: ComponentManifest = {
             title: 'Avatar — Sizes (xs/sm/md/lg/xl)',
             html: `
                 <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-xs" size="xs" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-sm" size="sm" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-md" size="md" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-lg" size="lg" alt="Ada Lovelace"></pdx-avatar>
-                    <pdx-avatar data-test="av-xl" size="xl" alt="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-xs" size="xs" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-sm" size="sm" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-md" size="md" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-lg" size="lg" name="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-xl" size="xl" name="Ada Lovelace"></pdx-avatar>
                 </div>`,
         },
         {
@@ -47,8 +47,8 @@ export const avatar: ComponentManifest = {
             title: 'Avatar — Shapes (circle/square)',
             html: `
                 <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-circle" size="lg" shape="circle" alt="Grace Hopper"></pdx-avatar>
-                    <pdx-avatar data-test="av-square" size="lg" shape="square" alt="Grace Hopper"></pdx-avatar>
+                    <pdx-avatar data-test="av-circle" size="lg" shape="circle" name="Grace Hopper"></pdx-avatar>
+                    <pdx-avatar data-test="av-square" size="lg" shape="square" name="Grace Hopper"></pdx-avatar>
                 </div>`,
         },
         {
@@ -59,7 +59,7 @@ export const avatar: ComponentManifest = {
             html: `
                 <div class="row" style="display:flex;align-items:center;gap:12px">
                     <pdx-avatar data-test="av-anon" size="md"></pdx-avatar>
-                    <pdx-avatar data-test="av-named" size="md" alt="Ada Lovelace"></pdx-avatar>
+                    <pdx-avatar data-test="av-named" size="md" name="Ada Lovelace"></pdx-avatar>
                 </div>`,
         },
         {
@@ -70,9 +70,9 @@ export const avatar: ComponentManifest = {
             title: 'Avatar — decorative, beside a written name',
             html: `
                 <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-decorative" size="md" alt="Alice Johnson" decorative></pdx-avatar>
+                    <pdx-avatar data-test="av-decorative" size="md" name="Alice Johnson" decorative></pdx-avatar>
                     <strong>Alice Johnson</strong>
-                    <pdx-avatar data-test="av-named" size="md" alt="Alice Johnson"></pdx-avatar>
+                    <pdx-avatar data-test="av-named" size="md" name="Alice Johnson"></pdx-avatar>
                 </div>`,
         },
         {
@@ -82,7 +82,7 @@ export const avatar: ComponentManifest = {
             title: 'Avatar — a picture that fails to load',
             html: `
                 <div class="row" style="display:flex;align-items:center;gap:12px">
-                    <pdx-avatar data-test="av-broken" size="md" alt="Ada Lovelace" src="data:image/png;base64,"></pdx-avatar>
+                    <pdx-avatar data-test="av-broken" size="md" name="Ada Lovelace" src="data:image/png;base64,"></pdx-avatar>
                 </div>`,
         },
     ],

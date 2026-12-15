@@ -196,14 +196,6 @@
 details.pdx-accordion {
     border-radius: var(--pdx-radius-md);
 }
-details.pdx-accordion summary::after {
-    content: '▾';
-    font-size: 0.9em;
-    transition: transform var(--pdx-duration-base) var(--pdx-ease-decelerate);
-}
-details.pdx-accordion[open] summary::after {
-    transform: rotate(180deg);
-}
 
 /* ── Card: Fluent 2 — thin border, subtle shadow on hover ── */
 .pdx-surface-card {

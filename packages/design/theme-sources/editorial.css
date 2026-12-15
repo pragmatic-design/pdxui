@@ -67,6 +67,7 @@
     --pdx-input-style: underlined;
     --pdx-input-border-color-focus: var(--pdx-color-text);   /* an ink underline, not the brand */
     --pdx-card-style: flat;
+    --pdx-accordion-icon: plus-minus;
     --pdx-spinner-shape: bar;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 1px;
@@ -126,11 +127,6 @@ details.pdx-accordion:last-of-type { border-radius: 0; border-bottom: none; }
 details.pdx-accordion summary {
     font-family: var(--pdx-font-heading);
     font-size: var(--pdx-text-lg);
-}
-details.pdx-accordion summary::after {
-    content: '+';
-    font-family: var(--pdx-font-sans);
-    font-weight: var(--pdx-weight-normal);
 }
 
 /* Card: borderless, just bottom line */

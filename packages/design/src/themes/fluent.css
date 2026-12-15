@@ -192,14 +192,6 @@
 [pdx-theme="fluent"] details.pdx-accordion:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *)) {
     border-radius: var(--pdx-radius-md);
 }
-[pdx-theme="fluent"] details.pdx-accordion summary:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *))::after {
-    content: '▾';
-    font-size: 0.9em;
-    transition: transform var(--pdx-duration-base) var(--pdx-ease-decelerate);
-}
-[pdx-theme="fluent"] details.pdx-accordion[open] summary:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *))::after {
-    transform: rotate(180deg);
-}
 
 /* ── Card: Fluent 2 — thin border, subtle shadow on hover ── */
 [pdx-theme="fluent"] .pdx-surface-card:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *)) {

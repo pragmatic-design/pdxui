@@ -1,17 +1,17 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Initials Fallback</h2>
-    <p class="pdx-txt-small pdx-ink-muted">When no <code>src</code>, extracts initials from <code>alt</code>. Full name = first + last, single name = first 2 chars.</p>
+    <p class="pdx-txt-small pdx-ink-muted">When no <code>src</code>, extracts initials from <code>name</code>. Full name = first + last, single name = first 2 chars.</p>
 
     <div class="demo-row">
-      <pdx-avatar alt="Jane Doe"></pdx-avatar>
-      <pdx-avatar alt="Alex Smith"></pdx-avatar>
-      <pdx-avatar alt="Mary Kim Lee"></pdx-avatar>
-      <pdx-avatar alt="Bob"></pdx-avatar>
+      <pdx-avatar name="Jane Doe"></pdx-avatar>
+      <pdx-avatar name="Alex Smith"></pdx-avatar>
+      <pdx-avatar name="Mary Kim Lee"></pdx-avatar>
+      <pdx-avatar name="Bob"></pdx-avatar>
       <pdx-avatar></pdx-avatar>
     </div>
     <p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">
-      JD · AS · ML · BO · ? (no alt — decorative: hidden from screen readers, with no role)
+      JD · AS · ML · BO · ? (no name — decorative: hidden from screen readers, with no role)
     </p>
 
   </section>

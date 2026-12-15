@@ -62,6 +62,7 @@
     --pdx-input-style: outlined;
     --pdx-input-border-color: var(--pdx-color-border-control);   /* 3:1, as a control's boundary (#1511) */
     --pdx-card-style: bordered;
+    --pdx-accordion-icon: caret;
     --pdx-spinner-shape: spinner;
     --pdx-tab-indicator: underline;
     --pdx-tab-indicator-size: 3px;
@@ -87,15 +88,6 @@
 .pdx-table th {
     --pdx-table-header-border-width: 3px;
     --pdx-table-header-border-color: var(--pdx-color-primary);
-}
-
-/* Accordion: simple arrow */
-details.pdx-accordion summary::after {
-    content: '▸';
-    font-size: 0.9em;
-}
-details.pdx-accordion[open] summary::after {
-    transform: rotate(90deg);
 }
 
 /* Card: no accent, clean border, flat */

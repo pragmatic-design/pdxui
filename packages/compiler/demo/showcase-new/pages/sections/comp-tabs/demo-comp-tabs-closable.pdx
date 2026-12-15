@@ -1,18 +1,22 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading">Closable Tabs</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Close button appears on hover. Emits <code>pdx-close</code> with tab value.</p>
+    <p class="pdx-txt-small pdx-ink-muted">
+      A tab with a <code>data-tab-close</code> mark can be closed: click the &times;, press <kbd>Delete</kbd> on the
+      focused tab, or open its menu with <kbd>Shift</kbd>+<kbd>F10</kbd> or a right click (Close, Close other tabs,
+      Close tabs after this one). Each closed tab emits <code>pdx-close</code> with its value.
+    </p>
 
     <pdx-tabs value="file1" label="Open files">
       <div class="pdx-tabs" role="tablist">
         <button class="pdx-tab" data-tab="file1">
-          index.ts <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span>
+          index.ts <span data-tab-close>&times;</span>
         </button>
         <button class="pdx-tab" data-tab="file2">
-          app.pdx <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span>
+          app.pdx <span data-tab-close>&times;</span>
         </button>
         <button class="pdx-tab" data-tab="file3">
-          styles.css <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span>
+          styles.css <span data-tab-close>&times;</span>
         </button>
       </div>
       <div data-tab-panel="file1" style="padding:var(--pdx-space-lg)">

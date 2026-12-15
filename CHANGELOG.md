@@ -606,6 +606,27 @@ semver.
 
 ### Fixes
 
+- Every icon-only control takes a pointer in at least 24×24 px, as WCAG 2.5.8 asks, and 44×44 under a
+  coarse pointer (#1919). A chip's ×, the banner's ×, a filter chip's ×, the data grid's column
+  filter, toolbar chips and tree toggle, a closable tab's ×, the date picker's calendar button, the
+  breadcrumb's ellipsis, the carousel's dots, the tree's toggle, the app shell's rail toggle, a
+  number field's sign and stacked steppers, and the controls an app puts beside a nav menu entry
+  were 8 to 22 px. Each keeps its drawing and takes the tap in an invisible square centred on it.
+  Visible changes: the carousel's dots stand 16 px apart (were 6); a filtered column's funnel sits
+  3 px further from the column's edge, clear of the resize handle; under a coarse pointer a number
+  field's stacked steppers stand side by side, and a nav menu row with controls is a target tall.
+  A new certification check, `target-size-runner.spec.ts`, measures the area that takes the pointer
+  for every icon-only control of every accessibility scenario, in every theme. The WCAG spacing
+  exception is not taken: a 16 px control 8 px from its neighbour passes it and still takes a thumb
+  badly.
+- A closable tab in `pdx-tabs` no longer holds a control inside it (#1931): axe reported its close mark,
+  written `role="button" tabindex="-1"`, as `nested-interactive`, and the tab's name read "app.pdx
+  Close". The component now makes every `[data-tab-close]` a mark for the pointer only, with
+  `aria-hidden` and no role, tab stop or name, so `<span data-tab-close>&times;</span>` is all an
+  author writes. The keyboard closes a tab as the APG tabs pattern has it: Delete on the focused tab,
+  or its context menu (Shift+F10, the menu key or a right click) with Close, Close other tabs and
+  Close tabs after this one. The focus goes to the next tab, or the previous one. A closable tab
+  declares `aria-keyshortcuts` and `aria-haspopup="menu"`, and each closed tab emits `pdx-close`.
 - `pdx-data-grid` never cuts a number, a currency or a date (#1929): its column grows past the
   `width` it declares to its widest formatted value. "€105,000.…" read on a 120px Salary column,
   because a cell's measured need counted up to the declared width and no further (#1493). A text
@@ -869,6 +890,26 @@ semver.
 
 ### Changed
 
+- The accordion's disclosure mark is a pair of states, the same in both tiers (#1937):
+  `--pdx-accordion-icon` is `chevron` (› turning to ⌄, the default), `plus-minus` (+ becoming −),
+  `caret` (▸ turning to ▾) or `none`. A theme drew a character with `--pdx-accordion-glyph` and moved it
+  with a transform, so the default `+` turned into `×` when open, and the CSS accordion and
+  `pdx-accordion` drew different marks in the same theme. `pdx-accordion` takes **`icon`** for one
+  accordion, and the CSS tier a `.pdx-accordion-{value}` class on the `details` or around it; the mark's
+  colour is `--pdx-accordion-icon-color`. **Removed**: `--pdx-accordion-glyph`, `-glyph-size`,
+  `-transform-open` and its old name `--pdx-accordion-open-transform`, with no alias, since none has
+  an open state a value can keep; a theme that set them now sets `--pdx-accordion-icon`. In
+  `createTheme`, `behaviors.accordionIcon` takes the same four values (`arrow` is now `caret`, `plus`
+  is `plus-minus`). Editorial draws plus-minus; Corporate, Cyberpunk, Metro and Playful the caret; the
+  others the chevron, and the themes' own glyph sizes and timings are gone.
+- `pdx-avatar` takes a person's name from `name` (#1921): initials, accessible name and auto colour.
+  `alt` is the name of an image's text alternative, and the avatar read the person from it, so a page
+  that wrote `name="Ada Lovelace"` showed "?", hidden from screen readers. **`alt` is deprecated**: it
+  is still read when `name` is not set, until 1.0, and in development it warns once with the `name`
+  to write. `pdx-avatar-group` hands its items' names over as `name`. Overlapping avatars in a group
+  now always carry a 2px ring in the surface colour, `--pdx-avatar-group-ring` for a container on
+  another surface, where their initials ran into each other; the opt-in class that drew it,
+  `.pdx-avatar-group-bordered`, is removed.
 - The success, warning and error toasts and alerts take their tint from the theme (#1949): the
   ground is the status's `-soft`, as the info toast and alert already were, and a toast's frame is
   the status colour at low alpha. Their fixed hex and oklch tints were lighter than info's, so the

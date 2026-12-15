@@ -54,7 +54,7 @@ test('the site serves the same portraits as the showcase', () => {
 
 test('the broken image is a missing file on this site, and falls back to initials', async ({ page }) => {
     await page.goto('/components/pdx-avatar', { waitUntil: 'networkidle' });
-    const broken = section(page, 'With Image').locator('pdx-avatar[alt="Error Fallback"]');
+    const broken = section(page, 'With Image').locator('pdx-avatar[name="Error Fallback"]');
     await expect(broken).toHaveAttribute('src', /^\/[^/]/);
     await expect(broken.getByRole('img', { name: 'Error Fallback' })).toHaveText('EF');
 });

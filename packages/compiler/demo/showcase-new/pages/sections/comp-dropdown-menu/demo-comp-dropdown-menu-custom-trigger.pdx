@@ -9,7 +9,7 @@
     <div class="demo-row">
       <pdx-dropdown-menu :items="accountItems" placement="bottom-end" @pdx-select="onSelect" data-test="dd-avatar">
         <button slot="trigger" class="avatar-trigger" aria-label="Account: Ada Lovelace">
-          <pdx-avatar alt="Ada Lovelace" size="sm"></pdx-avatar>
+          <pdx-avatar name="Ada Lovelace" size="sm"></pdx-avatar>
         </button>
       </pdx-dropdown-menu>
       <span class="pdx-txt-small pdx-ink-muted">Last selected: <strong>{{ lastSelect }}</strong></span>

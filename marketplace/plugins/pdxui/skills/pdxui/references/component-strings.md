@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1078 keys in 93 components.
+> Generated from the sources. 1081 keys in 93 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -1046,6 +1046,9 @@ placeholders, filled at render: keep them in the translation.
 | `splitter` | `label` | `Resize panels` | `@pdxui/ui/src/shared/i18n.ts` |
 | `switch` | `label` | `Toggle` | `@pdxui/ui/src/shared/i18n.ts` |
 | `tabs` | `add` | `Add tab` | `@pdxui/ui/src/shared/i18n.ts` |
+| `tabs` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
+| `tabs` | `closeAfter` | `Close tabs after this one` | `@pdxui/ui/src/shared/i18n.ts` |
+| `tabs` | `closeOthers` | `Close other tabs` | `@pdxui/ui/src/shared/i18n.ts` |
 | `tabs` | `more` | `More tabs` | `@pdxui/ui/src/shared/i18n.ts` |
 | `tabs` | `moved` | `{label}, position {position} of {total}.` | `@pdxui/ui/src/shared/i18n.ts` |
 | `tag-input` | `add` | `Add tag` | `@pdxui/ui/src/shared/i18n.ts` |

@@ -808,7 +808,17 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // builds): the accessibility fixes of #1920 — pdx-form's polite status and its count, pdx-menu's name
 // from its trigger, the dropdown's trigger id and unwiring. Entry, css and blocking do not move past
 // their budgets (blocking 105.1 → 105.2, within 105.3).
-const BUDGET_KB = { entry: 37.8, js: 576.3, css: 75.5, blocking: 105.3 };
+// js 576.3 → 579.4 (the owner's standing rule; 576.1 on main, 579.1 with the change, both on fresh
+// builds, chunk by chunk): a closable tab closes from the keyboard and from its context menu (#1931).
+// The menu is a chunk loaded the first time one opens (tabs-close-menu 0.97), and it shares the data
+// grid's menu, now a chunk of its own (grid-menu 1.29, pdx-data-grid 0.70 lighter); the rest is
+// pdx-tabs' Delete key and menu wiring in its route chunk (0.97) and in tabs-editing (0.56). Entry
+// unchanged, blocking 105.2 → 105.3.
+// js 579.4 → 579.6, css 75.5 → 75.8, blocking 105.3 → 105.6 (the owner's standing rule; here on
+// fresh builds of the same tree with and without the change: js 579.2 → 579.4, css 75.4 → 75.7,
+// blocking 105.2 → 105.5): every icon-only control takes the pointer in a 24px square (#1919), the
+// squares' rules in adaptive.css, which a first paint waits for. Entry unchanged.
+const BUDGET_KB = { entry: 37.8, js: 579.6, css: 75.8, blocking: 105.6 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
