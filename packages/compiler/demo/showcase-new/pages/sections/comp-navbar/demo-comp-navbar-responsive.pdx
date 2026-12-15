@@ -9,7 +9,7 @@
             <pdx-icon name="package" size="20"></pdx-icon>
             <strong>App</strong>
           </div>
-          <button class="pdx-navbar-hamburger" id="resp-hamburger" :ref="respHamburger" style="display: none" @click="toggleResp">
+          <button class="pdx-navbar-hamburger" id="resp-hamburger" type="button" aria-label="Menu" :ref="respHamburger" style="display: none" @click="toggleResp">
             <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
           </button>
           <nav class="pdx-navbar-nav" id="resp-nav" :ref="respNav" role="navigation">
@@ -20,7 +20,7 @@
           </nav>
           <div class="pdx-navbar-spacer"></div>
           <div class="pdx-navbar-actions">
-            <button class="pdx-navbar-icon-btn"><pdx-icon name="bell" size="18"></pdx-icon></button>
+            <button class="pdx-navbar-icon-btn" type="button" aria-label="Notifications"><pdx-icon name="bell" size="18"></pdx-icon></button>
             <span class="pdx-navbar-user"><span class="pdx-navbar-user-avatar">A</span></span>
           </div>
         </div>
