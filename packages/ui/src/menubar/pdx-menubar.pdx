@@ -321,13 +321,8 @@ function buildMenuItems(list: MenuItem[], container: HTMLElement): void {
       btn.setAttribute('aria-expanded', 'false');
     }
 
-    // EMPTY: menu.css draws the tick from `aria-checked`, and a ✓ written here as well
-    // would be a second one — «✓✓».
-    if (entry.type === 'checkbox' || entry.type === 'radio') {
-      const check = document.createElement('span');
-      check.className = 'pdx-menu-check';
-      btn.appendChild(check);
-    }
+    // No check element: menu.css draws the tick and keeps its column from the item's role and
+    // `aria-checked` (#1924).
 
     if (entry.icon) {
       if (entry.icon.startsWith('<')) {

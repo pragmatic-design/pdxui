@@ -116,14 +116,8 @@ function buildMenuItems(list: MenuItem[], container: HTMLElement): void {
       btn.setAttribute('role', 'menuitem');
     }
 
-    // Check indicator. EMPTY, and on every checkbox/radio item so the labels line up:
-    // menu.css draws the tick from `aria-checked`, and a ✓ written here as well would
-    // be a second one.
-    if (entry.type === 'checkbox' || entry.type === 'radio') {
-      const check = document.createElement('span');
-      check.className = 'pdx-menu-check';
-      btn.appendChild(check);
-    }
+    // No check element: menu.css draws the tick and keeps its column, so the labels line up, from
+    // the item's role and `aria-checked` (#1924).
 
     // Content: slot > default (icon + label + shortcut)
     if (snippet) {

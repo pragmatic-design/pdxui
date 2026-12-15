@@ -851,6 +851,12 @@ semver.
   are gone from the themes, and the page shows `role="tablist"`, `role="tab"` and `aria-selected`.
   An app that wrote `class="pdx-tab active"` writes `aria-selected="true"` (with `role="tab"`)
   instead.
+- A CSS menu's checkable item draws its tick from its state (#1924): `.pdx-menu-item` with
+  `role="menuitemcheckbox"` or `role="menuitemradio"` keeps the tick's column, so the labels line up,
+  and draws the tick when `aria-checked="true"`. The `.pdx-menu-check` helper span is gone, and
+  `pdx-menu`, `pdx-context-menu` and `pdx-menubar` no longer write it. The Menu page put the class on
+  the item itself, which shrank each item to 1rem with no tick. An app that wrote
+  `<span class="pdx-menu-check"></span>` drops it; an item that had no role takes one.
 - `<pdx-rich-text>`'s HTML keeps every attribute of the document (#1844): `getHTML()`, the `html`
   output, the source view and a copy now write one shape, which `setHTML()` and an `html` value read
   back as the same document. A task item keeps its checked state, an image its width, alignment,
