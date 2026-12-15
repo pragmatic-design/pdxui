@@ -495,7 +495,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // bar's `ids` prop and its call of an action's `run`, the two empty live regions, the grid's record
     // of what a select-all covered, and eight English strings. The drawing of both, and "select all
     // matching", are chunks loaded the first time there is something to say (1.2 KB before the split).
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 439.0 },
+    // 439.0 → 439.3 (the owner's standing rule; 438.8 on main, 439.1 with the change, both on rebuilt
+    // dists): the accessibility fixes of #1920. pdx-form's polite status and the count it says, with
+    // the English `form.invalid` string; pdx-menu's `labelledBy` and the submenu's name; the
+    // dropdown's id for its trigger and the unwiring on destroy. Small and on the path that runs: no
+    // part of it waits for a first use, so none of it is a chunk.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 439.3 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
