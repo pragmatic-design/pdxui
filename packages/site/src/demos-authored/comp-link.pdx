@@ -22,6 +22,22 @@
     </section>
 
     <section>
+      <h2 class="pdx-txt-heading">Drawn as a link</h2>
+      <p class="pdx-txt-small pdx-ink-muted">
+        <code>&lt;pdx-link&gt;</code> draws nothing of its own: its <code>&lt;a&gt;</code> looks as the page
+        draws a link, and a tile, a menu item or a logo built on it keeps its own look. The
+        <code>.pdx-link</code> class draws it as the design system's text link.
+      </p>
+      <p class="demo-row" data-test="styled-link-row">
+        <pdx-link to="/docs/router" class="pdx-link" data-test="styled-link">Read the router guide</pdx-link>
+      </p>
+      <details class="source">
+        <summary>Source</summary>
+        <pre><code>&lt;pdx-link to="/docs/router" class="pdx-link"&gt;Read the router guide&lt;/pdx-link&gt;</code></pre>
+      </details>
+    </section>
+
+    <section>
       <h2 class="pdx-txt-heading">A route with params</h2>
       <p class="pdx-txt-small pdx-ink-muted">A pattern in <code>to</code> is filled from <code>params</code>; bound with <code>:to</code>, the path is an expression.</p>
       <details class="source">

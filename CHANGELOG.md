@@ -611,6 +611,23 @@ semver.
   opens it. A screen reader read only "menu". `pdx-menu` has a new `labelledBy` prop for it. An
   author's trigger taken out of the dropdown loses `aria-haspopup`, `aria-expanded` and the id it
   was given.
+- A loading button no longer shows its label under the spinner (#1925), the CSS button with
+  `.pdx-loading` and `pdx-button` with `loading` alike. Its `color: transparent` lost to every
+  variant's colour; the label is now hidden by its fill, elements inside it keep their room hidden,
+  and the button keeps its idle width. The spinner draws in the variant's label colour, so it shows on
+  the variant's fill: on an outline or ghost button it was white on the page, about 1:1.
+- A key in a `.pdx-kbd-seq` is the size it is alone (#1932). The sequence set a smaller font on
+  itself, which its keys took too (about 9px). The word between two keys is now its own element,
+  `<span class="pdx-kbd-then">then</span>`, the only smaller part; a word written as bare text in the
+  sequence is drawn at the text's size.
+- The CSS breadcrumb draws its plain `<a>` crumbs (#1934): the muted link colour of
+  `.pdx-breadcrumb-link`, the primary ink and an underline on hover, the focus ring. They were the
+  one element of the trail the design system left unstyled, so they took the host page's link colour.
+  The separator has the same room on both sides, as `pdx-breadcrumb`'s, and a crumb's underline no
+  longer runs under it.
+- `<pdx-link class="pdx-link">` is drawn as the text link (#1934): the class sat on the element,
+  which is `display: contents`, and its `<a>` kept the page's link look. `<pdx-link>` without the
+  class still draws nothing of its own, as before: a tile or a menu item built on it keeps its look.
 - The focus colour reaches 3:1 on the page, a card and an inset field, in light and in dark (#1912,
   WCAG 2.4.11). `--pdx-color-focus` is now `light-dark()` in `tokens.css` and in eight themes whose
   single value failed one scheme: neutral's charcoal was 2.18:1 on the dark page, pragmatic-gold's
@@ -844,6 +861,19 @@ semver.
   Cancel path, with the same `pdx-cancel` and `open-change` as the Cancel button, the focus going back
   to the trigger. It was the one popup of nineteen that Escape left open. `close-on-escape="false"`
   keeps the old behaviour.
+- The CSS tabs mark the active tab with `aria-selected="true"` only (#1923). `.pdx-tab.active` was
+  documented on the Tabs page, but the base stylesheet never drew it: in five themes, `neutral` among
+  them, a bar written as documented showed no active tab, and the eight others drew only their own
+  override of it, so the same markup looked different from theme to theme. The `.active` selectors
+  are gone from the themes, and the page shows `role="tablist"`, `role="tab"` and `aria-selected`.
+  An app that wrote `class="pdx-tab active"` writes `aria-selected="true"` (with `role="tab"`)
+  instead.
+- A CSS menu's checkable item draws its tick from its state (#1924): `.pdx-menu-item` with
+  `role="menuitemcheckbox"` or `role="menuitemradio"` keeps the tick's column, so the labels line up,
+  and draws the tick when `aria-checked="true"`. The `.pdx-menu-check` helper span is gone, and
+  `pdx-menu`, `pdx-context-menu` and `pdx-menubar` no longer write it. The Menu page put the class on
+  the item itself, which shrank each item to 1rem with no tick. An app that wrote
+  `<span class="pdx-menu-check"></span>` drops it; an item that had no role takes one.
 - `<pdx-rich-text>`'s HTML keeps every attribute of the document (#1844): `getHTML()`, the `html`
   output, the source view and a copy now write one shape, which `setHTML()` and an `html` value read
   back as the same document. A task item keeps its checked state, an image its width, alignment,

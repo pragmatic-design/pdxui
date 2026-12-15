@@ -87,7 +87,7 @@
 .pdx-tab:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)) {
     border-bottom: none;
 }
-:is(.pdx-tab.active, .pdx-tab[aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)) {
+.pdx-tab[aria-selected="true"]:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)) {
     border-bottom: none;
     text-decoration: underline;
     text-underline-offset: 6px;

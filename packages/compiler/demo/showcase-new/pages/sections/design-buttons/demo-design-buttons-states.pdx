@@ -19,6 +19,8 @@
         <button class="pdx-primary pdx-loading">Saving...</button>
         <button class="pdx-secondary pdx-loading">Loading</button>
         <button class="pdx-danger pdx-loading">Deleting</button>
+        <button class="pdx-outline pdx-loading">Refreshing</button>
+        <button class="pdx-ghost pdx-loading">Syncing</button>
       </div>
     </div>
 

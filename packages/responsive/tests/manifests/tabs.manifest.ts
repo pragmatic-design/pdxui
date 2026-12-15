@@ -2,7 +2,7 @@
  * MANIFEST — pdx-tabs  (Web Component, light DOM)
  *
  * ⚠ DISTINCT from tab.manifest.ts: that one (`name: 'tab'`, tier 2B) certifies the
- * CSS-ONLY VARIANT (static `.pdx-tabs` + `.pdx-tab.active`, no JS). THIS one certifies the CUSTOM ELEMENT `<pdx-tabs>` with
+ * CSS-ONLY VARIANT (static `.pdx-tabs` + `.pdx-tab[aria-selected="true"]`, no JS). THIS one certifies the CUSTOM ELEMENT `<pdx-tabs>` with
  * its runtime logic (ARIA setup, indicator, focusGroup roving). Selectors and
  * scenarios differ because the real DOM differs.
  *

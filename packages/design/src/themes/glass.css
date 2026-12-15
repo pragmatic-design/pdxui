@@ -104,7 +104,6 @@
     }
 
 /* Tab: glow bottom border */
-[pdx-theme="glass"] .pdx-tab.active:not(:where([pdx-theme="glass"] [pdx-theme]:not([pdx-theme="glass"]), [pdx-theme="glass"] [pdx-theme]:not([pdx-theme="glass"]) *)),
 [pdx-theme="glass"] .pdx-tab[aria-selected="true"]:not(:where([pdx-theme="glass"] [pdx-theme]:not([pdx-theme="glass"]), [pdx-theme="glass"] [pdx-theme]:not([pdx-theme="glass"]) *)) {
     border-bottom-color: var(--pdx-color-primary);
     box-shadow: 0 2px 8px oklch(from var(--pdx-color-primary) l c h / 0.3);

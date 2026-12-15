@@ -59,10 +59,10 @@
           <code>.pdx-menu-label</code><span>Label</span><span>Non-interactive section header</span>
         </div>
         <div class="opt-row">
-          <code>.pdx-menu-check</code><span>Modifier</span><span>Checkable item (use with aria-checked)</span>
+          <code>role="menuitemcheckbox"</code><span>ARIA</span><span>Checkable item; <code>menuitemradio</code> for one of a group. Reserves the tick's column</span>
         </div>
         <div class="opt-row">
-          <code>aria-checked="true"</code><span>State</span><span>Checked state for menu-check items</span>
+          <code>aria-checked="true"</code><span>State</span><span>Draws the tick on a checkable item</span>
         </div>
         <div class="opt-row">
           <code>.pdx-menu-sub</code><span>Modifier</span><span>Sub-menu indicator arrow</span>

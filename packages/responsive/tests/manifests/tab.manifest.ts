@@ -21,7 +21,7 @@ export const tab: ComponentManifest = {
             title: 'Tabs — Basic',
             html: `
                 <div class="pdx-tabs" role="tablist" data-test="tabs">
-                    <button class="pdx-tab active" role="tab" aria-selected="true" data-test="tab-active">Tab 1</button>
+                    <button class="pdx-tab" role="tab" aria-selected="true" data-test="tab-active">Tab 1</button>
                     <button class="pdx-tab" role="tab" aria-selected="false" data-test="tab-inactive">Tab 2</button>
                     <button class="pdx-tab" role="tab" aria-selected="false">Tab 3</button>
                 </div>`,

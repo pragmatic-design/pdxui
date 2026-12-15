@@ -64,7 +64,6 @@
 }
 
 /* Tab: neon underline glow */
-[pdx-theme="cyberpunk"] .pdx-tab.active:not(:where([pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]), [pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]) *)),
 [pdx-theme="cyberpunk"] .pdx-tab[aria-selected="true"]:not(:where([pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]), [pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]) *)) {
     border-bottom-width: 2px;
     border-bottom-color: var(--pdx-color-primary);

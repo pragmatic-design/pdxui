@@ -108,7 +108,6 @@
 }
 
 /* Tab: glow bottom border */
-.pdx-tab.active,
 .pdx-tab[aria-selected="true"] {
     border-bottom-color: var(--pdx-color-primary);
     box-shadow: 0 2px 8px oklch(from var(--pdx-color-primary) l c h / 0.3);

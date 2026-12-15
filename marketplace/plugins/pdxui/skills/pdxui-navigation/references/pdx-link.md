@@ -25,6 +25,12 @@ are checked against the manifest above._
 <pdx-link to="/components" exact active-class="is-here">All components</pdx-link>
 ```
 
+**Drawn as a link** — `<pdx-link>` draws nothing of its own: its `<a>` looks as the page draws a link, and a tile, a menu item or a logo built on it keeps its own look. The `.pdx-link` class draws it as the design system's text link.
+
+```html
+<pdx-link to="/docs/router" class="pdx-link">Read the router guide</pdx-link>
+```
+
 **A route with params** — A pattern in `to` is filled from `params`; bound with `:to`, the path is an expression.
 
 ```html

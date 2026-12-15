@@ -115,8 +115,9 @@ code, pre, kbd, samp {
 }
 /* The site's links are gold; a link the design system styles is not the site's. This rule is not in a
    layer, so it beats every layered component rule whatever its specificity: unscoped, a banner's
-   action link comes out gold on the gold banner, 1.29:1. */
-a:not([class*="pdx-"]) { color: var(--gold); }
+   action link comes out gold on the gold banner, 1.29:1. A CSS breadcrumb's crumbs are plain <a>
+   that the design system draws by their place, and so is the <a> of a <pdx-link class="pdx-link"> (#1934). */
+a:not([class*="pdx-"]):not(.pdx-breadcrumb > a, .pdx-link > a) { color: var(--gold); }
 
 ::selection { background: rgba(242, 202, 80, 0.3); color: #fff; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }

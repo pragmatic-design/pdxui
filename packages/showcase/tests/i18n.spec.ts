@@ -67,17 +67,23 @@ test.describe('the language control', () => {
     });
 
     test('the language in use is marked with ONE tick, and the others with none', async ({ page }) => {
-        // A ✓ written into the check element and another drawn by menu.css after it read «✓✓».
-        // What a person sees is the element's text plus its `::after`, so that is what is
-        // counted — in Chromium, where the pseudo-element is real.
+        // A ✓ written into the item and another drawn by menu.css read «✓✓». What a person sees is
+        // the item's text plus every ::before and ::after in it (the tick is the item's own
+        // ::before since #1924), so that is what is counted — in Chromium, where pseudo-elements
+        // are real.
         await page.goto('/login');
         await page.locator(`${LOGIN_LOCALE} button[aria-haspopup="menu"]`).click();
         const entries = page.locator('.pdx-dropdown-menu-panel [role="menuitemradio"]');
         await expect(entries).toHaveCount(2);
         const ticks = await entries.evaluateAll((els) => els.map((e) => {
-            const check = e.querySelector('.pdx-menu-check')!;
-            const after = getComputedStyle(check, '::after').content.replace(/^["']|["']$/g, '');
-            return ((check.textContent ?? '') + (after === 'none' ? '' : after)).split('✓').length - 1;
+            let drawn = '';
+            for (const node of [e, ...e.querySelectorAll('*')]) {
+                for (const pseudo of ['::before', '::after']) {
+                    const content = getComputedStyle(node, pseudo).content;
+                    if (content !== 'none') drawn += content;
+                }
+            }
+            return ((e.textContent ?? '') + drawn).split('✓').length - 1;
         }));
         expect(ticks, 'ticks drawn per entry, the checked one first').toEqual([1, 0]);
     });

@@ -1,7 +1,7 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading section-heading">With aria-selected</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Use <code>aria-selected="true"</code> for accessible active state. Styled identically to <code>.active</code>.</p>
+    <h2 class="pdx-txt-heading section-heading">With a disabled tab</h2>
+    <p class="pdx-txt-small pdx-ink-muted">A tab with <code>disabled</code> is muted and takes no clicks; the active one is still the tab with <code>aria-selected="true"</code>.</p>
 
     <div class="pdx-tabs" role="tablist">
       <button class="pdx-tab" role="tab" aria-selected="true">Account</button>

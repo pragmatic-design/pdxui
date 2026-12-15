@@ -4,10 +4,10 @@
     <p class="pdx-txt-small pdx-ink-muted">Tabs paired with content panels in a realistic settings UI.</p>
 
     <div class="comp-card">
-      <div class="pdx-tabs">
-        <button class="pdx-tab active">General</button>
-        <button class="pdx-tab">Appearance</button>
-        <button class="pdx-tab">Privacy</button>
+      <div class="pdx-tabs" role="tablist">
+        <button class="pdx-tab" role="tab" aria-selected="true">General</button>
+        <button class="pdx-tab" role="tab" aria-selected="false">Appearance</button>
+        <button class="pdx-tab" role="tab" aria-selected="false">Privacy</button>
       </div>
       <div class="tab-panel">
         <h3 class="pdx-txt-subheading">General Settings</h3>

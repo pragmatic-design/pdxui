@@ -133,7 +133,6 @@
 [pdx-theme="fluent"] .pdx-tab:hover:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *)) {
     background: var(--pdx-color-inset);
 }
-[pdx-theme="fluent"] .pdx-tab.active:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *)),
 [pdx-theme="fluent"] .pdx-tab[aria-selected="true"]:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *)) {
     border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-primary);
     font-weight: var(--pdx-weight-semibold);

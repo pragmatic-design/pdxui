@@ -122,21 +122,20 @@
 
 /* ===== Checkbox / Radio items ===== */
 
-.pdx-menu-check {
+/* Drawn from the state, on the item itself (#1924): every checkable item reserves the tick's column,
+   so the labels line up, and a checked one draws the tick in it. No helper element to write, and none
+   to put in the wrong place. The tick is drawn, not read: aria-checked already says it. */
+.pdx-menu-item:is([role="menuitemcheckbox"], [role="menuitemradio"])::before {
+    content: '';
     width: 1rem;
     flex-shrink: 0;
     text-align: center;
     font-size: 0.75rem;
 }
 
-.pdx-menu-check:empty::after {
-    content: '';
-    display: inline-block;
-    width: 1rem;
-}
-
-.pdx-menu-item[aria-checked="true"] .pdx-menu-check::after {
+.pdx-menu-item:is([role="menuitemcheckbox"], [role="menuitemradio"])[aria-checked="true"]::before {
     content: '✓';
+    content: '✓' / '';
     color: var(--pdx-color-primary-ink);
     font-weight: bold;
 }

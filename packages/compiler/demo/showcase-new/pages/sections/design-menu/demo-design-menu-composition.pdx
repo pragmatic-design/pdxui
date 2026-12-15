@@ -10,8 +10,8 @@
         <button class="pdx-menu-item"><span class="pdx-menu-icon">&#128196;</span> Paste <span class="pdx-menu-shortcut">Ctrl+V</span></button>
         <div class="pdx-menu-separator"></div>
         <div class="pdx-menu-label">View</div>
-        <button class="pdx-menu-item pdx-menu-check" role="menuitemcheckbox" aria-checked="true">Show Hidden</button>
-        <button class="pdx-menu-item pdx-menu-check" role="menuitemcheckbox" aria-checked="false">Compact Mode</button>
+        <button class="pdx-menu-item" role="menuitemcheckbox" aria-checked="true">Show Hidden</button>
+        <button class="pdx-menu-item" role="menuitemcheckbox" aria-checked="false">Compact Mode</button>
         <div class="pdx-menu-separator"></div>
         <button class="pdx-menu-item pdx-menu-danger"><span class="pdx-menu-icon">&#128465;</span> Delete <span class="pdx-menu-shortcut">Del</span></button>
       </div>
