@@ -516,7 +516,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // strings every component carries, in one table, took the find panel's thirteen (#1864).
     // 42.4 → 42.6 (the owner's standing rule; 42.2 → 42.5 measured on rebuilt dists, main against the
     // change): pdx-list's error state (#1916), as for /ui above. The alert is not in the entry.
-    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.6 },
+    // 42.6 → 42.8 (the owner's standing rule; 42.7 measured in CI against 42.6): chip.css, which
+    // pdx-select loads for its chips, fills a native status chip (#1948), the rules buttons.css held
+    // and never reached a chip with.
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.8 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9
@@ -532,9 +535,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
  * modal (#1709): transformable.css (1.2 KB alone), in the chunk a dialog imports only once
  * `draggable` or `resizable` is set, and dialog.css's rules for the modeless backdrop and the placed
  * panel, which the page loads.
+ *
+ * The form page 22.3 (the owner's standing rule; 22.2 measured in CI against 22.1) since the status
+ * tints follow the theme: buttons.css draws a coloured outline button's hover from its `-soft`
+ * (#1927), and chip.css, which pdx-select loads, fills a native status chip (#1948).
  */
 const CSS_ONE_BUTTON = 10.5;
-const CSS_FORM_PAGE = 22.1;
+const CSS_FORM_PAGE = 22.3;
 
 /** How far under its ceiling a measurement may sit before the ceiling must come down. */
 const SLACK_KB = 2;
