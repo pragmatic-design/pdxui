@@ -606,6 +606,9 @@ semver.
 
 ### Fixes
 
+- `@pdxui/router`'s `custom-elements.json` ties `pdx-link`'s `params` field to its attribute
+  (#1942), as `to` and `exact` already were. A tool that merged the two listed `params` twice: the
+  site's API table did, and warned of a duplicate key in dev, and so did the agent skill.
 - A coloured outline button (`.pdx-outline-primary`, `-danger`, `-success`, `-warning`) keeps its
   label readable on hover in dark (#1927). The hover tint was a fixed ramp step, near white in both
   schemes, under a label made for the dark page: about 2:1 in twelve themes. It is now the status's
