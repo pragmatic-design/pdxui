@@ -442,18 +442,23 @@
     margin-left: 0;
 }
 
-/* Loading button state — uses --_btn-color to hide text without !important. A native <button> takes
-   the class; pdx-button is :state(loading) on its host (#291), and no longer writes the class. */
+/* Loading button state. A native <button> takes the class; pdx-button is :state(loading) on its host
+   (#291), and no longer writes the class.
+   The label is hidden with its FILL, not its colour (#1925): every variant sets `color` with more
+   weight than a state class has, and `color: transparent` lost to all of them, leaving the label under
+   the spinner. No variant sets `-webkit-text-fill-color`, so this wins whatever the variant, and
+   `color` stays the variant's label colour — the spinner draws in it (`currentColor`), which every
+   variant already holds against its own fill. An element inside (an icon, a label part) is hidden,
+   keeping its room, so the button keeps its idle width. */
 .pdx-loading,
 :where(pdx-button):state(loading) > [data-part="root"] {
     position: relative;
     pointer-events: none;
+    -webkit-text-fill-color: transparent;
 }
-.pdx-loading,
-.pdx-loading:hover,
-:where(pdx-button):state(loading) > [data-part="root"],
-:where(pdx-button):state(loading) > [data-part="root"]:hover {
-    color: transparent;
+.pdx-loading > *,
+:where(pdx-button):state(loading) > [data-part="root"] > * {
+    visibility: hidden;
 }
 
 .pdx-loading::after,
@@ -464,38 +469,10 @@
     margin: auto;
     width: 1.25em;
     height: 1.25em;
-    border: 2px solid var(--pdx-color-primary-text);
+    border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
     animation: pdx-spin 0.6s linear infinite;
-}
-
-@variant pdx-button variant(danger, primary) {
-    :scope:state(loading) > [data-part="root"]::after {
-        border-color: var(--pdx-color-primary-text);
-        border-right-color: transparent;
-    }
-}
-
-@variant pdx-button variant(secondary, ghost) {
-    :scope:state(loading) > [data-part="root"]::after {
-        border-color: var(--pdx-color-text);
-        border-right-color: transparent;
-    }
-}
-
-@variant pdx-button variant(success, info) {
-    :scope:state(loading) > [data-part="root"]::after {
-        border-color: light-dark(white, var(--pdx-gray-950));
-        border-right-color: transparent;
-    }
-}
-
-@variant pdx-button variant(warning) {
-    :scope:state(loading) > [data-part="root"]::after {
-        border-color: var(--pdx-gray-900);
-        border-right-color: transparent;
-    }
 }
 
 @keyframes pdx-spin {

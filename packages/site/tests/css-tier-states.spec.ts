@@ -39,6 +39,101 @@ test.describe('/design/tabs', () => {
     });
 });
 
+test.describe('loading buttons', () => {
+    // #1925: `.pdx-loading { color: transparent }` lost to every variant's colour, so the label stayed
+    // under the spinner. A loading button paints no label, keeps its idle width, and its spinner is
+    // seen on its fill: 3:1 against what is behind it, measured on the colours the browser resolves.
+    type Seen = { label: string; paint: number; spinner: number; widthDelta: number };
+    /** `class`: the native button takes `.pdx-loading`; `prop`: the pdx-button's `loading` is set. */
+    async function measure(page: import('@playwright/test').Page, selector: string, how: 'class' | 'prop'): Promise<Seen[]> {
+        return page.locator(selector).evaluateAll(async (els, mode) => {
+            const toggle = (el: Element, on: boolean) => {
+                if (mode === 'class') el.classList.toggle('pdx-loading', on);
+                else (el as HTMLElement & { loading: boolean }).loading = on;
+            };
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 1;
+            const g = canvas.getContext('2d', { willReadFrequently: true })!;
+            const rgba = (c: string) => { g.clearRect(0, 0, 1, 1); g.fillStyle = c; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data]; };
+            const lum = ([r, gr, b]: number[]) => {
+                const lin = (v: number) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+                return 0.2126 * lin(r) + 0.7152 * lin(gr) + 0.0722 * lin(b);
+            };
+            // The colour behind the button: the first ancestor with a background, else the page.
+            const behind = (el: Element) => {
+                for (let n: Element | null = el.parentElement; n; n = n.parentElement) {
+                    const bg = getComputedStyle(n).backgroundColor;
+                    if (rgba(bg)[3] > 0) return bg;
+                }
+                return getComputedStyle(document.documentElement).backgroundColor;
+            };
+            const paintOver = (base: string, top: string) => { g.clearRect(0, 0, 1, 1); g.fillStyle = base; g.fillRect(0, 0, 1, 1); g.fillStyle = top; g.fillRect(0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data]; };
+            const out = [];
+            for (const host of els) {
+                const btn = (host.matches('pdx-button') ? host.querySelector('[data-part="root"]') : host) as HTMLElement;
+                toggle(host, false);
+                await new Promise(requestAnimationFrame);
+                const idle = btn.getBoundingClientRect().width;
+                toggle(host, true);
+                await new Promise(requestAnimationFrame);
+                const s = getComputedStyle(btn);
+                // The fill is the background colour over what is behind; a gradient (the Pragmatic
+                // themes paint their primary as one) covers the box, so then the fill is each of its
+                // stops. The spinner is measured against each, and the worst counts.
+                const base = paintOver(behind(btn), s.backgroundColor);
+                const baseCss = `rgb(${base.slice(0, 3).join(',')})`;
+                const stops = s.backgroundImage.match(/(?:oklch|oklab|rgba?|hsla?|color)\([^()]*\)|#[0-9a-f]{3,8}\b/gi) ?? [];
+                const fills = stops.length ? stops.map((c) => paintOver(baseCss, c)) : [base];
+                const spinColour = getComputedStyle(btn, '::after').borderTopColor;
+                const ratios = fills.map((fill) => {
+                    const spin = paintOver(`rgb(${fill.slice(0, 3).join(',')})`, spinColour);
+                    const [a, b] = [lum(fill), lum(spin)];
+                    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+                });
+                out.push({
+                    label: `${btn.className || host.getAttribute('variant')} "${btn.textContent!.trim()}"`,
+                    paint: rgba(s.webkitTextFillColor)[3],
+                    spinner: Math.min(...ratios),
+                    widthDelta: Math.abs(btn.getBoundingClientRect().width - idle),
+                });
+            }
+            return out;
+        }, how);
+    }
+    const check = (seen: Seen[]) => {
+        expect(seen.length).toBeGreaterThanOrEqual(3);
+        for (const b of seen) {
+            expect(b.paint, `${b.label}: the label's paint alpha`).toBe(0);
+            expect(b.spinner, `${b.label}: spinner against its fill`).toBeGreaterThanOrEqual(3);
+            expect(b.widthDelta, `${b.label}: width change`).toBeLessThanOrEqual(0.5);
+        }
+    };
+
+    for (const scheme of ['light', 'dark']) {
+        test(`/design/buttons, ${scheme}: a .pdx-loading button shows its spinner and no label, at its idle width`, async ({ page }) => {
+            await page.goto('/design/buttons', { waitUntil: 'networkidle' });
+            await page.evaluate((s) => document.documentElement.setAttribute('pdx-scheme', s), scheme);
+            check(await measure(page, 'button.pdx-loading', 'class'));
+        });
+
+        test(`/components/pdx-button, ${scheme}: a loading pdx-button shows its spinner and no label, at its idle width`, async ({ page }) => {
+            await page.goto('/components/pdx-button', { waitUntil: 'networkidle' });
+            await page.evaluate((s) => document.documentElement.setAttribute('pdx-scheme', s), scheme);
+            const variants = ['primary', 'secondary', 'outline', 'ghost', 'danger', 'success', 'warning', 'info'];
+            const selector = variants.map((v) => `.cmp-gallery pdx-button[variant="${v}"]:not([disabled]):not([loading])`).join(', ');
+            // One per variant: the first of each.
+            await page.evaluate((sel) => {
+                const seen = new Set<string>();
+                for (const b of document.querySelectorAll(sel)) {
+                    const v = b.getAttribute('variant')!;
+                    if (!seen.has(v)) { seen.add(v); b.setAttribute('data-loading-probe', ''); }
+                }
+            }, selector);
+            check(await measure(page, '[data-loading-probe]', 'prop'));
+        });
+    }
+});
+
 test.describe('/design/menu', () => {
     // #1924: the checked items drew no mark and collapsed to 1rem, the label spilling out of them.
     // A checkable item shows one tick when checked and none when not, as wide as its menu, its label
