@@ -13,6 +13,7 @@
  */
 import { test, expect, type ConsoleMessage, type Page } from './fixture';
 import { unstyledScaffolding } from './scaffolding';
+import { namelessButtons } from './button-names';
 import { LIBRARY_TAGS } from './library-tags';
 import { PHONE, expectFitsPhone, settledAtPhone } from './phone-checks';
 
@@ -185,6 +186,10 @@ test.describe('every component page loads', () => {
             await expect(page.locator('.cmp-placeholder'), `${short}: the "demos are being finalized" placeholder`).toHaveCount(0);
             const heroCode = await page.locator('#overview app-demo').evaluateAll((els) => els.map((e) => (e as HTMLElement & { code?: string }).code ?? ''));
             expect(heroCode, `${short}: the demo is the bare element`).not.toContain(`<${tag}>${short}</${tag}>`);
+            // Every button the gallery shows has a name (#1944): an icon-only button with neither
+            // text nor a label is announced as "button" and nothing else, axe's button-name.
+            const unnamed = await page.locator('.cmp-gallery button').evaluateAll(namelessButtons);
+            expect(unnamed, `${short}: buttons with no accessible name`).toEqual([]);
         });
     }
 });

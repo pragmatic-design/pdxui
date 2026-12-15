@@ -338,7 +338,7 @@ registerIconSet('solid', (name) => solidIcons[name] ?? '');
     <button class="pdx-primary"><pdx-icon name="plus" size="sm"></pdx-icon> New Project</button>
     <button class="pdx-secondary"><pdx-icon name="download" size="sm"></pdx-icon> Export</button>
     <button class="pdx-danger"><pdx-icon name="trash" size="sm"></pdx-icon> Delete</button>
-    <button class="pdx-ghost"><pdx-icon name="settings" size="sm"></pdx-icon></button>
+    <button class="pdx-ghost" aria-label="Settings"><pdx-icon name="settings" size="sm"></pdx-icon></button>
   </div>
 
   <div class="comp-card">

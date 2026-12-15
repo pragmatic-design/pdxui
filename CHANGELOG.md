@@ -606,6 +606,15 @@ semver.
 
 ### Fixes
 
+- `pdx-data-grid` never cuts a number, a currency or a date (#1929): its column grows past the
+  `width` it declares to its widest formatted value. "€105,000.…" read on a 120px Salary column,
+  because a cell's measured need counted up to the declared width and no further (#1493). A text
+  column keeps its width and its ellipsis.
+- The menus of `pdx-menubar` (each top-level panel and its submenus) and of `pdx-split-button` are
+  named by what opens them, with `aria-labelledby` (#1955), as `pdx-dropdown-menu`'s and `pdx-menu`'s
+  already were: a screen reader opening one heard "menu" and nothing else. The component gives each
+  of its triggers an id. `pdx-fieldset`'s error is no longer `role="alert"`: inside a form, a refused
+  submit is announced once, by `pdx-form`; the error stays the fieldset's description.
 - `@pdxui/router`'s `custom-elements.json` ties `pdx-link`'s `params` field to its attribute
   (#1942), as `to` and `exact` already were. A tool that merged the two listed `params` twice: the
   site's API table did, and warned of a duplicate key in dev, and so did the agent skill.

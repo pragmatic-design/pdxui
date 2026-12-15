@@ -25,7 +25,10 @@ export interface ColumnDef<T = unknown> {
     header?: string;
 
     // Sizing
-    /** Fixed width in px. */
+    /**
+     * Fixed width in px. A `number`, `currency` or `date` column grows past it to its widest value,
+     * which is never cut; a text column cuts what does not fit with an ellipsis.
+     */
     width?: number;
     /** Minimum width in px. Default: 50. */
     minWidth?: number;

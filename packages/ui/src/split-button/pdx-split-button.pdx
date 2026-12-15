@@ -9,7 +9,7 @@
 // Reuses menu rendering pattern from pdx-dropdown-menu.
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
-import { focusGroup, onDestroy, onNextFrame, untracked } from '@pdxui/core';
+import { focusGroup, generatedId, onDestroy, onNextFrame, untracked } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import type { MenuItem } from '../menu/menu-types';
 import { sanitizeSVG } from '../shared/sanitize';
@@ -302,6 +302,8 @@ onNextFrame(() => {
   arrowEl.type = 'button';
   arrowEl.className = `pdx-${variantName} pdx-split-arrow`;
   arrowEl.dataset.part = 'trigger';
+  // The id the menu is labelled by (#1955).
+  arrowEl.id = generatedId('pdx-split-trigger');
   if (sizeName) arrowEl.setAttribute('size', sizeName);
   arrowEl.setAttribute('aria-haspopup', 'menu');
   arrowEl.setAttribute('aria-expanded', 'false');
@@ -325,6 +327,8 @@ onNextFrame(() => {
   panelEl.className = 'pdx-split-button-panel pdx-menu';
   panelEl.dataset.part = 'menu';
   panelEl.setAttribute('role', 'menu');
+  // Named by the arrow ("More actions"), so a screen reader opening it does not hear only "menu" (#1955).
+  panelEl.setAttribute('aria-labelledby', arrowEl.id);
   panelEl.style.display = 'none';
   built = true;
 });

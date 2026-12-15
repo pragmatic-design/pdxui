@@ -15,7 +15,7 @@
     <div class="pdx-fieldset-content" data-part="content" :id="contentId" :style="collapsed ? 'display:none' : ''">
       <slot></slot>
     </div>
-    <div class="pdx-fieldset-error" data-part="error" role="alert" :id="errorId" :style="error ? '' : 'display:none'">{{ error }}</div>
+    <div class="pdx-fieldset-error" data-part="error" :id="errorId" :style="error ? '' : 'display:none'">{{ error }}</div>
   </fieldset>
 </template>
 
@@ -83,7 +83,9 @@ const descId = `${uid}-desc`;
 const errorId = `${uid}-error`;
 // A2: the group is described by its description and its error message, while each is shown. A
 // `group` may not carry aria-invalid (axe's aria-allowed-attr); the message says it, and the
-// controls inside say their own.
+// controls inside say their own. The error is no `role="alert"` (#1955): inside a form, a refused
+// submit is announced once, by pdx-form's summary, as pdx-form-field's errors are (#1920); the group
+// reads its error when the user enters it.
 const describedBy = $derived([description && descId, error && errorId].filter(Boolean).join(' '));
 // Read where it is bound: a locale loaded later reaches it.
 const toggleName = $derived(uiString('fieldset', 'toggle'));

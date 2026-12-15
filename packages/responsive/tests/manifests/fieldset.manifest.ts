@@ -13,7 +13,7 @@
  *       </legend>
  *       <div class="pdx-fieldset-description">…</div>  ← display:none when empty
  *       <div class="pdx-fieldset-content"><slot></slot></div>  ← slotted content (fields)
- *       <div class="pdx-fieldset-error" role="alert">…</div>   ← display:none when empty
+ *       <div class="pdx-fieldset-error">…</div>   ← display:none when empty; describes the fieldset
  *     </fieldset>
  *
  * ACCESSIBILITY — no bug:
