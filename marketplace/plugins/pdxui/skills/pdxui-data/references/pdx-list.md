@@ -294,7 +294,7 @@ function onPageChange(evt) {
   <pdx-list :items="thread.comments" dividers data-test="comments">
     @snippet item(c) {
       <article class="comment" :aria-label="c.author + ', ' + c.text" data-test="comment">
-        <pdx-avatar class="who" :alt="c.author" size="sm" decorative></pdx-avatar>
+        <pdx-avatar class="who" :name="c.author" size="sm" decorative></pdx-avatar>
         <div class="body">
           <p class="meta"><strong>{{ c.author }}</strong> <pdx-relative-time :datetime="c.at" class="pdx-ink-muted"></pdx-relative-time></p>
           <p class="text">{{ c.text }}</p>
@@ -309,7 +309,7 @@ function onPageChange(evt) {
               @for (c.replies as r; track r.id) {
                 <li>
                   <article class="comment reply" :aria-label="r.author + ', ' + r.text" data-test="reply-item">
-                    <pdx-avatar class="who" :alt="r.author" size="xs" decorative></pdx-avatar>
+                    <pdx-avatar class="who" :name="r.author" size="xs" decorative></pdx-avatar>
                     <div class="body">
                       <p class="meta"><strong>{{ r.author }}</strong> <pdx-relative-time :datetime="r.at" class="pdx-ink-muted"></pdx-relative-time></p>
                       <p class="text">{{ r.text }}</p>

@@ -4,18 +4,18 @@
     <p class="pdx-txt-small pdx-ink-muted">CSS overlap stack with <code>+N</code> overflow counter.</p>
 
     <div class="avatar-stack">
-      <pdx-avatar src="/avatars/person-1.svg" alt="User 1"></pdx-avatar>
-      <pdx-avatar src="/avatars/person-2.svg" alt="User 2"></pdx-avatar>
-      <pdx-avatar src="/avatars/person-3.svg" alt="User 3"></pdx-avatar>
-      <pdx-avatar alt="User 4"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-1.svg" name="User 1"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-2.svg" name="User 2"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-3.svg" name="User 3"></pdx-avatar>
+      <pdx-avatar name="User 4"></pdx-avatar>
       <span class="avatar-more" role="img" aria-label="5 more">+5</span>
     </div>
 
     <div class="avatar-stack lg" style="margin-top:var(--pdx-space-md)">
-      <pdx-avatar src="/avatars/person-5.svg" alt="Alice" size="lg"></pdx-avatar>
-      <pdx-avatar src="/avatars/person-6.svg" alt="Bob" size="lg"></pdx-avatar>
-      <pdx-avatar alt="Charlie" size="lg"></pdx-avatar>
-      <pdx-avatar alt="Diana" size="lg"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-5.svg" name="Alice" size="lg"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-6.svg" name="Bob" size="lg"></pdx-avatar>
+      <pdx-avatar name="Charlie" size="lg"></pdx-avatar>
+      <pdx-avatar name="Diana" size="lg"></pdx-avatar>
       <span class="avatar-more lg" role="img" aria-label="12 more">+12</span>
     </div>
     <p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">

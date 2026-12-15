@@ -877,6 +877,14 @@ semver.
 
 ### Changed
 
+- `pdx-avatar` takes a person's name from `name` (#1921): initials, accessible name and auto colour.
+  `alt` is the name of an image's text alternative, and the avatar read the person from it, so a page
+  that wrote `name="Ada Lovelace"` showed "?", hidden from screen readers. **`alt` is deprecated**: it
+  is still read when `name` is not set, until 1.0, and in development it warns once with the `name`
+  to write. `pdx-avatar-group` hands its items' names over as `name`. Overlapping avatars in a group
+  now always carry a 2px ring in the surface colour, `--pdx-avatar-group-ring` for a container on
+  another surface, where their initials ran into each other; the opt-in class that drew it,
+  `.pdx-avatar-group-bordered`, is removed.
 - The success, warning and error toasts and alerts take their tint from the theme (#1949): the
   ground is the status's `-soft`, as the info toast and alert already were, and a toast's frame is
   the status colour at low alpha. Their fixed hex and oklch tints were lighter than info's, so the

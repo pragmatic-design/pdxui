@@ -947,7 +947,7 @@ const pagedDS = createDataSource({
     @snippet cell(row, column, value) {
       @if (column.field === 'name') {
         <div class="user-cell">
-          <pdx-avatar size="xs" :alt="row.name"></pdx-avatar>
+          <pdx-avatar size="xs" :name="row.name"></pdx-avatar>
           <strong>{{ value }}</strong>
         </div>
       }

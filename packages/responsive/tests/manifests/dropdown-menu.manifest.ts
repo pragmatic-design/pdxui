@@ -122,7 +122,7 @@ export const dropdownMenu: ComponentManifest = {
             html: `
                 <pdx-dropdown-menu data-test="dd-custom"
                     items='[{"key":"profile","label":"Profile"},{"key":"out","label":"Sign out"}]'>
-                    <span slot="trigger" data-test="dd-avatar" style="display:inline-flex;border-radius:50%;cursor:pointer"><pdx-avatar alt="Ada Smith" size="sm"></pdx-avatar></span>
+                    <span slot="trigger" data-test="dd-avatar" style="display:inline-flex;border-radius:50%;cursor:pointer"><pdx-avatar name="Ada Smith" size="sm"></pdx-avatar></span>
                 </pdx-dropdown-menu>`,
             setup: `
                 const host = document.querySelector('section:not([hidden]) [data-test="dd-custom"]');

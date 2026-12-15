@@ -38,9 +38,14 @@
     margin-right: calc(var(--pdx-focus-offset) + var(--pdx-focus-inset-width) + 1px);
 }
 
-.pdx-avatar-group-bordered {
-    box-shadow: 0 0 0 2px var(--pdx-color-surface, #fff);
-    border-radius: 50%;
+/* The ring (#1921): avatars that overlap are kept apart by a ring in the colour of the surface they
+   sit on, always, or their initials and pictures run into each other. On the avatar's box, so it
+   follows its shape, square or circle; on the "+N" too, which overlaps the same way. A container on
+   another surface sets `--pdx-avatar-group-ring`. The opt-in class that drew it,
+   `.pdx-avatar-group-bordered`, is gone: the ring is the group's own. */
+.pdx-avatar-group > .pdx-avatar-group-item > [data-part="root"],
+.pdx-avatar-group > .pdx-avatar-group-overflow {
+    box-shadow: 0 0 0 2px var(--pdx-avatar-group-ring, var(--pdx-color-surface));
 }
 
 /* Overflow badge — circular, matches avatar sizes */

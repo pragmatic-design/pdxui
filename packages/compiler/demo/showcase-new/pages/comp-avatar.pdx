@@ -35,11 +35,12 @@
       <div class="options-table">
         <div class="opt-header"><span>Prop</span><span>Type</span><span>Description</span></div>
         <div class="opt-row"><code>src</code><span>string</span><span>Image URL. Falls back to initials on error.</span></div>
-        <div class="opt-row"><code>alt</code><span>string</span><span>Name — used for initials, aria-label, and auto-color. Without it the avatar is decorative: aria-hidden, no role</span></div>
+        <div class="opt-row"><code>name</code><span>string</span><span>The person's name — used for initials, aria-label, and auto-color. Without it the avatar is decorative: aria-hidden, no role</span></div>
+        <div class="opt-row"><code>alt</code><span>string</span><span>Deprecated: the person's name, read when <code>name</code> is not set, until 1.0</span></div>
         <div class="opt-row"><code>size</code><span>string</span><span>xs (24px), sm (32px), md (40px), lg (48px), xl (64px)</span></div>
         <div class="opt-row"><code>shape</code><span>string</span><span>circle (default), square</span></div>
         <div class="opt-row"><code>color</code><span>string</span><span>auto (default, from name hash), or CSS color value</span></div>
-        <div class="opt-row"><code>decorative</code><span>boolean</span><span>Beside the name written out: initials and colour still come from <code>alt</code>, but the avatar is aria-hidden, no role or label, so the name is not read twice</span></div>
+        <div class="opt-row"><code>decorative</code><span>boolean</span><span>Beside the name written out: initials and colour still come from <code>name</code>, but the avatar is aria-hidden, no role or label, so the name is not read twice</span></div>
       </div>
     </section>
   </div>

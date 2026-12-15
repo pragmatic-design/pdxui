@@ -181,5 +181,10 @@
       "name": "overflow",
       "description": "The «+N» counter for the avatars not shown."
     }
+  ],
+  "cssProperties": [
+    {
+      "name": "--pdx-avatar-group-ring"
+    }
   ]
 }

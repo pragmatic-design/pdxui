@@ -2427,6 +2427,11 @@
               "name": "overflow",
               "description": "The «+N» counter for the avatars not shown."
             }
+          ],
+          "cssProperties": [
+            {
+              "name": "--pdx-avatar-group-ring"
+            }
           ]
         }
       ],
@@ -2466,8 +2471,18 @@
             },
             {
               "kind": "field",
-              "name": "alt",
+              "name": "name",
               "description": "The person's name: initials, accessible name and auto color. Without it, or with `decorative`, the avatar is aria-hidden.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "name"
+            },
+            {
+              "kind": "field",
+              "name": "alt",
+              "description": "Deprecated: use name. The person's name, read when name is not set, until 1.0.",
               "type": {
                 "text": "string"
               },
@@ -2487,7 +2502,7 @@
             {
               "kind": "field",
               "name": "decorative",
-              "description": "Beside the person's name written out: the initials and the colour still come from `alt`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
+              "description": "Beside the person's name written out: the initials and the colour still come from `name`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
               "type": {
                 "text": "boolean"
               },
@@ -2550,9 +2565,18 @@
               "default": "''"
             },
             {
+              "name": "name",
+              "fieldName": "name",
+              "description": "The person's name: initials, accessible name and auto color. Without it, or with `decorative`, the avatar is aria-hidden.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
               "name": "alt",
               "fieldName": "alt",
-              "description": "The person's name: initials, accessible name and auto color. Without it, or with `decorative`, the avatar is aria-hidden.",
+              "description": "Deprecated: use name. The person's name, read when name is not set, until 1.0.",
               "type": {
                 "text": "string"
               },
@@ -2570,7 +2594,7 @@
             {
               "name": "decorative",
               "fieldName": "decorative",
-              "description": "Beside the person's name written out: the initials and the colour still come from `alt`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
+              "description": "Beside the person's name written out: the initials and the colour still come from `name`, but\nthe avatar is aria-hidden, with no role or label, so the name is not read twice (#1054).",
               "type": {
                 "text": "boolean"
               },

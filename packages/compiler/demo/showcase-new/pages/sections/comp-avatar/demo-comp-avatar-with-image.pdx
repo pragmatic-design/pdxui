@@ -4,10 +4,10 @@
     <p class="pdx-txt-small pdx-ink-muted"><code>src</code> for image. Falls back to initials on error.</p>
 
     <div class="demo-row">
-      <pdx-avatar src="/avatars/person-1.svg" alt="Jane Doe"></pdx-avatar>
-      <pdx-avatar src="/avatars/person-2.svg" alt="Alex Smith"></pdx-avatar>
-      <pdx-avatar src="/avatars/person-3.svg" alt="Mary Kim"></pdx-avatar>
-      <pdx-avatar src="/missing-avatar.jpg" alt="Error Fallback"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-1.svg" name="Jane Doe"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-2.svg" name="Alex Smith"></pdx-avatar>
+      <pdx-avatar src="/avatars/person-3.svg" name="Mary Kim"></pdx-avatar>
+      <pdx-avatar src="/missing-avatar.jpg" name="Error Fallback"></pdx-avatar>
     </div>
     <p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-xs)">
       The last one points at a file this site does not have — falls back to initials with auto color.

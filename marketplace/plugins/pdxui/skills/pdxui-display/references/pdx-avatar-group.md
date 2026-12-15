@@ -18,6 +18,8 @@ Stacked avatars with an overflow count.
 
 **Parts:** `[data-part="root"]` — The row the avatars and the counter are laid out in.; `[data-part="avatar"]` — Each avatar shown.; `[data-part="overflow"]` — The «+N» counter for the avatars not shown.
 
+**Tokens:** `--pdx-avatar-group-ring`. Set one at `:root`, on a subtree, or on the element itself.
+
 
 #### Examples
 

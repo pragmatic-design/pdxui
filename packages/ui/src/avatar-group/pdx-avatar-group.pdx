@@ -89,7 +89,7 @@ function renderGroup(): void {
 
   visible.forEach((item, idx) => {
     const avatar = document.createElement('pdx-avatar');
-    if (item.name) avatar.setAttribute('alt', item.name);
+    if (item.name) avatar.setAttribute('name', item.name);
     if (item.src) avatar.setAttribute('src', item.src);
     if (item.color) avatar.setAttribute('color', item.color);
     avatar.setAttribute('size', avatarSize);

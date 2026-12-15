@@ -5,7 +5,7 @@
         <pdx-icon name="menu" size="20"></pdx-icon>
       </button>
       <a class="topbar-brand" :href="home" @click="followHome">{{ brand }}</a>
-      <pdx-avatar size="sm" decorative :alt="user" :src="avatar"></pdx-avatar>
+      <pdx-avatar size="sm" decorative :name="user" :src="avatar"></pdx-avatar>
     </header>
     <pdx-bottom-nav :items="sections" :activeKey="current" @pdx-select="choose"></pdx-bottom-nav>
   </div>
