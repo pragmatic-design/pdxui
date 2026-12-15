@@ -167,6 +167,38 @@ test.describe('/design/kbd', () => {
     });
 });
 
+test.describe('/design/nav breadcrumb', () => {
+    // #1934: the CSS breadcrumb is documented with plain <a> crumbs, which no rule of the design system
+    // drew, so they took the host page's link colour (the site's gold), and its separator was glued to
+    // the crumb before it ("Home/ Projects/"). A crumb takes the breadcrumb's link colour, the one
+    // .pdx-breadcrumb-link has, and the separator has the same room on both sides.
+    test('a crumb takes the breadcrumb link colour, and the separator is spaced on both sides', async ({ page }) => {
+        await page.goto('/design/nav', { waitUntil: 'networkidle' });
+        const trail = page.locator('nav.pdx-breadcrumb').first();
+        const seen = await trail.evaluate((nav) => {
+            // The colour the design system gives a breadcrumb link, read from its own class.
+            const probe = document.createElement('a');
+            probe.className = 'pdx-breadcrumb-link';
+            probe.href = '#';
+            nav.parentElement!.appendChild(probe);
+            const expected = getComputedStyle(probe).color;
+            probe.remove();
+            const crumbs = [...nav.querySelectorAll<HTMLAnchorElement>(':scope > a')];
+            const seps = [...nav.children].slice(0, -1).map((c) => {
+                const s = getComputedStyle(c, '::after');
+                return { left: parseFloat(s.marginLeft), right: parseFloat(s.marginRight) };
+            });
+            return { expected, colours: crumbs.map((a) => `${a.textContent}: ${getComputedStyle(a).color}`), seps };
+        });
+        expect(seen.colours.length).toBeGreaterThanOrEqual(2);
+        for (const c of seen.colours) expect(c).toBe(`${c.split(':')[0]}: ${seen.expected}`);
+        for (const sep of seen.seps) {
+            expect(sep.left, 'room before the separator').toBeGreaterThan(0);
+            expect(sep.left, 'the same room on both sides').toBe(sep.right);
+        }
+    });
+});
+
 test.describe('/design/menu', () => {
     // #1924: the checked items drew no mark and collapsed to 1rem, the label spilling out of them.
     // A checkable item shows one tick when checked and none when not, as wide as its menu, its label

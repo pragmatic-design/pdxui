@@ -620,6 +620,11 @@ semver.
   itself, which its keys took too (about 9px). The word between two keys is now its own element,
   `<span class="pdx-kbd-then">then</span>`, the only smaller part; a word written as bare text in the
   sequence is drawn at the text's size.
+- The CSS breadcrumb draws its plain `<a>` crumbs (#1934): the muted link colour of
+  `.pdx-breadcrumb-link`, the primary ink and an underline on hover, the focus ring. They were the
+  one element of the trail the design system left unstyled, so they took the host page's link colour.
+  The separator has the same room on both sides, as `pdx-breadcrumb`'s, and a crumb's underline no
+  longer runs under it.
 - The focus colour reaches 3:1 on the page, a card and an inset field, in light and in dark (#1912,
   WCAG 2.4.11). `--pdx-color-focus` is now `light-dark()` in `tokens.css` and in eight themes whose
   single value failed one scheme: neutral's charcoal was 2.18:1 on the dark page, pragmatic-gold's

@@ -361,8 +361,30 @@ pdx-breadcrumb { display: block; }
 .pdx-breadcrumb { font-size: var(--pdx-text-sm); }
 
 /* CSS breadcrumb separator — glyph from the token so every theme (incl. the
-   neutral canvas) gets one; themes add thin ::after overrides for size/color. */
-.pdx-breadcrumb > *:not(:last-child)::after { content: var(--pdx-breadcrumb-separator); }
+   neutral canvas) gets one; themes add thin ::after overrides for size/color.
+   The same room on both sides as pdx-breadcrumb's separator (#1934): it was glued to the crumb before
+   it, "Home/ Projects/". An inline-block, so a crumb's underline on hover does not run under it. */
+.pdx-breadcrumb > *:not(:last-child)::after {
+    content: var(--pdx-breadcrumb-separator);
+    display: inline-block;
+    margin-inline: var(--pdx-space-xs);
+    color: var(--pdx-color-muted);
+}
+
+/* The crumbs the CSS breadcrumb is documented with are plain <a>: drawn as pdx-breadcrumb draws its
+   links (#1934). Without a rule of the design system they were the one element of the trail it left
+   unstyled, and took whatever the host page gives a link. */
+.pdx-breadcrumb > a {
+    color: var(--pdx-color-muted);
+    text-decoration: none;
+    transition: color var(--pdx-transition);
+}
+.pdx-breadcrumb > a:hover { color: var(--pdx-color-primary-ink); text-decoration: underline; }
+.pdx-breadcrumb > a:focus-visible {
+    outline: var(--pdx-focus-width) solid var(--pdx-color-focus);
+    outline-offset: var(--pdx-focus-offset);
+    border-radius: var(--pdx-radius-sm);
+}
 
 .pdx-breadcrumb-list {
     display: flex;
