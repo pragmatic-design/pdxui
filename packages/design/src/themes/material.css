@@ -7,9 +7,6 @@
    ========================================================================== */
 
 [pdx-theme="material"] {
-    --pdx-hue-primary: 280;
-    --pdx-hue-accent:  155;
-
     /* M3 purple primary (#6442d6) */
     --pdx-color-primary:       oklch(0.50 0.20 280);
     --pdx-color-primary-hover: oklch(0.43 0.22 280);
@@ -19,7 +16,6 @@
     --pdx-color-focus:         oklch(0.60 0.20 280);
 
     /* M3 error */
-    --pdx-hue-danger: 30;
     --pdx-color-danger:       light-dark(oklch(0.55 0.22 30), oklch(0.57 0.18 30));
     --pdx-color-danger-hover: light-dark(oklch(0.48 0.24 30), oklch(0.62 0.20 30));
 

@@ -1,7 +1,7 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Shade Ramps</h2>
-    <p class="pdx-txt-small pdx-ink-muted">10-step lightness scale for each semantic color. OKLCH: same hue & chroma, vary lightness from 0.97 (lightest) to 0.22 (darkest). Like the gray scale but for every color.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Each role's colour, lighter or darker: ten steps with the role's hue and a share of its chroma, from lightness 0.97 to 0.22. A low-chroma role, like neutral's charcoal, gets a low-chroma ramp.</p>
 
     <div class="ramp-section">
       <span class="pdx-txt-label pdx-ink-primary ramp-label">Primary</span>

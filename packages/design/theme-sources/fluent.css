@@ -7,9 +7,6 @@
    ========================================================================== */
 
 [pdx-theme="fluent"] {
-    --pdx-hue-primary: 210;
-    --pdx-hue-accent:  175;
-
     /* Fluent brand Web blue (#0f6cbd) */
     --pdx-color-primary:       oklch(0.52 0.16 215);
     --pdx-color-primary-hover: oklch(0.46 0.18 215);

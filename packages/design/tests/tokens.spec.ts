@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { getToken, setHtmlAttr } from './helpers';
 
 const URL = '/demo/test-harness.html';
@@ -32,8 +32,8 @@ test.describe('token integrity', () => {
         '--pdx-ease', '--pdx-duration',
         // Density
         '--pdx-density-factor',
-        // Color hues
-        '--pdx-hue-primary', '--pdx-hue-accent', '--pdx-hue-danger', '--pdx-hue-warning', '--pdx-hue-success',
+        // Shade ramps, derived from their role's colour (#1928)
+        '--pdx-primary-500', '--pdx-accent-500', '--pdx-danger-500', '--pdx-warning-500', '--pdx-success-500',
     ];
 
     for (const token of requiredTokens) {
@@ -119,34 +119,33 @@ test.describe('max-width scale', () => {
 // ==========================================================================
 
 test.describe('theme hue overrides', () => {
-    test('pragmatic theme changes primary hue', async ({ page }) => {
-        const defaultHue = await getToken(page, '--pdx-hue-primary');
-        await setHtmlAttr(page, 'pdx-theme', 'pragmatic');
-        const pragmaticHue = await getToken(page, '--pdx-hue-primary');
-        expect(defaultHue).not.toBe(pragmaticHue);
-    });
+    /** The primary's hue, rounded to a degree, as the browser resolves it on the page root. */
+    async function primaryHue(page: Page): Promise<number> {
+        return page.evaluate(() => {
+            const probe = document.createElement('i');
+            document.body.appendChild(probe);
+            probe.style.color = 'oklch(from var(--pdx-color-primary) l c h)';
+            const m = /oklch\([^ ]+ [^ ]+ ([\d.]+)/.exec(getComputedStyle(probe).color);
+            probe.remove();
+            return m ? Math.round(parseFloat(m[1])) : NaN;
+        });
+    }
 
-    test('corporate theme changes primary hue', async ({ page }) => {
-        const defaultHue = await getToken(page, '--pdx-hue-primary');
-        await setHtmlAttr(page, 'pdx-theme', 'corporate');
-        const corpHue = await getToken(page, '--pdx-hue-primary');
-        expect(defaultHue).not.toBe(corpHue);
-    });
-
-    test('playful theme changes primary hue', async ({ page }) => {
-        const defaultHue = await getToken(page, '--pdx-hue-primary');
-        await setHtmlAttr(page, 'pdx-theme', 'playful');
-        const playHue = await getToken(page, '--pdx-hue-primary');
-        expect(defaultHue).not.toBe(playHue);
-    });
+    for (const theme of ['pragmatic', 'corporate', 'playful']) {
+        test(`${theme} theme changes primary hue`, async ({ page }) => {
+            const defaultHue = await primaryHue(page);
+            await setHtmlAttr(page, 'pdx-theme', theme);
+            expect(await primaryHue(page)).not.toBe(defaultHue);
+        });
+    }
 
     test('all 4 themes have distinct primary hues', async ({ page }) => {
-        const hues: string[] = [];
+        const hues: number[] = [];
         for (const theme of ['neutral', 'pragmatic', 'corporate', 'playful']) {
             await setHtmlAttr(page, 'pdx-theme', theme);
-            hues.push(await getToken(page, '--pdx-hue-primary'));
+            hues.push(await primaryHue(page));
         }
-        const unique = new Set(hues);
-        expect(unique.size).toBe(4);
+        expect(hues.every((h) => Number.isFinite(h)), `hues: ${hues.join(', ')}`).toBe(true);
+        expect(new Set(hues).size).toBe(4);
     });
 });

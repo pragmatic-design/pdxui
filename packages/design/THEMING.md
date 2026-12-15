@@ -241,23 +241,14 @@ Near-zero chroma for a truly vanilla default.
 | Token | Default |
 |---|---|
 | `--pdx-gray-*` | `scale (50…900/950)` |
-| `--pdx-hue-primary` | `260` |
-| `--pdx-hue-secondary` | `30` |
-| `--pdx-hue-accent` | `170` |
-| `--pdx-hue-danger` | `25` |
-| `--pdx-hue-warning` | `85` |
-| `--pdx-hue-success` | `155` |
-| `--pdx-hue-info` | `220` |
 
 ### Primary ramp
-
-Uses var(--pdx-hue-primary) so themes adapt automatically.
 
 | Token | Default |
 |---|---|
 | `--pdx-primary-*` | `scale (50…900/950)` |
 
-### Secondary ramp (inverse brand)
+### Secondary ramp
 
 | Token | Default |
 |---|---|

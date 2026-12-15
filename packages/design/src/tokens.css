@@ -33,99 +33,95 @@
     --pdx-gray-900: oklch(0.18  0.004 260);
     --pdx-gray-950: oklch(0.13  0.003 260);
 
-    --pdx-hue-primary:   260;
-    --pdx-hue-secondary: 30;
-    --pdx-hue-accent:    170;
-    --pdx-hue-danger:    25;
-    --pdx-hue-warning:   85;
-    --pdx-hue-success:   155;
-    --pdx-hue-info:      220;
+    /* --- Color Shade Ramps: each role's colour, lighter or darker (#1928) ---
+       A step keeps its lightness, and takes the role's hue and a share of the role's chroma: step 500
+       has the role's chroma, so a low-chroma role (neutral's charcoal, a grey secondary) gets a
+       low-chroma ramp, and a role a theme changes, or makes light-dark(), takes its ramp with it.
+       Warning's ramp sits lighter, as a warning is. */
 
-    /* --- Color Shade Ramps (OKLCH lightness scale, constant hue+chroma) --- */
+    /* Primary ramp */
+    --pdx-primary-50:   oklch(from var(--pdx-color-primary) 0.97 calc(c * 0.17) h);
+    --pdx-primary-100:  oklch(from var(--pdx-color-primary) 0.93 calc(c * 0.33) h);
+    --pdx-primary-200:  oklch(from var(--pdx-color-primary) 0.86 calc(c * 0.56) h);
+    --pdx-primary-300:  oklch(from var(--pdx-color-primary) 0.76 calc(c * 0.78) h);
+    --pdx-primary-400:  oklch(from var(--pdx-color-primary) 0.65 calc(c * 0.94) h);
+    --pdx-primary-500:  oklch(from var(--pdx-color-primary) 0.55 c h);
+    --pdx-primary-600:  oklch(from var(--pdx-color-primary) 0.48 calc(c * 1.11) h);
+    --pdx-primary-700:  oklch(from var(--pdx-color-primary) 0.40 c h);
+    --pdx-primary-800:  oklch(from var(--pdx-color-primary) 0.32 calc(c * 0.78) h);
+    --pdx-primary-900:  oklch(from var(--pdx-color-primary) 0.22 calc(c * 0.56) h);
 
-    /* Primary ramp — uses var(--pdx-hue-primary) so themes adapt automatically */
-    --pdx-primary-50:  oklch(0.97 0.03 var(--pdx-hue-primary));
-    --pdx-primary-100: oklch(0.93 0.06 var(--pdx-hue-primary));
-    --pdx-primary-200: oklch(0.86 0.10 var(--pdx-hue-primary));
-    --pdx-primary-300: oklch(0.76 0.14 var(--pdx-hue-primary));
-    --pdx-primary-400: oklch(0.65 0.17 var(--pdx-hue-primary));
-    --pdx-primary-500: oklch(0.55 0.18 var(--pdx-hue-primary));
-    --pdx-primary-600: oklch(0.48 0.20 var(--pdx-hue-primary));
-    --pdx-primary-700: oklch(0.40 0.18 var(--pdx-hue-primary));
-    --pdx-primary-800: oklch(0.32 0.14 var(--pdx-hue-primary));
-    --pdx-primary-900: oklch(0.22 0.10 var(--pdx-hue-primary));
-
-    /* Secondary ramp (inverse brand) */
-    --pdx-secondary-50:  oklch(0.97 0.03 var(--pdx-hue-secondary));
-    --pdx-secondary-100: oklch(0.93 0.06 var(--pdx-hue-secondary));
-    --pdx-secondary-200: oklch(0.86 0.10 var(--pdx-hue-secondary));
-    --pdx-secondary-300: oklch(0.76 0.14 var(--pdx-hue-secondary));
-    --pdx-secondary-400: oklch(0.65 0.17 var(--pdx-hue-secondary));
-    --pdx-secondary-500: oklch(0.55 0.18 var(--pdx-hue-secondary));
-    --pdx-secondary-600: oklch(0.48 0.20 var(--pdx-hue-secondary));
-    --pdx-secondary-700: oklch(0.40 0.18 var(--pdx-hue-secondary));
-    --pdx-secondary-800: oklch(0.32 0.14 var(--pdx-hue-secondary));
-    --pdx-secondary-900: oklch(0.22 0.10 var(--pdx-hue-secondary));
+    /* Secondary ramp */
+    --pdx-secondary-50:   oklch(from var(--pdx-color-secondary) 0.97 calc(c * 0.17) h);
+    --pdx-secondary-100:  oklch(from var(--pdx-color-secondary) 0.93 calc(c * 0.33) h);
+    --pdx-secondary-200:  oklch(from var(--pdx-color-secondary) 0.86 calc(c * 0.56) h);
+    --pdx-secondary-300:  oklch(from var(--pdx-color-secondary) 0.76 calc(c * 0.78) h);
+    --pdx-secondary-400:  oklch(from var(--pdx-color-secondary) 0.65 calc(c * 0.94) h);
+    --pdx-secondary-500:  oklch(from var(--pdx-color-secondary) 0.55 c h);
+    --pdx-secondary-600:  oklch(from var(--pdx-color-secondary) 0.48 calc(c * 1.11) h);
+    --pdx-secondary-700:  oklch(from var(--pdx-color-secondary) 0.40 c h);
+    --pdx-secondary-800:  oklch(from var(--pdx-color-secondary) 0.32 calc(c * 0.78) h);
+    --pdx-secondary-900:  oklch(from var(--pdx-color-secondary) 0.22 calc(c * 0.56) h);
 
     /* Accent ramp */
-    --pdx-accent-50:  oklch(0.97 0.02 var(--pdx-hue-accent));
-    --pdx-accent-100: oklch(0.93 0.04 var(--pdx-hue-accent));
-    --pdx-accent-200: oklch(0.86 0.07 var(--pdx-hue-accent));
-    --pdx-accent-300: oklch(0.76 0.10 var(--pdx-hue-accent));
-    --pdx-accent-400: oklch(0.65 0.12 var(--pdx-hue-accent));
-    --pdx-accent-500: oklch(0.55 0.12 var(--pdx-hue-accent));
-    --pdx-accent-600: oklch(0.48 0.14 var(--pdx-hue-accent));
-    --pdx-accent-700: oklch(0.40 0.12 var(--pdx-hue-accent));
-    --pdx-accent-800: oklch(0.32 0.10 var(--pdx-hue-accent));
-    --pdx-accent-900: oklch(0.22 0.07 var(--pdx-hue-accent));
+    --pdx-accent-50:   oklch(from var(--pdx-color-accent) 0.97 calc(c * 0.17) h);
+    --pdx-accent-100:  oklch(from var(--pdx-color-accent) 0.93 calc(c * 0.33) h);
+    --pdx-accent-200:  oklch(from var(--pdx-color-accent) 0.86 calc(c * 0.56) h);
+    --pdx-accent-300:  oklch(from var(--pdx-color-accent) 0.76 calc(c * 0.78) h);
+    --pdx-accent-400:  oklch(from var(--pdx-color-accent) 0.65 calc(c * 0.94) h);
+    --pdx-accent-500:  oklch(from var(--pdx-color-accent) 0.55 c h);
+    --pdx-accent-600:  oklch(from var(--pdx-color-accent) 0.48 calc(c * 1.11) h);
+    --pdx-accent-700:  oklch(from var(--pdx-color-accent) 0.40 c h);
+    --pdx-accent-800:  oklch(from var(--pdx-color-accent) 0.32 calc(c * 0.78) h);
+    --pdx-accent-900:  oklch(from var(--pdx-color-accent) 0.22 calc(c * 0.56) h);
 
     /* Danger ramp */
-    --pdx-danger-50:  oklch(0.97 0.03 var(--pdx-hue-danger));
-    --pdx-danger-100: oklch(0.93 0.06 var(--pdx-hue-danger));
-    --pdx-danger-200: oklch(0.86 0.10 var(--pdx-hue-danger));
-    --pdx-danger-300: oklch(0.76 0.15 var(--pdx-hue-danger));
-    --pdx-danger-400: oklch(0.65 0.18 var(--pdx-hue-danger));
-    --pdx-danger-500: oklch(0.55 0.20 var(--pdx-hue-danger));
-    --pdx-danger-600: oklch(0.48 0.22 var(--pdx-hue-danger));
-    --pdx-danger-700: oklch(0.40 0.20 var(--pdx-hue-danger));
-    --pdx-danger-800: oklch(0.32 0.16 var(--pdx-hue-danger));
-    --pdx-danger-900: oklch(0.22 0.10 var(--pdx-hue-danger));
+    --pdx-danger-50:   oklch(from var(--pdx-color-danger) 0.97 calc(c * 0.17) h);
+    --pdx-danger-100:  oklch(from var(--pdx-color-danger) 0.93 calc(c * 0.33) h);
+    --pdx-danger-200:  oklch(from var(--pdx-color-danger) 0.86 calc(c * 0.56) h);
+    --pdx-danger-300:  oklch(from var(--pdx-color-danger) 0.76 calc(c * 0.78) h);
+    --pdx-danger-400:  oklch(from var(--pdx-color-danger) 0.65 calc(c * 0.94) h);
+    --pdx-danger-500:  oklch(from var(--pdx-color-danger) 0.55 c h);
+    --pdx-danger-600:  oklch(from var(--pdx-color-danger) 0.48 calc(c * 1.11) h);
+    --pdx-danger-700:  oklch(from var(--pdx-color-danger) 0.40 c h);
+    --pdx-danger-800:  oklch(from var(--pdx-color-danger) 0.32 calc(c * 0.78) h);
+    --pdx-danger-900:  oklch(from var(--pdx-color-danger) 0.22 calc(c * 0.56) h);
 
     /* Warning ramp */
-    --pdx-warning-50:  oklch(0.97 0.03 var(--pdx-hue-warning));
-    --pdx-warning-100: oklch(0.93 0.06 var(--pdx-hue-warning));
-    --pdx-warning-200: oklch(0.88 0.10 var(--pdx-hue-warning));
-    --pdx-warning-300: oklch(0.82 0.13 var(--pdx-hue-warning));
-    --pdx-warning-400: oklch(0.78 0.15 var(--pdx-hue-warning));
-    --pdx-warning-500: oklch(0.75 0.15 var(--pdx-hue-warning));
-    --pdx-warning-600: oklch(0.62 0.14 var(--pdx-hue-warning));
-    --pdx-warning-700: oklch(0.50 0.12 var(--pdx-hue-warning));
-    --pdx-warning-800: oklch(0.38 0.10 var(--pdx-hue-warning));
-    --pdx-warning-900: oklch(0.25 0.07 var(--pdx-hue-warning));
+    --pdx-warning-50:   oklch(from var(--pdx-color-warning) 0.97 calc(c * 0.17) h);
+    --pdx-warning-100:  oklch(from var(--pdx-color-warning) 0.93 calc(c * 0.33) h);
+    --pdx-warning-200:  oklch(from var(--pdx-color-warning) 0.88 calc(c * 0.56) h);
+    --pdx-warning-300:  oklch(from var(--pdx-color-warning) 0.82 calc(c * 0.78) h);
+    --pdx-warning-400:  oklch(from var(--pdx-color-warning) 0.78 calc(c * 0.94) h);
+    --pdx-warning-500:  oklch(from var(--pdx-color-warning) 0.75 c h);
+    --pdx-warning-600:  oklch(from var(--pdx-color-warning) 0.62 calc(c * 1.11) h);
+    --pdx-warning-700:  oklch(from var(--pdx-color-warning) 0.50 c h);
+    --pdx-warning-800:  oklch(from var(--pdx-color-warning) 0.38 calc(c * 0.78) h);
+    --pdx-warning-900:  oklch(from var(--pdx-color-warning) 0.25 calc(c * 0.56) h);
 
     /* Success ramp */
-    --pdx-success-50:  oklch(0.97 0.03 var(--pdx-hue-success));
-    --pdx-success-100: oklch(0.93 0.05 var(--pdx-hue-success));
-    --pdx-success-200: oklch(0.86 0.08 var(--pdx-hue-success));
-    --pdx-success-300: oklch(0.76 0.12 var(--pdx-hue-success));
-    --pdx-success-400: oklch(0.65 0.15 var(--pdx-hue-success));
-    --pdx-success-500: oklch(0.55 0.18 var(--pdx-hue-success));
-    --pdx-success-600: oklch(0.48 0.18 var(--pdx-hue-success));
-    --pdx-success-700: oklch(0.40 0.15 var(--pdx-hue-success));
-    --pdx-success-800: oklch(0.32 0.12 var(--pdx-hue-success));
-    --pdx-success-900: oklch(0.22 0.08 var(--pdx-hue-success));
+    --pdx-success-50:   oklch(from var(--pdx-color-success) 0.97 calc(c * 0.17) h);
+    --pdx-success-100:  oklch(from var(--pdx-color-success) 0.93 calc(c * 0.33) h);
+    --pdx-success-200:  oklch(from var(--pdx-color-success) 0.86 calc(c * 0.56) h);
+    --pdx-success-300:  oklch(from var(--pdx-color-success) 0.76 calc(c * 0.78) h);
+    --pdx-success-400:  oklch(from var(--pdx-color-success) 0.65 calc(c * 0.94) h);
+    --pdx-success-500:  oklch(from var(--pdx-color-success) 0.55 c h);
+    --pdx-success-600:  oklch(from var(--pdx-color-success) 0.48 calc(c * 1.11) h);
+    --pdx-success-700:  oklch(from var(--pdx-color-success) 0.40 c h);
+    --pdx-success-800:  oklch(from var(--pdx-color-success) 0.32 calc(c * 0.78) h);
+    --pdx-success-900:  oklch(from var(--pdx-color-success) 0.22 calc(c * 0.56) h);
 
     /* Info ramp */
-    --pdx-info-50:  oklch(0.97 0.02 var(--pdx-hue-info));
-    --pdx-info-100: oklch(0.93 0.05 var(--pdx-hue-info));
-    --pdx-info-200: oklch(0.86 0.08 var(--pdx-hue-info));
-    --pdx-info-300: oklch(0.76 0.12 var(--pdx-hue-info));
-    --pdx-info-400: oklch(0.65 0.15 var(--pdx-hue-info));
-    --pdx-info-500: oklch(0.55 0.16 var(--pdx-hue-info));
-    --pdx-info-600: oklch(0.48 0.18 var(--pdx-hue-info));
-    --pdx-info-700: oklch(0.40 0.15 var(--pdx-hue-info));
-    --pdx-info-800: oklch(0.32 0.12 var(--pdx-hue-info));
-    --pdx-info-900: oklch(0.22 0.08 var(--pdx-hue-info));
+    --pdx-info-50:   oklch(from var(--pdx-color-info) 0.97 calc(c * 0.17) h);
+    --pdx-info-100:  oklch(from var(--pdx-color-info) 0.93 calc(c * 0.33) h);
+    --pdx-info-200:  oklch(from var(--pdx-color-info) 0.86 calc(c * 0.56) h);
+    --pdx-info-300:  oklch(from var(--pdx-color-info) 0.76 calc(c * 0.78) h);
+    --pdx-info-400:  oklch(from var(--pdx-color-info) 0.65 calc(c * 0.94) h);
+    --pdx-info-500:  oklch(from var(--pdx-color-info) 0.55 c h);
+    --pdx-info-600:  oklch(from var(--pdx-color-info) 0.48 calc(c * 1.11) h);
+    --pdx-info-700:  oklch(from var(--pdx-color-info) 0.40 c h);
+    --pdx-info-800:  oklch(from var(--pdx-color-info) 0.32 calc(c * 0.78) h);
+    --pdx-info-900:  oklch(from var(--pdx-color-info) 0.22 calc(c * 0.56) h);
 
     /* ======================================================================
        B. Semantic Colors (light-dark for automatic dark mode)

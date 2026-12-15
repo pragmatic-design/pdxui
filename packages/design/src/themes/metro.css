@@ -7,9 +7,6 @@
    ========================================================================== */
 
 [pdx-theme="metro"] {
-    --pdx-hue-primary: 207;
-    --pdx-hue-accent:  170;
-
     /* Windows cobalt blue (#0078D4 → oklch) */
     --pdx-color-primary:       oklch(0.505 0.19 207);
     --pdx-color-primary-hover: oklch(0.48 0.21 207);

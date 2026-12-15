@@ -30,11 +30,14 @@ gets a ramp that looks like a ramp on any hue you hand it.
 
 Three consequences you will feel:
 
-- **A ramp is one hue and two curves.** `generatePalette(hue)` emits 10 shades (50…900) from
-  fixed lightness and chroma arrays. Lightness runs `0.97 → 0.22`. Chroma does **not** run
-  flat: it climbs from `0.03` at shade 50 to a peak of `0.20` at shade 600, then falls back to
-  `0.10` at 900 — because a near-white or a near-black physically cannot hold much chroma. A
-  flat chroma would give you a washed-out 50 and an out-of-gamut 900.
+- **A ramp is its role's colour and two curves.** Each role (`--pdx-primary-50 … -900`, and the
+  same for secondary, accent and the statuses) has 10 shades, each derived from the role's colour
+  with relative colour syntax: the role's hue, a fixed lightness per shade, and a share of the
+  role's chroma. Lightness runs `0.97 → 0.22`. Chroma does **not** run flat: it climbs from 17%
+  of the role's at shade 50 to 111% at shade 600, then falls back to 56% at 900 — because a
+  near-white or a near-black physically cannot hold much chroma. A flat chroma would give you a
+  washed-out 50 and an out-of-gamut 900. A low-chroma role, like neutral's charcoal, gets a
+  low-chroma ramp, and a role a theme changes takes its ramp with it.
 - **Greys are not grey.** `generateGrays(hue)` emits 11 shades with chroma between `0.002`
   and `0.015`, tinted with the theme's neutral hue (the brand's hue unless you pass
   `neutralHue`). A truly neutral grey next to a saturated brand reads as *dirty*; a whisper of

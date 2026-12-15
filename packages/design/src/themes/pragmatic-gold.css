@@ -12,9 +12,6 @@
    ========================================================================== */
 
 [pdx-theme="pragmatic-gold"] {
-    --pdx-hue-primary: 85;
-    --pdx-hue-accent:  235;
-
     /* True gold — hue 85 (yellow-gold, NOT 50 which is orange) */
     /* Reference: #FFD700 ≈ oklch(0.88 0.17 96), #DAA520 ≈ oklch(0.74 0.15 80) */
     --pdx-color-primary:       oklch(0.78 0.16 85);
@@ -27,11 +24,9 @@
     --pdx-color-focus:         light-dark(oklch(0.62 0.18  85), oklch(0.78 0.18  85));
 
     /* Warning shifted to orange (avoid gold conflict) */
-    --pdx-hue-warning: 55;
     --pdx-color-warning: light-dark(oklch(0.72 0.16 55), oklch(0.68 0.12 55));
     /* Danger a crimson at 10°, 45° from the orange warning, so the two statuses are told apart by
        hue (#1914); the default red at 25° sat 30° from it. */
-    --pdx-hue-danger: 10;
     --pdx-color-danger:       light-dark(oklch(0.55 0.20 10), oklch(0.575 0.18 10));
     --pdx-color-danger-hover: light-dark(oklch(0.48 0.22 10), oklch(0.50 0.20 10));
 

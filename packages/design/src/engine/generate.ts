@@ -4,7 +4,7 @@
  */
 
 import type { ThemeInput, GeneratedTheme, ThemeIssue, BehaviorTokens, OKLCH } from './types.js';
-import { assignSemanticHues, generatePalette, generateGrays, generateSurfaces, generatePrimaryColors, generateSemanticColors, deltaE, oklchCSS, wcagContrast, parseColorToken, autoTextColor, fillLightnessForLabel, resolveColorToken, compositeOver } from './color.js';
+import { assignSemanticHues, generateGrays, generateSurfaces, generatePrimaryColors, generateSemanticColors, deltaE, oklchCSS, wcagContrast, parseColorToken, autoTextColor, fillLightnessForLabel, resolveColorToken, compositeOver } from './color.js';
 import { TEXT_HUES, derivedTextTokens } from './text-colors.js';
 import { generateTypeScale, generateSpacing, generateRadius, generateShadows, densityFactor } from './scale.js';
 import { getLanguage } from './languages.js';
@@ -39,8 +39,6 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     const accent = input.accentColor ? parseBrandColor(input.accentColor, 'accent') : null;
     const accentHue = accent?.h ?? hues.accent;
     const grays = generateGrays(neutralHue);
-    const primaryPalette = generatePalette(brand.h);
-    const secondaryPalette = generatePalette(hues.secondary);
     const surfaces = generateSurfaces(neutralHue);
     const primaryColors = generatePrimaryColors(brand.h, brand.c > 0.01 ? brand.c : 0.18, brand.l);
     const semanticColors = generateSemanticColors(hues);
@@ -65,29 +63,12 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     // ── Assemble tokens ──
     const tokens: Record<string, string> = {};
 
-    // Hue anchors
-    tokens['--pdx-hue-primary'] = String(Math.round(brand.h));
-    tokens['--pdx-hue-secondary'] = String(Math.round(hues.secondary));
-    tokens['--pdx-hue-accent'] = String(Math.round(accentHue));
-    tokens['--pdx-hue-danger'] = String(Math.round(hues.danger));
-    tokens['--pdx-hue-warning'] = String(Math.round(hues.warning));
-    tokens['--pdx-hue-success'] = String(Math.round(hues.success));
-    tokens['--pdx-hue-info'] = String(Math.round(hues.info));
-
     // Gray ramp
     for (const [shade, value] of Object.entries(grays)) {
         tokens[`--pdx-gray-${shade}`] = value;
     }
 
-    // Primary ramp
-    for (const [shade, value] of Object.entries(primaryPalette)) {
-        tokens[`--pdx-primary-${shade}`] = value;
-    }
-
-    // Secondary ramp
-    for (const [shade, value] of Object.entries(secondaryPalette)) {
-        tokens[`--pdx-secondary-${shade}`] = value;
-    }
+    // No shade ramps: tokens.css derives each from its role's colour (#1928).
 
     // Surfaces
     tokens['--pdx-color-bg'] = surfaces.bg;

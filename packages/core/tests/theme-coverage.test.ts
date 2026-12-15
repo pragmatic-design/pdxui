@@ -34,10 +34,11 @@ describe('the theme contract', () => {
         expect(coverage.contract).toContain('--pdx-input-min-height');
         // 50 since #1618: every theme but the base declares its spinner shape. 49 since #1912: the
         // focus halo --pdx-focus-ring is gone, focus is the outline alone. 51 since #1914: pragmatic
-        // and pragmatic-gold declare their danger and its hover, seven themes of thirteen.
+        // and pragmatic-gold declare their danger and its hover, seven themes of thirteen. 49 since
+        // #1928: --pdx-hue-primary and --pdx-hue-accent are gone, the ramps follow the role colours.
         expect(coverage.contract).toContain('--pdx-spinner-shape');
         expect(coverage.contract).toContain('--pdx-color-danger');
-        expect(coverage.contract.length).toBe(51);
+        expect(coverage.contract.length).toBe(49);
     });
 
     it('excludes the base theme from the report, and only the base', () => {

@@ -68,7 +68,10 @@ describe('archetype × any brand', () => {
                 const a = createTheme({ name: 'a', brandColor: '#6442d6', language }).tokens;
                 const b = createTheme({ name: 'b', brandColor: '#00A86B', language }).tokens;
                 expect(a['--pdx-color-primary']).not.toBe(b['--pdx-color-primary']);
-                expect(a['--pdx-hue-primary']).not.toBe(b['--pdx-hue-primary']);
+                // The hue itself moves with the brand, not only the lightness or the chroma.
+                const hue = (oklch: string) => Number(/oklch\(\s*[\d.]+%?\s+[\d.]+\s+([\d.]+)/.exec(oklch)?.[1]);
+                expect(hue(a['--pdx-color-primary'])).not.toBeNaN();
+                expect(hue(a['--pdx-color-primary'])).not.toBe(hue(b['--pdx-color-primary']));
             });
         });
     }

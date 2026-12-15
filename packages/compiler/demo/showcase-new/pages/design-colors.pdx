@@ -44,7 +44,7 @@
           <code>--pdx-gray-{50-950}</code><span>Primitive</span><span>11-step neutral ramp (oklch)</span>
         </div>
         <div class="opt-row">
-          <code>--pdx-hue-primary</code><span>Primitive</span><span>Hue anchor of the primary ramp, per theme</span>
+          <code>--pdx-{role}-{50-900}</code><span>Primitive</span><span>Shade ramp of each role, derived from its colour, per theme</span>
         </div>
         <div class="opt-row">
           <code>--pdx-color-bg</code><span>Surface</span><span>gray-50 / gray-950</span>

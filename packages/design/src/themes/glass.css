@@ -8,9 +8,6 @@
    ========================================================================== */
 
 [pdx-theme="glass"] {
-    --pdx-hue-primary: 240;
-    --pdx-hue-accent:  195;
-
     --pdx-color-primary:       oklch(0.53 0.20 240);
     --pdx-color-primary-hover: oklch(0.58 0.22 240);
     --pdx-color-primary-text:  oklch(0.98 0.01 240);

@@ -890,6 +890,15 @@ semver.
 
 ### Changed
 
+- The shade ramps follow their role's colour (#1928). `--pdx-primary-50 … -900`, and the same ten
+  steps of secondary, accent, danger, warning, success and info, are derived from
+  `--pdx-color-{role}` with relative colour syntax: each step keeps its lightness and takes the
+  role's hue and a share of its chroma. They were drawn from a separate hue number at a fixed
+  chroma, so they could disagree with the role they named: neutral's charcoal primary had a vivid
+  blue ramp, and every theme's secondary ramp was red-orange. A theme that changes a role colour now
+  gets its ramp with it, and `createTheme()` no longer emits ramps. **Removed**: `--pdx-hue-primary`,
+  `-secondary`, `-accent`, `-danger`, `-warning`, `-success` and `-info`, with no alias: no component
+  read them, and a theme that set one only coloured a ramp; set the role colour instead.
 - The accordion's disclosure mark is a pair of states, the same in both tiers (#1937):
   `--pdx-accordion-icon` is `chevron` (› turning to ⌄, the default), `plus-minus` (+ becoming −),
   `caret` (▸ turning to ▾) or `none`. A theme drew a character with `--pdx-accordion-glyph` and moved it

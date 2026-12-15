@@ -73,7 +73,6 @@ export function inferDTCGType(name: string): string | undefined {
         return 'dimension';
     }
     if (
-        name.startsWith('--pdx-hue-') ||
         name.startsWith('--pdx-opacity-') ||
         name.startsWith('--pdx-motion-') ||
         name.startsWith('--pdx-z-')

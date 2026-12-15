@@ -4,10 +4,7 @@
    ========================================================================== */
 
 [pdx-theme="corporate"] {
-    --pdx-hue-primary: 220;
-    --pdx-hue-accent:  200;
-
-    /* Explicit colors (oklch doesn't support var() in hue) */
+    /* Explicit colors */
     --pdx-color-primary:       oklch(0.515 0.18 220);
     --pdx-color-primary-hover: oklch(0.48 0.20 220);
     --pdx-color-primary-text:  oklch(0.98 0.01 220);

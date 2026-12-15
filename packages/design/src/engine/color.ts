@@ -111,19 +111,7 @@ function round(n: number, d = 3): number {
 }
 
 // ── Palette Generation ──
-
-const PALETTE_L = [0.97, 0.93, 0.86, 0.76, 0.65, 0.55, 0.48, 0.40, 0.32, 0.22];
-const PALETTE_C = [0.03, 0.06, 0.10, 0.14, 0.17, 0.18, 0.20, 0.18, 0.14, 0.10];
-const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
-
-/** Generate a 10-shade color ramp for a given hue */
-export function generatePalette(hue: number): Record<string, string> {
-    const result: Record<string, string> = {};
-    SHADES.forEach((shade, i) => {
-        result[String(shade)] = oklchCSS(PALETTE_L[i], PALETTE_C[i], hue);
-    });
-    return result;
-}
+// The shade ramps are not generated: tokens.css derives each from its role's colour (#1928).
 
 const GRAY_L = [0.985, 0.965, 0.905, 0.82, 0.68, 0.55, 0.44, 0.35, 0.25, 0.18, 0.13];
 const GRAY_C = [0.002, 0.004, 0.008, 0.012, 0.015, 0.015, 0.015, 0.015, 0.012, 0.008, 0.005];

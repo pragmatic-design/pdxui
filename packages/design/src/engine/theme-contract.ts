@@ -37,8 +37,6 @@ export const THEME_CONTRACT: readonly string[] = [
     '--pdx-gray-800',
     '--pdx-gray-900',
     '--pdx-gray-950',
-    '--pdx-hue-accent',
-    '--pdx-hue-primary',
     '--pdx-input-min-height',
     '--pdx-input-style',
     '--pdx-radius-lg',

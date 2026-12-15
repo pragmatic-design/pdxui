@@ -4,9 +4,6 @@
    ========================================================================== */
 
 [pdx-theme="editorial"] {
-    --pdx-hue-primary: 250;
-    --pdx-hue-accent:   80;
-
     /* Rich navy primary — visible but elegant. Warm gold accent. */
     --pdx-color-primary:       light-dark(oklch(0.30 0.08 250), oklch(0.80 0.08 80));
     --pdx-color-primary-hover: light-dark(oklch(0.25 0.10 250), oklch(0.72 0.10 80));
