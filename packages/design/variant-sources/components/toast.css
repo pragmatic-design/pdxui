@@ -163,23 +163,32 @@
 }
 
 /* ===== Filled variant — solid tinted background ===== */
+/* Every status reads its own colour, so its tint follows the theme (#1914 for info, #1949 for the
+   others, which had fixed hex tints: lighter than info's, and in a hue the theme may not use). The
+   ground is the status's `-soft`, the frame its colour at low alpha, the edge its colour.
+   A focus ring inside one is drawn in the status's `-ink`: the theme's focus colour is set for 3:1
+   on the page, and on a `-soft` ground six themes' light focus ring fell under it. The ink is the
+   colour made to read on that ground, in both schemes. */
 .pdx-toast-success:not(.pdx-toast-bordered):not(.pdx-toast-minimal) {
-    background: light-dark(#ecfdf5, #052e16);
-    border: var(--pdx-border-width) solid light-dark(#a7f3d0, #065f46);
+    --pdx-color-focus: var(--pdx-color-success-ink);
+    background: var(--pdx-color-success-soft);
+    border: var(--pdx-border-width) solid oklch(from var(--pdx-color-success) l c h / 0.35);
     border-left: 3px solid var(--pdx-color-success);
 }
 .pdx-toast-error:not(.pdx-toast-bordered):not(.pdx-toast-minimal) {
-    background: light-dark(#fef2f2, #2a0a0a);
-    border: var(--pdx-border-width) solid light-dark(#fecaca, #7f1d1d);
+    --pdx-color-focus: var(--pdx-color-danger-ink);
+    background: var(--pdx-color-danger-soft);
+    border: var(--pdx-border-width) solid oklch(from var(--pdx-color-danger) l c h / 0.35);
     border-left: 3px solid var(--pdx-color-danger);
 }
 .pdx-toast-warning:not(.pdx-toast-bordered):not(.pdx-toast-minimal) {
-    background: light-dark(#fffbeb, #2a2000);
-    border: var(--pdx-border-width) solid light-dark(#fde68a, #854d0e);
+    --pdx-color-focus: var(--pdx-color-warning-ink);
+    background: var(--pdx-color-warning-soft);
+    border: var(--pdx-border-width) solid oklch(from var(--pdx-color-warning) l c h / 0.35);
     border-left: 3px solid var(--pdx-color-warning);
 }
-/* Info reads its own colour, so its tint follows the theme's info (#1914). */
 .pdx-toast-info:not(.pdx-toast-bordered):not(.pdx-toast-minimal) {
+    --pdx-color-focus: var(--pdx-color-info-ink);
     background: var(--pdx-color-info-soft);
     border: var(--pdx-border-width) solid oklch(from var(--pdx-color-info) l c h / 0.35);
     border-left: 3px solid var(--pdx-color-info);

@@ -246,7 +246,7 @@
    so it shows only as the strip under the tab — on the divider, where the element sits. No layout
    change, and no second line. The focus outline is
    the base one, which leaves the shadow alone. A segmented strip has no indicator either, and no line: its selected tab is filled (#1779). */
-[pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab:is(.active, [aria-selected="true"]):not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
+[pdx-theme="material"] .pdx-tabs:not(:has(> .pdx-tab-indicator)) > .pdx-tab[aria-selected="true"]:not(:where(pdx-tabs[variant="segmented"] .pdx-tab)):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) {
     box-shadow: 0 var(--pdx-tab-indicator-size) 0 0 var(--pdx-color-primary);
 }
 

@@ -37,6 +37,32 @@ test.describe('/design/tabs', () => {
         await page.goto('/design/tabs', { waitUntil: 'networkidle' });
         await expect(page.locator('main')).not.toContainText('.active');
     });
+
+    // One state, in every theme: a class `active` on a tab that is not aria-selected draws nothing.
+    // Material kept `.pdx-tab:is(.active, [aria-selected="true"])` after #1923 and drew its indicator.
+    test('no theme draws a tab with the class active as the active tab', async ({ page }) => {
+        await page.goto('/design/tabs', { waitUntil: 'networkidle' });
+        const tab = page.locator('div.pdx-tabs > .pdx-tab[aria-selected="false"]:not([disabled])').first();
+        await expect(tab).toHaveCount(1);
+        const themes = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial', 'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
+        const drawn = await tab.evaluate((t, list) => {
+            const look = () => {
+                const s = getComputedStyle(t);
+                return [s.color, s.fontWeight, s.borderBottomColor, s.backgroundColor, s.boxShadow].join('|');
+            };
+            const out: string[] = [];
+            for (const theme of list) {
+                document.documentElement.setAttribute('pdx-theme', theme);
+                t.classList.remove('active');
+                const before = look();
+                t.classList.add('active');
+                if (look() !== before) out.push(theme);
+                t.classList.remove('active');
+            }
+            return out;
+        }, themes);
+        expect(drawn, 'themes that draw .active').toEqual([]);
+    });
 });
 
 test.describe('loading buttons', () => {
@@ -130,6 +156,95 @@ test.describe('loading buttons', () => {
                 }
             }, selector);
             check(await measure(page, '[data-loading-probe]', 'prop'));
+        });
+    }
+});
+
+test.describe('coloured outline buttons on hover', () => {
+    // #1927: the hover of `.pdx-outline-{primary,danger,success,warning}` was a fixed ramp step
+    // (`--pdx-primary-50`, near white), the same in both schemes: in dark the label, in its `-ink`
+    // colour for the dark page, sat on that near-white, about 1.5:1. The label keeps 4.5:1 on the hover
+    // fill in every theme and scheme.
+    const THEMES = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial', 'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
+    for (const scheme of ['light', 'dark']) {
+        test(`/design/buttons, ${scheme}: a coloured outline button's label keeps 4.5:1 on its hover fill`, async ({ page }) => {
+            await page.goto('/design/buttons', { waitUntil: 'networkidle' });
+            const buttons = page.locator('button.pdx-outline:is(.pdx-outline-primary, .pdx-outline-danger, .pdx-outline-success, .pdx-outline-warning)');
+            await expect(buttons).toHaveCount(4);
+            const failures: string[] = [];
+            for (const theme of THEMES) {
+                await page.evaluate(([t, s]) => {
+                    document.documentElement.setAttribute('pdx-theme', t);
+                    document.documentElement.setAttribute('pdx-scheme', s);
+                }, [theme, scheme]);
+                for (let i = 0; i < 4; i++) {
+                    const btn = buttons.nth(i);
+                    await btn.hover();
+                    const seen = await btn.evaluate(async (el) => {
+                        await Promise.all(el.getAnimations().map((a) => a.finished));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = canvas.height = 1;
+                        const g = canvas.getContext('2d', { willReadFrequently: true })!;
+                        const over = (...layers: string[]) => {
+                            g.clearRect(0, 0, 1, 1);
+                            for (const c of layers) { g.fillStyle = c; g.fillRect(0, 0, 1, 1); }
+                            return [...g.getImageData(0, 0, 1, 1).data];
+                        };
+                        const lum = ([r, gr, b]: number[]) => {
+                            const lin = (v: number) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+                            return 0.2126 * lin(r) + 0.7152 * lin(gr) + 0.0722 * lin(b);
+                        };
+                        // What is behind the button: the first ancestor with a background, else the page.
+                        let behind = getComputedStyle(document.documentElement).backgroundColor;
+                        for (let n = el.parentElement; n; n = n.parentElement) {
+                            const bg = getComputedStyle(n).backgroundColor;
+                            if (over(bg)[3] > 0) { behind = bg; break; }
+                        }
+                        const s = getComputedStyle(el);
+                        const fill = over(behind, s.backgroundColor);
+                        const text = over(`rgb(${fill.slice(0, 3).join(',')})`, s.color);
+                        const [a, b] = [lum(fill), lum(text)];
+                        return { label: el.className, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+                    });
+                    if (seen.ratio < 4.5) failures.push(`${theme} ${seen.label}: ${seen.ratio.toFixed(2)}:1`);
+                }
+            }
+            expect(failures, 'label on the hover fill below 4.5:1').toEqual([]);
+        });
+    }
+});
+
+test.describe('native selects in the CSS demos', () => {
+    // #1935: three compositions wrote `<select class="pdx-select">`, the custom element's class, which
+    // draws nothing on a native select: in dark it was the browser's light grey control in a dark
+    // panel. A native select is `select.pdx-input`, drawn as the system's fields; in a toolbar it is no
+    // taller than the toolbar's buttons.
+    for (const path of ['/design/toolbar', '/design/tabs', '/design/drawer']) {
+        test(`${path}, dark: every native select is drawn as the system's field`, async ({ page }) => {
+            await page.goto(path, { waitUntil: 'networkidle' });
+            await page.evaluate(() => document.documentElement.setAttribute('pdx-scheme', 'dark'));
+            const selects = page.locator('main select');
+            expect(await selects.count()).toBeGreaterThanOrEqual(1);
+            const seen = await selects.evaluateAll((list) => list.map((sel) => {
+                const probe = document.createElement('select');
+                probe.className = 'pdx-input';
+                sel.parentElement!.appendChild(probe);
+                const look = (el: Element) => { const s = getComputedStyle(el); return `${s.backgroundColor} | ${s.borderTopColor}`; };
+                const expected = look(probe);
+                probe.remove();
+                const bar = sel.closest('.pdx-toolbar');
+                const buttons = bar ? [...bar.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height) : [];
+                return {
+                    name: sel.querySelector('option')?.textContent ?? '',
+                    got: look(sel),
+                    expected,
+                    taller: buttons.length ? sel.getBoundingClientRect().height - Math.max(...buttons) : 0,
+                };
+            }));
+            for (const s of seen) {
+                expect(s.got, `select "${s.name}"`).toBe(s.expected);
+                expect(s.taller, `select "${s.name}": taller than its toolbar's buttons by`).toBeLessThanOrEqual(0.5);
+            }
         });
     }
 });

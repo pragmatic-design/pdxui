@@ -15,7 +15,7 @@
         <div class="pdx-drawer-body">
           <div class="setting-field">
             <label class="pdx-txt-small pdx-ink-muted">Theme</label>
-            <select class="pdx-select">
+            <select class="pdx-input" aria-label="Theme">
               <option>Light</option>
               <option>Dark</option>
               <option>System</option>
@@ -23,7 +23,7 @@
           </div>
           <div class="setting-field">
             <label class="pdx-txt-small pdx-ink-muted">Language</label>
-            <select class="pdx-select">
+            <select class="pdx-input" aria-label="Language">
               <option>English</option>
               <option>Italian</option>
             </select>

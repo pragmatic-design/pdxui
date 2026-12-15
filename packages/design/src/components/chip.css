@@ -139,16 +139,17 @@
         color: var(--pdx-color-warning-ink);
     }
 
-/* ===== CE host semantic class forwarding ===== */
-/* When .pdx-success/.pdx-warning/etc. is on the CE host <pdx-chip>,
-   forward the styling to the inner .pdx-chip span.
-   Pattern: pdx-{tag}.pdx-{variant} > .pdx-{inner} */
-pdx-chip.pdx-success > .pdx-chip { background: var(--pdx-color-success); color: var(--pdx-color-success-text); border-color: var(--pdx-color-success); }
-pdx-chip.pdx-danger > .pdx-chip { background: var(--pdx-color-danger); color: var(--pdx-color-danger-text); border-color: var(--pdx-color-danger); }
-pdx-chip.pdx-warning > .pdx-chip { background: var(--pdx-color-warning); color: var(--pdx-color-warning-text); border-color: var(--pdx-color-warning); }
-pdx-chip.pdx-info > .pdx-chip { background: var(--pdx-color-info); color: var(--pdx-color-info-text); border-color: var(--pdx-color-info); }
-pdx-chip.pdx-primary > .pdx-chip { background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); border-color: var(--pdx-color-primary); }
-pdx-chip.pdx-secondary > .pdx-chip { background: var(--pdx-color-secondary, var(--pdx-gray-200)); color: var(--pdx-color-text); border-color: var(--pdx-color-secondary, var(--pdx-gray-200)); }
+/* ===== Semantic class: a filled chip ===== */
+/* `.pdx-success`/`.pdx-warning`/etc. on a native chip, `<span class="pdx-chip pdx-success">`, or on the
+   CE host <pdx-chip>, forwarded to its inner .pdx-chip span. Both here, in the chip's layer: the
+   native form's rule sat with the buttons, a layer below the chip's base, which painted it
+   transparent in every theme (#1948). */
+:is(.pdx-chip.pdx-success, pdx-chip.pdx-success > .pdx-chip) { background: var(--pdx-color-success); color: var(--pdx-color-success-text); border-color: var(--pdx-color-success); }
+:is(.pdx-chip.pdx-danger, pdx-chip.pdx-danger > .pdx-chip) { background: var(--pdx-color-danger); color: var(--pdx-color-danger-text); border-color: var(--pdx-color-danger); }
+:is(.pdx-chip.pdx-warning, pdx-chip.pdx-warning > .pdx-chip) { background: var(--pdx-color-warning); color: var(--pdx-color-warning-text); border-color: var(--pdx-color-warning); }
+:is(.pdx-chip.pdx-info, pdx-chip.pdx-info > .pdx-chip) { background: var(--pdx-color-info); color: var(--pdx-color-info-text); border-color: var(--pdx-color-info); }
+:is(.pdx-chip.pdx-primary, pdx-chip.pdx-primary > .pdx-chip) { background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); border-color: var(--pdx-color-primary); }
+:is(.pdx-chip.pdx-secondary, pdx-chip.pdx-secondary > .pdx-chip) { background: var(--pdx-color-secondary, var(--pdx-gray-200)); color: var(--pdx-color-text); border-color: var(--pdx-color-secondary, var(--pdx-gray-200)); }
 
 /* The label part: avatar, icon, text. The toggle of a selectable + removable chip, beside its ×;
    spaced like the pill it sits in. */
