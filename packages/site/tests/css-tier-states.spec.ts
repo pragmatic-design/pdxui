@@ -214,6 +214,41 @@ test.describe('coloured outline buttons on hover', () => {
     }
 });
 
+test.describe('native selects in the CSS demos', () => {
+    // #1935: three compositions wrote `<select class="pdx-select">`, the custom element's class, which
+    // draws nothing on a native select: in dark it was the browser's light grey control in a dark
+    // panel. A native select is `select.pdx-input`, drawn as the system's fields; in a toolbar it is no
+    // taller than the toolbar's buttons.
+    for (const path of ['/design/toolbar', '/design/tabs', '/design/drawer']) {
+        test(`${path}, dark: every native select is drawn as the system's field`, async ({ page }) => {
+            await page.goto(path, { waitUntil: 'networkidle' });
+            await page.evaluate(() => document.documentElement.setAttribute('pdx-scheme', 'dark'));
+            const selects = page.locator('main select');
+            expect(await selects.count()).toBeGreaterThanOrEqual(1);
+            const seen = await selects.evaluateAll((list) => list.map((sel) => {
+                const probe = document.createElement('select');
+                probe.className = 'pdx-input';
+                sel.parentElement!.appendChild(probe);
+                const look = (el: Element) => { const s = getComputedStyle(el); return `${s.backgroundColor} | ${s.borderTopColor}`; };
+                const expected = look(probe);
+                probe.remove();
+                const bar = sel.closest('.pdx-toolbar');
+                const buttons = bar ? [...bar.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height) : [];
+                return {
+                    name: sel.options[0]?.text ?? '',
+                    got: look(sel),
+                    expected,
+                    taller: buttons.length ? sel.getBoundingClientRect().height - Math.max(...buttons) : 0,
+                };
+            }));
+            for (const s of seen) {
+                expect(s.got, `select "${s.name}"`).toBe(s.expected);
+                expect(s.taller, `select "${s.name}": taller than its toolbar's buttons by`).toBeLessThanOrEqual(0.5);
+            }
+        });
+    }
+});
+
 test.describe('/design/kbd', () => {
     // #1932: `.pdx-kbd-seq` set a smaller font on the wrapper, so its keys shrank to about 9px, and the
     // demos wrote no "then" between them: `g i` read like a combination. A key in a sequence is the size

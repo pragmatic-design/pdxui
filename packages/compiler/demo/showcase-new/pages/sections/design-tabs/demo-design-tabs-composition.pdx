@@ -18,7 +18,7 @@
         </div>
         <div class="setting-row">
           <span class="pdx-txt-body">Language</span>
-          <select class="pdx-select">
+          <select class="pdx-input" aria-label="Language">
             <option>English</option>
             <option>Italian</option>
             <option>German</option>
