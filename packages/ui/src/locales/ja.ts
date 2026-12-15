@@ -108,7 +108,7 @@ const ja: UiLocale = {
         'bottom-nav': { label: '下部ナビゲーション', badge: '{badge} {label}' },
         'bottom-sheet': { close: '閉じる', label: 'ボトムシート', handle: 'シートの高さ', height: '画面の {percent}%' },
         breadcrumb: { label: 'パンくずリスト', expand: 'パスを表示' },
-        'bulk-actions': { label: '一括操作', clearSelection: '選択を解除', selected: '{count, plural, other {# 件選択中}}' },
+        'bulk-actions': { label: '一括操作', clearSelection: '選択を解除', selected: '{count, plural, other {# 件選択中}}', succeeded: '{count}件成功', failed: '{count}件失敗', failedItem: '{id}: {reason}', retryFailed: '失敗した項目を再試行' },
         calendar: {
             label: 'カレンダー', prevMonth: '前の月', nextMonth: '次の月', prevYear: '前の年',
             nextYear: '次の年', prevYears: '前の年代', nextYears: '次の年代', today: '今日',
@@ -328,7 +328,7 @@ const ja: UiLocale = {
             'filter.forColumn': '{column} を絞り込み', 'filter.remove': '{column} のフィルターを削除', 'sort.remove': '{column} の並べ替えを解除',
             'sort.hint': '{column} · Shift+クリックで並べ替えを追加', 'sort.position': '並べ替え {total} 件中 {n} 番目、{dir}',
             'group.remove': '{column} のグループ化を解除', 'group.by': 'グループ化', 'group.none': 'なし',
-            'group.chip': 'グループ: {column}', selectRow: '行 {n} を選択', 'detail.expand': '行を展開',
+            'group.chip': 'グループ: {column}', selectRow: '行 {n} を選択', 'selectScope.page': 'このページで{count}件を選択しました。', 'selectScope.selectAll': '{total}件すべてを選択', 'selectScope.all': '{count}件すべてを選択しました。', 'selectScope.clear': '選択を解除', 'detail.expand': '行を展開',
             'detail.collapse': '行を折りたたむ', 'tree.expand': '子の行を表示', 'tree.collapse': '子の行を隠す',
             'detail.column': '詳細', 'selection.column': '選択', 'group.empty': '(空)',
             'group.toggle': '{column}: {value}、{count} 行', 'group.toggleOne': '{column}: {value}、{count} 行',

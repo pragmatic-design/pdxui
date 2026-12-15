@@ -1,8 +1,8 @@
 <template>
   <div class="pdx-bulk-actions" data-part="root" role="toolbar" :aria-label="uiString('bulk-actions', 'label')"
-    :hidden="count <= 0"
+    :hidden="!visible()"
     style="align-items:center;gap:var(--pdx-space-md);flex-wrap:wrap;max-width:100%;box-sizing:border-box;padding:var(--pdx-space-xs) var(--pdx-space-md);border:1px solid var(--pdx-color-border);border-radius:var(--pdx-radius-md);background:var(--pdx-color-inset)"
-    :style="{ display: count > 0 ? 'inline-flex' : 'none' }">
+    :style="{ display: visible() ? 'inline-flex' : 'none' }">
     <span class="pdx-bulk-count" data-part="count" style="font-weight:600;font-size:.85rem;white-space:nowrap">{{ countLabel() }}</span>
     <div class="pdx-bulk-buttons" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--pdx-space-xs)">
       @for (actions as a; track a.key) {
@@ -22,6 +22,8 @@
         style="margin-inline-start:auto;flex:0 0 auto"
         @click="clear()" :innerHTML="GLYPH_CLOSE"></button>
     }
+    <div class="pdx-bulk-result" data-part="result" tabindex="-1" role="status" hidden
+      style="flex-basis:100%;font-size:.85rem"></div>
   </div>
 </template>
 
@@ -34,6 +36,8 @@
  * @csspart count - The "{count} selected" label.
  * @csspart action - An action's button.
  * @csspart clear - The clear button, while `clearable`.
+ * @csspart result - What the last action's `run` reported: how many succeeded and the failed items with their reason; a `role="status"`, or `role="alert"` when something failed. The bar stays while it shows.
+ * @csspart retry - «Retry failed», in the result while an item failed: runs the action again on the failed ids only.
  */
 // pdx-bulk-actions — a contextual action bar for a multi-selection (e.g. above a data-grid).
 // Visible while `count > 0`; renders "{count} selected" + one button per action + a clear button.
@@ -41,17 +45,21 @@
 import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { generatedId } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
-import type { BulkAction } from './bulk-actions-types';
+import type { BulkAction, BulkOutcome } from './bulk-actions-types';
+// The type only: the view itself is the chunk loaded the first time a run reports.
+import type * as BulkResultView from './bulk-result';
 // An action's button takes its tone as a button variant at run time (`'pdx-' + a.tone`): the buttons'
 // sheet of the CSS-only tier, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/buttons.css';
 // The entry gives the action type as well as the element (#1352).
-export type { BulkAction };
+export type { BulkAction, BulkOutcome };
 
 /** Number of selected items — drives visibility and the default label. */
 @prop count: number = 0;
 /** Actions to offer. */
 @prop actions: unknown[] = [];
+/** The selected ids, which an action's `run` is called with (#1917). */
+@prop ids: unknown[] = [];
 /** Label template; `{count}` is substituted. Default: the `bulk-actions.selected` component string, "{count} selected". */
 @prop label: string = '';
 /** Show the trailing clear (✕) button. */
@@ -62,7 +70,27 @@ export type { BulkAction };
 /** The clear button was pressed: the parent clears its selection. */
 @event 'pdx-clear': void;
 // pdx-ignore PDX_PART_NAME_TAKEN: `clear` is the theme's part on the clear button; the script's `clear` is the verb
-@part root, count, action, clear;
+@part root, count, action, clear, result;
+// Drawn by `bulk-result.ts`, the chunk the first reporting run loads.
+@part(external) retry;
+@host host;
+
+/** What the last action's `run` reported (#1917): the action, how many succeeded, and the failures. */
+let outcome = $signal<{ action: BulkAction; ok: number; failed: BulkOutcome[] } | null>(null);
+
+// The result is drawn by a chunk loaded the first time a run reports (`bulk-result.ts`): a bar whose
+// actions report nothing never carries it. Loaded once, it draws every later outcome, null included.
+let resultView: Promise<typeof BulkResultView> | null = null;
+$effect(() => {
+  const last = outcome;
+  if (!last && !resultView) return;
+  resultView ??= import('./bulk-result');
+  void resultView.then(({ drawBulkResult }) => {
+    const el = host.querySelector<HTMLElement>('.pdx-bulk-result');
+    // `outcome`, not `last`: a later run may have answered while the chunk loaded.
+    if (el) drawBulkResult(el, outcome, () => void retryFailed());
+  });
+});
 
 // An action's button is `aria-disabled`, not `disabled`, and that is the point of the feature rather
 // than a detail of it.
@@ -111,7 +139,32 @@ function onAction(pressed: BulkAction): void {
   // here is what makes the mark true rather than decorative.
   if (pressed.disabled) return;
   pdxAction({ key: pressed.key, action: pressed });
+  void runAction(pressed, (ids as unknown[]).slice());
 }
+
+/**
+ * Run an action's handler on `targets` and keep what it reports. A handler that returns nothing is
+ * an app that reports elsewhere: the result is cleared rather than left from an earlier action. A
+ * handler that throws is the app's error, and is left to reach the page as it would have.
+ */
+async function runAction(pressed: BulkAction, targets: unknown[]): Promise<void> {
+  if (typeof pressed.run !== 'function') return;
+  const answer = await pressed.run(targets);
+  if (!Array.isArray(answer)) { outcome = null; return; }
+  outcome = { action: pressed, ok: answer.filter((o) => o.ok).length, failed: answer.filter((o) => !o.ok) };
+}
+
+/**
+ * «Retry failed»: the action again, on the failed ids only. The view keeps the focus it had: on the
+ * new Retry failed, or, when nothing fails any more, on the result, which says what happened.
+ */
+function retryFailed(): void {
+  const last = outcome;
+  if (last) void runAction(last.action, last.failed.map((o) => o.id));
+}
+
+/** The bar shows while something is selected, and while a result is there to read. */
+function visible(): boolean { return (count as number) > 0 || outcome !== null; }
 /** The id of an action's reason, or null when it has none to give. */
 function reasonId(item: BulkAction): string | null {
   return item.disabled && item.disabledReason ? `${barId}-${item.key}-why` : null;
@@ -120,5 +173,5 @@ function reasonId(item: BulkAction): string | null {
 function reasons(): BulkAction[] {
   return (actions as BulkAction[]).filter((a) => reasonId(a) !== null);
 }
-function clear(): void { pdxClear(); }
+function clear(): void { outcome = null; pdxClear(); }
 </script>

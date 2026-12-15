@@ -20,4 +20,19 @@ export interface BulkAction {
     disabled?: boolean;
     /** Why, read out with the button. Optional — `disabled` alone is legitimate. */
     disabledReason?: string;
+    /**
+     * Run the action on the selected ids (the bar's `ids`), as well as emitting `pdx-action` (#1917).
+     * Returned, or resolved, one outcome per item, the bar reports it: how many succeeded, the failed
+     * items with their reason, and «Retry failed», which runs it again on the failed ids only.
+     * Returning nothing keeps the bar as it was, with no result.
+     */
+    run?: (ids: unknown[]) => BulkOutcome[] | void | Promise<BulkOutcome[] | void>;
+}
+
+/** What an action did to one item: done, or not, and why not. */
+export interface BulkOutcome {
+    id: unknown;
+    ok: boolean;
+    /** Why it failed, shown beside the item. */
+    reason?: string;
 }

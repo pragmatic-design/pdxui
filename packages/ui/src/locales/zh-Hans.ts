@@ -109,7 +109,7 @@ const zhHans: UiLocale = {
         'bottom-nav': { label: '底部导航', badge: '{badge} {label}' },
         'bottom-sheet': { close: '关闭', label: '底部面板', handle: '面板高度', height: '屏幕的 {percent}%' },
         breadcrumb: { label: '路径', expand: '显示完整路径' },
-        'bulk-actions': { label: '批量操作', clearSelection: '取消选择', selected: '{count, plural, other {已选择 # 项}}' },
+        'bulk-actions': { label: '批量操作', clearSelection: '取消选择', selected: '{count, plural, other {已选择 # 项}}', succeeded: '{count} 项成功', failed: '{count} 项失败', failedItem: '{id}: {reason}', retryFailed: '重试失败项' },
         calendar: {
             label: '日历', prevMonth: '上个月', nextMonth: '下个月', prevYear: '上一年',
             nextYear: '下一年', prevYears: '前几年', nextYears: '后几年', today: '今天',
@@ -328,7 +328,7 @@ const zhHans: UiLocale = {
             'filter.forColumn': '筛选 {column}', 'filter.remove': '移除 {column} 的筛选', 'sort.remove': '移除 {column} 的排序',
             'sort.hint': '{column} · Shift+点击可添加到排序', 'sort.position': '排序 {n}/{total}，{dir}',
             'group.remove': '移除 {column} 的分组', 'group.by': '分组依据', 'group.none': '无',
-            'group.chip': '分组：{column}', selectRow: '选择第 {n} 行', 'detail.expand': '展开行',
+            'group.chip': '分组：{column}', selectRow: '选择第 {n} 行', 'selectScope.page': '已选择本页 {count} 项。', 'selectScope.selectAll': '选择全部 {total} 项', 'selectScope.all': '已选择全部 {count} 项。', 'selectScope.clear': '取消选择', 'detail.expand': '展开行',
             'detail.collapse': '收起行', 'tree.expand': '显示子行', 'tree.collapse': '隐藏子行',
             'detail.column': '详情', 'selection.column': '选择', 'group.empty': '（空）',
             'group.toggle': '{column}：{value}，{count} 行', 'group.toggleOne': '{column}：{value}，{count} 行',

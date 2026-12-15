@@ -1361,6 +1361,10 @@
       "description": "The group bar, with `show-group-bar`."
     },
     {
+      "name": "select-scope",
+      "description": "What the header checkbox selected, a `role=\"status\"` above the grid, when the source holds more rows than the page: \"2 selected on this page. Select all 5\", then \"All 5 selected. Clear selection\"."
+    },
+    {
       "name": "grid",
       "description": "The scroll area that is the `role=\"grid\"` (a `treegrid` with tree data): header, filter row, body, summary."
     },

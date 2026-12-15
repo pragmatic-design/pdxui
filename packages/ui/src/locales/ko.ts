@@ -108,7 +108,7 @@ const ko: UiLocale = {
         'bottom-nav': { label: '하단 탐색', badge: '{badge} {label}' },
         'bottom-sheet': { close: '닫기', label: '하단 시트', handle: '시트 높이', height: '화면의 {percent}%' },
         breadcrumb: { label: '이동 경로', expand: '경로 표시' },
-        'bulk-actions': { label: '일괄 작업', clearSelection: '선택 해제', selected: '{count, plural, other {#개 선택됨}}' },
+        'bulk-actions': { label: '일괄 작업', clearSelection: '선택 해제', selected: '{count, plural, other {#개 선택됨}}', succeeded: '{count}개 성공', failed: '{count}개 실패', failedItem: '{id}: {reason}', retryFailed: '실패한 항목 다시 시도' },
         calendar: {
             label: '캘린더', prevMonth: '이전 달', nextMonth: '다음 달', prevYear: '이전 연도',
             nextYear: '다음 연도', prevYears: '이전 연도들', nextYears: '다음 연도들', today: '오늘',
@@ -328,7 +328,7 @@ const ko: UiLocale = {
             'filter.forColumn': '{column} 필터', 'filter.remove': '{column} 필터 제거', 'sort.remove': '{column} 정렬 제거',
             'sort.hint': '{column} · Shift+클릭하여 정렬에 추가', 'sort.position': '정렬 {total}개 중 {n}번째, {dir}',
             'group.remove': '{column} 그룹화 제거', 'group.by': '그룹화 기준', 'group.none': '없음',
-            'group.chip': '그룹: {column}', selectRow: '{n}행 선택', 'detail.expand': '행 펼치기',
+            'group.chip': '그룹: {column}', selectRow: '{n}행 선택', 'selectScope.page': '이 페이지에서 {count}개를 선택했습니다.', 'selectScope.selectAll': '{total}개 모두 선택', 'selectScope.all': '{count}개 모두 선택했습니다.', 'selectScope.clear': '선택 해제', 'detail.expand': '행 펼치기',
             'detail.collapse': '행 접기', 'tree.expand': '하위 행 표시', 'tree.collapse': '하위 행 숨기기',
             'detail.column': '세부 정보', 'selection.column': '선택', 'group.empty': '(비어 있음)',
             'group.toggle': '{column}: {value}, {count}행', 'group.toggleOne': '{column}: {value}, {count}행',

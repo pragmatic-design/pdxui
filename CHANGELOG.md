@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- `pdx-data-grid`'s select-all says what it selected (#1917). With `selection="multiple"` over a
+  source that holds more rows than its page, the header checkbox selects the page and a new
+  `select-scope` part, a `role="status"` above the rows, says "10 selected on this page. Select all
+  100"; that action selects every row the source holds under its filter, through the source's
+  `getAllIds()` (the ids `DataSource.selectAll()` uses), and the message becomes "All 100 selected.
+  Clear selection". `pdx-bulk-actions` reports what an action did: a `BulkAction` may carry a
+  `run(ids)`, called with the new `ids` prop, that returns or resolves to `{ id, ok, reason? }[]`;
+  the bar then shows how many succeeded, the failed items with their reason and Retry failed, which
+  runs the action on the failed ids only (new parts `result`, a status or an alert when an item
+  failed, and `retry`). A handler that returns nothing keeps the bar as it was. Eight new strings in
+  every locale pack.
 - `@pdxui/pragmatic` has `pragmaticTransport` (#1881): a DataSource transport for a Pragmatic
   backend's paged `[Query]` endpoints, with writes to the app's `[Endpoint]` routes. Paging, sorts as
   `<field>Sort=Ascending|Descending`, an `eq` filter as the field, other operators as the parameters

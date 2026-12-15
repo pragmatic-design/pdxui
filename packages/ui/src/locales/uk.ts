@@ -117,7 +117,7 @@ const uk: UiLocale = {
         breadcrumb: { label: 'Навігаційний ланцюжок', expand: 'Показати шлях' },
         'bulk-actions': {
             label: 'Групові дії', clearSelection: 'Скасувати вибір',
-            selected: '{count, plural, one {Вибрано #} few {Вибрано #} many {Вибрано #} other {Вибрано #}}',
+            selected: '{count, plural, one {Вибрано #} few {Вибрано #} many {Вибрано #} other {Вибрано #}}', succeeded: 'Успішно: {count}', failed: 'Не вдалося: {count}', failedItem: '{id}: {reason}', retryFailed: 'Повторити невдалі',
         },
         calendar: {
             label: 'Календар', prevMonth: 'Попередній місяць', nextMonth: 'Наступний місяць', prevYear: 'Попередній рік',
@@ -347,7 +347,7 @@ const uk: UiLocale = {
             'filter.forColumn': 'Фільтрувати {column}', 'filter.remove': 'Вилучити фільтр {column}', 'sort.remove': 'Вилучити сортування {column}',
             'sort.hint': '{column} · Shift+клацання додає до сортування', 'sort.position': 'Сортування {n} з {total}, {dir}',
             'group.remove': 'Вилучити групування {column}', 'group.by': 'Групувати за', 'group.none': 'Немає',
-            'group.chip': 'Група: {column}', selectRow: 'Вибрати рядок {n}', 'detail.expand': 'Розгорнути рядок',
+            'group.chip': 'Група: {column}', selectRow: 'Вибрати рядок {n}', 'selectScope.page': 'Вибрано на цій сторінці: {count}.', 'selectScope.selectAll': 'Вибрати всі ({total})', 'selectScope.all': 'Вибрано всі: {count}.', 'selectScope.clear': 'Скасувати вибір', 'detail.expand': 'Розгорнути рядок',
             'detail.collapse': 'Згорнути рядок', 'tree.expand': 'Показати дочірні рядки', 'tree.collapse': 'Приховати дочірні рядки',
             'detail.column': 'Подробиці', 'selection.column': 'Вибір', 'group.empty': '(Порожньо)',
             'group.toggle': '{column}: {value}, {count, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}}',

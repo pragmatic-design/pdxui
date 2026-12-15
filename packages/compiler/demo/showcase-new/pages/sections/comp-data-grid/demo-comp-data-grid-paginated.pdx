@@ -5,9 +5,12 @@
       Server-simulated pagination with 100 rows, page size 10.
       Footer shows "1–10 of 100" format with numbered page navigation. The grid tells a screen reader
       it has 101 rows (the header included), and each row where it sits among them.
+      Tick the header checkbox: it selects the page, and the grid says so, "10 selected on this
+      page. Select all 100". That action selects every row the source holds under its filter, through
+      the source's <code>getAllIds()</code>, and then offers to clear the selection.
     </p>
     <div class="demo-container">
-      <pdx-data-grid :source="pagedDS" :columns="pagedColumns" label="Products" striped hover></pdx-data-grid>
+      <pdx-data-grid :source="pagedDS" :columns="pagedColumns" label="Products" selection="multiple" striped hover></pdx-data-grid>
     </div>
   </section>
 </template>

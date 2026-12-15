@@ -19,6 +19,11 @@ registerComponentStrings('data-grid', {
     'group.none': 'None',
     'group.chip': 'Group: {column}',
     'selectRow': 'Select row {n}',
+    // What the header checkbox selected, when the source holds more than the page (#1917).
+    'selectScope.page': '{count} selected on this page.',
+    'selectScope.selectAll': 'Select all {total}',
+    'selectScope.all': 'All {count} selected.',
+    'selectScope.clear': 'Clear selection',
     // The detail row's toggle.
     'detail.expand': 'Expand row',
     'detail.collapse': 'Collapse row',

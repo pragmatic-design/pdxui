@@ -107,7 +107,7 @@ const es: UiLocale = {
         'bottom-nav': { label: 'Navegación inferior', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Cerrar', label: 'Panel inferior', handle: 'Altura del panel', height: '{percent}% de la pantalla' },
         breadcrumb: { label: 'Ruta de navegación', expand: 'Mostrar la ruta' },
-        'bulk-actions': { label: 'Acciones en bloque', clearSelection: 'Borrar la selección', selected: '{count, plural, one {# seleccionado} other {# seleccionados}}' },
+        'bulk-actions': { label: 'Acciones en bloque', clearSelection: 'Borrar la selección', selected: '{count, plural, one {# seleccionado} other {# seleccionados}}', succeeded: '{count, plural, one {# correcto} other {# correctos}}', failed: '{count, plural, one {# fallido} other {# fallidos}}', failedItem: '{id}: {reason}', retryFailed: 'Reintentar los fallidos' },
         calendar: {
             label: 'Calendario', prevMonth: 'Mes anterior', nextMonth: 'Mes siguiente', prevYear: 'Año anterior',
             nextYear: 'Año siguiente', prevYears: 'Años anteriores', nextYears: 'Años siguientes', today: 'Hoy',
@@ -330,7 +330,7 @@ const es: UiLocale = {
             'filter.forColumn': 'Filtrar {column}', 'filter.remove': 'Quitar el filtro {column}', 'sort.remove': 'Quitar el orden {column}',
             'sort.hint': '{column} · Mayús+clic para añadir a la ordenación', 'sort.position': 'Orden {n} de {total}, {dir}',
             'group.remove': 'Quitar la agrupación {column}', 'group.by': 'Agrupar por', 'group.none': 'Ninguno',
-            'group.chip': 'Grupo: {column}', selectRow: 'Seleccionar la fila {n}', 'detail.expand': 'Expandir la fila',
+            'group.chip': 'Grupo: {column}', selectRow: 'Seleccionar la fila {n}', 'selectScope.page': '{count, plural, one {# seleccionado} other {# seleccionados}} en esta página.', 'selectScope.selectAll': 'Seleccionar los {total}', 'selectScope.all': 'Los {count} están seleccionados.', 'selectScope.clear': 'Borrar la selección', 'detail.expand': 'Expandir la fila',
             'detail.collapse': 'Contraer la fila', 'tree.expand': 'Mostrar las filas secundarias', 'tree.collapse': 'Ocultar las filas secundarias',
             'detail.column': 'Detalles', 'selection.column': 'Selección', 'group.empty': '(Vacío)',
             'group.toggle': '{column}: {value}, {count} filas', 'group.toggleOne': '{column}: {value}, {count} fila',

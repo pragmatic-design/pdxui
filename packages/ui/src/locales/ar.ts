@@ -125,7 +125,7 @@ const ar: UiLocale = {
         breadcrumb: { label: 'مسار التنقل', expand: 'إظهار المسار' },
         'bulk-actions': {
             label: 'إجراءات جماعية', clearSelection: 'إلغاء التحديد',
-            selected: '{count, plural, zero {لم يتم تحديد أي عنصر} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}',
+            selected: '{count, plural, zero {لم يتم تحديد أي عنصر} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}', succeeded: 'نجح: {count}', failed: 'فشل: {count}', failedItem: '{id}: {reason}', retryFailed: 'إعادة محاولة الفاشلة',
         },
         calendar: {
             label: 'التقويم', prevMonth: 'الشهر السابق', nextMonth: 'الشهر التالي', prevYear: 'السنة السابقة',
@@ -354,7 +354,7 @@ const ar: UiLocale = {
             'filter.forColumn': 'تصفية {column}', 'filter.remove': 'إزالة عامل تصفية {column}', 'sort.remove': 'إزالة فرز {column}',
             'sort.hint': '{column} · Shift+نقر للإضافة إلى الفرز', 'sort.position': 'الفرز {n} من {total}، {dir}',
             'group.remove': 'إزالة تجميع {column}', 'group.by': 'تجميع حسب', 'group.none': 'بلا',
-            'group.chip': 'المجموعة: {column}', selectRow: 'تحديد الصف {n}', 'detail.expand': 'توسيع الصف',
+            'group.chip': 'المجموعة: {column}', selectRow: 'تحديد الصف {n}', 'selectScope.page': 'تم تحديد {count} في هذه الصفحة.', 'selectScope.selectAll': 'تحديد الكل ({total})', 'selectScope.all': 'تم تحديد الكل ({count}).', 'selectScope.clear': 'إلغاء التحديد', 'detail.expand': 'توسيع الصف',
             'detail.collapse': 'طي الصف', 'tree.expand': 'إظهار الصفوف الفرعية', 'tree.collapse': 'إخفاء الصفوف الفرعية',
             'detail.column': 'التفاصيل', 'selection.column': 'التحديد', 'group.empty': '(فارغ)',
             'group.toggle': '{column}: {value}، {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}}',

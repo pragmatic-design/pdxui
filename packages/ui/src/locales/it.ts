@@ -105,7 +105,7 @@ const it: UiLocale = {
         'bottom-nav': { label: 'Navigazione inferiore', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Chiudi', label: 'Pannello inferiore', handle: 'Altezza del pannello', height: '{percent}% dello schermo' },
         breadcrumb: { label: 'Percorso', expand: 'Mostra il percorso' },
-        'bulk-actions': { label: 'Azioni di gruppo', clearSelection: 'Annulla la selezione', selected: '{count, plural, one {# selezionato} other {# selezionati}}' },
+        'bulk-actions': { label: 'Azioni di gruppo', clearSelection: 'Annulla la selezione', selected: '{count, plural, one {# selezionato} other {# selezionati}}', succeeded: '{count, plural, one {# riuscito} other {# riusciti}}', failed: '{count, plural, one {# non riuscito} other {# non riusciti}}', failedItem: '{id}: {reason}', retryFailed: 'Riprova i non riusciti' },
         calendar: {
             label: 'Calendario', prevMonth: 'Mese precedente', nextMonth: 'Mese successivo', prevYear: 'Anno precedente',
             nextYear: 'Anno successivo', prevYears: 'Anni precedenti', nextYears: 'Anni successivi', today: 'Oggi',
@@ -328,7 +328,7 @@ const it: UiLocale = {
             'filter.forColumn': 'Filtra {column}', 'filter.remove': 'Rimuovi il filtro {column}', 'sort.remove': 'Rimuovi l\'ordinamento {column}',
             'sort.hint': '{column} · Maiusc+clic per aggiungere all\'ordinamento', 'sort.position': 'Ordinamento {n} di {total}, {dir}',
             'group.remove': 'Rimuovi il raggruppamento {column}', 'group.by': 'Raggruppa per', 'group.none': 'Nessuno',
-            'group.chip': 'Gruppo: {column}', selectRow: 'Seleziona la riga {n}', 'detail.expand': 'Espandi la riga',
+            'group.chip': 'Gruppo: {column}', selectRow: 'Seleziona la riga {n}', 'selectScope.page': '{count, plural, one {# selezionato} other {# selezionati}} in questa pagina.', 'selectScope.selectAll': 'Seleziona tutti i {total}', 'selectScope.all': 'Tutti i {count} sono selezionati.', 'selectScope.clear': 'Annulla la selezione', 'detail.expand': 'Espandi la riga',
             'detail.collapse': 'Comprimi la riga', 'tree.expand': 'Mostra le righe figlie', 'tree.collapse': 'Nascondi le righe figlie',
             'detail.column': 'Dettagli', 'selection.column': 'Selezione', 'group.empty': '(Vuoto)',
             'group.toggle': '{column}: {value}, {count} righe', 'group.toggleOne': '{column}: {value}, {count} riga',

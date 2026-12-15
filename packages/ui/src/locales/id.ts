@@ -108,7 +108,7 @@ const id: UiLocale = {
         'bottom-nav': { label: 'Navigasi bawah', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Tutup', label: 'Panel bawah', handle: 'Tinggi panel', height: '{percent}% layar' },
         breadcrumb: { label: 'Jejak navigasi', expand: 'Tampilkan jalur lengkap' },
-        'bulk-actions': { label: 'Tindakan massal', clearSelection: 'Hapus pilihan', selected: '{count, plural, other {# dipilih}}' },
+        'bulk-actions': { label: 'Tindakan massal', clearSelection: 'Hapus pilihan', selected: '{count, plural, other {# dipilih}}', succeeded: '{count} berhasil', failed: '{count} gagal', failedItem: '{id}: {reason}', retryFailed: 'Coba lagi yang gagal' },
         calendar: {
             label: 'Kalender', prevMonth: 'Bulan sebelumnya', nextMonth: 'Bulan berikutnya', prevYear: 'Tahun sebelumnya',
             nextYear: 'Tahun berikutnya', prevYears: 'Tahun-tahun sebelumnya', nextYears: 'Tahun-tahun berikutnya', today: 'Hari ini',
@@ -331,7 +331,7 @@ const id: UiLocale = {
             'filter.forColumn': 'Filter {column}', 'filter.remove': 'Hapus filter {column}', 'sort.remove': 'Hapus pengurutan {column}',
             'sort.hint': '{column} · Shift+klik untuk menambah ke pengurutan', 'sort.position': 'Pengurutan {n} dari {total}, {dir}',
             'group.remove': 'Hapus pengelompokan {column}', 'group.by': 'Kelompokkan menurut', 'group.none': 'Tidak ada',
-            'group.chip': 'Kelompok: {column}', selectRow: 'Pilih baris {n}', 'detail.expand': 'Bentangkan baris',
+            'group.chip': 'Kelompok: {column}', selectRow: 'Pilih baris {n}', 'selectScope.page': '{count} dipilih di halaman ini.', 'selectScope.selectAll': 'Pilih semua {total}', 'selectScope.all': 'Semua {count} dipilih.', 'selectScope.clear': 'Hapus pilihan', 'detail.expand': 'Bentangkan baris',
             'detail.collapse': 'Ciutkan baris', 'tree.expand': 'Tampilkan baris anak', 'tree.collapse': 'Sembunyikan baris anak',
             'detail.column': 'Detail', 'selection.column': 'Pilihan', 'group.empty': '(Kosong)',
             'group.toggle': '{column}: {value}, {count} baris', 'group.toggleOne': '{column}: {value}, {count} baris',

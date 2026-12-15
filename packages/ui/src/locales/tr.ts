@@ -110,7 +110,7 @@ const tr: UiLocale = {
         'bottom-nav': { label: 'Alt gezinme', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Kapat', label: 'Alt panel', handle: 'Panel yüksekliği', height: 'Ekranın %{percent} kadarı' },
         breadcrumb: { label: 'Sayfa yolu', expand: 'Yolun tamamını göster' },
-        'bulk-actions': { label: 'Toplu işlemler', clearSelection: 'Seçimi temizle', selected: '{count, plural, one {# seçili} other {# seçili}}' },
+        'bulk-actions': { label: 'Toplu işlemler', clearSelection: 'Seçimi temizle', selected: '{count, plural, one {# seçili} other {# seçili}}', succeeded: '{count} başarılı', failed: '{count} başarısız', failedItem: '{id}: {reason}', retryFailed: 'Başarısız olanları yeniden dene' },
         calendar: {
             label: 'Takvim', prevMonth: 'Önceki ay', nextMonth: 'Sonraki ay', prevYear: 'Önceki yıl',
             nextYear: 'Sonraki yıl', prevYears: 'Önceki yıllar', nextYears: 'Sonraki yıllar', today: 'Bugün',
@@ -333,7 +333,7 @@ const tr: UiLocale = {
             'filter.forColumn': 'Filtrele: {column}', 'filter.remove': 'Filtreyi kaldır: {column}', 'sort.remove': 'Sıralamayı kaldır: {column}',
             'sort.hint': '{column} · Sıralamaya eklemek için Shift+tıklayın', 'sort.position': 'Sıralama {n}/{total}, {dir}',
             'group.remove': 'Gruplamayı kaldır: {column}', 'group.by': 'Gruplama ölçütü', 'group.none': 'Yok',
-            'group.chip': 'Grup: {column}', selectRow: '{n}. satırı seç', 'detail.expand': 'Satırı genişlet',
+            'group.chip': 'Grup: {column}', selectRow: '{n}. satırı seç', 'selectScope.page': 'Bu sayfada {count} öğe seçildi.', 'selectScope.selectAll': 'Tümünü seç ({total})', 'selectScope.all': 'Tümü seçildi: {count}.', 'selectScope.clear': 'Seçimi temizle', 'detail.expand': 'Satırı genişlet',
             'detail.collapse': 'Satırı daralt', 'tree.expand': 'Alt satırları göster', 'tree.collapse': 'Alt satırları gizle',
             'detail.column': 'Ayrıntılar', 'selection.column': 'Seçim', 'group.empty': '(Boş)',
             'group.toggle': '{column}: {value}, {count} satır', 'group.toggleOne': '{column}: {value}, {count} satır',

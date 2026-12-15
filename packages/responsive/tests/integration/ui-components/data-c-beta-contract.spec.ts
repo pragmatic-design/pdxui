@@ -172,7 +172,8 @@ test.describe('pdx-data-grid', () => {
         const parts = await page.locator('#g').evaluate((h) => [...new Set([...h.querySelectorAll('[data-part]')]
             .filter((e) => { let p = e.parentElement; while (p && !p.tagName.includes('-')) p = p.parentElement; return p === h; })
             .map((e) => e.getAttribute('data-part')))].sort());
-        expect(parts).toEqual(['body', 'cell', 'column-header', 'empty', 'error', 'footer', 'grid', 'header', 'loading', 'row', 'toolbar']);
+        // `select-scope` (#1917) is there, hidden, until the header checkbox selects a page of a larger source.
+        expect(parts).toEqual(['body', 'cell', 'column-header', 'empty', 'error', 'footer', 'grid', 'header', 'loading', 'row', 'select-scope', 'toolbar']);
     });
 
     test('A3 — a page of a larger source carries its total in aria-rowcount, and each row its index', async ({ page }) => {

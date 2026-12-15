@@ -109,7 +109,7 @@ const th: UiLocale = {
         'bottom-nav': { label: 'การนำทางด้านล่าง', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'ปิด', label: 'แผ่นด้านล่าง', handle: 'ความสูงของแผ่น', height: '{percent}% ของหน้าจอ' },
         breadcrumb: { label: 'เส้นทาง', expand: 'แสดงเส้นทางทั้งหมด' },
-        'bulk-actions': { label: 'การดำเนินการแบบกลุ่ม', clearSelection: 'ล้างการเลือก', selected: 'เลือกแล้ว {count} รายการ' },
+        'bulk-actions': { label: 'การดำเนินการแบบกลุ่ม', clearSelection: 'ล้างการเลือก', selected: 'เลือกแล้ว {count} รายการ', succeeded: 'สำเร็จ {count} รายการ', failed: 'ล้มเหลว {count} รายการ', failedItem: '{id}: {reason}', retryFailed: 'ลองรายการที่ล้มเหลวอีกครั้ง' },
         calendar: {
             label: 'ปฏิทิน', prevMonth: 'เดือนก่อนหน้า', nextMonth: 'เดือนถัดไป', prevYear: 'ปีก่อนหน้า',
             nextYear: 'ปีถัดไป', prevYears: 'ช่วงปีก่อนหน้า', nextYears: 'ช่วงปีถัดไป', today: 'วันนี้',
@@ -331,7 +331,7 @@ const th: UiLocale = {
             'filter.forColumn': 'กรอง {column}', 'filter.remove': 'นำตัวกรอง {column} ออก', 'sort.remove': 'นำการเรียงลำดับ {column} ออก',
             'sort.hint': '{column} · Shift+คลิกเพื่อเพิ่มในการเรียงลำดับ', 'sort.position': 'การเรียงลำดับที่ {n} จาก {total}, {dir}',
             'group.remove': 'นำการจัดกลุ่ม {column} ออก', 'group.by': 'จัดกลุ่มตาม', 'group.none': 'ไม่มี',
-            'group.chip': 'กลุ่ม: {column}', selectRow: 'เลือกแถวที่ {n}', 'detail.expand': 'ขยายแถว',
+            'group.chip': 'กลุ่ม: {column}', selectRow: 'เลือกแถวที่ {n}', 'selectScope.page': 'เลือก {count} รายการในหน้านี้', 'selectScope.selectAll': 'เลือกทั้งหมด {total} รายการ', 'selectScope.all': 'เลือกทั้งหมด {count} รายการแล้ว', 'selectScope.clear': 'ล้างการเลือก', 'detail.expand': 'ขยายแถว',
             'detail.collapse': 'ยุบแถว', 'tree.expand': 'แสดงแถวย่อย', 'tree.collapse': 'ซ่อนแถวย่อย',
             'detail.column': 'รายละเอียด', 'selection.column': 'การเลือก', 'group.empty': '(ว่าง)',
             'group.toggle': '{column}: {value}, {count} แถว', 'group.toggleOne': '{column}: {value}, {count} แถว',

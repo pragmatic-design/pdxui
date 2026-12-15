@@ -110,7 +110,7 @@ const hi: UiLocale = {
         'bottom-nav': { label: 'निचला नेविगेशन', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'बंद करें', label: 'निचली शीट', handle: 'शीट की ऊँचाई', height: 'स्क्रीन का {percent}%' },
         breadcrumb: { label: 'ब्रेडक्रंब', expand: 'पूरा पथ दिखाएँ' },
-        'bulk-actions': { label: 'सामूहिक कार्रवाइयाँ', clearSelection: 'चयन साफ़ करें', selected: '{count} चयनित' },
+        'bulk-actions': { label: 'सामूहिक कार्रवाइयाँ', clearSelection: 'चयन साफ़ करें', selected: '{count} चयनित', succeeded: '{count} सफल', failed: '{count} विफल', failedItem: '{id}: {reason}', retryFailed: 'विफल को फिर से आज़माएँ' },
         calendar: {
             label: 'कैलेंडर', prevMonth: 'पिछला महीना', nextMonth: 'अगला महीना', prevYear: 'पिछला वर्ष',
             nextYear: 'अगला वर्ष', prevYears: 'पिछले वर्ष', nextYears: 'अगले वर्ष', today: 'आज',
@@ -333,7 +333,7 @@ const hi: UiLocale = {
             'filter.forColumn': '{column} फ़िल्टर करें', 'filter.remove': '{column} फ़िल्टर हटाएँ', 'sort.remove': '{column} क्रमबद्धता हटाएँ',
             'sort.hint': '{column} · क्रमबद्धता में जोड़ने के लिए Shift+क्लिक करें', 'sort.position': '{total} में से क्रमबद्धता {n}, {dir}',
             'group.remove': '{column} समूहीकरण हटाएँ', 'group.by': 'इसके अनुसार समूह बनाएँ', 'group.none': 'कोई नहीं',
-            'group.chip': 'समूह: {column}', selectRow: 'पंक्ति {n} चुनें', 'detail.expand': 'पंक्ति विस्तृत करें',
+            'group.chip': 'समूह: {column}', selectRow: 'पंक्ति {n} चुनें', 'selectScope.page': 'इस पेज पर {count} चुने गए।', 'selectScope.selectAll': 'सभी {total} चुनें', 'selectScope.all': 'सभी {count} चुने गए।', 'selectScope.clear': 'चयन साफ़ करें', 'detail.expand': 'पंक्ति विस्तृत करें',
             'detail.collapse': 'पंक्ति संक्षिप्त करें', 'tree.expand': 'उप-पंक्तियाँ दिखाएँ', 'tree.collapse': 'उप-पंक्तियाँ छिपाएँ',
             'detail.column': 'विवरण', 'selection.column': 'चयन', 'group.empty': '(खाली)',
             'group.toggle': '{column}: {value}, {count} पंक्तियाँ', 'group.toggleOne': '{column}: {value}, {count} पंक्ति',

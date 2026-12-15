@@ -1,0 +1,41 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">An action that reports its results</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Give an action a <code>run(ids)</code> and the bar the selected <code>ids</code>: a handler
+      that returns, or resolves to, <code>{ id, ok, reason? }[]</code> has the bar say how many
+      succeeded, list the ones that failed with their reason, and offer <strong>Retry failed</strong>,
+      which runs the action again on the failed ids only. Here item 2 is locked the first time; clearing the bar starts the demo over.
+    </p>
+
+    <pdx-bulk-actions :count="ids.length" :ids="ids" :actions="actions" @pdx-clear="onClear"></pdx-bulk-actions>
+
+    <p class="pdx-txt-small pdx-ink-muted" style="margin-top: var(--pdx-space-md);">
+      The result is a <code>role="status"</code>, or a <code>role="alert"</code> when an item
+      failed. A handler that returns nothing keeps the bar as it was: the result is opt-in.
+    </p>
+  </section>
+</template>
+
+<script>
+let ids = $signal([1, 2, 3]);
+let attempts = 0;
+
+const actions = [{
+  key: 'approve', label: 'Approve', icon: 'check',
+  run: async (selected) => {
+    attempts++;
+    await new Promise((r) => setTimeout(r, 300));
+    return selected.map((id) => (id === 2 && attempts === 1
+      ? { id, ok: false, reason: 'Locked by Ada' }
+      : { id, ok: true }));
+  },
+}];
+
+function onClear() { ids = [1, 2, 3]; attempts = 0; }
+</script>
+
+<style scoped>
+section { margin-bottom: var(--pdx-space-3xl); }
+.section-heading { margin-bottom: var(--pdx-space-xs); }
+</style>

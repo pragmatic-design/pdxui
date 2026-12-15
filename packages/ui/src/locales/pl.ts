@@ -115,7 +115,7 @@ const pl: UiLocale = {
         breadcrumb: { label: 'Ścieżka nawigacji', expand: 'Pokaż ścieżkę' },
         'bulk-actions': {
             label: 'Akcje zbiorcze', clearSelection: 'Wyczyść zaznaczenie',
-            selected: '{count, plural, one {# wybrany} few {# wybrane} many {# wybranych} other {# wybranego}}',
+            selected: '{count, plural, one {# wybrany} few {# wybrane} many {# wybranych} other {# wybranego}}', succeeded: 'Udane: {count}', failed: 'Nieudane: {count}', failedItem: '{id}: {reason}', retryFailed: 'Ponów nieudane',
         },
         calendar: {
             label: 'Kalendarz', prevMonth: 'Poprzedni miesiąc', nextMonth: 'Następny miesiąc', prevYear: 'Poprzedni rok',
@@ -344,7 +344,7 @@ const pl: UiLocale = {
             'filter.forColumn': 'Filtruj {column}', 'filter.remove': 'Usuń filtr {column}', 'sort.remove': 'Usuń sortowanie {column}',
             'sort.hint': '{column} · Shift+kliknięcie dodaje do sortowania', 'sort.position': 'Sortowanie {n} z {total}, {dir}',
             'group.remove': 'Usuń grupowanie {column}', 'group.by': 'Grupuj według', 'group.none': 'Brak',
-            'group.chip': 'Grupa: {column}', selectRow: 'Zaznacz wiersz {n}', 'detail.expand': 'Rozwiń wiersz',
+            'group.chip': 'Grupa: {column}', selectRow: 'Zaznacz wiersz {n}', 'selectScope.page': 'Zaznaczono na tej stronie: {count}.', 'selectScope.selectAll': 'Zaznacz wszystkie ({total})', 'selectScope.all': 'Zaznaczono wszystkie: {count}.', 'selectScope.clear': 'Wyczyść zaznaczenie', 'detail.expand': 'Rozwiń wiersz',
             'detail.collapse': 'Zwiń wiersz', 'tree.expand': 'Pokaż wiersze podrzędne', 'tree.collapse': 'Ukryj wiersze podrzędne',
             'detail.column': 'Szczegóły', 'selection.column': 'Zaznaczenie', 'group.empty': '(Puste)',
             'group.toggle': '{column}: {value}, {count, plural, one {# wiersz} few {# wiersze} many {# wierszy} other {# wiersza}}',

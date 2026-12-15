@@ -109,7 +109,7 @@ const fr: UiLocale = {
         'bottom-nav': { label: 'Navigation inférieure', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Fermer', label: 'Panneau inférieur', handle: 'Hauteur du panneau', height: '{percent} % de l\'écran' },
         breadcrumb: { label: 'Fil d\'Ariane', expand: 'Afficher le chemin' },
-        'bulk-actions': { label: 'Actions groupées', clearSelection: 'Effacer la sélection', selected: '{count, plural, one {# sélectionné} other {# sélectionnés}}' },
+        'bulk-actions': { label: 'Actions groupées', clearSelection: 'Effacer la sélection', selected: '{count, plural, one {# sélectionné} other {# sélectionnés}}', succeeded: '{count, plural, one {# réussi} other {# réussis}}', failed: '{count, plural, one {# échec} other {# échecs}}', failedItem: '{id}: {reason}', retryFailed: 'Réessayer les échecs' },
         calendar: {
             label: 'Calendrier', prevMonth: 'Mois précédent', nextMonth: 'Mois suivant', prevYear: 'Année précédente',
             nextYear: 'Année suivante', prevYears: 'Années précédentes', nextYears: 'Années suivantes', today: 'Aujourd\'hui',
@@ -334,7 +334,7 @@ const fr: UiLocale = {
             'filter.forColumn': 'Filtrer {column}', 'filter.remove': 'Retirer le filtre {column}', 'sort.remove': 'Retirer le tri {column}',
             'sort.hint': '{column} · Maj+clic pour ajouter au tri', 'sort.position': 'Tri {n} sur {total}, {dir}',
             'group.remove': 'Retirer le regroupement {column}', 'group.by': 'Regrouper par', 'group.none': 'Aucun',
-            'group.chip': 'Groupe : {column}', selectRow: 'Sélectionner la ligne {n}', 'detail.expand': 'Développer la ligne',
+            'group.chip': 'Groupe : {column}', selectRow: 'Sélectionner la ligne {n}', 'selectScope.page': '{count, plural, one {# sélectionné} other {# sélectionnés}} sur cette page.', 'selectScope.selectAll': 'Sélectionner les {total}', 'selectScope.all': 'Les {count} sont sélectionnés.', 'selectScope.clear': 'Effacer la sélection', 'detail.expand': 'Développer la ligne',
             'detail.collapse': 'Réduire la ligne', 'tree.expand': 'Afficher les lignes enfants', 'tree.collapse': 'Masquer les lignes enfants',
             'detail.column': 'Détails', 'selection.column': 'Sélection', 'group.empty': '(Vide)',
             'group.toggle': '{column} : {value}, {count} lignes', 'group.toggleOne': '{column} : {value}, {count} ligne',

@@ -53,6 +53,29 @@ export const bulkActions: ComponentManifest = {
             setup: SETUP('ba'),
         },
         {
+            // An action's run fails one of three (#1917): the bar reports 2 succeeded, the failed item
+            // with its reason, and Retry failed, which succeeds the second time.
+            id: 'bulk-actions-result',
+            title: 'Bulk actions — an action that failed on one item, with Retry failed',
+            html: `
+                <div style="width: 360px;">
+                    <pdx-bulk-actions data-test="bar" count="3"></pdx-bulk-actions>
+                </div>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="bar"]');
+                let calls = 0;
+                host.ids = [1, 2, 3];
+                host.actions = [{
+                    key: 'archive', label: 'Archive',
+                    run: (ids) => { calls++; return ids.map((id) => ({ id, ok: calls > 1 || id !== 2, reason: 'Locked by Ada' })); },
+                }];
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                host.querySelector('[data-part="action"]').click();
+                const shown = () => host.querySelector('[data-part="retry"]');
+                for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
+                if (!shown()) throw new Error('bulk-actions-result: the result was not drawn');`,
+        },
+        {
             id: 'bulk-actions-empty',
             title: 'Bulk actions — nothing selected: no bar',
             html: `
@@ -65,6 +88,18 @@ export const bulkActions: ComponentManifest = {
 
     contracts: {
         scenarios: {
+            'bulk-actions-result': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="bar"] [data-part="result"][role="alert"]',
+                      description: 'a result with a failure is an alert, shown', height: { op: '>', value: 0 } },
+                    { selector: 'section:not([hidden]) [data-test="bar"] .pdx-bulk-result-failed li',
+                      description: 'one failed item, listed', count: { op: '==', value: 1 } },
+                    { selector: 'section:not([hidden]) [data-test="bar"] .pdx-bulk-result-summary',
+                      description: 'the summary reads at 4.5:1', contrast: { op: '>=', value: 4.5 } },
+                    { selector: 'section:not([hidden]) [data-test="bar"] [data-part="retry"]',
+                      description: 'Retry failed is a button at least 24px tall', height: { op: '>=', value: 24 } },
+                ],
+            },
             'bulk-actions-basic': {
                 standalone: [
                     {
@@ -124,7 +159,7 @@ export const bulkActions: ComponentManifest = {
 
     a11y: {
         // The bar is a named toolbar; the refused action is described by its reason.
-        scenarios: ['bulk-actions-basic', 'bulk-actions-empty'],
+        scenarios: ['bulk-actions-basic', 'bulk-actions-empty', 'bulk-actions-result'],
     },
 
     isolation: {
@@ -136,7 +171,7 @@ export const bulkActions: ComponentManifest = {
 
     // Tab walks the actions, the refused one included — it is aria-disabled, and still reachable with
     // its reason — then the clear button.
-    keyboard: {
+    keyboard: [{
         scenario: 'bulk-actions-basic',
         steps: [
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="ba"] [data-part="action"]:nth-child(1)' },
@@ -144,7 +179,15 @@ export const bulkActions: ComponentManifest = {
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="ba"] [data-part="action"]:nth-child(3)' },
             { key: 'Tab', expectFocus: 'section:not([hidden]) [data-test="ba"] [data-part="clear"]' },
         ],
-    },
+    }, {
+        // Retry failed (#1917) succeeds this time: the button goes, and the focus moves to the result,
+        // which now says what happened, rather than dropping to the page.
+        scenario: 'bulk-actions-result',
+        initialFocus: 'section:not([hidden]) [data-test="bar"] [data-part="retry"]',
+        steps: [
+            { key: 'Enter', expectFocus: 'section:not([hidden]) [data-test="bar"] [data-part="result"]' },
+        ],
+    }],
 };
 
 export default bulkActions;

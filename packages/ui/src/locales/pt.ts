@@ -107,7 +107,7 @@ const pt: UiLocale = {
         'bottom-nav': { label: 'Navegação inferior', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Fechar', label: 'Painel inferior', handle: 'Altura do painel', height: '{percent}% da tela' },
         breadcrumb: { label: 'Trilha de navegação', expand: 'Mostrar o caminho' },
-        'bulk-actions': { label: 'Ações em massa', clearSelection: 'Limpar a seleção', selected: '{count, plural, one {# selecionado} other {# selecionados}}' },
+        'bulk-actions': { label: 'Ações em massa', clearSelection: 'Limpar a seleção', selected: '{count, plural, one {# selecionado} other {# selecionados}}', succeeded: '{count, plural, one {# concluído} other {# concluídos}}', failed: '{count, plural, one {# falhou} other {# falharam}}', failedItem: '{id}: {reason}', retryFailed: 'Tentar novamente os que falharam' },
         calendar: {
             label: 'Calendário', prevMonth: 'Mês anterior', nextMonth: 'Próximo mês', prevYear: 'Ano anterior',
             nextYear: 'Próximo ano', prevYears: 'Anos anteriores', nextYears: 'Próximos anos', today: 'Hoje',
@@ -330,7 +330,7 @@ const pt: UiLocale = {
             'filter.forColumn': 'Filtrar {column}', 'filter.remove': 'Remover o filtro {column}', 'sort.remove': 'Remover a ordenação {column}',
             'sort.hint': '{column} · Shift+clique para adicionar à ordenação', 'sort.position': 'Ordenação {n} de {total}, {dir}',
             'group.remove': 'Remover o agrupamento {column}', 'group.by': 'Agrupar por', 'group.none': 'Nenhum',
-            'group.chip': 'Grupo: {column}', selectRow: 'Selecionar a linha {n}', 'detail.expand': 'Expandir a linha',
+            'group.chip': 'Grupo: {column}', selectRow: 'Selecionar a linha {n}', 'selectScope.page': '{count, plural, one {# selecionado} other {# selecionados}} nesta página.', 'selectScope.selectAll': 'Selecionar todos os {total}', 'selectScope.all': 'Todos os {count} estão selecionados.', 'selectScope.clear': 'Limpar a seleção', 'detail.expand': 'Expandir a linha',
             'detail.collapse': 'Recolher a linha', 'tree.expand': 'Mostrar as linhas filhas', 'tree.collapse': 'Ocultar as linhas filhas',
             'detail.column': 'Detalhes', 'selection.column': 'Seleção', 'group.empty': '(Vazio)',
             'group.toggle': '{column}: {value}, {count} linhas', 'group.toggleOne': '{column}: {value}, {count} linha',

@@ -506,6 +506,10 @@
           "title": "Bulk actions — 3 selected, three actions, one refused with a reason"
         },
         {
+          "id": "bulk-actions-result",
+          "title": "Bulk actions — an action that failed on one item, with Retry failed"
+        },
+        {
           "id": "bulk-actions-empty",
           "title": "Bulk actions — nothing selected: no bar"
         }
@@ -1150,6 +1154,10 @@
         {
           "id": "data-grid-error",
           "title": "Data grid — the load failed"
+        },
+        {
+          "id": "data-grid-select-scope",
+          "title": "Data grid — a page selected, and every row offered"
         },
         {
           "id": "data-grid-row-menu",

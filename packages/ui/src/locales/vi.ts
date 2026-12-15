@@ -109,7 +109,7 @@ const vi: UiLocale = {
         'bottom-nav': { label: 'Điều hướng dưới cùng', badge: '{badge} {label}' },
         'bottom-sheet': { close: 'Đóng', label: 'Bảng dưới cùng', handle: 'Chiều cao bảng', height: '{percent}% màn hình' },
         breadcrumb: { label: 'Đường dẫn', expand: 'Hiện toàn bộ đường dẫn' },
-        'bulk-actions': { label: 'Thao tác hàng loạt', clearSelection: 'Bỏ chọn', selected: '{count, plural, other {Đã chọn #}}' },
+        'bulk-actions': { label: 'Thao tác hàng loạt', clearSelection: 'Bỏ chọn', selected: '{count, plural, other {Đã chọn #}}', succeeded: '{count} thành công', failed: '{count} thất bại', failedItem: '{id}: {reason}', retryFailed: 'Thử lại mục thất bại' },
         calendar: {
             label: 'Lịch', prevMonth: 'Tháng trước', nextMonth: 'Tháng sau', prevYear: 'Năm trước',
             nextYear: 'Năm sau', prevYears: 'Các năm trước', nextYears: 'Các năm sau', today: 'Hôm nay',
@@ -331,7 +331,7 @@ const vi: UiLocale = {
             'filter.forColumn': 'Lọc {column}', 'filter.remove': 'Xóa bộ lọc {column}', 'sort.remove': 'Bỏ sắp xếp {column}',
             'sort.hint': '{column} · Shift+nhấp để thêm vào sắp xếp', 'sort.position': 'Sắp xếp {n} trên {total}, {dir}',
             'group.remove': 'Bỏ nhóm {column}', 'group.by': 'Nhóm theo', 'group.none': 'Không',
-            'group.chip': 'Nhóm: {column}', selectRow: 'Chọn hàng {n}', 'detail.expand': 'Mở rộng hàng',
+            'group.chip': 'Nhóm: {column}', selectRow: 'Chọn hàng {n}', 'selectScope.page': 'Đã chọn {count} mục trên trang này.', 'selectScope.selectAll': 'Chọn tất cả {total}', 'selectScope.all': 'Đã chọn tất cả {count}.', 'selectScope.clear': 'Bỏ chọn', 'detail.expand': 'Mở rộng hàng',
             'detail.collapse': 'Thu gọn hàng', 'tree.expand': 'Hiện các hàng con', 'tree.collapse': 'Ẩn các hàng con',
             'detail.column': 'Chi tiết', 'selection.column': 'Lựa chọn', 'group.empty': '(Trống)',
             'group.toggle': '{column}: {value}, {count} hàng', 'group.toggleOne': '{column}: {value}, {count} hàng',
