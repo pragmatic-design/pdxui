@@ -235,7 +235,7 @@ test.describe('native selects in the CSS demos', () => {
                 const bar = sel.closest('.pdx-toolbar');
                 const buttons = bar ? [...bar.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height) : [];
                 return {
-                    name: sel.options[0]?.text ?? '',
+                    name: sel.querySelector('option')?.textContent ?? '',
                     got: look(sel),
                     expected,
                     taller: buttons.length ? sel.getBoundingClientRect().height - Math.max(...buttons) : 0,
