@@ -305,14 +305,17 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
    100px column) nor moves the label and the caret when it appears (#1607). It sits at the cell's
    inline end; in a sortable column just before the caret (its 10px and 4px margin), so it covers the
    end of a long label and never the sort; at the start of a right-aligned column, where the label
-   is not. On the header's own background, so it reads over what it covers. */
+   is not. On the header's own background, so it reads over what it covers. Off the cell's edge by
+   4px and by what its tap square (adaptive.css, #1919) reaches past its 18px, so the square stops
+   where the column's 4px resize handle begins instead of under it. */
 .pdx-dg-filter-icon {
+    --_dg-filter-edge: max(4px, 4px + (var(--pdx-target-min) - 18px) / 2);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     position: absolute;
     top: 50%;
-    inset-inline-end: 4px;
+    inset-inline-end: var(--_dg-filter-edge);
     translate: 0 -50%;
     width: 18px;
     height: 18px;
@@ -327,17 +330,21 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     flex-shrink: 0;
     line-height: 0;
 }
-.pdx-dg-th-sortable > .pdx-dg-filter-icon {
-    inset-inline-end: calc(var(--pdx-dg-th-pad-x) + 14px);
-}
-/* A multi-sort badge follows the caret: the funnel steps past it too (16px and the header's 4px gap). */
-.pdx-dg-th-sortable:has(> .pdx-dg-sort-badge) > .pdx-dg-filter-icon {
-    inset-inline-end: calc(var(--pdx-dg-th-pad-x) + 34px);
-}
-.pdx-dg-td-right > .pdx-dg-filter-icon,
-.pdx-dg-th-sortable.pdx-dg-td-right > .pdx-dg-filter-icon {
-    inset-inline-end: auto;
-    inset-inline-start: 4px;
+/* Where it floats: not active, and on a screen with hover (below). In the flow it is relative, and
+   an offset here would move it. */
+@media (hover: hover) {
+    .pdx-dg-th-sortable > .pdx-dg-filter-icon:not(.active) {
+        inset-inline-end: calc(var(--pdx-dg-th-pad-x) + 14px);
+    }
+    /* A multi-sort badge follows the caret: the funnel steps past it too (16px and the header's 4px gap). */
+    .pdx-dg-th-sortable:has(> .pdx-dg-sort-badge) > .pdx-dg-filter-icon:not(.active) {
+        inset-inline-end: calc(var(--pdx-dg-th-pad-x) + 34px);
+    }
+    .pdx-dg-td-right > .pdx-dg-filter-icon:not(.active),
+    .pdx-dg-th-sortable.pdx-dg-td-right > .pdx-dg-filter-icon:not(.active) {
+        inset-inline-end: auto;
+        inset-inline-start: var(--_dg-filter-edge);
+    }
 }
 .pdx-dg-th-sortable:hover > .pdx-dg-filter-icon {
     background: var(--pdx-color-inset);
@@ -352,15 +359,19 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
 
 /* Shown for good — a filter is on the column, or the screen has no hover, where the first tap on the
    header sorted it before the funnel could appear (#1494) — it takes its room in the header like the
-   caret does: the label's room changes because a filter is on, never because of a pointer. */
+   caret does: the label's room changes because a filter is on, never because of a pointer. In the
+   flow, but relative, not static, with no offset: its tap square (adaptive.css, #1919) is placed on
+   it, and on a static box it would be placed on the header. */
 .pdx-dg-filter-icon.active {
-    position: static;
+    position: relative;
+    inset: auto;
     translate: none;
     opacity: 0.6;
 }
 @media (hover: none) {
     .pdx-dg-filter-icon {
-        position: static;
+        position: relative;
+        inset: auto;
         translate: none;
         opacity: 0.6;
     }

@@ -179,11 +179,28 @@
 /* Glyphs the design keeps small (the toast ×, the clear × in a field, the fieldset chevron, a
    field-group panel's toggle — its label, or its chevron alone without one — a form template's
    collapsible section toggle, #847, and a time field's clock, #1517): the drawing stays where it is,
-   and an invisible square centred on it takes the tap. */
-:is(.pdx-toast-close, .pdx-input-clear, .pdx-fieldset-toggle, .pdx-field-group-toggle, .pdx-form-section-toggle, .pdx-time-toggle) {
+   and an invisible square centred on it takes the tap. The icon-only commands under 24px that a
+   design review measured, and the scan of every scenario after it, join them (#1919): a chip's ×,
+   the banner's ×, a filter chip's ×, the data grid's toolbar chips and tree toggle, a closable tab's
+   ×, the date picker's calendar button, the breadcrumb's ellipsis, the carousel's dots, a number
+   field's sign toggle, and what an app puts beside a nav menu entry. target-size-runner.spec.ts
+   measures every one in every theme. */
+:is(.pdx-toast-close, .pdx-input-clear, .pdx-fieldset-toggle, .pdx-field-group-toggle, .pdx-form-section-toggle, .pdx-time-toggle,
+    .pdx-chip-remove, .pdx-banner-close, .pdx-fb-chip-remove, .pdx-dg-toolbar-chip-remove, .pdx-dg-toolbar-chip-remove-all,
+    .pdx-dg-tree-toggle, [data-tab-close], .pdx-date-picker-icon, .pdx-breadcrumb-ellipsis, .pdx-carousel-dot,
+    .pdx-nav-actions > :is(button, a, [role="button"])) {
     position: relative;
 }
-:is(.pdx-toast-close, .pdx-input-clear, .pdx-fieldset-toggle, .pdx-field-group-toggle, .pdx-form-section-toggle, .pdx-time-toggle)::after {
+/* Positioned by their own sheet, absolute, so they keep it: the column filter (data-grid.css, which
+   makes its in-flow states relative for the same reason), the app shell's rail toggle, and the
+   number field's sign, placed beside the number's text (inputs.css). */
+:is(.pdx-toast-close, .pdx-input-clear, .pdx-fieldset-toggle, .pdx-field-group-toggle, .pdx-form-section-toggle, .pdx-time-toggle,
+    .pdx-chip-remove, .pdx-banner-close, .pdx-fb-chip-remove, .pdx-dg-toolbar-chip-remove, .pdx-dg-toolbar-chip-remove-all,
+    .pdx-dg-tree-toggle, [data-tab-close], .pdx-date-picker-icon, .pdx-breadcrumb-ellipsis, .pdx-carousel-dot,
+    .pdx-nav-actions > :is(button, a, [role="button"]),
+    .pdx-dg-filter-icon, .pdx-app-shell-toggle, .pdx-number-sign)::after,
+/* The tree's toggle draws its loading spinner with ::after (tree-select.css): its square is ::before. */
+.pdx-tree-toggle::before {
     content: '';
     position: absolute;
     left: 50%;
@@ -191,6 +208,36 @@
     width: max(100%, var(--pdx-target-min));
     height: max(100%, var(--pdx-target-min));
     transform: translate(-50%, -50%);
+}
+.pdx-tree-toggle:not(.loading) { position: relative; }
+
+/* Squares 24px wide on 8px dots 6px apart would overlap, and each would take its neighbour's taps:
+   the dots stand a target apart, centre to centre. */
+.pdx-carousel-dots { gap: calc(var(--pdx-target-min) - 8px); }
+
+/* The stacked steppers (controls="right") share the field's height, under 2×24 at every size, so
+   neither can grow inside it: each one's square reaches out of the field on its own side, the
+   upper one above, the lower one below. Under a coarse pointer that would be 22px past the field on
+   each side, over the next one: there they stand side by side instead, a target wide and the field's
+   height tall, which is the target less the field's two borders: the square, centred there, covers
+   them. */
+.pdx-number-btn-sm { position: relative; }
+.pdx-number-btn-sm::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    height: max(100%, var(--pdx-target-min));
+}
+.pdx-number-btn-sm:first-child::after { bottom: 0; }
+.pdx-number-btn-sm:last-child::after { top: 0; }
+@media (pointer: coarse) {
+    .pdx-number-btn-stack { flex-direction: row; }
+    .pdx-number-btn-sm { width: var(--pdx-target-min); }
+    .pdx-number-btn-sm:is(:first-child, :last-child)::after { top: 50%; bottom: auto; transform: translateY(-50%); }
+    .pdx-number-btn-sm:first-child {
+        border-bottom: 0;
+        border-inline-end: var(--pdx-border-width) solid var(--pdx-color-border);
+    }
 }
 
 /* ==========================================================================

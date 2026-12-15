@@ -174,6 +174,76 @@
                     { sel: 'pdx-field-group:not([label]) .pdx-field-group-toggle', kind: 'icon' },
                 ],
             },
+            // The icon-only commands a design review measured under 24px (#1919).
+            chip: {
+                mount: () => { put('<pdx-chip label="Removable" removable></pdx-chip>'); },
+                open: () => {},
+                targets: [{ sel: 'pdx-chip .pdx-chip-remove', kind: 'icon' }],
+            },
+            banner: {
+                mount: () => { put('<pdx-banner variant="info" closable>Dismissable message.</pdx-banner>'); },
+                open: () => {},
+                targets: [{ sel: 'pdx-banner .pdx-banner-close', kind: 'icon' }],
+            },
+            // The × is aria-hidden (Delete and the tab's menu close it from the keyboard, #1931), and a
+            // pointer still closes the tab with it.
+            'tabs-close': {
+                mount: () => {
+                    put('<pdx-tabs value="b" label="Open files"><div class="pdx-tabs" role="tablist">'
+                        + '<button class="pdx-tab" data-tab="a">index.ts <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span></button>'
+                        + '<button class="pdx-tab" data-tab="b">app.pdx <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span></button>'
+                        + '</div><div data-tab-panel="a">index.ts</div><div data-tab-panel="b">app.pdx</div></pdx-tabs>');
+                },
+                open: () => {},
+                targets: [{ sel: 'pdx-tabs [data-tab-close]', kind: 'icon' }],
+            },
+            'filter-builder': {
+                mount: () => {
+                    const fb = put('<pdx-filter-builder></pdx-filter-builder>');
+                    fb.fields = [{ field: 'status', label: 'Status', type: 'string' }, { field: 'age', label: 'Age', type: 'number' }];
+                    fb.value = [{ field: 'status', operator: 'eq', value: 'open' }];
+                },
+                open: () => {},
+                targets: [{ sel: 'pdx-filter-builder .pdx-fb-chip-remove', kind: 'icon' }],
+            },
+            // The stacked steppers: two in the field's height, which is under 2×24 at every size.
+            'number-input': {
+                mount: () => { put('<pdx-number-input value="42" controls="right" aria-label="Quantity"></pdx-number-input>'); },
+                open: () => {},
+                targets: [{ sel: 'pdx-number-input .pdx-number-btn-sm', kind: 'icon' }],
+            },
+            'date-picker-field': {
+                mount: () => { put('<pdx-date-picker editable locale="en-US" value="2024-06-15" ariaLabel="Event date"></pdx-date-picker>'); },
+                open: () => {},
+                targets: [{ sel: 'pdx-date-picker button.pdx-date-picker-icon', kind: 'icon' }],
+            },
+            'data-grid-filter': {
+                mount: () => {
+                    const g = put('<pdx-data-grid label="People"></pdx-data-grid>');
+                    g.columns = [{ field: 'name', header: 'Name', sortable: true }, { field: 'city', header: 'City' }];
+                    g.data = [{ id: 1, name: 'Ada', city: 'Torino' }, { id: 2, name: 'Grace', city: 'Milano' }];
+                },
+                open: () => {},
+                targets: [{ sel: 'pdx-data-grid .pdx-dg-filter-icon', kind: 'icon' }],
+            },
+            // An app's control beside an entry, made as a .pdx parent passes it: with the menu.
+            'nav-menu-actions': {
+                mount: () => {
+                    const nav = document.createElement('pdx-nav-menu');
+                    nav.items = [{ key: 'inbox', label: 'Inbox', href: '#inbox' }, { key: 'sent', label: 'Sent', href: '#sent' }];
+                    nav.itemActions = (item) => {
+                        const pin = document.createElement('button');
+                        pin.type = 'button';
+                        pin.textContent = '☆';
+                        pin.setAttribute('aria-label', 'Pin ' + item.label);
+                        pin.style.cssText = 'width: 22px; height: 22px; padding: 0; border: 0;';
+                        return pin;
+                    };
+                    stage().replaceChildren(nav);
+                },
+                open: async () => { await frame(); },
+                targets: [{ sel: 'pdx-nav-menu .pdx-nav-actions > button', kind: 'icon' }],
+            },
         };
 
         const api = {

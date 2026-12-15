@@ -500,7 +500,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // the English `form.invalid` string; pdx-menu's `labelledBy` and the submenu's name; the
     // dropdown's id for its trigger and the unwiring on destroy. Small and on the path that runs: no
     // part of it waits for a first use, so none of it is a chunk.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 439.3 },
+    // 439.3 → 439.9 (the owner's standing rule; 439.7 on rebuilt dists, with and without #1919, against
+    // 439.1 for main above): a closable tab closes from the keyboard and from its context menu (#1931),
+    // pdx-tabs' Delete key, menu wiring and the menu's strings; the menu's drawing is a chunk loaded the
+    // first time one opens. The accordion's `icon` (#1937) and the avatar's `name` (#1921) are a few
+    // bytes each.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 439.9 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -539,9 +544,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
  * The form page 22.3 (the owner's standing rule; 22.2 measured in CI against 22.1) since the status
  * tints follow the theme: buttons.css draws a coloured outline button's hover from its `-soft`
  * (#1927), and chip.css, which pdx-select loads, fills a native status chip (#1948).
+ *
+ * One button 10.5 → 10.7 and the form page 22.3 → 22.5 (the owner's standing rule; 10.6 and 22.4 on
+ * rebuilt dists, both within the old ceilings without the change): every icon-only control takes the
+ * pointer in a 24px square (#1919), and the squares' rules are in adaptive.css, part of base.css.
  */
-const CSS_ONE_BUTTON = 10.5;
-const CSS_FORM_PAGE = 22.3;
+const CSS_ONE_BUTTON = 10.7;
+const CSS_FORM_PAGE = 22.5;
 
 /** How far under its ceiling a measurement may sit before the ceiling must come down. */
 const SLACK_KB = 2;

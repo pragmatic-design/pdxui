@@ -179,6 +179,21 @@
                     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
                 }
              },
+        "filter-builder-chips": async function () { 
+                const fb = document.querySelector('section:not([hidden]) [data-test="filter-builder-chips"]');
+                if (fb) {
+                    fb.fields = [
+                        { field: 'name',   label: 'Name',   type: 'string' },
+                        { field: 'status', label: 'Status', type: 'string' },
+                        { field: 'age',    label: 'Age',    type: 'number' },
+                    ];
+                    fb.value = [
+                        { field: 'status', operator: 'eq', value: 'open' },
+                        { field: 'age', operator: 'gt', value: 40 },
+                    ];
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                }
+             },
         "filter-builder-saved": async function () { 
                 localStorage.setItem('pdx-filters:cert-orders', JSON.stringify([
                     { name: 'Open orders', value: [{ field: 'status', operator: 'eq', value: 'open' }], logic: 'and', savedAt: '2026-12-01T09:00:00Z' },
@@ -851,6 +866,13 @@
         <h3>Filter Builder — Empty bar (Add Filter button)</h3>
         <div style="max-width: 640px;">
                     <pdx-filter-builder data-test="filter-builder"></pdx-filter-builder>
+                </div>
+    </section>
+
+    <section data-scenario="filter-builder-chips">
+        <h3>Filter Builder — Filters on</h3>
+        <div style="max-width: 640px;">
+                    <pdx-filter-builder data-test="filter-builder-chips"></pdx-filter-builder>
                 </div>
     </section>
 

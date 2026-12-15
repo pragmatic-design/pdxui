@@ -21,6 +21,9 @@ const CASES = [
     'dropdown-menu', 'split-button', 'select', 'autocomplete', 'cascader', 'mention',
     'dialog', 'drawer', 'alert-dialog', 'date-picker', 'time-picker', 'inline-edit',
     'input', 'toast', 'otp-input', 'data-grid', 'data-grid-virtual', 'fieldset', 'field-group',
+    // The icon-only commands a design review measured under 24px (#1919).
+    'chip', 'banner', 'tabs-close', 'filter-builder', 'number-input', 'date-picker-field', 'data-grid-filter',
+    'nav-menu-actions',
 ] as const;
 
 async function openCase(page: Page, c: string, theme = 'neutral'): Promise<void> {
@@ -120,6 +123,17 @@ const DESKTOP_BOX: Record<string, Record<string, { w?: number; h: number }>> = {
         'pdx-field-group[label] .pdx-field-group-toggle': { h: 24 },
         'pdx-field-group:not([label]) .pdx-field-group-toggle': { h: 24 },
     },
+    // #1919: drawn as before; the tap square around each is what changed.
+    chip: { 'pdx-chip .pdx-chip-remove': { w: 14.4, h: 14.4 } }, // 0.9rem
+    banner: { 'pdx-banner .pdx-banner-close': { w: 17.6, h: 17.6 } }, // its 1.1rem × at line-height 1
+    'tabs-close': { 'pdx-tabs [data-tab-close]': { w: 16, h: 16 } },
+    'filter-builder': { 'pdx-filter-builder .pdx-fb-chip-remove': { w: 16, h: 16 } },
+    // Two in the field's height: each reaches out of the field on its own side.
+    'number-input': { 'pdx-number-input .pdx-number-btn-sm': { w: 28, h: 18.5 } },
+    'date-picker-field': { 'pdx-date-picker button.pdx-date-picker-icon': { w: 20, h: 20 } },
+    'data-grid-filter': { 'pdx-data-grid .pdx-dg-filter-icon': { w: 18, h: 18 } },
+    // The app's own 22px square: the row gives it the rest.
+    'nav-menu-actions': { 'pdx-nav-menu .pdx-nav-actions > button': { w: 22, h: 22 } },
 };
 
 function boxDrift(c: string, found: Measured[]): string[] {

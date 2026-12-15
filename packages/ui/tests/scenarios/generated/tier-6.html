@@ -227,6 +227,29 @@
                 const host = document.querySelector('section:not([hidden]) [data-test="lb"]');
                 host.items = Array.from({ length: 2000 }, (_, i) => ({ value: 'c' + i, label: 'Customer ' + (i + 1) }));
                 for (let i = 0; i < 60 && !host.querySelector('[role="option"]'); i++) await new Promise(r => requestAnimationFrame(r)); },
+        "nav-menu-row-actions": async function () { 
+                const host = document.querySelector('section:not([hidden]) [data-test="nav-menu-actions-host"]');
+                if (host) {
+                    const nav = document.createElement('pdx-nav-menu');
+                    nav.setAttribute('data-test', 'nav-menu-actions');
+                    nav.setAttribute('active-key', 'inbox');
+                    nav.items = [
+                        { key: 'inbox', label: 'Inbox', href: '#inbox' },
+                        { key: 'drafts', label: 'Drafts', href: '#drafts' },
+                        { key: 'sent', label: 'Sent', href: '#sent' },
+                    ];
+                    nav.itemActions = (item) => {
+                        const pin = document.createElement('button');
+                        pin.type = 'button';
+                        pin.textContent = '☆';
+                        pin.setAttribute('aria-label', 'Pin ' + item.label);
+                        pin.style.cssText = 'width: 22px; height: 22px; padding: 0; border: 0;';
+                        return pin;
+                    };
+                    host.appendChild(nav);
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                }
+             },
         "pagination-layout": async function () { 
                 const host = document.querySelector('section:not([hidden]) [data-test="pg"]');
                 for (let i = 0; i < 60; i++) {
@@ -716,6 +739,11 @@
     <section data-scenario="nav-menu-basic">
         <h3>Nav Menu — Basic</h3>
         <pdx-nav-menu data-test="nav-menu" active-key="dashboard" items='[{"key":"dashboard","label":"Dashboard"},{"key":"projects","label":"Projects"},{"key":"settings","label":"Settings","disabled":true}]'></pdx-nav-menu>
+    </section>
+
+    <section data-scenario="nav-menu-row-actions">
+        <h3>Nav Menu — Row actions</h3>
+        <div data-test="nav-menu-actions-host" style="width: 260px;"></div>
     </section>
 
     <section data-scenario="nav-menu-heading">

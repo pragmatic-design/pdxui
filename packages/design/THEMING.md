@@ -791,7 +791,7 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 
 ### Touch target
 
-The smallest a command inside a component may be: a menu item, an option, a ✕.
+The smallest area in which a command inside a component takes the pointer: a menu item, an option, a ✕.
 
 | Token | Default |
 |---|---|

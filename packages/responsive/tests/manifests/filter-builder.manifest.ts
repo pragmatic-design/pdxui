@@ -89,6 +89,31 @@ export const filterBuilder: ComponentManifest = {
             `,
         },
         {
+            // Two filters on: each a chip with its × to remove it (#1919, the × is measured for its
+            // tap area).
+            id: 'filter-builder-chips',
+            title: 'Filter Builder — Filters on',
+            html: `
+                <div style="max-width: 640px;">
+                    <pdx-filter-builder data-test="filter-builder-chips"></pdx-filter-builder>
+                </div>`,
+            setup: `
+                const fb = document.querySelector('section:not([hidden]) [data-test="filter-builder-chips"]');
+                if (fb) {
+                    fb.fields = [
+                        { field: 'name',   label: 'Name',   type: 'string' },
+                        { field: 'status', label: 'Status', type: 'string' },
+                        { field: 'age',    label: 'Age',    type: 'number' },
+                    ];
+                    fb.value = [
+                        { field: 'status', operator: 'eq', value: 'open' },
+                        { field: 'age', operator: 'gt', value: 40 },
+                    ];
+                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+                }
+            `,
+        },
+        {
             // Saved filters (#1621): two kept under the key, in localStorage as the built-in adapter
             // keeps them; the bar gains its «Saved filters» button.
             id: 'filter-builder-saved',
@@ -219,9 +244,9 @@ export const filterBuilder: ComponentManifest = {
     // ── Dim. 2: axe-core (WCAG) ──
     // In the empty state the only control is the Add button, with the text "+ Add Filter" → a valid accessible
     // name (no disableRule needed). The ICON-ONLY chip remove button (see the header) appears ONLY
-    // with at least one chip — a state that is not deterministic, outside this file.
+    // with at least one chip: filter-builder-chips sets two through the value model.
     a11y: {
-        scenarios: ['filter-builder-empty', 'filter-builder-saved'],
+        scenarios: ['filter-builder-empty', 'filter-builder-saved', 'filter-builder-chips'],
     },
 
     // ── Dim. 3: style isolation ──

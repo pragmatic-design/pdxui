@@ -73,7 +73,8 @@ test('a filtered column shows its funnel with nothing hovered, and gives it its 
     const unfiltered = await sortWidth(page);
     await mount(page, 'pdx-dg-filter-icon active');
     await expect(page.locator(FUNNEL)).toHaveCSS('opacity', '1');
-    await expect(page.locator(FUNNEL)).toHaveCSS('position', 'static');
+    // In the flow, positioned only to anchor its 24px tap square (adaptive.css, #1919).
+    await expect(page.locator(FUNNEL)).toHaveCSS('position', 'relative');
     expect(unfiltered - await sortWidth(page), 'the funnel of a filtered column takes its 18px and the gap')
         .toBeGreaterThanOrEqual(18);
 });

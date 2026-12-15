@@ -585,7 +585,8 @@
     /* Motion scale — 0 = no motion, 1 = normal */
     --pdx-motion-scale: 1;
 
-    /* Touch target — the smallest a command inside a component may be: a menu item, an option, a ✕.
+    /* Touch target — the smallest area in which a command inside a component takes the pointer: a menu item, an option, a ✕.
+       An icon-only command drawn smaller, a chip's ✕ or a carousel's dot, keeps its drawing and takes the tap in an invisible square of this size centred on it.
        24px is WCAG 2.5.8 (AA) with a fine pointer; a coarse pointer switches to 44px (WCAG 2.5.5,
        Apple HIG). The two control-height tokens size the host's own control, not these. */
     --pdx-target-min-fine:   24px;

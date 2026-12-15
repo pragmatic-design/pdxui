@@ -1734,6 +1734,10 @@
           "title": "Filter Builder — Empty bar (Add Filter button)"
         },
         {
+          "id": "filter-builder-chips",
+          "title": "Filter Builder — Filters on"
+        },
+        {
           "id": "filter-builder-saved",
           "title": "Filter Builder — saved filters"
         }
@@ -2530,6 +2534,10 @@
         {
           "id": "nav-menu-basic",
           "title": "Nav Menu — Basic"
+        },
+        {
+          "id": "nav-menu-row-actions",
+          "title": "Nav Menu — Row actions"
         },
         {
           "id": "nav-menu-heading",

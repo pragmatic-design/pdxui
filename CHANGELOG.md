@@ -606,6 +606,19 @@ semver.
 
 ### Fixes
 
+- Every icon-only control takes a pointer in at least 24×24 px, as WCAG 2.5.8 asks, and 44×44 under a
+  coarse pointer (#1919). A chip's ×, the banner's ×, a filter chip's ×, the data grid's column
+  filter, toolbar chips and tree toggle, a closable tab's ×, the date picker's calendar button, the
+  breadcrumb's ellipsis, the carousel's dots, the tree's toggle, the app shell's rail toggle, a
+  number field's sign and stacked steppers, and the controls an app puts beside a nav menu entry
+  were 8 to 22 px. Each keeps its drawing and takes the tap in an invisible square centred on it.
+  Visible changes: the carousel's dots stand 16 px apart (were 6); a filtered column's funnel sits
+  3 px further from the column's edge, clear of the resize handle; under a coarse pointer a number
+  field's stacked steppers stand side by side, and a nav menu row with controls is a target tall.
+  A new certification check, `target-size-runner.spec.ts`, measures the area that takes the pointer
+  for every icon-only control of every accessibility scenario, in every theme. The WCAG spacing
+  exception is not taken: a 16 px control 8 px from its neighbour passes it and still takes a thumb
+  badly.
 - A closable tab in `pdx-tabs` no longer holds a control inside it (#1931): axe reported its close mark,
   written `role="button" tabindex="-1"`, as `nested-interactive`, and the tab's name read "app.pdx
   Close". The component now makes every `[data-tab-close]` a mark for the pointer only, with

@@ -198,7 +198,8 @@ export const numberInput: ComponentManifest = {
 
     // ── Dim. 2: axe-core ──
     a11y: {
-        scenarios: ['number-input-both', 'number-input-sign'],
+        // The stacked steppers too (controls="right"), with a name: their tap areas are measured.
+        scenarios: ['number-input-both', 'number-input-sign', 'number-input-range'],
     },
 
     // ── Dim. 3: style isolation ──
