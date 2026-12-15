@@ -1,12 +1,12 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Default Tabs</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Basic tab bar with one active tab via <code>.active</code> class.</p>
+    <p class="pdx-txt-small pdx-ink-muted">A tab bar: <code>role="tablist"</code> on the bar, <code>role="tab"</code> on each tab, and <code>aria-selected="true"</code> on the active one, the state a screen reader announces and the stylesheet draws.</p>
 
-    <div class="pdx-tabs">
-      <button class="pdx-tab active">Overview</button>
-      <button class="pdx-tab">Features</button>
-      <button class="pdx-tab">Pricing</button>
+    <div class="pdx-tabs" role="tablist">
+      <button class="pdx-tab" role="tab" aria-selected="true">Overview</button>
+      <button class="pdx-tab" role="tab" aria-selected="false">Features</button>
+      <button class="pdx-tab" role="tab" aria-selected="false">Pricing</button>
     </div>
 
   </section>

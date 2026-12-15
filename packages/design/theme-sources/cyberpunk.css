@@ -64,7 +64,6 @@
 
 /* Tab: neon underline glow */
 @pdx-theme cyberpunk {
-.pdx-tab.active,
 .pdx-tab[aria-selected="true"] {
     border-bottom-width: 2px;
     border-bottom-color: var(--pdx-color-primary);

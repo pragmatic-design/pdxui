@@ -9,7 +9,7 @@
     <!-- ═══ Default Tabs ═══ -->
     <app-demo-design-tabs-default class="demo-section"></app-demo-design-tabs-default>
 
-    <!-- ═══ With aria-selected ═══ -->
+    <!-- ═══ With a disabled tab ═══ -->
     <app-demo-design-tabs-aria-selected class="demo-section"></app-demo-design-tabs-aria-selected>
 
     <!-- ═══ Composition: Settings Panel ═══ -->
@@ -29,10 +29,7 @@
           <code>.pdx-tab</code><span>Item</span><span>Button-like tab, 2.75rem min-height</span>
         </div>
         <div class="opt-row">
-          <code>.pdx-tab.active</code><span>State</span><span>Primary color text + bottom border</span>
-        </div>
-        <div class="opt-row">
-          <code>aria-selected="true"</code><span>State</span><span>Same as .active (accessible)</span>
+          <code>aria-selected="true"</code><span>State</span><span>The active tab: primary colour text + bottom border</span>
         </div>
         <div class="opt-row">
           <code>disabled</code><span>State</span><span>Muted, no pointer events</span>

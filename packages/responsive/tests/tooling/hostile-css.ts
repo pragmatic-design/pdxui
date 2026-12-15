@@ -47,8 +47,7 @@ button, input, a, label, p, span, div {
 /* Third-party classes OUTSIDE the pdx- namespace. NB: we do NOT include common "bare"
    state classes (.active, .disabled, .row) — those would test name COLLISION
    (naming hygiene, handled by the .pdx-* convention), not style isolation proper.
-   INVESTIGATE: the tab markup uses class "pdx-tab active" -> a bare ".active" is a collision
-   risk; prefer state through [aria-selected] or a namespaced class. */
+   The CSS tabs no longer take a bare ".active" (#1923): their state is [aria-selected]. */
 .third-party-btn, .third-party-card {
     padding: 30px;
     background: repeating-linear-gradient(45deg, red, blue 10px);

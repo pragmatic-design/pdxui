@@ -115,7 +115,6 @@
     }
 
 /* Tab: bold underline, no bg change */
-[pdx-theme="metro"] .pdx-tab.active:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)),
 [pdx-theme="metro"] .pdx-tab[aria-selected="true"]:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
     border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-primary);
     font-weight: var(--pdx-weight-semibold);

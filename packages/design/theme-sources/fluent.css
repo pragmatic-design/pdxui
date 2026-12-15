@@ -137,7 +137,6 @@
 .pdx-tab:hover {
     background: var(--pdx-color-inset);
 }
-.pdx-tab.active,
 .pdx-tab[aria-selected="true"] {
     border-bottom: var(--pdx-tab-indicator-size) solid var(--pdx-color-primary);
     font-weight: var(--pdx-weight-semibold);

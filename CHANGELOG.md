@@ -844,6 +844,13 @@ semver.
   Cancel path, with the same `pdx-cancel` and `open-change` as the Cancel button, the focus going back
   to the trigger. It was the one popup of nineteen that Escape left open. `close-on-escape="false"`
   keeps the old behaviour.
+- The CSS tabs mark the active tab with `aria-selected="true"` only (#1923). `.pdx-tab.active` was
+  documented on the Tabs page, but the base stylesheet never drew it: in five themes, `neutral` among
+  them, a bar written as documented showed no active tab, and the eight others drew only their own
+  override of it, so the same markup looked different from theme to theme. The `.active` selectors
+  are gone from the themes, and the page shows `role="tablist"`, `role="tab"` and `aria-selected`.
+  An app that wrote `class="pdx-tab active"` writes `aria-selected="true"` (with `role="tab"`)
+  instead.
 - `<pdx-rich-text>`'s HTML keeps every attribute of the document (#1844): `getHTML()`, the `html`
   output, the source view and a copy now write one shape, which `setHTML()` and an `html` value read
   back as the same document. A task item keeps its checked state, an image its width, alignment,
