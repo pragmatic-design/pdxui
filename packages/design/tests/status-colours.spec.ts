@@ -39,6 +39,10 @@ function probes(): Probe[] {
                 expect: { 'background-color': fill, color: label } },
             { name: `${s} chip host class`, html: `<pdx-chip class="pdx-${s}"><span class="pdx-chip">x</span></pdx-chip>`,
                 expect: { 'background-color': fill, color: label } },
+            // The native chip with the status class (#1948): the chip's own base, a layer above the
+            // surfaces, painted it transparent.
+            { name: `${s} native chip`, html: `<span class="pdx-chip pdx-${s}">x</span>`,
+                expect: { 'background-color': fill, color: label } },
             { name: `${s} filled badge`, html: `<span class="pdx-badge pdx-${s}">x</span>`,
                 expect: { 'background-color': fill, color: label } },
             { name: `${s} tonal badge`, html: `<span class="pdx-badge pdx-badge-${s}">x</span>`,

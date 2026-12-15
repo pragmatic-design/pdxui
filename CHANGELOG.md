@@ -610,6 +610,9 @@ semver.
   label readable on hover in dark (#1927). The hover tint was a fixed ramp step, near white in both
   schemes, under a label made for the dark page: about 2:1 in twelve themes. It is now the status's
   `-soft`, which follows the scheme; the label keeps 4.5:1 on it in all 13 themes, light and dark.
+- A native chip with a status class, `<span class="pdx-chip pdx-success">`, is filled (#1948): the
+  status colour and its `-text` label, as the badge and the `pdx-chip` host class are. Its rule sat
+  with the buttons, a layer below the chip's own base, which painted it transparent in every theme.
 - An open menu has a name (#1920): `pdx-dropdown-menu`'s menu is `aria-labelledby` its trigger,
   which is given an id when it has none, and a `pdx-menu` submenu is labelled by the entry that
   opens it. A screen reader read only "menu". `pdx-menu` has a new `labelledBy` prop for it. An

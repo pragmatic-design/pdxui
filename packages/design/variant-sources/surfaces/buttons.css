@@ -51,9 +51,10 @@
     }
 }
 
-/* The chips and badges that take a variant class are not a pdx-button: their half of a variant's rule
-   stays a class rule. */
-:is(.pdx-chip, .pdx-badge).pdx-primary {
+/* The badges that take a variant class are not a pdx-button: their half of a variant's rule stays a
+   class rule. A chip's is in chip.css, the chip's layer (#1948): here its own base, a layer above,
+   painted it transparent. */
+.pdx-badge.pdx-primary {
     /* opt-in gradient: themes set --pdx-primary-gradient; default falls back to the solid color */
     background: var(--pdx-primary-gradient, var(--pdx-color-primary));
     color: var(--pdx-color-primary-text);
@@ -74,7 +75,7 @@
     }
 }
 
-:is(.pdx-chip, .pdx-badge).pdx-secondary {
+.pdx-badge.pdx-secondary {
     background: var(--pdx-color-secondary);
     color: var(--pdx-color-secondary-text);
 
@@ -135,7 +136,7 @@
     }
 }
 
-:is(.pdx-chip, .pdx-badge).pdx-danger {
+.pdx-badge.pdx-danger {
     background: var(--pdx-color-danger);
     color: var(--pdx-color-danger-text, white);
 
@@ -154,7 +155,7 @@
     }
 }
 
-:is(.pdx-chip, .pdx-badge).pdx-success {
+.pdx-badge.pdx-success {
     background: var(--pdx-color-success);
     color: var(--pdx-color-success-text, white);
     &:hover { filter: brightness(1.1); }
@@ -171,7 +172,7 @@
     }
 }
 
-:is(.pdx-chip, .pdx-badge).pdx-warning {
+.pdx-badge.pdx-warning {
     background: var(--pdx-color-warning);
     color: var(--pdx-color-warning-text, var(--pdx-gray-900));
     &:hover { filter: brightness(0.92); }
@@ -188,7 +189,7 @@
     }
 }
 
-:is(.pdx-chip, .pdx-badge).pdx-info {
+.pdx-badge.pdx-info {
     background: var(--pdx-color-info);
     color: var(--pdx-color-info-text);
     &:hover { filter: brightness(1.1); }

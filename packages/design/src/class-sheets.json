@@ -212,9 +212,6 @@
     "pdx-checkbox-wrap": [
       "@pdxui/design/surfaces/forms.css"
     ],
-    "pdx-chip": [
-      "@pdxui/design/surfaces/buttons.css"
-    ],
     "pdx-choice-group": [
       "@pdxui/design/surfaces/forms.css"
     ],
