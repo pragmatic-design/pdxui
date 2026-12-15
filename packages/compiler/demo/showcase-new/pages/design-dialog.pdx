@@ -32,16 +32,19 @@
           <code>.pdx-dialog</code><span>Container</span><span>Dialog panel with radius, shadow</span>
         </div>
         <div class="opt-row">
-          <code>size="sm"</code><span>Size</span><span>360px max-width</span>
+          <code>.pdx-dialog-sm</code><span>Size</span><span>360px max-width (<code>--pdx-dialog-width-sm</code>)</span>
         </div>
         <div class="opt-row">
-          <code>size="lg"</code><span>Size</span><span>640px max-width</span>
+          <code>.pdx-dialog-md</code><span>Size</span><span>480px max-width, the default (<code>--pdx-dialog-width-md</code>)</span>
         </div>
         <div class="opt-row">
-          <code>size="xl"</code><span>Size</span><span>800px max-width</span>
+          <code>.pdx-dialog-lg</code><span>Size</span><span>640px max-width (<code>--pdx-dialog-width-lg</code>)</span>
         </div>
         <div class="opt-row">
-          <code>size="full"</code><span>Size</span><span>Full viewport width</span>
+          <code>.pdx-dialog-xl</code><span>Size</span><span>800px max-width (<code>--pdx-dialog-width-xl</code>)</span>
+        </div>
+        <div class="opt-row">
+          <code>.pdx-dialog-full</code><span>Size</span><span>95vw × 90vh</span>
         </div>
         <div class="opt-row">
           <code>.pdx-dialog-header</code><span>Section</span><span>Top section with bottom border</span>

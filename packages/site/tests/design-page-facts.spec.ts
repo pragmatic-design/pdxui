@@ -12,6 +12,10 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from './fixture';
 
 const css = (name: string) => readFileSync(fileURLToPath(new URL(`../../design/src/${name}`, import.meta.url)), 'utf8');
+const tokens = css('tokens.css');
+
+/** Every match of a pattern's first group, in order, once each. */
+const all = (text: string, re: RegExp) => [...new Set([...text.matchAll(re)].map((m) => m[1]))];
 
 test('/design/drawer: every preview shows its drawer, at the size the stylesheet gives it', async ({ page }) => {
     // The sizes and their widths, as drawer.css sets them.
@@ -43,4 +47,25 @@ test('/design/drawer: every preview shows its drawer, at the size the stylesheet
     for (const s of sizes) {
         await expect(page.locator('.opt-row').filter({ has: page.locator('code', { hasText: `size="${s.size}"` }) })).toContainText(`${s.px}px`);
     }
+});
+
+test('/design/dialog: the Sizes section names and shows every size of the stylesheet', async ({ page }) => {
+    const sizes = all(css('components/dialog.css'), /\.pdx-dialog-(sm|md|lg|xl|full)\b/g);
+    expect(sizes, 'dialog.css sizes').toEqual(['sm', 'md', 'lg', 'xl', 'full']);
+    const width = (s: string) => tokens.match(new RegExp(`--pdx-dialog-width-${s}:\\s*([\\d.]+px)`))?.[1];
+
+    await page.goto('/design/dialog', { waitUntil: 'networkidle' });
+    const cards = await page.locator('.size-card').evaluateAll((list) => list.map((card) => ({
+        caption: card.querySelector('.pdx-txt-caption')?.textContent?.trim() ?? '',
+        maxWidth: getComputedStyle(card.querySelector('.pdx-dialog')!).maxWidth,
+    })));
+    expect(cards.map((c) => c.caption.split(' ')[0]), 'the sizes the previews show').toEqual(sizes);
+    for (const [i, s] of sizes.entries()) {
+        // The fixed sizes are their token's width; full is the width of the page it covers.
+        if (s !== 'full') expect(cards[i].maxWidth, `${s}'s preview`).toBe(width(s));
+    }
+    const intro = await page.locator('.size-grid').locator('xpath=preceding-sibling::p[1]').textContent();
+    for (const s of sizes) expect(intro, `the Sizes text names ${s}`).toContain(s);
+    // The Reference table lists each size class.
+    for (const s of sizes) await expect(page.locator('.opt-row code', { hasText: new RegExp(`^\\.pdx-dialog-${s}$`) })).toHaveCount(1);
 });
