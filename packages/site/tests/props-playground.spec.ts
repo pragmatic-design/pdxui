@@ -51,6 +51,17 @@ test('the segmented playground shows its seeded options: an array prop has no co
     await expect(source(page)).toContainText(`options='["Day","Week","Month"]'`);
 });
 
+test('the form playground gives pdx-form the Form it requires, and its source binds it', async ({ page }) => {
+    // pdx-form takes a Form from createForm(), read when it is set up. The playground gave none, so
+    // the form warned in dev (#1941): the warning is a dev diagnostic, out of this build, and what is
+    // measured here is its cause. The Form is given before the element is connected.
+    await page.goto('/components/pdx-form', { waitUntil: 'networkidle' });
+    const form = page.locator('.pp-stage > pdx-form');
+    await expect.poll(() => form.evaluate((el) =>
+        typeof (el as HTMLElement & { form?: { getValues?: unknown } }).form?.getValues)).toBe('function');
+    await expect(source(page)).toContainText('<pdx-form :form="form">');
+});
+
 // Every playground draws something (#1609). A component that needs data to draw — a flag its region,
 // an image its src, a list its items — or that takes its container's width, as a progress bar does,
 // showed an empty stage: 0×0, or 0 wide in a centred flex box. The largest box among the live element

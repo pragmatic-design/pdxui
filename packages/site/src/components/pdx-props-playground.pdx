@@ -98,6 +98,10 @@ function buildLive() {
   _extraSeeds().forEach(([k, v]) => liveEl.setAttribute(_attrName(k), v));
   // An overlay's trigger goes before it: the tooltip and the popover take the element before them.
   if (_ov) { const _t = _trigger(_ov, liveEl); if (_t) stageRef.appendChild(_t); }
+  // The objects before the element is connected: a form's fields look for it when they are set up,
+  // and a pdx-form set up without one warns (#1941).
+  const _objects = _OBJECTS[_ct];
+  if (_objects) Object.assign(liveEl, _objects());
   stageRef.appendChild(liveEl);
   controls.forEach(c => {
     const v = _effective(c);
@@ -105,8 +109,6 @@ function buildLive() {
     else if (v !== undefined && v !== '' && v != null) { try { liveEl[c.name] = _coerce(c, v); } catch (_e) { /* ro */ } }
   });
   _extraSeeds().forEach(([k, v]) => { liveEl[k] = _jsonOr(v); });
-  const _objects = _OBJECTS[_ct];
-  if (_objects) Object.assign(liveEl, _objects());
   buildMarkup();
 }
 
@@ -287,6 +289,9 @@ const _SEEDS = {
 const _OBJECTS = {
   'pdx-relation-picker': () => ({
     source: createDataSource({ data: [{ id: 1, code: 'AMS', name: 'Amsterdam' }, { id: 2, code: 'LON', name: 'London' }, { id: 3, code: 'ROM', name: 'Rome' }], pageSize: 0 }),
+  }),
+  'pdx-form': () => ({
+    form: createForm({ initialValues: { name: '', email: '' } }),
   }),
   'pdx-field-list': () => ({
     form: createForm({ initialValues: { contacts: [{ name: 'Ada Lovelace', email: 'ada@example.com' }] } }),

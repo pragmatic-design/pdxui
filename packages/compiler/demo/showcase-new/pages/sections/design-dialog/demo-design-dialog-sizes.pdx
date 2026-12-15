@@ -1,12 +1,12 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Size Variants</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Four sizes via <code>size</code> attribute: sm, default, lg, xl. Shown as width indicators.</p>
+    <p class="pdx-txt-small pdx-ink-muted">Five sizes, a class each: <code>.pdx-dialog-sm</code>, <code>-md</code> (the default), <code>-lg</code>, <code>-xl</code> and <code>-full</code>. The widths are tokens, <code>--pdx-dialog-width-sm</code> to <code>-xl</code>. Shown as width indicators; full covers 95% of the page and 90% of its height, shown here at the width of the column.</p>
 
     <div class="size-grid">
       <div class="size-card">
         <span class="pdx-txt-caption pdx-ink-muted">sm (360px)</span>
-        <div class="pdx-dialog size-demo" style="max-width: 360px;">
+        <div class="pdx-dialog pdx-dialog-sm">
           <div class="pdx-dialog-header">
             <h3 class="pdx-txt-small">Small Dialog</h3>
             <button class="pdx-dialog-close" aria-label="Close">&times;</button>
@@ -18,8 +18,8 @@
       </div>
 
       <div class="size-card">
-        <span class="pdx-txt-caption pdx-ink-muted">default (480px)</span>
-        <div class="pdx-dialog size-demo" style="max-width: 480px;">
+        <span class="pdx-txt-caption pdx-ink-muted">md (480px, the default)</span>
+        <div class="pdx-dialog pdx-dialog-md">
           <div class="pdx-dialog-header">
             <h3 class="pdx-txt-small">Default Dialog</h3>
             <button class="pdx-dialog-close" aria-label="Close">&times;</button>
@@ -32,7 +32,7 @@
 
       <div class="size-card">
         <span class="pdx-txt-caption pdx-ink-muted">lg (640px)</span>
-        <div class="pdx-dialog size-demo" style="max-width: 640px;">
+        <div class="pdx-dialog pdx-dialog-lg">
           <div class="pdx-dialog-header">
             <h3 class="pdx-txt-small">Large Dialog</h3>
             <button class="pdx-dialog-close" aria-label="Close">&times;</button>
@@ -44,8 +44,21 @@
       </div>
 
       <div class="size-card">
-        <span class="pdx-txt-caption pdx-ink-muted">full (100%)</span>
-        <div class="pdx-dialog size-demo" style="max-width: 100%;">
+        <span class="pdx-txt-caption pdx-ink-muted">xl (800px)</span>
+        <div class="pdx-dialog pdx-dialog-xl">
+          <div class="pdx-dialog-header">
+            <h3 class="pdx-txt-small">Extra Large Dialog</h3>
+            <button class="pdx-dialog-close" aria-label="Close">&times;</button>
+          </div>
+          <div class="pdx-dialog-body">
+            <p class="pdx-txt-small">Room for a wide table or a two-column form.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="size-card">
+        <span class="pdx-txt-caption pdx-ink-muted">full (95vw × 90vh)</span>
+        <div class="pdx-dialog size-full">
           <div class="pdx-dialog-header">
             <h3 class="pdx-txt-small">Full Width Dialog</h3>
             <button class="pdx-dialog-close" aria-label="Close">&times;</button>
@@ -76,18 +89,17 @@
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .section-heading { margin-bottom: var(--pdx-space-sm); }
   section { margin-bottom: var(--pdx-space-3xl); }
+  /* The width is the size class's, from dialog.css: this rule sets none. */
   .pdx-dialog {
     width: 100%;
-    max-width: 480px;
     background: var(--pdx-color-surface);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-lg);
     box-shadow: var(--pdx-shadow-xl);
     overflow: hidden;
   }
-  .size-demo {
-    max-width: unset;
-  }
+  /* Full covers the page (95vw × 90vh): a preview shows it at the column's width. */
+  .size-full { max-width: 100%; }
   .pdx-dialog-header {
     display: flex;
     align-items: center;

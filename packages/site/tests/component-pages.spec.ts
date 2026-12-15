@@ -81,6 +81,10 @@ test.describe('the router\'s elements', () => {
             await expect(page.locator('.cmp-summary')).not.toBeEmpty();
             const names = page.locator('#api .api td:first-child');
             await expect.poll(() => names.allTextContents().then(t => t.map(s => s.trim())), 'the attribute table').toEqual(expect.arrayContaining([...attrs]));
+            // One row per prop: a field and the attribute that sets it are one row (#1942). `params`
+            // was two, its field not naming its attribute, and the keyed list warned in dev.
+            const listed = (await names.allTextContents()).map(s => s.trim());
+            expect(listed.filter((n, i) => listed.indexOf(n) !== i), `${tag}: a prop listed twice`).toEqual([]);
             await expect(page.locator('#playground')).toHaveCount(0);
             // Its site-authored gallery (src/demos-authored/), not the placeholder.
             await expect(page.locator(`.cmp-gallery app-comp-${tag.slice(4)} section`).first()).toBeVisible();

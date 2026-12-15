@@ -47,12 +47,12 @@
             { "name": "exact", "type": { "text": "boolean" }, "description": "Active only when the current path is exactly `to`, not when it starts with it.", "fieldName": "exact" },
             { "name": "active-class", "type": { "text": "string" }, "description": "The class added while the link's target is the current route." },
             { "name": "prefetch", "type": { "text": "'never'" }, "description": "`never` turns off fetching the route's chunk on hover, focus and pointerdown; otherwise the route's own prefetch option decides." },
-            { "name": "params", "type": { "text": "string" }, "description": "JSON object of route params that fill the pattern in `to`." }
+            { "name": "params", "type": { "text": "string" }, "description": "JSON object of route params that fill the pattern in `to`.", "fieldName": "params" }
           ],
           "members": [
             { "kind": "field", "name": "to", "type": { "text": "string" }, "description": "Reflected to the `to` attribute, so a binding works.", "attribute": "to" },
             { "kind": "field", "name": "exact", "type": { "text": "boolean" }, "description": "Reflected to the `exact` attribute, so a binding works.", "attribute": "exact" },
-            { "kind": "field", "name": "params", "type": { "text": "Record<string, string | number> | undefined" }, "description": "The values of `to`'s params, as `:params=\"{ id: u.id }\"` binds them; the link points at the filled URL. The `params` attribute sets it from JSON." }
+            { "kind": "field", "name": "params", "type": { "text": "Record<string, string | number> | undefined" }, "description": "The values of `to`'s params, as `:params=\"{ id: u.id }\"` binds them; the link points at the filled URL. The `params` attribute sets it from JSON.", "attribute": "params" }
           ],
           "slots": [
             { "name": "", "description": "The link's content." }

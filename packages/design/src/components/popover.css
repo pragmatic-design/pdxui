@@ -1,5 +1,5 @@
 /* Popover — floating surface with optional arrow.
-   12 placement positions, fade+scale animation, theme-aware.
+   16 placements, fade+scale animation, theme-aware.
 
    CSS provides: visual surface, arrow, placement classes, animation.
    JS (future WC) provides: dynamic positioning, flip/shift, open/close behavior.
@@ -16,7 +16,8 @@
      </div>
 
    Placements: top, top-start, top-end, bottom, bottom-start, bottom-end,
-               left, left-start, left-end, right, right-start, right-end
+               left, left-start, left-end, right, right-start, right-end,
+               and the corners top-left, top-right, bottom-left, bottom-right (no arrow)
 */
 
 /* ===== Base Surface ===== */

@@ -1,13 +1,13 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Sizes</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Three width sizes for side drawers: sm (240px), md (320px), lg (480px).</p>
+    <p class="pdx-txt-small pdx-ink-muted">Three widths for a side drawer, set with <code>size</code>: sm (280px), md (380px, the default), lg (520px). <code>--pdx-drawer-width</code> sets any other. A top or bottom drawer takes the size as its height.</p>
 
     <div class="size-demos">
       <div class="size-demo-item">
-        <span class="pdx-txt-caption pdx-ink-muted">sm (240px)</span>
-        <div class="drawer-preview" style="height: 120px;">
-          <div class="pdx-drawer drawer-left" style="width: 80px;">
+        <span class="pdx-txt-caption pdx-ink-muted">sm (280px)</span>
+        <div class="drawer-preview size-preview">
+          <div class="pdx-drawer" size="sm">
             <div class="pdx-drawer-header"><span class="pdx-txt-small">sm</span></div>
             <div class="pdx-drawer-body"></div>
           </div>
@@ -15,9 +15,9 @@
         </div>
       </div>
       <div class="size-demo-item">
-        <span class="pdx-txt-caption pdx-ink-muted">md (320px)</span>
-        <div class="drawer-preview" style="height: 120px;">
-          <div class="pdx-drawer drawer-left" style="width: 120px;">
+        <span class="pdx-txt-caption pdx-ink-muted">md (380px)</span>
+        <div class="drawer-preview size-preview">
+          <div class="pdx-drawer" size="md">
             <div class="pdx-drawer-header"><span class="pdx-txt-small">md</span></div>
             <div class="pdx-drawer-body"></div>
           </div>
@@ -25,9 +25,9 @@
         </div>
       </div>
       <div class="size-demo-item">
-        <span class="pdx-txt-caption pdx-ink-muted">lg (480px)</span>
-        <div class="drawer-preview" style="height: 120px;">
-          <div class="pdx-drawer drawer-left" style="width: 180px;">
+        <span class="pdx-txt-caption pdx-ink-muted">lg (520px)</span>
+        <div class="drawer-preview size-preview">
+          <div class="pdx-drawer" size="lg">
             <div class="pdx-drawer-header"><span class="pdx-txt-small">lg</span></div>
             <div class="pdx-drawer-body"></div>
           </div>
@@ -52,6 +52,7 @@
     flex-direction: column;
     gap: var(--pdx-space-xs);
   }
+  .drawer-preview.size-preview { height: 120px; }
 
   /* Moved here from the page's scoped block: a scoped style stops at nested components (#152). */
   .section-heading { margin-bottom: var(--pdx-space-sm); }
@@ -72,7 +73,6 @@
     border-right: 1px solid var(--pdx-color-border);
     flex-shrink: 0;
   }
-  .drawer-left { width: 220px; }
   .pdx-drawer-header {
     display: flex;
     align-items: center;
