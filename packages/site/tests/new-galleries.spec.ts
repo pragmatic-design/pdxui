@@ -88,7 +88,12 @@ test.describe('pdx-field-group', () => {
         const s = section(page, 'A nested object');
         const field = s.locator('pdx-form-field:has([name="customer.email"])');
         await field.locator('input').fill('not-an-email');
-        await expect(field.getByRole('alert')).toBeVisible();
+        // The field's error is no live region since #1920 (a refused submit is announced once, by
+        // pdx-form): it is shown, and the input names it in aria-describedby, which is how it is read.
+        const error = field.locator('[data-part="error"]');
+        await expect(error).toBeVisible();
+        const errorId = await error.getAttribute('id');
+        await expect(field.locator('input')).toHaveAttribute('aria-describedby', new RegExp(`(^|\\s)${errorId}(\\s|$)`));
         await expect(field.locator('input')).toHaveAttribute('aria-invalid', 'true');
         await expect(s.locator('.values-json')).toContainText('"email": "not-an-email"');
     });

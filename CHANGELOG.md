@@ -606,6 +606,11 @@ semver.
 
 ### Fixes
 
+- An open menu has a name (#1920): `pdx-dropdown-menu`'s menu is `aria-labelledby` its trigger,
+  which is given an id when it has none, and a `pdx-menu` submenu is labelled by the entry that
+  opens it. A screen reader read only "menu". `pdx-menu` has a new `labelledBy` prop for it. An
+  author's trigger taken out of the dropdown loses `aria-haspopup`, `aria-expanded` and the id it
+  was given.
 - The focus colour reaches 3:1 on the page, a card and an inset field, in light and in dark (#1912,
   WCAG 2.4.11). `--pdx-color-focus` is now `light-dark()` in `tokens.css` and in eight themes whose
   single value failed one scheme: neutral's charcoal was 2.18:1 on the dark page, pragmatic-gold's
@@ -828,6 +833,17 @@ semver.
 
 ### Changed
 
+- A refused submit is announced once, by the form (#1920): `pdx-form-field`'s error is no longer
+  `role="alert"`, and `pdx-form` says how many fields are left to fix in a polite status of its own,
+  «2 fields to fix» (the new `form.invalid` string, in the 22 locale packs), then focuses the first
+  field in error as before. A submit with ten invalid fields fired ten announcements at once. A
+  field's error is read with its control, which is `aria-describedby` it; an error shown on blur is
+  read when the user comes back to the field. A test that found an error by `[role="alert"]` finds
+  it by `[data-part="error"]`.
+- Escape closes `pdx-alert-dialog` (#1920): `closeOnEscape` defaults to `true`, and Escape runs the
+  Cancel path, with the same `pdx-cancel` and `open-change` as the Cancel button, the focus going back
+  to the trigger. It was the one popup of nineteen that Escape left open. `close-on-escape="false"`
+  keeps the old behaviour.
 - `<pdx-rich-text>`'s HTML keeps every attribute of the document (#1844): `getHTML()`, the `html`
   output, the source view and a copy now write one shape, which `setHTML()` and an `html` value read
   back as the same document. A task item keeps its checked state, an image its width, alignment,

@@ -94,6 +94,9 @@
       "detail": "{ error: unknown }"
     }
   ],
+  "roles": [
+    "status"
+  ],
   "attributes": [
     {
       "name": "name",

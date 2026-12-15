@@ -381,6 +381,7 @@ const ko: UiLocale = {
             loaderFailed: '이 페이지의 데이터를 로드하지 못했습니다', retry: '다시 시도',
         },
         form: {
+            invalid: '수정할 항목 {count}개',
             unsavedTitle: '저장되지 않은 변경 사항', unsavedMessage: '저장되지 않은 변경 사항이 있습니다. 그래도 나가시겠습니까?',
             unsavedLeave: '나가기', unsavedStay: '머물기',
         },

@@ -31,12 +31,12 @@
 
 <script>
 /**
- * A confirmation dialog that requires the user to act: the backdrop and Escape do not close it, and
- * Cancel takes the focus first.
+ * A confirmation dialog that requires the user to act: the backdrop does not close it, Cancel takes
+ * the focus first, and Escape is Cancel.
  */
 // pdx-alert-dialog — Confirmation dialog requiring user action.
 // Same pattern as pdx-dialog: CSS backdrop + :state(open), overlayStack, focusTrap.
-// Cannot close via backdrop or Escape by default. Auto-focuses cancel button.
+// Cannot close via the backdrop. Escape runs Cancel by default (#1920). Auto-focuses cancel button.
 // Supports: danger variant, type-to-confirm, timer-gated confirm, loading state.
 import { focusTrap, generatedId, overlayStack } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
@@ -52,7 +52,7 @@ import { holdModalFocus } from '../shared/modal-focus';
 @model open: boolean = false;
 /** The user confirmed; the dialog has closed. */
 @event 'pdx-confirm': void;
-/** The user cancelled — Cancel, or Escape with `close-on-escape`; the dialog has closed. */
+/** The user cancelled — Cancel, or Escape; the dialog has closed. */
 @event 'pdx-cancel': void;
 // On the host as custom states (#132, #288): the dialog CSS draws the backdrop from `open`, set a
 // frame after the model, once the backdrop is placed. The panel says it is busy (A4), in the template.
@@ -71,7 +71,11 @@ import { holdModalFocus } from '../shared/modal-focus';
 @prop confirmText: string = '';
 @prop confirmDelay: number = 0;
 @prop loading: boolean = false;
-@prop closeOnEscape: boolean = false;
+/**
+ * Escape runs Cancel: the same `pdx-cancel` and the same closing as the Cancel button, the safe answer,
+ * and the focus goes back to the trigger. `close-on-escape="false"` keeps Escape from closing it (#1920).
+ */
+@prop closeOnEscape: boolean = true;
 @host host;
 
 // Imperative API: el.show() / el.close() / el.toggle() / el.isOpen + confirm()/cancel(). Each

@@ -56,6 +56,42 @@ describe('pdx-alert-dialog', () => {
         expect(cancelled).toBe(true);
     });
 
+    // #1920: Escape is Cancel by default — the one popup of nineteen that Escape left open. Focus
+    // already starts on Cancel, so Escape takes the safe path: the same event and result.
+    it('Escape cancels by default: pdx-cancel, closed, open-change false, focus back on the trigger', async () => {
+        const trigger = document.createElement('button');
+        document.body.appendChild(trigger);
+        trigger.focus();
+        const el = await mount('pdx-alert-dialog') as any;
+        const events: string[] = [];
+        el.addEventListener('pdx-cancel', () => events.push('cancel'));
+        el.addEventListener('pdx-confirm', () => events.push('confirm'));
+        el.addEventListener('open-change', (e: CustomEvent) => events.push(`open-change:${e.detail.value}`));
+        el.open = true;
+        await tick(50);
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await tick(50);
+
+        expect(events).toEqual(['open-change:false', 'cancel']);
+        expect(el.isOpen).toBe(false);
+        expect(document.activeElement).toBe(trigger);
+    });
+
+    it('the control: close-on-escape="false" keeps Escape from closing it', async () => {
+        const el = await mount('pdx-alert-dialog', { 'close-on-escape': 'false' }) as any;
+        let cancelled = false;
+        el.addEventListener('pdx-cancel', () => { cancelled = true; });
+        el.open = true;
+        await tick(50);
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await tick(50);
+
+        expect(cancelled).toBe(false);
+        expect(el.isOpen).toBe(true);
+    });
+
     it('danger variant applies pdx-danger class', async () => {
         const el = await mount('pdx-alert-dialog', { variant: 'danger' });
         (el as any).open = true;

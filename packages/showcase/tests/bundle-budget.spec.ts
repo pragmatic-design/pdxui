@@ -804,7 +804,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // and pdx-bulk-actions' result (#1917). 1.5 KB of it are the two chunks that draw them, loaded the first
 // time there is something to say (bulk-result 0.60, grid-select-scope-view 0.90); the rest is the bar's
 // `run` call and the grid's record of what a select-all covered, in their components' route chunks.
-const BUDGET_KB = { entry: 37.8, js: 576.0, css: 75.5, blocking: 105.3 };
+// js 576.0 → 576.3 (the owner's standing rule; 575.8 on main, 576.1 with the change, both on fresh
+// builds): the accessibility fixes of #1920 — pdx-form's polite status and its count, pdx-menu's name
+// from its trigger, the dropdown's trigger id and unwiring. Entry, css and blocking do not move past
+// their budgets (blocking 105.1 → 105.2, within 105.3).
+const BUDGET_KB = { entry: 37.8, js: 576.3, css: 75.5, blocking: 105.3 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

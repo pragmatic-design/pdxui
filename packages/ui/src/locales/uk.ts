@@ -402,6 +402,7 @@ const uk: UiLocale = {
             loaderFailed: 'Цій сторінці не вдалося завантажити свої дані', retry: 'Спробувати ще раз',
         },
         form: {
+            invalid: 'Поля для виправлення: {count}',
             unsavedTitle: 'Незбережені зміни', unsavedMessage: 'У вас є незбережені зміни. Усе одно вийти?',
             unsavedLeave: 'Вийти', unsavedStay: 'Залишитися',
         },

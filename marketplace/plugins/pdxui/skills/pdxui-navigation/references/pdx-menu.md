@@ -7,6 +7,7 @@ A list of actions.
 | `items` | — | T[] | `[]` | Menu items (data-driven) |
 | `minWidth` | `minwidth` | number | `180` | Minimum width |
 | `menuId` | `menuid` | string | `''` | The id of the element that is `role="menu"`, for a trigger's `aria-controls`. |
+| `labelledBy` | `labelledby` | string | `''` | The id of the element that names the menu, set as the `role="menu"` element's `aria-labelledby`: the trigger that opens it (WAI-ARIA APG, menu button). A submenu is named by its own entry (#1920). |
 | `menuClass` | `menuclass` | string | `''` | Classes added to the element that is `role="menu"`: the dropdown's panel is that element, and `.pdx-dropdown-menu-panel` is what apps and the certification select it by. |
 | `renderItem` | — | ((...args: unknown[]) => unknown) \| null | `null` | Draws one entry, as the `item` slot does: `({ item, key, type }) => Node`. For a menu built from script — `pdx-dropdown-menu` hands its own `item` slot on through it. |
 | `open` | `open` | boolean | `false` | Whether it is open. |

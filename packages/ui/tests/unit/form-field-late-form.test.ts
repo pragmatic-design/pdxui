@@ -78,7 +78,7 @@ describe('a form field set up before its <pdx-form>', () => {
         f.a.onChange('x');
         await tick();
         expect(shown(a), 'the form has an error for "a" and the field never showed it').toBe(true);
-        expect(a.querySelector('[role="alert"]')?.textContent ?? '').toContain('At least 3 characters');
+        expect(a.querySelector('[data-part="error"]')?.textContent ?? '').toContain('At least 3 characters');
     });
 
     it('control: a field outside any form shows no error of its own', async () => {

@@ -139,11 +139,15 @@ import { scenarioDist } from './scenarios-build';
  * dashboard js 18.6 → 18.8 (CI's figure 18.7, plus its margin): its @virtual list's runtime learns a
  * container that is itself the tab stop — rows without a tabindex, the row aria-activedescendant
  * names kept while it has focus (#1721). The others within theirs.
+ *
+ * crud js 52.6 → 52.8 (the owner's standing rule; 52.5 on main, 52.7 with the change, both measured
+ * locally): its form's pdx-form gains the polite status that says how many fields a refused submit
+ * left to fix, with the English `form.invalid` string (#1920). The others within theirs.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
     benchmark: { js: 11.2, css: 0 },
-    crud: { js: 52.6, css: 8.2 },
+    crud: { js: 52.8, css: 8.2 },
     dashboard: { js: 18.8, css: 10.6 },
 };
 /**

@@ -57,7 +57,8 @@ describe('pdx-form-field: the rule the row states', () => {
         const el = await mount('pdx-form-field', { error: 'Wrong PIN', 'show-error': '' });
         const message = el.querySelector('.pdx-field-error');
         expect(message?.textContent).toBe('Wrong PIN');
-        expect(message?.getAttribute('role')).toBe('alert');
+        // Read with its field through aria-describedby, not announced on its own (#1920).
+        expect(message?.hasAttribute('role')).toBe(false);
     });
 
     it('error on a touched field: the message shows', async () => {

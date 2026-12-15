@@ -384,6 +384,7 @@ const id: UiLocale = {
             loaderFailed: 'Halaman ini gagal memuat datanya', retry: 'Coba lagi',
         },
         form: {
+            invalid: '{count} kolom perlu diperbaiki',
             unsavedTitle: 'Perubahan belum disimpan', unsavedMessage: 'Ada perubahan yang belum disimpan. Tetap keluar?',
             unsavedLeave: 'Keluar', unsavedStay: 'Tetap di sini',
         },

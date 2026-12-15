@@ -2,7 +2,7 @@
   <div class="page">
     <h1 class="pdx-txt-title">AlertDialog</h1>
     <p class="pdx-txt-body pdx-ink-muted intro">
-      Confirmation dialog that requires user action. Cannot close via backdrop or Escape.
+      Confirmation dialog that requires user action. The backdrop does not close it; Escape is Cancel.
       Auto-focuses Cancel (safety-first). Supports danger variant, type-to-confirm, timer-gated confirm.
     </p>
 
@@ -32,7 +32,7 @@
         <div class="opt-row"><code>confirmText</code><span>Type-to-confirm: required text match</span></div>
         <div class="opt-row"><code>confirmDelay</code><span>Timer-gated: seconds before confirm enabled</span></div>
         <div class="opt-row"><code>loading</code><span>Holds the confirm back; the panel is <code>aria-busy</code></span></div>
-        <div class="opt-row"><code>closeOnEscape</code><span>Allow Escape (default false)</span></div>
+        <div class="opt-row"><code>closeOnEscape</code><span>Escape runs Cancel (default true); <code>false</code> keeps it open</span></div>
       </div>
       <div class="options-table" style="margin-top:var(--pdx-space-lg)">
         <div class="opt-header"><span>Event, state or part</span><span>Description</span></div>

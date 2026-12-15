@@ -136,7 +136,10 @@ input:
 ```
 
 On submit `<pdx-form>` validates every field and emits `pdx-submit` with the clean values **only if**
-the form is valid; otherwise it scrolls to the first error. Never a value it did not validate: a field
+the form is valid; otherwise it focuses the first field in error and says, once, in a polite status,
+how many fields are left to fix («2 fields to fix», the `form.invalid` component string). A field's
+own error is no announcement: its control is `aria-describedby` it, so it is read when the user
+reaches the field. Never a value it did not validate: a field
 edited while the submit waits for an async validator (a «username is free» check) cancels that
 submit — the form stays where it is, the new value's errors show, and the next submit validates it.
 

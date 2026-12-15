@@ -59,7 +59,7 @@
         <div class="opt-row"><code>htmlFor</code><span>Label for → first input ID (auto-generated)</span></div>
         <div class="opt-row"><code>aria-describedby</code><span>Input → hint ID + error ID (chained)</span></div>
         <div class="opt-row"><code>aria-invalid</code><span>Set on input when error is visible</span></div>
-        <div class="opt-row"><code>role="alert"</code><span>On error message (screen reader announces)</span></div>
+        <div class="opt-row"><code>error</code><span>Read with its input through <code>aria-describedby</code>, not announced on its own; a refused submit is announced once by <code>pdx-form</code></span></div>
         <div class="opt-row"><code>error/disabled/size</code><span>Propagated to WC children (pdx-input, pdx-textarea, etc.)</span></div>
       </div>
     </section>

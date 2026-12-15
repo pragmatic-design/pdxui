@@ -387,6 +387,7 @@ const fr: UiLocale = {
             loaderFailed: 'Cette page n\'a pas pu charger ses données', retry: 'Réessayer',
         },
         form: {
+            invalid: '{count, plural, one {# champ à corriger} other {# champs à corriger}}',
             unsavedTitle: 'Modifications non enregistrées', unsavedMessage: 'Vous avez des modifications non enregistrées. Quitter quand même ?',
             unsavedLeave: 'Quitter', unsavedStay: 'Rester',
         },

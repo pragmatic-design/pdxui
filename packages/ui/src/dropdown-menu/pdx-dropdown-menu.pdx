@@ -6,8 +6,9 @@
  * closed by an outside click or Escape.
  *
  * @slot trigger - The menu button, when it is not this component's own: an avatar, a chip. The element
- *   placed here gets `aria-haspopup`, `aria-expanded`, `aria-controls` while open, the keys (click,
- *   ArrowDown/ArrowUp, and Enter/Space when it is not a native button) and the focus back on close.
+ *   placed here gets `aria-haspopup`, `aria-expanded`, `aria-controls` while open, an `id` when it
+ *   has none (the open menu is `aria-labelledby` it), the keys (click, ArrowDown/ArrowUp, and
+ *   Enter/Space when it is not a native button) and the focus back on close. Unwired, it loses them.
  *   `label`, `icon`, `variant` and `size` are for the built-in button, and are ignored with it.
  * @slot item - Renders one menu entry: a snippet `item(item)`.
  */
@@ -71,6 +72,7 @@ interface MenuHost extends HTMLElement {
   open: boolean;
   minWidth: number;
   menuId: string;
+  labelledBy: string;
   menuClass: string;
   renderItem: SlotFunction | null;
   closeSubmenu(): void;
@@ -89,6 +91,8 @@ function getItemSlot(): SlotFunction | null {
 let triggerEl: HTMLElement | null = null;
 /** True when the trigger is the author's (the `trigger` slot), not the button built here. */
 let slotted = false;
+/** True when the trigger's id is the one given here, not one it came with. */
+let givenId = false;
 let menuEl: MenuHost | null = null;
 let scrollHandler: (() => void) | null = null;
 /** Removes the press-outside listener, added when the menu opens (#427). */
@@ -117,6 +121,7 @@ function buildMenu(): MenuHost {
   // and `.pdx-dropdown-menu-panel` are on it; this host only places it.
   menu.menuClass = 'pdx-dropdown-menu-panel';
   menu.menuId = menuId;
+  menu.labelledBy = triggerEl?.id ?? '';
   menu.minWidth = minWidth as number;
   menu.renderItem = getItemSlot();
   menu.items = items as unknown as MenuItem[];
@@ -331,6 +336,9 @@ onNextFrame(() => {
   }
   triggerEl.setAttribute('aria-haspopup', 'menu');
   triggerEl.setAttribute('aria-expanded', 'false');
+  // The open menu is labelled by its trigger (#1920), so the trigger needs an id: one the author
+  // wrote is kept, one given here is taken back with the rest when the trigger is unwired.
+  if (!triggerEl.id) { triggerEl.id = generatedId('pdx-dropdown-trigger'); givenId = true; }
   triggerEl.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
   triggerEl.addEventListener('keydown', (e) => {
     if (opened.peek() || isDisabled()) return;
@@ -375,5 +383,13 @@ $effect(() => {
 onDestroy(() => {
   alive = false;
   close();
+  // An author's trigger outlives the dropdown (moved out, or the dropdown removed around it): it
+  // stops saying it opens a menu, and gives back the id it was given (#1920). A remount wires it again.
+  if (slotted && triggerEl) {
+    triggerEl.removeAttribute('aria-haspopup');
+    triggerEl.removeAttribute('aria-expanded');
+    triggerEl.removeAttribute('aria-controls');
+    if (givenId) triggerEl.removeAttribute('id');
+  }
 });
 </script>

@@ -3,7 +3,7 @@
     @if (label) {<label class="pdx-field-label" data-part="label" :id="labelId" :for="inputId">{{ label }}</label>}
     @if (description) {<span class="pdx-field-description" data-part="description" :id="descId">{{ description }}</span>}
     <div class="pdx-form-field-input" data-part="control"><slot></slot></div>
-    @if (shown === 'error') {<span class="pdx-field-error" data-part="error" :id="errorId" role="alert">{{ resolveError() }}</span>}
+    @if (shown === 'error') {<span class="pdx-field-error" data-part="error" :id="errorId">{{ resolveError() }}</span>}
     @else if (shown === 'warning') {<span class="pdx-field-warning" data-part="warning">{{ resolveWarning() }}</span>}
     @else if (shown === 'success') {<span class="pdx-field-success" data-part="success">{{ success }}</span>}
     @else if (hint) {<span class="pdx-field-hint" data-part="hint" :id="hintId">{{ hint }}</span>}
@@ -50,6 +50,8 @@ import '@pdxui/design/surfaces/forms.css';
 @state optional = !!optional;
 @state disabled = !!disabled;
 // One message at a time, as the render shows it: the error, else the warning, else the success.
+// The error is no live region (#1920): the control's aria-describedby reads it when the user reaches
+// the field, and a refused submit is announced once, by pdx-form — ten alerts at once were a pile-up.
 @state invalid = shown === 'error';
 @state warning = shown === 'warning';
 @state success = shown === 'success';

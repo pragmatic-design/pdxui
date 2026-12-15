@@ -26,7 +26,7 @@ A button that opens an action menu.
 
 **Renders:** roles `button`
 
-**Slot:** `trigger` — The menu button, when it is not this component's own: an avatar, a chip. The element placed here gets `aria-haspopup`, `aria-expanded`, `aria-controls` while open, the keys (click, ArrowDown/ArrowUp, and Enter/Space when it is not a native button) and the focus back on close. `label`, `icon`, `variant` and `size` are for the built-in button, and are ignored with it.; `item` — Renders one menu entry: a snippet `item(item)`.
+**Slot:** `trigger` — The menu button, when it is not this component's own: an avatar, a chip. The element placed here gets `aria-haspopup`, `aria-expanded`, `aria-controls` while open, an `id` when it has none (the open menu is `aria-labelledby` it), the keys (click, ArrowDown/ArrowUp, and Enter/Space when it is not a native button) and the focus back on close. Unwired, it loses them. `label`, `icon`, `variant` and `size` are for the built-in button, and are ignored with it.; `item` — Renders one menu entry: a snippet `item(item)`.
 
 **States:** `:state(open)` — Matched with `:state(open)`.
 

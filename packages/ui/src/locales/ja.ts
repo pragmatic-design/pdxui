@@ -381,6 +381,7 @@ const ja: UiLocale = {
             loaderFailed: 'このページのデータを読み込めませんでした', retry: '再試行',
         },
         form: {
+            invalid: '修正が必要な項目: {count}件',
             unsavedTitle: '未保存の変更', unsavedMessage: '保存されていない変更があります。このまま移動しますか?',
             unsavedLeave: '移動する', unsavedStay: 'とどまる',
         },
