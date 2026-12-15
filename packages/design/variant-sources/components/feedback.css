@@ -17,19 +17,21 @@
     background: var(--pdx-color-info-soft);
 }
 
+/* Each alert's ground is its status's `-soft`, so it follows the theme's colour (#1949): the fixed
+   oklch tints held one hue per status whatever the theme's. */
 .pdx-alert-success {
     border-left-color: var(--pdx-color-success);
-    background: light-dark(oklch(0.95 0.03 155), oklch(0.22 0.04 155));
+    background: var(--pdx-color-success-soft);
 }
 
 .pdx-alert-warning {
     border-left-color: var(--pdx-color-warning);
-    background: light-dark(oklch(0.97 0.03 85), oklch(0.24 0.04 85));
+    background: var(--pdx-color-warning-soft);
 }
 
 .pdx-alert-error {
     border-left-color: var(--pdx-color-danger);
-    background: light-dark(oklch(0.97 0.03 25), oklch(0.22 0.04 25));
+    background: var(--pdx-color-danger-soft);
 }
 
 /* Badges — base styles apply to .pdx-badge AND all variant classes */

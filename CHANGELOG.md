@@ -857,6 +857,10 @@ semver.
 
 ### Changed
 
+- The success, warning and error toasts and alerts take their tint from the theme (#1949): the
+  ground is the status's `-soft`, as the info toast and alert already were, and a toast's frame is
+  the status colour at low alpha. Their fixed hex and oklch tints were lighter than info's, so the
+  info toast read louder than the other three, and kept one hue per status whatever the theme's.
 - A refused submit is announced once, by the form (#1920): `pdx-form-field`'s error is no longer
   `role="alert"`, and `pdx-form` says how many fields are left to fix in a polite status of its own,
   «2 fields to fix» (the new `form.invalid` string, in the 22 locale packs), then focuses the first

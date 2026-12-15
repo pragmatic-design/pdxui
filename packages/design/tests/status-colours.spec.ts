@@ -20,7 +20,7 @@ const THEMES = readdirSync(fileURLToPath(new URL('../src/themes/', import.meta.u
     .map((f) => f.replace(/\.css$/, ''));
 const STATUSES = ['success', 'warning', 'danger', 'info'] as const;
 
-/** What a piece of markup must paint, as a token per CSS property. */
+/** What a piece of markup must paint, per CSS property: a token's name, or a colour expression. */
 interface Probe { name: string; html: string; expect: Record<string, string> }
 
 function probes(): Probe[] {
@@ -51,12 +51,21 @@ function probes(): Probe[] {
                 expect: { 'border-top-color': fill, color: ink } },
         );
     }
+    // The tinted surfaces, alert and toast, of every status (#1949): the ground is the status's `-soft`,
+    // the edge its colour, and a toast's frame that colour at low alpha. Their class says `error` for
+    // danger. Success, warning and error had fixed hex and oklch tints, which ignored the theme.
+    for (const s of STATUSES) {
+        const kind = s === 'danger' ? 'error' : s;
+        const colour = `--pdx-color-${s}`, soft = `--pdx-color-${s}-soft`;
+        out.push(
+            { name: `${s} alert`, html: `<div class="pdx-alert-${kind}">x</div>`,
+                expect: { 'border-left-color': colour, 'background-color': soft } },
+            { name: `${s} toast`, html: `<div class="pdx-toast pdx-toast-${kind}">x</div>`,
+                expect: { 'border-left-color': colour, 'background-color': soft, 'border-top-color': `oklch(from var(${colour}) l c h / 0.35)` } },
+        );
+    }
     // The info variants of the surfaces that have no filled form.
     out.push(
-        { name: 'info alert', html: '<div class="pdx-alert-info">x</div>',
-            expect: { 'border-left-color': '--pdx-color-info', 'background-color': '--pdx-color-info-soft' } },
-        { name: 'info toast', html: '<div class="pdx-toast pdx-toast-info">x</div>',
-            expect: { 'border-left-color': '--pdx-color-info', 'background-color': '--pdx-color-info-soft' } },
         { name: 'info toast, bordered', html: '<div class="pdx-toast pdx-toast-bordered pdx-toast-info">x</div>',
             expect: { 'border-left-color': '--pdx-color-info' } },
         { name: 'info toast icon', html: '<div class="pdx-toast pdx-toast-info"><span class="pdx-toast-icon">i</span></div>',
@@ -96,11 +105,12 @@ for (const theme of THEMES) {
                     g.fillRect(0, 0, 1, 1);
                     return Array.from(g.getImageData(0, 0, 1, 1).data).join(',');
                 };
-                // A token's colour, resolved where the markup sits: the theme root.
+                // A token's colour, or a colour expression over tokens, resolved where the markup sits:
+                // the theme root.
                 const tokenProbe = document.createElement('i');
                 document.body.appendChild(tokenProbe);
                 const token = (name: string) => {
-                    tokenProbe.style.color = `var(${name})`;
+                    tokenProbe.style.color = name.startsWith('--') ? `var(${name})` : name;
                     return rgb(getComputedStyle(tokenProbe).color);
                 };
                 const box = document.createElement('div');
