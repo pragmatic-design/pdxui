@@ -37,6 +37,13 @@ And links that navigate without reloading the page:
 click to navigate client-side. To navigate from code: `navigate('/dashboard')` from
 `@pdxui/router`.
 
+It draws nothing of its own: its `<a>` looks as the page draws a link, so a tile, a menu item or a
+logo built on it keeps its own look. The `.pdx-link` class draws it as the design system's text link:
+
+```pdx
+<pdx-link to="/dashboard" class="pdx-link">Dashboard</pdx-link>
+```
+
 A link to a page with params names the pattern and binds the values; the `href` is the filled URL:
 
 ```pdx

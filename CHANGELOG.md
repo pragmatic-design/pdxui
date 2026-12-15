@@ -625,6 +625,9 @@ semver.
   one element of the trail the design system left unstyled, so they took the host page's link colour.
   The separator has the same room on both sides, as `pdx-breadcrumb`'s, and a crumb's underline no
   longer runs under it.
+- `<pdx-link class="pdx-link">` is drawn as the text link (#1934): the class sat on the element,
+  which is `display: contents`, and its `<a>` kept the page's link look. `<pdx-link>` without the
+  class still draws nothing of its own, as before: a tile or a menu item built on it keeps its look.
 - The focus colour reaches 3:1 on the page, a card and an inset field, in light and in dark (#1912,
   WCAG 2.4.11). `--pdx-color-focus` is now `light-dark()` in `tokens.css` and in eight themes whose
   single value failed one scheme: neutral's charcoal was 2.18:1 on the dark page, pragmatic-gold's

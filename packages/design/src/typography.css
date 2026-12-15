@@ -136,6 +136,19 @@ body {
         &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); border-radius: var(--pdx-radius-sm); }
     }
 
+/* <pdx-link> draws nothing of its own (#1934): a tile, a menu item or a logo built on it keeps its own
+   look. With the class, `<pdx-link class="pdx-link">`, the rule above draws the host, which is
+   `display: contents`, so the <a> it creates takes that drawing from it: the colour, hover's included,
+   and the underline. The <a> is what is focused and visited, so those two states are its own. */
+pdx-link.pdx-link > a {
+    color: inherit;
+    text-decoration: inherit;
+    text-underline-offset: inherit;
+
+    &:visited { opacity: 0.85; }
+    &:focus-visible { outline: var(--pdx-focus-width) solid var(--pdx-color-focus); outline-offset: var(--pdx-focus-offset); border-radius: var(--pdx-radius-sm); }
+}
+
 /* ==========================================================================
    D. Divider / Separator
    ========================================================================== */

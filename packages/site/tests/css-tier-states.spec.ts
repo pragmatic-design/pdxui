@@ -199,6 +199,29 @@ test.describe('/design/nav breadcrumb', () => {
     });
 });
 
+test.describe('/components/pdx-link', () => {
+    // #1934: <pdx-link> puts its content in an <a> it creates and sets itself `display: contents`, so a
+    // `.pdx-link` class on it drew nothing: the <a> took the page's link colour, which beats the colour
+    // it would inherit. With the class, the <a> is drawn as the design system's text link.
+    test('a pdx-link with the .pdx-link class is drawn as the text link', async ({ page }) => {
+        await page.goto('/components/pdx-link', { waitUntil: 'networkidle' });
+        const link = page.locator('[data-test="styled-link"] > a');
+        await expect(link).toHaveCount(1);
+        const seen = await link.evaluate((a) => {
+            const probe = document.createElement('a');
+            probe.className = 'pdx-link';
+            probe.href = '#';
+            a.closest('[data-test="styled-link-row"]')!.appendChild(probe);
+            const p = getComputedStyle(probe);
+            const expected = { color: p.color, line: p.textDecorationLine };
+            probe.remove();
+            const s = getComputedStyle(a);
+            return { expected, got: { color: s.color, line: s.textDecorationLine } };
+        });
+        expect(seen.got).toEqual(seen.expected);
+    });
+});
+
 test.describe('/design/menu', () => {
     // #1924: the checked items drew no mark and collapsed to 1rem, the label spilling out of them.
     // A checkable item shows one tick when checked and none when not, as wide as its menu, its label
