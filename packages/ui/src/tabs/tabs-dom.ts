@@ -32,6 +32,45 @@ export function linkTabs(tabs: readonly HTMLElement[], panels: readonly HTMLElem
     }
 }
 
+/** What a tab is called in a menu and in an announcement: its name, without its close mark. */
+export function tabName(tab: HTMLElement): string {
+    const named = tab.getAttribute('aria-label');
+    if (named) return named;
+    let text = '';
+    for (const n of Array.from(tab.childNodes)) {
+        if (!(n instanceof Element && n.matches('[data-tab-close]'))) text += n.textContent ?? '';
+    }
+    return text.trim();
+}
+
+/** The tab's close mark, if it can be closed. */
+export function closeMark(tab: HTMLElement): HTMLElement | null {
+    return tab.querySelector<HTMLElement>('[data-tab-close]');
+}
+
+/**
+ * A closable tab (#1931): its close mark a target for the pointer and nothing else — hidden from the
+ * tree, no role, no tab stop, no name of its own. A control inside a tab is nested-interactive, and a
+ * named button beside it is a child a tablist may not own; as the APG tabs pattern has it, the keyboard
+ * closes a tab with Delete or from its context menu, and the tab says both.
+ */
+export function markClosable(tabs: readonly HTMLElement[]): void {
+    for (const t of tabs) {
+        const mark = closeMark(t);
+        if (!mark) {
+            t.removeAttribute('aria-keyshortcuts');
+            t.removeAttribute('aria-haspopup');
+            continue;
+        }
+        mark.setAttribute('aria-hidden', 'true');
+        mark.removeAttribute('role');
+        mark.removeAttribute('tabindex');
+        mark.removeAttribute('aria-label');
+        t.setAttribute('aria-keyshortcuts', 'Delete Shift+F10');
+        t.setAttribute('aria-haspopup', 'menu');
+    }
+}
+
 /** Scroll the strip, and only the strip, so `tab` is in view. */
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

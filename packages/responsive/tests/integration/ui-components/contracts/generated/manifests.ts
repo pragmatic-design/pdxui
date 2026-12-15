@@ -1686,6 +1686,7 @@ export const scenarioPage: Record<string, string> = {
     "tabs-nested": "tier-3",
     "tabs-narrow": "tier-3",
     "tabs-edit": "tier-3",
+    "tabs-closable": "tier-3",
     "tabs-variant-line": "tier-3",
     "tabs-variant-card": "tier-3",
     "tabs-variant-pills": "tier-3",

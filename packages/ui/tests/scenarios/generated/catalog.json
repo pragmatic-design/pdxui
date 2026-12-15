@@ -3891,6 +3891,10 @@
           "title": "Tabs — addable, reorderable, overflow=\"menu\" in a narrow box; a card strip with \"+\""
         },
         {
+          "id": "tabs-closable",
+          "title": "Tabs — closable, the close mark inside each tab"
+        },
+        {
           "id": "tabs-variant-line",
           "title": "pdx-tabs — variant=\"line\""
         },

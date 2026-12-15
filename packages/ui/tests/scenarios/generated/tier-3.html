@@ -1497,6 +1497,20 @@
                 </div>
     </section>
 
+    <section data-scenario="tabs-closable">
+        <h3>Tabs — closable, the close mark inside each tab</h3>
+        <pdx-tabs value="b" label="Open files" data-test="tabs-closable">
+                    <div class="pdx-tabs" role="tablist" data-test="tablist-closable">
+                        <button class="pdx-tab" data-tab="a">index.ts <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span></button>
+                        <button class="pdx-tab" data-tab="b" data-test="tabx-active">app.pdx <span data-tab-close role="button" tabindex="-1" aria-label="Close" data-test="tabx-close">&times;</span></button>
+                        <button class="pdx-tab" data-tab="c">styles.css</button>
+                    </div>
+                    <div data-tab-panel="a">index.ts</div>
+                    <div data-tab-panel="b">app.pdx</div>
+                    <div data-tab-panel="c">styles.css</div>
+                </pdx-tabs>
+    </section>
+
     <section data-scenario="tabs-variant-line">
         <h3>pdx-tabs — variant="line"</h3>
         <pdx-tabs data-test="variant" variant="line"></pdx-tabs>

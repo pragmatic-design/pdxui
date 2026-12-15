@@ -15,7 +15,7 @@
         <div class="pdx-tabs" role="tablist">
           @for (invoices as inv; track inv.id) {
             <button class="pdx-tab" :data-tab="inv.id">
-              {{ inv.number }} <span data-tab-close role="button" tabindex="-1" :aria-label="'Close ' + inv.number">&times;</span>
+              {{ inv.number }} <span data-tab-close>&times;</span>
             </button>
           }
         </div>

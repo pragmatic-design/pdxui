@@ -606,6 +606,14 @@ semver.
 
 ### Fixes
 
+- A closable tab in `pdx-tabs` no longer holds a control inside it (#1931): axe reported its close mark,
+  written `role="button" tabindex="-1"`, as `nested-interactive`, and the tab's name read "app.pdx
+  Close". The component now makes every `[data-tab-close]` a mark for the pointer only, with
+  `aria-hidden` and no role, tab stop or name, so `<span data-tab-close>&times;</span>` is all an
+  author writes. The keyboard closes a tab as the APG tabs pattern has it: Delete on the focused tab,
+  or its context menu (Shift+F10, the menu key or a right click) with Close, Close other tabs and
+  Close tabs after this one. The focus goes to the next tab, or the previous one. A closable tab
+  declares `aria-keyshortcuts` and `aria-haspopup="menu"`, and each closed tab emits `pdx-close`.
 - `pdx-data-grid` never cuts a number, a currency or a date (#1929): its column grows past the
   `width` it declares to its widest formatted value. "€105,000.…" read on a 120px Salary column,
   because a cell's measured need counted up to the declared width and no further (#1493). A text

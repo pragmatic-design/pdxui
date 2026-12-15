@@ -15,6 +15,7 @@
 
 import { uiAttr, uiString, format } from '../shared/i18n';
 import { menuSplit, reorderStep, placeAt, placeDropped } from './tabs-edit';
+import { tabName } from './tabs-dom';
 
 /** pdx-dropdown-menu as the bar uses it: the entries it lists. */
 interface MoreMenu extends HTMLElement {
@@ -54,17 +55,6 @@ function icon(name: string): HTMLElement {
     i.setAttribute('name', name);
     i.setAttribute('aria-hidden', 'true');
     return i;
-}
-
-/** What a tab is called in the menu and in an announcement: its name, without its close button. */
-function tabLabel(tab: HTMLElement): string {
-    const named = tab.getAttribute('aria-label');
-    if (named) return named;
-    let text = '';
-    for (const n of Array.from(tab.childNodes)) {
-        if (!(n instanceof Element && n.matches('[data-tab-close]'))) text += n.textContent ?? '';
-    }
-    return text.trim();
 }
 
 /** Says `text` in the host's polite live region, built the first time it is needed. */
@@ -146,7 +136,7 @@ export function createTabsEditing(h: TabsEditingHost): TabsEditing {
         // Moving a node in the document takes its focus away.
         if (focused && document.activeElement !== tab) tab.focus();
         if (to === from || to < 0) return;
-        announce(h.el, format(uiString('tabs', 'moved'), { label: tabLabel(tab), position: to + 1, total: tabs.length }));
+        announce(h.el, format(uiString('tabs', 'moved'), { label: tabName(tab), position: to + 1, total: tabs.length }));
         h.fit();
         h.onReorder({ from, to, value: tab.getAttribute('data-tab') || '' });
         // An application that renders its tabs from an array writes the new order in answer, and its
@@ -216,7 +206,7 @@ export function createTabsEditing(h: TabsEditingHost): TabsEditing {
             tabs.forEach((t, i) => { if (hidden.has(i)) t.setAttribute('data-tab-overflow', ''); });
             if (more) {
                 more.items = tabs.filter((_, i) => hidden.has(i))
-                    .map(t => ({ key: t.getAttribute('data-tab') || '', label: tabLabel(t) }));
+                    .map(t => ({ key: t.getAttribute('data-tab') || '', label: tabName(t) }));
             }
             return hidden.size > 0;
         },

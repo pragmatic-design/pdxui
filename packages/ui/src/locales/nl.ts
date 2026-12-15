@@ -166,7 +166,7 @@ const nl: UiLocale = {
         menubar: { label: 'Menu' },
         'nav-menu': { label: 'Navigatie', badge: '{label}, {badge} nieuw', noResults: 'Geen resultaten', resultsAvailable: '{n, plural, one {# resultaat beschikbaar} other {# resultaten beschikbaar}}' },
         'notification-center': { label: 'Meldingen', bellUnread: 'Meldingen, {n} ongelezen', markAll: 'Alles als gelezen markeren', filter: 'Tonen', all: 'Alle', unread: 'Ongelezen', today: 'Vandaag', yesterday: 'Gisteren', empty: 'Geen meldingen', emptyUnread: 'Geen ongelezen meldingen', loading: 'Laden…', remove: '{title} verwijderen', arrived: 'Nieuwe melding: {title}' },
-        tabs: { add: 'Tabblad toevoegen', more: 'Meer tabbladen', moved: '{label}, positie {position} van {total}.' },
+        tabs: { add: 'Tabblad toevoegen', more: 'Meer tabbladen', close: 'Sluiten', closeOthers: 'Andere tabbladen sluiten', closeAfter: 'Volgende tabbladen sluiten', moved: '{label}, positie {position} van {total}.' },
         'otp-input': { digit: 'Cijfer {n} van {total}', label: 'Verificatiecode', maskedLabel: 'Pincode' },
         navbar: { mainNav: 'Hoofdnavigatie', toggle: 'Menu openen of sluiten' },
         'number-input': { increase: 'Verhogen', decrease: 'Verlagen', negative: 'Negatief', caretHint: 'De pijltoetsen wijzigen het cijfer vóór de cursor' },

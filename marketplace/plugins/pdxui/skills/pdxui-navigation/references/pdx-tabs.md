@@ -26,7 +26,7 @@ Switch between panels.
 | `prev()` | Goes to the previous item. |
 | `active` _(read-only)_ | Read-only, via a ref: `el.active`. |
 
-**Events:** `pdx-add` — The "+" button of `addable` was pressed. The application adds the tab and its panel. Does not bubble.; `pdx-close` → `detail: { value: string }` — A tab's close button removed it and its panel; the value is the removed tab's. Does not bubble.; `pdx-reorder` → `detail: { from: number; to: number; value: string }` — A tab was moved, dragged or with Ctrl+Shift and an arrow: `from` and `to` are its indices among the tabs before and after the move, `value` its `data-tab`. The tab is already in its new place. Does not bubble.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `pdx-add` — The "+" button of `addable` was pressed. The application adds the tab and its panel. Does not bubble.; `pdx-close` → `detail: { value: string }` — A closable tab was closed, with its panel: its close mark clicked, Delete pressed on it, or from its context menu. The value is the closed tab's, one event per tab. Does not bubble.; `pdx-reorder` → `detail: { from: number; to: number; value: string }` — A tab was moved, dragged or with Ctrl+Shift and an arrow: `from` and `to` are its indices among the tabs before and after the move, `value` its `data-tab`. The tab is already in its new place. Does not bubble.; `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
 
 **Renders:** roles `tab` · `tablist` · `tabpanel`
 
@@ -237,19 +237,19 @@ are checked against the manifest above._
 </pdx-tabs>
 ```
 
-**Closable Tabs** — Close button appears on hover. Emits `pdx-close` with tab value.
+**Closable Tabs** — A tab with a `data-tab-close` mark can be closed: click the &times;, press Delete on the focused tab, or open its menu with Shift+F10 or a right click (Close, Close other tabs, Close tabs after this one). Each closed tab emits `pdx-close` with its value.
 
 ```html
 <pdx-tabs value="file1" label="Open files">
       <div class="pdx-tabs" role="tablist">
         <button class="pdx-tab" data-tab="file1">
-          index.ts <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span>
+          index.ts <span data-tab-close>&times;</span>
         </button>
         <button class="pdx-tab" data-tab="file2">
-          app.pdx <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span>
+          app.pdx <span data-tab-close>&times;</span>
         </button>
         <button class="pdx-tab" data-tab="file3">
-          styles.css <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span>
+          styles.css <span data-tab-close>&times;</span>
         </button>
       </div>
       <div data-tab-panel="file1" style="padding:var(--pdx-space-lg)">
@@ -281,7 +281,7 @@ console.log('Hello Pragmatic!');
     <div class="pdx-tabs" role="tablist">
       @for (invoices as inv; track inv.id) {
         <button class="pdx-tab" :data-tab="inv.id">
-          {{ inv.number }} <span data-tab-close role="button" tabindex="-1" :aria-label="'Close ' + inv.number">&times;</span>
+          {{ inv.number }} <span data-tab-close>&times;</span>
         </button>
       }
     </div>

@@ -132,7 +132,12 @@ const DEFAULTS: Record<string, Record<string, string>> = {
     // `add` names the "+" button of `addable`, `more` the menu of the tabs a narrow strip cannot show.
     // `moved` is said when a tab is reordered: `{label}` the tab, `{position}` and `{total}` its new
     // place among the tabs, counted from 1, as the sortable list says it.
-    tabs: { add: 'Add tab', more: 'More tabs', moved: '{label}, position {position} of {total}.' },
+    // The context menu of a closable tab (#1931): "after" rather than "to the right", which a
+    // right-to-left strip reverses.
+    tabs: {
+        add: 'Add tab', more: 'More tabs', close: 'Close', closeOthers: 'Close other tabs',
+        closeAfter: 'Close tabs after this one', moved: '{label}, position {position} of {total}.',
+    },
     // The strength levels are the meter's text, the input's description and a polite announcement.
     'password-input': {
         show: 'Show password', hide: 'Hide password',
