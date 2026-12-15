@@ -606,6 +606,10 @@ semver.
 
 ### Fixes
 
+- `pdx-data-grid` never cuts a number, a currency or a date (#1929): its column grows past the
+  `width` it declares to its widest formatted value. "€105,000.…" read on a 120px Salary column,
+  because a cell's measured need counted up to the declared width and no further (#1493). A text
+  column keeps its width and its ellipsis.
 - The menus of `pdx-menubar` (each top-level panel and its submenus) and of `pdx-split-button` are
   named by what opens them, with `aria-labelledby` (#1955), as `pdx-dropdown-menu`'s and `pdx-menu`'s
   already were: a screen reader opening one heard "menu" and nothing else. The component gives each

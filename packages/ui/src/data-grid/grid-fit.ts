@@ -4,8 +4,9 @@
 // the sort button, the funnel, the resize handle — is wider than that: on the editing page "Active"
 // read "Act…" and a Salary cell "105.000,0…" while the Email column had width to spare. After a render
 // the grid measures what is cut and raises the column's least width to what would show it whole. A
-// header's label always counts; a cell counts up to the column's basis width, so a column of long text
-// still shrinks and cuts rather than pushing the grid into a scroll. The core ignores it for a column
+// header's label always counts, and so does a number or a date cell (#1929); a text cell counts up to
+// the column's basis width, so a column of long text still shrinks and cuts rather than pushing the
+// grid into a scroll. The core ignores it for a column
 // the reader resized: one narrowed by hand may cut.
 
 import type { AnyColumn, GridContext } from './grid-context';
@@ -47,6 +48,9 @@ export function applyLeastWidths(root: HTMLElement, cols: AnyColumn[]): void {
     }
 }
 
+/** The column types whose cells are shown whole, never cut (#1929). */
+const WHOLE_VALUE_TYPES: ReadonlySet<string> = new Set(['number', 'currency', 'date']);
+
 /** How far `text` overflows its box. */
 function overflow(text: HTMLElement): number {
     return text.scrollWidth - text.clientWidth;
@@ -74,7 +78,10 @@ export function fitContentMins(gc: GridContext, header: HTMLElement, body: HTMLE
                 cellNeed = Math.max(cellNeed, cell.getBoundingClientRect().width + over);
             }
         }
-        need = Math.max(need, Math.min(cellNeed, col.width));
+        // A number or a date is never cut (#1929): a cut amount is a wrong amount, where a cut name can
+        // still be read on hover. Its column grows to its widest value, past the width it declares; a
+        // text column's cells count up to that width, and the rest is cut with the ellipsis.
+        need = Math.max(need, WHOLE_VALUE_TYPES.has(col.type) ? cellNeed : Math.min(cellNeed, col.width));
         if (need > col.minWidth + 0.5) grid.fitMinWidth(col.field, need);
     }
 }
