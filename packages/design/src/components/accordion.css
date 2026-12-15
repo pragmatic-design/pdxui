@@ -103,7 +103,9 @@ pdx-accordion {
     background: var(--_accordion-icon-closed, none);
     clip-path: var(--_accordion-icon-clip, none);
     transform: var(--_accordion-icon-turn-closed, rotate(-45deg));
-    transition: transform var(--pdx-transition);
+    /* The mark turns as the panel opens: an entrance, so it decelerates, on the curve a theme gives
+       (Material 3's emphasized decelerate, Fluent's). */
+    transition: transform var(--pdx-duration) var(--pdx-ease-decelerate);
 }
 :is(details.pdx-accordion[open] > summary, [data-accordion-item][data-open] [data-accordion-trigger])::after {
     background: var(--_accordion-icon-open, none);
