@@ -37,6 +37,32 @@ test.describe('/design/tabs', () => {
         await page.goto('/design/tabs', { waitUntil: 'networkidle' });
         await expect(page.locator('main')).not.toContainText('.active');
     });
+
+    // One state, in every theme: a class `active` on a tab that is not aria-selected draws nothing.
+    // Material kept `.pdx-tab:is(.active, [aria-selected="true"])` after #1923 and drew its indicator.
+    test('no theme draws a tab with the class active as the active tab', async ({ page }) => {
+        await page.goto('/design/tabs', { waitUntil: 'networkidle' });
+        const tab = page.locator('div.pdx-tabs > .pdx-tab[aria-selected="false"]:not([disabled])').first();
+        await expect(tab).toHaveCount(1);
+        const themes = ['neutral', 'material', 'fluent', 'cupertino', 'metro', 'corporate', 'playful', 'editorial', 'cyberpunk', 'glass', 'neumorphic', 'pragmatic', 'pragmatic-gold'];
+        const drawn = await tab.evaluate((t, list) => {
+            const look = () => {
+                const s = getComputedStyle(t);
+                return [s.color, s.fontWeight, s.borderBottomColor, s.backgroundColor, s.boxShadow].join('|');
+            };
+            const out: string[] = [];
+            for (const theme of list) {
+                document.documentElement.setAttribute('pdx-theme', theme);
+                t.classList.remove('active');
+                const before = look();
+                t.classList.add('active');
+                if (look() !== before) out.push(theme);
+                t.classList.remove('active');
+            }
+            return out;
+        }, themes);
+        expect(drawn, 'themes that draw .active').toEqual([]);
+    });
 });
 
 test.describe('loading buttons', () => {
