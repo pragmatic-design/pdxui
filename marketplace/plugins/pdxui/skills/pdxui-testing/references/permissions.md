@@ -150,6 +150,8 @@ A page can declare the permission it needs, and the router checks it before acti
 ```
 
 If the check fails the route isn't entered (configure where it redirects in your router setup).
+A later `setPermissions()` asks the guards of the page on screen again: a revoked page gives way to
+the refusal, and a 403 to the page once the permission is granted.
 
 **Who answers the check.** `<pdx-router-outlet>` registers the bridge to `hasPermission` when it
 mounts, so an app that renders the outlet needs no wiring. An app that drives `createRouter()`

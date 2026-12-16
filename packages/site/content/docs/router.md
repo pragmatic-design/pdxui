@@ -128,6 +128,11 @@ Some pages must not be reachable without permission. `@guard` declares it:
 Before entering, the router checks the permission (via `@pdxui/core`'s permission system).
 Authorization logic doesn't scatter across pages: it's a declaration next to the route.
 
+The check is not only at the door. When the permissions change, with `setPermissions()` after a
+sign-in or a role change, the guards of the page on screen are asked again: a page whose permission
+is revoked gives way to the refusal, and a 403 whose permission is granted gives way to the page, at
+the same address.
+
 ### Where a denial goes
 
 By default the refusal is shown **where it happened**: a `403` in the outlet of the level that was

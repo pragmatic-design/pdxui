@@ -10,7 +10,7 @@ import { publishTrail } from './trail';
 import { tableRedirect } from './route-table';
 import {
     isBrowser, _path, _params, _search, _meta, _state, _route, _navError, _navErrorDepth, _loaderFocus,
-    _navTarget,
+    _navTarget, _guardsAsked,
 } from './state';
 import {
     isRouterTarget, markShown, restoreShown, writeUrl, publishQuery, parseQueryString, primaryOutlet,
@@ -346,12 +346,14 @@ async function resolveNavigation(navId: number, fullPath: string, isBack: boolea
     // registration deliberately stays outside createRouter: wiring core's permission system in here
     // would make every consumer of @pdxui/router depend on it, and the outlet is the seam that
     // already knows about both.
+    const asked: string[] = [];
     for (let level = 0; level < chain.length; level++) {
         const guard = chain[level].guard;
         if (!guard) continue;
         const allowed = guardChecker ? await guardChecker(guard) : false;
         if (!guardChecker) warnMissingGuardChecker(guard);
         if (!isCurrent()) return; // superseded while the guard ran
+        asked.push(guard);
         if (allowed) continue;
 
         // Resolved per denial, because it may be a FUNCTION of the permission that was refused: an
@@ -370,8 +372,10 @@ async function resolveNavigation(navId: number, fullPath: string, isBack: boolea
             if (isBrowser) writeUrl('replace', null, config.basePath + redirectTo);
             return handleNavigation(redirectTo, isBack, depth + 1);
         }
+        _guardsAsked.set(asked);
         return publishLevelError('403', path, query, params, chain, level, prevPath, true);
     }
+    _guardsAsked.set(asked);
 
     // Every level's chunk starts now, all at once, and beside it every level's loader, outermost
     // first — the same rule as the guards above (#119). The focus is set first so
@@ -458,6 +462,7 @@ function publishLevelError(
 /** Nothing matched: the 404, which belongs to the outlet that owns the whole navigation. */
 function publishNotFound(path: string, query: Record<string, string>, isBack: boolean, prevPath: string): void {
     _path.set(path);
+    _guardsAsked.set([]); // no route, no guard asked
     publishParams({});
     publishQuery(query);
     _meta.set(undefined);

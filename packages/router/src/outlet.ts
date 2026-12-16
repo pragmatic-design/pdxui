@@ -22,6 +22,7 @@ import type { RouteConfig, ResolvedRoute, NavigationHop } from './active';
 import { loadPage } from './page-load';
 import { permissionGuard } from './permission-guard';
 import { adoption } from './adoption';
+import { _guardsAsked } from './state';
 
 // The router paints two things a user reads — the loading placeholder and the error page — so their
 // text is registered strings, not literals: an app in another language can replace
@@ -140,6 +141,7 @@ function autoInitRouter(): void {
         ...(guardFailRedirect ? { guardFailRedirect } : {}),
     });
     routerInitialized = true;
+    watchGuards();
 
     // If we are on '/' and there is NO route for '/', go to the first one registered
     // (an app with no landing). If '/' IS a valid route (a landing, say), stay.
@@ -1096,6 +1098,30 @@ class PdxRouterOutlet extends HTMLElement {
         }
         this._layoutStack.length = fromIndex;
     }
+}
+
+/**
+ * Resolve the address again when a guard the shown route was asked answers differently (#1957).
+ *
+ * Guards run inside a navigation, so without this a page whose permission was revoked stayed on
+ * screen, and a 403 stayed after the permission was granted, until the visitor navigated. The bridge
+ * is core's permissions, which are reactive: reading each guard's answer here subscribes to them. A
+ * navigation to another route changes the guards asked, which is not a change of answer, so only the
+ * same guards answering differently resolve the address again.
+ */
+function watchGuards(): void {
+    let names = '';
+    let answers = '';
+    effect(() => {
+        const asked = _guardsAsked();
+        const nextNames = asked.join('\n');
+        const nextAnswers = asked.map((name) => (permissionGuard(name) ? '1' : '0')).join('');
+        const changed = nextNames === names && nextAnswers !== answers;
+        names = nextNames;
+        answers = nextAnswers;
+        // Outside the effect: run here, the navigation's reads would subscribe it to the route.
+        if (changed) queueMicrotask(retryNavigation);
+    });
 }
 
 /**
