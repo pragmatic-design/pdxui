@@ -5,7 +5,7 @@
 // reason, and offers "Retry failed", which runs the handler again on the failed ids only. The result
 // is a status, or an alert when something failed. A handler that returns nothing keeps the bar as it
 // was: no result.
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { tick } from './helpers';
 import '../../src/bulk-actions/pdx-bulk-actions.pdx';
 import type { BulkAction } from '../../src/bulk-actions/bulk-actions-types';
@@ -26,6 +26,9 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 const result = (el: Element) => el.querySelector<HTMLElement>('[data-part="result"]');
 const shown = (part: HTMLElement | null) => part !== null && !part.hidden;
+// The result is drawn by a chunk the first reporting run imports: in a loaded suite, transforming it
+// takes longer than any fixed wait, so the test waits for the result itself.
+const resultDrawn = (el: Element) => vi.waitFor(() => expect(shown(result(el)), 'no result after the action').toBe(true));
 const press = async (el: Element, label: string) => {
     const button = [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent!.trim() === label);
     expect(button, `no "${label}" button`).toBeTruthy();
@@ -41,8 +44,8 @@ describe('pdx-bulk-actions result', () => {
         }]);
 
         await press(el, 'Archive');
+        await resultDrawn(el);
 
-        expect(shown(result(el)), 'no result after the action').toBe(true);
         expect(result(el)!.getAttribute('role'), 'a failure is an alert').toBe('alert');
         expect(result(el)!.textContent).toContain('2 succeeded');
         expect(result(el)!.textContent).toContain('2: Locked by Ada');
@@ -60,6 +63,7 @@ describe('pdx-bulk-actions result', () => {
         }]);
 
         await press(el, 'Archive');
+        await resultDrawn(el);
         await press(el, 'Retry failed');
 
         expect(calls).toEqual([[1, 2, 3], [2]]);
