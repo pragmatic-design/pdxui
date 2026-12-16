@@ -28,5 +28,7 @@ export const CERTIFY_PROJECTS: CertifyProject[] = [
     // Every scenario × 13 themes × 2 schemes, about 29 worker-minutes (#1915): on its own, as the
     // guards shards were already the longest jobs (17 and 23 minutes on 2026-12-12).
     { name: 'text', files: ['text-contrast.spec.ts'], shards: 2 },
-    { name: 'guards', files: 'rest', shards: 2 },
+    // Three since #1918's font-scale spec: its 773 tests took the first of two shards to 39 minutes
+    // against a 45-minute limit (29 on the next run), and one run was cancelled at the limit.
+    { name: 'guards', files: 'rest', shards: 3 },
 ];

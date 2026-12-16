@@ -62,8 +62,10 @@ jobs:
           # The rendered-text check (#1915), every scenario in 13 themes × 2 schemes.
           - { project: text, shard: 1, of: 2 }
           - { project: text, shard: 2, of: 2 }
-          - { project: guards, shard: 1, of: 2 }
-          - { project: guards, shard: 2, of: 2 }
+          # Three shards since #1918's font-scale spec: one of two took 39 minutes against the limit.
+          - { project: guards, shard: 1, of: 3 }
+          - { project: guards, shard: 2, of: 3 }
+          - { project: guards, shard: 3, of: 3 }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
