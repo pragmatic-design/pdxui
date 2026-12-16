@@ -8,7 +8,8 @@
  *   - `memory`, under `scenarios/memory/`: a page with an @fetch, a @for of 200 rows, an attach: and
  *     a child component per row, mounted and destroyed by `scenario-memory.spec.ts` (#243);
  *   - `lifecycle`, under `scenarios/lifecycle/`: a kept-alive route page and a kept `<component :is>`
- *     view, frozen and resumed by `scenario-lifecycle.spec.ts` (#269);
+ *     view, frozen and resumed by `scenario-lifecycle.spec.ts` (#269), and `/moved`, whose loader
+ *     redirects, opened first by `scenario-loader-redirect.spec.ts` (#1957);
  *   - `crud`, under `scenarios/crud/`: one routed page with a named @loader, a @form of three fields,
  *     an @action that saves and invalidates the loader, and a @for of 100 rows (#245);
  *   - `dashboard`, under `scenarios/dashboard/`: four @defer panels (one prefetched), a virtual list of

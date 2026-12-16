@@ -1,0 +1,16 @@
+<template>
+  <p data-test="moved">moved</p>
+</template>
+
+<script>
+// A page whose loader sends every visit elsewhere: the first load of `/moved` must end on `/`, with
+// the address changed and no history entry left for `/moved` (#1957, `scenario-loader-redirect.spec.ts`).
+import { redirect } from '@pdxui/router';
+
+@page '/moved';
+@loader moved: loadMoved;
+
+async function loadMoved() {
+  throw redirect('/');
+}
+</script>
