@@ -143,11 +143,16 @@ import { scenarioDist } from './scenarios-build';
  * crud js 52.6 → 52.8 (the owner's standing rule; 52.5 on main, 52.7 with the change, both measured
  * locally): its form's pdx-form gains the polite status that says how many fields a refused submit
  * left to fix, with the English `form.invalid` string (#1920). The others within theirs.
+ *
+ * crud js 52.8 → 52.9 (the owner's standing rule; within 52.8 on main, 52.9 with the change, locally
+ * and on CI): its page is routed, and the router records a page as active before connecting it,
+ * publishes params only when they change, finds a layout's own slot and leaves a reload to the
+ * browser (#1957). The others within theirs.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
     benchmark: { js: 11.2, css: 0 },
-    crud: { js: 52.8, css: 8.2 },
+    crud: { js: 52.9, css: 8.2 },
     dashboard: { js: 18.8, css: 10.6 },
 };
 /**
