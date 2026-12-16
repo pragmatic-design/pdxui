@@ -615,6 +615,8 @@ semver.
 - A layout's page goes in the layout's own default slot (#1957). The outlet took the first `<slot>`
   below the layout, so a layout that drew a component with a slot of its own before its default
   one, such as a rail, put the page there.
+- Reloading the page reloads it (#1957). Under the Navigation API the router intercepted a reload as
+  a navigation to the page already shown, so the document was not loaded again.
 - `pdx-nav-menu` redraws its rows when its `item` or `itemActions` snippet is set after the element
   has connected (#1964). A menu built from script that set its items, appended the element and then
   set the snippet kept its default rows, without the controls.
