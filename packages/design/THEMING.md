@@ -178,7 +178,8 @@ A theme's **frame** is 100% tokens; its **rich personality** is still partly per
 ### ✅ Complete (tokens only)
 - **Colours**: all of them
 - **Scales**: spacing, radius, typography, shadows (5 levels), durations and easings, z-index
-- **Tonal elevation**: levels 2 and 3 are read by dialog/drawer/menu/toast to lift off the background — in dark, higher means lighter (Material 3); in light it stays near the base.
+- **Tonal elevation**: two levels above the card (#1913). `--pdx-color-overlay` is a dialog, drawer, sheet, command palette or toast; `--pdx-color-raised` is a popup that opens from a control — a select, menu, popover, date picker — a step above, since it opens from inside a dialog as often as from a card. In dark each is a step lighter than the one below it (Material 3: a shadow barely reads there); in light both are white and the shadow does the work. Both are derived from `--pdx-color-surface`, so a theme that sets its surface gets its levels; the gate (`validate()`, and the shipped-theme test) asks at least 0.02 OKLCH lightness between levels in dark. They replace the five numbered surface tokens, removed (the CHANGELOG has the migration).
+- **The card's border**: `--pdx-card-border-width` and `--pdx-card-border-color`. A theme sets these, never `border` on `.pdx-surface-card`: from the themes' layer that shorthand beat the `.pdx-card-accent` top edge (#1913).
 - **Opt-in decoration** (value tokens, off by default, no JS): `--pdx-primary-gradient` (a gradient on primary), `--pdx-button-transform-hover` + `--pdx-button-shadow-hover` (the premium lift/glow, a lone button's: a button joined in a button group, an input group or a split button keeps its place, and `composition.css` turns both off there, #1086). A card's accent edge is the `.pdx-card-accent-*` classes.
 - **Base behaviour**: `input-style`, `button-radius`, `button/input-min-height`, `tab-indicator` (+ `size`), `card-style`, `density-factor`, and the focus outline: `--pdx-color-focus`, `--pdx-focus-width`, `--pdx-focus-offset`
 
@@ -241,23 +242,14 @@ Near-zero chroma for a truly vanilla default.
 | Token | Default |
 |---|---|
 | `--pdx-gray-*` | `scale (50…900/950)` |
-| `--pdx-hue-primary` | `260` |
-| `--pdx-hue-secondary` | `30` |
-| `--pdx-hue-accent` | `170` |
-| `--pdx-hue-danger` | `25` |
-| `--pdx-hue-warning` | `85` |
-| `--pdx-hue-success` | `155` |
-| `--pdx-hue-info` | `220` |
 
 ### Primary ramp
-
-Uses var(--pdx-hue-primary) so themes adapt automatically.
 
 | Token | Default |
 |---|---|
 | `--pdx-primary-*` | `scale (50…900/950)` |
 
-### Secondary ramp (inverse brand)
+### Secondary ramp
 
 | Token | Default |
 |---|---|
@@ -300,7 +292,15 @@ Uses var(--pdx-hue-primary) so themes adapt automatically.
 | `--pdx-color-bg` | `light-dark(var(--pdx-gray-50), var(--pdx-gray-950))` |
 | `--pdx-color-surface` | `light-dark(white, var(--pdx-gray-900))` |
 | `--pdx-color-inset` | `light-dark(var(--pdx-gray-100), var(--pdx-gray-800))` |
-| `--pdx-color-overlay` | `light-dark(white, var(--pdx-gray-800))` |
+
+### Overlay
+
+A dialog, drawer, sheet or palette: in dark a step lighter than a card, since a shadow barely reads there (#1913).
+
+| Token | Default |
+|---|---|
+| `--pdx-color-overlay` | `light-dark(white, oklch(from var(--pdx-color-surface) calc(l + 0.03) c h))` |
+| `--pdx-color-raised` | `light-dark(white, oklch(from var(--pdx-color-surface) calc(l + 0.06) c h))` |
 
 ### Backdrop
 
@@ -310,13 +310,6 @@ The dimmed page behind a dialog, drawer, sheet or palette, one value in both sch
 |---|---|
 | `--pdx-color-backdrop` | `oklch(0 0 0 / 0.5)` |
 | `--pdx-color-backdrop-strong` | `oklch(0 0 0 / 0.9)` |
-
-### Tonal elevation (Material 3). In DARK, higher elevation = LIGHTER surface —
-
-| Token | Default |
-|---|---|
-| `--pdx-surface-2` | `light-dark(oklch(0.995 0.002 260), oklch(0.205 0.010 260))` |
-| `--pdx-surface-3` | `light-dark(oklch(0.990 0.003 260), oklch(0.225 0.012 260))` |
 
 ### Text
 
@@ -364,8 +357,8 @@ Functional, deliberately unbranded.
 
 | Token | Default |
 |---|---|
-| `--pdx-color-primary` | `oklch(0.35 0.02 260)` |
-| `--pdx-color-primary-hover` | `oklch(0.28 0.03 260)` |
+| `--pdx-color-primary` | `light-dark(oklch(0.35 0.02 260), oklch(0.52 0.02 260))` |
+| `--pdx-color-primary-hover` | `light-dark(oklch(0.28 0.03 260), oklch(0.46 0.03 260))` |
 | `--pdx-color-primary-text` | `oklch(0.98 0.002 260)` |
 
 ### Tonal secondary, derived from the primary
@@ -660,13 +653,14 @@ The loading indicator's shape, a behaviour like the disclosure's (#1618, spinner
 
 ### Cards
 
-`--pdx-card-style` picks the STRUCTURE; these three carry the VALUES.
+`--pdx-card-style` picks the STRUCTURE; these carry the VALUES, the border's width and colour included.
 
 | Token | Default |
 |---|---|
 | `--pdx-card-style` | `bordered` |
 | `--pdx-card-radius` | `var(--pdx-radius-lg)` |
 | `--pdx-card-shadow` | `var(--pdx-shadow-sm)` |
+| `--pdx-card-border-width` | `var(--pdx-border-width)` |
 | `--pdx-card-border-color` | `var(--pdx-color-border)` |
 
 ### Accordion
@@ -741,7 +735,7 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 
 | Token | Default |
 |---|---|
-| `--pdx-text-xs` | `clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem)` |
+| `--pdx-text-xs` | `0.75rem` |
 | `--pdx-text-sm` | `clamp(0.875rem, 0.825rem + 0.25vw, 0.9375rem)` |
 | `--pdx-text-base` | `clamp(0.925rem, 0.875rem + 0.25vw, 1rem)` |
 | `--pdx-text-lg` | `clamp(1.05rem, 1rem + 0.25vw, 1.125rem)` |
@@ -749,6 +743,7 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 | `--pdx-text-2xl` | `clamp(1.35rem, 1.2rem + 0.75vw, 1.5rem)` |
 | `--pdx-text-3xl` | `clamp(1.6rem, 1.4rem + 1vw, 1.875rem)` |
 | `--pdx-text-display` | `clamp(2rem, 1.7rem + 1.5vw, 2.5rem)` |
+| `--pdx-text-hero` | `clamp(6rem, 4rem + 10vw, 10rem)` |
 
 ### G. Z-index scale
 

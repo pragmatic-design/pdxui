@@ -890,6 +890,48 @@ semver.
 
 ### Changed
 
+- The shade ramps follow their role's colour (#1928). `--pdx-primary-50 … -900`, and the same ten
+  steps of secondary, accent, danger, warning, success and info, are derived from
+  `--pdx-color-{role}` with relative colour syntax: each step keeps its lightness and takes the
+  role's hue and a share of its chroma. They were drawn from a separate hue number at a fixed
+  chroma, so they could disagree with the role they named: neutral's charcoal primary had a vivid
+  blue ramp, and every theme's secondary ramp was red-orange. A theme that changes a role colour now
+  gets its ramp with it, and `createTheme()` no longer emits ramps. **Removed**: `--pdx-hue-primary`,
+  `-secondary`, `-accent`, `-danger`, `-warning`, `-success` and `-info`, with no alias: no component
+  read them, and a theme that set one only coloured a ramp; set the role colour instead.
+- Tones stand out where they are painted (#1913). The primary clears 3:1 (WCAG 1.4.11) against the
+  page and against a card, in both schemes, and stands out more than the secondary: neutral's
+  charcoal was 1.78:1 on the dark page, so in dark it is a lighter grey; pragmatic-gold's light
+  primary is a deeper gold, 1.91:1 before; material's dark primary moves from 0.50 to 0.53. The
+  engine applies the same rule: `createTheme()` moves a primary the page or the card swallows off
+  them by the least amount, and `validate()` reports `PRIMARY_ON_BG`, `PRIMARY_ON_SURFACE` and
+  `PRIMARY_BELOW_SECONDARY`. Dialogs, drawers, sheets, the command palette and toasts sit on
+  `--pdx-color-overlay`; popups that open from a control — select, menu, popover, date picker and
+  the others — on the new `--pdx-color-raised`, a step above, as they open from inside a dialog too.
+  In dark each is a step lighter than the one below; in light both are white. Both are derived from
+  `--pdx-color-surface` in `tokens.css`, and `createTheme()` no longer emits an overlay; glass's two
+  levels are opaque, since most panels have no blur. A switch is drawn as Material 3 draws one, an
+  outline when off and filled when on: both states were filled, 1.2:1 apart. The tracks of the
+  slider and the linear progress bar show the page behind a ring, so the fill measures against the
+  page. A card's border is `--pdx-card-border-width` and `--pdx-card-border-color`: cupertino, glass,
+  metro, editorial and neumorphic set the `border` shorthand from the themes' layer, which took the
+  `.pdx-card-accent` top edge away, and pragmatic's own top edge covered a coloured accent's colour.
+  **Removed**: `--pdx-surface-1 … -5`, with no alias; `--pdx-surface-2` was a menu's tone, read
+  `--pdx-color-raised`, and `--pdx-surface-3` a dialog's, read `--pdx-color-overlay`.
+- Every font size is a step of the type scale, and no text is under 12px (#1918). `--pdx-text-xs`
+  is `0.75rem` at every viewport (it reached 11.2px on a phone), and the 141 sizes the stylesheets
+  wrote as rem, em or px literals — badges at 9.6px, chips at 10.4px, em multipliers giving 12.75px
+  or 10.2px — now read the nearest step; menu and command items read `sm`. A new step,
+  `--pdx-text-hero`, draws the figure behind the result blocks. The avatar's initials take a step per
+  size, `--pdx-avatar-font-size`, instead of 0.38 of the box, and the small circular progress shows
+  no label, which a 32px ring cannot hold at 12px (the value is still announced). The token lint
+  rejects a literal `font-size`, and a scale `createTheme()` generates with `typeScale` stops at 12px
+  below the base (a major third's xs was 10.24px). Figures that are compared line up: the number
+  input, the data grid's number and currency columns, `pdx-statistic` and a description-list item
+  with **`numeric`** (`.pdx-dl-value-numeric` on a native `<dl>`) use tabular digits, at the end.
+  The number input's value sits at the end with `controls="none"` and `"right"`, and stays centred
+  between its buttons with `"both"`; the alignment is the stylesheet's, keyed on `data-controls`,
+  no longer an inline style.
 - The accordion's disclosure mark is a pair of states, the same in both tiers (#1937):
   `--pdx-accordion-icon` is `chevron` (› turning to ⌄, the default), `plus-minus` (+ becoming −),
   `caret` (▸ turning to ▾) or `none`. A theme drew a character with `--pdx-accordion-glyph` and moved it

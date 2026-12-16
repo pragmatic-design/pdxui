@@ -72,7 +72,8 @@ describe('the showcase galleries say only what is true and ours', () => {
 
     it('design-colors does not present one theme\'s hue as a per-theme token\'s value', () => {
         const rows = template('design-colors.pdx').split('\n')
-            .filter(l => /<code>--pdx-(hue|color)-primary<\/code>/.test(l));
+            // The brand colour and the ramps derived from it (#1928: the hue tokens are gone).
+            .filter(l => /<code>--pdx-(color-primary|\{role\}-\{50-900\})<\/code>/.test(l));
         expect(rows.length, 'the reference rows for the primary tokens are gone').toBe(2);
         for (const r of rows) {
             expect(r, 'a reference row names a hue number as the token value').not.toMatch(/\b250\b/);

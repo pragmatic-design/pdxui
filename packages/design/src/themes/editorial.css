@@ -5,9 +5,6 @@
    ========================================================================== */
 
 [pdx-theme="editorial"] {
-    --pdx-hue-primary: 250;
-    --pdx-hue-accent:   80;
-
     /* Rich navy primary — visible but elegant. Warm gold accent. */
     --pdx-color-primary:       light-dark(oklch(0.30 0.08 250), oklch(0.80 0.08 80));
     --pdx-color-primary-hover: light-dark(oklch(0.25 0.10 250), oklch(0.72 0.10 80));
@@ -99,7 +96,7 @@
 /* Breadcrumb: em dash separator */
 [pdx-theme="editorial"] .pdx-breadcrumb:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) { --pdx-breadcrumb-separator: '—'; }
 [pdx-theme="editorial"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *))::after {
-    font-size: 0.9em;
+    font-size: var(--pdx-text-sm);
 }
 
 /* Table: elegant, thin lines, serif header */
@@ -131,7 +128,7 @@
 
 /* Card: borderless, just bottom line */
 [pdx-theme="editorial"] .pdx-surface-card:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
-    border: none;
+    --pdx-card-border-width: 0;   /* the token, not `border: none`: an accent keeps its top edge (#1913) */
     border-bottom: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: 0;
     box-shadow: none;

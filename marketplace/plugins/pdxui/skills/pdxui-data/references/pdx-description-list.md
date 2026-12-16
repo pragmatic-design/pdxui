@@ -18,7 +18,7 @@ Key/value pairs, neatly aligned.
 
 **Parts:** `[data-part="root"]` — The `<dl>`, with the classes a native list uses (`.pdx-dl`, `-bordered`, `-striped`…).
 
-**Shapes:** `DescriptionListItem { label: string; value: string | HTMLElement; span?: number; icon?: string }`
+**Shapes:** `DescriptionListItem { label: string; value: string | HTMLElement; span?: number; numeric?: boolean; icon?: string }`
 
 
 #### Examples

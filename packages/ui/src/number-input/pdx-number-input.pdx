@@ -1,5 +1,5 @@
 <template>
-  <div class="pdx-input-group pdx-number-group" data-part="root">
+  <div class="pdx-input-group pdx-number-group" data-part="root" :data-controls="controlsLayout()">
     @if (controlsLayout() === 'both') {
       <button class="pdx-input-addon pdx-input-suffix-interactive" data-part="decrement" type="button"
         :aria-label="uiString('number-input', 'decrease')" :disabled="disabled"
@@ -27,7 +27,6 @@
         :aria-valuetext="ariaValueText()"
         :aria-description="caretHint()"
         :aria-busy="loading ? 'true' : null"
-        style="text-align:center"
         @keydown="onKeydown"
         @input="onInput"
         @blur="onBlur"
@@ -132,7 +131,8 @@ import '@pdxui/design/surfaces/inputs.css';
 /**
  * The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);
  * `both` puts − on the left and + on the right; `right` stacks them on the right. Without them the
- * arrow keys still step, by the digit before the caret (see `stepMode`).
+ * arrow keys still step, by the digit before the caret (see `stepMode`). The value sits at the
+ * field's end, in tabular figures; with `both` it is centred between the two buttons.
  */
 @prop controls: 'both' | 'right' | 'none' = 'none';
 /**
@@ -296,12 +296,14 @@ function stepBase(): number {
   return current ?? 0;
 }
 
-// Position the sign button adjacent to the centered text
+// Position the sign button just before the value, wherever the stylesheet aligns it: centred
+// between the steppers with `controls="both"`, at the end otherwise (#1918).
 function positionSign() {
   const box = inputOf();
   if (!signBtn || !box) return;
   // Measure text width using a canvas
-  const font = getComputedStyle(box).font;
+  const style = getComputedStyle(box);
+  const font = style.font;
   const canvas = document.createElement('canvas');
   // No 2D context (an environment without canvas): nothing to measure with, so the sign
   // keeps its CSS position.
@@ -311,9 +313,13 @@ function positionSign() {
   const textW = mctx.measureText(box.value).width;
   const inputW = box.offsetWidth;
   const signW = signBtn.offsetWidth;
-  // Center of text is at inputW/2, text starts at inputW/2 - textW/2
-  // Sign goes just before text start
-  const left = Math.max(0, (inputW - textW) / 2 - signW - 2);
+  // Where the text starts, from the field's frame the sign is placed in: the input's own offset in
+  // it, then half the free width when centred, or the end padding plus the text in from the end.
+  // The sign goes just before it.
+  const start = box.offsetLeft + (style.textAlign === 'center'
+    ? (inputW - textW) / 2
+    : inputW - parseFloat(style.paddingRight) - textW);
+  const left = Math.max(0, start - signW - 2);
   signBtn.style.left = left + 'px';
 }
 
@@ -560,7 +566,6 @@ onMount(() => {
   const box = inputOf();
   if (box) {
     box.value = displayFormat(current);
-    // Keep centered — sign button is part of the visual group
     if (allowWheel) {
       box.addEventListener('wheel', onWheel, { passive: false });
     }
@@ -579,7 +584,7 @@ onMount(() => {
     slot.replaceWith(btn);
     signBtn = btn;
     syncSign();
-    // Position sign adjacent to centered text: a measurement, so after layout.
+    // Position sign just before the value: a measurement, so after layout.
     requestAnimationFrame(() => positionSign());
   }
 });

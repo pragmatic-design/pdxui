@@ -506,7 +506,7 @@ function buildEnumContent(
             if (!pageOptions.some(o => !selectedValues.has(String(o.value)))) {
                 const msg = document.createElement('div');
                 msg.className = 'pdx-dg-fp-enum-empty';
-                msg.style.cssText = 'padding:6px 8px;color:var(--pdx-color-muted,#888);font-size:0.85em;';
+                msg.style.cssText = 'padding:6px 8px;color:var(--pdx-color-muted,#888);font-size:var(--pdx-text-xs);';
                 uiText(msg, () => uiString('shared', loading ? 'loading' : 'noMatches'));
                 list.appendChild(msg);
             }

@@ -4,7 +4,10 @@
 .pdx-progress {
     width: 100%;
     height: 0.5rem;
-    background: var(--pdx-color-inset);
+    /* The page behind a ring, as the slider's track (#1913): the bar stands out from the page at 3:1,
+       and an inset track brought it under in some themes. */
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-full);
     overflow: hidden;
 }
@@ -98,5 +101,7 @@
     font-weight: var(--pdx-weight-semibold);
     color: var(--pdx-color-text);
 }
-:where(pdx-progress[size="sm"]) > .pdx-progress-circular[data-part="root"] .pdx-progress-circular-label, .pdx-progress-circular.pdx-progress-sm .pdx-progress-circular-label { font-size: 0.5rem; }
+/* No label on the small ring (#1918): a 32px ring holds no text at the 12px floor, and at the 8px it
+   had no one could read it. The value is still the progressbar's, aria-valuenow and aria-valuetext. */
+:where(pdx-progress[size="sm"]) > .pdx-progress-circular[data-part="root"] .pdx-progress-circular-label, .pdx-progress-circular.pdx-progress-sm .pdx-progress-circular-label { display: none; }
 :where(pdx-progress[size="lg"]) > .pdx-progress-circular[data-part="root"] .pdx-progress-circular-label, .pdx-progress-circular.pdx-progress-lg .pdx-progress-circular-label { font-size: var(--pdx-text-sm); }

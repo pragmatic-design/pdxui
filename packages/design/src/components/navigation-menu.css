@@ -115,7 +115,7 @@ pdx-navigation-menu-item {
         height: var(--pdx-navigation-menu-height, 0);
         border: 1px solid var(--pdx-color-border);
         border-radius: var(--pdx-radius-lg);
-        background: var(--pdx-color-surface);
+        background: var(--pdx-color-raised);
         box-shadow: var(--pdx-shadow-lg);
         opacity: 0;
         visibility: hidden;

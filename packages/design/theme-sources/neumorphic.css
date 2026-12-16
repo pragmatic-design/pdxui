@@ -4,9 +4,6 @@
    ========================================================================== */
 
 [pdx-theme="neumorphic"] {
-    --pdx-hue-primary: 260;
-    --pdx-hue-accent:  220;
-
     --pdx-color-primary:       oklch(0.555 0.10 260);
     --pdx-color-primary-hover: oklch(0.58 0.12 260);
     --pdx-color-primary-text:  oklch(0.98 0.01 260);
@@ -98,7 +95,7 @@
 /* ── Breadcrumb: soft dot separator ── */
 .pdx-breadcrumb { --pdx-breadcrumb-separator: '•'; }
 .pdx-breadcrumb > *:not(:last-child)::after {
-    font-size: 0.8em;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
 }
 
@@ -128,7 +125,7 @@ details.pdx-accordion[open] {
 
 /* ── Card: neumorphic raised surface ── */
 .pdx-surface-card {
-    border: none;
+    --pdx-card-border-width: 0;   /* the token, not `border: none`: an accent keeps its top edge (#1913) */
     box-shadow: var(--pdx-shadow-md);
 }
 .pdx-surface-card[interactive]:hover {

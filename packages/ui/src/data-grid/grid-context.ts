@@ -182,6 +182,17 @@ export const canResize = (col: AnyColumn): boolean => col.def.resizable !== fals
 /** Whether the column can be dragged to a new place. */
 export const canReorder = (col: AnyColumn): boolean => col.def.reorderable !== false && !col.def.command;
 
+/**
+ * A column's alignment on one of its cells, header and summary included: `right` or `center` as
+ * resolved (a number or currency column is right-aligned unless it says otherwise), and tabular
+ * figures on a number or currency column, so the digits of its rows line up (#1918).
+ */
+export function applyColAlign(el: HTMLElement, col: AnyColumn): void {
+    if (col.align === 'right') el.classList.add('pdx-dg-td-right');
+    else if (col.align === 'center') el.classList.add('pdx-dg-td-center');
+    if (col.type === 'number' || col.type === 'currency') el.classList.add('pdx-dg-td-numeric');
+}
+
 /** Apply consistent column sizing (flex or fixed width) + frozen positioning. */
 export function applyColSize(el: HTMLElement, col: AnyColumn): void {
     if (col.flex > 0) {

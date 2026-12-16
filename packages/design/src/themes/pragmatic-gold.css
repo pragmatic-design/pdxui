@@ -12,13 +12,12 @@
    ========================================================================== */
 
 [pdx-theme="pragmatic-gold"] {
-    --pdx-hue-primary: 85;
-    --pdx-hue-accent:  235;
-
     /* True gold — hue 85 (yellow-gold, NOT 50 which is orange) */
-    /* Reference: #FFD700 ≈ oklch(0.88 0.17 96), #DAA520 ≈ oklch(0.74 0.15 80) */
-    --pdx-color-primary:       oklch(0.78 0.16 85);
-    --pdx-color-primary-hover: oklch(0.70 0.18 80);
+    /* Reference: #FFD700 ≈ oklch(0.88 0.17 96), #DAA520 ≈ oklch(0.74 0.15 80)
+       In light a deeper gold (#1913): the bright one was 1.91:1 on the near-white page, a button the
+       eye does not find. 0.65 clears 3:1 and keeps the dark label at 6:1; dark keeps the bright gold. */
+    --pdx-color-primary:       light-dark(oklch(0.65 0.16 85), oklch(0.78 0.16 85));
+    --pdx-color-primary-hover: light-dark(oklch(0.60 0.17 80), oklch(0.70 0.18 80));
     --pdx-color-primary-text:  oklch(0.15 0.04 85);
     /* 0.52, not 0.55: the info button is filled with the accent, and at 0.55 this blue holds
        neither a white label (4.43) nor a dark one. */
@@ -27,11 +26,9 @@
     --pdx-color-focus:         light-dark(oklch(0.62 0.18  85), oklch(0.78 0.18  85));
 
     /* Warning shifted to orange (avoid gold conflict) */
-    --pdx-hue-warning: 55;
     --pdx-color-warning: light-dark(oklch(0.72 0.16 55), oklch(0.68 0.12 55));
     /* Danger a crimson at 10°, 45° from the orange warning, so the two statuses are told apart by
        hue (#1914); the default red at 25° sat 30° from it. */
-    --pdx-hue-danger: 10;
     --pdx-color-danger:       light-dark(oklch(0.55 0.20 10), oklch(0.575 0.18 10));
     --pdx-color-danger-hover: light-dark(oklch(0.48 0.22 10), oklch(0.50 0.20 10));
 
@@ -91,7 +88,7 @@
 
 /* Breadcrumb: chevron */
 [pdx-theme="pragmatic-gold"] .pdx-breadcrumb:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) { --pdx-breadcrumb-separator: '›'; }
-[pdx-theme="pragmatic-gold"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *))::after { font-size: 1.1em; }
+[pdx-theme="pragmatic-gold"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *))::after { font-size: var(--pdx-text-base); }
 
 /* Card: gold accent left border */
 [pdx-theme="pragmatic-gold"] .pdx-surface-card:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) { border-left: 3px solid var(--pdx-color-primary); }
@@ -101,15 +98,16 @@
 
 /* Button: gold gradient + premium hover */
 [pdx-theme="pragmatic-gold"] :where(pdx-button:is([variant="primary"],[variant="solid"])) > [data-part="root"]:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)), [pdx-theme="pragmatic-gold"] .pdx-primary:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) {
-        /* The gradient is the theme's default: a page's `--pdx-button-bg` still wins (#154). */
-        background: var(--pdx-button-bg, linear-gradient(135deg, oklch(0.80 0.16 90), oklch(0.72 0.18 75)));
+        /* The gradient is the theme's default: a page's `--pdx-button-bg` still wins (#154). In light
+           its stops are the deeper gold of the primary, 3:1 on the page (#1913). */
+        background: var(--pdx-button-bg, linear-gradient(135deg, light-dark(oklch(0.65 0.16 90), oklch(0.80 0.16 90)), light-dark(oklch(0.60 0.17 75), oklch(0.72 0.18 75))));
     }
     [pdx-theme="pragmatic-gold"] :where(pdx-button:is([variant="primary"],[variant="solid"])) > [data-part="root"]:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)), [pdx-theme="pragmatic-gold"] .pdx-primary:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) {
         --pdx-button-shadow-hover: 0 4px 16px oklch(0.70 0.16 85 / 0.35);
         --pdx-button-transform-hover: translateY(-1px);
     }
     [pdx-theme="pragmatic-gold"] :where(pdx-button:is([variant="primary"],[variant="solid"])) > [data-part="root"]:hover:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)), [pdx-theme="pragmatic-gold"] .pdx-primary:hover:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) {
-        background: var(--pdx-button-bg-hover, linear-gradient(135deg, oklch(0.74 0.18 88), oklch(0.66 0.20 72)));
+        background: var(--pdx-button-bg-hover, linear-gradient(135deg, light-dark(oklch(0.61 0.17 88), oklch(0.74 0.18 88)), light-dark(oklch(0.59 0.18 72), oklch(0.66 0.20 72))));
     }
 
 [pdx-theme="pragmatic-gold"] :where(pdx-button[variant="secondary"]) > [data-part="root"]:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)), [pdx-theme="pragmatic-gold"] .pdx-secondary:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) {

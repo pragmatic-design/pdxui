@@ -4,8 +4,9 @@
  */
 
 import type { ThemeInput, GeneratedTheme, ThemeIssue, BehaviorTokens, OKLCH } from './types.js';
-import { assignSemanticHues, generatePalette, generateGrays, generateSurfaces, generatePrimaryColors, generateSemanticColors, deltaE, oklchCSS, wcagContrast, parseColorToken, autoTextColor, fillLightnessForLabel, resolveColorToken, compositeOver } from './color.js';
+import { assignSemanticHues, generateGrays, generateSurfaces, generatePrimaryColors, generateSemanticColors, deltaE, oklchCSS, wcagContrast, parseColorToken, autoTextColor, fillLightnessForLabel, resolveColorToken, compositeOver } from './color.js';
 import { TEXT_HUES, derivedTextTokens } from './text-colors.js';
+import { derivedToneTokens, toneIssues } from './tones.js';
 import { generateTypeScale, generateSpacing, generateRadius, generateShadows, densityFactor } from './scale.js';
 import { getLanguage } from './languages.js';
 import { focusColorFor, focusGrounds, FOCUS_MIN_CONTRAST } from './focus-color.js';
@@ -39,10 +40,11 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     const accent = input.accentColor ? parseBrandColor(input.accentColor, 'accent') : null;
     const accentHue = accent?.h ?? hues.accent;
     const grays = generateGrays(neutralHue);
-    const primaryPalette = generatePalette(brand.h);
-    const secondaryPalette = generatePalette(hues.secondary);
     const surfaces = generateSurfaces(neutralHue);
-    const primaryColors = generatePrimaryColors(brand.h, brand.c > 0.01 ? brand.c : 0.18, brand.l);
+    // Each scheme's page and card, which the primary must stand out from (#1913).
+    const grounds = (scheme: 'light' | 'dark') => [parseColorToken(surfaces.bg, scheme)!, parseColorToken(surfaces.surface, scheme)!];
+    const pages = { light: grounds('light'), dark: grounds('dark') };
+    const primaryColors = generatePrimaryColors(brand.h, brand.c > 0.01 ? brand.c : 0.18, brand.l, pages);
     const semanticColors = generateSemanticColors(hues);
 
     // ── Scales ──
@@ -65,35 +67,17 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     // ── Assemble tokens ──
     const tokens: Record<string, string> = {};
 
-    // Hue anchors
-    tokens['--pdx-hue-primary'] = String(Math.round(brand.h));
-    tokens['--pdx-hue-secondary'] = String(Math.round(hues.secondary));
-    tokens['--pdx-hue-accent'] = String(Math.round(accentHue));
-    tokens['--pdx-hue-danger'] = String(Math.round(hues.danger));
-    tokens['--pdx-hue-warning'] = String(Math.round(hues.warning));
-    tokens['--pdx-hue-success'] = String(Math.round(hues.success));
-    tokens['--pdx-hue-info'] = String(Math.round(hues.info));
-
     // Gray ramp
     for (const [shade, value] of Object.entries(grays)) {
         tokens[`--pdx-gray-${shade}`] = value;
     }
 
-    // Primary ramp
-    for (const [shade, value] of Object.entries(primaryPalette)) {
-        tokens[`--pdx-primary-${shade}`] = value;
-    }
-
-    // Secondary ramp
-    for (const [shade, value] of Object.entries(secondaryPalette)) {
-        tokens[`--pdx-secondary-${shade}`] = value;
-    }
+    // No shade ramps: tokens.css derives each from its role's colour (#1928).
 
     // Surfaces
     tokens['--pdx-color-bg'] = surfaces.bg;
     tokens['--pdx-color-surface'] = surfaces.surface;
     tokens['--pdx-color-inset'] = surfaces.inset;
-    tokens['--pdx-color-overlay'] = surfaces.overlay;
     tokens['--pdx-color-border'] = surfaces.border;
     tokens['--pdx-color-border-strong'] = surfaces.borderStrong;
     tokens['--pdx-color-text'] = surfaces.text;
@@ -218,7 +202,7 @@ export function generateTheme(input: ThemeInput): GeneratedTheme {
     // Flat vocabulary tokens: emitted only when the language declares them.
     const FLAT_VOCAB: Record<string, string> = {
         cardRadius: '--pdx-card-radius', cardShadow: '--pdx-card-shadow',
-        cardBorderColor: '--pdx-card-border-color',
+        cardBorderWidth: '--pdx-card-border-width', cardBorderColor: '--pdx-card-border-color',
         buttonHoverShadow: '--pdx-button-shadow-hover',
         buttonHoverTransform: '--pdx-button-transform-hover',
     };
@@ -337,7 +321,7 @@ function contrastIssues(tokens: Record<string, string>): ThemeIssue[] {
     const out: ThemeIssue[] = [];
     // The derived text tokens come from tokens.css, under whatever the theme declares: a generated
     // theme does not emit them, and its text is still written in them.
-    const all: Record<string, string> = { ...derivedTextTokens(), ...tokens };
+    const all: Record<string, string> = { ...derivedTextTokens(), ...derivedToneTokens(), ...tokens };
     // A ground is what the text is really painted on: bg over the canvas, surface and inset over
     // bg, a tint over the surface — composited, because a translucent token read as solid measures
     // a background nobody sees.
@@ -412,6 +396,8 @@ function contrastIssues(tokens: Record<string, string>): ThemeIssue[] {
             });
         }
     }
+    // The primary that stands out, and the levels of a dialog and a popup (#1913).
+    out.push(...toneIssues(all));
     return out;
 }
 

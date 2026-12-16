@@ -7,9 +7,6 @@
    ========================================================================== */
 
 [pdx-theme="metro"] {
-    --pdx-hue-primary: 207;
-    --pdx-hue-accent:  170;
-
     /* Windows cobalt blue (#0078D4 → oklch) */
     --pdx-color-primary:       oklch(0.505 0.19 207);
     --pdx-color-primary-hover: oklch(0.48 0.21 207);
@@ -126,7 +123,7 @@
 [pdx-theme="metro"] .pdx-breadcrumb:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) { --pdx-breadcrumb-separator: '\\'; }
 [pdx-theme="metro"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *))::after {
     font-family: var(--pdx-font-mono);
-    font-size: 0.85em;
+    font-size: var(--pdx-text-xs);
 }
 
 /* Table: strong header, uppercase, primary accent line */
@@ -146,7 +143,7 @@
 
 /* Card: flat, bold border, no shadow, tile-like */
 [pdx-theme="metro"] .pdx-surface-card:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {
-    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    --pdx-card-border-color: var(--pdx-color-border);   /* the token, not `border`: an accent keeps its top edge (#1913) */
     box-shadow: none;
 }
 [pdx-theme="metro"] .pdx-surface-card[interactive]:hover:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) {

@@ -1,6 +1,6 @@
 // A showcase demo draws with the scheme's tokens, not the fixed primary scale (#1561).
 //
-// `--pdx-primary-100` … `-800` are the same in light and dark: a sample box filled with -100 and lettered
+// `--pdx-primary-100` … `-800` keep their lightness in light and dark: a sample box filled with -100 and lettered
 // with -800 stayed a light-blue block on the dark page. The semantic tokens follow the scheme: the
 // fill is `--pdx-color-primary-soft`, the text `--pdx-color-primary-ink`. The shade-ramps page shows
 // the scale itself, on purpose.

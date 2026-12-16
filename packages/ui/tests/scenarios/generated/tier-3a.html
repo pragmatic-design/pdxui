@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -71,17 +76,17 @@
 <body>
 
     <section data-scenario="tag-input-basic">
-        <h3>Tag Input — Basic</h3>
+        <h3 class="scenario-caption">Tag Input — Basic</h3>
         <pdx-tag-input data-test="tag-input" label="Skills" placeholder="Add a skill..." value='["react","vue"]'></pdx-tag-input>
     </section>
 
     <section data-scenario="tag-input-disabled">
-        <h3>Tag Input — Disabled</h3>
+        <h3 class="scenario-caption">Tag Input — Disabled</h3>
         <pdx-tag-input data-test="tag-input" label="Skills (disabled)" value='["react","vue"]' disabled></pdx-tag-input>
     </section>
 
     <section data-scenario="tag-input-sizes">
-        <h3>Tag input — sm, default and lg, two tags each</h3>
+        <h3 class="scenario-caption">Tag input — sm, default and lg, two tags each</h3>
         <div style="display: grid; gap: 12px; width: 420px;">
                     <pdx-tag-input data-test="tags-sm" size="sm" label="Skills, small" value='["react","vue"]'></pdx-tag-input>
                     <pdx-tag-input data-test="tags-md" label="Skills" value='["react","vue"]'></pdx-tag-input>
@@ -90,27 +95,27 @@
     </section>
 
     <section data-scenario="tag-input-size-md">
-        <h3>pdx-tag-input — size="md"</h3>
+        <h3 class="scenario-caption">pdx-tag-input — size="md"</h3>
         <pdx-tag-input data-test="variant" size="md"></pdx-tag-input>
     </section>
 
     <section data-scenario="tag-input-size-xs">
-        <h3>pdx-tag-input — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-tag-input — size="xs"</h3>
         <pdx-tag-input data-test="variant" size="xs"></pdx-tag-input>
     </section>
 
     <section data-scenario="tag-input-size-sm">
-        <h3>pdx-tag-input — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-tag-input — size="sm"</h3>
         <pdx-tag-input data-test="variant" size="sm"></pdx-tag-input>
     </section>
 
     <section data-scenario="tag-input-size-lg">
-        <h3>pdx-tag-input — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-tag-input — size="lg"</h3>
         <pdx-tag-input data-test="variant" size="lg"></pdx-tag-input>
     </section>
 
     <section data-scenario="tag-input-size-xl">
-        <h3>pdx-tag-input — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-tag-input — size="xl"</h3>
         <pdx-tag-input data-test="variant" size="xl"></pdx-tag-input>
     </section>
 </body>

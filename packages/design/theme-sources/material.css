@@ -6,19 +6,15 @@
    ========================================================================== */
 
 [pdx-theme="material"] {
-    --pdx-hue-primary: 280;
-    --pdx-hue-accent:  155;
-
     /* M3 purple primary (#6442d6) */
-    --pdx-color-primary:       oklch(0.50 0.20 280);
-    --pdx-color-primary-hover: oklch(0.43 0.22 280);
+    --pdx-color-primary:       light-dark(oklch(0.50 0.20 280), oklch(0.53 0.20 280));   /* dark: 3:1 on a card too, 2.95 at 0.50 (#1913) */
+    --pdx-color-primary-hover: light-dark(oklch(0.43 0.22 280), oklch(0.46 0.22 280));
     --pdx-color-primary-text:  oklch(0.98 0.01 280);
     --pdx-color-accent:        oklch(0.60 0.12 155);
     --pdx-color-accent-text:   var(--pdx-gray-900);
     --pdx-color-focus:         oklch(0.60 0.20 280);
 
     /* M3 error */
-    --pdx-hue-danger: 30;
     --pdx-color-danger:       light-dark(oklch(0.55 0.22 30), oklch(0.57 0.18 30));
     --pdx-color-danger-hover: light-dark(oklch(0.48 0.24 30), oklch(0.62 0.20 30));
 
@@ -35,7 +31,6 @@
     --pdx-color-bg:      light-dark(oklch(0.965 0.012 70), var(--pdx-gray-950));
     --pdx-color-surface: light-dark(oklch(0.99 0.006 70), oklch(0.17 0.010 280));
     --pdx-color-inset:   light-dark(oklch(0.945 0.014 70), oklch(0.22 0.010 280));
-    --pdx-color-overlay: light-dark(oklch(0.99 0.004 70), oklch(0.22 0.012 280));
 
     /* M3 borders */
     --pdx-color-border: light-dark(oklch(0.80 0.012 75), oklch(0.35 0.010 280));
@@ -271,7 +266,7 @@
 /* ── Breadcrumb: dot separator (M3 style) ── */
 .pdx-breadcrumb { --pdx-breadcrumb-separator: '·'; }
 .pdx-breadcrumb > *:not(:last-child)::after {
-    font-size: 1.4em;
+    font-size: var(--pdx-text-xl);
     font-weight: var(--pdx-weight-bold);
 }
 

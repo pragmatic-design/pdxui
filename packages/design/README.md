@@ -208,8 +208,6 @@ Every surface/component exposes CSS Custom Properties:
     --pdx-color-primary-text: oklch(0.98 0.01 150);
     --pdx-color-accent: oklch(0.7 0.15 30);
     --pdx-color-focus: oklch(0.65 0.20 150);
-    --pdx-hue-primary: 150;
-    --pdx-hue-accent: 30;
 }
 ```
 

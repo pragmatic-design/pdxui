@@ -18,7 +18,7 @@
     height: 1.5em;
     padding: 0 0.35em;
     font-family: var(--pdx-font-mono);
-    font-size: 0.75em;
+    font-size: var(--pdx-text-xs);
     line-height: 1;
     color: var(--pdx-color-text);
     background: light-dark(oklch(0.97 0 0), oklch(0.2 0 0));
@@ -48,7 +48,7 @@
 .pdx-kbd-sep::before {
     content: var(--pdx-kbd-separator, '+');
     color: var(--pdx-color-muted);
-    font-size: 0.8em;
+    font-size: var(--pdx-text-xs);
 }
 :where(pdx-kbd):state(symbols) > .pdx-kbd-combo {
     --pdx-kbd-separator: none;
@@ -66,21 +66,21 @@
     gap: 0.25em;
 }
 .pdx-kbd-then {
-    font-size: 0.75em;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
 }
 
 /* ===== Size variants, keyed on pdx-kbd's `size` (#632); on a native key `.pdx-kbd-sm` ===== */
 
 :where(pdx-kbd[size="sm"]) > [data-part="root"], .pdx-kbd-sm {
-        font-size: 0.65em;
+        font-size: var(--pdx-text-xs);
         min-width: 1.2em;
         height: 1.3em;
         padding: 0 0.25em;
     }
 
 :where(pdx-kbd[size="lg"]) > [data-part="root"], .pdx-kbd-lg {
-        font-size: 0.9em;
+        font-size: var(--pdx-text-sm);
         min-width: 1.6em;
         height: 1.7em;
         padding: 0 0.45em;

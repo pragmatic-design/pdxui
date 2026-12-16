@@ -4,9 +4,6 @@
    ========================================================================== */
 
 [pdx-theme="editorial"] {
-    --pdx-hue-primary: 250;
-    --pdx-hue-accent:   80;
-
     /* Rich navy primary — visible but elegant. Warm gold accent. */
     --pdx-color-primary:       light-dark(oklch(0.30 0.08 250), oklch(0.80 0.08 80));
     --pdx-color-primary-hover: light-dark(oklch(0.25 0.10 250), oklch(0.72 0.10 80));
@@ -99,7 +96,7 @@
 /* Breadcrumb: em dash separator */
 .pdx-breadcrumb { --pdx-breadcrumb-separator: '—'; }
 .pdx-breadcrumb > *:not(:last-child)::after {
-    font-size: 0.9em;
+    font-size: var(--pdx-text-sm);
 }
 
 /* Table: elegant, thin lines, serif header */
@@ -131,7 +128,7 @@ details.pdx-accordion summary {
 
 /* Card: borderless, just bottom line */
 .pdx-surface-card {
-    border: none;
+    --pdx-card-border-width: 0;   /* the token, not `border: none`: an accent keeps its top edge (#1913) */
     border-bottom: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: 0;
     box-shadow: none;

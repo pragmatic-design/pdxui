@@ -5,7 +5,7 @@
 
 import { generatedId } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColSize, GRID_WIDGET, canFilter, canResize, canReorder } from './grid-context';
+import { applyColAlign, applyColSize, GRID_WIDGET, canFilter, canResize, canReorder } from './grid-context';
 import { openFilterPopover, isColumnFiltered } from './grid-filter-popover';
 import { t } from './grid-i18n';
 import { uiAttr } from '../shared/i18n';
@@ -76,8 +76,7 @@ function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement): HTML
     th.className = 'pdx-dg-th';
     th.dataset.part = 'column-header';
     if (col.sortable) th.classList.add('pdx-dg-th-sortable');
-    if (col.align === 'right') th.classList.add('pdx-dg-td-right');
-    else if (col.align === 'center') th.classList.add('pdx-dg-td-center');
+    applyColAlign(th, col);
     applyColSize(th, col);
     th.setAttribute('role', 'columnheader');
     th.setAttribute('data-field', col.field);

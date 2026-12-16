@@ -2659,6 +2659,9 @@
               "name": "--pdx-avatar-fg"
             },
             {
+              "name": "--pdx-avatar-font-size"
+            },
+            {
               "name": "--pdx-avatar-radius"
             },
             {
@@ -5353,6 +5356,10 @@
             {
               "name": "--pdx-card-border-color",
               "default": "var(--pdx-color-border)"
+            },
+            {
+              "name": "--pdx-card-border-width",
+              "default": "var(--pdx-border-width)"
             },
             {
               "name": "--pdx-card-radius",
@@ -11800,7 +11807,7 @@
           "tagName": "pdx-description-list",
           "category": "Data Display",
           "order": 90,
-          "description": "Key-value pairs in a structured layout, horizontal or vertical and in one or more columns, with\nvalues as plain text or custom HTML.",
+          "description": "Key-value pairs in a structured layout, horizontal or vertical and in one or more columns, with\nvalues as plain text or custom HTML. An item with `numeric` draws its value at the row's end in\ntabular figures (`.pdx-dl-value-numeric` on a native `<dl>`), so the amounts of a list line up.",
           "generics": [
             "T extends { label: string }"
           ],
@@ -11982,6 +11989,7 @@
                 "label: string",
                 "value: string | HTMLElement",
                 "span?: number",
+                "numeric?: boolean",
                 "icon?: string"
               ]
             }
@@ -25274,7 +25282,7 @@
             {
               "kind": "field",
               "name": "controls",
-              "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`).",
+              "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`). The value sits at the\nfield's end, in tabular figures; with `both` it is centred between the two buttons.",
               "type": {
                 "text": "'both' | 'right' | 'none'"
               },
@@ -25568,7 +25576,7 @@
             {
               "name": "controls",
               "fieldName": "controls",
-              "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`).",
+              "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`). The value sits at the\nfield's end, in tabular figures; with `both` it is centred between the two buttons.",
               "type": {
                 "text": "'both' | 'right' | 'none'"
               },

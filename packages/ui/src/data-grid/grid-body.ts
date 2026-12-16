@@ -1,7 +1,7 @@
 // Grid body — row rendering, cell value formatting, selection checkboxes.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColSize } from './grid-context';
+import { applyColAlign, applyColSize } from './grid-context';
 import { selectionCell } from './grid-selection';
 import { getFieldValue, DEV, formField } from '@pdxui/core';
 import { renderExpandCell, renderDetailRow } from './grid-detail';
@@ -72,8 +72,7 @@ export function renderRows(
             td.className = 'pdx-dg-td';
             td.dataset.part = 'cell';
             if (col.def.command) td.classList.add('pdx-dg-td-command');
-            if (col.align === 'right') td.classList.add('pdx-dg-td-right');
-            else if (col.align === 'center') td.classList.add('pdx-dg-td-center');
+            applyColAlign(td, col);
             applyColSize(td, col);
             td.setAttribute('role', 'gridcell');
             td.setAttribute('data-field', col.field);

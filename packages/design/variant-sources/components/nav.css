@@ -195,7 +195,7 @@ pdx-nav-menu {
     z-index: 1000;
     min-width: 12rem;
     padding: var(--pdx-space-2xs);
-    background: var(--pdx-surface-2, var(--pdx-color-surface));
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-float-radius);
     box-shadow: var(--pdx-float-shadow);
@@ -263,7 +263,7 @@ pdx-nav-menu {
 /* size="sm": a dense sidebar's menu. */
 @variant pdx-nav-menu size(sm) {
     :scope:state(ready) {
-        --pdx-nav-font-size: 0.8rem;
+        --pdx-nav-font-size: var(--pdx-text-xs);
     }
     :scope:state(ready) .pdx-nav-item {
         padding-top: calc(0.3125rem * var(--pdx-density-factor, 1));

@@ -63,11 +63,11 @@
 }
 
 /* The overflow badge at the group's `size` (#632), matching pdx-avatar's sizes */
-@variant size(xs) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 24px; height: 24px; font-size: 9px; } }
-@variant size(sm) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 32px; height: 32px; font-size: 11px; } }
-@variant size(md) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 40px; height: 40px; font-size: 13px; } }
-@variant size(lg) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 48px; height: 48px; font-size: 15px; } }
-@variant size(xl) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 64px; height: 64px; font-size: 18px; } }
+@variant size(xs) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 24px; height: 24px; font-size: var(--pdx-text-xs); } }
+@variant size(sm) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 32px; height: 32px; font-size: var(--pdx-text-xs); } }
+@variant size(md) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 40px; height: 40px; font-size: var(--pdx-text-xs); } }
+@variant size(lg) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 48px; height: 48px; font-size: var(--pdx-text-sm); } }
+@variant size(xl) { :scope > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 64px; height: 64px; font-size: var(--pdx-text-lg); } }
 
 /* Clickable avatars */
 .pdx-avatar-group-clickable {

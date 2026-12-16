@@ -138,7 +138,7 @@
     border-radius: var(--pdx-radius-full);
     background: var(--pdx-color-inset);
     color: var(--pdx-color-muted);
-    font-size: 0.75rem;
+    font-size: var(--pdx-text-xs);
     line-height: 1;
     cursor: pointer;
     transition: background var(--pdx-transition), color var(--pdx-transition);
@@ -186,7 +186,7 @@
     .pdx-input,
     .pdx-input-wrap {
         min-height: var(--pdx-target-min);
-        font-size: max(var(--pdx-text-base), 1rem); /* ≥16px prevents iOS auto-zoom */
+        font-size: var(--pdx-text-lg); /* ≥16px prevents iOS auto-zoom */
     }
     .pdx-input-wrap > input,
     .pdx-input-wrap > textarea {
@@ -195,7 +195,7 @@
     /* Clear button always visible on touch (no hover) */
     .pdx-input-clear { opacity: 1; }
     /* A larger drawing on touch; the tap area is --pdx-target-min (adaptive.css). */
-    .pdx-input-clear { width: 1.75rem; height: 1.75rem; font-size: 0.85rem; }
+    .pdx-input-clear { width: 1.75rem; height: 1.75rem; font-size: var(--pdx-text-sm); }
 }
 
 /* ── Readonly (not disabled — still focusable, selectable) ── */
@@ -417,7 +417,7 @@ pdx-row > .pdx-input {
     border: none;
     background: transparent;
     color: var(--pdx-color-muted);
-    font-size: 1rem;
+    font-size: var(--pdx-text-base);
     cursor: pointer;
     transition: color var(--pdx-transition);
 }
@@ -469,9 +469,14 @@ pdx-row > .pdx-input {
     border-radius: 0;
     min-width: 0;
 }
-/* Center text by default */
-.pdx-number-group > .pdx-input-wrap > input { text-align: center; }
-/* Sign button: absolute overlay, positioned by JS to sit left of centered text */
+/* The value at the end, in tabular figures (#1918); centred between − and + with pdx-number-input's
+   `controls="both"`, which the group carries as `data-controls`. */
+.pdx-number-group > .pdx-input-wrap > input {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+.pdx-number-group[data-controls="both"] > .pdx-input-wrap > input { text-align: center; }
+/* Sign button: absolute overlay, positioned by JS to sit just before the value */
 .pdx-number-group > .pdx-input-wrap.pdx-has-sign { position: relative; }
 .pdx-number-group > .pdx-input-wrap.pdx-has-sign > .pdx-number-sign { position: absolute; top: 0; bottom: 0; z-index: 1; }
 
@@ -479,7 +484,7 @@ pdx-row > .pdx-input {
 .pdx-number-group > .pdx-input-addon {
     cursor: pointer;
     user-select: none;
-    font-size: 1rem;
+    font-size: var(--pdx-text-base);
 }
 .pdx-number-group > .pdx-input-addon:hover { background: var(--pdx-color-border); }
 .pdx-number-group > .pdx-input-addon:active { background: var(--pdx-color-border-strong); }
@@ -519,7 +524,7 @@ pdx-row > .pdx-input {
     border: none;
     background: transparent;
     font-weight: 800;
-    font-size: 1.1rem;
+    font-size: var(--pdx-text-lg);
     cursor: pointer;
     user-select: none;
     transition: color var(--pdx-transition);
@@ -557,7 +562,7 @@ pdx-row > .pdx-input {
     border: none;
     background: var(--pdx-color-inset);
     color: var(--pdx-color-muted);
-    font-size: 0.6rem;
+    font-size: var(--pdx-text-xs);
     cursor: pointer;
     user-select: none;
 }

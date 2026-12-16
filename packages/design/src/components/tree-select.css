@@ -9,7 +9,7 @@ pdx-tree-select {
 .pdx-tree-select-panel {
     position: absolute;
     z-index: var(--pdx-z-popover);
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-float-shadow);
@@ -168,7 +168,7 @@ pdx-tree-select {
 .pdx-tree-select-chip-remove {
     cursor: pointer;
     color: var(--pdx-color-muted);
-    font-size: 0.7em;
+    font-size: var(--pdx-text-xs);
     line-height: 1;
 }
 

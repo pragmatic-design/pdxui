@@ -168,15 +168,21 @@
     width: var(--pdx-toggle-width);
     height: var(--pdx-toggle-height);
     border-radius: var(--pdx-radius-full);
-    background: var(--pdx-color-border-control);
+    /* Off is an outline, on is filled (#1913), as Material 3 draws a switch. Off was a filled track
+       in the control-border colour and on a filled track in the primary: both stood out from the page
+       and so not from each other, 1.2:1 in most themes. Now the off track is the page behind a ring
+       and a smaller knob in the control-border colour, and on vs off is the primary vs the page. */
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--pdx-color-border-control);
     cursor: pointer;
     position: relative;
     flex-shrink: 0;
-    transition: background var(--pdx-transition);
+    transition: background var(--pdx-transition), box-shadow var(--pdx-transition);
 
     /* The knob is derived, not measured again: a theme that changes --pdx-toggle-height gets a
        knob that still fits, and one that changes the width gets a travel that still lands. The
-       size variants below keep their own literals because they override BOTH dimensions. */
+       size variants below keep their own literals because they override BOTH dimensions. Off, it
+       is scaled down; a theme's checked transform, a translateX alone, brings it back to full size. */
     &::before {
         content: '';
         position: absolute;
@@ -185,12 +191,17 @@
         width: calc(var(--pdx-toggle-height) - 4px);
         height: calc(var(--pdx-toggle-height) - 4px);
         border-radius: 50%;
-        background: white;
-        transition: transform var(--pdx-transition);
-        box-shadow: 0 1px 3px oklch(0 0 0 / 0.2);
+        background: var(--pdx-color-border-control);
+        transform: scale(0.65);
+        transition: transform var(--pdx-transition), background var(--pdx-transition);
     }
     &:checked {
         background: var(--pdx-color-primary);
+        box-shadow: inset 0 0 0 2px var(--pdx-color-primary);
+    }
+    &:checked::before {
+        background: white;
+        box-shadow: 0 1px 3px oklch(0 0 0 / 0.2);
     }
     &:checked::before {
         transform: translateX(calc(var(--pdx-toggle-width) - var(--pdx-toggle-height)));
@@ -216,9 +227,13 @@
 
 /* Toggle error */
 .pdx-toggle-error,
-:where(:state(invalid) > label) > .pdx-toggle { background: oklch(from var(--pdx-color-danger) l c h / 0.3); }
+:where(:state(invalid) > label) > .pdx-toggle { box-shadow: inset 0 0 0 2px var(--pdx-color-danger); }
+.pdx-toggle-error::before,
+:where(:state(invalid) > label) > .pdx-toggle::before { background: var(--pdx-color-danger); }
 .pdx-toggle-error:checked,
-:where(:state(invalid) > label) > .pdx-toggle:checked { background: var(--pdx-color-danger); }
+:where(:state(invalid) > label) > .pdx-toggle:checked { background: var(--pdx-color-danger); box-shadow: inset 0 0 0 2px var(--pdx-color-danger); }
+.pdx-toggle-error:checked::before,
+:where(:state(invalid) > label) > .pdx-toggle:checked::before { background: white; }
 
 /* Toggle loading — spinner replaces thumb dot */
 .pdx-toggle-loading::before,

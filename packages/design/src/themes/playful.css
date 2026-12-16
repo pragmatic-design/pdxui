@@ -5,9 +5,6 @@
    ========================================================================== */
 
 [pdx-theme="playful"] {
-    --pdx-hue-primary: 290;
-    --pdx-hue-accent:  140;
-
     /* Vibrant grape purple — higher chroma than most themes */
     --pdx-color-primary:       oklch(0.575 0.22 290);
     --pdx-color-primary-hover: oklch(0.50 0.24 290);

@@ -50,7 +50,7 @@ const PANELS = `
             if (line) {
                 const p = document.createElement('p');
                 p.textContent = line;
-                p.style.cssText = 'margin: 2px 0 0; font-size: 0.875em; color: var(--pdx-color-muted);';
+                p.style.cssText = 'margin: 2px 0 0; font-size: var(--pdx-text-sm); color: var(--pdx-color-muted);';
                 li.appendChild(p);
             }
             ul.appendChild(li);

@@ -45,7 +45,7 @@
     left: 0;
     right: 0;
     z-index: calc(var(--pdx-z-overlay, 40) + 1);
-    background: var(--pdx-surface-3, var(--pdx-color-surface));   /* the dialog's: a raised panel, opaque where a theme's surface is not (#1912) */
+    background: var(--pdx-color-overlay);   /* the dialog's level, opaque where a theme's surface is not (#1912, #1913) */
     color: var(--pdx-color-text);
     border-top: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-xl) var(--pdx-radius-xl) 0 0;

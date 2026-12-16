@@ -49,7 +49,7 @@
     border-radius: var(--pdx-radius-sm);
     background: transparent;
     cursor: pointer;
-    font-size: 12px; /* the chevron glyph's size (#1507): 8px was the filled ▲'s */
+    font-size: var(--pdx-text-xs); /* the chevron glyph's size (#1507): 8px was the filled ▲'s */
     color: var(--pdx-color-muted);
     transition: background 0.15s, color 0.15s;
     line-height: 1;
@@ -154,7 +154,7 @@
     background: transparent;
     color: var(--pdx-color-muted);
     cursor: pointer;
-    font-size: 1em;
+    font-size: inherit;
 }
 
 .pdx-time-toggle:hover { color: var(--pdx-color-text); background: var(--pdx-color-inset); }
@@ -169,7 +169,7 @@
     align-items: center;
     gap: 4px;
     padding: var(--pdx-space-xs) var(--pdx-space-sm);
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-md);
@@ -203,7 +203,7 @@
     :where(pdx-time-picker[size="sm"]) > .pdx-time-picker[data-part="root"] .pdx-time-arrow, .pdx-time-picker.pdx-time-picker-sm .pdx-time-arrow {
         width: 24px;
         height: 12px;
-        font-size: 10px;
+        font-size: var(--pdx-text-xs);
     }
 
 :where(pdx-time-picker[size="lg"]) > .pdx-time-picker[data-part="root"], .pdx-time-picker.pdx-time-picker-lg {
@@ -219,5 +219,5 @@
     :where(pdx-time-picker[size="lg"]) > .pdx-time-picker[data-part="root"] .pdx-time-arrow, .pdx-time-picker.pdx-time-picker-lg .pdx-time-arrow {
         width: 36px;
         height: 20px;
-        font-size: 16px;
+        font-size: var(--pdx-text-base);
     }

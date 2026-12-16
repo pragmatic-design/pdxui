@@ -1,10 +1,15 @@
 /* pdx-statistic — Numeric KPI display */
 pdx-statistic { display: block; }
 
+/* At the end, title and figures together, in tabular figures: statistics side by side are compared,
+   and their digits line up (#1918). */
 :is(.pdx-statistic-root, pdx-statistic) {
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
     gap: var(--pdx-space-2xs);
+    text-align: end;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Icon */

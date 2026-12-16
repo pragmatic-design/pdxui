@@ -25,7 +25,7 @@
 .pdx-popover {
     position: absolute;
     z-index: calc(var(--pdx-z-overlay, 40) + 2);
-    background: var(--pdx-color-overlay, var(--pdx-color-surface));
+    background: var(--pdx-color-raised);
     color: var(--pdx-color-text);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-float-radius);
@@ -191,7 +191,7 @@ pdx-popover {
 .pdx-popover-float {
     position: fixed;
     padding: var(--pdx-space-md);
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-float-radius);
     box-shadow: var(--pdx-float-shadow);

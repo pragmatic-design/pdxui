@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -85,7 +90,7 @@
 <body>
 
     <section data-scenario="checkbox-group-basic">
-        <h3>Checkbox Group — Basic</h3>
+        <h3 class="scenario-caption">Checkbox Group — Basic</h3>
         <pdx-checkbox-group data-test="cbg" value="email" aria-label="Notification channels">
                     <pdx-checkbox data-test="cbg-email" value="email" label="Email"></pdx-checkbox>
                     <pdx-checkbox data-test="cbg-sms" value="sms" label="SMS"></pdx-checkbox>
@@ -94,7 +99,7 @@
     </section>
 
     <section data-scenario="checkbox-group-disabled">
-        <h3>Checkbox Group — Disabled</h3>
+        <h3 class="scenario-caption">Checkbox Group — Disabled</h3>
         <pdx-checkbox-group data-test="cbg" value="email" disabled aria-label="Notification channels (disabled)">
                     <pdx-checkbox data-test="cbg-email" value="email" label="Email"></pdx-checkbox>
                     <pdx-checkbox data-test="cbg-sms" value="sms" label="SMS"></pdx-checkbox>
@@ -103,17 +108,17 @@
     </section>
 
     <section data-scenario="checkbox-group-orientation-vertical">
-        <h3>pdx-checkbox-group — orientation="vertical"</h3>
+        <h3 class="scenario-caption">pdx-checkbox-group — orientation="vertical"</h3>
         <pdx-checkbox-group data-test="variant" orientation="vertical"></pdx-checkbox-group>
     </section>
 
     <section data-scenario="checkbox-group-orientation-horizontal">
-        <h3>pdx-checkbox-group — orientation="horizontal"</h3>
+        <h3 class="scenario-caption">pdx-checkbox-group — orientation="horizontal"</h3>
         <pdx-checkbox-group data-test="variant" orientation="horizontal"></pdx-checkbox-group>
     </section>
 
     <section data-scenario="checkbox-basic">
-        <h3>Checkbox — Basic</h3>
+        <h3 class="scenario-caption">Checkbox — Basic</h3>
         <div class="row">
                     <label class="pdx-checkbox-label">
                         <input type="checkbox" class="pdx-checkbox" data-test="checkbox-off">
@@ -127,27 +132,27 @@
     </section>
 
     <section data-scenario="checkbox-mixed">
-        <h3>Checkbox — Indeterminate</h3>
+        <h3 class="scenario-caption">Checkbox — Indeterminate</h3>
         <pdx-checkbox indeterminate label="Some selected" data-test="checkbox-mixed"></pdx-checkbox>
     </section>
 
     <section data-scenario="checkbox-size-md">
-        <h3>pdx-checkbox — size="md"</h3>
+        <h3 class="scenario-caption">pdx-checkbox — size="md"</h3>
         <pdx-checkbox data-test="variant" size="md"></pdx-checkbox>
     </section>
 
     <section data-scenario="checkbox-size-sm">
-        <h3>pdx-checkbox — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-checkbox — size="sm"</h3>
         <pdx-checkbox data-test="variant" size="sm"></pdx-checkbox>
     </section>
 
     <section data-scenario="checkbox-size-lg">
-        <h3>pdx-checkbox — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-checkbox — size="lg"</h3>
         <pdx-checkbox data-test="variant" size="lg"></pdx-checkbox>
     </section>
 
     <section data-scenario="input-group">
-        <h3>Input Group — Button</h3>
+        <h3 class="scenario-caption">Input Group — Button</h3>
         <pdx-input-group data-test="group">
                     <pdx-input data-test="group-input" placeholder="Search..."></pdx-input>
                     <pdx-button data-test="group-btn" variant="solid">Search</pdx-button>
@@ -155,7 +160,7 @@
     </section>
 
     <section data-scenario="input-group-3">
-        <h3>Input Group — Addon + Input + Button</h3>
+        <h3 class="scenario-caption">Input Group — Addon + Input + Button</h3>
         <pdx-input-group data-test="group3">
                     <span class="pdx-input-addon">$</span>
                     <pdx-input data-test="group3-input" placeholder="Amount"></pdx-input>
@@ -164,22 +169,22 @@
     </section>
 
     <section data-scenario="input-basic">
-        <h3>Input — Basic</h3>
+        <h3 class="scenario-caption">Input — Basic</h3>
         <pdx-input data-test="input" placeholder="Type here..."></pdx-input>
     </section>
 
     <section data-scenario="input-disabled">
-        <h3>Input — Disabled</h3>
+        <h3 class="scenario-caption">Input — Disabled</h3>
         <pdx-input data-test="input" disabled placeholder="Disabled"></pdx-input>
     </section>
 
     <section data-scenario="input-error">
-        <h3>Input — Error</h3>
+        <h3 class="scenario-caption">Input — Error</h3>
         <pdx-input data-test="input" error placeholder="Error state"></pdx-input>
     </section>
 
     <section data-scenario="input-states">
-        <h3>Input — States</h3>
+        <h3 class="scenario-caption">Input — States</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-input data-test="input-success" success aria-label="Success" value="Valid"></pdx-input>
                     <pdx-input data-test="input-warning" warning aria-label="Warning" value="Check this"></pdx-input>
@@ -189,7 +194,7 @@
     </section>
 
     <section data-scenario="input-sizes">
-        <h3>Input — Sizes</h3>
+        <h3 class="scenario-caption">Input — Sizes</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-input data-test="input-sm" size="sm" placeholder="Small"></pdx-input>
                     <pdx-input data-test="input-md" placeholder="Medium (default)"></pdx-input>
@@ -198,7 +203,7 @@
     </section>
 
     <section data-scenario="input-nested-theme">
-        <h3>Input — Nested themes</h3>
+        <h3 class="scenario-caption">Input — Nested themes</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <div pdx-theme="material"><pdx-input data-test="material-input" placeholder="Material"></pdx-input></div>
                     <div pdx-theme="fluent"><pdx-input data-test="fluent-input" placeholder="Fluent"></pdx-input></div>
@@ -206,32 +211,32 @@
     </section>
 
     <section data-scenario="input-size-md">
-        <h3>pdx-input — size="md"</h3>
+        <h3 class="scenario-caption">pdx-input — size="md"</h3>
         <pdx-input data-test="variant" size="md"></pdx-input>
     </section>
 
     <section data-scenario="input-size-xs">
-        <h3>pdx-input — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-input — size="xs"</h3>
         <pdx-input data-test="variant" size="xs"></pdx-input>
     </section>
 
     <section data-scenario="input-size-sm">
-        <h3>pdx-input — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-input — size="sm"</h3>
         <pdx-input data-test="variant" size="sm"></pdx-input>
     </section>
 
     <section data-scenario="input-size-lg">
-        <h3>pdx-input — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-input — size="lg"</h3>
         <pdx-input data-test="variant" size="lg"></pdx-input>
     </section>
 
     <section data-scenario="input-size-xl">
-        <h3>pdx-input — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-input — size="xl"</h3>
         <pdx-input data-test="variant" size="xl"></pdx-input>
     </section>
 
     <section data-scenario="label-variants">
-        <h3>Label — Variants</h3>
+        <h3 class="scenario-caption">Label — Variants</h3>
         <div class="row">
                     <pdx-label data-test="plain" text="Plain label"></pdx-label>
                     <pdx-label data-test="required" text="Email" required></pdx-label>
@@ -241,37 +246,37 @@
     </section>
 
     <section data-scenario="label-disabled">
-        <h3>Label — Disabled</h3>
+        <h3 class="scenario-caption">Label — Disabled</h3>
         <pdx-label data-test="disabled" text="Disabled field" disabled></pdx-label>
     </section>
 
     <section data-scenario="label-size-md">
-        <h3>pdx-label — size="md"</h3>
+        <h3 class="scenario-caption">pdx-label — size="md"</h3>
         <pdx-label data-test="variant" size="md"></pdx-label>
     </section>
 
     <section data-scenario="label-size-xs">
-        <h3>pdx-label — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-label — size="xs"</h3>
         <pdx-label data-test="variant" size="xs"></pdx-label>
     </section>
 
     <section data-scenario="label-size-sm">
-        <h3>pdx-label — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-label — size="sm"</h3>
         <pdx-label data-test="variant" size="sm"></pdx-label>
     </section>
 
     <section data-scenario="label-size-lg">
-        <h3>pdx-label — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-label — size="lg"</h3>
         <pdx-label data-test="variant" size="lg"></pdx-label>
     </section>
 
     <section data-scenario="label-size-xl">
-        <h3>pdx-label — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-label — size="xl"</h3>
         <pdx-label data-test="variant" size="xl"></pdx-label>
     </section>
 
     <section data-scenario="radio-group-basic">
-        <h3>Radio Group — Basic</h3>
+        <h3 class="scenario-caption">Radio Group — Basic</h3>
         <pdx-radio-group data-test="rg" name="plan" value="pro" aria-label="Subscription plan">
                     <pdx-radio data-test="rg-free" value="free" label="Free"></pdx-radio>
                     <pdx-radio data-test="rg-pro" value="pro" label="Pro"></pdx-radio>
@@ -280,7 +285,7 @@
     </section>
 
     <section data-scenario="radio-group-disabled">
-        <h3>Radio Group — Disabled</h3>
+        <h3 class="scenario-caption">Radio Group — Disabled</h3>
         <pdx-radio-group data-test="rg" name="plan-locked" value="pro" disabled aria-label="Subscription plan (disabled)">
                     <pdx-radio data-test="rg-free" value="free" label="Free"></pdx-radio>
                     <pdx-radio data-test="rg-pro" value="pro" label="Pro"></pdx-radio>
@@ -289,17 +294,17 @@
     </section>
 
     <section data-scenario="radio-group-orientation-vertical">
-        <h3>pdx-radio-group — orientation="vertical"</h3>
+        <h3 class="scenario-caption">pdx-radio-group — orientation="vertical"</h3>
         <pdx-radio-group data-test="variant" orientation="vertical"></pdx-radio-group>
     </section>
 
     <section data-scenario="radio-group-orientation-horizontal">
-        <h3>pdx-radio-group — orientation="horizontal"</h3>
+        <h3 class="scenario-caption">pdx-radio-group — orientation="horizontal"</h3>
         <pdx-radio-group data-test="variant" orientation="horizontal"></pdx-radio-group>
     </section>
 
     <section data-scenario="radio-basic">
-        <h3>Radio — Basic</h3>
+        <h3 class="scenario-caption">Radio — Basic</h3>
         <div class="row">
                     <pdx-radio data-test="radio-off" name="billing" value="free" label="Free plan"></pdx-radio>
                     <pdx-radio data-test="radio-on" name="billing" value="pro" label="Pro plan" checked></pdx-radio>
@@ -307,7 +312,7 @@
     </section>
 
     <section data-scenario="radio-group">
-        <h3>Radio — Group</h3>
+        <h3 class="scenario-caption">Radio — Group</h3>
         <pdx-radio-group data-test="rg" name="size" value="m" aria-label="T-shirt size">
                     <pdx-radio data-test="rg-s" value="s" label="Small"></pdx-radio>
                     <pdx-radio data-test="rg-m" value="m" label="Medium"></pdx-radio>
@@ -316,27 +321,27 @@
     </section>
 
     <section data-scenario="radio-disabled">
-        <h3>Radio — Disabled</h3>
+        <h3 class="scenario-caption">Radio — Disabled</h3>
         <pdx-radio data-test="radio-disabled" name="opt" value="x" label="Disabled option" disabled></pdx-radio>
     </section>
 
     <section data-scenario="radio-size-md">
-        <h3>pdx-radio — size="md"</h3>
+        <h3 class="scenario-caption">pdx-radio — size="md"</h3>
         <pdx-radio data-test="variant" size="md"></pdx-radio>
     </section>
 
     <section data-scenario="radio-size-sm">
-        <h3>pdx-radio — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-radio — size="sm"</h3>
         <pdx-radio data-test="variant" size="sm"></pdx-radio>
     </section>
 
     <section data-scenario="radio-size-lg">
-        <h3>pdx-radio — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-radio — size="lg"</h3>
         <pdx-radio data-test="variant" size="lg"></pdx-radio>
     </section>
 
     <section data-scenario="recurrence-editor-weekly">
-        <h3>Recurrence editor — every 2 weeks on Monday and Wednesday, 6 times</h3>
+        <h3 class="scenario-caption">Recurrence editor — every 2 weeks on Monday and Wednesday, 6 times</h3>
         <div style="padding: 16px; max-width: 420px;">
                     <pdx-recurrence-editor data-test="re" locale="en-US" start="2026-03-16"
                         value="FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE;COUNT=6"></pdx-recurrence-editor>
@@ -344,22 +349,22 @@
     </section>
 
     <section data-scenario="textarea-basic">
-        <h3>Textarea — Basic</h3>
+        <h3 class="scenario-caption">Textarea — Basic</h3>
         <pdx-textarea data-test="textarea" aria-label="Message" placeholder="Type your message..."></pdx-textarea>
     </section>
 
     <section data-scenario="textarea-disabled">
-        <h3>Textarea — Disabled</h3>
+        <h3 class="scenario-caption">Textarea — Disabled</h3>
         <pdx-textarea data-test="textarea" aria-label="Disabled message" disabled placeholder="Disabled"></pdx-textarea>
     </section>
 
     <section data-scenario="textarea-error">
-        <h3>Textarea — Error</h3>
+        <h3 class="scenario-caption">Textarea — Error</h3>
         <pdx-textarea data-test="textarea" aria-label="Error message" error placeholder="Error state"></pdx-textarea>
     </section>
 
     <section data-scenario="textarea-rows">
-        <h3>Textarea — rows 2, 3, 5; min-rows 1, 2; min-rows 2 to max-rows 4</h3>
+        <h3 class="scenario-caption">Textarea — rows 2, 3, 5; min-rows 1, 2; min-rows 2 to max-rows 4</h3>
         <div style="display: grid; gap: 12px; max-width: 420px;">
                     <pdx-textarea data-test="rows-2" aria-label="Two rows" rows="2"></pdx-textarea>
                     <pdx-textarea data-test="rows-3" aria-label="Three rows" rows="3"></pdx-textarea>
@@ -371,32 +376,32 @@
     </section>
 
     <section data-scenario="textarea-size-md">
-        <h3>pdx-textarea — size="md"</h3>
+        <h3 class="scenario-caption">pdx-textarea — size="md"</h3>
         <pdx-textarea data-test="variant" size="md"></pdx-textarea>
     </section>
 
     <section data-scenario="textarea-size-xs">
-        <h3>pdx-textarea — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-textarea — size="xs"</h3>
         <pdx-textarea data-test="variant" size="xs"></pdx-textarea>
     </section>
 
     <section data-scenario="textarea-size-sm">
-        <h3>pdx-textarea — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-textarea — size="sm"</h3>
         <pdx-textarea data-test="variant" size="sm"></pdx-textarea>
     </section>
 
     <section data-scenario="textarea-size-lg">
-        <h3>pdx-textarea — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-textarea — size="lg"</h3>
         <pdx-textarea data-test="variant" size="lg"></pdx-textarea>
     </section>
 
     <section data-scenario="textarea-size-xl">
-        <h3>pdx-textarea — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-textarea — size="xl"</h3>
         <pdx-textarea data-test="variant" size="xl"></pdx-textarea>
     </section>
 
     <section data-scenario="toggle-button-variants">
-        <h3>Toggle button — outline, ghost and solid, off and pressed</h3>
+        <h3 class="scenario-caption">Toggle button — outline, ghost and solid, off and pressed</h3>
         <div style="display: flex; gap: 8px; align-items: center;">
                     
     <pdx-toggle data-test="o-off" variant="outline">outline</pdx-toggle>
@@ -409,7 +414,7 @@
     </section>
 
     <section data-scenario="toggle-button-disabled">
-        <h3>Toggle button — disabled, off and pressed</h3>
+        <h3 class="scenario-caption">Toggle button — disabled, off and pressed</h3>
         <div style="display: flex; gap: 8px; align-items: center;">
                     <pdx-toggle data-test="d-off" disabled>Off</pdx-toggle>
                     <pdx-toggle data-test="d-on" disabled pressed>On</pdx-toggle>
@@ -417,57 +422,57 @@
     </section>
 
     <section data-scenario="toggle-button-variant-outline">
-        <h3>pdx-toggle — variant="outline"</h3>
+        <h3 class="scenario-caption">pdx-toggle — variant="outline"</h3>
         <pdx-toggle data-test="variant" variant="outline"></pdx-toggle>
     </section>
 
     <section data-scenario="toggle-button-variant-ghost">
-        <h3>pdx-toggle — variant="ghost"</h3>
+        <h3 class="scenario-caption">pdx-toggle — variant="ghost"</h3>
         <pdx-toggle data-test="variant" variant="ghost"></pdx-toggle>
     </section>
 
     <section data-scenario="toggle-button-variant-solid">
-        <h3>pdx-toggle — variant="solid"</h3>
+        <h3 class="scenario-caption">pdx-toggle — variant="solid"</h3>
         <pdx-toggle data-test="variant" variant="solid"></pdx-toggle>
     </section>
 
     <section data-scenario="toggle-group-basic">
-        <h3>Toggle group — multiple, two pressed</h3>
+        <h3 class="scenario-caption">Toggle group — multiple, two pressed</h3>
         <pdx-toggle-group data-test="group" type="multiple" label="Formatting" value="a,c"><pdx-toggle data-test="t-a" value="a">A</pdx-toggle><pdx-toggle data-test="t-b" value="b">B</pdx-toggle><pdx-toggle data-test="t-c" value="c">C</pdx-toggle></pdx-toggle-group>
     </section>
 
     <section data-scenario="toggle-group-single">
-        <h3>Toggle group — single, a radio group, one checked</h3>
+        <h3 class="scenario-caption">Toggle group — single, a radio group, one checked</h3>
         <pdx-toggle-group data-test="group" type="single" label="Alignment" value="b"><pdx-toggle data-test="t-a" value="a">A</pdx-toggle><pdx-toggle data-test="t-b" value="b">B</pdx-toggle><pdx-toggle data-test="t-c" value="c">C</pdx-toggle></pdx-toggle-group>
     </section>
 
     <section data-scenario="toggle-group-vertical">
-        <h3>Toggle group — vertical, one pressed</h3>
+        <h3 class="scenario-caption">Toggle group — vertical, one pressed</h3>
         <pdx-toggle-group data-test="group" type="single" label="Alignment" orientation="vertical" value="b"><pdx-toggle data-test="t-a" value="a">A</pdx-toggle><pdx-toggle data-test="t-b" value="b">B</pdx-toggle><pdx-toggle data-test="t-c" value="c">C</pdx-toggle></pdx-toggle-group>
     </section>
 
     <section data-scenario="toggle-group-disabled">
-        <h3>Toggle group — disabled</h3>
+        <h3 class="scenario-caption">Toggle group — disabled</h3>
         <pdx-toggle-group data-test="group" type="single" label="Alignment" value="a" disabled><pdx-toggle data-test="t-a" value="a">A</pdx-toggle><pdx-toggle data-test="t-b" value="b">B</pdx-toggle><pdx-toggle data-test="t-c" value="c">C</pdx-toggle></pdx-toggle-group>
     </section>
 
     <section data-scenario="toggle-group-sizes">
-        <h3>Toggle group — xs, sm, default, lg and xl, each beside the button of its size</h3>
+        <h3 class="scenario-caption">Toggle group — xs, sm, default, lg and xl, each beside the button of its size</h3>
         <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-xs" type="single" label="Size xs" value="a" size="xs"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-xs" variant="outline" size="xs">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-sm" type="single" label="Size sm" value="a" size="sm"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-sm" variant="outline" size="sm">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-md" type="single" label="Size md" value="a"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-md" variant="outline">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-lg" type="single" label="Size lg" value="a" size="lg"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-lg" variant="outline" size="lg">Button</pdx-button></div><div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><pdx-toggle-group data-test="g-xl" type="single" label="Size xl" value="a" size="xl"><pdx-toggle value="a">A</pdx-toggle><pdx-toggle value="b">B</pdx-toggle></pdx-toggle-group><pdx-button data-test="b-xl" variant="outline" size="xl">Button</pdx-button></div>
     </section>
 
     <section data-scenario="toggle-group-orientation-horizontal">
-        <h3>pdx-toggle-group — orientation="horizontal"</h3>
+        <h3 class="scenario-caption">pdx-toggle-group — orientation="horizontal"</h3>
         <pdx-toggle-group data-test="variant" orientation="horizontal"></pdx-toggle-group>
     </section>
 
     <section data-scenario="toggle-group-orientation-vertical">
-        <h3>pdx-toggle-group — orientation="vertical"</h3>
+        <h3 class="scenario-caption">pdx-toggle-group — orientation="vertical"</h3>
         <pdx-toggle-group data-test="variant" orientation="vertical"></pdx-toggle-group>
     </section>
 
     <section data-scenario="toggle-basic">
-        <h3>Toggle — Basic</h3>
+        <h3 class="scenario-caption">Toggle — Basic</h3>
         <div class="row">
                     <label class="pdx-toggle-label">
                         <input type="checkbox" class="pdx-toggle" data-test="toggle-off">
@@ -481,17 +486,17 @@
     </section>
 
     <section data-scenario="toggle-size-md">
-        <h3>pdx-switch — size="md"</h3>
+        <h3 class="scenario-caption">pdx-switch — size="md"</h3>
         <pdx-switch data-test="variant" size="md"></pdx-switch>
     </section>
 
     <section data-scenario="toggle-size-sm">
-        <h3>pdx-switch — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-switch — size="sm"</h3>
         <pdx-switch data-test="variant" size="sm"></pdx-switch>
     </section>
 
     <section data-scenario="toggle-size-lg">
-        <h3>pdx-switch — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-switch — size="lg"</h3>
         <pdx-switch data-test="variant" size="lg"></pdx-switch>
     </section>
 </body>

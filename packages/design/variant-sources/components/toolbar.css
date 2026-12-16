@@ -34,7 +34,7 @@
 :is(.pdx-toolbar, pdx-toolbar) :is(button, a, [role="button"]):is(.pdx-btn-xs, .pdx-btn-sm) {
     padding: 0.3rem;
     min-height: 1.75rem;
-    font-size: 0.8rem;
+    font-size: var(--pdx-text-xs);
 }
 :is(.pdx-toolbar, pdx-toolbar) :is(button, a, [role="button"]) pdx-icon {
     display: inline-flex;
@@ -124,7 +124,7 @@
 /* ===== Label inside toolbar ===== */
 
 .pdx-toolbar-label {
-    font-size: 0.75rem;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
     padding: 0 0.3rem;
     white-space: nowrap;

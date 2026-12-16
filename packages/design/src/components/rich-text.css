@@ -88,7 +88,7 @@
 }
 
 .pdx-rt-toolbar-icon {
-  font-size: 14px;
+  font-size: var(--pdx-text-sm);
   line-height: 1;
   font-weight: 600;
 }
@@ -99,7 +99,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--pdx-space-sm);
-  background: var(--pdx-color-surface);
+  background: var(--pdx-color-raised);
   color: var(--pdx-color-text);
   border: 1px solid var(--pdx-color-border);
   border-radius: var(--pdx-radius-md);
@@ -203,7 +203,7 @@
 
 .pdx-rt-popover-title {
   margin: 0;
-  font-size: var(--pdx-text-base, 1rem);
+  font-size: var(--pdx-text-base);
   font-weight: var(--pdx-font-semibold, 600);
   color: var(--pdx-color-text);
 }
@@ -301,7 +301,7 @@
   background: transparent;
   color: var(--pdx-color-text);
   font-family: var(--pdx-font-sans), "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
-  font-size: 1.125rem;
+  font-size: var(--pdx-text-lg);
   line-height: 1;
   cursor: pointer;
 }
@@ -437,7 +437,7 @@
 .pdx-rt-content {
   padding: var(--pdx-space-md) var(--pdx-space-lg);
   font-family: var(--pdx-font-sans);
-  font-size: var(--pdx-text-base, 16px);
+  font-size: var(--pdx-text-base);
   line-height: var(--pdx-leading-relaxed, 1.7);
   color: var(--pdx-color-text);
   outline: none;
@@ -470,25 +470,25 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
 }
 
 .pdx-rt-content h1 {
-  font-size: var(--pdx-text-2xl, 1.875rem);
+  font-size: var(--pdx-text-2xl);
   font-weight: var(--pdx-weight-bold, 700);
   margin: 1em 0 0.5em;
   line-height: 1.2;
 }
 .pdx-rt-content h2 {
-  font-size: var(--pdx-text-xl, 1.5rem);
+  font-size: var(--pdx-text-xl);
   font-weight: var(--pdx-weight-semibold, 600);
   margin: 0.8em 0 0.4em;
   line-height: 1.25;
 }
 .pdx-rt-content h3 {
-  font-size: var(--pdx-text-lg, 1.25rem);
+  font-size: var(--pdx-text-lg);
   font-weight: var(--pdx-weight-semibold, 600);
   margin: 0.6em 0 0.3em;
   line-height: 1.3;
 }
 .pdx-rt-content h4, .pdx-rt-content h5, .pdx-rt-content h6 {
-  font-size: var(--pdx-text-base, 1rem);
+  font-size: var(--pdx-text-base);
   font-weight: var(--pdx-weight-semibold, 600);
   margin: 0.5em 0 0.25em;
 }
@@ -509,7 +509,7 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   padding: var(--pdx-space-md);
   overflow-x: auto;
   font-family: var(--pdx-font-mono, 'Fira Code', monospace);
-  font-size: var(--pdx-text-sm, 0.875rem);
+  font-size: var(--pdx-text-sm);
   line-height: 1.5;
 }
 
@@ -524,7 +524,7 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   padding: 0.15em 0.4em;
   border-radius: var(--pdx-radius-sm);
   font-family: var(--pdx-font-mono, monospace);
-  font-size: 0.9em;
+  font-size: var(--pdx-text-sm);
 }
 
 .pdx-rt-content a {
@@ -559,7 +559,7 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   background: var(--pdx-color-accent-soft);
   color: var(--pdx-color-accent-ink);
   font-family: var(--pdx-font-mono, monospace);
-  font-size: 0.9em;
+  font-size: var(--pdx-text-sm);
 }
 
 /* A highlighter pen: a fixed yellow with a fixed dark text, which reads in both schemes (#1521). The
@@ -687,7 +687,7 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   border-radius: var(--pdx-radius-sm);
   background: transparent;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--pdx-text-sm);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -794,7 +794,7 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
 .pdx-rt-bubble {
   position: fixed;
   z-index: 9999;
-  background: var(--pdx-color-surface);
+  background: var(--pdx-color-raised);
   border: 1px solid var(--pdx-color-border);
   border-radius: var(--pdx-radius-md);
   box-shadow: 0 4px 12px oklch(0 0 0 / 0.12);

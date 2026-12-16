@@ -195,6 +195,9 @@
       "name": "--pdx-avatar-fg"
     },
     {
+      "name": "--pdx-avatar-font-size"
+    },
+    {
       "name": "--pdx-avatar-radius"
     },
     {

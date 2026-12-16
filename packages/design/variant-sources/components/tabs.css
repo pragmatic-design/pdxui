@@ -117,7 +117,7 @@ pdx-tabs :is([data-tab-panel], [role="tabpanel"]):focus-visible {
     border: none;
     background: none;
     color: var(--pdx-color-muted);
-    font-size: 0.7rem;
+    font-size: var(--pdx-text-xs);
     cursor: pointer;
     opacity: 0;
     transition: opacity var(--pdx-transition), background var(--pdx-transition);

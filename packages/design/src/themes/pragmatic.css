@@ -15,9 +15,6 @@
 /* ── Section 1: Token overrides ── */
 
 [pdx-theme="pragmatic"] {
-    --pdx-hue-primary: 235;
-    --pdx-hue-accent:  75;
-
     /* Deep electric blue primary — premium, confident */
     --pdx-color-primary:       oklch(0.525 0.20 235);
     --pdx-color-primary-hover: oklch(0.48 0.22 235);
@@ -28,11 +25,9 @@
     --pdx-color-focus:         oklch(0.60 0.22 235);
 
     /* Warning stays orange (no hue conflict with blue primary) */
-    --pdx-hue-warning: 55;
     --pdx-color-warning: light-dark(oklch(0.72 0.16 55), oklch(0.68 0.12 55));
     /* Danger a crimson at 10°, 45° from the orange warning, so the two statuses are told apart by
        hue (#1914); the default red at 25° sat 30° from it. */
-    --pdx-hue-danger: 10;
     --pdx-color-danger:       light-dark(oklch(0.55 0.20 10), oklch(0.575 0.18 10));
     --pdx-color-danger-hover: light-dark(oklch(0.48 0.22 10), oklch(0.50 0.20 10));
 
@@ -93,11 +88,11 @@
 /* ── Breadcrumb: chevron separator ── */
 [pdx-theme="pragmatic"] .pdx-breadcrumb:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) { --pdx-breadcrumb-separator: '›'; }
 [pdx-theme="pragmatic"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *))::after {
-    font-size: 1.1em;
+    font-size: var(--pdx-text-base);
 }
 
 /* ── Card: blue accent top border — distinct from Gold (left) ── */
-[pdx-theme="pragmatic"] .pdx-surface-card:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) {
+[pdx-theme="pragmatic"] .pdx-surface-card:not(:is(.pdx-card-accent-success, .pdx-card-accent-danger, .pdx-card-accent-warning)):not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) {   /* a coloured accent keeps its colour (#1913) */
     border-top: 3px solid var(--pdx-color-primary);
 }
 

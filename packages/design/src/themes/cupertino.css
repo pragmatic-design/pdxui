@@ -5,9 +5,6 @@
    ========================================================================== */
 
 [pdx-theme="cupertino"] {
-    --pdx-hue-primary: 230;
-    --pdx-hue-accent:  350;
-
     /* iOS blue primary, pink accent */
     --pdx-color-primary:       oklch(0.525 0.18 230);
     --pdx-color-primary-hover: oklch(0.53 0.20 230);
@@ -117,7 +114,7 @@
 }
 [pdx-tab-style="pill"][pdx-theme="cupertino"] :where(pdx-tabs[variant="pills"]) .pdx-tab:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
     border-radius: var(--pdx-tab-radius, 0.4375rem); /* 7px — 1px inset from container */
-    font-size: 0.8125rem;     /* 13px — Apple segmented control font */
+    font-size: var(--pdx-text-xs);     /* 13px — Apple segmented control font */
     /* The segment fills the 28px inside the 32px control. The pill variant's 2rem min-height would
        make it 32px, running 2px past the control's rounded bottom. */
     min-height: 0;
@@ -154,7 +151,7 @@
 /* ── Breadcrumb: thin chevron (iOS navigation style) ── */
 [pdx-theme="cupertino"] .pdx-breadcrumb:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) { --pdx-breadcrumb-separator: '›'; }
 [pdx-theme="cupertino"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *))::after {
-    font-size: 1.1em;
+    font-size: var(--pdx-text-base);
     font-weight: 300;
     color: var(--pdx-color-muted);
 }
@@ -183,7 +180,7 @@
     background: light-dark(oklch(1 0 0 / 0.8), oklch(0.18 0.005 60 / 0.8));
     backdrop-filter: blur(8px) saturate(1.1);
     -webkit-backdrop-filter: blur(8px) saturate(1.1);
-    border: var(--pdx-border-width) solid light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));
+    --pdx-card-border-color: light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));   /* not `border`: an accent keeps its top edge (#1913) */
     box-shadow: var(--pdx-shadow-sm);
 }
 [pdx-theme="cupertino"] .pdx-surface-card[interactive]:hover:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
@@ -254,7 +251,7 @@
 
 /* ── Date Picker: Apple HIG — vibrancy panel, generous radius ── */
 [pdx-theme="cupertino"] .pdx-date-picker-panel:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
-    background: light-dark(oklch(1 0 0 / 0.85), oklch(0.15 0.005 60 / 0.85));
+    background: oklch(from var(--pdx-color-raised) l c h / 0.85);   /* a popup's tone, frosted (#1913) */
     backdrop-filter: blur(20px) saturate(1.2);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
     border: 1px solid light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));

@@ -13,7 +13,7 @@ function getTooltip(): HTMLDivElement {
     _tooltip.style.cssText = `
         position: fixed; z-index: 1000; pointer-events: none;
         padding: 8px 12px; border-radius: 6px;
-        font-size: 13px; line-height: 1.4;
+        font-size: var(--pdx-text-xs); line-height: 1.4;
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         transition: opacity 0.15s, transform 0.1s;
         opacity: 0; transform: translateY(2px);

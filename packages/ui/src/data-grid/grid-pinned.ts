@@ -10,7 +10,7 @@
 // expandable or selectable grid, empty, so the columns line up.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColSize } from './grid-context';
+import { applyColAlign, applyColSize } from './grid-context';
 import { getFieldValue } from '@pdxui/core';
 import { renderCellNode } from './grid-cell';
 import { i18nMark } from './grid-chrome-strings';
@@ -54,8 +54,7 @@ export function buildPinnedSection(
             const td = document.createElement('div');
             td.className = 'pdx-dg-td';
             td.dataset.part = 'cell';
-            if (col.align === 'right') td.classList.add('pdx-dg-td-right');
-            else if (col.align === 'center') td.classList.add('pdx-dg-td-center');
+            applyColAlign(td, col);
             applyColSize(td, col);
             td.setAttribute('role', 'gridcell');
             td.setAttribute('data-field', col.field);

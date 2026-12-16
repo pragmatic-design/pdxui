@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -78,17 +83,17 @@
 <body>
 
     <section data-scenario="masked-input-basic">
-        <h3>Masked Input — Basic (phone)</h3>
+        <h3 class="scenario-caption">Masked Input — Basic (phone)</h3>
         <pdx-masked-input data-test="masked" mask="phone" aria-label="Phone number"></pdx-masked-input>
     </section>
 
     <section data-scenario="masked-input-disabled">
-        <h3>Masked Input — Disabled</h3>
+        <h3 class="scenario-caption">Masked Input — Disabled</h3>
         <pdx-masked-input data-test="masked" mask="phone" disabled aria-label="Phone number"></pdx-masked-input>
     </section>
 
     <section data-scenario="masked-input-sizes">
-        <h3>Masked Input — Sizes</h3>
+        <h3 class="scenario-caption">Masked Input — Sizes</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-masked-input data-test="masked-sm" mask="phone" size="sm" aria-label="Small"></pdx-masked-input>
                     <pdx-masked-input data-test="masked-md" mask="phone" aria-label="Medium"></pdx-masked-input>
@@ -97,49 +102,49 @@
     </section>
 
     <section data-scenario="masked-input-iban">
-        <h3>Masked Input — IBAN, filled</h3>
+        <h3 class="scenario-caption">Masked Input — IBAN, filled</h3>
         <div data-test="column" style="max-width: 360px;">
                     <pdx-masked-input data-test="masked" mask="iban" value="IT60X0542811101000000123456" aria-label="IBAN"></pdx-masked-input>
                 </div>
     </section>
 
     <section data-scenario="masked-input-size-md">
-        <h3>pdx-masked-input — size="md"</h3>
+        <h3 class="scenario-caption">pdx-masked-input — size="md"</h3>
         <pdx-masked-input data-test="variant" size="md"></pdx-masked-input>
     </section>
 
     <section data-scenario="masked-input-size-xs">
-        <h3>pdx-masked-input — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-masked-input — size="xs"</h3>
         <pdx-masked-input data-test="variant" size="xs"></pdx-masked-input>
     </section>
 
     <section data-scenario="masked-input-size-sm">
-        <h3>pdx-masked-input — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-masked-input — size="sm"</h3>
         <pdx-masked-input data-test="variant" size="sm"></pdx-masked-input>
     </section>
 
     <section data-scenario="masked-input-size-lg">
-        <h3>pdx-masked-input — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-masked-input — size="lg"</h3>
         <pdx-masked-input data-test="variant" size="lg"></pdx-masked-input>
     </section>
 
     <section data-scenario="masked-input-size-xl">
-        <h3>pdx-masked-input — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-masked-input — size="xl"</h3>
         <pdx-masked-input data-test="variant" size="xl"></pdx-masked-input>
     </section>
 
     <section data-scenario="number-input-both">
-        <h3>Number Input — Both Controls</h3>
+        <h3 class="scenario-caption">Number Input — Both Controls</h3>
         <pdx-number-input data-test="number-both" value="42" controls="both" aria-label="Quantity"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-right">
-        <h3>Number Input — Right Stack</h3>
+        <h3 class="scenario-caption">Number Input — Right Stack</h3>
         <pdx-number-input data-test="number-right" value="42" controls="right"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-sign">
-        <h3>Number Input — Colored by sign</h3>
+        <h3 class="scenario-caption">Number Input — Colored by sign</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-number-input data-test="number-neg" value="-75.5" precision="2" allow-negative color-by-sign aria-label="Balance"></pdx-number-input>
                     <pdx-number-input data-test="number-pos" value="75.5" precision="2" allow-negative color-by-sign aria-label="Credit"></pdx-number-input>
@@ -147,22 +152,22 @@
     </section>
 
     <section data-scenario="number-input-range">
-        <h3>Number Input — Range keys</h3>
+        <h3 class="scenario-caption">Number Input — Range keys</h3>
         <pdx-number-input data-test="number-range" value="42" min="0" max="100" controls="right" aria-label="Quantity"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-caret">
-        <h3>Number Input — Caret step mode</h3>
+        <h3 class="scenario-caption">Number Input — Caret step mode</h3>
         <pdx-number-input data-test="number-caret" value="99" step-mode="caret" controls="right" locale="en-US" aria-label="Amount"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-disabled">
-        <h3>Number Input — Disabled</h3>
+        <h3 class="scenario-caption">Number Input — Disabled</h3>
         <pdx-number-input data-test="number-off" value="42" disabled aria-label="Quantity"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-sizes">
-        <h3>Number Input — Sizes</h3>
+        <h3 class="scenario-caption">Number Input — Sizes</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-number-input data-test="number-sm" value="10" size="sm"></pdx-number-input>
                     <pdx-number-input data-test="number-md" value="20"></pdx-number-input>
@@ -171,42 +176,42 @@
     </section>
 
     <section data-scenario="number-input-size-md">
-        <h3>pdx-number-input — size="md"</h3>
+        <h3 class="scenario-caption">pdx-number-input — size="md"</h3>
         <pdx-number-input data-test="variant" size="md"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-size-xs">
-        <h3>pdx-number-input — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-number-input — size="xs"</h3>
         <pdx-number-input data-test="variant" size="xs"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-size-sm">
-        <h3>pdx-number-input — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-number-input — size="sm"</h3>
         <pdx-number-input data-test="variant" size="sm"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-size-lg">
-        <h3>pdx-number-input — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-number-input — size="lg"</h3>
         <pdx-number-input data-test="variant" size="lg"></pdx-number-input>
     </section>
 
     <section data-scenario="number-input-size-xl">
-        <h3>pdx-number-input — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-number-input — size="xl"</h3>
         <pdx-number-input data-test="variant" size="xl"></pdx-number-input>
     </section>
 
     <section data-scenario="otp-input-basic">
-        <h3>OTP Input — Basic (6 cells)</h3>
+        <h3 class="scenario-caption">OTP Input — Basic (6 cells)</h3>
         <pdx-otp-input data-test="otp" length="6"></pdx-otp-input>
     </section>
 
     <section data-scenario="otp-input-disabled">
-        <h3>OTP Input — Disabled</h3>
+        <h3 class="scenario-caption">OTP Input — Disabled</h3>
         <pdx-otp-input data-test="otp" length="6" disabled></pdx-otp-input>
     </section>
 
     <section data-scenario="otp-input-sizes">
-        <h3>OTP Input — Sizes</h3>
+        <h3 class="scenario-caption">OTP Input — Sizes</h3>
         <div style="display: flex; flex-direction: column; gap: 12px;">
                     <pdx-otp-input data-test="otp-sm" length="4" size="sm"></pdx-otp-input>
                     <pdx-otp-input data-test="otp-md" length="4"></pdx-otp-input>
@@ -215,17 +220,17 @@
     </section>
 
     <section data-scenario="pin-basic">
-        <h3>OTP Input — Masked PIN (4 cells)</h3>
+        <h3 class="scenario-caption">OTP Input — Masked PIN (4 cells)</h3>
         <pdx-otp-input data-test="pin" mask length="4"></pdx-otp-input>
     </section>
 
     <section data-scenario="pin-disabled">
-        <h3>OTP Input — Masked PIN, disabled</h3>
+        <h3 class="scenario-caption">OTP Input — Masked PIN, disabled</h3>
         <pdx-otp-input data-test="pin" mask length="4" disabled></pdx-otp-input>
     </section>
 
     <section data-scenario="pin-sizes">
-        <h3>OTP Input — Masked PIN, sizes</h3>
+        <h3 class="scenario-caption">OTP Input — Masked PIN, sizes</h3>
         <div style="display: flex; flex-direction: column; gap: 16px;">
                     <pdx-otp-input data-test="pin-sm" mask length="4" size="sm"></pdx-otp-input>
                     <pdx-otp-input data-test="pin-md" mask length="4"></pdx-otp-input>
@@ -234,32 +239,32 @@
     </section>
 
     <section data-scenario="otp-input-size-md">
-        <h3>pdx-otp-input — size="md"</h3>
+        <h3 class="scenario-caption">pdx-otp-input — size="md"</h3>
         <pdx-otp-input data-test="variant" size="md"></pdx-otp-input>
     </section>
 
     <section data-scenario="otp-input-size-sm">
-        <h3>pdx-otp-input — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-otp-input — size="sm"</h3>
         <pdx-otp-input data-test="variant" size="sm"></pdx-otp-input>
     </section>
 
     <section data-scenario="otp-input-size-lg">
-        <h3>pdx-otp-input — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-otp-input — size="lg"</h3>
         <pdx-otp-input data-test="variant" size="lg"></pdx-otp-input>
     </section>
 
     <section data-scenario="password-input-basic">
-        <h3>Password Input — Basic</h3>
+        <h3 class="scenario-caption">Password Input — Basic</h3>
         <pdx-password-input data-test="password" placeholder="Password" aria-label="Password"></pdx-password-input>
     </section>
 
     <section data-scenario="password-input-disabled">
-        <h3>Password Input — Disabled</h3>
+        <h3 class="scenario-caption">Password Input — Disabled</h3>
         <pdx-password-input data-test="password" disabled placeholder="Password" aria-label="Password"></pdx-password-input>
     </section>
 
     <section data-scenario="password-input-sizes">
-        <h3>Password Input — Sizes</h3>
+        <h3 class="scenario-caption">Password Input — Sizes</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-password-input data-test="password-sm" size="sm" aria-label="Small"></pdx-password-input>
                     <pdx-password-input data-test="password-md" aria-label="Medium"></pdx-password-input>
@@ -268,7 +273,7 @@
     </section>
 
     <section data-scenario="password-input-strength">
-        <h3>Password Input — Strength</h3>
+        <h3 class="scenario-caption">Password Input — Strength</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-password-input data-test="weak" show-strength value="abc" aria-label="Weak"></pdx-password-input>
                     <pdx-password-input data-test="fair" show-strength value="abcdefgh1" aria-label="Fair"></pdx-password-input>
@@ -278,32 +283,32 @@
     </section>
 
     <section data-scenario="password-input-size-md">
-        <h3>pdx-password-input — size="md"</h3>
+        <h3 class="scenario-caption">pdx-password-input — size="md"</h3>
         <pdx-password-input data-test="variant" size="md"></pdx-password-input>
     </section>
 
     <section data-scenario="password-input-size-xs">
-        <h3>pdx-password-input — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-password-input — size="xs"</h3>
         <pdx-password-input data-test="variant" size="xs"></pdx-password-input>
     </section>
 
     <section data-scenario="password-input-size-sm">
-        <h3>pdx-password-input — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-password-input — size="sm"</h3>
         <pdx-password-input data-test="variant" size="sm"></pdx-password-input>
     </section>
 
     <section data-scenario="password-input-size-lg">
-        <h3>pdx-password-input — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-password-input — size="lg"</h3>
         <pdx-password-input data-test="variant" size="lg"></pdx-password-input>
     </section>
 
     <section data-scenario="password-input-size-xl">
-        <h3>pdx-password-input — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-password-input — size="xl"</h3>
         <pdx-password-input data-test="variant" size="xl"></pdx-password-input>
     </section>
 
     <section data-scenario="progress-determinate">
-        <h3>Progress — Determinate</h3>
+        <h3 class="scenario-caption">Progress — Determinate</h3>
         <div style="max-width: 400px; padding: 16px;">
                     <pdx-progress data-test="progress" value="60" max="100"
                         aria-label="Upload progress"></pdx-progress>
@@ -311,44 +316,44 @@
     </section>
 
     <section data-scenario="progress-indeterminate">
-        <h3>Progress — Indeterminate</h3>
+        <h3 class="scenario-caption">Progress — Indeterminate</h3>
         <div style="max-width: 400px; padding: 16px;">
                     <pdx-progress data-test="progress" aria-label="Loading"></pdx-progress>
                 </div>
     </section>
 
     <section data-scenario="progress-size-md">
-        <h3>pdx-progress — size="md"</h3>
+        <h3 class="scenario-caption">pdx-progress — size="md"</h3>
         <pdx-progress data-test="variant" size="md"></pdx-progress>
     </section>
 
     <section data-scenario="progress-size-sm">
-        <h3>pdx-progress — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-progress — size="sm"</h3>
         <pdx-progress data-test="variant" size="sm"></pdx-progress>
     </section>
 
     <section data-scenario="progress-size-lg">
-        <h3>pdx-progress — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-progress — size="lg"</h3>
         <pdx-progress data-test="variant" size="lg"></pdx-progress>
     </section>
 
     <section data-scenario="search-input-basic">
-        <h3>Search Input — Basic</h3>
+        <h3 class="scenario-caption">Search Input — Basic</h3>
         <pdx-search-input data-test="search" placeholder="Search..." aria-label="Search"></pdx-search-input>
     </section>
 
     <section data-scenario="search-input-value">
-        <h3>Search Input — With value (clear visible)</h3>
+        <h3 class="scenario-caption">Search Input — With value (clear visible)</h3>
         <pdx-search-input data-test="search" value="hello" aria-label="Search"></pdx-search-input>
     </section>
 
     <section data-scenario="search-input-disabled">
-        <h3>Search Input — Disabled</h3>
+        <h3 class="scenario-caption">Search Input — Disabled</h3>
         <pdx-search-input data-test="search" disabled placeholder="Search..." aria-label="Search"></pdx-search-input>
     </section>
 
     <section data-scenario="search-input-sizes">
-        <h3>Search Input — Sizes</h3>
+        <h3 class="scenario-caption">Search Input — Sizes</h3>
         <div style="display: flex; flex-direction: column; gap: 12px; max-width: 300px;">
                     <pdx-search-input data-test="search-sm" size="sm" aria-label="Small"></pdx-search-input>
                     <pdx-search-input data-test="search-md" aria-label="Medium"></pdx-search-input>
@@ -357,32 +362,32 @@
     </section>
 
     <section data-scenario="search-input-size-md">
-        <h3>pdx-search-input — size="md"</h3>
+        <h3 class="scenario-caption">pdx-search-input — size="md"</h3>
         <pdx-search-input data-test="variant" size="md"></pdx-search-input>
     </section>
 
     <section data-scenario="search-input-size-xs">
-        <h3>pdx-search-input — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-search-input — size="xs"</h3>
         <pdx-search-input data-test="variant" size="xs"></pdx-search-input>
     </section>
 
     <section data-scenario="search-input-size-sm">
-        <h3>pdx-search-input — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-search-input — size="sm"</h3>
         <pdx-search-input data-test="variant" size="sm"></pdx-search-input>
     </section>
 
     <section data-scenario="search-input-size-lg">
-        <h3>pdx-search-input — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-search-input — size="lg"</h3>
         <pdx-search-input data-test="variant" size="lg"></pdx-search-input>
     </section>
 
     <section data-scenario="search-input-size-xl">
-        <h3>pdx-search-input — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-search-input — size="xl"</h3>
         <pdx-search-input data-test="variant" size="xl"></pdx-search-input>
     </section>
 
     <section data-scenario="slider-basic">
-        <h3>Slider — Basic</h3>
+        <h3 class="scenario-caption">Slider — Basic</h3>
         <div style="max-width: 400px; padding: 16px;">
                     <pdx-slider data-test="slider" value="40" min="0" max="100" step="1"
                         aria-label="Volume"></pdx-slider>
@@ -390,7 +395,7 @@
     </section>
 
     <section data-scenario="slider-sizes">
-        <h3>Slider — Sizes</h3>
+        <h3 class="scenario-caption">Slider — Sizes</h3>
         <div style="display:flex; flex-direction:column; gap:24px; max-width:400px; padding:16px;">
                     <pdx-slider data-test="slider-sm" size="sm" value="40" aria-label="Small"></pdx-slider>
                     <pdx-slider data-test="slider-md" value="40" aria-label="Medium"></pdx-slider>
@@ -399,14 +404,14 @@
     </section>
 
     <section data-scenario="slider-disabled">
-        <h3>Slider — Disabled</h3>
+        <h3 class="scenario-caption">Slider — Disabled</h3>
         <div style="max-width: 400px; padding: 16px;">
                     <pdx-slider data-test="slider" value="40" disabled aria-label="Disabled"></pdx-slider>
                 </div>
     </section>
 
     <section data-scenario="slider-vertical">
-        <h3>Slider — Vertical</h3>
+        <h3 class="scenario-caption">Slider — Vertical</h3>
         <div style="display:flex; gap:48px; padding:16px;">
                     <pdx-slider data-test="single" orientation="vertical" value="60" aria-label="Bass"></pdx-slider>
                     <pdx-slider data-test="range" orientation="vertical" range value="20,70" aria-label="Band"></pdx-slider>
@@ -414,42 +419,42 @@
     </section>
 
     <section data-scenario="slider-size-md">
-        <h3>pdx-slider — size="md"</h3>
+        <h3 class="scenario-caption">pdx-slider — size="md"</h3>
         <pdx-slider data-test="variant" size="md"></pdx-slider>
     </section>
 
     <section data-scenario="slider-size-sm">
-        <h3>pdx-slider — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-slider — size="sm"</h3>
         <pdx-slider data-test="variant" size="sm"></pdx-slider>
     </section>
 
     <section data-scenario="slider-size-lg">
-        <h3>pdx-slider — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-slider — size="lg"</h3>
         <pdx-slider data-test="variant" size="lg"></pdx-slider>
     </section>
 
     <section data-scenario="slider-color-primary">
-        <h3>pdx-slider — color="primary"</h3>
+        <h3 class="scenario-caption">pdx-slider — color="primary"</h3>
         <pdx-slider data-test="variant" color="primary"></pdx-slider>
     </section>
 
     <section data-scenario="slider-color-success">
-        <h3>pdx-slider — color="success"</h3>
+        <h3 class="scenario-caption">pdx-slider — color="success"</h3>
         <pdx-slider data-test="variant" color="success"></pdx-slider>
     </section>
 
     <section data-scenario="slider-color-warning">
-        <h3>pdx-slider — color="warning"</h3>
+        <h3 class="scenario-caption">pdx-slider — color="warning"</h3>
         <pdx-slider data-test="variant" color="warning"></pdx-slider>
     </section>
 
     <section data-scenario="slider-orientation-horizontal">
-        <h3>pdx-slider — orientation="horizontal"</h3>
+        <h3 class="scenario-caption">pdx-slider — orientation="horizontal"</h3>
         <pdx-slider data-test="variant" orientation="horizontal"></pdx-slider>
     </section>
 
     <section data-scenario="slider-orientation-vertical">
-        <h3>pdx-slider — orientation="vertical"</h3>
+        <h3 class="scenario-caption">pdx-slider — orientation="vertical"</h3>
         <pdx-slider data-test="variant" orientation="vertical"></pdx-slider>
     </section>
 </body>

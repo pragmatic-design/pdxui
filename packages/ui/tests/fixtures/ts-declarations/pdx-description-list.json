@@ -5,7 +5,7 @@
   "tagName": "pdx-description-list",
   "category": "Data Display",
   "order": 90,
-  "description": "Key-value pairs in a structured layout, horizontal or vertical and in one or more columns, with\nvalues as plain text or custom HTML.",
+  "description": "Key-value pairs in a structured layout, horizontal or vertical and in one or more columns, with\nvalues as plain text or custom HTML. An item with `numeric` draws its value at the row's end in\ntabular figures (`.pdx-dl-value-numeric` on a native `<dl>`), so the amounts of a list line up.",
   "generics": [
     "T extends { label: string }"
   ],
@@ -187,6 +187,7 @@
         "label: string",
         "value: string | HTMLElement",
         "span?: number",
+        "numeric?: boolean",
         "icon?: string"
       ]
     }

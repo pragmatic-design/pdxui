@@ -148,7 +148,7 @@
     border-radius: var(--pdx-radius-full);
     background: var(--pdx-color-danger);
     color: white;
-    font-size: 0.6rem;
+    font-size: var(--pdx-text-xs);
     font-weight: var(--pdx-weight-semibold);
     display: flex;
     align-items: center;

@@ -8,9 +8,6 @@
    ========================================================================== */
 
 [pdx-theme="fluent"] {
-    --pdx-hue-primary: 210;
-    --pdx-hue-accent:  175;
-
     /* Fluent brand Web blue (#0f6cbd) */
     --pdx-color-primary:       oklch(0.52 0.16 215);
     --pdx-color-primary-hover: oklch(0.46 0.18 215);
@@ -171,7 +168,7 @@
 /* ── Breadcrumb: chevron separator (Fluent standard) ── */
 [pdx-theme="fluent"] .pdx-breadcrumb:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *)) { --pdx-breadcrumb-separator: '/'; }
 [pdx-theme="fluent"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *))::after {
-    font-size: 0.85em;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
 }
 

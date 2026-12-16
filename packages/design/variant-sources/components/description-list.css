@@ -38,6 +38,12 @@ pdx-description-list { display: block; }
     min-width: 0;
     word-break: break-word;
 }
+/* A numeric value (an item's `numeric`): at the row's end, in tabular figures, so the amounts of a
+   list line up digit under digit (#1918). */
+.pdx-dl-value-numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
 
 /* --- Icon inside label --- */
 .pdx-dl-icon {

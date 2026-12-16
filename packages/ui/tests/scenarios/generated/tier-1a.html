@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -108,42 +113,42 @@
 <body>
 
     <section data-scenario="avatar-group-stack">
-        <h3>Avatar Group — 4 members, max 3 (+1 counter)</h3>
+        <h3 class="scenario-caption">Avatar Group — 4 members, max 3 (+1 counter)</h3>
         <pdx-avatar-group data-test="ag" size="md" max="3" items='[{"name":"Ada Lovelace"},{"name":"Grace Hopper"},{"name":"Alan Turing"},{"name":"Edsger Dijkstra"}]' aria-label="Project team"></pdx-avatar-group>
     </section>
 
     <section data-scenario="avatar-group-clickable">
-        <h3>Avatar Group — clickable, 4 members, max 3</h3>
+        <h3 class="scenario-caption">Avatar Group — clickable, 4 members, max 3</h3>
         <pdx-avatar-group data-test="agc" size="md" max="3" clickable items='[{"name":"Ada Lovelace"},{"name":"Grace Hopper"},{"name":"Alan Turing"},{"name":"Edsger Dijkstra"}]' aria-label="Project team"></pdx-avatar-group>
     </section>
 
     <section data-scenario="avatar-group-size-md">
-        <h3>pdx-avatar-group — size="md"</h3>
+        <h3 class="scenario-caption">pdx-avatar-group — size="md"</h3>
         <pdx-avatar-group data-test="variant" size="md"></pdx-avatar-group>
     </section>
 
     <section data-scenario="avatar-group-size-xs">
-        <h3>pdx-avatar-group — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-avatar-group — size="xs"</h3>
         <pdx-avatar-group data-test="variant" size="xs"></pdx-avatar-group>
     </section>
 
     <section data-scenario="avatar-group-size-sm">
-        <h3>pdx-avatar-group — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-avatar-group — size="sm"</h3>
         <pdx-avatar-group data-test="variant" size="sm"></pdx-avatar-group>
     </section>
 
     <section data-scenario="avatar-group-size-lg">
-        <h3>pdx-avatar-group — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-avatar-group — size="lg"</h3>
         <pdx-avatar-group data-test="variant" size="lg"></pdx-avatar-group>
     </section>
 
     <section data-scenario="avatar-group-size-xl">
-        <h3>pdx-avatar-group — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-avatar-group — size="xl"</h3>
         <pdx-avatar-group data-test="variant" size="xl"></pdx-avatar-group>
     </section>
 
     <section data-scenario="avatar-sizes">
-        <h3>Avatar — Sizes (xs/sm/md/lg/xl)</h3>
+        <h3 class="scenario-caption">Avatar — Sizes (xs/sm/md/lg/xl)</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
                     <pdx-avatar data-test="av-xs" size="xs" name="Ada Lovelace"></pdx-avatar>
                     <pdx-avatar data-test="av-sm" size="sm" name="Ada Lovelace"></pdx-avatar>
@@ -154,7 +159,7 @@
     </section>
 
     <section data-scenario="avatar-shapes">
-        <h3>Avatar — Shapes (circle/square)</h3>
+        <h3 class="scenario-caption">Avatar — Shapes (circle/square)</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
                     <pdx-avatar data-test="av-circle" size="lg" shape="circle" name="Grace Hopper"></pdx-avatar>
                     <pdx-avatar data-test="av-square" size="lg" shape="square" name="Grace Hopper"></pdx-avatar>
@@ -162,7 +167,7 @@
     </section>
 
     <section data-scenario="avatar-no-alt">
-        <h3>Avatar — without a name (decorative)</h3>
+        <h3 class="scenario-caption">Avatar — without a name (decorative)</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
                     <pdx-avatar data-test="av-anon" size="md"></pdx-avatar>
                     <pdx-avatar data-test="av-named" size="md" name="Ada Lovelace"></pdx-avatar>
@@ -170,7 +175,7 @@
     </section>
 
     <section data-scenario="avatar-decorative">
-        <h3>Avatar — decorative, beside a written name</h3>
+        <h3 class="scenario-caption">Avatar — decorative, beside a written name</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
                     <pdx-avatar data-test="av-decorative" size="md" name="Alice Johnson" decorative></pdx-avatar>
                     <strong>Alice Johnson</strong>
@@ -179,49 +184,49 @@
     </section>
 
     <section data-scenario="avatar-broken">
-        <h3>Avatar — a picture that fails to load</h3>
+        <h3 class="scenario-caption">Avatar — a picture that fails to load</h3>
         <div class="row" style="display:flex;align-items:center;gap:12px">
                     <pdx-avatar data-test="av-broken" size="md" name="Ada Lovelace" src="data:image/png;base64,"></pdx-avatar>
                 </div>
     </section>
 
     <section data-scenario="avatar-size-md">
-        <h3>pdx-avatar — size="md"</h3>
+        <h3 class="scenario-caption">pdx-avatar — size="md"</h3>
         <pdx-avatar data-test="variant" size="md"></pdx-avatar>
     </section>
 
     <section data-scenario="avatar-size-xs">
-        <h3>pdx-avatar — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-avatar — size="xs"</h3>
         <pdx-avatar data-test="variant" size="xs"></pdx-avatar>
     </section>
 
     <section data-scenario="avatar-size-sm">
-        <h3>pdx-avatar — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-avatar — size="sm"</h3>
         <pdx-avatar data-test="variant" size="sm"></pdx-avatar>
     </section>
 
     <section data-scenario="avatar-size-lg">
-        <h3>pdx-avatar — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-avatar — size="lg"</h3>
         <pdx-avatar data-test="variant" size="lg"></pdx-avatar>
     </section>
 
     <section data-scenario="avatar-size-xl">
-        <h3>pdx-avatar — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-avatar — size="xl"</h3>
         <pdx-avatar data-test="variant" size="xl"></pdx-avatar>
     </section>
 
     <section data-scenario="avatar-shape-circle">
-        <h3>pdx-avatar — shape="circle"</h3>
+        <h3 class="scenario-caption">pdx-avatar — shape="circle"</h3>
         <pdx-avatar data-test="variant" shape="circle"></pdx-avatar>
     </section>
 
     <section data-scenario="avatar-shape-square">
-        <h3>pdx-avatar — shape="square"</h3>
+        <h3 class="scenario-caption">pdx-avatar — shape="square"</h3>
         <pdx-avatar data-test="variant" shape="square"></pdx-avatar>
     </section>
 
     <section data-scenario="badge-variants">
-        <h3>Badge — Variants</h3>
+        <h3 class="scenario-caption">Badge — Variants</h3>
         <div class="row">
                     <pdx-badge data-test="primary" value="3" variant="primary"></pdx-badge>
                     <pdx-badge data-test="success" value="7" variant="success"></pdx-badge>
@@ -232,7 +237,7 @@
     </section>
 
     <section data-scenario="badge-shape">
-        <h3>Badge — Shape</h3>
+        <h3 class="scenario-caption">Badge — Shape</h3>
         <div class="row">
                     <pdx-badge data-test="pill" value="42" variant="primary" shape="pill"></pdx-badge>
                     <pdx-badge data-test="square" value="42" variant="primary" shape="square"></pdx-badge>
@@ -240,7 +245,7 @@
     </section>
 
     <section data-scenario="badge-dot">
-        <h3>Badge — Named status dots</h3>
+        <h3 class="scenario-caption">Badge — Named status dots</h3>
         <div class="row">
                     <pdx-badge data-test="dot-online" dot variant="success" label="Online"></pdx-badge>
                     <pdx-badge data-test="dot-busy" dot variant="danger" pulse label="Busy"></pdx-badge>
@@ -249,7 +254,7 @@
     </section>
 
     <section data-scenario="badge-outline">
-        <h3>Badge — Outline variants</h3>
+        <h3 class="scenario-caption">Badge — Outline variants</h3>
         <div class="row">
                     <pdx-badge data-test="o-primary" value="3" variant="outline-primary"></pdx-badge>
                     <pdx-badge data-test="o-success" value="7" variant="outline-success"></pdx-badge>
@@ -259,92 +264,92 @@
     </section>
 
     <section data-scenario="badge-variant-primary">
-        <h3>pdx-badge — variant="primary"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="primary"</h3>
         <pdx-badge data-test="variant" variant="primary"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-secondary">
-        <h3>pdx-badge — variant="secondary"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="secondary"</h3>
         <pdx-badge data-test="variant" variant="secondary"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-success">
-        <h3>pdx-badge — variant="success"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="success"</h3>
         <pdx-badge data-test="variant" variant="success"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-danger">
-        <h3>pdx-badge — variant="danger"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="danger"</h3>
         <pdx-badge data-test="variant" variant="danger"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-warning">
-        <h3>pdx-badge — variant="warning"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="warning"</h3>
         <pdx-badge data-test="variant" variant="warning"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-info">
-        <h3>pdx-badge — variant="info"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="info"</h3>
         <pdx-badge data-test="variant" variant="info"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-muted">
-        <h3>pdx-badge — variant="muted"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="muted"</h3>
         <pdx-badge data-test="variant" variant="muted"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-outline">
-        <h3>pdx-badge — variant="outline"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="outline"</h3>
         <pdx-badge data-test="variant" variant="outline"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-outline-primary">
-        <h3>pdx-badge — variant="outline-primary"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="outline-primary"</h3>
         <pdx-badge data-test="variant" variant="outline-primary"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-outline-success">
-        <h3>pdx-badge — variant="outline-success"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="outline-success"</h3>
         <pdx-badge data-test="variant" variant="outline-success"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-outline-danger">
-        <h3>pdx-badge — variant="outline-danger"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="outline-danger"</h3>
         <pdx-badge data-test="variant" variant="outline-danger"></pdx-badge>
     </section>
 
     <section data-scenario="badge-variant-outline-warning">
-        <h3>pdx-badge — variant="outline-warning"</h3>
+        <h3 class="scenario-caption">pdx-badge — variant="outline-warning"</h3>
         <pdx-badge data-test="variant" variant="outline-warning"></pdx-badge>
     </section>
 
     <section data-scenario="badge-size-md">
-        <h3>pdx-badge — size="md"</h3>
+        <h3 class="scenario-caption">pdx-badge — size="md"</h3>
         <pdx-badge data-test="variant" size="md"></pdx-badge>
     </section>
 
     <section data-scenario="badge-size-sm">
-        <h3>pdx-badge — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-badge — size="sm"</h3>
         <pdx-badge data-test="variant" size="sm"></pdx-badge>
     </section>
 
     <section data-scenario="badge-size-lg">
-        <h3>pdx-badge — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-badge — size="lg"</h3>
         <pdx-badge data-test="variant" size="lg"></pdx-badge>
     </section>
 
     <section data-scenario="badge-shape-pill">
-        <h3>pdx-badge — shape="pill"</h3>
+        <h3 class="scenario-caption">pdx-badge — shape="pill"</h3>
         <pdx-badge data-test="variant" shape="pill"></pdx-badge>
     </section>
 
     <section data-scenario="badge-shape-square">
-        <h3>pdx-badge — shape="square"</h3>
+        <h3 class="scenario-caption">pdx-badge — shape="square"</h3>
         <pdx-badge data-test="variant" shape="square"></pdx-badge>
     </section>
 
     <section data-scenario="button-group-basic">
-        <h3>Button Group — 3 connected buttons</h3>
+        <h3 class="scenario-caption">Button Group — 3 connected buttons</h3>
         <pdx-button-group data-test="bg" aria-label="Text alignment">
                     <pdx-button data-test="bg-first" value="left">Left</pdx-button>
                     <pdx-button data-test="bg-mid" value="center">Center</pdx-button>
@@ -353,7 +358,7 @@
     </section>
 
     <section data-scenario="button-variants">
-        <h3>Button — Variants</h3>
+        <h3 class="scenario-caption">Button — Variants</h3>
         <div class="row">
                     <pdx-button data-test="primary" variant="solid">Primary</pdx-button>
                     <pdx-button data-test="secondary" variant="secondary">Secondary</pdx-button>
@@ -364,7 +369,7 @@
     </section>
 
     <section data-scenario="button-sizes">
-        <h3>Button — Sizes</h3>
+        <h3 class="scenario-caption">Button — Sizes</h3>
         <div class="row">
                     <pdx-button data-test="btn-sm" size="sm">Small</pdx-button>
                     <pdx-button data-test="btn-md">Default</pdx-button>
@@ -373,12 +378,12 @@
     </section>
 
     <section data-scenario="button-disabled">
-        <h3>Button — Disabled</h3>
+        <h3 class="scenario-caption">Button — Disabled</h3>
         <pdx-button data-test="btn-disabled" disabled>Disabled</pdx-button>
     </section>
 
     <section data-scenario="button-icon-only">
-        <h3>Button — Icon-only, named</h3>
+        <h3 class="scenario-caption">Button — Icon-only, named</h3>
         <div class="row">
                     <pdx-button data-test="icon-settings" variant="ghost" aria-label="Settings"><span aria-hidden="true">⚙</span></pdx-button>
                     <pdx-button data-test="icon-more" variant="outline" aria-label="More actions"><span aria-hidden="true">…</span></pdx-button>
@@ -386,12 +391,12 @@
     </section>
 
     <section data-scenario="button-action-pending">
-        <h3>Button — Action pending</h3>
+        <h3 class="scenario-caption">Button — Action pending</h3>
         <pdx-button data-test="btn-pending">Save</pdx-button>
     </section>
 
     <section data-scenario="button-tokens">
-        <h3>Button — Component tokens on one element</h3>
+        <h3 class="scenario-caption">Button — Component tokens on one element</h3>
         <div class="row">
                     <pdx-button data-test="tok" style="--pdx-button-bg: rgb(10, 20, 30); --pdx-button-bg-hover: rgb(1, 2, 3); --pdx-button-color: rgb(250, 240, 230)">Token</pdx-button>
                     <pdx-button data-test="tok-danger" variant="danger" style="--pdx-button-bg: rgb(10, 20, 30)">Danger</pdx-button>
@@ -401,7 +406,7 @@
     </section>
 
     <section data-scenario="button-labels">
-        <h3>Button — Labels of every variant</h3>
+        <h3 class="scenario-caption">Button — Labels of every variant</h3>
         <div class="row">
                     <pdx-button data-test="l-secondary" variant="secondary">secondary</pdx-button>
                     <pdx-button data-test="l-outline" variant="outline">outline</pdx-button>
@@ -415,82 +420,82 @@
     </section>
 
     <section data-scenario="button-variant-primary">
-        <h3>pdx-button — variant="primary"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="primary"</h3>
         <pdx-button data-test="variant" variant="primary"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-solid">
-        <h3>pdx-button — variant="solid"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="solid"</h3>
         <pdx-button data-test="variant" variant="solid"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-secondary">
-        <h3>pdx-button — variant="secondary"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="secondary"</h3>
         <pdx-button data-test="variant" variant="secondary"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-outline">
-        <h3>pdx-button — variant="outline"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="outline"</h3>
         <pdx-button data-test="variant" variant="outline"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-ghost">
-        <h3>pdx-button — variant="ghost"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="ghost"</h3>
         <pdx-button data-test="variant" variant="ghost"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-link">
-        <h3>pdx-button — variant="link"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="link"</h3>
         <pdx-button data-test="variant" variant="link"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-danger">
-        <h3>pdx-button — variant="danger"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="danger"</h3>
         <pdx-button data-test="variant" variant="danger"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-success">
-        <h3>pdx-button — variant="success"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="success"</h3>
         <pdx-button data-test="variant" variant="success"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-warning">
-        <h3>pdx-button — variant="warning"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="warning"</h3>
         <pdx-button data-test="variant" variant="warning"></pdx-button>
     </section>
 
     <section data-scenario="button-variant-info">
-        <h3>pdx-button — variant="info"</h3>
+        <h3 class="scenario-caption">pdx-button — variant="info"</h3>
         <pdx-button data-test="variant" variant="info"></pdx-button>
     </section>
 
     <section data-scenario="button-size-md">
-        <h3>pdx-button — size="md"</h3>
+        <h3 class="scenario-caption">pdx-button — size="md"</h3>
         <pdx-button data-test="variant" size="md"></pdx-button>
     </section>
 
     <section data-scenario="button-size-xs">
-        <h3>pdx-button — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-button — size="xs"</h3>
         <pdx-button data-test="variant" size="xs"></pdx-button>
     </section>
 
     <section data-scenario="button-size-sm">
-        <h3>pdx-button — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-button — size="sm"</h3>
         <pdx-button data-test="variant" size="sm"></pdx-button>
     </section>
 
     <section data-scenario="button-size-lg">
-        <h3>pdx-button — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-button — size="lg"</h3>
         <pdx-button data-test="variant" size="lg"></pdx-button>
     </section>
 
     <section data-scenario="button-size-xl">
-        <h3>pdx-button — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-button — size="xl"</h3>
         <pdx-button data-test="variant" size="xl"></pdx-button>
     </section>
 
     <section data-scenario="chip-variants">
-        <h3>Chip — Variants</h3>
+        <h3 class="scenario-caption">Chip — Variants</h3>
         <div class="row">
                     <pdx-chip data-test="default" label="Default"></pdx-chip>
                     <pdx-chip data-test="primary" label="Primary" variant="primary"></pdx-chip>
@@ -500,22 +505,22 @@
     </section>
 
     <section data-scenario="chip-disabled">
-        <h3>Chip — Disabled</h3>
+        <h3 class="scenario-caption">Chip — Disabled</h3>
         <pdx-chip data-test="disabled" label="Disabled" disabled></pdx-chip>
     </section>
 
     <section data-scenario="chip-selectable-removable">
-        <h3>Chip — Selectable and removable</h3>
+        <h3 class="scenario-caption">Chip — Selectable and removable</h3>
         <pdx-chip data-test="sr" label="Tech" value="tech" selectable removable></pdx-chip>
     </section>
 
     <section data-scenario="chip-selected">
-        <h3>Chip — Selected</h3>
+        <h3 class="scenario-caption">Chip — Selected</h3>
         <pdx-chip data-test="sel" label="Done" variant="success" selectable selected></pdx-chip>
     </section>
 
     <section data-scenario="chip-text-colours">
-        <h3>Chip — Outline and tonal colours</h3>
+        <h3 class="scenario-caption">Chip — Outline and tonal colours</h3>
         <div class="row">
                     <pdx-chip data-test="c-primary" label="primary" variant="primary"></pdx-chip>
                     <pdx-chip data-test="c-success" label="success" variant="success"></pdx-chip>
@@ -530,77 +535,77 @@
     </section>
 
     <section data-scenario="chip-variant-outline">
-        <h3>pdx-chip — variant="outline"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="outline"</h3>
         <pdx-chip data-test="variant" variant="outline"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-primary">
-        <h3>pdx-chip — variant="primary"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="primary"</h3>
         <pdx-chip data-test="variant" variant="primary"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-success">
-        <h3>pdx-chip — variant="success"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="success"</h3>
         <pdx-chip data-test="variant" variant="success"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-danger">
-        <h3>pdx-chip — variant="danger"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="danger"</h3>
         <pdx-chip data-test="variant" variant="danger"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-warning">
-        <h3>pdx-chip — variant="warning"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="warning"</h3>
         <pdx-chip data-test="variant" variant="warning"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-info">
-        <h3>pdx-chip — variant="info"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="info"</h3>
         <pdx-chip data-test="variant" variant="info"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-tonal">
-        <h3>pdx-chip — variant="tonal"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="tonal"</h3>
         <pdx-chip data-test="variant" variant="tonal"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-tonal-primary">
-        <h3>pdx-chip — variant="tonal-primary"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="tonal-primary"</h3>
         <pdx-chip data-test="variant" variant="tonal-primary"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-tonal-success">
-        <h3>pdx-chip — variant="tonal-success"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="tonal-success"</h3>
         <pdx-chip data-test="variant" variant="tonal-success"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-tonal-danger">
-        <h3>pdx-chip — variant="tonal-danger"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="tonal-danger"</h3>
         <pdx-chip data-test="variant" variant="tonal-danger"></pdx-chip>
     </section>
 
     <section data-scenario="chip-variant-tonal-warning">
-        <h3>pdx-chip — variant="tonal-warning"</h3>
+        <h3 class="scenario-caption">pdx-chip — variant="tonal-warning"</h3>
         <pdx-chip data-test="variant" variant="tonal-warning"></pdx-chip>
     </section>
 
     <section data-scenario="chip-size-md">
-        <h3>pdx-chip — size="md"</h3>
+        <h3 class="scenario-caption">pdx-chip — size="md"</h3>
         <pdx-chip data-test="variant" size="md"></pdx-chip>
     </section>
 
     <section data-scenario="chip-size-sm">
-        <h3>pdx-chip — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-chip — size="sm"</h3>
         <pdx-chip data-test="variant" size="sm"></pdx-chip>
     </section>
 
     <section data-scenario="chip-size-lg">
-        <h3>pdx-chip — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-chip — size="lg"</h3>
         <pdx-chip data-test="variant" size="lg"></pdx-chip>
     </section>
 
     <section data-scenario="copy-button-variants">
-        <h3>Copy button — variants, sizes and icon-only</h3>
+        <h3 class="scenario-caption">Copy button — variants, sizes and icon-only</h3>
         <div style="display:flex; gap:12px; align-items:center; padding:8px;">
                     <pdx-copy-button data-test="outline" value="sk-123"></pdx-copy-button>
                     <pdx-copy-button data-test="ghost" variant="ghost" value="sk-123"></pdx-copy-button>
@@ -611,7 +616,7 @@
     </section>
 
     <section data-scenario="divider-orientation">
-        <h3>Divider — Horizontal & Vertical</h3>
+        <h3 class="scenario-caption">Divider — Horizontal &amp; Vertical</h3>
         <div style="width:320px">
                     <div data-test="hwrap" style="width:300px">
                         <pdx-divider data-test="div-h" orientation="horizontal"></pdx-divider>
@@ -625,14 +630,14 @@
     </section>
 
     <section data-scenario="divider-label">
-        <h3>Divider — With Label</h3>
+        <h3 class="scenario-caption">Divider — With Label</h3>
         <div style="width:300px">
                     <pdx-divider data-test="div-label" label="OR" label-position="center"></pdx-divider>
                 </div>
     </section>
 
     <section data-scenario="divider-vertical-row">
-        <h3>Divider — Vertical, in a wrapping row</h3>
+        <h3 class="scenario-caption">Divider — Vertical, in a wrapping row</h3>
         <div data-test="vrow" style="width:400px;display:flex;flex-wrap:wrap;align-items:center;gap:8px">
                     <span data-test="vi1">Home</span>
                     <pdx-divider data-test="vd1" orientation="vertical"></pdx-divider>
@@ -643,29 +648,29 @@
     </section>
 
     <section data-scenario="divider-text-label">
-        <h3>Divider — Text content as the label</h3>
+        <h3 class="scenario-caption">Divider — Text content as the label</h3>
         <div style="width:300px">
                     <pdx-divider data-test="div-text">OR</pdx-divider>
                 </div>
     </section>
 
     <section data-scenario="divider-variant-solid">
-        <h3>pdx-divider — variant="solid"</h3>
+        <h3 class="scenario-caption">pdx-divider — variant="solid"</h3>
         <pdx-divider data-test="variant" variant="solid"></pdx-divider>
     </section>
 
     <section data-scenario="divider-variant-dashed">
-        <h3>pdx-divider — variant="dashed"</h3>
+        <h3 class="scenario-caption">pdx-divider — variant="dashed"</h3>
         <pdx-divider data-test="variant" variant="dashed"></pdx-divider>
     </section>
 
     <section data-scenario="divider-variant-dotted">
-        <h3>pdx-divider — variant="dotted"</h3>
+        <h3 class="scenario-caption">pdx-divider — variant="dotted"</h3>
         <pdx-divider data-test="variant" variant="dotted"></pdx-divider>
     </section>
 
     <section data-scenario="dd-closed">
-        <h3>Dropdown Menu — Trigger closed</h3>
+        <h3 class="scenario-caption">Dropdown Menu — Trigger closed</h3>
         <pdx-dropdown-menu data-test="dd"
                     label="Actions"
                     variant="outline"
@@ -675,7 +680,7 @@
     </section>
 
     <section data-scenario="dd-open">
-        <h3>Dropdown Menu — Open (menu panel visible below trigger)</h3>
+        <h3 class="scenario-caption">Dropdown Menu — Open (menu panel visible below trigger)</h3>
         <div style="padding-bottom: 180px;">
                     <pdx-dropdown-menu data-test="dd-open"
                         label="Actions"
@@ -687,7 +692,7 @@
     </section>
 
     <section data-scenario="dd-custom-trigger">
-        <h3>Dropdown Menu — Custom trigger (slot="trigger")</h3>
+        <h3 class="scenario-caption">Dropdown Menu — Custom trigger (slot="trigger")</h3>
         <pdx-dropdown-menu data-test="dd-custom"
                     items='[{"key":"profile","label":"Profile"},{"key":"out","label":"Sign out"}]'>
                     <span slot="trigger" data-test="dd-avatar" style="display:inline-flex;border-radius:50%;cursor:pointer"><pdx-avatar name="Ada Smith" size="sm"></pdx-avatar></span>
@@ -695,7 +700,7 @@
     </section>
 
     <section data-scenario="dd-disabled">
-        <h3>Dropdown Menu — Disabled</h3>
+        <h3 class="scenario-caption">Dropdown Menu — Disabled</h3>
         <pdx-dropdown-menu data-test="dd-dis"
                     label="Actions"
                     variant="outline"
@@ -706,7 +711,7 @@
     </section>
 
     <section data-scenario="flag-named">
-        <h3>Flag — Named by its region</h3>
+        <h3 class="scenario-caption">Flag — Named by its region</h3>
         <div class="row">
                     <pdx-flag data-test="flag-it" region="IT" locale="en"></pdx-flag>
                     <pdx-flag data-test="flag-jp" region="JP" locale="en"></pdx-flag>
@@ -715,14 +720,14 @@
     </section>
 
     <section data-scenario="flag-decorative">
-        <h3>Flag — Decorative, beside its name</h3>
+        <h3 class="scenario-caption">Flag — Decorative, beside its name</h3>
         <div class="row">
                     <span data-test="flag-label"><pdx-flag data-test="flag-de" region="DE" decorative></pdx-flag> Deutsch</span>
                 </div>
     </section>
 
     <section data-scenario="flag-sizes">
-        <h3>Flag — Sizes (sm / md / lg)</h3>
+        <h3 class="scenario-caption">Flag — Sizes (sm / md / lg)</h3>
         <div class="row">
                     <pdx-flag data-test="flag-sm" region="FR" size="sm" locale="en"></pdx-flag>
                     <pdx-flag data-test="flag-md" region="FR" size="md" locale="en"></pdx-flag>
@@ -731,28 +736,28 @@
     </section>
 
     <section data-scenario="highlight-text">
-        <h3>Highlight — a query marked in a text</h3>
+        <h3 class="scenario-caption">Highlight — a query marked in a text</h3>
         <p data-test="para" style="max-width: 360px; padding: 8px;">
                     <pdx-highlight data-test="hl" text="Café au lait, café crème and a cafeteria" query="cafe"></pdx-highlight>
                 </p>
     </section>
 
     <section data-scenario="icon-decorative">
-        <h3>Icon — Decorative (aria-hidden)</h3>
+        <h3 class="scenario-caption">Icon — Decorative (aria-hidden)</h3>
         <div class="row">
                     <pdx-icon data-test="icon-decorative" name="check"></pdx-icon>
                 </div>
     </section>
 
     <section data-scenario="icon-semantic">
-        <h3>Icon — Semantic (role=img + aria-label)</h3>
+        <h3 class="scenario-caption">Icon — Semantic (role=img + aria-label)</h3>
         <div class="row">
                     <pdx-icon data-test="icon-semantic" name="home" label="Home"></pdx-icon>
                 </div>
     </section>
 
     <section data-scenario="icon-sizes">
-        <h3>Icon — Sizes (sm / md / lg)</h3>
+        <h3 class="scenario-caption">Icon — Sizes (sm / md / lg)</h3>
         <div class="row">
                     <pdx-icon data-test="icon-sm" size="sm" name="check"></pdx-icon>
                     <pdx-icon data-test="icon-md" size="md" name="check"></pdx-icon>
@@ -761,7 +766,7 @@
     </section>
 
     <section data-scenario="kbd-basic">
-        <h3>Kbd — Single & Combo</h3>
+        <h3 class="scenario-caption">Kbd — Single &amp; Combo</h3>
         <div class="row">
                     <pdx-kbd data-test="kbd-single" keys="K"></pdx-kbd>
                     <pdx-kbd data-test="kbd-combo" keys="Ctrl+K"></pdx-kbd>
@@ -770,12 +775,12 @@
     </section>
 
     <section data-scenario="kbd-separator">
-        <h3>Kbd — Combination separator</h3>
+        <h3 class="scenario-caption">Kbd — Combination separator</h3>
         <div class="row"><pdx-kbd data-test="kbd-sep" keys="Ctrl+Shift+P"></pdx-kbd></div>
     </section>
 
     <section data-scenario="kbd-sizes">
-        <h3>Kbd — Sizes</h3>
+        <h3 class="scenario-caption">Kbd — Sizes</h3>
         <div class="row">
                     <pdx-kbd data-test="kbd-sm" size="sm" keys="Esc"></pdx-kbd>
                     <pdx-kbd data-test="kbd-md" keys="Esc"></pdx-kbd>
@@ -784,22 +789,22 @@
     </section>
 
     <section data-scenario="kbd-size-md">
-        <h3>pdx-kbd — size="md"</h3>
+        <h3 class="scenario-caption">pdx-kbd — size="md"</h3>
         <pdx-kbd data-test="variant" size="md"></pdx-kbd>
     </section>
 
     <section data-scenario="kbd-size-sm">
-        <h3>pdx-kbd — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-kbd — size="sm"</h3>
         <pdx-kbd data-test="variant" size="sm"></pdx-kbd>
     </section>
 
     <section data-scenario="kbd-size-lg">
-        <h3>pdx-kbd — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-kbd — size="lg"</h3>
         <pdx-kbd data-test="variant" size="lg"></pdx-kbd>
     </section>
 
     <section data-scenario="meter-regions">
-        <h3>Meter — a level, and how it reads</h3>
+        <h3 class="scenario-caption">Meter — a level, and how it reads</h3>
         <div style="padding: 16px;"><div style="width: 400px; display: flex; flex-direction: column; gap: 16px;">
                     <pdx-meter data-test="plain" label="Disk used" value="25" show-value></pdx-meter>
                     <pdx-meter data-test="range" label="Seats" value="30" min="10" max="50" show-value></pdx-meter>
@@ -812,29 +817,29 @@
     </section>
 
     <section data-scenario="meter-segments">
-        <h3>Meter — parts of one whole</h3>
+        <h3 class="scenario-caption">Meter — parts of one whole</h3>
         <div style="padding: 16px;"><div style="width: 400px;">
                     <pdx-meter data-test="group" label="Storage" max="100"></pdx-meter>
                 </div></div>
     </section>
 
     <section data-scenario="meter-size-md">
-        <h3>pdx-meter — size="md"</h3>
+        <h3 class="scenario-caption">pdx-meter — size="md"</h3>
         <pdx-meter data-test="variant" size="md"></pdx-meter>
     </section>
 
     <section data-scenario="meter-size-sm">
-        <h3>pdx-meter — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-meter — size="sm"</h3>
         <pdx-meter data-test="variant" size="sm"></pdx-meter>
     </section>
 
     <section data-scenario="meter-size-lg">
-        <h3>pdx-meter — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-meter — size="lg"</h3>
         <pdx-meter data-test="variant" size="lg"></pdx-meter>
     </section>
 
     <section data-scenario="spinner-variants">
-        <h3>Spinner — the theme's shape, then the seven by name</h3>
+        <h3 class="scenario-caption">Spinner — the theme's shape, then the seven by name</h3>
         <div class="row">
                     <pdx-spinner data-test="spin-default" label="Loading content"></pdx-spinner>
                     <pdx-spinner data-test="spin-ring" variant="spinner" label="Loading content"></pdx-spinner>
@@ -848,7 +853,7 @@
     </section>
 
     <section data-scenario="spinner-sizes">
-        <h3>Spinner — Sizes</h3>
+        <h3 class="scenario-caption">Spinner — Sizes</h3>
         <div class="row">
                     <pdx-spinner data-test="spin-sm" size="sm" label="Loading"></pdx-spinner>
                     <pdx-spinner data-test="spin-md" size="md" label="Loading"></pdx-spinner>
@@ -857,32 +862,32 @@
     </section>
 
     <section data-scenario="spinner-size-md">
-        <h3>pdx-spinner — size="md"</h3>
+        <h3 class="scenario-caption">pdx-spinner — size="md"</h3>
         <pdx-spinner data-test="variant" size="md"></pdx-spinner>
     </section>
 
     <section data-scenario="spinner-size-xs">
-        <h3>pdx-spinner — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-spinner — size="xs"</h3>
         <pdx-spinner data-test="variant" size="xs"></pdx-spinner>
     </section>
 
     <section data-scenario="spinner-size-sm">
-        <h3>pdx-spinner — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-spinner — size="sm"</h3>
         <pdx-spinner data-test="variant" size="sm"></pdx-spinner>
     </section>
 
     <section data-scenario="spinner-size-lg">
-        <h3>pdx-spinner — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-spinner — size="lg"</h3>
         <pdx-spinner data-test="variant" size="lg"></pdx-spinner>
     </section>
 
     <section data-scenario="spinner-size-xl">
-        <h3>pdx-spinner — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-spinner — size="xl"</h3>
         <pdx-spinner data-test="variant" size="xl"></pdx-spinner>
     </section>
 
     <section data-scenario="split-basic">
-        <h3>Split Button — Primary + chevron (closed)</h3>
+        <h3 class="scenario-caption">Split Button — Primary + chevron (closed)</h3>
         <pdx-split-button data-test="sb"
                     label="Save"
                     variant="primary"
@@ -892,7 +897,7 @@
     </section>
 
     <section data-scenario="split-menu">
-        <h3>Split Button — Dropdown menu open (after click on chevron)</h3>
+        <h3 class="scenario-caption">Split Button — Dropdown menu open (after click on chevron)</h3>
         <pdx-split-button data-test="sb-menu"
                     label="Actions"
                     variant="primary"
@@ -902,7 +907,7 @@
     </section>
 
     <section data-scenario="split-open">
-        <h3>Split Button — Open (the menu is in the picture)</h3>
+        <h3 class="scenario-caption">Split Button — Open (the menu is in the picture)</h3>
         <div style="padding: 8px 8px 180px;">
                     <pdx-split-button data-test="sb-open"
                         label="Actions"
@@ -914,7 +919,7 @@
     </section>
 
     <section data-scenario="split-disabled">
-        <h3>Split Button — Disabled</h3>
+        <h3 class="scenario-caption">Split Button — Disabled</h3>
         <pdx-split-button data-test="sb-dis"
                     label="Save"
                     variant="primary"

@@ -100,7 +100,7 @@
     align-items: center;
     gap: 0.625rem;
     padding: 0.875rem 1rem;
-    background: var(--pdx-surface-3, var(--pdx-color-surface));
+    background: var(--pdx-color-overlay);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-lg);
@@ -196,7 +196,7 @@
 
 /* ===== Bordered variant — left border accent, neutral bg ===== */
 .pdx-toast-bordered {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-overlay);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
 }
 .pdx-toast-bordered.pdx-toast-success { border-left: 3px solid var(--pdx-color-success); }
@@ -206,7 +206,7 @@
 
 /* ===== Minimal variant — no border, no background tint ===== */
 .pdx-toast-minimal {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-overlay);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-left-width: var(--pdx-border-width);
 }
@@ -216,17 +216,17 @@
     gap: 0.4rem;
     padding: 0.5rem 0.75rem;
 }
-.pdx-toast-compact .pdx-toast-title { font-size: 0.75rem; }
-.pdx-toast-compact .pdx-toast-message { font-size: 0.7rem; }
-.pdx-toast-compact:not(.pdx-toast-rich) .pdx-toast-message { font-size: 0.75rem; }
+.pdx-toast-compact .pdx-toast-title { font-size: var(--pdx-text-xs); }
+.pdx-toast-compact .pdx-toast-message { font-size: var(--pdx-text-xs); }
+.pdx-toast-compact:not(.pdx-toast-rich) .pdx-toast-message { font-size: var(--pdx-text-xs); }
 
 .pdx-toast-large {
     gap: 0.75rem;
     padding: 1.125rem 1.25rem;
 }
-.pdx-toast-large .pdx-toast-title { font-size: 1rem; }
-.pdx-toast-large .pdx-toast-message { font-size: 0.875rem; }
-.pdx-toast-large:not(.pdx-toast-rich) .pdx-toast-message { font-size: 1rem; }
+.pdx-toast-large .pdx-toast-title { font-size: var(--pdx-text-base); }
+.pdx-toast-large .pdx-toast-message { font-size: var(--pdx-text-sm); }
+.pdx-toast-large:not(.pdx-toast-rich) .pdx-toast-message { font-size: var(--pdx-text-base); }
 
 /* ===== Rich layout — title + description ===== */
 .pdx-toast-rich {
@@ -248,7 +248,7 @@
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-sm);
     padding: 0.2rem 0.5rem;
-    font-size: 0.7rem;
+    font-size: var(--pdx-text-xs);
     font-weight: var(--pdx-weight-medium);
     cursor: pointer;
     color: var(--pdx-color-text);
@@ -267,7 +267,7 @@
 
 .pdx-toast-icon {
     flex-shrink: 0;
-    font-size: 1.1rem;
+    font-size: var(--pdx-text-lg);
     line-height: 1;
     margin-top: 1px;
 }
@@ -279,13 +279,13 @@
 
 .pdx-toast-title {
     font-weight: var(--pdx-weight-semibold);
-    font-size: 0.875rem;
+    font-size: var(--pdx-text-sm);
     color: var(--pdx-color-text);
     line-height: 1.4;
 }
 
 .pdx-toast-message {
-    font-size: 0.8125rem;
+    font-size: var(--pdx-text-sm);
     color: var(--pdx-color-muted);
     line-height: 1.4;
 }
@@ -297,7 +297,7 @@
 /* Without title, message is the main content */
 .pdx-toast:not(.pdx-toast-rich) .pdx-toast-message {
     color: var(--pdx-color-text);
-    font-size: 0.875rem;
+    font-size: var(--pdx-text-sm);
 }
 
 .pdx-toast-close {
@@ -311,7 +311,7 @@
     border: none;
     color: var(--pdx-color-muted);
     cursor: pointer;
-    font-size: 1rem;
+    font-size: var(--pdx-text-base);
     padding: 0;
     line-height: 1;
     transition: color var(--pdx-transition);

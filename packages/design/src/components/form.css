@@ -277,7 +277,7 @@
 }
 
 .pdx-field-list-dialog {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-overlay);
     border-radius: var(--pdx-radius-lg);
     box-shadow: var(--pdx-shadow-xl);
     padding: var(--pdx-space-lg);

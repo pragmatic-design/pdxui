@@ -173,7 +173,7 @@ hr {
 
 code:not(pre code) {
     font-family: var(--pdx-font-mono);
-    font-size: 0.875em;
+    font-size: var(--pdx-text-sm);
     padding: 0.15em 0.4em;
     background: var(--pdx-color-inset);
     border-radius: var(--pdx-radius-sm);
@@ -325,7 +325,7 @@ kbd,
     min-width: 1.5em;
     padding: 0.1em 0.4em;
     font-family: var(--pdx-font-mono);
-    font-size: 0.85em;
+    font-size: var(--pdx-text-xs);
     line-height: 1;
     color: var(--pdx-color-text);
     background: var(--pdx-color-inset);

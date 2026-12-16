@@ -3,7 +3,7 @@
     :hidden="!visible()"
     style="align-items:center;gap:var(--pdx-space-md);flex-wrap:wrap;max-width:100%;box-sizing:border-box;padding:var(--pdx-space-xs) var(--pdx-space-md);border:1px solid var(--pdx-color-border);border-radius:var(--pdx-radius-md);background:var(--pdx-color-inset)"
     :style="{ display: visible() ? 'inline-flex' : 'none' }">
-    <span class="pdx-bulk-count" data-part="count" style="font-weight:600;font-size:.85rem;white-space:nowrap">{{ countLabel() }}</span>
+    <span class="pdx-bulk-count" data-part="count" style="font-weight:600;font-size:var(--pdx-text-sm);white-space:nowrap">{{ countLabel() }}</span>
     <div class="pdx-bulk-buttons" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--pdx-space-xs)">
       @for (actions as a; track a.key) {
         <button type="button" size="sm" data-part="action" :class="'pdx-bulk-action ' + (a.tone ? 'pdx-' + a.tone : 'pdx-ghost')"
@@ -23,7 +23,7 @@
         @click="clear()" :innerHTML="GLYPH_CLOSE"></button>
     }
     <div class="pdx-bulk-result" data-part="result" tabindex="-1" role="status" hidden
-      style="flex-basis:100%;font-size:.85rem"></div>
+      style="flex-basis:100%;font-size:var(--pdx-text-sm)"></div>
   </div>
 </template>
 

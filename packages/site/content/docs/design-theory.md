@@ -30,11 +30,14 @@ gets a ramp that looks like a ramp on any hue you hand it.
 
 Three consequences you will feel:
 
-- **A ramp is one hue and two curves.** `generatePalette(hue)` emits 10 shades (50…900) from
-  fixed lightness and chroma arrays. Lightness runs `0.97 → 0.22`. Chroma does **not** run
-  flat: it climbs from `0.03` at shade 50 to a peak of `0.20` at shade 600, then falls back to
-  `0.10` at 900 — because a near-white or a near-black physically cannot hold much chroma. A
-  flat chroma would give you a washed-out 50 and an out-of-gamut 900.
+- **A ramp is its role's colour and two curves.** Each role (`--pdx-primary-50 … -900`, and the
+  same for secondary, accent and the statuses) has 10 shades, each derived from the role's colour
+  with relative colour syntax: the role's hue, a fixed lightness per shade, and a share of the
+  role's chroma. Lightness runs `0.97 → 0.22`. Chroma does **not** run flat: it climbs from 17%
+  of the role's at shade 50 to 111% at shade 600, then falls back to 56% at 900 — because a
+  near-white or a near-black physically cannot hold much chroma. A flat chroma would give you a
+  washed-out 50 and an out-of-gamut 900. A low-chroma role, like neutral's charcoal, gets a
+  low-chroma ramp, and a role a theme changes takes its ramp with it.
 - **Greys are not grey.** `generateGrays(hue)` emits 11 shades with chroma between `0.002`
   and `0.015`, tinted with the theme's neutral hue (the brand's hue unless you pass
   `neutralHue`). A truly neutral grey next to a saturated brand reads as *dirty*; a whisper of
@@ -101,6 +104,12 @@ Your brand lightness is otherwise **preserved**. `generatePrimaryColors()` clamp
 a primary that really is that purple. (An earlier version pinned every primary to `L 0.55`
 and silently shifted every brand.)
 
+The one other nudge is the page. The primary is the fill of the main action and of every on
+state — a checked radio, a switch, a slider's fill — so it must stand out from what is around it:
+WCAG 1.4.11's 3:1 against the page and against a card. A pale brand on the light page, or a
+charcoal one on the dark page, is moved off it — darker on light, lighter on dark — by the least
+amount that clears both, and its label is chosen afterwards.
+
 ## 4. Light and dark are one theme, not two
 
 `pdx-scheme` is a **dimension** of a theme, not a separate theme. Every surface and interactive
@@ -151,7 +160,9 @@ black.
 **Type** — modular ratios: minor third `1.2`, major third `1.25`, perfect fourth `1.333`,
 golden `1.618`. But note the deliberate asymmetry: **the type scale is not part of a theme's
 identity here.** `tokens.css` owns one fluid `clamp()` scale that every theme shares, and the
-engine emits `--pdx-text-*` **only** if you explicitly pass `typeScale`. What themes actually
+engine emits `--pdx-text-*` **only** if you explicitly pass `typeScale`. Either way no step is under
+12px: `--pdx-text-xs` is `0.75rem`, and a generated scale's steps below the base stop there, every
+font size in the design CSS is one of the steps, and the token lint rejects a literal. What themes actually
 personalise is the **weights** (`--pdx-weight-medium`, `--pdx-weight-semibold`) — 5 of the 13
 shipped themes override one (`material`, `fluent`, `metro`, `cyberpunk`, `playful`), and `editorial`
 and `metro` set the heading weight (`--pdx-weight-heading`). That is what typographic personality looks like in this system.

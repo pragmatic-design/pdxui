@@ -69,7 +69,7 @@
 .pdx-table th[data-sort]::after {
     content: '⇅';
     margin-left: var(--pdx-space-xs);
-    font-size: 0.75em;
+    font-size: var(--pdx-text-xs);
     opacity: 0.3;
 }
 

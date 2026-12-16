@@ -125,7 +125,7 @@ pdx-select {
 
 /* ── Dropdown (positioned by usePopover — position/left/top set inline) ── */
 .pdx-select-dropdown {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-float-radius);
     box-shadow: var(--pdx-float-shadow);
@@ -209,7 +209,7 @@ pdx-select {
 .pdx-select-option[aria-selected="true"]::after {
     content: '\2713';
     margin-left: auto;
-    font-size: 0.85em;
+    font-size: var(--pdx-text-sm);
     color: var(--pdx-color-primary-ink);
 }
 /* Hide checkmark in multi mode (checkbox used instead) */

@@ -5,10 +5,7 @@
    ========================================================================== */
 
 [pdx-theme="corporate"] {
-    --pdx-hue-primary: 220;
-    --pdx-hue-accent:  200;
-
-    /* Explicit colors (oklch doesn't support var() in hue) */
+    /* Explicit colors */
     --pdx-color-primary:       oklch(0.515 0.18 220);
     --pdx-color-primary-hover: oklch(0.48 0.20 220);
     --pdx-color-primary-text:  oklch(0.98 0.01 220);
@@ -81,7 +78,7 @@
 /* Breadcrumb: pipe separator */
 [pdx-theme="corporate"] .pdx-breadcrumb:not(:where([pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]), [pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]) *)) { --pdx-breadcrumb-separator: '|'; }
 [pdx-theme="corporate"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]), [pdx-theme="corporate"] [pdx-theme]:not([pdx-theme="corporate"]) *))::after {
-    font-size: 0.8em;
+    font-size: var(--pdx-text-xs);
 }
 
 /* Table: strong header, no uppercase removed (keep uppercase — it's business) */

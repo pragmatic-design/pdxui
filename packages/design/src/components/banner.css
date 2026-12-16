@@ -25,7 +25,7 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.5rem 1rem;
-    font-size: 0.8125rem;
+    font-size: var(--pdx-text-sm);
     width: 100%;
     background: var(--pdx-color-primary);
     color: var(--pdx-color-primary-text);
@@ -64,7 +64,7 @@
 
 .pdx-banner-icon {
     flex-shrink: 0;
-    font-size: 1rem;
+    font-size: var(--pdx-text-base);
 }
 
 .pdx-banner-text {
@@ -89,7 +89,7 @@
     border: none;
     color: inherit;
     cursor: pointer;
-    font-size: 1.1rem;
+    font-size: var(--pdx-text-lg);
     padding: 0;
     opacity: 0.7;
     transition: opacity var(--pdx-transition);
