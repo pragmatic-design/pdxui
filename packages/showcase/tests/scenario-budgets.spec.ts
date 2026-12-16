@@ -148,11 +148,15 @@ import { scenarioDist } from './scenarios-build';
  * and on CI): its page is routed, and the router records a page as active before connecting it,
  * publishes params only when they change, finds a layout's own slot and leaves a reload to the
  * browser (#1957). The others within theirs.
+ *
+ * crud js 52.9 → 53.0 (the owner's standing rule; 52.9 on main, 53.0 with the change, locally): its
+ * page is routed, and the router asks the shown route's guards again when the permissions change
+ * (#1957). The others within theirs.
  */
 const BUDGET_KB: Record<string, { js: number; css: number }> = {
     hello: { js: 7.3, css: 0 },
     benchmark: { js: 11.2, css: 0 },
-    crud: { js: 52.9, css: 8.2 },
+    crud: { js: 53.0, css: 8.2 },
     dashboard: { js: 18.8, css: 10.6 },
 };
 /**
