@@ -359,6 +359,10 @@ A few rules worth knowing:
 - **the outlet is the declaration.** A route is a parent because its page renders an outlet, not
   because its path happens to be a prefix. `/owners` and `/owners/new` share a prefix and are
   siblings; nothing changes for them;
+- **and an outlet takes every route below its path.** Once the `/orders` page renders an outlet,
+  for a side panel say, `/orders/:id` renders inside that list, not instead of it. For a detail that
+  replaces the list, the list page renders no outlet. There is no option to opt a route out: the
+  outlet is the declaration;
 - **params from every level** reach every level: the child reads `id` *and* `n`, and the parent sees
   them too — it is one match;
 - **a bare parent URL is the parent alone.** `/tickets/7` renders the ticket with an empty outlet,
