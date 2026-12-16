@@ -4,6 +4,7 @@
     <p class="pdx-txt-body pdx-ink-muted intro">
       Screen-edge notifications with stacking, 4 semantic variants, progress bar, and 6 container positions.
       <strong>CSS only</strong> — apply classes to standard <code>&lt;div&gt;</code> elements.
+      For a message that has to stay until it is read, see <a href="/design/feedback">which message</a>.
     </p>
 
     <!-- ═══ Variants ═══ -->
