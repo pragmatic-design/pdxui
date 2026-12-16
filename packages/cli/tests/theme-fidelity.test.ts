@@ -99,7 +99,7 @@ function shippedTokens(theme: string): Record<string, string> {
     const firstBlockEnd = css.indexOf('\n}');
     collect(css.slice(0, firstBlockEnd));
     // Component-scoped vocabulary: declared inside the rule it styles, not the theme block.
-    collect(css.slice(firstBlockEnd), /^--pdx-(table-header-|card-(radius|shadow|border-color)|button-hover-)/);
+    collect(css.slice(firstBlockEnd), /^--pdx-(table-header-|card-(radius|shadow|border-width|border-color)|button-hover-)/);
     return out;
 }
 
@@ -314,7 +314,7 @@ describe('engine ↔ shipped theme fidelity', () => {
                 '--pdx-table-header-border-width', '--pdx-table-header-border-color',
                 // Card VALUES + premium hover: both are per-theme CSS the engine
                 // expresses too.
-                '--pdx-card-radius', '--pdx-card-shadow', '--pdx-card-border-color',
+                '--pdx-card-radius', '--pdx-card-shadow', '--pdx-card-border-width', '--pdx-card-border-color',
                 '--pdx-button-shadow-hover', '--pdx-button-transform-hover',
             ];
             for (const token of BEHAVIOR) {

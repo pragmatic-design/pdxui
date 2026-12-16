@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 // What identifies a control must stand 3:1 against what is around it (WCAG 1.4.11, #1511). The
 // boundaries were the decorative border: a text field's frame 1.27:1 in neutral, an unchecked
-// checkbox 1.75:1, a switch's off track 1.67:1. Measured here as rendered, in every theme and scheme,
+// checkbox 1.75:1, a switch's off track 1.67:1 (now a ring, #1913). Measured here as rendered, in every theme and scheme,
 // with the input style the theme declares (`--pdx-input-style`, which the app shell mirrors into the
 // attribute): the frame of an outlined field, the line under a filled or underlined one. A theme's own
 // control colour counts as rendered, so one that sets a field border under 3:1 fails here.
@@ -49,9 +49,11 @@ async function boundaries(page: Page, theme: string, scheme: string): Promise<Re
         for (const el of box.querySelectorAll<HTMLElement>('[data-c]')) {
             const cs = getComputedStyle(el);
             const name = el.dataset.c!;
-            // The switch's off track is its fill; every other control is identified by its line —
-            // the bottom one under a filled or underlined field, the frame otherwise.
-            const mark = name === 'switch' ? cs.backgroundColor
+            // The switch's off track is its ring, an inset box-shadow (#1913: off is an outline, on is
+            // filled); every other control is identified by its line — the bottom one under a filled
+            // or underlined field, the frame otherwise.
+            const ring = /^((?:rgb|oklch|oklab|lab|lch|color|hsl)a?\([^)]*\)|#[0-9a-f]+|[a-z]+)/i.exec(cs.boxShadow)?.[1] ?? 'transparent';
+            const mark = name === 'switch' ? ring
                 : (style === 'filled' || style === 'underlined') ? cs.borderBottomColor : cs.borderTopColor;
             const ground = lum(...page);
             // A filled field's line sits on its own fill; the others on the page.

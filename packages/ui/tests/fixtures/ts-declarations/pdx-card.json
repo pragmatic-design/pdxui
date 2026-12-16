@@ -283,6 +283,10 @@
       "default": "var(--pdx-color-border)"
     },
     {
+      "name": "--pdx-card-border-width",
+      "default": "var(--pdx-border-width)"
+    },
+    {
       "name": "--pdx-card-radius",
       "default": "var(--pdx-radius-lg)"
     },

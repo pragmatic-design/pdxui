@@ -131,19 +131,14 @@
     --pdx-color-bg:         light-dark(var(--pdx-gray-50),  var(--pdx-gray-950));
     --pdx-color-surface:    light-dark(white,               var(--pdx-gray-900));
     --pdx-color-inset:      light-dark(var(--pdx-gray-100), var(--pdx-gray-800));
-    --pdx-color-overlay:    light-dark(white,               var(--pdx-gray-800));
+    /* Overlay — a dialog, drawer, sheet or palette: in dark a step lighter than a card, since a shadow barely reads there (#1913).
+       Raised — a popup that opens from a control (select, menu, date picker): a step above overlay, as it opens inside a dialog too.
+       Both white in light, where the shadow does the work; both derived from the surface, so a theme that sets its surface gets them. */
+    --pdx-color-overlay: light-dark(white, oklch(from var(--pdx-color-surface) calc(l + 0.03) c h));
+    --pdx-color-raised: light-dark(white, oklch(from var(--pdx-color-surface) calc(l + 0.06) c h));
     /* Backdrop — the dimmed page behind a dialog, drawer, sheet or palette, one value in both schemes; -strong, the page all but gone behind an image lightbox */
     --pdx-color-backdrop:   oklch(0 0 0 / 0.5);
     --pdx-color-backdrop-strong: oklch(0 0 0 / 0.9);
-
-    /* Tonal elevation (Material 3). In DARK, higher elevation = LIGHTER surface —
-       shadows read poorly on dark backgrounds, so overlays/dialogs/menus separate
-       by tone. In LIGHT they stay at ~base surface (the shadow does the work). */
-    --pdx-surface-1:       light-dark(white,                 var(--pdx-gray-900));
-    --pdx-surface-2:       light-dark(oklch(0.995 0.002 260), oklch(0.205 0.010 260));
-    --pdx-surface-3:       light-dark(oklch(0.990 0.003 260), oklch(0.225 0.012 260));
-    --pdx-surface-4:       light-dark(oklch(0.985 0.004 260), oklch(0.245 0.012 260));
-    --pdx-surface-5:       light-dark(oklch(0.980 0.004 260), oklch(0.265 0.014 260));
 
     /* Text */
     --pdx-color-text:       light-dark(var(--pdx-gray-900), var(--pdx-gray-100));
@@ -174,9 +169,11 @@
     /* Interactive — light-dark variants for proper dark mode */
     /* Neutral charcoal primary — functional, deliberately unbranded.
        Very low chroma (0.02) = almost pure gray with a hint of cool.
-       Themes override with their own personality color. */
-    --pdx-color-primary:         oklch(0.35 0.02 260);
-    --pdx-color-primary-hover:   oklch(0.28 0.03 260);
+       Themes override with their own personality color. In dark it is a lighter grey: the charcoal
+       was 1.78:1 on the dark page, under the secondary's 3.50 (#1913); 0.52 clears 3:1 and keeps the
+       white label. */
+    --pdx-color-primary:         light-dark(oklch(0.35 0.02 260), oklch(0.52 0.02 260));
+    --pdx-color-primary-hover:   light-dark(oklch(0.28 0.03 260), oklch(0.46 0.03 260));
     --pdx-color-primary-text:    oklch(0.98 0.002 260);
 
     /* Tonal secondary, derived from the primary
@@ -481,10 +478,13 @@
        A pdx-spinner's `variant` overrides it; the library's own spinners pass none. */
     --pdx-spinner-shape:       spinner;    /* spinner | dots | bar | pulse | bars | orbit | arc */
 
-    /* Cards — `--pdx-card-style` picks the STRUCTURE; these three carry the VALUES. */
+    /* Cards — `--pdx-card-style` picks the STRUCTURE; these carry the VALUES, the border's width and colour included.
+       A theme sets the border through these, never the `border` shorthand on the card, which from the
+       themes' layer took .pdx-card-accent's top edge away (#1913). */
     --pdx-card-style:        bordered;     /* bordered | elevated | flat */
     --pdx-card-radius:       var(--pdx-radius-lg);
     --pdx-card-shadow:       var(--pdx-shadow-sm);
+    --pdx-card-border-width: var(--pdx-border-width);
     --pdx-card-border-color: var(--pdx-color-border);
 
     /* Accordion — the disclosure mark of both tiers, a behaviour (#1937).

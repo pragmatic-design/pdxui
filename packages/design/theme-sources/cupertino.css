@@ -182,7 +182,7 @@ details.pdx-accordion {
     background: light-dark(oklch(1 0 0 / 0.8), oklch(0.18 0.005 60 / 0.8));
     backdrop-filter: blur(8px) saturate(1.1);
     -webkit-backdrop-filter: blur(8px) saturate(1.1);
-    border: var(--pdx-border-width) solid light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));
+    --pdx-card-border-color: light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));   /* not `border`: an accent keeps its top edge (#1913) */
     box-shadow: var(--pdx-shadow-sm);
 }
 .pdx-surface-card[interactive]:hover {
@@ -255,7 +255,7 @@ details.pdx-accordion {
 
 /* ── Date Picker: Apple HIG — vibrancy panel, generous radius ── */
 .pdx-date-picker-panel {
-    background: light-dark(oklch(1 0 0 / 0.85), oklch(0.15 0.005 60 / 0.85));
+    background: oklch(from var(--pdx-color-raised) l c h / 0.85);   /* a popup's tone, frosted (#1913) */
     backdrop-filter: blur(20px) saturate(1.2);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
     border: 1px solid light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));

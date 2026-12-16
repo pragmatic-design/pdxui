@@ -100,7 +100,7 @@
     align-items: center;
     gap: 0.625rem;
     padding: 0.875rem 1rem;
-    background: var(--pdx-surface-3, var(--pdx-color-surface));
+    background: var(--pdx-color-overlay);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-lg);
@@ -196,7 +196,7 @@
 
 /* ===== Bordered variant — left border accent, neutral bg ===== */
 .pdx-toast-bordered {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-overlay);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
 }
 .pdx-toast-bordered.pdx-toast-success { border-left: 3px solid var(--pdx-color-success); }
@@ -206,7 +206,7 @@
 
 /* ===== Minimal variant — no border, no background tint ===== */
 .pdx-toast-minimal {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-overlay);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-left-width: var(--pdx-border-width);
 }

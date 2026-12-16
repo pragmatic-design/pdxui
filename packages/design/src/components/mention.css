@@ -78,7 +78,7 @@ pdx-mention {
 .pdx-mention-dropdown {
     position: fixed;
     z-index: var(--pdx-z-popover);
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-lg);

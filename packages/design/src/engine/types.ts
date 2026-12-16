@@ -77,6 +77,7 @@ export interface BehaviorTokens {
     /** Card VALUES (the structure comes from cardStyle). */
     cardRadius?: string;
     cardShadow?: string;
+    cardBorderWidth?: string;
     cardBorderColor?: string;
     /** Premium hover on the primary button — the base reads these on :hover. */
     buttonHoverShadow?: string;

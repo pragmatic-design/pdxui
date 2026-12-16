@@ -128,7 +128,7 @@
 
 /* Card: borderless, just bottom line */
 [pdx-theme="editorial"] .pdx-surface-card:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) {
-    border: none;
+    --pdx-card-border-width: 0;   /* the token, not `border: none`: an accent keeps its top edge (#1913) */
     border-bottom: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: 0;
     box-shadow: none;

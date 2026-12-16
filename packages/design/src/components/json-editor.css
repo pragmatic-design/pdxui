@@ -3,7 +3,7 @@
 
 /* Sub-modal (body-level) */
 .jed-back { position: fixed; inset: 0; z-index: 4000; background: var(--pdx-color-backdrop); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 2rem; }
-.jed-box { width: min(1000px, 96vw); max-height: 88vh; display: flex; flex-direction: column; background: var(--pdx-color-surface); border: 1px solid var(--pdx-color-border); border-radius: 12px; box-shadow: var(--pdx-shadow-lg, 0 20px 60px rgba(0, 0, 0, .3)); overflow: hidden; }
+.jed-box { width: min(1000px, 96vw); max-height: 88vh; display: flex; flex-direction: column; background: var(--pdx-color-overlay); border: 1px solid var(--pdx-color-border); border-radius: 12px; box-shadow: var(--pdx-shadow-lg, 0 20px 60px rgba(0, 0, 0, .3)); overflow: hidden; }
 .jed-head { padding: .9rem 1.2rem; font-size: 1.05rem; font-weight: 700; color: var(--pdx-color-text); border-bottom: 1px solid var(--pdx-color-border); }
 .jed-body { padding: 1rem 1.2rem; overflow: auto; display: flex; flex-direction: column; gap: .8rem; }
 .jed-foot { padding: .8rem 1.2rem; display: flex; justify-content: flex-end; gap: .6rem; border-top: 1px solid var(--pdx-color-border); }

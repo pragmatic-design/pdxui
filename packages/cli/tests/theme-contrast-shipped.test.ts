@@ -221,6 +221,71 @@ describe('every shipped theme keeps its focus colour visible on its own surfaces
 });
 
 /**
+ * The primary is the fill that stands out on the page, in both schemes (#1913). WCAG 1.4.11 asks a
+ * control's fill for 3:1 against what surrounds it, and the main action must stand out more than
+ * the secondary beside it: neutral's charcoal primary had one value for both schemes, 1.78:1 on the
+ * dark page against the secondary's 3.50.
+ */
+const PRIMARY_MIN = 3;
+
+describe('every shipped theme keeps its primary the fill that stands out on its page', () => {
+    for (const file of themeFiles) {
+        const theme = file.replace('.css', '');
+        const tokens = new Map([...base, ...declarations(join(THEMES, file))]);
+        for (const scheme of ['light', 'dark'] as const) {
+            it(`${theme} · ${scheme}`, () => {
+                const read = (name: string) => resolve(tokens, name, scheme);
+                const [bgTok, surfaceTok, primaryTok, secondaryTok] = [read('--pdx-color-bg'), read('--pdx-color-surface'), read('--pdx-color-primary'), read('--pdx-color-secondary')];
+                expect([bgTok, surfaceTok, primaryTok, secondaryTok].every(Boolean), `${theme}/${scheme}: bg, surface, primary or secondary not resolved`).toBe(true);
+                const canvas = parseColorToken(scheme === 'light' ? 'white' : 'oklch(0.2 0 0)', scheme)!;
+                const bg = compositeOver(bgTok!, canvas);
+                const card = compositeOver(surfaceTok!, bg);
+                const primary = wcagContrast(compositeOver(primaryTok!, bg), bg);
+                const onCard = wcagContrast(compositeOver(primaryTok!, card), card);
+                const secondary = wcagContrast(compositeOver(secondaryTok!, bg), bg);
+                expect(primary, `${theme}/${scheme}: primary on bg is ${primary.toFixed(2)}:1`).toBeGreaterThanOrEqual(PRIMARY_MIN);
+                // Every on state is the primary, on a card as often as on the page.
+                expect(onCard, `${theme}/${scheme}: primary on surface is ${onCard.toFixed(2)}:1`).toBeGreaterThanOrEqual(PRIMARY_MIN);
+                expect(primary, `${theme}/${scheme}: primary ${primary.toFixed(2)}:1 does not stand out more than secondary ${secondary.toFixed(2)}:1`)
+                    .toBeGreaterThan(secondary);
+            });
+        }
+    }
+});
+
+/**
+ * A popup sits above the surface it opens from (#1913). In dark a shadow barely reads, so the
+ * levels separate by tone: a dialog or drawer (`--pdx-color-overlay`) a step lighter than a card,
+ * a popup that opens from a control (`--pdx-color-raised`) a step lighter again, since it can open
+ * from inside a dialog. In light they are not darker than a card: the shadow does the work there.
+ */
+const ELEVATION_STEP = 0.02;
+
+describe('every shipped theme raises its dialogs and popups above its cards', () => {
+    for (const file of themeFiles) {
+        const theme = file.replace('.css', '');
+        const tokens = new Map([...base, ...declarations(join(THEMES, file))]);
+        for (const scheme of ['light', 'dark'] as const) {
+            it(`${theme} · ${scheme}`, () => {
+                const read = (name: string) => resolve(tokens, name, scheme);
+                const levels = ['--pdx-color-bg', '--pdx-color-surface', '--pdx-color-overlay', '--pdx-color-raised'].map(read);
+                expect(levels.every(Boolean), `${theme}/${scheme}: a ground could not be resolved`).toBe(true);
+                const canvas = parseColorToken(scheme === 'light' ? 'white' : 'oklch(0.2 0 0)', scheme)!;
+                const bg = compositeOver(levels[0]!, canvas);
+                const [surface, overlay, raised] = levels.slice(1).map(c => compositeOver(c!, bg).l);
+                const at = `surface ${surface.toFixed(3)}, overlay ${overlay.toFixed(3)}, raised ${raised.toFixed(3)}`;
+                if (scheme === 'dark') {
+                    expect(overlay - surface, `${theme}/dark: overlay not a step above surface (${at})`).toBeGreaterThanOrEqual(ELEVATION_STEP);
+                    expect(raised - overlay, `${theme}/dark: raised not a step above overlay (${at})`).toBeGreaterThanOrEqual(ELEVATION_STEP);
+                } else {
+                    expect(Math.min(overlay, raised), `${theme}/light: a level darker than surface (${at})`).toBeGreaterThanOrEqual(surface);
+                }
+            });
+        }
+    }
+});
+
+/**
  * Secondary is not danger (#1504). It was `oklch(0.55 0.18 30)` in tokens.css and no theme set its own,
  * so in all 13 themes a secondary button was the orange-red of danger (`oklch(0.55 0.20 25)`), ΔE ≈ 0.02:
  * an "Export" or "Save draft" read as a destructive action. Secondary is now the tonal version of the

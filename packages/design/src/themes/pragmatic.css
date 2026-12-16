@@ -92,7 +92,7 @@
 }
 
 /* ── Card: blue accent top border — distinct from Gold (left) ── */
-[pdx-theme="pragmatic"] .pdx-surface-card:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) {
+[pdx-theme="pragmatic"] .pdx-surface-card:not(:is(.pdx-card-accent-success, .pdx-card-accent-danger, .pdx-card-accent-warning)):not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) {   /* a coloured accent keeps its colour (#1913) */
     border-top: 3px solid var(--pdx-color-primary);
 }
 

@@ -267,18 +267,24 @@ It's not a separate theme: it's the `scheme` dimension. Tokens use `light-dark(l
 dark-value)`, and `pdx-scheme` decides which. In dark the grays invert: the background goes dark, the
 text light.
 
-**In twelve of the thirteen themes the primary fill is the same colour in both schemes**, and that is
+**In nine of the thirteen themes the primary fill is the same colour in both schemes**, and that is
 a consequence of the label rule above rather than an oversight. A white label fixes the ceiling of the
 fill's lightness at about L 0.52–0.58 in *either* scheme — above it the white drops below 4.5:1 — and
-most themes sit at 4.51–4.81, tuned to that edge. The scheme changes surfaces and text; it does not
-change the brand colour.
+most themes are tuned close to that edge. The scheme changes surfaces and text; it does not change
+the brand colour.
 
-The rule underneath is the one to carry, because it is what makes the exception legal: **a fill and
-its label move together, or neither moves.** `editorial` is the one that moves — a near-black blue
-behind a white label in light, a pale gold behind a near-black label in dark — and it flips
-`--pdx-color-primary` and `--pdx-color-primary-text` in the same breath. A theme that brightened only
-the fill would ship a label nobody can read: brightening the primaries in dark takes white-on-primary
-to 2.44–3.19:1.
+The rule underneath is the one to carry, because it is what makes the exceptions legal: **a fill
+moves only as far as its label still reads on it, or the label moves with it.** The primary also has
+to stand out at 3:1 against the page and a card in both schemes, and four themes move it for that:
+
+- `editorial` flips both: a near-black blue behind a white label in light, a pale gold behind a
+  near-black label in dark, `--pdx-color-primary` and `--pdx-color-primary-text` in the same breath.
+- `neutral` lightens its charcoal in dark (L 0.35 to 0.52), and the white label still reads 5.2:1.
+- `material` goes from L 0.50 to 0.53 in dark, the white label at 5.4:1.
+- `pragmatic-gold` deepens its gold in light (L 0.65, 0.78 in dark), the dark label at 6.0:1.
+
+A theme that brightened only the fill past that point would ship a label nobody can read:
+brightening the primaries of the other themes in dark takes white-on-primary to 2.44–3.19:1.
 
 > **Gotcha.** Never hardcode `white`/`black` as background or text: you'd use a color that doesn't
 > follow the scheme. Use `var(--pdx-color-bg)` / `var(--pdx-color-text)`. (The one exception is

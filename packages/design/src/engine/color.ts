@@ -155,7 +155,6 @@ export interface SurfaceColors {
     bg: string;
     surface: string;
     inset: string;
-    overlay: string;
     border: string;
     borderStrong: string;
     text: string;
@@ -169,7 +168,6 @@ export function generateSurfaces(neutralHue: number): SurfaceColors {
         bg:          `light-dark(${oklchCSS(0.965, 0.008, h)}, ${oklchCSS(0.13, 0.005, h)})`,
         surface:     `light-dark(${oklchCSS(0.995, 0.002, h)}, ${oklchCSS(0.17, 0.008, h)})`,
         inset:       `light-dark(${oklchCSS(0.945, 0.010, h)}, ${oklchCSS(0.22, 0.008, h)})`,
-        overlay:     `light-dark(${oklchCSS(0.995, 0.002, h)}, ${oklchCSS(0.22, 0.010, h)})`,
         border:      `light-dark(${oklchCSS(0.88, 0.008, h)}, ${oklchCSS(0.30, 0.008, h)})`,
         borderStrong:`light-dark(${oklchCSS(0.75, 0.012, h)}, ${oklchCSS(0.42, 0.010, h)})`,
         text:        `light-dark(${oklchCSS(0.20, 0.010, h)}, ${oklchCSS(0.93, 0.005, h)})`,
@@ -185,12 +183,18 @@ export function generateSurfaces(neutralHue: number): SurfaceColors {
  * `lightness` is the brand's L: it is PRESERVED when a label can already reach AA on it
  * (fillLightnessForLabel only nudges when it must), so "my brand hex" really is the theme's
  * primary, not a canonical 0.55 that would silently shift every brand (a 0.50 purple coming
- * out at 0.55). The dark-scheme fill sits +0.15 above the light one.
+ * out at 0.55). The dark-scheme fill sits +0.15 above the light one. Given the page of each
+ * scheme and of the card on it, each fill is then moved off them until it clears 3:1 on both
+ * (#1913), and the label follows.
  */
-export function generatePrimaryColors(hue: number, chroma = 0.18, lightness = 0.55) {
+export function generatePrimaryColors(hue: number, chroma = 0.18, lightness = 0.55, pages?: { light: readonly OKLCH[]; dark: readonly OKLCH[] }) {
     const base = Math.min(0.85, Math.max(0.30, lightness));
-    const lL = fillLightnessForLabel(base, chroma, hue);
-    const dL = fillLightnessForLabel(Math.min(0.82, base + 0.15), chroma * 0.85, hue);
+    let lL = fillLightnessForLabel(base, chroma, hue);
+    let dL = fillLightnessForLabel(Math.min(0.82, base + 0.15), chroma * 0.85, hue);
+    if (pages) {
+        lL = standOutLightness({ l: lL, c: chroma, h: hue }, pages.light);
+        dL = standOutLightness({ l: dL, c: chroma * 0.85, h: hue }, pages.dark);
+    }
     const lightFill: OKLCH = { l: lL, c: chroma, h: hue };
     const darkFill: OKLCH = { l: dL, c: chroma * 0.85, h: hue };
     return {
@@ -259,6 +263,25 @@ export function fillLightnessForLabel(l: number, c: number, h: number, target = 
     if (downOk && upOk) return round(l - down <= up - l ? down : up);
     if (downOk) return round(down);
     if (upOk) return round(up);
+    return l;
+}
+
+/** WCAG 1.4.11: a control's fill against the page around it. The primary must clear it (#1913). */
+export const PRIMARY_MIN_ON_BG = 3;
+
+/**
+ * Move a fill's lightness away from its grounds — darker on a light page, lighter on a dark one —
+ * the least amount that clears `min` against every one of them (#1913): the page, and the card a
+ * control sits on as often. A light brand on the light page, or a charcoal one on the dark page,
+ * is a fill the eye does not find; its label is chosen afterwards.
+ */
+export function standOutLightness(fill: OKLCH, grounds: OKLCH | readonly OKLCH[], min = PRIMARY_MIN_ON_BG): number {
+    const all: readonly OKLCH[] = Array.isArray(grounds) ? grounds : [grounds as OKLCH];
+    const step = all[0].l > 0.5 ? -0.01 : 0.01;
+    let l = fill.l;
+    while (all.some((g) => wcagContrast({ ...fill, l }, g) < min) && l > 0.05 && l < 0.97) {
+        l = Math.round((l + step) * 100) / 100;
+    }
     return l;
 }
 

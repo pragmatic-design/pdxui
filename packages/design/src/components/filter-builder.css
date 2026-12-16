@@ -212,7 +212,7 @@ pdx-filter-builder { display: block; }
 .pdx-fb-popover {
     min-width: 200px;
     max-width: 280px;
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-lg);
     box-shadow: var(--pdx-shadow-lg);

@@ -180,7 +180,7 @@
     background: light-dark(oklch(1 0 0 / 0.8), oklch(0.18 0.005 60 / 0.8));
     backdrop-filter: blur(8px) saturate(1.1);
     -webkit-backdrop-filter: blur(8px) saturate(1.1);
-    border: var(--pdx-border-width) solid light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));
+    --pdx-card-border-color: light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));   /* not `border`: an accent keeps its top edge (#1913) */
     box-shadow: var(--pdx-shadow-sm);
 }
 [pdx-theme="cupertino"] .pdx-surface-card[interactive]:hover:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
@@ -251,7 +251,7 @@
 
 /* ── Date Picker: Apple HIG — vibrancy panel, generous radius ── */
 [pdx-theme="cupertino"] .pdx-date-picker-panel:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
-    background: light-dark(oklch(1 0 0 / 0.85), oklch(0.15 0.005 60 / 0.85));
+    background: oklch(from var(--pdx-color-raised) l c h / 0.85);   /* a popup's tone, frosted (#1913) */
     backdrop-filter: blur(20px) saturate(1.2);
     -webkit-backdrop-filter: blur(20px) saturate(1.2);
     border: 1px solid light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08));

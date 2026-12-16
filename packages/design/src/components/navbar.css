@@ -195,7 +195,7 @@ pdx-navbar {
     flex-direction: column;
     padding: var(--pdx-space-sm) var(--pdx-space-md) var(--pdx-space-md);
     border-top: 1px solid var(--pdx-color-border);
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-overlay);
 }
 
 .pdx-navbar-drawer .pdx-navbar-link {

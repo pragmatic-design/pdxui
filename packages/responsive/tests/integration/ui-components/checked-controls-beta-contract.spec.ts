@@ -74,7 +74,8 @@ for (const c of CONTROLS) {
                 <${c.tag} data-k="off" label="C" disabled></${c.tag}>`);
             const box = (k: string) => page.locator(`#f [data-k="${k}"] [data-part="root"]`).evaluate((e) => {
                 const s = getComputedStyle(e);
-                return `${s.borderTopColor}|${s.backgroundColor}`;
+                // A switch is an outline when off: its ring is a box-shadow (#1913).
+                return `${s.borderTopColor}|${s.backgroundColor}|${s.boxShadow}`;
             });
             expect(await box('error')).not.toBe(await box('plain'));
             const opacity = (k: string) => page.locator(`#f [data-k="${k}"] label`).evaluate((e) => Number(getComputedStyle(e).opacity));

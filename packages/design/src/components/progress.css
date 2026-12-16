@@ -4,7 +4,10 @@
 .pdx-progress {
     width: 100%;
     height: 0.5rem;
-    background: var(--pdx-color-inset);
+    /* The page behind a ring, as the slider's track (#1913): the bar stands out from the page at 3:1,
+       and an inset track brought it under in some themes. */
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--pdx-color-border-control);
     border-radius: var(--pdx-radius-full);
     overflow: hidden;
 }

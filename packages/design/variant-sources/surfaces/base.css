@@ -5,13 +5,13 @@
     color: var(--pdx-color-text);
 }
 
-/* Radius/shadow/border-colour are tokens so a theme — or an engine-generated theme —
+/* Radius/shadow/border width and colour are tokens so a theme — or an engine-generated theme —
    supplies values without redeclaring the card. Structural card variants (glass blur,
    bottom-border-only) remain per-theme CSS: those are identity, not values. */
 .pdx-surface-card {
     background: var(--pdx-color-surface);
     color: var(--pdx-color-text);
-    border: var(--pdx-border-width) solid var(--pdx-card-border-color);
+    border: var(--pdx-card-border-width) solid var(--pdx-card-border-color);
     border-radius: var(--pdx-card-radius);
     padding: var(--pdx-space-lg);
     box-shadow: var(--pdx-card-shadow);

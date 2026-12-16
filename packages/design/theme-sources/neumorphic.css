@@ -125,7 +125,7 @@ details.pdx-accordion[open] {
 
 /* ── Card: neumorphic raised surface ── */
 .pdx-surface-card {
-    border: none;
+    --pdx-card-border-width: 0;   /* the token, not `border: none`: an accent keeps its top edge (#1913) */
     box-shadow: var(--pdx-shadow-md);
 }
 .pdx-surface-card[interactive]:hover {

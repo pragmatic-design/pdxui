@@ -126,6 +126,7 @@ const cupertino: DesignLanguage = {
         tabIndicator: 'pill',
         tabIndicatorSize: '2px',
         cardStyle: 'bordered',
+        cardBorderColor: 'light-dark(oklch(0 0 0 / 0.06), oklch(1 0 0 / 0.08))',
         spinnerShape: 'spinner',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '›',
@@ -174,6 +175,7 @@ const metro: DesignLanguage = {
         // compact 32px with a 3px tab rule, and its tiles are BORDERED-flat, not borderless.
         tabIndicatorSize: '3px',
         cardStyle: 'bordered',
+        cardBorderColor: 'var(--pdx-color-border)',
         spinnerShape: 'bars',
         accordionIcon: 'caret',
         breadcrumbSeparator: '\\',
@@ -393,6 +395,7 @@ const editorial: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '1px',
         cardStyle: 'flat',
+        cardBorderWidth: '0',
         spinnerShape: 'bar',
         accordionIcon: 'plus-minus',
         breadcrumbSeparator: '—',
@@ -441,6 +444,7 @@ const neumorphic: DesignLanguage = {
         tabIndicator: 'pill',
         tabIndicatorSize: '2px',
         cardStyle: 'flat',
+        cardBorderWidth: '0',
         spinnerShape: 'pulse',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '•',
@@ -498,6 +502,8 @@ const glass: DesignLanguage = {
         tabIndicator: 'underline',
         tabIndicatorSize: '2px',
         cardStyle: 'bordered',
+        cardBorderWidth: '1px',
+        cardBorderColor: 'light-dark(oklch(1 0 0 / 0.3), oklch(1 0 0 / 0.10))',
         spinnerShape: 'pulse',
         accordionIcon: 'chevron',
         breadcrumbSeparator: '›',
@@ -582,7 +588,7 @@ const pragmatic: DesignLanguage = {
 & details.pdx-accordion summary::after { content: '›'; font-size: 1.2em; font-weight: var(--pdx-weight-bold); }
 & details.pdx-accordion[open] summary::after { transform: rotate(90deg); }
 /* Card: primary top-accent + brand glow on hover */
-& .pdx-surface-card { border-top: 3px solid var(--pdx-color-primary); }
+& .pdx-surface-card:not(:is(.pdx-card-accent-success, .pdx-card-accent-danger, .pdx-card-accent-warning)) { border-top: 3px solid var(--pdx-color-primary); }
 & .pdx-surface-card[interactive]:hover { box-shadow: 0 4px 12px oklch(from var(--pdx-color-primary) l c h / 0.15), var(--pdx-shadow-md); }
 /* Primary: brand gradient + hover lift */
 ${buttonVariantRule('primary')} { background: linear-gradient(135deg, oklch(from var(--pdx-color-primary) calc(l + 0.05) c h), oklch(from var(--pdx-color-primary) calc(l - 0.02) c calc(h + 15))); }

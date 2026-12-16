@@ -128,7 +128,7 @@ details.pdx-accordion summary {
 
 /* Card: borderless, just bottom line */
 .pdx-surface-card {
-    border: none;
+    --pdx-card-border-width: 0;   /* the token, not `border: none`: an accent keeps its top edge (#1913) */
     border-bottom: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: 0;
     box-shadow: none;

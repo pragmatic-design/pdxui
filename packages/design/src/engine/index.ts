@@ -33,6 +33,7 @@ export { getLanguage, getLanguageIds } from './languages.js';
 // implementation of the rule, and the two would drift.
 export { hexToOklch, oklchToHex, deltaE, wcagContrast, parseColorToken, resolveColorToken, compositeOver } from './color.js';
 export { TEXT_HUES, derivedTextTokens } from './text-colors.js';
+export { ELEVATION, PRIMARY_MIN_ON_BG, derivedToneTokens } from './tones.js';
 export type { OKLCH } from './types.js';
 export { toDTCG, fromDTCG, toDTCGJson, inferDTCGType } from './dtcg.js';
 export type { DTCGToken, DTCGGroup } from './dtcg.js';

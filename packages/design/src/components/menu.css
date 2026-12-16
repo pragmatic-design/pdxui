@@ -20,7 +20,7 @@
     flex-direction: column;
     padding: 0.25rem;
     min-width: 10rem;
-    background: var(--pdx-surface-2, var(--pdx-color-surface));
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-float-radius);
     box-shadow: var(--pdx-float-shadow);

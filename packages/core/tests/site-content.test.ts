@@ -574,8 +574,9 @@ describe('the testing page teaches the API that exists', () => {
 // ─── theming.md and the claim that was measured false ────────────────────────────
 //
 // "In dark the primaries brighten slightly to stay readable" is measured false: brightening them
-// takes white-on-primary to 2.44–3.19:1 in ten of the thirteen themes. `--pdx-color-primary` is a single value, not a `light-dark()` pair, and it is
-// single BECAUSE the white label caps its lightness in either scheme.
+// takes white-on-primary to 2.44–3.19:1 in ten of the thirteen themes. In most themes
+// `--pdx-color-primary` is a single value, not a `light-dark()` pair, BECAUSE the white label caps its
+// lightness in either scheme; the themes that move it (#1913) move it only as far as the label reads.
 //
 // The code side already has its guard (`cli/tests/theme-contrast-shipped.test.ts` fails a theme that
 // declares tokens per scheme). This one watches the prose, and the prose is what a reader acts on.
@@ -588,15 +589,17 @@ describe('the theming page states the scheme rule the themes follow', () => {
         [...css.matchAll(new RegExp(`--pdx-color-${token}:\\s*([^;]+);`, 'g'))]
             .some(m => m[1].includes('light-dark('));
 
-    it('the premise: a fill and its label move together, or neither moves', () => {
-        // Not that NO theme varies its primary by scheme. `editorial` does — a near-black blue in light, a pale gold in
-        // dark — and it is not a violation: it flips the LABEL with it. That is the real invariant,
-        // and a theme that moved only the fill would ship a label nobody can read.
+    it('the premise: a label that does not move never moves without its fill', () => {
+        // Not that NO theme varies its primary by scheme. `editorial` flips fill and label together;
+        // neutral, material and pragmatic-gold move only the fill, as far as their fixed label still
+        // reads on it, so the primary clears 3:1 on the page and a card (#1913). That the label holds
+        // 4.5:1 on the fill in both schemes is measured by cli's theme-contrast-shipped.test.ts; what
+        // this guards is the other half: a label that changes by scheme over a fill that does not.
         const broken = readdirSync(THEMES).filter(f => f.endsWith('.css')).filter(f => {
             const css = readFileSync(join(THEMES, f), 'utf8');
-            return varies(css, 'primary') !== varies(css, 'primary-text');
+            return varies(css, 'primary-text') && !varies(css, 'primary');
         });
-        expect(broken, 'a theme varies its primary fill or its label by scheme without the other')
+        expect(broken, 'a theme varies its primary label by scheme over a fill that does not move')
             .toEqual([]);
     });
 
@@ -618,7 +621,7 @@ describe('the theming page states the scheme rule the themes follow', () => {
     it('states the rule, so the section is not merely silent', () => {
         // Whitespace-tolerant: the sentence is wrapped in the source, as every sentence there is.
         expect(page.replace(/\s+/g, ' '), 'the page no longer states what the scheme does to the primary')
-            .toMatch(/a fill and\W*its label move together, or neither moves/i);
+            .toMatch(/a fill moves only as far as its label still reads on it, or the label moves with it/i);
     });
 });
 

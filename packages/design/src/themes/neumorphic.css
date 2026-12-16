@@ -125,7 +125,7 @@
 
 /* ── Card: neumorphic raised surface ── */
 [pdx-theme="neumorphic"] .pdx-surface-card:not(:where([pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]), [pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]) *)) {
-    border: none;
+    --pdx-card-border-width: 0;   /* the token, not `border: none`: an accent keeps its top edge (#1913) */
     box-shadow: var(--pdx-shadow-md);
 }
 [pdx-theme="neumorphic"] .pdx-surface-card[interactive]:hover:not(:where([pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]), [pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]) *)) {

@@ -125,7 +125,7 @@ pdx-select {
 
 /* ── Dropdown (positioned by usePopover — position/left/top set inline) ── */
 .pdx-select-dropdown {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-float-radius);
     box-shadow: var(--pdx-float-shadow);

@@ -899,6 +899,25 @@ semver.
   gets its ramp with it, and `createTheme()` no longer emits ramps. **Removed**: `--pdx-hue-primary`,
   `-secondary`, `-accent`, `-danger`, `-warning`, `-success` and `-info`, with no alias: no component
   read them, and a theme that set one only coloured a ramp; set the role colour instead.
+- Tones stand out where they are painted (#1913). The primary clears 3:1 (WCAG 1.4.11) against the
+  page and against a card, in both schemes, and stands out more than the secondary: neutral's
+  charcoal was 1.78:1 on the dark page, so in dark it is a lighter grey; pragmatic-gold's light
+  primary is a deeper gold, 1.91:1 before; material's dark primary moves from 0.50 to 0.53. The
+  engine applies the same rule: `createTheme()` moves a primary the page or the card swallows off
+  them by the least amount, and `validate()` reports `PRIMARY_ON_BG`, `PRIMARY_ON_SURFACE` and
+  `PRIMARY_BELOW_SECONDARY`. Dialogs, drawers, sheets, the command palette and toasts sit on
+  `--pdx-color-overlay`; popups that open from a control — select, menu, popover, date picker and
+  the others — on the new `--pdx-color-raised`, a step above, as they open from inside a dialog too.
+  In dark each is a step lighter than the one below; in light both are white. Both are derived from
+  `--pdx-color-surface` in `tokens.css`, and `createTheme()` no longer emits an overlay; glass's two
+  levels are opaque, since most panels have no blur. A switch is drawn as Material 3 draws one, an
+  outline when off and filled when on: both states were filled, 1.2:1 apart. The tracks of the
+  slider and the linear progress bar show the page behind a ring, so the fill measures against the
+  page. A card's border is `--pdx-card-border-width` and `--pdx-card-border-color`: cupertino, glass,
+  metro, editorial and neumorphic set the `border` shorthand from the themes' layer, which took the
+  `.pdx-card-accent` top edge away, and pragmatic's own top edge covered a coloured accent's colour.
+  **Removed**: `--pdx-surface-1 … -5`, with no alias; `--pdx-surface-2` was a menu's tone, read
+  `--pdx-color-raised`, and `--pdx-surface-3` a dialog's, read `--pdx-color-overlay`.
 - The accordion's disclosure mark is a pair of states, the same in both tiers (#1937):
   `--pdx-accordion-icon` is `chevron` (› turning to ⌄, the default), `plus-minus` (+ becoming −),
   `caret` (▸ turning to ▾) or `none`. A theme drew a character with `--pdx-accordion-glyph` and moved it

@@ -394,7 +394,7 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
 .pdx-dg-filter-popover {
     position: absolute;
     z-index: 10;
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-lg);
@@ -923,7 +923,7 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
 /* ─── Column chooser menu ──────────────────────────────────── */
 
 .pdx-dg-col-menu {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-lg);
@@ -1455,7 +1455,7 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
 }
 
 .pdx-dg-filter-op-dropdown {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-lg);
@@ -1486,7 +1486,7 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
 /* ─── A row's own menu ─────────────────────────────────────── */
 
 .pdx-dg-row-menu {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-lg);

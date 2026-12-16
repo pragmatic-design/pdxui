@@ -149,7 +149,7 @@ details.pdx-accordion {
 
 /* Card: flat, bold border, no shadow, tile-like */
 .pdx-surface-card {
-    border: var(--pdx-border-width) solid var(--pdx-color-border);
+    --pdx-card-border-color: var(--pdx-color-border);   /* the token, not `border`: an accent keeps its top edge (#1913) */
     box-shadow: none;
 }
 .pdx-surface-card[interactive]:hover {

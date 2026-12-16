@@ -57,7 +57,7 @@ pdx-autocomplete {
 
 /* ── Dropdown (positioned by usePopover — width/position/z-index set inline) ── */
 .pdx-autocomplete-dropdown {
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-float-radius);
     box-shadow: var(--pdx-float-shadow);

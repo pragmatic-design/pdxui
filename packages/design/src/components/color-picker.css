@@ -153,7 +153,7 @@ pdx-color-picker {
 .pdx-color-panel {
     width: 240px;
     padding: var(--pdx-space-sm);
-    background: var(--pdx-color-surface);
+    background: var(--pdx-color-raised);
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
     box-shadow: var(--pdx-shadow-md);

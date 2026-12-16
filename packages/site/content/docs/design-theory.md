@@ -104,6 +104,12 @@ Your brand lightness is otherwise **preserved**. `generatePrimaryColors()` clamp
 a primary that really is that purple. (An earlier version pinned every primary to `L 0.55`
 and silently shifted every brand.)
 
+The one other nudge is the page. The primary is the fill of the main action and of every on
+state — a checked radio, a switch, a slider's fill — so it must stand out from what is around it:
+WCAG 1.4.11's 3:1 against the page and against a card. A pale brand on the light page, or a
+charcoal one on the dark page, is moved off it — darker on light, lighter on dark — by the least
+amount that clears both, and its label is chosen afterwards.
+
 ## 4. Light and dark are one theme, not two
 
 `pdx-scheme` is a **dimension** of a theme, not a separate theme. Every surface and interactive
