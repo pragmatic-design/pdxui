@@ -98,10 +98,14 @@ export function isRouterTarget(path: string): boolean {
  * Content comparison and not identity: the map is one level of strings, which is what a query is.
  */
 export function publishQuery(next: Record<string, string>): void {
-    const prev = _query.peek();
-    const keys = Object.keys(next);
-    if (keys.length === Object.keys(prev).length && keys.every(k => prev[k] === next[k])) return;
+    if (sameEntries(_query.peek(), next)) return;
     _query.set(next);
+}
+
+/** Whether two one-level maps of strings hold the same entries: the query's test, and the params' (#1957). */
+export function sameEntries(prev: Record<string, string>, next: Record<string, string>): boolean {
+    const keys = Object.keys(next);
+    return keys.length === Object.keys(prev).length && keys.every(k => prev[k] === next[k]);
 }
 
 /** Set the entire query string reactively. Updates URL + signal. */

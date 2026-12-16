@@ -14,6 +14,7 @@ import {
 } from './state';
 import {
     isRouterTarget, markShown, restoreShown, writeUrl, publishQuery, parseQueryString, primaryOutlet,
+    sameEntries,
 } from './address';
 import type { NavigationHop, RouteConfig, RouterOptions } from './types';
 import type { Navigate, NavigationState } from './route-types';
@@ -133,6 +134,17 @@ export function stripBase(pathname: string): string {
  * @param state — ephemeral navigation state (not in URL, accessible via currentState)
  */
 export const navigate: Navigate = /*#__PURE__*/ Object.assign(navigateToRoute, { url: navigateToUrl });
+
+/**
+ * Publish the route's params, and only when they changed (#1957). Every navigation builds the map
+ * fresh, so without the comparison a reader of `currentParams()` ran again on `/orders/7` →
+ * `/orders/7/projects`, and on a change of the query alone. The query is published the same way
+ * (`publishQuery`).
+ */
+function publishParams(next: Record<string, string>): void {
+    if (sameEntries(_params.peek(), next)) return;
+    _params.set(next);
+}
 
 /** `navigate(pattern, params, state)`: the pattern filled, then pushed. */
 function navigateToRoute(path: string, params?: Record<string, string | number>, state?: NavigationState): void {
@@ -386,7 +398,7 @@ async function resolveNavigation(navId: number, fullPath: string, isBack: boolea
     }
 
     _path.set(path);
-    _params.set(params);
+    publishParams(params);
     publishQuery(query);
     _meta.set(route.meta);
     _navError.set(null); // successful match clears any prior 403/404
@@ -435,7 +447,7 @@ function publishLevelError(
     } else {
         const allowed = chain.slice(0, depth);
         const deepest = allowed[allowed.length - 1];
-        _params.set(params);
+        publishParams(params);
         publishQuery(query);
         _route.set({ path: deepest.path, params, query, config: deepest, chain: allowed });
     }
@@ -446,7 +458,7 @@ function publishLevelError(
 /** Nothing matched: the 404, which belongs to the outlet that owns the whole navigation. */
 function publishNotFound(path: string, query: Record<string, string>, isBack: boolean, prevPath: string): void {
     _path.set(path);
-    _params.set({});
+    publishParams({});
     publishQuery(query);
     _meta.set(undefined);
     _navError.set('404');
