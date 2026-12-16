@@ -5,7 +5,7 @@
 
     <div class="banner-demo">
       <div class="pdx-banner pdx-banner-subtle">
-        <span class="pdx-banner-icon">&#128276;</span>
+        <span class="pdx-banner-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>
         <span class="pdx-banner-text">You have 3 unread notifications.</span>
       </div>
     </div>

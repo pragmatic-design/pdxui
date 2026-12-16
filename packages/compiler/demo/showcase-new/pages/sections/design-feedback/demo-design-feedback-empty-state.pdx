@@ -4,7 +4,7 @@
     <p class="pdx-txt-small pdx-ink-muted">Placeholder for empty lists or search results.</p>
 
     <div class="pdx-empty">
-      <div class="pdx-empty-icon">&#128269;</div>
+      <div class="pdx-empty-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
       <div class="pdx-empty-title">No results found</div>
       <div class="pdx-empty-description">Try adjusting your search or filter criteria.</div>
     </div>

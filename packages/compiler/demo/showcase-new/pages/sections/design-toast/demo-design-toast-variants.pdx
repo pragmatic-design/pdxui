@@ -5,7 +5,7 @@
 
     <div class="toast-demo-container">
       <div class="pdx-toast pdx-toast-success" data-open>
-        <div class="pdx-toast-icon">&#10003;</div>
+        <div class="pdx-toast-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>
         <div class="pdx-toast-content">
           <div class="pdx-toast-title">Success</div>
           <div class="pdx-toast-message">Changes saved successfully.</div>
@@ -13,7 +13,7 @@
       </div>
 
       <div class="pdx-toast pdx-toast-error" data-open>
-        <div class="pdx-toast-icon">&#10007;</div>
+        <div class="pdx-toast-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/></svg></div>
         <div class="pdx-toast-content">
           <div class="pdx-toast-title">Error</div>
           <div class="pdx-toast-message">Failed to save changes. Please try again.</div>
@@ -21,7 +21,7 @@
       </div>
 
       <div class="pdx-toast pdx-toast-warning" data-open>
-        <div class="pdx-toast-icon">&#9888;</div>
+        <div class="pdx-toast-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
         <div class="pdx-toast-content">
           <div class="pdx-toast-title">Warning</div>
           <div class="pdx-toast-message">Your session will expire in 5 minutes.</div>
@@ -29,7 +29,7 @@
       </div>
 
       <div class="pdx-toast pdx-toast-info" data-open>
-        <div class="pdx-toast-icon">&#8505;</div>
+        <div class="pdx-toast-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div>
         <div class="pdx-toast-content">
           <div class="pdx-toast-title">Info</div>
           <div class="pdx-toast-message">A new version is available.</div>

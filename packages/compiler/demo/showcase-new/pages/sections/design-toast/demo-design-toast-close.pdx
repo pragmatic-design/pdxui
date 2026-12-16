@@ -5,7 +5,7 @@
 
     <div class="toast-demo-container">
       <div class="pdx-toast pdx-toast-warning" data-open>
-        <div class="pdx-toast-icon">&#9888;</div>
+        <div class="pdx-toast-icon"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>
         <div class="pdx-toast-content">
           <div class="pdx-toast-title">Unsaved changes</div>
           <div class="pdx-toast-message">You have unsaved changes that will be lost.</div>
