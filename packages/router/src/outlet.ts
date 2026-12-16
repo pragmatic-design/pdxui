@@ -1082,7 +1082,7 @@ class PdxRouterOutlet extends HTMLElement {
             parent.appendChild(element);
             // A layout that drew a `<slot>` synchronously and does not project (plain HTML, a
             // hand-written element) left the host beside it: the host goes in.
-            const slot = element.querySelector('slot');
+            const slot = ownDefaultSlot(element);
             if (slot && !slot.contains(host)) slot.appendChild(host);
 
             this._layoutStack.push({ tag, element, host });
@@ -1096,6 +1096,25 @@ class PdxRouterOutlet extends HTMLElement {
         }
         this._layoutStack.length = fromIndex;
     }
+}
+
+/**
+ * The layout's own default slot: one it drew itself, with no custom element between the two (#1957).
+ *
+ * `querySelector('slot')` does not stop at a component boundary, so a layout that draws a component
+ * with a slot of its own before its default one — an app shell's rail — gave the page to that
+ * component. A slot inside another element with a `-` in its tag is that element's, the rule core's
+ * slot projection reads by (`ownsNode`, `core/src/component/slots.ts`). An unnamed slot is the
+ * default; a layout that has only named ones gives its first.
+ */
+function ownDefaultSlot(layout: HTMLElement): HTMLSlotElement | null {
+    const own = Array.from(layout.querySelectorAll('slot')).filter((slot) => {
+        for (let p = slot.parentElement; p && p !== layout; p = p.parentElement) {
+            if (p.tagName.includes('-')) return false;
+        }
+        return true;
+    });
+    return own.find((slot) => !slot.hasAttribute('name')) ?? own[0] ?? null;
 }
 
 // ─── The start-up splash and the page placeholder ─────────
