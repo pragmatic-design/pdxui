@@ -26,16 +26,14 @@ interface Off { text: string; px: number }
 
 /** The visible texts of the shown scenario whose size is no step, or under the floor. */
 function offScale(page: Page): Promise<{ steps: number[]; off: Off[] }> {
-    return page.evaluate(async ({ steps, min }) => {
+    return page.evaluate(({ steps, min }) => {
         // A theme or a density changed a moment ago: a `transition: all` is still carrying a font
         // size from the old value to the new one. Read the style once so the transitions start,
-        // then wait for them, not for the infinite animations (a spinner never finishes). A
-        // transition replaced by a newer one rejects `finished` with AbortError: it is over all the
-        // same, which is what is waited for.
-        getComputedStyle(document.body).fontSize;
-        await Promise.all(document.getAnimations()
-            .filter((a) => a instanceof CSSTransition)
-            .map((a) => a.finished.catch(() => undefined)));
+        // then take each to its end, where the size it carries rests; the infinite animations are
+        // left alone (a spinner never ends). Waiting for them instead cost ~160 ms a theme, and put
+        // this spec's CI shard past its 45-minute limit.
+        void getComputedStyle(document.body).fontSize;
+        for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
         const probes = steps.map((s) => {
             const p = document.createElement('span');
             p.style.fontSize = `var(--pdx-text-${s})`;
