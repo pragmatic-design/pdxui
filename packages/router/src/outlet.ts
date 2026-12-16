@@ -482,7 +482,7 @@ class PdxRouterOutlet extends HTMLElement {
         // flight, and a guard denial redirecting makes it certain: the router sets the path and the
         // route index either side of an await, so the target route is notified twice. A call that
         // returns above has started no activation and must therefore invalidate none.
-        this._navGen++;
+        const gen = ++this._navGen;
 
         // The page's leave guards were asked before the address moved (`_askLeave`), so a route
         // change reaching here was let through. What is left of their answer is 'destroy': the page
@@ -583,6 +583,10 @@ class PdxRouterOutlet extends HTMLElement {
             if (prevRoute) await this._deactivate(prevRoute.config.path, destroyPrev);
             await this._activate(route);
         }
+
+        // A navigation started while this page activated — from its own onMount — owns the outlet now
+        // (#1957): it moves the focus and announces its page, not this one.
+        if (gen !== this._navGen) return;
 
         // A11y: move focus to the new page and announce the navigation so
         // keyboard/screen-reader users aren't stranded on the previous focus (WCAG 2.4.3).
@@ -740,9 +744,8 @@ class PdxRouterOutlet extends HTMLElement {
         const frozen = this._frozenPages.get(path);
         if (frozen) {
             if (frozen.timeout) { clearTimeout(frozen.timeout); frozen.timeout = undefined; }
-            container.appendChild(frozen.element);
-            this._activeElement = frozen.element;
             this._frozenPages.delete(path);
+            if (!this._connectActive(frozen.element, () => container.appendChild(frozen.element))) return;
             this._applyParams(frozen.element, route.params);
             return;
         }
@@ -751,9 +754,24 @@ class PdxRouterOutlet extends HTMLElement {
         if (config?.keepAlive !== undefined && config.keepAlive !== false) {
             element._keepAlive = true;
         }
-        container.appendChild(element);
-        this._activeElement = element;
+        if (!this._connectActive(element, () => container.appendChild(element))) return;
         this._applyParams(element, route.params);
+    }
+
+    /**
+     * Put `element` in the outlet as the active page, and say whether it still is once connected.
+     *
+     * A page mounts as it connects, so its `onMount` runs inside `appendChild`, and a start page that
+     * sends the visitor on — `navigate('/home')` there — starts the next navigation before this one
+     * has finished (#1957). The page is recorded as active BEFORE it connects, so that navigation
+     * deactivates this page, and not the one before it. After it, the page is no longer the active
+     * one, and the activation that connected it stops: going on, it would record it again, beside the
+     * page the visitor was sent to.
+     */
+    private _connectActive(element: HTMLElement, connect: () => void): boolean {
+        this._activeElement = element;
+        connect();
+        return this._activeElement === element;
     }
 
     private async _activate(route: ResolvedRoute): Promise<void> {
@@ -769,9 +787,8 @@ class PdxRouterOutlet extends HTMLElement {
                 clearTimeout(frozen.timeout);
                 frozen.timeout = undefined;
             }
-            container.appendChild(frozen.element);
-            this._activeElement = frozen.element;
             this._frozenPages.delete(path);
+            if (!this._connectActive(frozen.element, () => container.appendChild(frozen.element))) return;
             this._applyParams(frozen.element, route.params);
             if (enterAnim) await enter(frozen.element, enterAnim);
             return;
@@ -827,9 +844,8 @@ class PdxRouterOutlet extends HTMLElement {
                 if (config.keepAlive !== undefined && config.keepAlive !== false) {
                     element._keepAlive = true;
                 }
-                placeholder.replaceWith(element);
-                this._activeElement = element;
                 this._placeholder = null;
+                if (!this._connectActive(element, () => placeholder.replaceWith(element))) return;
                 this._applyParams(element, route.params);
                 // The focus the navigation owed this page — unless the reader has put it somewhere
                 // since, which is theirs to keep.
@@ -864,8 +880,7 @@ class PdxRouterOutlet extends HTMLElement {
         if (config?.keepAlive !== undefined && config.keepAlive !== false) {
             element._keepAlive = true;
         }
-        container.appendChild(element);
-        this._activeElement = element;
+        if (!this._connectActive(element, () => container.appendChild(element))) return;
         this._applyParams(element, route.params);
         if (enterAnim) await enter(element, enterAnim);
     }

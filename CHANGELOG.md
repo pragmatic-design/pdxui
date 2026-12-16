@@ -606,6 +606,9 @@ semver.
 
 ### Fixes
 
+- A page that navigates away as it mounts, `navigate('/home')` from its `onMount`, leaves only the page
+  it went to in the outlet (#1957). The outlet recorded a page as active only after connecting it,
+  so the second navigation took away the page before it, and the start page stayed beside the target.
 - `pdx-nav-menu` redraws its rows when its `item` or `itemActions` snippet is set after the element
   has connected (#1964). A menu built from script that set its items, appended the element and then
   set the snippet kept its default rows, without the controls.
