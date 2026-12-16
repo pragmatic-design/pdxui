@@ -482,7 +482,7 @@ class PdxRouterOutlet extends HTMLElement {
         // flight, and a guard denial redirecting makes it certain: the router sets the path and the
         // route index either side of an await, so the target route is notified twice. A call that
         // returns above has started no activation and must therefore invalidate none.
-        this._navGen++;
+        const gen = ++this._navGen;
 
         // The page's leave guards were asked before the address moved (`_askLeave`), so a route
         // change reaching here was let through. What is left of their answer is 'destroy': the page
@@ -583,6 +583,10 @@ class PdxRouterOutlet extends HTMLElement {
             if (prevRoute) await this._deactivate(prevRoute.config.path, destroyPrev);
             await this._activate(route);
         }
+
+        // A navigation started while this page activated — from its own onMount — owns the outlet now
+        // (#1957): it moves the focus and announces its page, not this one.
+        if (gen !== this._navGen) return;
 
         // A11y: move focus to the new page and announce the navigation so
         // keyboard/screen-reader users aren't stranded on the previous focus (WCAG 2.4.3).
@@ -740,9 +744,8 @@ class PdxRouterOutlet extends HTMLElement {
         const frozen = this._frozenPages.get(path);
         if (frozen) {
             if (frozen.timeout) { clearTimeout(frozen.timeout); frozen.timeout = undefined; }
-            container.appendChild(frozen.element);
-            this._activeElement = frozen.element;
             this._frozenPages.delete(path);
+            if (!this._connectActive(frozen.element, () => container.appendChild(frozen.element))) return;
             this._applyParams(frozen.element, route.params);
             return;
         }
@@ -751,9 +754,24 @@ class PdxRouterOutlet extends HTMLElement {
         if (config?.keepAlive !== undefined && config.keepAlive !== false) {
             element._keepAlive = true;
         }
-        container.appendChild(element);
-        this._activeElement = element;
+        if (!this._connectActive(element, () => container.appendChild(element))) return;
         this._applyParams(element, route.params);
+    }
+
+    /**
+     * Put `element` in the outlet as the active page, and say whether it still is once connected.
+     *
+     * A page mounts as it connects, so its `onMount` runs inside `appendChild`, and a start page that
+     * sends the visitor on — `navigate('/home')` there — starts the next navigation before this one
+     * has finished (#1957). The page is recorded as active BEFORE it connects, so that navigation
+     * deactivates this page, and not the one before it. After it, the page is no longer the active
+     * one, and the activation that connected it stops: going on, it would record it again, beside the
+     * page the visitor was sent to.
+     */
+    private _connectActive(element: HTMLElement, connect: () => void): boolean {
+        this._activeElement = element;
+        connect();
+        return this._activeElement === element;
     }
 
     private async _activate(route: ResolvedRoute): Promise<void> {
@@ -769,9 +787,8 @@ class PdxRouterOutlet extends HTMLElement {
                 clearTimeout(frozen.timeout);
                 frozen.timeout = undefined;
             }
-            container.appendChild(frozen.element);
-            this._activeElement = frozen.element;
             this._frozenPages.delete(path);
+            if (!this._connectActive(frozen.element, () => container.appendChild(frozen.element))) return;
             this._applyParams(frozen.element, route.params);
             if (enterAnim) await enter(frozen.element, enterAnim);
             return;
@@ -827,9 +844,8 @@ class PdxRouterOutlet extends HTMLElement {
                 if (config.keepAlive !== undefined && config.keepAlive !== false) {
                     element._keepAlive = true;
                 }
-                placeholder.replaceWith(element);
-                this._activeElement = element;
                 this._placeholder = null;
+                if (!this._connectActive(element, () => placeholder.replaceWith(element))) return;
                 this._applyParams(element, route.params);
                 // The focus the navigation owed this page — unless the reader has put it somewhere
                 // since, which is theirs to keep.
@@ -864,8 +880,7 @@ class PdxRouterOutlet extends HTMLElement {
         if (config?.keepAlive !== undefined && config.keepAlive !== false) {
             element._keepAlive = true;
         }
-        container.appendChild(element);
-        this._activeElement = element;
+        if (!this._connectActive(element, () => container.appendChild(element))) return;
         this._applyParams(element, route.params);
         if (enterAnim) await enter(element, enterAnim);
     }
@@ -1067,7 +1082,7 @@ class PdxRouterOutlet extends HTMLElement {
             parent.appendChild(element);
             // A layout that drew a `<slot>` synchronously and does not project (plain HTML, a
             // hand-written element) left the host beside it: the host goes in.
-            const slot = element.querySelector('slot');
+            const slot = ownDefaultSlot(element);
             if (slot && !slot.contains(host)) slot.appendChild(host);
 
             this._layoutStack.push({ tag, element, host });
@@ -1081,6 +1096,25 @@ class PdxRouterOutlet extends HTMLElement {
         }
         this._layoutStack.length = fromIndex;
     }
+}
+
+/**
+ * The layout's own default slot: one it drew itself, with no custom element between the two (#1957).
+ *
+ * `querySelector('slot')` does not stop at a component boundary, so a layout that draws a component
+ * with a slot of its own before its default one — an app shell's rail — gave the page to that
+ * component. A slot inside another element with a `-` in its tag is that element's, the rule core's
+ * slot projection reads by (`ownsNode`, `core/src/component/slots.ts`). An unnamed slot is the
+ * default; a layout that has only named ones gives its first.
+ */
+function ownDefaultSlot(layout: HTMLElement): HTMLSlotElement | null {
+    const own = Array.from(layout.querySelectorAll('slot')).filter((slot) => {
+        for (let p = slot.parentElement; p && p !== layout; p = p.parentElement) {
+            if (p.tagName.includes('-')) return false;
+        }
+        return true;
+    });
+    return own.find((slot) => !slot.hasAttribute('name')) ?? own[0] ?? null;
 }
 
 // ─── The start-up splash and the page placeholder ─────────

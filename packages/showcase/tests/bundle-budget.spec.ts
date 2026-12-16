@@ -818,7 +818,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // fresh builds of the same tree with and without the change: js 579.2 → 579.4, css 75.4 → 75.7,
 // blocking 105.2 → 105.5): every icon-only control takes the pointer in a 24px square (#1919), the
 // squares' rules in adaptive.css, which a first paint waits for. Entry unchanged.
-const BUDGET_KB = { entry: 37.8, js: 579.6, css: 75.8, blocking: 105.6 };
+// entry 37.8 → 38.0, blocking 105.6 → 105.8 (the owner's standing rule; on fresh builds of the same
+// machine main is within 37.8 and 105.6 and the change reads 37.9 and 105.7, CI 38.0 and 105.8): the
+// router, which is in the entry, records a page as active before connecting it, publishes params
+// only when they change, finds a layout's own slot and leaves a reload to the browser (#1957).
+const BUDGET_KB = { entry: 38.0, js: 579.6, css: 75.8, blocking: 105.8 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

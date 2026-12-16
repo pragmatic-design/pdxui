@@ -606,6 +606,17 @@ semver.
 
 ### Fixes
 
+- A page that navigates away as it mounts, `navigate('/home')` from its `onMount`, leaves only the page
+  it went to in the outlet (#1957). The outlet recorded a page as active only after connecting it,
+  so the second navigation took away the page before it, and the start page stayed beside the target.
+- A reader of `currentParams()` runs again only when a param changes (#1957). Every navigation
+  published a new map, so `/orders/7` → `/orders/7/projects`, or a change of the query alone, re-ran
+  it with the same params; they are now compared by content, as the query already was.
+- A layout's page goes in the layout's own default slot (#1957). The outlet took the first `<slot>`
+  below the layout, so a layout that drew a component with a slot of its own before its default
+  one, such as a rail, put the page there.
+- Reloading the page reloads it (#1957). Under the Navigation API the router intercepted a reload as
+  a navigation to the page already shown, so the document was not loaded again.
 - `pdx-nav-menu` redraws its rows when its `item` or `itemActions` snippet is set after the element
   has connected (#1964). A menu built from script that set its items, appended the element and then
   set the snippet kept its default rows, without the controls.

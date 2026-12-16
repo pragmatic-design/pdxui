@@ -19,12 +19,14 @@ interface Fixture {
     click(url: string): void;
     /** A person clicks a same-origin <a download>: `downloadRequest` carries the file name. */
     download(url: string, filename: string): Outcome;
+    /** The person reloads the page: the browser loads the document again, whatever the router holds. */
+    reload(): Outcome;
     /** Back or Forward: not cancellable, so the URL commits and the event is answered after. */
     traverse(url: string): void;
     uninstall(): void;
 }
 
-interface EventInit { navigationType: 'push' | 'replace' | 'traverse'; cancelable: boolean; userInitiated: boolean; downloadRequest?: string | null }
+interface EventInit { navigationType: 'push' | 'replace' | 'traverse' | 'reload'; cancelable: boolean; userInitiated: boolean; downloadRequest?: string | null }
 /** What the listeners did with the event. */
 interface Outcome { prevented: boolean; intercepted: boolean }
 
@@ -75,6 +77,9 @@ function installNavigationApi(): Fixture {
         // A download stays on the page: the browser saves the file, and no URL is committed.
         download: (url, filename) => dispatch(url, { navigationType: 'push', cancelable: true, userInitiated: true, downloadRequest: filename }, () => {}),
         traverse: (url) => dispatch(url, { navigationType: 'traverse', cancelable: false, userInitiated: true }, () => replace(null, '', url)),
+        // A reload's destination is the current URL; nothing is committed in the fixture, the
+        // browser would load the document again.
+        reload: () => dispatch(location.href, { navigationType: 'reload', cancelable: true, userInitiated: true }, () => {}),
         uninstall: () => {
             history.pushState = push;
             history.replaceState = replace;
@@ -242,5 +247,16 @@ describe('runtime router under the Navigation API — a download link', () => {
         await settle();
         expect(currentPath()).toBe('/b');
         expect(location.pathname).toBe('/b');
+    });
+});
+
+// A reload is the browser's (#1957): it loads the document again. Intercepted, the router answered it
+// as a navigation to the page already shown, and nothing was loaded again.
+describe('runtime router under the Navigation API — a reload', () => {
+    it('is neither intercepted nor cancelled', async () => {
+        const outcome = api.reload();
+        await settle();
+        expect(outcome, 'the router took the reload over').toEqual({ prevented: false, intercepted: false });
+        expect(currentPath()).toBe('/a');
     });
 });

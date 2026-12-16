@@ -135,6 +135,9 @@ function listen(): () => void {
             // router would render the page, or the 404, and save nothing. A string, empty or not,
             // is a download.
             if (typeof e.downloadRequest === 'string') return;
+            // A reload is the browser's too (#1957): it loads the document again. Intercepted, it
+            // became a navigation to the page already shown, and nothing was loaded again.
+            if (e.navigationType === 'reload') return;
             const url = new URL(e.destination.url);
             if (isLinkClick(e)) {
                 // Intercepting commits the URL when the event ends and asks the hooks after, so
