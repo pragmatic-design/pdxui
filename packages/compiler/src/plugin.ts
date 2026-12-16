@@ -156,7 +156,7 @@ export interface PdxPluginOptions {
 
     /**
      * The layout every `@page` renders in unless it declares its own — `'shell'` resolves to
-     * `pdx-shell-layout` (a `shell/_layout.pdx`) or `pdx-shell` (a `shell.pdx` with a slot), as
+     * `app-shell-layout` (a `shell/_layout.pdx`) or `app-shell` (a `shell.pdx` with a slot), as
      * `@layout 'shell'` would. A page that must stand alone, a sign-in, says `@layout 'none'`.
      *
      * Without it, an app's shell in a layout means `@layout 'shell'` on every page.
@@ -369,7 +369,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             // nothing to auto-import when it is not Vite's root.
             //
             // BEFORE the route scan, and that order is load-bearing: `@layout 'admin'` resolves to
-            // `pdx-admin-layout` or to `pdx-admin` depending on which of the two the project has,
+            // `app-admin-layout` or to `app-admin` depending on which of the two the project has,
             // and a scan that runs first can only guess. Nothing here reads routes.
             componentResolver.registerProjectComponents(root, componentDirs, prefix);
 

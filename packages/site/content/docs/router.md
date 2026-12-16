@@ -299,8 +299,10 @@ shell arrives with the page that declares it rather than through a registry read
 
 | `@layout 'admin'` finds | when |
 | --- | --- |
-| `pdx-admin-layout` — `admin/_layout.pdx` | preferred: the layout-file convention |
-| `pdx-admin` — `admin.pdx` | when no layout file claims the name |
+| `app-admin-layout` — `admin/_layout.pdx` | preferred: the layout-file convention |
+| `app-admin` — `admin.pdx` | when no layout file claims the name |
+
+The tags start with the app's prefix, `app` unless `pdx({ prefix })` names another.
 
 The second form is what lets a shell be an ordinary component with a `<slot>`.
 
