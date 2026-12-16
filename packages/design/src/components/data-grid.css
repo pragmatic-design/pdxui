@@ -14,7 +14,7 @@ pdx-data-grid {
     gap: .35rem;
     padding: .15rem .6rem;
     border-radius: 999px;
-    font-size: .78rem;
+    font-size: var(--pdx-text-xs);
     font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
@@ -69,7 +69,7 @@ pdx-data-grid {
     min-width: 1.75rem; height: 1.75rem; padding: 0 .4rem;
     border: none; border-radius: var(--pdx-radius-sm, 6px);
     background: transparent; color: var(--pdx-color-muted); cursor: pointer;
-    font-size: .8rem; transition: background var(--pdx-transition, .15s), color var(--pdx-transition, .15s);
+    font-size: var(--pdx-text-xs); transition: background var(--pdx-transition, .15s), color var(--pdx-transition, .15s);
 }
 .pdx-dg-action:hover { background: var(--pdx-color-inset); color: var(--pdx-color-text); }
 .pdx-dg-action-danger:hover { color: var(--pdx-color-danger-ink); background: color-mix(in oklab, var(--pdx-color-danger) 12%, transparent); }
@@ -274,7 +274,7 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     border-radius: 8px;
     background: color-mix(in oklch, var(--pdx-color-primary) 15%, transparent);
     color: var(--pdx-color-primary-ink);
-    font-size: 10px;
+    font-size: var(--pdx-text-xs);
     font-weight: var(--pdx-weight-bold);
     line-height: 1;
     margin-left: 2px;
@@ -604,6 +604,8 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
 
 .pdx-dg-td-right { justify-content: flex-end; text-align: right; }
 .pdx-dg-td-center { justify-content: center; text-align: center; }
+/* A number or currency column: every digit as wide as the others, so a column's rows line up (#1918). */
+.pdx-dg-td-numeric { font-variant-numeric: tabular-nums; }
 
 /* ─── Compact ──────────────────────────────────────────────── */
 
@@ -1032,7 +1034,7 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
     background: none;
     cursor: pointer;
     color: var(--pdx-color-muted);
-    font-size: 10px;
+    font-size: var(--pdx-text-xs);
     padding: 0;
     border-radius: var(--pdx-radius-sm);
     transition: color 0.15s, background 0.15s, transform 0.15s;
@@ -1264,7 +1266,7 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
     background: none;
     cursor: pointer;
     color: var(--pdx-color-danger-ink);
-    font-size: 11px;
+    font-size: var(--pdx-text-xs);
     padding: 0;
     flex-shrink: 0;
     transition: background 0.15s, color 0.15s;
@@ -1293,7 +1295,7 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
     background: none;
     cursor: pointer;
     color: var(--pdx-color-muted);
-    font-size: 10px;
+    font-size: var(--pdx-text-xs);
     line-height: 1;
     padding: 0;
     border-radius: 50%;
@@ -1441,7 +1443,7 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
     border-radius: var(--pdx-radius-sm);
     background: var(--pdx-color-surface);
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--pdx-text-xs);
     font-weight: var(--pdx-weight-semibold);
     color: var(--pdx-color-muted);
     flex-shrink: 0;

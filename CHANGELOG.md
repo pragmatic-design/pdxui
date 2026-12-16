@@ -918,6 +918,20 @@ semver.
   `.pdx-card-accent` top edge away, and pragmatic's own top edge covered a coloured accent's colour.
   **Removed**: `--pdx-surface-1 … -5`, with no alias; `--pdx-surface-2` was a menu's tone, read
   `--pdx-color-raised`, and `--pdx-surface-3` a dialog's, read `--pdx-color-overlay`.
+- Every font size is a step of the type scale, and no text is under 12px (#1918). `--pdx-text-xs`
+  is `0.75rem` at every viewport (it reached 11.2px on a phone), and the 141 sizes the stylesheets
+  wrote as rem, em or px literals — badges at 9.6px, chips at 10.4px, em multipliers giving 12.75px
+  or 10.2px — now read the nearest step; menu and command items read `sm`. A new step,
+  `--pdx-text-hero`, draws the figure behind the result blocks. The avatar's initials take a step per
+  size, `--pdx-avatar-font-size`, instead of 0.38 of the box, and the small circular progress shows
+  no label, which a 32px ring cannot hold at 12px (the value is still announced). The token lint
+  rejects a literal `font-size`, and a scale `createTheme()` generates with `typeScale` stops at 12px
+  below the base (a major third's xs was 10.24px). Figures that are compared line up: the number
+  input, the data grid's number and currency columns, `pdx-statistic` and a description-list item
+  with **`numeric`** (`.pdx-dl-value-numeric` on a native `<dl>`) use tabular digits, at the end.
+  The number input's value sits at the end with `controls="none"` and `"right"`, and stays centred
+  between its buttons with `"both"`; the alignment is the stylesheet's, keyed on `data-controls`,
+  no longer an inline style.
 - The accordion's disclosure mark is a pair of states, the same in both tiers (#1937):
   `--pdx-accordion-icon` is `chevron` (› turning to ⌄, the default), `plus-minus` (+ becoming −),
   `caret` (▸ turning to ▾) or `none`. A theme drew a character with `--pdx-accordion-glyph` and moved it

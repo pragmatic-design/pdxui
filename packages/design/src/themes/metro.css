@@ -123,7 +123,7 @@
 [pdx-theme="metro"] .pdx-breadcrumb:not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *)) { --pdx-breadcrumb-separator: '\\'; }
 [pdx-theme="metro"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]), [pdx-theme="metro"] [pdx-theme]:not([pdx-theme="metro"]) *))::after {
     font-family: var(--pdx-font-mono);
-    font-size: 0.85em;
+    font-size: var(--pdx-text-xs);
 }
 
 /* Table: strong header, uppercase, primary accent line */

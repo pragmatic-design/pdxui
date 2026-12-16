@@ -88,7 +88,7 @@
 /* ── Breadcrumb: chevron separator ── */
 .pdx-breadcrumb { --pdx-breadcrumb-separator: '›'; }
 .pdx-breadcrumb > *:not(:last-child)::after {
-    font-size: 1.1em;
+    font-size: var(--pdx-text-base);
 }
 
 /* ── Card: blue accent top border — distinct from Gold (left) ── */

@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -75,7 +80,7 @@
 <body>
 
     <section data-scenario="time-picker-default">
-        <h3>Time Picker — 24h, value 14:30 (segmented spinbutton input)</h3>
+        <h3 class="scenario-caption">Time Picker — 24h, value 14:30 (segmented spinbutton input)</h3>
         <pdx-time-picker data-test="tp"
                     value="14:30"
                     format="24h"
@@ -84,7 +89,7 @@
     </section>
 
     <section data-scenario="time-picker-inline">
-        <h3>Time Picker — inline, 24h, value 14:30 (the arrows beside the segments)</h3>
+        <h3 class="scenario-caption">Time Picker — inline, 24h, value 14:30 (the arrows beside the segments)</h3>
         <pdx-time-picker data-test="tp-in"
                     inline
                     value="14:30"
@@ -94,7 +99,7 @@
     </section>
 
     <section data-scenario="time-picker-disabled">
-        <h3>Time Picker — Disabled</h3>
+        <h3 class="scenario-caption">Time Picker — Disabled</h3>
         <pdx-time-picker data-test="tp-dis"
                     value="14:30"
                     format="24h"
@@ -104,7 +109,7 @@
     </section>
 
     <section data-scenario="time-picker-tokens">
-        <h3>Time Picker — Component tokens on one element, a segment focused</h3>
+        <h3 class="scenario-caption">Time Picker — Component tokens on one element, a segment focused</h3>
         <div style="display: grid; gap: 12px; width: 240px;">
                     <pdx-time-picker data-test="tok" value="09:30" style="--pdx-time-picker-segment-bg-focus: rgb(20, 30, 40); --pdx-time-picker-segment-color-focus: rgb(21, 31, 41)"></pdx-time-picker>
                     <pdx-time-picker data-test="tok-plain" value="09:30"></pdx-time-picker>
@@ -112,7 +117,7 @@
     </section>
 
     <section data-scenario="time-picker-field-row">
-        <h3>Time Picker — beside a pdx-input, in a row, at sm, md and lg</h3>
+        <h3 class="scenario-caption">Time Picker — beside a pdx-input, in a row, at sm, md and lg</h3>
         <div style="display: grid; gap: 12px; width: 460px;">
                     <div data-test="row-sm" style="display: flex; gap: 8px; align-items: flex-start;">
                         <pdx-input data-test="in-sm" size="sm" aria-label="Place, small"></pdx-input>
@@ -130,17 +135,17 @@
     </section>
 
     <section data-scenario="time-picker-size-md">
-        <h3>pdx-time-picker — size="md"</h3>
+        <h3 class="scenario-caption">pdx-time-picker — size="md"</h3>
         <pdx-time-picker data-test="variant" size="md"></pdx-time-picker>
     </section>
 
     <section data-scenario="time-picker-size-sm">
-        <h3>pdx-time-picker — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-time-picker — size="sm"</h3>
         <pdx-time-picker data-test="variant" size="sm"></pdx-time-picker>
     </section>
 
     <section data-scenario="time-picker-size-lg">
-        <h3>pdx-time-picker — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-time-picker — size="lg"</h3>
         <pdx-time-picker data-test="variant" size="lg"></pdx-time-picker>
     </section>
 </body>

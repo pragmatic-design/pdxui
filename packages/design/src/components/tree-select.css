@@ -168,7 +168,7 @@ pdx-tree-select {
 .pdx-tree-select-chip-remove {
     cursor: pointer;
     color: var(--pdx-color-muted);
-    font-size: 0.7em;
+    font-size: var(--pdx-text-xs);
     line-height: 1;
 }
 

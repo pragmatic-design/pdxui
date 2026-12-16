@@ -12,10 +12,16 @@ const RATIOS: Record<ScaleRatio, number> = {
     'golden': 1.618,
 };
 
-/** Generate modular type scale from base size and ratio */
+/** No text under 12px (#1918): the steps below base stop there, whatever the ratio. */
+const TYPE_FLOOR_PX = 12;
+
+/**
+ * Generate modular type scale from base size and ratio. The steps below base divide by the ratio
+ * and stop at the 12px floor: a major third's xs was 10.24px, the golden ratio's 6.1px.
+ */
 export function generateTypeScale(base: number, ratio: ScaleRatio): Record<string, string> {
     const r = RATIOS[ratio];
-    const rem = (px: number) => `${round(px / 16)}rem`;
+    const rem = (px: number) => `${round(Math.max(px, TYPE_FLOOR_PX) / 16)}rem`;
     return {
         'xs':   rem(base / (r * r)),
         'sm':   rem(base / r),

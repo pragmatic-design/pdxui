@@ -144,7 +144,7 @@ pdx-file-manager {
 }
 
 .pdx-file-manager-preview-icon {
-    font-size: 2.5rem;
+    font-size: var(--pdx-text-display);
     color: var(--pdx-color-muted);
 }
 
@@ -209,7 +209,7 @@ pdx-file-manager {
     }
 
     .pdx-file-manager-preview-icon {
-        font-size: 3rem;
+        font-size: var(--pdx-text-display);
     }
 }
 
@@ -428,7 +428,7 @@ pdx-file-manager {
 }
 
 .pdx-file-manager-view[data-view="icons"] .pdx-file-manager-icon {
-    font-size: 2rem;
+    font-size: var(--pdx-text-3xl);
 }
 
 .pdx-file-manager-view[data-view="icons"] .pdx-file-manager-name {

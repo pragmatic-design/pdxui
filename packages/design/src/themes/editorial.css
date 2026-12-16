@@ -96,7 +96,7 @@
 /* Breadcrumb: em dash separator */
 [pdx-theme="editorial"] .pdx-breadcrumb:not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *)) { --pdx-breadcrumb-separator: '—'; }
 [pdx-theme="editorial"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]), [pdx-theme="editorial"] [pdx-theme]:not([pdx-theme="editorial"]) *))::after {
-    font-size: 0.9em;
+    font-size: var(--pdx-text-sm);
 }
 
 /* Table: elegant, thin lines, serif header */

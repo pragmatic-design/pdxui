@@ -560,8 +560,9 @@ imported once in `index.html`; an `AGENTS.md`. Then `npm install` and `npm run d
 
 - **Design tokens have a NAMED scale, not a numeric one.** `--pdx-space-4` is not a token: `var()`
   resolves to nothing, **the whole app loses its padding, and nothing errors**. The scales are
-  `2xs xs sm md lg xl 2xl 3xl` for `--pdx-space-*` and `--pdx-text-*` (plus `--pdx-text-base` and
-  `--pdx-text-display`), and `sm md lg xl full` for `--pdx-radius-*`.
+  `2xs xs sm md lg xl 2xl 3xl` for `--pdx-space-*` and `--pdx-text-*` (plus `--pdx-text-base`,
+  `--pdx-text-display` and `--pdx-text-hero`, the figure of a result page), and `sm md lg xl full`
+  for `--pdx-radius-*`. No text step is under 12px, and a literal font size fails the token lint.
 - **`:disabled` sets the PROPERTY, not the attribute.** `el.hasAttribute('disabled')` is false while
   `el.disabled` is true — a check written against the attribute passes always.
 - **A new `.pdx` is picked up without restarting the dev server**; the server says so

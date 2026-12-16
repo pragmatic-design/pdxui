@@ -74,7 +74,7 @@
 [pdx-theme="cyberpunk"] .pdx-breadcrumb:not(:where([pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]), [pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]) *)) { --pdx-breadcrumb-separator: '>>'; }
 [pdx-theme="cyberpunk"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]), [pdx-theme="cyberpunk"] [pdx-theme]:not([pdx-theme="cyberpunk"]) *))::after {
     font-family: var(--pdx-font-mono);
-    font-size: 0.8em;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-primary-ink);
 }
 

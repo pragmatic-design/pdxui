@@ -114,7 +114,7 @@
 }
 [pdx-tab-style="pill"][pdx-theme="cupertino"] :where(pdx-tabs[variant="pills"]) .pdx-tab:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) {
     border-radius: var(--pdx-tab-radius, 0.4375rem); /* 7px — 1px inset from container */
-    font-size: 0.8125rem;     /* 13px — Apple segmented control font */
+    font-size: var(--pdx-text-xs);     /* 13px — Apple segmented control font */
     /* The segment fills the 28px inside the 32px control. The pill variant's 2rem min-height would
        make it 32px, running 2px past the control's rounded bottom. */
     min-height: 0;
@@ -151,7 +151,7 @@
 /* ── Breadcrumb: thin chevron (iOS navigation style) ── */
 [pdx-theme="cupertino"] .pdx-breadcrumb:not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *)) { --pdx-breadcrumb-separator: '›'; }
 [pdx-theme="cupertino"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]), [pdx-theme="cupertino"] [pdx-theme]:not([pdx-theme="cupertino"]) *))::after {
-    font-size: 1.1em;
+    font-size: var(--pdx-text-base);
     font-weight: 300;
     color: var(--pdx-color-muted);
 }

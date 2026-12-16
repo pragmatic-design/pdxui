@@ -160,7 +160,9 @@ black.
 **Type** — modular ratios: minor third `1.2`, major third `1.25`, perfect fourth `1.333`,
 golden `1.618`. But note the deliberate asymmetry: **the type scale is not part of a theme's
 identity here.** `tokens.css` owns one fluid `clamp()` scale that every theme shares, and the
-engine emits `--pdx-text-*` **only** if you explicitly pass `typeScale`. What themes actually
+engine emits `--pdx-text-*` **only** if you explicitly pass `typeScale`. Either way no step is under
+12px: `--pdx-text-xs` is `0.75rem`, and a generated scale's steps below the base stop there, every
+font size in the design CSS is one of the steps, and the token lint rejects a literal. What themes actually
 personalise is the **weights** (`--pdx-weight-medium`, `--pdx-weight-semibold`) — 5 of the 13
 shipped themes override one (`material`, `fluent`, `metro`, `cyberpunk`, `playful`), and `editorial`
 and `metro` set the heading weight (`--pdx-weight-heading`). That is what typographic personality looks like in this system.

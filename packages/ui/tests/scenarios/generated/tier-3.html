@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -412,7 +417,7 @@
 <body>
 
     <section data-scenario="block-ui-blocked">
-        <h3>Block UI — Blocked (overlay + spinner + message)</h3>
+        <h3 class="scenario-caption">Block UI — Blocked (overlay + spinner + message)</h3>
         <div style="width: 360px; height: 240px;">
                     <pdx-block-ui data-test="block" blocked delay="0" message="Loading…">
                         <div data-test="content" style="padding: 16px;">
@@ -424,7 +429,7 @@
     </section>
 
     <section data-scenario="block-ui-tall">
-        <h3>Block UI — Tall block (2,000px), blocked</h3>
+        <h3 class="scenario-caption">Block UI — Tall block (2,000px), blocked</h3>
         <pdx-block-ui data-test="tall" blocked delay="0" message="Sending the prescription…">
                     <div style="height: 2000px; padding: 16px;">
                         <h3>A long form</h3>
@@ -434,7 +439,7 @@
     </section>
 
     <section data-scenario="block-ui-fullscreen">
-        <h3>Block UI — Fullscreen, blocked</h3>
+        <h3 class="scenario-caption">Block UI — Fullscreen, blocked</h3>
         <div style="width: 200px; height: 120px;">
                     <pdx-block-ui data-test="full" fullscreen delay="0" message="Saving…">
                         <p style="padding: 8px;">A small box</p>
@@ -443,34 +448,34 @@
     </section>
 
     <section data-scenario="calendar-month">
-        <h3>Calendar — June 2024, day 15 selected (inline)</h3>
+        <h3 class="scenario-caption">Calendar — June 2024, day 15 selected (inline)</h3>
         <pdx-calendar data-test="cal" inline value="2024-06-15"></pdx-calendar>
     </section>
 
     <section data-scenario="calendar-disabled">
-        <h3>Calendar — Disabled</h3>
+        <h3 class="scenario-caption">Calendar — Disabled</h3>
         <pdx-calendar data-test="cal" inline disabled value="2024-06-15"></pdx-calendar>
     </section>
 
     <section data-scenario="calendar-minmax">
-        <h3>Calendar — June 2024 with min/max bounds</h3>
+        <h3 class="scenario-caption">Calendar — June 2024 with min/max bounds</h3>
         <pdx-calendar data-test="cal" inline value="2024-06-15" min="2024-06-10" max="2024-06-20"></pdx-calendar>
     </section>
 
     <section data-scenario="calendar-two-months">
-        <h3>Calendar — two months, June and July 2024</h3>
+        <h3 class="scenario-caption">Calendar — two months, June and July 2024</h3>
         <pdx-calendar data-test="cal" inline value="2024-06-15" number-of-months="2"></pdx-calendar>
     </section>
 
     <section data-scenario="calendar-two-months-narrow">
-        <h3>Calendar — two months in a box narrower than both</h3>
+        <h3 class="scenario-caption">Calendar — two months in a box narrower than both</h3>
         <div data-test="cal-box" style="width: 300px;">
                     <pdx-calendar data-test="cal" inline value="2024-06-15" number-of-months="2"></pdx-calendar>
                 </div>
     </section>
 
     <section data-scenario="calendar-tokens">
-        <h3>Calendar — Component tokens on one element</h3>
+        <h3 class="scenario-caption">Calendar — Component tokens on one element</h3>
         <div style="display: grid; gap: 12px; grid-template-columns: repeat(2, max-content);">
                     <pdx-calendar data-test="tok" value="2024-06-15" style="--pdx-calendar-cell-bg-selected: rgb(16, 26, 36); --pdx-calendar-cell-color-selected: rgb(17, 27, 37)"></pdx-calendar>
                     <pdx-calendar data-test="tok-plain" value="2024-06-15"></pdx-calendar>
@@ -480,7 +485,7 @@
     </section>
 
     <section data-scenario="carousel-basic">
-        <h3>Carousel — 3 slides (autoplay off)</h3>
+        <h3 class="scenario-caption">Carousel — 3 slides (autoplay off)</h3>
         <div style="width: 640px; max-width: 100%;">
                 <style>
                     .demo-slide { height: 160px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; }
@@ -496,7 +501,7 @@
     </section>
 
     <section data-scenario="carousel-fade">
-        <h3>Carousel — fade (autoplay off)</h3>
+        <h3 class="scenario-caption">Carousel — fade (autoplay off)</h3>
         <div style="width: 640px; max-width: 100%;">
                 <style>
                     .demo-slide { height: 160px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; }
@@ -513,7 +518,7 @@
     </section>
 
     <section data-scenario="cascader-closed">
-        <h3>Cascader — Closed (trigger with a selected path)</h3>
+        <h3 class="scenario-caption">Cascader — Closed (trigger with a selected path)</h3>
         <pdx-cascader data-test="casc"
                     value='["it"]'
                     options='[
@@ -524,7 +529,7 @@
     </section>
 
     <section data-scenario="cascader-open">
-        <h3>Cascader — Open (cascading columns panel)</h3>
+        <h3 class="scenario-caption">Cascader — Open (cascading columns panel)</h3>
         <div style="padding-bottom: 140px;">
                     <pdx-cascader data-test="casc-open"
                         value='["it"]'
@@ -537,7 +542,7 @@
     </section>
 
     <section data-scenario="cascader-disabled">
-        <h3>Cascader — Disabled</h3>
+        <h3 class="scenario-caption">Cascader — Disabled</h3>
         <pdx-cascader data-test="casc-dis"
                     value='["it"]'
                     disabled
@@ -546,7 +551,7 @@
     </section>
 
     <section data-scenario="cascader-caret-parity">
-        <h3>Cascader — its caret beside the select's and the tree-select's</h3>
+        <h3 class="scenario-caption">Cascader — its caret beside the select's and the tree-select's</h3>
         <div style="display: grid; gap: 12px; width: 320px;">
                 <pdx-select data-test="par-sel" value="it" options='[{"value":"it","label":"Italy"}]'></pdx-select>
                 <pdx-cascader data-test="par-casc" value='["it"]' options='[{"value":"it","label":"Italy"},{"value":"fr","label":"France"}]' ></pdx-cascader>
@@ -555,7 +560,7 @@
     </section>
 
     <section data-scenario="cascader-frame-tokens">
-        <h3>Cascader — the text input's frame tokens, set on one element</h3>
+        <h3 class="scenario-caption">Cascader — the text input's frame tokens, set on one element</h3>
         <div style="display: grid; gap: 12px; width: 320px;">
                 <pdx-cascader data-test="tok-tall" value='["it"]' options='[{"value":"it","label":"Italy"},{"value":"fr","label":"France"}]' style="--pdx-input-min-height: 5rem"></pdx-cascader>
                 <pdx-cascader data-test="tok-plain" value='["it"]' options='[{"value":"it","label":"Italy"},{"value":"fr","label":"France"}]' ></pdx-cascader>
@@ -563,32 +568,32 @@
     </section>
 
     <section data-scenario="cascader-size-md">
-        <h3>pdx-cascader — size="md"</h3>
+        <h3 class="scenario-caption">pdx-cascader — size="md"</h3>
         <pdx-cascader data-test="variant" size="md"></pdx-cascader>
     </section>
 
     <section data-scenario="cascader-size-xs">
-        <h3>pdx-cascader — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-cascader — size="xs"</h3>
         <pdx-cascader data-test="variant" size="xs"></pdx-cascader>
     </section>
 
     <section data-scenario="cascader-size-sm">
-        <h3>pdx-cascader — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-cascader — size="sm"</h3>
         <pdx-cascader data-test="variant" size="sm"></pdx-cascader>
     </section>
 
     <section data-scenario="cascader-size-lg">
-        <h3>pdx-cascader — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-cascader — size="lg"</h3>
         <pdx-cascader data-test="variant" size="lg"></pdx-cascader>
     </section>
 
     <section data-scenario="cascader-size-xl">
-        <h3>pdx-cascader — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-cascader — size="xl"</h3>
         <pdx-cascader data-test="variant" size="xl"></pdx-cascader>
     </section>
 
     <section data-scenario="col-halves">
-        <h3>Col — two span=6 columns (halves) in a row</h3>
+        <h3 class="scenario-caption">Col — two span=6 columns (halves) in a row</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-row data-test="row">
                         <pdx-col data-test="col-a" span="6"><div data-test="content-A" style="height:80px;background:#cfe8ff;color:#1a1a1a;">A</div></pdx-col>
@@ -598,7 +603,7 @@
     </section>
 
     <section data-scenario="col-asymmetric">
-        <h3>Col — span=4 + span=8 (narrow + wide) in a row</h3>
+        <h3 class="scenario-caption">Col — span=4 + span=8 (narrow + wide) in a row</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-row data-test="row2">
                         <pdx-col data-test="col-narrow" span="4"><div data-test="content-N" style="height:80px;background:#cfe8ff;color:#1a1a1a;">N</div></pdx-col>
@@ -608,14 +613,14 @@
     </section>
 
     <section data-scenario="cp-closed">
-        <h3>Color Picker — Closed (swatch trigger)</h3>
+        <h3 class="scenario-caption">Color Picker — Closed (swatch trigger)</h3>
         <pdx-color-picker data-test="cp"
                     label="Pick a color"
                     value="#4a6fa5"></pdx-color-picker>
     </section>
 
     <section data-scenario="cp-open">
-        <h3>Color Picker — Open (spectrum + hue slider + hex input panel below trigger)</h3>
+        <h3 class="scenario-caption">Color Picker — Open (spectrum + hue slider + hex input panel below trigger)</h3>
         <pdx-color-picker data-test="cp-open"
                     label="Pick a color"
                     value="#4a6fa5"
@@ -623,7 +628,7 @@
     </section>
 
     <section data-scenario="cp-disabled">
-        <h3>Color Picker — Disabled swatch</h3>
+        <h3 class="scenario-caption">Color Picker — Disabled swatch</h3>
         <pdx-color-picker data-test="cp-dis"
                     label="Pick a color"
                     disabled
@@ -631,7 +636,7 @@
     </section>
 
     <section data-scenario="cp-tokens">
-        <h3>Color Picker — Component token on native markup</h3>
+        <h3 class="scenario-caption">Color Picker — Component token on native markup</h3>
         <div style="display: flex; gap: 12px; padding: 8px;">
                     <div style="--pdx-color-picker-preset-ring-active: rgb(22, 32, 42)">
                         <button class="pdx-color-preset active" data-test="tok-preset" type="button" aria-label="Blue" style="background: #3b82f6"></button>
@@ -641,7 +646,7 @@
     </section>
 
     <section data-scenario="cp-shapes">
-        <h3>Color Picker — shapes: input beside a pdx-input, circle</h3>
+        <h3 class="scenario-caption">Color Picker — shapes: input beside a pdx-input, circle</h3>
         <div style="display: grid; gap: 12px; width: 420px; padding: 8px;">
                     <div style="display: flex; gap: 8px; align-items: center;">
                         <pdx-input data-test="field-md" aria-label="Name" value="Ada" style="flex: 1"></pdx-input>
@@ -656,37 +661,37 @@
     </section>
 
     <section data-scenario="color-picker-size-md">
-        <h3>pdx-color-picker — size="md"</h3>
+        <h3 class="scenario-caption">pdx-color-picker — size="md"</h3>
         <pdx-color-picker data-test="variant" size="md"></pdx-color-picker>
     </section>
 
     <section data-scenario="color-picker-size-sm">
-        <h3>pdx-color-picker — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-color-picker — size="sm"</h3>
         <pdx-color-picker data-test="variant" size="sm"></pdx-color-picker>
     </section>
 
     <section data-scenario="color-picker-size-lg">
-        <h3>pdx-color-picker — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-color-picker — size="lg"</h3>
         <pdx-color-picker data-test="variant" size="lg"></pdx-color-picker>
     </section>
 
     <section data-scenario="color-picker-shape-square">
-        <h3>pdx-color-picker — shape="square"</h3>
+        <h3 class="scenario-caption">pdx-color-picker — shape="square"</h3>
         <pdx-color-picker data-test="variant" shape="square"></pdx-color-picker>
     </section>
 
     <section data-scenario="color-picker-shape-circle">
-        <h3>pdx-color-picker — shape="circle"</h3>
+        <h3 class="scenario-caption">pdx-color-picker — shape="circle"</h3>
         <pdx-color-picker data-test="variant" shape="circle"></pdx-color-picker>
     </section>
 
     <section data-scenario="color-picker-shape-input">
-        <h3>pdx-color-picker — shape="input"</h3>
+        <h3 class="scenario-caption">pdx-color-picker — shape="input"</h3>
         <pdx-color-picker data-test="variant" shape="input"></pdx-color-picker>
     </section>
 
     <section data-scenario="command-open">
-        <h3>Command Palette — Open (search + grouped results)</h3>
+        <h3 class="scenario-caption">Command Palette — Open (search + grouped results)</h3>
         <pdx-command data-test="cmd"
                     placeholder="Type a command..."
                     items='[
@@ -699,7 +704,7 @@
     </section>
 
     <section data-scenario="date-picker-closed">
-        <h3>Date Picker — Closed (input with a fixed value)</h3>
+        <h3 class="scenario-caption">Date Picker — Closed (input with a fixed value)</h3>
         <pdx-date-picker data-test="dp"
                     value="2024-06-15"
                     ariaLabel="Event date">
@@ -707,7 +712,7 @@
     </section>
 
     <section data-scenario="date-picker-open">
-        <h3>Date Picker — Open (calendar popover below the input)</h3>
+        <h3 class="scenario-caption">Date Picker — Open (calendar popover below the input)</h3>
         <div style="padding-bottom: 460px;">
                     <pdx-date-picker data-test="dp-open"
                         value="2024-06-15"
@@ -717,7 +722,7 @@
     </section>
 
     <section data-scenario="date-picker-rtl">
-        <h3>Date Picker — right to left, in Arabic</h3>
+        <h3 class="scenario-caption">Date Picker — right to left, in Arabic</h3>
         <div style="padding-bottom: 460px;">
                     <pdx-date-picker data-test="dp-open"
                         value="2024-06-15"
@@ -727,7 +732,7 @@
     </section>
 
     <section data-scenario="date-picker-month-open">
-        <h3>Date Picker — Month mode, open</h3>
+        <h3 class="scenario-caption">Date Picker — Month mode, open</h3>
         <div style="padding-bottom: 320px;">
                     <pdx-date-picker data-test="dp-month"
                         mode="month"
@@ -738,7 +743,7 @@
     </section>
 
     <section data-scenario="date-picker-editable">
-        <h3>Date Picker — Editable (typed date), valid and invalid</h3>
+        <h3 class="scenario-caption">Date Picker — Editable (typed date), valid and invalid</h3>
         <div style="display: grid; gap: 12px; max-width: 320px;">
                     <pdx-date-picker data-test="dp-edit" editable locale="en-US" value="2024-06-15" ariaLabel="Event date"></pdx-date-picker>
                     <pdx-date-picker data-test="dp-edit-bad" editable locale="en-US" value="2024-06-15" ariaLabel="Return date"></pdx-date-picker>
@@ -746,7 +751,7 @@
     </section>
 
     <section data-scenario="date-picker-disabled">
-        <h3>Date Picker — Disabled</h3>
+        <h3 class="scenario-caption">Date Picker — Disabled</h3>
         <pdx-date-picker data-test="dp-dis"
                     value="2024-06-15"
                     ariaLabel="Event date"
@@ -755,7 +760,7 @@
     </section>
 
     <section data-scenario="date-picker-frame-tokens">
-        <h3>Date Picker — the text input's frame tokens, set on one element</h3>
+        <h3 class="scenario-caption">Date Picker — the text input's frame tokens, set on one element</h3>
         <div style="display: grid; gap: 12px; width: 320px;">
                 <pdx-date-picker data-test="tok-tall" value="2024-06-15" ariaLabel="Event date" style="--pdx-input-min-height: 5rem"></pdx-date-picker>
                 <pdx-date-picker data-test="tok-plain" value="2024-06-15" ariaLabel="Event date" ></pdx-date-picker>
@@ -763,32 +768,32 @@
     </section>
 
     <section data-scenario="date-picker-size-md">
-        <h3>pdx-date-picker — size="md"</h3>
+        <h3 class="scenario-caption">pdx-date-picker — size="md"</h3>
         <pdx-date-picker data-test="variant" size="md"></pdx-date-picker>
     </section>
 
     <section data-scenario="date-picker-size-xs">
-        <h3>pdx-date-picker — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-date-picker — size="xs"</h3>
         <pdx-date-picker data-test="variant" size="xs"></pdx-date-picker>
     </section>
 
     <section data-scenario="date-picker-size-sm">
-        <h3>pdx-date-picker — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-date-picker — size="sm"</h3>
         <pdx-date-picker data-test="variant" size="sm"></pdx-date-picker>
     </section>
 
     <section data-scenario="date-picker-size-lg">
-        <h3>pdx-date-picker — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-date-picker — size="lg"</h3>
         <pdx-date-picker data-test="variant" size="lg"></pdx-date-picker>
     </section>
 
     <section data-scenario="date-picker-size-xl">
-        <h3>pdx-date-picker — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-date-picker — size="xl"</h3>
         <pdx-date-picker data-test="variant" size="xl"></pdx-date-picker>
     </section>
 
     <section data-scenario="file-upload-empty">
-        <h3>File Upload — Empty dropzone</h3>
+        <h3 class="scenario-caption">File Upload — Empty dropzone</h3>
         <div style="max-width: 480px;">
                     <pdx-file-upload
                         data-test="fu"
@@ -801,7 +806,7 @@
     </section>
 
     <section data-scenario="file-upload-disabled">
-        <h3>File Upload — Disabled dropzone</h3>
+        <h3 class="scenario-caption">File Upload — Disabled dropzone</h3>
         <div style="max-width: 480px;">
                     <pdx-file-upload
                         data-test="fu-disabled"
@@ -812,7 +817,7 @@
     </section>
 
     <section data-scenario="file-upload-tokens">
-        <h3>File Upload — Component tokens on one element, a drag over it</h3>
+        <h3 class="scenario-caption">File Upload — Component tokens on one element, a drag over it</h3>
         <div style="display: grid; gap: 12px; width: 360px;">
                     <pdx-file-upload data-test="tok" style="--pdx-file-upload-border-color-dragover: rgb(14, 24, 34); --pdx-file-upload-bg-dragover: rgb(15, 25, 35)"></pdx-file-upload>
                     <pdx-file-upload data-test="tok-plain"></pdx-file-upload>
@@ -822,125 +827,125 @@
     </section>
 
     <section data-scenario="file-upload-snippet">
-        <h3>File Upload — The drop area drawn by a dropzone snippet</h3>
+        <h3 class="scenario-caption">File Upload — The drop area drawn by a dropzone snippet</h3>
         <div data-test="fu-snippet-host" style="max-width: 480px;"></div>
     </section>
 
     <section data-scenario="file-upload-paste">
-        <h3>File Upload — Two files pasted on the drop area</h3>
+        <h3 class="scenario-caption">File Upload — Two files pasted on the drop area</h3>
         <div style="max-width: 480px;">
                     <pdx-file-upload data-test="fu-paste" multiple></pdx-file-upload>
                 </div>
     </section>
 
     <section data-scenario="file-upload-directory">
-        <h3>File Upload — A folder, its files listed under their paths</h3>
+        <h3 class="scenario-caption">File Upload — A folder, its files listed under their paths</h3>
         <div style="max-width: 480px;">
                     <pdx-file-upload data-test="fu-dir" directory multiple></pdx-file-upload>
                 </div>
     </section>
 
     <section data-scenario="file-upload-edit">
-        <h3>File Upload — An image picked with edit, open in the editor</h3>
+        <h3 class="scenario-caption">File Upload — An image picked with edit, open in the editor</h3>
         <div style="max-width: 480px;">
                     <pdx-file-upload data-test="fu-edit" edit accept="image/*"></pdx-file-upload>
                 </div>
     </section>
 
     <section data-scenario="file-upload-size-md">
-        <h3>pdx-file-upload — size="md"</h3>
+        <h3 class="scenario-caption">pdx-file-upload — size="md"</h3>
         <pdx-file-upload data-test="variant" size="md"></pdx-file-upload>
     </section>
 
     <section data-scenario="file-upload-size-sm">
-        <h3>pdx-file-upload — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-file-upload — size="sm"</h3>
         <pdx-file-upload data-test="variant" size="sm"></pdx-file-upload>
     </section>
 
     <section data-scenario="file-upload-size-lg">
-        <h3>pdx-file-upload — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-file-upload — size="lg"</h3>
         <pdx-file-upload data-test="variant" size="lg"></pdx-file-upload>
     </section>
 
     <section data-scenario="filter-builder-empty">
-        <h3>Filter Builder — Empty bar (Add Filter button)</h3>
+        <h3 class="scenario-caption">Filter Builder — Empty bar (Add Filter button)</h3>
         <div style="max-width: 640px;">
                     <pdx-filter-builder data-test="filter-builder"></pdx-filter-builder>
                 </div>
     </section>
 
     <section data-scenario="filter-builder-chips">
-        <h3>Filter Builder — Filters on</h3>
+        <h3 class="scenario-caption">Filter Builder — Filters on</h3>
         <div style="max-width: 640px;">
                     <pdx-filter-builder data-test="filter-builder-chips"></pdx-filter-builder>
                 </div>
     </section>
 
     <section data-scenario="filter-builder-saved">
-        <h3>Filter Builder — saved filters</h3>
+        <h3 class="scenario-caption">Filter Builder — saved filters</h3>
         <div style="max-width: 640px;">
                     <pdx-filter-builder data-test="filter-builder-saved" saved-key="cert-orders"></pdx-filter-builder>
                 </div>
     </section>
 
     <section data-scenario="inline-edit-display">
-        <h3>Inline Edit — Display (text)</h3>
+        <h3 class="scenario-caption">Inline Edit — Display (text)</h3>
         <div style="max-width: 360px;">
                     <pdx-inline-edit data-test="ie" type="text" value="Editable text"></pdx-inline-edit>
                 </div>
     </section>
 
     <section data-scenario="inline-edit-textarea-display">
-        <h3>Inline Edit — Display (textarea)</h3>
+        <h3 class="scenario-caption">Inline Edit — Display (textarea)</h3>
         <div style="max-width: 360px;">
                     <pdx-inline-edit data-test="ie" type="textarea" value="Two lines of notes"></pdx-inline-edit>
                 </div>
     </section>
 
     <section data-scenario="inline-edit-readonly">
-        <h3>Inline Edit — Readonly</h3>
+        <h3 class="scenario-caption">Inline Edit — Readonly</h3>
         <div style="max-width: 360px;">
                     <pdx-inline-edit data-test="ie" type="text" value="Editable text" readonly></pdx-inline-edit>
                 </div>
     </section>
 
     <section data-scenario="inline-edit-disabled">
-        <h3>Inline Edit — Disabled</h3>
+        <h3 class="scenario-caption">Inline Edit — Disabled</h3>
         <div style="max-width: 360px;">
                     <pdx-inline-edit data-test="ie" type="text" value="Editable text" disabled></pdx-inline-edit>
                 </div>
     </section>
 
     <section data-scenario="inline-edit-editing">
-        <h3>Inline Edit — Editing (text input visible)</h3>
+        <h3 class="scenario-caption">Inline Edit — Editing (text input visible)</h3>
         <div style="max-width: 360px;">
                     <pdx-inline-edit data-test="ie" type="text" value="Editable text"></pdx-inline-edit>
                 </div>
     </section>
 
     <section data-scenario="json-editor-basic">
-        <h3>JSON Editor — An object: scalars and a branch</h3>
+        <h3 class="scenario-caption">JSON Editor — An object: scalars and a branch</h3>
         <div style="max-width: 420px;">
                     <pdx-json-editor data-test="je"></pdx-json-editor>
                 </div>
     </section>
 
     <section data-scenario="json-editor-dialog">
-        <h3>JSON Editor — A branch open in its sub-modal</h3>
+        <h3 class="scenario-caption">JSON Editor — A branch open in its sub-modal</h3>
         <div style="max-width: 420px; min-height: 600px;">
                     <pdx-json-editor data-test="je"></pdx-json-editor>
                 </div>
     </section>
 
     <section data-scenario="json-editor-keyboard">
-        <h3>JSON Editor — A field and a branch, for the keyboard</h3>
+        <h3 class="scenario-caption">JSON Editor — A field and a branch, for the keyboard</h3>
         <div style="max-width: 420px;">
                     <pdx-json-editor data-test="je"></pdx-json-editor>
                 </div>
     </section>
 
     <section data-scenario="masonry-columns">
-        <h3>Masonry — 3 columns, fixed-height items</h3>
+        <h3 class="scenario-caption">Masonry — 3 columns, fixed-height items</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-masonry data-test="masonry" columns="3" gap="1rem">
                     <div class="masonry-item" data-test="item-0" style="height:80px;background:#cfe8ff;color:#1a1a1a;">0</div>
@@ -957,7 +962,7 @@
     </section>
 
     <section data-scenario="masonry-auto">
-        <h3>Masonry — columns="auto", responsive from columnWidth</h3>
+        <h3 class="scenario-caption">Masonry — columns="auto", responsive from columnWidth</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-masonry data-test="masonry" columns="auto" gap="1rem">
                     <div class="masonry-item" data-test="item-0" style="height:80px;background:#cfe8ff;color:#1a1a1a;">0</div>
@@ -974,7 +979,7 @@
     </section>
 
     <section data-scenario="menubar-closed">
-        <h3>Menubar — Closed top-level bar (File | Edit | View | Help)</h3>
+        <h3 class="scenario-caption">Menubar — Closed top-level bar (File | Edit | View | Help)</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-menubar data-test="mb" trigger="click" items='[
     {"key":"file","label":"File","children":[
@@ -998,7 +1003,7 @@
     </section>
 
     <section data-scenario="menubar-open">
-        <h3>Menubar — Open (File menu panel visible below trigger)</h3>
+        <h3 class="scenario-caption">Menubar — Open (File menu panel visible below trigger)</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-menubar data-test="mb-open" trigger="click" items='[
     {"key":"file","label":"File","children":[
@@ -1022,7 +1027,7 @@
     </section>
 
     <section data-scenario="rich-text-highlight">
-        <h3>Rich text — a highlighted word</h3>
+        <h3 class="scenario-caption">Rich text — a highlighted word</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-mark"
@@ -1034,7 +1039,7 @@
     </section>
 
     <section data-scenario="rich-text-code">
-        <h3>Rich text — a highlighted code block</h3>
+        <h3 class="scenario-caption">Rich text — a highlighted code block</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-code"
@@ -1046,7 +1051,7 @@
     </section>
 
     <section data-scenario="rich-text-basic">
-        <h3>Rich text — toolbar (top) + contenteditable editor</h3>
+        <h3 class="scenario-caption">Rich text — toolbar (top) + contenteditable editor</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt"
@@ -1058,7 +1063,7 @@
     </section>
 
     <section data-scenario="rich-text-menu">
-        <h3>Rich text — the heading menu of the toolbar, open</h3>
+        <h3 class="scenario-caption">Rich text — the heading menu of the toolbar, open</h3>
         <div style="width: 560px; max-width: 100%; min-height: 260px;">
                     <pdx-rich-text
                         data-test="rt-menu"
@@ -1070,7 +1075,7 @@
     </section>
 
     <section data-scenario="rich-text-panels">
-        <h3>Rich text — the link, table and colour buttons</h3>
+        <h3 class="scenario-caption">Rich text — the link, table and colour buttons</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-panels"
@@ -1082,7 +1087,7 @@
     </section>
 
     <section data-scenario="rich-text-mentions">
-        <h3>Rich text — a mention, a variable, and the suggestions of @ma</h3>
+        <h3 class="scenario-caption">Rich text — a mention, a variable, and the suggestions of @ma</h3>
         <div style="width: 560px; max-width: 100%; min-height: 260px;">
                     <pdx-rich-text
                         data-test="rt-mentions"
@@ -1094,7 +1099,7 @@
     </section>
 
     <section data-scenario="rich-text-table-grid">
-        <h3>Rich text — the table size grid, open</h3>
+        <h3 class="scenario-caption">Rich text — the table size grid, open</h3>
         <div style="width: 560px; max-width: 100%; min-height: 300px;">
                     <pdx-rich-text
                         data-test="rt-grid"
@@ -1106,7 +1111,7 @@
     </section>
 
     <section data-scenario="rich-text-colors">
-        <h3>Rich text — the text colour panel, open</h3>
+        <h3 class="scenario-caption">Rich text — the text colour panel, open</h3>
         <div style="width: 560px; max-width: 100%; min-height: 420px;">
                     <pdx-rich-text
                         data-test="rt-colors"
@@ -1118,7 +1123,7 @@
     </section>
 
     <section data-scenario="rich-text-link-popover">
-        <h3>Rich text — the link popover, open on a selection</h3>
+        <h3 class="scenario-caption">Rich text — the link popover, open on a selection</h3>
         <div style="width: 560px; max-width: 100%; min-height: 360px;">
                     <pdx-rich-text
                         data-test="rt-link"
@@ -1130,7 +1135,7 @@
     </section>
 
     <section data-scenario="rich-text-image-popover">
-        <h3>Rich text — the image popover, an empty alt refused</h3>
+        <h3 class="scenario-caption">Rich text — the image popover, an empty alt refused</h3>
         <div style="width: 560px; max-width: 100%; min-height: 460px;">
                     <pdx-rich-text
                         data-test="rt-image"
@@ -1142,7 +1147,7 @@
     </section>
 
     <section data-scenario="rich-text-find">
-        <h3>Rich text — the find and replace panel, open</h3>
+        <h3 class="scenario-caption">Rich text — the find and replace panel, open</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-find"
@@ -1154,7 +1159,7 @@
     </section>
 
     <section data-scenario="rich-text-symbols">
-        <h3>Rich text — the special characters panel, open</h3>
+        <h3 class="scenario-caption">Rich text — the special characters panel, open</h3>
         <div style="width: 560px; max-width: 100%; min-height: 480px;">
                     <pdx-rich-text
                         data-test="rt-symbols"
@@ -1166,7 +1171,7 @@
     </section>
 
     <section data-scenario="rich-text-fullscreen">
-        <h3>Rich text — fullscreen</h3>
+        <h3 class="scenario-caption">Rich text — fullscreen</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-fullscreen"
@@ -1179,7 +1184,7 @@
     </section>
 
     <section data-scenario="rich-text-toolbar-overflow">
-        <h3>Rich text — the full toolbar, as wide as the page</h3>
+        <h3 class="scenario-caption">Rich text — the full toolbar, as wide as the page</h3>
         <div style="width: 100%;">
                     <pdx-rich-text
                         data-test="rt-overflow"
@@ -1191,7 +1196,7 @@
     </section>
 
     <section data-scenario="rich-text-toolbar-more">
-        <h3>Rich text — the full toolbar in 360px, with its More menu</h3>
+        <h3 class="scenario-caption">Rich text — the full toolbar in 360px, with its More menu</h3>
         <div style="width: 360px; max-width: 100%;">
                     <pdx-rich-text
                         data-test="rt-more"
@@ -1203,7 +1208,7 @@
     </section>
 
     <section data-scenario="rich-text-sticky">
-        <h3>Rich text — a sticky toolbar under a fixed header, the page scrolled</h3>
+        <h3 class="scenario-caption">Rich text — a sticky toolbar under a fixed header, the page scrolled</h3>
         <div data-test="rt-header" style="position: fixed; top: 0; left: 0; right: 0; height: 48px; background: var(--pdx-color-surface); z-index: 2;"></div>
                 <div style="width: 560px; max-width: 100%; padding-top: 48px; padding-bottom: 1200px;">
                     <pdx-rich-text
@@ -1218,7 +1223,7 @@
     </section>
 
     <section data-scenario="rich-text-shortcuts">
-        <h3>Rich text — Alt+0 opens the keyboard shortcuts</h3>
+        <h3 class="scenario-caption">Rich text — Alt+0 opens the keyboard shortcuts</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text data-test="rt-shortcuts" toolbar="bold italic" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Notes"></pdx-rich-text>
@@ -1226,7 +1231,7 @@
     </section>
 
     <section data-scenario="rich-text-shortcuts-open">
-        <h3>Rich text — the keyboard shortcuts dialog</h3>
+        <h3 class="scenario-caption">Rich text — the keyboard shortcuts dialog</h3>
         <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text data-test="rt-shortcuts-open" toolbar="bold italic" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Notes"></pdx-rich-text>
@@ -1234,7 +1239,7 @@
     </section>
 
     <section data-scenario="row-cols">
-        <h3>Row — 3 columns side by side (span 4, gutter md)</h3>
+        <h3 class="scenario-caption">Row — 3 columns side by side (span 4, gutter md)</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-row data-test="row" gutter="md">
                         <pdx-col data-test="col-a" span="4">
@@ -1251,7 +1256,7 @@
     </section>
 
     <section data-scenario="splitter-horizontal">
-        <h3>Splitter — horizontal (side-by-side panes + handle)</h3>
+        <h3 class="scenario-caption">Splitter — horizontal (side-by-side panes + handle)</h3>
         <div style="width: 600px; height: 300px;">
                     <pdx-splitter data-test="splitter" orientation="horizontal"
                         panes='[{"defaultSize":50},{"defaultSize":50}]'>
@@ -1262,7 +1267,7 @@
     </section>
 
     <section data-scenario="splitter-vertical">
-        <h3>Splitter — vertical (stacked panes + handle)</h3>
+        <h3 class="scenario-caption">Splitter — vertical (stacked panes + handle)</h3>
         <div style="width: 600px; height: 300px;">
                     <pdx-splitter data-test="splitter-v" orientation="vertical"
                         panes='[{"defaultSize":50},{"defaultSize":50}]'>
@@ -1273,7 +1278,7 @@
     </section>
 
     <section data-scenario="tabs-variants-selected">
-        <h3>Tabs — line, card, pills and segmented, one tab selected in each</h3>
+        <h3 class="scenario-caption">Tabs — line, card, pills and segmented, one tab selected in each</h3>
         <div style="display: grid; gap: 16px; width: 640px; max-width: 100%;">
                     <pdx-tabs value="b" data-test="tabs-line">
                         <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button></div>
@@ -1295,7 +1300,7 @@
     </section>
 
     <section data-scenario="tabs-pills">
-        <h3>Tabs — pills horizontal and vertical, and card</h3>
+        <h3 class="scenario-caption">Tabs — pills horizontal and vertical, and card</h3>
         <div style="display: grid; gap: 16px; width: 480px;">
                     <pdx-tabs value="b" variant="pills" label="Status">
                         <div class="pdx-tabs" role="tablist"><button class="pdx-tab" data-tab="a">All</button><button class="pdx-tab" data-tab="b">Open</button><button class="pdx-tab" data-tab="c">Closed</button></div>
@@ -1313,7 +1318,7 @@
     </section>
 
     <section data-scenario="tabs-segmented">
-        <h3>Tabs — segmented, horizontal and vertical</h3>
+        <h3 class="scenario-caption">Tabs — segmented, horizontal and vertical</h3>
         <div style="display: grid; gap: 24px; width: 640px; max-width: 100%; justify-items: start;">
                     <pdx-tabs value="two" variant="segmented" label="Range" data-test="seg">
                         <div class="pdx-tabs" role="tablist" data-test="seg-list">
@@ -1339,7 +1344,7 @@
     </section>
 
     <section data-scenario="tabs-tab-radius">
-        <h3>Tabs — --pdx-tab-radius at 0 and 12px, segmented and pills</h3>
+        <h3 class="scenario-caption">Tabs — --pdx-tab-radius at 0 and 12px, segmented and pills</h3>
         <div style="display: grid; gap: 24px; width: 640px; max-width: 100%; justify-items: start;">
                     <div style="--pdx-tab-radius: 0px;">
                         <pdx-tabs value="b" variant="segmented" label="Square" data-test="seg0">
@@ -1369,7 +1374,7 @@
     </section>
 
     <section data-scenario="tabs-full">
-        <h3>Tabs — full, segmented and line</h3>
+        <h3 class="scenario-caption">Tabs — full, segmented and line</h3>
         <div data-test="full-box" style="display: grid; gap: 24px; width: 480px; max-width: 100%;">
                     <pdx-tabs value="b" variant="segmented" full label="Plan" data-test="segf">
                         <div class="pdx-tabs" role="tablist" data-test="segf-list">
@@ -1391,7 +1396,7 @@
     </section>
 
     <section data-scenario="tabs-basic">
-        <h3>Tabs — Basic (3 tabs, "two" active)</h3>
+        <h3 class="scenario-caption">Tabs — Basic (3 tabs, "two" active)</h3>
         <div style="width: 640px; max-width: 100%;">
                     <pdx-tabs value="two" data-test="tabs">
                         <div class="pdx-tabs" role="tablist" data-test="tablist">
@@ -1407,7 +1412,7 @@
     </section>
 
     <section data-scenario="tabs-bordered">
-        <h3>Tabs — Bordered container</h3>
+        <h3 class="scenario-caption">Tabs — Bordered container</h3>
         <div style="width: 640px; max-width: 100%;">
                     <pdx-tabs value="a" bordered data-test="tabs-bordered">
                         <div class="pdx-tabs" role="tablist" data-test="tablist-bordered">
@@ -1423,7 +1428,7 @@
     </section>
 
     <section data-scenario="tabs-two-instances">
-        <h3>Tabs — two instances with the same values</h3>
+        <h3 class="scenario-caption">Tabs — two instances with the same values</h3>
         <div style="width: 640px; max-width: 100%; display: grid; gap: 16px;">
                     <pdx-tabs value="general" label="Account" data-test="tabs-a">
                         <div class="pdx-tabs" role="tablist">
@@ -1445,7 +1450,7 @@
     </section>
 
     <section data-scenario="tabs-nested">
-        <h3>Tabs — tabs inside a tabs panel</h3>
+        <h3 class="scenario-caption">Tabs — tabs inside a tabs panel</h3>
         <div style="width: 640px; max-width: 100%;">
                     <pdx-tabs value="general" label="Settings" data-test="tabs-outer">
                         <div class="pdx-tabs" role="tablist">
@@ -1468,7 +1473,7 @@
     </section>
 
     <section data-scenario="tabs-narrow">
-        <h3>Tabs — five tabs in a box narrower than them, the last one active</h3>
+        <h3 class="scenario-caption">Tabs — five tabs in a box narrower than them, the last one active</h3>
         <div data-test="tabs-box" style="width: 240px;">
                     <pdx-tabs value="support" label="Product" data-test="tabs-narrow">
                         <div class="pdx-tabs" role="tablist" data-test="tablist-narrow">
@@ -1488,7 +1493,7 @@
     </section>
 
     <section data-scenario="tabs-edit">
-        <h3>Tabs — addable, reorderable, overflow="menu" in a narrow box; a card strip with "+"</h3>
+        <h3 class="scenario-caption">Tabs — addable, reorderable, overflow="menu" in a narrow box; a card strip with "+"</h3>
         <div data-test="edit-box" style="width: 320px;">
                     <pdx-tabs value="six" label="Open invoices" addable reorderable overflow="menu" data-test="tabs-edit">
                         <div class="pdx-tabs" role="tablist" data-test="tablist-edit">
@@ -1520,7 +1525,7 @@
     </section>
 
     <section data-scenario="tabs-closable">
-        <h3>Tabs — closable, the close mark inside each tab</h3>
+        <h3 class="scenario-caption">Tabs — closable, the close mark inside each tab</h3>
         <pdx-tabs value="b" label="Open files" data-test="tabs-closable">
                     <div class="pdx-tabs" role="tablist" data-test="tablist-closable">
                         <button class="pdx-tab" data-tab="a">index.ts <span data-tab-close role="button" tabindex="-1" aria-label="Close">&times;</span></button>
@@ -1534,27 +1539,27 @@
     </section>
 
     <section data-scenario="tabs-variant-line">
-        <h3>pdx-tabs — variant="line"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="line"</h3>
         <pdx-tabs data-test="variant" variant="line"></pdx-tabs>
     </section>
 
     <section data-scenario="tabs-variant-card">
-        <h3>pdx-tabs — variant="card"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="card"</h3>
         <pdx-tabs data-test="variant" variant="card"></pdx-tabs>
     </section>
 
     <section data-scenario="tabs-variant-pills">
-        <h3>pdx-tabs — variant="pills"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="pills"</h3>
         <pdx-tabs data-test="variant" variant="pills"></pdx-tabs>
     </section>
 
     <section data-scenario="tabs-variant-segmented">
-        <h3>pdx-tabs — variant="segmented"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="segmented"</h3>
         <pdx-tabs data-test="variant" variant="segmented"></pdx-tabs>
     </section>
 
     <section data-scenario="toolbar-basic">
-        <h3>Toolbar — buttons, separator, group, spacer</h3>
+        <h3 class="scenario-caption">Toolbar — buttons, separator, group, spacer</h3>
         <div style="width: 900px; max-width: 100%;">
                     <pdx-toolbar data-test="toolbar">
                         <button type="button" class="pdx-ghost pdx-btn-sm" data-test="tb-bold">Bold</button>
@@ -1572,7 +1577,7 @@
     </section>
 
     <section data-scenario="toolbar-bordered">
-        <h3>Toolbar — bordered variant</h3>
+        <h3 class="scenario-caption">Toolbar — bordered variant</h3>
         <div style="max-width: 640px;">
                     <pdx-toolbar data-test="toolbar-bordered" bordered>
                         <button type="button" class="pdx-ghost pdx-btn-sm" data-test="tbb-a">One</button>
@@ -1582,7 +1587,7 @@
     </section>
 
     <section data-scenario="toolbar-icons">
-        <h3>Toolbar — named, with icon-only buttons</h3>
+        <h3 class="scenario-caption">Toolbar — named, with icon-only buttons</h3>
         <div style="max-width: 640px;">
                     <pdx-toolbar data-test="toolbar-icons" label="Row actions" bordered>
                         <button type="button" class="pdx-ghost pdx-btn-sm" aria-label="Edit" data-test="tbi-edit"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
@@ -1593,7 +1598,7 @@
     </section>
 
     <section data-scenario="toolbar-vertical">
-        <h3>Toolbar — vertical orientation</h3>
+        <h3 class="scenario-caption">Toolbar — vertical orientation</h3>
         <div style="max-width: 320px;">
                     <pdx-toolbar data-test="toolbar-vertical" vertical bordered>
                         <button type="button" class="pdx-ghost pdx-btn-sm" data-test="tbv-top">Top</button>
@@ -1603,7 +1608,7 @@
     </section>
 
     <section data-scenario="toolbar-narrow">
-        <h3>Toolbar — more controls than the box is wide</h3>
+        <h3 class="scenario-caption">Toolbar — more controls than the box is wide</h3>
         <div data-test="tbn-box" style="width: 200px;">
                     <pdx-toolbar data-test="toolbar-narrow" label="Formatting" bordered>
                         <button type="button" class="pdx-ghost pdx-btn-sm" data-test="tbn-first">Bold</button>
@@ -1619,7 +1624,7 @@
     </section>
 
     <section data-scenario="tree-select-closed">
-        <h3>Tree Select — Closed with a selected value</h3>
+        <h3 class="scenario-caption">Tree Select — Closed with a selected value</h3>
         <pdx-tree-select data-test="ts"
                     placeholder="Select…"
                     value="apple"
@@ -1636,7 +1641,7 @@
     </section>
 
     <section data-scenario="tree-select-open">
-        <h3>Tree Select — Open (tree panel visible below trigger)</h3>
+        <h3 class="scenario-caption">Tree Select — Open (tree panel visible below trigger)</h3>
         <div style="padding-bottom: 200px;">
                     <pdx-tree-select data-test="ts-open"
                         placeholder="Select…"
@@ -1655,7 +1660,7 @@
     </section>
 
     <section data-scenario="tree-select-disabled">
-        <h3>Tree Select — Disabled</h3>
+        <h3 class="scenario-caption">Tree Select — Disabled</h3>
         <pdx-tree-select data-test="ts-dis"
                     placeholder="Select…"
                     disabled
@@ -1672,7 +1677,7 @@
     </section>
 
     <section data-scenario="tree-select-frame-tokens">
-        <h3>Tree Select — the text input's frame tokens, set on one element</h3>
+        <h3 class="scenario-caption">Tree Select — the text input's frame tokens, set on one element</h3>
         <div style="display: grid; gap: 12px; width: 320px;">
                 <pdx-tree-select data-test="tok-tall" placeholder="Select…" value="apple" options='[
     {"value":"fruits","label":"Fruits","children":[
@@ -1696,32 +1701,32 @@
     </section>
 
     <section data-scenario="tree-select-size-md">
-        <h3>pdx-tree-select — size="md"</h3>
+        <h3 class="scenario-caption">pdx-tree-select — size="md"</h3>
         <pdx-tree-select data-test="variant" size="md"></pdx-tree-select>
     </section>
 
     <section data-scenario="tree-select-size-xs">
-        <h3>pdx-tree-select — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-tree-select — size="xs"</h3>
         <pdx-tree-select data-test="variant" size="xs"></pdx-tree-select>
     </section>
 
     <section data-scenario="tree-select-size-sm">
-        <h3>pdx-tree-select — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-tree-select — size="sm"</h3>
         <pdx-tree-select data-test="variant" size="sm"></pdx-tree-select>
     </section>
 
     <section data-scenario="tree-select-size-lg">
-        <h3>pdx-tree-select — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-tree-select — size="lg"</h3>
         <pdx-tree-select data-test="variant" size="lg"></pdx-tree-select>
     </section>
 
     <section data-scenario="tree-select-size-xl">
-        <h3>pdx-tree-select — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-tree-select — size="xl"</h3>
         <pdx-tree-select data-test="variant" size="xl"></pdx-tree-select>
     </section>
 
     <section data-scenario="wizard-basic">
-        <h3>Wizard — 3 steps, step 2 active, step 1 done</h3>
+        <h3 class="scenario-caption">Wizard — 3 steps, step 2 active, step 1 done</h3>
         <div style="width: 760px; max-width: 100%;">
                     <pdx-wizard data-test="wizard" value="1">
                         <div data-wizard-step data-label="Account" data-test="step-panel-0">
@@ -1738,7 +1743,7 @@
     </section>
 
     <section data-scenario="wizard-vertical">
-        <h3>Wizard — vertical orientation</h3>
+        <h3 class="scenario-caption">Wizard — vertical orientation</h3>
         <div style="width: 760px; max-width: 100%;">
                     <pdx-wizard data-test="wizard-vertical" orientation="vertical" value="1">
                         <div data-wizard-step data-label="One" data-test="vstep-panel-0">
@@ -1755,7 +1760,7 @@
     </section>
 
     <section data-scenario="wizard-vertical-wide">
-        <h3>Wizard — vertical, 900px: the stepper beside the panel</h3>
+        <h3 class="scenario-caption">Wizard — vertical, 900px: the stepper beside the panel</h3>
         <div style="width: 900px; max-width: 100%;">
                     <pdx-wizard data-test="wizard-vwide" orientation="vertical" value="1">
                         <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
@@ -1766,7 +1771,7 @@
     </section>
 
     <section data-scenario="wizard-vertical-narrow">
-        <h3>Wizard — vertical, 400px: the stepper above the panel</h3>
+        <h3 class="scenario-caption">Wizard — vertical, 400px: the stepper above the panel</h3>
         <div style="width: 400px; max-width: 100%;">
                     <pdx-wizard data-test="wizard-vnarrow" orientation="vertical" value="1">
                         <div data-wizard-step data-label="Upload" data-description="Select your files"><p>Upload panel</p></div>
@@ -1777,12 +1782,12 @@
     </section>
 
     <section data-scenario="wizard-size-md">
-        <h3>pdx-wizard — size="md"</h3>
+        <h3 class="scenario-caption">pdx-wizard — size="md"</h3>
         <pdx-wizard data-test="variant" size="md"></pdx-wizard>
     </section>
 
     <section data-scenario="wizard-size-sm">
-        <h3>pdx-wizard — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-wizard — size="sm"</h3>
         <pdx-wizard data-test="variant" size="sm"></pdx-wizard>
     </section>
 </body>

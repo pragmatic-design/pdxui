@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -92,112 +97,112 @@
 <body>
 
     <section data-scenario="block-app-frame">
-        <h3>Block: App frame</h3>
+        <h3 class="scenario-caption">Block: App frame</h3>
         <div data-test="block"><pdx-app-frame></pdx-app-frame></div>
     </section>
 
     <section data-scenario="block-attachments-panel">
-        <h3>Block: Attachments panel</h3>
+        <h3 class="scenario-caption">Block: Attachments panel</h3>
         <div data-test="block"><pdx-attachments-panel></pdx-attachments-panel></div>
     </section>
 
     <section data-scenario="block-login-centered">
-        <h3>Block: Sign in</h3>
+        <h3 class="scenario-caption">Block: Sign in</h3>
         <div data-test="block"><pdx-login-centered></pdx-login-centered></div>
     </section>
 
     <section data-scenario="block-login-otp">
-        <h3>Block: Verification code</h3>
+        <h3 class="scenario-caption">Block: Verification code</h3>
         <div data-test="block"><pdx-login-otp></pdx-login-otp></div>
     </section>
 
     <section data-scenario="block-login-split">
-        <h3>Block: Sign in beside the brand</h3>
+        <h3 class="scenario-caption">Block: Sign in beside the brand</h3>
         <div data-test="block"><pdx-login-split></pdx-login-split></div>
     </section>
 
     <section data-scenario="block-login-sso">
-        <h3>Block: Sign in with a provider</h3>
+        <h3 class="scenario-caption">Block: Sign in with a provider</h3>
         <div data-test="block"><pdx-login-sso></pdx-login-sso></div>
     </section>
 
     <section data-scenario="block-password-reset">
-        <h3>Block: Password reset</h3>
+        <h3 class="scenario-caption">Block: Password reset</h3>
         <div data-test="block"><pdx-password-reset></pdx-password-reset></div>
     </section>
 
     <section data-scenario="block-result-403">
-        <h3>Block: Access denied</h3>
+        <h3 class="scenario-caption">Block: Access denied</h3>
         <div data-test="block"><pdx-result-403></pdx-result-403></div>
     </section>
 
     <section data-scenario="block-result-404">
-        <h3>Block: Page not found</h3>
+        <h3 class="scenario-caption">Block: Page not found</h3>
         <div data-test="block"><pdx-result-404></pdx-result-404></div>
     </section>
 
     <section data-scenario="block-result-500">
-        <h3>Block: Server error</h3>
+        <h3 class="scenario-caption">Block: Server error</h3>
         <div data-test="block"><pdx-result-500></pdx-result-500></div>
     </section>
 
     <section data-scenario="block-result-maintenance">
-        <h3>Block: Maintenance</h3>
+        <h3 class="scenario-caption">Block: Maintenance</h3>
         <div data-test="block"><pdx-result-maintenance></pdx-result-maintenance></div>
     </section>
 
     <section data-scenario="block-result-success">
-        <h3>Block: Done</h3>
+        <h3 class="scenario-caption">Block: Done</h3>
         <div data-test="block"><pdx-result-success></pdx-result-success></div>
     </section>
 
     <section data-scenario="block-sidebar-groups">
-        <h3>Block: Sidebar with groups</h3>
+        <h3 class="scenario-caption">Block: Sidebar with groups</h3>
         <div data-test="block"><pdx-sidebar-groups></pdx-sidebar-groups></div>
     </section>
 
     <section data-scenario="block-sidebar-search">
-        <h3>Block: Sidebar with search</h3>
+        <h3 class="scenario-caption">Block: Sidebar with search</h3>
         <div data-test="block"><pdx-sidebar-search></pdx-sidebar-search></div>
     </section>
 
     <section data-scenario="block-sidebar-simple">
-        <h3>Block: Simple sidebar</h3>
+        <h3 class="scenario-caption">Block: Simple sidebar</h3>
         <div data-test="block"><pdx-sidebar-simple></pdx-sidebar-simple></div>
     </section>
 
     <section data-scenario="block-sidebar-user">
-        <h3>Block: Sidebar with the user</h3>
+        <h3 class="scenario-caption">Block: Sidebar with the user</h3>
         <div data-test="block"><pdx-sidebar-user></pdx-sidebar-user></div>
     </section>
 
     <section data-scenario="block-sidebar-workspace">
-        <h3>Block: Sidebar with a workspace switcher</h3>
+        <h3 class="scenario-caption">Block: Sidebar with a workspace switcher</h3>
         <div data-test="block"><pdx-sidebar-workspace></pdx-sidebar-workspace></div>
     </section>
 
     <section data-scenario="block-signup">
-        <h3>Block: Sign up</h3>
+        <h3 class="scenario-caption">Block: Sign up</h3>
         <div data-test="block"><pdx-signup></pdx-signup></div>
     </section>
 
     <section data-scenario="block-topbar-mobile">
-        <h3>Block: Mobile top bar</h3>
+        <h3 class="scenario-caption">Block: Mobile top bar</h3>
         <div data-test="block" style="inline-size: 390px; block-size: 640px; contain: layout"><pdx-topbar-mobile></pdx-topbar-mobile></div>
     </section>
 
     <section data-scenario="block-topbar-search">
-        <h3>Block: Top bar with search</h3>
+        <h3 class="scenario-caption">Block: Top bar with search</h3>
         <div data-test="block"><pdx-topbar-search></pdx-topbar-search></div>
     </section>
 
     <section data-scenario="block-topbar-sections">
-        <h3>Block: Top bar with sections</h3>
+        <h3 class="scenario-caption">Block: Top bar with sections</h3>
         <div data-test="block"><pdx-topbar-sections></pdx-topbar-sections></div>
     </section>
 
     <section data-scenario="block-topbar-simple">
-        <h3>Block: Simple top bar</h3>
+        <h3 class="scenario-caption">Block: Simple top bar</h3>
         <div data-test="block"><pdx-topbar-simple></pdx-topbar-simple></div>
     </section>
 </body>

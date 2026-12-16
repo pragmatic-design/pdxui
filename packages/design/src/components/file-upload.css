@@ -51,7 +51,7 @@ pdx-file-upload { display: block; }
 
 /* Drop zone text elements */
 .pdx-file-dropzone-icon {
-    font-size: 2rem;
+    font-size: var(--pdx-text-3xl);
     line-height: 1;
 }
 .pdx-file-dropzone-label {
@@ -66,7 +66,7 @@ pdx-file-upload { display: block; }
 
 /* Size variants, keyed on the host's `size` (#628); on native markup `.pdx-file-upload-{size}`. */
 :where(pdx-file-upload[size="sm"]) > [data-part="root"] .pdx-file-dropzone, .pdx-file-upload-sm .pdx-file-dropzone { min-height: 80px; padding: var(--pdx-space-sm); }
-    :where(pdx-file-upload[size="sm"]) > [data-part="root"] .pdx-file-dropzone-icon, .pdx-file-upload-sm .pdx-file-dropzone-icon { font-size: 1.5rem; }
+    :where(pdx-file-upload[size="sm"]) > [data-part="root"] .pdx-file-dropzone-icon, .pdx-file-upload-sm .pdx-file-dropzone-icon { font-size: var(--pdx-text-2xl); }
 :where(pdx-file-upload[size="lg"]) > [data-part="root"] .pdx-file-dropzone, .pdx-file-upload-lg .pdx-file-dropzone { min-height: 180px; padding: var(--pdx-space-xl); }
 
 /* File list */
@@ -116,7 +116,7 @@ pdx-file-upload { display: block; }
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.5rem;
+    font-size: var(--pdx-text-2xl);
     flex-shrink: 0;
     background: var(--pdx-color-inset);
     border-radius: var(--pdx-radius-sm);
@@ -172,7 +172,7 @@ pdx-file-upload { display: block; }
     border: none;
     cursor: pointer;
     color: var(--pdx-color-muted);
-    font-size: 1.1em;
+    font-size: var(--pdx-text-base);
     padding: var(--pdx-space-2xs);
     line-height: 1;
     border-radius: var(--pdx-radius-sm);
@@ -183,5 +183,5 @@ pdx-file-upload { display: block; }
 @media (pointer: coarse) {
     .pdx-file-dropzone { min-height: 100px; }
     .pdx-file-item { padding: var(--pdx-space-sm); }
-    .pdx-file-remove { padding: var(--pdx-space-xs); font-size: 1.3em; }
+    .pdx-file-remove { padding: var(--pdx-space-xs); font-size: var(--pdx-text-lg); }
 }

@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -246,7 +251,7 @@
 <body>
 
     <section data-scenario="auto-form-fields">
-        <h3>Auto Form — Fields-driven grid (2 cols, 2 fields)</h3>
+        <h3 class="scenario-caption">Auto Form — Fields-driven grid (2 cols, 2 fields)</h3>
         <div style="max-width: 640px;">
                     <pdx-auto-form
                         data-test="af"
@@ -257,7 +262,7 @@
     </section>
 
     <section data-scenario="autocomplete-closed">
-        <h3>Autocomplete — Closed with a typed value</h3>
+        <h3 class="scenario-caption">Autocomplete — Closed with a typed value</h3>
         <pdx-autocomplete data-test="ac"
                     label="Country"
                     placeholder="Type a country…"
@@ -267,7 +272,7 @@
     </section>
 
     <section data-scenario="autocomplete-open">
-        <h3>Autocomplete — Open (suggestions listbox visible below the input)</h3>
+        <h3 class="scenario-caption">Autocomplete — Open (suggestions listbox visible below the input)</h3>
         <pdx-autocomplete data-test="ac-open"
                     label="Country"
                     placeholder="Type a country…"
@@ -276,7 +281,7 @@
     </section>
 
     <section data-scenario="autocomplete-frame-tokens">
-        <h3>Autocomplete — the text input's frame tokens, set on one element</h3>
+        <h3 class="scenario-caption">Autocomplete — the text input's frame tokens, set on one element</h3>
         <div style="display: grid; gap: 12px; width: 320px;">
                 <pdx-autocomplete data-test="tok-tall" label="Country" value="Italy" suggestions='["Italy","Iceland","India","Indonesia","Ireland","France","Spain","Germany"]' style="--pdx-input-min-height: 5rem"></pdx-autocomplete>
                 <pdx-autocomplete data-test="tok-plain" label="Country" value="Italy" suggestions='["Italy","Iceland","India","Indonesia","Ireland","France","Spain","Germany"]' ></pdx-autocomplete>
@@ -288,32 +293,32 @@
     </section>
 
     <section data-scenario="autocomplete-size-md">
-        <h3>pdx-autocomplete — size="md"</h3>
+        <h3 class="scenario-caption">pdx-autocomplete — size="md"</h3>
         <pdx-autocomplete data-test="variant" size="md"></pdx-autocomplete>
     </section>
 
     <section data-scenario="autocomplete-size-xs">
-        <h3>pdx-autocomplete — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-autocomplete — size="xs"</h3>
         <pdx-autocomplete data-test="variant" size="xs"></pdx-autocomplete>
     </section>
 
     <section data-scenario="autocomplete-size-sm">
-        <h3>pdx-autocomplete — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-autocomplete — size="sm"</h3>
         <pdx-autocomplete data-test="variant" size="sm"></pdx-autocomplete>
     </section>
 
     <section data-scenario="autocomplete-size-lg">
-        <h3>pdx-autocomplete — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-autocomplete — size="lg"</h3>
         <pdx-autocomplete data-test="variant" size="lg"></pdx-autocomplete>
     </section>
 
     <section data-scenario="autocomplete-size-xl">
-        <h3>pdx-autocomplete — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-autocomplete — size="xl"</h3>
         <pdx-autocomplete data-test="variant" size="xl"></pdx-autocomplete>
     </section>
 
     <section data-scenario="banner-variants">
-        <h3>Banner — Variants (info/success/warning/danger)</h3>
+        <h3 class="scenario-caption">Banner — Variants (info/success/warning/danger)</h3>
         <div style="max-width: 640px;">
                     <pdx-banner data-test="banner-info" variant="info">Info message.</pdx-banner>
                     <pdx-banner data-test="banner-success" variant="success">Success message.</pdx-banner>
@@ -323,46 +328,46 @@
     </section>
 
     <section data-scenario="banner-closable">
-        <h3>Banner — Closable</h3>
+        <h3 class="scenario-caption">Banner — Closable</h3>
         <div style="max-width: 640px;">
                     <pdx-banner data-test="banner-closable" variant="info" closable>Dismissable message.</pdx-banner>
                 </div>
     </section>
 
     <section data-scenario="banner-dismissed">
-        <h3>Banner — Dismissed</h3>
+        <h3 class="scenario-caption">Banner — Dismissed</h3>
         <div style="max-width: 640px;">
                     <pdx-banner data-test="banner-dismissed" variant="danger" closable>Dismissed message.</pdx-banner>
                 </div>
     </section>
 
     <section data-scenario="banner-variant-info">
-        <h3>pdx-banner — variant="info"</h3>
+        <h3 class="scenario-caption">pdx-banner — variant="info"</h3>
         <pdx-banner data-test="variant" variant="info"></pdx-banner>
     </section>
 
     <section data-scenario="banner-variant-success">
-        <h3>pdx-banner — variant="success"</h3>
+        <h3 class="scenario-caption">pdx-banner — variant="success"</h3>
         <pdx-banner data-test="variant" variant="success"></pdx-banner>
     </section>
 
     <section data-scenario="banner-variant-warning">
-        <h3>pdx-banner — variant="warning"</h3>
+        <h3 class="scenario-caption">pdx-banner — variant="warning"</h3>
         <pdx-banner data-test="variant" variant="warning"></pdx-banner>
     </section>
 
     <section data-scenario="banner-variant-danger">
-        <h3>pdx-banner — variant="danger"</h3>
+        <h3 class="scenario-caption">pdx-banner — variant="danger"</h3>
         <pdx-banner data-test="variant" variant="danger"></pdx-banner>
     </section>
 
     <section data-scenario="banner-variant-error">
-        <h3>pdx-banner — variant="error"</h3>
+        <h3 class="scenario-caption">pdx-banner — variant="error"</h3>
         <pdx-banner data-test="variant" variant="error"></pdx-banner>
     </section>
 
     <section data-scenario="card-basic">
-        <h3>Card — Basic (sectioned)</h3>
+        <h3 class="scenario-caption">Card — Basic (sectioned)</h3>
         <div style="max-width: 480px;">
                     <pdx-card data-test="card">
                         <div class="pdx-card-header" data-test="card-header">Card title</div>
@@ -374,7 +379,7 @@
     </section>
 
     <section data-scenario="card-clickable">
-        <h3>Card — Clickable</h3>
+        <h3 class="scenario-caption">Card — Clickable</h3>
         <div style="max-width: 480px;">
                     <pdx-card data-test="card-clickable" clickable>
                         <div class="pdx-card-body">Clickable card</div>
@@ -383,7 +388,7 @@
     </section>
 
     <section data-scenario="card-selected">
-        <h3>Card — Selected</h3>
+        <h3 class="scenario-caption">Card — Selected</h3>
         <div style="max-width: 480px;">
                     <pdx-card data-test="card-unselected">
                         <div class="pdx-card-body">Unselected</div>
@@ -395,7 +400,7 @@
     </section>
 
     <section data-scenario="card-disabled">
-        <h3>Card — Disabled</h3>
+        <h3 class="scenario-caption">Card — Disabled</h3>
         <div style="max-width: 480px;">
                     <pdx-card data-test="card-disabled" clickable disabled>
                         <div class="pdx-card-body">Disabled card</div>
@@ -404,27 +409,27 @@
     </section>
 
     <section data-scenario="card-variant-default">
-        <h3>pdx-card — variant="default"</h3>
+        <h3 class="scenario-caption">pdx-card — variant="default"</h3>
         <pdx-card data-test="variant" variant="default"></pdx-card>
     </section>
 
     <section data-scenario="card-variant-outline">
-        <h3>pdx-card — variant="outline"</h3>
+        <h3 class="scenario-caption">pdx-card — variant="outline"</h3>
         <pdx-card data-test="variant" variant="outline"></pdx-card>
     </section>
 
     <section data-scenario="card-variant-elevated">
-        <h3>pdx-card — variant="elevated"</h3>
+        <h3 class="scenario-caption">pdx-card — variant="elevated"</h3>
         <pdx-card data-test="variant" variant="elevated"></pdx-card>
     </section>
 
     <section data-scenario="card-variant-flat">
-        <h3>pdx-card — variant="flat"</h3>
+        <h3 class="scenario-caption">pdx-card — variant="flat"</h3>
         <pdx-card data-test="variant" variant="flat"></pdx-card>
     </section>
 
     <section data-scenario="ctxmenu-open">
-        <h3>Context Menu — Open (menu panel at cursor)</h3>
+        <h3 class="scenario-caption">Context Menu — Open (menu panel at cursor)</h3>
         <pdx-context-menu data-test="cm" items='[
     {"key":"cut","label":"Cut","shortcut":"Ctrl+X"},
     {"key":"copy","label":"Copy","shortcut":"Ctrl+C"},
@@ -439,7 +444,7 @@
     </section>
 
     <section data-scenario="ctxmenu-keyboard">
-        <h3>Context Menu — From the keyboard (focusable area)</h3>
+        <h3 class="scenario-caption">Context Menu — From the keyboard (focusable area)</h3>
         <pdx-context-menu data-test="cm-kb" items='[
     {"key":"cut","label":"Cut","shortcut":"Ctrl+X"},
     {"key":"copy","label":"Copy","shortcut":"Ctrl+C"},
@@ -454,7 +459,7 @@
     </section>
 
     <section data-scenario="ctxmenu-closed">
-        <h3>Context Menu — Closed (host wraps target, no panel visible)</h3>
+        <h3 class="scenario-caption">Context Menu — Closed (host wraps target, no panel visible)</h3>
         <pdx-context-menu data-test="cm-closed" items='[
     {"key":"cut","label":"Cut","shortcut":"Ctrl+X"},
     {"key":"copy","label":"Copy","shortcut":"Ctrl+C"},
@@ -469,7 +474,7 @@
     </section>
 
     <section data-scenario="field-group-basic">
-        <h3>Field Group — Inline group with label + stacked fields</h3>
+        <h3 class="scenario-caption">Field Group — Inline group with label + stacked fields</h3>
         <div style="max-width: 480px;">
                     <pdx-field-group data-test="group" name="customer" label="Customer details">
                         <label class="pdx-field" data-test="field-1">
@@ -485,7 +490,7 @@
     </section>
 
     <section data-scenario="field-group-panels">
-        <h3>Field Group — Panels, collapsed and expanded</h3>
+        <h3 class="scenario-caption">Field Group — Panels, collapsed and expanded</h3>
         <div style="max-width: 480px; display: grid; gap: 16px;">
                     <pdx-field-group data-test="panel-closed" name="billing" label="Billing" display="panel" collapsed>
                         <label class="pdx-field"><span>IBAN</span><input type="text" class="pdx-input" value="IT60X0542811101000000123456" /></label>
@@ -500,21 +505,21 @@
     </section>
 
     <section data-scenario="field-list-empty">
-        <h3>Field List — Empty state (Add button + empty message)</h3>
+        <h3 class="scenario-caption">Field List — Empty state (Add button + empty message)</h3>
         <div style="max-width: 480px;">
                     <pdx-field-list data-test="field-list" label="Order items" name="items"></pdx-field-list>
                 </div>
     </section>
 
     <section data-scenario="field-list-rows">
-        <h3>Field List — Two rows, each with its remove button</h3>
+        <h3 class="scenario-caption">Field List — Two rows, each with its remove button</h3>
         <div style="max-width: 480px;">
                     <pdx-field-list data-test="rows-list" label="Order items" name="items"></pdx-field-list>
                 </div>
     </section>
 
     <section data-scenario="fieldset-basic">
-        <h3>Fieldset — Bordered with legend + fields</h3>
+        <h3 class="scenario-caption">Fieldset — Bordered with legend + fields</h3>
         <div style="max-width: 480px;">
                     <pdx-fieldset data-test="fieldset" legend="Shipping address">
                         <label class="pdx-field" data-test="field-1">
@@ -530,7 +535,7 @@
     </section>
 
     <section data-scenario="fieldset-collapsible">
-        <h3>Fieldset — Collapsible, with and without a legend</h3>
+        <h3 class="scenario-caption">Fieldset — Collapsible, with and without a legend</h3>
         <div style="max-width: 480px;">
                     <pdx-fieldset data-test="fieldset" legend="Storico 2025" collapsible>
                         <label class="pdx-field" data-test="field-1">
@@ -548,7 +553,7 @@
     </section>
 
     <section data-scenario="fieldset-disabled">
-        <h3>Fieldset — Disabled</h3>
+        <h3 class="scenario-caption">Fieldset — Disabled</h3>
         <div style="max-width: 480px;">
                     <pdx-fieldset data-test="fieldset-dis" legend="Locked section" disabled>
                         <label class="pdx-field">
@@ -560,37 +565,37 @@
     </section>
 
     <section data-scenario="fieldset-variant-bordered">
-        <h3>pdx-fieldset — variant="bordered"</h3>
+        <h3 class="scenario-caption">pdx-fieldset — variant="bordered"</h3>
         <pdx-fieldset data-test="variant" variant="bordered"></pdx-fieldset>
     </section>
 
     <section data-scenario="fieldset-variant-filled">
-        <h3>pdx-fieldset — variant="filled"</h3>
+        <h3 class="scenario-caption">pdx-fieldset — variant="filled"</h3>
         <pdx-fieldset data-test="variant" variant="filled"></pdx-fieldset>
     </section>
 
     <section data-scenario="fieldset-variant-plain">
-        <h3>pdx-fieldset — variant="plain"</h3>
+        <h3 class="scenario-caption">pdx-fieldset — variant="plain"</h3>
         <pdx-fieldset data-test="variant" variant="plain"></pdx-fieldset>
     </section>
 
     <section data-scenario="fieldset-size-md">
-        <h3>pdx-fieldset — size="md"</h3>
+        <h3 class="scenario-caption">pdx-fieldset — size="md"</h3>
         <pdx-fieldset data-test="variant" size="md"></pdx-fieldset>
     </section>
 
     <section data-scenario="fieldset-size-sm">
-        <h3>pdx-fieldset — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-fieldset — size="sm"</h3>
         <pdx-fieldset data-test="variant" size="sm"></pdx-fieldset>
     </section>
 
     <section data-scenario="fieldset-size-lg">
-        <h3>pdx-fieldset — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-fieldset — size="lg"</h3>
         <pdx-fieldset data-test="variant" size="lg"></pdx-fieldset>
     </section>
 
     <section data-scenario="form-actions-end">
-        <h3>Form actions — slotted buttons, align end</h3>
+        <h3 class="scenario-caption">Form actions — slotted buttons, align end</h3>
         <div style="width: 600px; max-width: 100%;">
                     <pdx-form-actions data-test="actions" align="end">
                         <button type="button" class="pdx-ghost" data-test="fa-cancel">Cancel</button>
@@ -600,27 +605,27 @@
     </section>
 
     <section data-scenario="form-actions-align-end">
-        <h3>pdx-form-actions — align="end"</h3>
+        <h3 class="scenario-caption">pdx-form-actions — align="end"</h3>
         <pdx-form-actions data-test="variant" align="end"></pdx-form-actions>
     </section>
 
     <section data-scenario="form-actions-align-start">
-        <h3>pdx-form-actions — align="start"</h3>
+        <h3 class="scenario-caption">pdx-form-actions — align="start"</h3>
         <pdx-form-actions data-test="variant" align="start"></pdx-form-actions>
     </section>
 
     <section data-scenario="form-actions-align-center">
-        <h3>pdx-form-actions — align="center"</h3>
+        <h3 class="scenario-caption">pdx-form-actions — align="center"</h3>
         <pdx-form-actions data-test="variant" align="center"></pdx-form-actions>
     </section>
 
     <section data-scenario="form-actions-align-between">
-        <h3>pdx-form-actions — align="between"</h3>
+        <h3 class="scenario-caption">pdx-form-actions — align="between"</h3>
         <pdx-form-actions data-test="variant" align="between"></pdx-form-actions>
     </section>
 
     <section data-scenario="form-field-basic">
-        <h3>Form Field — Label + Input + Hint</h3>
+        <h3 class="scenario-caption">Form Field — Label + Input + Hint</h3>
         <div style="max-width: 420px;">
                     <pdx-form-field
                         data-test="field"
@@ -633,7 +638,7 @@
     </section>
 
     <section data-scenario="form-field-error">
-        <h3>Form Field — Error state</h3>
+        <h3 class="scenario-caption">Form Field — Error state</h3>
         <div style="max-width: 420px;">
                     <pdx-form-field
                         data-test="field"
@@ -648,7 +653,7 @@
     </section>
 
     <section data-scenario="form-field-nested">
-        <h3>Form Field — Nested in a plain div</h3>
+        <h3 class="scenario-caption">Form Field — Nested in a plain div</h3>
         <div data-test="box" style="max-width: 420px;">
                     <pdx-form-field data-test="f1" label="Owner"><input class="pdx-input" /></pdx-form-field>
                     <pdx-form-field data-test="f2" label="Phone" horizontal><input class="pdx-input" /></pdx-form-field>
@@ -657,7 +662,7 @@
     </section>
 
     <section data-scenario="form-field-in-form">
-        <h3>Form Field — Direct children of pdx-form</h3>
+        <h3 class="scenario-caption">Form Field — Direct children of pdx-form</h3>
         <div style="max-width: 420px;">
                     <pdx-form aria-label="Acceptance">
                         <pdx-form-field data-test="f1" label="Owner"><input class="pdx-input" /></pdx-form-field>
@@ -669,7 +674,7 @@
     </section>
 
     <section data-scenario="form-field-schema-required">
-        <h3>Form Field — Required by the form's validators</h3>
+        <h3 class="scenario-caption">Form Field — Required by the form's validators</h3>
         <div style="max-width: 420px;">
                     <pdx-form data-test="form" aria-label="Contact">
                         <pdx-form-field data-test="req" name="email" label="Email address">
@@ -683,7 +688,7 @@
     </section>
 
     <section data-scenario="form-field-in-stack">
-        <h3>Form Field — Children of pdx-stack gap="md"</h3>
+        <h3 class="scenario-caption">Form Field — Children of pdx-stack gap="md"</h3>
         <pdx-stack gap="md" style="max-width: 420px;">
                     <pdx-form-field data-test="f1" label="Owner"><input class="pdx-input" /></pdx-form-field>
                     <pdx-form-field data-test="f2" label="Phone"><input class="pdx-input" /></pdx-form-field>
@@ -693,32 +698,32 @@
     </section>
 
     <section data-scenario="form-field-size-md">
-        <h3>pdx-form-field — size="md"</h3>
+        <h3 class="scenario-caption">pdx-form-field — size="md"</h3>
         <pdx-form-field data-test="variant" size="md"></pdx-form-field>
     </section>
 
     <section data-scenario="form-field-size-xs">
-        <h3>pdx-form-field — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-form-field — size="xs"</h3>
         <pdx-form-field data-test="variant" size="xs"></pdx-form-field>
     </section>
 
     <section data-scenario="form-field-size-sm">
-        <h3>pdx-form-field — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-form-field — size="sm"</h3>
         <pdx-form-field data-test="variant" size="sm"></pdx-form-field>
     </section>
 
     <section data-scenario="form-field-size-lg">
-        <h3>pdx-form-field — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-form-field — size="lg"</h3>
         <pdx-form-field data-test="variant" size="lg"></pdx-form-field>
     </section>
 
     <section data-scenario="form-field-size-xl">
-        <h3>pdx-form-field — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-form-field — size="xl"</h3>
         <pdx-form-field data-test="variant" size="xl"></pdx-form-field>
     </section>
 
     <section data-scenario="form-section-basic">
-        <h3>Form Section — Label header + slotted fields</h3>
+        <h3 class="scenario-caption">Form Section — Label header + slotted fields</h3>
         <div style="max-width: 480px;">
                     <pdx-form-section data-test="form-section" name="contact" label="Contact details">
                         <label class="pdx-field" data-test="field-1">
@@ -734,28 +739,28 @@
     </section>
 
     <section data-scenario="form-template-grid">
-        <h3>Form Template — Schema-driven grid (2 cols, 2 fields)</h3>
+        <h3 class="scenario-caption">Form Template — Schema-driven grid (2 cols, 2 fields)</h3>
         <div style="max-width: 640px;">
                     <pdx-form-template data-test="ft"></pdx-form-template>
                 </div>
     </section>
 
     <section data-scenario="form-template-wizard">
-        <h3>Form Template — Wizard layout (2 steps)</h3>
+        <h3 class="scenario-caption">Form Template — Wizard layout (2 steps)</h3>
         <div style="max-width: 640px;">
                     <pdx-form-template data-test="ftw"></pdx-form-template>
                 </div>
     </section>
 
     <section data-scenario="form-template-sections">
-        <h3>Form Template — Collapsible section</h3>
+        <h3 class="scenario-caption">Form Template — Collapsible section</h3>
         <div style="max-width: 640px;">
                     <pdx-form-template data-test="fts"></pdx-form-template>
                 </div>
     </section>
 
     <section data-scenario="form-basic">
-        <h3>Form — Native <form> with two fields + action</h3>
+        <h3 class="scenario-caption">Form — Native &lt;form&gt; with two fields + action</h3>
         <div style="max-width: 480px;">
                     <pdx-form data-test="form" aria-label="Contact details">
                         <pdx-form-field data-test="field-1" label="Full name">
@@ -772,7 +777,7 @@
     </section>
 
     <section data-scenario="mention-closed">
-        <h3>Mention — Closed (textarea with text, no suggestions panel)</h3>
+        <h3 class="scenario-caption">Mention — Closed (textarea with text, no suggestions panel)</h3>
         <pdx-mention data-test="mn"
                     value="Hello team"
                     placeholder="Type @ to mention…"
@@ -781,7 +786,7 @@
     </section>
 
     <section data-scenario="mention-type">
-        <h3>Mention — Typing a mention</h3>
+        <h3 class="scenario-caption">Mention — Typing a mention</h3>
         <pdx-mention data-test="mn-type"
                     label="Comment"
                     items='[{"value":"alice","label":"Alice"},{"value":"albert","label":"Albert"},{"value":"bob","label":"Bob"}]'>
@@ -789,7 +794,7 @@
     </section>
 
     <section data-scenario="mention-open">
-        <h3>Mention — Open (suggestions panel visible after typing @)</h3>
+        <h3 class="scenario-caption">Mention — Open (suggestions panel visible after typing @)</h3>
         <pdx-mention data-test="mn-open"
                     placeholder="Type @ to mention…"
                     items='[{"value":"alice","label":"Alice"},{"value":"albert","label":"Albert"},{"value":"bob","label":"Bob"}]'>
@@ -797,7 +802,7 @@
     </section>
 
     <section data-scenario="menu-open">
-        <h3>Menu — Standalone, visible inline (open)</h3>
+        <h3 class="scenario-caption">Menu — Standalone, visible inline (open)</h3>
         <pdx-menu data-test="menu" open items='[
     {"key":"new","label":"New file","shortcut":"Ctrl+N"},
     {"key":"open","label":"Open","shortcut":"Ctrl+O"},
@@ -809,7 +814,7 @@
     </section>
 
     <section data-scenario="menu-submenu">
-        <h3>Menu — a submenu beside its item</h3>
+        <h3 class="scenario-caption">Menu — a submenu beside its item</h3>
         <div style="width: 240px">
                     <pdx-menu data-test="menu" open items='[
     {"key":"open","label":"Open"},
@@ -822,7 +827,7 @@
     </section>
 
     <section data-scenario="select-closed">
-        <h3>Select — Closed with a selected value</h3>
+        <h3 class="scenario-caption">Select — Closed with a selected value</h3>
         <pdx-select data-test="sel"
                     label="Country"
                     value="it"
@@ -831,7 +836,7 @@
     </section>
 
     <section data-scenario="select-rtl">
-        <h3>Select — right to left, in Arabic</h3>
+        <h3 class="scenario-caption">Select — right to left, in Arabic</h3>
         <div style="width: 320px">
                     <pdx-select data-test="sel"
                         label="البلد"
@@ -842,7 +847,7 @@
     </section>
 
     <section data-scenario="select-open">
-        <h3>Select — Open (listbox panel visible below trigger)</h3>
+        <h3 class="scenario-caption">Select — Open (listbox panel visible below trigger)</h3>
         <pdx-select data-test="sel-open"
                     label="Country"
                     value="it"
@@ -851,7 +856,7 @@
     </section>
 
     <section data-scenario="select-searchable">
-        <h3>Select — Searchable (the search input is the combobox)</h3>
+        <h3 class="scenario-caption">Select — Searchable (the search input is the combobox)</h3>
         <pdx-select data-test="sel-search"
                     label="Country"
                     searchable
@@ -861,7 +866,7 @@
     </section>
 
     <section data-scenario="select-disabled">
-        <h3>Select — Disabled</h3>
+        <h3 class="scenario-caption">Select — Disabled</h3>
         <pdx-select data-test="sel-dis"
                     label="Country"
                     disabled
@@ -871,7 +876,7 @@
     </section>
 
     <section data-scenario="select-multiple-sizes">
-        <h3>Select — multiple, sm, default and lg, two values each</h3>
+        <h3 class="scenario-caption">Select — multiple, sm, default and lg, two values each</h3>
         <div style="display: grid; gap: 12px; width: 420px;">
                 <pdx-select data-test="msel-sm" size="sm" multiple label="Countries, small" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
                 <pdx-select data-test="msel-md" multiple label="Countries" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"},{"label":"Spain","value":"es"}]'></pdx-select>
@@ -880,7 +885,7 @@
     </section>
 
     <section data-scenario="select-frame-tokens">
-        <h3>Select — the text input's frame tokens, set on one element</h3>
+        <h3 class="scenario-caption">Select — the text input's frame tokens, set on one element</h3>
         <div style="display: grid; gap: 12px; width: 320px;">
                 <pdx-select data-test="tok-tall" label="Country" value="it" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"}]' style="--pdx-input-min-height: 5rem"></pdx-select>
                 <pdx-select data-test="tok-plain" label="Country" value="it" options='[{"label":"Italy","value":"it"},{"label":"France","value":"fr"}]' ></pdx-select>
@@ -892,77 +897,77 @@
     </section>
 
     <section data-scenario="select-size-md">
-        <h3>pdx-select — size="md"</h3>
+        <h3 class="scenario-caption">pdx-select — size="md"</h3>
         <pdx-select data-test="variant" size="md"></pdx-select>
     </section>
 
     <section data-scenario="select-size-xs">
-        <h3>pdx-select — size="xs"</h3>
+        <h3 class="scenario-caption">pdx-select — size="xs"</h3>
         <pdx-select data-test="variant" size="xs"></pdx-select>
     </section>
 
     <section data-scenario="select-size-sm">
-        <h3>pdx-select — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-select — size="sm"</h3>
         <pdx-select data-test="variant" size="sm"></pdx-select>
     </section>
 
     <section data-scenario="select-size-lg">
-        <h3>pdx-select — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-select — size="lg"</h3>
         <pdx-select data-test="variant" size="lg"></pdx-select>
     </section>
 
     <section data-scenario="select-size-xl">
-        <h3>pdx-select — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-select — size="xl"</h3>
         <pdx-select data-test="variant" size="xl"></pdx-select>
     </section>
 
     <section data-scenario="toast-stack">
-        <h3>Toast — Stack (success + error, persistent)</h3>
+        <h3 class="scenario-caption">Toast — Stack (success + error, persistent)</h3>
         <pdx-toast data-test="toast" position="top-right"></pdx-toast>
     </section>
 
     <section data-scenario="toast-variants">
-        <h3>Toast — Variants (success/error/warning/info, persistent)</h3>
+        <h3 class="scenario-caption">Toast — Variants (success/error/warning/info, persistent)</h3>
         <pdx-toast data-test="toast" position="top-right"></pdx-toast>
     </section>
 
     <section data-scenario="toast-rich">
-        <h3>Toast — Rich (title + message)</h3>
+        <h3 class="scenario-caption">Toast — Rich (title + message)</h3>
         <pdx-toast data-test="toast" position="top-right"></pdx-toast>
     </section>
 
     <section data-scenario="toast-rtl">
-        <h3>Toast — right to left, in Arabic</h3>
+        <h3 class="scenario-caption">Toast — right to left, in Arabic</h3>
         <pdx-toast data-test="toast" position="top-left"></pdx-toast>
     </section>
 
     <section data-scenario="toast-position-top-right">
-        <h3>pdx-toast — position="top-right"</h3>
+        <h3 class="scenario-caption">pdx-toast — position="top-right"</h3>
         <pdx-toast data-test="variant" position="top-right"></pdx-toast>
     </section>
 
     <section data-scenario="toast-position-top-left">
-        <h3>pdx-toast — position="top-left"</h3>
+        <h3 class="scenario-caption">pdx-toast — position="top-left"</h3>
         <pdx-toast data-test="variant" position="top-left"></pdx-toast>
     </section>
 
     <section data-scenario="toast-position-bottom-right">
-        <h3>pdx-toast — position="bottom-right"</h3>
+        <h3 class="scenario-caption">pdx-toast — position="bottom-right"</h3>
         <pdx-toast data-test="variant" position="bottom-right"></pdx-toast>
     </section>
 
     <section data-scenario="toast-position-bottom-left">
-        <h3>pdx-toast — position="bottom-left"</h3>
+        <h3 class="scenario-caption">pdx-toast — position="bottom-left"</h3>
         <pdx-toast data-test="variant" position="bottom-left"></pdx-toast>
     </section>
 
     <section data-scenario="toast-position-top-center">
-        <h3>pdx-toast — position="top-center"</h3>
+        <h3 class="scenario-caption">pdx-toast — position="top-center"</h3>
         <pdx-toast data-test="variant" position="top-center"></pdx-toast>
     </section>
 
     <section data-scenario="toast-position-bottom-center">
-        <h3>pdx-toast — position="bottom-center"</h3>
+        <h3 class="scenario-caption">pdx-toast — position="bottom-center"</h3>
         <pdx-toast data-test="variant" position="bottom-center"></pdx-toast>
     </section>
 </body>

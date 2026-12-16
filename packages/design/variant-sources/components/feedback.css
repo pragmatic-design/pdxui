@@ -68,7 +68,7 @@
 @variant pdx-badge variant(outline-warning) { :scope > :where(:not(.pdx-dot))[data-part="root"] { background: transparent; border: var(--pdx-border-width) solid var(--pdx-color-warning); color: var(--pdx-color-warning-ink); } }
 
 /* Badge sizes */
-@variant pdx-badge size(sm) { :scope > :where(:not(.pdx-dot))[data-part="root"] { font-size: 0.65rem; padding: 1px var(--pdx-space-xs); } }
+@variant pdx-badge size(sm) { :scope > :where(:not(.pdx-dot))[data-part="root"] { font-size: var(--pdx-text-xs); padding: 1px var(--pdx-space-xs); } }
 @variant pdx-badge size(lg) { :scope > :where(:not(.pdx-dot))[data-part="root"] { font-size: var(--pdx-text-sm); padding: var(--pdx-space-xs) var(--pdx-space-md); } }
 
 /* Badge shape */
@@ -240,7 +240,7 @@
 }
 
 .pdx-empty-icon {
-    font-size: 3rem;
+    font-size: var(--pdx-text-display);
     opacity: 0.3;
 }
 

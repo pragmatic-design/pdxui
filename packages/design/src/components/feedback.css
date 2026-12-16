@@ -69,7 +69,7 @@
 :where(pdx-badge[variant="outline-warning"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-outline-warning { background: transparent; border: var(--pdx-border-width) solid var(--pdx-color-warning); color: var(--pdx-color-warning-ink); }
 
 /* Badge sizes */
-:where(pdx-badge[size="sm"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-sm { font-size: 0.65rem; padding: 1px var(--pdx-space-xs); }
+:where(pdx-badge[size="sm"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-sm { font-size: var(--pdx-text-xs); padding: 1px var(--pdx-space-xs); }
 :where(pdx-badge[size="lg"]) > :where(:not(.pdx-dot))[data-part="root"], :where(:not(.pdx-dot)).pdx-badge-lg { font-size: var(--pdx-text-sm); padding: var(--pdx-space-xs) var(--pdx-space-md); }
 
 /* Badge shape */
@@ -241,7 +241,7 @@
 }
 
 .pdx-empty-icon {
-    font-size: 3rem;
+    font-size: var(--pdx-text-display);
     opacity: 0.3;
 }
 

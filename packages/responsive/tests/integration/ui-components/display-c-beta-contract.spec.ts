@@ -49,9 +49,17 @@ test('pdx-avatar: size and shape are reflected variants, drawn at the same sizes
             font: cs.fontSize, round: cs.borderTopLeftRadius,
         };
     });
-    expect(await box('a')).toEqual({ size: 'md', shape: 'circle', w: 40, h: 40, font: '15.2px', round: '50%' });
+    // The initials are a step of the type scale, one per size (#1918), no longer 0.38 of the box.
+    const step = (name: string) => page.evaluate((n) => {
+        const probe = document.body.appendChild(document.createElement('span'));
+        probe.style.fontSize = `var(--pdx-text-${n})`;
+        const size = getComputedStyle(probe).fontSize;
+        probe.remove();
+        return size;
+    }, name);
+    expect(await box('a')).toEqual({ size: 'md', shape: 'circle', w: 40, h: 40, font: await step('sm'), round: '50%' });
     const b = await box('b');
-    expect({ size: b.size, shape: b.shape, w: b.w, h: b.h, font: b.font }).toEqual({ size: 'xl', shape: 'square', w: 64, h: 64, font: '24.32px' });
+    expect({ size: b.size, shape: b.shape, w: b.w, h: b.h, font: b.font }).toEqual({ size: 'xl', shape: 'square', w: 64, h: 64, font: await step('2xl') });
     expect(b.round, 'a square avatar is not a circle').not.toBe('50%');
     expect(await box('c')).toMatchObject({ w: 24, h: 24 });
     expect(await inlineStyles(page, '#f'), 'only the colour, as custom properties, is left inline').toEqual([]);

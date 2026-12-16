@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -307,7 +312,7 @@
 <body>
 
     <section data-scenario="affix-basic">
-        <h3>Affix — Basic (static, content wrapper)</h3>
+        <h3 class="scenario-caption">Affix — Basic (static, content wrapper)</h3>
         <div style="max-width: 480px;">
                     <pdx-affix data-test="affix" offset-top="16">
                         <div data-test="affix-content" class="pdx-surface pdx-surface-card" style="padding: 12px;">
@@ -318,7 +323,7 @@
     </section>
 
     <section data-scenario="app-layout-basic">
-        <h3>App Layout — Header + Navbar + Main + Footer</h3>
+        <h3 class="scenario-caption">App Layout — Header + Navbar + Main + Footer</h3>
         <div style="width: 800px; height: 500px; overflow: hidden;">
                     <pdx-app-layout data-test="app-layout" footer-height="40px">
                         <header data-region="header" data-test="al-header" style="font-weight:600;">My App</header>
@@ -339,17 +344,17 @@
     </section>
 
     <section data-scenario="bottom-nav-basic">
-        <h3>Bottom Nav — Basic</h3>
+        <h3 class="scenario-caption">Bottom Nav — Basic</h3>
         <pdx-bottom-nav data-test="bottom-nav" active-key="home" items='[{"key":"home","label":"Home","icon":"home"},{"key":"search","label":"Search","icon":"search"},{"key":"profile","label":"Profile","icon":"user"}]'></pdx-bottom-nav>
     </section>
 
     <section data-scenario="bottom-nav-badge">
-        <h3>Bottom Nav — Badge</h3>
+        <h3 class="scenario-caption">Bottom Nav — Badge</h3>
         <pdx-bottom-nav data-test="bottom-nav-badge" active-key="home" items='[{"key":"home","label":"Home","icon":"home"},{"key":"msg","label":"Messages","icon":"mail","badge":"3"}]'></pdx-bottom-nav>
     </section>
 
     <section data-scenario="breadcrumb-basic">
-        <h3>Breadcrumb — Basic</h3>
+        <h3 class="scenario-caption">Breadcrumb — Basic</h3>
         <nav class="pdx-breadcrumb" data-test="breadcrumb">
                     <a href="#">Home</a>
                     <a href="#">Products</a>
@@ -358,17 +363,17 @@
     </section>
 
     <section data-scenario="breadcrumb-element">
-        <h3>Breadcrumb — the element</h3>
+        <h3 class="scenario-caption">Breadcrumb — the element</h3>
         <pdx-breadcrumb data-test="crumbs" items='[{"key":"home","label":"Home","href":"#home"},{"key":"products","label":"Products"},{"key":"detail","label":"Detail"}]'></pdx-breadcrumb>
     </section>
 
     <section data-scenario="breadcrumb-collapsed">
-        <h3>Breadcrumb — a long trail, collapsed</h3>
+        <h3 class="scenario-caption">Breadcrumb — a long trail, collapsed</h3>
         <pdx-breadcrumb data-test="crumbs-long" max-items="3" items='[{"key":"a","label":"Home","href":"#a"},{"key":"b","label":"Catalogue","href":"#b"},{"key":"c","label":"Shoes","href":"#c"},{"key":"d","label":"Running","href":"#d"},{"key":"e","label":"Detail"}]'></pdx-breadcrumb>
     </section>
 
     <section data-scenario="data-grid-basic">
-        <h3>Data grid — read-only, a sortable column, named</h3>
+        <h3 class="scenario-caption">Data grid — read-only, a sortable column, named</h3>
         <pdx-data-grid data-test="dg" label="People" columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},
@@ -381,7 +386,7 @@
     </section>
 
     <section data-scenario="data-grid-row-clickable">
-        <h3>Data grid — rows that open a record (row-clickable)</h3>
+        <h3 class="scenario-caption">Data grid — rows that open a record (row-clickable)</h3>
         <pdx-data-grid data-test="dg" label="People" row-clickable columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},
@@ -394,7 +399,7 @@
     </section>
 
     <section data-scenario="data-grid-select-filter">
-        <h3>Data grid — multiple selection and the inline filter row</h3>
+        <h3 class="scenario-caption">Data grid — multiple selection and the inline filter row</h3>
         <pdx-data-grid data-test="dg" label="People" selection="multiple" filterable
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -408,7 +413,7 @@
     </section>
 
     <section data-scenario="data-grid-single-select">
-        <h3>Data grid — single selection</h3>
+        <h3 class="scenario-caption">Data grid — single selection</h3>
         <pdx-data-grid data-test="dg" label="People" selection="single"
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -422,7 +427,7 @@
     </section>
 
     <section data-scenario="data-grid-grouped-toolbar">
-        <h3>Data grid — grouped by category, with the toolbar</h3>
+        <h3 class="scenario-caption">Data grid — grouped by category, with the toolbar</h3>
         <pdx-data-grid data-test="dg" label="People" show-toolbar group-by='[{"field":"category"}]'
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -436,7 +441,7 @@
     </section>
 
     <section data-scenario="data-grid-cell-range">
-        <h3>Data grid — a rectangle of cells selected (cell-selection)</h3>
+        <h3 class="scenario-caption">Data grid — a rectangle of cells selected (cell-selection)</h3>
         <pdx-data-grid data-test="dg" label="People" cell-selection
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -450,7 +455,7 @@
     </section>
 
     <section data-scenario="data-grid-tree">
-        <h3>Data grid — tree data, nested rows, two levels open</h3>
+        <h3 class="scenario-caption">Data grid — tree data, nested rows, two levels open</h3>
         <pdx-data-grid data-test="dg" label="Files" tree-children="children" tree-expanded='[1,4]'
                     columns='[
     {"field":"name","header":"Name"},
@@ -466,7 +471,7 @@
     </section>
 
     <section data-scenario="data-grid-filtered-toolbar">
-        <h3>Data grid — the toolbar with an active filter</h3>
+        <h3 class="scenario-caption">Data grid — the toolbar with an active filter</h3>
         <pdx-data-grid data-test="dg" label="People" show-toolbar
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -480,7 +485,7 @@
     </section>
 
     <section data-scenario="data-grid-undo">
-        <h3>Data grid — undo and redo in the toolbar, after one batch edit</h3>
+        <h3 class="scenario-caption">Data grid — undo and redo in the toolbar, after one batch edit</h3>
         <pdx-data-grid data-test="dg" label="People" editable edit-mode="batch" show-toolbar
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -494,7 +499,7 @@
     </section>
 
     <section data-scenario="data-grid-pinned">
-        <h3>Data grid — a row pinned above the body and one below it</h3>
+        <h3 class="scenario-caption">Data grid — a row pinned above the body and one below it</h3>
         <pdx-data-grid data-test="dg" label="People" max-height="240"
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -504,7 +509,7 @@
     </section>
 
     <section data-scenario="data-grid-cell-editing">
-        <h3>Data grid — a cell editor open</h3>
+        <h3 class="scenario-caption">Data grid — a cell editor open</h3>
         <pdx-data-grid data-test="dg" label="People" editable
                     columns='[
     {"field":"name","header":"Name","sortable":true},
@@ -518,7 +523,7 @@
     </section>
 
     <section data-scenario="data-grid-narrow-column">
-        <h3>Data grid — a 100px column, and the filter icon that shares it</h3>
+        <h3 class="scenario-caption">Data grid — a 100px column, and the filter icon that shares it</h3>
         <pdx-data-grid data-test="dg" label="Parts" columns='[
     {"field":"code","header":"Code","sortable":true,"width":100},
     {"field":"name","header":"Name","sortable":true}
@@ -529,21 +534,21 @@
     </section>
 
     <section data-scenario="data-grid-header-align">
-        <h3>Data grid — a left- and a right-aligned filterable header</h3>
+        <h3 class="scenario-caption">Data grid — a left- and a right-aligned filterable header</h3>
         <pdx-data-grid data-test="dg" label="Orders" style="max-width: 520px"
                     columns='[{"field":"customer","header":"Customer","sortable":true},{"field":"amount","header":"Amount","sortable":true,"align":"right"}]'
                     data='[{"id":1,"customer":"Ada","amount":120},{"id":2,"customer":"Grace","amount":80}]'></pdx-data-grid>
     </section>
 
     <section data-scenario="data-grid-rtl">
-        <h3>Data grid — right to left, in Arabic</h3>
+        <h3 class="scenario-caption">Data grid — right to left, in Arabic</h3>
         <pdx-data-grid data-test="dg" label="الطلبات" style="max-width: 520px"
                     columns='[{"field":"customer","header":"العميل","sortable":true},{"field":"city","header":"المدينة"}]'
                     data='[{"id":1,"customer":"Ada","city":"Torino"},{"id":2,"customer":"Grace","city":"Milano"}]'></pdx-data-grid>
     </section>
 
     <section data-scenario="data-grid-quick-filters">
-        <h3>Data grid — quick-filter chips and the search field</h3>
+        <h3 class="scenario-caption">Data grid — quick-filter chips and the search field</h3>
         <pdx-data-grid data-test="dg" label="People" show-toolbar search
                     columns='[
     {"field":"name","header":"Name","sortable":true,"searchable":true},
@@ -557,7 +562,7 @@
     </section>
 
     <section data-scenario="data-grid-empty">
-        <h3>Data grid — no rows</h3>
+        <h3 class="scenario-caption">Data grid — no rows</h3>
         <pdx-data-grid data-test="dg" label="People" columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},
@@ -566,7 +571,7 @@
     </section>
 
     <section data-scenario="data-grid-error">
-        <h3>Data grid — the load failed</h3>
+        <h3 class="scenario-caption">Data grid — the load failed</h3>
         <pdx-data-grid data-test="dg" label="People" columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},
@@ -575,7 +580,7 @@
     </section>
 
     <section data-scenario="data-grid-select-scope">
-        <h3>Data grid — a page selected, and every row offered</h3>
+        <h3 class="scenario-caption">Data grid — a page selected, and every row offered</h3>
         <pdx-data-grid data-test="dg" label="People" selection="multiple" columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},
@@ -584,7 +589,7 @@
     </section>
 
     <section data-scenario="data-grid-row-menu">
-        <h3>Data grid — a row's own menu, open</h3>
+        <h3 class="scenario-caption">Data grid — a row's own menu, open</h3>
         <pdx-data-grid data-test="dg" label="People" data='[
     {"id":1,"name":"Ada","city":"Torino","category":"Books"},
     {"id":2,"name":"Grace","city":"Milano","category":"Books"},
@@ -593,12 +598,12 @@
     </section>
 
     <section data-scenario="data-grid-header-names">
-        <h3>Data grid — header names: a sortable filterable column, a drawn header, a plain one</h3>
+        <h3 class="scenario-caption">Data grid — header names: a sortable filterable column, a drawn header, a plain one</h3>
         <div data-test="dg-host"></div>
     </section>
 
     <section data-scenario="data-grid-cards">
-        <h3>Data grid — mobile-layout="cards", at 360px and at 900px</h3>
+        <h3 class="scenario-caption">Data grid — mobile-layout="cards", at 360px and at 900px</h3>
         <pdx-data-grid data-test="dg" label="Orders" mobile-layout="cards" selection="multiple" style="width: 360px"
                     columns='[
     {"field":"customer","header":"Customer","sortable":true},
@@ -626,80 +631,80 @@
     </section>
 
     <section data-scenario="error-boundary-fallback">
-        <h3>Error boundary — a child that throws, and the fallback</h3>
+        <h3 class="scenario-caption">Error boundary — a child that throws, and the fallback</h3>
         <div data-test="eb-wrap" style="width: 360px;"></div>
     </section>
 
     <section data-scenario="fab-basic">
-        <h3>FAB — Basic (single action button)</h3>
+        <h3 class="scenario-caption">FAB — Basic (single action button)</h3>
         <pdx-fab data-test="fab" icon="plus" label="Add item"></pdx-fab>
     </section>
 
     <section data-scenario="fab-sizes">
-        <h3>FAB — Sizes (sm/md/lg)</h3>
+        <h3 class="scenario-caption">FAB — Sizes (sm/md/lg)</h3>
         <pdx-fab data-test="fab-sm" size="sm" icon="plus" label="Small"></pdx-fab>
                 <pdx-fab data-test="fab-md" size="md" icon="plus" label="Medium"></pdx-fab>
                 <pdx-fab data-test="fab-lg" size="lg" icon="plus" label="Large"></pdx-fab>
     </section>
 
     <section data-scenario="fab-speed-dial">
-        <h3>FAB — Speed dial (keyboard)</h3>
+        <h3 class="scenario-caption">FAB — Speed dial (keyboard)</h3>
         <pdx-fab data-test="fab-dial" icon="plus" label="Quick actions" direction="up"
                 actions='[{"key":"share","label":"Share","icon":"share"},{"key":"print","label":"Print","icon":"printer"},{"key":"copy","label":"Copy","icon":"copy"}]'></pdx-fab>
     </section>
 
     <section data-scenario="fab-variant-primary">
-        <h3>pdx-fab — variant="primary"</h3>
+        <h3 class="scenario-caption">pdx-fab — variant="primary"</h3>
         <pdx-fab data-test="variant" variant="primary"></pdx-fab>
     </section>
 
     <section data-scenario="fab-variant-secondary">
-        <h3>pdx-fab — variant="secondary"</h3>
+        <h3 class="scenario-caption">pdx-fab — variant="secondary"</h3>
         <pdx-fab data-test="variant" variant="secondary"></pdx-fab>
     </section>
 
     <section data-scenario="fab-variant-danger">
-        <h3>pdx-fab — variant="danger"</h3>
+        <h3 class="scenario-caption">pdx-fab — variant="danger"</h3>
         <pdx-fab data-test="variant" variant="danger"></pdx-fab>
     </section>
 
     <section data-scenario="fab-size-md">
-        <h3>pdx-fab — size="md"</h3>
+        <h3 class="scenario-caption">pdx-fab — size="md"</h3>
         <pdx-fab data-test="variant" size="md"></pdx-fab>
     </section>
 
     <section data-scenario="fab-size-sm">
-        <h3>pdx-fab — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-fab — size="sm"</h3>
         <pdx-fab data-test="variant" size="sm"></pdx-fab>
     </section>
 
     <section data-scenario="fab-size-lg">
-        <h3>pdx-fab — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-fab — size="lg"</h3>
         <pdx-fab data-test="variant" size="lg"></pdx-fab>
     </section>
 
     <section data-scenario="fab-position-bottom-right">
-        <h3>pdx-fab — position="bottom-right"</h3>
+        <h3 class="scenario-caption">pdx-fab — position="bottom-right"</h3>
         <pdx-fab data-test="variant" position="bottom-right"></pdx-fab>
     </section>
 
     <section data-scenario="fab-position-bottom-left">
-        <h3>pdx-fab — position="bottom-left"</h3>
+        <h3 class="scenario-caption">pdx-fab — position="bottom-left"</h3>
         <pdx-fab data-test="variant" position="bottom-left"></pdx-fab>
     </section>
 
     <section data-scenario="fab-position-top-right">
-        <h3>pdx-fab — position="top-right"</h3>
+        <h3 class="scenario-caption">pdx-fab — position="top-right"</h3>
         <pdx-fab data-test="variant" position="top-right"></pdx-fab>
     </section>
 
     <section data-scenario="fab-position-top-left">
-        <h3>pdx-fab — position="top-left"</h3>
+        <h3 class="scenario-caption">pdx-fab — position="top-left"</h3>
         <pdx-fab data-test="variant" position="top-left"></pdx-fab>
     </section>
 
     <section data-scenario="listbox-basic">
-        <h3>Listbox — single choice, one option disabled</h3>
+        <h3 class="scenario-caption">Listbox — single choice, one option disabled</h3>
         <pdx-listbox data-test="lb" label="Owner" name="owner" value="g" label-field="name" value-field="id"
                 disabled-field="off" items='[
     {"id":"a","name":"Ada","team":"Core"},
@@ -710,7 +715,7 @@
     </section>
 
     <section data-scenario="listbox-multiple-groups">
-        <h3>Listbox — several choices, grouped, with check boxes</h3>
+        <h3 class="scenario-caption">Listbox — several choices, grouped, with check boxes</h3>
         <pdx-listbox data-test="lb" label="Reviewers" multiple checkmarks value='["a","k"]' label-field="name"
                 value-field="id" disabled-field="off" group-field="team" items='[
     {"id":"a","name":"Ada","team":"Core"},
@@ -721,12 +726,12 @@
     </section>
 
     <section data-scenario="listbox-virtual">
-        <h3>Listbox — 2,000 options, only those in view rendered</h3>
+        <h3 class="scenario-caption">Listbox — 2,000 options, only those in view rendered</h3>
         <pdx-listbox data-test="lb" label="Customer" name="customer" virtual></pdx-listbox>
     </section>
 
     <section data-scenario="listbox-filterable">
-        <h3>Listbox — with a filter field</h3>
+        <h3 class="scenario-caption">Listbox — with a filter field</h3>
         <pdx-listbox data-test="lb" label="Owner" filterable label-field="name" value-field="id"
                 disabled-field="off" items='[
     {"id":"a","name":"Ada","team":"Core"},
@@ -737,107 +742,107 @@
     </section>
 
     <section data-scenario="nav-menu-basic">
-        <h3>Nav Menu — Basic</h3>
+        <h3 class="scenario-caption">Nav Menu — Basic</h3>
         <pdx-nav-menu data-test="nav-menu" active-key="dashboard" items='[{"key":"dashboard","label":"Dashboard"},{"key":"projects","label":"Projects"},{"key":"settings","label":"Settings","disabled":true}]'></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-row-actions">
-        <h3>Nav Menu — Row actions</h3>
+        <h3 class="scenario-caption">Nav Menu — Row actions</h3>
         <div data-test="nav-menu-actions-host" style="width: 260px;"></div>
     </section>
 
     <section data-scenario="nav-menu-heading">
-        <h3>Nav Menu — Section headings</h3>
+        <h3 class="scenario-caption">Nav Menu — Section headings</h3>
         <pdx-nav-menu data-test="nav-menu-hdr" active-key="dashboard" items='[{"type":"header","label":"General"},{"key":"dashboard","label":"Dashboard"},{"type":"header","label":"System"},{"key":"settings","label":"Settings"}]'></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-folding">
-        <h3>Nav Menu — A group heading that folds</h3>
+        <h3 class="scenario-caption">Nav Menu — A group heading that folds</h3>
         <pdx-nav-menu data-test="nav-menu-fold" active-key="dashboard" items='[{"key":"work","type":"header","label":"Work","children":[{"key":"dashboard","label":"Dashboard"},{"key":"board","label":"Board"}]},{"key":"account","label":"Account"}]'></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-flyout">
-        <h3>Nav Menu — Collapsed, a group in a flyout</h3>
+        <h3 class="scenario-caption">Nav Menu — Collapsed, a group in a flyout</h3>
         <div style="width: 64px"><pdx-nav-menu data-test="nav-menu-fly" collapsed items='[{"key":"dashboard","label":"Dashboard","icon":"<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/></svg>"},{"key":"tickets","label":"Tickets","icon":"<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg>","children":[{"key":"all","label":"All tickets"},{"key":"mine","label":"Mine"}]}]'></pdx-nav-menu></div>
     </section>
 
     <section data-scenario="nav-menu-sm">
-        <h3>Nav Menu — size="sm" beside the default</h3>
+        <h3 class="scenario-caption">Nav Menu — size="sm" beside the default</h3>
         <div style="display: flex; gap: 24px; width: 520px"><div style="flex: 1"><pdx-nav-menu data-test="nav-md" active-key="dashboard" items='[{"key":"dashboard","label":"Dashboard","icon":"<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/></svg>"},{"key":"tickets","label":"Tickets","icon":"<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg>"}]'></pdx-nav-menu></div><div style="flex: 1"><pdx-nav-menu data-test="nav-sm" size="sm" active-key="dashboard" items='[{"key":"dashboard","label":"Dashboard","icon":"<svg viewBox=\"0 0 24 24\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\"/></svg>"},{"key":"tickets","label":"Tickets","icon":"<svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg>"}]'></pdx-nav-menu></div></div>
     </section>
 
     <section data-scenario="nav-menu-border">
-        <h3>Nav Menu — indicator="border"</h3>
+        <h3 class="scenario-caption">Nav Menu — indicator="border"</h3>
         <div style="width: 260px"><pdx-nav-menu data-test="nav-border" indicator="border" active-key="dashboard" items='[{"key":"dashboard","label":"Dashboard"},{"key":"projects","label":"Projects"}]'></pdx-nav-menu></div>
     </section>
 
     <section data-scenario="nav-menu-chevron">
-        <h3>Nav Menu — chevron="start" and chevron="end"</h3>
+        <h3 class="scenario-caption">Nav Menu — chevron="start" and chevron="end"</h3>
         <div style="display: flex; gap: 24px; width: 560px"><div style="flex: 1"><pdx-nav-menu data-test="nav-chev-start" items='[{"key":"tickets","label":"Tickets","children":[{"key":"all","label":"All tickets"}]}]'></pdx-nav-menu></div><div style="flex: 1"><pdx-nav-menu data-test="nav-chev-end" chevron="end" items='[{"key":"tickets","label":"Tickets","children":[{"key":"all","label":"All tickets"}]}]'></pdx-nav-menu></div></div>
     </section>
 
     <section data-scenario="nav-menu-filter">
-        <h3>Nav Menu — filter: a match marked, and no match</h3>
+        <h3 class="scenario-caption">Nav Menu — filter: a match marked, and no match</h3>
         <div style="display: flex; gap: 24px; width: 560px"><div style="flex: 1"><pdx-nav-menu data-test="nav-filter" filter="sel" items='[{"key":"forms","label":"Forms","children":[{"key":"input","label":"Input"},{"key":"select","label":"Select"}]},{"key":"home","label":"Home"}]'></pdx-nav-menu></div><div style="flex: 1"><pdx-nav-menu data-test="nav-filter-none" filter="zzz" items='[{"key":"home","label":"Home"}]'></pdx-nav-menu></div></div>
     </section>
 
     <section data-scenario="nav-menu-size-md">
-        <h3>pdx-nav-menu — size="md"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — size="md"</h3>
         <pdx-nav-menu data-test="variant" size="md"></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-size-sm">
-        <h3>pdx-nav-menu — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — size="sm"</h3>
         <pdx-nav-menu data-test="variant" size="sm"></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-indicator-fill">
-        <h3>pdx-nav-menu — indicator="fill"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — indicator="fill"</h3>
         <pdx-nav-menu data-test="variant" indicator="fill"></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-indicator-border">
-        <h3>pdx-nav-menu — indicator="border"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — indicator="border"</h3>
         <pdx-nav-menu data-test="variant" indicator="border"></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-chevron-start">
-        <h3>pdx-nav-menu — chevron="start"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — chevron="start"</h3>
         <pdx-nav-menu data-test="variant" chevron="start"></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-chevron-end">
-        <h3>pdx-nav-menu — chevron="end"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — chevron="end"</h3>
         <pdx-nav-menu data-test="variant" chevron="end"></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-actions-inline">
-        <h3>pdx-nav-menu — actions="inline"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — actions="inline"</h3>
         <pdx-nav-menu data-test="variant" actions="inline"></pdx-nav-menu>
     </section>
 
     <section data-scenario="nav-menu-actions-overlay">
-        <h3>pdx-nav-menu — actions="overlay"</h3>
+        <h3 class="scenario-caption">pdx-nav-menu — actions="overlay"</h3>
         <pdx-nav-menu data-test="variant" actions="overlay"></pdx-nav-menu>
     </section>
 
     <section data-scenario="navbar-basic">
-        <h3>Navbar — Basic (desktop)</h3>
+        <h3 class="scenario-caption">Navbar — Basic (desktop)</h3>
         <pdx-navbar data-test="navbar" brand="Acme" brand-icon="box" items='[{"key":"home","label":"Home","href":"#","active":true},{"key":"docs","label":"Docs","href":"#"},{"key":"about","label":"About","href":"#"}]'><button class="pdx-navbar-icon-btn" type="button" aria-label="Settings">S</button></pdx-navbar>
     </section>
 
     <section data-scenario="navbar-narrow">
-        <h3>Navbar — Narrow container (600px, desktop viewport)</h3>
+        <h3 class="scenario-caption">Navbar — Narrow container (600px, desktop viewport)</h3>
         <div style="width: 600px"><pdx-navbar data-test="navbar-narrow" brand="Acme" brand-icon="box" items='[{"key":"home","label":"Home","href":"#","active":true},{"key":"docs","label":"Documentation","href":"#"},{"key":"components","label":"Components","href":"#"},{"key":"playground","label":"Playground","href":"#"},{"key":"integration","label":"Integration","href":"#"},{"key":"pricing","label":"Pricing","href":"#"}]'><button class="pdx-navbar-icon-btn" type="button" aria-label="Settings">S</button><button class="pdx-navbar-icon-btn" type="button" aria-label="Help">?</button></pdx-navbar></div>
     </section>
 
     <section data-scenario="navbar-phone">
-        <h3>Navbar — collapsed, actions wider than what is left of the bar</h3>
+        <h3 class="scenario-caption">Navbar — collapsed, actions wider than what is left of the bar</h3>
         <div data-test="nav-box" style="width: 320px"><pdx-navbar data-test="navbar-phone" brand="Enterprise" brand-icon="box" label="App" items='[{"key":"home","label":"Home","href":"#","active":true},{"key":"docs","label":"Documentation","href":"#"}]'><div class="pdx-input-wrap" style="max-width: 220px"><input class="pdx-input" type="text" placeholder="Search..." aria-label="Search"></div><button class="pdx-navbar-icon-btn" type="button" aria-label="Notifications">N</button><button class="pdx-navbar-icon-btn" type="button" aria-label="Settings">S</button><button class="pdx-ghost" size="sm" type="button" data-test="nav-user">John Doe</button></pdx-navbar></div>
     </section>
 
     <section data-scenario="page-header-full">
-        <h3>Page header — breadcrumb, title, subtitle and actions</h3>
+        <h3 class="scenario-caption">Page header — breadcrumb, title, subtitle and actions</h3>
         <div style="width: 760px; max-width: 100%;">
                     <pdx-page-header data-test="ph" title="Patients" subtitle="1,204 records" heading-level="2" crumbs='[{"key":"home","label":"Home","href":"#home"},{"key":"clinic","label":"Clinic"},{"key":"patients","label":"Patients"}]'>
                         <pdx-button slot="actions" variant="outline" data-test="ph-export">Export</pdx-button>
@@ -847,47 +852,47 @@
     </section>
 
     <section data-scenario="page-header-title">
-        <h3>Page header — the title alone</h3>
+        <h3 class="scenario-caption">Page header — the title alone</h3>
         <div style="width: 760px; max-width: 100%;">
                     <pdx-page-header data-test="ph-title" title="Dashboard" heading-level="2"></pdx-page-header>
                 </div>
     </section>
 
     <section data-scenario="pagination-basic">
-        <h3>Pagination — 5 pages, on page 1</h3>
+        <h3 class="scenario-caption">Pagination — 5 pages, on page 1</h3>
         <pdx-pagination data-test="pg" total="50" page-size="10" page="1"></pdx-pagination>
     </section>
 
     <section data-scenario="pagination-narrow">
-        <h3>Pagination — in a box narrower than its row</h3>
+        <h3 class="scenario-caption">Pagination — in a box narrower than its row</h3>
         <div data-test="pg-box" style="width: 220px">
                     <pdx-pagination data-test="pg" total="50" page-size="10" page="3"></pdx-pagination>
                 </div>
     </section>
 
     <section data-scenario="pagination-layout">
-        <h3>Pagination — layout="total size | prev pages next"</h3>
+        <h3 class="scenario-caption">Pagination — layout="total size | prev pages next"</h3>
         <div data-test="pg-box" style="width: 640px">
                     <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
                 </div>
     </section>
 
     <section data-scenario="pagination-rtl">
-        <h3>Pagination — right to left, in Arabic</h3>
+        <h3 class="scenario-caption">Pagination — right to left, in Arabic</h3>
         <div data-test="pg-box" style="width: 640px">
                     <pdx-pagination data-test="pg" layout="total size | prev pages next" total="50" page-size="10" page="1"></pdx-pagination>
                 </div>
     </section>
 
     <section data-scenario="provide-consumer">
-        <h3>Provide — a reader of the provided value inside</h3>
+        <h3 class="scenario-caption">Provide — a reader of the provided value inside</h3>
         <div data-test="provide-wrap" style="width: 320px;">
                     <pdx-provide data-test="provide"></pdx-provide>
                 </div>
     </section>
 
     <section data-scenario="scroll-area-vertical">
-        <h3>ScrollArea — Vertical (content exceeds max-height)</h3>
+        <h3 class="scenario-caption">ScrollArea — Vertical (content exceeds max-height)</h3>
         <div style="width: 320px;">
                     <pdx-scroll-area data-test="scroll-area" max-height="160px" type="always">
                         
@@ -904,7 +909,7 @@
     </section>
 
     <section data-scenario="scroll-spy-basic">
-        <h3>Scroll Spy — Basic (scroll-top, first link active)</h3>
+        <h3 class="scenario-caption">Scroll Spy — Basic (scroll-top, first link active)</h3>
         <div data-test="spy-wrap" style="max-width: 720px;">
         <pdx-scroll-spy data-test="scroll-spy" link-selector=".spy-link" section-selector="[data-section]">
             <nav data-test="spy-nav" aria-label="On this page"
@@ -924,17 +929,17 @@
     </section>
 
     <section data-scenario="segmented-basic">
-        <h3>Segmented — Basic</h3>
+        <h3 class="scenario-caption">Segmented — Basic</h3>
         <pdx-segmented data-test="segmented" label="View mode" value="Week" options='["Day","Week","Month"]'></pdx-segmented>
     </section>
 
     <section data-scenario="segmented-disabled">
-        <h3>Segmented — Disabled</h3>
+        <h3 class="scenario-caption">Segmented — Disabled</h3>
         <pdx-segmented data-test="segmented" label="View mode (disabled)" value="Day" disabled options='["Day","Week","Month"]'></pdx-segmented>
     </section>
 
     <section data-scenario="segmented-full">
-        <h3>Segmented — full, in a flex row and in a block</h3>
+        <h3 class="scenario-caption">Segmented — full, in a flex row and in a block</h3>
         <div data-test="flex-row" style="display: flex; width: 600px;">
                     <pdx-segmented data-test="seg-flex" full label="In a row" value="Week" options='["Day","Week","Month"]'></pdx-segmented>
                 </div>
@@ -944,32 +949,32 @@
     </section>
 
     <section data-scenario="segmented-size-md">
-        <h3>pdx-segmented — size="md"</h3>
+        <h3 class="scenario-caption">pdx-segmented — size="md"</h3>
         <pdx-segmented data-test="variant" size="md"></pdx-segmented>
     </section>
 
     <section data-scenario="segmented-size-sm">
-        <h3>pdx-segmented — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-segmented — size="sm"</h3>
         <pdx-segmented data-test="variant" size="sm"></pdx-segmented>
     </section>
 
     <section data-scenario="segmented-size-lg">
-        <h3>pdx-segmented — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-segmented — size="lg"</h3>
         <pdx-segmented data-test="variant" size="lg"></pdx-segmented>
     </section>
 
     <section data-scenario="segmented-orientation-horizontal">
-        <h3>pdx-segmented — orientation="horizontal"</h3>
+        <h3 class="scenario-caption">pdx-segmented — orientation="horizontal"</h3>
         <pdx-segmented data-test="variant" orientation="horizontal"></pdx-segmented>
     </section>
 
     <section data-scenario="segmented-orientation-vertical">
-        <h3>pdx-segmented — orientation="vertical"</h3>
+        <h3 class="scenario-caption">pdx-segmented — orientation="vertical"</h3>
         <pdx-segmented data-test="variant" orientation="vertical"></pdx-segmented>
     </section>
 
     <section data-scenario="sidebar-expanded">
-        <h3>Sidebar — Expanded (default, left)</h3>
+        <h3 class="scenario-caption">Sidebar — Expanded (default, left)</h3>
         <div style="height: 400px; display: flex;">
                     <pdx-sidebar data-test="sidebar" open>
                         <div data-test="sidebar-header" style="padding: 16px; font-weight: 600;">My App</div>
@@ -985,7 +990,7 @@
     </section>
 
     <section data-scenario="sidebar-collapsed">
-        <h3>Sidebar — Collapsed (width 0)</h3>
+        <h3 class="scenario-caption">Sidebar — Collapsed (width 0)</h3>
         <div style="height: 400px; display: flex;">
                     <pdx-sidebar data-test="sidebar-collapsed">
                         <div style="padding: 16px;">My App</div>
@@ -998,7 +1003,7 @@
     </section>
 
     <section data-scenario="sidebar-mini">
-        <h3>Sidebar — Mini collapsed (icons-only width)</h3>
+        <h3 class="scenario-caption">Sidebar — Mini collapsed (icons-only width)</h3>
         <div style="height: 400px; display: flex;">
                     <pdx-sidebar data-test="sidebar-mini" mini collapsed-width="60">
                         <nav style="padding: 8px;">
@@ -1010,12 +1015,12 @@
     </section>
 
     <section data-scenario="sidebar-position-left">
-        <h3>pdx-sidebar — position="left"</h3>
+        <h3 class="scenario-caption">pdx-sidebar — position="left"</h3>
         <pdx-sidebar data-test="variant" position="left"></pdx-sidebar>
     </section>
 
     <section data-scenario="sidebar-position-right">
-        <h3>pdx-sidebar — position="right"</h3>
+        <h3 class="scenario-caption">pdx-sidebar — position="right"</h3>
         <pdx-sidebar data-test="variant" position="right"></pdx-sidebar>
     </section>
 </body>

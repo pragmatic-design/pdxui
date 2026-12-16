@@ -11,7 +11,7 @@
 // contract checks (side-effects, pack-contents, docs-imports) for the same reason.
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { lintTokens, scanCss, unreadTokens, tokensNamedIn, readListed } from '../../design/scripts/lint-tokens.mjs';
+import { lintTokens, scanCss, unreadTokens, tokensNamedIn, readListed, fontSizeLiterals, lintFontSizes } from '../../design/scripts/lint-tokens.mjs';
 import { generate, renderReference, replaceRegion } from '../../design/scripts/gen-theming-reference.mjs';
 import { foreignTokenReads, lintComponentTokens, componentNames } from '../../design/scripts/component-tokens.mjs';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
@@ -420,5 +420,32 @@ describe('a component stylesheet reads only its own tokens and global ones', () 
         const { files: scanned, reads } = lintComponentTokens(DESIGN_SRC, componentNames(REPO));
         expect(scanned, 'nothing was scanned: the assertion below would pass on an empty set').toBeGreaterThan(80);
         expect(reads.map((r: { file: string; token: string; owner: string; line: number }) => `${r.file}:${r.line} reads ${r.token} (${r.owner}'s)`)).toEqual([]);
+    });
+});
+
+describe('a font size is a step of the scale, never a literal (#1918)', () => {
+    type Literal = { file: string; line: number; value: string };
+    const show = (ls: Literal[]) => ls.map((l) => `${l.file}:${l.line} font-size: ${l.value}`);
+
+    it('catches a literal in every form a sheet wrote one', () => {
+        for (const value of ['0.7rem', '11px', '0.85em', '100%', 'calc(var(--pdx-avatar-size, 40px) * 0.38)', 'var(--pdx-text-sm, 0.875rem)', 'max(var(--pdx-text-base), 1rem)', 'smaller']) {
+            expect(fontSizeLiterals(`.x { font-size: ${value}; }`).map((l: Literal) => l.value), value).toEqual([value]);
+        }
+    });
+
+    it('control — a step of the scale, a token that holds one, and inherit pass', () => {
+        expect(fontSizeLiterals('.x { font-size: var(--pdx-text-2xl); } .y { font-size: inherit; } .z { font-size: var(--pdx-nav-font-size, var(--pdx-text-sm)); }')).toEqual([]);
+    });
+
+    it('catches a token a font size reads that is declared as a literal', () => {
+        const css = '.x { font-size: var(--pdx-table-header-size); } :root { --pdx-table-header-size: 0.7rem; }';
+        expect(fontSizeLiterals(css).map((l: Literal) => l.value)).toEqual(['0.7rem']);
+        expect(fontSizeLiterals('.x { font-size: var(--pdx-table-header-size); } :root { --pdx-table-header-size: var(--pdx-text-xs); }')).toEqual([]);
+    });
+
+    it('holds on the design CSS: no literal font size, and none in a token a font size reads', () => {
+        const { files: scanned, literals } = lintFontSizes(DESIGN_SRC);
+        expect(scanned, 'nothing was scanned: the assertion below would pass on an empty set').toBeGreaterThan(80);
+        expect(show(literals)).toEqual([]);
     });
 });

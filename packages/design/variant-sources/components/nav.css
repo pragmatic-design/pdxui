@@ -263,7 +263,7 @@ pdx-nav-menu {
 /* size="sm": a dense sidebar's menu. */
 @variant pdx-nav-menu size(sm) {
     :scope:state(ready) {
-        --pdx-nav-font-size: 0.8rem;
+        --pdx-nav-font-size: var(--pdx-text-xs);
     }
     :scope:state(ready) .pdx-nav-item {
         padding-top: calc(0.3125rem * var(--pdx-density-factor, 1));

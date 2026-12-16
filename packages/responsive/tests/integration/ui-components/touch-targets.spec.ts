@@ -85,10 +85,12 @@ function measure(page: Page): Promise<Measured[]> {
  * it from 32 to 31, and a 1px tolerance lets that through.
  * The one intended change: the time-picker arrows are 24 tall, not 16 — a hit area extended
  * with a pseudo-element would cover the value between them, which is a target too.
+ * A menu item is 35.2 tall, not 32: its text is the `sm` step, 15px at this viewport, where it was a
+ * 13px literal (#1918).
  */
 const DESKTOP_BOX: Record<string, Record<string, { w?: number; h: number }>> = {
-    'dropdown-menu': { '.pdx-menu-item': { h: 32 } },
-    'split-button': { '.pdx-menu-item': { h: 32 } },
+    'dropdown-menu': { '.pdx-menu-item': { h: 35.2 } },
+    'split-button': { '.pdx-menu-item': { h: 35.2 } },
     select: { '.pdx-select-option': { h: 32 } },
     autocomplete: { '.pdx-autocomplete-option': { h: 37 } },
     cascader: { '.pdx-cascader-item': { h: 40 } },

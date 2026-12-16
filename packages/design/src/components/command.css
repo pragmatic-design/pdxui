@@ -89,7 +89,7 @@
 .pdx-command-search-icon {
     flex-shrink: 0;
     color: var(--pdx-color-muted);
-    font-size: 1rem;
+    font-size: var(--pdx-text-base);
 }
 
 .pdx-command-input input {
@@ -97,7 +97,7 @@
     border: none;
     background: transparent;
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: var(--pdx-text-sm);
     color: var(--pdx-color-text);
 }
 
@@ -107,7 +107,7 @@
 
 .pdx-command-kbd {
     font-family: var(--pdx-font-mono);
-    font-size: 0.6rem;
+    font-size: var(--pdx-text-xs);
     padding: 0.15rem 0.35rem;
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-sm);
@@ -128,7 +128,7 @@
 .pdx-command-group {
     display: block;
     padding: 0.4rem 0.5rem 0.15rem;
-    font-size: 0.65rem;
+    font-size: var(--pdx-text-xs);
     font-weight: var(--pdx-weight-semibold);
     color: var(--pdx-color-muted);
     text-transform: uppercase;
@@ -148,7 +148,7 @@
     padding: 0.4rem 0.5rem;
     border-radius: var(--pdx-radius-sm);
     font-family: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--pdx-text-sm);
     color: var(--pdx-color-text);
     background: transparent;
     border: none;
@@ -183,7 +183,7 @@
     flex-shrink: 0;
     width: 1.1rem;
     text-align: center;
-    font-size: 0.9rem;
+    font-size: var(--pdx-text-sm);
     opacity: 0.7;
 }
 
@@ -191,7 +191,7 @@
 .pdx-command-item-shortcut {
     margin-left: auto;
     font-family: var(--pdx-font-mono);
-    font-size: 0.65rem;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
 }
 
@@ -201,7 +201,7 @@
     padding: 2rem;
     text-align: center;
     color: var(--pdx-color-muted);
-    font-size: 0.8125rem;
+    font-size: var(--pdx-text-sm);
 }
 
 /* ===== Footer ===== */
@@ -211,7 +211,7 @@
     gap: 1rem;
     padding: 0.4rem 0.75rem;
     border-top: var(--pdx-border-width) solid var(--pdx-color-border);
-    font-size: 0.65rem;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
     background: light-dark(oklch(0.97 0 0), oklch(0.12 0 0));
 }
@@ -221,6 +221,6 @@
     padding: 0 0.2rem;
     border: var(--pdx-border-width) solid var(--pdx-color-border);
     border-radius: 2px;
-    font-size: 0.6rem;
+    font-size: var(--pdx-text-xs);
     margin-right: 0.2rem;
 }

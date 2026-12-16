@@ -5,5 +5,7 @@ export interface DescriptionListItem {
     label: string;
     value: string | HTMLElement;
     span?: number;
+    /** A figure: drawn at the row's end in tabular figures, so the amounts of a list line up (#1918). */
+    numeric?: boolean;
     icon?: string;
 }

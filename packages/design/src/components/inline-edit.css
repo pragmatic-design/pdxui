@@ -189,7 +189,7 @@ pdx-inline-edit:state(editing) {
     border-radius: var(--pdx-radius-sm);
     background: var(--pdx-color-surface);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-text);
     transition: background 0.1s, border-color 0.1s;
 }

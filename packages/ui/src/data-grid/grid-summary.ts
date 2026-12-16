@@ -4,7 +4,7 @@
 // is unaffected by virtual scroll windowing.
 
 import type { GridContext, AnyColumn } from './grid-context';
-import { applyColSize } from './grid-context';
+import { applyColAlign, applyColSize } from './grid-context';
 import { aggregateColumn, getFieldValue } from '@pdxui/core';
 import { resolveLocale, numberFormat } from '../shared/locale';
 
@@ -51,8 +51,7 @@ export function buildSummaryRow(gc: GridContext, cols: AnyColumn[]): HTMLElement
     for (const col of visibleCols) {
         const cell = document.createElement('div');
         cell.className = 'pdx-dg-summary-cell';
-        if (col.align === 'right') cell.classList.add('pdx-dg-td-right');
-        else if (col.align === 'center') cell.classList.add('pdx-dg-td-center');
+        applyColAlign(cell, col);
         applyColSize(cell, col);
         cell.setAttribute('role', 'gridcell');
         cell.setAttribute('data-field', col.field);

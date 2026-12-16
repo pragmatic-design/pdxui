@@ -248,7 +248,7 @@
 /* ── Breadcrumb: dot separator (M3 style) ── */
 [pdx-theme="material"] .pdx-breadcrumb:not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *)) { --pdx-breadcrumb-separator: '·'; }
 [pdx-theme="material"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]), [pdx-theme="material"] [pdx-theme]:not([pdx-theme="material"]) *))::after {
-    font-size: 1.4em;
+    font-size: var(--pdx-text-xl);
     font-weight: var(--pdx-weight-bold);
 }
 

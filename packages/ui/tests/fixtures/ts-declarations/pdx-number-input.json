@@ -120,7 +120,7 @@
     {
       "kind": "field",
       "name": "controls",
-      "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`).",
+      "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`). The value sits at the\nfield's end, in tabular figures; with `both` it is centred between the two buttons.",
       "type": {
         "text": "'both' | 'right' | 'none'"
       },
@@ -414,7 +414,7 @@
     {
       "name": "controls",
       "fieldName": "controls",
-      "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`).",
+      "description": "The stepper buttons: `none`, the default, draws a plain field that formats a number (#1617);\n`both` puts − on the left and + on the right; `right` stacks them on the right. Without them the\narrow keys still step, by the digit before the caret (see `stepMode`). The value sits at the\nfield's end, in tabular figures; with `both` it is centred between the two buttons.",
       "type": {
         "text": "'both' | 'right' | 'none'"
       },

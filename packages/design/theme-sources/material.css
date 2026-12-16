@@ -266,7 +266,7 @@
 /* ── Breadcrumb: dot separator (M3 style) ── */
 .pdx-breadcrumb { --pdx-breadcrumb-separator: '·'; }
 .pdx-breadcrumb > *:not(:last-child)::after {
-    font-size: 1.4em;
+    font-size: var(--pdx-text-xl);
     font-weight: var(--pdx-weight-bold);
 }
 

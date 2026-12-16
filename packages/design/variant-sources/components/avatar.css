@@ -17,7 +17,8 @@
     overflow: hidden;
     background: var(--pdx-avatar-bg, var(--pdx-color-inset));
     color: var(--pdx-avatar-fg, var(--pdx-color-text));
-    font-size: calc(var(--pdx-avatar-size, 40px) * 0.38);
+    /* A step of the scale per size, not a ratio of the box (#1918): 0.38 of a 24px avatar is 9px. */
+    font-size: var(--pdx-avatar-font-size, var(--pdx-text-sm));
     font-weight: 600;
     flex-shrink: 0;
     user-select: none;
@@ -29,9 +30,9 @@
     object-fit: cover;
 }
 
-@variant size(xs) { :scope { --pdx-avatar-size: 24px; } }
-@variant size(sm) { :scope { --pdx-avatar-size: 32px; } }
-@variant size(lg) { :scope { --pdx-avatar-size: 48px; } }
-@variant size(xl) { :scope { --pdx-avatar-size: 64px; } }
+@variant size(xs) { :scope { --pdx-avatar-size: 24px; --pdx-avatar-font-size: var(--pdx-text-xs); } }
+@variant size(sm) { :scope { --pdx-avatar-size: 32px; --pdx-avatar-font-size: var(--pdx-text-xs); } }
+@variant size(lg) { :scope { --pdx-avatar-size: 48px; --pdx-avatar-font-size: var(--pdx-text-lg); } }
+@variant size(xl) { :scope { --pdx-avatar-size: 64px; --pdx-avatar-font-size: var(--pdx-text-2xl); } }
 
 @variant shape(square) { :scope { --pdx-avatar-radius: var(--pdx-radius-md); } }

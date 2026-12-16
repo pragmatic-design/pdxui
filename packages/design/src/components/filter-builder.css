@@ -52,7 +52,7 @@ pdx-filter-builder { display: block; }
     border-radius: 50%;
     background: transparent;
     color: var(--pdx-color-muted);
-    font-size: 10px;
+    font-size: var(--pdx-text-xs);
     cursor: pointer;
     padding: 0;
     line-height: 1;

@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -265,28 +270,28 @@
 <body>
 
     <section data-scenario="bulk-actions-basic">
-        <h3>Bulk actions — 3 selected, three actions, one refused with a reason</h3>
+        <h3 class="scenario-caption">Bulk actions — 3 selected, three actions, one refused with a reason</h3>
         <div data-test="box" style="width: 360px;">
                     <pdx-bulk-actions data-test="ba" count="3"></pdx-bulk-actions>
                 </div>
     </section>
 
     <section data-scenario="bulk-actions-result">
-        <h3>Bulk actions — an action that failed on one item, with Retry failed</h3>
+        <h3 class="scenario-caption">Bulk actions — an action that failed on one item, with Retry failed</h3>
         <div style="width: 360px;">
                     <pdx-bulk-actions data-test="bar" count="3"></pdx-bulk-actions>
                 </div>
     </section>
 
     <section data-scenario="bulk-actions-empty">
-        <h3>Bulk actions — nothing selected: no bar</h3>
+        <h3 class="scenario-caption">Bulk actions — nothing selected: no bar</h3>
         <div style="width: 360px;">
                     <pdx-bulk-actions data-test="ba0" count="0"></pdx-bulk-actions>
                 </div>
     </section>
 
     <section data-scenario="data-source-list">
-        <h3>Data source — three static rows, fed to a list</h3>
+        <h3 class="scenario-caption">Data source — three static rows, fed to a list</h3>
         <div data-test="box" style="width: 360px;">
                     <pdx-data-source data-test="ds">
                         <pdx-list data-test="ds-list" aria-label="Customers"></pdx-list>
@@ -295,7 +300,7 @@
     </section>
 
     <section data-scenario="description-list-basic">
-        <h3>Description List — Basic (horizontal, single column)</h3>
+        <h3 class="scenario-caption">Description List — Basic (horizontal, single column)</h3>
         <div style="max-width: 480px;">
                     <pdx-description-list
                         data-test="dl"
@@ -309,7 +314,7 @@
     </section>
 
     <section data-scenario="description-list-bordered">
-        <h3>Description List — Bordered</h3>
+        <h3 class="scenario-caption">Description List — Bordered</h3>
         <div style="max-width: 480px;">
                     <pdx-description-list
                         data-test="dl-bordered"
@@ -323,7 +328,7 @@
     </section>
 
     <section data-scenario="description-list-columns">
-        <h3>Description List — Multi-column grid (2)</h3>
+        <h3 class="scenario-caption">Description List — Multi-column grid (2)</h3>
         <div style="max-width: 480px;">
                     <pdx-description-list
                         data-test="dl-cols"
@@ -339,32 +344,32 @@
     </section>
 
     <section data-scenario="description-list-size-md">
-        <h3>pdx-description-list — size="md"</h3>
+        <h3 class="scenario-caption">pdx-description-list — size="md"</h3>
         <pdx-description-list data-test="variant" size="md"></pdx-description-list>
     </section>
 
     <section data-scenario="description-list-size-sm">
-        <h3>pdx-description-list — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-description-list — size="sm"</h3>
         <pdx-description-list data-test="variant" size="sm"></pdx-description-list>
     </section>
 
     <section data-scenario="description-list-size-lg">
-        <h3>pdx-description-list — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-description-list — size="lg"</h3>
         <pdx-description-list data-test="variant" size="lg"></pdx-description-list>
     </section>
 
     <section data-scenario="edit-drawer-open">
-        <h3>Edit drawer — open on a record</h3>
+        <h3 class="scenario-caption">Edit drawer — open on a record</h3>
         <pdx-edit-drawer data-test="ed"></pdx-edit-drawer>
     </section>
 
     <section data-scenario="edit-drawer-busy">
-        <h3>Edit drawer — open, the parent saving</h3>
+        <h3 class="scenario-caption">Edit drawer — open, the parent saving</h3>
         <pdx-edit-drawer data-test="edb" busy></pdx-edit-drawer>
     </section>
 
     <section data-scenario="empty-state-basic">
-        <h3>Empty State — Basic (icon + title + desc)</h3>
+        <h3 class="scenario-caption">Empty State — Basic (icon + title + desc)</h3>
         <div style="max-width: 480px;">
                     <pdx-empty-state
                         data-test="empty"
@@ -376,7 +381,7 @@
     </section>
 
     <section data-scenario="empty-state-action">
-        <h3>Empty State — With action button</h3>
+        <h3 class="scenario-caption">Empty State — With action button</h3>
         <div style="max-width: 480px;">
                     <pdx-empty-state
                         data-test="empty-action"
@@ -389,28 +394,28 @@
     </section>
 
     <section data-scenario="entity-grid-basic">
-        <h3>Entity grid — three customers, create and row actions</h3>
+        <h3 class="scenario-caption">Entity grid — three customers, create and row actions</h3>
         <div style="width: 640px;">
                     <pdx-entity-grid data-test="eg" title="Customers"></pdx-entity-grid>
                 </div>
     </section>
 
     <section data-scenario="entity-grid-readonly">
-        <h3>Entity grid — readonly: no create, no row actions</h3>
+        <h3 class="scenario-caption">Entity grid — readonly: no create, no row actions</h3>
         <div style="width: 640px;">
                     <pdx-entity-grid data-test="egr" title="Customers" readonly></pdx-entity-grid>
                 </div>
     </section>
 
     <section data-scenario="entity-grid-error">
-        <h3>Entity grid — the load failed</h3>
+        <h3 class="scenario-caption">Entity grid — the load failed</h3>
         <div style="width: 640px;">
                     <pdx-entity-grid data-test="entity-grid" title="Customers"></pdx-entity-grid>
                 </div>
     </section>
 
     <section data-scenario="infinite-scroll-idle">
-        <h3>InfiniteScroll — Idle (slotted items, sentinel at end, no loading)</h3>
+        <h3 class="scenario-caption">InfiniteScroll — Idle (slotted items, sentinel at end, no loading)</h3>
         <div style="width: 480px;">
                     <pdx-infinite-scroll data-test="infinite-scroll">
                         
@@ -425,7 +430,7 @@
     </section>
 
     <section data-scenario="list-basic">
-        <h3>List — Basic (bordered, dividers)</h3>
+        <h3 class="scenario-caption">List — Basic (bordered, dividers)</h3>
         <div style="max-width: 480px;">
                     <pdx-list
                         data-test="list"
@@ -440,7 +445,7 @@
     </section>
 
     <section data-scenario="list-clickable">
-        <h3>List — Clickable items</h3>
+        <h3 class="scenario-caption">List — Clickable items</h3>
         <div style="max-width: 480px;">
                     <pdx-list
                         data-test="list-clickable"
@@ -454,7 +459,7 @@
     </section>
 
     <section data-scenario="list-named">
-        <h3>List — Named lists</h3>
+        <h3 class="scenario-caption">List — Named lists</h3>
         <div style="max-width: 480px;">
                     <pdx-list data-test="by-label" aria-label="Comments"
                         items='[{"id":1,"name":"Looks good"}]'></pdx-list>
@@ -465,7 +470,7 @@
     </section>
 
     <section data-scenario="list-selection">
-        <h3>List — Multiple selection</h3>
+        <h3 class="scenario-caption">List — Multiple selection</h3>
         <div style="max-width: 480px;">
                     <pdx-list
                         data-test="list-select"
@@ -484,35 +489,35 @@
     </section>
 
     <section data-scenario="list-virtual">
-        <h3>List — Virtual rows</h3>
+        <h3 class="scenario-caption">List — Virtual rows</h3>
         <div style="max-width: 480px;">
                     <pdx-list data-test="list-virtual" virtual item-height="40" aria-label="Contacts"></pdx-list>
                 </div>
     </section>
 
     <section data-scenario="list-error">
-        <h3>List — the load failed</h3>
+        <h3 class="scenario-caption">List — the load failed</h3>
         <div style="max-width: 480px;">
                     <pdx-list data-test="list-error" aria-label="Contacts"></pdx-list>
                 </div>
     </section>
 
     <section data-scenario="relation-picker-basic">
-        <h3>Relation picker — 6 rows, 3 per page, nothing picked</h3>
+        <h3 class="scenario-caption">Relation picker — 6 rows, 3 per page, nothing picked</h3>
         <div style="width: 560px;">
                     <pdx-relation-picker data-test="rp" add-label="Add selected"></pdx-relation-picker>
                 </div>
     </section>
 
     <section data-scenario="relation-picker-searchable">
-        <h3>Relation picker — searchable: the grid carries a filter row</h3>
+        <h3 class="scenario-caption">Relation picker — searchable: the grid carries a filter row</h3>
         <div style="width: 560px;">
                     <pdx-relation-picker data-test="rps" searchable add-label="Add selected"></pdx-relation-picker>
                 </div>
     </section>
 
     <section data-scenario="relative-time-past">
-        <h3>Relative Time — fixed far-past datetime (deterministic "N years ago")</h3>
+        <h3 class="scenario-caption">Relative Time — fixed far-past datetime (deterministic "N years ago")</h3>
         <div style="max-width: 320px; font-size: 16px; line-height: 1.5;">
                     Last seen
                     <pdx-relative-time
@@ -524,7 +529,7 @@
     </section>
 
     <section data-scenario="sortable-basic">
-        <h3>Sortable list — vertical</h3>
+        <h3 class="scenario-caption">Sortable list — vertical</h3>
         <div style="max-width: 420px;">
                     <pdx-sortable-list data-test="sortable" items='[
     {"id":"a","label":"Alpha"},
@@ -535,7 +540,7 @@
     </section>
 
     <section data-scenario="sortable-horizontal">
-        <h3>Sortable list — horizontal</h3>
+        <h3 class="scenario-caption">Sortable list — horizontal</h3>
         <div style="max-width: 560px;">
                     <pdx-sortable-list data-test="sortable-h" axis="horizontal" items='[
     {"id":"a","label":"Alpha"},
@@ -546,7 +551,7 @@
     </section>
 
     <section data-scenario="sortable-disabled">
-        <h3>Sortable list — disabled</h3>
+        <h3 class="scenario-caption">Sortable list — disabled</h3>
         <div style="max-width: 420px;">
                     <pdx-sortable-list data-test="sortable-off" disabled items='[
     {"id":"a","label":"Alpha"},
@@ -557,17 +562,17 @@
     </section>
 
     <section data-scenario="sortable-list-axis-vertical">
-        <h3>pdx-sortable-list — axis="vertical"</h3>
+        <h3 class="scenario-caption">pdx-sortable-list — axis="vertical"</h3>
         <pdx-sortable-list data-test="variant" axis="vertical"></pdx-sortable-list>
     </section>
 
     <section data-scenario="sortable-list-axis-horizontal">
-        <h3>pdx-sortable-list — axis="horizontal"</h3>
+        <h3 class="scenario-caption">pdx-sortable-list — axis="horizontal"</h3>
         <pdx-sortable-list data-test="variant" axis="horizontal"></pdx-sortable-list>
     </section>
 
     <section data-scenario="statistic-basic">
-        <h3>Statistic — KPI with title, value, trend</h3>
+        <h3 class="scenario-caption">Statistic — KPI with title, value, trend</h3>
         <div style="max-width: 320px;">
                     <pdx-statistic
                         data-test="stat"
@@ -581,29 +586,29 @@
     </section>
 
     <section data-scenario="statistic-loading">
-        <h3>Statistic — loading</h3>
+        <h3 class="scenario-caption">Statistic — loading</h3>
         <div style="max-width: 320px;">
                     <pdx-statistic data-test="stat-loading" title="Monthly revenue" value="48295" loading></pdx-statistic>
                 </div>
     </section>
 
     <section data-scenario="statistic-size-md">
-        <h3>pdx-statistic — size="md"</h3>
+        <h3 class="scenario-caption">pdx-statistic — size="md"</h3>
         <pdx-statistic data-test="variant" size="md"></pdx-statistic>
     </section>
 
     <section data-scenario="statistic-size-sm">
-        <h3>pdx-statistic — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-statistic — size="sm"</h3>
         <pdx-statistic data-test="variant" size="sm"></pdx-statistic>
     </section>
 
     <section data-scenario="statistic-size-lg">
-        <h3>pdx-statistic — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-statistic — size="lg"</h3>
         <pdx-statistic data-test="variant" size="lg"></pdx-statistic>
     </section>
 
     <section data-scenario="timeline-basic">
-        <h3>Timeline — Basic (vertical, left)</h3>
+        <h3 class="scenario-caption">Timeline — Basic (vertical, left)</h3>
         <div style="max-width: 480px;">
                     <pdx-timeline
                         data-test="tl"
@@ -617,7 +622,7 @@
     </section>
 
     <section data-scenario="timeline-horizontal">
-        <h3>Timeline — Horizontal</h3>
+        <h3 class="scenario-caption">Timeline — Horizontal</h3>
         <div style="max-width: 640px;">
                     <pdx-timeline
                         data-test="tl-horizontal"
@@ -632,57 +637,57 @@
     </section>
 
     <section data-scenario="timeline-mode-left">
-        <h3>pdx-timeline — mode="left"</h3>
+        <h3 class="scenario-caption">pdx-timeline — mode="left"</h3>
         <pdx-timeline data-test="variant" mode="left"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-mode-right">
-        <h3>pdx-timeline — mode="right"</h3>
+        <h3 class="scenario-caption">pdx-timeline — mode="right"</h3>
         <pdx-timeline data-test="variant" mode="right"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-mode-alternate">
-        <h3>pdx-timeline — mode="alternate"</h3>
+        <h3 class="scenario-caption">pdx-timeline — mode="alternate"</h3>
         <pdx-timeline data-test="variant" mode="alternate"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-mode-horizontal">
-        <h3>pdx-timeline — mode="horizontal"</h3>
+        <h3 class="scenario-caption">pdx-timeline — mode="horizontal"</h3>
         <pdx-timeline data-test="variant" mode="horizontal"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-connectorStyle-solid">
-        <h3>pdx-timeline — connectorStyle="solid"</h3>
+        <h3 class="scenario-caption">pdx-timeline — connectorStyle="solid"</h3>
         <pdx-timeline data-test="variant" connectorStyle="solid"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-connectorStyle-dashed">
-        <h3>pdx-timeline — connectorStyle="dashed"</h3>
+        <h3 class="scenario-caption">pdx-timeline — connectorStyle="dashed"</h3>
         <pdx-timeline data-test="variant" connectorStyle="dashed"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-connectorStyle-dotted">
-        <h3>pdx-timeline — connectorStyle="dotted"</h3>
+        <h3 class="scenario-caption">pdx-timeline — connectorStyle="dotted"</h3>
         <pdx-timeline data-test="variant" connectorStyle="dotted"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-dotAlign-start">
-        <h3>pdx-timeline — dotAlign="start"</h3>
+        <h3 class="scenario-caption">pdx-timeline — dotAlign="start"</h3>
         <pdx-timeline data-test="variant" dotAlign="start"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-dotAlign-center">
-        <h3>pdx-timeline — dotAlign="center"</h3>
+        <h3 class="scenario-caption">pdx-timeline — dotAlign="center"</h3>
         <pdx-timeline data-test="variant" dotAlign="center"></pdx-timeline>
     </section>
 
     <section data-scenario="timeline-dotAlign-end">
-        <h3>pdx-timeline — dotAlign="end"</h3>
+        <h3 class="scenario-caption">pdx-timeline — dotAlign="end"</h3>
         <pdx-timeline data-test="variant" dotAlign="end"></pdx-timeline>
     </section>
 
     <section data-scenario="transfer-basic">
-        <h3>Transfer — Checkbox mode (4 items, 1 in target)</h3>
+        <h3 class="scenario-caption">Transfer — Checkbox mode (4 items, 1 in target)</h3>
         <div style="width: 640px;">
                     <pdx-transfer data-test="tr"
                         source-title="Available"
@@ -694,7 +699,7 @@
     </section>
 
     <section data-scenario="transfer-narrow">
-        <h3>Transfer — in a box narrower than its two lists</h3>
+        <h3 class="scenario-caption">Transfer — in a box narrower than its two lists</h3>
         <div data-test="trn-box" style="width: 320px;">
                     <pdx-transfer data-test="trn"
                         source-title="Available"
@@ -706,7 +711,7 @@
     </section>
 
     <section data-scenario="transfer-sizes">
-        <h3>Transfer — sm, md and lg, each beside a pdx-input of its size</h3>
+        <h3 class="scenario-caption">Transfer — sm, md and lg, each beside a pdx-input of its size</h3>
         <style>[data-scenario="transfer-sizes"] .pdx-transfer-panel { min-height: 0; }</style>
                 <div style="display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px;">
                     <div style="width: 160px; flex: none;"><pdx-input data-test="in-sm" size="sm" placeholder="Search"></pdx-input></div>
@@ -738,7 +743,7 @@
     </section>
 
     <section data-scenario="transfer-tokens">
-        <h3>Transfer — Component tokens on one element, a row checked</h3>
+        <h3 class="scenario-caption">Transfer — Component tokens on one element, a row checked</h3>
         <div style="display: grid; gap: 12px; width: 640px;">
                     <pdx-transfer data-test="tok" source-title="Available" target-title="Selected" items='[{"value":"apple","label":"Apple"},{"value":"banana","label":"Banana"},{"value":"cherry","label":"Cherry"},{"value":"date","label":"Date"}]' value='["banana"]'
                         style="--pdx-transfer-option-bg-selected: rgb(23, 33, 43); --pdx-transfer-check-bg-selected: rgb(24, 34, 44)"></pdx-transfer>
@@ -747,22 +752,22 @@
     </section>
 
     <section data-scenario="transfer-size-md">
-        <h3>pdx-transfer — size="md"</h3>
+        <h3 class="scenario-caption">pdx-transfer — size="md"</h3>
         <pdx-transfer data-test="variant" size="md"></pdx-transfer>
     </section>
 
     <section data-scenario="transfer-size-sm">
-        <h3>pdx-transfer — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-transfer — size="sm"</h3>
         <pdx-transfer data-test="variant" size="sm"></pdx-transfer>
     </section>
 
     <section data-scenario="transfer-size-lg">
-        <h3>pdx-transfer — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-transfer — size="lg"</h3>
         <pdx-transfer data-test="variant" size="lg"></pdx-transfer>
     </section>
 
     <section data-scenario="tree-basic">
-        <h3>Tree — expanded</h3>
+        <h3 class="scenario-caption">Tree — expanded</h3>
         <div style="max-width: 420px;">
                     <pdx-tree data-test="tree" label="Files" default-expand-all nodes='[
     {"id":"src","label":"src","children":[
@@ -775,7 +780,7 @@
     </section>
 
     <section data-scenario="tree-collapsed">
-        <h3>Tree — collapsed</h3>
+        <h3 class="scenario-caption">Tree — collapsed</h3>
         <div style="max-width: 420px;">
                     <pdx-tree data-test="tree-c" label="Files" nodes='[
     {"id":"src","label":"src","children":[
@@ -788,7 +793,7 @@
     </section>
 
     <section data-scenario="tree-checkable">
-        <h3>Tree — with checkboxes</h3>
+        <h3 class="scenario-caption">Tree — with checkboxes</h3>
         <div style="max-width: 420px;">
                     <pdx-tree data-test="tree-k" label="Files" checkable default-expand-all nodes='[
     {"id":"src","label":"src","children":[
@@ -801,7 +806,7 @@
     </section>
 
     <section data-scenario="tree-selected">
-        <h3>Tree — single selection</h3>
+        <h3 class="scenario-caption">Tree — single selection</h3>
         <div style="max-width: 420px;">
                     <pdx-tree data-test="tree-s" label="Files" selection-mode="single" default-expand-all nodes='[
     {"id":"src","label":"src","children":[

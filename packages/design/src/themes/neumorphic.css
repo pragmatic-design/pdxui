@@ -95,7 +95,7 @@
 /* ── Breadcrumb: soft dot separator ── */
 [pdx-theme="neumorphic"] .pdx-breadcrumb:not(:where([pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]), [pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]) *)) { --pdx-breadcrumb-separator: '•'; }
 [pdx-theme="neumorphic"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]), [pdx-theme="neumorphic"] [pdx-theme]:not([pdx-theme="neumorphic"]) *))::after {
-    font-size: 0.8em;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
 }
 

@@ -64,11 +64,11 @@
 }
 
 /* The overflow badge at the group's `size` (#632), matching pdx-avatar's sizes */
-:where(pdx-avatar-group[size="xs"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 24px; height: 24px; font-size: 9px; }
-:where(pdx-avatar-group[size="sm"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 32px; height: 32px; font-size: 11px; }
-:where(pdx-avatar-group[size="md"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 40px; height: 40px; font-size: 13px; }
-:where(pdx-avatar-group[size="lg"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 48px; height: 48px; font-size: 15px; }
-:where(pdx-avatar-group[size="xl"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 64px; height: 64px; font-size: 18px; }
+:where(pdx-avatar-group[size="xs"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 24px; height: 24px; font-size: var(--pdx-text-xs); }
+:where(pdx-avatar-group[size="sm"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 32px; height: 32px; font-size: var(--pdx-text-xs); }
+:where(pdx-avatar-group[size="md"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 40px; height: 40px; font-size: var(--pdx-text-xs); }
+:where(pdx-avatar-group[size="lg"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 48px; height: 48px; font-size: var(--pdx-text-sm); }
+:where(pdx-avatar-group[size="xl"]) > .pdx-avatar-group > .pdx-avatar-group-overflow { width: 64px; height: 64px; font-size: var(--pdx-text-lg); }
 
 /* Clickable avatars */
 .pdx-avatar-group-clickable {

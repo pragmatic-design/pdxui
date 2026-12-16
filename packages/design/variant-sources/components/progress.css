@@ -100,5 +100,7 @@
     font-weight: var(--pdx-weight-semibold);
     color: var(--pdx-color-text);
 }
-@variant size(sm) { :scope > .pdx-progress-circular[data-part="root"] .pdx-progress-circular-label { font-size: 0.5rem; } }
+/* No label on the small ring (#1918): a 32px ring holds no text at the 12px floor, and at the 8px it
+   had no one could read it. The value is still the progressbar's, aria-valuenow and aria-valuetext. */
+@variant size(sm) { :scope > .pdx-progress-circular[data-part="root"] .pdx-progress-circular-label { display: none; } }
 @variant size(lg) { :scope > .pdx-progress-circular[data-part="root"] .pdx-progress-circular-label { font-size: var(--pdx-text-sm); } }

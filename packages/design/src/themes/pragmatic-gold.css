@@ -88,7 +88,7 @@
 
 /* Breadcrumb: chevron */
 [pdx-theme="pragmatic-gold"] .pdx-breadcrumb:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) { --pdx-breadcrumb-separator: '›'; }
-[pdx-theme="pragmatic-gold"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *))::after { font-size: 1.1em; }
+[pdx-theme="pragmatic-gold"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *))::after { font-size: var(--pdx-text-base); }
 
 /* Card: gold accent left border */
 [pdx-theme="pragmatic-gold"] .pdx-surface-card:not(:where([pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]), [pdx-theme="pragmatic-gold"] [pdx-theme]:not([pdx-theme="pragmatic-gold"]) *)) { border-left: 3px solid var(--pdx-color-primary); }

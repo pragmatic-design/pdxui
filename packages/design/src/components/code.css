@@ -10,7 +10,7 @@
     border-radius: var(--pdx-radius-md);
     overflow: hidden;
     font-family: var(--pdx-font-mono);
-    font-size: 0.8125rem;
+    font-size: var(--pdx-text-xs);
     line-height: 1.3;
     background: light-dark(oklch(0.97 0 0), oklch(0.13 0 0));
 }
@@ -24,7 +24,7 @@
     padding: 0.35rem var(--pdx-space-md);
     background: light-dark(oklch(0.93 0 0), oklch(0.16 0 0));
     border-bottom: var(--pdx-border-width) solid var(--pdx-color-border);
-    font-size: 0.7rem;
+    font-size: var(--pdx-text-xs);
 }
 
 .pdx-code-lang {
@@ -46,7 +46,7 @@
     background: transparent;
     color: var(--pdx-color-muted);
     font-family: var(--pdx-font-sans);
-    font-size: 0.65rem;
+    font-size: var(--pdx-text-xs);
     cursor: pointer;
     transition: all var(--pdx-transition);
 }
@@ -130,7 +130,7 @@
     text-align: right;
     color: light-dark(oklch(0.65 0 0), oklch(0.4 0 0));
     user-select: none;
-    font-size: 0.75rem;
+    font-size: var(--pdx-text-xs);
 }
 
 /* Line highlight */
@@ -188,7 +188,7 @@
 .pdx-code-tab {
     padding: 0.3rem 0.75rem;
     font-family: var(--pdx-font-mono);
-    font-size: 0.7rem;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
     background: transparent;
     border: none;
@@ -214,7 +214,7 @@
 
 .pdx-code-inline {
     font-family: var(--pdx-font-mono);
-    font-size: 0.875em;
+    font-size: var(--pdx-text-sm);
     padding: 0.1em 0.35em;
     background: var(--pdx-color-inset);
     border-radius: var(--pdx-radius-sm);
@@ -260,7 +260,7 @@ details.pdx-code-collapsible > summary {
     background: light-dark(oklch(0.93 0 0), oklch(0.16 0 0));
     border-bottom: var(--pdx-border-width) solid var(--pdx-color-border);
     font-family: var(--pdx-font-mono);
-    font-size: 0.7rem;
+    font-size: var(--pdx-text-xs);
     cursor: pointer;
     list-style: none;
     user-select: none;
@@ -275,7 +275,7 @@ details.pdx-code-collapsible > summary::-webkit-details-marker { display: none; 
 
 details.pdx-code-collapsible > summary::before {
     content: '▶';
-    font-size: 0.55em;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
     transition: transform var(--pdx-duration-base) var(--pdx-ease, ease);
 }

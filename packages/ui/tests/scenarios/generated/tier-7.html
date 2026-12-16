@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -95,7 +100,7 @@
 <body>
 
     <section data-scenario="aspect-ratio-16-9">
-        <h3>Aspect Ratio — 16:9 (width fixed 320px)</h3>
+        <h3 class="scenario-caption">Aspect Ratio — 16:9 (width fixed 320px)</h3>
         <div style="width:320px">
                     <pdx-aspect-ratio data-test="ar-16-9" ratio="16/9">
                         <div data-test="ar-16-9-content" style="background:#888;color:#000">16:9</div>
@@ -104,7 +109,7 @@
     </section>
 
     <section data-scenario="aspect-ratio-1-1">
-        <h3>Aspect Ratio — 1:1 (square)</h3>
+        <h3 class="scenario-caption">Aspect Ratio — 1:1 (square)</h3>
         <div style="width:320px">
                     <pdx-aspect-ratio data-test="ar-1-1" ratio="1/1">
                         <div data-test="ar-1-1-content" style="background:#888;color:#000">1:1</div>
@@ -113,7 +118,7 @@
     </section>
 
     <section data-scenario="chart-bar">
-        <h3>Chart — Bar (fixed data, 400×300 wrapper, no animation settle)</h3>
+        <h3 class="scenario-caption">Chart — Bar (fixed data, 400×300 wrapper, no animation settle)</h3>
         <div style="width:400px;height:300px">
                     <pdx-chart
                         data-test="chart"
@@ -127,7 +132,7 @@
     </section>
 
     <section data-scenario="chart-two-series">
-        <h3>Chart — two series, legend as buttons, bars selectable</h3>
+        <h3 class="scenario-caption">Chart — two series, legend as buttons, bars selectable</h3>
         <div style="width:400px;height:300px">
                     <pdx-chart
                         data-test="chart2"
@@ -143,7 +148,7 @@
     </section>
 
     <section data-scenario="chart-doughnut">
-        <h3>Chart — doughnut, one series, a legend of its slices</h3>
+        <h3 class="scenario-caption">Chart — doughnut, one series, a legend of its slices</h3>
         <div style="width:400px;height:300px">
                     <pdx-chart
                         data-test="doughnut"
@@ -157,14 +162,14 @@
     </section>
 
     <section data-scenario="chart-error">
-        <h3>Chart — the load failed</h3>
+        <h3 class="scenario-caption">Chart — the load failed</h3>
         <div style="width:400px;height:300px">
                     <pdx-chart data-test="chart" type="bar" x-field="month" y-field="sales" tooltip="false"></pdx-chart>
                 </div>
     </section>
 
     <section data-scenario="image-basic">
-        <h3>Image — Basic (16/9, eager, deterministic SVG)</h3>
+        <h3 class="scenario-caption">Image — Basic (16/9, eager, deterministic SVG)</h3>
         <div style="width:320px">
                     <pdx-image
                         data-test="image"
@@ -179,7 +184,7 @@
     </section>
 
     <section data-scenario="image-rounded">
-        <h3>Image — Rounded (circular, 1/1)</h3>
+        <h3 class="scenario-caption">Image — Rounded (circular, 1/1)</h3>
         <div style="width:160px">
                     <pdx-image
                         data-test="image-rounded"
@@ -195,7 +200,7 @@
     </section>
 
     <section data-scenario="image-lightbox">
-        <h3>Image — Lightbox trigger (keyboard)</h3>
+        <h3 class="scenario-caption">Image — Lightbox trigger (keyboard)</h3>
         <div style="width:320px">
                     <pdx-image
                         data-test="image-lb"
@@ -212,7 +217,7 @@
     </section>
 
     <section data-scenario="image-broken">
-        <h3>Image — Broken source (fallback)</h3>
+        <h3 class="scenario-caption">Image — Broken source (fallback)</h3>
         <div style="width:160px">
                     <pdx-image
                         data-test="image-broken"
@@ -227,7 +232,7 @@
     </section>
 
     <section data-scenario="image-lightbox-open">
-        <h3>Image — Lightbox open</h3>
+        <h3 class="scenario-caption">Image — Lightbox open</h3>
         <div style="width:320px">
                     <pdx-image
                         data-test="image-lb-open"
@@ -243,7 +248,7 @@
     </section>
 
     <section data-scenario="image-gallery">
-        <h3>Image — Lightbox gallery (keyboard)</h3>
+        <h3 class="scenario-caption">Image — Lightbox gallery (keyboard)</h3>
         <div style="display:flex; gap:8px">
                     
                     <pdx-image
@@ -288,7 +293,7 @@
     </section>
 
     <section data-scenario="image-gallery-open">
-        <h3>Image — Lightbox gallery open</h3>
+        <h3 class="scenario-caption">Image — Lightbox gallery open</h3>
         <div style="display:flex; gap:8px">
                     
                     <pdx-image
@@ -333,21 +338,21 @@
     </section>
 
     <section data-scenario="sparkline-line">
-        <h3>Sparkline — line, default size (120×32)</h3>
+        <h3 class="scenario-caption">Sparkline — line, default size (120×32)</h3>
         <div style="width:400px">
                     <pdx-sparkline data-test="spark" data="4,8,6,12,9,14"></pdx-sparkline>
                 </div>
     </section>
 
     <section data-scenario="sparkline-narrow">
-        <h3>Sparkline — in a 60px box, narrower than its width</h3>
+        <h3 class="scenario-caption">Sparkline — in a 60px box, narrower than its width</h3>
         <div data-test="box" style="width:60px">
                     <pdx-sparkline data-test="spark-narrow" type="bar" data="4,8,6,12,9,14"></pdx-sparkline>
                 </div>
     </section>
 
     <section data-scenario="sparkline-labelled">
-        <h3>Sparkline — area, named by its label</h3>
+        <h3 class="scenario-caption">Sparkline — area, named by its label</h3>
         <div style="width:400px">
                     <pdx-sparkline data-test="spark-area" type="area" label="Revenue, rising" data="1,3,2,5"></pdx-sparkline>
                 </div>

@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -73,7 +78,7 @@
 <body>
 
     <section data-scenario="accordion-two-instances">
-        <h3>Accordion — two instances on one page</h3>
+        <h3 class="scenario-caption">Accordion — two instances on one page</h3>
         <pdx-accordion data-test="acc-a">
                     <div data-accordion-item data-open>
                         <button data-accordion-trigger>Shipping</button>
@@ -97,7 +102,7 @@
     </section>
 
     <section data-scenario="accordion-disabled-item">
-        <h3>Accordion — a disabled item</h3>
+        <h3 class="scenario-caption">Accordion — a disabled item</h3>
         <pdx-accordion mode="multiple">
                     <div data-accordion-item>
                         <button data-accordion-trigger data-test="acc-security">Security</button>
@@ -119,7 +124,7 @@
     </section>
 
     <section data-scenario="accordion-basic">
-        <h3>Accordion — Basic</h3>
+        <h3 class="scenario-caption">Accordion — Basic</h3>
         <details class="pdx-accordion" data-test="accordion-closed">
                     <summary>Closed Accordion</summary>
                     <div>Content of closed accordion.</div>
@@ -131,7 +136,7 @@
     </section>
 
     <section data-scenario="accordion-icon-theme">
-        <h3>Accordion — the theme's disclosure mark, in both tiers</h3>
+        <h3 class="scenario-caption">Accordion — the theme's disclosure mark, in both tiers</h3>
         <details class="pdx-accordion" data-test="css-closed">
                     <summary>Shipping</summary>
                     <div>Orders ship within two days.</div>
@@ -153,7 +158,7 @@
     </section>
 
     <section data-scenario="accordion-icon-values">
-        <h3>Accordion — chevron, plus-minus, caret and none, in both tiers</h3>
+        <h3 class="scenario-caption">Accordion — chevron, plus-minus, caret and none, in both tiers</h3>
         <div class="pdx-accordion-chevron">
                         <details class="pdx-accordion" data-test="css-chevron-closed"><summary>chevron closed</summary><div>Content.</div></details>
                         <details class="pdx-accordion" data-test="css-chevron-open" open><summary>chevron open</summary><div>Content.</div></details>
@@ -209,7 +214,7 @@
     </section>
 
     <section data-scenario="accordion-loading">
-        <h3>Accordion — loading</h3>
+        <h3 class="scenario-caption">Accordion — loading</h3>
         <pdx-accordion data-test="acc-loading" loading>
                     <div data-accordion-item>
                         <button data-accordion-trigger>Orders</button>
@@ -219,7 +224,7 @@
     </section>
 
     <section data-scenario="tab-basic">
-        <h3>Tabs — Basic</h3>
+        <h3 class="scenario-caption">Tabs — Basic</h3>
         <div class="pdx-tabs" role="tablist" data-test="tabs">
                     <button class="pdx-tab" role="tab" aria-selected="true" data-test="tab-active">Tab 1</button>
                     <button class="pdx-tab" role="tab" aria-selected="false" data-test="tab-inactive">Tab 2</button>
@@ -228,22 +233,22 @@
     </section>
 
     <section data-scenario="tab-variant-line">
-        <h3>pdx-tabs — variant="line"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="line"</h3>
         <pdx-tabs data-test="variant" variant="line"></pdx-tabs>
     </section>
 
     <section data-scenario="tab-variant-card">
-        <h3>pdx-tabs — variant="card"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="card"</h3>
         <pdx-tabs data-test="variant" variant="card"></pdx-tabs>
     </section>
 
     <section data-scenario="tab-variant-pills">
-        <h3>pdx-tabs — variant="pills"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="pills"</h3>
         <pdx-tabs data-test="variant" variant="pills"></pdx-tabs>
     </section>
 
     <section data-scenario="tab-variant-segmented">
-        <h3>pdx-tabs — variant="segmented"</h3>
+        <h3 class="scenario-caption">pdx-tabs — variant="segmented"</h3>
         <pdx-tabs data-test="variant" variant="segmented"></pdx-tabs>
     </section>
 </body>

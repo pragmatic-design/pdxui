@@ -88,7 +88,7 @@
 /* ── Breadcrumb: chevron separator ── */
 [pdx-theme="pragmatic"] .pdx-breadcrumb:not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *)) { --pdx-breadcrumb-separator: '›'; }
 [pdx-theme="pragmatic"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]), [pdx-theme="pragmatic"] [pdx-theme]:not([pdx-theme="pragmatic"]) *))::after {
-    font-size: 1.1em;
+    font-size: var(--pdx-text-base);
 }
 
 /* ── Card: blue accent top border — distinct from Gold (left) ── */

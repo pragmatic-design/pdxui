@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -282,7 +287,7 @@
             if (line) {
                 const p = document.createElement('p');
                 p.textContent = line;
-                p.style.cssText = 'margin: 2px 0 0; font-size: 0.875em; color: var(--pdx-color-muted);';
+                p.style.cssText = 'margin: 2px 0 0; font-size: var(--pdx-text-sm); color: var(--pdx-color-muted);';
                 li.appendChild(p);
             }
             ul.appendChild(li);
@@ -315,7 +320,7 @@
             if (line) {
                 const p = document.createElement('p');
                 p.textContent = line;
-                p.style.cssText = 'margin: 2px 0 0; font-size: 0.875em; color: var(--pdx-color-muted);';
+                p.style.cssText = 'margin: 2px 0 0; font-size: var(--pdx-text-sm); color: var(--pdx-color-muted);';
                 li.appendChild(p);
             }
             ul.appendChild(li);
@@ -595,7 +600,7 @@
 <body>
 
     <section data-scenario="alert-open">
-        <h3>Alert Dialog — Open (confirm/cancel)</h3>
+        <h3 class="scenario-caption">Alert Dialog — Open (confirm/cancel)</h3>
         <pdx-alert-dialog data-test="alert" open
                     title="Delete item"
                     message="This action cannot be undone."
@@ -606,7 +611,7 @@
     </section>
 
     <section data-scenario="alert-danger">
-        <h3>Alert Dialog — Open (danger variant)</h3>
+        <h3 class="scenario-caption">Alert Dialog — Open (danger variant)</h3>
         <pdx-alert-dialog data-test="alert-danger" open
                     variant="danger"
                     title="Delete account"
@@ -618,7 +623,7 @@
     </section>
 
     <section data-scenario="bottom-sheet-open">
-        <h3>Bottom Sheet — Open</h3>
+        <h3 class="scenario-caption">Bottom Sheet — Open</h3>
         <pdx-bottom-sheet data-test="sheet" open label="Filters">
                     <div slot="header" data-test="sheet-header">Filters</div>
                     <p>Bottom sheet body content.</p>
@@ -627,7 +632,7 @@
     </section>
 
     <section data-scenario="dialog-open">
-        <h3>Dialog — Open (md)</h3>
+        <h3 class="scenario-caption">Dialog — Open (md)</h3>
         <pdx-dialog data-test="dlg" open title="Confirm the operation" aria-label="Confirm the operation">
                     <p>Are you sure you want to go ahead with this operation?</p>
                     <button data-test="dlg-action" type="button">Go ahead</button>
@@ -639,7 +644,7 @@
     </section>
 
     <section data-scenario="dialog-floating">
-        <h3>Dialog — non-modal, draggable and resizable</h3>
+        <h3 class="scenario-caption">Dialog — non-modal, draggable and resizable</h3>
         <button data-test="behind" type="button">A control on the page</button>
                 <pdx-dialog data-test="dlg" open modal="false" draggable resizable title="Notes" aria-label="Notes">
                     <p>A window beside the page: move it by its header, size it by its corners.</p>
@@ -648,7 +653,7 @@
     </section>
 
     <section data-scenario="dialog-rtl">
-        <h3>Dialog — right to left, in Arabic</h3>
+        <h3 class="scenario-caption">Dialog — right to left, in Arabic</h3>
         <pdx-dialog data-test="dlg" open title="تأكيد العملية" aria-label="تأكيد العملية">
                     <p>هل تريد بالتأكيد متابعة هذه العملية؟</p>
                     <div slot="footer">
@@ -659,32 +664,32 @@
     </section>
 
     <section data-scenario="dialog-size-md">
-        <h3>pdx-dialog — size="md"</h3>
+        <h3 class="scenario-caption">pdx-dialog — size="md"</h3>
         <pdx-dialog data-test="variant" size="md"></pdx-dialog>
     </section>
 
     <section data-scenario="dialog-size-sm">
-        <h3>pdx-dialog — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-dialog — size="sm"</h3>
         <pdx-dialog data-test="variant" size="sm"></pdx-dialog>
     </section>
 
     <section data-scenario="dialog-size-lg">
-        <h3>pdx-dialog — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-dialog — size="lg"</h3>
         <pdx-dialog data-test="variant" size="lg"></pdx-dialog>
     </section>
 
     <section data-scenario="dialog-size-xl">
-        <h3>pdx-dialog — size="xl"</h3>
+        <h3 class="scenario-caption">pdx-dialog — size="xl"</h3>
         <pdx-dialog data-test="variant" size="xl"></pdx-dialog>
     </section>
 
     <section data-scenario="dialog-size-full">
-        <h3>pdx-dialog — size="full"</h3>
+        <h3 class="scenario-caption">pdx-dialog — size="full"</h3>
         <pdx-dialog data-test="variant" size="full"></pdx-dialog>
     </section>
 
     <section data-scenario="drawer-right">
-        <h3>Drawer — Right (open)</h3>
+        <h3 class="scenario-caption">Drawer — Right (open)</h3>
         <pdx-drawer data-test="drw" open position="right" size="md" label="Menu">
                     <div slot="header" data-test="drw-header">Menu</div>
                     <p>Drawer body content.</p>
@@ -693,7 +698,7 @@
     </section>
 
     <section data-scenario="drawer-left">
-        <h3>Drawer — Left (open)</h3>
+        <h3 class="scenario-caption">Drawer — Left (open)</h3>
         <pdx-drawer data-test="drw" open position="left" size="md" label="Menu">
                     <div slot="header">Menu</div>
                     <p>Drawer body content.</p>
@@ -702,84 +707,84 @@
     </section>
 
     <section data-scenario="file-manager-details">
-        <h3>File manager — details</h3>
+        <h3 class="scenario-caption">File manager — details</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-file-manager data-test="fm"></pdx-file-manager>
                 </div>
     </section>
 
     <section data-scenario="file-manager-icons">
-        <h3>File manager — icons</h3>
+        <h3 class="scenario-caption">File manager — icons</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-file-manager data-test="fm" view="icons"></pdx-file-manager>
                 </div>
     </section>
 
     <section data-scenario="file-manager-preview">
-        <h3>File manager — preview pane</h3>
+        <h3 class="scenario-caption">File manager — preview pane</h3>
         <div style="padding: 8px; max-width: 1000px;">
                     <pdx-file-manager data-test="fm" show-preview></pdx-file-manager>
                 </div>
     </section>
 
     <section data-scenario="file-manager-preview-narrow">
-        <h3>File manager — preview pane, narrow</h3>
+        <h3 class="scenario-caption">File manager — preview pane, narrow</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-file-manager data-test="fm" show-preview></pdx-file-manager>
                 </div>
     </section>
 
     <section data-scenario="image-editor-default">
-        <h3>Image editor — the image fitted, every tool offered</h3>
+        <h3 class="scenario-caption">Image editor — the image fitted, every tool offered</h3>
         <div style="padding: 8px; max-width: 800px;">
                     <pdx-image-editor data-test="ie" label="Product photo" style="block-size: 420px"></pdx-image-editor>
                 </div>
     </section>
 
     <section data-scenario="image-editor-crop">
-        <h3>Image editor — cropping, locked square with a round guide</h3>
+        <h3 class="scenario-caption">Image editor — cropping, locked square with a round guide</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-image-editor data-test="ie" label="Avatar" tool="crop" crop-shape="circle" style="block-size: 420px"></pdx-image-editor>
                 </div>
     </section>
 
     <section data-scenario="image-editor-narrow">
-        <h3>Image editor — 390 px wide: the toolbar under the image, the rotate panel docked</h3>
+        <h3 class="scenario-caption">Image editor — 390 px wide: the toolbar under the image, the rotate panel docked</h3>
         <div style="padding: 8px; width: 390px; box-sizing: border-box;">
                     <pdx-image-editor data-test="ie" label="Receipt" tool="rotate" style="block-size: 520px"></pdx-image-editor>
                 </div>
     </section>
 
     <section data-scenario="image-editor-adjust">
-        <h3>Image editor — the adjust panel open, brightness and saturation moved (#1857)</h3>
+        <h3 class="scenario-caption">Image editor — the adjust panel open, brightness and saturation moved (#1857)</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-image-editor data-test="ie" label="Product photo" tool="adjust" style="block-size: 480px"></pdx-image-editor>
                 </div>
     </section>
 
     <section data-scenario="image-editor-filter">
-        <h3>Image editor — the filter panel open, sepia chosen (#1857)</h3>
+        <h3 class="scenario-caption">Image editor — the filter panel open, sepia chosen (#1857)</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-image-editor data-test="ie" label="Product photo" tool="filter" style="block-size: 480px"></pdx-image-editor>
                 </div>
     </section>
 
     <section data-scenario="image-editor-annotate">
-        <h3>Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)</h3>
+        <h3 class="scenario-caption">Image editor — the annotate panel open, four annotations, the rectangle selected (#1858)</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-image-editor data-test="ie" label="Screenshot" tool="annotate" style="block-size: 480px"></pdx-image-editor>
                 </div>
     </section>
 
     <section data-scenario="image-editor-redact">
-        <h3>Image editor — the redact panel open, a filled and a pixelated region, the filled one selected (#1859)</h3>
+        <h3 class="scenario-caption">Image editor — the redact panel open, a filled and a pixelated region, the filled one selected (#1859)</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-image-editor data-test="ie" label="Screenshot" tool="redact" style="block-size: 480px"></pdx-image-editor>
                 </div>
     </section>
 
     <section data-scenario="navigation-menu-bar">
-        <h3>Navigation menu — the bar, closed</h3>
+        <h3 class="scenario-caption">Navigation menu — the bar, closed</h3>
         <div style="padding: 8px 8px 360px 8px; max-width: 960px;">
         <pdx-navigation-menu data-test="nm" label="Main">
             <pdx-navigation-menu-item label="Products"></pdx-navigation-menu-item>
@@ -790,7 +795,7 @@
     </section>
 
     <section data-scenario="navigation-menu-open">
-        <h3>Navigation menu — a panel open under its item</h3>
+        <h3 class="scenario-caption">Navigation menu — a panel open under its item</h3>
         <div style="padding: 8px 8px 360px 8px; max-width: 960px;">
         <pdx-navigation-menu data-test="nm" label="Main">
             <pdx-navigation-menu-item label="Products"></pdx-navigation-menu-item>
@@ -801,61 +806,61 @@
     </section>
 
     <section data-scenario="notification-center-bell">
-        <h3>Notification center — the bell with its unread count</h3>
+        <h3 class="scenario-caption">Notification center — the bell with its unread count</h3>
         <div style="display: flex; justify-content: flex-end; padding: 8px 8px 640px 8px; max-width: 640px;">
                     <pdx-notification-center data-test="nc"></pdx-notification-center>
                 </div>
     </section>
 
     <section data-scenario="notification-center-open">
-        <h3>Notification center — open</h3>
+        <h3 class="scenario-caption">Notification center — open</h3>
         <div style="display: flex; justify-content: flex-end; padding: 8px 8px 640px 8px; max-width: 640px;">
                     <pdx-notification-center data-test="nc"></pdx-notification-center>
                 </div>
     </section>
 
     <section data-scenario="outlet-confirm-alert">
-        <h3>Overlay Outlet — a confirm and an alert opened from code</h3>
+        <h3 class="scenario-caption">Overlay Outlet — a confirm and an alert opened from code</h3>
         <pdx-overlay-outlet data-test="outlet"></pdx-overlay-outlet>
     </section>
 
     <section data-scenario="pdf-viewer-default">
-        <h3>PDF viewer — fit width</h3>
+        <h3 class="scenario-caption">PDF viewer — fit width</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-pdf-viewer data-test="pv" style="block-size: 460px"></pdx-pdf-viewer>
                 </div>
     </section>
 
     <section data-scenario="pdf-viewer-rotated">
-        <h3>PDF viewer — 75%, turned a quarter</h3>
+        <h3 class="scenario-caption">PDF viewer — 75%, turned a quarter</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-pdf-viewer data-test="pv" zoom="0.75" rotation="90" style="block-size: 460px"></pdx-pdf-viewer>
                 </div>
     </section>
 
     <section data-scenario="pdf-viewer-tools">
-        <h3>PDF viewer — the thumbnails beside the pages, a word found</h3>
+        <h3 class="scenario-caption">PDF viewer — the thumbnails beside the pages, a word found</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-pdf-viewer data-test="pv" panel="thumbnails" style="block-size: 460px"></pdx-pdf-viewer>
                 </div>
     </section>
 
     <section data-scenario="pdf-viewer-sign">
-        <h3>PDF viewer — signing: a signature, a date, an optional text filled in</h3>
+        <h3 class="scenario-caption">PDF viewer — signing: a signature, a date, an optional text filled in</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-pdf-viewer data-test="pv" mode="sign" zoom="1" style="block-size: 460px"></pdx-pdf-viewer>
                 </div>
     </section>
 
     <section data-scenario="pdf-viewer-design">
-        <h3>PDF viewer — placing fields: the field bar, a field selected with its handles</h3>
+        <h3 class="scenario-caption">PDF viewer — placing fields: the field bar, a field selected with its handles</h3>
         <div style="padding: 8px; max-width: 760px;">
                     <pdx-pdf-viewer data-test="pv" mode="design" zoom="1" style="block-size: 460px"></pdx-pdf-viewer>
                 </div>
     </section>
 
     <section data-scenario="popconfirm-bottom">
-        <h3>Popconfirm — a destructive action, opened by a click</h3>
+        <h3 class="scenario-caption">Popconfirm — a destructive action, opened by a click</h3>
         <div style="padding: 8px 8px 160px 8px;">
                     <pdx-popconfirm data-test="pc" title="Delete this row?" description="It cannot be undone."
                         confirm-label="Delete" tone="danger" placement="bottom-start">
@@ -865,7 +870,7 @@
     </section>
 
     <section data-scenario="popconfirm-open">
-        <h3>Popconfirm — open</h3>
+        <h3 class="scenario-caption">Popconfirm — open</h3>
         <div style="padding: 8px 8px 160px 8px;">
                     <pdx-popconfirm data-test="pc" title="Delete this row?" description="It cannot be undone."
                         confirm-label="Delete" tone="danger" placement="bottom-start" open>
@@ -875,7 +880,7 @@
     </section>
 
     <section data-scenario="popover-bottom">
-        <h3>Popover — Bottom (click)</h3>
+        <h3 class="scenario-caption">Popover — Bottom (click)</h3>
         <div>
                     <button data-test="trigger" data-pdx-trigger>Open</button>
                     <pdx-popover placement="bottom" trigger="click">
@@ -885,7 +890,7 @@
     </section>
 
     <section data-scenario="popover-open">
-        <h3>Popover — Open (the panel is in the picture)</h3>
+        <h3 class="scenario-caption">Popover — Open (the panel is in the picture)</h3>
         <div style="padding: 8px 8px 96px 140px;">
                     <button data-test="trigger" data-pdx-trigger>Open</button>
                     <pdx-popover data-test="pop" placement="bottom" trigger="click">
@@ -895,7 +900,7 @@
     </section>
 
     <section data-scenario="popover-top">
-        <h3>Popover — Top (click)</h3>
+        <h3 class="scenario-caption">Popover — Top (click)</h3>
         <div style="padding-top: 240px;">
                     <button data-test="trigger" data-pdx-trigger>Open</button>
                     <pdx-popover placement="top" trigger="click">
@@ -905,19 +910,19 @@
     </section>
 
     <section data-scenario="tooltip-top">
-        <h3>Tooltip — Top</h3>
+        <h3 class="scenario-caption">Tooltip — Top</h3>
         <button data-test="trigger">Hover me</button>
                 <pdx-tooltip placement="top" text="Tooltip content" delay="0"></pdx-tooltip>
     </section>
 
     <section data-scenario="tooltip-bottom">
-        <h3>Tooltip — Bottom</h3>
+        <h3 class="scenario-caption">Tooltip — Bottom</h3>
         <button data-test="trigger">Hover me</button>
                 <pdx-tooltip placement="bottom" text="Tooltip content" delay="0"></pdx-tooltip>
     </section>
 
     <section data-scenario="tooltip-left">
-        <h3>Tooltip — Left</h3>
+        <h3 class="scenario-caption">Tooltip — Left</h3>
         <div style="padding-left: 200px;">
                     <button data-test="trigger">Hover me</button>
                     <pdx-tooltip placement="left" text="Tooltip content" delay="0"></pdx-tooltip>
@@ -925,13 +930,13 @@
     </section>
 
     <section data-scenario="tooltip-right">
-        <h3>Tooltip — Right</h3>
+        <h3 class="scenario-caption">Tooltip — Right</h3>
         <button data-test="trigger">Hover me</button>
                 <pdx-tooltip placement="right" text="Tooltip content" delay="0"></pdx-tooltip>
     </section>
 
     <section data-scenario="tooltip-open">
-        <h3>Tooltip — Open (the tooltip is in the picture)</h3>
+        <h3 class="scenario-caption">Tooltip — Open (the tooltip is in the picture)</h3>
         <div style="padding: 8px 8px 96px;">
                     <button data-test="trigger">Hover me</button>
                     <pdx-tooltip data-test="tip" placement="bottom" text="Tooltip content" delay="0"></pdx-tooltip>

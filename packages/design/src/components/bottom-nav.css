@@ -23,10 +23,14 @@ pdx-bottom-nav { display: block; }
     height: 56px;
 }
 
+/* The item is the bar's height, its icon and label centred in it: sized by its content, a 12px label
+   made it 59px in a 56px bar, past the viewport's edge, where its focus ring was cut (#1918). */
 .pdx-bottom-nav-item {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    align-self: stretch;
     gap: 2px;
     flex: 1;
     border: none;
@@ -54,7 +58,7 @@ pdx-bottom-nav { display: block; }
     position: absolute;
     top: -4px;
     right: -8px;
-    font-size: 0.6rem;
+    font-size: var(--pdx-text-xs);
     padding: 0 4px;
     min-width: 14px;
     height: 14px;
@@ -66,4 +70,5 @@ pdx-bottom-nav { display: block; }
 }
 .pdx-bottom-nav-badge-primary { background: var(--pdx-color-primary); color: var(--pdx-color-primary-text); }
 
-.pdx-bottom-nav-label { font-size: 0.65rem; }
+/* One line under an icon: a tight leading keeps icon and label inside the bar. */
+.pdx-bottom-nav-label { font-size: var(--pdx-text-xs); line-height: 1.25; }

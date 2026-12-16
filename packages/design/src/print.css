@@ -166,7 +166,7 @@
      * with every URL spelled out. */
     .pdx-print-urls a[href^="http"]::after {
         content: " (" attr(href) ")";
-        font-size: 0.85em;
+        font-size: var(--pdx-text-sm);
         word-break: break-all;
     }
 }

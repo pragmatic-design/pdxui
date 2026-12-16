@@ -89,6 +89,75 @@ export function lintTokens(root = defaultSrc()) {
     return { files: files.length, declared: declared.size, phantoms };
 }
 
+/** CSS-wide keywords: a font size that takes the parent's is no size of its own. */
+const FONT_SIZE_KEYWORDS = /^(inherit|initial|unset|revert|revert-layer)$/;
+
+/**
+ * A font-size value that is not a step of the scale: anything but `var()` references with no
+ * fallback literal, or a CSS-wide keyword. `0.7rem`, `0.85em`, `calc(var(--x) * 0.38)`,
+ * `var(--pdx-text-sm, 0.875rem)` and `smaller` are all literals; `var(--pdx-text-sm)` and
+ * `var(--pdx-nav-font-size, var(--pdx-text-sm))` are not.
+ */
+function isFontSizeLiteral(value) {
+    if (FONT_SIZE_KEYWORDS.test(value)) return false;
+    return value.replace(/var\(\s*--pdx-[A-Za-z0-9_-]+\s*,?/g, '').replace(/[\s)]/g, '') !== '';
+}
+
+/**
+ * Every font size that is not a step of the scale (#1918), across the given sheets: a literal in a
+ * `font-size` declaration, and a literal in the declaration of a token a `font-size` reads — a theme
+ * that sets `--pdx-table-header-size: 0.7rem` writes a size as surely as a component does. A token
+ * read through another (`--pdx-nav-level1-size` → `--pdx-nav-font-size`) is followed too.
+ * @param {{ file: string, text: string }[]} sheets
+ * @returns {{ file: string, line: number, value: string }[]}
+ */
+function fontSizeLiteralsIn(sheets) {
+    const out = [];
+    const lineOf = (css, index) => css.slice(0, index).split('\n').length;
+    const stripped = sheets.map(({ file, text }) => ({ file, css: stripComments(text) }));
+    const read = new Set();
+    for (const { file, css } of stripped) {
+        for (const m of css.matchAll(/(?:^|[;{\s])font-size\s*:\s*([^;}]+)/g)) {
+            const value = m[1].trim();
+            if (isFontSizeLiteral(value)) out.push({ file, line: lineOf(css, m.index), value });
+            for (const t of value.matchAll(/--pdx-[A-Za-z0-9_-]+/g)) if (!t[0].startsWith('--pdx-text-')) read.add(t[0]);
+        }
+    }
+    // The tokens a font size reads, to a fixed point: a token's value may read another.
+    const seen = new Set();
+    let before;
+    do {
+        before = read.size;
+        for (const { file, css } of stripped) {
+            for (const m of css.matchAll(/(?:^|[;{}])\s*(--pdx-[A-Za-z0-9_-]+)\s*:\s*([^;}]+)/g)) {
+                const key = `${file}@${m.index}`;
+                if (!read.has(m[1]) || seen.has(key)) continue;
+                seen.add(key);
+                const value = m[2].trim();
+                if (isFontSizeLiteral(value)) out.push({ file, line: lineOf(css, m.index), value });
+                for (const t of value.matchAll(/--pdx-[A-Za-z0-9_-]+/g)) if (!t[0].startsWith('--pdx-text-')) read.add(t[0]);
+            }
+        }
+    } while (read.size > before);
+    return out;
+}
+
+/** The font sizes of one stylesheet's text that are not steps of the scale (#1918). */
+export function fontSizeLiterals(text) {
+    return fontSizeLiteralsIn([{ file: '', text }]);
+}
+
+/**
+ * Every font size in the design CSS that is not a step of the scale (#1918). The generated sheets
+ * are scanned as they ship; a literal there is fixed at its source.
+ * @returns {{ files: number, literals: { file: string, line: number, value: string }[] }}
+ */
+export function lintFontSizes(root = defaultSrc()) {
+    const files = cssFiles(root);
+    const sheets = files.map((f) => ({ file: relative(root, f).split(sep).join('/'), text: readFileSync(f, 'utf-8') }));
+    return { files: files.length, literals: fontSizeLiteralsIn(sheets) };
+}
+
 /**
  * Files under a directory, recursively, skipping build output and tooling state — and `.tmp-*`, the
  * repo's (gitignored) name for a test's transient sources, which a parallel test run writes and
@@ -234,6 +303,15 @@ function main() {
         console.error(`[lint-tokens] ${reads.length} read(s) of another component's token:`);
         for (const r of reads) console.error(`  ${r.token} (${r.owner}'s)\n    ${r.file}:${r.line}`);
         console.error('\nFix: read a global token (`--pdx-control-*`, …) with the other token as its fallback alias.');
+        process.exit(1);
+    }
+
+    // A font size is a step of the scale (#1918). Zero exceptions.
+    const { literals } = lintFontSizes(defaultSrc());
+    if (literals.length > 0) {
+        console.error(`[lint-tokens] ${literals.length} font size(s) not on the type scale:`);
+        for (const l of literals) console.error(`  font-size: ${l.value}\n    ${l.file}:${l.line}`);
+        console.error('\nFix: read a step, `var(--pdx-text-*)`; a size the scale lacks is a new step in tokens.css, by name.');
         process.exit(1);
     }
 

@@ -45,7 +45,7 @@ pdx-divider:state(vertical) { display: inline-block; }
     flex: 0 0 1rem;
 }
 .pdx-divider-labeled > [data-part="label"] {
-    font-size: var(--pdx-text-xs, 0.75rem);
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted, #999);
 }
 

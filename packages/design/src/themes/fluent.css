@@ -168,7 +168,7 @@
 /* ── Breadcrumb: chevron separator (Fluent standard) ── */
 [pdx-theme="fluent"] .pdx-breadcrumb:not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *)) { --pdx-breadcrumb-separator: '/'; }
 [pdx-theme="fluent"] .pdx-breadcrumb > *:not(:last-child):not(:where([pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]), [pdx-theme="fluent"] [pdx-theme]:not([pdx-theme="fluent"]) *))::after {
-    font-size: 0.85em;
+    font-size: var(--pdx-text-xs);
     color: var(--pdx-color-muted);
 }
 

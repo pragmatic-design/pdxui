@@ -543,8 +543,12 @@
    touch target the pointer calls for, the type scale, the z-index and max-width scales. No theme
    declares them. */
 :root {
-    /* Fluid type scale */
-    --pdx-text-xs:      clamp(0.7rem,   0.65rem + 0.25vw, 0.75rem);
+    /* Fluid type scale
+       Every font size in the design CSS is one of these steps, and none is under 12px (#1918): xs,
+       the smallest, holds 0.75rem at every viewport. A size the scale lacks is a new step here, by
+       name, never a literal in a sheet — the token lint rejects one. `hero` is a figure drawn as an
+       illustration, not read as text: the 404 behind a result page. */
+    --pdx-text-xs:      0.75rem;
     --pdx-text-sm:      clamp(0.875rem, 0.825rem + 0.25vw, 0.9375rem);
     --pdx-text-base:    clamp(0.925rem, 0.875rem + 0.25vw, 1rem);
     --pdx-text-lg:      clamp(1.05rem,  1rem + 0.25vw,    1.125rem);
@@ -552,6 +556,7 @@
     --pdx-text-2xl:     clamp(1.35rem,  1.2rem + 0.75vw,  1.5rem);
     --pdx-text-3xl:     clamp(1.6rem,   1.4rem + 1vw,     1.875rem);
     --pdx-text-display: clamp(2rem,     1.7rem + 1.5vw,   2.5rem);
+    --pdx-text-hero:    clamp(6rem,     4rem + 10vw,      10rem);
 
     /* G. Z-index scale */
     --pdx-z-dropdown: 100;

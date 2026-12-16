@@ -735,7 +735,7 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 
 | Token | Default |
 |---|---|
-| `--pdx-text-xs` | `clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem)` |
+| `--pdx-text-xs` | `0.75rem` |
 | `--pdx-text-sm` | `clamp(0.875rem, 0.825rem + 0.25vw, 0.9375rem)` |
 | `--pdx-text-base` | `clamp(0.925rem, 0.875rem + 0.25vw, 1rem)` |
 | `--pdx-text-lg` | `clamp(1.05rem, 1rem + 0.25vw, 1.125rem)` |
@@ -743,6 +743,7 @@ OPT-IN, neutral by default (no JS, no attributes). A theme sets.
 | `--pdx-text-2xl` | `clamp(1.35rem, 1.2rem + 0.75vw, 1.5rem)` |
 | `--pdx-text-3xl` | `clamp(1.6rem, 1.4rem + 1vw, 1.875rem)` |
 | `--pdx-text-display` | `clamp(2rem, 1.7rem + 1.5vw, 2.5rem)` |
+| `--pdx-text-hero` | `clamp(6rem, 4rem + 10vw, 10rem)` |
 
 ### G. Z-index scale
 

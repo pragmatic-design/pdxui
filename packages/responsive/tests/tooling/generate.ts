@@ -241,13 +241,21 @@ function rtlSetup(s: ScenarioDef): string {
  * page's own modules define (a block's, #1683), which no `@pdxui/ui` sub-path registers: the page
  * waits for them too before it says it is ready.
  */
+/**
+ * A scenario's title as the text of its caption: "Native <form> with two fields" wrote a real
+ * `<form>` into the page (#1918).
+ */
+function escapeText(text: string): string {
+    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function renderTierHtml(tier: string, items: Loaded[], ownTags: string[] = []): string {
     const sections = items
         .flatMap(({ manifest }) =>
             manifest.scenarios.map(
                 (s) => `
     <section data-scenario="${s.id}">
-        <h3>${s.title}</h3>
+        <h3 class="scenario-caption">${escapeText(s.title)}</h3>
         ${s.html.trim()}
     </section>`,
             ),
@@ -283,7 +291,12 @@ function renderTierHtml(tier: string, items: Loaded[], ownTags: string[] = []): 
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">

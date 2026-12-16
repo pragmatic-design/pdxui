@@ -35,7 +35,7 @@ pdx-autocomplete {
     border: none;
     cursor: pointer;
     color: var(--pdx-color-muted);
-    font-size: 1.1em;
+    font-size: var(--pdx-text-lg);
     padding: 0 var(--pdx-space-2xs);
     line-height: 1;
 }

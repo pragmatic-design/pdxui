@@ -14,7 +14,12 @@
         section[hidden] { display: none; }
         /* The theme's muted text, which every theme holds at AA on its bg in both schemes: a fixed
            grey read 3.15-3.64:1 on the dark grounds, and the builder's oracle failed the page (#213). */
-        h3 { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
+        /* The caption over each scenario, by its class: an h3 rule here beat the layered rule of
+           every heading a component draws (kanban, notification center…), and the page measured
+           its own size where the component's was (#1918). Not by position either: with an
+           h3:first-child rule the open autocomplete's focus measurement failed 7 runs in 130, the
+           popup in a different place in its two shots; with the class, 260 in 260 passed. */
+        .scenario-caption { margin: 0 0 16px; color: var(--pdx-color-muted, #595959); font-size: 14px; text-transform: uppercase; }
         .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
     </style>
     <script type="module">
@@ -73,7 +78,7 @@
 <body>
 
     <section data-scenario="switch-basic">
-        <h3>Switch — Basic (off / on / with label)</h3>
+        <h3 class="scenario-caption">Switch — Basic (off / on / with label)</h3>
         <div style="display:flex; flex-direction:column; gap:16px; max-width:360px;">
                     <pdx-switch data-test="switch-off" aria-label="Wi-Fi"></pdx-switch>
                     <pdx-switch data-test="switch-on" checked aria-label="Bluetooth"></pdx-switch>
@@ -82,7 +87,7 @@
     </section>
 
     <section data-scenario="switch-sizes">
-        <h3>Switch — Sizes (sm / md / lg)</h3>
+        <h3 class="scenario-caption">Switch — Sizes (sm / md / lg)</h3>
         <div style="display:flex; align-items:center; gap:24px;">
                     <pdx-switch data-test="switch-sm" size="sm" checked aria-label="Small"></pdx-switch>
                     <pdx-switch data-test="switch-md" checked aria-label="Medium"></pdx-switch>
@@ -91,12 +96,12 @@
     </section>
 
     <section data-scenario="switch-disabled">
-        <h3>Switch — Disabled</h3>
+        <h3 class="scenario-caption">Switch — Disabled</h3>
         <pdx-switch data-test="switch-disabled" disabled checked label="Locked setting"></pdx-switch>
     </section>
 
     <section data-scenario="switch-in-form">
-        <h3>Switch — In a form, beside a text field (compact / normal / comfortable)</h3>
+        <h3 class="scenario-caption">Switch — In a form, beside a text field (compact / normal / comfortable)</h3>
         <div style="display:flex; flex-direction:column; gap:24px; max-width:640px;">
                     <div data-test="row-compact" style="--pdx-density-factor:0.75; display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;">
                         <pdx-form-field label="Monthly price" data-test="price-compact"><pdx-input aria-label="Monthly price" value="120"></pdx-input></pdx-form-field>
@@ -112,17 +117,17 @@
     </section>
 
     <section data-scenario="switch-toggle-size-md">
-        <h3>pdx-switch — size="md"</h3>
+        <h3 class="scenario-caption">pdx-switch — size="md"</h3>
         <pdx-switch data-test="variant" size="md"></pdx-switch>
     </section>
 
     <section data-scenario="switch-toggle-size-sm">
-        <h3>pdx-switch — size="sm"</h3>
+        <h3 class="scenario-caption">pdx-switch — size="sm"</h3>
         <pdx-switch data-test="variant" size="sm"></pdx-switch>
     </section>
 
     <section data-scenario="switch-toggle-size-lg">
-        <h3>pdx-switch — size="lg"</h3>
+        <h3 class="scenario-caption">pdx-switch — size="lg"</h3>
         <pdx-switch data-test="variant" size="lg"></pdx-switch>
     </section>
 </body>
