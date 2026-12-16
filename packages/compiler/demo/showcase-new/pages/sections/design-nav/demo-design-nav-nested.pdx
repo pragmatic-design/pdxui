@@ -1,15 +1,15 @@
 <template>
   <section>
     <h2 class="pdx-txt-heading section-heading">Nested Navigation</h2>
-    <p class="pdx-txt-small pdx-ink-muted">Nest <code>.pdx-nav</code> inside another to get indented sub-items (auto <code>padding-left</code>).</p>
+    <p class="pdx-txt-small pdx-ink-muted">Nest <code>.pdx-nav</code> inside another to get indented sub-items (auto <code>padding-left</code>). Mark only the current page, with <code>aria-current="page"</code>: the entry whose sub-items hold it shows that by its weight, and keeps the fill for the page.</p>
 
     <div class="demo-box">
       <nav class="pdx-nav">
         <a href="#" class="pdx-nav-item">Dashboard</a>
-        <a href="#" class="pdx-nav-item active">Settings</a>
+        <a href="#" class="pdx-nav-item">Settings</a>
         <nav class="pdx-nav">
           <a href="#" class="pdx-nav-item">General</a>
-          <a href="#" class="pdx-nav-item active">Security</a>
+          <a href="#" class="pdx-nav-item" aria-current="page">Security</a>
           <a href="#" class="pdx-nav-item">Notifications</a>
         </nav>
         <a href="#" class="pdx-nav-item">Help</a>
