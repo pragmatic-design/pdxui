@@ -40,6 +40,15 @@
     font-weight: var(--pdx-weight-medium);
 }
 
+/* The parent of the current page, in a nested navigation (#1933): it shows that it holds the page by
+   its colour and weight, and leaves the fill to the page alone, also when it is marked `.active`
+   itself. A hover still draws as on any entry. */
+.pdx-nav-item:has(+ .pdx-nav :is(.pdx-nav-item.active, .pdx-nav-item[aria-current="page"])):not(:hover) {
+    background: transparent;
+    color: var(--pdx-color-text);
+    font-weight: var(--pdx-weight-semibold);
+}
+
 .pdx-nav-item:disabled,
 .pdx-nav-item[aria-disabled="true"] {
     opacity: var(--pdx-opacity-disabled);

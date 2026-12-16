@@ -6,6 +6,21 @@
       <strong>CSS only</strong> — apply classes to native HTML elements.
     </p>
 
+    <!-- ═══ Which message ═══ -->
+    <section class="which-message">
+      <h2 class="pdx-txt-heading section-heading">Which message</h2>
+      <p class="pdx-txt-small pdx-ink-muted">Four patterns tell the user that something happened. Pick by where the message belongs and how long it stays; the status colours are the same in all four.</p>
+      <div class="options-table">
+        <div class="opt-header">
+          <span>Pattern</span><span>Where</span><span>When to use it</span>
+        </div>
+        <div class="opt-row"><code>.pdx-banner</code><span>Page-wide</span><span>A state of the whole app or account: maintenance, a trial that ends, a new version. Across the top, until dismissed or resolved (<a href="/design/banner">Banners</a>).</span></div>
+        <div class="opt-row"><code>.pdx-alert</code><span>Inline</span><span>The outcome of what the user just did, or a problem with the content beside it: a form that did not save. In the content, stays while it is true.</span></div>
+        <div class="opt-row"><code>.pdx-callout</code><span>Inline</span><span>Guidance written into the content, not an event: a tip, a note, a caution in documentation or a settings page. Part of the page.</span></div>
+        <div class="opt-row"><code>.pdx-toast</code><span>Transient</span><span>Confirmation of an action that needs nothing more: saved, sent, copied. At the screen's edge, gone after a few seconds (<a href="/design/toast-css">Toast</a>).</span></div>
+      </div>
+    </section>
+
     <!-- ═══ Alerts ═══ -->
     <app-demo-design-feedback-alerts class="demo-section"></app-demo-design-feedback-alerts>
 
@@ -76,6 +91,7 @@
 
   .options-table { margin-top: var(--pdx-space-md); }
   .options-table { --opt-cols-3: 210px 80px 1fr; }
+  .which-message .options-table { --opt-cols-3: 140px 90px 1fr; }
   .opt-header {
     font-weight: var(--pdx-weight-semibold);
     border-bottom: 2px solid var(--pdx-color-border);

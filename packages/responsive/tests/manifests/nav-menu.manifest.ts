@@ -68,6 +68,8 @@ export const navMenu: ComponentManifest = {
                         { key: 'drafts', label: 'Drafts', href: '#drafts' },
                         { key: 'sent', label: 'Sent', href: '#sent' },
                     ];
+                    host.appendChild(nav);
+                    // After the menu connects, as an app that builds it from script does (#1964).
                     nav.itemActions = (item) => {
                         const pin = document.createElement('button');
                         pin.type = 'button';
@@ -76,7 +78,6 @@ export const navMenu: ComponentManifest = {
                         pin.style.cssText = 'width: 22px; height: 22px; padding: 0; border: 0;';
                         return pin;
                     };
-                    host.appendChild(nav);
                     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
                 }
             `,

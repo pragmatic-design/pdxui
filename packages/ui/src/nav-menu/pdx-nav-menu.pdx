@@ -256,7 +256,8 @@ function buildItems(list: NavMenuItem[], container: HTMLElement, level: number, 
   const current = activeKey as string;
   const set = iconSet as string;
   const open = expandedKeys;
-  // The parent's snippets, read where the entries are drawn: one set after mount is seen.
+  // The parent's snippets, read where the entries are drawn; the build effect below reads them too,
+  // so one set after mount rebuilds the rows.
   const itemSnippet = item;
   const actionsSnippet = itemActions;
 
@@ -566,6 +567,10 @@ $effect(() => {
   const query = (filter as string).trim();
   void activeKey;
   void iconSet;
+  // The parent's snippets: buildItems reads them a frame later, outside this effect, so a snippet
+  // set after mount must be a dependency here to redraw the rows (#1964).
+  void item;
+  void itemActions;
 
   // Re-init expanded keys when items array changes (e.g. section switch)
   const itemsChanged = list !== prevItemsRef;

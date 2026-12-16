@@ -4,6 +4,8 @@
     <p class="pdx-txt-body pdx-ink-muted intro">
       Full-width announcement bars with 4 semantic variants, subtle mode, action links, and dismissable close.
       <strong>CSS only</strong> — apply classes to <code>&lt;div&gt;</code> elements.
+      For a message about the content rather than the whole app, or one that goes by itself, see
+      <a href="/design/feedback">which message</a>.
     </p>
 
     <!-- ═══ Default Banner ═══ -->

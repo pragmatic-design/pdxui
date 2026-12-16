@@ -606,6 +606,13 @@ semver.
 
 ### Fixes
 
+- `pdx-nav-menu` redraws its rows when its `item` or `itemActions` snippet is set after the element
+  has connected (#1964). A menu built from script that set its items, appended the element and then
+  set the snippet kept its default rows, without the controls.
+- In a nested `.pdx-nav`, only the current page has the current-page fill (#1933). The entry whose
+  nested list holds the current page shows it by colour and weight, with no fill, also when it is
+  marked `.active` itself; before, a parent and its child marked active had the same fill and both
+  read as the current page. Mark the page with `aria-current="page"`; the parent needs no mark.
 - Every icon-only control takes a pointer in at least 24×24 px, as WCAG 2.5.8 asks, and 44×44 under a
   coarse pointer (#1919). A chip's ×, the banner's ×, a filter chip's ×, the data grid's column
   filter, toolbar chips and tree toggle, a closable tab's ×, the date picker's calendar button, the
