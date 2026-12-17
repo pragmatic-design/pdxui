@@ -606,6 +606,27 @@ semver.
 
 ### Fixes
 
+- A data grid draws its body once per settled load (#1957). Each signal of a load scheduled a frame of
+  its own that emptied the body and drew it again: a reload cleared the rows while it was still
+  loading, a sort drew them three times, and a row menu opened meanwhile lost its button. The runs
+  before a frame now share it, drawing what the last one read, and the body is drawn again only when
+  what it shows changes — its rows, groups, columns, strings or locale, not the loading flag or the
+  sort caret in the header. A view put back draws it for its columns, then for its rows.
+- A data grid's group row follows a sideways scroll (#1957): it spans every column of a table wider
+  than the grid, where it stopped at the grid's width, and its label stays at the start of what is
+  shown. In a `fill-height` grid the row spans the columns but the label scrolls with them: the body
+  is the scroll container there, and it does not scroll sideways.
+- A data grid bound to a source that keeps a selection draws the source's selection (#1957). The
+  grid only wrote to it, so `source.deselectAll()` left every row ticked and `setSelected(ids)` ticked
+  none. The source owns the selection now: the grid writes what the user ticks with `setSelected`,
+  and a change made through the source ticks and unticks the rows and is announced as
+  `pdx-selection-change`. A source without `options.selection` is still never read nor written.
+- A data grid's inline filter row honours `filterMultiple: false` (#1957): the column's select takes
+  one value and sends `eq`, where it took a list and sent `in` whatever the column said. Without
+  the option it is the multiple select it was.
+- A data grid's filter chip says each value as its column does (#1957): an `in` filter reads
+  «Status In "Open, Waiting"», not the stored codes joined with a comma. A value goes through the
+  column's `format`, else its `filterOptions` label, else yes/no or the locale's date.
 - A block among a component's children draws in the slot its elements name (#1957). An `@if
   (editing) { <button slot="actions"> }` inside a `<pdx-page-header>` that was closed at mount drew
   its button later in the default slot, or nowhere when there was none: the block's markers have no

@@ -59,8 +59,9 @@ The component: **`pdx-data-grid`**, with either `:data` (an array, auto-wrapped 
   a **`pdx-filter-builder`** above it (chip-based, with `:fields` and `:source`). Paging: `:source=createDataSource({pageSize})`
   (without virtualisation) → and a `pdx-pagination` footer.
 - Multiple selection: `selection="multiple"` → the `pdx-selection-change {selected:ids,count}` event. Give the
-  source `selection: {mode:'multiple'}` and `ds.selectedCount()` / `ds.selectedItems()` follow the ticks too, with
-  cross-page select-all and optional persistence; without it the source stays empty by design. The bulk-action bar:
+  source `selection: {mode:'multiple'}` and the selection is the source's: `ds.selectedCount()` / `ds.selectedItems()`
+  follow the ticks, and `ds.deselectAll()` / `ds.setSelected(ids)` untick and tick the grid's rows, with cross-page
+  select-all and optional persistence; without it the source stays empty by design. The bulk-action bar:
   `pdx-bulk-actions` (pdxui-data), with `:count` set from the selection and its `pdx-action` / `pdx-clear` events
   handled by the page. The API:
   `el.clearSelection()` and `el.getSelectedIds()` — FLAT on the element (there is no `__dataGrid`; measured).

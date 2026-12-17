@@ -1079,6 +1079,47 @@
             };
         };
 
+        // How many times pdx-data-grid empties and redraws its body per load, sort and reload (#1957).
+        // A source over a transport the spec answers by hand; every clear of the body that took rows
+        // with it is counted, and `firstRow()` says whether the first row is still the element it was.
+        cases['grid-rebuilds'] = () => {
+            const ROWS5 = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, name: 'Row ' + (i + 1), role: 'role' }));
+            const pending = [];
+            const ds = createDataSource({
+                pageSize: 0,
+                transport: { read: (req) => new Promise((resolve) => { pending.push({ req, resolve }); }) },
+            });
+            const el = document.createElement('pdx-data-grid');
+            el.columns = COLUMNS;
+            el.source = ds;
+            document.body.appendChild(el);
+            let clears = 0;
+            new MutationObserver((records) => {
+                for (const r of records) {
+                    if (!(r.target instanceof Element) || !r.target.classList.contains('pdx-dg-body')) continue;
+                    if ([...r.removedNodes].some((n) => n instanceof Element && n.classList.contains('pdx-dg-row'))) clears++;
+                }
+            }).observe(el, { childList: true, subtree: true });
+            let first = null;
+            api.pending = () => pending.length;
+            api.answer = () => {
+                const { req, resolve } = pending.shift();
+                const sort = req?.sort?.[0];
+                const data = ROWS5.map((r) => ({ ...r }));
+                if (sort && sort.dir === 'desc') data.reverse();
+                resolve({ data, total: data.length });
+            };
+            api.rows = () => el.querySelectorAll('.pdx-dg-body .pdx-dg-row').length;
+            api.loading = () => ds.isLoading();
+            api.resetCount = () => { clears = 0; first = el.querySelector('.pdx-dg-body .pdx-dg-row'); };
+            api.clears = () => clears;
+            api.sameFirstRow = () => first !== null && first === el.querySelector('.pdx-dg-body .pdx-dg-row') && first.isConnected;
+            api.reload = () => { ds.refresh(); };
+            api.sortDesc = () => { ds.setSort([{ field: 'name', dir: 'desc' }]); };
+            // A saved view put back: its sort and its column order.
+            api.applyView = () => { el.applyState({ sort: [{ field: 'name', dir: 'desc' }], columnOrder: ['role', 'name'] }); };
+        };
+
         // A component inside pdx-scroll-area must build itself once, not once per move: a pdx-mention
         // built three times has three wraps, three textareas, and a menu that never opens. The scroll
         // area moves its children into a viewport one frame after it mounts. The same component in a plain

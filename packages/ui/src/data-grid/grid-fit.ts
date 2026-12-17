@@ -34,6 +34,27 @@ export function onlyLeastWidthsChanged(prev: AnyColumn[], next: AnyColumn[]): bo
 }
 
 /**
+ * Whether two column lists draw the same body cells (#1957): every resolved key equal but the sort,
+ * which only the header draws. A sort changes the columns at once and the rows when they arrive;
+ * the body is drawn again for the rows, not for the caret.
+ */
+export function sameBodyColumns(prev: AnyColumn[], next: AnyColumn[]): boolean {
+    if (prev === next) return true;
+    if (prev.length !== next.length) return false;
+    for (let i = 0; i < next.length; i++) {
+        const a = prev[i];
+        const b = next[i];
+        const keys = Object.keys(b) as (keyof AnyColumn)[];
+        if (keys.length !== Object.keys(a).length) return false;
+        for (const key of keys) {
+            if (key === 'sortDir' || key === 'sortIndex') continue;
+            if (!Object.is(a[key], b[key])) return false;
+        }
+    }
+    return true;
+}
+
+/**
  * Write each column's least width on the cells already drawn — its header, its row cells, its
  * summary cell: those `applyColSize` sized, which carry the column's `data-field` and a `min-width`.
  * `root` is the grid's `.pdx-dg-root`; a grid nested in a detail row is another root, left alone.

@@ -92,6 +92,32 @@ describe('a grid over a source that keeps a selection', () => {
         expect(source.selectedCount()).toBe(0);
     });
 
+    // The other direction (#1957): the selection belongs to the source, and the grid draws it. Before,
+    // the grid only wrote: `source.deselectAll()` left every row ticked and the grid's ids unchanged.
+    it('unticks every row when the source deselects all', async () => {
+        const { el, source } = await mountGrid(true);
+        tickRow(el, 0);
+        tickRow(el, 2);
+        await tick(20);
+        source.deselectAll();
+        await tick(20);
+        const checked = [...el.querySelectorAll<HTMLInputElement>('.pdx-dg-row .pdx-dg-checkbox input')].map(b => b.checked);
+        expect(checked, 'a row stayed ticked').toEqual([false, false, false]);
+        expect(el.getSelectedIds()).toEqual([]);
+    });
+
+    it('ticks the rows the source selects, and says so', async () => {
+        const { el, source } = await mountGrid(true);
+        const heard: unknown[] = [];
+        el.addEventListener('pdx-selection-change', (e) => heard.push((e as CustomEvent).detail.selected));
+        source.setSelected([2]);
+        await tick(20);
+        const checked = [...el.querySelectorAll<HTMLInputElement>('.pdx-dg-row .pdx-dg-checkbox input')].map(b => b.checked);
+        expect(checked).toEqual([false, true, false]);
+        expect(el.getSelectedIds()).toEqual([2]);
+        expect(heard, 'a bar bound to the event learns of it').toEqual([[2]]);
+    });
+
     it('leaves a source that never opted in completely alone', async () => {
         // The line between option A and option C. Without this assertion, "always feed the source"
         // would pass every test above.

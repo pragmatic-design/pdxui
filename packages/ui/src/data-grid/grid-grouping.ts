@@ -56,7 +56,11 @@ export function renderGroupedRows(
         headerRow.className = 'pdx-dg-group-row';
         headerRow.setAttribute('role', 'row');
         headerRow.setAttribute('data-group-key', key);
-        headerRow.style.paddingLeft = `${12 + depth * 20}px`;
+        // The indent is also where the sticky toggle stops when the grid scrolls sideways, so at rest it
+        // stays where the padding puts it (#1957).
+        const indent = `${12 + depth * 20}px`;
+        headerRow.style.paddingLeft = indent;
+        headerRow.style.setProperty('--pdx-dg-group-indent', indent);
 
         const cell = document.createElement('div');
         cell.className = 'pdx-dg-group-cell';

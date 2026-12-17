@@ -206,13 +206,17 @@ const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floo
  * 2026-11-18 locally, three cold loads each: before, 3660, 3620, 3608 ms; after, 2692, 2660, 2704
  * alone and 2704, 2652, 2672 beside the other routes (2704 + 10% → 3000).
  *
+ * `/tickets` 3300 → 3350 (2026-12-17, #1957's grid batch): its grid's chunk grew by the batch's fixes,
+ * and three cold loads read 3452, 3460, 3468 ms on main and 3472, 3484, 3508 with them, locally; CI
+ * read 3308 with them against 3300. The owner's standing rule for a red budget whose cost is the fix.
+ *
  * These are the HTTP/1.1 numbers: the preview server's six connections are most of what is left
  * on `/tickets`. The same routes over HTTP/2, the number a real host gives and #407's target, are
  * held in `first-paint-http2.spec.ts`; these stay as the second, looser number.
  */
 const LCP_ROUTES: { route: string; root: string; budgetMs: number | null }[] = [
     { route: '/', root: 'dashboard', budgetMs: 1100 },
-    { route: '/tickets', root: 'tickets', budgetMs: 3300 },
+    { route: '/tickets', root: 'tickets', budgetMs: 3350 },
     { route: '/tickets/1', root: 'ticket', budgetMs: 2500 },
     { route: '/customers', root: 'customers', budgetMs: 3000 },
 ];

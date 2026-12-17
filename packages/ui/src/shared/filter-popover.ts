@@ -371,28 +371,30 @@ export function buildFilterPopoverContent(
 
 // ─── Enum filter (checkbox list) ───────────────────────────
 
-/** Multi-value enum/lookup editor backed by pdx-select (search + server-side options).
- *  `currentValues` are pre-selected (as strings); `onChange` receives the string values. */
+/** Enum/lookup editor backed by pdx-select (search + server-side options): several values, or one
+ *  when the field says `multiple: false` (#1957). `currentValues` are pre-selected (as strings);
+ *  `onChange` receives the string values, at most one in single mode. */
 export function buildEnumSelect(
     field: FilterFieldInfo,
     currentValues: string[],
     onChange: (values: string[]) => void,
 ): HTMLElement {
+    const multiple = field.multiple !== false;
     const sel = createLazy('pdx-select') as any;
     sel.size = 'sm';
-    sel.multiple = true;
+    sel.multiple = multiple;
     sel.clearable = true;
     sel.searchable = !!(field.searchable || field.optionsSource);
     uiAttr(sel, 'placeholder', () => uiString('shared', 'select'));
     // Compact trigger in narrow filter cells: collapse chips to "N selected".
-    sel.maxTagCount = 0;
+    if (multiple) sel.maxTagCount = 0;
 
     const toOpts = (items: { label: string; value: unknown }[]) =>
         items.map(o => ({ label: o.label, value: String(o.value) }));
 
     requestAnimationFrame(() => {
         if (field.options && field.options.length) sel.options = toOpts(field.options);
-        if (currentValues.length) sel.value = currentValues; // array → multi init
+        if (currentValues.length) sel.value = multiple ? currentValues : currentValues[0];
     });
 
     // Server-side: feed options from the loader on open + as the user types.
@@ -406,8 +408,11 @@ export function buildEnumSelect(
         });
     }
 
-    // Its model event, `value-change` (#481): the selected values, an array in multiple mode.
-    onControlValue(sel, 'pdx-change', (e) => e.detail?.values, (v) => onChange(((v ?? []) as unknown[]).map(String)));
+    // Its model event, `value-change` (#481): the selected values, an array in multiple mode; one
+    // value, or none, in single mode.
+    const values = (v: unknown): string[] =>
+        Array.isArray(v) ? v.map(String) : v == null || v === '' ? [] : [String(v)];
+    onControlValue(sel, 'pdx-change', (e) => (multiple ? e.detail?.values : e.detail?.value), (v) => onChange(values(v)));
     sel.addEventListener('pdx-clear', () => onChange([]));
     return sel;
 }

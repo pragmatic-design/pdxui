@@ -64,6 +64,24 @@ export function publishSelection(gc: GridContext, scope: Scope = null): void {
     gc.emit('pdx-selection-change', { selected: ids, count: ids.length });
 }
 
+/**
+ * Draw the selection a source keeps (#1957): the source owns it, the grid's `selectedIds` follows.
+ *
+ * Called by the grid's effect on `source.selected` when the source opted into a selection. What the
+ * grid wrote itself comes back here equal and is left alone, so a select-all's scope message stays;
+ * a change made through the source — `deselectAll()`, `setSelected()` — ticks the rows, drops the
+ * scope it falsifies and is announced as `pdx-selection-change`, without being written back.
+ */
+export function adoptSourceSelection(gc: GridContext, selected: ReadonlySet<unknown>): void {
+    if (selected.size === gc.selectedIds.size && [...selected].every((id) => gc.selectedIds.has(id))) return;
+    gc.selectedIds.clear();
+    for (const id of selected) gc.selectedIds.add(id);
+    setSelectScope(gc, null);
+    updateSelectionUI(gc);
+    const ids = Array.from(gc.selectedIds);
+    gc.emit('pdx-selection-change', { selected: ids, count: ids.length });
+}
+
 export function toggleSelect(gc: GridContext, id: unknown, shiftKey: boolean): void {
     const mode = gc.getSelectionMode();
     if (mode === 'none') return;
