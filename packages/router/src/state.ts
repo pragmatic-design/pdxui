@@ -54,12 +54,13 @@ export const _navErrorDepth = signal(0);
 /** The target of the navigation in progress — set once the before-hooks accept, null when none is. */
 export const _navTarget = signal<string | null>(null);
 /**
- * The guards the shown route was asked, outermost first: every one that let it through, and the one
- * that refused it when a level ended on a 403 (#1957). The outlet watches their answers and resolves
- * the address again when one changes, so a page whose permission is revoked goes, and a 403 whose
- * permission is granted gives way to the page, without waiting for the next navigation.
+ * The guards the shown route was asked, outermost first, each with the answer it gave: every one that
+ * let it through, and the one that refused it when a level ended on a 403 (#1957). The outlet compares
+ * these answers with the live ones and resolves the address again when one differs, so a page whose
+ * permission is revoked goes, and a 403 whose permission is granted gives way to the page, without
+ * waiting for the next navigation.
  */
-export const _guardsAsked = signal<readonly string[]>([]);
+export const _guardsAsked = signal<readonly { readonly name: string; readonly allowed: boolean }[]>([]);
 
 export const currentPath: ReadonlySignal<string> = computed(() => _path());
 export const currentParams: ReadonlySignal<Record<string, string>> = computed(() => _params());

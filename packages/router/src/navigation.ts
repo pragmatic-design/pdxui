@@ -215,6 +215,18 @@ const MAX_REDIRECTS = 5;
 // Monotonic navigation token: async work (guards, loaders) from a superseded navigation must not
 // write global state after a newer navigation has started (A→B fast, A's loader resolving last).
 let _navSeq = 0;
+/** The last navigation that ended while it was still the current one: equal to `_navSeq` when none is in flight. */
+let _navEnded = 0;
+
+/** Whether a navigation is under way: started, and neither published, refused, denied nor failed yet. */
+export function navigationInFlight(): boolean {
+    return _navEnded !== _navSeq;
+}
+
+/** The checker the router asks a route's guards, or null when none is registered. */
+export function activeGuardChecker(): GuardChecker | null {
+    return guardChecker;
+}
 
 /** Where a redirect table sends this path: the router's options, the build's table, a late module. */
 function redirectFor(path: string): string | undefined {
@@ -243,7 +255,7 @@ export async function handleNavigation(fullPath: string, isBack = false, depth =
     } finally {
         // Published, refused, denied, failed: whatever ended the CURRENT navigation ends what
         // `navigation.pending()` reports. A superseded one leaves it to the navigation that replaced it.
-        if (navId === _navSeq) _navTarget.set(null);
+        if (navId === _navSeq) { _navTarget.set(null); _navEnded = navId; }
     }
 }
 
@@ -346,14 +358,14 @@ async function resolveNavigation(navId: number, fullPath: string, isBack: boolea
     // registration deliberately stays outside createRouter: wiring core's permission system in here
     // would make every consumer of @pdxui/router depend on it, and the outlet is the seam that
     // already knows about both.
-    const asked: string[] = [];
+    const asked: { name: string; allowed: boolean }[] = [];
     for (let level = 0; level < chain.length; level++) {
         const guard = chain[level].guard;
         if (!guard) continue;
         const allowed = guardChecker ? await guardChecker(guard) : false;
         if (!guardChecker) warnMissingGuardChecker(guard);
         if (!isCurrent()) return; // superseded while the guard ran
-        asked.push(guard);
+        asked.push({ name: guard, allowed: Boolean(allowed) });
         if (allowed) continue;
 
         // Resolved per denial, because it may be a FUNCTION of the permission that was refused: an

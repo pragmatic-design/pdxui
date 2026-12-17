@@ -27,7 +27,7 @@ export {
     currentNavErrorDepth, navigation,
 } from './state';
 export { setQuery, setQueryParam } from './address';
-export { navigate, registerGuardChecker, onBeforeNavigate, onAfterNavigate, retryNavigation } from './navigation';
+export { navigate, registerGuardChecker, onBeforeNavigate, onAfterNavigate, retryNavigation, navigationInFlight, activeGuardChecker } from './navigation';
 export { redirect, notFound } from './outcomes';
 export { installRouteTable, routeTable, pageModule, toRouteConfig } from './route-table';
 

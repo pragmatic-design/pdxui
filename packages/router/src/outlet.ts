@@ -17,7 +17,7 @@
 import { registeredRoutes, type RegisteredRoute } from './registered-routes';
 import { effect, enter, injectTransitionCSS, signal,provide, announce, registerComponentStrings, getComponentString, splashReady, isSplashUp, DEV } from '@pdxui/core';
 import { RouteParams } from './route-types';
-import { createRouter, navigate, currentRoute, currentNavError, currentNavErrorDepth, currentPath, registerGuardChecker, onBeforeNavigate, pageModule, toRouteConfig, retryNavigation } from './active';
+import { createRouter, navigate, currentRoute, currentNavError, currentNavErrorDepth, currentPath, registerGuardChecker, onBeforeNavigate, pageModule, toRouteConfig, retryNavigation, navigationInFlight, activeGuardChecker } from './active';
 import type { RouteConfig, ResolvedRoute, NavigationHop } from './active';
 import { loadPage } from './page-load';
 import { permissionGuard } from './permission-guard';
@@ -1101,26 +1101,26 @@ class PdxRouterOutlet extends HTMLElement {
 }
 
 /**
- * Resolve the address again when a guard the shown route was asked answers differently (#1957).
+ * Resolve the address again when a guard the shown route was asked answers differently now (#1957).
  *
  * Guards run inside a navigation, so without this a page whose permission was revoked stayed on
- * screen, and a 403 stayed after the permission was granted, until the visitor navigated. The bridge
- * is core's permissions, which are reactive: reading each guard's answer here subscribes to them. A
- * navigation to another route changes the guards asked, which is not a change of answer, so only the
- * same guards answering differently resolve the address again.
+ * screen, and a 403 stayed after the permission was granted, until the visitor navigated. The
+ * navigation records each guard with the answer it gave; this compares those answers with the live
+ * ones, which read core's permissions and so subscribe to them.
+ *
+ * Only for the checker the outlet installs: an app's own checker is not reactive, and comparing its
+ * answers with core's would differ for ever and retry for ever. And never over a navigation in
+ * flight: the app that ends a session navigates as it drops the permissions, and a retry would
+ * replace that navigation with one to the page being left. The one in flight asks the guards itself,
+ * and publishing records its answers, which this compares again.
  */
 function watchGuards(): void {
-    let names = '';
-    let answers = '';
     effect(() => {
         const asked = _guardsAsked();
-        const nextNames = asked.join('\n');
-        const nextAnswers = asked.map((name) => (permissionGuard(name) ? '1' : '0')).join('');
-        const changed = nextNames === names && nextAnswers !== answers;
-        names = nextNames;
-        answers = nextAnswers;
+        if (activeGuardChecker() !== permissionGuard) return;
+        if (!asked.some((guard) => permissionGuard(guard.name) !== guard.allowed)) return;
         // Outside the effect: run here, the navigation's reads would subscribe it to the route.
-        if (changed) queueMicrotask(retryNavigation);
+        queueMicrotask(() => { if (!navigationInFlight()) retryNavigation(); });
     });
 }
 

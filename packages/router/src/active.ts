@@ -20,7 +20,7 @@ export {
     loaderData, loaderState, loaderError, loaderSource, currentRoute, currentNavError,
     currentNavErrorDepth, navigation,
     onBeforeNavigate, onAfterNavigate, retryNavigation, redirect, notFound,
-    registerGuardChecker, setQuery, setQueryParam,
+    registerGuardChecker, setQuery, setQueryParam, navigationInFlight, activeGuardChecker,
     installRouteTable, routeTable, pageModule, toRouteConfig,
 } from './runtime';
 

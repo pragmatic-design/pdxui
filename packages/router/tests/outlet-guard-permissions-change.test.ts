@@ -16,7 +16,7 @@ customElements.define('pdx-gp-admin', class extends HTMLElement {});
     { path: '/admin', tag: 'pdx-gp-admin', guard: 'admin' },
 ];
 
-import { navigate, currentNavError } from '../src/runtime';
+import { navigate, currentNavError, onBeforeNavigate } from '../src/runtime';
 import '../src/outlet';
 
 const settle = () => new Promise((r) => setTimeout(r, 20));
@@ -54,5 +54,23 @@ describe('the permissions change while a guarded page is shown', () => {
 
     it('the address does not move', () => {
         expect(location.pathname).toBe('/admin');
+    });
+
+    // The session ending: the app drops the permissions and navigates away in the same tick — to its
+    // sign-in, say. The navigation in flight is the app's, and asking the guards again must not
+    // replace it with one back to the page being left. Its before-hook answers late, as an async one
+    // does, so it is still in flight when the permissions change.
+    it('dropped while the app navigates away, the app\'s navigation wins', async () => {
+        const off = onBeforeNavigate((_from, to) => to !== '/' || new Promise<boolean>((r) => setTimeout(() => r(true), 5)));
+        try {
+            setPermissions([]);
+            navigate('/');
+            await settle();
+            expect(location.pathname, 'the retry replaced the app\'s navigation').toBe('/');
+            expect(document.querySelector('pdx-router-outlet pdx-gp-home'), 'the page navigated to did not render').not.toBeNull();
+            expect(currentNavError()).toBeNull();
+        } finally {
+            off();
+        }
     });
 });
