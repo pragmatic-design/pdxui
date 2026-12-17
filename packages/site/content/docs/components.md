@@ -749,6 +749,14 @@ no host bindings does not carry `bindHost`, one with no form component does not 
 and one with no `<slot>` does not carry slot projection. A component with no `<slot>` still takes its
 children out of the host when it mounts, as one always has.
 
+A block written among a component's children — an `@if`, `@for`, `@switch`, `@await` or `@defer` — is
+projected as one unit, into the slot its first element names (#1957): an `@if (editing) { <button
+slot="actions"> }` inside a `<pdx-page-header>` draws its button in the `actions` slot whenever it
+opens, also when it was closed at mount, and a block holding only text goes to the default slot. The
+compiler hands such a block to core's `slotted(block)`, and only there: an app that writes no block
+among a component's children does not carry it. A block whose slot the component does not render is
+drawn nowhere, as a plain child for that slot is.
+
 A component written in TypeScript is defined with `component(tag, descriptor)`, which is
 `defineComponent` with every feature, so a hand-written descriptor never names one. `defineComponent`
 given a `host` or variant axes without `{ host: bindHost }` throws in development, as it does for a

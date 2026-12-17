@@ -13606,7 +13606,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-butto
 "// 0 warning(s)
 
 ============================================================
-import { bindComponentProp, bindGroup, defineComponent, eventHandler, signal, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
+import { bindComponentProp, bindGroup, defineComponent, eventHandler, signal, slotted, staticBlock, staticMarkup, whenBlock } from '@pdxui/core';
 import { useButtonConsole } from './state.pdx';
 
 {
@@ -13666,15 +13666,15 @@ const buttonConsole = useButtonConsole();
     bindComponentProp(__el6, "loading", ()=>ctx.loadingPrimary(), __g);
     __el6.addEventListener('click', eventHandler(ctx.toggleLoading, ctx.el, 'click'));
     const __cf7=whenBlock(()=>ctx.loadingPrimary(),()=>{const __frag=__blk0();return __frag;},()=>{const __frag=__blk1();return __frag;});
-    __m8.replaceWith(__cf7);
+    __m8.replaceWith(slotted(__cf7));
     bindComponentProp(__el9, "loading", ()=>ctx.loadingSecondary(), __g);
     __el9.addEventListener('click', eventHandler(ctx.toggleLoadingSec, ctx.el, 'click'));
     const __cf10=whenBlock(()=>ctx.loadingSecondary(),()=>{const __frag=__blk2();return __frag;},()=>{const __frag=__blk3();return __frag;});
-    __m11.replaceWith(__cf10);
+    __m11.replaceWith(slotted(__cf10));
     bindComponentProp(__el12, "loading", ()=>ctx.loadingDanger(), __g);
     __el12.addEventListener('click', eventHandler(ctx.toggleLoadingDanger, ctx.el, 'click'));
     const __cf13=whenBlock(()=>ctx.loadingDanger(),()=>{const __frag=__blk4();return __frag;},()=>{const __frag=__blk5();return __frag;});
-    __m14.replaceWith(__cf13);
+    __m14.replaceWith(slotted(__cf13));
     bindGroup(__g);
     return __frag;
   })(),
@@ -36130,7 +36130,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-tabs/
 "// 0 warning(s)
 
 ============================================================
-import { bindInterpolation, bindTwoWay, defineComponent, eachStatic, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
+import { bindInterpolation, bindTwoWay, defineComponent, eachStatic, eventHandler, signal, slotted, staticBlock, staticMarkup } from '@pdxui/core';
 
 {
   let __pdx_style = document.getElementById("pdx-s-shstmt");
@@ -36189,7 +36189,7 @@ defineComponent('app-demo-comp-tabs-editable', {
     const __cf18=eachStatic(()=>ctx.invoices(),'id',(inv)=>{const __frag=__blk0();const [__el15,__t16]=__walk0(__frag);{ const __v = inv().id; if (__v == null || __v === false) __el15.removeAttribute("data-tab"); else { __el15.setAttribute("data-tab", __v === true ? '' : String(__v)); } }bindInterpolation(__t16,()=>inv().number);return __frag;});
     __m19.replaceWith(__cf18);
     const __cf27=eachStatic(()=>ctx.invoices(),'id',(inv)=>{const __frag=__blk1();const [__el20,__t23,__t24,__t26]=__walk1(__frag);{ const __v = inv().id; if (__v == null || __v === false) __el20.removeAttribute("data-tab-panel"); else { __el20.setAttribute("data-tab-panel", __v === true ? '' : String(__v)); } }bindInterpolation(__t23,()=>inv().number);bindInterpolation(__t24,()=>inv().customer);bindInterpolation(__t26,()=>inv().total);return __frag;});
-    __m28.replaceWith(__cf27);
+    __m28.replaceWith(slotted(__cf27));
     bindInterpolation(__t30,()=>ctx.invoices().map(i => i.number).join(', '));
     return __frag;
   })(),

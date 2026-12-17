@@ -16,7 +16,38 @@ export interface SlotProjection {
     project(host: PdxElement): void;
     /** Place a child added to the host after the mount into its empty slot. */
     watch(host: PdxElement): void;
+    /** The light children a destroying disconnect puts back, `kept` with what the host's blocks drew. */
+    restore?(host: PdxElement, kept: Node[]): Node[];
 }
+
+/** One block a consumer wrote among a host's children (slot-blocks.ts): its markers, and its slot. */
+export interface Unit {
+    host: PdxElement;
+    start: Node;
+    end: Node;
+    /** The slot it is in, '' the default; null while it waits, drawn nowhere. */
+    slot: string | null;
+}
+
+/** A block found among a host's captured children, with the nodes it holds. */
+export interface FoundBlock { unit: Unit; nodes: Node[] }
+
+/**
+ * The projection of the blocks a consumer wrote among a component's children (#1957), installed by
+ * slot-blocks.ts the first time compiled code hands it one: an app that writes none carries none of it.
+ */
+interface BlockProjection {
+    /** The captured children in order, each block as one unit, `unit.slot` the slot its first element names. */
+    take(host: PdxElement, children: Node[]): (Node | FoundBlock)[];
+    /** Keep the units once projected; the ones left unplaced wait. `anchors`: the slots' places by name. */
+    hold(host: PdxElement, found: FoundBlock[], anchors: Map<string, Node>): void;
+    /** The light children a destroying disconnect puts back. */
+    restore(host: PdxElement, kept: Node[]): Node[];
+}
+let blocks: BlockProjection | null = null;
+
+/** Install the projection of consumer blocks (slot-blocks.ts). */
+export function setBlockProjection(projection: BlockProjection): void { blocks = projection; }
 
 /**
  * The children a host up the tree from `marker` projected that are in `range`, or inside one of its
@@ -59,32 +90,47 @@ function projectSlots(host: PdxElement): void {
     const slots = host._ownSlots.filter(s => host.contains(s));
     if (slots.length === 0) { host._disposeUnprojected(); return; }
 
-    // Group projected children by slot name
-    const named = new Map<string, Node[]>();
-    const defaultNodes: Node[] = [];
-
-    for (const child of host._projectedChildren) {
-        const slotName = child instanceof Element ? child.getAttribute('slot') : null;
-        if (slotName) {
-            if (!named.has(slotName)) named.set(slotName, []);
-            named.get(slotName)!.push(child);
+    // Group projected children by slot name, '' the default. A consumer's block is one unit, in the
+    // slot its first element names (slot-blocks.ts); one with no element yet waits for its first.
+    const groups = new Map<string, Node[]>();
+    const found: FoundBlock[] = [];
+    for (const item of blocks ? blocks.take(host, host._projectedChildren) : host._projectedChildren) {
+        let name: string;
+        let nodes: readonly Node[];
+        if (item instanceof Node) {
+            name = (item instanceof Element ? item.getAttribute('slot') : null) ?? '';
+            nodes = [item];
         } else {
-            defaultNodes.push(child);
+            found.push(item);
+            if (item.unit.slot === null) continue;
+            name = item.unit.slot;
+            nodes = item.nodes;
         }
+        let group = groups.get(name);
+        if (!group) groups.set(name, group = []);
+        group.push(...nodes);
     }
 
-    // Replace each <slot> with matching projected content
+    // Replace each <slot> with matching projected content. A host holding a block keeps a comment
+    // where a filled slot was, and the empty slots as they are: the places a block drawn later goes.
+    const anchors = new Map<string, Node>();
     for (const slot of Array.from(slots)) {
-        const name = slot.getAttribute('name');
-        const content = name ? named.get(name) : defaultNodes;
+        const name = slot.getAttribute('name') ?? '';
+        const content = groups.get(name);
 
         if (content && content.length > 0) {
             const parent = slot.parentNode!;
             for (const n of content) parent.insertBefore(n, slot);
-            parent.removeChild(slot);
+            if (found.length === 0) { parent.removeChild(slot); continue; }
+            const mark = (host.ownerDocument ?? document).createComment(name ? `slot:${name}` : 'slot');
+            parent.replaceChild(mark, slot);
+            anchors.set(name, mark);
+        } else {
+            // If no projected content, leave <slot> default content
+            anchors.set(name, slot);
         }
-        // If no projected content, leave <slot> default content
     }
+    if (found.length > 0) blocks!.hold(host, found, anchors);
 
     host._disposeUnprojected();
 }
@@ -161,4 +207,7 @@ function watchLateSlots(host: PdxElement): void {
 }
 
 /** The projection a component whose template renders a <slot> is defined with. */
-export const slotProjection: SlotProjection = { find: slotsIn, project: projectSlots, watch: watchLateSlots };
+export const slotProjection: SlotProjection = {
+    find: slotsIn, project: projectSlots, watch: watchLateSlots,
+    restore: (host, kept) => blocks ? blocks.restore(host, kept) : kept,
+};

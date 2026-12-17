@@ -427,7 +427,9 @@ export abstract class PdxElement extends HTMLElementBase {
      */
     private _restoreLightChildren(): void {
         if (this._renderTarget !== this) return;
-        const kept = this._lightChildren.filter(n => n !== this && this.contains(n));
+        const contained = this._lightChildren.filter(n => n !== this && this.contains(n));
+        // A consumer's block goes back whole, with what it drew, and so does one that waited (#1957).
+        const kept = (this.constructor as typeof PdxElement).slotProjection?.restore?.(this, contained) ?? contained;
         this._lightChildren = [];
         for (const n of kept) n.parentNode?.removeChild(n);
         while (this.firstChild) this.removeChild(this.firstChild);

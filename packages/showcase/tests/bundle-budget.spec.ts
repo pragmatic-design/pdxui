@@ -830,7 +830,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // the change, entry 38.1 and js 579.9 unmoved, and CI reads 0.1 above it): core's renderer, which a
 // first paint waits for, writes a `:style` object bound by an expression one declaration per key and
 // removes the keys the next object drops (#1957).
-const BUDGET_KB = { entry: 38.2, js: 580.0, css: 75.8, blocking: 106.2 };
+// js 580.0 → 581.6 (the owner's standing rule; this machine reads 579.9 before and 581.4 with the
+// change, entry 38.1 and blocking 106.2 unmoved, and CI reads 0.1 above it): a block among a
+// component's children is projected as one unit and follows its slot when it draws later (#1957).
+// 1.10 of it is core's slot-blocks, a chunk of its own that only a route writing such a block loads
+// (the compiler hands the block to `slotted()`); the rest is those calls and the projection's hook.
+const BUDGET_KB = { entry: 38.2, js: 581.6, css: 75.8, blocking: 106.2 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

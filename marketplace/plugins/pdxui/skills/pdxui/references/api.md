@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-531 value exports.
+532 value exports.
 
 ### `__adoptStyles`
 
@@ -5822,6 +5822,17 @@ const slotProjection: SlotProjection
 ```
 
 The projection a component whose template renders a <slot> is defined with.
+
+### `slotted`
+
+```ts
+import { slotted } from '@pdxui/core';
+
+function slotted(block: T): T
+```
+
+A block the compiler writes among a component's children: projected as one unit, into the slot its
+elements name, and moved there when it draws later (#1957). Returns `block` as it is.
 
 ### `SPLASH_ID`
 

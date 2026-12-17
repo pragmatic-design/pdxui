@@ -606,6 +606,12 @@ semver.
 
 ### Fixes
 
+- A block among a component's children draws in the slot its elements name (#1957). An `@if
+  (editing) { <button slot="actions"> }` inside a `<pdx-page-header>` that was closed at mount drew
+  its button later in the default slot, or nowhere when there was none: the block's markers have no
+  `slot=`, and its branch went next to them. The compiler hands such a block to core's `slotted()`,
+  which projects it as one unit and moves it to its slot when it draws; an app that writes none does
+  not carry it.
 - `:style` bound to an object that is not a literal sets its properties (#1957). A call, a ternary
   or a member, `:style="place(box)"`, was written as `String(value)`, which left `style=""` on the
   client and `[object Object]` in a generated page. It is written as the literal form is: a property

@@ -34,8 +34,26 @@ export function unwatchPartNodes(host: Node): void {
     if (watched.delete(host)) watching--;
 }
 
+/**
+ * Where a block a consumer wrote among a component's children puts what it draws (#1957): given the
+ * block's end marker and the nodes about to go before it, the parent they go into — the block moved
+ * first to the slot they name (component/slot-blocks.ts). Set by the first component that projects
+ * such a block; `routedBlocks` counts the blocks it holds, so that while it holds none a placement
+ * does not even look one up.
+ */
+type BlockRouter = (parent: Node, nodes: readonly Node[], before: Node) => Node;
+let blockRouter: BlockRouter | null = null;
+let routedBlocks = 0;
+
+/** Install the router of consumer blocks in slots (component/slot-blocks.ts). */
+export function setBlockRouter(router: BlockRouter): void { blockRouter = router; }
+
+/** Count `delta` blocks more (or fewer) for the router to look at. */
+export function countRoutedBlocks(delta: number): void { routedBlocks += delta; }
+
 /** Insert `node` before `before` on behalf of a template part, and remember that a part placed it. */
 export function placePartNode(parent: Node, node: Node, before: Node | null): void {
+    if (routedBlocks !== 0 && before !== null) parent = blockRouter!(parent, [node], before);
     if (watching !== 0) watched.get(parent)?.add(node);
     parent.insertBefore(node, before);
 }
@@ -46,6 +64,7 @@ export function placePartNode(parent: Node, node: Node, before: Node | null): vo
  */
 export function placePartNodes(parent: Node, nodes: readonly Node[], before: Node | null): void {
     if (nodes.length === 1) { placePartNode(parent, nodes[0], before); return; }
+    if (routedBlocks !== 0 && before !== null) parent = blockRouter!(parent, nodes, before);
     const placed = watching !== 0 ? watched.get(parent) : undefined;
     const frag = (parent.ownerDocument ?? document).createDocumentFragment();
     for (const n of nodes) { placed?.add(n); frag.appendChild(n); }
