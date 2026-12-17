@@ -10,6 +10,7 @@ import { analyzeComponent } from '../manifest/generator';
 import { logger } from '../utils/logger';
 import { pdxPluginsFor, PdxConfigError } from './pdx-plugins';
 import { buildSsg, SsgError, type SsgReport } from './build-ssg';
+import { compressAssets } from './compress-assets';
 
 export default defineCommand({
     meta: { name: 'build', description: 'Production build' },
@@ -19,6 +20,7 @@ export default defineCommand({
         outDir: { type: 'string', description: 'Output directory' },
         minify: { type: 'boolean', default: true, description: 'Minify output' },
         sourcemap: { type: 'string', default: 'false', description: 'Source maps: true | hidden (no sourceMappingURL comment) | false' },
+        compress: { type: 'boolean', default: true, description: 'Write a brotli copy (.br) beside each file, for a server that sends it as it is' },
     },
     async run({ args }) {
         const cwd = process.cwd();
@@ -37,12 +39,21 @@ export default defineCommand({
         if (args.standalone) {
             await buildStandalone(resolved, outDir, minify, sourcemap);
         } else if (args.ssg) {
-            await runSsg(cwd, resolved, outDir, sourcemap, minify);
+            if (!await runSsg(cwd, resolved, outDir, sourcemap, minify)) return;
+            if (args.compress !== false) await reportCompressed(outDir);
         } else {
             await buildSpa(cwd, resolved, outDir, sourcemap, minify);
+            if (args.compress !== false) await reportCompressed(outDir);
         }
     },
 });
+
+/** Writes the brotli copies after every page and asset is on disk, and says what they saved. */
+async function reportCompressed(outDir: string): Promise<void> {
+    const { files, bytes, brotliBytes } = await compressAssets(outDir);
+    const kb = (n: number) => (n / 1024).toFixed(1);
+    logger.success(`brotli: ${files} file(s), ${kb(bytes)} → ${kb(brotliBytes)} KB`);
+}
 
 /** What `--sourcemap` asks for: Vite's own `build.sourcemap` values, minus `inline`. */
 type SourcemapMode = boolean | 'hidden';
@@ -88,14 +99,17 @@ async function buildSpa(
     logger.success(`SPA build complete → ${outDir}/`);
 }
 
-/** The SSG build, and its report: what was written, what was not and why. Exit 1 when it cannot run. */
+/**
+ * The SSG build, and its report: what was written, what was not and why. Exit 1 when it cannot run;
+ * `false` then, for a caller whose `process.exit` returns (a test's).
+ */
 async function runSsg(
     cwd: string,
     resolved: ReturnType<typeof resolveConfig>,
     outDir: string,
     sourcemap: SourcemapMode,
     minify: boolean,
-): Promise<void> {
+): Promise<boolean> {
     let report: SsgReport;
     try {
         report = await buildSsg(cwd, resolved, outDir, sourcemap, undefined, minify);
@@ -103,13 +117,14 @@ async function runSsg(
         if (!(e instanceof SsgError) && !(e instanceof PdxConfigError)) throw e;
         logger.error(`pdx build --ssg: ${e.message}`);
         process.exit(1);
-        return;
+        return false;
     }
     for (const page of report.pages) {
         for (const c of page.skipped) logger.warn(`${page.path}: <${c.tag}> written as an empty host, rendered by the client — ${c.reason}`);
     }
     for (const r of report.skippedRoutes) logger.warn(`${r.path}: not generated — ${r.reason}`);
     logger.success(`SSG build complete: ${report.pages.length} page(s) → ${outDir}/`);
+    return true;
 }
 
 /** Standalone build — compile individual .pdx files without Vite. */

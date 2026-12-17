@@ -989,8 +989,9 @@ function routeClosure(path: string): string[] {
     const preloadMap = entry.match(/m\.f=(\[[^\]]*\])/);
     if (!preloadMap) throw new Error('the entry has no preload map (`__vite__mapDeps`) — nothing to read');
     const files: string[] = JSON.parse(preloadMap[1]).map((p: string) => p.replace(/^assets\//, ''));
-    const escaped = path.replace(/[/:]/g, (c) => `\\${c}`);
-    const route = entry.match(new RegExp(`"${escaped}":\\(\\)=>\\w+\\(\\(\\)=>import\\("\\./([^"]+\\.js)"\\)(?:,__vite__mapDeps\\(\\[([\\d,]*)\\]\\))?`));
+    const escaped = path.replace(/[/:()]/g, (c) => `\\${c}`);
+    // A page whose module exports more than the component is loaded as `import(…).then(e=>e.d)`.
+    const route = entry.match(new RegExp(`"${escaped}":\\(\\)=>\\w+\\(\\(\\)=>import\\("\\./([^"]+\\.js)"\\)(?:\\.then\\([^)]*\\))?(?:,__vite__mapDeps\\(\\[([\\d,]*)\\]\\))?`));
     if (!route) throw new Error(`the route table has no loader for ${path}`);
     const deps = route[2] ? route[2].split(',').map((i) => files[Number(i)]) : [];
     return [route[1], ...deps];
@@ -1013,6 +1014,59 @@ test('the forms a list page opens on a click are not in what the route loads bef
         }
     }
     expect(found, 'put the page\'s overlays inside one `@defer (idle)`, as tickets.pdx does').toEqual([]);
+});
+
+// ─── What a visitor pays to paint one route ─────────────────────
+//
+// `js` counts every chunk once, and a fifth of it is reached by no route's first paint: the icons,
+// the editors and the dictionaries loaded behind a dynamic import or a `@defer`. It rises for an icon
+// nobody draws. What a visitor waits for is one route's closure: the entry, the stylesheet
+// index.html links, and what the route table says to load for that route — its chunk, its layout and
+// the files Vite's preload map lists beside it. The heaviest route says what the worst deep link
+// pays; the median, what a typical screen does. The total stays above as a ceiling.
+
+// Set at the measurement of the change that brought them (#1975): /intake 262.6 KB heaviest, /sites/:id
+// 143.3 KB median, of 30 routes; two tenths kept for CI's line.
+const ROUTE_BUDGET_KB = { heaviest: 262.8, median: 143.5 };
+
+/** Every path in the entry's route table. */
+function routePaths(): string[] {
+    const entry = readFileSync(join(DIST, entryChunk()), 'utf8');
+    const paths = [...entry.matchAll(/"(\/[^"]*)":\(\)=>\w+\(\(\)=>import\("\.\//g)].map((m) => m[1]);
+    expect(paths.length, 'the route table lists no route — nothing to weigh').toBeGreaterThan(1);
+    return paths;
+}
+
+/** The stylesheet index.html links, which every route waits for. */
+function entryStylesheet(): string {
+    const html = readFileSync(resolve(DIST, '..', 'index.html'), 'utf8');
+    const m = html.match(/<link rel="stylesheet"[^>]*href="\/assets\/([^"]+\.css)"/);
+    if (!m) throw new Error('index.html links no stylesheet — nothing to measure');
+    return m[1];
+}
+
+function routeCostsKb(): { path: string; kb: number }[] {
+    return routePaths().map((path) => {
+        const files = new Set([entryChunk(), entryStylesheet(), ...routeClosure(path)]);
+        const bytes = [...files].reduce((sum, f) => sum + gzipSync(readFileSync(join(DIST, f))).length, 0);
+        return { path, kb: Math.round((bytes / 1024) * 10) / 10 };
+    }).sort((a, b) => a.kb - b.kb);
+}
+
+test('what the heaviest route and the median route load before they paint is within its budget', () => {
+    const costs = routeCostsKb();
+    const heaviest = costs[costs.length - 1];
+    const median = costs[Math.floor(costs.length / 2)];
+    console.log(`[bundle] routes: heaviest ${heaviest.path} ${heaviest.kb} KB (budget ${ROUTE_BUDGET_KB.heaviest})`
+        + ` · median ${median.path} ${median.kb} KB (budget ${ROUTE_BUDGET_KB.median}) · lightest ${costs[0].path} ${costs[0].kb} KB`);
+    expect(heaviest.kb, `${heaviest.path} loads ${heaviest.kb} KB gzipped before it paints, the budget is `
+        + `${ROUTE_BUDGET_KB.heaviest} KB — say in the commit why it grew`).toBeLessThanOrEqual(ROUTE_BUDGET_KB.heaviest);
+    expect(median.kb, `the median route loads ${median.kb} KB gzipped before it paints, the budget is `
+        + `${ROUTE_BUDGET_KB.median} KB — say in the commit why it grew`).toBeLessThanOrEqual(ROUTE_BUDGET_KB.median);
+    expect(ROUTE_BUDGET_KB.heaviest - heaviest.kb, `the heaviest route's budget is ${ROUTE_BUDGET_KB.heaviest} KB `
+        + `and ${heaviest.path} is ${heaviest.kb} KB — lower the budget`).toBeLessThanOrEqual(SLACK_KB);
+    expect(ROUTE_BUDGET_KB.median - median.kb, `the median route's budget is ${ROUTE_BUDGET_KB.median} KB `
+        + `and the median is ${median.kb} KB — lower the budget`).toBeLessThanOrEqual(SLACK_KB);
 });
 
 test('and the entry is smaller than the whole of the JavaScript', () => {

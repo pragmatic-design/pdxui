@@ -72,6 +72,13 @@ for the maps. With `--standalone`, each component gets a `<name>.js.map` beside 
 `--outDir` writes somewhere other than the config's (`dist` by default); `--minify` is on by
 default, and `--no-minify` leaves the output readable.
 
+`--compress` is on by default too: beside each page, script and stylesheet the build writes a
+brotli copy, `index.html.br` beside `index.html`, compressed once at brotli's highest level. On the
+showcase's heaviest list route that is 174 KB of JavaScript to download where gzip sends 197. A
+server sends the copy as it is when the browser accepts brotli: nginx with `brotli_static on;` (the
+`ngx_brotli` module), Caddy with `file_server { precompressed br gzip }`. A server that compresses on
+the fly ignores the copies. `--no-compress` writes none.
+
 ### Static generation: `--ssg`
 
 ```bash

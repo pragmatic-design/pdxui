@@ -27,9 +27,11 @@ needs nothing more: the compiler imports each component its templates use. Built
 plugin, the entry registers every component with one import:
 
 ```ts
-import '@pdxui/framework/ui'; // every <pdx-*> registered, about 330 KB gzip
+import '@pdxui/framework/ui'; // every <pdx-*> registered, about 440 KB gzip
 ```
 
+Only a page built without the compiler pays that, all of it, in its first download. An app built
+with `pdx()` pays for the components its templates use, each loaded with the route that renders it.
 `packages/framework/tests/entry-cost.test.ts` holds these numbers.
 
 At level 3 and 4, core's own entries cut further: `@pdxui/core/reactivity` for signals alone (one
