@@ -208,7 +208,7 @@ export function scanRouteFile(fullPath: string, routes: ScannedRoute[],
             title: route.title,
             titleKey: route.titleKey,
             outlets: route.outlets,
-            // `@layout 'admin'` → ['pdx-admin-layout']. The same call the page's own
+            // `@layout 'admin'` → ['app-admin-layout']. The same call the page's own
             // registration makes, so the two modes resolve a name identically.
             // The app's default when the page declares none, none for `@layout 'none'`
             // — `routeLayout`, the same call the page's registration makes.

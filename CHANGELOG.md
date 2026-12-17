@@ -606,6 +606,12 @@ semver.
 
 ### Fixes
 
+- A route's guards are asked again when the permissions change (#1957). Guards ran only inside a
+  navigation, so a page whose permission was revoked with `setPermissions()` stayed on screen, and a
+  403 stayed after the permission was granted, until the next navigation. The outlet now compares
+  the answers the shown route's guards gave with the live ones, and resolves the same address again
+  when one differs; a navigation under way, such as the one to a sign-in when a session ends, is
+  left to finish and asks the guards itself.
 - A page that navigates away as it mounts, `navigate('/home')` from its `onMount`, leaves only the page
   it went to in the outlet (#1957). The outlet recorded a page as active only after connecting it,
   so the second navigation took away the page before it, and the start page stayed beside the target.

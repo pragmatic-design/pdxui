@@ -17,6 +17,7 @@ import { DIRECTIVES } from '../src/parser/template';
 import { DIAGNOSTICS } from '../src/diagnostics/catalog';
 import { LANGUAGE, languageExamples, resolveStub } from './support/published-examples';
 import { expandLibraryVariants, libraryVariantTests, type LibraryAxis } from '../src/compiler/variant-css';
+import { layoutChain } from '../src/compiler/codegen-shared';
 
 /**
  * Every page of the reference (#159: the beta specification promoted into it). The construct pages
@@ -215,4 +216,25 @@ describe('the reference\'s examples', () => {
         }
         expect(broken, 'reference examples that compile to a module that does not parse').toEqual([]);
     });
+});
+
+// The docs named `@layout 'admin'` `pdx-admin-layout`, a tag in the library's reserved prefix that
+// no app has: an application's tags take its own prefix, `app` by default (#1957). The tags the
+// pages name are the ones the compiler resolves, read from `layoutChain` itself.
+describe('the layout tags the docs name are the compiler\'s', () => {
+    const fromFile = layoutChain('admin')[0];
+    const fromComponent = layoutChain('admin', (tag) => tag === 'app-admin')[0];
+    const site = readFileSync(join(LANGUAGE, '..', '..', 'packages', 'site', 'content', 'docs', 'router.md'), 'utf-8');
+
+    it('the resolver names them with the app prefix', () => {
+        expect([fromFile, fromComponent]).toEqual(['app-admin-layout', 'app-admin']);
+    });
+
+    for (const [name, text] of [['docs/language/routing.md', read('routing.md')], ['the site\'s router page', site]] as const) {
+        it(`${name} names both, and no layout in the library's prefix`, () => {
+            expect(text).toContain(`\`${fromFile}\``);
+            expect(text).toContain(`\`${fromComponent}\``);
+            expect(text.match(/pdx-[a-z-]+-layout/g) ?? [], 'a layout tag in the reserved prefix').toEqual([]);
+        });
+    }
 });

@@ -124,6 +124,11 @@ Some pages must not be reachable without permission. `@guard` declares it:
 Before entering, the router checks the permission (via `@pdxui/core`'s permission system).
 Authorization logic doesn't scatter across pages: it's a declaration next to the route.
 
+The check is not only at the door. When the permissions change, with `setPermissions()` after a
+sign-in or a role change, the guards of the page on screen are asked again: a page whose permission
+is revoked gives way to the refusal, and a 403 whose permission is granted gives way to the page, at
+the same address.
+
 ### Where a denial goes
 
 By default the refusal is shown **where it happened**: a `403` in the outlet of the level that was
@@ -290,8 +295,10 @@ shell arrives with the page that declares it rather than through a registry read
 
 | `@layout 'admin'` finds | when |
 | --- | --- |
-| `pdx-admin-layout` — `admin/_layout.pdx` | preferred: the layout-file convention |
-| `pdx-admin` — `admin.pdx` | when no layout file claims the name |
+| `app-admin-layout` — `admin/_layout.pdx` | preferred: the layout-file convention |
+| `app-admin` — `admin.pdx` | when no layout file claims the name |
+
+The tags start with the app's prefix, `app` unless `pdx({ prefix })` names another.
 
 The second form is what lets a shell be an ordinary component with a `<slot>`.
 
@@ -348,6 +355,10 @@ A few rules worth knowing:
 - **the outlet is the declaration.** A route is a parent because its page renders an outlet, not
   because its path happens to be a prefix. `/owners` and `/owners/new` share a prefix and are
   siblings; nothing changes for them;
+- **and an outlet takes every route below its path.** Once the `/orders` page renders an outlet,
+  for a side panel say, `/orders/:id` renders inside that list, not instead of it. For a detail that
+  replaces the list, the list page renders no outlet. There is no option to opt a route out: the
+  outlet is the declaration;
 - **params from every level** reach every level: the child reads `id` *and* `n`, and the parent sees
   them too — it is one match;
 - **a bare parent URL is the parent alone.** `/tickets/7` renders the ticket with an empty outlet,

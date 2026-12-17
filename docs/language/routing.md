@@ -347,9 +347,10 @@ The analyzer's form: `@layout 'admin';`.
 #### Semantics
 
 `@layout` names the shell the page renders inside. The name is resolved to a tag at build time:
-`@layout 'admin'` is `pdx-admin-layout` (the tag of `admin/_layout.pdx`), or `pdx-admin` when the
+`@layout 'admin'` is `app-admin-layout` (the tag of `admin/_layout.pdx`, with the default prefix
+`app` of `pdx({ prefix })`), or `app-admin` when the
 resolver knows that tag and not the first. The page's module imports the layout's module, and the
-route carries the tag, `layouts:['pdx-admin-layout']`; the outlet keeps a layout mounted while the
+route carries the tag, `layouts:['app-admin-layout']`; the outlet keeps a layout mounted while the
 next route shares it. A page that declares no layout renders in the app's default
 (`pdx({ defaultLayout })`) when there is one; `@layout 'none'` renders in none.
 
