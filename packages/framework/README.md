@@ -13,7 +13,7 @@ pnpm add -D @pdxui/cli
 | `@pdxui/framework` | The API of core, ui and the router; **no component registered** | ~13 KB gzip for a `signal` |
 | `@pdxui/framework/core` | Core's API | ~2 KB for a `signal` |
 | `@pdxui/framework/router` | The router, with `<pdx-router-outlet>` and `<pdx-link>` | ~12 KB for `navigate` |
-| `@pdxui/framework/ui` | Every component registered | ~330 KB |
+| `@pdxui/framework/ui` | Every component registered | ~440 KB, paid only without the compiler |
 | `@pdxui/framework/css` | Everything the design system styles — every component and all 13 themes — for a page that does not know which components it will render | CSS, not counted here |
 
 An app built with the `pdx()` plugin needs nothing more: the compiler imports each component its
