@@ -843,7 +843,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // 106.2 → 99.8 on fresh builds before and after, entry 38.1 → 38.2 within its budget): each component
 // registers its own English strings when it loads, instead of one table of 85 components that every
 // route's first paint waited for (#1975).
-const BUDGET_KB = { entry: 38.2, js: 578.0, css: 76.0, blocking: 100.0 };
+// js 578.0 → 578.4 (the owner's standing rule; this machine reads 577.8 → 578.1, entry, css and
+// blocking unmoved): pdx-icon's table of every icon's loader is a chunk of its own, loaded the first
+// time a name from data is drawn (#1975). Counted once either way, it packs 0.3 KB worse alone; every
+// route that draws an icon stops paying it, about 5.4 KB (the route budgets below).
+const BUDGET_KB = { entry: 38.2, js: 578.4, css: 76.0, blocking: 100.0 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1033,7 +1037,9 @@ test('the forms a list page opens on a click are not in what the route loads bef
 // 143.3 KB median, of 30 routes; two tenths kept for CI's line.
 // heaviest 262.8 → 257.3, median 143.5 → 137.1 (lowered; /intake 257.1 and /sites/:id 136.9 on this
 // machine): each route loads the strings of the components it renders, not the whole table (#1975).
-const ROUTE_BUDGET_KB = { heaviest: 257.3, median: 137.1 };
+// heaviest 257.3 → 251.9, median 137.1 → 131.6 (lowered; /intake 251.7 and /sites/:id 131.4 on this
+// machine): pdx-icon no longer carries the loader of every icon, only a name from data loads it (#1975).
+const ROUTE_BUDGET_KB = { heaviest: 251.9, median: 131.6 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {

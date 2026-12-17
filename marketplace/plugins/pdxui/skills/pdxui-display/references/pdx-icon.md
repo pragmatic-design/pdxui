@@ -12,8 +12,9 @@ built-in set is `pragmatic`, and `pdx-icon` registers it itself, so it is the de
 a literal `<pdx-icon name="check">`, a literal value of an icon prop (`<pdx-fab icon="edit">`,
 `<pdx-empty-state icon="inbox">`), and a literal value of an `icon` property in the `.pdx` script
 (`actions([{ icon: 'eye', … }])`, menu items). Any other name — computed, or written in a `.ts` module
-— loads on demand the first time it is drawn and appears a round trip later. To have one on the first
-screen, import it yourself:
+— loads on demand the first time it is drawn and appears a round trip later. The first such name on
+a page also loads the table of where every icon is, so it takes two; the table is not shipped to a
+page that draws only names the compiler saw. To have one on the first screen, import it yourself:
 
 ```ts
 import { defineIcons } from '@pdxui/ui/icon/pdx-icon';
