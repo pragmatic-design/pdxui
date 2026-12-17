@@ -118,7 +118,8 @@ function nameFilterControl<T extends HTMLElement>(el: T, col: AnyColumn): T {
 }
 
 function createFilterInput(gc: GridContext, col: AnyColumn): HTMLElement | null {
-    // Enum/lookup filter — multi-select (search + server-side options), operator `in`.
+    // Enum/lookup filter — multi-select (search + server-side options), operator `in`; one value and
+    // `eq` when the column says `filterMultiple: false` (#1957).
     const enumLike = (col.def.filterOptions && col.def.filterOptions.length > 0) || !!col.def.filterOptionsSource;
     if (enumLike) {
         const fieldInfo: FilterFieldInfo = {
@@ -129,9 +130,10 @@ function createFilterInput(gc: GridContext, col: AnyColumn): HTMLElement | null 
         };
         const cur = gc.inlineFilterValues[col.field];
         const currentValues = Array.isArray(cur) ? cur.map(String) : (cur && cur !== 'all' ? [String(cur)] : []);
+        const single = col.def.filterMultiple === false;
         return nameFilterControl(buildEnumSelect(fieldInfo, currentValues, (vals) => {
-            gc.inlineFilterValues[col.field] = vals;
-            gc.inlineFilterOps[col.field] = 'in';
+            gc.inlineFilterValues[col.field] = single ? (vals[0] ?? '') : vals;
+            gc.inlineFilterOps[col.field] = single ? 'eq' : 'in';
             applyFilters(gc);
         }), col);
     }

@@ -606,6 +606,9 @@ semver.
 
 ### Fixes
 
+- A data grid's inline filter row honours `filterMultiple: false` (#1957): the column's select takes
+  one value and sends `eq`, where it took a list and sent `in` whatever the column said. Without
+  the option it is the multiple select it was.
 - A data grid's filter chip says each value as its column does (#1957): an `in` filter reads
   «Status In "Open, Waiting"», not the stored codes joined with a comma. A value goes through the
   column's `format`, else its `filterOptions` label, else yes/no or the locale's date.
