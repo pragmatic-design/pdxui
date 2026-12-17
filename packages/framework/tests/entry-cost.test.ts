@@ -505,7 +505,10 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // pdx-tabs' Delete key, menu wiring and the menu's strings; the menu's drawing is a chunk loaded the
     // first time one opens. The accordion's `icon` (#1937) and the avatar's `name` (#1921) are a few
     // bytes each.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 439.9 },
+    // 439.9 → 441.1 (the owner's standing rule; 440.9 in CI): a block among a component's children
+    // is projected as one unit (#1957). The components that write one carry core's `slotted` and the
+    // projection it installs, about 1.1 KB; an app that writes no such block does not.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 441.1 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

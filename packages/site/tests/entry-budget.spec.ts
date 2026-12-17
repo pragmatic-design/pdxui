@@ -49,8 +49,13 @@ import { join } from 'node:path';
  * component adds to the entry is names only: Vite's preload map lists its chunk, its stylesheet and
  * its four new icons. Its page, its summary and its code are not in the entry. The ~1 kB above the
  * measure is CI's margin, not room for growth.
+ *
+ * 78 → 79 with #1957's slotted blocks: measured at 78.04 kB gzip in CI. The site compiles to hydrate,
+ * where no block is wrapped; what reaches the entry is the projection's seam in core's slots and part
+ * nodes, on an entry that had grown to the edge of its budget. The ~1 kB above the
+ * measure is CI's margin, as before.
  */
-const ENTRY_BUDGET_KB = 78;
+const ENTRY_BUDGET_KB = 79;
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
