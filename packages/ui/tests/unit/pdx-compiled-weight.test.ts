@@ -71,6 +71,9 @@
 // the four characters of each import. Not codegen either.
 // With #1596 a $derived declared inside the setup body goes where it was written: the switch's same
 // lines in another order, which gzip packs 2 B worse, 1318 → 1320 B. The select does not move.
+// With #1975 each component registers its own English strings, from a `<name>-strings.ts` it imports,
+// instead of every route loading one table of 85 components: the switch 1320 → 1328 B, the import
+// line of `./switch-strings`. Not codegen. The select stays within its ceiling.
 //
 // A ratchet, at what was measured: a codegen change that makes either module heavier fails here, and a
 // change that makes it lighter lowers the ceiling in the same pull request.
@@ -88,7 +91,7 @@ const UI = join(__dirname, '..', '..');
 /** The gzip ceiling of each module, in bytes: its weight when the ratchet last moved. */
 const CEILINGS = {
     // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
-    'src/switch-toggle/pdx-switch.pdx': 1320,
+    'src/switch-toggle/pdx-switch.pdx': 1328,
     'src/select/pdx-select.pdx': 7775,
 } as const;
 

@@ -3,6 +3,7 @@
 // drag handling. Beside the component, which holds the state and passes what each needs.
 
 import { uiAttr, uiText, uiString } from '../shared/i18n';
+import './transfer-strings';
 import type { TransferItem } from './transfer-types';
 
 export type Side = 'source' | 'target';

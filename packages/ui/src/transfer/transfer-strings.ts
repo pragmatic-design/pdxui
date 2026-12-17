@@ -16,4 +16,5 @@ registerComponentStrings('transfer', {
     moveLeft: 'Move to source',
     moveAllRight: 'Move all to target',
     moveAllLeft: 'Move all to source',
+    label: 'Transfer',
 });

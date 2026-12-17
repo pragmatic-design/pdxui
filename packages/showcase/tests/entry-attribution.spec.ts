@@ -81,8 +81,9 @@ test('the modules in the entry are reported, largest first', () => {
  *     + `<pdx-breadcrumb>`                      +22.9 KB   ← left on the pages that show one
  *     + `<pdx-nav-menu>` inside the sidebar     +21.2 KB   (+3.8 with its icon loaded lazily)
  *
- * ⚠️ The breadcrumb and the nav menu's cost is the SAME 17 KB twice: `ui/src/shared/i18n.ts`, which
- * each pulls in whole. That is a finding about that module, not a reason to hand-write a shell.
+ * ⚠️ The breadcrumb and the nav menu's cost was the SAME 17 KB twice: `ui/src/shared/i18n.ts`, which
+ * each pulled in whole. That was a finding about that module, not a reason to hand-write a shell, and
+ * #1975 acted on it: each component now registers only its own strings.
  *
  * An entry that grows by a component is a commit that says which and why, the same shape as raising
  * a budget: this list is where it says it.

@@ -544,7 +544,8 @@ writeFileSync(join(GENERAL, 'references', 'blocks.md'), blocksDoc.join('\n') + '
 // ── Emit the component-strings reference ──
 //
 // To stop shipping "Close dialog" in its accessibility tree an Italian app needs the keys, and they
-// are declared in fifteen places (shared/i18n.ts, data-grid/grid-i18n.ts, the router's outlet.ts, …).
+// are declared in a hundred places: each ui component's `<name>-strings.ts` (#1975),
+// data-grid/grid-i18n.ts, the router's outlet.ts.
 // So the table is generated from them, and ui's component-strings-reference.test.ts checks it against
 // what the modules register at runtime.
 const tsc = createRequire(join(UI, 'packages/ui/package.json'))('typescript');
@@ -570,32 +571,20 @@ function stringEntries(obj) {
   return out;
 }
 
-/**
- * Every component string declared in the sources: `registerComponentStrings('c', { … })` calls, and
- * the `DEFAULTS` table in ui's shared/i18n.ts, which registers each of its entries in a loop.
- */
+/** Every component string declared in the sources: the `registerComponentStrings('c', { … })` calls. */
 function componentStrings() {
   const rows = [];
   const packages = [['ui', join(UI, 'packages/ui/src')], ['router', join(UI, 'packages/router/src')]];
   for (const [pkg, src] of packages) {
     for (const file of tsFiles(src)) {
       const text = readFileSync(file, 'utf8');
-      if (!/registerComponentStrings|const DEFAULTS/.test(text)) continue;
+      if (!/registerComponentStrings/.test(text)) continue;
       const sf = tsc.createSourceFile(file, text, tsc.ScriptTarget.Latest, true);
       const where = `@pdxui/${pkg}/src/${relative(src, file).replace(/\\/g, '/')}`;
       const visit = (n) => {
         if (tsc.isCallExpression(n) && tsc.isIdentifier(n.expression) && n.expression.text === 'registerComponentStrings'
           && n.arguments.length === 2 && tsc.isStringLiteralLike(n.arguments[0]) && tsc.isObjectLiteralExpression(n.arguments[1])) {
           for (const [key, value] of stringEntries(n.arguments[1])) rows.push({ component: n.arguments[0].text, key, value, where });
-        }
-        if (tsc.isVariableDeclaration(n) && tsc.isIdentifier(n.name) && n.name.text === 'DEFAULTS'
-          && n.initializer && tsc.isObjectLiteralExpression(n.initializer)) {
-          for (const p of n.initializer.properties) {
-            if (!tsc.isPropertyAssignment(p) || !tsc.isObjectLiteralExpression(p.initializer)) continue;
-            const component = tsc.isIdentifier(p.name) || tsc.isStringLiteralLike(p.name) ? p.name.text : null;
-            if (!component) continue;
-            for (const [key, value] of stringEntries(p.initializer)) rows.push({ component, key, value, where });
-          }
         }
         tsc.forEachChild(n, visit);
       };
@@ -616,10 +605,10 @@ const stringsDoc = [
   "import { setLocaleStrings } from '@pdxui/core';",
   "setLocaleStrings({ dialog: { close: 'Chiudi' }, pagination: { previous: 'Precedente' } });",
   '```', '',
-  'There is one registry. The last column only says where the English default is written: most live in',
-  '`@pdxui/ui/src/shared/i18n.ts`, and a component with many strings (the grid, the date picker, the',
-  'router) declares its own. An override reaches either the same way. `{n}` and the other `{name}`s are',
-  'placeholders, filled at render: keep them in the translation.', '',
+  'There is one registry. The last column only says where the English default is written: each component',
+  'declares its own, in a `<name>-strings.ts` beside it that loads with it; the grid in',
+  '`data-grid/grid-i18n.ts`, the router in its outlet. An override reaches every one the same way. `{n}`',
+  'and the other `{name}`s are placeholders, filled at render: keep them in the translation.', '',
   '| component | key | English default | declared in |',
   '|---|---|---|---|',
   ...strings.map(r => `| \`${r.component}\` | \`${r.key}\` | ${cell(r.value)} | \`${r.where}\` |`),

@@ -12,6 +12,7 @@ import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { onNextFrame, onSwipe } from '@pdxui/core';
 import type { Toast, SwipeDirection } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
+import './toast-strings';
 import { getToastQueue } from './toast-service';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

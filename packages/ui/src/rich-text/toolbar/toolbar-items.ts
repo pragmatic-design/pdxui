@@ -6,6 +6,7 @@ import { marksAtSelection } from '../model/selection.js';
 import { textAlignAt } from '../commands/align.js';
 import type { Mark } from '../model/types.js';
 import { uiString } from '../../shared/i18n';
+import '../rich-text-strings';
 import type { Keymap } from '../state/plugin.js';
 import { shortcutFor } from '../view/shortcuts.js';
 // Every button is a <pdx-icon>, so the toolbar registers it: nothing else in the editor did, and on a

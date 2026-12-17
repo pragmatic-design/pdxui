@@ -14,6 +14,7 @@ import type { Dispose } from '@pdxui/core';
 import type { MenuItem } from '../menu/menu-types';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString } from '../shared/i18n';
+import './split-button-strings';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

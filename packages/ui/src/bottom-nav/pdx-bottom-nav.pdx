@@ -16,6 +16,7 @@
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
 import { uiString, format, uiAttr } from '../shared/i18n';
+import './bottom-nav-strings';
 import type { BottomNavItem } from './bottom-nav-types';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

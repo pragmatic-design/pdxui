@@ -61,6 +61,7 @@
 // Uses .pdx-input-wrap for consistent border/focus and .pdx-chip for tag rendering.
 import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { uiString, format } from '../shared/i18n';
+import './tag-input-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/tag-input.css';

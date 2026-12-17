@@ -8,6 +8,7 @@
 import '@pdxui/design/components/menu.css';
 import { openGridMenu } from '../data-grid/grid-menu';
 import { uiString } from '../shared/i18n';
+import './tabs-strings';
 import { tabName } from './tabs-dom';
 
 export interface CloseMenuActions {

@@ -29,6 +29,7 @@
 @internal;
 import { GLYPH_MORE } from '../shared/glyph-data';
 import { uiString, format } from '../shared/i18n';
+import './scheduler-strings';
 import { canDo, type MoveRules } from './event-state';
 import type { SchedulerEvent } from './grid-model';
 

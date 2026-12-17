@@ -9,6 +9,7 @@ import { navigableSeries, markText, bulletSentence } from './core/describe';
 import { isSelected } from './core/selection';
 import { keyStep } from './chart-a11y';
 import { uiString } from '../shared/i18n';
+import './chart-strings';
 
 /** What the walk reads from the component, and asks of it. Getters: each is read when a key is pressed. */
 export interface KeyboardWalkContext {

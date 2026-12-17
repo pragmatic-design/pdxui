@@ -1,0 +1,57 @@
+// The English defaults of 'rich-text', registered when the module that reads them loads, so an app
+// that renders none of it does not load them before its first paint (#1975). The skill's
+// component-strings.md lists every key from these modules; a language pack overrides them by key.
+import { registerComponentStrings } from '@pdxui/core';
+
+// The toolbar buttons' names. The shortcut is appended at render, outside the string,
+// so a translation cannot lose it: 'Bold' becomes "Bold (Ctrl+B)".
+registerComponentStrings('rich-text', {
+    toolbar: 'Text formatting', label: 'Rich text editor',
+    bold: 'Bold', italic: 'Italic', underline: 'Underline', strike: 'Strikethrough', code: 'Code',
+    link: 'Link', highlight: 'Highlight', heading1: 'Heading 1', heading2: 'Heading 2', heading3: 'Heading 3',
+    heading: 'Heading', quote: 'Blockquote', codeblock: 'Code block', bulletList: 'Bullet list',
+    orderedList: 'Ordered list', taskList: 'Task list', list: 'List', image: 'Insert image',
+    hr: 'Horizontal rule', undo: 'Undo', redo: 'Redo', source: 'View HTML source',
+    alignLeft: 'Align left', alignCenter: 'Align center', alignRight: 'Align right', alignFull: 'Align full',
+    // The button whose menu holds the four above, for a paragraph or heading (#1698).
+    align: 'Text alignment',
+    // The mail-merge variables (#1699): the toolbar button that inserts one, and the list `{{` opens.
+    insertVariable: 'Insert variable', variables: 'Variables',
+    // The symbol panel's button and title (#1866); the panel's own strings are in rich-text/symbol-strings.ts.
+    insertSymbol: 'Special characters',
+    // The editor over the whole window, and the document printed alone (#1868).
+    fullscreen: 'Full screen', print: 'Print',
+    // The toolbar's menu of the groups a narrow toolbar cannot show (#1869).
+    more: 'More',
+    // The keyboard shortcuts dialog (#1871): its title (also its toolbar button), its groups, and the
+    // names of the shortcuts no toolbar button names.
+    shortcuts: 'Keyboard shortcuts', groupText: 'Text', groupBlocks: 'Blocks', groupLists: 'Lists',
+    groupEditing: 'Editing', heading4: 'Heading 4', heading5: 'Heading 5', heading6: 'Heading 6',
+    hardBreak: 'Line break', undoInputRule: 'Undo automatic formatting', selectAll: 'Select all',
+    suggestionNext: 'Next suggestion', suggestionPrevious: 'Previous suggestion',
+    suggestionInsert: 'Insert suggestion', suggestionClose: 'Close suggestions',
+    removeImage: 'Remove image',
+    // The link and image popovers (#1697): their fields, buttons, and why a value is refused.
+    linkUrl: 'Link URL', linkText: 'Text', linkNewTab: 'Open in a new tab', removeLink: 'Remove link',
+    imageUrl: 'Image URL', imageAlt: 'Alt text', imageDecorative: 'Decorative (no alt text)',
+    imageWidth: 'Width (px)', imageFromUrl: 'From URL',
+    apply: 'Apply', insert: 'Insert', cancel: 'Cancel',
+    invalidUrl: 'Enter a valid address', altRequired: 'Describe the image, or mark it decorative',
+    invalidWidth: 'Enter a width in whole pixels',
+    // The table button: its size grid (`tableSize` names a cell) and the menu it opens inside a table (#1696).
+    table: 'Table', insertTable: 'Insert table', tableSize: '{rows} × {cols}',
+    addRowBefore: 'Insert row above', addRowAfter: 'Insert row below', addColumnBefore: 'Insert column before',
+    addColumnAfter: 'Insert column after', deleteRow: 'Delete row', deleteColumn: 'Delete column',
+    deleteTable: 'Delete table', toggleHeaderRow: 'Header row',
+    // The colour buttons and their panel; a swatch is named by the theme's role it takes its colour from.
+    textColor: 'Text color', highlightColor: 'Highlight color', removeColor: 'Remove color', customColor: 'Custom color',
+    colorMuted: 'Muted', colorPrimary: 'Primary', colorAccent: 'Accent', colorDanger: 'Danger',
+    colorWarning: 'Warning', colorSuccess: 'Success', colorInfo: 'Info',
+    subscript: 'Subscript', superscript: 'Superscript', indent: 'Increase indent', outdent: 'Decrease indent',
+    clearFormatting: 'Clear formatting',
+    // The find and replace panel (#1864): its name, fields, buttons, and the count of matches.
+    find: 'Find', findReplace: 'Find and replace', replaceWith: 'Replace with', findPrevious: 'Previous match',
+    findNext: 'Next match', matchCase: 'Match case', wholeWord: 'Whole word', toggleReplace: 'Toggle replace',
+    replace: 'Replace', replaceAll: 'Replace all', closeFind: 'Close', findCount: '{current} of {total}',
+    noResults: 'No results',
+});

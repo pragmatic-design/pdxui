@@ -5,6 +5,7 @@
 import { matchAccept, sizeText } from '../file-upload/file-upload-checks';
 import { normalizePath, type FileEntry } from '../shared/file-provider';
 import { format, uiString } from '../shared/i18n';
+import './file-manager-strings';
 
 /**
  * The entries shown: every folder, the files `filter` admits (an `accept` list: extensions, `type/*`

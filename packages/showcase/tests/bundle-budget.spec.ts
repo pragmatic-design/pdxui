@@ -839,7 +839,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // 75.9 with the change, js 581.4 before it, entry and blocking unmoved): pdx-data-grid's batch of #1957
 // — a filter chip labelling each value, a single-value inline filter, the selection drawn from its
 // source, one body frame per settled load, and a group row that spans a scrolled table.
-const BUDGET_KB = { entry: 38.2, js: 582.2, css: 76.0, blocking: 106.2 };
+// js 582.2 → 578.0, blocking 106.2 → 100.0 (lowered; this machine reads js 581.8 → 577.8 and blocking
+// 106.2 → 99.8 on fresh builds before and after, entry 38.1 → 38.2 within its budget): each component
+// registers its own English strings when it loads, instead of one table of 85 components that every
+// route's first paint waited for (#1975).
+const BUDGET_KB = { entry: 38.2, js: 578.0, css: 76.0, blocking: 100.0 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1027,7 +1031,9 @@ test('the forms a list page opens on a click are not in what the route loads bef
 
 // Set at the measurement of the change that brought them (#1975): /intake 262.6 KB heaviest, /sites/:id
 // 143.3 KB median, of 30 routes; two tenths kept for CI's line.
-const ROUTE_BUDGET_KB = { heaviest: 262.8, median: 143.5 };
+// heaviest 262.8 → 257.3, median 143.5 → 137.1 (lowered; /intake 257.1 and /sites/:id 136.9 on this
+// machine): each route loads the strings of the components it renders, not the whole table (#1975).
+const ROUTE_BUDGET_KB = { heaviest: 257.3, median: 137.1 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {

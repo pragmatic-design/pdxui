@@ -6,6 +6,7 @@
 
 import '../../dialog/pdx-dialog.pdx';
 import { uiString } from '../../shared/i18n';
+import '../rich-text-strings';
 import type { ShortcutGroup } from '../state/plugin.js';
 import { createTransaction } from '../state/state.js';
 import { formatKey } from './keys.js';

@@ -49,6 +49,7 @@
  * @alphadetail value $event.currentTarget.value
  */
 import { uiString } from '../shared/i18n';
+import './switch-strings';
 
 // A toggle writes it (#480), and the write dispatches `checked-change`.
 @model checked: boolean = false { form };

@@ -39,6 +39,7 @@ import type { DataSource } from '@pdxui/core';
 import { renderRow, markPositions, paintSelected, keyOf, pagedSource, type RowContext, type ListSelectionMode } from './list-rows';
 import { DataSourceContext } from '../data-source/data-source-context';
 import { uiString, uiText } from '../shared/i18n';
+import './list-strings';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.
 import type { DataErrorSnippet } from '../shared/data-error';
 import { dataErrorSlot } from '../shared/data-error-slot';

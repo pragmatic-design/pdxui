@@ -4,6 +4,7 @@
 // ─── Types ─────────────────────────────────────────────────
 
 import { uiString, uiText } from './i18n';
+import './shared-strings';
 import { onPressOutside } from './press-outside';
 
 export interface ColumnChooserItem {

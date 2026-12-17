@@ -119,7 +119,8 @@
       <main>
         <!-- The breadcrumb is NOT here, and that is measured rather than preferred: the shell is in
              the entry, so a `<pdx-*>` in it is in the first download. `<pdx-breadcrumb>` costs
-             **22.9 KB gzip** there — 8 of itself and the rest of `ui/src/shared/i18n.ts` — against
+             **22.9 KB gzip** there — 8 of itself and the rest of `ui/src/shared/i18n.ts`, which then
+             held every component's strings (#1975 gave each its own) — against
              3.9 for the sidebar, measured by building the shell three ways. It lives
              on the pages that show one, where it costs their chunk and nothing else. -->
         <!-- The page. The shell is the app's DEFAULT LAYOUT (`pdx({ defaultLayout: 'shell' })`):

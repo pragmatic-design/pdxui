@@ -21,6 +21,7 @@ import type { Dispose } from '@pdxui/core';
 import type { MenuItem } from '../menu/menu-types';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString, uiAttr } from '../shared/i18n';
+import './context-menu-strings';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import { onPressOutside } from '../shared/press-outside';
 // Its items are `.pdx-menu-item`, drawn by menu.css: without it they would be styled only where some

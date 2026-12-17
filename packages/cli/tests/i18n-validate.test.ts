@@ -75,8 +75,8 @@ describe('the one real diagnostic is kept', () => {
         expect(r.missing, 'it must not be counted twice').toEqual([]);
     });
 
-    it("a key of a namespace ui registers from its DEFAULTS is reported as such too (#1272)", async () => {
-        // fieldset's strings are registered by registerUiDefaults(), in a loop, not by a call of its own.
+    it("a key of a namespace a ui component registers is reported as such too (#1272)", async () => {
+        // fieldset's strings, registered by fieldset/fieldset-strings.ts (#1975).
         writeFileSync(join(root, 'group.pdx'), `<template>{{ $t('fieldset.toggle') }}</template>`);
         const r = await report();
         rmSync(join(root, 'group.pdx'));

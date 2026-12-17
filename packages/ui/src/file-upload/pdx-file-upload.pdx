@@ -114,6 +114,7 @@
 import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { generatedId, onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './file-upload-strings';
 import { resolveLocale } from '../shared/locale';
 import { admit, hintOf, isImage, sizeText } from './file-upload-checks';
 import type { Admission } from './file-upload-checks';

@@ -10,55 +10,55 @@ import { setLocaleStrings } from '@pdxui/core';
 setLocaleStrings({ dialog: { close: 'Chiudi' }, pagination: { previous: 'Precedente' } });
 ```
 
-There is one registry. The last column only says where the English default is written: most live in
-`@pdxui/ui/src/shared/i18n.ts`, and a component with many strings (the grid, the date picker, the
-router) declares its own. An override reaches either the same way. `{n}` and the other `{name}`s are
-placeholders, filled at render: keep them in the translation.
+There is one registry. The last column only says where the English default is written: each component
+declares its own, in a `<name>-strings.ts` beside it that loads with it; the grid in
+`data-grid/grid-i18n.ts`, the router in its outlet. An override reaches every one the same way. `{n}`
+and the other `{name}`s are placeholders, filled at render: keep them in the translation.
 
 | component | key | English default | declared in |
 |---|---|---|---|
-| `alert-dialog` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `alert-dialog` | `confirm` | `Confirm` | `@pdxui/ui/src/shared/i18n.ts` |
-| `alert-dialog` | `title` | `Are you sure?` | `@pdxui/ui/src/shared/i18n.ts` |
-| `alert-dialog` | `typeToConfirm` | `Type {text} to confirm:` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-layout` | `aside` | `Secondary` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-layout` | `mainNav` | `Main navigation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `all` | `All` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `collapse` | `Collapse navigation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `expand` | `Expand navigation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `favourites` | `Favourites` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `menu` | `Menu` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `nav` | `Main navigation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `noMatch` | `Nothing matches “{query}”` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `pin` | `Pin {name}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `recent` | `Recent` | `@pdxui/ui/src/shared/i18n.ts` |
-| `app-shell` | `search` | `Search` | `@pdxui/ui/src/shared/i18n.ts` |
-| `auto-form` | `reset` | `Reset` | `@pdxui/ui/src/shared/i18n.ts` |
-| `auto-form` | `submit` | `Save` | `@pdxui/ui/src/shared/i18n.ts` |
-| `autocomplete` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
-| `autocomplete` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
-| `autocomplete` | `resultsAvailable` | `{n, plural, one {# result available} other {# results available}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `avatar-group` | `member` | `Member {n}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `avatar-group` | `more` | `{count} more` | `@pdxui/ui/src/shared/i18n.ts` |
-| `badge` | `indicator` | `{variant} indicator` | `@pdxui/ui/src/shared/i18n.ts` |
-| `banner` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bottom-nav` | `badge` | `{badge} {label}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bottom-nav` | `label` | `Bottom navigation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bottom-sheet` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bottom-sheet` | `handle` | `Sheet height` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bottom-sheet` | `height` | `{percent}% of the screen` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bottom-sheet` | `label` | `Bottom sheet` | `@pdxui/ui/src/shared/i18n.ts` |
-| `breadcrumb` | `expand` | `Show path` | `@pdxui/ui/src/shared/i18n.ts` |
-| `breadcrumb` | `label` | `Breadcrumb` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bulk-actions` | `clearSelection` | `Clear selection` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bulk-actions` | `failed` | `{count} failed` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bulk-actions` | `failedItem` | `{id}: {reason}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bulk-actions` | `label` | `Bulk actions` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bulk-actions` | `retryFailed` | `Retry failed` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bulk-actions` | `selected` | `{count} selected` | `@pdxui/ui/src/shared/i18n.ts` |
-| `bulk-actions` | `succeeded` | `{count} succeeded` | `@pdxui/ui/src/shared/i18n.ts` |
-| `calendar` | `label` | `Calendar` | `@pdxui/ui/src/shared/i18n.ts` |
+| `alert-dialog` | `cancel` | `Cancel` | `@pdxui/ui/src/alert-dialog/alert-dialog-strings.ts` |
+| `alert-dialog` | `confirm` | `Confirm` | `@pdxui/ui/src/alert-dialog/alert-dialog-strings.ts` |
+| `alert-dialog` | `title` | `Are you sure?` | `@pdxui/ui/src/alert-dialog/alert-dialog-strings.ts` |
+| `alert-dialog` | `typeToConfirm` | `Type {text} to confirm:` | `@pdxui/ui/src/alert-dialog/alert-dialog-strings.ts` |
+| `app-layout` | `aside` | `Secondary` | `@pdxui/ui/src/app-layout/app-layout-strings.ts` |
+| `app-layout` | `mainNav` | `Main navigation` | `@pdxui/ui/src/app-layout/app-layout-strings.ts` |
+| `app-shell` | `all` | `All` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `close` | `Close` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `collapse` | `Collapse navigation` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `expand` | `Expand navigation` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `favourites` | `Favourites` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `menu` | `Menu` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `nav` | `Main navigation` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `noMatch` | `Nothing matches “{query}”` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `pin` | `Pin {name}` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `recent` | `Recent` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `app-shell` | `search` | `Search` | `@pdxui/ui/src/app-shell/app-shell-strings.ts` |
+| `auto-form` | `reset` | `Reset` | `@pdxui/ui/src/auto-form/auto-form-strings.ts` |
+| `auto-form` | `submit` | `Save` | `@pdxui/ui/src/auto-form/auto-form-strings.ts` |
+| `autocomplete` | `clear` | `Clear` | `@pdxui/ui/src/autocomplete/autocomplete-strings.ts` |
+| `autocomplete` | `noResults` | `No results` | `@pdxui/ui/src/autocomplete/autocomplete-strings.ts` |
+| `autocomplete` | `resultsAvailable` | `{n, plural, one {# result available} other {# results available}}` | `@pdxui/ui/src/autocomplete/autocomplete-strings.ts` |
+| `avatar-group` | `member` | `Member {n}` | `@pdxui/ui/src/avatar-group/avatar-group-strings.ts` |
+| `avatar-group` | `more` | `{count} more` | `@pdxui/ui/src/avatar-group/avatar-group-strings.ts` |
+| `badge` | `indicator` | `{variant} indicator` | `@pdxui/ui/src/badge/badge-strings.ts` |
+| `banner` | `close` | `Close` | `@pdxui/ui/src/banner/banner-strings.ts` |
+| `bottom-nav` | `badge` | `{badge} {label}` | `@pdxui/ui/src/bottom-nav/bottom-nav-strings.ts` |
+| `bottom-nav` | `label` | `Bottom navigation` | `@pdxui/ui/src/bottom-nav/bottom-nav-strings.ts` |
+| `bottom-sheet` | `close` | `Close` | `@pdxui/ui/src/bottom-sheet/bottom-sheet-strings.ts` |
+| `bottom-sheet` | `handle` | `Sheet height` | `@pdxui/ui/src/bottom-sheet/bottom-sheet-strings.ts` |
+| `bottom-sheet` | `height` | `{percent}% of the screen` | `@pdxui/ui/src/bottom-sheet/bottom-sheet-strings.ts` |
+| `bottom-sheet` | `label` | `Bottom sheet` | `@pdxui/ui/src/bottom-sheet/bottom-sheet-strings.ts` |
+| `breadcrumb` | `expand` | `Show path` | `@pdxui/ui/src/breadcrumb/breadcrumb-strings.ts` |
+| `breadcrumb` | `label` | `Breadcrumb` | `@pdxui/ui/src/breadcrumb/breadcrumb-strings.ts` |
+| `bulk-actions` | `clearSelection` | `Clear selection` | `@pdxui/ui/src/bulk-actions/bulk-actions-strings.ts` |
+| `bulk-actions` | `failed` | `{count} failed` | `@pdxui/ui/src/bulk-actions/bulk-actions-strings.ts` |
+| `bulk-actions` | `failedItem` | `{id}: {reason}` | `@pdxui/ui/src/bulk-actions/bulk-actions-strings.ts` |
+| `bulk-actions` | `label` | `Bulk actions` | `@pdxui/ui/src/bulk-actions/bulk-actions-strings.ts` |
+| `bulk-actions` | `retryFailed` | `Retry failed` | `@pdxui/ui/src/bulk-actions/bulk-actions-strings.ts` |
+| `bulk-actions` | `selected` | `{count} selected` | `@pdxui/ui/src/bulk-actions/bulk-actions-strings.ts` |
+| `bulk-actions` | `succeeded` | `{count} succeeded` | `@pdxui/ui/src/bulk-actions/bulk-actions-strings.ts` |
+| `calendar` | `label` | `Calendar` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
 | `calendar` | `nextMonth` | `Next month` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
 | `calendar` | `nextYear` | `Next year` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
 | `calendar` | `nextYears` | `Next years` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
@@ -69,61 +69,61 @@ placeholders, filled at render: keep them in the translation.
 | `calendar` | `selectYear` | `Select year` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
 | `calendar` | `today` | `Today` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
 | `calendar` | `weekNumber` | `W` | `@pdxui/ui/src/calendar/calendar-strings.ts` |
-| `carousel` | `goToSlide` | `Go to slide {n}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `carousel` | `label` | `Carousel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `carousel` | `next` | `Next slide` | `@pdxui/ui/src/shared/i18n.ts` |
-| `carousel` | `previous` | `Previous slide` | `@pdxui/ui/src/shared/i18n.ts` |
-| `carousel` | `slide` | `{n} of {total}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `carousel` | `startRotation` | `Start slide rotation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `carousel` | `stopRotation` | `Stop slide rotation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `cascader` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
-| `cascader` | `level` | `Level {n}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `carousel` | `goToSlide` | `Go to slide {n}` | `@pdxui/ui/src/carousel/carousel-strings.ts` |
+| `carousel` | `label` | `Carousel` | `@pdxui/ui/src/carousel/carousel-strings.ts` |
+| `carousel` | `next` | `Next slide` | `@pdxui/ui/src/carousel/carousel-strings.ts` |
+| `carousel` | `previous` | `Previous slide` | `@pdxui/ui/src/carousel/carousel-strings.ts` |
+| `carousel` | `slide` | `{n} of {total}` | `@pdxui/ui/src/carousel/carousel-strings.ts` |
+| `carousel` | `startRotation` | `Start slide rotation` | `@pdxui/ui/src/carousel/carousel-strings.ts` |
+| `carousel` | `stopRotation` | `Stop slide rotation` | `@pdxui/ui/src/carousel/carousel-strings.ts` |
+| `cascader` | `clear` | `Clear` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
+| `cascader` | `level` | `Level {n}` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
 | `cascader` | `loading` | `Loading...` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
 | `cascader` | `noData` | `No data` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
 | `cascader` | `noMatch` | `No match` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
 | `cascader` | `placeholder` | `Select...` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
-| `cascader` | `results` | `Search results` | `@pdxui/ui/src/shared/i18n.ts` |
+| `cascader` | `results` | `Search results` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
 | `cascader` | `search` | `Search...` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
-| `cascader` | `searchLabel` | `Search options` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `bullet` | `{label}: {measure} of target {target}, in band {band}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `category` | `Category` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `gauge` | `{label}: {value} of {min}–{max}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `gaugeLabel` | `Gauge` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `incoming` | `in` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `legend` | `Legend` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `noTarget` | `none` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `outgoing` | `out` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `points` | `, {n} data points` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `selected` | `selected` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `summary` | `{type} chart` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `treemapPath` | `Treemap levels` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chart` | `treemapRoot` | `All` | `@pdxui/ui/src/shared/i18n.ts` |
-| `chip` | `remove` | `Remove {label}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `area` | `Saturation {s}%, brightness {v}%, {color}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `clear` | `Clear color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `color` | `Color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `dialog` | `Color picker` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `hex` | `Hex color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `hue` | `Hue` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `opacity` | `Opacity` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `pick` | `Pick color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `color-picker` | `presets` | `Color presets` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `commands` | `Commands` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `commandsAvailable` | `{n, plural, one {# command available} other {# commands available}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `empty` | `No results found.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `navigate` | `Navigate` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `palette` | `Command palette` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `placeholder` | `Type a command...` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `search` | `Search commands` | `@pdxui/ui/src/shared/i18n.ts` |
-| `command` | `select` | `Select` | `@pdxui/ui/src/shared/i18n.ts` |
-| `context-menu` | `label` | `Context menu` | `@pdxui/ui/src/shared/i18n.ts` |
-| `copy-button` | `copied` | `Copied` | `@pdxui/ui/src/shared/i18n.ts` |
-| `copy-button` | `copy` | `Copy` | `@pdxui/ui/src/shared/i18n.ts` |
-| `copy-button` | `failed` | `Copy failed` | `@pdxui/ui/src/shared/i18n.ts` |
-| `data-error` | `retry` | `Retry` | `@pdxui/ui/src/shared/i18n.ts` |
-| `data-error` | `title` | `The data could not be loaded.` | `@pdxui/ui/src/shared/i18n.ts` |
+| `cascader` | `searchLabel` | `Search options` | `@pdxui/ui/src/cascader/cascader-strings.ts` |
+| `chart` | `bullet` | `{label}: {measure} of target {target}, in band {band}` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `category` | `Category` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `gauge` | `{label}: {value} of {min}–{max}` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `gaugeLabel` | `Gauge` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `incoming` | `in` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `legend` | `Legend` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `noTarget` | `none` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `outgoing` | `out` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `points` | `, {n} data points` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `selected` | `selected` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `summary` | `{type} chart` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `treemapPath` | `Treemap levels` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chart` | `treemapRoot` | `All` | `@pdxui/ui/src/chart/chart-strings.ts` |
+| `chip` | `remove` | `Remove {label}` | `@pdxui/ui/src/chip/chip-strings.ts` |
+| `color-picker` | `area` | `Saturation {s}%, brightness {v}%, {color}` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `clear` | `Clear color` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `color` | `Color` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `dialog` | `Color picker` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `hex` | `Hex color` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `hue` | `Hue` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `opacity` | `Opacity` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `pick` | `Pick color` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `color-picker` | `presets` | `Color presets` | `@pdxui/ui/src/color-picker/color-picker-strings.ts` |
+| `command` | `close` | `Close` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `commands` | `Commands` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `commandsAvailable` | `{n, plural, one {# command available} other {# commands available}}` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `empty` | `No results found.` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `navigate` | `Navigate` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `noResults` | `No results` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `palette` | `Command palette` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `placeholder` | `Type a command...` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `search` | `Search commands` | `@pdxui/ui/src/command/command-strings.ts` |
+| `command` | `select` | `Select` | `@pdxui/ui/src/command/command-strings.ts` |
+| `context-menu` | `label` | `Context menu` | `@pdxui/ui/src/context-menu/context-menu-strings.ts` |
+| `copy-button` | `copied` | `Copied` | `@pdxui/ui/src/copy-button/copy-button-strings.ts` |
+| `copy-button` | `copy` | `Copy` | `@pdxui/ui/src/copy-button/copy-button-strings.ts` |
+| `copy-button` | `failed` | `Copy failed` | `@pdxui/ui/src/copy-button/copy-button-strings.ts` |
+| `data-error` | `retry` | `Retry` | `@pdxui/ui/src/shared/data-error-strings.ts` |
+| `data-error` | `title` | `The data could not be loaded.` | `@pdxui/ui/src/shared/data-error-strings.ts` |
 | `data-grid` | `columns.title` | `Columns` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `detail.collapse` | `Collapse row` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
 | `data-grid` | `detail.column` | `Details` | `@pdxui/ui/src/data-grid/grid-i18n.ts` |
@@ -255,30 +255,30 @@ placeholders, filled at render: keep them in the translation.
 | `date-picker` | `startDate` | `Start date` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |
 | `date-picker` | `today` | `Today` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |
 | `date-picker` | `weekNumber` | `W` | `@pdxui/ui/src/date-picker/date-picker-strings.ts` |
-| `dialog` | `close` | `Close dialog` | `@pdxui/ui/src/shared/i18n.ts` |
-| `dialog` | `label` | `Dialog` | `@pdxui/ui/src/shared/i18n.ts` |
-| `drawer` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `drawer` | `label` | `Drawer` | `@pdxui/ui/src/shared/i18n.ts` |
-| `dropdown-menu` | `label` | `Menu` | `@pdxui/ui/src/shared/i18n.ts` |
-| `edit-drawer` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `edit-drawer` | `edit` | `Edit` | `@pdxui/ui/src/shared/i18n.ts` |
-| `edit-drawer` | `new` | `New` | `@pdxui/ui/src/shared/i18n.ts` |
-| `edit-drawer` | `save` | `Save` | `@pdxui/ui/src/shared/i18n.ts` |
-| `empty-state` | `title` | `No data` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `actions` | `Actions` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `add` | `New` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `bulkDelete` | `Delete` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `confirm` | `Delete` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `confirmMany` | `{count, plural, one {Delete # record?} other {Delete # records?}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `confirmOne` | `Delete {label}?` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `delete` | `Delete {label}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `entity-grid` | `edit` | `Edit {label}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `error-boundary` | `maxRetries` | `Max retries reached` | `@pdxui/ui/src/shared/i18n.ts` |
-| `error-boundary` | `message` | `Something went wrong.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `error-boundary` | `retry` | `Retry` | `@pdxui/ui/src/shared/i18n.ts` |
-| `fab` | `label` | `Actions` | `@pdxui/ui/src/shared/i18n.ts` |
-| `field-group` | `edit` | `Edit` | `@pdxui/ui/src/shared/i18n.ts` |
-| `field-group` | `toggle` | `Show or hide section` | `@pdxui/ui/src/shared/i18n.ts` |
+| `dialog` | `close` | `Close dialog` | `@pdxui/ui/src/dialog/dialog-strings.ts` |
+| `dialog` | `label` | `Dialog` | `@pdxui/ui/src/dialog/dialog-strings.ts` |
+| `drawer` | `close` | `Close` | `@pdxui/ui/src/drawer/drawer-strings.ts` |
+| `drawer` | `label` | `Drawer` | `@pdxui/ui/src/drawer/drawer-strings.ts` |
+| `dropdown-menu` | `label` | `Menu` | `@pdxui/ui/src/dropdown-menu/dropdown-menu-strings.ts` |
+| `edit-drawer` | `cancel` | `Cancel` | `@pdxui/ui/src/edit-drawer/edit-drawer-strings.ts` |
+| `edit-drawer` | `edit` | `Edit` | `@pdxui/ui/src/edit-drawer/edit-drawer-strings.ts` |
+| `edit-drawer` | `new` | `New` | `@pdxui/ui/src/edit-drawer/edit-drawer-strings.ts` |
+| `edit-drawer` | `save` | `Save` | `@pdxui/ui/src/edit-drawer/edit-drawer-strings.ts` |
+| `empty-state` | `title` | `No data` | `@pdxui/ui/src/empty-state/empty-state-strings.ts` |
+| `entity-grid` | `actions` | `Actions` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `entity-grid` | `add` | `New` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `entity-grid` | `bulkDelete` | `Delete` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `entity-grid` | `confirm` | `Delete` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `entity-grid` | `confirmMany` | `{count, plural, one {Delete # record?} other {Delete # records?}}` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `entity-grid` | `confirmOne` | `Delete {label}?` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `entity-grid` | `delete` | `Delete {label}` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `entity-grid` | `edit` | `Edit {label}` | `@pdxui/ui/src/entity-grid/entity-grid-strings.ts` |
+| `error-boundary` | `maxRetries` | `Max retries reached` | `@pdxui/ui/src/error-boundary/error-boundary-strings.ts` |
+| `error-boundary` | `message` | `Something went wrong.` | `@pdxui/ui/src/error-boundary/error-boundary-strings.ts` |
+| `error-boundary` | `retry` | `Retry` | `@pdxui/ui/src/error-boundary/error-boundary-strings.ts` |
+| `fab` | `label` | `Actions` | `@pdxui/ui/src/fab/fab-strings.ts` |
+| `field-group` | `edit` | `Edit` | `@pdxui/ui/src/field-group/field-group-strings.ts` |
+| `field-group` | `toggle` | `Show or hide section` | `@pdxui/ui/src/field-group/field-group-strings.ts` |
 | `field-list` | `add` | `+ Add` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
 | `field-list` | `addItem` | `Add Item` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
 | `field-list` | `cellHint` | `Click to edit` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
@@ -288,103 +288,103 @@ placeholders, filled at render: keep them in the translation.
 | `field-list` | `editItemN` | `Edit Item #{n}` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
 | `field-list` | `empty` | `No items` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
 | `field-list` | `remove` | `Remove` | `@pdxui/ui/src/field-list/field-list-strings.ts` |
-| `fieldset` | `toggle` | `Show or hide section` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `choose` | `Choose` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `copied` | `{n, plural, one {# item copied} other {# items copied}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `copy` | `Copy` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `cut` | `Cut` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `delete` | `Delete` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `deleted` | `{n, plural, one {# item deleted} other {# items deleted}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `deleteMessage` | `This cannot be undone.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `deleteTitle` | `{n, plural, one {Delete # item?} other {Delete # items?}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `details` | `Details` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `dropHint` | `Drop files here to upload` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `empty` | `This folder is empty` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `errorConflict` | `That name is already taken.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `errorFailed` | `That did not work. Try again.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `errorForbidden` | `You are not allowed to do that.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `errorInvalid` | `That name cannot be used.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `errorNotFound` | `It is no longer there.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `folder` | `Folder` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `folders` | `Folders` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `icons` | `Icons` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `label` | `Files` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `modified` | `Modified` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `moved` | `{n, plural, one {# item moved} other {# items moved}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `name` | `Name` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `newFolder` | `New folder` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `newFolderName` | `New folder` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `noMatch` | `Nothing here matches` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `open` | `Open` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `openNewTab` | `Open in a new tab` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `paste` | `Paste` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `preview` | `Preview` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `previewEmpty` | `Select a file to preview it` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `previewNone` | `No preview available` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `rename` | `Rename` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `renameLabel` | `New name for {name}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `root` | `Files` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `search` | `Search in this folder` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `selectedCount` | `{n, plural, one {# selected} other {# selected}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `size` | `Size` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `sortedAscending` | `{column}, sorted ascending` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `sortedDescending` | `{column}, sorted descending` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `toolbar` | `File actions` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `upload` | `Upload` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `uploaded` | `{n, plural, one {# file uploaded} other {# files uploaded}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `uploading` | `{n, plural, one {Uploading # file…} other {Uploading # files…}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-manager` | `view` | `View` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `drop` | `Drop files here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `dropFolder` | `Drop a folder here or click to browse` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `editApply` | `Apply` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `editCancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `editTitle` | `Edit {name}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `maxSize` | `Max {size}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `networkError` | `Network error` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `notAccepted` | `File type not accepted` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `rejected` | `{name}: {reason}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `remove` | `Remove {name}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `tooLarge` | `File too large (max {size})` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `tooMany` | `Too many files (max {n})` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `unreadable` | `Could not be read` | `@pdxui/ui/src/shared/i18n.ts` |
-| `file-upload` | `uploadFailed` | `Upload failed ({status})` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `addFilter` | `+ Add Filter` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `clearAll` | `Clear all` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `delete` | `Delete {name}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `deleteShort` | `Delete` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `dialog` | `Add filter` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `editFilter` | `Edit filter: {filter}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `name` | `Filter name` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `overwrite` | `“{name}” already exists. Overwrite it?` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `overwriteYes` | `Overwrite` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `removeFilter` | `Remove filter: {filter}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `rename` | `Rename {name}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `renameShort` | `Rename` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `save` | `Save` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `saveAs` | `Save as…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `saved` | `Saved filters` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `savedEmpty` | `No saved filters` | `@pdxui/ui/src/shared/i18n.ts` |
-| `filter-builder` | `selectField` | `Select field...` | `@pdxui/ui/src/shared/i18n.ts` |
-| `form` | `invalid` | `{count, plural, one {# field to fix} other {# fields to fix}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `form-actions` | `reset` | `Reset` | `@pdxui/ui/src/shared/i18n.ts` |
-| `form-actions` | `submit` | `Submit` | `@pdxui/ui/src/shared/i18n.ts` |
+| `fieldset` | `toggle` | `Show or hide section` | `@pdxui/ui/src/fieldset/fieldset-strings.ts` |
+| `file-manager` | `choose` | `Choose` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `copied` | `{n, plural, one {# item copied} other {# items copied}}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `copy` | `Copy` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `cut` | `Cut` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `delete` | `Delete` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `deleted` | `{n, plural, one {# item deleted} other {# items deleted}}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `deleteMessage` | `This cannot be undone.` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `deleteTitle` | `{n, plural, one {Delete # item?} other {Delete # items?}}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `details` | `Details` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `dropHint` | `Drop files here to upload` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `empty` | `This folder is empty` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `errorConflict` | `That name is already taken.` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `errorFailed` | `That did not work. Try again.` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `errorForbidden` | `You are not allowed to do that.` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `errorInvalid` | `That name cannot be used.` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `errorNotFound` | `It is no longer there.` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `folder` | `Folder` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `folders` | `Folders` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `icons` | `Icons` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `label` | `Files` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `modified` | `Modified` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `moved` | `{n, plural, one {# item moved} other {# items moved}}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `name` | `Name` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `newFolder` | `New folder` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `newFolderName` | `New folder` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `noMatch` | `Nothing here matches` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `open` | `Open` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `openNewTab` | `Open in a new tab` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `paste` | `Paste` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `preview` | `Preview` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `previewEmpty` | `Select a file to preview it` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `previewNone` | `No preview available` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `rename` | `Rename` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `renameLabel` | `New name for {name}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `root` | `Files` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `search` | `Search in this folder` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `selectedCount` | `{n, plural, one {# selected} other {# selected}}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `size` | `Size` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `sortedAscending` | `{column}, sorted ascending` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `sortedDescending` | `{column}, sorted descending` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `toolbar` | `File actions` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `upload` | `Upload` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `uploaded` | `{n, plural, one {# file uploaded} other {# files uploaded}}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `uploading` | `{n, plural, one {Uploading # file…} other {Uploading # files…}}` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-manager` | `view` | `View` | `@pdxui/ui/src/file-manager/file-manager-strings.ts` |
+| `file-upload` | `drop` | `Drop files here or click to browse` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `dropFolder` | `Drop a folder here or click to browse` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `editApply` | `Apply` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `editCancel` | `Cancel` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `editTitle` | `Edit {name}` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `maxSize` | `Max {size}` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `networkError` | `Network error` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `notAccepted` | `File type not accepted` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `rejected` | `{name}: {reason}` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `remove` | `Remove {name}` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `tooLarge` | `File too large (max {size})` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `tooMany` | `Too many files (max {n})` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `unreadable` | `Could not be read` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `file-upload` | `uploadFailed` | `Upload failed ({status})` | `@pdxui/ui/src/file-upload/file-upload-strings.ts` |
+| `filter-builder` | `addFilter` | `+ Add Filter` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `cancel` | `Cancel` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `clearAll` | `Clear all` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `delete` | `Delete {name}` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `deleteShort` | `Delete` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `dialog` | `Add filter` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `editFilter` | `Edit filter: {filter}` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `name` | `Filter name` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `overwrite` | `“{name}” already exists. Overwrite it?` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `overwriteYes` | `Overwrite` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `removeFilter` | `Remove filter: {filter}` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `rename` | `Rename {name}` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `renameShort` | `Rename` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `save` | `Save` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `saveAs` | `Save as…` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `saved` | `Saved filters` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `savedEmpty` | `No saved filters` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `filter-builder` | `selectField` | `Select field...` | `@pdxui/ui/src/filter-builder/filter-builder-strings.ts` |
+| `form` | `invalid` | `{count, plural, one {# field to fix} other {# fields to fix}}` | `@pdxui/ui/src/form/form-strings.ts` |
+| `form-actions` | `reset` | `Reset` | `@pdxui/ui/src/form-actions/form-actions-strings.ts` |
+| `form-actions` | `submit` | `Submit` | `@pdxui/ui/src/form-actions/form-actions-strings.ts` |
 | `form-template` | `list.add` | `+ Add` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
 | `form-template` | `list.cell` | `{label}, line {n}` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
 | `form-template` | `list.empty` | `No items yet` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
 | `form-template` | `list.remove` | `Remove` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
 | `form-template` | `list.removeLine` | `Remove line {n}` | `@pdxui/ui/src/form-template/form-template-strings.ts` |
-| `image` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `counter` | `{current} / {total}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `download` | `Download` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `image` | `image` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `newTab` | `Open in a new tab` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `next` | `Next image` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `previous` | `Previous image` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `view` | `View {alt}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `zoom` | `Zoom {alt}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/shared/i18n.ts` |
-| `image` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/shared/i18n.ts` |
+| `image` | `close` | `Close` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `counter` | `{current} / {total}` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `download` | `Download` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `image` | `image` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `newTab` | `Open in a new tab` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `next` | `Next image` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `previous` | `Previous image` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `view` | `View {alt}` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `zoom` | `Zoom {alt}` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/image/image-strings.ts` |
+| `image` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/image/image-strings.ts` |
 | `image-editor` | `add` | `Add {kind}` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `addAnnotation` | `Add annotation` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `addImage` | `Add image` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
@@ -489,8 +489,8 @@ placeholders, filled at render: keep them in the translation.
 | `image-editor` | `width` | `Width` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
 | `image-editor` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/image-editor/image-editor-strings.ts` |
-| `infinite-scroll` | `end` | `No more data` | `@pdxui/ui/src/shared/i18n.ts` |
-| `infinite-scroll` | `loading` | `Loading...` | `@pdxui/ui/src/shared/i18n.ts` |
+| `infinite-scroll` | `end` | `No more data` | `@pdxui/ui/src/infinite-scroll/infinite-scroll-strings.ts` |
+| `infinite-scroll` | `loading` | `Loading...` | `@pdxui/ui/src/infinite-scroll/infinite-scroll-strings.ts` |
 | `inline-edit` | `cancel` | `Cancel` | `@pdxui/ui/src/inline-edit/inline-edit-strings.ts` |
 | `inline-edit` | `edit` | `Edit {value}` | `@pdxui/ui/src/inline-edit/inline-edit-strings.ts` |
 | `inline-edit` | `empty` | `Click to edit` | `@pdxui/ui/src/inline-edit/inline-edit-strings.ts` |
@@ -498,223 +498,223 @@ placeholders, filled at render: keep them in the translation.
 | `inline-edit` | `no` | `No` | `@pdxui/ui/src/inline-edit/inline-edit-strings.ts` |
 | `inline-edit` | `save` | `Save` | `@pdxui/ui/src/inline-edit/inline-edit-strings.ts` |
 | `inline-edit` | `yes` | `Yes` | `@pdxui/ui/src/inline-edit/inline-edit-strings.ts` |
-| `input` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
-| `input` | `loading` | `Loading` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `addItem` | `＋ Add item` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `apply` | `Apply` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `edit` | `Edit…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `empty` | `No items — use "＋ Add item" below.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `items` | `{n, plural, one {# item} other {# items}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `none` | `empty` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `removeItem` | `Remove item {n}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `json-editor` | `set` | `set` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `bottom` | `Move to bottom` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `cancelled` | `Move cancelled. {title} is back in {column}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `count` | `{count}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `countLimit` | `{count} of {limit}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `down` | `Move down` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `dropped` | `{title} dropped. {column}, position {position} of {total}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `empty` | `No cards` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `instructions` | `Press Space or Enter to pick the card up, the arrow keys to move it, Space or Enter to drop it, and Escape to cancel. The Move menu does the same.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `label` | `Board` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `lifted` | `{title} lifted. {column}, position {position} of {total}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `move` | `Move {title}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `moved` | `{column}, position {position} of {total}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `moveTo` | `Move to {column}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `refused` | `Move refused. {title} is back in {column}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `roleDescription` | `movable card` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `top` | `Move to top` | `@pdxui/ui/src/shared/i18n.ts` |
-| `kanban` | `up` | `Move up` | `@pdxui/ui/src/shared/i18n.ts` |
-| `list` | `empty` | `No items` | `@pdxui/ui/src/shared/i18n.ts` |
-| `listbox` | `listbox` | `Options` | `@pdxui/ui/src/shared/i18n.ts` |
-| `listbox` | `noResults` | `No options` | `@pdxui/ui/src/shared/i18n.ts` |
-| `listbox` | `search` | `Filter options` | `@pdxui/ui/src/shared/i18n.ts` |
-| `localized-input` | `allLanguages` | `All languages` | `@pdxui/ui/src/shared/i18n.ts` |
-| `localized-input` | `field` | `{label} ({language})` | `@pdxui/ui/src/shared/i18n.ts` |
-| `localized-input` | `label` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
-| `localized-input` | `language` | `Language: {language}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `localized-input` | `languages` | `Languages` | `@pdxui/ui/src/shared/i18n.ts` |
-| `localized-input` | `missing` | `missing` | `@pdxui/ui/src/shared/i18n.ts` |
-| `mention` | `label` | `Mentions` | `@pdxui/ui/src/shared/i18n.ts` |
+| `input` | `clear` | `Clear` | `@pdxui/ui/src/input/input-strings.ts` |
+| `input` | `loading` | `Loading` | `@pdxui/ui/src/input/input-strings.ts` |
+| `json-editor` | `addItem` | `＋ Add item` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `apply` | `Apply` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `cancel` | `Cancel` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `edit` | `Edit…` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `empty` | `No items — use "＋ Add item" below.` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `items` | `{n, plural, one {# item} other {# items}}` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `none` | `empty` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `removeItem` | `Remove item {n}` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `json-editor` | `set` | `set` | `@pdxui/ui/src/json-editor/json-editor-strings.ts` |
+| `kanban` | `bottom` | `Move to bottom` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `cancelled` | `Move cancelled. {title} is back in {column}.` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `count` | `{count}` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `countLimit` | `{count} of {limit}` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `down` | `Move down` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `dropped` | `{title} dropped. {column}, position {position} of {total}.` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `empty` | `No cards` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `instructions` | `Press Space or Enter to pick the card up, the arrow keys to move it, Space or Enter to drop it, and Escape to cancel. The Move menu does the same.` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `label` | `Board` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `lifted` | `{title} lifted. {column}, position {position} of {total}.` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `move` | `Move {title}` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `moved` | `{column}, position {position} of {total}.` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `moveTo` | `Move to {column}` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `refused` | `Move refused. {title} is back in {column}.` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `roleDescription` | `movable card` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `top` | `Move to top` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `kanban` | `up` | `Move up` | `@pdxui/ui/src/kanban/kanban-strings.ts` |
+| `list` | `empty` | `No items` | `@pdxui/ui/src/list/list-strings.ts` |
+| `listbox` | `listbox` | `Options` | `@pdxui/ui/src/listbox/listbox-strings.ts` |
+| `listbox` | `noResults` | `No options` | `@pdxui/ui/src/listbox/listbox-strings.ts` |
+| `listbox` | `search` | `Filter options` | `@pdxui/ui/src/listbox/listbox-strings.ts` |
+| `localized-input` | `allLanguages` | `All languages` | `@pdxui/ui/src/localized-input/localized-input-strings.ts` |
+| `localized-input` | `field` | `{label} ({language})` | `@pdxui/ui/src/localized-input/localized-input-strings.ts` |
+| `localized-input` | `label` | `Text` | `@pdxui/ui/src/localized-input/localized-input-strings.ts` |
+| `localized-input` | `language` | `Language: {language}` | `@pdxui/ui/src/localized-input/localized-input-strings.ts` |
+| `localized-input` | `languages` | `Languages` | `@pdxui/ui/src/localized-input/localized-input-strings.ts` |
+| `localized-input` | `missing` | `missing` | `@pdxui/ui/src/localized-input/localized-input-strings.ts` |
+| `mention` | `label` | `Mentions` | `@pdxui/ui/src/mention/mention-strings.ts` |
 | `mention` | `loading` | `Loading...` | `@pdxui/ui/src/mention/mention-strings.ts` |
 | `mention` | `noResults` | `No results` | `@pdxui/ui/src/mention/mention-strings.ts` |
 | `mention` | `placeholder` | `Type @ to mention someone` | `@pdxui/ui/src/mention/mention-strings.ts` |
 | `mention` | `suggestions` | `{n, plural, one {# suggestion} other {# suggestions}}` | `@pdxui/ui/src/mention/mention-strings.ts` |
-| `menubar` | `label` | `Menu` | `@pdxui/ui/src/shared/i18n.ts` |
-| `nav-menu` | `badge` | `{label}, {badge} new` | `@pdxui/ui/src/shared/i18n.ts` |
-| `nav-menu` | `label` | `Navigation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `nav-menu` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
-| `nav-menu` | `resultsAvailable` | `{n, plural, one {# result available} other {# results available}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `navbar` | `mainNav` | `Main navigation` | `@pdxui/ui/src/shared/i18n.ts` |
-| `navbar` | `toggle` | `Toggle menu` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `all` | `All` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `arrived` | `New notification: {title}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `bellUnread` | `Notifications, {n} unread` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `empty` | `No notifications` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `emptyUnread` | `No unread notifications` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `filter` | `Show` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `label` | `Notifications` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `loading` | `Loading…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `markAll` | `Mark all as read` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `remove` | `Remove {title}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `today` | `Today` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `unread` | `Unread` | `@pdxui/ui/src/shared/i18n.ts` |
-| `notification-center` | `yesterday` | `Yesterday` | `@pdxui/ui/src/shared/i18n.ts` |
-| `number-input` | `caretHint` | `The arrow keys change the digit before the cursor` | `@pdxui/ui/src/shared/i18n.ts` |
-| `number-input` | `decrease` | `Decrease` | `@pdxui/ui/src/shared/i18n.ts` |
-| `number-input` | `increase` | `Increase` | `@pdxui/ui/src/shared/i18n.ts` |
-| `number-input` | `negative` | `Negative` | `@pdxui/ui/src/shared/i18n.ts` |
-| `otp-input` | `digit` | `Digit {n} of {total}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `otp-input` | `label` | `Verification code` | `@pdxui/ui/src/shared/i18n.ts` |
-| `otp-input` | `maskedLabel` | `PIN` | `@pdxui/ui/src/shared/i18n.ts` |
-| `overlay` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `overlay` | `ok` | `OK` | `@pdxui/ui/src/shared/i18n.ts` |
-| `page-header` | `breadcrumb` | `Breadcrumb` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `all` | `All` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `first` | `First page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `label` | `Pagination` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `last` | `Last page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `next` | `Next page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `none` | `0 of 0` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `page` | `Page {n}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `pageSize` | `Rows per page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `previous` | `Previous page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pagination` | `range` | `{from}–{to} of {total}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `password-input` | `fair` | `Fair` | `@pdxui/ui/src/shared/i18n.ts` |
-| `password-input` | `good` | `Good` | `@pdxui/ui/src/shared/i18n.ts` |
-| `password-input` | `hide` | `Hide password` | `@pdxui/ui/src/shared/i18n.ts` |
-| `password-input` | `show` | `Show password` | `@pdxui/ui/src/shared/i18n.ts` |
-| `password-input` | `strong` | `Strong` | `@pdxui/ui/src/shared/i18n.ts` |
-| `password-input` | `weak` | `Weak` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `apply` | `Apply` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `closeFind` | `Close find` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `date` | `Date` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `download` | `Download` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `error` | `The document could not be opened.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `fieldInstructions` | `Arrow keys move the field; with Shift, further. Alt with the arrow keys resizes it. Delete removes it.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `fieldName` | `{kind}, page {page}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `fieldOf` | `Field {n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `fields` | `Signature fields` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `fieldsCount` | `Fields: {count}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `filled` | `filled in` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `find` | `Find in document` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `findNext` | `Next match` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `findPrevious` | `Previous match` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `finish` | `Finish` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `fitPage` | `Fit page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `fitWidth` | `Fit width` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `initials` | `Initials` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `initialsTitle` | `Your initials` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `isRequired` | `required` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `label` | `PDF document` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `match` | `{n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `movableField` | `movable field` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `next` | `Next page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `nextField` | `Next field` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `noMatches` | `No matches` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `of` | `of {n}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `outline` | `Outline` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `page` | `Page {n} of {count}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `pageNumber` | `Page number` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `panel` | `Side panel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `preparingPrint` | `Preparing to print…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `previous` | `Previous page` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `previousField` | `Previous field` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `print` | `Print` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `printError` | `The document could not be printed.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `readyToFinish` | `Every required field is filled in` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `removeField` | `Remove field` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `required` | `Required` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `requiredLeft` | `Required fields left: {n}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `rotate` | `Rotate clockwise` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `signature` | `Signature` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `signatureTitle` | `Your signature` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `signing` | `Signing` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `text` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `thumbnails` | `Thumbnails` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `toolbar` | `Document tools` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `zoom` | `Zoom` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/shared/i18n.ts` |
-| `pdf-viewer` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/shared/i18n.ts` |
-| `popconfirm` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `popconfirm` | `confirm` | `Confirm` | `@pdxui/ui/src/shared/i18n.ts` |
-| `popconfirm` | `title` | `Are you sure?` | `@pdxui/ui/src/shared/i18n.ts` |
-| `popover` | `label` | `Popover` | `@pdxui/ui/src/shared/i18n.ts` |
-| `progress` | `label` | `Progress` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rating` | `label` | `Rating` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `customRule` | `Custom rule` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `endsAfter` | `After` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `endsOn` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `every` | `Every` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `everyDay` | `Every day` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `everyMonth` | `Every month` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `everyWeek` | `Every week` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `everyYear` | `Every year` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `label` | `Repeat` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `monthlyOn` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `nth1` | `first` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `nth2` | `second` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `nth3` | `third` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `nth4` | `fourth` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `nthLast` | `last` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `onDays` | `On` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `onLastMonthDay` | `The last day` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `onMonthDay` | `Day {day}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `onNthWeekday` | `The {nth} {weekday}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `repeatEnds` | `Ends` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `repeatNever` | `Never` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `repeats` | `Repeats` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `repeatUntil` | `End repeat` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryCount` | `{rule}, {n, plural, one {once} other {# times}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryCustom` | `Custom rule` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryDaily` | `{n, plural, one {Every day} other {Every # days}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryMonthly` | `{n, plural, one {Every month} other {Every # months}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryNone` | `Does not repeat` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryOnDays` | `{rule} on {days}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryOnLastMonthDay` | `{rule} on the last day` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryOnMonthDay` | `{rule} on day {day}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryOnNthWeekday` | `{rule} on the {nth} {weekday}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryUntil` | `{rule}, until {date}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryWeekly` | `{n, plural, one {Every week} other {Every # weeks}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `summaryYearly` | `{n, plural, one {Every year} other {Every # years}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `times` | `Times` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `unitDays` | `days` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `unitMonths` | `months` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `unitWeeks` | `weeks` | `@pdxui/ui/src/shared/i18n.ts` |
-| `recurrence-editor` | `unitYears` | `years` | `@pdxui/ui/src/shared/i18n.ts` |
-| `relation-picker` | `add` | `Add selected` | `@pdxui/ui/src/shared/i18n.ts` |
-| `relation-picker` | `selected` | `{n} selected` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `addColumnAfter` | `Insert column after` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `addColumnBefore` | `Insert column before` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `addRowAfter` | `Insert row below` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `addRowBefore` | `Insert row above` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `align` | `Text alignment` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `alignCenter` | `Align center` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `alignFull` | `Align full` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `alignLeft` | `Align left` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `alignRight` | `Align right` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `altRequired` | `Describe the image, or mark it decorative` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `apply` | `Apply` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `bold` | `Bold` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `bulletList` | `Bullet list` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `clearFormatting` | `Clear formatting` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `closeFind` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `code` | `Code` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `codeblock` | `Code block` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `colorAccent` | `Accent` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `colorDanger` | `Danger` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `colorInfo` | `Info` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `colorMuted` | `Muted` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `colorPrimary` | `Primary` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `colorSuccess` | `Success` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `colorWarning` | `Warning` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `customColor` | `Custom color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `deleteColumn` | `Delete column` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `deleteRow` | `Delete row` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `deleteTable` | `Delete table` | `@pdxui/ui/src/shared/i18n.ts` |
+| `menubar` | `label` | `Menu` | `@pdxui/ui/src/menubar/menubar-strings.ts` |
+| `nav-menu` | `badge` | `{label}, {badge} new` | `@pdxui/ui/src/nav-menu/nav-menu-strings.ts` |
+| `nav-menu` | `label` | `Navigation` | `@pdxui/ui/src/nav-menu/nav-menu-strings.ts` |
+| `nav-menu` | `noResults` | `No results` | `@pdxui/ui/src/nav-menu/nav-menu-strings.ts` |
+| `nav-menu` | `resultsAvailable` | `{n, plural, one {# result available} other {# results available}}` | `@pdxui/ui/src/nav-menu/nav-menu-strings.ts` |
+| `navbar` | `mainNav` | `Main navigation` | `@pdxui/ui/src/navbar/navbar-strings.ts` |
+| `navbar` | `toggle` | `Toggle menu` | `@pdxui/ui/src/navbar/navbar-strings.ts` |
+| `notification-center` | `all` | `All` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `arrived` | `New notification: {title}` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `bellUnread` | `Notifications, {n} unread` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `empty` | `No notifications` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `emptyUnread` | `No unread notifications` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `filter` | `Show` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `label` | `Notifications` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `loading` | `Loading…` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `markAll` | `Mark all as read` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `remove` | `Remove {title}` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `today` | `Today` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `unread` | `Unread` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `notification-center` | `yesterday` | `Yesterday` | `@pdxui/ui/src/notification-center/notification-center-strings.ts` |
+| `number-input` | `caretHint` | `The arrow keys change the digit before the cursor` | `@pdxui/ui/src/number-input/number-input-strings.ts` |
+| `number-input` | `decrease` | `Decrease` | `@pdxui/ui/src/number-input/number-input-strings.ts` |
+| `number-input` | `increase` | `Increase` | `@pdxui/ui/src/number-input/number-input-strings.ts` |
+| `number-input` | `negative` | `Negative` | `@pdxui/ui/src/number-input/number-input-strings.ts` |
+| `otp-input` | `digit` | `Digit {n} of {total}` | `@pdxui/ui/src/otp-input/otp-input-strings.ts` |
+| `otp-input` | `label` | `Verification code` | `@pdxui/ui/src/otp-input/otp-input-strings.ts` |
+| `otp-input` | `maskedLabel` | `PIN` | `@pdxui/ui/src/otp-input/otp-input-strings.ts` |
+| `overlay` | `close` | `Close` | `@pdxui/ui/src/overlay/overlay-strings.ts` |
+| `overlay` | `ok` | `OK` | `@pdxui/ui/src/overlay/overlay-strings.ts` |
+| `page-header` | `breadcrumb` | `Breadcrumb` | `@pdxui/ui/src/page-header/page-header-strings.ts` |
+| `pagination` | `all` | `All` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `first` | `First page` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `label` | `Pagination` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `last` | `Last page` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `next` | `Next page` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `none` | `0 of 0` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `page` | `Page {n}` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `pageSize` | `Rows per page` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `previous` | `Previous page` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `pagination` | `range` | `{from}–{to} of {total}` | `@pdxui/ui/src/pagination/pagination-strings.ts` |
+| `password-input` | `fair` | `Fair` | `@pdxui/ui/src/password-input/password-input-strings.ts` |
+| `password-input` | `good` | `Good` | `@pdxui/ui/src/password-input/password-input-strings.ts` |
+| `password-input` | `hide` | `Hide password` | `@pdxui/ui/src/password-input/password-input-strings.ts` |
+| `password-input` | `show` | `Show password` | `@pdxui/ui/src/password-input/password-input-strings.ts` |
+| `password-input` | `strong` | `Strong` | `@pdxui/ui/src/password-input/password-input-strings.ts` |
+| `password-input` | `weak` | `Weak` | `@pdxui/ui/src/password-input/password-input-strings.ts` |
+| `pdf-viewer` | `apply` | `Apply` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `cancel` | `Cancel` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `closeFind` | `Close find` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `date` | `Date` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `download` | `Download` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `error` | `The document could not be opened.` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `fieldInstructions` | `Arrow keys move the field; with Shift, further. Alt with the arrow keys resizes it. Delete removes it.` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `fieldName` | `{kind}, page {page}` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `fieldOf` | `Field {n} of {count}` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `fields` | `Signature fields` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `fieldsCount` | `Fields: {count}` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `filled` | `filled in` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `find` | `Find in document` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `findNext` | `Next match` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `findPrevious` | `Previous match` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `finish` | `Finish` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `fitPage` | `Fit page` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `fitWidth` | `Fit width` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `initials` | `Initials` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `initialsTitle` | `Your initials` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `isRequired` | `required` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `label` | `PDF document` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `match` | `{n} of {count}` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `movableField` | `movable field` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `next` | `Next page` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `nextField` | `Next field` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `noMatches` | `No matches` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `of` | `of {n}` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `outline` | `Outline` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `page` | `Page {n} of {count}` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `pageNumber` | `Page number` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `panel` | `Side panel` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `preparingPrint` | `Preparing to print…` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `previous` | `Previous page` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `previousField` | `Previous field` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `print` | `Print` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `printError` | `The document could not be printed.` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `readyToFinish` | `Every required field is filled in` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `removeField` | `Remove field` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `required` | `Required` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `requiredLeft` | `Required fields left: {n}` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `rotate` | `Rotate clockwise` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `signature` | `Signature` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `signatureTitle` | `Your signature` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `signing` | `Signing` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `text` | `Text` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `thumbnails` | `Thumbnails` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `toolbar` | `Document tools` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `zoom` | `Zoom` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `zoomIn` | `Zoom in` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `pdf-viewer` | `zoomOut` | `Zoom out` | `@pdxui/ui/src/pdf-viewer/pdf-viewer-strings.ts` |
+| `popconfirm` | `cancel` | `Cancel` | `@pdxui/ui/src/popconfirm/popconfirm-strings.ts` |
+| `popconfirm` | `confirm` | `Confirm` | `@pdxui/ui/src/popconfirm/popconfirm-strings.ts` |
+| `popconfirm` | `title` | `Are you sure?` | `@pdxui/ui/src/popconfirm/popconfirm-strings.ts` |
+| `popover` | `label` | `Popover` | `@pdxui/ui/src/popover/popover-strings.ts` |
+| `progress` | `label` | `Progress` | `@pdxui/ui/src/progress/progress-strings.ts` |
+| `rating` | `label` | `Rating` | `@pdxui/ui/src/rating/rating-strings.ts` |
+| `recurrence-editor` | `customRule` | `Custom rule` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `endsAfter` | `After` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `endsOn` | `On` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `every` | `Every` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `everyDay` | `Every day` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `everyMonth` | `Every month` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `everyWeek` | `Every week` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `everyYear` | `Every year` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `label` | `Repeat` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `monthlyOn` | `On` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `nth1` | `first` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `nth2` | `second` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `nth3` | `third` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `nth4` | `fourth` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `nthLast` | `last` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `onDays` | `On` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `onLastMonthDay` | `The last day` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `onMonthDay` | `Day {day}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `onNthWeekday` | `The {nth} {weekday}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `repeatEnds` | `Ends` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `repeatNever` | `Never` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `repeats` | `Repeats` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `repeatUntil` | `End repeat` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryCount` | `{rule}, {n, plural, one {once} other {# times}}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryCustom` | `Custom rule` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryDaily` | `{n, plural, one {Every day} other {Every # days}}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryMonthly` | `{n, plural, one {Every month} other {Every # months}}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryNone` | `Does not repeat` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryOnDays` | `{rule} on {days}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryOnLastMonthDay` | `{rule} on the last day` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryOnMonthDay` | `{rule} on day {day}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryOnNthWeekday` | `{rule} on the {nth} {weekday}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryUntil` | `{rule}, until {date}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryWeekly` | `{n, plural, one {Every week} other {Every # weeks}}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `summaryYearly` | `{n, plural, one {Every year} other {Every # years}}` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `times` | `Times` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `unitDays` | `days` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `unitMonths` | `months` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `unitWeeks` | `weeks` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `recurrence-editor` | `unitYears` | `years` | `@pdxui/ui/src/recurrence-editor/recurrence-editor-strings.ts` |
+| `relation-picker` | `add` | `Add selected` | `@pdxui/ui/src/relation-picker/relation-picker-strings.ts` |
+| `relation-picker` | `selected` | `{n} selected` | `@pdxui/ui/src/relation-picker/relation-picker-strings.ts` |
+| `rich-text` | `addColumnAfter` | `Insert column after` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `addColumnBefore` | `Insert column before` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `addRowAfter` | `Insert row below` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `addRowBefore` | `Insert row above` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `align` | `Text alignment` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `alignCenter` | `Align center` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `alignFull` | `Align full` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `alignLeft` | `Align left` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `alignRight` | `Align right` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `altRequired` | `Describe the image, or mark it decorative` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `apply` | `Apply` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `bold` | `Bold` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `bulletList` | `Bullet list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `cancel` | `Cancel` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `clearFormatting` | `Clear formatting` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `closeFind` | `Close` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `code` | `Code` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `codeblock` | `Code block` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `colorAccent` | `Accent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `colorDanger` | `Danger` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `colorInfo` | `Info` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `colorMuted` | `Muted` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `colorPrimary` | `Primary` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `colorSuccess` | `Success` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `colorWarning` | `Warning` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `customColor` | `Custom color` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `deleteColumn` | `Delete column` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `deleteRow` | `Delete row` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `deleteTable` | `Delete table` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `emojiActivities` | `Activities` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `emojiAnimals` | `Animals and nature` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `emojiFlags` | `Flags` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -726,12 +726,12 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `emojiSymbols` | `Symbols` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `emojiTab` | `Emoji` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `emojiTravel` | `Travel and places` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
-| `rich-text` | `find` | `Find` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `findCount` | `{current} of {total}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `findNext` | `Next match` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `findPrevious` | `Previous match` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `findReplace` | `Find and replace` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `fullscreen` | `Full screen` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `find` | `Find` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `findCount` | `{current} of {total}` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `findNext` | `Next match` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `findPrevious` | `Previous match` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `findReplace` | `Find and replace` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fullscreen` | `Full screen` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `greekAlpha` | `alpha` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekBeta` | `beta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekCapital` | `Greek capital letter {name}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -758,46 +758,46 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `greekUpsilon` | `upsilon` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekXi` | `xi` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekZeta` | `zeta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
-| `rich-text` | `groupBlocks` | `Blocks` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `groupEditing` | `Editing` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `groupLists` | `Lists` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `groupText` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `hardBreak` | `Line break` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `heading` | `Heading` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `heading1` | `Heading 1` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `heading2` | `Heading 2` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `heading3` | `Heading 3` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `heading4` | `Heading 4` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `heading5` | `Heading 5` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `heading6` | `Heading 6` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `highlight` | `Highlight` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `highlightColor` | `Highlight color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `hr` | `Horizontal rule` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `image` | `Insert image` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `imageAlt` | `Alt text` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `imageDecorative` | `Decorative (no alt text)` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `imageFromUrl` | `From URL` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `imageUrl` | `Image URL` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `imageWidth` | `Width (px)` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `indent` | `Increase indent` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `insert` | `Insert` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `insertSymbol` | `Special characters` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `insertTable` | `Insert table` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `insertVariable` | `Insert variable` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `invalidUrl` | `Enter a valid address` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `invalidWidth` | `Enter a width in whole pixels` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `italic` | `Italic` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `label` | `Rich text editor` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `groupBlocks` | `Blocks` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `groupEditing` | `Editing` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `groupLists` | `Lists` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `groupText` | `Text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `hardBreak` | `Line break` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `heading` | `Heading` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `heading1` | `Heading 1` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `heading2` | `Heading 2` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `heading3` | `Heading 3` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `heading4` | `Heading 4` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `heading5` | `Heading 5` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `heading6` | `Heading 6` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `highlight` | `Highlight` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `highlightColor` | `Highlight color` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `hr` | `Horizontal rule` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `image` | `Insert image` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageAlt` | `Alt text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageDecorative` | `Decorative (no alt text)` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageFromUrl` | `From URL` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageUrl` | `Image URL` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageWidth` | `Width (px)` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `indent` | `Increase indent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `insert` | `Insert` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `insertSymbol` | `Special characters` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `insertTable` | `Insert table` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `insertVariable` | `Insert variable` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `invalidUrl` | `Enter a valid address` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `invalidWidth` | `Enter a width in whole pixels` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `italic` | `Italic` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `label` | `Rich text editor` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `latinAe` | `Latin small letter ae` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `latinCapital` | `Latin capital letter {letter} with {mark}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `latinOe` | `Latin small ligature oe` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `latinSharpS` | `Latin small letter sharp s` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `latinSmall` | `Latin small letter {letter} with {mark}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
-| `rich-text` | `link` | `Link` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `linkNewTab` | `Open in a new tab` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `linkText` | `Text` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `linkUrl` | `Link URL` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `list` | `List` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `link` | `Link` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `linkNewTab` | `Open in a new tab` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `linkText` | `Text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `linkUrl` | `Link URL` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `list` | `List` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `markAcute` | `acute` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markCaron` | `caron` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markCedilla` | `cedilla` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -807,31 +807,31 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `markRing` | `ring above` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markStroke` | `stroke` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markTilde` | `tilde` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
-| `rich-text` | `matchCase` | `Match case` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `more` | `More` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `print` | `Print` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `matchCase` | `Match case` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `more` | `More` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `print` | `Print` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `recentSymbols` | `Recently used` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
-| `rich-text` | `redo` | `Redo` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `removeColor` | `Remove color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `removeImage` | `Remove image` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `removeLink` | `Remove link` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `replace` | `Replace` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `replaceAll` | `Replace all` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `replaceWith` | `Replace with` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `selectAll` | `Select all` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `shortcuts` | `Keyboard shortcuts` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `source` | `View HTML source` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `suggestionClose` | `Close suggestions` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `suggestionInsert` | `Insert suggestion` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `suggestionNext` | `Next suggestion` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `suggestionPrevious` | `Previous suggestion` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `superscript` | `Superscript` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `redo` | `Redo` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `removeColor` | `Remove color` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `removeImage` | `Remove image` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `removeLink` | `Remove link` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `replace` | `Replace` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `replaceAll` | `Replace all` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `replaceWith` | `Replace with` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `selectAll` | `Select all` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `shortcuts` | `Keyboard shortcuts` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `source` | `View HTML source` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `suggestionClose` | `Close suggestions` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `suggestionInsert` | `Insert suggestion` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `suggestionNext` | `Next suggestion` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `suggestionPrevious` | `Previous suggestion` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `superscript` | `Superscript` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `symbolAlmostEqual` | `Almost equal to` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `symbolArrowDown` | `Downwards arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `symbolArrowLeft` | `Leftwards arrow` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -901,18 +901,18 @@ placeholders, filled at render: keep them in the translation.
 | `rich-text` | `symbolTradeMark` | `Trade mark sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `symbolWon` | `Won sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `symbolYen` | `Yen sign` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
-| `rich-text` | `table` | `Table` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `tableSize` | `{rows} × {cols}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `taskList` | `Task list` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `textColor` | `Text color` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `toggleHeaderRow` | `Header row` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `toggleReplace` | `Toggle replace` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `toolbar` | `Text formatting` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `underline` | `Underline` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `undo` | `Undo` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `undoInputRule` | `Undo automatic formatting` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `variables` | `Variables` | `@pdxui/ui/src/shared/i18n.ts` |
-| `rich-text` | `wholeWord` | `Whole word` | `@pdxui/ui/src/shared/i18n.ts` |
+| `rich-text` | `table` | `Table` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `tableSize` | `{rows} × {cols}` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `taskList` | `Task list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `textColor` | `Text color` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `toggleHeaderRow` | `Header row` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `toggleReplace` | `Toggle replace` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `toolbar` | `Text formatting` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `underline` | `Underline` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `undo` | `Undo` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `undoInputRule` | `Undo automatic formatting` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `variables` | `Variables` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `wholeWord` | `Whole word` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `router` | `backHome` | `← Back to home` | `@pdxui/router/src/outlet.ts` |
 | `router` | `error` | `Error {code}` | `@pdxui/router/src/outlet.ts` |
 | `router` | `loaderFailed` | `This page could not load its data` | `@pdxui/router/src/outlet.ts` |
@@ -920,142 +920,142 @@ placeholders, filled at render: keep them in the translation.
 | `router` | `loading` | `Loading...` | `@pdxui/router/src/outlet.ts` |
 | `router` | `notFound` | `Page not found` | `@pdxui/router/src/outlet.ts` |
 | `router` | `retry` | `Try again` | `@pdxui/router/src/outlet.ts` |
-| `scheduler` | `agenda` | `Agenda` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `allDay` | `All day` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `applyTo` | `Apply to` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `cancel` | `Cancel` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `cancelled` | `Move cancelled. {title} is back.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `created` | `{title} created` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `createInstructions` | `Shift and the arrow keys select empty slots, Enter creates an event over them, and Escape cancels.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `day` | `Day` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `dayName` | `{date}, {count, plural, =0 {no events} one {# event} other {# events}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `daysView` | `{count} days` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `delete` | `Delete` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `deleted` | `{title} deleted` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `editEvent` | `Edit event` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `endBeforeStart` | `The end must come after the start.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `endColumn` | `End` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `endDate` | `End date` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `endsField` | `Ends` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `endTime` | `End time` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `eventName` | `{title}, {when}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `eventNameTimeFirst` | `{time} {title}, {when}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `export` | `Export` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `exportCsv` | `CSV (.csv)` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `exportIcs` | `iCalendar (.ics)` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `exportXlsx` | `Excel (.xlsx)` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `instructions` | `Press Space to pick the event up, the arrow keys to move it, Shift and the arrow keys to move its end, Alt, Shift and the arrow keys to move its start, Space or Enter to drop it, and Escape to cancel.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `label` | `Scheduler` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `lifted` | `{title} lifted. {when}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `menu` | `Change {title}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `month` | `Month` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `more` | `+{count} more` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `moreName` | `{count, plural, one {# more event} other {# more events}}, {date}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `moved` | `{title} moved` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `moveItem` | `Move` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `newEvent` | `New event` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `next` | `Next period` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `noEvents` | `No events in this period` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `notesField` | `Notes` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `overlapRefused` | `{title} not changed: it would overlap {count, plural, one {# event} other {# events}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `picked` | `{title} picked up. Choose the slot to move it to, or press Escape.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `pickedResize` | `{title} picked up. Choose the slot it should end in, or press Escape.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `previous` | `Previous period` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `print` | `Print` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `refused` | `{title} not changed` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `resized` | `{title} resized` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `resizeItem` | `Resize` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `resource` | `Resource` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `save` | `Save` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `saved` | `{title} saved` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `selectCancelled` | `Selection cancelled.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `selected` | `{when} selected.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `startColumn` | `Start` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `startDate` | `Start date` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `startsField` | `Starts` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `startTime` | `Start time` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `thisOccurrence` | `This occurrence` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `time` | `Time` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `timeline` | `Timeline` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `titleField` | `Title` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `titleRequired` | `Give the event a title.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `today` | `Today` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `toolbar` | `Calendar` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `viewMenu` | `View: {view}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `views` | `View` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `week` | `Week` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `wholeSeries` | `The whole series` | `@pdxui/ui/src/shared/i18n.ts` |
-| `scheduler` | `year` | `Year` | `@pdxui/ui/src/shared/i18n.ts` |
-| `search-input` | `clear` | `Clear search` | `@pdxui/ui/src/shared/i18n.ts` |
-| `search-input` | `placeholder` | `Search...` | `@pdxui/ui/src/shared/i18n.ts` |
-| `search-input` | `searching` | `Searching` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `create` | `Create "{query}"` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `listbox` | `Options` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `loading` | `Loading` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `noResults` | `No results` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `optionsAvailable` | `{n, plural, one {# option available} other {# options available}}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `remove` | `Remove {label}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `search` | `Search...` | `@pdxui/ui/src/shared/i18n.ts` |
-| `select` | `selected` | `{n} selected` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `addCondition` | `+ Add condition` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `and` | `AND` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `apply` | `Apply` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `columns` | `Columns` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `date` | `Date...` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `from` | `From…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `loading` | `Loading…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `noMatches` | `No matches` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `or` | `OR` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `removeCondition` | `- Remove condition` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `search` | `Search…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `select` | `Select…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `selectAll` | `Select all` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `to` | `To…` | `@pdxui/ui/src/shared/i18n.ts` |
-| `shared` | `value` | `Value...` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sidebar` | `label` | `Sidebar` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `cleared` | `Signature cleared` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `draw` | `Draw` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `empty` | `{label}, empty` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `label` | `Signature` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `placeholder` | `Sign here` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `signed` | `{label}, signed` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `type` | `Type` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `typeLabel` | `Type your name` | `@pdxui/ui/src/shared/i18n.ts` |
-| `signature-pad` | `undo` | `Undo` | `@pdxui/ui/src/shared/i18n.ts` |
-| `slider` | `maximum` | `Maximum` | `@pdxui/ui/src/shared/i18n.ts` |
-| `slider` | `maximumOf` | `{label}, maximum` | `@pdxui/ui/src/shared/i18n.ts` |
-| `slider` | `minimum` | `Minimum` | `@pdxui/ui/src/shared/i18n.ts` |
-| `slider` | `minimumOf` | `{label}, minimum` | `@pdxui/ui/src/shared/i18n.ts` |
-| `slider` | `value` | `Value` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sortable-list` | `cancelled` | `Reorder cancelled.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sortable-list` | `draggable` | `draggable` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sortable-list` | `dropped` | `{label} dropped.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sortable-list` | `instructions` | `Press Space or Enter to lift the item, the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sortable-list` | `lifted` | `{label} lifted.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sortable-list` | `position` | `Position {position} of {total}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sortable-list` | `reorder` | `Reorder {label}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sparkline` | `empty` | `No data` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sparkline` | `separator` | `, ` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sparkline` | `summary` | `Trend: {values}, last {last}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `sparkline` | `summaryLong` | `Trend of {n} values from {first} to {last}, low {min}, high {max}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `spinner` | `loading` | `Loading` | `@pdxui/ui/src/shared/i18n.ts` |
-| `split-button` | `menu` | `More actions` | `@pdxui/ui/src/shared/i18n.ts` |
-| `splitter` | `label` | `Resize panels` | `@pdxui/ui/src/shared/i18n.ts` |
-| `switch` | `label` | `Toggle` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tabs` | `add` | `Add tab` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tabs` | `close` | `Close` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tabs` | `closeAfter` | `Close tabs after this one` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tabs` | `closeOthers` | `Close other tabs` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tabs` | `more` | `More tabs` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tabs` | `moved` | `{label}, position {position} of {total}.` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tag-input` | `add` | `Add tag` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tag-input` | `added` | `{tag} added` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tag-input` | `label` | `Tag input` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tag-input` | `remove` | `Remove {tag}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tag-input` | `removed` | `{tag} removed` | `@pdxui/ui/src/shared/i18n.ts` |
+| `scheduler` | `agenda` | `Agenda` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `allDay` | `All day` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `applyTo` | `Apply to` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `cancel` | `Cancel` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `cancelled` | `Move cancelled. {title} is back.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `created` | `{title} created` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `createInstructions` | `Shift and the arrow keys select empty slots, Enter creates an event over them, and Escape cancels.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `day` | `Day` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `dayName` | `{date}, {count, plural, =0 {no events} one {# event} other {# events}}` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `daysView` | `{count} days` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `delete` | `Delete` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `deleted` | `{title} deleted` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `editEvent` | `Edit event` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `endBeforeStart` | `The end must come after the start.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `endColumn` | `End` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `endDate` | `End date` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `endsField` | `Ends` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `endTime` | `End time` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `eventName` | `{title}, {when}` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `eventNameTimeFirst` | `{time} {title}, {when}` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `export` | `Export` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `exportCsv` | `CSV (.csv)` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `exportIcs` | `iCalendar (.ics)` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `exportXlsx` | `Excel (.xlsx)` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `instructions` | `Press Space to pick the event up, the arrow keys to move it, Shift and the arrow keys to move its end, Alt, Shift and the arrow keys to move its start, Space or Enter to drop it, and Escape to cancel.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `label` | `Scheduler` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `lifted` | `{title} lifted. {when}.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `menu` | `Change {title}` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `month` | `Month` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `more` | `+{count} more` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `moreName` | `{count, plural, one {# more event} other {# more events}}, {date}` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `moved` | `{title} moved` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `moveItem` | `Move` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `newEvent` | `New event` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `next` | `Next period` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `noEvents` | `No events in this period` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `notesField` | `Notes` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `overlapRefused` | `{title} not changed: it would overlap {count, plural, one {# event} other {# events}}` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `picked` | `{title} picked up. Choose the slot to move it to, or press Escape.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `pickedResize` | `{title} picked up. Choose the slot it should end in, or press Escape.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `previous` | `Previous period` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `print` | `Print` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `refused` | `{title} not changed` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `resized` | `{title} resized` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `resizeItem` | `Resize` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `resource` | `Resource` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `save` | `Save` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `saved` | `{title} saved` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `selectCancelled` | `Selection cancelled.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `selected` | `{when} selected.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `startColumn` | `Start` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `startDate` | `Start date` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `startsField` | `Starts` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `startTime` | `Start time` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `thisOccurrence` | `This occurrence` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `time` | `Time` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `timeline` | `Timeline` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `titleField` | `Title` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `titleRequired` | `Give the event a title.` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `today` | `Today` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `toolbar` | `Calendar` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `viewMenu` | `View: {view}` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `views` | `View` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `week` | `Week` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `wholeSeries` | `The whole series` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `scheduler` | `year` | `Year` | `@pdxui/ui/src/scheduler/scheduler-strings.ts` |
+| `search-input` | `clear` | `Clear search` | `@pdxui/ui/src/search-input/search-input-strings.ts` |
+| `search-input` | `placeholder` | `Search...` | `@pdxui/ui/src/search-input/search-input-strings.ts` |
+| `search-input` | `searching` | `Searching` | `@pdxui/ui/src/search-input/search-input-strings.ts` |
+| `select` | `clear` | `Clear` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `create` | `Create "{query}"` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `listbox` | `Options` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `loading` | `Loading` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `noResults` | `No results` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `optionsAvailable` | `{n, plural, one {# option available} other {# options available}}` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `remove` | `Remove {label}` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `search` | `Search...` | `@pdxui/ui/src/select/select-strings.ts` |
+| `select` | `selected` | `{n} selected` | `@pdxui/ui/src/select/select-strings.ts` |
+| `shared` | `addCondition` | `+ Add condition` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `and` | `AND` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `apply` | `Apply` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `clear` | `Clear` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `columns` | `Columns` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `date` | `Date...` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `from` | `From…` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `loading` | `Loading…` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `noMatches` | `No matches` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `or` | `OR` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `removeCondition` | `- Remove condition` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `search` | `Search…` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `select` | `Select…` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `selectAll` | `Select all` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `to` | `To…` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `shared` | `value` | `Value...` | `@pdxui/ui/src/shared/shared-strings.ts` |
+| `sidebar` | `label` | `Sidebar` | `@pdxui/ui/src/sidebar/sidebar-strings.ts` |
+| `signature-pad` | `clear` | `Clear` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `cleared` | `Signature cleared` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `draw` | `Draw` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `empty` | `{label}, empty` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `label` | `Signature` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `placeholder` | `Sign here` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `signed` | `{label}, signed` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `type` | `Type` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `typeLabel` | `Type your name` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `signature-pad` | `undo` | `Undo` | `@pdxui/ui/src/signature-pad/signature-pad-strings.ts` |
+| `slider` | `maximum` | `Maximum` | `@pdxui/ui/src/slider/slider-strings.ts` |
+| `slider` | `maximumOf` | `{label}, maximum` | `@pdxui/ui/src/slider/slider-strings.ts` |
+| `slider` | `minimum` | `Minimum` | `@pdxui/ui/src/slider/slider-strings.ts` |
+| `slider` | `minimumOf` | `{label}, minimum` | `@pdxui/ui/src/slider/slider-strings.ts` |
+| `slider` | `value` | `Value` | `@pdxui/ui/src/slider/slider-strings.ts` |
+| `sortable-list` | `cancelled` | `Reorder cancelled.` | `@pdxui/ui/src/sortable-list/sortable-list-strings.ts` |
+| `sortable-list` | `draggable` | `draggable` | `@pdxui/ui/src/sortable-list/sortable-list-strings.ts` |
+| `sortable-list` | `dropped` | `{label} dropped.` | `@pdxui/ui/src/sortable-list/sortable-list-strings.ts` |
+| `sortable-list` | `instructions` | `Press Space or Enter to lift the item, the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.` | `@pdxui/ui/src/sortable-list/sortable-list-strings.ts` |
+| `sortable-list` | `lifted` | `{label} lifted.` | `@pdxui/ui/src/sortable-list/sortable-list-strings.ts` |
+| `sortable-list` | `position` | `Position {position} of {total}.` | `@pdxui/ui/src/sortable-list/sortable-list-strings.ts` |
+| `sortable-list` | `reorder` | `Reorder {label}` | `@pdxui/ui/src/sortable-list/sortable-list-strings.ts` |
+| `sparkline` | `empty` | `No data` | `@pdxui/ui/src/chart/sparkline-strings.ts` |
+| `sparkline` | `separator` | `, ` | `@pdxui/ui/src/chart/sparkline-strings.ts` |
+| `sparkline` | `summary` | `Trend: {values}, last {last}` | `@pdxui/ui/src/chart/sparkline-strings.ts` |
+| `sparkline` | `summaryLong` | `Trend of {n} values from {first} to {last}, low {min}, high {max}` | `@pdxui/ui/src/chart/sparkline-strings.ts` |
+| `spinner` | `loading` | `Loading` | `@pdxui/ui/src/spinner/spinner-strings.ts` |
+| `split-button` | `menu` | `More actions` | `@pdxui/ui/src/split-button/split-button-strings.ts` |
+| `splitter` | `label` | `Resize panels` | `@pdxui/ui/src/splitter/splitter-strings.ts` |
+| `switch` | `label` | `Toggle` | `@pdxui/ui/src/switch-toggle/switch-strings.ts` |
+| `tabs` | `add` | `Add tab` | `@pdxui/ui/src/tabs/tabs-strings.ts` |
+| `tabs` | `close` | `Close` | `@pdxui/ui/src/tabs/tabs-strings.ts` |
+| `tabs` | `closeAfter` | `Close tabs after this one` | `@pdxui/ui/src/tabs/tabs-strings.ts` |
+| `tabs` | `closeOthers` | `Close other tabs` | `@pdxui/ui/src/tabs/tabs-strings.ts` |
+| `tabs` | `more` | `More tabs` | `@pdxui/ui/src/tabs/tabs-strings.ts` |
+| `tabs` | `moved` | `{label}, position {position} of {total}.` | `@pdxui/ui/src/tabs/tabs-strings.ts` |
+| `tag-input` | `add` | `Add tag` | `@pdxui/ui/src/tag-input/tag-input-strings.ts` |
+| `tag-input` | `added` | `{tag} added` | `@pdxui/ui/src/tag-input/tag-input-strings.ts` |
+| `tag-input` | `label` | `Tag input` | `@pdxui/ui/src/tag-input/tag-input-strings.ts` |
+| `tag-input` | `remove` | `Remove {tag}` | `@pdxui/ui/src/tag-input/tag-input-strings.ts` |
+| `tag-input` | `removed` | `{tag} removed` | `@pdxui/ui/src/tag-input/tag-input-strings.ts` |
 | `time-picker` | `choose` | `Choose a time` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
 | `time-picker` | `decrement` | `Decrement` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
 | `time-picker` | `empty` | `No time` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
@@ -1065,14 +1065,14 @@ placeholders, filled at render: keep them in the translation.
 | `time-picker` | `minute` | `Minute` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
 | `time-picker` | `period` | `AM/PM` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
 | `time-picker` | `second` | `Second` | `@pdxui/ui/src/time-picker/time-picker-strings.ts` |
-| `timeline` | `error` | `error` | `@pdxui/ui/src/shared/i18n.ts` |
-| `timeline` | `info` | `info` | `@pdxui/ui/src/shared/i18n.ts` |
-| `timeline` | `pending` | `In progress...` | `@pdxui/ui/src/shared/i18n.ts` |
-| `timeline` | `success` | `success` | `@pdxui/ui/src/shared/i18n.ts` |
-| `timeline` | `warning` | `warning` | `@pdxui/ui/src/shared/i18n.ts` |
-| `toast` | `dismiss` | `Dismiss` | `@pdxui/ui/src/shared/i18n.ts` |
-| `toolbar` | `label` | `Toolbar` | `@pdxui/ui/src/shared/i18n.ts` |
-| `transfer` | `label` | `Transfer` | `@pdxui/ui/src/shared/i18n.ts` |
+| `timeline` | `error` | `error` | `@pdxui/ui/src/timeline/timeline-strings.ts` |
+| `timeline` | `info` | `info` | `@pdxui/ui/src/timeline/timeline-strings.ts` |
+| `timeline` | `pending` | `In progress...` | `@pdxui/ui/src/timeline/timeline-strings.ts` |
+| `timeline` | `success` | `success` | `@pdxui/ui/src/timeline/timeline-strings.ts` |
+| `timeline` | `warning` | `warning` | `@pdxui/ui/src/timeline/timeline-strings.ts` |
+| `toast` | `dismiss` | `Dismiss` | `@pdxui/ui/src/toast/toast-strings.ts` |
+| `toolbar` | `label` | `Toolbar` | `@pdxui/ui/src/toolbar/toolbar-strings.ts` |
+| `transfer` | `label` | `Transfer` | `@pdxui/ui/src/transfer/transfer-strings.ts` |
 | `transfer` | `moveAllLeft` | `Move all to source` | `@pdxui/ui/src/transfer/transfer-strings.ts` |
 | `transfer` | `moveAllRight` | `Move all to target` | `@pdxui/ui/src/transfer/transfer-strings.ts` |
 | `transfer` | `moveLeft` | `Move to source` | `@pdxui/ui/src/transfer/transfer-strings.ts` |
@@ -1084,17 +1084,17 @@ placeholders, filled at render: keep them in the translation.
 | `transfer` | `selectAll` | `Select all` | `@pdxui/ui/src/transfer/transfer-strings.ts` |
 | `transfer` | `source` | `Source` | `@pdxui/ui/src/transfer/transfer-strings.ts` |
 | `transfer` | `target` | `Target` | `@pdxui/ui/src/transfer/transfer-strings.ts` |
-| `tree-select` | `clear` | `Clear` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tree-select` | `collapse` | `Collapse {label}` | `@pdxui/ui/src/shared/i18n.ts` |
-| `tree-select` | `expand` | `Expand {label}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `tree-select` | `clear` | `Clear` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
+| `tree-select` | `collapse` | `Collapse {label}` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
+| `tree-select` | `expand` | `Expand {label}` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
 | `tree-select` | `noData` | `No data` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
 | `tree-select` | `noMatch` | `No match` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
 | `tree-select` | `placeholder` | `Select...` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
 | `tree-select` | `search` | `Search...` | `@pdxui/ui/src/tree-select/tree-select-strings.ts` |
 | `wizard` | `back` | `Back` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
 | `wizard` | `complete` | `Complete` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
-| `wizard` | `navigation` | `Wizard navigation` | `@pdxui/ui/src/shared/i18n.ts` |
+| `wizard` | `navigation` | `Wizard navigation` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
 | `wizard` | `next` | `Next` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
-| `wizard` | `stepAnnounce` | `Step {current} of {total}: {label}` | `@pdxui/ui/src/shared/i18n.ts` |
+| `wizard` | `stepAnnounce` | `Step {current} of {total}: {label}` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
 | `wizard` | `stepOf` | `Step {current} of {total}` | `@pdxui/ui/src/wizard/wizard-strings.ts` |
-| `wizard` | `steps` | `Wizard steps` | `@pdxui/ui/src/shared/i18n.ts` |
+| `wizard` | `steps` | `Wizard steps` | `@pdxui/ui/src/wizard/wizard-strings.ts` |

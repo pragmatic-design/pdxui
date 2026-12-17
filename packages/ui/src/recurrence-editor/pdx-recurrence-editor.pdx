@@ -47,6 +47,7 @@
 // Formerly pdx-scheduler's repetition fields (#1681): the scheduler's editor renders this. The fields
 // are repeat-form.ts's; the summary is summary.ts's; the rule is read by shared/rrule.ts.
 import { uiString, format } from '../shared/i18n';
+import './recurrence-editor-strings';
 import { resolveLocale } from '../shared/locale';
 import { repeatOf, ruleOf, anchorOf, type RepeatForm } from './repeat-form';
 import { summaryOf, weekdayName, nthWord } from './summary';

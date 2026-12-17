@@ -78,6 +78,7 @@
 import { GLYPH_CHEVRON_DOWN, GLYPH_CHEVRON_UP } from '../shared/glyph-data';
 import { onMount, numberFormatOptions } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
+import './number-input-strings';
 import { resolveLocale, numberSeparators, numberFormat } from '../shared/locale';
 import { dispatchCommit } from '../shared/commit-change';
 import { placeBeforeCaret, caretAfterPlace } from './caret-digit';

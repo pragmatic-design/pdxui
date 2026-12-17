@@ -80,6 +80,7 @@
 import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { onNextFrame } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+import './input-strings';
 import { dispatchCommit } from '../shared/commit-change';
 import { allowsPasswordManager } from './password-manager';
 

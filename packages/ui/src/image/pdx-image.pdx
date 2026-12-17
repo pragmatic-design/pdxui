@@ -20,6 +20,7 @@
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
 import { onDestroy, onNextFrame, untracked } from '@pdxui/core';
 import { uiString, format, uiAttr } from '../shared/i18n';
+import './image-strings';
 import { joinLightboxImages, lightboxImages } from './lightbox-group';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

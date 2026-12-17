@@ -62,8 +62,8 @@ export function localeItems(current: string) {
  * dozens of grid strings in English: `tests/i18n-coverage.spec.ts` derives it from what the pages
  * render plus what they write, and fails naming what is missing. Its second test fails the other way, on a namespace
  * translated here that nothing renders. The keys are the ones the components actually read, copied
- * from where they are registered — `packages/ui/src/shared/i18n.ts`, `data-grid/grid-i18n.ts`,
- * `inline-edit`, and the router's `outlet.ts` — because a guessed key does not fail:
+ * from where they are registered — each component's `packages/ui/src/<name>/<name>-strings.ts`,
+ * `data-grid/grid-i18n.ts`, and the router's `outlet.ts` — because a guessed key does not fail:
  * `setLocaleStrings` accepts it and the component goes on showing English.
  *
  * **Fetched, not eager.** Eager, it puts 12.6 KB of raw JSON in the entry for a language the

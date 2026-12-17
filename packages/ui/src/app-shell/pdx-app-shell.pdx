@@ -92,6 +92,7 @@
 import { GLYPH_CHEVRON_LEFT, GLYPH_CHEVRON_RIGHT, GLYPH_CLOSE, GLYPH_MENU } from '../shared/glyph-data';
 import { hasPermission, locationPath, navigateTo, onMount, onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './app-shell-strings';
 import { allowedGroups, entries, activeEntry, searchGroups, noteRecent, keptKeys } from './model';
 import type { AppShellGroup, AppShellEntry } from './model';
 import '@pdxui/design/components/app-shell.css';

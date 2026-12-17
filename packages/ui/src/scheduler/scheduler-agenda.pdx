@@ -27,6 +27,7 @@
 // handles the clicks, which bubble to it; its parts are pdx-scheduler's (#1110).
 @internal;
 import { uiString } from '../shared/i18n';
+import './scheduler-strings';
 import { dayHeader, spanLabel } from './labels';
 import { eventColorStyle, resourceLabels } from './event-style';
 import type { AgendaDay } from './calendar-model';

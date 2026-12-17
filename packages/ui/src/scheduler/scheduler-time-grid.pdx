@@ -57,6 +57,7 @@
 @internal;
 import { onDestroy, onMount } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './scheduler-strings';
 import { clockLabel, dayHeader, spanLabel } from './labels';
 import { isBusinessTime, type AllDayBar, type BusinessHours, type Column, type HeaderRow, type NowLine, type PlacedEvent, type SchedulerEvent } from './grid-model';
 import { eventColorStyle } from './event-style';

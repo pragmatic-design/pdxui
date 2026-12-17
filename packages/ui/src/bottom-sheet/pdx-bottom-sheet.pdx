@@ -45,6 +45,7 @@
 import { overlayStack, focusTrap, generatedId } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './bottom-sheet-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/bottom-sheet.css';

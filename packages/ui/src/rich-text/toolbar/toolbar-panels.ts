@@ -11,6 +11,7 @@ import type { EditorView } from '../view/view.js';
 import type { EditorTransaction } from '../state/state.js';
 import type { CommandFn } from '../state/plugin.js';
 import { uiString, uiAttr, uiText, format } from '../../shared/i18n';
+import '../rich-text-strings';
 import { onPressOutside } from '../../shared/press-outside';
 import { openGridMenu, closeGridMenu } from '../../data-grid/grid-menu';
 import { insertTable, MAX_TABLE_SIZE } from '../table/table-commands.js';

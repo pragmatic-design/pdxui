@@ -33,18 +33,15 @@ function declarations(): Map<string, Map<string, string[]>> {
         const text = readFileSync(file, 'utf-8');
         const rel = file.slice(SRC.length + 1).replace(/\\/g, '/');
 
-        // registerComponentStrings('name', { key: '…', … })
-        for (const m of text.matchAll(/registerComponentStrings\('([\w-]+)',\s*\{([^}]*)\}/g)) {
-            for (const k of m[2].matchAll(/^\s*'?([\w.]+)'?\s*:/gm)) add(m[1], k[1], rel);
-        }
-        // The shared table: 'name': { key: '…' } entries inside DEFAULTS.
-        if (rel === 'shared/i18n.ts') {
-            const table = text.slice(text.indexOf('const DEFAULTS'), text.indexOf('registerUiDefaults'));
-            for (const m of table.matchAll(/^\s{4}'?([\w-]+)'?:\s*\{([\s\S]*?)\},$/gm)) {
-                // Values emptied first: a default ending in a colon — 'Link URL:' — would read as a key `URL`.
-                const entries = m[2].replace(/'(?:[^'\\\n]|\\.)*'/g, "''");
-                for (const k of entries.matchAll(/([\w]+):\s*'/g)) add(m[1], k[1], rel);
-            }
+        // registerComponentStrings('name', { key: '…', … }), several keys to a line or one. Values and
+        // comments emptied first: a default ending in a colon — 'Link URL:' — would read as a key `URL`,
+        // and a placeholder's `}` — '{count}' — would end the object early (#1975).
+        const code = text
+            .replace(/^\s*\/\/.*$/gm, '')
+            .replace(/'(?:[^'\\\n]|\\.)*'/g, (s, offset: number, all: string) =>
+                (/registerComponentStrings\($/.test(all.slice(Math.max(0, offset - 25), offset)) ? s : "''"));
+        for (const m of code.matchAll(/registerComponentStrings\('([\w-]+)',\s*\{([^}]*)\}/g)) {
+            for (const k of m[2].matchAll(/([\w]+)\s*:\s*''/g)) add(m[1], k[1], rel);
         }
     }
     return out;
@@ -55,6 +52,8 @@ describe('component strings are declared exactly once', () => {
         const d = declarations();
         expect(d.size, 'no component registers strings — the parser is broken').toBeGreaterThan(10);
         expect(d.get('wizard')?.has('stepOf'), 'a known key is seen').toBe(true);
+        // A key that is not first on its line, after a value holding a `}`: the shape the scan once missed.
+        expect(d.get('kanban')?.has('countLimit'), 'a key after `count: \'{count}\'` is seen').toBe(true);
     });
 
     it('no key has two defaults', () => {

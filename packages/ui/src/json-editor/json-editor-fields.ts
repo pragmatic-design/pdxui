@@ -10,6 +10,7 @@
 
 import { focusTrap, focusFirst, generatedId } from '@pdxui/core';
 import { uiString, uiAttr, uiText, format } from '../shared/i18n';
+import './json-editor-strings';
 
 export type Ctrl = { el: HTMLElement; read: () => unknown };
 /**

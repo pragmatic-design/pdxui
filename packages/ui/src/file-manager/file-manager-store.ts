@@ -8,6 +8,7 @@ import { signal, batch } from '@pdxui/core';
 import type { ReadonlySignal } from '@pdxui/core';
 import { FileProviderError, normalizePath, type FileEntry, type FileProvider } from '../shared/file-provider';
 import { uiString } from '../shared/i18n';
+import './file-manager-strings';
 
 export interface FolderStore {
     /** The entries directly inside the folder shown, as the provider listed them. */

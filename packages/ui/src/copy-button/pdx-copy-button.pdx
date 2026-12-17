@@ -23,6 +23,7 @@
 // Composes core's useClipboard and pdx-button (#1678): it renders a pdx-button, it does not restyle one.
 import { useClipboard, onDestroy } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+import './copy-button-strings';
 import { GLYPH_COPY, GLYPH_CHECK, GLYPH_ALERT } from '../shared/glyph-data';
 import '@pdxui/design/components/copy-button.css';
 

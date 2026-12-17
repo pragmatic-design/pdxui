@@ -3,6 +3,7 @@
 // result part it draws into is in the bar from the start, so the status it becomes is announced.
 
 import { uiString, uiText, format } from '../shared/i18n';
+import './bulk-actions-strings';
 import type { BulkOutcome } from './bulk-actions-types';
 // Retry failed is a `pdx-outline` button: the sheet of the CSS-only tier that paints it, which this
 // chunk carries itself since it loads on its own.

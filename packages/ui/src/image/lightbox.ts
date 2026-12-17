@@ -14,6 +14,7 @@ import {
 } from '../shared/glyph-data';
 import { focusTrap } from '@pdxui/core';
 import { uiString, format, uiAttr, uiText } from '../shared/i18n';
+import './image-strings';
 
 /** One image the viewer shows. */
 export interface LightboxItem {

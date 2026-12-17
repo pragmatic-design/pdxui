@@ -109,6 +109,7 @@ import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { effect, generatedId, onDestroy, untracked, usePopover, overlayStack } from '@pdxui/core';
 // `formatText`: the component's `format` prop has the name of i18n's function.
 import { uiString, format as formatText } from '../shared/i18n';
+import './color-picker-strings';
 import { dispatchCommit } from '../shared/commit-change';
 import { clamp, hsvToHex, hsvToHsl, hsvToRgb, inkOn, parseColor } from './color-picker-math';
 // This component's styles travel with it, so an app ships the CSS of what it renders

@@ -4,6 +4,7 @@
 
 import type { FilterDescriptor, CompositeFilter } from '@pdxui/core';
 import { uiString, uiText, uiAttr } from '../shared/i18n';
+import './filter-builder-strings';
 import { makeFilterDialog } from '../shared/filter-popover';
 
 /** A filter kept under a name: the builder's `value` and `logic`, and when it was saved (ISO). */

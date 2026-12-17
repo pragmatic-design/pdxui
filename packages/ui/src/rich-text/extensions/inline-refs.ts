@@ -9,6 +9,8 @@ import { mentionNode, variableNode } from './inline-atoms.js';
 import { filterSuggestions } from '../../mention/suggestion-keys';
 import type { MentionItem } from '../../mention/mention-types';
 import { uiString } from '../../shared/i18n';
+import '../rich-text-strings';
+import '../../mention/mention-strings';
 
 /** The component's props, read when needed, and where a picked mention is announced. */
 export interface InlineRefProps {

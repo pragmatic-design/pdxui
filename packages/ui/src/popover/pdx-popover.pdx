@@ -19,6 +19,7 @@
 import { effect, generatedId, usePopover, overlayStack, focusFirst } from '@pdxui/core';
 import type { PopoverTrigger, PopoverPlacement } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
+import './popover-strings';
 import { anchorControl } from '../shared/anchor-control';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

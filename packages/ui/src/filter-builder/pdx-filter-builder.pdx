@@ -27,6 +27,7 @@ import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { DEV, onDestroy, onNextFrame, toFilterFields } from '@pdxui/core';
 import type { FilterDescriptor, CompositeFilter, FieldDefinition, FilterField } from '@pdxui/core';
 import { uiString, uiAttr, uiText } from '../shared/i18n';
+import './filter-builder-strings';
 import {
   openFilterPopoverFor, createEmptyState, stateToFilter, stateToChipText, makeFilterDialog,
 } from '../shared/filter-popover';

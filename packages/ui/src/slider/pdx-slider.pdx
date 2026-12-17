@@ -57,6 +57,7 @@
 // Uses PointerEvents for unified mouse/touch/pen. ARIA slider role.
 // `formatText`: i18n's `format`, named apart from the props.
 import { uiString, format as formatText } from '../shared/i18n';
+import './slider-strings';
 // Its host's looks are in the CSS-only tier's slider sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/slider.css';
 
