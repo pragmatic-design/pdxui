@@ -847,7 +847,16 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // blocking unmoved): pdx-icon's table of every icon's loader is a chunk of its own, loaded the first
 // time a name from data is drawn (#1975). Counted once either way, it packs 0.3 KB worse alone; every
 // route that draws an icon stops paying it, about 5.4 KB (the route budgets below).
-const BUDGET_KB = { entry: 38.2, js: 578.4, css: 76.0, blocking: 100.0 };
+// js 578.4 → 580.3, css 76.0 → 77.8, blocking 100.0 → 93.9 (the owner's standing rule; this machine
+// reads js 578.1 → 580.1, css 75.9 → 77.6, blocking 99.8 → 93.7, entry unmoved): the text fields' and
+// the form controls' sheets are no longer in a stylesheet every first paint waits for (#1975). The
+// compiler read the shell's `@pdx-toggle` event as the class `pdx-toggle` and imported the forms'
+// sheet, and the shell's catalogue, a panel opened on a click, brought the text fields' with its
+// search: it is loaded once the first screen is idle. Each sheet is now a file of its own, which
+// packs worse than the one they shared, hence the totals. Measured on slow 4G, 7 alternated loads:
+// `/` LCP 988 → 952 ms on HTTP/1.1 and 1004 → 964 on HTTP/2; /tickets and /customers +4 to +16 ms,
+// one request more.
+const BUDGET_KB = { entry: 38.2, js: 580.3, css: 77.8, blocking: 93.9 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1024,6 +1033,24 @@ test('the forms a list page opens on a click are not in what the route loads bef
     expect(found, 'put the page\'s overlays inside one `@defer (idle)`, as tickets.pdx does').toEqual([]);
 });
 
+/** A rule only `surfaces/inputs.css` writes: the text field's wrapper as it takes the focus. */
+const INPUTS_RULE = '.pdx-input-wrap:focus-within';
+
+test('the stylesheets a first paint waits for carry no text field the landing route draws none of (#1975)', () => {
+    // The shell's catalogue, a panel that opens on a click, searches in a `.pdx-input`; the compiler
+    // imports that class's sheet, `inputs.css`, with the shell, and it was in every route's blocking
+    // stylesheets: 5.4 KB gzip of rules for fields no first screen draws.
+    const html = readFileSync(resolve(DIST, '..', 'index.html'), 'utf8');
+    const sheets = [...html.matchAll(/href="\/assets\/([^"]+\.css)"/g)].map((m) => m[1]);
+    expect(sheets.length, 'index.html links no stylesheet: nothing is being measured').toBeGreaterThan(0);
+    const carrying = sheets.filter((f) => readFileSync(join(DIST, f), 'utf8').includes(INPUTS_RULE));
+    expect(carrying, 'the text fields\' rules are in a stylesheet the first paint waits for').toEqual([]);
+    // The control: the rules are in the build, loaded with whatever draws a field.
+    const all = readdirSync(DIST).filter((f) => f.endsWith('.css'));
+    expect(all.some((f) => readFileSync(join(DIST, f), 'utf8').includes(INPUTS_RULE)), 'no stylesheet has the text fields\' rules')
+        .toBe(true);
+});
+
 // ─── What a visitor pays to paint one route ─────────────────────
 //
 // `js` counts every chunk once, and a fifth of it is reached by no route's first paint: the icons,
@@ -1039,7 +1066,10 @@ test('the forms a list page opens on a click are not in what the route loads bef
 // machine): each route loads the strings of the components it renders, not the whole table (#1975).
 // heaviest 257.3 → 251.9, median 137.1 → 131.6 (lowered; /intake 251.7 and /sites/:id 131.4 on this
 // machine): pdx-icon no longer carries the loader of every icon, only a name from data loads it (#1975).
-const ROUTE_BUDGET_KB = { heaviest: 251.9, median: 131.6 };
+// heaviest 251.9 → 254.0 (the owner's standing rule; /intake 251.7 → 253.8), median unmoved
+// (131.4): the forms' and text fields' sheets are files of their own, loaded by the routes that
+// draw them and no longer by every first paint (#1975, the blocking budget above).
+const ROUTE_BUDGET_KB = { heaviest: 254.0, median: 131.6 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {
