@@ -387,6 +387,26 @@ test('a cold load of a route that is not the landing one fetches in two waves, n
         `the record drawer was not loaded after the page mounted: ${after.join(', ')}`).toBe(true);
 });
 
+test('the built page\'s landing preload script is whole JavaScript (#1975)', () => {
+    // A script cut by the HTML around it fails to parse, runs nothing, and the page loads as if it
+    // were not there: a `$'` in a replacement string once put the page's rest inside it.
+    const scripts = [...html().matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const preload = scripts.filter((s) => s.includes('location.pathname'));
+    expect(preload, 'the built page has no landing preload script').toHaveLength(1);
+    expect(() => new Function(preload[0]), 'the landing preload script does not parse').not.toThrow();
+});
+
+test('a deep link asks for its route\'s files beside the entry, in one wave (#1975)', async ({ page }) => {
+    // The HTML is the same for every address and names the landing route's files; an inline script
+    // before the entry names the files of the route the address matches, so they start with the
+    // entry instead of once the entry has run and the router has matched.
+    const { waves, files, after, timeline } = await jsWaves(page, '/tickets', 'app-tickets');
+    expect(files.some((f) => /^tickets-/.test(f)), 'the tickets chunk was not fetched — nothing is being measured')
+        .toBe(true);
+    expect(waves, `a cold /tickets costs ${waves} round-trips (after the mount: ${after.join(', ')}):\n${timeline}`)
+        .toBe(1);
+});
+
 test('control — a route the visitor navigates to still fetches in one wave', async ({ page }) => {
     // A navigation needs no preload: `<pdx-link>` prefetches
     // the chunk on hover, and the outlet imports it on the click. If this ever needed a preload

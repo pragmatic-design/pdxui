@@ -258,6 +258,23 @@ export default defineConfig({ plugins: [pdx({ preloadRoutes: ['/dashboard'] })] 
 Only the named route's chunk and its static imports are announced. Preloading every route would
 make the first screen pay for the whole application, which is what the code splitting was for.
 
+A visitor who lands anywhere else — a link someone sent, a bookmark, a reload on `/tickets` — gets
+the same `index.html`. So the build also writes a small inline script before the entry: it matches
+`location.pathname` the way the router will and preloads that route's files, the routes it renders
+inside included, so they download beside the entry instead of once it has run. On the showcase a
+cold `/tickets` asked for its JavaScript in two round trips without it and in one with it. The
+landing routes' own links stay as they are. A page built with `pdx build --ssg` names its route's
+files itself and gets no script.
+
+A Content Security Policy that forbids inline scripts blocks it, and the app loads as it did before.
+To allow it, add the hash the build prints to `script-src`:
+
+```text
+[pdx] the landing route's preload is an inline script; a CSP allows it with script-src 'sha256-…'
+```
+
+The hash changes when the build's file names do, so take it from each build.
+
 ## Structured diagnostics
 
 Compiler errors aren't text strings to interpret: they're `PDX_*` **codes** with a message, a *hint*

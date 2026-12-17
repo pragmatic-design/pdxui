@@ -41,6 +41,7 @@ import { collectOrigins, mapFromOrigins, insertMapLines } from './compiler/sourc
 import type { SourceMapJSON } from './compiler/sourcemap';
 import { PluginRunner } from './plugin-system';
 import type { CompilerPlugin } from './plugin-system';
+import { landingPreloadScript, scriptHash } from './landing-preload';
 import { discoverPragmaticAliases, scanForStores, scanForRoutes, scanRouteFile, isScannedFile, injectStoreImports, injectComponentImports, routePreloadFiles, preloadTags, pageTags, isRouterSeam, injectAfterHeadOpen, shortPath, type BundleChunk } from './plugin-utils';
 import { generateRouteTable, routerSeamModule, devRouteTableModule, buildSpecifier, devSpecifier, ROUTE_TABLE_ID } from './route-table';
 import { generateLoaderModule, LOADER_MODULE_PREFIX } from './loader-module';
@@ -217,6 +218,8 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
     // Vite's `base`, for the preload hrefs: an app served under a sub-path has to name its chunks
     // the way the browser will ask for them.
     let viteBase = '/';
+    // Vite's logger, for what a build reports: the landing preload's CSP hash.
+    let viteLogger: { info(msg: string): void } | undefined;
     // The root Vite resolved for this build. Set in configResolved, read by the @page/@store scan.
     let viteRoot: string | undefined;
     // Dev only: the @pdxui package directories the auto-alias points at, which the dev server
@@ -323,8 +326,9 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             return Object.keys(result).length > 0 ? result : undefined;
         },
 
-        configResolved(resolved: { root: string; base?: string; server: { fs: { allow: string[] } } }) {
+        configResolved(resolved: { root: string; base?: string; server: { fs: { allow: string[] } }; logger?: { info(msg: string): void } }) {
             viteBase = resolved.base ?? '/';
+            viteLogger = resolved.logger;
             viteRoot = resolved.root;
             // Dev: let the server read the @pdxui packages, IN ADDITION to what Vite allows.
             // An `allow` returned from `config` REPLACES Vite's default — the workspace root of
@@ -502,11 +506,25 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             // what those chunks import. `ctx.bundle` exists only in a build, which is also the only
             // place the file names exist.
             if (!isDevMode && ctx?.bundle && preloadRoutes.length > 0 && !html.includes('rel="modulepreload"')) {
-                const tags = preloadTags(
-                    routePreloadFiles(ctx.bundle, scannedRoutes, preloadRoutes), viteBase);
+                const landing = routePreloadFiles(ctx.bundle, scannedRoutes, preloadRoutes);
+                const tags = preloadTags(landing, viteBase);
                 // In the head, before the entry's own script: the browser starts them together
                 // rather than after it.
                 if (tags) html = html.replace('</head>', `${tags}\n</head>`);
+                // Any other address preloads its own route from an inline script (#1975). Not on a
+                // generated page, which names its route's files itself (`routePreloads` below).
+                const script = hydrate ? '' : landingPreloadScript(ctx.bundle, scannedRoutes, new Set(landing), viteBase);
+                if (script) {
+                    // At the end of the head, after the entry's script: the browser has asked for the
+                    // entry before the route's files queue up beside it. Measured on the showcase, slow
+                    // 4G, cold: /tickets 2240 → 2064 ms on HTTP/2 and 3452 → 3368 on HTTP/1.1, /customers
+                    // 2116 → 1932 and 3020 → 2904; `/` unchanged on HTTP/2, +20 ms on HTTP/1.1 for the
+                    // ~10 KB of table the page carries.
+                    // A function, not a string: in a replacement string `$'` is the text after the match,
+                    // and the script's regex holds `')$')` — the page's rest went inside the script.
+                    html = html.replace('</head>', () => `<script>${script}</script>\n</head>`);
+                    viteLogger?.info(`[pdx] the landing route's preload is an inline script; a CSP allows it with script-src ${scriptHash(script)}`);
+                }
                 // A generated page is its own route's first screen (#160): `pdx build --ssg` swaps these
                 // tags for that route's (`hydrateEntryPlugin`'s `api`), its stylesheets inline, since
                 // the page paints the route's content at once (#966).
