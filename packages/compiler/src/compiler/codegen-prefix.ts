@@ -369,8 +369,9 @@ function braceKind(expr: string, pos: number): 'obj' | 'block' {
 // ─── Skip-prefix list ───────────────────────────────────────────
 
 /** Identifiers that are never prefixed: keywords, literals, and the template's own context names.
- *  None of them is a name a setup can meaningfully declare. */
-const NEVER_PREFIX = new Set([
+ *  None of them is a name a setup can meaningfully declare, and one it declares anyway is
+ *  PDX_NAME_RESERVED (#1957): the template would not read it as the component's. */
+export const NEVER_PREFIX: ReadonlySet<string> = new Set([
     // JS keywords & literals
     'true', 'false', 'null', 'undefined', 'NaN', 'Infinity',
     'if', 'else', 'for', 'while', 'return', 'const', 'let', 'var', 'function',

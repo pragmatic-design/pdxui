@@ -618,6 +618,14 @@ semver.
   generator of the tags that need no import. Found in the showcase: two confirmation dialogs set
   `tone="danger"`, which `pdx-alert-dialog` does not have, and drew a primary confirm; they set
   `variant="danger"`.
+- A script declaration or a part that replaces a member of the setup context the compiled code
+  calls later is `PDX_NAME_RESERVED` (#1957): `el` always, `emit` with an `@event`, `state` with an
+  `@state` the script writes. What the setup returns is copied onto its context: `let el =
+  $signal(null)` made a listener in an `@for` throw at `delegate(ctx.el, …)`. So is a
+  declaration named after a word the template keeps for itself, `let of` read in `{{ of }}` being a
+  ReferenceError. `track`, `frame`, `expose` and `states`, called only during the setup, stay free:
+  the slider's and meter's `@part track` and the app shell's `@part frame` are unchanged, and so is
+  the file manager's `@part delete`, which the template never reads.
 - A route's guards are asked again when the permissions change (#1957). Guards ran only inside a
   navigation, so a page whose permission was revoked with `setPermissions()` stayed on screen, and a
   403 stayed after the permission was granted, until the next navigation. The outlet now compares
