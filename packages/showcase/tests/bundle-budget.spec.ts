@@ -822,7 +822,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // machine main is within 37.8 and 105.6 and the change reads 37.9 and 105.7, CI 38.0 and 105.8): the
 // router, which is in the entry, records a page as active before connecting it, publishes params
 // only when they change, finds a layout's own slot and leaves a reload to the browser (#1957).
-const BUDGET_KB = { entry: 38.0, js: 579.6, css: 75.8, blocking: 105.8 };
+// entry 38.0 → 38.2, js 579.6 → 580.0, blocking 105.8 → 106.0 (the owner's standing rule; this
+// machine reads 38.1, 579.9 and 105.9 with the change, and CI read 0.1 above it on the line before):
+// the router, in the entry, records the answer each guard gave and asks the guards again when the
+// permissions change, unless a navigation is under way (#1957).
+const BUDGET_KB = { entry: 38.2, js: 580.0, css: 75.8, blocking: 106.0 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
