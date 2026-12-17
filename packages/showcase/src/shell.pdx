@@ -95,8 +95,12 @@
 
     <!-- ── The rail's SECOND LEVEL, the catalogue: `src/shell/catalog.pdx` ──
          The shell owns whether it is open (the Escape order is between it and the drawer) and
-         the pins it shares with the rail. -->
+         the pins it shares with the rail. Loaded once the first screen is idle (#1975): it opens on
+         a click, and its search field brought the text fields' stylesheet into every route's first
+         paint. One opened before it arrives opens when it does, as the pages' overlays do. -->
+    @defer (idle) {
     <app-catalog :open="catalogOpen" :favourites="favourites" @dismiss="closeCatalog()" @picked="catalogOpen = false"></app-catalog>
+    }
 
     <!-- `inert` while the drawer is open: the page behind a MODAL drawer takes no focus and no
          click, natively, as `<dialog>.showModal()` does to the rest of a document. -->
