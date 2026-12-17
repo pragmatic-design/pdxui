@@ -11,6 +11,7 @@ import { openFilterPopover, closeFilterPopover } from './grid-filter-popover';
 import { commitBatch, revertBatch, addRow } from './grid-edit';
 import { t } from './grid-i18n';
 import { operatorLabel } from '../shared/filter-strings';
+import { filterValueLabel } from './grid-filter-label';
 import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { openGridMenu } from './grid-menu';
 import { shownColumns } from './grid-copy';
@@ -437,14 +438,13 @@ function buildFilterChip(gc: GridContext, filter: FilterDescriptor, headerText: 
     chip.appendChild(icon);
 
     // The column's LABEL for the value when it declares one, as a badge does: the stored code —
-    // `"closed"` — would not match every cell of the column, which says «Closed».
+    // `"closed"` — would not match every cell of the column, which says «Closed». A list is each
+    // value labelled (#1957).
     const cols = gc.grid?.columns.peek() as AnyColumn[] ?? [];
+    const col = cols.find(c => c.field === filter.field);
     // The operator's name as the popover and the inline row say it, a date's as time (#1519).
-    const opLabel = operatorLabel(filter.operator, cols.find(c => c.field === filter.field)?.type);
-    const format = (cols.find(c => c.field === filter.field)?.def as { format?: unknown } | undefined)?.format;
-    const valStr = filter.value == null ? ''
-        : typeof format === 'function' ? String((format as (v: unknown, r: Record<string, unknown>) => unknown)(filter.value, {}) ?? '')
-            : String(filter.value);
+    const opLabel = operatorLabel(filter.operator, col?.type);
+    const valStr = filterValueLabel(filter.value, col);
     const displayVal = valStr.length > 20 ? valStr.slice(0, 20) + '...' : valStr;
     const isNullOp = filter.operator === 'isnull' || filter.operator === 'isnotnull';
 
@@ -492,12 +492,12 @@ function buildCompositeFilterChip(
     chip.appendChild(icon);
 
     // Build readable description: "Name: contains "A" AND startsWith "B""
-    const colType = (gc.grid?.columns.peek() as AnyColumn[] ?? []).find(c => c.field === subFilters[0]?.field)?.type;
+    const col = (gc.grid?.columns.peek() as AnyColumn[] ?? []).find(c => c.field === subFilters[0]?.field);
     const parts = subFilters.map(f => {
-        const opLabel = operatorLabel(f.operator, colType);
+        const opLabel = operatorLabel(f.operator, col?.type);
         const isNullOp = f.operator === 'isnull' || f.operator === 'isnotnull';
         if (isNullOp) return opLabel;
-        const valStr = f.value != null ? String(f.value) : '';
+        const valStr = filterValueLabel(f.value, col);
         const displayVal = valStr.length > 15 ? valStr.slice(0, 15) + '...' : valStr;
         return `${opLabel} "${displayVal}"`;
     });
