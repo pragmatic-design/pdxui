@@ -16,7 +16,7 @@ export default defineConfig({
             // (ESM) / `require('url')` (CJS) instead of being browser-externalized to a stub.
             // typescript is external too (a runtime dependency: the AST signal-rewriter uses it,
             // and it's far too large to bundle).
-            external: ['vite', 'path', 'fs', 'url', 'module', 'typescript'],
+            external: ['vite', 'path', 'fs', 'url', 'module', 'crypto', 'typescript'],
             // The maps name `../src/…`, which the package ships; embedding it too was 3.1 MB (#1208).
             output: { sourcemapExcludeSources: true },
         },
