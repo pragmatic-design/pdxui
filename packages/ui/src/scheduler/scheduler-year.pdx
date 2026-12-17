@@ -32,6 +32,7 @@
 // pdx-scheduler's (#1110).
 @internal;
 import { uiString, format } from '../shared/i18n';
+import './scheduler-strings';
 import { dayHeader, monthName, weekdayName } from './labels';
 import type { YearMonth } from './calendar-model';
 

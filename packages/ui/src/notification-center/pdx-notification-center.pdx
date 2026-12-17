@@ -30,6 +30,7 @@
 // library's, so the anchoring, outside click, Escape, focus and overlay stack are theirs.
 import { onMount, onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './notification-center-strings';
 import { getToastQueue } from '../toast/toast-service';
 import { createInbox } from './inbox';
 import type { NotificationItem, NotificationProvider, NotificationTone } from './provider';

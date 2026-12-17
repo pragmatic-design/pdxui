@@ -66,6 +66,7 @@
 @internal;
 import { addDays, generatedId } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+import './scheduler-strings';
 import { eventInstant, parseClock, zonedInstant, zonedParts } from './time';
 import { formatLike } from './drag-model';
 import { isAllDay, type SchedulerEditorActions, type SchedulerEvent, type SchedulerResource } from './grid-model';

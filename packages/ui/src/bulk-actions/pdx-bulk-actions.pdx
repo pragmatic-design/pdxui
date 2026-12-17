@@ -45,6 +45,7 @@
 import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { generatedId } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './bulk-actions-strings';
 import type { BulkAction, BulkOutcome } from './bulk-actions-types';
 // The type only: the view itself is the chunk loaded the first time a run reports.
 import type * as BulkResultView from './bulk-result';

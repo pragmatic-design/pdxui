@@ -26,6 +26,7 @@
 // A crumb is `crumb` in the script: `item` is the snippet, and a part's name.
 import { sanitizeUrl, routeTrail } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
+import './breadcrumb-strings';
 import type { BreadcrumbItem } from './breadcrumb-types';
 // Its host's looks are in the CSS-only tier's nav sheet, which base.css does not carry (#1564).
 import '@pdxui/design/components/nav.css';

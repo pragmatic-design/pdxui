@@ -44,6 +44,7 @@ import { keyboardWalk } from './chart-keyboard';
 import { treemapTree, treemapVisible, treemapFieldsOf } from './series/treemap';
 import { chartConfig, rowsOf, type RowSource } from './chart-config';
 import { uiString } from '../shared/i18n';
+import './chart-strings';
 import { resolveLocale, appLocale } from '../shared/locale';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.
 import type { DataErrorSnippet } from '../shared/data-error';

@@ -6,17 +6,19 @@
 // `setLocaleStrings` and see the DOM change.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { setLocaleStrings, clearComponentStrings } from '@pdxui/core';
-import { uiString, format, registerUiDefaults } from '../../src/shared/i18n';
+import { uiString, format } from '../../src/shared/i18n';
 
-// `clearComponentStrings()` drops the installed overrides and keeps the defaults; every
-// test also re-registers the defaults, so it starts from a known registry whatever ran before it.
+// Each component registers its defaults from its own `<name>-strings.ts` (#1975): load them all, as
+// an app that renders every component would.
+import.meta.glob('../../src/**/*-strings.ts', { eager: true });
+
+// `clearComponentStrings()` drops the installed overrides and keeps the defaults, so every test
+// starts from the defaults whatever ran before it.
 beforeEach(() => {
     clearComponentStrings();
-    registerUiDefaults();
 });
 afterEach(() => {
     clearComponentStrings();
-    registerUiDefaults();
 });
 
 describe('the shipped strings can be replaced', () => {

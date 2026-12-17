@@ -17,6 +17,7 @@
 import { isDataSource, createFormFromSchema, toFormFields, onNextFrame } from '@pdxui/core';
 import type { DataSource, FormSchema, Form, FieldDefinition } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+import './auto-form-strings';
 import { findRecord } from '../shared/find-record';
 import '../button/pdx-button.pdx'; // rendered by this component, and registered by nobody else
 import '../form-template/pdx-form-template.pdx'; // rendered by this component, and registered by nobody else

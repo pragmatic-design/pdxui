@@ -6,6 +6,7 @@ import {
     generateMonthGrid, getMonthNames, formatWithCalendar, toISO, isSameDay,
 } from '@pdxui/core';
 import { uiAttr, uiText, uiString } from '../shared/i18n';
+import './calendar-strings';
 import type { CalendarCell, CalendarSystem } from '@pdxui/core';
 
 export type SelectionMode = 'date' | 'range' | 'multi' | 'week' | 'month' | 'year' | 'quarter';

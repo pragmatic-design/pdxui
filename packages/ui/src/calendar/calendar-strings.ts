@@ -15,4 +15,5 @@ registerComponentStrings('calendar', {
     selectMonth: 'Select month',
     selectYear: 'Select year',
     weekNumber: 'W',
+    label: 'Calendar',
 });

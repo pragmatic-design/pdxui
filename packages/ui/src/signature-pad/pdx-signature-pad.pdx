@@ -62,6 +62,7 @@
  * @cssprop --pdx-font-signature - The font of the Type mode (default the bundled `pdx-signature` script face).
  */
 import { uiString, format } from '../shared/i18n';
+import './signature-pad-strings';
 import { SignatureSurface } from './surface';
 import '@pdxui/design/components/signature-pad.css';
 

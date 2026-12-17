@@ -8,6 +8,7 @@
 // component that carries it.
 import '@pdxui/design/surfaces/buttons.css';
 import { uiString, uiText } from './i18n';
+import './data-error-strings';
 
 /** The page's `error(err, retry)` snippet, when it gave one. */
 export type DataErrorSnippet = (err: Error, retry: () => void) => Node | null | undefined;

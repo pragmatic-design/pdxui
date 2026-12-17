@@ -25,6 +25,7 @@ import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
 import { sanitizeUrl } from '@pdxui/core';
 import { uiString } from '../../shared/i18n';
+import '../rich-text-strings';
 
 /** A shallow comparison of a node's attrs (for the incremental path). */
 function attrsShallowEq(a: Record<string, unknown> | undefined, b: Record<string, unknown> | undefined): boolean {

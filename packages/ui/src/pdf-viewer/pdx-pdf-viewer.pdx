@@ -137,6 +137,7 @@
 import { generatedId, onDestroy, saveBlob } from '@pdxui/core';
 import { resolveLocale } from '../shared/locale';
 import { uiString, format } from '../shared/i18n';
+import './pdf-viewer-strings';
 import { searchPdf, type PdfDocument, type PdfEngine, type PdfMatch, type PdfOutlineItem, type PdfPageSize, type PdfRotation, type PdfSource } from '../shared/pdf-engine';
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_STEPS, pageAt, rotatedSize, scaleFor, stepZoom, toRotation, turn, zoomFromKey, zoomKey, type PdfZoom } from './pdf-viewer-zoom';
 import { createPages, type Pages } from './pdf-viewer-pages';

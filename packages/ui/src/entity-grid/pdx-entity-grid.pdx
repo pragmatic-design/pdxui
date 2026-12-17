@@ -60,6 +60,7 @@ import { actions } from '@pdxui/core';
 import type { ColumnDef } from '@pdxui/core';
 import type { BulkAction } from '../bulk-actions/bulk-actions-types';
 import { uiString, format } from '../shared/i18n';
+import './entity-grid-strings';
 import { firstTextField } from './entity-grid-rows';
 import type { PendingDelete, Row } from './entity-grid-rows';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.

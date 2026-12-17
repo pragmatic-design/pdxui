@@ -16,6 +16,8 @@ import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import { effect, overlayStack, focusTrap, getDialogQueue, onDestroy, onNextFrame } from '@pdxui/core';
 import type { DialogInstance, Dispose } from '@pdxui/core';
 import { uiString, aroundPlaceholder, uiAttr, uiText } from '../shared/i18n';
+import './overlay-strings';
+import '../alert-dialog/alert-dialog-strings';
 import { holdModalFocus } from '../shared/modal-focus';
 // The modals it draws are the dialog's — `.pdx-dialog-backdrop`, `-panel`, `-header` — so the dialog's
 // stylesheet travels with it. Without it they are styled only where another component has brought

@@ -19,6 +19,7 @@
 import { onDestroy, onMount } from '@pdxui/core';
 import { resolveTheme } from './core/theme';
 import { uiString, format } from '../shared/i18n';
+import './sparkline-strings';
 import { resolveLocale } from '../shared/locale';
 
 /** Comma-separated values or array */

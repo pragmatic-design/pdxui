@@ -4,6 +4,7 @@
 
 import { addDays } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './scheduler-strings';
 import { allowed } from './drag-model';
 import { clockLabel, dayRange, spanLabel } from './labels';
 import { resourceLabels } from './event-style';

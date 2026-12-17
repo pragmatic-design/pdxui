@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { uiString } from '../../src/shared/i18n';
+// The otp-input's strings load with it (#1975), as they do in an app that renders one.
+import '../../src/otp-input/otp-input-strings';
 
 const root = join(__dirname, '..', '..');
 type Attr = { name: string; default?: string; description?: string };

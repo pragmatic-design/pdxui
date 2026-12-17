@@ -5,6 +5,7 @@
 
 import type { TreeSelectNode } from './tree-select-types';
 import { uiString, uiAttr, format } from '../shared/i18n';
+import './tree-select-strings';
 
 /** A row the tree shows, in order, as of its last render. */
 export type VisibleRow = {

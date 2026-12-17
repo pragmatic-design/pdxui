@@ -6,6 +6,7 @@
 
 import type { MenuItem } from '../menu/menu-types';
 import { uiString } from '../shared/i18n';
+import './file-manager-strings';
 import type { Clipboard } from './file-manager-clipboard';
 
 /** What the menu may offer, read when it opens. */

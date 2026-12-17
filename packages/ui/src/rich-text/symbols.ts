@@ -5,6 +5,7 @@
 // its name, so the templates are translated once.
 
 import { uiString, format } from '../shared/i18n';
+import './rich-text-strings';
 import './symbol-strings.js';
 
 /** A character the panel offers, and its name: its accessible name, and what the search matches. */

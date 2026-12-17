@@ -9,6 +9,8 @@ registerComponentStrings('cascader', {
     noData: 'No data',
     noMatch: 'No match',
     loading: 'Loading...',
+    // `searchLabel` names the search input, `results` its listbox, `clear` the clear button.
+    level: 'Level {n}', searchLabel: 'Search options', results: 'Search results', clear: 'Clear',
 });
 
 registerFormControl('pdx-cascader', {

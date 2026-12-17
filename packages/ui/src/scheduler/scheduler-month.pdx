@@ -38,6 +38,7 @@
 // draws the rows. Its parts are pdx-scheduler's (#1110).
 @internal;
 import { uiString, format } from '../shared/i18n';
+import './scheduler-strings';
 import { dayHeader, clockLabel } from './labels';
 import { eventColorStyle } from './event-style';
 import { canDo, isDraggedEvent, monthEventName, type MoveRules } from './event-state';

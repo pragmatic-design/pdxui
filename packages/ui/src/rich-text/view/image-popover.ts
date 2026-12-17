@@ -8,6 +8,7 @@
 // there is no tab list, only the address form.
 
 import { uiString } from '../../shared/i18n';
+import '../rich-text-strings';
 import { insertImageBlock, safeImageSrc, type ImageInput } from '../commands/image.js';
 import { openEditorPopover, popoverField, popoverTitle, popoverButton, popoverTabs, type EditorHandle } from './editor-popover.js';
 

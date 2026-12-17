@@ -46,6 +46,7 @@ import { readableText, textLength, createNode, createText } from './model/node.j
 import { inlineRefExtensions, variableItems } from './extensions/inline-refs.js';
 import { ShortcutsHelp } from './extensions/shortcuts-help.js';
 import { uiString, uiAttr } from '../shared/i18n';
+import './rich-text-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/rich-text.css';

@@ -30,6 +30,7 @@
 @internal;
 import { onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './file-manager-strings';
 import { resolveLocale } from '../shared/locale';
 import type { FileEntry, FileProvider } from '../shared/file-provider';
 import { iconOf, kindOf, modifiedLabel, sizeLabel } from './file-manager-entries';

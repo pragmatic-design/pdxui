@@ -7,6 +7,7 @@ import type { EditorState, EditorTransaction } from '../state/state.js';
 import { insertInlineAtom, variableNode } from '../extensions/inline-atoms.js';
 import type { MentionItem } from '../../mention/mention-types';
 import { uiString, uiAttr} from '../../shared/i18n';
+import '../rich-text-strings';
 import { openGridMenu, type GridMenuItem } from '../../data-grid/grid-menu';
 import { defineToolbarIcons, itemName, TOOLBAR_ITEMS, TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 

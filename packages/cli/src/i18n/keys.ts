@@ -33,9 +33,8 @@ export interface UsedKeys {
  * the key exists in one of them, so a `$t` key under one of these namespaces is reported by name
  * instead of being counted as an ordinary missing translation.
  *
- * Kept in lockstep with the sources by `tests/i18n-component-namespaces.test.ts`: the components'
- * own `registerComponentStrings()` calls, and the keys of `DEFAULTS` in ui's `src/shared/i18n.ts`,
- * which `registerUiDefaults()` registers in a loop (#1272).
+ * Kept in lockstep with the sources by `tests/i18n-component-namespaces.test.ts`: every
+ * `registerComponentStrings()` call, one per ui component's `<name>-strings.ts` (#1272, #1975).
  */
 export const COMPONENT_STRING_NAMESPACES: readonly string[] = [
     'alert-dialog', 'app-layout', 'app-shell', 'auto-form', 'autocomplete', 'avatar-group', 'badge',

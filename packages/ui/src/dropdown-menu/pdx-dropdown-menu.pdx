@@ -27,6 +27,7 @@ import type { MenuItem } from '../menu/menu-types';
 import { sanitizeSVG } from '../shared/sanitize';
 import { anchorControl } from '../shared/anchor-control';
 import { uiString, uiAttr } from '../shared/i18n';
+import './dropdown-menu-strings';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import { onPressOutside } from '../shared/press-outside';
 // The trigger it builds takes `variant` as a button variant at run time (`pdx-${variant}`): the

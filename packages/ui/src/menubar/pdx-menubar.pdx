@@ -27,6 +27,7 @@ import '@pdxui/design/components/menu.css';
 import type { MenuItem } from '../menu/menu-types';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString, uiAttr } from '../shared/i18n';
+import './menubar-strings';
 import { warnMisshapenMenuItem } from '../shared/menu-item-shape';
 import { onPressOutside } from '../shared/press-outside';
 /** `pdx-icon` the first time an item names an icon: a use that draws none never pays for the icon set. */

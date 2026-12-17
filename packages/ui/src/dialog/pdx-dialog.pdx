@@ -35,6 +35,7 @@ import { GLYPH_CLOSE } from '../shared/glyph-data';
 import { focusTrap, generatedId, onNextFrame, overlayStack } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+import './dialog-strings';
 import { holdModalFocus } from '../shared/modal-focus';
 import { holdModeless } from './dialog-modeless';
 // This component's styles travel with it, so an app ships the CSS of what it renders

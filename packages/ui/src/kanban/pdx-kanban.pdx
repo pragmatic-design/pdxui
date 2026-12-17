@@ -63,6 +63,7 @@
 import { GLYPH_MORE } from '../shared/glyph-data';
 import { announce, effect, generatedId, useSortable } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './kanban-strings';
 import { arrange, moveItem } from './board';
 // The error alert's module is loaded when a load first fails (`showError`); only its type is here.
 import type { DataErrorSnippet } from '../shared/data-error';

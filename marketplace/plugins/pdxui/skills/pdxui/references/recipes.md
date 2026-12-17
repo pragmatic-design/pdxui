@@ -698,11 +698,11 @@ alone, and a string first argument makes `Object.entries` yield character indice
 components called `0` and `1`. Silently.
 
 **Every key, with its English default, is in `references/component-strings.md`**, generated from the
-sources. Take the keys from there rather than guessing. There is **one** registry. Most defaults are
-written in `node_modules/@pdxui/ui/src/shared/i18n.ts`, while the grid
-(`node_modules/@pdxui/ui/src/data-grid/grid-i18n.ts`, ~60 keys), a dozen components and the router
-(`node_modules/@pdxui/router/src/outlet.ts`) declare their own. `setLocaleStrings` overrides any of
-them the same way; the table's last column says where each default is written.
+sources. Take the keys from there rather than guessing. There is **one** registry. Each component
+writes its defaults beside it, in `node_modules/@pdxui/ui/src/<name>/<name>-strings.ts`; the grid in
+`node_modules/@pdxui/ui/src/data-grid/grid-i18n.ts` (~60 keys) and the router in
+`node_modules/@pdxui/router/src/outlet.ts`. `setLocaleStrings` overrides any of them the same way; the
+table's last column says where each default is written.
 
 ⚠️ **Install it before the app mounts.** Components read the registry as they build their DOM, and a
 string set afterwards does not reach attributes already written. Imports are hoisted: in a module

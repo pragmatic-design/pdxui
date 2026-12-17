@@ -5,6 +5,7 @@ import type { FilterOperator, FilterDescriptor, CompositeFilter, FilterOptionsLo
 import { opsForType, RELATIVE_DATE_OPS } from '@pdxui/core';
 import type { FieldType } from '@pdxui/core';
 import { uiString, uiAttr, uiText, uiProp } from './i18n';
+import './shared-strings';
 import { onPressOutside } from './press-outside';
 import { createLazy, loadTag, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';

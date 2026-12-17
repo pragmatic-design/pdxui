@@ -44,6 +44,7 @@ import type { Dispose } from '@pdxui/core';
 // with no pdx-dialog of its own would draw a CLOSED confirmation inline.
 import '@pdxui/design/components/dialog.css';
 import { uiString, aroundPlaceholder } from '../shared/i18n';
+import './alert-dialog-strings';
 import { holdModalFocus } from '../shared/modal-focus';
 
 // `open` is a model (#288): Confirm, Cancel and Escape close it, and its own writes announce

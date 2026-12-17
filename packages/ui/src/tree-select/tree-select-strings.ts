@@ -8,6 +8,9 @@ registerComponentStrings('tree-select', {
     search: 'Search...',
     noData: 'No data',
     noMatch: 'No match',
+    // `clear` names the clear button, a glyph with no text; `expand` and `collapse` a branch's toggle,
+    // `{label}` the branch.
+    clear: 'Clear', expand: 'Expand {label}', collapse: 'Collapse {label}',
 });
 
 registerFormControl('pdx-tree-select', {

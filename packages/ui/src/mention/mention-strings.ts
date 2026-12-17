@@ -9,4 +9,5 @@ registerComponentStrings('mention', {
     placeholder: 'Type @ to mention someone',
     // Announced when the suggestions change.
     suggestions: '{n, plural, one {# suggestion} other {# suggestions}}',
+    label: 'Mentions',
 });

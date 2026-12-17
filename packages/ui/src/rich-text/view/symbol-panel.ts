@@ -9,6 +9,7 @@
 // them does not load them.
 
 import { uiString, uiAttr, uiText, format } from '../../shared/i18n';
+import '../rich-text-strings';
 import { createTransaction } from '../state/state.js';
 import { SYMBOL_GROUPS, matchesQuery, type SymbolEntry, type SymbolGroup } from '../symbols.js';
 import { openEditorPopover, popoverTabs, popoverTitle, type EditorHandle } from './editor-popover.js';

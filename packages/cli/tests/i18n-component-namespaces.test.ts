@@ -16,24 +16,11 @@ import { join } from 'node:path';
 import { COMPONENT_STRING_NAMESPACES } from '../src/i18n/keys';
 
 const PACKAGES = join(__dirname, '..', '..');
-/** The ui library's defaults, which `registerUiDefaults()` registers in a loop, one namespace per key (#1272). */
-const UI_DEFAULTS = join(PACKAGES, 'ui', 'src', 'shared', 'i18n.ts');
 
 /**
- * The namespaces of `const DEFAULTS = { … }` in `src`: its top-level keys, the lines indented by four
- * spaces that open an object. Empty when there is no such object, which the test below plants.
+ * Every `registerComponentStrings('<ns>'` in the workspace's sources. Since #1975 that is all of them:
+ * each ui component registers its own from a `<name>-strings.ts`, and no table registers in a loop.
  */
-function defaultsNamespaces(src: string): string[] {
-    const start = src.indexOf('const DEFAULTS');
-    if (start < 0) return [];
-    // The object ends at the first line that closes it at the top level.
-    const end = src.indexOf('\n};', start);
-    const block = src.slice(start, end < 0 ? undefined : end);
-    // Match: `    name: {` or `    'name-with-dash': {` at the object's first level. Groups: [1]=name
-    return [...block.matchAll(/^ {4}'?([\w-]+)'?:\s*\{/gm)].map(m => m[1]);
-}
-
-/** Every `registerComponentStrings('<ns>'` in the workspace's sources, and every namespace of ui's DEFAULTS. */
 function declaredNamespaces(): string[] {
     const files = globSync(['*/src/**/*.ts'], {
         cwd: PACKAGES,
@@ -44,29 +31,12 @@ function declaredNamespaces(): string[] {
         const src = readFileSync(file, 'utf-8');
         for (const m of src.matchAll(/registerComponentStrings\s*\(\s*['"]([\w-]+)['"]/g)) found.add(m[1]);
     }
-    for (const ns of defaultsNamespaces(readFileSync(UI_DEFAULTS, 'utf-8'))) found.add(ns);
     return [...found].sort();
 }
 
 describe('the component-string namespaces', () => {
     it('are found at all, so the comparison below is not vacuous', () => {
-        expect(declaredNamespaces().length).toBeGreaterThan(10);
-    });
-
-    it("read from ui's DEFAULTS by their keys, nested objects and other code left out", () => {
-        const planted = [
-            "import x from 'y';",
-            'const DEFAULTS: Record<string, Record<string, string>> = {',
-            "    alpha: { a: 'A' },",
-            "    'beta-two': {",
-            "        nested: { x: 'X' },",
-            '    },',
-            '};',
-            "const OTHER = {\n    gamma: { g: 'G' },\n};",
-        ].join('\n');
-        expect(defaultsNamespaces(planted)).toEqual(['alpha', 'beta-two']);
-        expect(defaultsNamespaces(readFileSync(UI_DEFAULTS, 'utf-8')).length, 'the scan read no namespace from DEFAULTS')
-            .toBeGreaterThan(50);
+        expect(declaredNamespaces().length).toBeGreaterThan(50);
     });
 
     it('are exactly what the CLI carries', () => {

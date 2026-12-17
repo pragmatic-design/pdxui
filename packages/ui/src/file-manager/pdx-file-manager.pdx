@@ -120,6 +120,7 @@
 // tree -tree.ts; drag -drag.ts; cut and paste -clipboard.ts; the context menu -menu.ts.
 import { onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './file-manager-strings';
 import { resolveLocale } from '../shared/locale';
 import { normalizePath, parentPath, type FileEntry, type FileProvider } from '../shared/file-provider';
 import { createFolderStore } from './file-manager-store';

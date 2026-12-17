@@ -14,6 +14,7 @@
 // strip's own runs on under the bar, in every theme.
 
 import { uiAttr, uiString, format } from '../shared/i18n';
+import './tabs-strings';
 import { menuSplit, reorderStep, placeAt, placeDropped } from './tabs-edit';
 import { tabName } from './tabs-dom';
 

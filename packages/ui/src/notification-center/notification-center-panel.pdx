@@ -58,6 +58,7 @@
 @internal;
 import { generatedId } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './notification-center-strings';
 import { resolveLocale } from '../shared/locale';
 import { groupByDay, timeOf, type Inbox } from './inbox';
 import type { NotificationItem } from './provider';

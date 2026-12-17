@@ -9,6 +9,7 @@ import { gaugeReading } from './core/describe';
 import { isSelected } from './core/selection';
 import { chartNumbers } from './core/numbers';
 import { uiString, uiText, format as formatString } from '../shared/i18n';
+import './chart-strings';
 
 /**
  * The hidden data table: a caption, a header row, and a row per point. A selected mark says so after

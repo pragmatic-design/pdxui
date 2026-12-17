@@ -43,6 +43,7 @@
 @internal;
 import { addDays, onDestroy } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './scheduler-strings';
 import { clockLabel, dayRange } from './labels';
 import { zonedParts, eventInstant } from './time';
 import { eventDates, isAllDay, isBusinessTime, isWorkingDay, type BusinessHours, type SchedulerEvent, type SchedulerResource } from './grid-model';

@@ -23,6 +23,7 @@
 // version laid them out.
 import { generatedId } from '@pdxui/core';
 import { uiString, uiAttr } from '../shared/i18n';
+import './splitter-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/splitter.css';

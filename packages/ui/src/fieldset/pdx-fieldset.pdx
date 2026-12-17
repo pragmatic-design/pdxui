@@ -43,6 +43,7 @@
 // Bordered/filled/plain variants, collapsible, disabled propagation, invalid+error.
 import { generatedId } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+import './fieldset-strings';
 // The toggle's arrow (#1491): the disclosure arrow, turned by the toggle's aria-expanded.
 import '@pdxui/design/components/disclosure.css';
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).

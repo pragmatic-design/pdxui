@@ -3,6 +3,7 @@
 // size as the reader reads it, and the drop zone's hint.
 
 import { uiString, format } from '../shared/i18n';
+import './file-upload-strings';
 import { numberFormat } from '../shared/locale';
 import type { Arrival, Picked } from './file-upload-sources';
 

@@ -198,6 +198,7 @@ import { createDataSource, isDataSource, inject, generatedId, usePopover, overla
 import type { DataSource, PopoverPlacement } from '@pdxui/core';
 import { DataSourceContext } from '../data-source/data-source-context';
 import { uiString, format } from '../shared/i18n';
+import './select-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/select.css';

@@ -17,6 +17,7 @@ import { createTransaction } from '../state/state.js';
 import { editorViewOf, type EditorView } from './view.js';
 import { findMatches, findShortcut, onFindUpdate, replaceTransaction, type FindMatch } from '../extensions/find-replace.js';
 import { format, uiAttr, uiString, uiText } from '../../shared/i18n';
+import '../rich-text-strings';
 import { defineIcons } from '../../icon/icon-map';
 import iconChevronUp from '../../icon/pragmatic/chevron-up';
 import iconChevronDown from '../../icon/pragmatic/chevron-down';

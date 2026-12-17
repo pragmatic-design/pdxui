@@ -511,7 +511,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 441.1 → 441.7 (the owner's standing rule; 441.4 on rebuilt dists here): pdx-data-grid's batch of
     // #1957 — filter chip labels, the single-value inline filter, the selection drawn from its source,
     // one body frame per settled load.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 441.7 },
+    // 441.7 → 442.2 (the owner's standing rule; 442.0 in CI): each component registers its own English
+    // strings from a `<name>-strings.ts` (#1975), 85 calls where one table was one object. This entry
+    // registers every component, so it pays all of them; an app that imports the tags it renders pays
+    // only theirs, and the showcase's blocking set fell 6.4 KB.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 442.2 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
@@ -530,7 +534,9 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // 42.6 → 42.8 (the owner's standing rule; 42.7 measured in CI against 42.6): chip.css, which
     // pdx-select loads for its chips, fills a native status chip (#1948), the rules buttons.css held
     // and never reached a chip with.
-    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 42.8 },
+    // 42.8 → 36.5 (lowered; 36.3 in CI): the two carry their own English strings, not the table of
+    // every component's (#1975).
+    { name: 'pdx-select + pdx-list', code: "import '@pdxui/ui/select'; import '@pdxui/ui/list';", ceiling: 36.5 },
 ];
 /**
  * The CSS ceilings of the two pages below, in KB gzip (#1564). Measured here: 10.3 and 19.1, from 20.9

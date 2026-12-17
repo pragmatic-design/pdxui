@@ -30,6 +30,7 @@
 import { sanitizeUrl, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
 import { sanitizeSVG } from '../shared/sanitize';
 import { uiString, format, uiAttr, uiText } from '../shared/i18n';
+import './nav-menu-strings';
 import { createNavKeys, NAV_ENTRY } from './nav-keys';
 import { createNavFlyout } from './nav-flyout';
 import type { NavMenuItem } from './nav-menu-types';

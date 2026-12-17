@@ -5,6 +5,7 @@
 
 import { getComponentString } from '@pdxui/core';
 import { uiString, format, uiAttr, uiText } from '../shared/i18n';
+import './cascader-strings';
 import type { CascaderNode } from './cascader-types';
 import { GLYPH_CHEVRON_RIGHT, GLYPH_MORE, glyphElement } from '../shared/glyph-data';
 

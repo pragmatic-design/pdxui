@@ -3,6 +3,7 @@
 // written, by Intl in the locale.
 
 import { format, uiString } from '../shared/i18n';
+import './recurrence-editor-strings';
 import { anchorOf, type RepeatForm } from './repeat-form';
 
 const NS = 'recurrence-editor';

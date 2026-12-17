@@ -61,6 +61,7 @@
 // list as it was. A row that moved is the same node, with what it holds.
 import { useSortable, useRovingTabindex, onDestroy, onNextFrame, generatedId } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './sortable-list-strings';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/sortable-list.css';

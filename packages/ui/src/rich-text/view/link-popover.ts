@@ -4,6 +4,7 @@
 // the selection, or of new text at a caret. Enter applies, Escape cancels.
 
 import { uiString } from '../../shared/i18n';
+import '../rich-text-strings';
 import { applyLink, removeLink, linkAt, textBetween, safeLinkHref } from '../commands/link.js';
 import { selFrom, selTo } from '../model/selection.js';
 import { openEditorPopover, popoverField, popoverTitle, popoverButton, type EditorHandle } from './editor-popover.js';

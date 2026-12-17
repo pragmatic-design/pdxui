@@ -4,8 +4,7 @@
 // A library update that adds a string must not leave an Italian app half in English without anyone
 // noticing: this fails on the key a language lacks, on a key no component registers any more, on a
 // placeholder a translation dropped or invented, and on a value the ICU check refuses. It reads what the
-// modules REGISTER, not the `DEFAULTS` table alone: thirteen components register their strings in a
-// module of their own (`*-strings.ts`, the grid's `grid-i18n.ts`).
+// modules REGISTER: every component's own `*-strings.ts` (#1975) and the grid's `grid-i18n.ts`.
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import {
@@ -17,9 +16,9 @@ import type { ComponentStrings } from '@pdxui/core';
 import { uiLocales, uiLocaleFor, installUiLocales } from '../../src/locales/index';
 import { LANGUAGE_MODULES } from './locales-modules';
 
-// Every module that registers strings: the shared table and each component's own. A new
-// `*-strings.ts` is read without touching this file.
-import.meta.glob(['../../src/shared/i18n.ts', '../../src/**/*-strings.ts', '../../src/data-grid/grid-i18n.ts'], { eager: true });
+// Every module that registers strings: each component's own. A new `*-strings.ts` is read without
+// touching this file.
+import.meta.glob(['../../src/**/*-strings.ts', '../../src/data-grid/grid-i18n.ts'], { eager: true });
 
 // The router's strings and core's unsaved-work dialog are read by the same users: an Italian app's 404
 // page and its "Unsaved changes" question. The language modules carry them too, as data: ui depends

@@ -80,6 +80,7 @@
  */
 import { generatedId, getLocale } from '@pdxui/core';
 import { uiString, format } from '../shared/i18n';
+import './localized-input-strings';
 import { missing, isComplete, withText, orderCultures, cultureName, directionOf, regionOf, type LocalizedText, type RequiredScope } from './localized-text';
 import type { MenuItem } from '../menu/menu-types';
 import '@pdxui/design/components/localized-input.css';

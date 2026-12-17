@@ -59,10 +59,9 @@ const NAMESPACE_OF: Record<string, string> = {
 /**
  * Every source file of `@pdxui/ui`.
  *
- * Every file, not only `shared/i18n.ts` and `data-grid/grid-i18n.ts`: a component that calls
- * `registerComponentStrings` in its OWN file — the wizard's «Back / Next», the field list's «No
- * items», the date and time pickers — would otherwise be invisible to the scan, and reach Italian
- * screens in English with this suite saying nothing.
+ * Every file: since #1975 each component registers its strings from a `<name>-strings.ts` of its own,
+ * and the grid from `data-grid/grid-i18n.ts`. A scan of a fixed list of files would miss the next
+ * one, which would reach Italian screens in English with this suite saying nothing.
  */
 function uiSources(): string[] {
     const out: string[] = [];
@@ -80,18 +79,13 @@ function uiSources(): string[] {
 /**
  * The namespaces `@pdxui/ui` registers, read from every file that registers one.
  *
- * Parsed rather than imported: the module pulls in `@pdxui/core` and this suite has no
- * bundler. That file exists to BE this list — `core/tests/i18n-no-literal-strings.test.ts` fails
+ * Parsed rather than imported: the modules pull in `@pdxui/core` and this suite has no bundler. The
+ * `registerComponentStrings` calls are the list — `core/tests/i18n-no-literal-strings.test.ts` fails
  * when a string is written anywhere else — so the coupling is to a list, not to an implementation.
  * The count is asserted below, so a regex that stops matching fails here instead of passing.
  */
 function registeredNamespaces(): Set<string> {
     const found = new Set<string>();
-    // The shared TABLE is a namespace per four-space key — a shape that means that only in this file:
-    // read everywhere, it took any object literal's key (`link: {` in the rich-text schema) for a
-    // namespace.
-    const table = readFileSync(join(repoRoot, 'packages/ui/src/shared/i18n.ts'), 'utf8');
-    for (const m of table.matchAll(/^ {4}'?([a-z][a-z0-9-]*)'?:\s*\{/gm)) found.add(m[1]);
     // Every `registerComponentStrings('ns', …)`, in whichever file makes it.
     for (const file of uiSources()) {
         const src = readFileSync(file, 'utf8');
@@ -194,10 +188,6 @@ function englishDefaults(): Map<string, Record<string, string>> {
         return strings;
     };
 
-    const shared = readFileSync(join(repoRoot, 'packages/ui/src/shared/i18n.ts'), 'utf8');
-    for (const m of shared.matchAll(/^ {4}'?([a-z][a-z0-9-]*)'?:\s*\{/gm)) {
-        out.set(m[1], readObject(shared, m.index!));
-    }
     // Every `registerComponentStrings('ns', { … })`, in whichever file makes it.
     for (const file of uiSources()) {
         const src = readFileSync(file, 'utf8');

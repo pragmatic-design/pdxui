@@ -4,6 +4,7 @@
 
 import { joinPath, type FileEntry, type FileProvider } from '../shared/file-provider';
 import { format, uiString } from '../shared/i18n';
+import './file-manager-strings';
 import type { FolderStore } from './file-manager-store';
 import { uploadAll } from './file-manager-uploads';
 import { freeName } from './file-manager-entries';

@@ -44,6 +44,7 @@
 // are kept across a retry by core's boundary, and `onRecover` clears the error when they come back.
 import { computed, provide, signal } from '@pdxui/core';
 import { uiString } from '../shared/i18n';
+import './error-boundary-strings';
 import { ErrorContext } from './error-context';
 // The entry `@pdxui/ui/error-boundary` gives the context token as well as the element (#1352).
 export { ErrorContext } from './error-context';

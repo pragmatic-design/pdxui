@@ -2,9 +2,9 @@
 // The generated table of component strings is every key the library registers, and nothing else.
 //
 // To stop shipping "Close dialog" in its accessibility tree, an Italian app needs the list of keys,
-// not a repo path to read. The keys are declared in fifteen places — shared/i18n.ts,
-// data-grid/grid-i18n.ts (~60 keys), the router's outlet.ts among them — and a hand-written list
-// would drift from them the first time someone added one.
+// not a repo path to read. The keys are declared in a hundred places — each component's
+// `<name>-strings.ts` (#1975), data-grid/grid-i18n.ts (~60 keys), the router's outlet.ts — and a
+// hand-written list would drift from them the first time someone added one.
 //
 // So the table in the skill is generated (gen-catalog.mjs, from the sources), and this checks it
 // against what actually happens at runtime: every module of @pdxui/ui and the router's outlet is
@@ -83,6 +83,6 @@ describe('the i18n recipe', () => {
         // `packages/ui/src/…` exists in this repo and nowhere in an app; `node_modules/@pdxui/ui/src/…`
         // exists in both, because the packages ship their sources.
         expect(section).not.toMatch(/(?<!@pdxui\/)\bpackages\/(ui|router)\/src\b/);
-        expect(section).toContain('node_modules/@pdxui/ui/src/shared/i18n.ts');
+        expect(section).toContain('node_modules/@pdxui/ui/src/<name>/<name>-strings.ts');
     });
 });
