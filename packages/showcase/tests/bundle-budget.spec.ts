@@ -835,7 +835,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // component's children is projected as one unit and follows its slot when it draws later (#1957).
 // 1.10 of it is core's slot-blocks, a chunk of its own that only a route writing such a block loads
 // (the compiler hands the block to `slotted()`); the rest is those calls and the projection's hook.
-const BUDGET_KB = { entry: 38.2, js: 581.6, css: 75.8, blocking: 106.2 };
+// js 581.6 → 582.2, css 75.8 → 76.0 (the owner's standing rule; this machine reads js 582.0 and css
+// 75.9 with the change, js 581.4 before it, entry and blocking unmoved): pdx-data-grid's batch of #1957
+// — a filter chip labelling each value, a single-value inline filter, the selection drawn from its
+// source, one body frame per settled load, and a group row that spans a scrolled table.
+const BUDGET_KB = { entry: 38.2, js: 582.2, css: 76.0, blocking: 106.2 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
