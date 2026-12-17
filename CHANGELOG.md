@@ -606,6 +606,11 @@ semver.
 
 ### Fixes
 
+- A data grid bound to a source that keeps a selection draws the source's selection (#1957). The
+  grid only wrote to it, so `source.deselectAll()` left every row ticked and `setSelected(ids)` ticked
+  none. The source owns the selection now: the grid writes what the user ticks with `setSelected`,
+  and a change made through the source ticks and unticks the rows and is announced as
+  `pdx-selection-change`. A source without `options.selection` is still never read nor written.
 - A data grid's inline filter row honours `filterMultiple: false` (#1957): the column's select takes
   one value and sends `eq`, where it took a list and sent `in` whatever the column said. Without
   the option it is the multiple select it was.

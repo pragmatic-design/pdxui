@@ -151,9 +151,10 @@ export interface DataSource<T> {
     // ─── Selection (opt-in via options.selection) ──
     //
     // A `pdx-data-grid` keeps a selection of its own (its `pdx-selection-change` event, its host API
-    // `el.getSelectedIds()` / `el.clearSelection()`), and hands it to this source only when the source
-    // opted in with `options.selection`: then `selected`, `selectedItems` and `selectedCount` mirror
-    // the rows the user ticked. A source that did not opt in stays empty — read the grid instead.
+    // `el.getSelectedIds()` / `el.clearSelection()`) until it is bound to a source that opted in with
+    // `options.selection`: then the selection is this source's (#1957). The grid writes what the user
+    // ticks with `setSelected` and draws `selected`, so `deselectAll()` or `setSelected()` here
+    // unticks and ticks its rows. A source that did not opt in stays empty — read the grid instead.
     // (Asserted in ui's data-grid-source-selection.test.ts.)
     /**
      * Whether this source keeps a selection at all (`options.selection` was given).

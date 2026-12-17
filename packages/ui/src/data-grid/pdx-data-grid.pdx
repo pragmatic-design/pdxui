@@ -65,7 +65,7 @@
 //
 // The grid is built by the script, a frame after mount and again after a prop it is built from
 // changes, as the TypeScript version built it.
-import { useDataGrid, isDataSource, createDataSource, effect, onDestroy, onMount, DEV } from '@pdxui/core';
+import { useDataGrid, isDataSource, createDataSource, effect, untracked, onDestroy, onMount, DEV } from '@pdxui/core';
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
 import { buildHeader, replaceHeader } from './grid-header';
@@ -73,7 +73,7 @@ import { fitContentMins, onlyLeastWidthsChanged, applyLeastWidths } from './grid
 import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
 import { buildFilterRow } from './grid-filter';
-import { toggleSelect, selectAll, clearSelection as clearSelectionOf, setSelection } from './grid-selection';
+import { toggleSelect, selectAll, clearSelection as clearSelectionOf, setSelection, adoptSourceSelection } from './grid-selection';
 import { buildSelectScope, renderSelectScope } from './grid-select-scope';
 import { renderGroupedRows } from './grid-grouping';
 import { setupVirtualScroll } from './grid-virtual';
@@ -838,6 +838,8 @@ function resolveColumns(): ColumnDef[] {
 let resolveReady: () => void = () => {};
 const ready = new Promise<void>((resolve) => { resolveReady = resolve; });
 let isReady = false;
+// The effect that draws a source's selection, replaced with the source.
+let stopSourceSelection = (): void => {};
 
 // ─── Build grid DOM ──────────────────────────
 function buildGrid(): void {
@@ -874,6 +876,16 @@ function buildGrid(): void {
       gc.forceUpdate();
     },
   });
+
+  // A source that keeps a selection owns it (#1957): the grid draws `source.selected` and writes
+  // back with `setSelected` (publishSelection). A source that did not opt in is never read.
+  stopSourceSelection();
+  if ((ds as { selectionEnabled?: boolean }).selectionEnabled) {
+    stopSourceSelection = effect(() => {
+      const selected = ds.selected();
+      untracked(() => adoptSourceSelection(gc, selected));
+    });
+  }
 
   // Tree mode (#1670): rows nested by `tree-children` or linked by `tree-parent`.
   const treeOn = isTreeConfigured(treeChildren as string, treeParent as string);
@@ -1371,6 +1383,7 @@ function redo() { return redoGrid(gc); }
 onDestroy(() => {
   cardsObserver?.disconnect();
   stopModality();
+  stopSourceSelection();
   gridEffect?.();
   virtualState?.dispose();
   (gc.grid as any)?.dispose?.();
