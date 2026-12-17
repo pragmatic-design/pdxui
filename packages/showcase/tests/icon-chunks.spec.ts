@@ -60,6 +60,42 @@ test('the first paint carries no icon module the landing route does not name', (
     expect([...new Set(icons)], 'icon modules ride on the first paint').toEqual(['inbox']);
 });
 
+const sourcesOf = (module: string) => chunks().filter((c) => c.sources.some((s) => s.endsWith(module)));
+
+test('pdx-icon does not carry the loader of every icon: only a name from data asks for them (#1975)', () => {
+    // A name a template writes is imported by the compiler, one a component draws by the component: the
+    // table of every icon's loader is for a name the compiler could not see. It travelled with pdx-icon,
+    // on every route that draws an icon — about 6 KB gzip of a 7 KB chunk.
+    const icon = sourcesOf('ui/src/icon/pdx-icon.pdx');
+    expect(icon.length, 'pdx-icon is nowhere in the build: nothing is being measured').toBeGreaterThan(0);
+    for (const c of icon) {
+        expect(c.sources.some((s) => s.endsWith('ui/src/icon/pragmatic-loaders.ts')), `${c.file} carries the icon loader table`)
+            .toBe(false);
+    }
+    // The control: the table is still in the build, or a name from data could not load at all.
+    expect(sourcesOf('ui/src/icon/pragmatic-loaders.ts'), 'the loader table is nowhere in the build').toHaveLength(1);
+});
+
+test('a name from data still draws: the table, then its icon, loaded on the first draw (#1975)', async ({ page }) => {
+    // `archive` is named nowhere in this app, so no page has it: only the table knows where it is.
+    // /tickets draws icons (its `eye`), so pdx-icon is defined there; the landing route draws none.
+    const files: string[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('.js')) files.push(r.url().split('/').pop()!); });
+    await page.goto('/tickets', { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => customElements.get('pdx-icon') !== undefined);
+    const table = sourcesOf('ui/src/icon/pragmatic-loaders.ts')[0].file;
+    expect(files, 'the loader table was loaded before any name asked for it').not.toContain(table);
+
+    await page.evaluate(() => {
+        const icon = document.createElement('pdx-icon');
+        icon.setAttribute('data-test', 'from-data');
+        document.body.append(icon);
+        icon.setAttribute('name', 'archive');
+    });
+    await expect(page.locator('[data-test="from-data"] svg'), 'an icon named by data was not drawn').toBeAttached();
+    expect(files, 'the loader table was not what found the icon').toContain(table);
+});
+
 test('control — an icon a page names in its script is a static import of that page', () => {
     // tickets.pdx writes `actions([{ icon: 'eye', … }])`: the compiler imports `eye` with the page.
     const tickets = chunks().filter((c) => c.sources.some((s) => s.endsWith('src/pages/tickets.pdx')));
