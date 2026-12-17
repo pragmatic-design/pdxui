@@ -588,6 +588,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     sourceFile: isDevMode ? relative(projectRoot, normalize(id)).replace(/\\/g, '/') : undefined,
                     defaultLayout,
                     propsOf: (tag) => componentResolver.propsOf(tag),
+                    attributesOf: (tag) => componentResolver.attributesOf(tag),
                     enumValues: (tag, prop) => componentResolver.enumValues(tag, prop),
                     methodsOf: (tag) => componentResolver.methodsOf(tag),
                     modelsOf: (tag) => componentResolver.modelsOf(tag),
@@ -843,8 +844,14 @@ export interface CompileOptions {
      * Declared props of known components (the plugin passes the UI manifest's). With it, a bound
      * name that matches a prop only case-insensitively — `:withborder` — is emitted as the prop, and
      * one that matches none warns PDX_UNKNOWN_PROP. Without it, names are emitted as written.
+     * A static attribute is checked against it too (#1957).
      */
     propsOf?: PropsLookup;
+    /**
+     * The attribute names known components read besides their props' (the resolver's `attributesOf`):
+     * a static attribute that is neither a prop nor one of these warns PDX_UNKNOWN_PROP (#1957).
+     */
+    attributesOf?: PropsLookup;
     /**
      * Allowed values of enum props of known components (the plugin passes the UI manifest's). With
      * it, a static or literal value outside them warns PDX_INVALID_ENUM_VALUE.
@@ -1149,7 +1156,7 @@ function compileModule(
     const beforeCodegen = allWarnings.length;
     let code = compileSFC(
         descriptor, ast, filename, runner,
-        { production: options?.production, warnings: allWarnings, propsOf: options?.propsOf, importPathOf: options?.importPathOf, mapOrigins: true,
+        { production: options?.production, warnings: allWarnings, propsOf: options?.propsOf, attributesOf: options?.attributesOf, importPathOf: options?.importPathOf, mapOrigins: true,
           sourceFile: options?.sourceFile, staticMarkup: options?.staticMarkup, target: options?.target, tagPrefix: options?.prefix,
           ssr: options?.ssr,
           hydrate: options?.hydrate,

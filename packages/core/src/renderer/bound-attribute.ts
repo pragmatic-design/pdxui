@@ -17,6 +17,7 @@ import { effect } from '../reactivity/signal';
 import { isComponentValue, sanitizeBoundUrl } from '../security/sanitize-url';
 import { assignBoundProperty, clearBoundProperty, interpolationText } from './template';
 import { keepsServerMarkup } from '../hydrate/mode';
+import { writeInlineStyle } from './inline-style';
 
 // `once` (#1270): a value that cannot change — a literal, a `@for` row's key, an instance constant —
 // or a `:name.once` is written by the same write with no effect, and then the value argument IS the
@@ -154,31 +155,26 @@ function writeAttributeOrProperty(el: Element, attr: string, prop: string, value
 }
 
 /**
- * `:style="expr"` on a plain element, HTML or SVG (#1240): the string is written to `style.cssText`,
- * null or undefined as `''`. Assigning `el.style` relies on the browser forwarding it to `cssText`
- * ([PutForwards=cssText]), and throws where `style` is a bare getter — happy-dom, for SVG.
+ * `:style="expr"` on a plain element, HTML or SVG (#1240): a string is the element's inline style,
+ * null or undefined as `''`; an object a declaration per key, as the literal `:style="{ … }"` sets
+ * them, the element's other declarations kept (#1957).
  * With `once`, `value` is the value itself, written once with no effect (#1270); with a group, the
  * binding is added to it (#1275).
  */
 export function bindStyleText(el: Element, value: () => unknown, group?: BindGroup): void;
 export function bindStyleText(el: Element, value: unknown, once: 1): void;
 export function bindStyleText(el: Element, value: unknown, mode?: 1 | BindGroup): void {
-    if (mode === 1) { writeStyleText(el, value); return; }
+    if (mode === 1) { writeInlineStyle(el, value); return; }
     if (mode) { join(mode, groupedStyleText, el, null, null, value); return; }
     let written: unknown = UNWRITTEN;
     effect(() => {
         const next = (value as () => unknown)(); // a getter: no flag, by the overloads
         if (Object.is(next, written)) return;
         written = next;
-        writeStyleText(el, next);
+        writeInlineStyle(el, next);
     });
 }
-const groupedStyleText: GroupWrite = (g, at, v) => writeStyleText(g[at + 1] as Element, v);
-
-/** `value` to `style.cssText`, null or undefined as `''`. */
-function writeStyleText(el: Element, value: unknown): void {
-    (el as HTMLElement).style.cssText = value == null ? '' : String(value);
-}
+const groupedStyleText: GroupWrite = (g, at, v) => writeInlineStyle(g[at + 1] as Element, v);
 
 /**
  * `:href`, `:src`, `:action`, `:formaction`, `:poster`, `:xlink:href` (#1346): the value goes through

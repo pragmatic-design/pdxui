@@ -92,10 +92,10 @@ that is *not* rewritten, because a store is a proxy and its keys are properties,
 What the compiler decides stays in the module, and what is the same in every component is a call to
 core. A bound attribute on an element compiles to `bindAttribute(el, 'aria-label', () => …)`; a
 property the element certainly has, `:disabled` on an `<input>`, to `bindNativeProperty`; a name the
-element may or may not have to `bindAttributeOrProperty`, which asks it; `:style="…"`, a string, to
-`bindStyleText`, which writes `style.cssText`; a URL (`:href`, `:src`, `:action`, `:formaction`,
-`:poster`, `:xlink:href`) to `bindUrl`, which sanitises it and removes the attribute for a refused or
-null value; and a component's prop, `<pdx-dialog :title="…">`, to `bindComponentProp`, which assigns
+element may or may not have to `bindAttributeOrProperty`, which asks it; `:style="…"` that is not
+an object literal to `bindStyleText`, which writes a string to `style.cssText` and an object a
+property per key; a URL (`:href`, `:src`, `:action`, `:formaction`, `:poster`, `:xlink:href`) to
+`bindUrl`, which sanitises it and removes the attribute for a refused or null value; and a component's prop, `<pdx-dialog :title="…">`, to `bindComponentProp`, which assigns
 it before the component upgrades. The compiler picks which from the element and the name; core holds the effect, the value written last, and what `null`
 does. A value that cannot change — a literal, a `@for` row's key, a `const` whose value is certainly a
 string or a boolean (`` const contentId = `${uid}-content` ``), or `:id.once` — has no effect: it is the

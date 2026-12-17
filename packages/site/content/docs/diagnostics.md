@@ -2180,9 +2180,9 @@ The value is formatted with the defaults — a plain number, a medium date — s
 
 ### PDX_UNKNOWN_PROP
 
-*warn* — A bound name the component does not declare as a prop.
+*warn* — A bound name, or a static attribute, the component does not declare as a prop.
 
-The value lands on an element property nothing reads.
+The value lands on an element property nothing reads. A static attribute is read by nothing either: the component reads an attribute into a prop by the prop's lowercase name or its kebab-case form (`max-items`), and besides those only the attributes its manifest lists, a form-associated element's `name` and `form`, and those its stylesheet selects (`pdx-row[gap]`). Global attributes, `aria-*`, `data-*` and `slot` are every element's.
 
 **Fix.** Use the declared prop — the hint names the closest one. The fix renames it when one declared prop is within 2 edits. `pdx check --fix` and the editor apply it.
 

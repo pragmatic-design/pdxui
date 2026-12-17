@@ -57,6 +57,7 @@ test('every gallery page compiles with no warning', () => {
             // And its enum values: PDX_INVALID_ENUM_VALUE is compile()'s.
             const { warnings } = compile(source, file, [], undefined, {
                 propsOf: (t) => resolver.propsOf(t),
+                attributesOf: (t) => resolver.attributesOf(t),
                 enumValues: (t, p) => resolver.enumValues(t, p),
             });
             for (const w of warnings) {

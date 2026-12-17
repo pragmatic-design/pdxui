@@ -97,6 +97,8 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
     let isKnownTag: ((tag: string) => boolean) | undefined;
     // The components' declared props, for the bound names compile() checks.
     let propsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
+    // The attributes they read besides their props', for a static one (#1957).
+    let attributesOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
     // The tags a misspelt one may have meant.
     let knownTags: (() => Iterable<string>) | undefined;
     // Where it looked, for the unresolved-component hint.
@@ -140,6 +142,7 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
         // group as broken too.
         isKnownTag = (tag: string) => resolver.knownWithoutImport(tag);
         propsOf = (tag: string) => resolver.propsOf(tag);
+        attributesOf = (tag: string) => resolver.attributesOf(tag);
         knownTags = () => resolver.tags;
         searched = () => resolver.searched;
         enumValues = (tag: string, prop: string) => resolver.enumValues(tag, prop);
@@ -185,7 +188,7 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
                 continue;
             }
 
-            const options = { minLevel, isKnownTag, knownTags, searched, propsOf, enumValues, methodsOf, modelsOf, alphaOf, requiredPropsOf, requiredSlotsOf, eventHeardAbove, design: !!args.design };
+            const options = { minLevel, isKnownTag, knownTags, searched, propsOf, attributesOf, enumValues, methodsOf, modelsOf, alphaOf, requiredPropsOf, requiredSlotsOf, eventHeardAbove, design: !!args.design };
             let inspected = inspectFile(source, file, options);
             // --fix: apply what can be applied, then report the file as it is AFTER — what is
             // left, re-validated, and what was fixed — so an agent does not have to run again to

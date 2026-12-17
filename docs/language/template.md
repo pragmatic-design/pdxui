@@ -226,6 +226,11 @@ effect; a `.once` value is read through `untracked`.
   (warning), one that matches a prop only ignoring case is `PDX_PROP_NAME_CASE` (warning), and a
   literal value outside a prop's declared values is `PDX_INVALID_ENUM_VALUE` (warning). The plugin
   passes what it knows of the components; a bare `compile()` has no list and checks none of them.
+- A static attribute on a known library component is `PDX_UNKNOWN_PROP` too when nothing reads it
+  (#1957): `<pdx-button icon="plus">`. The component reads an attribute by a prop's lowercase name
+  or its kebab-case form (`max-items`), and besides those the attributes its manifest lists, a
+  form-associated element's `name` and `form`, and those its stylesheet selects (`pdx-row[gap]`).
+  Global attributes, `aria-*`, `data-*` and `slot` are every element's.
 - The shorthand `:name` without a value reads the identifier of the same name: `<input :value>` is
   `<input :value="value">`.
 - A modifier other than `.once` on `:name` raises `PDX_BINDING_MODIFIER` (error). `:class.x` and
@@ -324,7 +329,10 @@ The object form `:style="{ width: w, 'background-color': c, '--accent': a }"` se
 with `style.setProperty(name, String(value ?? ''))`, a camelCase key turned to kebab-case
 (`fontSize` → `font-size`); a custom property is a quoted key. `:style="expr"` writes a string to
 `style.cssText`, on an HTML element and on an SVG one alike; `null` or `undefined` writes `''`, which
-empties the inline style (#1240).
+empties the inline style (#1240). An expression that gives an object — a call, a ternary, a member,
+`:style="place(box)"` — is written as the object form is: a property per key, a `null`, `undefined`
+or `false` value none, the element's other declarations kept; a property the previous object set and
+this one does not name is removed (#1957).
 
 #### Rules
 

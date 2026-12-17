@@ -181,7 +181,7 @@
       :message="$t('tickets.discardBody')"
       :confirm-label="$t('tickets.discardLeave')"
       :cancel-label="$t('tickets.discardStay')"
-      tone="danger"
+      variant="danger"
       @pdx-confirm="list.discardAndClose()"
       @pdx-cancel="list.keepEditing()"
       data-test="drawer-confirm"></pdx-alert-dialog>

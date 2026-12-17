@@ -606,6 +606,18 @@ semver.
 
 ### Fixes
 
+- `:style` bound to an object that is not a literal sets its properties (#1957). A call, a ternary
+  or a member, `:style="place(box)"`, was written as `String(value)`, which left `style=""` on the
+  client and `[object Object]` in a generated page. It is written as the literal form is: a property
+  per key, the element's other declarations kept, a property the previous object set and the new one
+  does not name removed.
+- A static attribute a library component does not read is `PDX_UNKNOWN_PROP` (#1957), as a bound
+  name was: `<pdx-button icon="plus">` checked clean and drew no icon. Read means a prop's lowercase
+  or kebab-case name, an attribute the component's manifest lists, `name` and `form` on a
+  form-associated element, or one its stylesheet selects (`pdx-row[gap]`), now listed by the
+  generator of the tags that need no import. Found in the showcase: two confirmation dialogs set
+  `tone="danger"`, which `pdx-alert-dialog` does not have, and drew a primary confirm; they set
+  `variant="danger"`.
 - A route's guards are asked again when the permissions change (#1957). Guards ran only inside a
   navigation, so a page whose permission was revoked with `setPermissions()` stayed on screen, and a
   403 stayed after the permission was granted, until the next navigation. The outlet now compares

@@ -6,8 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { scanNoImportTags } from '../src/no-import-tags';
-import { NO_IMPORT_TAGS } from '../src/no-import-tags.generated';
+import { scanNoImportTags, scanDesignSources, collectStyledAttributes } from '../src/no-import-tags';
+import { NO_IMPORT_TAGS, STYLED_ATTRIBUTES } from '../src/no-import-tags.generated';
 
 describe('the generated list of tags that need no import', () => {
     it('is the walk of the sibling packages, sorted', () => {
@@ -15,6 +15,29 @@ describe('the generated list of tags that need no import', () => {
         expect(walked.length, 'the walk found nothing: the comparison would pass on two empty lists').toBeGreaterThan(50);
         expect([...NO_IMPORT_TAGS]).toEqual(walked);
     }, 60_000);
+
+    it('the attributes the CSS selects on each tag are the walk\'s too (#1957)', () => {
+        const walked = scanDesignSources(join(__dirname, '..', 'src')).styledAttributes;
+        const asRecord = Object.fromEntries([...walked].sort(([a], [b]) => a.localeCompare(b)).map(([tag, names]) => [tag, [...names].sort()]));
+        expect(Object.keys(asRecord).length, 'the walk found no styled attribute').toBeGreaterThan(20);
+        expect(STYLED_ATTRIBUTES).toEqual(asRecord);
+        expect(STYLED_ATTRIBUTES['pdx-row']).toContain('gap');
+    }, 60_000);
+
+    it('reads an attribute selector on a tag or on each tag of :is() / :where(), never on a class (#1957)', () => {
+        const out = new Map<string, Set<string>>();
+        collectStyledAttributes([
+            'pdx-row[gap="md"] { gap: 1rem; }',
+            ':is(pdx-stack, pdx-row, .x)[items="center"][wrap] { align-items: center; }',
+            ':where(pdx-grid)[cols="2"] { grid-template-columns: 1fr 1fr; }',
+            '.pdx-chip[size="sm"] { font-size: 1px; }',
+            '/* pdx-card[variant] in a comment */',
+            '[pdx-theme="x"] pdx-button:hover { color: red; }',
+        ].join('\n'), out);
+        expect(Object.fromEntries([...out].map(([t, n]) => [t, [...n].sort()]))).toEqual({
+            'pdx-row': ['gap', 'items', 'wrap'], 'pdx-stack': ['items', 'wrap'], 'pdx-grid': ['cols'],
+        });
+    });
 
     it('holds the tags the resolver is asked about most: the router\'s, and the design system\'s', () => {
         expect(NO_IMPORT_TAGS).toContain('pdx-router-outlet');

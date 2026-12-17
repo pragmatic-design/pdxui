@@ -133,6 +133,12 @@ export interface CompileContext {
      */
     readonly propsOf: PropsLookup | null;
 
+    /**
+     * The attribute names a known component reads besides its props' (#1957): the resolver's
+     * `attributesOf`. A static attribute that is neither is PDX_UNKNOWN_PROP.
+     */
+    readonly attributesOf: PropsLookup | null;
+
     /** Where a `<pdx-…>` tag's module lives — used by `@defer` to import what it renders. */
     readonly importPathOf: ((tag: string) => string | null) | null;
 
@@ -190,6 +196,7 @@ export function createCompileContext(options?: {
     /** Sink the caller owns; codegen diagnostics are appended to it. A fresh array if omitted. */
     warnings?: ValidationWarning[];
     propsOf?: PropsLookup;
+    attributesOf?: PropsLookup;
     importPathOf?: (tag: string) => string | null;
     mapOrigins?: boolean;
     templateOrigin?: number | null;
@@ -225,6 +232,7 @@ export function createCompileContext(options?: {
         customDirectives: options?.customDirectives ?? new Set(),
         warnings: options?.warnings ?? [],
         propsOf: options?.propsOf ?? null,
+        attributesOf: options?.attributesOf ?? null,
         importPathOf: options?.importPathOf ?? null,
         mapOrigins: options?.mapOrigins ?? false,
         templateOrigin: options?.templateOrigin ?? null,

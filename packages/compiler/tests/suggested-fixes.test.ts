@@ -78,6 +78,15 @@ describe('PDX_UNKNOWN_PROP', () => {
         const w = find(compiled(pdx('<pdx-button :colourScheme="v">b</pdx-button>', "let v = $signal('a');")), 'PDX_UNKNOWN_PROP');
         expect(w!.fix).toBeUndefined();
     });
+
+    it('a static attribute: variantt="ghost" → variant="ghost", and a camelCase prop in its attribute form (#1957)', () => {
+        const src = pdx('<pdx-button variantt="ghost">b</pdx-button>', '');
+        const out = applied(src, find(compiled(src), 'PDX_UNKNOWN_PROP'));
+        expect(out).toContain('<pdx-button variant="ghost">');
+        expect(compiled(out).map((w) => w.code)).not.toContain('PDX_UNKNOWN_PROP');
+        const items = pdx('<pdx-button max-itens="3">b</pdx-button>', '');
+        expect(applied(items, find(compiled(items), 'PDX_UNKNOWN_PROP'))).toContain('<pdx-button max-items="3">');
+    });
 });
 
 describe('PDX_PROP_NAME_CASE', () => {

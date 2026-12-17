@@ -13,6 +13,7 @@ import { parseTwoWay, twoWayAccessor, twoWayWriter, bindGroup, type TwoWayField 
 import { attach, type Attachment } from './attach';
 import { isServerRender, deferredTemplate } from '../server/mode';
 import { isHydrating } from '../hydrate/mode';
+import { writeInlineStyle } from './inline-style';
 import {
     PLACEHOLDER, COMMENT_PH_PREFIX, PH_REGEX, buildBindingPlan, nodeAt, type BindingPlan,
 } from './template-plan';
@@ -593,7 +594,7 @@ function bindProperty(el: Element, prop: string, value: TemplateValue): void {
                 if (safe == null) el.removeAttribute(prop);
                 else assignBoundProperty(el, resolved, safe);
             } else if (resolved === 'style') {
-                setInlineStyle(el, v);
+                writeInlineStyle(el, v);
             } else {
                 assignBoundProperty(el, resolved, v);
             }
@@ -610,7 +611,7 @@ function bindProperty(el: Element, prop: string, value: TemplateValue): void {
             if (safe == null) el.removeAttribute(prop);
             else assignBoundProperty(el, resolved, safe);
         } else if (resolved === 'style') {
-            setInlineStyle(el, value);
+            writeInlineStyle(el, value);
         } else {
             assignBoundProperty(el, resolved, value);
         }
@@ -627,15 +628,6 @@ function setUrlAttribute(el: Element, prop: string, value: unknown): void {
     const safe = sanitizeBoundUrl(el, prop, value);
     if (safe == null) el.removeAttribute(prop);
     else el.setAttribute(prop, safe);
-}
-
-/**
- * `:style="…"` writes `style.cssText`, which is what a browser does with `el.style = "…"`
- * ([PutForwards=cssText], HTML and SVG alike). Assigning the property would rely on that forwarding,
- * and throw in an environment where `style` is a bare getter — happy-dom, for SVG.
- */
-function setInlineStyle(el: Element, value: unknown): void {
-    (el as HTMLElement).style.cssText = String(value);
 }
 
 // ─── Element Reference (:ref) ──────────────────────────────────────

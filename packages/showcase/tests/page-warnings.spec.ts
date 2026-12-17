@@ -56,6 +56,7 @@ test('every page of the showcase compiles with no warning', () => {
         // The enum check is compile()'s, given the manifest's values as the plugin gives them.
         const { warnings } = compile(source, file, [], undefined, {
             propsOf: (t) => resolver.propsOf(t),
+            attributesOf: (t) => resolver.attributesOf(t),
             enumValues: (t, p) => resolver.enumValues(t, p),
         });
         for (const w of warnings) {

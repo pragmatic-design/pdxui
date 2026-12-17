@@ -9,6 +9,9 @@
 // When the compiler knows the tag's declared props (the UI manifest, through `ctx.propsOf`), a name
 // that matches one case- and hyphen-insensitively is emitted as that prop and flagged, and a name
 // that matches none is PDX_UNKNOWN_PROP. Without that knowledge nothing is guessed.
+//
+// A static attribute is checked too (#1957): `<pdx-button icon="plus">` checked clean, and core reads
+// an attribute into a prop only by the prop's lowercase name or its kebab-case alias.
 
 import type { CompileContext } from './compile-context';
 import { levenshtein, onlyNear } from './edit-distance';
@@ -41,6 +44,15 @@ const ELEMENT_NAMES = new Set([
     'inert', 'draggable', 'contenteditable', 'spellcheck', 'translate', 'accesskey', 'autofocus',
     'enterkeyhint', 'inputmode', 'popover', 'is', 'nonce', 'key',
     'textcontent', 'innerhtml', 'innertext',
+]);
+
+/**
+ * The global HTML attributes `ELEMENT_NAMES` does not list — no element binds them as properties, but
+ * any element may carry them — and so never a component's prop to check when written as attributes.
+ */
+const GLOBAL_ATTRIBUTES = new Set([
+    'class', 'style', 'autocapitalize', 'autocorrect', 'exportparts', 'writingsuggestions',
+    'itemid', 'itemprop', 'itemref', 'itemscope', 'itemtype',
 ]);
 
 /** Folds a bound name to its comparison key: `with-border`, `withBorder`, `withborder` → `withborder`. */
@@ -95,13 +107,48 @@ export function boundPropName(tagName: string, name: string, ctx: CompileContext
     return name;
 }
 
+/** camelCase → the kebab-case attribute core observes beside the lowercase one (`maxItems` → `max-items`). */
+function camelToKebab(name: string): string {
+    return name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+}
+
+/**
+ * PDX_UNKNOWN_PROP for a static attribute of `tagName` that none of its declared props reads, nor the
+ * element otherwise (`ctx.attributesOf`: one it observes, a form's `name`, one its stylesheet
+ * selects). Core reads an attribute into a prop by the prop's lowercase name or its kebab-case alias; global
+ * attributes, `aria-*`, `data-*`, `pdx-*` (the theme's) and a namespaced `xlink:href` are every
+ * element's. Unknown tags and compiles without a props lookup say nothing.
+ */
+export function checkStaticAttribute(tagName: string, name: string, ctx: CompileContext): void {
+    const props = ctx.propsOf?.(tagName);
+    const lower = name.toLowerCase();
+    if (!props || TEMPLATE_DIRECTIVES.has(lower) || ELEMENT_NAMES.has(lower) || GLOBAL_ATTRIBUTES.has(lower)
+        || lower.startsWith('aria-') || lower.startsWith('data-') || lower.startsWith('pdx-') || lower.includes(':')) {
+        return;
+    }
+    for (const p of props) if (p.toLowerCase() === lower || camelToKebab(p) === lower) return;
+    if (ctx.attributesOf?.(tagName)?.has(lower)) return;
+    const closest = closestProp(foldName(name), props);
+    const only = onlyNear(name, props, 2, foldName);
+    ctx.warnings.push({
+        code: 'PDX_UNKNOWN_PROP',
+        severity: 'warn',
+        message: `<${tagName}> has no prop "${name}": the attribute is read by nothing.`,
+        hint: closest ? `Did you mean ${camelToKebab(closest)}?` : `Declared props: ${[...props].map(camelToKebab).join(', ')}.`,
+        ...(only ? { suggestion: camelToKebab(only) } : {}),
+    });
+}
+
 // Match: the tag and the bound name in the two messages above — `<pdx-app-layout> has no prop "withBordr"`.
 // Groups: [1]=tag [2]=name. Kept beside the messages it reads.
 const BOUND_NAME_MESSAGE = /^<([\w-]+)> has no prop "([^"]+)"/;
+// Match: the message of a static attribute's finding, above.
+const STATIC_ATTRIBUTE_MESSAGE = /: the attribute is read by nothing\.$/;
 
 /**
  * The 1-based line and column, in `source`, of the attribute a PDX_UNKNOWN_PROP or
- * PDX_PROP_NAME_CASE is about — the first `:name=` / `::name=` inside a `<tag` element — or null.
+ * PDX_PROP_NAME_CASE is about — the first `:name=` / `::name=` inside a `<tag` element, or the
+ * static `name` the message says is an attribute (#1957) — or null.
  * The rewrite that finds them works on tag strings with no position, and `pdx check` and the
  * editor need one.
  */
@@ -110,9 +157,13 @@ export function locateBoundName(source: string, message: string): { line: number
     if (!m) return null;
     const [, tag, name] = m;
     const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    // Match: `<tag` … `:name=` before the tag closes (no `>` in between). Groups: [1]=up to the colon.
+    const isStatic = STATIC_ATTRIBUTE_MESSAGE.test(message);
+    // Match: `<tag` … `:name=` before the tag closes (no `>` in between), or the static `name`, with or
+    // without a value. Groups: [1]=up to the colon, or the name.
     // Case-sensitive: `:withborder` is the one flagged, not a correct `:withBorder` elsewhere.
-    const re = new RegExp(`(<${escape(tag)}\\b[^>]*?\\s)::?${escape(name)}\\s*=`);
+    const re = isStatic
+        ? new RegExp(`(<${escape(tag)}\\b[^>]*?\\s)${escape(name)}(?=[\\s=/>])`)
+        : new RegExp(`(<${escape(tag)}\\b[^>]*?\\s)::?${escape(name)}\\s*=`);
     const found = re.exec(source);
     if (!found) return null;
     const offset = found.index + found[1].length;

@@ -22,10 +22,11 @@ import { bindComponentProp } from '../../core/src/renderer/bound-attribute';
 const resolver = new ComponentResolver();
 resolver.registerUiManifest();
 const propsOf = (tag: string) => resolver.propsOf(tag);
+const attributesOf = (tag: string) => resolver.attributesOf(tag);
 
 function compileTemplate(template: string, withProps = true) {
     const source = `<template>\n${template}\n</template>\n<script>\n  let on = $signal(false);\n</script>`;
-    return compile(source, 'bound-names.pdx', [], undefined, withProps ? { propsOf } : undefined);
+    return compile(source, 'bound-names.pdx', [], undefined, withProps ? { propsOf, attributesOf } : undefined);
 }
 
 const codes = (r: ReturnType<typeof compile>) => r.warnings.map((w) => w.code);
@@ -151,5 +152,54 @@ describe('without the component\'s props, nothing is guessed', () => {
         const r = compileTemplate('<pdx-app-layout :withborder="on"></pdx-app-layout>', false);
         expect(assigns(r.code, 'withborder'), r.code).toBe(true);
         expect(codes(r)).not.toContain('PDX_PROP_NAME_CASE');
+    });
+});
+
+// A static attribute is checked as a binding is (#1957): `<pdx-button icon="plus">` checked clean, and
+// the button never showed an icon. Core reads an attribute into a prop by the prop's lowercase name or
+// its kebab-case alias (`component.ts`, `attrToPropsMap`); any other name is read by nothing.
+describe('a static attribute on a known component (#1957)', () => {
+    const unknown = (r: ReturnType<typeof compile>) => r.warnings.filter((w) => w.code === 'PDX_UNKNOWN_PROP');
+
+    it('one the component does not declare is PDX_UNKNOWN_PROP, at the attribute, with the nearest prop', () => {
+        const r = compileTemplate('<pdx-button icon="plus">Add</pdx-button>');
+        const [w] = unknown(r);
+        expect(w?.message).toBe('<pdx-button> has no prop "icon": the attribute is read by nothing.');
+        expect(w?.line).toBe(2);
+        expect(unknown(compileTemplate('<pdx-button varient="ghost">b</pdx-button>'))[0]?.hint).toBe('Did you mean variant?');
+    });
+
+    it('the lowercase and the kebab-case form of a declared prop are that prop: nothing to say', () => {
+        for (const t of ['<pdx-app-layout withborder></pdx-app-layout>', '<pdx-app-layout with-border></pdx-app-layout>',
+            '<pdx-button variant="ghost" size="sm" disabled>b</pdx-button>']) {
+            expect(unknown(compileTemplate(t)), t).toEqual([]);
+        }
+    });
+
+    it('global attributes, aria-*, data-*, slot, class and style, and the theme attributes, are every element\'s', () => {
+        const t = '<pdx-button id="a" class="c" style="color: red" title="t" slot="actions" aria-describedby="d" '
+            + 'data-test="x" tabindex="0" hidden lang="it" dir="rtl" part="p" pdx-theme="material" pdx-scheme="dark" '
+            + 'itemprop="name" autocapitalize="off" exportparts="a">b</pdx-button>';
+        expect(unknown(compileTemplate(t))).toEqual([]);
+    });
+
+    it('one the element reads besides its props is not: observed, a form\'s name, selected by its stylesheet', () => {
+        // pdx-link observes `active-class` (its manifest lists it, with no prop); pdx-otp-input is
+        // form-associated; layout.css reads `pdx-row[gap]` and `[items]`.
+        for (const t of ['<pdx-link to="/a" active-class="on">a</pdx-link>', '<pdx-otp-input name="code" form="f"></pdx-otp-input>',
+            '<pdx-row gap="md" items="center"></pdx-row>']) {
+            expect(unknown(compileTemplate(t)), t).toEqual([]);
+        }
+        // ...and only those: `name` on an element no form reads, `gap` where no stylesheet does.
+        expect(unknown(compileTemplate('<pdx-button name="x" gap="md">b</pdx-button>')).map((w) => /"(\w+)"/.exec(w.message)?.[1])).toEqual(['name', 'gap']);
+    });
+
+    it('a word inside a quoted value is not an attribute', () => {
+        expect(unknown(compileTemplate('<pdx-button title="icon size here" aria-label="icon x">b</pdx-button>'))).toEqual([]);
+    });
+
+    it('an unknown tag, or a compile without the manifest, says nothing', () => {
+        expect(unknown(compileTemplate('<my-widget icon="plus"></my-widget>'))).toEqual([]);
+        expect(unknown(compileTemplate('<pdx-button icon="plus">b</pdx-button>', false))).toEqual([]);
     });
 });

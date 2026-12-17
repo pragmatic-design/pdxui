@@ -16,6 +16,7 @@
 
 import { untracked, collectDisposers } from '../reactivity/signal';
 import { sanitizeUrlForTag } from '../security/sanitize-url';
+import { styleDeclarations } from '../renderer/inline-style';
 import { twoWayAccessor } from '../renderer/two-way-value';
 import { PH_EXTRACT, PH_REGEX } from '../renderer/template-plan';
 import { templateTree, VOID_ELEMENTS, type TreeNode, type TreeAttribute } from './template-tree';
@@ -431,7 +432,7 @@ function property(s: ElementState, prop: string, value: unknown): void {
     // parses it: written as it is, not escaped. It is the same sink in the browser.
     if (lower === 'innerhtml') { s.html = textOf(value); s.text = null; return; }
     if (UNREFLECTED.has(lower)) return;
-    if (camel === 'style') { if (value != null) s.style.push(String(value)); return; }
+    if (camel === 'style') { if (value != null) s.style.push(typeof value === 'object' ? styleObject(value) : String(value)); return; }
     if (camel === 'value' && s.tag === 'textarea') { s.text = textOf(value); return; }
     if (camel === 'value' && s.tag === 'select') { s.selectValue = value == null ? null : String(value); return; }
     const attr = aria ? prop : prop.toLowerCase();
@@ -458,8 +459,9 @@ function joinStyle(pieces: ReadonlyArray<string | null | undefined>): string {
     return pieces.map((p) => (p ?? '').trim()).filter(Boolean).map((p) => (p.endsWith(';') ? p : `${p};`)).join(' ');
 }
 
+/** A style object as the client writes it (`styleDeclarations`): one declaration per key. */
 function styleObject(value: object): string {
-    return Object.entries(value).map(([k, v]) => `${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}: ${String(v)};`).join(' ');
+    return styleDeclarations(value).map(([name, v]) => `${name}: ${v};`).join(' ');
 }
 
 /** `interpolationText`: null, undefined and false are no text. */

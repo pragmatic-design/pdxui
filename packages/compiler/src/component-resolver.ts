@@ -11,7 +11,7 @@ import { deriveTag } from './compiler/codegen';
 import { DEFAULT_TAG_PREFIX } from './compiler/tag-prefix';
 import { tagPrefixFor } from './library-prefix';
 import { moduleDir } from './module-dir';
-import { NO_IMPORT_TAGS } from './no-import-tags.generated';
+import { NO_IMPORT_TAGS, STYLED_ATTRIBUTES } from './no-import-tags.generated';
 
 /**
  * The tags that need no import — see `knownWithoutImport`. Generated from the @pdxui packages' sources
@@ -59,6 +59,8 @@ export class ComponentResolver {
     private iconProps = new Map<string, Set<string>>();
     /** tag → the methods the component exposes (manifest members of kind `method`). */
     private methods = new Map<string, Set<string>>();
+    /** tag → the attributes a manifest component reads (#1957): see `attributesOf`. */
+    private attributes = new Map<string, Set<string>>();
     /** tag → the models a library component's manifest lists (#124); only components that list some. */
     private libraryModels = new Map<string, Set<string>>();
     /** tag → the alpha events a library component's manifest records (#478); only components that record some. */
@@ -203,6 +205,16 @@ export class ComponentResolver {
      */
     propsOf(tag: string): ReadonlySet<string> | null {
         return this.props.get(tag) ?? null;
+    }
+
+    /**
+     * The attribute names a manifest component reads besides its props' — the manifest's `attributes`,
+     * `name` and `form` on a form-associated element, the attributes its stylesheet selects — or null
+     * when the tag has no manifest entry. A static attribute neither these nor a prop name is
+     * PDX_UNKNOWN_PROP (#1957).
+     */
+    attributesOf(tag: string): ReadonlySet<string> | null {
+        return this.attributes.get(tag) ?? null;
     }
 
     /**
@@ -498,6 +510,13 @@ export class ComponentResolver {
             if (snippets.size) this.librarySnippets.set(decl.tagName, snippets);
             this.props.set(decl.tagName, settable);
             this.methods.set(decl.tagName, methods);
+            // The attributes it reads (#1957): those the manifest lists, which name a hand-written
+            // element's observed ones (`pdx-link`'s `active-class`); a form-associated element's `name`
+            // and `form`, which the form reads; and those its stylesheet selects (`pdx-row[gap]`).
+            const attributes = new Set<string>((decl.attributes ?? []).map((a) => a.name.toLowerCase()));
+            if (decl.formAssociated) { attributes.add('name'); attributes.add('form'); }
+            for (const name of STYLED_ATTRIBUTES[decl.tagName] ?? []) attributes.add(name);
+            this.attributes.set(decl.tagName, attributes);
             count++;
         }
         return count;
@@ -773,6 +792,7 @@ function isAlreadyImported(existingImports: string, importPath: string): boolean
 interface ManifestMember { kind?: string; name: string; readonly?: boolean; iconName?: boolean; required?: boolean; type?: { text?: string } }
 interface ManifestDeclaration {
     tagName?: string; members?: ManifestMember[]; models?: string[]; slots?: { name: string; signature?: string }[];
+    attributes?: { name: string }[]; formAssociated?: boolean;
     alphaEvents?: string[]; alphaDetail?: Record<string, string>; alphaCommit?: string; alphaRename?: Record<string, string>;
 }
 interface ManifestModule { path?: string; declarations?: ManifestDeclaration[] }
