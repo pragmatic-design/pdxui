@@ -559,8 +559,8 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
     },
     PDX_UNKNOWN_PROP: {
         severity: 'warn', category: 'defect', fixable: true,
-        summary: 'A bound name the component does not declare as a prop.',
-        explanation: 'The value lands on an element property nothing reads.',
+        summary: 'A bound name, or a static attribute, the component does not declare as a prop.',
+        explanation: 'The value lands on an element property nothing reads. A static attribute is read by nothing either: the component reads an attribute into a prop by the prop\'s lowercase name or its kebab-case form (`max-items`), and besides those only the attributes its manifest lists, a form-associated element\'s `name` and `form`, and those its stylesheet selects (`pdx-row[gap]`). Global attributes, `aria-*`, `data-*` and `slot` are every element\'s.',
         fix: 'Use the declared prop — the hint names the closest one. The fix renames it when one declared prop is within 2 edits.',
         reproducedIn: `${T}bound-prop-names.test.ts`,
     },

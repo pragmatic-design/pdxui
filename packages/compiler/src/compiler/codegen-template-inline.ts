@@ -14,7 +14,7 @@ import type { ScriptSnippet } from './script-analyzer-types';
 import { prefixCtx, callSignals, isRowBinding, withLoopScope, withBoundaryScope, withPlainLocals, trackKeyArg, pipeChain } from './codegen-prefix';
 import { renderSnippetCall, snippetSourceOf } from './snippet-calls';
 import { createCompileContext, type CompileContext } from './compile-context';
-import { boundPropName } from './codegen-prop-names';
+import { boundPropName, checkStaticAttribute } from './codegen-prop-names';
 import { BindingDedup } from './inline-dedup';
 import { buildEventHandler, templateEventHandler, dynamicComponentCall, rewriteTwoWayAccessor } from './codegen-template-rewrite';
 import { expandAttributeForms, gestureOf, gestureValue, type Gesture } from './codegen-attribute-forms';
@@ -550,8 +550,11 @@ class InlineGen {
                 if (this.ctx.repeatedParts.has(val)) this.partsBind(el, val);
                 else this.refBind(el, val);
             }
-            else if (val)                     this.tree.attribute(el, n, decodeEntities(val, true));
-            else                              this.tree.attribute(el, n, '');
+            else {
+                // Read by the component only when it declares it (#1957): said where it is not.
+                if (kind.custom && !raw) checkStaticAttribute(kind.tag, n, this.ctx);
+                this.tree.attribute(el, n, val ? decodeEntities(val, true) : '');
+            }
             this.pending = '';
         }
     }

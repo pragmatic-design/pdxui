@@ -35,6 +35,8 @@ const files = ['../app.pdx', ...readdirSync(PAGES).filter((f) => f.endsWith('.pd
 const resolver = new ComponentResolver();
 resolver.registerUiManifest();
 const propsOf = (tag: string) => resolver.propsOf(tag);
+// The attributes a component reads besides its props', as the plugin passes them (#1957).
+const attributesOf = (tag: string) => resolver.attributesOf(tag);
 // The enum check is compile()'s, as the plugin calls it.
 const enumValues = (tag: string, prop: string) => resolver.enumValues(tag, prop);
 
@@ -50,10 +52,10 @@ function warningsOf(file: string): string[] {
     const rel = `showcase-new/pages/${file}`;
     // A section is compiled as the build compiles it: with the Source the plugin writes into it (#1604).
     const compiled = file.startsWith('sections/') ? withSource(source) : source;
-    const result = compile(compiled, rel, [], undefined, { propsOf, enumValues });
+    const result = compile(compiled, rel, [], undefined, { propsOf, attributesOf, enumValues });
     // The production path too, with inline bindings, its default: that is where `:label="${x}"`
     // becomes unparseable — the dev module is byte-identical either way.
-    const built = compile(compiled, rel, [], undefined, { propsOf, enumValues, production: true });
+    const built = compile(compiled, rel, [], undefined, { propsOf, attributesOf, enumValues, production: true });
     return [
         ...result.warnings.map((w) => `${w.code}: ${w.message}`),
         ...parseErrors(result.code),

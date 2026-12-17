@@ -95,13 +95,18 @@ export function interpolationInBindingFix(source: string, w: ValidationWarning):
     };
 }
 
-/** PDX_UNKNOWN_PROP, PDX_PROP_NAME_CASE: the bound name → the declared prop the finding names. */
+/**
+ * PDX_UNKNOWN_PROP, PDX_PROP_NAME_CASE: the bound name → the declared prop the finding names; a static
+ * attribute (#1957), which the finding points at with no colon → the prop's attribute form.
+ */
 export function boundNameFix(source: string, w: ValidationWarning): FixProposal | undefined {
     const name = /has no prop "([^"]+)"/.exec(w.message)?.[1];
     const colon = at(source, w);
     if (!name || !w.suggestion || colon === undefined) return undefined;
-    const start = colon + (source.startsWith('::', colon) ? 2 : 1);
+    const bound = source.startsWith(':', colon);
+    const start = colon + (source.startsWith('::', colon) ? 2 : bound ? 1 : 0);
     if (source.slice(start, start + name.length) !== name) return undefined;
+    if (!bound) return { title: `Rename ${name} to ${w.suggestion}`, edits: [{ start, end: start + name.length, newText: w.suggestion }] };
     return {
         title: `Rename :${name} to :${w.suggestion}`,
         edits: [{ start, end: start + name.length, newText: w.suggestion }],

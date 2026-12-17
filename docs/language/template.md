@@ -226,6 +226,11 @@ effect; a `.once` value is read through `untracked`.
   (warning), one that matches a prop only ignoring case is `PDX_PROP_NAME_CASE` (warning), and a
   literal value outside a prop's declared values is `PDX_INVALID_ENUM_VALUE` (warning). The plugin
   passes what it knows of the components; a bare `compile()` has no list and checks none of them.
+- A static attribute on a known library component is `PDX_UNKNOWN_PROP` too when nothing reads it
+  (#1957): `<pdx-button icon="plus">`. The component reads an attribute by a prop's lowercase name
+  or its kebab-case form (`max-items`), and besides those the attributes its manifest lists, a
+  form-associated element's `name` and `form`, and those its stylesheet selects (`pdx-row[gap]`).
+  Global attributes, `aria-*`, `data-*` and `slot` are every element's.
 - The shorthand `:name` without a value reads the identifier of the same name: `<input :value>` is
   `<input :value="value">`.
 - A modifier other than `.once` on `:name` raises `PDX_BINDING_MODIFIER` (error). `:class.x` and

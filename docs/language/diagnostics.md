@@ -101,7 +101,7 @@ Severity is the catalogue's (`error`, `warn`, `info`). Codes marked *(design)* a
 | `PDX_PRIVATE_REF` | error | A name the template reads that `<script>` declares with a leading `_`, which it keeps to itself. | expressions, [script.md](script.md) |
 | `PDX_UNRESOLVED_COMPONENT` | warn | A custom-element tag that no component package and no project component defines. | component tags, [template.md](template.md) |
 | `PDX_RUNTIME_CLASS` | warn | A CSS-only class built at run time from `pdx-` alone (`'pdx-' + name`): no stylesheet can be imported for it. | `:class` bindings and class strings, [template.md](template.md) |
-| `PDX_UNKNOWN_PROP` | warn | A bound name the component does not declare as a prop. | `:prop` bindings, [template.md](template.md) |
+| `PDX_UNKNOWN_PROP` | warn | A bound name, or a static attribute, the component does not declare as a prop. | `:prop` bindings and attributes, [template.md](template.md) |
 | `PDX_PROP_NAME_CASE` | warn | A bound prop written in lowercase that matches a camelCase prop. | `:prop` bindings, [template.md](template.md) |
 | `PDX_INVALID_ENUM_VALUE` | warn | A static or literal attribute value (`size="huge"`, `:size="'huge'"`) outside the values its prop declares. | attributes, [template.md](template.md) |
 | `PDX_EMPTY_FOR` | warn | An `@for` with an empty body. | `@for`, [template.md](template.md) |
