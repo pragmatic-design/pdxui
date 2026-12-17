@@ -405,6 +405,21 @@ export const dataGrid: ComponentManifest = {
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
                 for (let i = 0; i < 40 && !(host && host.matches(':state(cards)') && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r));`,
         },
+        {
+            // A grouped table wider than its grid, scrolled to its far end (#1957): the group row spans
+            // the rows it groups, and its label stays at the start of what is shown.
+            id: 'data-grid-grouped-scrolled',
+            title: 'Data grid — grouped, 360px wide, scrolled sideways to the end',
+            html: `
+                <pdx-data-grid data-test="dg" label="Orders" style="width: 360px" group-by='[{"field":"status"}]'
+                    columns='${ORDER_COLUMNS}' data='${ORDERS}'></pdx-data-grid>`,
+            setup: `
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                for (let i = 0; i < 40 && !(host && host.querySelector('.pdx-dg-group-row') && host.querySelector('.pdx-dg-row')); i++) await new Promise(r => requestAnimationFrame(r));
+                const scroller = host.querySelector('.pdx-dg-scroll');
+                scroller.scrollLeft = scroller.scrollWidth;
+                await new Promise(r => requestAnimationFrame(r));`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract (universal, every theme) ──
@@ -696,6 +711,28 @@ export const dataGrid: ComponentManifest = {
                         relations: [
                             { description: 'toggle top within the row', left: 'toggle.top', op: '>=', right: 'row.top' },
                             { description: 'toggle bottom within the row', left: 'toggle.bottom', op: '<=', right: 'row.bottom' },
+                        ],
+                    },
+                ],
+            },
+            'data-grid-grouped-scrolled': {
+                composition: [
+                    {
+                        description: 'scrolled to the end, a group row spans its rows and its label is in view',
+                        parent: `${DG} .pdx-dg-scroll`,
+                        children: {
+                            scroller: `${DG} .pdx-dg-scroll`,
+                            group: `${DG} .pdx-dg-group-row`,
+                            // The last cell, not the row: a flex row is as wide as its container and its
+                            // cells overflow it, so the row's box ends where the group row's did.
+                            lastCell: `${DG} .pdx-dg-body .pdx-dg-row > :last-child`,
+                            toggle: `${DG} .pdx-dg-group-row .pdx-dg-group-toggle`,
+                        },
+                        relations: [
+                            { description: 'the scroller did scroll: the cells start before it', left: 'group.left', op: '<', right: 'scroller.left - 50' },
+                            { description: 'the group row reaches the end of the cells', left: 'group.right', op: '>=', right: 'lastCell.right - 1' },
+                            { description: 'the group label starts inside the visible part', left: 'toggle.left', op: '>=', right: 'scroller.left' },
+                            { description: 'and ends inside it', left: 'toggle.right', op: '<=', right: 'scroller.right' },
                         ],
                     },
                 ],

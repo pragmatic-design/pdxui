@@ -1178,6 +1178,10 @@
         {
           "id": "data-grid-cards",
           "title": "Data grid — mobile-layout=\"cards\", at 360px and at 900px"
+        },
+        {
+          "id": "data-grid-grouped-scrolled",
+          "title": "Data grid — grouped, 360px wide, scrolled sideways to the end"
         }
       ]
     },

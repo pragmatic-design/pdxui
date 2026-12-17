@@ -525,6 +525,13 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
 
 .pdx-dg-body {
     position: relative;
+    /* As wide as its rows' cells when they overflow the grid, so a full-width row — a group row, a
+       row's bottom border — spans them all and not just the part shown before a sideways scroll
+       (#1957). `fit-content` is the rows' min-content there: the fixed widths and each flexible
+       column's minimum, the same sum the cells overflow by. `max-content` would grow a text column
+       to its whole text and drop its ellipsis. */
+    width: fit-content;
+    min-width: 100%;
 }
 
 .pdx-dg-row {
@@ -894,6 +901,9 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
     text-align: inherit;
     cursor: pointer;
     border-radius: var(--pdx-radius-sm);
+    /* The label stays at the start of what is shown when the grid scrolls sideways (#1957). */
+    position: sticky;
+    inset-inline-start: var(--pdx-space-md);
 }
 
 /* The group's disclosure arrow: its box and shape are disclosure.css's (#1491). */
@@ -1657,6 +1667,7 @@ pdx-data-grid:state(cards) :is(.pdx-dg-header, .pdx-dg-filter-row) { display: no
 pdx-data-grid:state(cards) .pdx-dg-scroll { overflow-x: hidden; }
 
 pdx-data-grid:state(cards) .pdx-dg-body {
+    width: auto;
     display: flex;
     flex-direction: column;
     gap: var(--pdx-space-sm);

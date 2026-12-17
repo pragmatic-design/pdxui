@@ -606,6 +606,10 @@ semver.
 
 ### Fixes
 
+- A data grid's group row follows a sideways scroll (#1957): it spans every column of a table wider
+  than the grid, where it stopped at the grid's width, and its label stays at the start of what is
+  shown. In a `fill-height` grid the row spans the columns but the label scrolls with them: the body
+  is the scroll container there, and it does not scroll sideways.
 - A data grid bound to a source that keeps a selection draws the source's selection (#1957). The
   grid only wrote to it, so `source.deselectAll()` left every row ticked and `setSelected(ids)` ticked
   none. The source owns the selection now: the grid writes what the user ticks with `setSelected`,
