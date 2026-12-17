@@ -387,10 +387,14 @@ test('a cold load of a route that is not the landing one fetches in two waves, n
         `the record drawer was not loaded after the page mounted: ${after.join(', ')}`).toBe(true);
 });
 
-test('the built page\'s landing preload script is whole JavaScript (#1975)', () => {
+test('the built page\'s landing preload script is whole JavaScript (#1975)', async ({ page }) => {
     // A script cut by the HTML around it fails to parse, runs nothing, and the page loads as if it
-    // were not there: a `$'` in a replacement string once put the page's rest inside it.
-    const scripts = [...html().matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    // were not there: a `$'` in a replacement string once put the page's rest inside it. The page is
+    // read by the browser's own HTML parser, which is what decides where a script ends; DOMParser
+    // runs none of them.
+    const scripts = await page.evaluate((source) =>
+        [...new DOMParser().parseFromString(source, 'text/html').querySelectorAll('script:not([src])')]
+            .map((s) => s.textContent ?? ''), html());
     const preload = scripts.filter((s) => s.includes('location.pathname'));
     expect(preload, 'the built page has no landing preload script').toHaveLength(1);
     expect(() => new Function(preload[0]), 'the landing preload script does not parse').not.toThrow();
