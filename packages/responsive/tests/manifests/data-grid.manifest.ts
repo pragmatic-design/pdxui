@@ -707,10 +707,13 @@ export const dataGrid: ComponentManifest = {
                         children: {
                             row: `${DG} .pdx-dg-group-row`,
                             toggle: `${DG} .pdx-dg-group-row .pdx-dg-group-toggle`,
+                            cell: `${DG} .pdx-dg-group-row .pdx-dg-group-cell`,
                         },
                         relations: [
                             { description: 'toggle top within the row', left: 'toggle.top', op: '>=', right: 'row.top' },
                             { description: 'toggle bottom within the row', left: 'toggle.bottom', op: '<=', right: 'row.bottom' },
+                            // Unscrolled, the sticky label stays where the row's padding puts it (#1957).
+                            { description: 'unscrolled, the toggle starts where its cell does', left: 'toggle.left', op: '<=', right: 'cell.left + 0.5' },
                         ],
                     },
                 ],

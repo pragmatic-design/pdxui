@@ -909,9 +909,10 @@ pdx-data-grid:state(cards) .pdx-dg-pinned {
     text-align: inherit;
     cursor: pointer;
     border-radius: var(--pdx-radius-sm);
-    /* The label stays at the start of what is shown when the grid scrolls sideways (#1957). */
+    /* The label stays at the start of what is shown when the grid scrolls sideways (#1957), at its
+       row's indent: grid-grouping.ts writes both, so the toggle does not move at rest. */
     position: sticky;
-    inset-inline-start: var(--pdx-space-md);
+    inset-inline-start: var(--pdx-dg-group-indent, 12px);
 }
 
 /* The group's disclosure arrow: its box and shape are disclosure.css's (#1491). */
