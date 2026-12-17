@@ -40,17 +40,17 @@ export default defineCommand({
             await buildStandalone(resolved, outDir, minify, sourcemap);
         } else if (args.ssg) {
             if (!await runSsg(cwd, resolved, outDir, sourcemap, minify)) return;
-            if (args.compress !== false) reportCompressed(outDir);
+            if (args.compress !== false) await reportCompressed(outDir);
         } else {
             await buildSpa(cwd, resolved, outDir, sourcemap, minify);
-            if (args.compress !== false) reportCompressed(outDir);
+            if (args.compress !== false) await reportCompressed(outDir);
         }
     },
 });
 
 /** Writes the brotli copies after every page and asset is on disk, and says what they saved. */
-function reportCompressed(outDir: string): void {
-    const { files, bytes, brotliBytes } = compressAssets(outDir);
+async function reportCompressed(outDir: string): Promise<void> {
+    const { files, bytes, brotliBytes } = await compressAssets(outDir);
     const kb = (n: number) => (n / 1024).toFixed(1);
     logger.success(`brotli: ${files} file(s), ${kb(bytes)} → ${kb(brotliBytes)} KB`);
 }
