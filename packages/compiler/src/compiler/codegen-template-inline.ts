@@ -186,6 +186,15 @@ class InlineGen {
     private opaqueStack: boolean[] = [];
     /** Whether this generator's top level is under a component or in a @portal: its events stay direct (#113). */
     private readonly baseOpaque: boolean;
+    /** Parallel to the open elements: whether that element is a component, whose children it projects. */
+    private hostStack: boolean[] = [];
+    /** Whether `sole`, the node a block is alone, draws between markers (`place`'s `block`). */
+    private soleBlock = true;
+    /**
+     * Whether this generator's top level is a component's children: a block's body, the block placed
+     * among them. A block placed there is handed to core's `slotted`, which projects it as one unit (#1957).
+     */
+    private readonly baseHost: boolean;
     private imports: Set<string>;
     private ctx: CompileContext;
     /** Loop-invariant reads already hoisted in THIS block: signal name to the computed holding it. */
@@ -204,12 +213,13 @@ class InlineGen {
     /** Whether that element has a `:style.x`, which a grouped `:style` written last would wipe. */
     private styleParts = false;
 
-    constructor(imports: Set<string>, startIdx: number, ctx: CompileContext | undefined, baseSvg: boolean, hoists: TemplateHoists, baseTable = false, baseOpaque = false) {
+    constructor(imports: Set<string>, startIdx: number, ctx: CompileContext | undefined, baseSvg: boolean, hoists: TemplateHoists, baseTable = false, baseOpaque = false, baseHost = false) {
         this.imports = imports;
         this.idx = startIdx;
         this.baseSvg = baseSvg;
         this.baseTable = baseTable;
         this.baseOpaque = baseOpaque;
+        this.baseHost = baseHost;
         this.hoists = hoists;
         // Fallback context for backward compat (tests that don't pass ctx). Built by the factory
         // rather than spelled out: an inline literal would silently go stale every time
@@ -237,10 +247,11 @@ class InlineGen {
      * markup marks the place, and the render replaces it. `guard`: `expr` may not be a Node, and then
      * the marker is only removed.
      */
-    private place(expr: string, guard = false): void {
+    /** `block`: what is placed draws between two markers, a block a component's children may hold (#1957). */
+    private place(expr: string, guard = false, block = true): void {
         if (this.tree.discarding()) return;
         // A block that is this node alone returns it, unplaced (`soleBlock`, #685).
-        if (this.sole !== undefined && !guard) { this.sole = expr; return; }
+        if (this.sole !== undefined && !guard) { this.sole = expr; this.soleBlock = block; return; }
         // On the server (#160) the place is a hole of the block's html``; what is not a fragment —
         // the only nodes there are — renders nothing, as the client removes the marker.
         if (this.ctx.ssr) { this.tree.hole(guard ? `${expr} instanceof DocumentFragment?${expr}:null` : expr); return; }
@@ -257,7 +268,7 @@ class InlineGen {
         }
         this.out(guard
             ? `if(${expr} instanceof Node)${m}.replaceWith(${expr});else ${m}.remove();`
-            : `${m}.replaceWith(${expr});`);
+            : `${m}.replaceWith(${block ? this.slotted(expr) : expr});`);
     }
     /** Are the elements created here, under the current parent, SVG? */
     private childrenSvg(): boolean { return this.svgStack[this.svgStack.length - 1] ?? this.baseSvg; }
@@ -265,6 +276,19 @@ class InlineGen {
     private inTable(): boolean { return this.tableStack[this.tableStack.length - 1] ?? this.baseTable; }
     /** Is the current parent a component, under one, or in a @portal? */
     private opaque(): boolean { return this.opaqueStack[this.opaqueStack.length - 1] ?? this.baseOpaque; }
+    /**
+     * Is what is placed here a component's child, which it projects? Not on the server, nor hydrating:
+     * a host whose children the server wrote never projects them.
+     */
+    private hostChild(): boolean {
+        return !this.ctx.ssr && !this.ctx.hydrate && (this.hostStack[this.hostStack.length - 1] ?? this.baseHost);
+    }
+    /** `expr`, a block, handed to core's `slotted` when it is a component's child (#1957). */
+    private slotted(expr: string): string {
+        if (!this.hostChild()) return expr;
+        this.imports.add('slotted');
+        return `slotted(${expr})`;
+    }
     private read(expr: string): string {
         const code = callSignals(prefixCtx(expr, this.ctx), this.ctx);
         if (this.ctx.rowKeys.length === 0) return code;
@@ -341,7 +365,7 @@ class InlineGen {
         if (!host || !host.tag.includes('-')) {
             throw new Error(`@snippet ${node.name} is not inside a component's tag: it fills a slot of the component it is written in.`);
         }
-        const body = withPlainLocals(node.params, this.ctx, () => this.block(node.body, true).code);
+        const body = withPlainLocals(node.params, this.ctx, () => this.block(node.body, true, false).code);
         const snippet = `(${node.params.join(',')})=>{${body}}`;
         // On the server the template is the component's property, handed to it as its parent's
         // other properties are (#160): through a getter, as every bound value is, so that the string
@@ -380,7 +404,7 @@ class InlineGen {
             }
             if (content[i + 1] === '/') {
                 const end = content.indexOf('>', i);
-                if (this.tree.depth() > 0) { this.tree.close(); this.svgStack.pop(); this.tableStack.pop(); this.opaqueStack.pop(); }
+                if (this.tree.depth() > 0) { this.tree.close(); this.svgStack.pop(); this.tableStack.pop(); this.opaqueStack.pop(); this.hostStack.pop(); }
                 i = end === -1 ? content.length : end + 1;
             } else if (content[i + 1] === '!') {
                 const end = content.indexOf('-->', i);
@@ -426,7 +450,7 @@ class InlineGen {
             this.imports.add('dynamic');
             const node = this.v();
             this.out(`const ${node} = ${dynamicCall};`);
-            this.place(node);
+            this.place(node, false, false);
             // Its closing tag pops something: content nothing renders, as the template path drops
             // what is written between the tags (#358).
             if (!isVoid) {
@@ -434,6 +458,7 @@ class InlineGen {
                 this.svgStack.push(false);
                 this.tableStack.push(false);
                 this.opaqueStack.push(true);
+                this.hostStack.push(false);
             }
             return;
         }
@@ -461,6 +486,7 @@ class InlineGen {
             this.svgStack.push(svg && name !== 'foreignObject');
             this.tableStack.push(!svg && TABLE_INTERNAL.has(kind.tag));
             this.opaqueStack.push(this.opaque() || name.includes('-'));
+            this.hostStack.push(kind.custom);
         }
     }
 
@@ -1024,10 +1050,12 @@ class InlineGen {
 
     /** A block's body — its render, cloning its own static markup — and the tags it creates. */
     /** `opaque`: a @portal's body, whose events do not reach the component — never delegated (#113). */
-    private block(nodes: TemplateNode[], opaque = false): { code: string; tags: Set<string> } {
+    /** `host`: the block's body is a component's children, as the block is (a snippet's or a portal's is not). */
+    private block(nodes: TemplateNode[], opaque = false, host = this.hostChild()): { code: string; tags: Set<string> } {
         // A block inside an <svg> builds SVG elements too.
         // A block placed in a table-internal element — a @for row in <tbody> — is table-internal too.
-        const g = new InlineGen(this.imports, this.idx, this.ctx, this.childrenSvg(), this.hoists, this.inTable(), opaque || this.opaque());
+        // A block among a component's children: what its body places at its top level is too (#1957).
+        const g = new InlineGen(this.imports, this.idx, this.ctx, this.childrenSvg(), this.hoists, this.inTable(), opaque || this.opaque(), host);
         const sole = soleControlFlow(nodes);
         if (sole) {
             g.sole = null;
@@ -1037,7 +1065,7 @@ class InlineGen {
             for (const t of g.tags) this.tags.add(t);
             // The whitespace around it is the block's edge, which keeps none (#907).
             const empty = this.ctx.ssr ? this.serverEmpty() : 'document.createDocumentFragment()';
-            return { code: `${lines.join('')}return ${g.sole ?? empty};`, tags: g.tags };
+            return { code: `${lines.join('')}return ${g.sole ? (g.soleBlock ? g.slotted(g.sole) : g.sole) : empty};`, tags: g.tags };
         }
         g.walk(nodes);
         const lines = g.finishedLines(g.lines);
@@ -1286,15 +1314,15 @@ class InlineGen {
             return;
         }
         this.out(`const ${cf}=show(${arrowOf(cond)},(()=>{${body}})());`);
-        this.place(cf);
+        this.place(cf, false, false);
     }
 
     portalN(node: PortalNode): void {
         this.imports.add('portal');
-        const body = this.block(node.body, true).code;
+        const body = this.block(node.body, true, false).code;
         const cf = this.v('cf');
         this.out(`const ${cf}=portal(()=>(()=>{${body}})(),${jsQuote(node.target)});`);
-        this.place(cf);
+        this.place(cf, false, false);
     }
 
     deferN(node: DeferNode): void {

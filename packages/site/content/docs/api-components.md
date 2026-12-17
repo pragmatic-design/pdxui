@@ -7,7 +7,7 @@ parent: api
 
 # Components API
 
-Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 109 exports, from `@pdxui/core`.
+Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 110 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -1239,6 +1239,17 @@ const slotProjection: SlotProjection
 ```
 
 The projection a component whose template renders a <slot> is defined with.
+
+## `slotted`
+
+```ts
+import { slotted } from '@pdxui/core';
+
+function slotted(block: T): T
+```
+
+A block the compiler writes among a component's children: projected as one unit, into the slot its
+elements name, and moved there when it draws later (#1957). Returns `block` as it is.
 
 ## `swipeDownDismiss`
 

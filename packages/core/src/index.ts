@@ -230,6 +230,7 @@ export { hostClass, hostStyle } from './component/host-class-style';
 export { FormPdxElement } from './component/form-element';
 export { slotProjection } from './component/slots';
 export type { SlotProjection } from './component/slots';
+export { slotted } from './component/slot-blocks';
 
 // Permissions
 export { setPermissions, hasPermission, requirePermission } from './component/permissions';

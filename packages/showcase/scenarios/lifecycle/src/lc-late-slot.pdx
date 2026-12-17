@@ -1,0 +1,16 @@
+<template>
+  <pdx-page-header title="Orders" data-test="header">
+    <button slot="actions" data-test="always">Export</button>
+    @if (editing) {
+      <button slot="actions" data-test="late">Save</button>
+    }
+  </pdx-page-header>
+</template>
+
+<script>
+// Content an `@if` adds to a named slot after the component mounted (#1957): it goes to its slot,
+// leaves with the block, and comes back once (`scenario-late-slot.spec.ts`).
+@page '/late-slot';
+let editing = $signal(false);
+window.__lc_editing = (on) => { editing = on; };
+</script>
