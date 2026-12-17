@@ -527,9 +527,10 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     position: relative;
     /* As wide as its rows' cells when they overflow the grid, so a full-width row — a group row, a
        row's bottom border — spans them all and not just the part shown before a sideways scroll
-       (#1957). `fit-content` is the rows' min-content there: the fixed widths and each flexible
-       column's minimum, the same sum the cells overflow by. `max-content` would grow a text column
-       to its whole text and drop its ellipsis. */
+       (#1957). `fit-content` is the rows' intrinsic width there, which the cells' `contain:
+       inline-size` below makes the fixed widths and each flexible column's minimum: the same sum the
+       cells overflow by. Without the containment, or with `max-content`, a `nowrap` text column
+       would count its whole text and lose its ellipsis. */
     width: fit-content;
     min-width: 100%;
 }
@@ -597,6 +598,13 @@ pdx-data-grid:state(fill-height) > .pdx-dg-root {
     text-overflow: ellipsis;
     white-space: nowrap;
     color: var(--pdx-color-text);
+}
+
+/* A body cell sizes from its column, never from its text (#1957): without it the body's
+   `fit-content` counted a `nowrap` subject's whole text, grew past the column and dropped the
+   ellipsis. With it a row's intrinsic width is its columns' widths and minimums. */
+.pdx-dg-row > .pdx-dg-td {
+    contain: inline-size;
 }
 
 /* The cell's text, clipped with an ellipsis. Its own box because `.pdx-dg-td` is a flex container,
@@ -1692,6 +1700,7 @@ pdx-data-grid:state(cards) .pdx-dg-summary {
 /* A line: the header on the start, the value on the end, wrapping rather than cut. Frozen columns are
    not frozen in a card. */
 pdx-data-grid:state(cards) :is(.pdx-dg-row > .pdx-dg-td, .pdx-dg-summary-cell) {
+    contain: none;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
