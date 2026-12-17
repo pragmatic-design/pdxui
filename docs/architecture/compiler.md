@@ -241,7 +241,8 @@ That map is built when the dev server starts (`buildStart`). Adding a new compon
 The CSS-only tier — the classes a developer puts on plain HTML, `.pdx-table`, `.pdx-input`, the alerts
 and badges — is not in `@pdxui/design/base` (#1564). The compiler imports the sheet of each such class
 a `.pdx` uses, from the map the installed design package publishes (`@pdxui/design/class-sheets.json`):
-the classes in the template, outside comments and tag names; the strings the script makes a class
+the classes in the template, outside comments, tag names and attribute names (`@pdx-toggle="…"` is an
+event, not the class `pdx-toggle`); the strings the script makes a class
 (`className`, `classList`, `class="…"` in markup); every class a run-time prefix reaches
 (`'pdx-alert-' + kind`); and the drop-zone sheet for a script that uses `useDropZone` or
 `useSortable`. A class built from `pdx-` alone bounds nothing: PDX_RUNTIME_CLASS. The code is in

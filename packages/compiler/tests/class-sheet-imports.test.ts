@@ -54,6 +54,15 @@ describe('the classes a template names import their sheets', () => {
         expect(classSheetUse('<!-- class="pdx-table" --><pdx-table-view></pdx-table-view>', '', SHEETS).entries).toEqual([]);
     });
 
+    it('an attribute\'s name is not a class: an event, a binding, a plain attribute (#1975)', () => {
+        // `@pdx-input` is the name of an event the menu fires, as `@pdx-toggle` was on the showcase's
+        // shell: read as a class, it imported the forms' sheet into every route's first paint.
+        expect(classSheetUse('<x-nav @pdx-input="onInput"></x-nav>', '', SHEETS).entries).toEqual([]);
+        expect(classSheetUse('<x-nav :pdx-table="rows" pdx-alert = "on"></x-nav>', '', SHEETS).entries).toEqual([]);
+        // The control: the same name as a class, beside the event, is still one.
+        expect(classSheetUse('<x-nav @pdx-input="onInput" class="pdx-input"></x-nav>', '', SHEETS).entries).toEqual([INPUTS]);
+    });
+
     it('a run-time class from a prefix the map bounds imports what the prefix reaches, with no warning', () => {
         const binding = classSheetUse(`<div :class="'pdx-alert-' + kind"></div>`, '', SHEETS);
         expect(binding).toEqual({ entries: [FEEDBACK], unbounded: [] });

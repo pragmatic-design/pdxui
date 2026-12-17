@@ -164,8 +164,9 @@ export function classSheetImportLines(use: ClassSheetUse, code: string): string[
 // before its first `${`. Groups: [1]=the prefix
 const PREFIX = /(pdx-(?:[\w-]*-)?)(?:['"]\s*\+|\$\{)/g;
 // Match: a class name of the design system. The lookbehind rejects a tag name (`<pdx-table`,
-// `</pdx-x`) and a longer word (`app-pdx-x`); the lookahead, a name that goes on. Groups: none
-const CLASS = /(?<![<\w/-])pdx-[\w-]*[\w](?![\w-])/g;
+// `</pdx-x`) and a longer word (`app-pdx-x`); the lookahead, a name that goes on, and an attribute's
+// name (`@pdx-toggle="…"`, `:pdx-x="…"`, `pdx-theme="…"`), which a `=` follows (#1975). Groups: none
+const CLASS = /(?<![<\w/-])pdx-[\w-]*[\w](?![\w-]|\s*=)/g;
 
 /** The classes and run-time prefixes the template names, its comments left out. */
 function templateNames(template: string, classes: Set<string>, prefixes: Set<string>): void {
