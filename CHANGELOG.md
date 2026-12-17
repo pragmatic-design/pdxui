@@ -606,6 +606,11 @@ semver.
 
 ### Fixes
 
+- `:style` bound to an object that is not a literal sets its properties (#1957). A call, a ternary
+  or a member, `:style="place(box)"`, was written as `String(value)`, which left `style=""` on the
+  client and `[object Object]` in a generated page. It is written as the literal form is: a property
+  per key, the element's other declarations kept, a property the previous object set and the new one
+  does not name removed.
 - A route's guards are asked again when the permissions change (#1957). Guards ran only inside a
   navigation, so a page whose permission was revoked with `setPermissions()` stayed on screen, and a
   403 stayed after the permission was granted, until the next navigation. The outlet now compares

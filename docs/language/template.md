@@ -324,7 +324,10 @@ The object form `:style="{ width: w, 'background-color': c, '--accent': a }"` se
 with `style.setProperty(name, String(value ?? ''))`, a camelCase key turned to kebab-case
 (`fontSize` → `font-size`); a custom property is a quoted key. `:style="expr"` writes a string to
 `style.cssText`, on an HTML element and on an SVG one alike; `null` or `undefined` writes `''`, which
-empties the inline style (#1240).
+empties the inline style (#1240). An expression that gives an object — a call, a ternary, a member,
+`:style="place(box)"` — is written as the object form is: a property per key, a `null`, `undefined`
+or `false` value none, the element's other declarations kept; a property the previous object set and
+this one does not name is removed (#1957).
 
 #### Rules
 

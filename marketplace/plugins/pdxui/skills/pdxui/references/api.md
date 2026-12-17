@@ -861,9 +861,9 @@ import { bindStyleText } from '@pdxui/core';
 function bindStyleText(el: Element, value: unknown, mode?: 1 | BindGroup): void
 ```
 
-`:style="expr"` on a plain element, HTML or SVG (#1240): the string is written to `style.cssText`,
-null or undefined as `''`. Assigning `el.style` relies on the browser forwarding it to `cssText`
-([PutForwards=cssText]), and throws where `style` is a bare getter — happy-dom, for SVG.
+`:style="expr"` on a plain element, HTML or SVG (#1240): a string is the element's inline style,
+null or undefined as `''`; an object a declaration per key, as the literal `:style="{ … }"` sets
+them, the element's other declarations kept (#1957).
 With `once`, `value` is the value itself, written once with no effect (#1270); with a group, the
 binding is added to it (#1275).
 
