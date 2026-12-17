@@ -1,7 +1,7 @@
 // pdx-image-editor (#1713), measured in Chromium: happy-dom has no 2D context, so every pixel is read
 // here. The source is a 100 × 50 PNG made in the page, four pure colours in its quadrants (red, green /
 // blue, yellow), so an export can be checked pixel by pixel. The export is decoded back in the page.
-import { test, expect, type Page } from './contracts/fixture';
+import { test, expect, type Locator, type Page } from './contracts/fixture';
 import { openPage, loadMarkup } from './contracts/measure';
 
 const ED = '#f pdx-image-editor';
@@ -63,6 +63,19 @@ const setProp = (page: Page, name: string, value: unknown, sel = ED) =>
     page.locator(sel).evaluate((el, [n, v]) => { (el as unknown as Record<string, unknown>)[n as string] = v; }, [name, value] as const);
 const edits = (page: Page, sel = ED) => page.locator(sel).evaluate((el) => (el as unknown as { edits: unknown }).edits);
 const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+/** The rect of `target` once two frames go by without moving it. */
+async function steadyBox(page: Page, target: Locator): Promise<{ x: number; y: number; width: number; height: number }> {
+    let last = await target.boundingBox();
+    await expect.poll(async () => {
+        await settle(page);
+        const now = await target.boundingBox();
+        const same = JSON.stringify(now) === JSON.stringify(last);
+        last = now;
+        return same;
+    }).toBe(true);
+    return last!;
+}
 
 /** Count the events of `name` on the editor from now on. */
 async function count(page: Page, name: string): Promise<() => Promise<number>> {
@@ -172,8 +185,11 @@ test('the crop box cannot leave the displayed image', async ({ page }) => {
     await setProp(page, 'tool', 'crop');
     const crop = page.locator(`${ED} [data-part="crop"]`);
     await expect(crop).toBeVisible();
-    // With no crop the box is the whole image: its rect is the displayed image's.
-    const image = (await crop.boundingBox())!;
+    // With no crop the box is the whole image: its rect is the displayed image's, once the stage has
+    // its size. The tool's panel takes its place under the stage as the tool opens, and the stage is
+    // measured by a ResizeObserver, which answers in a frame of its own: a box read before it was
+    // 17.5 px lower than the image the editor then drew, and the drag was held to the image (#1967).
+    const image = await steadyBox(page, crop);
     const handle = (await page.locator(`${ED} .pdx-transform-handle[data-handle="se"]`).boundingBox())!;
     await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
     await page.mouse.down();
