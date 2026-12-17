@@ -826,7 +826,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // machine reads 38.1, 579.9 and 105.9 with the change, and CI read 0.1 above it on the line before):
 // the router, in the entry, records the answer each guard gave and asks the guards again when the
 // permissions change, unless a navigation is under way (#1957).
-const BUDGET_KB = { entry: 38.2, js: 580.0, css: 75.8, blocking: 106.0 };
+// blocking 106.0 → 106.2 (the owner's standing rule; this machine reads 105.9 before and 106.0 with
+// the change, entry 38.1 and js 579.9 unmoved, and CI reads 0.1 above it): core's renderer, which a
+// first paint waits for, writes a `:style` object bound by an expression one declaration per key and
+// removes the keys the next object drops (#1957).
+const BUDGET_KB = { entry: 38.2, js: 580.0, css: 75.8, blocking: 106.2 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
