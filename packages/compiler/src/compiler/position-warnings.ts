@@ -126,8 +126,9 @@ function locate(w: ValidationWarning, source: string, script?: Region, template?
         case 'PDX_DUP_PROP':
             return name ? find(source, script, new RegExp(`@(?:prop|model)(?:\\(\\s*icon\\s*\\))?\\s+${escape(name)}\\b`), 1) : undefined;
         case 'PDX_NAME_RESERVED':
-            // Match: the declaration the message names, `@prop body`, `@model track`, `@slot body` (#542).
-            return name ? find(source, script, new RegExp(`@(?:prop|model|slot)\\s+${escape(name)}\\b`)) : undefined;
+            // Match: the declaration the message names, `@prop body`, `@model track`, `@slot body` (#542),
+            // or the script's own, `let el`, `const emit`, `function emit`, or a part in a list, `@part toolbar, el` (#1957).
+            return name ? find(source, script, new RegExp(`(?:(?:@(?:prop|model|slot)|\\b(?:let|const|var|function\\*?))\\s+|@part\\s+(?:[\\w$]+\\s*,\\s*)*)${escape(name)}\\b`)) : undefined;
         case 'PDX_TAG_RESERVED':
             // Match: the `@tag` that names a pdx- tag — a component declares one.
             return find(source, script, /@tag\s+['"]pdx-/);

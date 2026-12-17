@@ -37,6 +37,15 @@ Statement            ::= /* a TypeScript statement, the $ runes included */
   returned from `setup` to the template, except a name that starts with `_`: a template that reads
   one raises `PDX_PRIVATE_REF` (error). A prop, an event, a snippet and an import reach the template
   whatever they are called.
+- **Three names can be the setup context's** (#1957). What `setup` returns is copied onto its
+  context, and the code the compiler writes calls three of the context's members after that: `el` in
+  the template's listeners, always; `emit` in an `@event`'s emitter, when the component declares one;
+  `state` in a write to an `@state` binding, when it declares one. A declaration or a `@part` of
+  one of those names would replace it, and is `PDX_NAME_RESERVED` (error); `@host el;` is allowed,
+  since it names the same element, and `let state = $store({…})` is, where no `@state` is written. So is a
+  declaration named after a word the template keeps for itself — `of`, `ctx`, a keyword — which the
+  template would never read as the component's; a part may take one, as the template never reads a
+  part. `track`, `frame`, `expose` and `states` are called only while the setup runs, and stay free.
 - **The rest is TypeScript**, type-erased (file.md). A syntax error raises
   `PDX_SCRIPT_SYNTAX_ERROR`; two top-level declarations of one name (runes, `@prop`, imports,
   functions, classes, variables) raise `PDX_DUP_DECLARATION`.
