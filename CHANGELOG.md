@@ -606,6 +606,12 @@ semver.
 
 ### Fixes
 
+- A data grid draws its body once per settled load (#1957). Each signal of a load scheduled a frame of
+  its own that emptied the body and drew it again: a reload cleared the rows while it was still
+  loading, a sort drew them three times, and a row menu opened meanwhile lost its button. The runs
+  before a frame now share it, drawing what the last one read, and the body is drawn again only when
+  what it shows changes — its rows, groups, columns, strings or locale, not the loading flag or the
+  sort caret in the header. A view put back draws it for its columns, then for its rows.
 - A data grid's group row follows a sideways scroll (#1957): it spans every column of a table wider
   than the grid, where it stopped at the grid's width, and its label stays at the start of what is
   shown. In a `fill-height` grid the row spans the columns but the label scrolls with them: the body

@@ -69,7 +69,7 @@ import { useDataGrid, isDataSource, createDataSource, effect, untracked, onDestr
 import type { DataSource, ColumnDef, Dispose, GridState, ColumnChange } from '@pdxui/core';
 import type { GridContext, GridEmits, AnyColumn } from './grid-context';
 import { buildHeader, replaceHeader } from './grid-header';
-import { fitContentMins, onlyLeastWidthsChanged, applyLeastWidths } from './grid-fit';
+import { fitContentMins, onlyLeastWidthsChanged, applyLeastWidths, sameBodyColumns } from './grid-fit';
 import { renderRows } from './grid-body';
 import { bindBody } from './grid-delegate';
 import { buildFilterRow } from './grid-filter';
@@ -632,8 +632,13 @@ const gc: GridContext = {
   range: null,
   bodyRows: () => bodyRows(),
   forceUpdate: () => {
+    // The effect has a frame of its own coming for the same change (a view put back, a column
+    // moved): it draws the body once, with what it read (#1957). Asked now — the effect may already
+    // have run — and again in the frame, for a run that comes after this call.
+    if (joinPendingFrame()) return;
     requestAnimationFrame(() => {
       if (!gc.grid) return;
+      if (joinPendingFrame()) return;
       const cols = gc.grid.columns.peek();
       const rows = bodyRows();
       if (headerEl?.parentElement) {
@@ -840,6 +845,9 @@ const ready = new Promise<void>((resolve) => { resolveReady = resolve; });
 let isReady = false;
 // The effect that draws a source's selection, replaced with the source.
 let stopSourceSelection = (): void => {};
+// Hands a forced redraw to the frame the grid's effect has scheduled, when it has one: true if it
+// did. Replaced with each build, whose effect owns the frame.
+let joinPendingFrame = (): boolean => false;
 
 // ─── Build grid DOM ──────────────────────────
 function buildGrid(): void {
@@ -1069,7 +1077,19 @@ function buildGrid(): void {
   // What the effect read the last time it ran: a run whose only change is the columns' least widths,
   // which the measure after each render raises, writes them on the cells drawn and draws nothing again.
   let lastReads: unknown[] | null = null;
+  let lastBodyReads: unknown[] | null = null;
   let lastCols: AnyColumn[] = [];
+  // The frame scheduled for the runs since the last one drew, with what the latest run read.
+  let pendingFrame: {
+    leastWidthsOnly: boolean; body: boolean; newRows: Record<string, unknown>[]; newCols: AnyColumn[];
+    newGroups: unknown; newLoading: boolean; newError: Error | null;
+  } | null = null;
+  joinPendingFrame = () => {
+    if (!pendingFrame) return false;
+    pendingFrame.body = true;
+    pendingFrame.leastWidthsOnly = false;
+    return true;
+  };
   gridEffect = effect(() => {
     // The library's dictionary, as a VERSION rather than as a string: the grid writes
     // its accessible names once, when it builds a header or a row, so a translation
@@ -1105,10 +1125,30 @@ function buildGrid(): void {
       g.sortState(), g.source.filter(), g.source.group() /* group descriptors, for the group bar */, newGroups, ...treeReads];
     const leastWidthsOnly = lastReads !== null && reads.every((v, i) => Object.is(v, lastReads![i]))
       && onlyLeastWidthsChanged(lastCols, newCols);
+    // What the body draws (#1957): the rows, their groups, the columns, the strings and the locale they
+    // are written in, a tree's state. The loading flag, the error, the total, the page and the sort
+    // drawn in the header are not: a reload keeps its rows on screen — and a row menu open on one —
+    // until the rows it loads arrive.
+    const bodyReads: unknown[] = [strings, locale, newRows, newGroups, ...treeReads];
+    const bodyChanged = lastBodyReads === null || !leastWidthsOnly && (!sameBodyColumns(lastCols, newCols)
+      || bodyReads.length !== lastBodyReads.length || !bodyReads.every((v, i) => Object.is(v, lastBodyReads![i])));
     lastReads = reads;
+    lastBodyReads = bodyReads;
     lastCols = newCols;
 
+    // One frame for the runs before it, drawing what the last one read (#1957): a load that is
+    // several runs — loading, then rows, then not loading — draws once, with its rows.
+    const prev = pendingFrame;
+    pendingFrame = {
+      leastWidthsOnly: leastWidthsOnly && (prev?.leastWidthsOnly ?? true),
+      body: bodyChanged || !!prev?.body,
+      newRows, newCols, newGroups, newLoading, newError,
+    };
+    if (prev) return;
     requestAnimationFrame(() => {
+      const frame = pendingFrame!;
+      pendingFrame = null;
+      const { leastWidthsOnly, body, newRows, newCols, newGroups, newLoading, newError } = frame;
       if (!bodyEl || !headerEl) return;
 
       // The measure below raised a column's least width, and nothing else changed (#1493): written
@@ -1135,7 +1175,9 @@ function buildGrid(): void {
       // Render body. In virtual mode the virtualizer owns the DOM, but it has NO
       // reactive subscription to the data — so when rows change (sort/filter/page)
       // we must refresh its window explicitly, otherwise it shows stale rows.
-      if (!virtualState) {
+      if (!body) {
+        // Nothing the body draws changed: its rows stay, with what is open or focused in them.
+      } else if (!virtualState) {
         if (newGroups && Array.isArray(newGroups) && newGroups.length > 0) {
           bodyEl!.innerHTML = '';
           renderGroupedRows(gc, bodyEl!, newGroups as any, newCols, renderRows);
