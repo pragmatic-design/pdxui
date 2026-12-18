@@ -84,8 +84,6 @@ import { buildPinnedSection, placePinned } from './grid-pinned';
 import { buildToolbar, updateToolbar, openAddFilterPopover } from './grid-toolbar';
 import { buildSortMenuButton } from './grid-sort-menu';
 import { i18nMark } from './grid-chrome-strings';
-import { openColumnMenu as openColumnMenuOf, closeColumnMenu as closeColumnMenuOf } from './grid-column-menu';
-import { openFilterPopover as openFilterPopoverOf, closeFilterPopover as closeFilterPopoverOf } from './grid-filter-popover';
 import { buildGroupBar, updateGroupBar } from './grid-group-bar';
 import { toggleRowDetail as toggleRowDetailOf } from './grid-detail';
 import { addRow as addRowOf, deleteRow as deleteRowOf, openEditDialog, startRowEdit, commitBatch as commitBatchOf, revertBatch as revertBatchOf, setupGridKeyboard } from './grid-edit';
@@ -107,6 +105,7 @@ import '../button/pdx-button.pdx';
 // The editors, the filter controls and the edit dialog are created only when someone edits or
 // filters: they load then (shared/lazy-tags.ts), or when the browser is idle in a grid that can.
 import { prefetchTags } from '../shared/lazy-tags';
+import { prefetchGridParts, columnMenuPart, filterPopoverPart } from './grid-parts';
 import '../pagination/pdx-pagination.pdx';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
@@ -1343,6 +1342,8 @@ $effect(() => {
     if (editable || resolveFilterMode() !== 'none') {
       prefetchTags(['pdx-input', 'pdx-number-input', 'pdx-select', 'pdx-date-picker', 'pdx-form-field', 'pdx-dialog']);
     }
+    // And the parts its chrome opens on a click, chunks of their own (#1975).
+    prefetchGridParts(gc);
     if (!isReady) {
       isReady = true;
       resolveReady();
@@ -1361,17 +1362,27 @@ function grid() { return gc.grid; }
  * A caller that asks later is answered at once.
  */
 function whenReady(): Promise<void> { return ready; }
-/** Open the column menu anchored to this element. */
-function openColumnMenu(anchorEl: HTMLElement) { openColumnMenuOf(gc, anchorEl); }
+/**
+ * Open the column menu anchored to this element. Resolves once it is open: the menu is a chunk the
+ * grid fetches when the page is idle, and a call before that waits for it.
+ */
+function openColumnMenu(anchorEl: HTMLElement): Promise<void> {
+  return columnMenuPart.load().then(m => m.openColumnMenu(gc, anchorEl));
+}
 /** Close the column menu, if one is open. */
-function closeColumnMenu() { closeColumnMenuOf(); }
-/** Open the filter popover of a column, by field, anchored to this element. An unknown field opens nothing. */
-function openFilterPopover(field: string, anchorEl: HTMLElement) {
+function closeColumnMenu() { columnMenuPart.loaded?.closeColumnMenu(); }
+/**
+ * Open the filter popover of a column, by field, anchored to this element. An unknown field opens
+ * nothing. Resolves once it is open: the popover is a chunk the grid fetches when the page is idle,
+ * and a call before that waits for it.
+ */
+function openFilterPopover(field: string, anchorEl: HTMLElement): Promise<void> {
   const col = gc.grid?.columns.peek().find((c: any) => c.field === field);
-  if (col) openFilterPopoverOf(gc, col, anchorEl);
+  if (!col) return Promise.resolve();
+  return filterPopoverPart.load().then(m => m.openFilterPopover(gc, col, anchorEl));
 }
 /** Close the filter popover, if one is open. */
-function closeFilterPopover() { closeFilterPopoverOf(); }
+function closeFilterPopover() { filterPopoverPart.loaded?.closeFilterPopover(); }
 /** Open the add-a-filter popover anchored to this element. */
 function openAddFilter(anchorEl: HTMLElement) { openAddFilterPopover(gc, anchorEl); }
 /** Drop every filter: the ones set in the popovers and the ones on the source. */

@@ -9,7 +9,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { cleanup, tick } from './helpers';
 import { setLocaleStrings, clearComponentStrings } from '@pdxui/core';
-import { getFieldOperators } from '../../src/shared/filter-popover';
+import { getFieldOperators } from '../../src/shared/filter-fields';
 import '../../src/data-grid/pdx-data-grid.pdx';
 import '../../src/filter-builder/pdx-filter-builder.pdx';
 

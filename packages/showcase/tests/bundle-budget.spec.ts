@@ -856,7 +856,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // packs worse than the one they shared, hence the totals. Measured on slow 4G, 7 alternated loads:
 // `/` LCP 988 → 952 ms on HTTP/1.1 and 1004 → 964 on HTTP/2; /tickets and /customers +4 to +16 ms,
 // one request more.
-const BUDGET_KB = { entry: 38.2, js: 580.3, css: 77.8, blocking: 93.9 };
+// js 580.3 → 583.1 (the owner's standing rule; this machine reads 580.1 → 582.9, entry, css and
+// blocking unmoved): pdx-data-grid's export, column chooser and filter popover are chunks of their
+// own, fetched once the grid is idle (#1975). The grid's chunk is 43.5 → 37.6 KB and every route with
+// a grid stops waiting for them (the route budgets below); apart, the four chunks pack 2.9 KB worse.
+const BUDGET_KB = { entry: 38.2, js: 583.1, css: 77.8, blocking: 93.9 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1069,7 +1073,10 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // heaviest 251.9 → 254.0 (the owner's standing rule; /intake 251.7 → 253.8), median unmoved
 // (131.4): the forms' and text fields' sheets are files of their own, loaded by the routes that
 // draw them and no longer by every first paint (#1975, the blocking budget above).
-const ROUTE_BUDGET_KB = { heaviest: 254.0, median: 131.6 };
+// heaviest 254.0 → 244.8 (lowered; /intake 253.8 → 244.6 on this machine, /tickets 186.1 → 180.6),
+// median unmoved (131.4 → 131.5): pdx-data-grid's export, column chooser and filter popover are loaded
+// once the grid is idle, not before the route paints (#1975).
+const ROUTE_BUDGET_KB = { heaviest: 244.8, median: 131.6 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {

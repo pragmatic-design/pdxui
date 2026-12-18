@@ -7,7 +7,8 @@
 
 import type { FilterDescriptor, CompositeFilter, FilterOperator } from '@pdxui/core';
 import { FILTER_BLANK, createEmptyState } from './filter-popover';
-import type { FilterConditionState, FilterFieldInfo } from './filter-popover';
+import type { FilterConditionState } from './filter-popover';
+import type { FilterFieldInfo } from './filter-fields';
 
 /** Encode a filter value back into the string the editor holds for it. */
 function valueToText(value: unknown, op: FilterOperator): string {

@@ -168,9 +168,9 @@ oldValue }` — never `pdx-cell-edit-end`, the change set, batch mode or undo. S
 |---|---|
 | `grid` _(read-only)_ | Read-only, via a ref: `el.grid`. |
 | `whenReady()` | Resolves once the grid is built and `grid`, `applyState` and the rest can be used. The build is a frame after the element connects; until then `applyState` does nothing. A caller that asks later is answered at once. |
-| `openColumnMenu(anchorEl)` | Open the column menu anchored to this element. |
+| `openColumnMenu(anchorEl)` | Open the column menu anchored to this element. Resolves once it is open: the menu is a chunk the grid fetches when the page is idle, and a call before that waits for it. |
 | `closeColumnMenu()` | Close the column menu, if one is open. |
-| `openFilterPopover(field, anchorEl)` | Open the filter popover of a column, by field, anchored to this element. An unknown field opens nothing. |
+| `openFilterPopover(field, anchorEl)` | Open the filter popover of a column, by field, anchored to this element. An unknown field opens nothing. Resolves once it is open: the popover is a chunk the grid fetches when the page is idle, and a call before that waits for it. |
 | `closeFilterPopover()` | Close the filter popover, if one is open. |
 | `openAddFilter(anchorEl)` | Open the add-a-filter popover anchored to this element. |
 | `clearAllFilters()` | Drop every filter: the ones set in the popovers and the ones on the source. |

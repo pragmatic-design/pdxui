@@ -1,42 +1,18 @@
 // Grid header filter popover — delegates to shared filter-popover module.
-// Bridges GridContext with the standalone filter popover.
+// Bridges GridContext with the standalone filter popover. A chunk of its own, loaded through
+// grid-parts.ts (#1975); what the header and the filter row read about a column's filter is
+// grid-filter-fields.ts.
 
 import type { FilterOperator, CompositeFilter } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
 import { t } from './grid-i18n';
 import {
     openFilterPopoverFor, closeFilterPopover as closeSharedPopover,
-    stateToFilter, getFieldOperators, FILTER_BLANK, makeFilterDialog,
+    stateToFilter, FILTER_BLANK, makeFilterDialog,
 } from '../shared/filter-popover';
-import type { FilterFieldInfo, FilterConditionState } from '../shared/filter-popover';
-
-// ─── Helpers ───────────────────────────────────────────────
-
-/** Get operators for a column — delegates to shared module. */
-export function getOperatorsForColumn(col: AnyColumn) {
-    return getFieldOperators(colToFieldInfo(col));
-}
-
-/** Check if a column has an active popover filter. */
-export function isColumnFiltered(gc: GridContext, field: string): boolean {
-    const f = gc.popoverFilters[field];
-    return !!(f && f.val1);
-}
-
-/** Convert AnyColumn to FilterFieldInfo for the shared module. */
-function colToFieldInfo(col: AnyColumn): FilterFieldInfo {
-    return {
-        field: col.field,
-        label: col.header,
-        type: col.type as any,
-        operators: col.def.filterOperators,
-        options: col.def.filterOptions,
-        multiple: col.def.filterMultiple,
-        searchable: col.def.filterSearchable,
-        optionsSource: col.def.filterOptionsSource,
-        setFilter: col.def.filterSet,
-    };
-}
+import type { FilterConditionState } from '../shared/filter-popover';
+import { getFieldOperators } from '../shared/filter-fields';
+import { colToFieldInfo } from './grid-filter-fields';
 
 // ─── Popover management ─────────────────────────────────────
 

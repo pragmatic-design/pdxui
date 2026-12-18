@@ -6,7 +6,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import { openColumnChooser, closeColumnChooser } from '../../src/shared/column-chooser';
-import { openFilterPopoverFor, closeFilterPopover, createEmptyState, type FilterFieldInfo } from '../../src/shared/filter-popover';
+import { openFilterPopoverFor, closeFilterPopover, createEmptyState } from '../../src/shared/filter-popover';
+import type { FilterFieldInfo } from '../../src/shared/filter-fields';
 
 const WATCHED = new Set(['pointerdown', 'scroll']);
 

@@ -60,6 +60,12 @@ export default defineConfig({
                 // reader, or giving a widget's instructions, imported the move and resize again.
                 announcer: 'src/a11y/announcer.ts',
                 instructions: 'src/a11y/instructions.ts',
+                // The CSV and Excel writers (#1975), which a grid's or a scheduler's export loads on a
+                // click: in the barrel's own file, every app that drew a pdx-data-grid carried them.
+                // One entry each: `xlsx` reads `csv`'s paths, and without its own entry `csv` went
+                // into a file the barrel shares.
+                csv: 'src/data/csv.ts',
+                xlsx: 'src/data/xlsx.ts',
             },
             // The IIFE is built separately, by vite.config.iife.ts, because it is the one
             // artefact with no bundler after it: it needs `process.env.NODE_ENV` replaced, and

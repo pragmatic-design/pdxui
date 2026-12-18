@@ -15,7 +15,8 @@ import '../../src/inline-edit/pdx-inline-edit.pdx';
 import '../../src/cascader/pdx-cascader.pdx';
 import '../../src/tree-select/pdx-tree-select.pdx';
 import { openColumnChooser, closeColumnChooser } from '../../src/shared/column-chooser';
-import { openFilterPopoverFor, closeFilterPopover, createEmptyState, type FilterFieldInfo } from '../../src/shared/filter-popover';
+import { openFilterPopoverFor, closeFilterPopover, createEmptyState } from '../../src/shared/filter-popover';
+import type { FilterFieldInfo } from '../../src/shared/filter-fields';
 
 type Host = HTMLElement & Record<string, (...args: unknown[]) => void>;
 

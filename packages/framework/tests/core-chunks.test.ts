@@ -7,6 +7,8 @@
 //   and the virtualizer, so a pdx-list's virtual rows were in the entry wherever pdx-select was;
 // - createTransformable (#1812), the move and resize of a floating pdx-dialog, was inside the barrel's
 //   own file, so every app that registered pdx-dialog carried it.
+// - toCsv and toXlsx (#1975), the files of an export, were inside the barrel's own file, so every app
+//   that drew a pdx-data-grid carried them though only the export's click writes one.
 // Core's build gives each a file of its own; what an app gains is measured by entry-cost.test.ts.
 //
 // Read off the source maps of the built dist, which name the sources each file was made from.
@@ -38,6 +40,9 @@ const ON_DEMAND = [
             'component/transform-overlay.ts', 'component/transform-keys.ts', 'component/transform-a11y.ts',
         ],
     },
+    // The file writers of an export (#1975), loaded by pdx-data-grid on the click that exports.
+    { name: 'toCsv', module: 'data/csv.ts', own: ['data/csv.ts'] },
+    { name: 'toXlsx', module: 'data/xlsx.ts', own: ['data/xlsx.ts'] },
 ];
 
 for (const runtime of ON_DEMAND) {

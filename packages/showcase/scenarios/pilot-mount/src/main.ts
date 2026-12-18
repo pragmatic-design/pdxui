@@ -19,7 +19,8 @@ import '../../../../ui/src/select/pdx-select.pdx';
 import '../../../../ui/src/input/pdx-input.pdx';
 import '../../../../ui/src/number-input/pdx-number-input.pdx';
 import '../../../../ui/src/date-picker/pdx-date-picker';
-import { buildFilterPopoverContent, type FilterConditionState, type FilterFieldInfo } from '../../../../ui/src/shared/filter-popover';
+import { buildFilterPopoverContent, type FilterConditionState } from '../../../../ui/src/shared/filter-popover';
+import type { FilterFieldInfo } from '../../../../ui/src/shared/filter-fields';
 
 type Kind = 'values' | 'conditions';
 

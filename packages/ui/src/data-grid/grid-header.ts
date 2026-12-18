@@ -6,7 +6,8 @@
 import { generatedId } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
 import { applyColAlign, applyColSize, GRID_WIDGET, canFilter, canResize, canReorder } from './grid-context';
-import { openFilterPopover, isColumnFiltered } from './grid-filter-popover';
+import { isColumnFiltered } from './grid-filter-fields';
+import { filterPopoverPart } from './grid-parts';
 import { t } from './grid-i18n';
 import { uiAttr } from '../shared/i18n';
 
@@ -218,7 +219,7 @@ function buildColumnTh(gc: GridContext, col: AnyColumn, root: HTMLElement): HTML
             // The FUNNEL is the anchor, not the header cell: anchored to the cell, the popover
             // would open at the column's left edge, a column's width away from what was clicked.
             // The column menu passes its own button.
-            openFilterPopover(gc, col, filterBtn);
+            void filterPopoverPart.load().then(m => m.openFilterPopover(gc, col, filterBtn));
         });
         th.appendChild(filterBtn);
     }
