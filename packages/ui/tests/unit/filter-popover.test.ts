@@ -2,8 +2,9 @@
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { setComponentStrings, clearComponentStrings } from '@pdxui/core';
-import { stateToFilter, getFieldOperators, getOpLabel, FILTER_BLANK, buildFilterPopoverContent } from '../../src/shared/filter-popover';
-import type { FilterConditionState, FilterFieldInfo } from '../../src/shared/filter-popover';
+import { stateToFilter, FILTER_BLANK, buildFilterPopoverContent } from '../../src/shared/filter-popover';
+import type { FilterConditionState } from '../../src/shared/filter-popover';
+import { getFieldOperators, getOpLabel, type FilterFieldInfo } from '../../src/shared/filter-fields';
 
 const enumField: FilterFieldInfo = { field: 'cat', label: 'Category', type: 'enum' };
 

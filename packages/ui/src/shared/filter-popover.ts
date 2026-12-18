@@ -1,15 +1,15 @@
 // Shared filter condition popover — reusable by grid, filter-builder, and any component.
 // Builds a dual-condition editor (operator + value + AND/OR + 2nd condition + Apply/Clear).
 
-import type { FilterOperator, FilterDescriptor, CompositeFilter, FilterOptionsLoader } from '@pdxui/core';
+import type { FilterOperator, FilterDescriptor, CompositeFilter } from '@pdxui/core';
 import { opsForType, RELATIVE_DATE_OPS } from '@pdxui/core';
-import type { FieldType } from '@pdxui/core';
 import { uiString, uiAttr, uiText, uiProp } from './i18n';
 import './shared-strings';
 import { onPressOutside } from './press-outside';
 import { createLazy, loadTag, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';
-import { operatorLabel } from './filter-strings';
+// The field's description and its operators, which a filter row reads too.
+import { getOpLabel, getFieldOperators, type FilterFieldInfo, type OperatorOption } from './filter-fields';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/inputs.css';
 
@@ -18,22 +18,6 @@ const NO_VALUE_OPS = new Set<string>(['isnull', 'isnotnull', ...RELATIVE_DATE_OP
 const isNoValueOp = (op: FilterOperator) => NO_VALUE_OPS.has(op);
 
 // ─── Types ─────────────────────────────────────────────────
-
-export interface FilterFieldInfo {
-    field: string;
-    label: string;
-    type: FieldType;
-    operators?: FilterOperator[];
-    options?: { label: string; value: unknown }[];
-    /** Enum/lookup: allow multiple selected values (operator `in`/`notin`). */
-    multiple?: boolean;
-    /** Enum/lookup: type-to-search in the value editor. */
-    searchable?: boolean;
-    /** Enum/lookup: load options on demand (server-side autocomplete). */
-    optionsSource?: FilterOptionsLoader;
-    /** Set/Excel filter: searchable checklist of distinct values (+ select-all). */
-    setFilter?: boolean;
-}
 
 /** Sentinel value for the "(Blanks)" set-filter option → coerced to null on apply. */
 export const FILTER_BLANK = '__pdx_blank__';
@@ -44,11 +28,6 @@ export interface FilterConditionState {
     logic: 'and' | 'or';
     op2: FilterOperator;
     val2: string;
-}
-
-export interface OperatorOption {
-    value: FilterOperator;
-    label: string;
 }
 
 export interface FilterPopoverCallbacks {
@@ -107,19 +86,6 @@ export function makeFilterDialog(popover: HTMLElement, label: () => string, open
             if (inside && lost && back?.isConnected) back.focus();
         },
     };
-}
-
-// ─── Operator labels ───────────────────────────────────────
-
-/** The operator's name in the app's language (filter-strings.ts, #1519). */
-export function getOpLabel(op: FilterOperator, type?: string): string {
-    return operatorLabel(op, type);
-}
-
-/** Get operators for a field. */
-export function getFieldOperators(field: FilterFieldInfo): OperatorOption[] {
-    const ops = field.operators ?? opsForType(field.type);
-    return ops.map(op => ({ value: op, label: getOpLabel(op, field.type) }));
 }
 
 /** Create empty state for a field. */
@@ -371,52 +337,6 @@ export function buildFilterPopoverContent(
 }
 
 // ─── Enum filter (checkbox list) ───────────────────────────
-
-/** Enum/lookup editor backed by pdx-select (search + server-side options): several values, or one
- *  when the field says `multiple: false` (#1957). `currentValues` are pre-selected (as strings);
- *  `onChange` receives the string values, at most one in single mode. */
-export function buildEnumSelect(
-    field: FilterFieldInfo,
-    currentValues: string[],
-    onChange: (values: string[]) => void,
-): HTMLElement {
-    const multiple = field.multiple !== false;
-    const sel = createLazy('pdx-select') as any;
-    sel.size = 'sm';
-    sel.multiple = multiple;
-    sel.clearable = true;
-    sel.searchable = !!(field.searchable || field.optionsSource);
-    uiAttr(sel, 'placeholder', () => uiString('shared', 'select'));
-    // Compact trigger in narrow filter cells: collapse chips to "N selected".
-    if (multiple) sel.maxTagCount = 0;
-
-    const toOpts = (items: { label: string; value: unknown }[]) =>
-        items.map(o => ({ label: o.label, value: String(o.value) }));
-
-    requestAnimationFrame(() => {
-        if (field.options && field.options.length) sel.options = toOpts(field.options);
-        if (currentValues.length) sel.value = multiple ? currentValues : currentValues[0];
-    });
-
-    // Server-side: feed options from the loader on open + as the user types.
-    if (field.optionsSource) {
-        const load = (q: string) => field.optionsSource!(q).then(items => { sel.options = toOpts(items); });
-        load('');
-        let t: ReturnType<typeof setTimeout> | null = null;
-        sel.addEventListener('pdx-search', (e: CustomEvent) => {
-            if (t) clearTimeout(t);
-            t = setTimeout(() => load(e.detail?.query ?? ''), 200);
-        });
-    }
-
-    // Its model event, `value-change` (#481): the selected values, an array in multiple mode; one
-    // value, or none, in single mode.
-    const values = (v: unknown): string[] =>
-        Array.isArray(v) ? v.map(String) : v == null || v === '' ? [] : [String(v)];
-    onControlValue(sel, 'pdx-change', (e) => (multiple ? e.detail?.values : e.detail?.value), (v) => onChange(values(v)));
-    sel.addEventListener('pdx-clear', () => onChange([]));
-    return sel;
-}
 
 function buildEnumContent(
     container: HTMLElement,

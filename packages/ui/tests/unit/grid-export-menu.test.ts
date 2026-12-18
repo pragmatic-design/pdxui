@@ -5,6 +5,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { cleanup, tick } from './helpers';
 import '../../src/data-grid/pdx-data-grid.pdx';
+// The writing is a chunk loaded on the click (#1975): a test waits for the same load the menu does.
+import { exportPart } from '../../src/data-grid/grid-parts';
 
 type Grid = HTMLElement & Record<string, any>;
 
@@ -54,6 +56,7 @@ describe('the grid toolbar export', () => {
     it('Excel saves a .xlsx of the xlsx type', async () => {
         const el = await mountGrid();
         openExport(el)[1].click();
+        await exportPart.load();
         await tick(20);
         expect(saved).toHaveLength(1);
         expect(saved[0].name).toMatch(/^export-\d{4}-\d{2}-\d{2}\.xlsx$/);
@@ -63,6 +66,7 @@ describe('the grid toolbar export', () => {
     it('control — CSV still saves the CSV it always did', async () => {
         const el = await mountGrid();
         openExport(el)[0].click();
+        await exportPart.load();
         await tick(20);
         expect(saved).toHaveLength(1);
         expect(saved[0].name).toMatch(/\.csv$/);

@@ -3,18 +3,15 @@
 
 import { GLYPH_CLOSE, glyphElement } from '../shared/glyph-data';
 import type { FilterDescriptor, CompositeFilter, SortDescriptor } from '@pdxui/core';
-import { toCsv, toXlsx, saveBlob } from '@pdxui/core';
 import type { GridContext, AnyColumn } from './grid-context';
 import { canFilter } from './grid-context';
-import { openColumnMenu } from './grid-column-menu';
-import { openFilterPopover, closeFilterPopover } from './grid-filter-popover';
 import { commitBatch, revertBatch, addRow } from './grid-edit';
 import { t } from './grid-i18n';
 import { operatorLabel } from '../shared/filter-strings';
 import { filterValueLabel } from './grid-filter-label';
 import { i18nMark, applyChromeStrings } from './grid-chrome-strings';
 import { openGridMenu } from './grid-menu';
-import { shownColumns } from './grid-copy';
+import { exportPart, columnMenuPart, filterPopoverPart } from './grid-parts';
 import { buildGroupButton, buildGroupChips } from './grid-group-menu';
 import { buildHistoryButtons, updateHistoryButtons } from './grid-history';
 // The DOM it builds draws with the CSS-only tier's inputs sheet, which base.css does not carry (#1564).
@@ -22,6 +19,16 @@ import '@pdxui/design/surfaces/inputs.css';
 
 /** How long the quick search waits after the last keystroke before it asks. */
 const SEARCH_PAUSE_MS = 300;
+
+/** A column's filter popover, a chunk the grid fetches once it is idle (grid-parts.ts, #1975). */
+function openFilterPopover(gc: GridContext, col: AnyColumn, anchor: HTMLElement): void {
+    void filterPopoverPart.load().then(m => m.openFilterPopover(gc, col, anchor));
+}
+
+/** Close the popover, if one is open: none is before its chunk has arrived. */
+function closeFilterPopover(): void {
+    filterPopoverPart.loaded?.closeFilterPopover();
+}
 
 // ─── Build toolbar ──────────────────────────────────────────
 
@@ -162,7 +169,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     if (groupBtn) bar.appendChild(groupBtn);
 
     // Export — the request every line-of-business grid receives. A MENU: CSV or Excel, the same
-    // rows either way.
+    // rows either way. The writing is `grid-export.ts`, a chunk the grid fetches once it is idle.
     const exportBtn = document.createElement('button');
     exportBtn.type = 'button';
     exportBtn.className = 'pdx-dg-toolbar-btn';
@@ -174,8 +181,8 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     exportBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         openGridMenu(exportBtn, [
-            { label: t('toolbar.exportCsv'), select: () => { void exportRows(gc, 'csv'); } },
-            { label: t('toolbar.exportXlsx'), select: () => { void exportRows(gc, 'xlsx'); } },
+            { label: t('toolbar.exportCsv'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'csv')); } },
+            { label: t('toolbar.exportXlsx'), select: () => { void exportPart.load().then(m => m.exportRows(gc, 'xlsx')); } },
         ], {
             label: t('toolbar.exportMenu'),
             menuClass: 'pdx-dg-col-menu',
@@ -197,51 +204,11 @@ export function buildToolbar(gc: GridContext): HTMLElement {
     colBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>';
     colBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        openColumnMenu(gc, colBtn);
+        void columnMenuPart.load().then(m => m.openColumnMenu(gc, colBtn));
     });
     bar.appendChild(colBtn);
 
     return bar;
-}
-
-// ─── Export ─────────────────────────────────────────────────
-
-/**
- * The rows the user is looking at, as a CSV or an Excel workbook they can open.
- *
- * Three decisions, and each of them is what separates this from `rows.join(',')`:
- *
- *   - **which rows.** A SELECTION wins: someone who ticked four rows and pressed Export wants
- *     four. Otherwise every row the filter and the sort select — `getAllRows()`, not the page,
- *     because a user who narrowed 8000 down to 40 wants the 40 and not the 20 that fit on screen;
- *   - **which columns.** The visible ones, in the order they are on screen, under the header the
- *     user reads — and through the column's own `format`, so a coded value exports as the label
- *     the grid shows rather than as `closed`;
- *   - **the file name.** Dated, so a folder of exports is sortable and the second one does not
- *     silently replace the first.
- *
- * `pdx-grid-export` is emitted with the row count and the format either way: an application that
- * wants to log it, or to refuse it, has somewhere to listen.
- */
-async function exportRows(gc: GridContext, format: 'csv' | 'xlsx'): Promise<void> {
-    if (!gc.grid) return;
-    // The visible columns with their formatters: the same list a copy uses (grid-copy.ts).
-    const exportColumns = shownColumns(gc);
-
-    const selected = gc.selectedIds;
-    let rows: Record<string, unknown>[];
-    if (selected && selected.size > 0) {
-        const idField = gc.getIdField();
-        const all = await gc.grid.source.getAllRows() as Record<string, unknown>[];
-        rows = all.filter(r => selected.has(r[idField]));
-    } else {
-        rows = await gc.grid.source.getAllRows() as Record<string, unknown>[];
-    }
-
-    const stamp = new Date().toISOString().slice(0, 10);
-    if (format === 'xlsx') saveBlob(toXlsx(rows, exportColumns), `export-${stamp}.xlsx`);
-    else saveBlob(new Blob([toCsv(rows, exportColumns)], { type: 'text/csv;charset=utf-8' }), `export-${stamp}.csv`);
-    gc.emit('pdx-grid-export', { rows: rows.length, columns: exportColumns.length, format });
 }
 
 // ─── Update toolbar (called from reactive effect) ───────────

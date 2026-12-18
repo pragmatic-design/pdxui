@@ -1,0 +1,32 @@
+// What the grid's header and inline filter row read about a column's filter, apart from the popover
+// (#1975): the header marks a filtered column and the filter row lists the operators when the grid
+// mounts, and the popover is a chunk the grid loads on demand (grid-parts.ts).
+
+import type { GridContext, AnyColumn } from './grid-context';
+import { getFieldOperators, type FilterFieldInfo } from '../shared/filter-fields';
+
+/** Get operators for a column — delegates to shared module. */
+export function getOperatorsForColumn(col: AnyColumn) {
+    return getFieldOperators(colToFieldInfo(col));
+}
+
+/** Check if a column has an active popover filter. */
+export function isColumnFiltered(gc: GridContext, field: string): boolean {
+    const f = gc.popoverFilters[field];
+    return !!(f && f.val1);
+}
+
+/** Convert AnyColumn to FilterFieldInfo for the shared module. */
+export function colToFieldInfo(col: AnyColumn): FilterFieldInfo {
+    return {
+        field: col.field,
+        label: col.header,
+        type: col.type as any,
+        operators: col.def.filterOperators,
+        options: col.def.filterOptions,
+        multiple: col.def.filterMultiple,
+        searchable: col.def.filterSearchable,
+        optionsSource: col.def.filterOptionsSource,
+        setFilter: col.def.filterSet,
+    };
+}

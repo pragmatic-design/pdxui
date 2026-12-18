@@ -31,7 +31,8 @@ import './filter-builder-strings';
 import {
   openFilterPopoverFor, createEmptyState, stateToFilter, stateToChipText, makeFilterDialog,
 } from '../shared/filter-popover';
-import type { FilterConditionState, FilterFieldInfo } from '../shared/filter-popover';
+import type { FilterConditionState } from '../shared/filter-popover';
+import type { FilterFieldInfo } from '../shared/filter-fields';
 import { filterToState, filterField } from '../shared/filter-state';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.

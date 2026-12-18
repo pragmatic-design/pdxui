@@ -484,7 +484,7 @@
           }
         }
       ],
-      "description": "Open the column menu anchored to this element."
+      "description": "Open the column menu anchored to this element. Resolves once it is open: the menu is a chunk the\ngrid fetches when the page is idle, and a call before that waits for it."
     },
     {
       "kind": "method",
@@ -509,7 +509,7 @@
           }
         }
       ],
-      "description": "Open the filter popover of a column, by field, anchored to this element. An unknown field opens nothing."
+      "description": "Open the filter popover of a column, by field, anchored to this element. An unknown field opens\nnothing. Resolves once it is open: the popover is a chunk the grid fetches when the page is idle,\nand a call before that waits for it."
     },
     {
       "kind": "method",

@@ -43,10 +43,26 @@ const loading = new Set<Promise<void>>();
 
 /** Load `tags` once the browser is idle: what a component will need before its user asks. */
 export function prefetchTags(tags: readonly LazyTag[]): void {
+    // A failed load is passed on unhandled, as the bare `loadTag()` did.
+    whenIdle(() => { for (const tag of tags) void loadTag(tag); });
+}
+
+/**
+ * Run `load` once the browser is idle: a part of a component that a gesture opens, a chunk of its own,
+ * fetched before the gesture asks (#1975). `load` is the part's own loader, which keeps the promise, so
+ * the gesture finds the module there; the load is one `settlePrefetches()` waits for.
+ */
+export function prefetchModule(load: () => Promise<unknown>): void {
+    whenIdle(() => {
+        const done: Promise<void> = load().then(() => undefined).finally(() => loading.delete(done));
+        loading.add(done);
+    });
+}
+
+function whenIdle(work: () => void): void {
     const run = () => {
         if (!scheduled.delete(run)) return;
-        // A failed load is passed on unhandled, as the bare `loadTag()` did.
-        for (const tag of tags) void loadTag(tag);
+        work();
     };
     scheduled.add(run);
     if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 2000 });

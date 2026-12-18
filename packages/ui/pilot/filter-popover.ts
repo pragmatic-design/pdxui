@@ -7,15 +7,18 @@
 // it, and the placement under the anchor: module state, not a component's. It is the TypeScript part
 // of the pilot's filter popover, and PILOT.md counts it apart.
 import {
-    getFieldOperators, makeFilterDialog,
-    type FilterFieldInfo, type FilterConditionState, type FilterPopoverCallbacks,
+    makeFilterDialog,
+    type FilterConditionState, type FilterPopoverCallbacks,
     type FilterPopoverOptions, type FilterPopoverOpener,
 } from '../src/shared/filter-popover';
+import { getFieldOperators, type FilterFieldInfo } from '../src/shared/filter-fields';
 import { onPressOutside } from '../src/shared/press-outside';
 import { loadTag, type LazyTag } from '../src/shared/lazy-tags';
 import './filter-popover.pdx';
 
 export * from '../src/shared/filter-popover';
+// The field's description and its operators live apart since #1975: the grid's filter row reads them.
+export * from '../src/shared/filter-fields';
 
 type ContentElement = HTMLElement & { field: FilterFieldInfo; state: FilterConditionState; operators: unknown };
 
