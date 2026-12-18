@@ -104,11 +104,22 @@ test('inside a modal dialog, Escape closes the edit and leaves the outer dialog 
     await pick(page);
     await expect.poll(() => focusIn(page)).toBe('dialog');
     // The edit dialog is on top: its Apply is what a click there reaches.
-    const onTop = await page.locator(`${FU} [data-part="editApply"]`).evaluate((b) => {
+    // When it is not, the failure names what the point reaches instead, with its ancestors, the button's
+    // rectangle and the outer panel's transform: this check failed once in CI and passed on retry, and
+    // did not fail here in 190 runs, two workers and a 6× slower CPU included.
+    const hit = await page.locator(`${FU} [data-part="editApply"]`).evaluate((b) => {
         const r = b.getBoundingClientRect();
-        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b;
+        const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        if (at === b) return 'Apply';
+        const name = (e: Element) => `${e.tagName.toLowerCase()}${[...e.classList].map((c) => `.${c}`).join('')}`
+            + (e.getAttribute('data-part') ? `[data-part=${e.getAttribute('data-part')}]` : '');
+        const path: string[] = [];
+        for (let e = at; e && path.length < 8; e = e.parentElement) path.push(name(e));
+        const outer = document.querySelector('#f > pdx-dialog > .pdx-dialog-backdrop > .pdx-dialog-panel');
+        return JSON.stringify({ reached: path, apply: [r.x, r.y, r.width, r.height].map(Math.round),
+            outerPanel: outer ? getComputedStyle(outer).transform : null });
     });
-    expect(onTop).toBe(true);
+    expect(hit).toBe('Apply');
     await page.keyboard.press('Escape');
     await expect.poll(() => held(page)).toEqual(['photo.png 100×50']);
     await expect.poll(() => focusIn(page)).toBe('dropzone');
