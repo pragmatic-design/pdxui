@@ -2,6 +2,7 @@
 // The component owns the props; this owns the row markup, so both a keyed list and a virtual one (#1705)
 // render the same row.
 
+import { collectDisposers, effect, onDispose, untracked } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
 
 export type ListSelectionMode = 'none' | 'single' | 'multiple';
@@ -78,12 +79,54 @@ export function paintSelected(ctx: RowContext, row: HTMLElement): void {
 
 /** One item's row: the snippet's content in a wrapper with no padding of its own, else its first text. */
 export function renderRow(ctx: RowContext, item: unknown, index: number): HTMLElement {
-    const snippet = ctx.snippet();
-    const content = snippet ? snippet(item, index) : null;
+    const row = rowShell(ctx);
+    markItem(ctx, row, item);
+    appendContent(ctx, row, item, index);
+    markIndex(ctx, row, index);
+    return row;
+}
+
+/**
+ * One item's row that follows its item (#1957), for the keyed list: the reconciler hands it `item()`
+ * and `index()`, and moves them when it keeps the row for the same key. A new object under that key —
+ * an immutable update — draws the row's content again in the same element, which keeps its focus and
+ * its selection; a new position only marks the row's index. The content's own effects go with it.
+ */
+export function renderLiveRow(ctx: RowContext, item: () => unknown, index: () => number): HTMLElement {
+    const row = rowShell(ctx);
+    let drawn: unknown = NOT_DRAWN;
+    let content: Node[] = [];
+    let disposeContent: (() => void) | undefined;
+    // One effect a row, on both getters: the content is drawn again only when the item changed.
+    effect(() => {
+        const current = item();
+        const i = index();
+        untracked(() => {
+            if (current !== drawn) {
+                for (const node of content) node.parentNode?.removeChild(node);
+                disposeContent?.();
+                markItem(ctx, row, current);
+                // The default text has no effects to collect; a snippet's content may.
+                if (ctx.snippet()) [content, disposeContent] = collectDisposers(() => appendContent(ctx, row, current, i));
+                else content = appendContent(ctx, row, current, i);
+                drawn = current;
+            }
+            markIndex(ctx, row, i);
+        });
+    });
+    onDispose(() => disposeContent?.());
+    return row;
+}
+
+/** What a live row has drawn before its first item: nothing an item can be. */
+const NOT_DRAWN = Symbol('not drawn');
+
+/** A row with no item yet: its part, role, the class of what draws it, and a multiple selection's box. */
+function rowShell(ctx: RowContext): HTMLElement {
     const row = document.createElement('div');
     // Text only, written by the list: `.pdx-list-item-text` lets it be skipped off screen. A snippet's
     // row is the application's markup, and is not.
-    row.className = snippet ? 'pdx-list-item pdx-list-item-slot' : 'pdx-list-item pdx-list-item-text';
+    row.className = ctx.snippet() ? 'pdx-list-item pdx-list-item-slot' : 'pdx-list-item pdx-list-item-text';
     row.setAttribute('data-part', 'item');
     const mode = ctx.selection();
     // An option of a listbox under a selection, whose focus the listbox moves; a list item otherwise.
@@ -92,11 +135,6 @@ export function renderRow(ctx: RowContext, item: unknown, index: number): HTMLEl
         row.classList.add('pdx-list-item-clickable');
         if (mode === 'none') row.tabIndex = 0;
     }
-    row.setAttribute('data-list-index', String(index));
-    const key = keyOf(item, ctx.idField());
-    rowKeys.set(row, key);
-    const record = item as Record<string, unknown> | null;
-    if (record && typeof record === 'object' && record[ctx.idField()] != null) row.setAttribute('data-list-id', String(record[ctx.idField()]));
     // The box of a multiple selection: drawn, not a control of its own — the option is the control,
     // and an interactive element inside an option is one assistive technology cannot reach.
     if (mode === 'multiple') {
@@ -106,13 +144,37 @@ export function renderRow(ctx: RowContext, item: unknown, index: number): HTMLEl
         box.setAttribute('aria-hidden', 'true');
         row.appendChild(box);
     }
-    if (snippet) {
-        if (content) row.appendChild(content);
-    } else {
-        const first = Object.values(record as Record<string, unknown>).find(v => typeof v === 'string');
-        row.appendChild(document.createTextNode((first as string) || JSON.stringify(record)));
-    }
+    return row;
+}
+
+/** What the row says of its item: the key the selection reads back, and its id. */
+function markItem(ctx: RowContext, row: HTMLElement, item: unknown): void {
+    rowKeys.set(row, keyOf(item, ctx.idField()));
+    const record = item as Record<string, unknown> | null;
+    if (record && typeof record === 'object' && record[ctx.idField()] != null) row.setAttribute('data-list-id', String(record[ctx.idField()]));
+    else row.removeAttribute('data-list-id');
+}
+
+/** What the row says of its place: its index, its selected state and its place in a paged source. */
+function markIndex(ctx: RowContext, row: HTMLElement, index: number): void {
+    row.setAttribute('data-list-index', String(index));
     paintSelected(ctx, row);
     markPosition(ctx, row, index);
-    return row;
+}
+
+/** The item's content, appended to the row: the snippet's, else its first text. The nodes it added. */
+function appendContent(ctx: RowContext, row: HTMLElement, item: unknown, index: number): Node[] {
+    const snippet = ctx.snippet();
+    let content: Node | null;
+    if (snippet) {
+        content = snippet(item, index);
+    } else {
+        const record = item as Record<string, unknown>;
+        const first = Object.values(record).find(v => typeof v === 'string');
+        content = document.createTextNode((first as string) || JSON.stringify(record));
+    }
+    if (!content) return [];
+    const nodes = content.nodeType === Node.DOCUMENT_FRAGMENT_NODE ? [...content.childNodes] : [content];
+    row.appendChild(content);
+    return nodes;
 }

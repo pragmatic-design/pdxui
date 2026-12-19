@@ -965,6 +965,11 @@ semver.
 
 ### Changed
 
+- `pdx-list` redraws an item replaced under the same key (#1957). An immutable update
+  (`items.map(i => i.id === id ? { ...i, name } : i)`) kept the row with the old object's text or
+  snippet content until the key changed. The keyed list's rows see their current item now: the
+  content is drawn again in the same row element, which keeps its focus and selection. A `virtual`
+  list is unchanged.
 - `pdx-bulk-actions` is laid out by a stylesheet, `@pdxui/design/components/bulk-actions.css`, not
   by inline styles (#1957). Its inline `display` outranked any app rule but an `!important` one: a
   bar made full width or sticky needed `!important`. An app's rule on `.pdx-bulk-actions` now wins
