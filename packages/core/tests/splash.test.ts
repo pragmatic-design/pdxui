@@ -1,5 +1,6 @@
 // The start-up splash leaves when the app is ready, and not before.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { waitUntil } from './wait-until';
 
 type SplashModule = typeof import('../src/browser/splash');
 
@@ -95,8 +96,9 @@ describe('pdx-splash', () => {
         splash.splashReady(Promise.resolve());
         await tick(); await frame(); await frame();
         expect(el.classList.contains('pdx-splash-leaving')).toBe(true);
-        await new Promise(r => setTimeout(r, 250));
-        expect(el.isConnected, 'the splash waits for an event that never fired').toBe(false);
+        // No transitionend is ever dispatched here: only the timeout can take it down.
+        await waitUntil(() => !el.isConnected, 'the splash to leave without its transitionend');
+        expect(el.isConnected).toBe(false);
     });
 
     it('a hidden document, which runs no frame, removes it at once', async () => {
