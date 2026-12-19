@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `setScheme('system')` (#1957): the scheme follows `prefers-color-scheme`, live, so the page turns
+  dark when the OS does with the page open, and the stored scheme is forgotten, so the next visit
+  starts from the OS again. Choosing `'light'` or `'dark'`, or `toggleDarkMode()`, stops it. The
+  `app-frame` block's "System" choice uses it instead of its own media query.
 - `createDataSource({ tags })` (#1957): a source reads its current page again when one of its cache
   tags is invalidated, as a `@fetch` resource with that tag refetches. A
   `mutation({ invalidate: ['orders'] })` that saves an order brings a grid's rows up to date without
@@ -618,6 +622,17 @@ semver.
 
 ### Fixes
 
+- `pdx i18n validate`, `extract` and `types` read the `$t()` keys of `.js`, `.jsx` and `.mjs`
+  sources too (#1957). They scanned `.pdx`, `.ts` and `.tsx` only, so a key used in JavaScript was
+  reported as an orphan and left out of the template.
+- The DevTools Signals tab keeps its signals past a garbage collection (#1957). The inspector's
+  registry held each signal's record through a `WeakRef` and nothing else held the record, so the
+  first collection emptied `__pdx_debug.signals()` while the signals were alive. The record now
+  lives as long as its signal, and a dropped signal still leaves the list.
+- A number in a translated message is written in the locale's format, as `$n` writes it (#1957):
+  `#` in a plural branch and a numeric `{name}` in `$t()` and `formatMessage`, so the component
+  strings read "1,234 selected" and not "1234 selected". A string argument is written as given:
+  pass `String(id)` for a number that must keep its digits, such as an order number.
 - A data grid whose reload failed hides the rows of the load before it (#1957). The source keeps
   its last good rows, and the grid drew them under the error alert, as if they were the answer to
   the query that failed. The body and the summary row hide while the load has failed, and show again

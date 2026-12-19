@@ -293,25 +293,21 @@ const themeItems = $derived(SHIPPED.map((t) => ({
   key: t, label: t.charAt(0).toUpperCase() + t.slice(1).replace(/-/g, ' '), type: 'radio', radioGroup: 'theme', checked: currentTheme() === t,
 })));
 
-/** The system's scheme, followed while it is the choice: the OS can switch at dusk with the page open. */
+// The system's scheme, followed while it is the choice: `setScheme('system')` follows the OS live, so
+// the page turns dark at dusk with the page open, and forgets the stored scheme.
+if (kept.scheme === 'system') setScheme('system');
+
 $effect(() => {
-  const follow = followSystem;
   const factor = densityChosen;
   if (typeof window === 'undefined') return;
   if (factor) document.documentElement.setAttribute('pdx-density', factor);
-  if (!follow) return;
-  const query = window.matchMedia('(prefers-color-scheme: dark)');
-  const apply = () => setScheme(query.matches ? 'dark' : 'light');
-  apply();
-  query.addEventListener('change', apply);
-  return () => query.removeEventListener('change', apply);
 });
 
 function chooseScheme(mode: unknown) {
   if (mode !== 'light' && mode !== 'dark' && mode !== 'system') return;
   followSystem = mode === 'system';
   keep({ scheme: mode });
-  if (mode !== 'system') setScheme(mode);
+  setScheme(mode);
 }
 
 /** The toggle's next scheme: light, dark, system, and round again. */

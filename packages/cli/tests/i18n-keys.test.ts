@@ -41,6 +41,16 @@ describe('scanUsedKeys() + loadDictionaries()', () => {
         expect([...prefixes.keys()], 'nothing here is composed').toEqual([]);
     });
 
+    it('finds the keys of plain JavaScript sources too: .js, .jsx, .mjs', async () => {
+        const js = join(root, 'js-sources');
+        mkdirSync(js, { recursive: true });
+        writeFileSync(join(js, 'menu.js'), `$t('menu.open');`);
+        writeFileSync(join(js, 'card.jsx'), `const c = <p>{$t('card.title')}</p>;`);
+        writeFileSync(join(js, 'boot.mjs'), `$t("boot.ready");`);
+        const { keys } = await scanUsedKeys(js);
+        expect([...keys.keys()].sort()).toEqual(['boot.ready', 'card.title', 'menu.open']);
+    });
+
     it('loads + flattens dictionaries, skipping template.json, surfacing malformed files', async () => {
         const { dictionaries, malformed } = await loadDictionaries(root);
         expect(dictionaries.map(d => d.locale)).toEqual(['en']); // template.json skipped, broken.json → malformed

@@ -85,9 +85,9 @@ export function libraryShipsLocale(locale: string): boolean {
         || shipped.includes(subtags[0]);
 }
 
-/** Scan .pdx/.ts/.tsx under root for $t() arguments. */
+/** Scan .pdx, TypeScript and JavaScript sources (.ts/.tsx/.js/.jsx/.mjs) under root for $t() arguments. */
 export async function scanUsedKeys(root: string): Promise<UsedKeys> {
-    const files = await findFiles(['**/*.{pdx,ts,tsx}'], {
+    const files = await findFiles(['**/*.{pdx,ts,tsx,js,jsx,mjs}'], {
         cwd: root,
         ignore: ['**/node_modules/**', '**/dist/**', '**/.git/**', '**/*.d.ts'],
     });

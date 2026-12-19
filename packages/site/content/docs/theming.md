@@ -57,8 +57,15 @@ import { setTheme, setScheme, toggleDarkMode, currentTheme, currentScheme } from
 
 setTheme('pragmatic-gold');
 setScheme('dark');
+setScheme('system');           // follow the OS, live
 toggleDarkMode();              // the other one
 ```
+
+`setScheme('system')` forgets the stored scheme and follows `prefers-color-scheme`: the page turns
+dark when the OS does, with the page open, and the next visit starts from the OS again. Choosing
+`'light'` or `'dark'` (or `toggleDarkMode()`) stops it. `currentScheme` still says the scheme in
+force, `'light'` or `'dark'`; a picker that shows "System" keeps that choice itself, as the
+`app-frame` block does.
 
 `setTheme` does three things, and only the first is the attribute:
 
@@ -260,6 +267,56 @@ renders. You write nothing: the compiler already auto-imports the components you
 their CSS travels with them. The whole design system is **69.8 KB gzipped** and `base` is 9.1 KB
 (measured on the package's built stylesheets): an app ships the base, its theme, and the sheets of
 what its pages render.
+
+### Fonts: what each theme names, and loading them
+
+A theme **names** its font families in `--pdx-font-sans`, `--pdx-font-heading` and `--pdx-font-mono`;
+`@pdxui/design` ships **no font files** and no `@font-face`. A family the browser cannot find falls
+through to the next one in the list, down to `system-ui`, so a theme renders everywhere, but in the
+system font until the app loads the family it names. Font files are weight on the first paint, each
+carries its own licence, and a font CDN sees every visitor: which to load, and from where, is the
+app's call.
+
+| Theme | Sans (body) | Heading | Mono |
+|---|---|---|---|
+| `neutral` (the base tokens) | Inter | Manrope | JetBrains Mono |
+| `pragmatic`, `pragmatic-gold` | Inter | DM Sans | JetBrains Mono |
+| `material` | Roboto | Roboto | JetBrains Mono |
+| `corporate` | IBM Plex Sans | IBM Plex Sans | IBM Plex Mono |
+| `playful` | Nunito | Fredoka | JetBrains Mono |
+| `cyberpunk` | Exo 2 | Rajdhani | JetBrains Mono |
+| `editorial` | Source Serif 4 | Playfair Display | DM Mono |
+| `glass` | Space Grotesk | Space Grotesk | JetBrains Mono |
+| `neumorphic` | Quicksand | Quicksand | JetBrains Mono |
+| `fluent` | Segoe UI Variable, Segoe UI | Segoe UI Variable, Segoe UI | Cascadia Code, Consolas |
+| `metro` | Segoe UI | Segoe UI | Consolas |
+| `cupertino` | the Apple system font (-apple-system, SF Pro Display) | the Apple system font (-apple-system, SF Pro Display) | SF Mono, Menlo |
+
+The table lists the families a theme asks for; the rest of the token's list, ending in `system-ui`
+or `monospace`, is the fallback. `fluent`, `metro` and `cupertino` name **platform fonts**: they
+apply on the systems that have them, and the fallback elsewhere. Do not self-host those without
+checking their licence; the Segoe and SF families are licensed with their operating systems.
+
+To self-host the families of the theme you ship, put the `woff2` files next to your app and declare
+them under the **same family name** the token uses, with the weights of the weight tokens: 400,
+500, 600 and 700 (`--pdx-weight-normal` to `-bold`; `editorial`'s headings use 800, `metro`'s 300).
+
+```css
+/* fonts.css, loaded before the design system */
+@font-face {
+  font-family: 'Inter';            /* exactly the name in --pdx-font-sans */
+  src: url('/fonts/inter-latin-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;              /* text shows in the fallback while the file loads */
+}
+/* …one rule per weight, or one rule with font-weight: 100 900 for a variable file */
+```
+
+A package that ships the files works the same way, as long as the family name it declares matches the
+token: `@fontsource/inter`'s per-weight stylesheets (`import '@fontsource/inter/400.css'`) declare
+`'Inter'`. An app that changes the family changes the token, not the theme:
+`--pdx-font-sans: 'My Font', system-ui, sans-serif;` in its own unlayered CSS.
 
 ## Dark mode
 

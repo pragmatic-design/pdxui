@@ -53,6 +53,15 @@ To bind an attribute or property to an expression, prefix it with `:`.
 > `src="${user.avatar}"` triggers the `PDX_RAW_INTERPOLATION` warning and is a mistake: the reactive
 > binding is `:src="user.avatar"`. Braces `{{ }}` are for *text*, colons `:` for *attributes*.
 
+A bound URL (`:href`, `:src`, `:action`, `:poster`…) is checked before it is written, and a refused
+one leaves the attribute out; in dev the console says which scheme was refused. A link or a document
+(`<a :href>`, `<iframe :src>`) takes http(s), `mailto:`, `tel:`, `ftp:` and relative URLs, the
+`sanitizeUrl` policy. Media (`:src` on `img`, `source`, `video`, `audio` and on a component, and
+`:poster`) also take a `blob:` URL and a raster `data:image/*`, the `sanitizeMediaUrl` policy, so the
+preview of a file the user just picked shows. **A `blob:` URL stays blocked on an `<iframe :src>`:**
+an HTML blob opened as a document runs with the app's origin, its cookies and its storage. To show a
+PDF you hold as bytes, give the `Blob` to `pdx-pdf-viewer`'s `src`, which takes it as it is.
+
 Handy binding variants:
 
 ```pdx

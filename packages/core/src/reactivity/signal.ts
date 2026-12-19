@@ -530,9 +530,6 @@ function createSignal<T>(
     const unchanged = (next: T): boolean => (equals ? equals(value, next) : Object.is(value, next));
     exposeSubscribers?.(subscribers);
 
-    // The inspector's registries are development's (#1246): behind DEV, a production bundle names none.
-    if (DEV && name) registerSignal(name, () => value, () => subscribers.size);
-
     const read = () => {
         const t = currentTracker;
         if (t) {
@@ -584,6 +581,10 @@ function createSignal<T>(
     };
 
     read.peek = () => value;
+
+    // The inspector's registries are development's (#1246): behind DEV, a production bundle names none.
+    // The accessor owns the record, so the record lives exactly as long as the signal does.
+    if (DEV && name) registerSignal(read, name, read.peek, () => subscribers.size);
 
     // The accessor and its subscriber Set, so `__pdx_debug.deps` can name this signal when a
     // computed lists it, and `__pdx_debug.subscribers` can say who is listening.

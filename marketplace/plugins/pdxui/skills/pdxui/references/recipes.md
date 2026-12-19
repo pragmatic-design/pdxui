@@ -655,7 +655,7 @@ It loads on locale change, by itself.
 
 ```
 npm i -D @pdxui/cli   once per app: the CLI is a dev dependency, not part of @pdxui/framework
-npx pdx i18n extract      scan .pdx/.ts for $t() keys → a translation template
+npx pdx i18n extract      scan .pdx/.ts/.js for $t() keys → a translation template
 npx pdx i18n types        generate i18n-keys.d.ts — $t() is then type-checked against known keys
 npx pdx i18n validate     missing and orphan keys per locale, plus malformed ICU
 ```

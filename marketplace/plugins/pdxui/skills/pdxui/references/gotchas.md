@@ -45,7 +45,9 @@ Read this BEFORE writing any `.pdx`: every entry cost real debugging.
   a **static** `src="data:image/svg+xml,…"` in the template is **not filtered at all** (the
   sanitiser runs on BOUND attributes), and **`blob:` passes** — `URL.createObjectURL(file)` is how
   you preview a file the user just picked. For an inline SVG icon use `pdx-icon`, or a
-  `blob:` URL from a Blob you build yourself.
+  `blob:` URL from a Blob you build yourself. **`blob:` stays blocked on `<iframe :src>`**: an
+  HTML blob opened as a document runs with the app's origin. For a PDF held as bytes, give the
+  `Blob` to `pdx-pdf-viewer`'s `src`.
 - **A `:prop` that is a JSON string** (`pdx-chart`'s `series-config`): pass a **string**
   (`JSON.stringify(...)`), not an object (the component calls `JSON.parse`).
 
