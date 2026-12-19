@@ -40,7 +40,7 @@
     {
       "kind": "field",
       "name": "mount",
-      "description": "Mount strategy: eager (all mounted), lazy (mount on first activate), unmount (destroy on deactivate)",
+      "description": "When a panel's content is in the page: `eager` (the default) every panel's from the start; `lazy` a\npanel's from the first time its tab opens, then kept; `unmount` only the open tab's, taken out — its\ncomponents destroyed — when another tab opens, and put back, mounted afresh, when it opens again.",
       "type": {
         "text": "string"
       },
@@ -249,7 +249,7 @@
     {
       "name": "mount",
       "fieldName": "mount",
-      "description": "Mount strategy: eager (all mounted), lazy (mount on first activate), unmount (destroy on deactivate)",
+      "description": "When a panel's content is in the page: `eager` (the default) every panel's from the start; `lazy` a\npanel's from the first time its tab opens, then kept; `unmount` only the open tab's, taken out — its\ncomponents destroyed — when another tab opens, and put back, mounted afresh, when it opens again.",
       "type": {
         "text": "string"
       },

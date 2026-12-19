@@ -7,7 +7,7 @@ Switch between panels.
 | `full` | `full` | boolean | `false` | The strip takes the full width and its tabs share it equally, in every variant. Horizontal strips only. |
 | `orientation` | `orientation` | string | `'horizontal'` | Orientation: horizontal (default) or vertical |
 | `bordered` | `bordered` | boolean | `false` | Add border around entire tabs + panels |
-| `mount` | `mount` | string | `'eager'` | Mount strategy: eager (all mounted), lazy (mount on first activate), unmount (destroy on deactivate) |
+| `mount` | `mount` | string | `'eager'` | When a panel's content is in the page: `eager` (the default) every panel's from the start; `lazy` a panel's from the first time its tab opens, then kept; `unmount` only the open tab's, taken out — its components destroyed — when another tab opens, and put back, mounted afresh, when it opens again. |
 | `activation` | `activation` | string | `'automatic'` | Activation: automatic (activate on focus) or manual (Enter/Space to activate) |
 | `label` | `label` | string | `''` | The tablist's accessible name ("Account settings"). |
 | `loading` | `loading` | boolean | `false` | Show loading state |

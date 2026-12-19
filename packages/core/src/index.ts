@@ -195,7 +195,7 @@ export type { SliceOptions } from './utils/slices';
 export { generatedId } from './utils/generated-id';
 
 // Component
-export { PdxElement, moveMounted } from './component/element';
+export { PdxElement, moveMounted, lightChildren } from './component/element';
 export type { EmitOptions } from './component/element';
 export { define, __pdx_hmr_swap, __pdx_hmr_rerender } from './component/define';
 export { component, defineComponent, __pdx_hmr_save, __pdx_hmr_restore } from './component/component';

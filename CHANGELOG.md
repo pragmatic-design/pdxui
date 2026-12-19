@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `lightChildren(host)` in `@pdxui/core` (#1957): the children the author put in a component, as its
+  setup sees them, captured and out of the document before the projection places them. A component
+  can move a child's content away there, and the components in it do not mount until it is put back;
+  `pdx-tabs`' `mount="lazy"` is built on it.
 - `pdx-data-grid`'s select-all says what it selected (#1917). With `selection="multiple"` over a
   source that holds more rows than its page, the header checkbox selects the page and a new
   `select-scope` part, a `role="status"` above the rows, says "10 selected on this page. Select all
@@ -961,6 +965,11 @@ semver.
 
 ### Changed
 
+- `pdx-tabs`' `mount="lazy"` and `mount="unmount"` do what they say (#1957); both only hid the
+  inactive panels before. `lazy`: a panel's content is out of the page until its tab first opens, so
+  its components do not mount before (measured in Chromium), and stays after. `unmount`: only the
+  open tab's content is in the page; leaving a tab takes its content out, destroying its components,
+  and opening it again mounts them afresh. `eager`, the default, is unchanged.
 - `pdx-drawer mode="push"` is not modal (#1957). It was a modal dialog like the overlay mode: the
   page beside it was hidden from assistive technology, the focus was trapped in the panel and the page
   could not scroll. In push mode the panel is now a named `role="complementary"` region without

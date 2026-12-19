@@ -7,7 +7,7 @@ parent: api
 
 # Components API
 
-Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 110 exports, from `@pdxui/core`.
+Defining components, lifecycle hooks, provide and inject, slots, themes and schemes, permissions, icons, overlays and positioning, dialog and toast queues, selection, drag, sorting and gestures. 111 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -710,6 +710,21 @@ function installContextProtocol(): void
 Install global Context Protocol listener (for global providers).
 Responds to context-request events with values from the global registry. The first global
 {@link provide} installs it; calling it again does nothing.
+
+## `lightChildren`
+
+```ts
+import { lightChildren } from '@pdxui/core';
+
+function lightChildren(host: Element): readonly Node[]
+```
+
+The children the author put in `host`, captured when it mounts (#1957). Read in a component's setup,
+they are out of the document: the projection has not placed them yet. A component that keeps part of
+them out of the page — a tab panel's content until its tab opens — moves the content of a child away
+there, before the projection, and the components in it do not mount until it puts the content back.
+The children themselves are projected wherever they are. After the mount, the children projected,
+with those placed into a slot later. Empty for an element that is not a component.
 
 ## `measure`
 
