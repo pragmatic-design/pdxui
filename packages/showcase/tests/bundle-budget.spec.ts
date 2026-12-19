@@ -1089,10 +1089,10 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // heaviest 254.0 → 244.8 (lowered; /intake 253.8 → 244.6 on this machine, /tickets 186.1 → 180.6),
 // median unmoved (131.4 → 131.5): pdx-data-grid's export, column chooser and filter popover are loaded
 // once the grid is idle, not before the route paints (#1975).
-// heaviest 244.8 → 245.2 (the owner's standing rule; /intake 244.9 here, 245.0 on CI), median unmoved
-// (131.6): the Data batch of #1957 in the entry (the budget above) and in the grid, which hides its
-// rows under a failed reload.
-const ROUTE_BUDGET_KB = { heaviest: 245.2, median: 131.6 };
+// heaviest 244.8 → 245.2, median 131.6 → 131.8 (the owner's standing rule; /intake 244.9 here and
+// 245.0 on CI, the median 131.6 here and 131.7 on CI): the Data batch of #1957 in the entry (the
+// budget above) and in the grid, which hides its rows under a failed reload.
+const ROUTE_BUDGET_KB = { heaviest: 245.2, median: 131.8 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {
