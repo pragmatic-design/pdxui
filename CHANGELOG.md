@@ -622,6 +622,10 @@ semver.
 
 ### Fixes
 
+- The start-up splash leaves a page opened in a background tab (#1957). Its fade started in an
+  animation frame, which a hidden document never runs, and its removal waited for `transitionend`:
+  the splash stayed opaque over a ready app and took every click. In a hidden document it is removed
+  at once, and a fade that never reports its end is removed on a timeout past its duration.
 - `pdx i18n validate`, `extract` and `types` read the `$t()` keys of `.js`, `.jsx` and `.mjs`
   sources too (#1957). They scanned `.pdx`, `.ts` and `.tsx` only, so a key used in JavaScript was
   reported as an orphan and left out of the template.

@@ -89,6 +89,32 @@ describe('pdx-splash', () => {
         expect(el.isConnected).toBe(false);
     });
 
+    it('a transition whose transitionend never comes still ends: removed after its duration', async () => {
+        const el = mountSplash('transition-property: opacity; transition-duration: 0.05s');
+        const splash = await freshSplash();
+        splash.splashReady(Promise.resolve());
+        await tick(); await frame(); await frame();
+        expect(el.classList.contains('pdx-splash-leaving')).toBe(true);
+        await new Promise(r => setTimeout(r, 250));
+        expect(el.isConnected, 'the splash waits for an event that never fired').toBe(false);
+    });
+
+    it('a hidden document, which runs no frame, removes it at once', async () => {
+        const el = mountSplash('transition-property: opacity; transition-duration: 0.2s');
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+        const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 0);
+        try {
+            const splash = await freshSplash();
+            splash.splashReady(Promise.resolve());
+            await tick(); await tick();
+            expect(el.isConnected, 'an opaque splash left over a page that takes no click').toBe(false);
+            expect(document.body.hasAttribute('aria-busy')).toBe(false);
+        } finally {
+            hidden.mockRestore();
+            raf.mockRestore();
+        }
+    });
+
     it('without one — reduced motion — it is removed at once', async () => {
         const el = mountSplash('transition: none');
         const splash = await freshSplash();
