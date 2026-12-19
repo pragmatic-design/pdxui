@@ -35,8 +35,16 @@ export function clearFormatCache(): void {
  * $n(9.99, 'money')                   // a format named in initI18n or defineFormats (#1619)
  */
 export function $n(value: number, format?: string | Intl.NumberFormatOptions): string {
-    const loc = locale();  // reactive read
     const options = typeof format === 'string' ? numberFormatOptions(format) : format;
+    return formatNumber(value, options);
+}
+
+/**
+ * `$n` without the named formats: the cached `Intl.NumberFormat` for the current locale. What `$t`
+ * writes a number in a message with, so a translation does not bring the named-format registry along.
+ */
+export function formatNumber(value: number, options?: Intl.NumberFormatOptions): string {
+    const loc = locale();  // reactive read
     const key = cacheKey(loc, options);
 
     let fmt = numberCache.get(key);

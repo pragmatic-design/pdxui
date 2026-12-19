@@ -873,7 +873,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // entry loads, tells each invalidation to the channel a DataSource's `tags` listen on (the source no
 // longer imports the cache, which kept pdx-select and pdx-list in their framework ceiling), and a
 // DataSource asks for every row with `all: true`.
-const BUDGET_KB = { entry: 38.5, js: 583.8, css: 78.2, blocking: 94.1 };
+// entry 38.5 → 38.7, blocking 94.1 → 94.4 (the owner's standing rule; this machine reads 38.5 and
+// 94.2, js, css and the routes within theirs): the theme/i18n batch of #1957, both in modules the
+// entry loads — setScheme('system') following the OS scheme (+0.1 KB), and a number in a translated
+// message written in the locale's format (+0.1 KB; through the bare Intl formatter, not `$n`, which
+// brought the named-format registry along and weighed three times as much).
+const BUDGET_KB = { entry: 38.7, js: 583.8, css: 78.2, blocking: 94.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

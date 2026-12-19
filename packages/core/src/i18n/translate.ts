@@ -3,7 +3,7 @@
 // Fallback chain: current locale → default locale → key as-is.
 
 import { locale } from './locale';
-import { $n } from './format';
+import { formatNumber } from './format';
 import { signal } from '../reactivity/signal';
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ function processICU(message: string, params: Record<string, unknown>, loc: strin
         // Try exact match first (=0, =1, =2), then category, then 'other'
         // `#` is the number written in the locale's format, as `$n` writes it: "1,234 rows".
         const branch = rules.get(`=${n}`) ?? rules.get(category) ?? rules.get('other') ?? '';
-        result += branch.includes('#') ? branch.replace(/#/g, $n(n)) : branch;
+        result += branch.includes('#') ? branch.replace(/#/g, formatNumber(n)) : branch;
 
         i = rulesEnd + 1;
     }
@@ -312,7 +312,7 @@ function interpolate(message: string, params: Record<string, unknown>): string {
     return message.replace(/\{(\w+)\}/g, (_, key: string) => {
         const value = params[key];
         if (value === undefined) return `{${key}}`;
-        return typeof value === 'number' ? $n(value) : String(value);
+        return typeof value === 'number' ? formatNumber(value) : String(value);
     });
 }
 
