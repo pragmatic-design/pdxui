@@ -868,7 +868,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // css 77.8 → 78.2 (the owner's standing rule; this machine reads 78.0 with the change, js, entry,
 // blocking and the routes within their budgets): pdx-bulk-actions takes its layout from a stylesheet
 // of its own instead of inline styles, and shows a refused action's reason as a line of text (#1957).
-const BUDGET_KB = { entry: 38.2, js: 583.8, css: 78.2, blocking: 93.9 };
+// entry 38.2 → 38.5, blocking 93.9 → 94.1 (the owner's standing rule; this machine reads 38.3 and
+// 93.9, CI 38.3 and 94.0, js and css within theirs): the Data batch of #1957 — the cache, which the
+// entry loads, tells each invalidation to the channel a DataSource's `tags` listen on (the source no
+// longer imports the cache, which kept pdx-select and pdx-list in their framework ceiling), and a
+// DataSource asks for every row with `all: true`.
+const BUDGET_KB = { entry: 38.5, js: 583.8, css: 78.2, blocking: 94.1 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1084,7 +1089,10 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // heaviest 254.0 → 244.8 (lowered; /intake 253.8 → 244.6 on this machine, /tickets 186.1 → 180.6),
 // median unmoved (131.4 → 131.5): pdx-data-grid's export, column chooser and filter popover are loaded
 // once the grid is idle, not before the route paints (#1975).
-const ROUTE_BUDGET_KB = { heaviest: 244.8, median: 131.6 };
+// heaviest 244.8 → 245.2 (the owner's standing rule; /intake 244.9 here, 245.0 on CI), median unmoved
+// (131.6): the Data batch of #1957 in the entry (the budget above) and in the grid, which hides its
+// rows under a failed reload.
+const ROUTE_BUDGET_KB = { heaviest: 245.2, median: 131.6 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {
