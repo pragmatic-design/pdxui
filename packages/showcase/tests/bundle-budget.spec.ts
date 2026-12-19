@@ -860,7 +860,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // blocking unmoved): pdx-data-grid's export, column chooser and filter popover are chunks of their
 // own, fetched once the grid is idle (#1975). The grid's chunk is 43.5 → 37.6 KB and every route with
 // a grid stops waiting for them (the route budgets below); apart, the four chunks pack 2.9 KB worse.
-const BUDGET_KB = { entry: 38.2, js: 583.1, css: 77.8, blocking: 93.9 };
+// js 583.1 → 583.8 (the owner's standing rule; this machine reads 582.9 → 583.6, entry, css, blocking
+// and the routes unmoved): five component fixes of #1957, each in its own component's chunk — the
+// app shell rereading what it keeps, autocomplete's free text as its value, the drawer's non-modal
+// push mode, pdx-tabs keeping lazy panels' content out (its parking runs in the setup, so it cannot
+// be a lazy import) with core's lightChildren, and pdx-select's cancelable pdx-create.
+const BUDGET_KB = { entry: 38.2, js: 583.8, css: 77.8, blocking: 93.9 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
