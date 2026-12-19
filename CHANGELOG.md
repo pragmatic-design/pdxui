@@ -622,6 +622,10 @@ semver.
 
 ### Fixes
 
+- The dev server pre-bundles `@pdxui/core/devtools` when it starts (#1957). The plugin injects the
+  devtools into the served HTML, where the dependency scan does not look, so in an app with
+  `@pdxui/core` installed the first page load discovered it, the server optimised it and reloaded
+  the page, and the first load's components were defined a second time.
 - The dev server follows a `.pdx` that is deleted or moved to another route (#1957). A deleted
   file kept its tag, so a new file with that tag failed `PDX_TAG_COLLISION` against a file that no
   longer existed; and a page whose `@page` path changed kept answering at the old path until a

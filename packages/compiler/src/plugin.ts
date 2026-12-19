@@ -35,7 +35,7 @@ import { positionWarnings } from './compiler/position-warnings';
 import { parseIgnores, exemptionFor, applyIgnores } from './compiler/ignores';
 import { styleCssFor, parseStyleModuleId, STYLE_MODULE_PREFIX } from './compiler/codegen-styles';
 import { styleOnlyUpdate, styleSwapListener, STYLE_EVENT } from './hmr-style';
-import { pdfOptimizeDeps } from './optimize-deps';
+import { pdfOptimizeDeps, devtoolsOptimizeDeps } from './optimize-deps';
 import type { ValidationWarning } from './compiler/validate';
 import { collectOrigins, mapFromOrigins, insertMapLines } from './compiler/sourcemap';
 import type { SourceMapJSON } from './compiler/sourcemap';
@@ -304,8 +304,10 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             isDevMode = !isBuild;
 
             // Auto-alias @pdxui/* packages from workspace
+            let coreAliased = false;
             if (autoAlias) {
                 const aliases = discoverPragmaticAliases();
+                coreAliased = '@pdxui/core' in aliases;
                 if (Object.keys(aliases).length > 0) {
                     result.resolve = {
                         alias: aliases,
@@ -328,10 +330,13 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
             result.define = { __PDX_TARGET__: JSON.stringify(target) };
 
             // Exclude .pdx.ts from esbuild dep optimization (rune syntax breaks esbuild); and what
-            // @pdxui/pdf's worker needs of the dev server, without the app saying it (#1714).
-            const pdf = pdfOptimizeDeps(resolve(userConfig.root ?? process.cwd()));
+            // @pdxui/pdf's worker needs of the dev server, without the app saying it (#1714); and the
+            // devtools the plugin injects, which the dependency scan cannot see (#1957).
+            const appRoot = resolve(userConfig.root ?? process.cwd());
+            const pdf = pdfOptimizeDeps(appRoot);
+            const devtoolsDeps = isBuild ? [] : devtoolsOptimizeDeps(appRoot, devtools, coreAliased);
             result.optimizeDeps = {
-                include: pdf.include,
+                include: [...pdf.include, ...devtoolsDeps],
                 exclude: ['*.pdx.ts', ...pdf.exclude],
                 esbuildOptions: {
                     loader: { '.pdx.ts': 'text' },
