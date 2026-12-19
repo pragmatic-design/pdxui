@@ -31,6 +31,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { nextDevVersion } from '../../../scripts/publish-local.mjs';
 
 const ROOT = join(__dirname, '..', '..', '..');
 const PACKAGES = join(ROOT, 'packages');
@@ -254,6 +255,28 @@ describe('what a publish records about its content', () => {
             JSON.stringify({ name: '@pdxui/alpha', version: '1.0.0-alpha.0.1400' }, null, 2));
         expect(plan('1.0.0-alpha.0.1400', join(dir, 'packages')).dirty).toEqual([]);
     }, FIXTURE_BUDGET);
+});
+
+// After a publish the workspace moves on, to the next version marked unreleased (#1957): left at the
+// published one, the repository describes a release it has moved past. public-tree.test.ts holds the
+// repository to it; this holds the step.
+describe('the version the workspace moves to after a publish', () => {
+    it.each([
+        ['1.0.0-beta.2', '1.0.0-beta.3-dev'],
+        ['1.0.0-alpha.0.1400', '1.0.0-alpha.0.1401-dev'],
+        ['1.0.0', '1.0.1-dev'],
+        ['2.1.0-rc', '2.1.0-rc.1-dev'],
+    ])('%s → %s', (published, next) => {
+        expect(nextDevVersion(published)).toBe(next);
+    });
+
+    it('is not a version that can be published again by mistake: it is never the one it came from', () => {
+        for (const v of ['1.0.0-beta.2', '1.0.0', '1.0.0-alpha.0.1400']) expect(nextDevVersion(v)).not.toBe(v);
+    });
+
+    it('refuses what is not a version', () => {
+        expect(() => nextDevVersion('latest')).toThrow(/not a semver version/);
+    });
 });
 
 // On the real workspace the planner runs `git status` once per package, while in a full gate the

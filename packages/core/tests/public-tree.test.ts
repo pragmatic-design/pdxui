@@ -257,8 +257,14 @@ describe('the packages carry a scope the project owns', () => {
         // sources and tests included.
         const pkgs = npmPackages.filter(d => !NOT_ON_NPM.has(d)).map(d => ({ d, m: packageJson(d) as {
             version?: string; files?: string[]; publishConfig?: { access?: string } } }));
-        expect(pkgs.map(p => `${p.d}: ${p.m.version}`).filter(s => !s.endsWith(': 1.0.0-beta.2')),
-            'these packages are not at the release version').toEqual([]);
+        const versions = new Set(pkgs.map(p => p.m.version));
+        expect([...versions], 'the set has split across versions').toHaveLength(1);
+        // And not one already released (#1957): after a publish the repository moves to the next
+        // version marked unreleased, or its manifest describes a release it has moved past.
+        const released = [...readFileSync(join(REPO, 'CHANGELOG.md'), 'utf8').replace(/\r\n/g, '\n').matchAll(/^## (\d+\.\d+\.\d+\S*) — /gm)].map(m => m[1]);
+        expect(released.length, 'no released version found in the CHANGELOG: the check measures nothing').toBeGreaterThan(0);
+        expect([...versions].filter(v => v && released.includes(v)),
+            'the packages still say a version that is already published').toEqual([]);
         expect(pkgs.filter(p => p.m.publishConfig?.access !== 'public').map(p => p.d),
             'these packages would publish as restricted').toEqual([]);
         expect(pkgs.filter(p => !Array.isArray(p.m.files) || p.m.files.length === 0).map(p => p.d),
