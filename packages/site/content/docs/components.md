@@ -447,6 +447,22 @@ Usage:
 </app-user-card>
 ```
 
+### Keeping part of the content out until it is needed
+
+In the script, before the slots place them, the children the parent wrote are out of the page:
+`lightChildren(el)`, from `@pdxui/core`, returns them. A component that should not mount part of
+that content yet (the panels of tabs that are not open, say) moves the content of a child into a
+fragment there, and puts it back when it is wanted; the components in it mount only then. The child
+itself is still projected, so move what is inside it, not the child. `pdx-tabs`' `mount="lazy"` is
+built this way.
+
+```ts
+import { lightChildren } from '@pdxui/core';
+const later = document.createDocumentFragment();
+const panel = lightChildren(el).find((n) => n instanceof Element && n.matches('[data-later]'));
+if (panel) later.append(...panel.childNodes); // back with panel.append(later)
+```
+
 ### Typed snippets (a template the component calls with data)
 
 When the component has the data but the parent decides *how* to show it (think of a list that lets
