@@ -66,7 +66,7 @@ const DONE: Row[] = [
     },
     // Batch 4, the composites: their events declared, their pieces parts, no class on the host.
     {
-        tag: 'pdx-bulk-actions', models: [], states: [], parts: ['root', 'count', 'action', 'clear', 'result', 'retry'], removed: [],
+        tag: 'pdx-bulk-actions', models: [], states: [], parts: ['root', 'count', 'action', 'clear', 'reason', 'result', 'retry'], removed: [],
         declaredEvents: { 'pdx-action': '{ key: string; action: BulkAction }', 'pdx-clear': undefined },
     },
     {

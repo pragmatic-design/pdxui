@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `guardUnsavedWork(unsaved)` in `@pdxui/core` (#1957): the question `warnUnsaved` asks before the
+  page is left, for unsaved work that is not a form, such as an editor or a draft in a store. Called
+  in a component's setup, it asks in the app while `unsaved()` is true, and the browser asks on close
+  and reload. It was internal to the form, and a page had to rebuild the guard by hand.
 - `lightChildren(host)` in `@pdxui/core` (#1957): the children the author put in a component, as its
   setup sees them, captured and out of the document before the projection places them. A component
   can move a child's content away there, and the components in it do not mount until it is put back;
@@ -610,6 +614,16 @@ semver.
 
 ### Fixes
 
+- `pdx-page-header`'s title is set in the theme's heading family, `--pdx-font-heading`, with its
+  heading weight, `--pdx-weight-heading` (#1957). It inherited the body's family, so in a theme
+  whose headings differ from its text (editorial's Playfair Display, cyberpunk's Rajdhani) the page
+  title was the only heading that did not look like one.
+- A form can set a field whose value is an object (#1957), such as the localized text of a
+  `pdx-localized-input`. `setValues`, `reset` and a save split `{ label: { it, en } }` into
+  `label.it` and `label.en`, names no field has, and the field stayed empty. A value given to a field
+  of the form is now kept whole. At the start, an object under a name the config gives rules or a
+  save mode (`validators`, `asyncValidators`, `warnings`, `fieldConfig`) is that field's value; an
+  object under any other name is still a group of nested fields.
 - A data grid draws its body once per settled load (#1957). Each signal of a load scheduled a frame of
   its own that emptied the body and drew it again: a reload cleared the rows while it was still
   loading, a sort drew them three times, and a row menu opened meanwhile lost its button. The runs
@@ -965,6 +979,18 @@ semver.
 
 ### Changed
 
+- `pdx-list` redraws an item replaced under the same key (#1957). An immutable update
+  (`items.map(i => i.id === id ? { ...i, name } : i)`) kept the row with the old object's text or
+  snippet content until the key changed. The keyed list's rows see their current item now: the
+  content is drawn again in the same row element, which keeps its focus and selection. A `virtual`
+  list is unchanged.
+- `pdx-bulk-actions` is laid out by a stylesheet, `@pdxui/design/components/bulk-actions.css`, not
+  by inline styles (#1957). Its inline `display` outranked any app rule but an `!important` one: a
+  bar made full width or sticky needed `!important`. An app's rule on `.pdx-bulk-actions` now wins
+  at a class's weight; the bar is hidden by its `hidden` attribute. A refused action's
+  `disabledReason` is a visible line under the bar, after the action's name, the new `reason` part:
+  it was off-screen text only a screen reader could reach. The button's `aria-describedby` still
+  names it.
 - `pdx-select creatable`'s `pdx-create` is cancelable (#1957). It fired after the fact: the typed
   text was selected whatever the app did with the event. It now fires before, and
   `preventDefault()` selects nothing, for a text the app refuses or an option it creates its own way

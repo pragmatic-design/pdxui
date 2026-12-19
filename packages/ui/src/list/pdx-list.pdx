@@ -34,9 +34,9 @@
 //   </pdx-list>
 //
 // Its DOM is built by the script, a frame after mount, as the TypeScript version built it.
-import { repeatWithSlot, collectDisposers, untracked, onNextFrame, onDestroy } from '@pdxui/core';
+import { eachRow, collectDisposers, untracked, onNextFrame, onDestroy } from '@pdxui/core';
 import type { DataSource } from '@pdxui/core';
-import { renderRow, markPositions, paintSelected, keyOf, pagedSource, type RowContext, type ListSelectionMode } from './list-rows';
+import { renderRow, renderLiveRow, markPositions, paintSelected, keyOf, pagedSource, type RowContext, type ListSelectionMode } from './list-rows';
 import { DataSourceContext } from '../data-source/data-source-context';
 import { uiString, uiText } from '../shared/i18n';
 import './list-strings';
@@ -313,7 +313,9 @@ function buildList(): void {
   const key = (it: unknown): unknown => keyOf(it, idFieldName);
   const render = (it: unknown, index: number): Node => renderRow(rows, it, index);
   if (!virtual) {
-    fillList(list, mine, mode, () => repeatWithSlot(() => getDataItems(), key, null, render, render));
+    // Getter rows (#1957): an item replaced under the same key reaches its row, which a value row's
+    // reconciliation kept with the old object's content.
+    fillList(list, mine, mode, () => eachRow(() => getDataItems(), key, (it, index) => renderLiveRow(rows, it, index)));
     return;
   }
   const height = estimate();

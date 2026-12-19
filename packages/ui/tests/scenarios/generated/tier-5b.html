@@ -94,6 +94,15 @@
                 const shown = () => host.querySelector('[data-part="retry"]');
                 for (let i = 0; i < 120 && !shown(); i++) await new Promise(r => requestAnimationFrame(r));
                 if (!shown()) throw new Error('bulk-actions-result: the result was not drawn'); },
+        "bulk-actions-app-layout": async function () { 
+    const host = document.querySelector('section:not([hidden]) [data-test="baw"]');
+    if (host) host.actions = [
+        { key: 'archive', label: 'Archive' },
+        { key: 'delete', label: 'Delete', tone: 'danger' },
+        { key: 'export', label: 'Export', disabled: true, disabledReason: 'You need the export permission' },
+    ];
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+ },
         "bulk-actions-empty": async function () { 
     const host = document.querySelector('section:not([hidden]) [data-test="ba0"]');
     if (host) host.actions = [
@@ -280,6 +289,14 @@
         <h3 class="scenario-caption">Bulk actions — an action that failed on one item, with Retry failed</h3>
         <div style="width: 360px;">
                     <pdx-bulk-actions data-test="bar" count="3"></pdx-bulk-actions>
+                </div>
+    </section>
+
+    <section data-scenario="bulk-actions-app-layout">
+        <h3 class="scenario-caption">Bulk actions — laid out full width by an app rule</h3>
+        <style>.app-bulk-bar .pdx-bulk-actions { display: flex; width: 100%; }</style>
+                <div data-test="wide" class="app-bulk-bar" style="width: 480px;">
+                    <pdx-bulk-actions data-test="baw" count="3"></pdx-bulk-actions>
                 </div>
     </section>
 

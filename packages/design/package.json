@@ -543,6 +543,14 @@
       "development": "./src/components/layered/app-shell.css",
       "default": "./dist/components/app-shell.css"
     },
+    "./components/bulk-actions": {
+      "development": "./src/components/layered/bulk-actions.css",
+      "default": "./dist/components/bulk-actions.css"
+    },
+    "./components/bulk-actions.css": {
+      "development": "./src/components/layered/bulk-actions.css",
+      "default": "./dist/components/bulk-actions.css"
+    },
     "./components/relation-picker": {
       "development": "./src/components/layered/relation-picker.css",
       "default": "./dist/components/relation-picker.css"

@@ -67,16 +67,22 @@ export function confirmLeave(): Promise<boolean> {
 }
 
 /**
- * The guard `createForm({ warnUnsaved: true })` installs on the component whose setup created it:
- * leaving the page asks while `unsaved()` is true, and so does closing or reloading the tab — there
- * the browser asks in its own words, which a page cannot change.
+ * Ask before the page is left while `unsaved()` is true: leaving it in the app opens an in-app
+ * confirm (strings `form.unsaved*`), and closing or reloading the tab the browser's own prompt, in
+ * its own words, which a page cannot change. Called in a component setup, it guards that component.
+ *
+ * `createForm({ warnUnsaved: true })` installs it for a form; a page whose unsaved work is not a
+ * form — an editor, a canvas, a draft held in a store — calls it with its own test.
+ *
+ * @example
+ * guardUnsavedWork(() => draft() !== saved());
  */
 export function guardUnsavedWork(unsaved: () => boolean): void {
     registerStrings();
     const scope = getCurrentScope();
     if (!scope) {
         if (DEV) {
-            console.warn('[pdx] createForm({ warnUnsaved: true }) was called outside a component setup: there is no page to guard, so leaving it will not ask.');
+            console.warn('[pdx] guardUnsavedWork (or createForm({ warnUnsaved: true })) was called outside a component setup: there is no page to guard, so leaving it will not ask.');
         }
         return;
     }

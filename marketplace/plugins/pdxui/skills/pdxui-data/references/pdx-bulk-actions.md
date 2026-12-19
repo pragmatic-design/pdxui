@@ -14,7 +14,7 @@ An action bar for the current selection.
 
 **Renders:** roles `alert` · `status` · `toolbar`
 
-**Parts:** `[data-part="root"]` — The bar, a `role="toolbar"`, shown while `count` is above 0.; `[data-part="count"]` — The "{count} selected" label.; `[data-part="action"]` — An action's button.; `[data-part="clear"]` — The clear button, while `clearable`.; `[data-part="result"]` — What the last action's `run` reported: how many succeeded and the failed items with their reason; a `role="status"`, or `role="alert"` when something failed. The bar stays while it shows.; `[data-part="retry"]` — «Retry failed», in the result while an item failed: runs the action again on the failed ids only.
+**Parts:** `[data-part="root"]` — The bar, a `role="toolbar"`, shown while `count` is above 0.; `[data-part="count"]` — The "{count} selected" label.; `[data-part="action"]` — An action's button.; `[data-part="clear"]` — The clear button, while `clearable`.; `[data-part="reason"]` — A refused action's `disabledReason`, a line under the bar after the action's name: what the button's `aria-describedby` names.; `[data-part="result"]` — What the last action's `run` reported: how many succeeded and the failed items with their reason; a `role="status"`, or `role="alert"` when something failed. The bar stays while it shows.; `[data-part="retry"]` — «Retry failed», in the result while an item failed: runs the action again on the failed ids only.
 
 **Shapes:** `BulkAction { key: string; label: string; icon?: string; tone?: string; disabled?: boolean; disabledReason?: string; run?: (ids: unknown[]) => BulkOutcome[] | void | Promise<BulkOutcome[] | void> }` · `BulkOutcome { id: unknown; ok: boolean; reason?: string }`
 
@@ -49,7 +49,8 @@ are checked against the manifest above._
   <strong>Export</strong> is an action this role may not perform. It is offered and refused
   rather than withheld: an action that merely vanishes is indistinguishable from one nobody
   wrote. The button is <code>aria-disabled</code> — not <code>disabled</code>, so it stays in
-  the tab order and a screen reader can reach the reason, which is read as its description.
+  the tab order. Its reason is a line under the bar, for everyone, and a screen reader reads
+  it as the button's description.
 </p>
 ```
 

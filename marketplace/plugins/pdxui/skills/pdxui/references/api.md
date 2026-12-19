@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-533 value exports.
+534 value exports.
 
 ### `__adoptStyles`
 
@@ -1519,6 +1519,9 @@ Nested initial values are FLATTENED into dotted paths — `{ customer: { name } 
 `'customer.name'` — so a field addresses itself the same way however deep it sits, and validators
 are declared against one flat key space. The types follow it: `fields`, `errors` and `warnings` are
 keyed by those names (a row's by its index, `'lines.0.qty'`), each field typed by the value it holds.
+A field that holds an object — a localized text `{ it, en }` — is one the config names in
+`validators`, `asyncValidators`, `warnings` or `fieldConfig`, or one that starts as `null`: its
+object is kept whole, at the start and in `setValues`, `reset` and a save.
 
 `validateOn` decides when errors appear: `onBlur` by default, because validating while someone is
 still typing shows them an error for a value they have not finished writing. Async validators are
@@ -2531,13 +2534,16 @@ ancestors of its matches on its own.
 ```ts
 import { flattenValues } from '@pdxui/core';
 
-function flattenValues(obj: Record<string, unknown>, prefix = ''): Record<string, unknown>
+function flattenValues(obj: Record<string, unknown>, prefix = '', isField?: (path: string) => boolean): Record<string, unknown>
 ```
 
 Flatten a nested object into dotted-path keys.
 `{ customer: { name: 'Jane' } }` → `{ 'customer.name': 'Jane' }`.
 Arrays of objects flatten per-item: `items: [{ qty: 2 }]` → `{ 'items.0.qty': 2 }`.
 Arrays of primitives stay as-is: `tags: ['a','b']` → `{ 'tags': ['a','b'] }`.
+
+`isField` names the paths that are fields of their own (#1957): a plain object at such a path is
+that field's value — a localized text `{ it, en }`, a range — and is kept whole, not walked into.
 
 ### `flip`
 
@@ -3252,6 +3258,24 @@ function gregorianToJD(y: number, m: number, d: number): number
 ```
 
 Convert Gregorian date to Julian Day Number.
+
+### `guardUnsavedWork`
+
+```ts
+import { guardUnsavedWork } from '@pdxui/core';
+
+function guardUnsavedWork(unsaved: () => boolean): void
+```
+
+Ask before the page is left while `unsaved()` is true: leaving it in the app opens an in-app
+confirm (strings `form.unsaved*`), and closing or reloading the tab the browser's own prompt, in
+its own words, which a page cannot change. Called in a component setup, it guards that component.
+
+`createForm({ warnUnsaved: true })` installs it for a form; a page whose unsaved work is not a
+form — an editor, a canvas, a draft held in a store — calls it with its own test.
+
+@example
+guardUnsavedWork(() => draft() !== saved());
 
 ### `hasIconSet`
 

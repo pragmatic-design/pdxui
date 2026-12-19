@@ -333,6 +333,15 @@ commas:
 
 The grammar of the options is in the [reference](https://github.com/pragmatic-design/pdxui/blob/main/docs/language/data.md#form).
 
+Unsaved work that is not a form, such as an editor, a canvas or a draft in a store, takes the same
+question from `guardUnsavedWork`, called in the component's setup with its own test:
+
+```ts
+import { guardUnsavedWork } from '@pdxui/core';
+
+guardUnsavedWork(() => draft() !== saved());
+```
+
 ## One form, several components
 
 A section that becomes its own `.pdx` does not need the form passed down as a prop — `<pdx-form>`

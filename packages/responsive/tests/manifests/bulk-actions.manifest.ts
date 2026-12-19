@@ -7,8 +7,8 @@
  *       <span data-part="count">3 selected</span>
  *       <div class="pdx-bulk-buttons">
  *         <button data-part="action">…</button> × actions      ← a refused one is aria-disabled, not disabled
- *       <span id="…-why">reason</span>                           ← off-screen, what aria-describedby points at
  *       <button data-part="clear" aria-label="Clear selection">✕</button>
+ *       <p data-part="reason">Export <span id="…-why">reason</span></p> ← a visible line; aria-describedby names the span
  *
  * ── DETERMINISTIC DATA ──
  *   `actions` is an array of objects, set in the scenario's `setup`: Archive, Delete (danger) and
@@ -76,6 +76,18 @@ export const bulkActions: ComponentManifest = {
                 if (!shown()) throw new Error('bulk-actions-result: the result was not drawn');`,
         },
         {
+            // The app lays the bar out with its own rule, no !important (#1957): full width, a flex row.
+            // The bar's inline display outranked it until its layout moved to its stylesheet.
+            id: 'bulk-actions-app-layout',
+            title: 'Bulk actions — laid out full width by an app rule',
+            html: `
+                <style>.app-bulk-bar .pdx-bulk-actions { display: flex; width: 100%; }</style>
+                <div data-test="wide" class="app-bulk-bar" style="width: 480px;">
+                    <pdx-bulk-actions data-test="baw" count="3"></pdx-bulk-actions>
+                </div>`,
+            setup: SETUP('baw'),
+        },
+        {
             id: 'bulk-actions-empty',
             title: 'Bulk actions — nothing selected: no bar',
             html: `
@@ -118,6 +130,17 @@ export const bulkActions: ComponentManifest = {
                         count: { op: '==', value: 1 },
                     },
                     {
+                        // The reason is for everyone (#1957), not only for a screen reader.
+                        selector: 'section:not([hidden]) [data-test="ba"] [data-part="reason"]',
+                        description: "the refused action's reason is a visible line",
+                        height: { op: '>', value: 0 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="ba"] [data-part="reason"] [id]',
+                        description: 'the reason reads at 4.5:1',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
                         // A `disabled` button would leave the tab order and take its reason with it.
                         selector: 'section:not([hidden]) [data-test="ba"] [data-part="action"][disabled]',
                         description: 'no action uses the disabled attribute',
@@ -132,14 +155,36 @@ export const bulkActions: ComponentManifest = {
                             bar: BAR,
                             count: 'section:not([hidden]) [data-test="ba"] [data-part="count"]',
                             first: 'section:not([hidden]) [data-test="ba"] [data-part="action"]',
+                            reason: 'section:not([hidden]) [data-test="ba"] [data-part="reason"]',
                         },
                         relations: [
+                            { description: 'the reason sits under the actions', left: 'reason.top', op: '>=', right: 'first.bottom', tolerance: 1 },
+                            { description: 'the reason stays inside the container', left: 'reason.width', op: '<=', right: 'parent.width', tolerance: 1 },
                             { description: 'the bar is no wider than its container', left: 'bar.width', op: '<=', right: 'parent.width', tolerance: 1 },
                             // In reading order: on one row the count is to the left; in a theme whose
                             // wider type wraps the actions, the first one starts a row under it, at the
                             // same left edge. Either way never to its right, never below it.
                             { description: 'the count is not to the right of the first action', left: 'count.left', op: '<=', right: 'first.left' },
                             { description: 'the count is not below the first action', left: 'count.bottom', op: '<=', right: 'first.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'bulk-actions-app-layout': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="baw"] [data-part="root"]',
+                        description: "an app's display rule reaches the bar without !important",
+                        display: { op: 'is', value: 'flex' },
+                    },
+                ],
+                composition: [
+                    {
+                        description: "an app's width rule makes the bar as wide as its container",
+                        parent: 'section:not([hidden]) [data-test="wide"]',
+                        children: { bar: 'section:not([hidden]) [data-test="baw"] [data-part="root"]' },
+                        relations: [
+                            { description: 'the bar fills its container', left: 'bar.width', op: '==', right: 'parent.width', tolerance: 1 },
                         ],
                     },
                 ],

@@ -75,8 +75,11 @@ function collectNoImportTags(dir: string, out: DesignSources, depth: number): vo
             // be anchored to a selector position: start of line, or after `(`/`,` in :is().
             // The `(` of a pseudo-ELEMENT is not one: `::highlight(pdx-rt-find)` and
             // `::view-transition-group(x)` take a name, never a selector (#1864).
-            // Groups: [1]=the tag.
-            for (const m of text.matchAll(/(?:^|(?<!::[a-z-]+)\(|,)\s*(pdx-[a-z0-9-]+)\s*(?=[{,)[:.]|$)/gmi)) {
+            // Comments go first: prose that names a tag after a comma and before a full stop,
+            // "the bar, pdx-bulk-actions.", read as a selector and dropped the component's import
+            // (#1957). Groups: [1]=the tag.
+            const selectors = text.replace(/\/\*[\s\S]*?\*\//g, '');
+            for (const m of selectors.matchAll(/(?:^|(?<!::[a-z-]+)\(|,)\s*(pdx-[a-z0-9-]+)\s*(?=[{,)[:.]|$)/gmi)) {
                 out.tags.add(m[1].toLowerCase());
             }
             collectStyledAttributes(text, out.styledAttributes);

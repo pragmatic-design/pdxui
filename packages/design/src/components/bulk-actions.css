@@ -1,0 +1,68 @@
+/* The action bar of a multi-selection, pdx-bulk-actions.
+ *
+ * Its layout lived in inline styles, with an inline `display`, which outranks every stylesheet rule
+ * but an important one: an app that wanted the bar full width or sticky had to write !important
+ * (#1957). It is here now, at a class's weight, and an app's own rule on `.pdx-bulk-actions` wins.
+ * The bar is hidden with the `hidden` attribute, which the reset makes win over any display. */
+
+.pdx-bulk-actions {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pdx-space-md);
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: var(--pdx-space-xs) var(--pdx-space-md);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-md);
+    background: var(--pdx-color-inset);
+}
+
+.pdx-bulk-count {
+    font-weight: 600;
+    font-size: var(--pdx-text-sm);
+    white-space: nowrap;
+}
+
+.pdx-bulk-buttons {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pdx-space-xs);
+}
+
+.pdx-bulk-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+}
+
+.pdx-bulk-clear {
+    margin-inline-start: auto;
+    flex: 0 0 auto;
+}
+
+/* A refused action's reason (#1957): a line of its own under the bar, read by everyone, the
+   action's name first. Muted text holds 4.5:1 on the inset surface in every theme. */
+.pdx-bulk-reason {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-muted);
+}
+
+.pdx-bulk-reason-action {
+    font-weight: 600;
+    color: var(--pdx-color-text);
+}
+
+.pdx-bulk-result {
+    flex-basis: 100%;
+    font-size: var(--pdx-text-sm);
+}
+
+.pdx-bulk-result-failed {
+    margin: var(--pdx-space-xs) 0;
+    padding-inline-start: 1.25rem;
+}

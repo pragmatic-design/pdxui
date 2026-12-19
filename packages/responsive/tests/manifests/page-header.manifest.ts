@@ -117,6 +117,20 @@ export const pageHeader: ComponentManifest = {
                 ],
             },
         },
+        // The title is a heading, set in the theme's heading family (#1957), where it inherited the
+        // body's. Measured on the themes whose heading family differs from their body's.
+        themeOverrides: Object.fromEntries(([
+            ['neutral', 'Manrope'], ['editorial', 'Playfair Display'], ['cyberpunk', 'Rajdhani'],
+            ['playful', 'Fredoka'],
+        ] as const).map(([theme, family]) => [theme, {
+            'page-header-title': {
+                standalone: [{
+                    selector: 'section:not([hidden]) [data-test="ph-title"] [data-part="title"]',
+                    description: `${theme}: the title is set in the heading family, ${family}`,
+                    fontFamily: { op: 'matches', value: `^"?${family}` },
+                }],
+            },
+        }])),
     },
 
     // ── Dim. 2: axe-core ──

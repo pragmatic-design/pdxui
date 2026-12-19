@@ -90,6 +90,7 @@ export type { ResponsiveValueOptions } from './reactivity/responsive-value';
 
 // Forms
 export { createForm, formField, formFieldNames, FORM_INTERNALS } from './form/form';
+export { guardUnsavedWork } from './form/confirm-leave';
 export type { Form, FormMembers, FormField, FormFields, FormFieldName, FormValuesPatch, FormConfig, SaveMode, FieldSaveConfig, FormInternals } from './form/form';
 export { flattenValues, unflattenValues, getNestedValue, setNestedValue, getFieldsByPrefix } from './form/form-path';
 export { registerFormControl, registerFormFieldType, isFormControl, getFormControlConfig, getFieldTypeTag, getRegisteredFormControls } from './form/form-registry';

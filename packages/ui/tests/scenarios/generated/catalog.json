@@ -518,6 +518,10 @@
           "title": "Bulk actions — an action that failed on one item, with Retry failed"
         },
         {
+          "id": "bulk-actions-app-layout",
+          "title": "Bulk actions — laid out full width by an app rule"
+        },
+        {
           "id": "bulk-actions-empty",
           "title": "Bulk actions — nothing selected: no bar"
         }

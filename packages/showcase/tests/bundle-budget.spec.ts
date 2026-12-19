@@ -865,7 +865,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // app shell rereading what it keeps, autocomplete's free text as its value, the drawer's non-modal
 // push mode, pdx-tabs keeping lazy panels' content out (its parking runs in the setup, so it cannot
 // be a lazy import) with core's lightChildren, and pdx-select's cancelable pdx-create.
-const BUDGET_KB = { entry: 38.2, js: 583.8, css: 77.8, blocking: 93.9 };
+// css 77.8 → 78.2 (the owner's standing rule; this machine reads 78.0 with the change, js, entry,
+// blocking and the routes within their budgets): pdx-bulk-actions takes its layout from a stylesheet
+// of its own instead of inline styles, and shows a refused action's reason as a line of text (#1957).
+const BUDGET_KB = { entry: 38.2, js: 583.8, css: 78.2, blocking: 93.9 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 

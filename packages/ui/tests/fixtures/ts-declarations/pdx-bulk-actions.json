@@ -147,6 +147,10 @@
       "description": "The clear button, while `clearable`."
     },
     {
+      "name": "reason",
+      "description": "A refused action's `disabledReason`, a line under the bar after the action's name: what the button's `aria-describedby` names."
+    },
+    {
       "name": "result",
       "description": "What the last action's `run` reported: how many succeeded and the failed items with their reason; a `role=\"status\"`, or `role=\"alert\"` when something failed. The bar stays while it shows."
     },

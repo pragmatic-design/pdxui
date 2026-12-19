@@ -11,6 +11,8 @@ import { createForm } from '../src/form/form';
 import type { Form } from '../src/form/form';
 import { getDialogQueue } from '../src/component/dialog-queue';
 import { setComponentStrings, clearComponentStrings } from '../src/i18n/component-strings';
+// From core's entry, as an app imports it (#1957).
+import { guardUnsavedWork } from '../src/index';
 
 type Guarded = HTMLElement & { _beforeLeaveCallbacks?: (() => boolean | 'destroy' | Promise<boolean>)[] };
 
@@ -221,5 +223,30 @@ describe('outside a component', () => {
         createForm({ initialValues: { name: '' }, warnUnsaved: true });
         expect(warn.mock.calls.some(c => String(c[0]).includes('warnUnsaved'))).toBe(true);
         warn.mockRestore();
+    });
+});
+
+describe('guardUnsavedWork, from @pdxui/core (#1957)', () => {
+    it('guards a page whose unsaved work is not a form', async () => {
+        expect(typeof guardUnsavedWork, '@pdxui/core does not export guardUnsavedWork').toBe('function');
+        const unsaved = { value: false };
+        const tag = `x-unsaved-${++seq}`;
+        component(tag, {
+            setup() {
+                guardUnsavedWork(() => unsaved.value);
+                return {};
+            },
+            render: () => html`<div>editor</div>`,
+        });
+        const el = document.createElement(tag) as Guarded;
+        document.body.appendChild(el);
+
+        expect(askToLeave(el), 'nothing unsaved: leaving does not ask').toBe(true);
+        unsaved.value = true;
+        const answer = askToLeave(el);
+        const items = getDialogQueue().items();
+        expect(items.length, 'no dialog was queued').toBe(1);
+        getDialogQueue().close(items[0].id, false);
+        expect(await answer).toBe(false);
     });
 });

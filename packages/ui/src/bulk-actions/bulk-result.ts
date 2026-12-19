@@ -38,7 +38,6 @@ export function drawBulkResult(el: HTMLElement, result: BulkResult | null, retry
 
     const list = document.createElement('ul');
     list.className = 'pdx-bulk-result-failed';
-    list.style.cssText = 'margin:var(--pdx-space-xs) 0;padding-inline-start:1.25rem';
     for (const item of failed) {
         const li = document.createElement('li');
         uiText(li, () => (item.reason

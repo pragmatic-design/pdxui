@@ -345,6 +345,9 @@ export function formFieldNames(form: Form<Record<string, unknown>>): string[] {
  * `'customer.name'` — so a field addresses itself the same way however deep it sits, and validators
  * are declared against one flat key space. The types follow it: `fields`, `errors` and `warnings` are
  * keyed by those names (a row's by its index, `'lines.0.qty'`), each field typed by the value it holds.
+ * A field that holds an object — a localized text `{ it, en }` — is one the config names in
+ * `validators`, `asyncValidators`, `warnings` or `fieldConfig`, or one that starts as `null`: its
+ * object is kept whole, at the start and in `setValues`, `reset` and a save.
  *
  * `validateOn` decides when errors appear: `onBlur` by default, because validating while someone is
  * still typing shows them an error for a value they have not finished writing. Async validators are
@@ -363,7 +366,13 @@ export function createForm<T extends Record<string, unknown>>(
     // Flatten nested initialValues into dotted-path keys.
     // { customer: { name: 'Jane' } } → { 'customer.name': 'Jane' }
     // Flat objects pass through unchanged (backward compatible).
-    const flatInitial = flattenValues(config.initialValues as Record<string, unknown>);
+    // A name the config gives rules or a save mode is a field (#1957): an object there is its value,
+    // a localized text `{ it, en }`, and not a group of nested fields.
+    const configNamed = new Set([
+        ...Object.keys(config.validators ?? {}), ...Object.keys(config.asyncValidators ?? {}),
+        ...Object.keys(config.warnings ?? {}), ...Object.keys(config.fieldConfig ?? {}),
+    ]);
+    const flatInitial = flattenValues(config.initialValues as Record<string, unknown>, '', (path) => configNamed.has(path));
     const fieldNames: string[] = Object.keys(flatInitial);
 
     // Form-level state
@@ -382,6 +391,8 @@ export function createForm<T extends Record<string, unknown>>(
     const fieldTouched: Record<string, Signal<boolean>> = {};
     const fieldDirty: Record<string, Signal<boolean>> = {};
     const fieldValues: Record<string, Signal<unknown>> = {};
+    /** A path that is a field of the form: values given later stop there, an object kept whole. */
+    const isFieldName = (path: string): boolean => Object.prototype.hasOwnProperty.call(fieldValues, path);
     // Per-field warning pass, kept reachable from validateAll(). The warning rules live in a
     // closure inside buildField, so without this handle only the interactive path could run them.
     const fieldRunWarnings: Record<string, (value: unknown) => void> = {};
@@ -894,7 +905,7 @@ export function createForm<T extends Record<string, unknown>>(
      * leaving a `warnUnsaved` form does not ask about work it has just saved. A field edited while the save was in flight stays dirty against the saved value.
      */
     function rebaseTo(saved: T): void {
-        const flatSaved = flattenValues(saved as Record<string, unknown>);
+        const flatSaved = flattenValues(saved as Record<string, unknown>, '', isFieldName);
         for (const name of Object.keys(fieldValues)) {
             // A name a field array owns is rebased as an array, below: its field signal still
             // holds the initial list, and comparing that to the saved one would read as an edit.
@@ -1008,7 +1019,7 @@ export function createForm<T extends Record<string, unknown>>(
 
         reset(newValues?: FormValuesPatch<T>): void {
             if (newValues) {
-                const flatNew = flattenValues(newValues as Record<string, unknown>);
+                const flatNew = flattenValues(newValues as Record<string, unknown>, '', isFieldName);
                 Object.assign(flatSnapshot, flatNew);
             }
             batch(() => {
@@ -1032,7 +1043,7 @@ export function createForm<T extends Record<string, unknown>>(
 
         setValues(values: FormValuesPatch<T>): void {
             // Flatten nested values before applying to field signals
-            const flat = flattenValues(values as Record<string, unknown>);
+            const flat = flattenValues(values as Record<string, unknown>, '', isFieldName);
             batch(() => {
                 for (const [key, val] of Object.entries(flat)) {
                     if (fieldValues[key]) {
