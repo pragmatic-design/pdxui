@@ -24,20 +24,27 @@ const UNSAFE_KEY = (k: string): boolean => k === '__proto__' || k === 'construct
  * `{ customer: { name: 'Jane' } }` → `{ 'customer.name': 'Jane' }`.
  * Arrays of objects flatten per-item: `items: [{ qty: 2 }]` → `{ 'items.0.qty': 2 }`.
  * Arrays of primitives stay as-is: `tags: ['a','b']` → `{ 'tags': ['a','b'] }`.
+ *
+ * `isField` names the paths that are fields of their own (#1957): a plain object at such a path is
+ * that field's value — a localized text `{ it, en }`, a range — and is kept whole, not walked into.
  */
-export function flattenValues(obj: Record<string, unknown>, prefix = ''): Record<string, unknown> {
+export function flattenValues(
+    obj: Record<string, unknown>,
+    prefix = '',
+    isField?: (path: string) => boolean,
+): Record<string, unknown> {
     const result: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(obj)) {
         // An own `__proto__` key — what JSON.parse makes — assigned below would re-point the
         // result's prototype.
         if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
         const path = prefix ? `${prefix}.${key}` : key;
-        if (isPlainObject(val)) {
-            Object.assign(result, flattenValues(val, path));
+        if (isPlainObject(val) && !isField?.(path)) {
+            Object.assign(result, flattenValues(val, path, isField));
         } else if (Array.isArray(val) && val.length > 0 && isPlainObject(val[0])) {
             // Array of objects — flatten each item
             for (let i = 0; i < val.length; i++) {
-                Object.assign(result, flattenValues(val[i] as Record<string, unknown>, `${path}.${i}`));
+                Object.assign(result, flattenValues(val[i] as Record<string, unknown>, `${path}.${i}`, isField));
             }
         } else {
             result[path] = val;

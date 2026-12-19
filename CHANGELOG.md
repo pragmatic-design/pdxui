@@ -610,6 +610,12 @@ semver.
 
 ### Fixes
 
+- A form can set a field whose value is an object (#1957), such as the localized text of a
+  `pdx-localized-input`. `setValues`, `reset` and a save split `{ label: { it, en } }` into
+  `label.it` and `label.en`, names no field has, and the field stayed empty. A value given to a field
+  of the form is now kept whole. At the start, an object under a name the config gives rules or a
+  save mode (`validators`, `asyncValidators`, `warnings`, `fieldConfig`) is that field's value; an
+  object under any other name is still a group of nested fields.
 - A data grid draws its body once per settled load (#1957). Each signal of a load scheduled a frame of
   its own that emptied the body and drew it again: a reload cleared the rows while it was still
   loading, a sort drew them three times, and a row menu opened meanwhile lost its button. The runs
