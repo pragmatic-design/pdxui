@@ -961,6 +961,12 @@ semver.
 
 ### Changed
 
+- `pdx-drawer mode="push"` is not modal (#1957). It was a modal dialog like the overlay mode: the
+  page beside it was hidden from assistive technology, the focus was trapped in the panel and the page
+  could not scroll. In push mode the panel is now a named `role="complementary"` region without
+  `aria-modal`, with no focus trap, nothing hidden and no scroll lock; Escape closes it while the
+  focus is inside it (after anything opened from it), and the focus goes back to the trigger. The
+  overlay mode is unchanged.
 - `pdx-autocomplete`'s free text is its value as it is typed (#1957), as `pdx-input`'s is: without
   `force-selection`, each keystroke writes `value` and dispatches `value-change`, beside
   `query-change`. It was committed only on Enter or 150 ms after the field was left, so a save

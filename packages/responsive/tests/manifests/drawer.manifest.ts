@@ -32,6 +32,10 @@
  *
  * A11Y: the panel is role="dialog" + aria-modal="true" + aria-label ("Menu" from the scenario, otherwise
  * "Drawer" by default). The accessible name is there → no a11y bug found.
+ *
+ * PUSH (#1957): `mode="push"` is not modal — the panel is a named role="complementary" region, with no
+ * aria-modal, no focus trap and nothing hidden outside it. `drawer-push` measures it open and scans it
+ * with axe; the missing trap and Escape from inside are held by tests/unit/drawer-push.test.ts.
  */
 import type { ComponentManifest } from './_types';
 
@@ -62,6 +66,17 @@ export const drawer: ComponentManifest = {
                     <div slot="header">Menu</div>
                     <p>Drawer body content.</p>
                     <button data-test="drw-action" type="button">Do something</button>
+                </pdx-drawer>`,
+        },
+        {
+            id: 'drawer-push',
+            title: 'Drawer — Push (open, not modal)',
+            html: `
+                <button data-test="drw-page" type="button">A control of the page</button>
+                <pdx-drawer data-test="drw" open position="right" size="md" mode="push" label="Filters">
+                    <div slot="header">Filters</div>
+                    <p>Drawer body content.</p>
+                    <button data-test="drw-action" type="button">Apply</button>
                 </pdx-drawer>`,
         },
     ],
@@ -164,13 +179,42 @@ export const drawer: ComponentManifest = {
                     },
                 ],
             },
+            'drawer-push': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="drw"] [data-part="root"]',
+                        description: 'open push panel is fully opaque',
+                        opacity: { op: '==', value: 1 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'push drawer is flush to the right viewport edge',
+                        parent: 'section:not([hidden]) [data-test="drw"] [data-part="root"]',
+                        children: {
+                            panel: 'section:not([hidden]) [data-test="drw"] [data-part="root"]',
+                            backdrop: 'section:not([hidden]) [data-test="drw"] [data-part="backdrop"]',
+                        },
+                        relations: [
+                            {
+                                description: 'panel right edge reaches backdrop (viewport) right edge',
+                                left: 'panel.right',
+                                op: '>=',
+                                right: 'backdrop.right',
+                                tolerance: 2,
+                            },
+                        ],
+                    },
+                ],
+            },
         },
     },
 
-    // ── Dim. 2: axe-core (the open scenario) ──
+    // ── Dim. 2: axe-core (the open scenarios) ──
     a11y: {
         // The drawer open: the panel is role=dialog + aria-modal + aria-label → an accessible name.
-        scenarios: ['drawer-right'],
+        // Push: a named role=complementary region beside a control of the page, which stays exposed.
+        scenarios: ['drawer-right', 'drawer-push'],
     },
 
     // ── Dim. 3: style isolation ──

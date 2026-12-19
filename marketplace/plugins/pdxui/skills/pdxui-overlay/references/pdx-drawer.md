@@ -6,7 +6,7 @@ A panel that slides in from an edge.
 |---|---|---|---|---|
 | `position` | `position` | 'left' \| 'right' \| 'top' \| 'bottom' | `'right'` | Position: left, right (default), top, bottom |
 | `size` | `size` | string | `'md'` | Size: sm (280px), md (380px), lg (520px), or ANY custom CSS width (e.g. "640px"). Open-ended on purpose → NOT declared as a closed enum. |
-| `mode` | `mode` | 'overlay' \| 'push' | `'overlay'` | Mode: overlay (default) or push (shifts page content) |
+| `mode` | `mode` | 'overlay' \| 'push' | `'overlay'` | Mode: overlay (default), a modal dialog over the page; or push, a non-modal panel beside it — a named complementary region that traps no focus, hides nothing and locks no scroll, closed by Escape while the focus is inside it. |
 | `closeOnBackdrop` | `closeonbackdrop` | boolean | `true` | Close on backdrop click |
 | `closeOnEscape` | `closeonescape` | boolean | `true` | Close on Escape |
 | `showClose` | `showclose` | boolean | `true` | Show close button in header |
@@ -26,7 +26,7 @@ A panel that slides in from an edge.
 
 **Events:** `open-change` → `detail: { value: boolean }` — Fired when the component writes `open`. Does not bubble.; `pdx-before-close` — Fired (cancelable) before the drawer closes itself; call preventDefault() to keep it open.
 
-**Renders:** roles `dialog`
+**Renders:** roles `complementary` · `dialog`
 
 **Slot:** `header` — Title area at the top of the panel, beside the close button.; `footer` — Action area at the bottom of the panel (e.g. Save / Cancel).
 
