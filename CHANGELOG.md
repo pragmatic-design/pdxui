@@ -1015,6 +1015,11 @@ semver.
 
 ### Changed
 
+- The repository no longer says a version that is already published (#1957). Its packages said
+  `1.0.0-beta.2`, the version on npm, while describing more than npm's 1.0.0-beta.2 holds (132
+  elements in `custom-elements.json`). They now say `1.0.0-beta.3-dev`, and after a publish
+  `scripts/publish-local.mjs` moves them to the next version marked unreleased. The blocks'
+  requirements, the framework integrations and the docs keep naming the version on npm.
 - "Every row" is `all: true` in a `DataRequest`, not `pageSize: 0` (#1957). An export, a select-all
   across pages, a set filter's values and a source with `pageSize: 0` sent `pageSize: 0`, which
   `restTransport` and `pragmaticTransport` passed to the server, and a server that pages with

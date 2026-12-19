@@ -167,6 +167,24 @@ function withPublishedManifests(plan, fn) {
     }
 }
 
+/**
+ * The version the repository moves to once `version` is published: the next one, marked unreleased
+ * (`1.0.0-beta.2` → `1.0.0-beta.3-dev`, `1.0.0` → `1.0.1-dev`). Left at the published version, the
+ * repository keeps describing a release it has already moved past: its `custom-elements.json` listed
+ * 132 elements under `1.0.0-beta.2` while npm's 1.0.0-beta.2 had fewer (#1957).
+ */
+export function nextDevVersion(version) {
+    const m = /^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$/.exec(version);
+    if (!m) throw new Error(`"${version}" is not a semver version`);
+    const [, major, minor, patch, pre] = m;
+    if (!pre) return `${major}.${minor}.${Number(patch) + 1}-dev`;
+    const ids = pre.split('.');
+    const last = ids[ids.length - 1];
+    if (/^\d+$/.test(last)) ids[ids.length - 1] = String(Number(last) + 1);
+    else ids.push('1');
+    return `${major}.${minor}.${patch}-${ids.join('.')}-dev`;
+}
+
 function applyBump(plan) {
     for (const b of plan.bump) {
         // Rewrite the version field alone. Re-serialising the parsed object would reorder keys and
@@ -255,8 +273,14 @@ function main(argv) {
     withPublishedManifests(plan, () => run('pnpm', [...filters, 'publish', '--registry', registry, '--no-git-checks', '--access', 'public'],
         `publish ${plan.publish.length} packages to ${registry}, gitHead ${plan.gitHead}`));
 
+    // Published: the repository moves on, to the next version marked unreleased. The published one
+    // is recorded where it is true — the registry, with its gitHead, and the CHANGELOG's heading.
+    const next = nextDevVersion(version);
+    applyBump({ bump: plan.bump.map(b => ({ ...b, from: version, to: next })) });
+
     process.stdout.write(`
 Published ${plan.publish.length} packages at ${version}, from commit ${plan.gitHead}.
+The workspace now says ${next}: commit that move, with the CHANGELOG's "Unreleased" renamed to ${version}.
 
 An exit code is not the proof. Install from the registry into an empty folder and compile something:
 

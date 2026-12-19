@@ -1,6 +1,6 @@
 {
   "name": "@pdxui/ui",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3-dev",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
