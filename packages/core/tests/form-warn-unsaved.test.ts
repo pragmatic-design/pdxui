@@ -11,6 +11,8 @@ import { createForm } from '../src/form/form';
 import type { Form } from '../src/form/form';
 import { getDialogQueue } from '../src/component/dialog-queue';
 import { setComponentStrings, clearComponentStrings } from '../src/i18n/component-strings';
+// From core's entry, as an app imports it (#1957).
+import { guardUnsavedWork } from '../src/index';
 
 type Guarded = HTMLElement & { _beforeLeaveCallbacks?: (() => boolean | 'destroy' | Promise<boolean>)[] };
 
@@ -226,7 +228,6 @@ describe('outside a component', () => {
 
 describe('guardUnsavedWork, from @pdxui/core (#1957)', () => {
     it('guards a page whose unsaved work is not a form', async () => {
-        const { guardUnsavedWork } = await import('../src/index');
         expect(typeof guardUnsavedWork, '@pdxui/core does not export guardUnsavedWork').toBe('function');
         const unsaved = { value: false };
         const tag = `x-unsaved-${++seq}`;
