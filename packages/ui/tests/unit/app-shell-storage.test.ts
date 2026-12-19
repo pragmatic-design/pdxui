@@ -2,7 +2,7 @@
 // defaultFavourites changes after the mount (a sign-in, a workspace switch) reads its favourites, its
 // rail state and its open groups again, instead of keeping the ones it read at setup.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { mount, tick, cleanup } from './helpers';
+import { tick, cleanup } from './helpers';
 import '../../src/app-shell/pdx-app-shell.pdx';
 
 const items = [{ key: 'g', label: 'Group', items: [
@@ -11,7 +11,7 @@ const items = [{ key: 'g', label: 'Group', items: [
     { key: 'c', label: 'Gamma', href: '/c' },
 ] }];
 
-type Shell = HTMLElement & { items: unknown; defaultFavourites: string[]; storageKey: string; recents: number };
+type Shell = HTMLElement & { items: unknown; defaultFavourites: string[]; storageKey: string; recents: number; collapsed: boolean };
 
 /** The keys of the rail's favourites, as the rail's nav menu receives them. */
 function favourites(el: HTMLElement): string[] {
@@ -54,10 +54,10 @@ describe('pdx-app-shell: what it keeps follows where it keeps it', () => {
         localStorage.setItem('shell-2.collapsed', 'true');
         localStorage.setItem('shell-2.groups', JSON.stringify({ favourites: false }));
         const el = await shell({ defaultFavourites: ['a'], storageKey: 'shell-1' });
-        expect((el as HTMLElement & { collapsed: boolean }).collapsed).toBe(false);
+        expect(el.collapsed).toBe(false);
         el.storageKey = 'shell-2';
         await tick(20);
-        expect((el as HTMLElement & { collapsed: boolean }).collapsed).toBe(true);
+        expect(el.collapsed).toBe(true);
         const nav = el.querySelector('[data-part="railNav"]') as HTMLElement & { items: Array<{ key: string; collapsed?: boolean }> };
         expect(nav.items.find((i) => i.key === 'favourites')?.collapsed).toBe(true);
     });
