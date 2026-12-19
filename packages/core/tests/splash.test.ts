@@ -1,5 +1,6 @@
 // The start-up splash leaves when the app is ready, and not before.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { waitUntil } from './wait-until';
 
 type SplashModule = typeof import('../src/browser/splash');
 
@@ -87,6 +88,33 @@ describe('pdx-splash', () => {
         expect(splash.isSplashUp(), 'a leaving splash is not up').toBe(false);
         el.dispatchEvent(new Event('transitionend'));
         expect(el.isConnected).toBe(false);
+    });
+
+    it('a transition whose transitionend never comes still ends: removed after its duration', async () => {
+        const el = mountSplash('transition-property: opacity; transition-duration: 0.05s');
+        const splash = await freshSplash();
+        splash.splashReady(Promise.resolve());
+        await tick(); await frame(); await frame();
+        expect(el.classList.contains('pdx-splash-leaving')).toBe(true);
+        // No transitionend is ever dispatched here: only the timeout can take it down.
+        await waitUntil(() => !el.isConnected, 'the splash to leave without its transitionend');
+        expect(el.isConnected).toBe(false);
+    });
+
+    it('a hidden document, which runs no frame, removes it at once', async () => {
+        const el = mountSplash('transition-property: opacity; transition-duration: 0.2s');
+        const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+        const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation(() => 0);
+        try {
+            const splash = await freshSplash();
+            splash.splashReady(Promise.resolve());
+            await tick(); await tick();
+            expect(el.isConnected, 'an opaque splash left over a page that takes no click').toBe(false);
+            expect(document.body.hasAttribute('aria-busy')).toBe(false);
+        } finally {
+            hidden.mockRestore();
+            raf.mockRestore();
+        }
     });
 
     it('without one — reduced motion — it is removed at once', async () => {

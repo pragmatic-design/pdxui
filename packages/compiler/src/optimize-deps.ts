@@ -21,6 +21,18 @@ function installed(root: string, name: string): boolean {
  *
  * `root` is the app's root, where its `node_modules` are found.
  */
+/**
+ * What the dev server must pre-bundle for the devtools: `@pdxui/core/devtools`, which the plugin's
+ * virtual module imports (#1957). That module is injected into the served HTML, and the dependency
+ * scan never sees it: the import was found when the page first ran it, the server optimised it then
+ * and reloaded the page, and the modules of the first load defined their components a second time.
+ * Named up front instead, when the app has `@pdxui/core` installed and the plugin does not alias it to
+ * the sources (the monorepo, where a pre-bundled copy would be a second core beside the source one).
+ */
+export function devtoolsOptimizeDeps(root: string, devtools: boolean, coreAliased: boolean): string[] {
+    return devtools && !coreAliased && installed(root, '@pdxui/core') ? ['@pdxui/core/devtools'] : [];
+}
+
 export function pdfOptimizeDeps(root: string): { include: string[]; exclude: string[] } {
     const include = installed(root, 'pdfjs-dist') ? ['pdfjs-dist', 'pdfjs-dist/build/pdf.worker.min.mjs'] : [];
     return { include, exclude: ['@pdxui/pdf'] };

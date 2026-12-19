@@ -622,6 +622,19 @@ semver.
 
 ### Fixes
 
+- The dev server pre-bundles `@pdxui/core/devtools` when it starts (#1957). The plugin injects the
+  devtools into the served HTML, where the dependency scan does not look, so in an app with
+  `@pdxui/core` installed the first page load discovered it, the server optimised it and reloaded
+  the page, and the first load's components were defined a second time.
+- The dev server follows a `.pdx` that is deleted or moved to another route (#1957). A deleted
+  file kept its tag, so a new file with that tag failed `PDX_TAG_COLLISION` against a file that no
+  longer existed; and a page whose `@page` path changed kept answering at the old path until a
+  restart. The tag is released on deletion, and a save that changes a page's routes rescans the
+  route table and reloads the page; a save that keeps them stays a hot update.
+- The start-up splash leaves a page opened in a background tab (#1957). Its fade started in an
+  animation frame, which a hidden document never runs, and its removal waited for `transitionend`:
+  the splash stayed opaque over a ready app and took every click. In a hidden document it is removed
+  at once, and a fade that never reports its end is removed on a timeout past its duration.
 - `pdx i18n validate`, `extract` and `types` read the `$t()` keys of `.js`, `.jsx` and `.mjs`
   sources too (#1957). They scanned `.pdx`, `.ts` and `.tsx` only, so a key used in JavaScript was
   reported as an orphan and left out of the template.

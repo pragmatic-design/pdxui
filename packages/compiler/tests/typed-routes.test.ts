@@ -77,7 +77,13 @@ describe('the plugin writes it', () => {
     // #961: a saved page re-reads that page, not the tree. The whole scan was ~80 ms of the ~95 ms
     // between a save and the page's update, on every save of a page of the showcase.
     describe('while the server runs, a saved page updates its own routes', () => {
-        type Hot = { file: string; read(): Promise<string>; server: { moduleGraph: { getModuleById(): null } } };
+        // The slice of the dev server a hot update touches: a save that changes a page's routes also
+        // rescans the table the server serves, and reloads (#1957).
+        type Server = {
+            moduleGraph: { getModuleById(): null; idToModuleMap: Map<string, { id: string }>; invalidateModule(): void };
+            ws: { send(): void };
+        };
+        type Hot = { file: string; read(): Promise<string>; server: Server };
         type Plugin = {
             configResolved(c: { root: string; command: string }): void;
             buildStart(this: { warn(): void }): void;
@@ -90,7 +96,11 @@ describe('the plugin writes it', () => {
             return {
                 async save(file, text) {
                     writeFileSync(file, text);
-                    await plugin.handleHotUpdate({ file: file.replace(/\\/g, '/'), read: async () => text, server: { moduleGraph: { getModuleById: () => null } } });
+                    const server: Server = {
+                        moduleGraph: { getModuleById: () => null, idToModuleMap: new Map(), invalidateModule() {} },
+                        ws: { send() {} },
+                    };
+                    await plugin.handleHotUpdate({ file: file.replace(/\\/g, '/'), read: async () => text, server });
                 },
                 dts: () => readFileSync(join(root, ROUTE_TYPES_FILE), 'utf-8'),
             };

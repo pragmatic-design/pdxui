@@ -6,8 +6,9 @@
 // settled and the document parsed; the router hands it the first page it shows, and an app can add
 // its own (its first data, say).
 //
-// Leaving is one fade, 200 ms, and a removal on `transitionend` — or a removal at once when the
-// computed transition is none, which is what `prefers-reduced-motion: reduce` gives it. Until then
+// Leaving is one fade, 200 ms, and a removal on `transitionend` or on a timeout past the fade,
+// whichever comes first — or a removal at once when the computed transition is none, which is what
+// `prefers-reduced-motion: reduce` gives it, or when the document is hidden and runs no frame. Until then
 // `<body aria-busy="true">` says the page is being built, and the splash is `aria-hidden`.
 
 /** The id the compiler gives the splash element. */
@@ -52,7 +53,9 @@ function maybeLeave(): void {
     // `minDuration`, when the app declared one, is counted from the navigation's start.
     const min = Number(el.dataset.minDuration) || 0;
     const wait = Math.max(0, min - performance.now());
-    const go = () => requestAnimationFrame(() => fadeOut(el));
+    // A hidden document (a tab opened in the background) runs no frame: the fade would never start,
+    // and the splash would stay opaque over the page, taking every click. Nobody sees a fade there.
+    const go = () => document.hidden ? el.remove() : requestAnimationFrame(() => fadeOut(el));
     if (wait > 0) setTimeout(go, wait); else go();
 }
 
@@ -73,8 +76,13 @@ function fadeOut(el: HTMLElement): void {
     // rule sets every duration to 0.01ms !important rather than to 0 (adaptive.css), and with the
     // property `none` there is no `transitionend` to wait for at all.
     const cs = getComputedStyle(el);
-    if (cs.transitionProperty === 'none' || durationMs(cs.transitionDuration) < 1) { el.remove(); return; }
+    const duration = durationMs(cs.transitionDuration);
+    if (cs.transitionProperty === 'none' || duration < 1) { el.remove(); return; }
     el.addEventListener('transitionend', () => el.remove(), { once: true });
+    // And on a timeout beside it, as the router's outlet does: a `transitionend` that never comes — the
+    // tab hidden mid-fade, a transition cancelled by a style change — must not leave the splash up.
+    // `remove()` on a removed element does nothing.
+    setTimeout(() => el.remove(), duration + 100);
 }
 
 let started = false;
