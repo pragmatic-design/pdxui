@@ -233,6 +233,10 @@ Two things the generator decides:
   that moves nothing. The set is the one `unreadTokens()` computes,
   the same one the test asserts a ceiling on. Which they are, and why, is §10.
 
+The font tokens (`--pdx-font-sans`, `-heading`, `-mono`) name families; the package ships no font
+files and no `@font-face`. The families each theme names, and how an app self-hosts them, are on the
+site's Theming page, "Fonts: what each theme names, and loading them".
+
 <!-- BEGIN GENERATED token-reference — node scripts/gen-theming-reference.mjs -->
 
 ### Neutral grays
@@ -481,10 +485,6 @@ Single ring via outline (no double-border effect); one colour per scheme, ≥ 3:
 | `--pdx-font-sans` | `'Inter', system-ui, -apple-system, sans-serif` |
 | `--pdx-font-heading` | `'Manrope', system-ui, sans-serif` |
 | `--pdx-font-mono` | `'JetBrains Mono', 'Fira Code', 'Consolas', monospace` |
-
-These name families; the package ships no font files and no `@font-face`. The families each theme
-names, and how an app self-hosts them, are on the site's Theming page, "Fonts: what each theme names,
-and loading them".
 
 ### Line heights
 
