@@ -482,6 +482,10 @@ Single ring via outline (no double-border effect); one colour per scheme, ≥ 3:
 | `--pdx-font-heading` | `'Manrope', system-ui, sans-serif` |
 | `--pdx-font-mono` | `'JetBrains Mono', 'Fira Code', 'Consolas', monospace` |
 
+These name families; the package ships no font files and no `@font-face`. The families each theme
+names, and how an app self-hosts them, are on the site's Theming page, "Fonts: what each theme names,
+and loading them".
+
 ### Line heights
 
 | Token | Default |

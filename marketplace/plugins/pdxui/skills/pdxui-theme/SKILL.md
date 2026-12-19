@@ -153,6 +153,12 @@ the two values with `--pdx-target-min-fine` and `--pdx-target-min-coarse`; do no
 `--pdx-shadow-{sm,md,lg,xl}` · `--pdx-text-{xs,sm,base,lg,xl,2xl,3xl,display}` · `--pdx-weight-*` ·
 `--pdx-font-{sans,heading,mono}` · `--pdx-transition`.
 
+**Fonts are named, not shipped.** A theme's font tokens name families (Inter, Manrope, IBM Plex,
+Roboto…) and `@pdxui/design` has no `@font-face`: until the app loads them, the text is in the
+fallback, down to `system-ui`. Self-host the `woff2` of the theme you ship under the exact family
+name the token uses (weights 400–700), or change the token. Per-theme table and recipe:
+`/docs/theming`, "Fonts: what each theme names, and loading them".
+
 **Button/label contrast rule.** Always take the label from the fill's `-text` token
 (`--pdx-color-primary-text`, `…-danger-text`, …); for transparent fills (outline/ghost) use
 `--pdx-color-text` / `--pdx-color-muted`. **Never hand-pick a label color.**
