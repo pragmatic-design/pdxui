@@ -965,6 +965,10 @@ semver.
 
 ### Changed
 
+- `pdx-select creatable`'s `pdx-create` is cancelable (#1957). It fired after the fact: the typed
+  text was selected whatever the app did with the event. It now fires before, and
+  `preventDefault()` selects nothing, for a text the app refuses or an option it creates its own way
+  (a dialog, a server call) and selects when it has one. Not cancelled, it selects the text as before.
 - `pdx-tabs`' `mount="lazy"` and `mount="unmount"` do what they say (#1957); both only hid the
   inactive panels before. `lazy`: a panel's content is out of the page until its tab first opens, so
   its components do not mount before (measured in Chromium), and stays after. `unmount`: only the

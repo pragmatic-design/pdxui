@@ -37,6 +37,43 @@ describe('pdx-select creatable', () => {
         expect(getComponentString('select', 'create')()).toContain('{query}');
     });
 
+    // pdx-create is cancelable (#1957): an app that refuses the text, or creates the option its own way
+    // (a dialog, a server call), calls preventDefault() and nothing is selected.
+    async function typeAndCreate(el: any, text: string): Promise<void> {
+        const input = el.querySelector('.pdx-select-search') as HTMLInputElement;
+        input.focus();
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((r) => setTimeout(r, 20));
+        (el.querySelector('.pdx-select-create') as HTMLElement).click();
+        await new Promise((r) => setTimeout(r, 20));
+    }
+
+    it('a pdx-create the app cancels selects nothing', async () => {
+        const el = create({ creatable: '', searchable: '' });
+        el.options = ['Apple', 'Banana'];
+        await new Promise((r) => setTimeout(r, 20));
+        const changes: unknown[] = [];
+        el.addEventListener('value-change', (e: Event) => changes.push((e as CustomEvent).detail));
+        el.addEventListener('pdx-create', (e: Event) => e.preventDefault());
+        const before = el.value;
+        await typeAndCreate(el, 'Cherry');
+        expect(el.value).toBe(before);
+        expect(el.value).not.toBe('Cherry');
+        expect(changes).toEqual([]);
+    });
+
+    it('the control: a pdx-create not cancelled selects the text', async () => {
+        const el = create({ creatable: '', searchable: '' });
+        el.options = ['Apple', 'Banana'];
+        await new Promise((r) => setTimeout(r, 20));
+        const created: unknown[] = [];
+        el.addEventListener('pdx-create', (e: Event) => created.push((e as CustomEvent).detail));
+        await typeAndCreate(el, 'Cherry');
+        expect(created).toEqual([{ value: 'Cherry', label: 'Cherry' }]);
+        expect(el.value).toBe('Cherry');
+    });
+
     it('has custom createLabel via JS property', async () => {
         const el = create({ creatable: '', searchable: '' });
         el.createLabel = 'Add {query}';

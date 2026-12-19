@@ -3,7 +3,7 @@
     <h2 class="pdx-txt-heading">Select — Creatable Mode</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       <code>pdx-select</code> with <code>creatable</code> prop — type a new value and press Enter or click "Create" to add it.
-      Emits <code>pdx-create</code> event.
+      Emits <code>pdx-create</code>, before the option is selected; <code>preventDefault()</code> on it selects nothing.
     </p>
     <div class="demo-box">
       <pdx-select
