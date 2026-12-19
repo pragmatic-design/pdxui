@@ -63,4 +63,23 @@ describe('the generated list of tags that need no import', () => {
             rmSync(root, { recursive: true, force: true });
         }
     });
+
+    it('reads no tag out of a comment (#1957)', () => {
+        // Prose after a comma, before a full stop, looks like a selector list: "galleries,
+        // pdx-code, docs" in the site's stylesheet put a tag no module defines on the list, where it
+        // silenced PDX_UNRESOLVED_COMPONENT.
+        const root = mkdtempSync(join(tmpdir(), 'pdx-no-import-'));
+        try {
+            mkdirSync(join(root, 'packages', 'design', 'src'), { recursive: true });
+            writeFileSync(join(root, 'packages', 'design', 'src', 'x.css'), [
+                '/* The action bar of a selection, pdx-bulk-bar.',
+                '   galleries, pdx-snippet, docs */',
+                'pdx-split { display: block; }',
+            ].join('\n'));
+            const tags = [...scanNoImportTags(join(root, 'packages', 'design', 'src'))].sort();
+            expect(tags).toEqual(['pdx-split']);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
 });
