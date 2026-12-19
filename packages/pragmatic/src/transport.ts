@@ -26,7 +26,7 @@
 // - A patch body follows `Optional<T>`: a member left out is unchanged, a `null` clears it
 //   (Pragmatic.Patch, Optional.cs).
 
-import { getDefaultClient } from '@pdxui/core';
+import { getDefaultClient, readAllPages } from '@pdxui/core';
 import type {
     CompositeFilter, DataRequest, DataResponse, FilterDescriptor, FilterOperator, HttpClient, IDataTransport,
 } from '@pdxui/core';
@@ -61,6 +61,11 @@ export interface PragmaticTransportOptions<T> {
     complexFilter?: { param: string; fields: Record<string, PragmaticFieldFilters> };
     /** The client to send through. Default: core's default client, read on every call. */
     client?: HttpClient;
+    /**
+     * The page size a request for `all: true` (an export, a select-all) is read with, page by page
+     * up to `totalCount`: the backend has no "all", and `pageSize=0` is `Take(0)`. Default: 1000.
+     */
+    allPageSize?: number;
 }
 
 /** A query-string value as the backend's binders read it. */
@@ -178,12 +183,14 @@ export function pragmaticTransport<T extends Record<string, unknown>>(options: P
     const idField = options.idField ?? ('id' as keyof T & string);
     const routes = options.routes ?? {};
 
+    async function readPage(request: DataRequest): Promise<DataResponse<T>> {
+        const query = pragmaticQueryString(request, options);
+        const page = await client().get<{ items?: T[]; totalCount?: number }>(`${options.query}${options.query.includes('?') ? '&' : '?'}${query}`);
+        return { data: page.items ?? [], total: typeof page.totalCount === 'number' ? page.totalCount : -1 };
+    }
+
     const transport: IDataTransport<T> = {
-        async read(request: DataRequest): Promise<DataResponse<T>> {
-            const query = pragmaticQueryString(request, options);
-            const page = await client().get<{ items?: T[]; totalCount?: number }>(`${options.query}${options.query.includes('?') ? '&' : '?'}${query}`);
-            return { data: page.items ?? [], total: typeof page.totalCount === 'number' ? page.totalCount : -1 };
-        },
+        read: (request) => request.all ? readAllPages(readPage, request, options.allPageSize) : readPage(request),
     };
     const { create, update, patch, destroy } = routes;
     if (create) transport.create = (item) => client().post<T>(create, item);

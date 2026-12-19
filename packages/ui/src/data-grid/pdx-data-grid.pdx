@@ -24,7 +24,7 @@
  * @cssstate fill-height - `fill-height`: the grid fills its parent's height and only its body scrolls.
  * @cssstate loading - The source is pending; the grid is `aria-busy` meanwhile.
  * @cssstate empty - The source has settled with no row; the empty status says so.
- * @cssstate error - The source's load failed; the error alert says so, with Retry, and the empty status is not shown.
+ * @cssstate error - The source's load failed; the error alert says so, with Retry, and neither the empty status nor the rows of an earlier load are shown.
  * @cssstate editing - A cell or a row is being edited.
  * @cssstate cards - `mobile-layout="cards"`, and the grid is narrower than `cards-below`: its rows are drawn as cards.
  *
@@ -488,6 +488,10 @@ function showEmpty(show: boolean): void {
 function showError(err: Error | null): void {
   if (!errorEl) return;
   errorEl.style.display = err ? '' : 'none';
+  // The source keeps its last good load's rows (#1957): drawn under the alert they read as the
+  // answer to the query that failed. The body and the summary of those rows hide while it failed.
+  if (bodyEl) bodyEl.hidden = !!err;
+  if (summaryEl) summaryEl.hidden = !!err;
   if (!err) {
     // Retry answered: the button that had the focus goes, and the focus goes to the grid, not to the page.
     if (errorEl.contains(document.activeElement)) focusGridAfterError = true;

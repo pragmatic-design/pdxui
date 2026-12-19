@@ -326,6 +326,7 @@ export type { OptionsSource, SelectOption } from './data/options-source';
 export { createAuthStore } from './auth/auth-store';
 export type { AuthStore, AuthStoreOptions, AuthTokens } from './auth/auth-store';
 export { restTransport } from './data/transport';
+export { readAllPages } from './data/read-all-pages';
 export { arrayTransport } from './data/array-transport';
 export type { ArrayTransportOptions } from './data/array-transport';
 export { delayTransport } from './data/delay-transport';

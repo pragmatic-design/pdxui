@@ -2,7 +2,8 @@
 // From createDataSource([1,2,3]) to server CRUD with autosave and form binding.
 // Everything goes through DataSource: Select, Combobox, DataGrid, Form.
 
-import { signal, computed, effect, batch } from '../reactivity/signal';
+import { signal, computed, effect, batch, untracked } from '../reactivity/signal';
+import { onInvalidation, invalidationMatches } from '../reactivity/invalidation';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 import type {
     IDataTransport, DataRequest, DataResponse,
@@ -41,10 +42,20 @@ export interface DataSourceOptions<T> {
     reactiveParams?: () => Record<string, unknown> | undefined;
     /** Auto-load on creation. Default: true. */
     autoLoad?: boolean;
-    /** Debounce reads in ms. Default: 0. */
+    /**
+     * Debounce reads in ms. Default: 0, which still joins the setters of one task: `setFilter` then
+     * `setSort` read once, at the end of the task, for the query both made.
+     */
     debounceMs?: number;
     /** Auto-sync changes after mutation. true = 1000ms debounce. */
     autoSync?: boolean | { debounceMs: number };
+    /**
+     * Cache tags this source's rows belong to (#1957): an `invalidate()` of one of them — a
+     * `mutation({ invalidate: ['orders'] })` that saved an order — reads the source again, as it
+     * refreshes the `@fetch` resources with that tag. On a frozen keep-alive page the read waits
+     * for the page to resume, and happens once.
+     */
+    tags?: string[];
     /** Apply changes optimistically on sync (rollback on error). */
     optimistic?: boolean;
     /** Enable selection tracking. */
@@ -263,6 +274,9 @@ export function isDataSource<T = unknown>(value: unknown): value is DataSource<T
 
 // ─── createDataSource ────────────────────────────────────────
 
+/** Numbers each source that names tags: the key a predicate or a key pattern is matched against. */
+let dataSourceSeq = 0;
+
 /**
  * The reactive state behind a list: paging, sorting, filtering and grouping, over any transport.
  *
@@ -420,6 +434,9 @@ export function createDataSource<T extends Record<string, unknown>>(
             group: _group.peek().length > 0 ? _group.peek() : undefined,
             params: _params,
         };
+        // A source that does not page reads every row, and says so: `pageSize: 0` alone was read by
+        // a server as a page of no rows (#1957).
+        if (request.pageSize <= 0) request.all = true;
 
         try {
             const response: DataResponse<T> = await transport.read(request);
@@ -448,13 +465,26 @@ export function createDataSource<T extends Record<string, unknown>>(
         }
     }
 
+    /** A load asked for by a setter and not started yet: the setters after it join it. */
+    let loadQueued = false;
+
     function debouncedLoad(): void {
         if (debounceTimer) clearTimeout(debounceTimer);
         if (debounceMs > 0) {
             debounceTimer = setTimeout(load, debounceMs);
-        } else {
-            load();
+            return;
         }
+        // Setters called in a row — `setFilter` then `setSort` — are one query (#1957): the read
+        // waits for the end of the current task, so it is sent once, for what they made together.
+        // The source is loading from the first call, as it was when it read at once.
+        _isLoading.set(true);
+        if (loadQueued) return;
+        loadQueued = true;
+        queueMicrotask(() => {
+            if (!loadQueued) return; // disposed meanwhile
+            loadQueued = false;
+            void load();
+        });
     }
 
     // ─── AutoSync ─────────────────────────────────
@@ -619,7 +649,9 @@ export function createDataSource<T extends Record<string, unknown>>(
     /**
      * Every row the current filter and sort select, not the current page.
      *
-     * The twin of `getAllIds`, and the same trip: `pageSize: 0` asks the transport for the lot. An
+     * The twin of `getAllIds`, and the same trip: `all: true` asks the transport for the lot (#1957).
+     * `pageSize: 0` still goes with it for a transport written before `all`, which read it that way;
+     * a transport reads `all`, never 0, since a server takes `pageSize=0` as no rows. An
      * export wants the ROWS — a user who filtered 8000 down to 40 wants those 40, and the page
      * they happen to be looking at is not the answer.
      *
@@ -630,6 +662,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         const request: DataRequest = {
             page: 1,
             pageSize: 0,
+            all: true,
             sort: _sort.peek(),
             filter: requestFilter(),
             params: _params,
@@ -639,10 +672,11 @@ export function createDataSource<T extends Record<string, unknown>>(
     }
 
     async function getAllIds(): Promise<unknown[]> {
-        // Try to get all from a full request (pageSize: 0 = load all)
+        // Every row's id, as getAllRows reads them
         const request: DataRequest = {
             page: 1,
             pageSize: 0,
+            all: true,
             sort: _sort.peek(),
             filter: requestFilter(),
             params: _params,
@@ -660,9 +694,9 @@ export function createDataSource<T extends Record<string, unknown>>(
     async function distinctValues(field: string): Promise<unknown[]> {
         const cached = _distinctCache.get(field);
         if (cached) return cached;
-        // All the records (pageSize 0), WITHOUT a filter: the set filter shows the universe
+        // All the records (all: true), WITHOUT a filter: the set filter shows the universe
         // of the field's values, not only the ones already filtered.
-        const request: DataRequest = { page: 1, pageSize: 0, sort: [], filter: [], params: _params };
+        const request: DataRequest = { page: 1, pageSize: 0, all: true, sort: [], filter: [], params: _params };
         const response = await transport.read(request);
         const seen = new Set<unknown>();
         const out: unknown[] = [];
@@ -1058,13 +1092,38 @@ export function createDataSource<T extends Record<string, unknown>>(
         return () => { disposeWatch(); disposeRefresh(); };
     }
 
+    // ─── Cache tags (#1957) ───────────────────────
+    // A cache tells every invalidation to `onInvalidation`; one that takes in the source's tags (an
+    // array naming one of them, a predicate that accepts them, `invalidateAll`) bumps a version the
+    // reading effect follows. The effect is created in the caller's scope, so a frozen keep-alive
+    // page parks it, and it runs once on resume. The source does not import the cache: an app that
+    // never fetches does not pay for it.
+    let tagsDispose: Dispose | null = null;
+    if (options.tags && options.tags.length > 0) {
+        const tags = Object.freeze([...options.tags]);
+        const key = `pdx:data-source:${++dataSourceSeq}`;
+        const version = signal(0);
+        const stopListening = onInvalidation((matcher) => {
+            if (matcher === null || invalidationMatches(matcher, key, tags)) version.set((v) => v + 1);
+        });
+        let first = true;
+        const stop = effect(() => {
+            version();
+            if (first) { first = false; return; }
+            untracked(() => { void load(); });
+        });
+        tagsDispose = () => { stop(); stopListening(); };
+    }
+
     // ─── Dispose ──────────────────────────────────
 
     function dispose(): void {
         if (abortController) abortController.abort();
         if (debounceTimer) clearTimeout(debounceTimer);
+        loadQueued = false;
         if (autoSyncTimer) clearTimeout(autoSyncTimer);
         if (cascadingDispose) cascadingDispose();
+        tagsDispose?.();
     }
 
     // Auto-load (skip if cascading params are defined — they control loading)

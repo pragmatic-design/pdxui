@@ -10756,7 +10756,7 @@
             },
             {
               "name": "error",
-              "description": "The source's load failed; the error alert says so, with Retry, and the empty status is not shown."
+              "description": "The source's load failed; the error alert says so, with Retry, and neither the empty status nor the rows of an earlier load are shown."
             },
             {
               "name": "editing",

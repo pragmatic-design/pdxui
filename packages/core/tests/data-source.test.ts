@@ -51,11 +51,11 @@ describe('DataSource', () => {
         const ds = createDataSource({ transport, pageSize: 10 });
         await vi.waitFor(() => expect(ds.data().length).toBe(10));
         ds.setPage(2);
-        await vi.waitFor(() => expect(ds.page()).toBe(2));
+        await vi.waitFor(() => expect(ds.isLoading()).toBe(false));
         expect(ds.data().length).toBe(10);
         expect(ds.data()[0].id).toBe(11);
         ds.setPage(3);
-        await vi.waitFor(() => expect(ds.page()).toBe(3));
+        await vi.waitFor(() => expect(ds.isLoading()).toBe(false));
         expect(ds.data().length).toBe(5);
         ds.dispose();
     });
@@ -65,7 +65,7 @@ describe('DataSource', () => {
         const ds = createDataSource({ transport, pageSize: 5 });
         await vi.waitFor(() => expect(ds.data().length).toBe(5));
         ds.setSort([{ field: 'name', dir: 'desc' }]);
-        await vi.waitFor(() => expect(ds.sort()[0]?.dir).toBe('desc'));
+        await vi.waitFor(() => expect(ds.isLoading()).toBe(false));
         expect(ds.data()[0].name).toBe('User 9'); // "User 9" > "User 8" alphabetically
         ds.dispose();
     });
@@ -75,7 +75,7 @@ describe('DataSource', () => {
         const ds = createDataSource({ transport, pageSize: 50 });
         await vi.waitFor(() => expect(ds.data().length).toBe(25));
         ds.setFilter([{ field: 'name', operator: 'contains', value: 'User 1' }]);
-        await vi.waitFor(() => expect(ds.filter().length).toBe(1));
+        await vi.waitFor(() => expect(ds.isLoading()).toBe(false));
         // "User 1", "User 10"-"User 19" = 11 items
         expect(ds.data().length).toBe(11);
         expect(ds.page()).toBe(1);
@@ -279,7 +279,7 @@ describe('DataSource', () => {
         expect(ds.data().length).toBe(10);
 
         ds.setSort([{ field: 'id', dir: 'desc' }]);
-        await vi.waitFor(() => expect(ds.sort()[0]?.dir).toBe('desc'));
+        await vi.waitFor(() => expect(ds.isLoading()).toBe(false));
         // Back to a single (page-1) view, not 10+5 accumulated
         expect(ds.data().length).toBe(5);
         const ids = ds.data().map(r => r.id);
@@ -547,7 +547,7 @@ describe('DataSource Selection', () => {
         ds.select(1);
         // Go to page 2
         ds.setPage(2);
-        await vi.waitFor(() => expect(ds.page()).toBe(2));
+        await vi.waitFor(() => expect(ds.isLoading()).toBe(false));
         // Select item on page 2
         ds.select(3);
         // Both still selected

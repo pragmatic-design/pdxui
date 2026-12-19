@@ -156,6 +156,11 @@ invalidate: ['users']            // every @fetch tagged 'users'
 
 Tags are for invalidating several fetches at once; the key is for one.
 
+A DataSource behind a grid takes the same tags: `createDataSource({ transport, tags: ['users'] })`
+reads its current page again when `users` is invalidated, so the grid follows the save without a
+`refresh()` written after it. On a frozen keep-alive page the read waits for the page to come back,
+and happens once.
+
 **The button that sends it.** Give the mutation to `<pdx-button>` as its `action`, and the button
 does the rest:
 
@@ -561,7 +566,7 @@ application receives. `<pdx-data-grid show-toolbar>` has an **Export** menu — 
 either file holds what the user is looking at:
 
 - **the rows the filter and the sort select** — not the page. Somebody who narrowed 8000 rows down
-  to 40 wants the 40, and `source.getAllRows()` is the trip that fetches them (the same `pageSize: 0`
+  to 40 wants the 40, and `source.getAllRows()` is the trip that fetches them (the same `all: true`
   request `getAllIds()` makes);
 - **a selection wins.** Four ticked rows and Export means four rows;
 - **the columns on screen**, in their order, under the header the user reads, through each column's
@@ -847,6 +852,19 @@ paging, sorting, filtering and grouping descriptors go to the transport instead 
 `data()`, `total()`, `isLoading()` and `error()` are signals, so the template follows a page or sort
 change without being told to. `<pdx-data-grid>`, `<pdx-entity-grid>`, `<pdx-list>` and `<pdx-select>`
 all take one.
+
+The transport is the server's dialect. `restTransport({ baseUrl })` speaks plain REST: a page as
+`{ data, total }` or an array, writes as `POST`, `PUT /:id`, `PATCH /:id` and `DELETE /:id`. A write
+answered `204 No Content` resolves with what it sent, and a refusal is an `HttpError` whose `data`
+is the body the server sent, a ProblemDetails included. A Pragmatic backend has its own,
+`pragmaticTransport` from `@pdxui/pragmatic`, which reads its paged queries and its filter
+parameters ([Pragmatic backend](/docs/pragmatic)).
+
+An export, a select-all across pages, a set filter's values and a source with `pageSize: 0` ask for
+every row with `all: true` in the request. Both transports read it as pages up to the total, 1000
+rows a page (`allPageSize`), because a backend takes `pageSize=0` as a page of no rows. A transport
+of your own does the same with `readAllPages(readPage, request)`, or answers `all` in one request
+when its server can.
 
 A load that fails is not "no data". `<pdx-data-grid>`, `<pdx-list>` and `<pdx-chart>` read the source's `error()` and show an alert
 with a **Retry** button in place of its empty state; Retry calls `refresh()`, so the page, sort and

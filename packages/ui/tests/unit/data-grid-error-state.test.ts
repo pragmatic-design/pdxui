@@ -154,4 +154,37 @@ describe('pdx-data-grid error state', () => {
         const error = el.querySelector<HTMLElement>('[data-part="error"]');
         expect(error === null || error.style.display === 'none').toBe(true);
     });
+
+    // #1957: the source keeps the rows of its last good load, and the grid drew them under the
+    // alert, as if they were the answer to the query that failed.
+    it('a reload that fails hides the rows of the load before it, and a good one shows them again', async () => {
+        let failing = false;
+        const source = createDataSource<Row>({
+            transport: {
+                read: async (): Promise<DataResponse<Row>> => {
+                    if (failing) throw new Error('503 Service Unavailable');
+                    return { data: [{ id: 1, name: 'Ada' }, { id: 2, name: 'Grace' }], total: 2 };
+                },
+            },
+            pageSize: 10,
+        });
+        const el = await mountGrid({ columns: COLS, source });
+        const body = el.querySelector<HTMLElement>('[data-part="body"]');
+        expect(body?.textContent).toContain('Ada');
+        expect(body!.hidden, 'the body is hidden before anything failed').toBe(false);
+
+        failing = true;
+        await source.refresh();
+        await tick(40);
+        const error = el.querySelector<HTMLElement>('[data-part="error"]');
+        expect(error?.style.display, 'no alert for the failed reload').not.toBe('none');
+        expect(el.querySelector<HTMLElement>('[data-part="body"]')!.hidden, 'the old rows show under the alert').toBe(true);
+
+        failing = false;
+        await source.refresh();
+        await tick(40);
+        const after = el.querySelector<HTMLElement>('[data-part="body"]')!;
+        expect(after.hidden).toBe(false);
+        expect(after.textContent).toContain('Ada');
+    });
 });

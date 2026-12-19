@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `createDataSource({ tags })` (#1957): a source reads its current page again when one of its cache
+  tags is invalidated, as a `@fetch` resource with that tag refetches. A
+  `mutation({ invalidate: ['orders'] })` that saves an order brings a grid's rows up to date without
+  a `refresh()` written after it. On a frozen keep-alive page the read waits for the resume, once.
 - `guardUnsavedWork(unsaved)` in `@pdxui/core` (#1957): the question `warnUnsaved` asks before the
   page is left, for unsaved work that is not a form, such as an editor or a draft in a store. Called
   in a component's setup, it asks in the app while `unsaved()` is true, and the browser asks on close
@@ -614,6 +618,10 @@ semver.
 
 ### Fixes
 
+- A data grid whose reload failed hides the rows of the load before it (#1957). The source keeps
+  its last good rows, and the grid drew them under the error alert, as if they were the answer to
+  the query that failed. The body and the summary row hide while the load has failed, and show again
+  when a load answers.
 - `pdx-page-header`'s title is set in the theme's heading family, `--pdx-font-heading`, with its
   heading weight, `--pdx-weight-heading` (#1957). It inherited the body's family, so in a theme
   whose headings differ from its text (editorial's Playfair Display, cyberpunk's Rajdhani) the page
@@ -979,6 +987,26 @@ semver.
 
 ### Changed
 
+- "Every row" is `all: true` in a `DataRequest`, not `pageSize: 0` (#1957). An export, a select-all
+  across pages, a set filter's values and a source with `pageSize: 0` sent `pageSize: 0`, which
+  `restTransport` and `pragmaticTransport` passed to the server, and a server that pages with
+  `Take(pageSize)` (a Pragmatic `[Query]`) answered with no row: the export was an empty file. Both
+  transports read `all` as pages up to the total, 1000 rows a page (`allPageSize`), with
+  `readAllPages`, exported by `@pdxui/core`. **Migration**: a transport of your own reads
+  `request.all`, and pages with `readAllPages` or asks its server for everything at once. The
+  request still carries `pageSize: 0` beside `all: true`, so a transport that read 0 as "all" keeps
+  working, but 0 no longer means anything else and will not be sent alone for "all".
+- A DataSource reads once for setters called in a row (#1957). With `debounceMs: 0`, `setFilter`
+  then `setSort` sent two requests, the first for a query nobody wanted; the read now starts at the
+  end of the task, once, for what they made together. `isLoading()` is true from the first call, as
+  before; code that read `data()` right after a setter without waiting for the load waits for
+  `isLoading()` to be false.
+- `restTransport` reads a `204 No Content` and keeps a refusal's body (#1957). A write answered 204
+  threw (`res.json()` on an empty body); it now resolves with what it sent. A refusal was
+  `new Error("HTTP 422: …")` with the body thrown away; it is an `HttpError`, as the HTTP client's
+  and `pragmaticTransport`'s are, with `status`, `url` and the server's body, a ProblemDetails
+  included, in `data`. Its message is `HTTP 422 Unprocessable Entity`, without the colon. A non-JSON
+  body is kept as text. A Pragmatic backend has its own transport, `pragmaticTransport`.
 - `pdx-list` redraws an item replaced under the same key (#1957). An immutable update
   (`items.map(i => i.id === id ? { ...i, name } : i)`) kept the row with the old object's text or
   snippet content until the key changed. The keyed list's rows see their current item now: the

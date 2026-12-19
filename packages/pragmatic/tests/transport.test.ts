@@ -68,6 +68,26 @@ describe('a read is the query string the generated handler binds', () => {
         expect(res.total).toBe(5);
     });
 
+    // #1957: `pageSize=0` is `Take(0)` on the backend, no row at all. `all` pages to the total.
+    it('reads every row for all: true, page by page up to the total', async () => {
+        const t = pragmaticTransport<Order>({ ...OPTIONS, client: client(), allPageSize: 2 });
+        const res = await t.read(request({ all: true, pageSize: 0, sort: [{ field: 'number', dir: 'asc' }] }));
+        expect(sent.map((s) => s.query)).toEqual([
+            'page=1&pageSize=2&numberSort=Ascending',
+            'page=2&pageSize=2&numberSort=Ascending',
+            'page=3&pageSize=2&numberSort=Ascending',
+        ]);
+        expect(res.data.map((r) => r.id)).toEqual([1, 2, 3, 4, 5]);
+        expect(res.total).toBe(5);
+    });
+
+    it('an export of a DataSource on it has every row the filter selects', async () => {
+        const source = createDataSource<Order>({ transport: pragmaticTransport<Order>({ ...OPTIONS, client: client() }), pageSize: 2 });
+        const rows = await source.getAllRows();
+        expect(rows.map((r) => r.id)).toEqual([1, 2, 3, 4, 5]);
+        source.dispose();
+    });
+
     it('sorts with <field>Sort=Ascending|Descending', async () => {
         const t = pragmaticTransport<Order>({ ...OPTIONS, client: client() });
         const res = await t.read(request({ sort: [{ field: 'total', dir: 'desc' }] }));

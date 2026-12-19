@@ -139,6 +139,26 @@
                 const shown = () => host.querySelector('[data-part="error"] button');
                 for (let i = 0; i < 120 && !shown(); i++) await frame();
                 if (!shown()) throw new Error('data-grid-error: the error state was not drawn'); },
+        "data-grid-error-after-rows": async function () { 
+                const { createDataSource } = await import('@pdxui/core');
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                let failing = false;
+                const source = createDataSource({
+                    transport: { read: () => failing
+                        ? Promise.reject(new Error('503 Service Unavailable'))
+                        : Promise.resolve({ data: [{ id: 1, name: 'Ada', city: 'London', category: 'Engineering' }], total: 1 }) },
+                    pageSize: 10,
+                });
+                host.source = source;
+                const rowShown = () => host.querySelector('[data-part="row"]');
+                for (let i = 0; i < 120 && !rowShown(); i++) await frame();
+                if (!rowShown()) throw new Error('data-grid-error-after-rows: the rows were not drawn');
+                failing = true;
+                await source.refresh();
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await frame();
+                if (!shown()) throw new Error('data-grid-error-after-rows: the error state was not drawn'); },
         "data-grid-select-scope": async function () { 
                 const { createDataSource } = await import('@pdxui/core');
                 const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
@@ -579,6 +599,15 @@
 
     <section data-scenario="data-grid-error">
         <h3 class="scenario-caption">Data grid — the load failed</h3>
+        <pdx-data-grid data-test="dg" label="People" columns='[
+    {"field":"name","header":"Name","sortable":true},
+    {"field":"city","header":"City","sortable":false},
+    {"field":"category","header":"Category","sortable":false}
+]'></pdx-data-grid>
+    </section>
+
+    <section data-scenario="data-grid-error-after-rows">
+        <h3 class="scenario-caption">Data grid — a reload failed after rows were shown</h3>
         <pdx-data-grid data-test="dg" label="People" columns='[
     {"field":"name","header":"Name","sortable":true},
     {"field":"city","header":"City","sortable":false},

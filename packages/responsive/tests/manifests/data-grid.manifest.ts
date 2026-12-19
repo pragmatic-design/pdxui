@@ -308,6 +308,34 @@ export const dataGrid: ComponentManifest = {
                 if (!shown()) throw new Error('data-grid-error: the error state was not drawn');`,
         },
         {
+            // A reload that failed after a good load (#1957): the source keeps the old rows, and the
+            // grid hides them under the alert rather than show them as the answer to the failed query.
+            id: 'data-grid-error-after-rows',
+            title: 'Data grid — a reload failed after rows were shown',
+            html: `
+                <pdx-data-grid data-test="dg" label="People" columns='${COLUMNS}'></pdx-data-grid>`,
+            setup: `
+                const { createDataSource } = await import('@pdxui/core');
+                const host = document.querySelector('section:not([hidden]) [data-test="dg"]');
+                const frame = () => new Promise(r => requestAnimationFrame(r));
+                let failing = false;
+                const source = createDataSource({
+                    transport: { read: () => failing
+                        ? Promise.reject(new Error('503 Service Unavailable'))
+                        : Promise.resolve({ data: [{ id: 1, name: 'Ada', city: 'London', category: 'Engineering' }], total: 1 }) },
+                    pageSize: 10,
+                });
+                host.source = source;
+                const rowShown = () => host.querySelector('[data-part="row"]');
+                for (let i = 0; i < 120 && !rowShown(); i++) await frame();
+                if (!rowShown()) throw new Error('data-grid-error-after-rows: the rows were not drawn');
+                failing = true;
+                await source.refresh();
+                const shown = () => host.querySelector('[data-part="error"] button');
+                for (let i = 0; i < 120 && !shown(); i++) await frame();
+                if (!shown()) throw new Error('data-grid-error-after-rows: the error state was not drawn');`,
+        },
+        {
             // What the header checkbox selected (#1917): three people, two a page. After it the grid
             // says "2 selected on this page. Select all 3", above the rows.
             id: 'data-grid-select-scope',
@@ -654,6 +682,14 @@ export const dataGrid: ComponentManifest = {
                       contrast: { op: '>=', value: 4.5 }, colorVar: '--pdx-color-danger-ink' },
                     { selector: `${DG} .pdx-dg-error-retry`, description: 'Retry is a button, at least 20px tall',
                       height: { op: '>=', value: 20 } },
+                ],
+            },
+            'data-grid-error-after-rows': {
+                standalone: [
+                    { selector: `${DG} [data-part="error"][role="alert"]`, description: 'the failed reload is an alert, shown',
+                      height: { op: '>', value: 0 } },
+                    { selector: `${DG} [data-part="body"]`, description: 'and the rows of the load before it are not shown under it',
+                      display: { op: 'is', value: 'none' } },
                 ],
             },
             'data-grid-filtered-toolbar': {

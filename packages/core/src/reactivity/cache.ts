@@ -11,6 +11,8 @@
 
 import { signal, batch, observedSignal } from './signal';
 import type { ReadonlySignal, Dispose, Signal } from '../utils/types';
+import { matchesTags, matchesWildcard, notifyInvalidation } from './invalidation';
+import type { InvalidationMatcher } from './invalidation';
 
 // ─── Types ─────────────────────────────────────────────────────────
 
@@ -50,11 +52,7 @@ export interface CacheSetOptions {
 /** Told the value written to a cache key by someone else (see {@link Cache.subscribe}). */
 export type CacheWriteListener = (data: unknown) => void;
 
-/** Matcher for invalidation: exact key, wildcard pattern, tag array, or predicate. */
-export type InvalidationMatcher =
-    | string                         // exact key or wildcard (contains *)
-    | string[]                       // tag match: invalidate entries with ANY of these tags
-    | ((key: string, tags: readonly string[]) => boolean);  // predicate
+export type { InvalidationMatcher };
 
 export interface Cache {
     /** Get a cache entry by key. Returns undefined if not found or expired. */
@@ -104,29 +102,6 @@ export interface Cache {
 
     /** Stop GC timer. Call when disposing the cache. */
     dispose(): void;
-}
-
-// ─── Wildcard Matching ─────────────────────────────────────────────
-// Supports: '/api/users/*' matches '/api/users/42', '/api/users/42/roles'
-// No regex — simple prefix + suffix matching for performance.
-
-function matchesWildcard(key: string, pattern: string): boolean {
-    const starIdx = pattern.indexOf('*');
-    if (starIdx === -1) return key === pattern; // exact match
-
-    const prefix = pattern.slice(0, starIdx);
-    const suffix = pattern.slice(starIdx + 1);
-
-    if (!key.startsWith(prefix)) return false;
-    if (suffix && !key.endsWith(suffix)) return false;
-    return key.length >= prefix.length + suffix.length;
-}
-
-function matchesTags(entryTags: readonly string[], matchTags: string[]): boolean {
-    for (let i = 0; i < matchTags.length; i++) {
-        if (entryTags.indexOf(matchTags[i]) !== -1) return true;
-    }
-    return false;
 }
 
 // ─── createCache ───────────────────────────────────────────────────
@@ -342,6 +317,8 @@ export function createCache(config: CacheConfig = {}): Cache {
             });
 
             if (count > 0) _version.set(v => v + 1);
+            // Whoever listens by tag without an entry here: a DataSource's `tags` (#1957).
+            notifyInvalidation(matcher);
             return count;
         },
 
@@ -353,6 +330,7 @@ export function createCache(config: CacheConfig = {}): Cache {
                 accessOrder.length = 0;
                 if (hadEntries) _version.set(v => v + 1);
             });
+            notifyInvalidation(null);
         },
 
         remove(key: string, silent?: boolean): boolean {

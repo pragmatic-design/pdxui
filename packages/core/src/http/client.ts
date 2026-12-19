@@ -18,6 +18,7 @@ import type {
 } from './types';
 import { HttpError, AbortError, HttpTimeoutError } from './types';
 import { sanitizeUrl } from '../security/sanitize-url';
+import { readResponseBody } from './response-body';
 import { retryMiddleware } from './middleware';
 
 /**
@@ -70,21 +71,6 @@ function serializeBody(body: unknown): { serialized: BodyInit | undefined; conte
         }),
         contentType: 'application/json',
     };
-}
-
-// ─── Response Parsing ──────────────────────────────────────────────
-
-async function parseResponse(response: Response, type: ResponseType): Promise<unknown> {
-    if (type === 'none' || response.status === 204) return undefined;
-    if (type === 'text') return response.text();
-    if (type === 'blob') return response.blob();
-    if (type === 'arrayBuffer') return response.arrayBuffer();
-
-    // 'json' (default): attempt JSON, fallback to text
-    const text = await response.text();
-    if (!text) return undefined;
-    try { return JSON.parse(text); }
-    catch { return text; }
 }
 
 // ─── Base Fetcher (terminal handler) ──────────────────────────────
@@ -146,7 +132,7 @@ function createBaseFetcher(config: HttpClientConfig): HttpHandler {
         }
 
         const responseType = (request.meta._responseType as ResponseType | undefined) ?? 'json';
-        const data = await parseResponse(response, responseType);
+        const data = await readResponseBody(response, responseType);
 
         const result: HttpResponse = {
             status: response.status,
