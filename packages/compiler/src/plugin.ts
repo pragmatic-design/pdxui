@@ -274,6 +274,21 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
         if (typedRoutes.length > 0 || existsSync(resolve(root, ROUTE_TYPES_FILE))) writeRouteTypes(root, typedRoutes.map((r) => r.path));
     }
 
+    /**
+     * The route table the dev server serves, scanned again (#1877, #1957): it is built at `buildStart`,
+     * once, so a page created, deleted or moved to another `@page` path while the server runs was
+     * missing from it, left in it or found at its old path. Its module is invalidated, so the reload
+     * that follows imports the new one.
+     */
+    function rescanRouteTable(server: ViteDevServer): void {
+        const root = viteRoot ?? process.cwd();
+        scannedRoutes.length = 0;
+        for (const sub of ROUTE_DIRS) scanForRoutes(resolve(root, sub), scannedRoutes, (tag) => componentResolver.has(tag), defaultLayout, prefix);
+        for (const mod of server.moduleGraph.idToModuleMap.values()) {
+            if (mod.id === RESOLVED_ROUTE_TABLE_ID) server.moduleGraph.invalidateModule(mod);
+        }
+    }
+
     const main: Plugin = {
         name: PDX_PLUGIN_NAME,
         enforce: 'pre',
@@ -688,19 +703,8 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
          * that has just been created is in nobody's graph. The watcher's `add` is the event.
          */
         configureServer(server: ViteDevServer) {
-            /**
-             * The route table the dev server serves, scanned again (#1877): it is built at
-             * `buildStart`, once, so a page created or deleted while the server runs was missing from
-             * it or left in it. Its module is invalidated, so the reload that follows imports the new one.
-             */
-            const rescanRoutes = (): void => {
-                const root = viteRoot ?? process.cwd();
-                scannedRoutes.length = 0;
-                for (const sub of ROUTE_DIRS) scanForRoutes(resolve(root, sub), scannedRoutes, (tag) => componentResolver.has(tag), defaultLayout, prefix);
-                for (const mod of server.moduleGraph.idToModuleMap.values()) {
-                    if (mod.id === RESOLVED_ROUTE_TABLE_ID) server.moduleGraph.invalidateModule(mod);
-                }
-            };
+            /** The route table scanned again, for a page created or deleted: see `rescanRouteTable`. */
+            const rescanRoutes = (): void => rescanRouteTable(server);
             // Every module that uses a tag that came or went was transformed with or without its
             // import, so patching one module would leave the rest stale. Drop the compiled .pdx modules
             // and reload: adding or deleting a component is rare, and a correct page beats a cheap update.
@@ -729,6 +733,10 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
 
             server.watcher.on('unlink', (file: string) => {
                 if (!extensions.some(ext => file.endsWith(ext))) return;
+                // The tag the deleted file defined is free again (#1957): left in the registry, a new
+                // file with that tag failed PDX_TAG_COLLISION against a file that no longer exists.
+                const gone = file.replace(/\\/g, '/');
+                for (const [tag, owner] of tagRegistry) if (owner === gone) tagRegistry.delete(tag);
                 if (!componentResolver.forgetProjectFile(file)) return;   // not one of ours
                 // A file that lost a tag collision to the deleted one takes the tag now.
                 componentResolver.registerProjectComponents(viteRoot ?? process.cwd(), componentDirs, prefix);
@@ -746,6 +754,18 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 if (/^[ \t]*@page[ \t]/m.test(await ctx.read()) || scannedRoutes.some((r) => r.file === file)
                     || typedRoutes?.some((r) => r.file === file)) {
                     refreshRouteTypes(file);
+                    // The route table the server serves follows too (#1957), when this file's routes
+                    // changed: a page whose `@page` path moved kept answering at the old path until a
+                    // restart. The table is imported by the router at start, so the page reloads; a
+                    // save that keeps the paths stays a hot update.
+                    const pathsOf = (routes: readonly ScannedRoute[] | null) =>
+                        (routes ?? []).filter((r) => r.file === file).map((r) => r.path).join('\n');
+                    if (pathsOf(scannedRoutes) !== pathsOf(typedRoutes)) {
+                        rescanRouteTable(ctx.server);
+                        ctx.server.ws.send({ type: 'full-reload' });
+                        console.log(`[pdx] ${basename(file)}'s @page changed — reloading with the new route table`);
+                        return [];
+                    }
                 }
                 const mod = ctx.server.moduleGraph.getModuleById(ctx.file);
                 if (mod) {

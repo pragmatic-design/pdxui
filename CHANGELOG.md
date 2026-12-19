@@ -622,6 +622,11 @@ semver.
 
 ### Fixes
 
+- The dev server follows a `.pdx` that is deleted or moved to another route (#1957). A deleted
+  file kept its tag, so a new file with that tag failed `PDX_TAG_COLLISION` against a file that no
+  longer existed; and a page whose `@page` path changed kept answering at the old path until a
+  restart. The tag is released on deletion, and a save that changes a page's routes rescans the
+  route table and reloads the page; a save that keeps them stays a hot update.
 - The start-up splash leaves a page opened in a background tab (#1957). Its fade started in an
   animation frame, which a hidden document never runs, and its removal waited for `transitionend`:
   the splash stayed opaque over a ready app and took every click. In a hidden document it is removed
