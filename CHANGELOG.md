@@ -979,6 +979,12 @@ semver.
 
 ### Changed
 
+- `restTransport` reads a `204 No Content` and keeps a refusal's body (#1957). A write answered 204
+  threw (`res.json()` on an empty body); it now resolves with what it sent. A refusal was
+  `new Error("HTTP 422: …")` with the body thrown away; it is an `HttpError`, as the HTTP client's
+  and `pragmaticTransport`'s are, with `status`, `url` and the server's body, a ProblemDetails
+  included, in `data`. Its message is `HTTP 422 Unprocessable Entity`, without the colon. A non-JSON
+  body is kept as text. A Pragmatic backend has its own transport, `pragmaticTransport`.
 - `pdx-list` redraws an item replaced under the same key (#1957). An immutable update
   (`items.map(i => i.id === id ? { ...i, name } : i)`) kept the row with the old object's text or
   snippet content until the key changed. The keyed list's rows see their current item now: the

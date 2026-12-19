@@ -848,6 +848,13 @@ paging, sorting, filtering and grouping descriptors go to the transport instead 
 change without being told to. `<pdx-data-grid>`, `<pdx-entity-grid>`, `<pdx-list>` and `<pdx-select>`
 all take one.
 
+The transport is the server's dialect. `restTransport({ baseUrl })` speaks plain REST: a page as
+`{ data, total }` or an array, writes as `POST`, `PUT /:id`, `PATCH /:id` and `DELETE /:id`. A write
+answered `204 No Content` resolves with what it sent, and a refusal is an `HttpError` whose `data`
+is the body the server sent, a ProblemDetails included. A Pragmatic backend has its own,
+`pragmaticTransport` from `@pdxui/pragmatic`, which reads its paged queries and its filter
+parameters ([Pragmatic backend](/docs/pragmatic)).
+
 A load that fails is not "no data". `<pdx-data-grid>`, `<pdx-list>` and `<pdx-chart>` read the source's `error()` and show an alert
 with a **Retry** button in place of its empty state; Retry calls `refresh()`, so the page, sort and
 filter the source holds are asked for again. To say it your own way, give it an `error` snippet,

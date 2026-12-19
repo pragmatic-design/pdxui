@@ -2,16 +2,16 @@
 
 import { describe, it, expect, vi } from 'vitest';
 import { restTransport } from '../src/data/transport';
+import { HttpError } from '../src/http/types';
 
 interface Row extends Record<string, unknown> { id: number; name: string; }
 
-function res(body: unknown, init: { ok?: boolean; status?: number; statusText?: string } = {}) {
-    return Promise.resolve({
-        ok: init.ok ?? true,
+/** A real `Response`, as fetch hands it back: the transport reads its body as text (#1957). */
+function res(body: unknown, init: { status?: number; statusText?: string } = {}) {
+    return Promise.resolve(new Response(body === null ? null : JSON.stringify(body), {
         status: init.status ?? 200,
         statusText: init.statusText ?? 'OK',
-        json: async () => body,
-    } as Response);
+    }));
 }
 
 describe('restTransport', () => {
@@ -38,7 +38,7 @@ describe('restTransport', () => {
     });
 
     it('read throws on non-ok response', async () => {
-        const t = restTransport<Row>({ baseUrl: '/api', fetchFn: vi.fn((_url: RequestInfo | URL, _opts?: RequestInit) => res(null, { ok: false, status: 500, statusText: 'Server Error' })) });
+        const t = restTransport<Row>({ baseUrl: '/api', fetchFn: vi.fn((_url: RequestInfo | URL, _opts?: RequestInit) => res(null, { status: 500, statusText: 'Server Error' })) });
         await expect(t.read(req())).rejects.toThrow('HTTP 500');
     });
 
@@ -96,6 +96,32 @@ describe('restTransport', () => {
         expect(r.total).toBe(1);
         expect(fetchFn.mock.calls[0][0]).toContain('q=custom');
         expect((fetchFn.mock.calls[0][1] as RequestInit).headers).toMatchObject({ Authorization: 'Bearer x' });
+    });
+});
+
+// #1957: a 204 has no body to read, and a refusal's ProblemDetails is the error's `data`, as
+// pragmaticTransport gives it. Real `Response` objects: what a browser's fetch hands back.
+describe('restTransport — responses without a body, and refusals', () => {
+    const noContent = () => Promise.resolve(new Response(null, { status: 204 }));
+
+    it('a write answered 204 resolves with the row it sent', async () => {
+        const t = restTransport<Row>({ baseUrl: '/api/users', fetchFn: vi.fn(noContent) });
+        await expect(t.update!({ id: 1, name: 'A' })).resolves.toEqual({ id: 1, name: 'A' });
+        await expect(t.patch!(1, { name: 'B' })).resolves.toEqual({ id: 1, name: 'B' });
+        await expect(t.create!({ name: 'C' })).resolves.toEqual({ name: 'C' });
+    });
+
+    it('a refusal is an HttpError carrying the ProblemDetails', async () => {
+        const problem = { type: 'https://example.com/validation', title: 'One or more validation errors occurred.', status: 422, errors: { name: ['Required'] } };
+        const fetchFn = vi.fn(() => Promise.resolve(new Response(JSON.stringify(problem), {
+            status: 422, statusText: 'Unprocessable Entity', headers: { 'content-type': 'application/problem+json' },
+        })));
+        const t = restTransport<Row>({ baseUrl: '/api/users', fetchFn });
+        const error = await t.update!({ id: 1, name: '' }).catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(HttpError);
+        expect(error).toMatchObject({ status: 422, url: '/api/users/1', data: problem });
+        const readError = await t.read(req()).catch((e: unknown) => e);
+        expect(readError).toMatchObject({ status: 422, data: problem });
     });
 });
 

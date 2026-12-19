@@ -613,6 +613,11 @@ unknown — and that convention is the only thing to change when a server disagr
 `total: -1` is not an error: it means the server did not say how many rows exist, and the grid
 shows a next-page control instead of a page count.
 
+A write answered `204 No Content` resolves with what it sent. A refusal rejects with an
+{@link HttpError} whose `data` is the body the server sent — the ProblemDetails of an ASP.NET
+backend — and whose `status` is the response's. A Pragmatic backend has its own transport,
+`pragmaticTransport` in `@pdxui/pragmatic`.
+
 ## `retryMiddleware`
 
 ```ts
