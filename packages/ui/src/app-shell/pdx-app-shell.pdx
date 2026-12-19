@@ -187,8 +187,8 @@ onMount(() => {
 onDestroy(() => { resizeObserver?.disconnect(); resizeObserver = null; });
 
 // ── The rail's state ─────────────────────────────────────────────────────────────────────
-// Kept when the reader toggles it in a wide shell; a medium shell starts collapsed, a narrow one is the drawer.
-if (stored('collapsed', null) !== null) collapsed = stored('collapsed', false) === true;
+// Kept when the reader toggles it in a wide shell; a medium shell starts collapsed, a narrow one is the
+// drawer. What is kept is read where `storageKey` says, below, and again when it changes.
 let menuOpen = $signal(false);
 const effectiveCollapsed = $derived(menuOpen ? false
   : room === 'narrow' ? true
@@ -215,11 +215,26 @@ function openMenu() {
 function closeMenu() { menuOpen = false; }
 
 // ── Favourites and recents ───────────────────────────────────────────────────────────────
-let pins = $signal(stored('pins', null) ?? defaultFavourites);
+let pins = $signal([]);
 let recentList = $signal([]);
-// Whose recents: read again when the person changes. Before the watch that notes a visit, so the
-// first visit is added to this person's list, not to an empty one.
-$watch(user, (who) => { recentList = stored('recents.' + (who || 'guest'), []); }, { immediate: true });
+// Which groups are open. A reader's toggle writes into the object without a notification: the menu
+// already draws it, and a new rail would rebuild the menu under the reader's focus. Only a move of the
+// storage assigns a new object, and redraws the rail.
+let groupsOpen = $signal({});
+
+// ── What is kept, read where it is kept ──────────────────────────────────────────────────
+// Read again when `storageKey` or `defaultFavourites` changes after the mount (a sign-in, a workspace
+// switch): the shell shows what that key keeps, not what it read at setup. A stored choice wins over
+// the defaults. Before the watches that note a visit, so the first visit goes to this list.
+const keptAt = $derived({ key: storageKey, favourites: defaultFavourites });
+$watch(keptAt, ({ favourites }) => {
+  pins = stored('pins', null) ?? favourites;
+  groupsOpen = stored('groups', {});
+  if (stored('collapsed', null) !== null) collapsed = stored('collapsed', false) === true;
+}, { immediate: true });
+// Whose recents: read again when the person or the storage changes.
+const recentsOf = $derived({ key: storageKey, who: user });
+$watch(recentsOf, ({ who }) => { recentList = stored('recents.' + (who || 'guest'), []); }, { immediate: true });
 
 function isPinned(key) { return pins.includes(key); }
 function togglePin(key) {
@@ -242,10 +257,10 @@ const shownPins = $derived(keptKeys(pins, allEntries).filter((k) => !home || k !
 const shownRecents = $derived(keptKeys(recentList, allEntries).filter((k) => !pins.includes(k) && (!home || k !== home.key)).slice(0, recents));
 
 // ── Which groups are open, kept across visits ────────────────────────────────────────────
-const groupsOpen = stored('groups', {});
 function onGroupToggle(e) {
-  groupsOpen[e.detail.key] = e.detail.expanded;
-  store('groups', groupsOpen);
+  const open = groupsOpen;
+  open[e.detail.key] = e.detail.expanded;
+  store('groups', open);
 }
 
 function byKey(key) { return allEntries.find((e) => e.key === key); }
