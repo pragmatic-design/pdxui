@@ -41,7 +41,10 @@ export interface DataSourceOptions<T> {
     reactiveParams?: () => Record<string, unknown> | undefined;
     /** Auto-load on creation. Default: true. */
     autoLoad?: boolean;
-    /** Debounce reads in ms. Default: 0. */
+    /**
+     * Debounce reads in ms. Default: 0, which still joins the setters of one task: `setFilter` then
+     * `setSort` read once, at the end of the task, for the query both made.
+     */
     debounceMs?: number;
     /** Auto-sync changes after mutation. true = 1000ms debounce. */
     autoSync?: boolean | { debounceMs: number };
@@ -448,13 +451,26 @@ export function createDataSource<T extends Record<string, unknown>>(
         }
     }
 
+    /** A load asked for by a setter and not started yet: the setters after it join it. */
+    let loadQueued = false;
+
     function debouncedLoad(): void {
         if (debounceTimer) clearTimeout(debounceTimer);
         if (debounceMs > 0) {
             debounceTimer = setTimeout(load, debounceMs);
-        } else {
-            load();
+            return;
         }
+        // Setters called in a row — `setFilter` then `setSort` — are one query (#1957): the read
+        // waits for the end of the current task, so it is sent once, for what they made together.
+        // The source is loading from the first call, as it was when it read at once.
+        _isLoading.set(true);
+        if (loadQueued) return;
+        loadQueued = true;
+        queueMicrotask(() => {
+            if (!loadQueued) return; // disposed meanwhile
+            loadQueued = false;
+            void load();
+        });
     }
 
     // ─── AutoSync ─────────────────────────────────
@@ -1063,6 +1079,7 @@ export function createDataSource<T extends Record<string, unknown>>(
     function dispose(): void {
         if (abortController) abortController.abort();
         if (debounceTimer) clearTimeout(debounceTimer);
+        loadQueued = false;
         if (autoSyncTimer) clearTimeout(autoSyncTimer);
         if (cascadingDispose) cascadingDispose();
     }

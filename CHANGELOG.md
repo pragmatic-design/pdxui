@@ -979,6 +979,11 @@ semver.
 
 ### Changed
 
+- A DataSource reads once for setters called in a row (#1957). With `debounceMs: 0`, `setFilter`
+  then `setSort` sent two requests, the first for a query nobody wanted; the read now starts at the
+  end of the task, once, for what they made together. `isLoading()` is true from the first call, as
+  before; code that read `data()` right after a setter without waiting for the load waits for
+  `isLoading()` to be false.
 - `restTransport` reads a `204 No Content` and keeps a refusal's body (#1957). A write answered 204
   threw (`res.json()` on an empty body); it now resolves with what it sent. A refusal was
   `new Error("HTTP 422: …")` with the body thrown away; it is an `HttpError`, as the HTTP client's
