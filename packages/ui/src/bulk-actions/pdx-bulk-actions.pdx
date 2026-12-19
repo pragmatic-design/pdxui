@@ -11,12 +11,14 @@
           @click="onAction(a)">{{ a.label }}</button>
       }
     </div>
-    @for (reasons() as a; track a.key) {
-      <span :id="reasonId(a)" class="pdx-sr-only">{{ a.disabledReason }}</span>
-    }
     @if (clearable) {
       <button type="button" size="sm" data-part="clear" class="pdx-bulk-clear pdx-ghost" :aria-label="uiString('bulk-actions', 'clearSelection')"
         @click="clear()" :innerHTML="GLYPH_CLOSE"></button>
+    }
+    <!-- A refused action's reason, a line under the bar that everyone reads (#1957): the action's
+         name for the eye, then the reason, which the button's aria-describedby names. -->
+    @for (reasons() as a; track a.key) {
+      <p class="pdx-bulk-reason" data-part="reason"><span class="pdx-bulk-reason-action" aria-hidden="true">{{ a.label }}</span> <span :id="reasonId(a)">{{ a.disabledReason }}</span></p>
     }
     <div class="pdx-bulk-result" data-part="result" tabindex="-1" role="status" hidden></div>
   </div>
@@ -31,6 +33,7 @@
  * @csspart count - The "{count} selected" label.
  * @csspart action - An action's button.
  * @csspart clear - The clear button, while `clearable`.
+ * @csspart reason - A refused action's `disabledReason`, a line under the bar after the action's name: what the button's `aria-describedby` names.
  * @csspart result - What the last action's `run` reported: how many succeeded and the failed items with their reason; a `role="status"`, or `role="alert"` when something failed. The bar stays while it shows.
  * @csspart retry - «Retry failed», in the result while an item failed: runs the action again on the failed ids only.
  */
@@ -67,7 +70,7 @@ export type { BulkAction, BulkOutcome };
 /** The clear button was pressed: the parent clears its selection. */
 @event 'pdx-clear': void;
 // pdx-ignore PDX_PART_NAME_TAKEN: `clear` is the theme's part on the clear button; the script's `clear` is the verb
-@part root, count, action, clear, result;
+@part root, count, action, clear, reason, result;
 // Drawn by `bulk-result.ts`, the chunk the first reporting run loads.
 @part(external) retry;
 @host host;

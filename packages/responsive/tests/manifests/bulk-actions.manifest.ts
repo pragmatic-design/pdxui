@@ -7,8 +7,8 @@
  *       <span data-part="count">3 selected</span>
  *       <div class="pdx-bulk-buttons">
  *         <button data-part="action">…</button> × actions      ← a refused one is aria-disabled, not disabled
- *       <span id="…-why">reason</span>                           ← off-screen, what aria-describedby points at
  *       <button data-part="clear" aria-label="Clear selection">✕</button>
+ *       <p data-part="reason">Export <span id="…-why">reason</span></p> ← a visible line; aria-describedby names the span
  *
  * ── DETERMINISTIC DATA ──
  *   `actions` is an array of objects, set in the scenario's `setup`: Archive, Delete (danger) and
@@ -130,6 +130,17 @@ export const bulkActions: ComponentManifest = {
                         count: { op: '==', value: 1 },
                     },
                     {
+                        // The reason is for everyone (#1957), not only for a screen reader.
+                        selector: 'section:not([hidden]) [data-test="ba"] [data-part="reason"]',
+                        description: "the refused action's reason is a visible line",
+                        height: { op: '>', value: 0 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="ba"] [data-part="reason"] [id]',
+                        description: 'the reason reads at 4.5:1',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
                         // A `disabled` button would leave the tab order and take its reason with it.
                         selector: 'section:not([hidden]) [data-test="ba"] [data-part="action"][disabled]',
                         description: 'no action uses the disabled attribute',
@@ -144,8 +155,11 @@ export const bulkActions: ComponentManifest = {
                             bar: BAR,
                             count: 'section:not([hidden]) [data-test="ba"] [data-part="count"]',
                             first: 'section:not([hidden]) [data-test="ba"] [data-part="action"]',
+                            reason: 'section:not([hidden]) [data-test="ba"] [data-part="reason"]',
                         },
                         relations: [
+                            { description: 'the reason sits under the actions', left: 'reason.top', op: '>=', right: 'first.bottom', tolerance: 1 },
+                            { description: 'the reason stays inside the container', left: 'reason.width', op: '<=', right: 'parent.width', tolerance: 1 },
                             { description: 'the bar is no wider than its container', left: 'bar.width', op: '<=', right: 'parent.width', tolerance: 1 },
                             // In reading order: on one row the count is to the left; in a theme whose
                             // wider type wraps the actions, the first one starts a row under it, at the

@@ -125,6 +125,20 @@ describe('pdx-bulk-actions, an action the caller may not perform', () => {
         expect(host.querySelector(`#${id}`)?.textContent).toBe('Your role may not export.');
     });
 
+    it('shows the reason to everyone, under the bar, naming its action (#1957)', async () => {
+        // A reason only a screen reader could read left a sighted user with a button that does
+        // nothing. It is a visible line of the bar, the `reason` part, after the action's label.
+        const host = await withDisabled('Your role may not export.');
+        const lines = [...host.querySelectorAll<HTMLElement>('[data-part="reason"]')];
+        expect(lines.map((l) => l.textContent?.replace(/\s+/g, ' ').trim())).toEqual(['Export Your role may not export.']);
+        // The action's name is for the eye: a screen reader has it from the button it describes.
+        expect(lines[0].querySelector('.pdx-bulk-reason-action')?.getAttribute('aria-hidden')).toBe('true');
+        const id = actionButtons(host)[1].getAttribute('aria-describedby');
+        const described = host.querySelector(`#${id}`)!;
+        expect(lines[0].contains(described)).toBe(true);
+        expect(described.closest('.pdx-sr-only'), 'the reason is still hidden from sight').toBe(null);
+    });
+
     it('and describes nothing when no reason was given', async () => {
         // The control: an `aria-describedby` pointing at an empty node is worse than none, and a
         // reason is optional — `disabled: true` alone is a legitimate thing to write.

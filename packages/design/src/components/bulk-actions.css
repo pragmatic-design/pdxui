@@ -43,6 +43,20 @@
     flex: 0 0 auto;
 }
 
+/* A refused action's reason (#1957): a line of its own under the bar, read by everyone, the
+   action's name first. Muted text holds 4.5:1 on the inset surface in every theme. */
+.pdx-bulk-reason {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: var(--pdx-text-sm);
+    color: var(--pdx-color-muted);
+}
+
+.pdx-bulk-reason-action {
+    font-weight: 600;
+    color: var(--pdx-color-text);
+}
+
 .pdx-bulk-result {
     flex-basis: 100%;
     font-size: var(--pdx-text-sm);

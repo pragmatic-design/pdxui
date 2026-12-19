@@ -26,7 +26,8 @@
       <strong>Export</strong> is an action this role may not perform. It is offered and refused
       rather than withheld: an action that merely vanishes is indistinguishable from one nobody
       wrote. The button is <code>aria-disabled</code> — not <code>disabled</code>, so it stays in
-      the tab order and a screen reader can reach the reason, which is read as its description.
+      the tab order. Its reason is a line under the bar, for everyone, and a screen reader reads
+      it as the button's description.
     </p>
 
   </section>
