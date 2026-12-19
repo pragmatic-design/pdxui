@@ -70,7 +70,8 @@ describe('pdx-autocomplete value field', () => {
         type(input, 'mi');
         await vi.waitFor(() => expect(ac.querySelectorAll('[role="option"]')).toHaveLength(1));
         pick(ac, 'Milan');
-        expect(changes).toEqual([{ value: 'MXP' }]);
+        // The text typed is the value until the pick (#1957); the pick writes the code.
+        expect(changes).toEqual([{ value: 'mi' }, { value: 'MXP' }]);
         expect(ac.getText()).toBe('Milan');
         expect(ac.getSelectedItem()).toEqual({ name: 'Milan', code: 'MXP' });
         // The text shown stays the label; the host's value is the model, the code.
@@ -86,7 +87,7 @@ describe('pdx-autocomplete value field', () => {
         type(input, 'ap');
         await vi.waitFor(() => expect(ac.querySelectorAll('[role="option"]')).toHaveLength(1));
         pick(ac, 'Apple');
-        expect(changes).toEqual([{ value: 'Apple' }]);
+        expect(changes).toEqual([{ value: 'ap' }, { value: 'Apple' }]);
         expect(ac.getText()).toBe('Apple');
         expect(ac.getSelectedItem()).toBe('Apple');
     });

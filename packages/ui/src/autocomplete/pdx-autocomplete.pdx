@@ -183,13 +183,13 @@ function normalize(items: any[], lf: string, vf: string): NormalisedOption[] {
   /** xs, sm, md (the default), lg or xl — the same scale as pdx-input. */
   size: { md: '.pdx-input-md', xs: '.pdx-input-xs', sm: '.pdx-input-sm', lg: '.pdx-input-lg', xl: '.pdx-input-xl' } = md;
 }
-// The committed value (#481): a suggestion picked (its value field, or its label when it has
-// none), the field cleared, or free text confirmed by leaving the field or pressing Enter with no
-// option chosen. Once per edit, like a native `change`. The text typed is not the value: it is
-// announced with `query-change`.
-// A form submits the model: a picked suggestion's value, the code (#135). Free text typed and
-// not committed yet is what leaving the field will commit, 150 ms after the blur — a click on a
-// submit button is sooner, so the form takes the text now, as a native input would.
+// The value (#481): a suggestion picked (its value field, or its label when it has none), the
+// field cleared, or, without forceSelection, the free text as it is typed (#1957), as pdx-input's.
+// The text typed is also announced with `query-change`, the query the list is filtered by. With
+// forceSelection the text is not a value until it matches a suggestion's label on blur.
+// A form submits the model: a picked suggestion's value, the code (#135). With forceSelection a
+// text typed and not checked yet is what leaving the field will settle, 150 ms after the blur — a
+// click on a submit button is sooner, so the form takes the text now, as a native input would.
 /** The model's value. A form submits it: a picked suggestion's value, not the label shown; free text as typed (#135). */
 @model value: unknown = '' { attribute: string, form: () => (query === committed || forceSelection ? value : query) };
 // A parent's `@snippet` sets it, positional arguments; the alpha scoped slot is not read (#492).
@@ -242,8 +242,8 @@ $effect(() => {
   }
 });
 
-// The text last committed, or set from outside: free text typed since then is committed —
-// written to the model — when the field is left or Enter is pressed.
+// The text last committed, or set from outside: what the model holds as text. Free text is
+// committed as it is typed; leaving the field and Enter commit what is not committed yet.
 let committed = '';
 // The suggestion last picked, or null for free text: what getSelectedItem() answers.
 let selectedItem: unknown = null;
@@ -264,7 +264,7 @@ function commit(next: unknown, text: string, it: unknown): void {
 /**
  * Commit free text the way a pick is committed. The value is free text, and inside a pdx-form
  * the compiler wires this control on its model's event: typed and never picked, it would never
- * reach the form. Like a native `change`, it fires once per edit, on commit.
+ * reach the form. A text already committed announces nothing again.
  */
 function commitText(): void {
   const q = query;
@@ -357,8 +357,10 @@ function onInput(e: Event) {
   const val = (e.target as HTMLInputElement).value;
   query = val;
   activeIndex = -1;
-  // The query, not the value: the value is what is committed.
   queryChange({ value: val });
+  // Free text is the value as it is typed, as pdx-input's is (#1957): a save clicked before the
+  // field is left saves it. With forceSelection only a pick, or a match on blur, is a value.
+  if (!forceSelection) commitText();
 
   const min = minLength as number;
 

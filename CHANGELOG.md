@@ -961,6 +961,13 @@ semver.
 
 ### Changed
 
+- `pdx-autocomplete`'s free text is its value as it is typed (#1957), as `pdx-input`'s is: without
+  `force-selection`, each keystroke writes `value` and dispatches `value-change`, beside
+  `query-change`. It was committed only on Enter or 150 ms after the field was left, so a save
+  clicked first, or a form read before the blur, missed it. A pick still writes the option's value
+  field, so typing «mi» and picking Milan announces `mi`, then `MXP`. With `force-selection` nothing
+  changes: only a pick, a clear or the wipe on blur write the value. A handler that ran once per edit
+  on `value-change` now runs as the text is typed.
 - The shade ramps follow their role's colour (#1928). `--pdx-primary-50 … -900`, and the same ten
   steps of secondary, accent, danger, warning, success and info, are derived from
   `--pdx-color-{role}` with relative colour syntax: each step keeps its lightness and takes the
