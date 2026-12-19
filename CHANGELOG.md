@@ -618,6 +618,10 @@ semver.
 
 ### Fixes
 
+- The DevTools Signals tab keeps its signals past a garbage collection (#1957). The inspector's
+  registry held each signal's record through a `WeakRef` and nothing else held the record, so the
+  first collection emptied `__pdx_debug.signals()` while the signals were alive. The record now
+  lives as long as its signal, and a dropped signal still leaves the list.
 - A number in a translated message is written in the locale's format, as `$n` writes it (#1957):
   `#` in a plural branch and a numeric `{name}` in `$t()` and `formatMessage`, so the component
   strings read "1,234 selected" and not "1234 selected". A string argument is written as given:

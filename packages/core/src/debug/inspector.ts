@@ -280,10 +280,20 @@ export function nameSubscriber(subscriber: object, name: string): void {
     subscriberName.set(subscriber, name);
 }
 
-export function registerSignal(name: string, read: () => unknown, subscriberCount: () => number): number {
+/**
+ * A signal's record, held by the signal. The registry only holds a WeakRef, so that a dropped signal
+ * leaves it; without this map nothing else held the record, and the first GC emptied the Signals tab
+ * while every signal it listed was still alive.
+ */
+const signalRecordOf = new WeakMap<object, SignalRecord>();
+
+/** Called from signal.ts: `owner` is the signal's accessor, which keeps the record alive. */
+export function registerSignal(owner: object, name: string, read: () => unknown, subscriberCount: () => number): number {
     if (_level < 2) return -1;
     const id = nextSignalId++;
-    signalRegistry.set(id, new WeakRef({ name, read, subscriberCount }));
+    const record: SignalRecord = { name, read, subscriberCount };
+    signalRecordOf.set(owner, record);
+    signalRegistry.set(id, new WeakRef(record));
     return id;
 }
 
