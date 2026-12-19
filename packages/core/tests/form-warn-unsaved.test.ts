@@ -223,3 +223,29 @@ describe('outside a component', () => {
         warn.mockRestore();
     });
 });
+
+describe('guardUnsavedWork, from @pdxui/core (#1957)', () => {
+    it('guards a page whose unsaved work is not a form', async () => {
+        const { guardUnsavedWork } = await import('../src/index');
+        expect(typeof guardUnsavedWork, '@pdxui/core does not export guardUnsavedWork').toBe('function');
+        const unsaved = { value: false };
+        const tag = `x-unsaved-${++seq}`;
+        component(tag, {
+            setup() {
+                guardUnsavedWork(() => unsaved.value);
+                return {};
+            },
+            render: () => html`<div>editor</div>`,
+        });
+        const el = document.createElement(tag) as Guarded;
+        document.body.appendChild(el);
+
+        expect(askToLeave(el), 'nothing unsaved: leaving does not ask').toBe(true);
+        unsaved.value = true;
+        const answer = askToLeave(el);
+        const items = getDialogQueue().items();
+        expect(items.length, 'no dialog was queued').toBe(1);
+        getDialogQueue().close(items[0].id, false);
+        expect(await answer).toBe(false);
+    });
+});

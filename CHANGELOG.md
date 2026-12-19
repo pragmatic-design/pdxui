@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `guardUnsavedWork(unsaved)` in `@pdxui/core` (#1957): the question `warnUnsaved` asks before the
+  page is left, for unsaved work that is not a form, such as an editor or a draft in a store. Called
+  in a component's setup, it asks in the app while `unsaved()` is true, and the browser asks on close
+  and reload. It was internal to the form, and a page had to rebuild the guard by hand.
 - `lightChildren(host)` in `@pdxui/core` (#1957): the children the author put in a component, as its
   setup sees them, captured and out of the document before the projection places them. A component
   can move a child's content away there, and the components in it do not mount until it is put back;

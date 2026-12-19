@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-533 value exports.
+534 value exports.
 
 ### `__adoptStyles`
 
@@ -3258,6 +3258,24 @@ function gregorianToJD(y: number, m: number, d: number): number
 ```
 
 Convert Gregorian date to Julian Day Number.
+
+### `guardUnsavedWork`
+
+```ts
+import { guardUnsavedWork } from '@pdxui/core';
+
+function guardUnsavedWork(unsaved: () => boolean): void
+```
+
+Ask before the page is left while `unsaved()` is true: leaving it in the app opens an in-app
+confirm (strings `form.unsaved*`), and closing or reloading the tab the browser's own prompt, in
+its own words, which a page cannot change. Called in a component setup, it guards that component.
+
+`createForm({ warnUnsaved: true })` installs it for a form; a page whose unsaved work is not a
+form — an editor, a canvas, a draft held in a store — calls it with its own test.
+
+@example
+guardUnsavedWork(() => draft() !== saved());
 
 ### `hasIconSet`
 
