@@ -156,6 +156,11 @@ invalidate: ['users']            // every @fetch tagged 'users'
 
 Tags are for invalidating several fetches at once; the key is for one.
 
+A DataSource behind a grid takes the same tags: `createDataSource({ transport, tags: ['users'] })`
+reads its current page again when `users` is invalidated, so the grid follows the save without a
+`refresh()` written after it. On a frozen keep-alive page the read waits for the page to come back,
+and happens once.
+
 **The button that sends it.** Give the mutation to `<pdx-button>` as its `action`, and the button
 does the rest:
 

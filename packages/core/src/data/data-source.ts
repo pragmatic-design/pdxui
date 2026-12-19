@@ -2,7 +2,8 @@
 // From createDataSource([1,2,3]) to server CRUD with autosave and form binding.
 // Everything goes through DataSource: Select, Combobox, DataGrid, Form.
 
-import { signal, computed, effect, batch } from '../reactivity/signal';
+import { signal, computed, effect, batch, untracked } from '../reactivity/signal';
+import { getDefaultCache } from '../reactivity/cache';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 import type {
     IDataTransport, DataRequest, DataResponse,
@@ -48,6 +49,13 @@ export interface DataSourceOptions<T> {
     debounceMs?: number;
     /** Auto-sync changes after mutation. true = 1000ms debounce. */
     autoSync?: boolean | { debounceMs: number };
+    /**
+     * Cache tags this source's rows belong to (#1957): an `invalidate()` of one of them — a
+     * `mutation({ invalidate: ['orders'] })` that saved an order — reads the source again, as it
+     * refreshes the `@fetch` resources with that tag. On a frozen keep-alive page the read waits
+     * for the page to resume, and happens once.
+     */
+    tags?: string[];
     /** Apply changes optimistically on sync (rollback on error). */
     optimistic?: boolean;
     /** Enable selection tracking. */
@@ -265,6 +273,9 @@ export function isDataSource<T = unknown>(value: unknown): value is DataSource<T
 }
 
 // ─── createDataSource ────────────────────────────────────────
+
+/** Numbers the cache entry of each source that names tags: one key per source. */
+let dataSourceSeq = 0;
 
 /**
  * The reactive state behind a list: paging, sorting, filtering and grouping, over any transport.
@@ -1074,6 +1085,36 @@ export function createDataSource<T extends Record<string, unknown>>(
         return () => { disposeWatch(); disposeRefresh(); };
     }
 
+    // ─── Cache tags (#1957) ───────────────────────
+    // The source holds an entry of its own in the default cache, carrying its tags: an invalidation
+    // that matches them deletes it and bumps its key's version, which is what a `@fetch` resource
+    // listens to. The source then puts the entry back and reads again. Its effect is created in the
+    // caller's scope, so a frozen keep-alive page parks it, and it runs once on resume.
+    let tagsDispose: Dispose | null = null;
+    if (options.tags && options.tags.length > 0) {
+        const cache = getDefaultCache();
+        const tags = [...options.tags];
+        const key = `pdx:data-source:${++dataSourceSeq}`;
+        let unsubscribe: Dispose | null = null;
+        const mark = (): void => {
+            cache.set(key, true, { tags, silent: true, staleTime: Infinity });
+            unsubscribe?.();
+            unsubscribe = cache.subscribe(key);
+        };
+        mark();
+        let first = true;
+        const stop = effect(() => {
+            cache.keyVersion(key)();
+            if (first) { first = false; return; }
+            untracked(() => { mark(); void load(); });
+        });
+        tagsDispose = () => {
+            stop();
+            unsubscribe?.();
+            cache.remove(key, true);
+        };
+    }
+
     // ─── Dispose ──────────────────────────────────
 
     function dispose(): void {
@@ -1082,6 +1123,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         loadQueued = false;
         if (autoSyncTimer) clearTimeout(autoSyncTimer);
         if (cascadingDispose) cascadingDispose();
+        tagsDispose?.();
     }
 
     // Auto-load (skip if cascading params are defined — they control loading)

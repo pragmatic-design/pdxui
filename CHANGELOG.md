@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `createDataSource({ tags })` (#1957): a source reads its current page again when one of its cache
+  tags is invalidated, as a `@fetch` resource with that tag refetches. A
+  `mutation({ invalidate: ['orders'] })` that saves an order brings a grid's rows up to date without
+  a `refresh()` written after it. On a frozen keep-alive page the read waits for the resume, once.
 - `guardUnsavedWork(unsaved)` in `@pdxui/core` (#1957): the question `warnUnsaved` asks before the
   page is left, for unsaved work that is not a form, such as an editor or a draft in a store. Called
   in a component's setup, it asks in the app while `unsaved()` is true, and the browser asks on close
