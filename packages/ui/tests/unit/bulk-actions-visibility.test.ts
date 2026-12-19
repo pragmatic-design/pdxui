@@ -24,8 +24,10 @@ describe('pdx-bulk-actions', () => {
     it('is hidden at count 0, including when created there', async () => {
         const host = await mount('<pdx-bulk-actions count="0"></pdx-bulk-actions>');
         expect(bar(host).hidden).toBe(true);
-        // An inline display:inline-flex beats the [hidden] rule: hidden, and still on screen.
-        expect(getComputedStyle(bar(host)).display).toBe('none');
+        // An inline display:inline-flex beats the [hidden] rule: hidden, and still on screen. The bar
+        // sets no inline display (#1957); that the reset's [hidden] rule then hides it is measured in
+        // Chromium, by the manifest's `bulk-actions-empty` contract: happy-dom has no [hidden] rule.
+        expect(bar(host).style.display).toBe('');
     });
 
     it('shows while count > 0, and hides again at 0', async () => {
@@ -34,6 +36,18 @@ describe('pdx-bulk-actions', () => {
         host.querySelector('pdx-bulk-actions')!.setAttribute('count', '0');
         await tick(20);
         expect(bar(host).hidden).toBe(true);
+    });
+
+    it('carries no inline style, so an app lays it out with plain CSS (#1957)', async () => {
+        // An inline `display` (or any inline layout) beats every stylesheet rule but an !important
+        // one: a bar the app wants full width or sticky needed !important. Its layout is its
+        // stylesheet's, and its visibility the `hidden` attribute's, which the reset holds.
+        const host = await mount('<pdx-bulk-actions count="2"></pdx-bulk-actions>');
+        const el = host.querySelector('pdx-bulk-actions') as HTMLElement & { actions: unknown };
+        el.actions = [{ key: 'export', label: 'Export', disabled: true, disabledReason: 'No permission.' }];
+        await tick(20);
+        expect(bar(host).style.display).toBe('');
+        expect([...el.querySelectorAll('[style]')].map((n) => n.className)).toEqual([]);
     });
 
     it('takes its default label from the component strings', async () => {

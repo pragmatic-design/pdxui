@@ -76,6 +76,18 @@ export const bulkActions: ComponentManifest = {
                 if (!shown()) throw new Error('bulk-actions-result: the result was not drawn');`,
         },
         {
+            // The app lays the bar out with its own rule, no !important (#1957): full width, a flex row.
+            // The bar's inline display outranked it until its layout moved to its stylesheet.
+            id: 'bulk-actions-app-layout',
+            title: 'Bulk actions — laid out full width by an app rule',
+            html: `
+                <style>.app-bulk-bar .pdx-bulk-actions { display: flex; width: 100%; }</style>
+                <div data-test="wide" class="app-bulk-bar" style="width: 480px;">
+                    <pdx-bulk-actions data-test="baw" count="3"></pdx-bulk-actions>
+                </div>`,
+            setup: SETUP('baw'),
+        },
+        {
             id: 'bulk-actions-empty',
             title: 'Bulk actions — nothing selected: no bar',
             html: `
@@ -140,6 +152,25 @@ export const bulkActions: ComponentManifest = {
                             // same left edge. Either way never to its right, never below it.
                             { description: 'the count is not to the right of the first action', left: 'count.left', op: '<=', right: 'first.left' },
                             { description: 'the count is not below the first action', left: 'count.bottom', op: '<=', right: 'first.bottom', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
+            'bulk-actions-app-layout': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="baw"] [data-part="root"]',
+                        description: "an app's display rule reaches the bar without !important",
+                        display: { op: 'is', value: 'flex' },
+                    },
+                ],
+                composition: [
+                    {
+                        description: "an app's width rule makes the bar as wide as its container",
+                        parent: 'section:not([hidden]) [data-test="wide"]',
+                        children: { bar: 'section:not([hidden]) [data-test="baw"] [data-part="root"]' },
+                        relations: [
+                            { description: 'the bar fills its container', left: 'bar.width', op: '==', right: 'parent.width', tolerance: 1 },
                         ],
                     },
                 ],

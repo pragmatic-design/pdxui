@@ -1127,6 +1127,7 @@ export const scenarioPage: Record<string, string> = {
     "breadcrumb-collapsed": "tier-6",
     "bulk-actions-basic": "tier-5b",
     "bulk-actions-result": "tier-5b",
+    "bulk-actions-app-layout": "tier-5b",
     "bulk-actions-empty": "tier-5b",
     "button-group-basic": "tier-1a",
     "button-variants": "tier-1a",

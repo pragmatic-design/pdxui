@@ -965,6 +965,10 @@ semver.
 
 ### Changed
 
+- `pdx-bulk-actions` is laid out by a stylesheet, `@pdxui/design/components/bulk-actions.css`, not
+  by inline styles (#1957). Its inline `display` outranked any app rule but an `!important` one: a
+  bar made full width or sticky needed `!important`. An app's rule on `.pdx-bulk-actions` now wins
+  at a class's weight; the bar is hidden by its `hidden` attribute.
 - `pdx-select creatable`'s `pdx-create` is cancelable (#1957). It fired after the fact: the typed
   text was selected whatever the app did with the event. It now fires before, and
   `preventDefault()` selects nothing, for a text the app refuses or an option it creates its own way
