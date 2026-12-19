@@ -14,6 +14,48 @@ function res(body: unknown, init: { status?: number; statusText?: string } = {})
     }));
 }
 
+describe('restTransport: every row for all: true (#1957)', () => {
+    /** A server of `n` rows that pages with page and pageSize, and says the total when `total`. */
+    function server(n: number, total: boolean) {
+        const rows = Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `r${i + 1}` }));
+        return vi.fn((url: RequestInfo | URL) => {
+            const qs = new URL(String(url), 'http://localhost').searchParams;
+            const page = Number(qs.get('page')), size = Number(qs.get('pageSize'));
+            const data = rows.slice((page - 1) * size, page * size);
+            return res(total ? { data, total: n } : data);
+        });
+    }
+
+    it('pages up to the total the server gives', async () => {
+        const fetchFn = server(5, true);
+        const t = restTransport<Row>({ baseUrl: '/api/users', fetchFn, allPageSize: 2 });
+        const r = await t.read({ page: 1, pageSize: 0, all: true, sort: [], filter: [] });
+        expect(r.data.map((x) => x.id)).toEqual([1, 2, 3, 4, 5]);
+        expect(r.total).toBe(5);
+        expect(fetchFn.mock.calls.map((c) => c[0])).toEqual([
+            '/api/users?page=1&pageSize=2', '/api/users?page=2&pageSize=2', '/api/users?page=3&pageSize=2',
+        ]);
+    });
+
+    it('without a total, stops at the first page shorter than the size', async () => {
+        const fetchFn = server(4, false);
+        const t = restTransport<Row>({ baseUrl: '/api/users', fetchFn, allPageSize: 2 });
+        const r = await t.read({ page: 1, pageSize: 0, all: true, sort: [], filter: [] });
+        expect(r.data.map((x) => x.id)).toEqual([1, 2, 3, 4]);
+        expect(r.total).toBe(4);
+        // The third page answers empty: two full pages do not say the rows have ended.
+        expect(fetchFn).toHaveBeenCalledTimes(3);
+    });
+
+    it('never sends pageSize=0, which a server reads as no rows', async () => {
+        const fetchFn = server(3, true);
+        const t = restTransport<Row>({ baseUrl: '/api/users', fetchFn });
+        const r = await t.read({ page: 1, pageSize: 0, all: true, sort: [], filter: [] });
+        expect(r.data).toHaveLength(3);
+        expect(fetchFn.mock.calls.every((c) => !String(c[0]).includes('pageSize=0'))).toBe(true);
+    });
+});
+
 describe('restTransport', () => {
     it('read builds query params and parses { data, total }', async () => {
         const fetchFn = vi.fn((_url: RequestInfo | URL, _opts?: RequestInit) => res({ data: [{ id: 1, name: 'a' }], total: 42 }));

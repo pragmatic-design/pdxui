@@ -562,7 +562,7 @@ application receives. `<pdx-data-grid show-toolbar>` has an **Export** menu — 
 either file holds what the user is looking at:
 
 - **the rows the filter and the sort select** — not the page. Somebody who narrowed 8000 rows down
-  to 40 wants the 40, and `source.getAllRows()` is the trip that fetches them (the same `pageSize: 0`
+  to 40 wants the 40, and `source.getAllRows()` is the trip that fetches them (the same `all: true`
   request `getAllIds()` makes);
 - **a selection wins.** Four ticked rows and Export means four rows;
 - **the columns on screen**, in their order, under the header the user reads, through each column's
@@ -855,6 +855,12 @@ answered `204 No Content` resolves with what it sent, and a refusal is an `HttpE
 is the body the server sent, a ProblemDetails included. A Pragmatic backend has its own,
 `pragmaticTransport` from `@pdxui/pragmatic`, which reads its paged queries and its filter
 parameters ([Pragmatic backend](pragmatic.md)).
+
+An export, a select-all across pages, a set filter's values and a source with `pageSize: 0` ask for
+every row with `all: true` in the request. Both transports read it as pages up to the total, 1000
+rows a page (`allPageSize`), because a backend takes `pageSize=0` as a page of no rows. A transport
+of your own does the same with `readAllPages(readPage, request)`, or answers `all` in one request
+when its server can.
 
 A load that fails is not "no data". `<pdx-data-grid>`, `<pdx-list>` and `<pdx-chart>` read the source's `error()` and show an alert
 with a **Retry** button in place of its empty state; Retry calls `refresh()`, so the page, sort and

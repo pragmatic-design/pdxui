@@ -987,6 +987,15 @@ semver.
 
 ### Changed
 
+- "Every row" is `all: true` in a `DataRequest`, not `pageSize: 0` (#1957). An export, a select-all
+  across pages, a set filter's values and a source with `pageSize: 0` sent `pageSize: 0`, which
+  `restTransport` and `pragmaticTransport` passed to the server, and a server that pages with
+  `Take(pageSize)` (a Pragmatic `[Query]`) answered with no row: the export was an empty file. Both
+  transports read `all` as pages up to the total, 1000 rows a page (`allPageSize`), with
+  `readAllPages`, exported by `@pdxui/core`. **Migration**: a transport of your own reads
+  `request.all`, and pages with `readAllPages` or asks its server for everything at once. The
+  request still carries `pageSize: 0` beside `all: true`, so a transport that read 0 as "all" keeps
+  working, but 0 no longer means anything else and will not be sent alone for "all".
 - A DataSource reads once for setters called in a row (#1957). With `debounceMs: 0`, `setFilter`
   then `setSort` sent two requests, the first for a query nobody wanted; the read now starts at the
   end of the task, once, for what they made together. `isLoading()` is true from the first call, as

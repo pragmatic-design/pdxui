@@ -434,6 +434,9 @@ export function createDataSource<T extends Record<string, unknown>>(
             group: _group.peek().length > 0 ? _group.peek() : undefined,
             params: _params,
         };
+        // A source that does not page reads every row, and says so: `pageSize: 0` alone was read by
+        // a server as a page of no rows (#1957).
+        if (request.pageSize <= 0) request.all = true;
 
         try {
             const response: DataResponse<T> = await transport.read(request);
@@ -646,7 +649,9 @@ export function createDataSource<T extends Record<string, unknown>>(
     /**
      * Every row the current filter and sort select, not the current page.
      *
-     * The twin of `getAllIds`, and the same trip: `pageSize: 0` asks the transport for the lot. An
+     * The twin of `getAllIds`, and the same trip: `all: true` asks the transport for the lot (#1957).
+     * `pageSize: 0` still goes with it for a transport written before `all`, which read it that way;
+     * a transport reads `all`, never 0, since a server takes `pageSize=0` as no rows. An
      * export wants the ROWS — a user who filtered 8000 down to 40 wants those 40, and the page
      * they happen to be looking at is not the answer.
      *
@@ -657,6 +662,7 @@ export function createDataSource<T extends Record<string, unknown>>(
         const request: DataRequest = {
             page: 1,
             pageSize: 0,
+            all: true,
             sort: _sort.peek(),
             filter: requestFilter(),
             params: _params,
@@ -666,10 +672,11 @@ export function createDataSource<T extends Record<string, unknown>>(
     }
 
     async function getAllIds(): Promise<unknown[]> {
-        // Try to get all from a full request (pageSize: 0 = load all)
+        // Every row's id, as getAllRows reads them
         const request: DataRequest = {
             page: 1,
             pageSize: 0,
+            all: true,
             sort: _sort.peek(),
             filter: requestFilter(),
             params: _params,
@@ -687,9 +694,9 @@ export function createDataSource<T extends Record<string, unknown>>(
     async function distinctValues(field: string): Promise<unknown[]> {
         const cached = _distinctCache.get(field);
         if (cached) return cached;
-        // All the records (pageSize 0), WITHOUT a filter: the set filter shows the universe
+        // All the records (all: true), WITHOUT a filter: the set filter shows the universe
         // of the field's values, not only the ones already filtered.
-        const request: DataRequest = { page: 1, pageSize: 0, sort: [], filter: [], params: _params };
+        const request: DataRequest = { page: 1, pageSize: 0, all: true, sort: [], filter: [], params: _params };
         const response = await transport.read(request);
         const seen = new Set<unknown>();
         const out: unknown[] = [];

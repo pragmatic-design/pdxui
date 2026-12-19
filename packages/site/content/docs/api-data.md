@@ -7,7 +7,7 @@ parent: api
 
 # Data and HTTP API
 
-The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 57 exports, from `@pdxui/core`.
+The HTTP client and its middleware, uploads, data sources and transports, the data grid model, CSV and XLSX export, and the auth store. 58 exports, from `@pdxui/core`.
 
 Part of the [API reference](/docs/api), generated from the source by `packages/site/scripts/gen-api.mjs`.
 
@@ -584,6 +584,26 @@ than text matching — an enum is chosen from a list, not typed.
 
 An unknown type falls back to the text set, which is the widest and least wrong.
 
+## `readAllPages`
+
+```ts
+import { readAllPages } from '@pdxui/core';
+
+function readAllPages(readPage: (request: DataRequest) => Promise<DataResponse<T>>, request: DataRequest, pageSize: number = ALL_PAGE_SIZE): Promise<DataResponse<T>>
+```
+
+Every row `request` selects, read from `readPage` one page at a time: the way a transport answers
+`all: true` when its backend can only page. A backend that takes `pageSize=0` as a page of no rows
+(a Pragmatic `[Query]` endpoint is `Take(0)`) would answer the request itself with nothing.
+
+It reads pages of `pageSize` rows from page 1, with the request's sort, filter and params, and
+stops at the total the first page gives, at an empty page, or, when the backend says no total,
+at a page shorter than the size. The request `readPage` gets carries no `all`.
+
+```ts
+read: (request) => request.all ? readAllPages(readOnePage, request) : readOnePage(request)
+```
+
 ## `RELATIVE_DATE_OPS`
 
 ```ts
@@ -612,6 +632,9 @@ unknown — and that convention is the only thing to change when a server disagr
 
 `total: -1` is not an error: it means the server did not say how many rows exist, and the grid
 shows a next-page control instead of a page count.
+
+A request for `all: true` (an export, a select-all) is read as pages of `allPageSize` rows up to
+the total: `pageSize=0` is never sent.
 
 A write answered `204 No Content` resolves with what it sent. A refusal rejects with an
 {@link HttpError} whose `data` is the body the server sent — the ProblemDetails of an ASP.NET

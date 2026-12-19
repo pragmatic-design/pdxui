@@ -5,6 +5,7 @@
 import type { GroupDescriptor, GroupResult } from './data-utils';
 import { HttpError } from '../http/types';
 import { readResponseBody } from '../http/response-body';
+import { readAllPages } from './read-all-pages';
 export type { GroupDescriptor, AggregateDescriptor, GroupResult } from './data-utils';
 
 // ─── Types ─────────────────────────────────────────────────────
@@ -14,6 +15,13 @@ export interface DataRequest {
     page: number;
     /** Items per page. */
     pageSize: number;
+    /**
+     * Every row the filter selects, not a page (#1957): an export, a select-all across pages, a set
+     * filter's values, a source with no paging. `page` and `pageSize` are not read then. A transport
+     * whose backend can only page reads the pages up to the total, with `readAllPages`; never send a
+     * backend `pageSize=0`, which many read as a page of no rows.
+     */
+    all?: boolean;
     /** Sort descriptors. */
     sort: SortDescriptor[];
     /** Filter descriptors, composites included — the shape a DataSource actually sends. */
@@ -100,6 +108,8 @@ export interface RestTransportOptions<T> {
     idField?: keyof T & string;
     /** Parse the server response into { data, total }. */
     parseResponse?: (json: unknown) => DataResponse<T>;
+    /** The page size a request for `all: true` is read with, page by page up to the total. Default: 1000. */
+    allPageSize?: number;
 }
 
 function defaultParameterMap(request: DataRequest): Record<string, string | number | boolean> {
@@ -147,6 +157,9 @@ function resolveHeaders(h?: Record<string, string> | (() => Record<string, strin
  * `total: -1` is not an error: it means the server did not say how many rows exist, and the grid
  * shows a next-page control instead of a page count.
  *
+ * A request for `all: true` (an export, a select-all) is read as pages of `allPageSize` rows up to
+ * the total: `pageSize=0` is never sent.
+ *
  * A write answered `204 No Content` resolves with what it sent. A refusal rejects with an
  * {@link HttpError} whose `data` is the body the server sent — the ProblemDetails of an ASP.NET
  * backend — and whose `status` is the response's. A Pragmatic backend has its own transport,
@@ -180,6 +193,10 @@ export function restTransport<T extends Record<string, unknown>>(options: RestTr
     }
 
     async function read(request: DataRequest): Promise<DataResponse<T>> {
+        return request.all ? readAllPages(readPage, request, options.allPageSize) : readPage(request);
+    }
+
+    async function readPage(request: DataRequest): Promise<DataResponse<T>> {
         const params = paramMap(request);
         const url = buildUrl(options.baseUrl, params);
         const res = await fetchFn(url, {

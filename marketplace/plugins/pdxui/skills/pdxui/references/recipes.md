@@ -924,7 +924,7 @@ there when the screen writes:
 
 | method | signature | called by |
 |---|---|---|
-| `read` | `(request: DataRequest) => Promise<{ data: T[], total: number, groups? }>` | `refresh()`, and `getAllIds()` / `distinctValues()` with `pageSize: 0` |
+| `read` | `(request: DataRequest) => Promise<{ data: T[], total: number, groups? }>` | `refresh()`, and `getAllRows()`, `getAllIds()` and `distinctValues()` with `all: true` (page with `readAllPages`, never send `pageSize=0`) |
 | `create?` | `(item: Partial<T>) => Promise<T>` | `sync()`, for each `add` |
 | `update?` | `(item: T) => Promise<T>` | `sync()`, for an edited row when there is no `patch` |
 | `patch?` | `(id, partial: Partial<T>) => Promise<T>` | `sync()`, for an edited row: only the changed fields |

@@ -126,7 +126,7 @@ export function fakeTransport<T extends Record<string, unknown>>(
 
     // Expose internal data for test assertions (sync — arrayTransport is sync internally)
     async function getData(): Promise<T[]> {
-        const r = await inner.read({ page: 1, pageSize: 0, sort: [], filter: [] });
+        const r = await inner.read({ page: 1, pageSize: 0, all: true, sort: [], filter: [] });
         return r.data;
     }
 

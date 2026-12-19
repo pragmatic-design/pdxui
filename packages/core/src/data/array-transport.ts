@@ -51,8 +51,8 @@ export function arrayTransport<T extends Record<string, unknown>>(
             groups = clientGroup(result, request.group);
         }
 
-        // 4. Page (skip if pageSize = 0)
-        if (request.pageSize > 0) {
+        // 4. Page: not for `all: true`, nor for the pageSize 0 of a source that does not page
+        if (!request.all && request.pageSize > 0) {
             const start = (request.page - 1) * request.pageSize;
             result = result.slice(start, start + request.pageSize);
         }
