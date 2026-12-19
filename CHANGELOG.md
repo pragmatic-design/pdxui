@@ -618,6 +618,9 @@ semver.
 
 ### Fixes
 
+- `pdx i18n validate`, `extract` and `types` read the `$t()` keys of `.js`, `.jsx` and `.mjs`
+  sources too (#1957). They scanned `.pdx`, `.ts` and `.tsx` only, so a key used in JavaScript was
+  reported as an orphan and left out of the template.
 - The DevTools Signals tab keeps its signals past a garbage collection (#1957). The inspector's
   registry held each signal's record through a `WeakRef` and nothing else held the record, so the
   first collection emptied `__pdx_debug.signals()` while the signals were alive. The record now

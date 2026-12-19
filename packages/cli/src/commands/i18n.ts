@@ -10,7 +10,7 @@ import { scanUsedKeys, loadDictionaries, buildReport, nestKeys, DEFAULT_DICT_GLO
 
 // ─── i18n extract ──────────────────────────────────────────────────
 const extract = defineCommand({
-    meta: { name: 'extract', description: 'Scan .pdx/.ts for $t() keys → translation template JSON' },
+    meta: { name: 'extract', description: 'Scan .pdx/.ts/.js for $t() keys → translation template JSON' },
     args: {
         output: { type: 'string', default: 'translations/template.json', description: 'Output path (relative to the project root)' },
         json: { type: 'boolean', default: false, description: 'Print to stdout instead of writing a file' },

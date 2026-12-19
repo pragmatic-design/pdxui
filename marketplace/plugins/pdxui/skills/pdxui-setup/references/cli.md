@@ -387,7 +387,7 @@ Workflow: [Making a theme](https://pdxui.com/docs/making-a-theme).
 ## pdx i18n — keys, types, dictionaries
 
 ```bash
-npx pdx i18n extract                # scan .pdx/.ts for $t() keys → translations/template.json
+npx pdx i18n extract                # scan .pdx/.ts/.js for $t() keys → translations/template.json
 npx pdx i18n types --locale en      # generate i18n-keys.d.ts so $t() is type-checked
 npx pdx i18n validate               # missing/orphan keys per locale + malformed ICU messages
 ```
