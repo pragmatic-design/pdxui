@@ -15,8 +15,10 @@
 .pdx-page-header-titles { min-width: 0; }
 .pdx-page-header-title {
     margin: 0;
+    /* A heading: the theme's heading family, and its heading weight with it (typography.css). */
+    font-family: var(--pdx-font-heading);
     font-size: var(--pdx-text-2xl);
-    font-weight: 700;
+    font-weight: var(--pdx-weight-heading, var(--pdx-weight-bold));
     line-height: 1.2;
     color: var(--pdx-color-text);
 }

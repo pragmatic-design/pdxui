@@ -614,6 +614,10 @@ semver.
 
 ### Fixes
 
+- `pdx-page-header`'s title is set in the theme's heading family, `--pdx-font-heading`, with its
+  heading weight, `--pdx-weight-heading` (#1957). It inherited the body's family, so in a theme
+  whose headings differ from its text (editorial's Playfair Display, cyberpunk's Rajdhani) the page
+  title was the only heading that did not look like one.
 - A form can set a field whose value is an object (#1957), such as the localized text of a
   `pdx-localized-input`. `setValues`, `reset` and a save split `{ label: { it, en } }` into
   `label.it` and `label.en`, names no field has, and the field stayed empty. A value given to a field
