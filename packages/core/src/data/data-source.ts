@@ -3,7 +3,7 @@
 // Everything goes through DataSource: Select, Combobox, DataGrid, Form.
 
 import { signal, computed, effect, batch, untracked } from '../reactivity/signal';
-import { getDefaultCache } from '../reactivity/cache';
+import { onInvalidation, invalidationMatches } from '../reactivity/invalidation';
 import type { ReadonlySignal, Dispose } from '../utils/types';
 import type {
     IDataTransport, DataRequest, DataResponse,
@@ -274,7 +274,7 @@ export function isDataSource<T = unknown>(value: unknown): value is DataSource<T
 
 // ─── createDataSource ────────────────────────────────────────
 
-/** Numbers the cache entry of each source that names tags: one key per source. */
+/** Numbers each source that names tags: the key a predicate or a key pattern is matched against. */
 let dataSourceSeq = 0;
 
 /**
@@ -1093,33 +1093,26 @@ export function createDataSource<T extends Record<string, unknown>>(
     }
 
     // ─── Cache tags (#1957) ───────────────────────
-    // The source holds an entry of its own in the default cache, carrying its tags: an invalidation
-    // that matches them deletes it and bumps its key's version, which is what a `@fetch` resource
-    // listens to. The source then puts the entry back and reads again. Its effect is created in the
-    // caller's scope, so a frozen keep-alive page parks it, and it runs once on resume.
+    // A cache tells every invalidation to `onInvalidation`; one that takes in the source's tags (an
+    // array naming one of them, a predicate that accepts them, `invalidateAll`) bumps a version the
+    // reading effect follows. The effect is created in the caller's scope, so a frozen keep-alive
+    // page parks it, and it runs once on resume. The source does not import the cache: an app that
+    // never fetches does not pay for it.
     let tagsDispose: Dispose | null = null;
     if (options.tags && options.tags.length > 0) {
-        const cache = getDefaultCache();
-        const tags = [...options.tags];
+        const tags = Object.freeze([...options.tags]);
         const key = `pdx:data-source:${++dataSourceSeq}`;
-        let unsubscribe: Dispose | null = null;
-        const mark = (): void => {
-            cache.set(key, true, { tags, silent: true, staleTime: Infinity });
-            unsubscribe?.();
-            unsubscribe = cache.subscribe(key);
-        };
-        mark();
+        const version = signal(0);
+        const stopListening = onInvalidation((matcher) => {
+            if (matcher === null || invalidationMatches(matcher, key, tags)) version.set((v) => v + 1);
+        });
         let first = true;
         const stop = effect(() => {
-            cache.keyVersion(key)();
+            version();
             if (first) { first = false; return; }
-            untracked(() => { mark(); void load(); });
+            untracked(() => { void load(); });
         });
-        tagsDispose = () => {
-            stop();
-            unsubscribe?.();
-            cache.remove(key, true);
-        };
+        tagsDispose = () => { stop(); stopListening(); };
     }
 
     // ─── Dispose ──────────────────────────────────
