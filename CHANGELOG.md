@@ -618,6 +618,10 @@ semver.
 
 ### Fixes
 
+- A number in a translated message is written in the locale's format, as `$n` writes it (#1957):
+  `#` in a plural branch and a numeric `{name}` in `$t()` and `formatMessage`, so the component
+  strings read "1,234 selected" and not "1234 selected". A string argument is written as given:
+  pass `String(id)` for a number that must keep its digits, such as an order number.
 - A data grid whose reload failed hides the rows of the load before it (#1957). The source keeps
   its last good rows, and the grid drew them under the error alert, as if they were the answer to
   the query that failed. The body and the summary row hide while the load has failed, and show again
