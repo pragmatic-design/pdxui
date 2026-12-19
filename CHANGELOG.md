@@ -614,6 +614,10 @@ semver.
 
 ### Fixes
 
+- A data grid whose reload failed hides the rows of the load before it (#1957). The source keeps
+  its last good rows, and the grid drew them under the error alert, as if they were the answer to
+  the query that failed. The body and the summary row hide while the load has failed, and show again
+  when a load answers.
 - `pdx-page-header`'s title is set in the theme's heading family, `--pdx-font-heading`, with its
   heading weight, `--pdx-weight-heading` (#1957). It inherited the body's family, so in a theme
   whose headings differ from its text (editorial's Playfair Display, cyberpunk's Rajdhani) the page
