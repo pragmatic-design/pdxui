@@ -709,7 +709,10 @@ export function computed<T>(fn: () => T, options?: ComputedOptions<T>): Readonly
                 // Eagerly recompute to check equality before notifying downstream
                 const oldCached = cached;
                 recompute();
-                if (equals(oldCached, cached)) return; // same value — don't propagate
+                // Same value: no one is told, and the value readers hold stays the value. Kept as the
+                // NEW copy, a reader that runs for another source would read an object `equals`
+                // calls the same and `Object.is` does not — pdx-data-grid redrew its body for it.
+                if (equals(oldCached, cached)) { cached = oldCached; return; }
                 // It did change, and it knows: what it schedules runs.
                 const prevMaybe = notifyingMaybe;
                 notifyingMaybe = false;

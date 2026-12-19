@@ -622,6 +622,10 @@ semver.
 
 ### Fixes
 
+- A `computed` with `equals` keeps its value when `equals` says nothing changed. It told no reader,
+  but kept the new, equal copy, so a reader that ran for another reason read a different object:
+  `pdx-data-grid` redrew its whole body during a reload when another component's strings arrived
+  (a lazily loaded `pdx-spinner`, on a cold page), and a row menu open on it lost its button.
 - The dev server pre-bundles `@pdxui/core/devtools` when it starts (#1957). The plugin injects the
   devtools into the served HTML, where the dependency scan does not look, so in an app with
   `@pdxui/core` installed the first page load discovered it, the server optimised it and reloaded
