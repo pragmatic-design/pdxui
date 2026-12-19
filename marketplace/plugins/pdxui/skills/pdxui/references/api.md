@@ -5695,11 +5695,14 @@ Called by the router on every navigation. An application does not call this.
 ```ts
 import { setScheme } from '@pdxui/core';
 
-function setScheme(scheme: 'light' | 'dark'): void
+function setScheme(scheme: 'light' | 'dark' | 'system'): void
 ```
 
-Set the color scheme ('light' or 'dark').
-Sets `pdx-scheme` attribute on <html> and persists to localStorage.
+Set the color scheme: 'light', 'dark', or 'system'.
+'light' and 'dark' set `pdx-scheme` on <html> and persist the choice to localStorage.
+'system' forgets the stored choice and follows `prefers-color-scheme`, live: the page turns dark
+when the OS does, with the page open, until 'light' or 'dark' is chosen. `getScheme()` and
+`currentScheme` still say the scheme in force, 'light' or 'dark'.
 
 ### `setTelemetryLevel`
 

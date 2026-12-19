@@ -313,16 +313,38 @@ function syncBehaviorAttrs(): void {
     }
 }
 
-/**
- * Set the color scheme ('light' or 'dark').
- * Sets `pdx-scheme` attribute on <html> and persists to localStorage.
- */
-export function setScheme(scheme: 'light' | 'dark'): void {
+/** While the scheme follows the OS: the query listened to and its listener, so a choice can stop it. */
+let _followed: { query: MediaQueryList; apply: () => void } | null = null;
+
+function applyScheme(scheme: string): void {
     themeState().scheme.set(scheme);
-    if (isBrowser) {
-        document.documentElement.setAttribute('pdx-scheme', scheme);
-        localStorage.setItem(SCHEME_KEY, scheme);
+    if (isBrowser) document.documentElement.setAttribute('pdx-scheme', scheme);
+}
+
+/**
+ * Set the color scheme: 'light', 'dark', or 'system'.
+ * 'light' and 'dark' set `pdx-scheme` on <html> and persist the choice to localStorage.
+ * 'system' forgets the stored choice and follows `prefers-color-scheme`, live: the page turns dark
+ * when the OS does, with the page open, until 'light' or 'dark' is chosen. `getScheme()` and
+ * `currentScheme` still say the scheme in force, 'light' or 'dark'.
+ */
+export function setScheme(scheme: 'light' | 'dark' | 'system'): void {
+    if (_followed) {
+        _followed.query.removeEventListener('change', _followed.apply);
+        _followed = null;
     }
+    if (scheme !== 'system') {
+        applyScheme(scheme);
+        if (isBrowser) localStorage.setItem(SCHEME_KEY, scheme);
+        return;
+    }
+    if (!isBrowser) { applyScheme(detectSystemScheme()); return; }
+    localStorage.removeItem(SCHEME_KEY);
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const apply = () => applyScheme(query.matches ? 'dark' : 'light');
+    query.addEventListener('change', apply);
+    _followed = { query, apply };
+    apply();
 }
 
 /** Get the current theme name. */

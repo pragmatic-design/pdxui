@@ -57,8 +57,15 @@ import { setTheme, setScheme, toggleDarkMode, currentTheme, currentScheme } from
 
 setTheme('pragmatic-gold');
 setScheme('dark');
+setScheme('system');           // follow the OS, live
 toggleDarkMode();              // the other one
 ```
+
+`setScheme('system')` forgets the stored scheme and follows `prefers-color-scheme`: the page turns
+dark when the OS does, with the page open, and the next visit starts from the OS again. Choosing
+`'light'` or `'dark'` (or `toggleDarkMode()`) stops it. `currentScheme` still says the scheme in
+force, `'light'` or `'dark'`; a picker that shows "System" keeps that choice itself, as the
+`app-frame` block does.
 
 `setTheme` does three things, and only the first is the attribute:
 

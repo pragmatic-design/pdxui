@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `setScheme('system')` (#1957): the scheme follows `prefers-color-scheme`, live, so the page turns
+  dark when the OS does with the page open, and the stored scheme is forgotten, so the next visit
+  starts from the OS again. Choosing `'light'` or `'dark'`, or `toggleDarkMode()`, stops it. The
+  `app-frame` block's "System" choice uses it instead of its own media query.
 - `createDataSource({ tags })` (#1957): a source reads its current page again when one of its cache
   tags is invalidated, as a `@fetch` resource with that tag refetches. A
   `mutation({ invalidate: ['orders'] })` that saves an order brings a grid's rows up to date without
