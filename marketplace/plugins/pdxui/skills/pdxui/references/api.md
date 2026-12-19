@@ -16,7 +16,7 @@ to make visible.
 
 ## @pdxui/core
 
-532 value exports.
+533 value exports.
 
 ### `__adoptStyles`
 
@@ -3798,6 +3798,21 @@ Usage:
     { offset: 0.5, transform: 'translateY(-20px)' },
     { offset: 1, transform: 'translateY(0)' },
   ], { duration: 500, easing: 'ease-out' });
+
+### `lightChildren`
+
+```ts
+import { lightChildren } from '@pdxui/core';
+
+function lightChildren(host: Element): readonly Node[]
+```
+
+The children the author put in `host`, captured when it mounts (#1957). Read in a component's setup,
+they are out of the document: the projection has not placed them yet. A component that keeps part of
+them out of the page — a tab panel's content until its tab opens — moves the content of a child away
+there, before the projection, and the components in it do not mount until it puts the content back.
+The children themselves are projected wherever they are. After the mount, the children projected,
+with those placed into a slot later. Empty for an element that is not a component.
 
 ### `link`
 

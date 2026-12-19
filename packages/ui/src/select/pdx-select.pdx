@@ -243,8 +243,12 @@ interface ListRow { key: string; header?: string; opt?: NormalisedOption; idx: n
 @event 'pdx-clear': void;
 /** Fired as the user types in the search input. */
 @event 'pdx-search': { query: string };
-/** Fired when the user creates an option from the search text. */
-@event 'pdx-create': { value: string; label: string };
+/**
+ * Fired when the user creates an option from the search text, before it is selected. Cancelable
+ * (#1957): `preventDefault()` selects nothing — for a text the app refuses, or an option it creates
+ * its own way and selects when it has one.
+ */
+@event(cancelable) 'pdx-create': { value: string; label: string };
 // The visual states, on the host as custom states (#132, #287): a theme styles `pdx-select:state(open)`,
 // and the design CSS draws the trigger and the popup from them. Neither carries a state class. They
 // follow the props and the popup in one effect, as the TypeScript version's track kept them.
@@ -720,7 +724,8 @@ function createOption() {
   const q = query.trim();
   if (!q) return;
   const newItem: NormalisedOption = { label: q, value: q, _raw: q };
-  pdxCreate({ value: q, label: q });
+  // A create the app cancels selects nothing: the text stays, for the app to act on.
+  if (!pdxCreate({ value: q, label: q })) return;
   selectItem(newItem);
   query = '';
 }

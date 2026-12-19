@@ -5,7 +5,7 @@
   "tagName": "pdx-drawer",
   "category": "Overlay + Containers",
   "order": 103,
-  "description": "A panel that slides in from any edge, over the page or pushing it, with swipe-to-close and a focus\ntrap.",
+  "description": "A panel that slides in from any edge, with swipe-to-close: over the page, a modal dialog with a focus\ntrap; or beside it (`mode=\"push\"`), a non-modal complementary region.",
   "members": [
     {
       "kind": "field",
@@ -30,7 +30,7 @@
     {
       "kind": "field",
       "name": "mode",
-      "description": "Mode: overlay (default) or push (shifts page content)",
+      "description": "Mode: overlay (default), a modal dialog over the page; or push, a non-modal panel beside it — a\nnamed complementary region that traps no focus, hides nothing and locks no scroll, closed by Escape\nwhile the focus is inside it.",
       "type": {
         "text": "'overlay' | 'push'"
       },
@@ -153,6 +153,7 @@
     }
   ],
   "roles": [
+    "complementary",
     "dialog"
   ],
   "attributes": [
@@ -177,7 +178,7 @@
     {
       "name": "mode",
       "fieldName": "mode",
-      "description": "Mode: overlay (default) or push (shifts page content)",
+      "description": "Mode: overlay (default), a modal dialog over the page; or push, a non-modal panel beside it — a\nnamed complementary region that traps no focus, hides nothing and locks no scroll, closed by Escape\nwhile the focus is inside it.",
       "type": {
         "text": "'overlay' | 'push'"
       },

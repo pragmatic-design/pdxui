@@ -75,7 +75,7 @@ paged table → `pdx-relation-picker`.
 | `close()` | Close the popup. |
 | `toggle()` | Open the popup when closed, close it when open. |
 
-**Events:** `open-change` → `detail: { value: boolean }` — The popup opened (`true`) or closed (`false`): its open state, read-only, as an overlay's (#287).; `pdx-clear` — Fired when the clear button empties the selection, after its `value-change`.; `pdx-create` → `detail: { value: string; label: string }` — Fired when the user creates an option from the search text.; `pdx-search` → `detail: { query: string }` — Fired as the user types in the search input.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `open-change` → `detail: { value: boolean }` — The popup opened (`true`) or closed (`false`): its open state, read-only, as an overlay's (#287).; `pdx-clear` — Fired when the clear button empties the selection, after its `value-change`.; `pdx-create` → `detail: { value: string; label: string }` — Fired when the user creates an option from the search text, before it is selected. Cancelable (#1957): `preventDefault()` selects nothing — for a text the app refuses, or an option it creates its own way and selects when it has one.; `pdx-search` → `detail: { query: string }` — Fired as the user types in the search input.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
 
 **Renders:** roles `combobox` · `listbox` · `option` · `presentation` · `status`
 

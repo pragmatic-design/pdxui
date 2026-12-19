@@ -123,7 +123,7 @@ describe('a change announces value-change, and no alpha event', () => {
         expect(seen).toEqual([['value-change', { value: ['Red'] }], ['value-change', { value: ['Red', 'Blue'] }]]);
     });
 
-    it('pdx-autocomplete: typing is query-change; a pick is the value, its value field', async () => {
+    it('pdx-autocomplete: typing is query-change and, free text, the value; a pick is its value field', async () => {
         const el = await mount<Props>('<pdx-autocomplete></pdx-autocomplete>', (e) => {
             e.suggestions = [{ label: 'Rome', value: 'ROM' }, { label: 'Paris', value: 'PAR' }];
         });
@@ -134,7 +134,7 @@ describe('a change announces value-change, and no alpha event', () => {
         await tick();
         q<HTMLElement>(el, '.pdx-autocomplete-option').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
         await tick();
-        expect(seen).toEqual([['query-change', { value: 'Ro' }], ['value-change', { value: 'ROM' }]]);
+        expect(seen).toEqual([['query-change', { value: 'Ro' }], ['value-change', { value: 'Ro' }], ['value-change', { value: 'ROM' }]]);
         expect((el as unknown as { getText(): string }).getText()).toBe('Rome');
         expect((el as unknown as { getSelectedItem(): unknown }).getSelectedItem()).toEqual({ label: 'Rome', value: 'ROM' });
     });

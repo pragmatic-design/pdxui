@@ -11,6 +11,10 @@ semver.
 
 ### Features
 
+- `lightChildren(host)` in `@pdxui/core` (#1957): the children the author put in a component, as its
+  setup sees them, captured and out of the document before the projection places them. A component
+  can move a child's content away there, and the components in it do not mount until it is put back;
+  `pdx-tabs`' `mount="lazy"` is built on it.
 - `pdx-data-grid`'s select-all says what it selected (#1917). With `selection="multiple"` over a
   source that holds more rows than its page, the header checkbox selects the page and a new
   `select-scope` part, a `role="status"` above the rows, says "10 selected on this page. Select all
@@ -961,6 +965,28 @@ semver.
 
 ### Changed
 
+- `pdx-select creatable`'s `pdx-create` is cancelable (#1957). It fired after the fact: the typed
+  text was selected whatever the app did with the event. It now fires before, and
+  `preventDefault()` selects nothing, for a text the app refuses or an option it creates its own way
+  (a dialog, a server call) and selects when it has one. Not cancelled, it selects the text as before.
+- `pdx-tabs`' `mount="lazy"` and `mount="unmount"` do what they say (#1957); both only hid the
+  inactive panels before. `lazy`: a panel's content is out of the page until its tab first opens, so
+  its components do not mount before (measured in Chromium), and stays after. `unmount`: only the
+  open tab's content is in the page; leaving a tab takes its content out, destroying its components,
+  and opening it again mounts them afresh. `eager`, the default, is unchanged.
+- `pdx-drawer mode="push"` is not modal (#1957). It was a modal dialog like the overlay mode: the
+  page beside it was hidden from assistive technology, the focus was trapped in the panel and the page
+  could not scroll. In push mode the panel is now a named `role="complementary"` region without
+  `aria-modal`, with no focus trap, nothing hidden and no scroll lock; Escape closes it while the
+  focus is inside it (after anything opened from it), and the focus goes back to the trigger. The
+  overlay mode is unchanged.
+- `pdx-autocomplete`'s free text is its value as it is typed (#1957), as `pdx-input`'s is: without
+  `force-selection`, each keystroke writes `value` and dispatches `value-change`, beside
+  `query-change`. It was committed only on Enter or 150 ms after the field was left, so a save
+  clicked first, or a form read before the blur, missed it. A pick still writes the option's value
+  field, so typing «mi» and picking Milan announces `mi`, then `MXP`. With `force-selection` nothing
+  changes: only a pick, a clear or the wipe on blur write the value. A handler that ran once per edit
+  on `value-change` now runs as the text is typed.
 - The shade ramps follow their role's colour (#1928). `--pdx-primary-50 … -900`, and the same ten
   steps of secondary, accent, danger, warning, success and info, are derived from
   `--pdx-color-{role}` with relative colour syntax: each step keeps its lightness and takes the

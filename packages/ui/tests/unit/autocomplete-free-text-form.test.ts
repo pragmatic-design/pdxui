@@ -1,9 +1,9 @@
 // Free text typed into pdx-autocomplete reaches the form.
 //
 // The component says its value is free text. Inside a pdx-form the compiler wires it by name, on its
-// model's event, `value-change` (#481), with `e.detail?.value`. If the model were written only on a
-// pick, on clear, and on a forceSelection blur, text typed and never picked would never reach the
-// form. The handler below is the one the compiler generates, written out.
+// model's event, `value-change` (#481), with `e.detail?.value`. Without `force-selection` the text is
+// the value as it is typed, as pdx-input's is: a save clicked before the field is left saves it. A
+// pick then writes the option's value. The handler below is the one the compiler generates, written out.
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createForm } from '@pdxui/core';
@@ -41,11 +41,24 @@ async function blur(input: HTMLInputElement): Promise<void> {
 describe('pdx-autocomplete free text in a form', () => {
     beforeEach(cleanup);
 
-    it('text typed and never picked reaches the form once the field is left', async () => {
-        const { form, input } = await wired();
+    it('text typed reaches the form as it is typed, before the field is left', async () => {
+        const { form, ac, input } = await wired();
+        type(input, 'Xy');
+        expect(ac.value).toBe('Xy');
+        expect(form.getValues().city).toBe('Xy');
         type(input, 'Xyz');
-        await blur(input);
-        await vi.waitFor(() => expect(form.getValues().city).toBe('Xyz'));
+        expect(form.getValues().city).toBe('Xyz');
+    });
+
+    it('with force-selection, typing does not write the value', async () => {
+        const { ac, input } = await wired();
+        ac.setAttribute('force-selection', '');
+        await tick();
+        const changes: unknown[] = [];
+        ac.addEventListener('value-change', (e) => changes.push((e as CustomEvent).detail));
+        type(input, 'Xyz');
+        expect(ac.value).toBe('');
+        expect(changes).toEqual([]);
     });
 
     it('Enter with no option chosen commits the text as typed', async () => {
@@ -66,7 +79,7 @@ describe('pdx-autocomplete free text in a form', () => {
         expect(changes).toEqual([{ value: 'Xyz' }]);
     });
 
-    it('a pick is not announced a second time when the field is left', async () => {
+    it('a pick replaces the text typed, and is not announced a second time when the field is left', async () => {
         const { ac, input } = await wired();
         const changes: unknown[] = [];
         ac.addEventListener('value-change', (e) => changes.push((e as CustomEvent).detail));
@@ -74,7 +87,7 @@ describe('pdx-autocomplete free text in a form', () => {
         await vi.waitFor(() => expect(ac.querySelectorAll('[role="option"]')).toHaveLength(1));
         (ac.querySelector('[role="option"]') as HTMLElement).dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
         await blur(input);
-        expect(changes).toHaveLength(1);
+        expect(changes).toEqual([{ value: 'ro' }, { value: 'Rome' }]);
     });
 
     it('a value set from outside is not announced back when the field is left', async () => {

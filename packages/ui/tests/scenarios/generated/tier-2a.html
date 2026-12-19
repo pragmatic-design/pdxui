@@ -706,6 +706,16 @@
                 </pdx-drawer>
     </section>
 
+    <section data-scenario="drawer-push">
+        <h3 class="scenario-caption">Drawer — Push (open, not modal)</h3>
+        <button data-test="drw-page" type="button">A control of the page</button>
+                <pdx-drawer data-test="drw" open position="right" size="md" mode="push" label="Filters">
+                    <div slot="header">Filters</div>
+                    <p>Drawer body content.</p>
+                    <button data-test="drw-action" type="button">Apply</button>
+                </pdx-drawer>
+    </section>
+
     <section data-scenario="file-manager-details">
         <h3 class="scenario-caption">File manager — details</h3>
         <div style="padding: 8px; max-width: 760px;">

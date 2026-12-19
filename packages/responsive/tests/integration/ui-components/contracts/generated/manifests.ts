@@ -1285,6 +1285,7 @@ export const scenarioPage: Record<string, string> = {
     "divider-variant-dotted": "tier-1a",
     "drawer-right": "tier-2a",
     "drawer-left": "tier-2a",
+    "drawer-push": "tier-2a",
     "dd-closed": "tier-1a",
     "dd-open": "tier-1a",
     "dd-custom-trigger": "tier-1a",

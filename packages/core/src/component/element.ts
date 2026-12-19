@@ -569,6 +569,18 @@ export abstract class PdxElement extends HTMLElementBase {
 }
 
 /**
+ * The children the author put in `host`, captured when it mounts (#1957). Read in a component's setup,
+ * they are out of the document: the projection has not placed them yet. A component that keeps part of
+ * them out of the page — a tab panel's content until its tab opens — moves the content of a child away
+ * there, before the projection, and the components in it do not mount until it puts the content back.
+ * The children themselves are projected wherever they are. After the mount, the children projected,
+ * with those placed into a slot later. Empty for an element that is not a component.
+ */
+export function lightChildren(host: Element): readonly Node[] {
+    return host instanceof PdxElement ? host._lightChildren : [];
+}
+
+/**
  * Run `move` — DOM operations that take `root` (or its subtree) out of the document and put it back,
  * such as wrapping a container or moving children into a viewport — without unmounting the
  * components in it.

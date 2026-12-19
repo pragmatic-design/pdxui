@@ -35,10 +35,11 @@
 // Supports: vertical, lazy mount, closable tabs, scroll overflow, adding, reordering and an overflow
 // menu (#1702). Those three are tabs-editing.ts', which this component hands what it needs, imported
 // the first time one of them is set: plain tabs do not carry it.
-import { focusGroup, generatedId, onNextFrame, onDestroy } from '@pdxui/core';
+import { focusGroup, generatedId, lightChildren, onNextFrame, onDestroy } from '@pdxui/core';
 import type { Dispose } from '@pdxui/core';
 import type { TabsEditing } from './tabs-editing';
 import { linkTabs, markClosable, closeMark, showActive, revealTab, placeIndicator } from './tabs-dom';
+import { keepsOut, createPanelParking, capturedPanels } from './tabs-panels';
 // This component's styles travel with it, so an app ships the CSS of what it renders
 // and no more.
 import '@pdxui/design/components/tabs.css';
@@ -74,7 +75,11 @@ import '@pdxui/design/components/tabs.css';
 @prop orientation: string = 'horizontal';
 /** Add border around entire tabs + panels */
 @prop bordered: boolean = false;
-/** Mount strategy: eager (all mounted), lazy (mount on first activate), unmount (destroy on deactivate) */
+/**
+ * When a panel's content is in the page: `eager` (the default) every panel's from the start; `lazy` a
+ * panel's from the first time its tab opens, then kept; `unmount` only the open tab's, taken out — its
+ * components destroyed — when another tab opens, and put back, mounted afresh, when it opens again.
+ */
 @prop mount: string = 'eager';
 /** Activation: automatic (activate on focus) or manual (Enter/Space to activate) */
 @prop activation: string = 'automatic';
@@ -154,8 +159,31 @@ function loadEditing(): Promise<TabsEditing> {
   return editingLoad;
 }
 
+// ── The panels' content out of the page: `lazy` and `unmount` (#1957) ──
+const parking = createPanelParking();
+function panelFor(v: string): HTMLElement | undefined {
+  return getPanels().find(p => p.getAttribute('data-tab-panel') === v);
+}
+// Now, in the setup: the children are out of the page until the projection places them, so the
+// content of a panel that is not the first one open never connects, and nothing in it mounts.
+if (keepsOut(mount.peek() as string)) {
+  const { firstTab, panels } = capturedPanels(lightChildren(el));
+  const first = (value.peek() as string) || firstTab;
+  for (const panel of panels) {
+    if (panel.getAttribute('data-tab-panel') !== first) parking.park(panel);
+  }
+}
+
 function activate(target: string) {
   if (!target) return;
+  const mode = mount.peek() as string;
+  if (mode === 'unmount' && activeValue && activeValue !== target) {
+    const leaving = panelFor(activeValue);
+    if (leaving) parking.park(leaving);
+  }
+  if (keepsOut(mode)) parking.unpark(target, panelFor(target));
+  // Back to eager: every panel's content returns.
+  else for (const v of parking.values()) parking.unpark(v, panelFor(v));
   activeValue = target;
   mountedPanels.add(target);
   showActive(getTabs(), getPanels(), target, mount.peek() as string, mountedPanels);
@@ -258,6 +286,7 @@ function closeTabs(closing: HTMLElement[], focus: boolean): void {
     const value = tab.getAttribute('data-tab') || '';
     tab.remove();
     getPanels().find(p => p.getAttribute('data-tab-panel') === value)?.remove();
+    parking.drop(value);
   }
   if (heir) activate(heir.getAttribute('data-tab') || '');
   if (focus) (heir ?? tabFor(activeValue))?.focus();
@@ -442,6 +471,9 @@ onDestroy(() => {
   mutations = null;
   destroyed = true;
   editing?.dispose();
+  // The author's content goes back in its panels, which go back to the host as its children: a
+  // mount that follows (the element moved, or put back) starts from what the author wrote.
+  for (const v of parking.values()) parking.unpark(v, panelFor(v));
 });
 
 // React to external value changes after mount. The tab already active is not activated again:

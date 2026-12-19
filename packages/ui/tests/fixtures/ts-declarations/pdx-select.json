@@ -363,7 +363,7 @@
       "type": {
         "text": "CustomEvent"
       },
-      "description": "Fired when the user creates an option from the search text.",
+      "description": "Fired when the user creates an option from the search text, before it is selected. Cancelable\n(#1957): `preventDefault()` selects nothing — for a text the app refuses, or an option it creates\nits own way and selects when it has one.",
       "detail": "{ value: string; label: string }"
     },
     {

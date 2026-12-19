@@ -74,6 +74,8 @@
 // With #1975 each component registers its own English strings, from a `<name>-strings.ts` it imports,
 // instead of every route loading one table of 85 components: the switch 1320 → 1328 B, the import
 // line of `./switch-strings`. Not codegen. The select stays within its ceiling.
+// With #1957 the select's `pdx-create` is cancelable and a cancelled one selects nothing: 7775 → 7792 B,
+// the event's `cancelable` flag and the early return on its result. Behaviour, not codegen.
 //
 // A ratchet, at what was measured: a codegen change that makes either module heavier fails here, and a
 // change that makes it lighter lowers the ceiling in the same pull request.
@@ -92,7 +94,7 @@ const UI = join(__dirname, '..', '..');
 const CEILINGS = {
     // +11 B (#1498): `data-pdx-busy="own"` on its input, so the aria-busy veil leaves its spinner alone.
     'src/switch-toggle/pdx-switch.pdx': 1328,
-    'src/select/pdx-select.pdx': 7775,
+    'src/select/pdx-select.pdx': 7792,
 } as const;
 
 /** Build `entry` alone, as the pilot weighed it, and return its minified code. */
