@@ -235,7 +235,7 @@ let langValue = $signal('');
 function onLangChange(e) { langValue = e.detail.value ?? e.detail; }
 ```
 
-**Select — Creatable Mode** — `pdx-select` with `creatable` prop — type a new value and press Enter or click "Create" to add it. Emits `pdx-create` event.
+**Select — Creatable Mode** — `pdx-select` with `creatable` prop — type a new value and press Enter or click "Create" to add it. Emits `pdx-create`, before the option is selected; `preventDefault()` on it selects nothing.
 
 ```html
 <div class="demo-box">
