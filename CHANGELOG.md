@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `@pdxui/pragmatic` adapts three families of routes the backend generates on its own (#1882).
+  `pragmaticAttachments` gives the `attachments-panel` block a record's `[HasAttachments]` routes.
+  `pragmaticAutocomplete` reads an `[Autocomplete]` property for `pdx-autocomplete`, a select's options
+  and `pdx-mention`, sending `search` and `limit`. `pragmaticTranslations` is `createI18nLoader`'s
+  fetcher for `MapPragmaticTranslations()`. The block gains `mapList`, for a server whose list is not
+  a plain array, such as the backend's paged one.
 - `setScheme('system')` (#1957): the scheme follows `prefers-color-scheme`, live, so the page turns
   dark when the OS does with the page open, and the stored scheme is forgotten, so the next visit
   starts from the OS again. Choosing `'light'` or `'dark'`, or `toggleDarkMode()`, stops it. The

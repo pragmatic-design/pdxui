@@ -54,11 +54,13 @@
 import { uploadFile, downloadFile, saveBlob, getLocale, onMount, effect } from '@pdxui/core';
 import type { TransferHandle } from '@pdxui/core';
 
-/** A file the server holds: what `listUrl` answers with, an array of these. */
+/** A file the server holds: what `listUrl` answers with, an array of these, or what `mapList` makes of it. */
 interface Attachment { id: string | number; name: string; size: number; created?: string }
 
-/** Where the list is read (GET, a JSON array of attachments). Empty: no list is read. */
+/** Where the list is read (GET, a JSON array of attachments, or what `mapList` reads). Empty: no list is read. */
 @prop listUrl: string = '';
+/** What turns the list's answer into attachments, for a server that does not answer with the array. */
+@prop mapList: ((body: unknown) => Attachment[]) | null = null;
 /** Where a file is sent (POST): a URL, or a function of the file for a server that wants its name in it. */
 @prop uploadUrl: string | ((file: File) => string) = '';
 /** The form field the file is sent in. Empty: the file is the request's body. */
@@ -129,7 +131,8 @@ async function reload() {
   if (!listUrl) { files = []; return; }
   const res = await fetch(listUrl);
   if (!res.ok) { problem = text('loadFailed', 'The files could not be loaded ({status}).').replace('{status}', String(res.status)); return; }
-  files = await res.json();
+  const body: unknown = await res.json();
+  files = mapList ? mapList(body) : body as Attachment[];
 }
 
 // After mount, and an effect so the list follows `listUrl` (a record's page reused for another record).
