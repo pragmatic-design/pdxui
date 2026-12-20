@@ -107,12 +107,13 @@ describe('ctx.formLength — the component says how long its value is, judged by
     }
 
     it('tooLong while the length is over maxlength, with the maxLength message; valid again within it', () => {
-        const { ctx, length, last } = wire('<p>abcdefgh</p>', 5);
+        // The measure is the component's: here, the value's length less the two characters of a marker.
+        const { ctx, length, last } = wire('[abcdefgh]', 5);
         const value = ctx.value as ReturnType<typeof signal<string>>;
-        length(() => value().replace(/<[^>]+>/g, '').length);
+        length(() => value().length - 2);
         expect(last().flags).toEqual({ tooLong: true });
         expect(last().message).toBe('Maximum 5 characters');
-        value.set('<p>abcde</p>');
+        value.set('[abcde]');
         expect(last().flags).toEqual({});
     });
 
