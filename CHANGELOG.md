@@ -11,6 +11,14 @@ semver.
 
 ### Features
 
+- `@pdxui/pragmatic` reads the backend's `[Sse]` streams (#1883). `pragmaticStream` is an async
+  iterable of the items, read with `fetch` through the client, so the token and the tenant go with
+  it. It skips the heartbeat, joins a frame split across chunks, throws a `PragmaticStreamError` on
+  the backend's `event: error`, and ends quietly when its signal aborts. `streamSignal` holds the
+  latest item as a signal, closed when the component that created it is destroyed.
+- The HTTP client's `responseType: 'stream'` (#1883) answers a response's body unread, as a
+  `ReadableStream`, for a response that does not end when it starts. The timeout covers the wait for
+  the response, not the stream; a refused request is still an `HttpError` with the parsed body.
 - `@pdxui/pragmatic` adapts three families of routes the backend generates on its own (#1882).
   `pragmaticAttachments` gives the `attachments-panel` block a record's `[HasAttachments]` routes.
   `pragmaticAutocomplete` reads an `[Autocomplete]` property for `pdx-autocomplete`, a select's options

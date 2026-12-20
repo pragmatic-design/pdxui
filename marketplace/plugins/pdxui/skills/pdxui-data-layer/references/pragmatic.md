@@ -178,6 +178,45 @@ where the client's `baseUrl` would put it twice.
 
 Comments, tags and notes are generated too. They get adapters when PDX has components for them.
 
+## Streams
+
+An `[Sse]` endpoint streams items over `text/event-stream`. `pragmaticStream` reads them, in order,
+as they arrive. It reads with `fetch` through the client, not with `EventSource`, so the token and the
+tenant go with it. `EventSource` cannot send either.
+
+```ts
+import { pragmaticStream } from '@pdxui/pragmatic';
+
+const stop = new AbortController();
+for await (const change of pragmaticStream<OrderChange>('/v1/orders/changes', { signal: stop.signal })) {
+    orders.applyServerChange({ type: change.type, item: change.order });
+}
+```
+
+- A heartbeat (`: hb`) is skipped.
+- A frame split across network chunks is put back together.
+- The backend's `event: error` frame, which ends a failed stream, throws a `PragmaticStreamError` with
+  its `code`, `title`, `detail` and `status`.
+- A request the backend refuses before the stream opens throws the client's `HttpError`, as any other
+  request does.
+- Aborting the signal ends the loop without an error and releases the connection. So does a `break`.
+
+The client's timeout covers the wait for the response, not the stream after it.
+
+`streamSignal` holds the latest item as a signal, for a component that shows only the newest one, such
+as a progress bar. Created in a component's setup, its stream closes when the component is destroyed.
+The error that ended the stream is in `error`:
+
+```ts
+// the page's <script>
+import { streamSignal } from '@pdxui/pragmatic';
+
+const progress = streamSignal<ImportProgress>(`/v1/imports/${id}/progress`, { done: 0, total: 0 });
+```
+
+`applyServerChange`, and what to do when a connection drops, are on the [Data](data.md) page,
+under "Live data".
+
 ## Headers
 
 | Header | Sent |

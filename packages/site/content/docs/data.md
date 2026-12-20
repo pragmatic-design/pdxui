@@ -623,7 +623,10 @@ No formula is ever written: a value starting with `=` is a text cell, by constru
 A list that does not change when a colleague changes a record is the moment a business application
 stops being believed. The framework ships **no socket client, on purpose** — the transport is your
 decision, and a framework that picked one would be picking it for every application. What it ships
-is the bridge, and the answer to what happens after it.
+is the bridge, and the answer to what happens after it. A server-sent event stream can be read through
+the client, middleware included, with `responseType: 'stream'`, which answers the body unread. On a
+Pragmatic backend, `@pdxui/pragmatic` reads its `[Sse]` streams this way, on the
+[Using PDX with Pragmatic](/docs/pragmatic) page.
 
 **The bridge.** `fromCallback(setup)` turns anything that calls you back — a WebSocket, an
 `EventSource`, an SDK subscription — into a signal. `setup` returns the disposer, so the
