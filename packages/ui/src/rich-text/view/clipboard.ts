@@ -8,6 +8,7 @@
 import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
+import { hasNormalWeight, inlineClassRules, pasteSource, stylesToElements } from './paste-clean.js';
 import { readTextAlign } from '../commands/align.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isInlineNode } from '../model/node.js';
@@ -81,7 +82,11 @@ const OFFICE_PREFIX = /^(o|w|m|st1|v):/;
 
 function sanitizeHTML(html: string): string {
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  // Excel's formatting is in class rules of a <style> the cleanup drops: onto the cells first (#1846).
+  if (pasteSource(doc) === 'excel') inlineClassRules(doc);
   cleanPastedTree(doc.body);
+  // Formatting written as styles becomes elements, before the whitelist keeps only colours of a style.
+  stylesToElements(doc.body);
   // Text split by a dropped comment or tag is one text again: `a<!-- x -->b` is "ab".
   doc.body.normalize();
   return doc.body.innerHTML;
@@ -110,7 +115,8 @@ function cleanPastedTree(root: Element): void {
 /** Google Docs wraps a whole paste in a `<b>` whose font-weight is normal: a wrapper, not bold. */
 function isGoogleDocsWrapper(el: HTMLElement): boolean {
   if (el.tagName.toLowerCase() !== 'b') return false;
-  return /font-weight\s*:\s*(normal|400)\b/i.test(el.getAttribute('style') ?? '');
+  // `font-weight` itself: Word writes `mso-bidi-font-weight:normal` on every bold it pastes (#1846).
+  return hasNormalWeight(el.getAttribute('style') ?? '');
 }
 
 /** Word's mso- styles and Mso classes, Google Docs' guid ids, foreign data-* attributes. */
@@ -341,9 +347,8 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
   };
 
   // Tag-based marks
-  if (tag === 'strong' || tag === 'b') {
-    if (style.fontWeight !== 'normal') add('bold');
-  }
+  // A <b> whose own weight is normal never gets here: paste-clean unwraps it (#1846).
+  if (tag === 'strong' || tag === 'b') add('bold');
   if (tag === 'em' || tag === 'i') add('italic');
   if (tag === 'u') add('underline');
   if (tag === 's' || tag === 'del' || tag === 'strike') add('strike');
@@ -370,12 +375,6 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
     const background = chosenColor(style.backgroundColor, 'background');
     if (background) add('highlight', { color: background });
   }
-
-  // Style-based marks (from pasted content)
-  if (style.fontWeight && (style.fontWeight === 'bold' || parseInt(style.fontWeight) >= 600)) add('bold');
-  if (style.fontStyle === 'italic') add('italic');
-  if (style.textDecoration?.includes('underline')) add('underline');
-  if (style.textDecoration?.includes('line-through')) add('strike');
 
   return marks;
 }

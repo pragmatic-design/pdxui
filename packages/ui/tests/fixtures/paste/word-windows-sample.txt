@@ -1,0 +1,14 @@
+Quarterly report
+This is bold, this is italic, this is underlined, this is struck, this is in red, this is highlighted, and this is a link.
+The distance is 10 km, and the price 12 €.
+•	First item
+•	Nested item
+•	Second item
+1.	Step one
+2.	Step two
+Water is H2O and the area is 4 m2.
+3.	Step three
+4.	Step four
+Name	Amount
+Alice	120
+Centered line

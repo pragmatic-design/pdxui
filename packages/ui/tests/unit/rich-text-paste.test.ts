@@ -6,7 +6,10 @@
 // must keep doing.
 
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parseClipboardHTML } from '../../src/rich-text/view/clipboard';
+import { pasteSource } from '../../src/rich-text/view/paste-clean';
 import { toHTML } from '../../src/rich-text/format/html';
 import { defaultSchema } from '../../src/rich-text/model/schema';
 import { createNode } from '../../src/rich-text/model/node';
@@ -83,6 +86,131 @@ describe('paste of code', () => {
         const nodes = paste('<pre><code class="language-ts">if (a) {\n    b();\n}</code></pre>');
         expect(nodes[0].type).toBe('codeBlock');
         expect(nodes[0].content[0].text).toBe('if (a) {\n    b();\n}');
+    });
+});
+
+// Formatting a source writes as a style (#1846). The captures under tests/fixtures/paste are real
+// clipboard contents, the same sample copied from each application and pasted in Chromium: what the
+// editor's paste receives as text/html, the user name in Office's temp paths replaced.
+const FIXTURES = join(__dirname, '..', 'fixtures', 'paste');
+const capture = (source: string) => readFileSync(join(FIXTURES, `${source}-sample.html`), 'utf-8');
+
+/** Every text node of `nodes` as `text → mark types`, depth first. */
+function texts(nodes: readonly DocNode[], out = new Map<string, string[]>()): Map<string, string[]> {
+    for (const n of nodes) {
+        if (n.type === 'text') out.set(n.text!, n.marks.map((m) => m.type).sort());
+        else texts(n.content, out);
+    }
+    return out;
+}
+
+/** The shape of the paragraph whose text starts with `start`. */
+function paragraphStarting(nodes: readonly DocNode[], start: string): string | undefined {
+    for (const n of nodes) {
+        if (n.type === 'paragraph' && n.content.map((c) => c.text ?? '').join('').startsWith(start)) return shape(n.content);
+        const inner = paragraphStarting(n.content, start);
+        if (inner) return inner;
+    }
+    return undefined;
+}
+
+/** The first node of `type` in `nodes`, depth first. */
+function find(nodes: readonly DocNode[], type: string): DocNode | undefined {
+    for (const n of nodes) {
+        if (n.type === type) return n;
+        const inner = find(n.content, type);
+        if (inner) return inner;
+    }
+    return undefined;
+}
+
+describe('pasted formatting written as styles (#1846)', () => {
+    it('Google Docs: bold, italic, underline and strike are marks, the link and the heading level are kept', () => {
+        const nodes = paste(capture('google-docs'));
+        const t = texts(nodes);
+        expect(t.get('bold')).toEqual(['bold']);
+        expect(t.get('italic')).toEqual(['italic']);
+        expect(t.get('underlined')).toEqual(['underline']);
+        expect(t.get('struck')).toEqual(['strike']);
+        expect(t.get('link')).toContain('link');
+        expect(find(nodes, 'heading')?.attrs.level).toBe(1);
+        // A heading's weight is its look: its text is not marked bold as well.
+        expect(t.get('Quarterly report')).not.toContain('bold');
+        // Google Docs writes them as vertical-align on a span.
+        expect(paragraphStarting(nodes, 'Water')).toBe('"Water is H", "2"[subscript], "O and the area is 4 m", "2"[superscript], "."');
+    });
+
+    it("Word: a bold with its mso-bidi-font-weight:normal is still bold — not Google Docs' wrapper", () => {
+        expect(shape(paste("<p class=MsoNormal>a <b style='mso-bidi-font-weight:\nnormal'>bold</b></p>")))
+            .toBe('paragraph("a ", "bold"[bold])');
+    });
+
+    it('Word: its tags are marks, and its background:yellow is the highlight', () => {
+        const nodes = paste(capture('word-windows'));
+        const t = texts(nodes);
+        expect(paragraphStarting(nodes, 'Water')).toBe('"Water is H", "2"[subscript], "O and the area is 4 m", "2"[superscript], "."');
+        expect(t.get('bold')).toEqual(['bold']);
+        expect(t.get('italic')).toEqual(['italic']);
+        expect(t.get('underlined')).toEqual(['underline']);
+        expect(t.get('struck')).toEqual(['strike']);
+        expect(t.get('highlighted')).toEqual(['highlight']);
+    });
+
+    it('Excel: the formatting of its class rules reaches the cells — the bold header, the italic name', () => {
+        const nodes = paste(capture('excel-windows'));
+        expect(find(nodes, 'table')).toBeDefined();
+        const t = texts(nodes);
+        expect(t.get('Name')).toEqual(['bold']);
+        expect(t.get('Amount')).toEqual(['bold']);
+        expect(t.get('Bob')).toEqual(['italic']);
+        expect(t.get('Alice')).toEqual([]);
+    });
+
+    it("Google Sheets: a cell's own style is its formatting — the bold header, the italic name", () => {
+        const nodes = paste(capture('google-sheets'));
+        expect(find(nodes, 'table')).toBeDefined();
+        const t = texts(nodes);
+        expect(t.get('Name')).toEqual(['bold']);
+        expect(t.get('Amount')).toEqual(['bold']);
+        expect(t.get('Bob')).toEqual(['italic']);
+        expect(t.get('Alice')).toEqual([]);
+    });
+
+    it("a web page copied in Chromium: its classes' formatting, inlined by the copy, becomes marks", () => {
+        const nodes = paste(capture('web-chromium'));
+        const t = texts(nodes);
+        expect(t.get('bold')).toEqual(['bold']);
+        expect(t.get('italic')).toEqual(['italic']);
+        expect(t.get('underlined')).toEqual(['underline']);
+        expect(t.get('struck')).toEqual(['strike']);
+        expect(t.get('link')).toContain('link');
+        expect(find(nodes, 'heading')?.attrs.level).toBe(2);
+        expect(t.get('Quarterly report')).toEqual([]);
+    });
+
+    it('a span written font-weight:bold is bold, and vertical-align super and sub are the marks', () => {
+        expect(shape(paste('<p><span style="font-weight:bold">S</span></p>'))).toBe('paragraph("S"[bold])');
+        expect(shape(paste('<p>m<span style="vertical-align:super">2</span> H<span style="vertical-align:sub">2</span>O</p>')))
+            .toBe('paragraph("m", "2"[superscript], " H", "2"[subscript], "O")');
+        expect(shape(paste('<p><span style="font-style:oblique;text-decoration-line:underline line-through">x</span></p>')))
+            .toBe('paragraph("x"[italic,underline,strike])');
+    });
+
+    it('control — a font-weight:400 span is not bold, nor a <strong> whose own weight is normal', () => {
+        expect(shape(paste('<p><span style="font-weight:400">n</span></p>'))).toBe('paragraph("n")');
+        expect(shape(paste('<p><strong style="font-weight:normal">n</strong></p>'))).toBe('paragraph("n")');
+        expect(shape(paste('<p><span style="font-weight:700">a<span style="font-weight:400">b</span></span></p>')))
+            .toBe('paragraph("a"[bold], "b")');
+    });
+
+    it('the source is recognised for each capture, and anything else is the web', () => {
+        const source = (html: string) => pasteSource(new DOMParser().parseFromString(html, 'text/html'));
+        expect(source(capture('word-windows'))).toBe('word');
+        expect(source(capture('excel-windows'))).toBe('excel');
+        expect(source(capture('google-docs'))).toBe('google-docs');
+        expect(source(capture('google-sheets'))).toBe('google-sheets');
+        expect(source(capture('web-chromium'))).toBe('web');
+        expect(source('<p>a page</p>')).toBe('web');
     });
 });
 
