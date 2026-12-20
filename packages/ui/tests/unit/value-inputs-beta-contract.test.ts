@@ -81,9 +81,10 @@ const DONE: Row[] = [
     {
         tag: 'pdx-rich-text',
         model: 'value',
-        // fullscreen and printing: the toolbar's fullscreen and print buttons (#1868).
-        states: ['readonly', 'fullscreen', 'printing'],
-        parts: ['toolbar', 'field', 'input'],
+        // fullscreen and printing: the toolbar's fullscreen and print buttons (#1868). over-limit and
+        // the count: a text longer than `maxlength`, and the `show-count` count (#1865).
+        states: ['readonly', 'fullscreen', 'printing', 'over-limit'],
+        parts: ['toolbar', 'field', 'input', 'count'],
     },
     {
         tag: 'pdx-json-editor',

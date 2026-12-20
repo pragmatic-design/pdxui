@@ -7093,7 +7093,7 @@ function wireFormModel(el: FormModelElement, track: (fn: () => void) => void, ct
 
 Wire one instance's model to its form: value, validity, and the lifecycle callbacks. `ctx` is the
 component's context once its props are signals; `model` the model declared `{ form }`; `props` the
-names the component declares, of which `value` (a boolean model's checked value), `required`,
+names the component declares, of which `value` (a boolean model's checked value), `maxlength`, `required`,
 `error` and `disabled` are read when present. Lives here, not in `component()`, so an app with no
 form model carries none of it (#135).
 
