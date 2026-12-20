@@ -156,6 +156,14 @@ describe('pasted formatting written as styles (#1846)', () => {
         expect(t.get('highlighted')).toEqual(['highlight']);
     });
 
+    it("Excel: a class rule right after the <!-- that wraps the rules still reaches its cells", () => {
+        const html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><style><!--.xl70 {font-weight:700;}\n.xl71 {font-style:italic;}--></style></head>'
+            + '<body><table><tr><td class=xl70>Head</td><td class=xl71>Note</td></tr></table></body></html>';
+        const t = texts(paste(html));
+        expect(t.get('Head')).toEqual(['bold']);
+        expect(t.get('Note')).toEqual(['italic']);
+    });
+
     it('Excel: the formatting of its class rules reaches the cells — the bold header, the italic name', () => {
         const nodes = paste(capture('excel-windows'));
         expect(find(nodes, 'table')).toBeDefined();

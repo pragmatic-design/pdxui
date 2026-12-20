@@ -48,15 +48,17 @@ export function pasteSource(doc: Document): PasteSource {
 export function inlineClassRules(doc: Document): void {
   const rules = new Map<string, string[]>();
   for (const style of Array.from(doc.querySelectorAll('style'))) {
-    // The rules are wrapped in an HTML comment (`<!-- … -->`) for old browsers; CSS comments may sit between.
-    const text = (style.textContent ?? '').replace(/<!--|-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+    // CSS comments may sit between the rules.
+    const text = (style.textContent ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
     // Match: selector list { declarations } — no nesting in a paste's stylesheet.
     for (const [, selectors, body] of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const kept = declarations(body).filter(([name]) => INLINED_PROPERTIES.has(name)).map(([n, v]) => `${n}:${v}`);
       if (kept.length === 0) continue;
       for (const selector of selectors.split(',')) {
         // Only a bare class (`.xl65`): a type or descendant rule is the sheet's look, not a cell's choice.
-        const name = /^\s*\.([\w-]+)\s*$/.exec(selector)?.[1];
+        // Excel wraps the rules in `<!-- … -->` for old browsers: CSS reads those as tokens to ignore,
+        // so one may stand before the first selector.
+        const name = /^\s*(?:<!--|-->)?\s*\.([\w-]+)\s*$/.exec(selector)?.[1];
         if (name) rules.set(name, [...(rules.get(name) ?? []), ...kept]);
       }
     }

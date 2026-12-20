@@ -532,7 +532,13 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // what fits with its marks kept, the edit refused past the limit, the count and its live region,
     // and core's `formLength`, which makes the form tooLong. The check runs on every change and the
     // cut on every paste under a limit, so none of it waits for a first use.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 440.0 },
+    // 440.0 → 442.5 (the owner's standing rule; 439.5 → 441.7 on rebuilt dists here, 441.6 in CI, plus
+    // CI's margin): pdx-rich-text's paste cleanup for office and web sources — formatting written as
+    // styles and Excel's class rules made marks (#1846), Word's list paragraphs and Google Docs' nested
+    // lists made lists (#1847), the seams and empty paragraphs around a paste dropped (#1848). The
+    // parse is synchronous inside the paste event, so the cleanup cannot wait for a first use without
+    // making a paste asynchronous.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 442.5 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
