@@ -8,6 +8,9 @@
 import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
+import { hasNormalWeight, inlineClassRules, pasteSource, stylesToElements } from './paste-clean.js';
+import { nestStrayLists, wordLists } from './paste-office.js';
+import { BLOCK_TAGS, dropLeftovers, legacyTags, siblingElement } from './paste-leftovers.js';
 import { readTextAlign } from '../commands/align.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isInlineNode } from '../model/node.js';
@@ -27,6 +30,12 @@ export const IMAGE_ALIGN: ReadonlySet<string> = new Set(['left', 'center', 'righ
 /** How pasted HTML is read: `dir` is the editor's direction, which a block's `text-align: left` is read by (#1698). */
 export interface ParseHTMLOptions {
   readonly dir?: 'ltr' | 'rtl';
+  /**
+   * A paste, not a value: what a source leaves around what was copied — a closing `<br>`, empty
+   * paragraphs at its edges or in a run — is taken off (#1848). A value or `setHTML()` keeps every
+   * paragraph it has: those are the author's.
+   */
+  readonly paste?: boolean;
 }
 
 /** Parse pasted HTML into document nodes */
@@ -36,7 +45,7 @@ export function parseClipboardHTML(html: string, schema: Schema, options: ParseH
   //    The text and highlight colours are kept, and nothing else of a style (#1696); so is a link's
   //    new tab (#1697), a paragraph's or heading's alignment (#1698), and a mention's id and a
   //    variable's key (#1699), and the attributes the editor writes for itself (#1844).
-  const cleaned = whitelistHTML(sanitizeHTML(html), { colors: true, newTabLinks: true, alignment: true, mentions: true, editorAttributes: true });
+  const cleaned = whitelistHTML(sanitizeHTML(html, options.paste ?? false), { colors: true, newTabLinks: true, alignment: true, mentions: true, editorAttributes: true });
 
   // 2. Parse to DOM
   const parser = new DOMParser();
@@ -79,9 +88,21 @@ const DROPPED_TAGS = new Set(['style', 'script', 'meta', 'link', 'title', 'noscr
 /** Office XML namespaces whose tags are unwrapped, their content kept. */
 const OFFICE_PREFIX = /^(o|w|m|st1|v):/;
 
-function sanitizeHTML(html: string): string {
+function sanitizeHTML(html: string, paste: boolean): string {
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  // Excel's formatting is in class rules of a <style> the cleanup drops: onto the cells first (#1846).
+  const source = pasteSource(doc);
+  if (source === 'excel') inlineClassRules(doc);
+  // Word's list items are paragraphs marked by an mso-list style, defined in its <style>: before both go (#1847).
+  if (source === 'word') wordLists(doc);
   cleanPastedTree(doc.body);
+  nestStrayLists(doc.body);
+  // <font> and <center>, which the whitelist would unwrap with their colour and alignment (#1848).
+  legacyTags(doc.body);
+  // The seams and empty paragraphs a source adds around what was copied: a paste's only (#1848).
+  if (paste) dropLeftovers(doc.body);
+  // Formatting written as styles becomes elements, before the whitelist keeps only colours of a style.
+  stylesToElements(doc.body);
   // Text split by a dropped comment or tag is one text again: `a<!-- x -->b` is "ab".
   doc.body.normalize();
   return doc.body.innerHTML;
@@ -92,12 +113,9 @@ function cleanPastedTree(root: Element): void {
   for (const node of Array.from(root.childNodes)) {
     if (node.nodeType === Node.COMMENT_NODE) { node.remove(); continue; }
     if (node.nodeType !== Node.ELEMENT_NODE) continue;
-    let el = node as HTMLElement;
+    const el = node as HTMLElement;
     const tag = el.tagName.toLowerCase();
     if (DROPPED_TAGS.has(tag)) { el.remove(); continue; }
-
-    // Word's list items are paragraphs marked by an mso-list style: read it BEFORE the mso- styles go.
-    if (tag === 'p' && /mso-list/i.test(el.getAttribute('style') ?? '')) el = renameElement(el, 'li');
 
     cleanPastedTree(el);
 
@@ -110,7 +128,8 @@ function cleanPastedTree(root: Element): void {
 /** Google Docs wraps a whole paste in a `<b>` whose font-weight is normal: a wrapper, not bold. */
 function isGoogleDocsWrapper(el: HTMLElement): boolean {
   if (el.tagName.toLowerCase() !== 'b') return false;
-  return /font-weight\s*:\s*(normal|400)\b/i.test(el.getAttribute('style') ?? '');
+  // `font-weight` itself: Word writes `mso-bidi-font-weight:normal` on every bold it pastes (#1846).
+  return hasNormalWeight(el.getAttribute('style') ?? '');
 }
 
 /** Word's mso- styles and Mso classes, Google Docs' guid ids, foreign data-* attributes. */
@@ -138,15 +157,6 @@ function unwrap(el: Element): void {
   el.remove();
 }
 
-/** Replace `el` by an element named `tag` holding the same children and attributes. */
-function renameElement(el: HTMLElement, tag: string): HTMLElement {
-  const next = el.ownerDocument.createElement(tag);
-  for (const attr of Array.from(el.attributes)) next.setAttribute(attr.name, attr.value);
-  while (el.firstChild) next.appendChild(el.firstChild);
-  el.replaceWith(next);
-  return next;
-}
-
 // ── DOM → Model Conversion ────────────────────────────────────
 
 function domToNodes(element: Element, schema: Schema): DocNode[] {
@@ -158,20 +168,6 @@ function domToNodes(element: Element, schema: Schema): DocNode[] {
   }
 
   return nodes;
-}
-
-/** Elements that sit on their own line: whitespace beside them is the source's layout. */
-const BLOCK_TAGS = new Set([
-  'p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'pre', 'ul', 'ol', 'li', 'hr',
-  'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'figure', 'figcaption', 'section', 'article',
-  'header', 'footer', 'aside', 'nav', 'main', 'dl', 'dt', 'dd', 'address', 'details', 'summary',
-]);
-
-/** The nearest sibling element in one direction, skipping text and comments. */
-function siblingElement(node: Node, next: boolean): Element | null {
-  let s = next ? node.nextSibling : node.previousSibling;
-  while (s && s.nodeType !== Node.ELEMENT_NODE) s = next ? s.nextSibling : s.previousSibling;
-  return s as Element | null;
 }
 
 /**
@@ -193,9 +189,11 @@ function domNodeToModel(
   // Text node
   if (dom.nodeType === Node.TEXT_NODE) {
     const text = dom.textContent ?? '';
-    if (!text.trim() && !text.includes(' ')) return null; // skip empty whitespace
-    if (!text.trim() && isBetweenBlocks(dom)) return null; // layout between blocks, not content (#74)
-    const normalizedText = text.replace(/\s+/g, ' ');
+    // Only ASCII whitespace is layout: a non-breaking space is the author's, and kept (#1848).
+    const blank = !/[^ \t\n\r\f]/.test(text);
+    if (blank && !text.includes(' ')) return null; // skip empty whitespace
+    if (blank && isBetweenBlocks(dom)) return null; // layout between blocks, not content (#74)
+    const normalizedText = text.replace(/[ \t\n\r\f]+/g, ' ');
     if (!normalizedText) return null;
     return [createText(normalizedText, inheritedMarks)];
   }
@@ -341,9 +339,8 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
   };
 
   // Tag-based marks
-  if (tag === 'strong' || tag === 'b') {
-    if (style.fontWeight !== 'normal') add('bold');
-  }
+  // A <b> whose own weight is normal never gets here: paste-clean unwraps it (#1846).
+  if (tag === 'strong' || tag === 'b') add('bold');
   if (tag === 'em' || tag === 'i') add('italic');
   if (tag === 'u') add('underline');
   if (tag === 's' || tag === 'del' || tag === 'strike') add('strike');
@@ -370,12 +367,6 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
     const background = chosenColor(style.backgroundColor, 'background');
     if (background) add('highlight', { color: background });
   }
-
-  // Style-based marks (from pasted content)
-  if (style.fontWeight && (style.fontWeight === 'bold' || parseInt(style.fontWeight) >= 600)) add('bold');
-  if (style.fontStyle === 'italic') add('italic');
-  if (style.textDecoration?.includes('underline')) add('underline');
-  if (style.textDecoration?.includes('line-through')) add('strike');
 
   return marks;
 }

@@ -80,7 +80,7 @@ export function handlePaste(target: PasteTarget, e: ClipboardEvent, options: Pas
   }
 
   if (html.trim()) {
-    const nodes = parseClipboardHTML(html, target.state.schema, { dir: options.dir });
+    const nodes = parseClipboardHTML(html, target.state.schema, { dir: options.dir, paste: true });
     if (nodes.length > 0) {
       const tr = fitted(target, options.maxLength ?? 0, (budget) => {
         const t = target.createTransaction();
