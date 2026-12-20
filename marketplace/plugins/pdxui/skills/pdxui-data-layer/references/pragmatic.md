@@ -55,8 +55,15 @@ package rewrites `data.errors` so that each path carries words. For each key it 
 
 The keys stay in `data.keys`, for code that matches on them.
 
-A form saved through `handleSubmit` needs nothing more. When the save rejects with that error, each
-message lands on its field. A message whose path names no field becomes the form's own error.
+A form saved through `<pdx-form>`'s `save`, or through `handleSubmit`, needs nothing more. When the
+save rejects with that error, each message lands on its field. A message whose path names no field
+becomes the form's own error.
+
+```html
+<pdx-form :form="order" :save="values => http.post('/orders', values)"> … </pdx-form>
+```
+
+Without `<pdx-form>`, the same through a `<form>` of your own:
 
 ```ts
 const onSubmit = order.handleSubmit(values => http.post('/orders', values));
@@ -65,9 +72,6 @@ const onSubmit = order.handleSubmit(values => http.post('/orders', values));
 ```html
 <form @submit="onSubmit"> … </form>
 ```
-
-A save run from `<pdx-form>`'s `pdx-submit` does not bring the messages back to the fields yet
-(#1888).
 
 ## Grids on paged queries
 

@@ -17483,8 +17483,17 @@
             },
             {
               "kind": "field",
+              "name": "save",
+              "description": "Saves the values on submit: a promise, through the form's own submit. A rejection whose body names\nfields, `{ errors: { email: ['Taken'] } }` as a 422 sends it, puts each message on its field; when\nit resolves, `pdx-submit` fires with `saved`.",
+              "type": {
+                "text": "((values: Record<string, unknown>) => unknown) | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
               "name": "source",
-              "description": "DataSource for auto-load/save. When set, submit saves via DS.",
+              "description": "DataSource for auto-load/save. When set, submit saves via DS, the same way as `save`.",
               "type": {
                 "text": "Record<string, unknown> | null"
               },
@@ -17507,7 +17516,7 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "A submit passed validation: the values, and `saved` when a `source` stored them.",
+              "description": "A submit passed validation: the values, and `saved` when the `save` or the `source` stored them — after they did.",
               "detail": "{ values: Record<string, unknown>; saved?: boolean }"
             },
             {
@@ -17515,7 +17524,7 @@
               "type": {
                 "text": "CustomEvent"
               },
-              "description": "The `source` refused the save.",
+              "description": "The `save` or the `source` refused the save; the server's field errors are on the fields.",
               "detail": "{ error: unknown }"
             }
           ],

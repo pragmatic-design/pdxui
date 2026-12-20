@@ -11,6 +11,11 @@ semver.
 
 ### Features
 
+- `<pdx-form>` takes its save, `:save="values => http.post(…)"` (#1888). The save runs through the
+  form's own submit: when it rejects with a body that names fields, as a 422's `{ errors: { email:
+  ['Taken'] } }`, each message lands on its field, and `pdx-submit-error` fires; when it resolves,
+  `pdx-submit` fires with `saved: true`. A `source` saves the same way, so its server's field errors
+  reach the fields too. Before, a save run from `pdx-submit` could not put them there.
 - `@pdxui/pragmatic` reads the backend's `[Sse]` streams (#1883). `pragmaticStream` is an async
   iterable of the items, read with `fetch` through the client, so the token and the tenant go with
   it. It skips the heartbeat, joins a frame split across chunks, throws a `PragmaticStreamError` on

@@ -30,6 +30,9 @@
     <!-- ═══ 8. Multiple Control Types ═══ -->
     <app-demo-comp-form-all-controls class="demo-section"></app-demo-comp-form-all-controls>
 
+    <!-- ═══ 9. A Save the Server Refuses ═══ -->
+    <app-demo-comp-form-server-errors class="demo-section"></app-demo-comp-form-server-errors>
+
     <!-- ═══ Reference ═══ -->
     <section>
       <h2 class="pdx-txt-heading section-heading">Reference</h2>
@@ -41,6 +44,7 @@
         <div class="opt-row"><code>name</code><span>string</span><span>Name for nested form registration</span></div>
         <div class="opt-row"><code>autocomplete</code><span>string</span><span>HTML autocomplete attribute (default: 'off')</span></div>
         <div class="opt-row"><code>scrollToError</code><span>boolean</span><span>Scroll to first error on failed validation (default: true)</span></div>
+        <div class="opt-row"><code>save</code><span>(values) =&gt; Promise</span><span>Saves on submit through the form; a rejection's field errors land on the fields</span></div>
         <div class="opt-row"><code>source</code><span>DataSource</span><span>DataSource for auto-load/save (Phase D)</span></div>
         <div class="opt-row"><code>recordId</code><span>string</span><span>Record ID to load from DataSource</span></div>
       </div>

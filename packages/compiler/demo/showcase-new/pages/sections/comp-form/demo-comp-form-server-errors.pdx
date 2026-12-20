@@ -1,0 +1,45 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading section-heading">9. A Save the Server Refuses</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Give the form its save with <code>:save</code>: a function from the values to a promise. A
+      rejection whose body names fields, as a 422's <code>{ errors: { email: ['…'] } }</code>, puts
+      each message on its field; <code>pdx-submit</code> fires only once the save resolved. Here the
+      server refuses any address at <code>example.com</code>.
+    </p>
+
+    <div class="demo-block">
+      <pdx-form :form="signup" :save="register" data-test="server-errors-form">
+        <pdx-form-field :field="signup.email" label="Email" required data-test="server-errors-email">
+          <pdx-input name="email" ::value="signup.email" type="email"></pdx-input>
+        </pdx-form-field>
+        <pdx-form-actions submitLabel="Register" resetLabel="none"></pdx-form-actions>
+      </pdx-form>
+    </div>
+  </section>
+</template>
+
+<script>
+@form signup: {
+  email: string { required, email }
+};
+
+// A stand-in for the API: it answers as a server's validation problem does, a 422 whose body
+// names the field.
+async function register(values) {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  if (String(values.email).endsWith('@example.com')) {
+    throw { status: 422, data: { errors: { Email: ['This address is already registered.'] } } };
+  }
+}
+</script>
+
+<style scoped>
+  .demo-block {
+    margin-top: var(--pdx-space-lg);
+    padding: var(--pdx-space-lg);
+    border: 1px solid var(--pdx-color-border);
+    border-radius: var(--pdx-radius-lg);
+    background: var(--pdx-color-surface);
+  }
+</style>
