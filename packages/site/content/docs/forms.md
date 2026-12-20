@@ -143,6 +143,20 @@ reaches the field. Never a value it did not validate: a field
 edited while the submit waits for an async validator (a «username is free» check) cancels that
 submit — the form stays where it is, the new value's errors show, and the next submit validates it.
 
+**Give `<pdx-form>` its save** and the server's answer comes back to the fields:
+
+```pdx
+<pdx-form :form="user" :save="values => http.post('/users', values)"> … </pdx-form>
+```
+
+The save runs through the form's own submit, `user.handleSubmit`. While it runs the form is
+`submitting`. When it resolves, the saved values become the form's clean state and `pdx-submit`
+fires with `saved: true`. When it rejects with a body that names fields — `{ errors: { email:
+['Taken'] } }`, the problem details a 422 carries — each message lands on its field, and a message
+whose path names no field becomes the form's own error. A `source` saves the same way, with its
+`sync()` as the save. Without either, `pdx-submit` hands the values to your handler, and what that
+handler's save rejects stays there.
+
 Without `<pdx-form>`, `user.handleSubmit(save)` builds the same handler for a `<form>` of your own:
 make it once in the script, `const onSubmit = user.handleSubmit(save);`, and bind it,
 `<form @submit="onSubmit">`. Written inline, `@submit="user.handleSubmit(save)"` only builds a
@@ -391,7 +405,7 @@ anything, so a half-saved screen is not reachable through it.
 | write a field | `user.name.onChange(v)` |
 | show a field error | `@if (user.errors().name) { … }` |
 | disable submit when invalid | `:disabled="!user.valid()"` |
-| save only if valid | `<pdx-form :form="user" @pdx-submit="save($event.detail.values)">`, or `const onSubmit = user.handleSubmit(save)` bound to your own `<form @submit="onSubmit">` |
+| save only if valid | `<pdx-form :form="user" :save="save">`, which puts the server's field errors on the fields; or `const onSubmit = user.handleSubmit(save)` bound to your own `<form @submit="onSubmit">` |
 | a list of rows | `[{ … }]` in the schema, then `user.array('lines')` → `append()` / `remove(i)` |
 | the same validation as the backend | `@form x: ExternalSchema` |
 | one form across several components | `<pdx-form :form>` + `@form x: Values from parent;` in each section, whose controls bind `::value="x.field"` |

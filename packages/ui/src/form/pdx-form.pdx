@@ -25,9 +25,9 @@ import './form-strings';
 import '@pdxui/design/components/form.css';
 
 // Declared (#138): they stay on the host, which the parent listens on.
-/** A submit passed validation: the values, and `saved` when a `source` stored them. */
+/** A submit passed validation: the values, and `saved` when the `save` or the `source` stored them — after they did. */
 @event 'pdx-submit': { values: Record<string, unknown>; saved?: boolean };
-/** The `source` refused the save. */
+/** The `save` or the `source` refused the save; the server's field errors are on the fields. */
 @event 'pdx-submit-error': { error: unknown };
 // What its form is (#293), which an agent's page card reads.
 @state dirty = !!form?.dirty();
@@ -45,7 +45,13 @@ import '@pdxui/design/components/form.css';
 @prop scrollToError: boolean = true;
 /** CSS class for the inner <form> element. */
 @prop formClass: string = '';
-/** DataSource for auto-load/save. When set, submit saves via DS. */
+/**
+ * Saves the values on submit: a promise, through the form's own submit. A rejection whose body names
+ * fields, `{ errors: { email: ['Taken'] } }` as a 422 sends it, puts each message on its field; when
+ * it resolves, `pdx-submit` fires with `saved`.
+ */
+@prop save: ((values: Record<string, unknown>) => unknown) | null = null;
+/** DataSource for auto-load/save. When set, submit saves via DS, the same way as `save`. */
 @prop source: Record<string, unknown> | null = null;
 /** Record ID to load from the DataSource. */
 @prop recordId: string = '';
@@ -133,34 +139,58 @@ $effect(() => {
   if (record && !f.dirty()) f.reset(record);
 });
 
+/** The save a submit runs: the `save` prop, or the `source`'s update and sync; none, and the app saves. */
+function saveOf() {
+  if (save) return save;
+  const s = source;
+  if (!s) return null;
+  return (values) => {
+    s.update(values);
+    return s.sync();
+  };
+}
+
+/** A refused submit: its fields are in error, from the rules or from the server. */
+function showRefused(f) {
+  refused = true;
+  announceInvalid(f);
+  scrollToFirstError();
+}
+
+/** The submit running now: a second one while it runs is dropped, as `handleSubmit` drops it. */
+let running = null;
+
 function onSubmit(e) {
   e.preventDefault();
   const f = form;
-  if (!f) return;
-  // Touch all fields to show errors, then validate.
-  f.validate().then((isValid) => {
-    refused = !isValid;
-    if (!isValid) {
-      announceInvalid(f);
-      scrollToFirstError();
+  if (!f || running) return;
+  const run = saveOf();
+  if (!run) {
+    // No save of its own: touch all fields to show errors, validate, and the parent saves.
+    running = f.validate().then((isValid) => {
+      refused = !isValid;
+      if (!isValid) return showRefused(f);
+      invalidCount = 0;
+      pdxSubmit({ values: f.getValues() });
+    }).finally(() => { running = null; });
+    return;
+  }
+  // The form's own submit (#1888): it validates, saves, and puts a rejection's field errors on the
+  // fields, which is core's to read (`applyServerErrors`); only the outcome is told here.
+  let values = null;
+  running = f.handleSubmit(async (submitted) => {
+    values = submitted;
+    await run(submitted);
+  })(e).then(() => {
+    if (f.state() === 'success') {
+      refused = false;
+      invalidCount = 0;
+      pdxSubmit({ values, saved: true });
       return;
     }
-    invalidCount = 0;
-    const values = f.getValues();
-    const s = source;
-    if (s) {
-      // DataSource auto-save: update the record and sync.
-      s.update(values);
-      s.sync().then(() => {
-        pdxSubmit({ values, saved: true });
-      }).catch((err) => {
-        pdxSubmitError({ error: err });
-      });
-    } else {
-      // Standard submit: the parent handles the event.
-      pdxSubmit({ values });
-    }
-  });
+    if (f.state() === 'error') pdxSubmitError({ error: f.submitError() });
+    showRefused(f);
+  }).finally(() => { running = null; });
 }
 
 function onReset(e) {

@@ -33,10 +33,11 @@ is one `<pdx-form name>` each under `createFormCoordinator()` (recipes: *A long 
 | `autocomplete` | `autocomplete` | string | `'off'` | HTML autocomplete attribute. |
 | `scrollToError` | `scrolltoerror` | boolean | `true` | Scroll to first error field on failed validation. |
 | `formClass` | `formclass` | string | `''` | CSS class for the inner <form> element. |
-| `source` | — | Record<string, unknown> \| null | `null` | DataSource for auto-load/save. When set, submit saves via DS. |
+| `save` | — | ((values: Record<string, unknown>) => unknown) \| null | `null` | Saves the values on submit: a promise, through the form's own submit. A rejection whose body names fields, `{ errors: { email: ['Taken'] } }` as a 422 sends it, puts each message on its field; when it resolves, `pdx-submit` fires with `saved`. |
+| `source` | — | Record<string, unknown> \| null | `null` | DataSource for auto-load/save. When set, submit saves via DS, the same way as `save`. |
 | `recordId` | `recordid` | string | `''` | Record ID to load from the DataSource. |
 
-**Events:** `pdx-submit` → `detail: { values: Record<string, unknown>; saved?: boolean }` — A submit passed validation: the values, and `saved` when a `source` stored them.; `pdx-submit-error` → `detail: { error: unknown }` — The `source` refused the save.
+**Events:** `pdx-submit` → `detail: { values: Record<string, unknown>; saved?: boolean }` — A submit passed validation: the values, and `saved` when the `save` or the `source` stored them — after they did.; `pdx-submit-error` → `detail: { error: unknown }` — The `save` or the `source` refused the save; the server's field errors are on the fields.
 
 **Renders:** roles `status`
 
@@ -1130,5 +1131,33 @@ const allTypesForm = createForm({
     color: '#3b82f6', textarea: '', checkbox: false, switch: true,
   },
 });
+```
+
+**9. A Save the Server Refuses** — Give the form its save with `:save`: a function from the values to a promise. A rejection whose body names fields, as a 422's `{ errors: { email: ['…'] } }`, puts each message on its field; `pdx-submit` fires only once the save resolved. Here the server refuses any address at `example.com`.
+
+```html
+<div class="demo-block">
+  <pdx-form :form="signup" :save="register" data-test="server-errors-form">
+    <pdx-form-field :field="signup.email" label="Email" required data-test="server-errors-email">
+      <pdx-input name="email" ::value="signup.email" type="email"></pdx-input>
+    </pdx-form-field>
+    <pdx-form-actions submitLabel="Register" resetLabel="none"></pdx-form-actions>
+  </pdx-form>
+</div>
+
+@form signup: {
+  email: string { required, email }
+};
+```
+
+```js
+// A stand-in for the API: it answers as a server's validation problem does, a 422 whose body
+// names the field.
+async function register(values) {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  if (String(values.email).endsWith('@example.com')) {
+    throw { status: 422, data: { errors: { Email: ['This address is already registered.'] } } };
+  }
+}
 ```
 
