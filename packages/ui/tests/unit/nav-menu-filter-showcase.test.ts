@@ -3,7 +3,7 @@
 // and the menu keeps the group above each match, open. This mounts the menu with the sidebar's real
 // entries and reads the shell's binding from its source.
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, tick } from './helpers';
@@ -11,6 +11,13 @@ import { componentItems } from '../../../compiler/demo/showcase-new/nav-items';
 import '../../src/nav-menu/pdx-nav-menu.pdx';
 
 const APP = join(__dirname, '../../../compiler/demo/showcase-new/app.pdx');
+
+// The menu loads the filter's code the first time a filter is set: a first load slower than a tick,
+// as under the pre-push gate's load, left the menu unfiltered (#1998, as #1817 in nav-menu-filter).
+// The module is loaded here first, so the menu's own import() resolves from the cache.
+beforeAll(async () => {
+    await import('../../src/nav-menu/nav-filter');
+});
 
 describe('the showcase sidebar search', () => {
     beforeEach(cleanup);
