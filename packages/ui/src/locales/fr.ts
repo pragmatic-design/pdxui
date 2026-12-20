@@ -202,6 +202,7 @@ const fr: UiLocale = {
             replace: 'Remplacer', replaceAll: 'Tout remplacer', closeFind: 'Fermer', findCount: '{current} sur {total}',
             fullscreen: 'Plein écran', print: 'Imprimer',
             pasteText: 'Coller en texte brut',
+            limitReached: 'Limite de caractères atteinte : {max}',
             more: 'Plus',
             shortcuts: 'Raccourcis clavier',
             groupText: 'Texte',

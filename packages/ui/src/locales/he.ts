@@ -209,6 +209,7 @@ const he: UiLocale = {
             replace: 'החלפה', replaceAll: 'החלפת הכול', closeFind: 'סגירה', findCount: '{current} מתוך {total}',
             fullscreen: 'מסך מלא', print: 'הדפסה',
             pasteText: 'הדבקה כטקסט רגיל',
+            limitReached: 'הגעת למגבלת התווים: {max}',
             more: 'עוד',
             shortcuts: 'קיצורי מקלדת',
             groupText: 'טקסט',

@@ -198,6 +198,7 @@ const ja: UiLocale = {
             replace: '置換', replaceAll: 'すべて置換', closeFind: '閉じる', findCount: '{current} / {total}',
             fullscreen: '全画面表示', print: '印刷',
             pasteText: 'プレーンテキストとして貼り付け',
+            limitReached: '文字数の上限に達しました: {max}',
             more: 'その他',
             shortcuts: 'キーボードショートカット',
             groupText: 'テキスト',

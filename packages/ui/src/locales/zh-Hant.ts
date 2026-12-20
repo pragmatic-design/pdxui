@@ -199,6 +199,7 @@ const zhHant: UiLocale = {
             replace: '取代', replaceAll: '全部取代', closeFind: '關閉', findCount: '第 {current} 個，共 {total} 個',
             fullscreen: '全螢幕', print: '列印',
             pasteText: '貼上為純文字',
+            limitReached: '已達到字元上限：{max}',
             more: '更多',
             shortcuts: '鍵盤快速鍵',
             groupText: '文字',

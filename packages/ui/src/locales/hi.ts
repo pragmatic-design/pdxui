@@ -202,6 +202,7 @@ const hi: UiLocale = {
             replace: 'बदलें', replaceAll: 'सभी बदलें', closeFind: 'बंद करें', findCount: '{total} में से {current}',
             fullscreen: 'पूर्ण स्क्रीन', print: 'प्रिंट करें',
             pasteText: 'सादे टेक्स्ट के रूप में चिपकाएँ',
+            limitReached: 'वर्ण सीमा पूरी हो गई: {max}',
             more: 'अधिक',
             shortcuts: 'कीबोर्ड शॉर्टकट',
             groupText: 'टेक्स्ट',

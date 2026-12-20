@@ -213,6 +213,7 @@ const ru: UiLocale = {
             replace: 'Заменить', replaceAll: 'Заменить все', closeFind: 'Закрыть', findCount: '{current} из {total}',
             fullscreen: 'Во весь экран', print: 'Печать',
             pasteText: 'Вставить как обычный текст',
+            limitReached: 'Достигнут лимит символов: {max}',
             more: 'Ещё',
             shortcuts: 'Сочетания клавиш',
             groupText: 'Текст',

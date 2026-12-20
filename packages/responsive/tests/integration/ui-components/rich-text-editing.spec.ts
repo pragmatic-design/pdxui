@@ -122,6 +122,44 @@ test.describe('pdx-rich-text paste', () => {
     });
 });
 
+// A maximum length (#1865): real keys stop at it, and a longer value set from outside is the form's
+// `tooLong` and the host's `:state(over-limit)` — ElementInternals, which only a browser has.
+test.describe('pdx-rich-text maxlength', () => {
+    type Limited = HTMLElement & {
+        maxlength: number; setHTML(html: string): void; getText(): string;
+        checkValidity(): boolean; validity: ValidityState; validationMessage: string;
+    };
+    const HOST = 'section:not([hidden]) [data-test="rt"]';
+
+    test('typing stops at the limit: «Hello world» with maxlength 13 takes «ab» of «abc»', async ({ page }) => {
+        await open(page);
+        await page.locator(HOST).evaluate((el) => { (el as Limited).maxlength = 13; });
+        await page.keyboard.type('abc');
+        expect(await html(page)).toBe('<p>Hello worldab</p>');
+    });
+
+    test('a longer value set from outside stays whole, is tooLong and over-limit, and valid once shortened', async ({ page }) => {
+        await open(page);
+        const state = () => page.locator(HOST).evaluate((el) => {
+            const host = el as Limited;
+            return {
+                text: host.getText(), valid: host.checkValidity(), tooLong: host.validity.tooLong,
+                over: host.matches(':state(over-limit)'), message: host.validationMessage,
+            };
+        });
+        await page.locator(HOST).evaluate((el) => {
+            (el as Limited).maxlength = 5;
+            (el as Limited).setHTML('<p>abcdefgh</p>');
+        });
+        await expect.poll(async () => (await state()).text).toBe('abcdefgh');
+        expect(await state()).toEqual({ text: 'abcdefgh', valid: false, tooLong: true, over: true, message: 'Maximum 5 characters' });
+        await page.locator(CONTENT).click();
+        await page.keyboard.press('End');
+        for (let i = 0; i < 3; i++) await page.keyboard.press('Backspace');
+        expect(await state()).toEqual({ text: 'abcde', valid: true, tooLong: false, over: false, message: '' });
+    });
+});
+
 // Tab nests a list item, and Shift+Tab lifts that item alone, not the whole list.
 test.describe('pdx-rich-text list indentation', () => {
     /** A bullet list «a», «b», the caret at the end of «b». */

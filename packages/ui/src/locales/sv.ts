@@ -198,6 +198,7 @@ const sv: UiLocale = {
             replace: 'Ersätt', replaceAll: 'Ersätt alla', closeFind: 'Stäng', findCount: '{current} av {total}',
             fullscreen: 'Helskärm', print: 'Skriv ut',
             pasteText: 'Klistra in som oformaterad text',
+            limitReached: 'Teckengränsen är nådd: {max}',
             more: 'Mer',
             shortcuts: 'Kortkommandon',
             groupText: 'Text',

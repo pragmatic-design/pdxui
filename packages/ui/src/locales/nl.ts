@@ -200,6 +200,7 @@ const nl: UiLocale = {
             replace: 'Vervangen', replaceAll: 'Alles vervangen', closeFind: 'Sluiten', findCount: '{current} van {total}',
             fullscreen: 'Volledig scherm', print: 'Afdrukken',
             pasteText: 'Plakken als platte tekst',
+            limitReached: 'Tekenlimiet bereikt: {max}',
             more: 'Meer',
             shortcuts: 'Sneltoetsen',
             groupText: 'Tekst',

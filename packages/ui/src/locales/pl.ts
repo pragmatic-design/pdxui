@@ -209,6 +209,7 @@ const pl: UiLocale = {
             replace: 'Zamień', replaceAll: 'Zamień wszystko', closeFind: 'Zamknij', findCount: '{current} z {total}',
             fullscreen: 'Pełny ekran', print: 'Drukuj',
             pasteText: 'Wklej jako zwykły tekst',
+            limitReached: 'Osiągnięto limit znaków: {max}',
             more: 'Więcej',
             shortcuts: 'Skróty klawiaturowe',
             groupText: 'Tekst',

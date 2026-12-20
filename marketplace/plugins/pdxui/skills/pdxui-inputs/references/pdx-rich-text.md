@@ -155,6 +155,8 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `stickyToolbar` | `stickytoolbar` | boolean | `false` | The top toolbar stays at the top of the window while the document scrolls under it, below `--pdx-rt-sticky-offset` (#1869). |
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
 | `pasteMode` | `pastemode` | 'formatted' \| 'plain' | `'formatted'` | How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar item switches the mode until it is pressed again. Inside a code block a paste is always text. |
+| `maxlength` | `maxlength` | number | `0` | The most characters the text may hold (#1865), counted as `getCharacterCount()` counts them; 0 is no limit. Typing stops at it and a paste is cut to fit; a value set from outside is never cut, and past the limit the form validity is `tooLong`. |
+| `showCount` | `showcount` | boolean | `false` | A count under the editing area, `N/max` with a `maxlength` and `N` without (#1865). |
 | `readonly` | `readonly` | boolean | `false` | Makes the value read-only — visible but not editable. |
 | `autofocus` | `autofocus` | boolean | `false` | Focuses the editor on mount. |
 | `height` | `height` | string | `'auto'` | Fixed editor height. |
@@ -178,6 +180,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `getHTML()` | The document as HTML — what a copy to the clipboard carries — or '' before the editor is built. |
 | `getText()` | The document as plain text — a mention as `@label`, a variable as `{{key}}` — or '' before the editor is built. |
 | `getWordCount()` | How many words the document holds; 0 before the editor is built. |
+| `getCharacterCount()` | How many characters the document holds, as a person counts them (#1865): grapheme clusters of its text, a mention as its `@label`, a variable as its `{{key}}`, an image and the breaks between blocks as nothing. 0 before the editor is built. |
 | `isEmpty` _(read-only)_ | Read-only, via a ref: `el.isEmpty`. |
 | `execCommand(name)` | Run one editor command by name, the same ones the toolbar runs. Does nothing before the editor is built. |
 | `focus()` | Moves focus to it. |
@@ -188,9 +191,11 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 
 **Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-mention-add` → `detail: { id: string; label: string }` — A mention was inserted.; `pdx-paste` → `detail: { html: string; text: string; files: File[]; plain: boolean }` — A paste is about to go in (#1850), with what the clipboard holds: `html` ('' when there is none), `text`, the `files`, and `plain` when it pastes as text. `preventDefault()` refuses it; a listener may rewrite the detail, and what it leaves is pasted, through the same cleanup as the clipboard.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
 
-**States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.
+**Renders:** roles `status`
 
-**Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.
+**States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.; `:state(over-limit)` — The text is longer than `maxlength`, which only a value set from outside can make it; the form validity is `tooLong` and the count shows it.
+
+**Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.; `[data-part="count"]` — The character count under the editing area, `N/max` or `N`, with `show-count`.
 
 **Tokens:** `--pdx-rt-sticky-offset` — How far below the top of the window a `sticky-toolbar` stops: the height of the app's fixed header. `0px` by default.. Set one at `:root`, on a subtree, or on the element itself.
 
@@ -513,6 +518,29 @@ function onPaste(e) {
   e.detail.html = html.replace(/<a\b[^>]*>|<\/a>/gi, '');
   lastPaste = `${plain ? 'plain' : 'formatted'}, ${text.length} characters`;
 }
+```
+
+**Character count and limit** — `maxlength` stops typing at the limit and cuts a paste to what fits, formatting kept up to the cut; `show-count` draws the count under the text, and announces it once the limit is reached. Characters are counted as a reader counts them: a mention is its name, an image is nothing. A longer value set from outside is never cut: the second editor is `:state(over-limit)` and, in a form, `tooLong`.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    toolbar="bold italic | undo redo"
+    aria-label="Summary, at most 140 characters"
+    min-height="100px"
+    maxlength="140"
+    show-count
+  ></pdx-rich-text>
+  <pdx-rich-text
+    toolbar="bold italic | undo redo"
+    aria-label="Title, at most 20 characters"
+    output="html"
+    value="<p>A title that runs past its limit</p>"
+    min-height="60px"
+    maxlength="20"
+    show-count
+  ></pdx-rich-text>
+</div>
 ```
 
 **Find and replace** — Ctrl+F (Cmd+F) in the text opens the search at the top of the editor; Ctrl+H (Cmd+Option+F on a Mac) opens it with a replacement. Enter and Shift+Enter move between the matches, Escape closes it and puts the caret back. A word split between formats is one match; Replace all is one undo step.

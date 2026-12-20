@@ -212,6 +212,7 @@ const cs: UiLocale = {
             replace: 'Nahradit', replaceAll: 'Nahradit vše', closeFind: 'Zavřít', findCount: '{current} z {total}',
             fullscreen: 'Celá obrazovka', print: 'Tisk',
             pasteText: 'Vložit jako prostý text',
+            limitReached: 'Dosažen limit znaků: {max}',
             more: 'Více',
             shortcuts: 'Klávesové zkratky',
             groupText: 'Text',

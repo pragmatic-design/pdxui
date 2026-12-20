@@ -212,6 +212,7 @@ const uk: UiLocale = {
             replace: 'Замінити', replaceAll: 'Замінити все', closeFind: 'Закрити', findCount: '{current} з {total}',
             fullscreen: 'На весь екран', print: 'Друк',
             pasteText: 'Вставити як звичайний текст',
+            limitReached: 'Досягнуто ліміту символів: {max}',
             more: 'Більше',
             shortcuts: 'Комбінації клавіш',
             groupText: 'Текст',

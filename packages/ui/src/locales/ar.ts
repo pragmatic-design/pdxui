@@ -218,6 +218,7 @@ const ar: UiLocale = {
             replace: 'استبدال', replaceAll: 'استبدال الكل', closeFind: 'إغلاق', findCount: '{current} من {total}',
             fullscreen: 'ملء الشاشة', print: 'طباعة',
             pasteText: 'لصق كنص عادي',
+            limitReached: 'تم بلوغ الحد الأقصى للأحرف: {max}',
             more: 'المزيد',
             shortcuts: 'اختصارات لوحة المفاتيح',
             groupText: 'النص',

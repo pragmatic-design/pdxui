@@ -194,6 +194,34 @@ export const richText: ComponentManifest = {
                 </div>`,
         },
         {
+            // The character count (#1865): «Hello world» under a limit of 50, and a 20-character value set
+            // from outside past a limit of 10 — the host over-limit, the count in the danger ink.
+            id: 'rich-text-count',
+            title: 'Rich text — the character count, within the limit and past it',
+            html: `
+                <div style="width: 560px; max-width: 100%; display: grid; gap: 16px;">
+                    <pdx-rich-text
+                        data-test="rt-count"
+                        toolbar="minimal"
+                        value="${VALUE}"
+                        maxlength="50"
+                        show-count
+                        aria-label="Summary"
+                    ></pdx-rich-text>
+                    <pdx-rich-text
+                        data-test="rt-over"
+                        toolbar="minimal"
+                        output="html"
+                        maxlength="10"
+                        show-count
+                        aria-label="Title"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                document.querySelector('section:not([hidden]) [data-test="rt-over"]').value = '<p>Twenty characters!!</p>';
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
             // The heading and list items are menu buttons (#417): the heading menu, open. Its three
             // items each draw their own icon and name, and axe reads the menu's roles.
             id: 'rich-text-menu',
@@ -543,6 +571,35 @@ export const richText: ComponentManifest = {
                         selector: 'section:not([hidden]) [data-test="rt-code"] .pdx-hl-function',
                         description: 'a highlighted function name reads on the code block (#1915)',
                         contrast: { op: '>=', value: 4.5 },
+                    },
+                ],
+            },
+            'rich-text-count': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-count"] [data-part="count"]',
+                        description: 'the count reads on the editor (AA)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-over"] [data-part="count"]',
+                        description: 'the count past the limit reads in the danger ink (AA)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the count sits under the editing area, inside the host, at its end edge',
+                        parent: 'section:not([hidden]) [data-test="rt-count"]',
+                        children: {
+                            host: 'section:not([hidden]) [data-test="rt-count"]',
+                            field: 'section:not([hidden]) [data-test="rt-count"] [data-part="field"]',
+                            count: 'section:not([hidden]) [data-test="rt-count"] [data-part="count"]',
+                        },
+                        relations: [
+                            { description: 'count within host', left: 'count', op: 'contained-in', right: 'host' },
+                            { description: 'count under the field', left: 'field.bottom', op: '<=', right: 'count.top' },
+                        ],
                     },
                 ],
             },
@@ -992,7 +1049,8 @@ export const richText: ComponentManifest = {
     a11y: {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
             'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols',
-            'rich-text-fullscreen', 'rich-text-toolbar-more', 'rich-text-sticky', 'rich-text-shortcuts-open'],
+            'rich-text-fullscreen', 'rich-text-toolbar-more', 'rich-text-sticky', 'rich-text-shortcuts-open',
+            'rich-text-count'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -1159,6 +1217,8 @@ export const richText: ComponentManifest = {
             'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols', 'rich-text-fullscreen',
             // The full toolbar in 360px, its More button at the end of the row (#1869).
             'rich-text-toolbar-more',
+            // The character count, within the limit and past it (#1865).
+            'rich-text-count',
             // The keyboard shortcuts dialog (#1871).
             'rich-text-shortcuts-open'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the

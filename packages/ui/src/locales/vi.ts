@@ -200,6 +200,7 @@ const vi: UiLocale = {
             replace: 'Thay thế', replaceAll: 'Thay thế tất cả', closeFind: 'Đóng', findCount: '{current} trên {total}',
             fullscreen: 'Toàn màn hình', print: 'In',
             pasteText: 'Dán dưới dạng văn bản thuần',
+            limitReached: 'Đã đạt giới hạn ký tự: {max}',
             more: 'Thêm',
             shortcuts: 'Phím tắt',
             groupText: 'Văn bản',

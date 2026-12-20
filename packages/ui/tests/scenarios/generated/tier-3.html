@@ -265,6 +265,9 @@
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 host.openMenu('file');
                 await new Promise(r => requestAnimationFrame(r)); },
+        "rich-text-count": async function () { 
+                document.querySelector('section:not([hidden]) [data-test="rt-over"]').value = '<p>Twenty characters!!</p>';
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "rich-text-menu": async function () { 
                 const trigger = document.querySelector('section:not([hidden]) [data-test="rt-menu"] .pdx-rt-toolbar-btn[data-menu="heading"]');
                 if (trigger) trigger.click();
@@ -1058,6 +1061,28 @@
                         toolbar="minimal"
                         value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
                         aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-count">
+        <h3 class="scenario-caption">Rich text — the character count, within the limit and past it</h3>
+        <div style="width: 560px; max-width: 100%; display: grid; gap: 16px;">
+                    <pdx-rich-text
+                        data-test="rt-count"
+                        toolbar="minimal"
+                        value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        maxlength="50"
+                        show-count
+                        aria-label="Summary"
+                    ></pdx-rich-text>
+                    <pdx-rich-text
+                        data-test="rt-over"
+                        toolbar="minimal"
+                        output="html"
+                        maxlength="10"
+                        show-count
+                        aria-label="Title"
                     ></pdx-rich-text>
                 </div>
     </section>
