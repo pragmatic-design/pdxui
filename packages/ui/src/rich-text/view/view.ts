@@ -19,7 +19,8 @@ import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from '.
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
-import { parseClipboardHTML } from './clipboard.js';
+import { handlePaste, type PasteDetail } from './paste.js';
+import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
 import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
@@ -39,6 +40,7 @@ function attrsShallowEq(a: Record<string, unknown> | undefined, b: Record<string
     return true;
 }
 import { joinBlockAfterContainer } from '../commands/join.js';
+import type { ExtensionContext } from '../state/plugin.js';
 
 // ── Editor View ───────────────────────────────────────────────────
 
@@ -59,6 +61,16 @@ export interface EditorViewConfig extends EditorStateConfig {
    * they reach the document's.
    */
   hostCommands?: Record<string, () => boolean>;
+  /**
+   * How a paste reads the clipboard (#1849), asked at each paste: `formatted` keeps clean formatting,
+   * `plain` takes the text only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way.
+   */
+  pasteMode?: () => 'formatted' | 'plain';
+  /**
+   * Shown each paste before the cleanup (#1850): it may rewrite the detail, which is pasted as it is
+   * left, and false cancels the paste.
+   */
+  onPaste?: (detail: PasteDetail) => boolean;
 }
 
 /** The view of each editing element: what reaches an extension is the element, and a panel opened from its shortcut needs the view. */
@@ -85,6 +97,8 @@ export class EditorView {
   private writingDOMSelection = false;
   /** The DOM selection as the last syncDOMSelection left it, to tell its queued echo from a user move. */
   private writtenDOMSelection: DOMSelectionPoints | null = null;
+  /** The image being dragged inside the editor, from its dragstart to its drop or dragend. */
+  private draggedImageNode: DocNode | null = null;
 
   constructor(config: EditorViewConfig) {
     this.config = config;
@@ -192,10 +206,10 @@ export class EditorView {
     }
 
     // Notify extensions
-    const ctx = {
+    const ctx: ExtensionContext = {
       schema: this.state.schema,
       getState: () => this.state,
-      dispatch: (t: any) => this.dispatch(t),
+      dispatch: (t) => this.dispatch(t as EditorTransaction),
       getEditorElement: () => this.contentDOM,
     };
     for (const ext of this.state.extensions) {
@@ -306,10 +320,10 @@ export class EditorView {
   }
 
   destroy(): void {
-    const ctx = {
+    const ctx: ExtensionContext = {
       schema: this.state.schema,
       getState: () => this.state,
-      dispatch: (t: any) => this.dispatch(t),
+      dispatch: (t) => this.dispatch(t as EditorTransaction),
       getEditorElement: () => this.contentDOM,
     };
     for (const ext of this.state.extensions) {
@@ -618,12 +632,12 @@ export class EditorView {
         figure.addEventListener('dragstart', (e) => {
           e.dataTransfer!.effectAllowed = 'move';
           e.dataTransfer!.setData('text/plain', '__pdx-image-drag__');
-          (this as any)._draggedImageNode = node;
+          this.draggedImageNode = node;
           figure.classList.add('pdx-rt-image-dragging');
         });
         figure.addEventListener('dragend', () => {
           figure.classList.remove('pdx-rt-image-dragging');
-          (this as any)._draggedImageNode = null;
+          this.draggedImageNode = null;
         });
 
         // Assemble: toolbar inside imgWrap (positioned relative to image)
@@ -1162,6 +1176,10 @@ export class EditorView {
     // would run the shortcut on the previous caret. Not while composing: the IME owns it.
     if (!e.isComposing && !this.composition.isComposing) this.handleSelectionChange();
 
+    // A plain paste asked for by the previous key does not outlive the next one; the Ctrl/Cmd+Shift+V
+    // binding (extensions/paste-plain.ts) marks it again below (#1849).
+    clearPlainPaste(this.contentDOM);
+
     // The keymap's binding for the key, if it takes it. One that declines leaves the key its default:
     // Tab outside a list moves the focus (ListItem binds it only where it applies, #1871).
     const binding = this.state.keymap[keyString(e)];
@@ -1220,103 +1238,11 @@ export class EditorView {
   }
 
   private handlePaste(e: ClipboardEvent): void {
-    // Check for pasted image files first
-    const files = e.clipboardData?.files;
-    if (files && files.length > 0) {
-      for (const file of files) {
-        if (file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const src = reader.result as string;
-            const doc = this.state.doc;
-            const from = selFrom(this.state.selection);
-            let offset = 0;
-            const newChildren: DocNode[] = [];
-            let inserted = false;
-            for (const child of doc.content) {
-              const size = nodeSize(child);
-              newChildren.push(child);
-              if (!inserted && offset + size > from) {
-                newChildren.push(createNode('image', { src, alt: file.name, align: 'center' }));
-                inserted = true;
-              }
-              offset += size;
-            }
-            if (!inserted) newChildren.push(createNode('image', { src, alt: file.name, align: 'center' }));
-            const newDoc = createNode(doc.type, doc.attrs, newChildren, doc.marks);
-            const tr = this.createTransaction();
-            tr.setMeta('replaceDoc', newDoc);
-            this.dispatch(tr);
-          };
-          reader.readAsDataURL(file);
-          return;
-        }
-      }
-    }
-
-    const html = e.clipboardData?.getData('text/html');
-    const text = e.clipboardData?.getData('text/plain');
-
-    const tr = this.createTransaction();
-    const from = selFrom(this.state.selection);
-    const to = selTo(this.state.selection);
-
-    // Delete selection first
-    if (from !== to) {
-      tr.delete(from, to);
-    }
-
-    if (html && html.trim()) {
-      const nodes = parseClipboardHTML(html, this.state.schema, { dir: editorDirection(this) });
-      if (nodes.length > 0) {
-        if (nodes.length === 1 && nodes[0].type === 'paragraph') {
-          // Inline paste: extract plain text and insert at cursor
-          const pasteText = nodes[0].content
-            .map(c => c.text ?? '')
-            .join('');
-          if (pasteText) {
-            tr.insertText(pasteText, from);
-            tr.scrollIntoView();
-            this.dispatch(tr);
-            return;
-          }
-        } else {
-          // Block paste: replace doc with merged content
-          const doc = this.state.doc;
-          // Find current block and insert after it
-          let offset = 0;
-          const newChildren: DocNode[] = [];
-          let inserted = false;
-          for (const child of doc.content) {
-            const size = nodeSize(child);
-            const childEnd = offset + size;
-            newChildren.push(child);
-            if (!inserted && childEnd > from) {
-              // Insert pasted blocks after this block
-              for (const pNode of nodes) {
-                newChildren.push(pNode);
-              }
-              inserted = true;
-            }
-            offset = childEnd;
-          }
-          if (!inserted) {
-            for (const pNode of nodes) newChildren.push(pNode);
-          }
-          const newDoc = createNode(doc.type, doc.attrs, newChildren, doc.marks);
-          tr.setMeta('replaceDoc', newDoc);
-          this.dispatch(tr);
-          return;
-        }
-      }
-    }
-
-    // Fallback: plain text
-    if (text) {
-      tr.insertText(text, from);
-      tr.scrollIntoView();
-      this.dispatch(tr);
-    }
+    // Selection first, as for a key: a paste from the context menu right after a click, or a script's,
+    // arrives before the queued selectionchange, and would land on the previous caret.
+    if (!this.composition.isComposing) this.handleSelectionChange();
+    const plain = takePlainPaste(this.contentDOM) || this.config.pasteMode?.() === 'plain';
+    handlePaste(this, e, { dir: editorDirection(this), plain, onPaste: this.config.onPaste });
   }
 
   /** When pressing Enter on an empty line inside a wrapper (blockquote, list),
@@ -1501,7 +1427,7 @@ export class EditorView {
   }
 
   private handleDrop(e: DragEvent): void {
-    const draggedNode = (this as any)._draggedImageNode as DocNode | null;
+    const draggedNode = this.draggedImageNode;
     if (!draggedNode || e.dataTransfer?.getData('text/plain') !== '__pdx-image-drag__') return;
 
     e.preventDefault();
@@ -1540,7 +1466,7 @@ export class EditorView {
     const tr = this.createTransaction();
     tr.setMeta('replaceDoc', newDoc);
     this.dispatch(tr);
-    (this as any)._draggedImageNode = null;
+    this.draggedImageNode = null;
   }
 
   // ── Input Rules ─────────────────────────────────────────────

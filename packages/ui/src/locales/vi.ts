@@ -199,6 +199,7 @@ const vi: UiLocale = {
             findNext: 'Kết quả tiếp theo', matchCase: 'Phân biệt chữ hoa/thường', wholeWord: 'Toàn bộ từ', toggleReplace: 'Hiện hoặc ẩn thay thế',
             replace: 'Thay thế', replaceAll: 'Thay thế tất cả', closeFind: 'Đóng', findCount: '{current} trên {total}',
             fullscreen: 'Toàn màn hình', print: 'In',
+            pasteText: 'Dán dưới dạng văn bản thuần',
             more: 'Thêm',
             shortcuts: 'Phím tắt',
             groupText: 'Văn bản',

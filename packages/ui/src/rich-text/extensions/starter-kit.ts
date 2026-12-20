@@ -15,6 +15,7 @@ import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subs
 import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll, TextAlignment } from './nodes.js';
 import { Mention, Variable } from './inline-atoms.js';
 import { FindReplace } from './find-replace.js';
+import { PastePlain } from './paste-plain.js';
 
 /** All mark extensions */
 export const AllMarks = bundle([
@@ -40,6 +41,8 @@ export const StarterKit = bundle([
   History,
   MarkdownShortcuts,
   SelectAll,
+  // Ctrl/Cmd+Shift+V pastes as plain text (#1849).
+  PastePlain,
   // The toolbar's table and clear-formatting buttons (#1696).
   TableCommands,
   ClearFormatting,
@@ -57,6 +60,8 @@ export const MinimalKit = bundle([
   Paragraph, HardBreak,
   History,
   SelectAll,
+  // Ctrl/Cmd+Shift+V pastes as plain text (#1849).
+  PastePlain,
 ]);
 
 /** Document kit: full formatting + all block types (for page editing) */
@@ -69,6 +74,8 @@ export const DocumentKit = bundle([
   History,
   MarkdownShortcuts,
   SelectAll,
+  // Ctrl/Cmd+Shift+V pastes as plain text (#1849).
+  PastePlain,
   // The toolbar's table and clear-formatting buttons (#1696).
   TableCommands,
   ClearFormatting,

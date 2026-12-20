@@ -4,10 +4,10 @@
 
 import { marksAtSelection } from '../model/selection.js';
 import { textAlignAt } from '../commands/align.js';
-import type { Mark } from '../model/types.js';
 import { uiString } from '../../shared/i18n';
 import '../rich-text-strings';
 import type { Keymap } from '../state/plugin.js';
+import type { EditorState } from '../state/state.js';
 import { shortcutFor } from '../view/shortcuts.js';
 // Every button is a <pdx-icon>, so the toolbar registers it: nothing else in the editor did, and on a
 // page where the editor drew the only icons every button stayed empty. With it, the icons of the
@@ -52,6 +52,7 @@ import iconMaximize from '../../icon/pragmatic/maximize';
 import iconPrinter from '../../icon/pragmatic/printer';
 import iconMoreHorizontal from '../../icon/pragmatic/more-horizontal';
 import iconKeyboard from '../../icon/pragmatic/keyboard';
+import iconClipboard from '../../icon/pragmatic/clipboard';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -65,6 +66,7 @@ export function defineToolbarIcons(): void {
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
     'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch, omega: iconOmega,
     maximize: iconMaximize, printer: iconPrinter, 'more-horizontal': iconMoreHorizontal, keyboard: iconKeyboard,
+    clipboard: iconClipboard,
   });
 }
 
@@ -74,8 +76,8 @@ export interface ToolbarItem {
   /** Key of the button's name in the `rich-text` component strings — never the text itself. */
   label: string;
   command: string;
-  isActive?: (state: any) => boolean;
-  isDisabled?: (state: any) => boolean;
+  isActive?: (state: EditorState) => boolean;
+  isDisabled?: (state: EditorState) => boolean;
   type?: 'button' | 'dropdown' | 'separator';
   children?: ToolbarItem[];  // for dropdowns
   /** A dropdown whose children are one choice among them: `menuitemradio`, the current one checked by its `isActive`. */
@@ -182,6 +184,8 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   // The editor over the whole window, and the document printed alone (#1868): the element's own.
   fullscreen: { name: 'fullscreen', icon: 'maximize', label: 'fullscreen', command: 'toggleFullscreen', host: 'toggle' },
   print: { name: 'print', icon: 'printer', label: 'print', command: 'print', host: 'action' },
+  // Every paste as plain text until pressed again (#1849): the element's own, in no preset.
+  pasteText: { name: 'pasteText', icon: 'clipboard', label: 'pasteText', command: 'togglePasteText', host: 'toggle' },
   // The dialog of the editor's keyboard shortcuts (#1871), also opened by Alt+0.
   shortcuts: { name: 'shortcuts', icon: 'keyboard', label: 'shortcuts', command: 'showShortcuts' },
 };
@@ -208,14 +212,14 @@ export const TOOLBAR_PRESETS: Record<string, string> = {
 
 // ── Helpers ───────────────────────────────────────────────────
 
-function hasMarkInSelection(state: any, markType: string): boolean {
+function hasMarkInSelection(state: EditorState, markType: string): boolean {
   // At a caret with marks pending (Ctrl+B, not typed yet), the button shows what will be typed.
   if (state.storedMarks && state.selection.anchor === state.selection.head) {
-    return (state.storedMarks as readonly Mark[]).some(m => m.type === markType);
+    return state.storedMarks.some(m => m.type === markType);
   }
   try {
     const marks = marksAtSelection(state.doc, state.selection);
-    return marks.some((m: any) => m.type === markType);
+    return marks.some((m) => m.type === markType);
   } catch {
     return false;
   }

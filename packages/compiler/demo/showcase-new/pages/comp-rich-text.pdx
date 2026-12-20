@@ -24,6 +24,9 @@
     <!-- ═══ Mentions and variables ═══ -->
     <app-demo-comp-rich-text-mentions class="demo-section"></app-demo-comp-rich-text-mentions>
 
+    <!-- ═══ Paste ═══ -->
+    <app-demo-comp-rich-text-paste class="demo-section"></app-demo-comp-rich-text-paste>
+
     <!-- ═══ Find and replace ═══ -->
     <app-demo-comp-rich-text-find class="demo-section"></app-demo-comp-rich-text-find>
 
@@ -57,6 +60,7 @@
         <div class="opt-row"><code>Ctrl+F</code><span>Find (Cmd+F on a Mac)</span></div>
         <div class="opt-row"><code>Ctrl+H</code><span>Find and replace (Cmd+Option+F on a Mac)</span></div>
         <div class="opt-row"><code>Ctrl+Shift+X</code><span>Strikethrough</span></div>
+        <div class="opt-row"><code>Ctrl+Shift+V</code><span>Paste as plain text (Cmd+Shift+V on a Mac)</span></div>
         <div class="opt-row"><code>Ctrl+Alt+1-6</code><span>Heading 1-6</span></div>
         <div class="opt-row"><code>Ctrl+Shift+8</code><span>Bullet List</span></div>
         <div class="opt-row"><code>Ctrl+Shift+7</code><span>Ordered List</span></div>
@@ -85,6 +89,7 @@
         <div class="opt-row"><code>sticky-toolbar</code><span>boolean</span><span>false</span><span>The toolbar stays at the top of the window, below <code>--pdx-rt-sticky-offset</code></span></div>
         <div class="opt-row"><code>preset</code><span>string</span><span>"starter"</span><span>starter, minimal, document</span></div>
         <div class="opt-row"><code>placeholder</code><span>string</span><span>""</span><span>Placeholder when empty</span></div>
+        <div class="opt-row"><code>paste-mode</code><span>string</span><span>"formatted"</span><span>formatted, plain: every paste as text</span></div>
         <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div>
         <div class="opt-row"><code>height</code><span>string</span><span>"auto"</span><span>Editor height (CSS value)</span></div>
         <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div>
@@ -102,6 +107,7 @@
         <div class="opt-row"><code>pdx-focus / pdx-blur</code><span>—</span><span>no</span><span>The editing area received or lost focus</span></div>
         <div class="opt-row"><code>pdx-ready</code><span>{ editor }</span><span>no</span><span>The editor is built</span></div>
         <div class="opt-row"><code>pdx-mention-add</code><span>{ id, label }</span><span>no</span><span>A mention was inserted</span></div>
+        <div class="opt-row"><code>pdx-paste</code><span>{ html, text, files, plain }</span><span>no</span><span>A paste is about to go in: cancelable, and the detail it leaves is pasted</span></div>
       </div>
 
       <h3 class="pdx-txt-subheading" style="margin-top:var(--pdx-space-lg)">States and parts</h3>

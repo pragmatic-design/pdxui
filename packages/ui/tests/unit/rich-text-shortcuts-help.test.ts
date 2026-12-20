@@ -4,7 +4,7 @@
 //
 // The focus trap and the keyboard inside the dialog are measured in a browser: rich-text.manifest.ts,
 // the `rich-text-shortcuts` scenario.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { getComponentStrings } from '@pdxui/core';
 import '../../src/rich-text/pdx-rich-text.pdx';
 import { createEditorState } from '../../src/rich-text/state/state';
@@ -87,10 +87,14 @@ describe('pdx-rich-text keyboard shortcuts — built from the keymaps (#1871)', 
         const el = await mountEditor({ toolbar: 'bold' });
         content(el).focus();
         keydown(content(el), { key: '0', code: 'Digit0', altKey: true });
-        await settle(200);
-        const dialog = document.querySelector('pdx-dialog');
-        expect(dialog, 'Alt+0 opened no dialog').toBeTruthy();
-        expect((dialog as HTMLElement & { open: boolean }).open).toBe(true);
+        // The dialog's module is imported on first use: wait for it, not for a fixed time.
+        const dialog = await vi.waitFor(() => {
+            const d = document.querySelector<HTMLElement & { open: boolean }>('pdx-dialog');
+            expect(d, 'Alt+0 opened no dialog').toBeTruthy();
+            expect(d!.open).toBe(true);
+            expect(d!.querySelector('.pdx-rt-shortcuts h3'), 'the dialog has no content yet').toBeTruthy();
+            return d!;
+        });
         expect(dialog!.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Keyboard shortcuts');
         const groups = Array.from(dialog!.querySelectorAll('.pdx-rt-shortcuts h3')).map(h => h.textContent!.trim());
         expect(groups).toEqual(['Text', 'Blocks', 'Lists', 'Editing']);
@@ -115,14 +119,17 @@ describe('pdx-rich-text keyboard shortcuts — built from the keymaps (#1871)', 
         const { createSelection } = await import('../../src/rich-text/model/selection');
         view.dispatch(createTransaction(view.state as never).setSelection(createSelection(3, 7)));
         keydown(content(el), { key: '0', code: 'Digit0', altKey: true });
-        await settle(200);
-        const close = document.querySelector<HTMLButtonElement>('pdx-dialog [data-part="close"]');
-        expect(close, 'the dialog has no close button').toBeTruthy();
-        close!.click();
-        await settle(200);
-        expect(document.activeElement).toBe(content(el));
+        const close = await vi.waitFor(() => {
+            const c = document.querySelector<HTMLButtonElement>('pdx-dialog [data-part="close"]');
+            expect(c, 'the dialog has no close button').toBeTruthy();
+            return c!;
+        });
+        close.click();
+        await vi.waitFor(() => {
+            expect(document.querySelector('pdx-dialog'), 'the closed dialog is left in the page').toBeNull();
+            expect(document.activeElement).toBe(content(el));
+        });
         expect([view.state.selection.anchor, view.state.selection.head]).toEqual([3, 7]);
-        expect(document.querySelector('pdx-dialog'), 'the closed dialog is left in the page').toBeNull();
     });
 
     it('the `shortcuts` toolbar item opens it too, and is in the full preset', async () => {
@@ -131,8 +138,7 @@ describe('pdx-rich-text keyboard shortcuts — built from the keymaps (#1871)', 
         expect(btn, 'no shortcuts button in the full toolbar').toBeTruthy();
         expect(btn!.getAttribute('aria-label')).toBe('Keyboard shortcuts (Alt+0)');
         btn!.click();
-        await settle(200);
-        expect(document.querySelector('pdx-dialog .pdx-rt-shortcuts')).toBeTruthy();
+        await vi.waitFor(() => expect(document.querySelector('pdx-dialog .pdx-rt-shortcuts')).toBeTruthy());
     });
 });
 

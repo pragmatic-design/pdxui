@@ -197,6 +197,7 @@ const zhHans: UiLocale = {
             findNext: '下一个匹配项', matchCase: '区分大小写', wholeWord: '全字匹配', toggleReplace: '显示或隐藏替换',
             replace: '替换', replaceAll: '全部替换', closeFind: '关闭', findCount: '第 {current} 个，共 {total} 个',
             fullscreen: '全屏', print: '打印',
+            pasteText: '粘贴为纯文本',
             more: '更多',
             shortcuts: '键盘快捷键',
             groupText: '文本',

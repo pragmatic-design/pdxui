@@ -522,7 +522,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // (`all: true`, readAllPages), a source's `tags` through the invalidation channel (not the cache,
     // which a source does not import: that kept pdx-select + pdx-list in its ceiling), and the grid
     // hiding its rows under a failed reload.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 437.5 },
+    // 437.5 → 438.5 (the owner's standing rule; on rebuilt dists here, 437.8 with #1845 and 438.2 with
+    // #1849, plus CI's margin): pdx-rich-text's paste. #1845 inserts what is pasted into the block at
+    // the caret, splitting and joining it, instead of a block after it; #1849 pastes as plain text from
+    // Ctrl+Shift+V, the `paste-mode` prop and the `pasteText` toolbar item with its icon and string.
+    // Every paste runs it, so none of it waits for a first use.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 438.5 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

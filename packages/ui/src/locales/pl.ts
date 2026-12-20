@@ -208,6 +208,7 @@ const pl: UiLocale = {
             findNext: 'Następne wystąpienie', matchCase: 'Uwzględniaj wielkość liter', wholeWord: 'Całe słowo', toggleReplace: 'Pokaż lub ukryj zamianę',
             replace: 'Zamień', replaceAll: 'Zamień wszystko', closeFind: 'Zamknij', findCount: '{current} z {total}',
             fullscreen: 'Pełny ekran', print: 'Drukuj',
+            pasteText: 'Wklej jako zwykły tekst',
             more: 'Więcej',
             shortcuts: 'Skróty klawiaturowe',
             groupText: 'Tekst',

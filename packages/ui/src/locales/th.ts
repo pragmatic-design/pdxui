@@ -199,6 +199,7 @@ const th: UiLocale = {
             findNext: 'รายการถัดไป', matchCase: 'ตรงตามตัวพิมพ์', wholeWord: 'ทั้งคำ', toggleReplace: 'แสดงหรือซ่อนการแทนที่',
             replace: 'แทนที่', replaceAll: 'แทนที่ทั้งหมด', closeFind: 'ปิด', findCount: '{current} จาก {total}',
             fullscreen: 'เต็มหน้าจอ', print: 'พิมพ์',
+            pasteText: 'วางเป็นข้อความธรรมดา',
             more: 'เพิ่มเติม',
             shortcuts: 'แป้นพิมพ์ลัด',
             groupText: 'ข้อความ',

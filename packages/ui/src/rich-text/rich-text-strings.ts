@@ -21,6 +21,8 @@ registerComponentStrings('rich-text', {
     insertSymbol: 'Special characters',
     // The editor over the whole window, and the document printed alone (#1868).
     fullscreen: 'Full screen', print: 'Print',
+    // The toolbar toggle that makes every paste plain text until it is pressed again (#1849).
+    pasteText: 'Paste as plain text',
     // The toolbar's menu of the groups a narrow toolbar cannot show (#1869).
     more: 'More',
     // The keyboard shortcuts dialog (#1871): its title (also its toolbar button), its groups, and the

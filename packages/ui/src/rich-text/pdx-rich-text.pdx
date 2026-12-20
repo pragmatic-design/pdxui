@@ -63,6 +63,12 @@ import '@pdxui/design/components/menu.css';
 @event 'pdx-blur': void;
 /** The editor is built; the imperative API has been there since setup. */
 @event 'pdx-ready': { editor: EditorView };
+/**
+ * A paste is about to go in (#1850), with what the clipboard holds: `html` ('' when there is none),
+ * `text`, the `files`, and `plain` when it pastes as text. `preventDefault()` refuses it; a listener may
+ * rewrite the detail, and what it leaves is pasted, through the same cleanup as the clipboard.
+ */
+@event(cancelable) 'pdx-paste': { html: string; text: string; files: File[]; plain: boolean };
 // On the host as a custom state (#132); the editing area carries no class for it.
 @state readonly = !!readonly;
 // Set by the toolbar's fullscreen and print buttons, or execCommand (#1868); rich-text.css draws both.
@@ -81,6 +87,12 @@ import '@pdxui/design/components/menu.css';
  */
 @prop stickyToolbar: boolean = false;
 @prop placeholder: string = '';
+/**
+ * How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text
+ * only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar
+ * item switches the mode until it is pressed again. Inside a code block a paste is always text.
+ */
+@prop pasteMode: 'formatted' | 'plain' = 'formatted';
 @prop readonly: boolean = false;
 @prop autofocus: boolean = false;
 @prop height: string = 'auto';
@@ -249,6 +261,23 @@ function toggleFullscreen(): boolean {
   setFullscreen(!isFullscreen);
   return true;
 }
+// ── Paste as plain text (#1849): the toolbar toggle overrides `paste-mode` until pressed again ──
+// null: the prop decides.
+let plainPaste: boolean | null = null;
+const pastesPlain = (): boolean => plainPaste ?? untracked(() => pasteMode) === 'plain';
+/** The toggle's aria-pressed and look follow the mode in force. */
+function showPasteMode(): void {
+  const on = pastesPlain();
+  const button = toolbarEl?.querySelector('[data-command="togglePasteText"]');
+  button?.setAttribute('aria-pressed', String(on));
+  button?.classList.toggle('pdx-rt-active', on);
+}
+function togglePasteText(): boolean {
+  plainPaste = !pastesPlain();
+  showPasteMode();
+  return true;
+}
+
 /** Print the document alone: the host is marked until the browser says the print is over. */
 function printDocument(): boolean {
   printing = true;
@@ -354,7 +383,10 @@ $effect(() => {
       },
       onFocus: () => pdxFocus(),
       onBlur: () => pdxBlur(),
-      hostCommands: { toggleFullscreen, print: printDocument },
+      hostCommands: { toggleFullscreen, print: printDocument, togglePasteText },
+      pasteMode: () => (pastesPlain() ? 'plain' : 'formatted'),
+      // The detail goes out as this object and is read back after the dispatch.
+      onPaste: (detail) => pdxPaste(detail),
     };
 
     const view = new EditorView(config);
@@ -377,6 +409,7 @@ $effect(() => {
         variables: () => variableItems(inlineRefs.variables()),
         overflow: true,
       });
+      showPasteMode();
     }
 
     // Bubble toolbar: what `toolbar` names, or its own set when `toolbar` is left at its default (#1869).
@@ -439,6 +472,12 @@ $effect(() => {
 $effect(() => {
   const on = !!stickyToolbar;
   whenBuilt(() => { toolbarEl?.classList.toggle('pdx-rt-toolbar-sticky', on); });
+});
+
+// ── Paste mode: the toggle follows the prop while it has not been pressed (#1849) ──
+$effect(() => {
+  const mode = pasteMode;
+  whenBuilt(() => { if (mode !== undefined) showPasteMode(); });
 });
 
 // ── Variables in: the toolbar's variable button follows the list, without a rebuild (#1699) ──

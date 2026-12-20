@@ -201,6 +201,7 @@ const fr: UiLocale = {
             findNext: 'Occurrence suivante', matchCase: 'Respecter la casse', wholeWord: 'Mot entier', toggleReplace: 'Afficher ou masquer le remplacement',
             replace: 'Remplacer', replaceAll: 'Tout remplacer', closeFind: 'Fermer', findCount: '{current} sur {total}',
             fullscreen: 'Plein écran', print: 'Imprimer',
+            pasteText: 'Coller en texte brut',
             more: 'Plus',
             shortcuts: 'Raccourcis clavier',
             groupText: 'Texte',

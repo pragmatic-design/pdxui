@@ -1307,6 +1307,8 @@ exports[`observed attributes > are the ones each component has always observed 1
     "min-height",
     "minheight",
     "output",
+    "paste-mode",
+    "pastemode",
     "placeholder",
     "preset",
     "readonly",

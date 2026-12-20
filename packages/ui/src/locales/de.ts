@@ -200,6 +200,7 @@ const de: UiLocale = {
             findNext: 'Nächster Treffer', matchCase: 'Groß-/Kleinschreibung beachten', wholeWord: 'Ganzes Wort', toggleReplace: 'Ersetzen ein-/ausblenden',
             replace: 'Ersetzen', replaceAll: 'Alle ersetzen', closeFind: 'Schließen', findCount: '{current} von {total}',
             fullscreen: 'Vollbild', print: 'Drucken',
+            pasteText: 'Als reinen Text einfügen',
             more: 'Mehr',
             shortcuts: 'Tastenkombinationen',
             groupText: 'Text',

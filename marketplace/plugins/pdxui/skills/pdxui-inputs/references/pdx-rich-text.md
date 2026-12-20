@@ -154,6 +154,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `toolbarMode` | `toolbarmode` | string | `'top'` | Toolbar layout: 'top' (a bar above the text) or 'bubble' (floating over the selection). |
 | `stickyToolbar` | `stickytoolbar` | boolean | `false` | The top toolbar stays at the top of the window while the document scrolls under it, below `--pdx-rt-sticky-offset` (#1869). |
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
+| `pasteMode` | `pastemode` | 'formatted' \| 'plain' | `'formatted'` | How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar item switches the mode until it is pressed again. Inside a code block a paste is always text. |
 | `readonly` | `readonly` | boolean | `false` | Makes the value read-only — visible but not editable. |
 | `autofocus` | `autofocus` | boolean | `false` | Focuses the editor on mount. |
 | `height` | `height` | string | `'auto'` | Fixed editor height. |
@@ -185,7 +186,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `setHTML(markup)` | Replace the document with this HTML, waiting for the editor when it is not built yet. |
 | `clear()` | Clears the value. |
 
-**Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-mention-add` → `detail: { id: string; label: string }` — A mention was inserted.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-mention-add` → `detail: { id: string; label: string }` — A mention was inserted.; `pdx-paste` → `detail: { html: string; text: string; files: File[]; plain: boolean }` — A paste is about to go in (#1850), with what the clipboard holds: `html` ('' when there is none), `text`, the `files`, and `plain` when it pastes as text. `preventDefault()` refuses it; a listener may rewrite the detail, and what it leaves is pasted, through the same cleanup as the clipboard.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
 
 **States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.
 
@@ -202,12 +203,12 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` to `###### ` for headings, `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `> ` for a quote, `- ` and `1. ` for lists, `[ ] ` for a task, `` ```js `` for a code block, `---` for a rule; an address followed by a space becomes a link, and Backspace right after a shortcut undoes it. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative.
+**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` to `###### ` for headings, `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `> ` for a quote, `- ` and `1. ` for lists, `[ ] ` for a task, `` ```js `` for a code block, `---` for a rule; an address followed by a space becomes a link, and Backspace right after a shortcut undoes it. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative. A paste keeps clean formatting; Ctrl+Shift+V pastes as plain text, and the clipboard button next to redo (`pasteText`, in no preset) makes every paste plain text until it is pressed again.
 
 ```html
 <div class="demo-area">
   <pdx-rich-text
-    toolbar="full"
+    toolbar="bold italic underline strike subscript superscript | textColor highlightColor clearFormatting | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo pasteText | find source | fullscreen print shortcuts"
     placeholder="Start writing..."
     min-height="300px"
     :value="doc"
@@ -482,6 +483,36 @@ const variables = [
 const doc = '<p>Dear <span data-variable="customer.name">{{customer.name}}</span>, your order '
   + '<span data-variable="order.number">{{order.number}}</span> has shipped. '
   + '<span data-mention="u3">@Luca Verdi</span> will follow up.</p>';
+```
+
+**Paste** — A paste keeps clean formatting and lands at the caret; Ctrl+Shift+V pastes as plain text. Before anything goes in, the editor fires a cancelable `pdx-paste` with what the clipboard holds: this one takes the links out of what is pasted, and refuses a paste of files. What a listener writes goes through the same cleanup as the clipboard.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    toolbar="bold italic link | undo redo pasteText"
+    aria-label="Paste here"
+    min-height="140px"
+    @pdx-paste="onPaste"
+  ></pdx-rich-text>
+  <p class="pdx-txt-small pdx-ink-muted">Last paste: <strong>{{ lastPaste || '—' }}</strong></p>
+</div>
+```
+
+```js
+let lastPaste = $signal('');
+
+function onPaste(e) {
+  const { html, text, files, plain } = e.detail;
+  if (files.length > 0) {
+    e.preventDefault();
+    lastPaste = `refused: ${files.length} file(s)`;
+    return;
+  }
+  // Keep the link text, drop the link.
+  e.detail.html = html.replace(/<a\b[^>]*>|<\/a>/gi, '');
+  lastPaste = `${plain ? 'plain' : 'formatted'}, ${text.length} characters`;
+}
 ```
 
 **Find and replace** — Ctrl+F (Cmd+F) in the text opens the search at the top of the editor; Ctrl+H (Cmd+Option+F on a Mac) opens it with a replacement. Enter and Shift+Enter move between the matches, Escape closes it and puts the caret back. A word split between formats is one match; Replace all is one undo step.

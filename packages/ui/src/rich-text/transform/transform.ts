@@ -25,9 +25,7 @@ export class Transform {
     const stepMapping = s.getMapping();
     if (!stepMapping.empty) {
       // Merge step mapping into our accumulated mapping
-      for (const r of (stepMapping as any).ranges ?? []) {
-        this.mapping.addRange(r.from, r.to, r.size);
-      }
+      this.mapping.appendMapping(stepMapping);
     }
     this.doc = result.doc!;
     return this;
@@ -88,7 +86,7 @@ export class Transform {
 
   /** Set the type of blocks in range */
   setBlockType(from: Pos, _to: Pos, type: string, attrs?: Attrs): this {
-    return this.step(new SetNodeAttrsStep(from, { ...attrs, __setType: type } as any));
+    return this.step(new SetNodeAttrsStep(from, { ...attrs, __setType: type }));
   }
 
   /** Set node attributes at position */

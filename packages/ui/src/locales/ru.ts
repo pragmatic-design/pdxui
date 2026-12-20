@@ -212,6 +212,7 @@ const ru: UiLocale = {
             findNext: 'Следующее совпадение', matchCase: 'Учитывать регистр', wholeWord: 'Слово целиком', toggleReplace: 'Показать или скрыть замену',
             replace: 'Заменить', replaceAll: 'Заменить все', closeFind: 'Закрыть', findCount: '{current} из {total}',
             fullscreen: 'Во весь экран', print: 'Печать',
+            pasteText: 'Вставить как обычный текст',
             more: 'Ещё',
             shortcuts: 'Сочетания клавиш',
             groupText: 'Текст',

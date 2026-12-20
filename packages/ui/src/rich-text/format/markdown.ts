@@ -340,7 +340,7 @@ function parseInline(text: string): DocNode[] {
     }
 
     // Plain text (up to next special char)
-    const plainMatch = remaining.match(/^[^*~`\[=\n]+/);
+    const plainMatch = remaining.match(/^[^*~`[=\n]+/);
     if (plainMatch) {
       nodes.push(createText(plainMatch[0]));
       remaining = remaining.slice(plainMatch[0].length);

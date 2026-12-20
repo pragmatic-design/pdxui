@@ -29907,6 +29907,16 @@
             },
             {
               "kind": "field",
+              "name": "pasteMode",
+              "description": "How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text\nonly. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar\nitem switches the mode until it is pressed again. Inside a code block a paste is always text.",
+              "type": {
+                "text": "'formatted' | 'plain'"
+              },
+              "default": "'formatted'",
+              "attribute": "pastemode"
+            },
+            {
+              "kind": "field",
               "name": "readonly",
               "description": "Makes the value read-only — visible but not editable.",
               "type": {
@@ -30162,6 +30172,14 @@
               "detail": "{ editor: EditorView }"
             },
             {
+              "name": "pdx-paste",
+              "type": {
+                "text": "CustomEvent"
+              },
+              "description": "A paste is about to go in (#1850), with what the clipboard holds: `html` ('' when there is none),\n`text`, the `files`, and `plain` when it pastes as text. `preventDefault()` refuses it; a listener may\nrewrite the detail, and what it leaves is pasted, through the same cleanup as the clipboard.",
+              "detail": "{ html: string; text: string; files: File[]; plain: boolean }"
+            },
+            {
               "name": "pdx-mention-add",
               "type": {
                 "text": "CustomEvent"
@@ -30232,6 +30250,15 @@
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "pastemode",
+              "fieldName": "pasteMode",
+              "description": "How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text\nonly. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar\nitem switches the mode until it is pressed again. Inside a code block a paste is always text.",
+              "type": {
+                "text": "'formatted' | 'plain'"
+              },
+              "default": "'formatted'"
             },
             {
               "name": "readonly",

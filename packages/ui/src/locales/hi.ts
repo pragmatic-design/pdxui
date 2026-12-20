@@ -201,6 +201,7 @@ const hi: UiLocale = {
             findNext: 'अगला मिलान', matchCase: 'अक्षरों का केस मिलाएँ', wholeWord: 'पूरा शब्द', toggleReplace: 'बदलें दिखाएँ या छिपाएँ',
             replace: 'बदलें', replaceAll: 'सभी बदलें', closeFind: 'बंद करें', findCount: '{total} में से {current}',
             fullscreen: 'पूर्ण स्क्रीन', print: 'प्रिंट करें',
+            pasteText: 'सादे टेक्स्ट के रूप में चिपकाएँ',
             more: 'अधिक',
             shortcuts: 'कीबोर्ड शॉर्टकट',
             groupText: 'टेक्स्ट',

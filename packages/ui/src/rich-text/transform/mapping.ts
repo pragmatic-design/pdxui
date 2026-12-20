@@ -17,6 +17,11 @@ export interface MapRange {
 export class Mapping {
   private ranges: MapRange[] = [];
 
+  /** Add every replacement `other` recorded, after this one's. */
+  appendMapping(other: Mapping): void {
+    this.ranges.push(...other.ranges);
+  }
+
   /** Record a replacement */
   addRange(from: Pos, to: Pos, size: number): void {
     this.ranges.push({ from, to, size });
