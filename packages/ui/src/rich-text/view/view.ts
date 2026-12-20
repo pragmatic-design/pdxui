@@ -20,6 +20,7 @@ import { inputRuleContext, type InputRuleContext } from './input-rule-context.js
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
 import { handlePaste, type PasteDetail } from './paste.js';
+import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
 import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
@@ -39,6 +40,7 @@ function attrsShallowEq(a: Record<string, unknown> | undefined, b: Record<string
     return true;
 }
 import { joinBlockAfterContainer } from '../commands/join.js';
+import type { ExtensionContext } from '../state/plugin.js';
 
 // ── Editor View ───────────────────────────────────────────────────
 
@@ -95,11 +97,8 @@ export class EditorView {
   private writingDOMSelection = false;
   /** The DOM selection as the last syncDOMSelection left it, to tell its queued echo from a user move. */
   private writtenDOMSelection: DOMSelectionPoints | null = null;
-  /**
-   * Ctrl/Cmd+Shift+V was the last key: the browser dispatches the paste itself, and this says it asked
-   * for plain text (#1849). Cleared by the next key and by the paste.
-   */
-  private plainNextPaste = false;
+  /** The image being dragged inside the editor, from its dragstart to its drop or dragend. */
+  private draggedImageNode: DocNode | null = null;
 
   constructor(config: EditorViewConfig) {
     this.config = config;
@@ -207,10 +206,10 @@ export class EditorView {
     }
 
     // Notify extensions
-    const ctx = {
+    const ctx: ExtensionContext = {
       schema: this.state.schema,
       getState: () => this.state,
-      dispatch: (t: any) => this.dispatch(t),
+      dispatch: (t) => this.dispatch(t as EditorTransaction),
       getEditorElement: () => this.contentDOM,
     };
     for (const ext of this.state.extensions) {
@@ -321,10 +320,10 @@ export class EditorView {
   }
 
   destroy(): void {
-    const ctx = {
+    const ctx: ExtensionContext = {
       schema: this.state.schema,
       getState: () => this.state,
-      dispatch: (t: any) => this.dispatch(t),
+      dispatch: (t) => this.dispatch(t as EditorTransaction),
       getEditorElement: () => this.contentDOM,
     };
     for (const ext of this.state.extensions) {
@@ -633,12 +632,12 @@ export class EditorView {
         figure.addEventListener('dragstart', (e) => {
           e.dataTransfer!.effectAllowed = 'move';
           e.dataTransfer!.setData('text/plain', '__pdx-image-drag__');
-          (this as any)._draggedImageNode = node;
+          this.draggedImageNode = node;
           figure.classList.add('pdx-rt-image-dragging');
         });
         figure.addEventListener('dragend', () => {
           figure.classList.remove('pdx-rt-image-dragging');
-          (this as any)._draggedImageNode = null;
+          this.draggedImageNode = null;
         });
 
         // Assemble: toolbar inside imgWrap (positioned relative to image)
@@ -1177,8 +1176,9 @@ export class EditorView {
     // would run the shortcut on the previous caret. Not while composing: the IME owns it.
     if (!e.isComposing && !this.composition.isComposing) this.handleSelectionChange();
 
-    // Paste as plain text: the browser's own paste follows this key, with no binding of ours.
-    this.plainNextPaste = keyString(e) === 'Mod-Shift-v';
+    // A plain paste asked for by the previous key does not outlive the next one; the Ctrl/Cmd+Shift+V
+    // binding (extensions/paste-plain.ts) marks it again below (#1849).
+    clearPlainPaste(this.contentDOM);
 
     // The keymap's binding for the key, if it takes it. One that declines leaves the key its default:
     // Tab outside a list moves the focus (ListItem binds it only where it applies, #1871).
@@ -1241,8 +1241,7 @@ export class EditorView {
     // Selection first, as for a key: a paste from the context menu right after a click, or a script's,
     // arrives before the queued selectionchange, and would land on the previous caret.
     if (!this.composition.isComposing) this.handleSelectionChange();
-    const plain = this.plainNextPaste || this.config.pasteMode?.() === 'plain';
-    this.plainNextPaste = false;
+    const plain = takePlainPaste(this.contentDOM) || this.config.pasteMode?.() === 'plain';
     handlePaste(this, e, { dir: editorDirection(this), plain, onPaste: this.config.onPaste });
   }
 
@@ -1428,7 +1427,7 @@ export class EditorView {
   }
 
   private handleDrop(e: DragEvent): void {
-    const draggedNode = (this as any)._draggedImageNode as DocNode | null;
+    const draggedNode = this.draggedImageNode;
     if (!draggedNode || e.dataTransfer?.getData('text/plain') !== '__pdx-image-drag__') return;
 
     e.preventDefault();
@@ -1467,7 +1466,7 @@ export class EditorView {
     const tr = this.createTransaction();
     tr.setMeta('replaceDoc', newDoc);
     this.dispatch(tr);
-    (this as any)._draggedImageNode = null;
+    this.draggedImageNode = null;
   }
 
   // ── Input Rules ─────────────────────────────────────────────

@@ -99,7 +99,8 @@ describe('pdx-rich-text — paste as plain text', () => {
         const button = el.querySelector<HTMLButtonElement>('.pdx-rt-toolbar-btn[data-command="togglePasteText"]');
         expect(button, 'no pasteText button').toBeTruthy();
         expect(button!.getAttribute('aria-pressed')).toBe('false');
-        expect(button!.getAttribute('aria-label')).toBe('Paste as plain text');
+        // Named with its shortcut, as «Bold (Ctrl+B)» is (#1871).
+        expect(button!.getAttribute('aria-label')).toBe('Paste as plain text (Ctrl+Shift+V)');
 
         button!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
         expect(button!.getAttribute('aria-pressed')).toBe('true');
@@ -119,6 +120,22 @@ describe('pdx-rich-text — paste as plain text', () => {
         button.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
         paste(el.editor!.contentDOM, { html: '<p><b>y</b></p>', text: 'y' });
         expect(json(el.editor!.state.doc)).toEqual(json(docOf(para(createText('y', [createMark('bold')])))));
+    });
+
+    it('Ctrl+Shift+V is a keymap entry: the shortcuts dialog lists it, and the toggle\'s tooltip names it', async () => {
+        const { shortcutRows, shortcutFor } = await import('../../src/rich-text/view/shortcuts');
+        for (const kit of ['StarterKit', 'MinimalKit', 'DocumentKit'] as const) {
+            const kits = await import('../../src/rich-text/extensions/starter-kit');
+            const element = document.createElement('div');
+            document.body.appendChild(element);
+            const view = new EditorView({ element, doc: docOf(para(text(''))), extensions: [kits[kit]] as never });
+            const row = shortcutRows(view.state.keymap).find((r) => r.label === 'pasteText');
+            expect(row, `${kit}: no pasteText row`).toMatchObject({ group: 'editing', keys: ['Mod-Shift-v'] });
+            expect(shortcutFor(view.state.keymap, 'pasteText'), kit).toBeTruthy();
+        }
+        const el = await mountEditor({ toolbar: 'pasteText' });
+        const button = el.querySelector<HTMLButtonElement>('.pdx-rt-toolbar-btn[data-command="togglePasteText"]')!;
+        expect(button.getAttribute('title')).toBe('Paste as plain text (Ctrl+Shift+V)');
     });
 
     it('pasteText is in no preset', async () => {
