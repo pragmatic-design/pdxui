@@ -6,12 +6,15 @@
 // A paste is one undo step.
 // A plain-text paste (#1849) reads only the clipboard's text: blank lines part paragraphs, a single
 // line break is a hard break. Inside a code block every paste is the raw text.
+// Under a `maxlength` (#1865) a paste is cut to what fits, by characters of its text, its formatting
+// kept up to the cut; one with no room left changes nothing.
 
 import type { DocNode, Pos } from '../model/types.js';
 import { createNode, createText, isText, nodeSize, contentSize, mergeAdjacentText, resolvePos } from '../model/node.js';
 import { createSelection, selFrom, selTo } from '../model/selection.js';
 import type { EditorState, EditorTransaction } from '../state/state.js';
 import { parseClipboardHTML, parsePlainText } from './clipboard.js';
+import { characterCount, cutNodes, graphemeCount } from '../model/character-count.js';
 
 /** What the paste needs of the view: its state, and a way to change it. */
 export interface PasteTarget {
@@ -36,6 +39,8 @@ export interface PasteOptions {
    * pasted as it is left; false cancels the paste.
    */
   onPaste?: (detail: PasteDetail) => boolean;
+  /** The most characters the document may hold (#1865); 0 or absent is no limit. */
+  maxLength?: number;
 }
 
 /** What a paste brings: the clipboard's markup and text, its files, and whether it goes in as text. */
@@ -63,7 +68,7 @@ export function handlePaste(target: PasteTarget, e: ClipboardEvent, options: Pas
   // Inside a code block a paste is always its text: what goes in there is code.
   const inCode = textblockAt(target.state.doc, selFrom(target.state.selection))?.node.type === 'codeBlock';
   if (detail.plain || inCode) {
-    if (text) pasteText(target, text, inCode);
+    if (text) pasteText(target, text, inCode, options.maxLength ?? 0);
     return;
   }
 
@@ -77,35 +82,93 @@ export function handlePaste(target: PasteTarget, e: ClipboardEvent, options: Pas
   if (html.trim()) {
     const nodes = parseClipboardHTML(html, target.state.schema, { dir: options.dir });
     if (nodes.length > 0) {
-      const tr = target.createTransaction();
-      insertPasted(tr, nodes);
-      target.dispatch(tr);
+      const tr = fitted(target, options.maxLength ?? 0, (budget) => {
+        const t = target.createTransaction();
+        insertPasted(t, budget === undefined ? nodes : cutNodes(nodes, budget));
+        return t;
+      });
+      if (tr) target.dispatch(tr);
       return;
     }
   }
 
   // No HTML: the text, as a plain paste reads it.
-  if (text) pasteText(target, text, false);
+  if (text) pasteText(target, text, false, options.maxLength ?? 0);
+}
+
+/**
+ * The paste `build` makes, cut to fit `max` characters: built whole first, then, when the document
+ * would hold more than the limit, built again with only as many pasted characters as fit. The limit
+ * is the larger of `max` and what the document already holds, so a value set from outside past it
+ * is never made shorter by a paste, only kept from growing. Null when nothing of it fits.
+ */
+function fitted(
+  target: PasteTarget, max: number, build: (budget?: number) => EditorTransaction,
+): EditorTransaction | null {
+  const whole = build();
+  if (max <= 0) return whole;
+  const limit = Math.max(max, characterCount(target.state.doc));
+  const after = characterCount(whole.doc);
+  if (after <= limit) return whole;
+  // What the paste added, less what it must give up: the selection it replaced is already gone.
+  const pasted = after - characterCount(target.state.doc) + selectedCount(target);
+  const budget = pasted - (after - limit);
+  return budget > 0 ? build(budget) : null;
+}
+
+/** How many characters the selection holds: the text a paste replaces. */
+function selectedCount(target: PasteTarget): number {
+  const { selection, doc } = target.state;
+  const from = selFrom(selection);
+  const to = selTo(selection);
+  if (from === to) return 0;
+  const tr = target.createTransaction();
+  tr.delete(from, to);
+  return characterCount(doc) - characterCount(tr.doc);
 }
 
 /**
  * Paste `text` at the selection. In a code block it goes in as it is, newlines kept as text;
  * elsewhere blank lines make paragraphs and single newlines hard breaks, and one line is inline.
  */
-function pasteText(target: PasteTarget, raw: string, inCode: boolean): void {
+function pasteText(target: PasteTarget, raw: string, inCode: boolean, max: number): void {
   const text = raw.replace(/\r\n?/g, '\n');
-  const tr = target.createTransaction();
-  if (inCode) {
-    const from = selFrom(tr.selection);
-    const to = selTo(tr.selection);
-    if (from !== to) tr.delete(from, to);
-    tr.insertText(text, from);
-    tr.setMeta('historyStep', true);
-    tr.scrollIntoView();
-  } else {
-    insertPasted(tr, parsePlainText(text));
+  const tr = fitted(target, max, (budget) => {
+    const t = target.createTransaction();
+    if (inCode) {
+      const from = selFrom(t.selection);
+      const to = selTo(t.selection);
+      if (from !== to) t.delete(from, to);
+      // A newline is no character of the count; it is kept with the text it ends.
+      t.insertText(budget === undefined ? text : cutText(text, budget), from);
+      t.setMeta('historyStep', true);
+      t.scrollIntoView();
+    } else {
+      const nodes = parsePlainText(text);
+      insertPasted(t, budget === undefined ? nodes : cutNodes(nodes, budget));
+    }
+    return t;
+  });
+  if (tr) target.dispatch(tr);
+}
+
+/** `text`'s first `budget` counted characters; newlines, which the count skips, ride along. */
+function cutText(text: string, budget: number): string {
+  const out: string[] = [];
+  let left = budget;
+  for (const line of text.split('\n')) {
+    const length = graphemeCount(line);
+    if (length >= left) { out.push(cutNodesText(line, left)); break; }
+    out.push(line);
+    left -= length;
   }
-  target.dispatch(tr);
+  return out.join('\n');
+}
+
+/** A line cut to `budget` characters, through the same cut as pasted nodes. */
+function cutNodesText(line: string, budget: number): string {
+  const [node] = cutNodes([createText(line)], budget);
+  return node?.text ?? '';
 }
 
 /**

@@ -201,6 +201,7 @@ const tr: UiLocale = {
             replace: 'Değiştir', replaceAll: 'Tümünü değiştir', closeFind: 'Kapat', findCount: '{current}/{total}',
             fullscreen: 'Tam ekran', print: 'Yazdır',
             pasteText: 'Düz metin olarak yapıştır',
+            limitReached: 'Karakter sınırına ulaşıldı: {max}',
             more: 'Daha fazla',
             shortcuts: 'Klavye kısayolları',
             groupText: 'Metin',

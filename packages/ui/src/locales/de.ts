@@ -201,6 +201,7 @@ const de: UiLocale = {
             replace: 'Ersetzen', replaceAll: 'Alle ersetzen', closeFind: 'Schließen', findCount: '{current} von {total}',
             fullscreen: 'Vollbild', print: 'Drucken',
             pasteText: 'Als reinen Text einfügen',
+            limitReached: 'Zeichenlimit erreicht: {max}',
             more: 'Mehr',
             shortcuts: 'Tastenkombinationen',
             groupText: 'Text',

@@ -104,6 +104,12 @@ export interface ComponentContextBase {
      * missing. Present only on a component with a form model, in a DOM with form association.
      */
     formMissing?(get: () => boolean): void;
+    /**
+     * How long the value is, said by the component (#1865): judged against its `maxlength` prop, the
+     * validity is `tooLong` while `get()` is over it (0 is no limit). `error` still wins, and it comes
+     * before `required`. Present only on a component with a form model, in a DOM with form association.
+     */
+    formLength?(get: () => number): void;
     /** Track an effect for auto-disposal on disconnect. `options.name` names it for the inspector. */
     track(fn: () => void | (() => void), options?: EffectOptions): Dispose;
     /**

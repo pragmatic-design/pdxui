@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1082 keys in 93 components.
+> Generated from the sources. 1083 keys in 93 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -793,6 +793,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `latinOe` | `Latin small ligature oe` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `latinSharpS` | `Latin small letter sharp s` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `latinSmall` | `Latin small letter {letter} with {mark}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
+| `rich-text` | `limitReached` | `Character limit reached: {max}` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `link` | `Link` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `linkNewTab` | `Open in a new tab` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `linkText` | `Text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |

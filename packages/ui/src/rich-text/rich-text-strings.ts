@@ -23,6 +23,8 @@ registerComponentStrings('rich-text', {
     fullscreen: 'Full screen', print: 'Print',
     // The toolbar toggle that makes every paste plain text until it is pressed again (#1849).
     pasteText: 'Paste as plain text',
+    // Spoken by the count's live region once the text reaches `maxlength` (#1865); {max} is the limit.
+    limitReached: 'Character limit reached: {max}',
     // The toolbar's menu of the groups a narrow toolbar cannot show (#1869).
     more: 'More',
     // The keyboard shortcuts dialog (#1871): its title (also its toolbar button), its groups, and the

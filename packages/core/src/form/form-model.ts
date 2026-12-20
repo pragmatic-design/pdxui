@@ -13,6 +13,7 @@
 import type { Signal } from '../utils/types';
 import { DEV } from '../utils/env';
 import { signal as createSignal } from '../reactivity/signal';
+import { resolveValidationMessage, validationMessage, VALIDATION_KEYS } from './validation-i18n';
 
 /** What `ElementInternals.setFormValue` takes. */
 export type FormValue = FormData | string | File | null;
@@ -127,7 +128,7 @@ function partOfAnother(el: FormModelElement): boolean {
 /**
  * Wire one instance's model to its form: value, validity, and the lifecycle callbacks. `ctx` is the
  * component's context once its props are signals; `model` the model declared `{ form }`; `props` the
- * names the component declares, of which `value` (a boolean model's checked value), `required`,
+ * names the component declares, of which `value` (a boolean model's checked value), `maxlength`, `required`,
  * `error` and `disabled` are read when present. Lives here, not in `component()`, so an app with no
  * form model carries none of it (#135).
  */
@@ -141,6 +142,7 @@ export function wireFormModel(
     const checkedValue = declared('value');
     const errorProp = declared('error');
     const requiredProp = declared('required');
+    const maxlengthProp = declared('maxlength');
     const name = el.attr('name');
     const initial = signal.peek();
     let warned = false;
@@ -154,6 +156,10 @@ export function wireFormModel(
     // never missing by `isMissing`, and only the component knows what it has to hold.
     const missingWhen = createSignal<(() => boolean) | null>(null);
     ctx.formMissing = (get: () => boolean) => missingWhen.setRaw(get);
+    // How long the value is, if the component says (#1865): judged against its `maxlength` prop, which
+    // only the component can measure (a rich text counts its text, not its markup).
+    const lengthOf = createSignal<(() => number) | null>(null);
+    ctx.formLength = (get: () => number) => lengthOf.setRaw(get);
     wired.add(el);
 
     track(() => {
@@ -177,7 +183,14 @@ export function wireFormModel(
         const error = errorProp?.();
         const required = requiredProp?.() === true;
         const judge = missingWhen();
+        const measure = lengthOf();
+        const max = Number(maxlengthProp?.() ?? 0);
         if (typeof error === 'string' && error !== '') { el.setValidity({ customError: true }, error); return; }
+        // Over the limit, which a native control reaches only from a value set from outside, as here.
+        if (measure && max > 0 && measure() > max) {
+            el.setValidity({ tooLong: true }, resolveValidationMessage(validationMessage(VALIDATION_KEYS.maxLength, `Maximum ${max} characters`, { max })));
+            return;
+        }
         if (required && (judge ? judge() === true : isMissing(value))) el.setValidity({ valueMissing: true }, missingMessage(value));
         else el.setValidity({});
     });

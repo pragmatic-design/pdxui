@@ -198,6 +198,7 @@ const ko: UiLocale = {
             replace: '바꾸기', replaceAll: '모두 바꾸기', closeFind: '닫기', findCount: '{current}/{total}',
             fullscreen: '전체 화면', print: '인쇄',
             pasteText: '일반 텍스트로 붙여넣기',
+            limitReached: '글자 수 제한에 도달했습니다: {max}',
             more: '더 보기',
             shortcuts: '키보드 단축키',
             groupText: '텍스트',

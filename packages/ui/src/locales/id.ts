@@ -200,6 +200,7 @@ const id: UiLocale = {
             replace: 'Ganti', replaceAll: 'Ganti semua', closeFind: 'Tutup', findCount: '{current} dari {total}',
             fullscreen: 'Layar penuh', print: 'Cetak',
             pasteText: 'Tempel sebagai teks biasa',
+            limitReached: 'Batas karakter tercapai: {max}',
             more: 'Lainnya',
             shortcuts: 'Pintasan keyboard',
             groupText: 'Teks',

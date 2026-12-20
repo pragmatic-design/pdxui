@@ -29917,6 +29917,26 @@
             },
             {
               "kind": "field",
+              "name": "maxlength",
+              "description": "The most characters the text may hold (#1865), counted as `getCharacterCount()` counts them; 0 is no\nlimit. Typing stops at it and a paste is cut to fit; a value set from outside is never cut, and past\nthe limit the form validity is `tooLong`.",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "attribute": "maxlength"
+            },
+            {
+              "kind": "field",
+              "name": "showCount",
+              "description": "A count under the editing area, `N/max` with a `maxlength` and `N` without (#1865).",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "showcount"
+            },
+            {
+              "kind": "field",
               "name": "readonly",
               "description": "Makes the value read-only — visible but not editable.",
               "type": {
@@ -30072,6 +30092,12 @@
               "description": "How many words the document holds; 0 before the editor is built."
             },
             {
+              "kind": "method",
+              "name": "getCharacterCount",
+              "parameters": [],
+              "description": "How many characters the document holds, as a person counts them (#1865): grapheme clusters of its\ntext, a mention as its `@label`, a variable as its `{{key}}`, an image and the breaks between blocks\nas nothing. 0 before the editor is built."
+            },
+            {
               "kind": "field",
               "name": "isEmpty",
               "readonly": true,
@@ -30196,6 +30222,9 @@
               "detail": "{ value: unknown }"
             }
           ],
+          "roles": [
+            "status"
+          ],
           "attributes": [
             {
               "name": "output",
@@ -30259,6 +30288,24 @@
                 "text": "'formatted' | 'plain'"
               },
               "default": "'formatted'"
+            },
+            {
+              "name": "maxlength",
+              "fieldName": "maxlength",
+              "description": "The most characters the text may hold (#1865), counted as `getCharacterCount()` counts them; 0 is no\nlimit. Typing stops at it and a paste is cut to fit; a value set from outside is never cut, and past\nthe limit the form validity is `tooLong`.",
+              "type": {
+                "text": "number"
+              },
+              "default": "0"
+            },
+            {
+              "name": "showcount",
+              "fieldName": "showCount",
+              "description": "A count under the editing area, `N/max` with a `maxlength` and `N` without (#1865).",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "name": "readonly",
@@ -30360,6 +30407,10 @@
             {
               "name": "input",
               "description": "The editing area, a contenteditable `role=\"textbox\"`."
+            },
+            {
+              "name": "count",
+              "description": "The character count under the editing area, `N/max` or `N`, with `show-count`."
             }
           ],
           "cssProperties": [
@@ -30380,6 +30431,10 @@
             {
               "name": "printing",
               "description": "The page is printing this editor's document, alone and at its full length."
+            },
+            {
+              "name": "over-limit",
+              "description": "The text is longer than `maxlength`, which only a value set from outside can make\nit; the form validity is `tooLong` and the count shows it."
             }
           ]
         }

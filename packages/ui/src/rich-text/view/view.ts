@@ -21,6 +21,7 @@ import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
 import { handlePaste, type PasteDetail } from './paste.js';
 import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
+import { characterCount } from '../model/character-count.js';
 import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
@@ -55,6 +56,12 @@ export interface EditorViewConfig extends EditorStateConfig {
   onBlur?: () => void;
   /** Intercept transactions before they're applied */
   filterTransaction?: (tr: EditorTransaction) => boolean;
+  /**
+   * The most characters the document may hold (#1865), read at each edit; 0 is no limit. An edit that
+   * would take the document past it, and longer than it was, is refused, and a paste is cut to fit. A
+   * document set from outside (`replaceDoc`) or brought back by undo is never refused.
+   */
+  maxLength?: () => number;
   /**
    * Commands of the element around the editor, not of its document (#1868): fullscreen and print. They
    * always run, take no state and change none; `execCommand` and the toolbar reach them by name, as
@@ -172,9 +179,27 @@ export class EditorView {
     return createTransaction(this.state);
   }
 
+  /**
+   * Whether `tr` takes the document past `maxLength`, and makes it longer than it was. A document set
+   * from outside or by undo is not an edit to refuse.
+   */
+  private overLimit(tr: EditorTransaction): boolean {
+    const max = this.config.maxLength?.() ?? 0;
+    if (max <= 0 || tr.doc === this.state.doc) return false;
+    if (tr.getMeta('replaceDoc') || tr.getMeta('historyDoc')) return false;
+    const after = characterCount(tr.doc);
+    return after > max && after > characterCount(this.state.doc);
+  }
+
   /** Dispatch a transaction (apply changes) */
   dispatch(tr: EditorTransaction): void {
     if (this.config.filterTransaction && !this.config.filterTransaction(tr)) return;
+    if (this.overLimit(tr)) {
+      // A composition writes the DOM before the model: put it back to the document that stands.
+      this.domObserver.suppressWhile(() => this.renderDOM());
+      this.syncDOMSelection();
+      return;
+    }
 
     const prevState = this.state;
     this.state = applyTransaction(this.state, tr);
@@ -1242,7 +1267,9 @@ export class EditorView {
     // arrives before the queued selectionchange, and would land on the previous caret.
     if (!this.composition.isComposing) this.handleSelectionChange();
     const plain = takePlainPaste(this.contentDOM) || this.config.pasteMode?.() === 'plain';
-    handlePaste(this, e, { dir: editorDirection(this), plain, onPaste: this.config.onPaste });
+    handlePaste(this, e, {
+      dir: editorDirection(this), plain, onPaste: this.config.onPaste, maxLength: this.config.maxLength?.() ?? 0,
+    });
   }
 
   /** When pressing Enter on an empty line inside a wrapper (blockquote, list),

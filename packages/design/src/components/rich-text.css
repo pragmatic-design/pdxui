@@ -434,6 +434,21 @@
   min-height: 120px;
 }
 
+/* The character count under the text, with `show-count` (#1865): small and muted, as a textarea's.
+   Past `maxlength` it is said in the danger ink, the text colour of a semantic colour. */
+.pdx-rt-count {
+  flex: none;
+  padding: var(--pdx-space-2xs) var(--pdx-space-lg);
+  font-size: var(--pdx-text-xs);
+  color: var(--pdx-color-muted);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+pdx-rich-text:state(over-limit) > .pdx-rt-count {
+  color: var(--pdx-color-danger-ink);
+}
+
 .pdx-rt-content {
   padding: var(--pdx-space-md) var(--pdx-space-lg);
   font-family: var(--pdx-font-sans);

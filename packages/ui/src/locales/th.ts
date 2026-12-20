@@ -200,6 +200,7 @@ const th: UiLocale = {
             replace: 'แทนที่', replaceAll: 'แทนที่ทั้งหมด', closeFind: 'ปิด', findCount: '{current} จาก {total}',
             fullscreen: 'เต็มหน้าจอ', print: 'พิมพ์',
             pasteText: 'วางเป็นข้อความธรรมดา',
+            limitReached: 'ถึงขีดจำกัดจำนวนอักขระแล้ว: {max}',
             more: 'เพิ่มเติม',
             shortcuts: 'แป้นพิมพ์ลัด',
             groupText: 'ข้อความ',

@@ -3179,6 +3179,10 @@
           "title": "Rich text — toolbar (top) + contenteditable editor"
         },
         {
+          "id": "rich-text-count",
+          "title": "Rich text — the character count, within the limit and past it"
+        },
+        {
           "id": "rich-text-menu",
           "title": "Rich text — the heading menu of the toolbar, open"
         },

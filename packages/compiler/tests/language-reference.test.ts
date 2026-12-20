@@ -13,6 +13,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { compile } from '../src/plugin';
 import { RUNES } from '../src/compiler/runes';
+import { MODEL_OPTION_NAMES } from '../src/compiler/model-options';
 import { DIRECTIVES } from '../src/parser/template';
 import { DIAGNOSTICS } from '../src/diagnostics/catalog';
 import { LANGUAGE, languageExamples, resolveStub } from './support/published-examples';
@@ -57,6 +58,16 @@ const names = (heading: string, token: string): boolean =>
 const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 
 describe('docs/language, the formal reference', () => {
+    it('names every @model option the compiler reads in its ModelOption productions (#1865)', () => {
+        for (const page of ['script.md', 'grammar.md']) {
+            // Match: the page's ModelOption production, one line. Groups: [1]=its alternatives
+            const production = /^ModelOption\s+::=(.+)$/m.exec(read(page));
+            expect(production, `${page} has no ModelOption production`).not.toBeNull();
+            const missing = MODEL_OPTION_NAMES.filter((name) => !production![1].includes(`"${name}"`));
+            expect(missing, `@model options ${page} does not name`).toEqual([]);
+        }
+    });
+
     it('has its pages, and no beta folder beside them', () => {
         expect(existsSync(join(LANGUAGE, 'beta')), 'docs/language/beta is promoted into docs/language (#159)').toBe(false);
         const missing = PAGES.filter(p => !existsSync(join(LANGUAGE, p)));

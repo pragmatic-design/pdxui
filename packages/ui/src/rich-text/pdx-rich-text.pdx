@@ -7,10 +7,13 @@
  * @csspart toolbar - The formatting toolbar, with `toolbar-mode="top"`.
  * @csspart field - The frame around the text: its height and scrolling.
  * @csspart input - The editing area, a contenteditable `role="textbox"`.
+ * @csspart count - The character count under the editing area, `N/max` or `N`, with `show-count`.
  *
  * @cssstate readonly - `readonly` is set; the text is not editable and the textbox is aria-readonly.
  * @cssstate fullscreen - The editor fills the window, over the page, which does not scroll; Escape leaves it.
  * @cssstate printing - The page is printing this editor's document, alone and at its full length.
+ * @cssstate over-limit - The text is longer than `maxlength`, which only a value set from outside can make
+ *   it; the form validity is `tooLong` and the count shows it.
  *
  * @cssprop --pdx-rt-sticky-offset - How far below the top of the window a `sticky-toolbar` stops: the
  *   height of the app's fixed header. `0px` by default.
@@ -43,6 +46,7 @@ import { toHTML } from './format/html.js';
 import type { Extension } from './state/plugin.js';
 import type { DocNode } from './model/types.js';
 import { readableText, textLength, createNode, createText } from './model/node.js';
+import { characterCount } from './model/character-count.js';
 import { inlineRefExtensions, variableItems } from './extensions/inline-refs.js';
 import { ShortcutsHelp } from './extensions/shortcuts-help.js';
 import { uiString, uiAttr } from '../shared/i18n';
@@ -54,8 +58,9 @@ import '@pdxui/design/components/rich-text.css';
 import '@pdxui/design/components/menu.css';
 
 // A form submits it under the host's `name` — HTML or text as it is, a JSON document as JSON — and
-// resets it (#135).
-@model value: unknown = null { form: () => (value !== null && typeof value === 'object' ? JSON.stringify(value) : value) };
+// resets it (#135). Its length is the text's characters, not the markup's (#1865): core judges it
+// against `maxlength`.
+@model value: unknown = null { form: () => (value !== null && typeof value === 'object' ? JSON.stringify(value) : value), length: () => characters };
 // Declared, so they do not bubble (#138): a listener goes on the element.
 /** The editing area received focus. */
 @event 'pdx-focus': void;
@@ -74,8 +79,10 @@ import '@pdxui/design/components/menu.css';
 // Set by the toolbar's fullscreen and print buttons, or execCommand (#1868); rich-text.css draws both.
 @state fullscreen;
 @state printing;
+// Longer than `maxlength`: only a value set from outside gets there, typing and pasting stop at it.
+@state over-limit = isOverLimit();
 // Every element is built by the script, a frame after mount.
-@part(external) toolbar, field, input;
+@part(external) toolbar, field, input, count;
 @prop output: string = 'json';
 @prop extensions: unknown[] | null = null;
 @prop preset: string = 'starter';
@@ -93,6 +100,14 @@ import '@pdxui/design/components/menu.css';
  * item switches the mode until it is pressed again. Inside a code block a paste is always text.
  */
 @prop pasteMode: 'formatted' | 'plain' = 'formatted';
+/**
+ * The most characters the text may hold (#1865), counted as `getCharacterCount()` counts them; 0 is no
+ * limit. Typing stops at it and a paste is cut to fit; a value set from outside is never cut, and past
+ * the limit the form validity is `tooLong`.
+ */
+@prop maxlength: number = 0;
+/** A count under the editing area, `N/max` with a `maxlength` and `N` without (#1865). */
+@prop showCount: boolean = false;
 @prop readonly: boolean = false;
 @prop autofocus: boolean = false;
 @prop height: string = 'auto';
@@ -132,7 +147,7 @@ import '@pdxui/design/components/menu.css';
 // `editor` and `isEmpty` are read when asked, as the TypeScript getters were: nothing reactive is
 // built for them (#1423). The lines keep the order the element's members had.
 @expose get editor;
-@expose getJSON, getHTML, getText, getWordCount;
+@expose getJSON, getHTML, getText, getWordCount, getCharacterCount;
 @expose get isEmpty;
 @expose execCommand, focus, blur, setJSON, setHTML, clear;
 
@@ -142,6 +157,13 @@ let toolbarEl: HTMLElement | null = null;
 // Stops the top toolbar's overflow observer (#1869).
 let stopToolbar: (() => void) | null = null;
 let wrapperEl: HTMLElement | null = null;
+// The count under the editing area and its live region, with `show-count` (#1865).
+let countEl: HTMLElement | null = null;
+let countValueEl: HTMLElement | null = null;
+let countStatusEl: HTMLElement | null = null;
+// The text's characters, kept while something reads them — a limit or a count — and the form's
+// length: without either, a keystroke counts nothing.
+let characters = $signal(0);
 let bubbleToolbar: BubbleToolbar | null = null;
 
 // The last value THIS component wrote to `value`. An inbound value equal to it is our own
@@ -230,6 +252,30 @@ function getHTML() { const view = editorView; return view ? toHTML(view.state.do
 function getText() { const view = editorView; return view ? readableText(view.state.doc) : ''; }
 /** How many words the document holds; 0 before the editor is built. */
 function getWordCount() { const view = editorView; return view ? countWords(view.state.doc) : 0; }
+/**
+ * How many characters the document holds, as a person counts them (#1865): grapheme clusters of its
+ * text, a mention as its `@label`, a variable as its `{{key}}`, an image and the breaks between blocks
+ * as nothing. 0 before the editor is built.
+ */
+function getCharacterCount() { const view = editorView; return view ? characterCount(view.state.doc) : 0; }
+
+// ── Character count and limit (#1865) ──
+const limit = (): number => Math.max(0, Number(untracked(() => maxlength)) || 0);
+function isOverLimit(): boolean {
+  const max = Number(maxlength) || 0;
+  return max > 0 && characters > max;
+}
+/** Count the document when a limit or a count reads it, and draw the count. */
+function countCharacters(view: EditorView): void {
+  const max = limit();
+  const counting = max > 0 || untracked(() => !!showCount);
+  const n = counting ? characterCount(view.state.doc) : 0;
+  characters = n;
+  if (!countValueEl || !countStatusEl) return;
+  countValueEl.textContent = max > 0 ? `${n}/${max}` : String(n);
+  // Spoken once the limit is reached, not at each keystroke: the same text is not announced again.
+  countStatusEl.textContent = max > 0 && n >= max ? uiString('rich-text', 'limitReached').replace('{max}', String(max)) : '';
+}
 /** Run one editor command by name, the same ones the toolbar runs. Does nothing before the editor is built. */
 function execCommand(name: string) { return editorView?.execCommand(name); }
 function focus() { return editorView?.focus(); }
@@ -315,6 +361,7 @@ $effect(() => {
   const outputCfg = output ?? 'json';
   const autofocusCfg = autofocus ?? false;
   const labelCfg = (label as string) ?? '';
+  const showCountCfg = !!showCount;
 
   let cancelled = false;
   requestAnimationFrame(() => {
@@ -345,6 +392,20 @@ $effect(() => {
 
     el.appendChild(wrapper);
 
+    if (showCountCfg) {
+      countEl = document.createElement('div');
+      countEl.className = 'pdx-rt-count';
+      countEl.dataset.part = 'count';
+      countValueEl = document.createElement('span');
+      countStatusEl = document.createElement('span');
+      countStatusEl.className = 'pdx-sr-only';
+      countStatusEl.setAttribute('role', 'status');
+      countStatusEl.setAttribute('aria-live', 'polite');
+      countStatusEl.setAttribute('aria-atomic', 'true');
+      countEl.append(countValueEl, countStatusEl);
+      el.appendChild(countEl);
+    }
+
     // The initial value: JSON is handed to the view as its doc, as before; HTML needs the view's
     // schema, so it is applied right after the view exists, before anything observes it.
     // Bound to a record, the record's field is the document; otherwise `value` is.
@@ -366,6 +427,8 @@ $effect(() => {
 
         const empty = textLength(state.doc) === 0;
         wrapper.classList.toggle('pdx-rt-empty', empty);
+        // The view may not be assigned yet while the initial value goes in: counted right after.
+        if (editorView) countCharacters(editorView);
 
         // Loading the initial value is not a change the user made: no event, no reflection.
         if (building) return;
@@ -387,6 +450,7 @@ $effect(() => {
       pasteMode: () => (pastesPlain() ? 'plain' : 'formatted'),
       // The detail goes out as this object and is read back after the dispatch.
       onPaste: (detail) => pdxPaste(detail),
+      maxLength: limit,
     };
 
     const view = new EditorView(config);
@@ -395,6 +459,7 @@ $effect(() => {
     if (initialIsHtml) replaceDoc(view, htmlToDoc(initialValue as string, view));
     reflected = initialValue;
     building = false;
+    countCharacters(view);
 
     // The accessible name of the editable area (role=textbox): the placeholder does not count as a label
     // for axe (aria-input-field-name / WCAG 4.1.2). Order: label, placeholder, registered string.
@@ -465,6 +530,10 @@ $effect(() => {
     toolbarEl = null;
     wrapperEl?.remove();
     wrapperEl = null;
+    countEl?.remove();
+    countEl = null;
+    countValueEl = null;
+    countStatusEl = null;
   };
 });
 
@@ -472,6 +541,12 @@ $effect(() => {
 $effect(() => {
   const on = !!stickyToolbar;
   whenBuilt(() => { toolbarEl?.classList.toggle('pdx-rt-toolbar-sticky', on); });
+});
+
+// ── The limit: a new `maxlength` recounts and redraws, without a rebuild (#1865) ──
+$effect(() => {
+  const max = maxlength;
+  whenBuilt(view => { if (max !== undefined) countCharacters(view); });
 });
 
 // ── Paste mode: the toggle follows the prop while it has not been pressed (#1849) ──

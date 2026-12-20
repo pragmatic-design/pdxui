@@ -27,6 +27,9 @@
     <!-- ═══ Paste ═══ -->
     <app-demo-comp-rich-text-paste class="demo-section"></app-demo-comp-rich-text-paste>
 
+    <!-- ═══ Character count and limit ═══ -->
+    <app-demo-comp-rich-text-count class="demo-section"></app-demo-comp-rich-text-count>
+
     <!-- ═══ Find and replace ═══ -->
     <app-demo-comp-rich-text-find class="demo-section"></app-demo-comp-rich-text-find>
 
@@ -90,6 +93,8 @@
         <div class="opt-row"><code>preset</code><span>string</span><span>"starter"</span><span>starter, minimal, document</span></div>
         <div class="opt-row"><code>placeholder</code><span>string</span><span>""</span><span>Placeholder when empty</span></div>
         <div class="opt-row"><code>paste-mode</code><span>string</span><span>"formatted"</span><span>formatted, plain: every paste as text</span></div>
+        <div class="opt-row"><code>maxlength</code><span>number</span><span>0</span><span>Most characters; typing stops and a paste is cut at it, past it the form is <code>tooLong</code>. 0 is no limit</span></div>
+        <div class="opt-row"><code>show-count</code><span>boolean</span><span>false</span><span>The count under the text, <code>N/max</code> or <code>N</code></span></div>
         <div class="opt-row"><code>readonly</code><span>boolean</span><span>false</span><span>Read-only mode</span></div>
         <div class="opt-row"><code>height</code><span>string</span><span>"auto"</span><span>Editor height (CSS value)</span></div>
         <div class="opt-row"><code>min-height</code><span>string</span><span>"120px"</span><span>Minimum height</span></div>
@@ -116,12 +121,14 @@
         <div class="opt-row"><code>:state(readonly)</code><span></span><span></span><span><code>readonly</code> is set; the textbox is <code>aria-readonly</code></span></div>
         <div class="opt-row"><code>:state(fullscreen)</code><span></span><span></span><span>The editor fills the window (the <code>fullscreen</code> button)</span></div>
         <div class="opt-row"><code>:state(printing)</code><span></span><span></span><span>The page is printing this editor's document (the <code>print</code> button)</span></div>
+        <div class="opt-row"><code>:state(over-limit)</code><span></span><span></span><span>The text is longer than <code>maxlength</code>, from a value set from outside</span></div>
         <div class="opt-row"><code>[data-part="toolbar"]</code><span></span><span></span><span>The formatting toolbar</span></div>
         <div class="opt-row"><code>[data-part="field"] / [data-part="input"]</code><span></span><span></span><span>The frame around the text, the editing area (<code>role="textbox"</code>)</span></div>
+        <div class="opt-row"><code>[data-part="count"]</code><span></span><span></span><span>The character count, with <code>show-count</code></span></div>
       </div>
     </section>
 
-    <!-- The word count is el.getWordCount(), read when value-change fires -->
+    <!-- The word count is el.getWordCount(), the character count el.getCharacterCount(), read when value-change fires -->
   </div>
 </template>
 

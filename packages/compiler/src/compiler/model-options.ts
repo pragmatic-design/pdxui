@@ -1,5 +1,6 @@
-// A `@model` declaration's trailing options, `{ form }`, `{ form: () => expr }`, `{ missing: () => expr }`
-// and `{ attribute: … }` (#135, #751, #1039, #753), and how its attribute is read.
+// A `@model` declaration's trailing options, `{ form }`, `{ form: () => expr }`, `{ missing: () => expr }`,
+// `{ length: () => expr }` and `{ attribute: … }` (#135, #751, #1039, #1865, #753), and how its attribute
+// is read.
 //
 // The options are the declaration's last top-level `{ … }`, its entries split at top-level commas.
 // Braces, brackets, parentheses and string literals inside them are skipped whole, so a `form`
@@ -13,6 +14,9 @@ export const ATTRIBUTE_READINGS: Readonly<Record<string, string>> = {
     string: 'String', number: 'Number', boolean: 'Boolean', json: 'Object',
 };
 
+/** The names a `@model`'s options block may hold: the reference's `ModelOption` names each one. */
+export const MODEL_OPTION_NAMES = ['form', 'missing', 'length', 'attribute'] as const;
+
 /** What a `@model`'s options block says. */
 export interface ModelOptions {
     /** `form` was written: core's form wiring. */
@@ -21,6 +25,8 @@ export interface ModelOptions {
     formExpr?: string;
     /** `missing: expr`: when the value counts as missing for `required` (#1039); a form model's only. */
     missingExpr?: string;
+    /** `length: expr`: how long the value is, judged against `maxlength` (#1865); a form model's only. */
+    lengthExpr?: string;
     /** `attribute: x`, as written: one of ATTRIBUTE_READINGS's keys, or a word that is not. */
     attribute?: string;
 }
@@ -35,6 +41,10 @@ export function withoutStatementEnd(text: string): string {
     if (end.endsWith(';')) end = end.slice(0, -1).trimEnd();
     return end;
 }
+
+// Match: one option name, then optionally `: <its value>`. Built from MODEL_OPTION_NAMES, the one list.
+// Groups: [1]=name [2]=its value
+const OPTION_ENTRY = new RegExp(`^(${MODEL_OPTION_NAMES.join('|')})\\s*(?::\\s*([\\s\\S]+))?$`);
 
 /** The options block at the end of `declaration`, and the index it starts at; null when there is none. */
 export function readModelOptions(declaration: string): { options: ModelOptions; start: number } | null {
@@ -57,9 +67,8 @@ export function readModelOptions(declaration: string): { options: ModelOptions; 
     if (depth !== 0 || lastOpen <= 0) return null;
     const options: ModelOptions = { form: false };
     for (const entry of splitTopLevel(text.slice(lastOpen + 1, -1))) {
-        // Match: `form`, `form: <expression>`, `missing: <expression>` or `attribute: <word>`.
-        // Groups: [1]=name [2]=its value
-        const m = /^(form|missing|attribute)\s*(?::\s*([\s\S]+))?$/.exec(entry);
+        // `form`, `form: <expression>`, `missing: <expression>`, `length: <expression>` or `attribute: <word>`.
+        const m = OPTION_ENTRY.exec(entry);
         if (!m) return null;
         if (m[1] === 'form') {
             options.form = true;
@@ -67,6 +76,9 @@ export function readModelOptions(declaration: string): { options: ModelOptions; 
         } else if (m[1] === 'missing') {
             if (!m[2]) return null;
             options.missingExpr = m[2];
+        } else if (m[1] === 'length') {
+            if (!m[2]) return null;
+            options.lengthExpr = m[2];
         } else {
             if (!m[2] || !/^\w+$/.test(m[2])) return null;
             options.attribute = m[2];
@@ -77,11 +89,11 @@ export function readModelOptions(declaration: string): { options: ModelOptions; 
 
 /**
  * A `@prop` declaration's options block (#1347): `{ attribute: x }`, a prop's one option. A last group
- * with `form` or `missing`, a model's, is no prop's options: it is the default, the object it reads as.
+ * with `form`, `missing` or `length`, a model's, is no prop's options: it is the default, the object it reads as.
  */
 export function propOptionsOf(declaration: string): { options: ModelOptions; start: number } | null {
     const read = readModelOptions(declaration);
-    if (!read || read.options.form || read.options.missingExpr !== undefined || read.options.attribute === undefined) return null;
+    if (!read || read.options.form || read.options.missingExpr !== undefined || read.options.lengthExpr !== undefined || read.options.attribute === undefined) return null;
     return read;
 }
 

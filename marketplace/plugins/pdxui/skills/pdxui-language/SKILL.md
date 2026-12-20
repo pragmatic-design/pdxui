@@ -164,7 +164,9 @@ model as it is (a clamped number, a selection), say it on the model: `{ form: ()
 (in a TypeScript component, `ctx.formValue(() => …)` in the setup). A value that is missing by a rule
 of its own — an object, which the empty rule never calls missing — says when:
 `{ form, missing: () => value?.amount == null }` (`ctx.formMissing(() => …)`); `required` still decides
-whether missing is an error. When the type unites values the
+whether missing is an error. A value whose length is not its string's (a rich text's markup) says how
+long it is, `{ form, length: () => count }` (`ctx.formLength(() => …)`), judged against the component's
+`maxlength` prop: `tooLong` while over it. When the type unites values the
 attribute reads differently — a select's `string | string[] | null` — say how the attribute is read:
 `{ attribute: string }` (or `number`, `boolean`, `json`; beside `form`, comma-separated). Without it
 such a union reads the attribute as JSON (`value="1"` is the number 1), `PDX_MODEL_ATTRIBUTE_AMBIGUOUS`.

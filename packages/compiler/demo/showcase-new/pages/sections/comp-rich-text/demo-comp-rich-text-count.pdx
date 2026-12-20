@@ -1,0 +1,37 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-count">Character count and limit</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      <code>maxlength</code> stops typing at the limit and cuts a paste to what fits, formatting kept up to
+      the cut; <code>show-count</code> draws the count under the text, and announces it once the limit is
+      reached. Characters are counted as a reader counts them: a mention is its name, an image is nothing.
+      A longer value set from outside is never cut: the second editor is <code>:state(over-limit)</code>
+      and, in a form, <code>tooLong</code>.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        toolbar="bold italic | undo redo"
+        aria-label="Summary, at most 140 characters"
+        min-height="100px"
+        maxlength="140"
+        show-count
+      ></pdx-rich-text>
+      <pdx-rich-text
+        toolbar="bold italic | undo redo"
+        aria-label="Title, at most 20 characters"
+        output="html"
+        value="<p>A title that runs past its limit</p>"
+        min-height="60px"
+        maxlength="20"
+        show-count
+      ></pdx-rich-text>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+  /* A scoped style stops at nested components (#152). */
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); display: flex; flex-direction: column; gap: var(--pdx-space-md); }
+</style>

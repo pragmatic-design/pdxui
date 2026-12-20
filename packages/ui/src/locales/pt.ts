@@ -199,6 +199,7 @@ const pt: UiLocale = {
             replace: 'Substituir', replaceAll: 'Substituir tudo', closeFind: 'Fechar', findCount: '{current} de {total}',
             fullscreen: 'Tela cheia', print: 'Imprimir',
             pasteText: 'Colar como texto simples',
+            limitReached: 'Limite de caracteres atingido: {max}',
             more: 'Mais',
             shortcuts: 'Atalhos de teclado',
             groupText: 'Texto',

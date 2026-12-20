@@ -199,6 +199,7 @@ const es: UiLocale = {
             replace: 'Reemplazar', replaceAll: 'Reemplazar todo', closeFind: 'Cerrar', findCount: '{current} de {total}',
             fullscreen: 'Pantalla completa', print: 'Imprimir',
             pasteText: 'Pegar como texto sin formato',
+            limitReached: 'Límite de caracteres alcanzado: {max}',
             more: 'Más',
             shortcuts: 'Atajos de teclado',
             groupText: 'Texto',

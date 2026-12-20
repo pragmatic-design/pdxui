@@ -198,6 +198,7 @@ const zhHans: UiLocale = {
             replace: '替换', replaceAll: '全部替换', closeFind: '关闭', findCount: '第 {current} 个，共 {total} 个',
             fullscreen: '全屏', print: '打印',
             pasteText: '粘贴为纯文本',
+            limitReached: '已达到字符上限：{max}',
             more: '更多',
             shortcuts: '键盘快捷键',
             groupText: '文本',
