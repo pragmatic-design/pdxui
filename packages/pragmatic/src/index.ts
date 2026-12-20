@@ -13,3 +13,10 @@ export type { PragmaticAuth, PragmaticUser, PragmaticAuthStore } from './auth.js
 export { pragmaticPermissions, matchesPermission } from './permissions.js';
 export { pragmaticTransport, pragmaticQueryString } from './transport.js';
 export type { PragmaticTransportOptions, PragmaticFieldFilters } from './transport.js';
+export { pragmaticStream, streamSignal, PragmaticStreamError } from './stream.js';
+export type { PragmaticStreamOptions, StreamSignal } from './stream.js';
+export { pragmaticAttachments, pragmaticAutocomplete, pragmaticTranslations } from './traits.js';
+export type {
+    PragmaticAttachment, PragmaticAttachmentsOptions, PragmaticAttachmentsProps,
+    PragmaticAutocomplete, PragmaticAutocompleteOptions, PragmaticTranslationsOptions,
+} from './traits.js';

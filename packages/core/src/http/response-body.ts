@@ -8,6 +8,8 @@ import type { ResponseType } from './types';
 /** The response's body as `type` asks: `undefined` for a 204 or an empty body; JSON falling back to text. */
 export async function readResponseBody(response: Response, type: ResponseType = 'json'): Promise<unknown> {
     if (type === 'none' || response.status === 204) return undefined;
+    // A stream is handed over unread; a refusal is read like any other, so its error carries the body.
+    if (type === 'stream' && response.ok) return response.body;
     if (type === 'text') return response.text();
     if (type === 'blob') return response.blob();
     if (type === 'arrayBuffer') return response.arrayBuffer();

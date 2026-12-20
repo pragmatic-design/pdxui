@@ -113,6 +113,110 @@ A filter that has nowhere to go throws a `TypeError` naming its field and operat
 ignores a parameter its query does not declare, so the rows would come back unfiltered and look
 filtered. An `or` of filters throws for the same reason: query parameters all hold at once.
 
+## Attachments, autocomplete and translations
+
+The backend generates some routes on its own, in a shape the app does not choose. The package has an
+adapter for each.
+
+**Attachments.** `[HasAttachments]` generates upload, list, download and delete under
+`/api/{boundary}/{segment}/{id}/attachments`. `pragmaticAttachments` returns the props of the
+`attachments-panel` block (`pdx add attachments-panel`), including `mapList`, which reads the backend's
+paged list:
+
+```html
+<app-attachments-panel :list-url="files.listUrl" :map-list="files.mapList" :upload-url="files.uploadUrl"
+  :field="files.field" :download-url="files.downloadUrl" :delete-url="files.deleteUrl" />
+```
+
+```ts
+// the page's <script>, where `id` is the record's key
+import { pragmaticAttachments } from '@pdxui/pragmatic';
+
+const files = $derived(pragmaticAttachments({ baseUrl: '/api', boundary: 'support', segment: 'tickets', id }));
+```
+
+`baseUrl` is everything before `/{boundary}`. The generator writes `/api` into these routes itself, and
+a host with a `RoutePrefix` may put its prefix in front of that as well, so the adapter adds nothing
+of its own. The list asks for the largest page the backend serves, 200 files. The block sends its
+requests with `fetch` and `XMLHttpRequest`, not through the client, so `pragmaticHttp()` adds no token
+to them.
+
+**Autocomplete.** `[Autocomplete]` generates `GET /{entities}/autocomplete/{property}?search=&limit=`,
+under the host's `RoutePrefix`. `pragmaticAutocomplete` reads it through the client, so the token and
+the tenant go with it. It returns three shapes:
+- `source`, for `pdx-autocomplete remote`;
+- `options`, for a select, read once with no search;
+- `remote`, for `pdx-mention`.
+
+The component that reads a shape debounces the typing, as it does for any remote source.
+
+```html
+<pdx-autocomplete remote :source="customers.source" label-field="label" value-field="value" />
+```
+
+```ts
+import { pragmaticAutocomplete } from '@pdxui/pragmatic';
+
+const customers = pragmaticAutocomplete({ entities: 'customers', property: 'name', limit: 8 });
+```
+
+When the attribute sets `Route`, pass that `route` instead of `entities` and `property`.
+
+**Translations.** `MapPragmaticTranslations()` serves a culture's dictionary at `/api/i18n/{culture}`.
+`pragmaticTranslations` is the fetcher `createI18nLoader` reads it with:
+
+```ts
+import { createI18nLoader } from '@pdxui/core';
+import { pragmaticTranslations } from '@pdxui/pragmatic';
+
+createI18nLoader({ mode: 'custom', fetcher: pragmaticTranslations({ prefix: 'orders.' }) });
+```
+
+`prefix` loads only the keys of one feature. `routePrefix` follows a route mapped somewhere other
+than `/api/i18n`. The fetcher reads with `fetch`: the route sits outside the API's `RoutePrefix`,
+where the client's `baseUrl` would put it twice.
+
+Comments, tags and notes are generated too. They get adapters when PDX has components for them.
+
+## Streams
+
+An `[Sse]` endpoint streams items over `text/event-stream`. `pragmaticStream` reads them, in order,
+as they arrive. It reads with `fetch` through the client, not with `EventSource`, so the token and the
+tenant go with it. `EventSource` cannot send either.
+
+```ts
+import { pragmaticStream } from '@pdxui/pragmatic';
+
+const stop = new AbortController();
+for await (const change of pragmaticStream<OrderChange>('/v1/orders/changes', { signal: stop.signal })) {
+    orders.applyServerChange({ type: change.type, item: change.order });
+}
+```
+
+- A heartbeat (`: hb`) is skipped.
+- A frame split across network chunks is put back together.
+- The backend's `event: error` frame, which ends a failed stream, throws a `PragmaticStreamError` with
+  its `code`, `title`, `detail` and `status`.
+- A request the backend refuses before the stream opens throws the client's `HttpError`, as any other
+  request does.
+- Aborting the signal ends the loop without an error and releases the connection. So does a `break`.
+
+The client's timeout covers the wait for the response, not the stream after it.
+
+`streamSignal` holds the latest item as a signal, for a component that shows only the newest one, such
+as a progress bar. Created in a component's setup, its stream closes when the component is destroyed.
+The error that ended the stream is in `error`:
+
+```ts
+// the page's <script>
+import { streamSignal } from '@pdxui/pragmatic';
+
+const progress = streamSignal<ImportProgress>(`/v1/imports/${id}/progress`, { done: 0, total: 0 });
+```
+
+`applyServerChange`, and what to do when a connection drops, are on the [Data](data.md) page,
+under "Live data".
+
 ## Headers
 
 | Header | Sent |

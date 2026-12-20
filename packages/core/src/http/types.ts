@@ -81,11 +81,17 @@ export interface RequestOptions {
      */
     retry?: number | false;
     meta?: Record<string, unknown>;
-    /** Override response parsing: 'json' (default), 'text', 'blob', 'arrayBuffer', 'none'. */
+    /**
+     * Override response parsing: 'json' (default), 'text', 'blob', 'arrayBuffer', 'none', or 'stream',
+     * the body unread as a `ReadableStream` for a response that does not end when it starts (a
+     * server-sent event stream). The timeout covers the wait for the response, not the stream after
+     * it; the request's `signal` ends the stream. A refused request is still an `HttpError` whose
+     * `data` is the parsed body.
+     */
     responseType?: ResponseType;
 }
 
-export type ResponseType = 'json' | 'text' | 'blob' | 'arrayBuffer' | 'none';
+export type ResponseType = 'json' | 'text' | 'blob' | 'arrayBuffer' | 'none' | 'stream';
 
 // ─── Client Interface ──────────────────────────────────────────────
 
