@@ -126,6 +126,28 @@ const tagsRendered = (page: Page) => page.evaluate(() => [...new Set(
         .filter(tag => tag.startsWith('pdx-')))]);
 
 /**
+ * The route's content has mounted: no outlet is still loading its page, and the tags on screen
+ * stopped changing.
+ *
+ * The build marks no routed element (`data-pdx-route` is dev only), but an outlet whose lazy page is
+ * still in flight holds the router's `.pdx-route-loading` placeholder in its place — nested outlets
+ * included. (An outlet may also be empty for good: a parent route with no child selected.) Once no
+ * placeholder is left the page is connected, and what the page itself builds at mount (a date
+ * picker's calendar, a step of a wizard) lands within a frame or two: the set of `pdx-*` tags is
+ * read until it is the same on two frames in a row.
+ */
+async function routeContentMounted(page: Page): Promise<void> {
+    await page.waitForFunction(() => [...document.querySelectorAll('pdx-router-outlet')]
+        .every(outlet => !outlet.querySelector(':scope > .pdx-route-loading')));
+    await page.waitForFunction(() => new Promise<boolean>(resolve => {
+        const tags = () => [...new Set([...document.querySelectorAll('*')]
+            .map(el => el.tagName.toLowerCase()).filter(tag => tag.startsWith('pdx-')))].sort().join();
+        const before = tags();
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(tags() === before)));
+    }));
+}
+
+/**
  * Everything this app can put on screen, as namespaces.
  *
  * The routes, plus ONE interaction: the tickets page's New button. It is here rather than in a
@@ -137,10 +159,13 @@ async function reachableNamespaces(page: Page): Promise<Set<string>> {
     const tags = tagsWrittenInSources();
     for (const route of ROUTES) {
         await page.goto(route);
-        // The shell is enough: the outlet has rendered the page by the time it is visible, and a
-        // per-route wait on page content would be a second list to keep in step with this one.
-        // The sign-in has no shell, so its own panel stands in for it there.
+        // The shell first (the sign-in has no shell, so its own panel stands in for it there), then
+        // the route's own content. A date picker builds its `pdx-calendar` a frame after it mounts,
+        // so a read made as soon as the shell showed could miss the only page that draws one (#1946;
+        // reproduced by slowing every frame to 300 ms). Waited for without a per-route list of what
+        // each page should contain.
         await expect(shellOrSignIn(page)).toBeVisible();
+        await routeContentMounted(page);
         for (const tag of await tagsRendered(page)) tags.add(tag.replace(/^pdx-/, ''));
     }
 
