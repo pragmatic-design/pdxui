@@ -15,7 +15,7 @@ import { defaultSchema } from '../../src/rich-text/model/schema';
 import { createNode } from '../../src/rich-text/model/node';
 import type { DocNode } from '../../src/rich-text/model/types';
 
-const paste = (html: string): DocNode[] => parseClipboardHTML(html, defaultSchema);
+const paste = (html: string): DocNode[] => parseClipboardHTML(html, defaultSchema, { paste: true });
 
 /** A node tree as `type(child, …)` / `"text"[marks]`: enough to compare shapes. */
 function shape(nodes: readonly DocNode[]): string {
@@ -262,5 +262,47 @@ describe('pasted lists (#1847)', () => {
         const nodes = paste('<p class=MsoNormal>Intro</p><p class=MsoListParagraph style="mso-list:l3 level1 lfo5"><span style="mso-list:Ignore">2.<span>&nbsp; </span></span>Two</p>');
         expect(shape(nodes)).toBe('paragraph("Intro"), orderedList(listItem(paragraph("Two")))');
         expect(nodes[1].attrs.start).toBe(2);
+    });
+});
+
+describe('pasted whitespace and leftovers (#1848)', () => {
+    it('a non-breaking space is kept: only ASCII whitespace collapses', () => {
+        expect(shape(paste('<p>a&nbsp;&nbsp;b</p>'))).toBe('paragraph("a\u00a0\u00a0b")');
+        expect(shape(paste('<p>a&nbsp;  \n&nbsp;b</p>'))).toBe('paragraph("a\u00a0 \u00a0b")');
+        expect(shape(paste('<p><b>a</b>&nbsp;<i>b</i></p>'))).toBe('paragraph("a"[bold], "\u00a0", "b"[italic])');
+    });
+
+    it("Safari's interchange newline and a <br> at the end of a paste are not content", () => {
+        expect(shape(paste('<p>a</p><br class="Apple-interchange-newline">'))).toBe('paragraph("a")');
+        expect(shape(paste('<p>a</p><br>'))).toBe('paragraph("a")');
+        expect(shape(paste('<p>a</p><br><p>b</p>'))).toBe('paragraph("a"), paragraph("b")');
+    });
+
+    it('empty paragraphs: a run collapses into one, one at either edge goes', () => {
+        expect(shape(paste('<p>a</p><p>&nbsp;</p><p>&nbsp;</p><p>b</p>'))).toBe('paragraph("a"), paragraph(), paragraph("b")');
+        expect(shape(paste('<p>&nbsp;</p><p>a</p><p class=MsoNormal><o:p>&nbsp;</o:p></p>'))).toBe('paragraph("a")');
+    });
+
+    it('no capture starts or ends with an empty paragraph or a hard break', () => {
+        const blank = (n: DocNode) => n.type === 'hardBreak' || (n.type === 'paragraph' && !n.content.some((c) => (c.text ?? '').trim() || c.type !== 'text'));
+        for (const [source, sample] of [['word-windows', 'sample'], ['word-windows', 'lists'], ['google-docs', 'sample'], ['google-docs', 'lists'],
+            ['excel-windows', 'sample'], ['google-sheets', 'sample'], ['web-chromium', 'sample']]) {
+            const nodes = paste(capture(source, sample));
+            expect(blank(nodes[0]), `${source}-${sample} start`).toBe(false);
+            expect(blank(nodes[nodes.length - 1]), `${source}-${sample} end`).toBe(false);
+        }
+    });
+
+    it('<font> is unwrapped with its colour, <center> is a centred paragraph', () => {
+        const font = paste('<p>a <font color="#c00000" face="Arial">red</font></p>');
+        expect(shape(font)).toBe('paragraph("a ", "red"[textColor])');
+        const center = paste('<center>Title</center><p>b</p>');
+        expect(shape(center)).toBe('paragraph("Title"), paragraph("b")');
+        expect(center[0].attrs.textAlign).toBe('center');
+    });
+
+    it('control — a value, not a paste, keeps every blank paragraph it has: they are the author\'s', () => {
+        const value = parseClipboardHTML('<p></p><p>a</p><p></p><p></p><p>b</p><p></p>', defaultSchema);
+        expect(shape(value)).toBe('paragraph(), paragraph("a"), paragraph(), paragraph(), paragraph("b"), paragraph()');
     });
 });
