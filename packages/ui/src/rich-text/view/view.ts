@@ -19,7 +19,7 @@ import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from '.
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
-import { handlePaste } from './paste.js';
+import { handlePaste, type PasteDetail } from './paste.js';
 import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
@@ -64,6 +64,11 @@ export interface EditorViewConfig extends EditorStateConfig {
    * `plain` takes the text only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way.
    */
   pasteMode?: () => 'formatted' | 'plain';
+  /**
+   * Shown each paste before the cleanup (#1850): it may rewrite the detail, which is pasted as it is
+   * left, and false cancels the paste.
+   */
+  onPaste?: (detail: PasteDetail) => boolean;
 }
 
 /** The view of each editing element: what reaches an extension is the element, and a panel opened from its shortcut needs the view. */
@@ -1238,7 +1243,7 @@ export class EditorView {
     if (!this.composition.isComposing) this.handleSelectionChange();
     const plain = this.plainNextPaste || this.config.pasteMode?.() === 'plain';
     this.plainNextPaste = false;
-    handlePaste(this, e, { dir: editorDirection(this), plain });
+    handlePaste(this, e, { dir: editorDirection(this), plain, onPaste: this.config.onPaste });
   }
 
   /** When pressing Enter on an empty line inside a wrapper (blockquote, list),

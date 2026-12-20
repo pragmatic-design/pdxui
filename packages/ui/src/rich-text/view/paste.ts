@@ -31,31 +31,50 @@ export interface PasteOptions {
   dir: 'ltr' | 'rtl';
   /** Paste the clipboard's text only (#1849): `paste-mode="plain"`, the toggle, or Ctrl/Cmd+Shift+V. */
   plain: boolean;
+  /**
+   * Shown what is about to be pasted, before the cleanup (#1850). It may rewrite the detail, which is
+   * pasted as it is left; false cancels the paste.
+   */
+  onPaste?: (detail: PasteDetail) => boolean;
+}
+
+/** What a paste brings: the clipboard's markup and text, its files, and whether it goes in as text. */
+export interface PasteDetail {
+  html: string;
+  text: string;
+  files: File[];
+  plain: boolean;
 }
 
 /** Handle a paste event on the editing area; the DOM observer has already prevented the default. */
 export function handlePaste(target: PasteTarget, e: ClipboardEvent, options: PasteOptions): void {
-  const text = e.clipboardData?.getData('text/plain') ?? '';
+  const data = e.clipboardData;
+  const detail: PasteDetail = {
+    html: data?.getData('text/html') ?? '',
+    text: data?.getData('text/plain') ?? '',
+    files: data ? Array.from(data.files) : [],
+    plain: options.plain,
+  };
+  // The app sees the paste first: it may refuse it or rewrite it. What it writes is read back below
+  // and goes through the same parser and whitelist as the clipboard.
+  if (options.onPaste && !options.onPaste(detail)) return;
+  const { html, text, files } = detail;
+
   // Inside a code block a paste is always its text: what goes in there is code.
   const inCode = textblockAt(target.state.doc, selFrom(target.state.selection))?.node.type === 'codeBlock';
-  if (options.plain || inCode) {
+  if (detail.plain || inCode) {
     if (text) pasteText(target, text, inCode);
     return;
   }
 
   // Pasted image files keep their own path until #1712 replaces it.
-  const files = e.clipboardData?.files;
-  if (files && files.length > 0) {
-    for (const file of files) {
-      if (file.type.startsWith('image/')) {
-        pasteImageFile(target, file);
-        return;
-      }
-    }
+  const image = files.find((file) => file.type.startsWith('image/'));
+  if (image) {
+    pasteImageFile(target, image);
+    return;
   }
 
-  const html = e.clipboardData?.getData('text/html');
-  if (html && html.trim()) {
+  if (html.trim()) {
     const nodes = parseClipboardHTML(html, target.state.schema, { dir: options.dir });
     if (nodes.length > 0) {
       const tr = target.createTransaction();

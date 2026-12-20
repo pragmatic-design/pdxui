@@ -63,6 +63,12 @@ import '@pdxui/design/components/menu.css';
 @event 'pdx-blur': void;
 /** The editor is built; the imperative API has been there since setup. */
 @event 'pdx-ready': { editor: EditorView };
+/**
+ * A paste is about to go in (#1850), with what the clipboard holds: `html` ('' when there is none),
+ * `text`, the `files`, and `plain` when it pastes as text. `preventDefault()` refuses it; a listener may
+ * rewrite the detail, and what it leaves is pasted, through the same cleanup as the clipboard.
+ */
+@event(cancelable) 'pdx-paste': { html: string; text: string; files: File[]; plain: boolean };
 // On the host as a custom state (#132); the editing area carries no class for it.
 @state readonly = !!readonly;
 // Set by the toolbar's fullscreen and print buttons, or execCommand (#1868); rich-text.css draws both.
@@ -379,6 +385,8 @@ $effect(() => {
       onBlur: () => pdxBlur(),
       hostCommands: { toggleFullscreen, print: printDocument, togglePasteText },
       pasteMode: () => (pastesPlain() ? 'plain' : 'formatted'),
+      // The detail goes out as this object and is read back after the dispatch.
+      onPaste: (detail) => pdxPaste(detail),
     };
 
     const view = new EditorView(config);

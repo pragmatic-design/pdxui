@@ -186,7 +186,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `setHTML(markup)` | Replace the document with this HTML, waiting for the editor when it is not built yet. |
 | `clear()` | Clears the value. |
 
-**Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-mention-add` → `detail: { id: string; label: string }` — A mention was inserted.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `pdx-blur` — The editing area lost focus.; `pdx-focus` — The editing area received focus.; `pdx-mention-add` → `detail: { id: string; label: string }` — A mention was inserted.; `pdx-paste` → `detail: { html: string; text: string; files: File[]; plain: boolean }` — A paste is about to go in (#1850), with what the clipboard holds: `html` ('' when there is none), `text`, the `files`, and `plain` when it pastes as text. `preventDefault()` refuses it; a listener may rewrite the detail, and what it leaves is pasted, through the same cleanup as the clipboard.; `pdx-ready` → `detail: { editor: EditorView }` — The editor is built; the imperative API has been there since setup.; `value-change` → `detail: { value: unknown }` — Fired when the component writes `value`. Does not bubble.
 
 **States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.
 
@@ -483,6 +483,36 @@ const variables = [
 const doc = '<p>Dear <span data-variable="customer.name">{{customer.name}}</span>, your order '
   + '<span data-variable="order.number">{{order.number}}</span> has shipped. '
   + '<span data-mention="u3">@Luca Verdi</span> will follow up.</p>';
+```
+
+**Paste** — A paste keeps clean formatting and lands at the caret; Ctrl+Shift+V pastes as plain text. Before anything goes in, the editor fires a cancelable `pdx-paste` with what the clipboard holds: this one takes the links out of what is pasted, and refuses a paste of files. What a listener writes goes through the same cleanup as the clipboard.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    toolbar="bold italic link | undo redo pasteText"
+    aria-label="Paste here"
+    min-height="140px"
+    @pdx-paste="onPaste"
+  ></pdx-rich-text>
+  <p class="pdx-txt-small pdx-ink-muted">Last paste: <strong>{{ lastPaste || '—' }}</strong></p>
+</div>
+```
+
+```js
+let lastPaste = $signal('');
+
+function onPaste(e) {
+  const { html, text, files, plain } = e.detail;
+  if (files.length > 0) {
+    e.preventDefault();
+    lastPaste = `refused: ${files.length} file(s)`;
+    return;
+  }
+  // Keep the link text, drop the link.
+  e.detail.html = html.replace(/<a\b[^>]*>|<\/a>/gi, '');
+  lastPaste = `${plain ? 'plain' : 'formatted'}, ${text.length} characters`;
+}
 ```
 
 **Find and replace** — Ctrl+F (Cmd+F) in the text opens the search at the top of the editor; Ctrl+H (Cmd+Option+F on a Mac) opens it with a replacement. Enter and Shift+Enter move between the matches, Escape closes it and puts the caret back. A word split between formats is one match; Replace all is one undo step.
