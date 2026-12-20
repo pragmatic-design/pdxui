@@ -87,7 +87,7 @@ export function validateJSON(json: unknown): json is JSONNode {
   if (obj.marks !== undefined) {
     if (!Array.isArray(obj.marks)) return false;
     for (const mark of obj.marks) {
-      if (!mark || typeof mark !== 'object' || typeof (mark as any).type !== 'string') return false;
+      if (!mark || typeof mark !== 'object' || typeof (mark as { type?: unknown }).type !== 'string') return false;
     }
   }
   return true;

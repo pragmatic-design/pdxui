@@ -494,7 +494,7 @@ function createVariableButton(item: ToolbarItem, view: EditorView, variables: ()
  * toggles and carry none. A command that cannot run where the caret is — indent outside a list, undo
  * with nothing to undo — is aria-disabled: its dry run (no dispatch) says so (#1696).
  */
-export function updateToolbarState(container: HTMLElement, state: any): void {
+export function updateToolbarState(container: HTMLElement, state: EditorState): void {
   const buttons = container.querySelectorAll<HTMLElement>('.pdx-rt-toolbar-btn');
   for (const btn of buttons) {
     if (btn.dataset.panel === 'table') {

@@ -3,6 +3,7 @@
 // Uses fixed positioning for reliable placement regardless of container.
 
 import type { EditorView } from '../view/view.js';
+import type { EditorState } from '../state/state.js';
 import { isCollapsed } from '../model/selection.js';
 import { parseToolbarConfig, renderToolbar, updateToolbarState } from './toolbar.js';
 
@@ -29,7 +30,7 @@ export class BubbleToolbar {
     renderToolbar(groups, view, this.container);
   }
 
-  update(state: any): void {
+  update(state: EditorState): void {
     const sel = state.selection;
 
     if (isCollapsed(sel) || this.view.isComposing) {

@@ -104,7 +104,7 @@ export const CodeBlock: Extension = {
       // TODO: proper toggle (paragraph ↔ codeBlock)
       if (dispatch) {
         const tr = createTransaction(state);
-        tr.setNodeAttrs(selFrom(state.selection), { __setType: 'codeBlock' } as any);
+        tr.setNodeAttrs(selFrom(state.selection), { __setType: 'codeBlock' });
         dispatch(tr);
       }
       return true;

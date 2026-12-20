@@ -391,13 +391,13 @@ function childrenToNodes(el: Element, schema: Schema, marks: readonly Mark[]): D
 
 /** `marks` are this element's marks, already resolved by domNodeToModel — resolving them again here
  *  would add every tag mark twice, so setHTML(getHTML()) would double <strong> on each round. */
-function inlineChildren(el: HTMLElement, schema: Schema, marks: readonly Mark[]): DocNode[] {
+function inlineChildren(el: HTMLElement, schema: Schema, marks: readonly Mark[]): DocNode[] | null {
   const nodes: DocNode[] = [];
   for (const child of el.childNodes) {
     const converted = domNodeToModel(child, schema, marks);
     if (converted) nodes.push(...converted);
   }
-  return nodes.length > 0 ? nodes : null as any;
+  return nodes.length > 0 ? nodes : null;
 }
 
 function listItemsToNodes(el: Element, schema: Schema, marks: readonly Mark[]): DocNode[] {

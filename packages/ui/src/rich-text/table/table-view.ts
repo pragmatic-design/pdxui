@@ -9,7 +9,8 @@ import { createNode, createText } from '../model/node.js';
 export interface TableModel {
   rows: number;
   cols: number;
-  cells: TableCell[][];
+  /** null where mergeCells absorbed a cell into its neighbour. */
+  cells: (TableCell | null)[][];
   colWidths: number[];  // percentage widths
 }
 
@@ -161,7 +162,7 @@ export function addColumn(model: TableModel, afterIndex: number): TableModel {
     const newRow = [...row];
     newRow.splice(afterIndex + 1, 0, {
       content: [createNode('paragraph', {}, [createText('')])],
-      header: r === 0 && row[0]?.header,
+      header: r === 0 && row[0]?.header === true,
       colspan: 1,
       rowspan: 1,
     });
@@ -201,6 +202,8 @@ export function mergeCells(
 ): TableModel {
   const cells = model.cells.map(row => [...row]);
   const merged = cells[startRow][startCol];
+  // The first cell is already part of another merge: nothing to merge from.
+  if (!merged) return model;
   merged.colspan = endCol - startCol + 1;
   merged.rowspan = endRow - startRow + 1;
 
@@ -209,9 +212,9 @@ export function mergeCells(
     for (let c = startCol; c <= endCol; c++) {
       if (r === startRow && c === startCol) continue;
       // Absorb content
-      merged.content.push(...cells[r][c].content);
+      merged.content.push(...(cells[r][c]?.content ?? []));
       // Mark as null (will be skipped in rendering)
-      (cells[r] as any)[c] = null;
+      cells[r][c] = null;
     }
   }
 
@@ -223,6 +226,8 @@ export function splitCell(
 ): TableModel {
   const cells = model.cells.map(r => [...r]);
   const cell = cells[row][col];
+  // An absorbed position holds no cell to split.
+  if (!cell) return model;
   const { colspan, rowspan } = cell;
 
   cell.colspan = 1;

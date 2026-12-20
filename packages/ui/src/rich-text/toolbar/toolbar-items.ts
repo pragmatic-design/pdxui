@@ -4,10 +4,10 @@
 
 import { marksAtSelection } from '../model/selection.js';
 import { textAlignAt } from '../commands/align.js';
-import type { Mark } from '../model/types.js';
 import { uiString } from '../../shared/i18n';
 import '../rich-text-strings';
 import type { Keymap } from '../state/plugin.js';
+import type { EditorState } from '../state/state.js';
 import { shortcutFor } from '../view/shortcuts.js';
 // Every button is a <pdx-icon>, so the toolbar registers it: nothing else in the editor did, and on a
 // page where the editor drew the only icons every button stayed empty. With it, the icons of the
@@ -76,8 +76,8 @@ export interface ToolbarItem {
   /** Key of the button's name in the `rich-text` component strings — never the text itself. */
   label: string;
   command: string;
-  isActive?: (state: any) => boolean;
-  isDisabled?: (state: any) => boolean;
+  isActive?: (state: EditorState) => boolean;
+  isDisabled?: (state: EditorState) => boolean;
   type?: 'button' | 'dropdown' | 'separator';
   children?: ToolbarItem[];  // for dropdowns
   /** A dropdown whose children are one choice among them: `menuitemradio`, the current one checked by its `isActive`. */
@@ -212,14 +212,14 @@ export const TOOLBAR_PRESETS: Record<string, string> = {
 
 // ── Helpers ───────────────────────────────────────────────────
 
-function hasMarkInSelection(state: any, markType: string): boolean {
+function hasMarkInSelection(state: EditorState, markType: string): boolean {
   // At a caret with marks pending (Ctrl+B, not typed yet), the button shows what will be typed.
   if (state.storedMarks && state.selection.anchor === state.selection.head) {
-    return (state.storedMarks as readonly Mark[]).some(m => m.type === markType);
+    return state.storedMarks.some(m => m.type === markType);
   }
   try {
     const marks = marksAtSelection(state.doc, state.selection);
-    return marks.some((m: any) => m.type === markType);
+    return marks.some((m) => m.type === markType);
   } catch {
     return false;
   }

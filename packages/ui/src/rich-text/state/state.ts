@@ -11,7 +11,7 @@ import { Schema, defineSchema, defaultSchema, type SchemaSpec, type NodeSpec, ty
 import { Transform } from '../transform/transform.js';
 import { Mapping } from '../transform/mapping.js';
 import type { Step } from '../transform/step.js';
-import { type Extension, type CommandFn, type Keymap, type InputRule, type EditorStateRef, resolveExtensions, addKeymap } from './plugin.js';
+import { type Extension, type ExtensionContext, type CommandFn, type Keymap, type InputRule, type EditorStateRef, resolveExtensions, addKeymap } from './plugin.js';
 
 // ── Editor State ──────────────────────────────────────────────────
 
@@ -403,11 +403,11 @@ function createExtensionContext(
   getState: () => EditorState,
   dispatch: (tr: EditorTransaction) => void,
   getEditorElement: () => HTMLElement | null = () => null,
-) {
+): ExtensionContext {
   return {
     schema,
     getState,
-    dispatch: dispatch as any,
+    dispatch: (tr) => dispatch(tr as EditorTransaction),
     getEditorElement,
   };
 }
