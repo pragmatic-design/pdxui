@@ -58,6 +58,61 @@ test.describe('pdx-rich-text editing gestures', () => {
     });
 });
 
+// A paste lands at the caret, keeps its formatting, and leaves the caret at the end of what it pasted
+// (#1845): the next letter typed goes there.
+test.describe('pdx-rich-text paste', () => {
+    /**
+     * Put the DOM caret at `offset` in the first paragraph's text and paste `html` and `text` there, in
+     * one task: the selectionchange that tells the model of the new caret is queued and has not run when
+     * the paste arrives, as with a paste from the context menu right after a click, or a script's.
+     */
+    async function pasteAt(page: Page, offset: number, html: string, text: string): Promise<void> {
+        await page.locator(CONTENT).evaluate((el, data) => {
+            const textNode = el.querySelector('p')!.firstChild!;
+            const range = document.createRange();
+            range.setStart(textNode, data.offset);
+            range.collapse(true);
+            const sel = document.getSelection()!;
+            sel.removeAllRanges();
+            sel.addRange(range);
+            const clipboardData = new DataTransfer();
+            clipboardData.setData('text/html', data.html);
+            clipboardData.setData('text/plain', data.text);
+            el.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+        }, { offset, html, text });
+    }
+
+    test('two paragraphs pasted mid-word split it, and the caret is at the end of the pasted text', async ({ page }) => {
+        await open(page);
+        await pasteAt(page, 6, '<p>one</p><p><b>two</b></p>', 'one\n\ntwo'); // Hello |world
+        const caret = await page.evaluate(() => {
+            const s = document.getSelection()!;
+            return { text: s.anchorNode?.textContent, offset: s.anchorOffset };
+        });
+        expect(caret, 'the DOM caret after «two»').toEqual({ text: 'two', offset: 3 });
+        await page.keyboard.type('Z');
+        expect(await html(page)).toBe('<p>Hello one</p><p><strong>two</strong>Zworld</p>');
+    });
+
+    /** Put `html` and `text` on the system clipboard, as a copy from another page does. */
+    async function copy(page: Page, html: string, text: string): Promise<void> {
+        await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+        await page.evaluate((data) => navigator.clipboard.write([new ClipboardItem({
+            'text/html': new Blob([data.html], { type: 'text/html' }),
+            'text/plain': new Blob([data.text], { type: 'text/plain' }),
+        })]), { html, text });
+    }
+
+    // Chromium hands the paste a web page's bold word as `<html><head></head><body><b>bold</b></body></html>`:
+    // inline markup with no block around it, which stays in the line.
+    test('Ctrl+V of a bold word copied from a page puts it in the line, bold', async ({ page }) => {
+        await open(page);
+        await copy(page, '<b>bold</b>', 'bold');
+        await page.keyboard.press('Control+V');
+        expect(await html(page)).toBe('<p>Hello world<strong>bold</strong></p>');
+    });
+});
+
 // Tab nests a list item, and Shift+Tab lifts that item alone, not the whole list.
 test.describe('pdx-rich-text list indentation', () => {
     /** A bullet list «a», «b», the caret at the end of «b». */

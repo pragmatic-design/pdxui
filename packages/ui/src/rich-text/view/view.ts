@@ -19,7 +19,7 @@ import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from '.
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
-import { parseClipboardHTML } from './clipboard.js';
+import { handlePaste } from './paste.js';
 import { toHTML } from '../format/html.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
@@ -1220,103 +1220,10 @@ export class EditorView {
   }
 
   private handlePaste(e: ClipboardEvent): void {
-    // Check for pasted image files first
-    const files = e.clipboardData?.files;
-    if (files && files.length > 0) {
-      for (const file of files) {
-        if (file.type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = () => {
-            const src = reader.result as string;
-            const doc = this.state.doc;
-            const from = selFrom(this.state.selection);
-            let offset = 0;
-            const newChildren: DocNode[] = [];
-            let inserted = false;
-            for (const child of doc.content) {
-              const size = nodeSize(child);
-              newChildren.push(child);
-              if (!inserted && offset + size > from) {
-                newChildren.push(createNode('image', { src, alt: file.name, align: 'center' }));
-                inserted = true;
-              }
-              offset += size;
-            }
-            if (!inserted) newChildren.push(createNode('image', { src, alt: file.name, align: 'center' }));
-            const newDoc = createNode(doc.type, doc.attrs, newChildren, doc.marks);
-            const tr = this.createTransaction();
-            tr.setMeta('replaceDoc', newDoc);
-            this.dispatch(tr);
-          };
-          reader.readAsDataURL(file);
-          return;
-        }
-      }
-    }
-
-    const html = e.clipboardData?.getData('text/html');
-    const text = e.clipboardData?.getData('text/plain');
-
-    const tr = this.createTransaction();
-    const from = selFrom(this.state.selection);
-    const to = selTo(this.state.selection);
-
-    // Delete selection first
-    if (from !== to) {
-      tr.delete(from, to);
-    }
-
-    if (html && html.trim()) {
-      const nodes = parseClipboardHTML(html, this.state.schema, { dir: editorDirection(this) });
-      if (nodes.length > 0) {
-        if (nodes.length === 1 && nodes[0].type === 'paragraph') {
-          // Inline paste: extract plain text and insert at cursor
-          const pasteText = nodes[0].content
-            .map(c => c.text ?? '')
-            .join('');
-          if (pasteText) {
-            tr.insertText(pasteText, from);
-            tr.scrollIntoView();
-            this.dispatch(tr);
-            return;
-          }
-        } else {
-          // Block paste: replace doc with merged content
-          const doc = this.state.doc;
-          // Find current block and insert after it
-          let offset = 0;
-          const newChildren: DocNode[] = [];
-          let inserted = false;
-          for (const child of doc.content) {
-            const size = nodeSize(child);
-            const childEnd = offset + size;
-            newChildren.push(child);
-            if (!inserted && childEnd > from) {
-              // Insert pasted blocks after this block
-              for (const pNode of nodes) {
-                newChildren.push(pNode);
-              }
-              inserted = true;
-            }
-            offset = childEnd;
-          }
-          if (!inserted) {
-            for (const pNode of nodes) newChildren.push(pNode);
-          }
-          const newDoc = createNode(doc.type, doc.attrs, newChildren, doc.marks);
-          tr.setMeta('replaceDoc', newDoc);
-          this.dispatch(tr);
-          return;
-        }
-      }
-    }
-
-    // Fallback: plain text
-    if (text) {
-      tr.insertText(text, from);
-      tr.scrollIntoView();
-      this.dispatch(tr);
-    }
+    // Selection first, as for a key: a paste from the context menu right after a click, or a script's,
+    // arrives before the queued selectionchange, and would land on the previous caret.
+    if (!this.composition.isComposing) this.handleSelectionChange();
+    handlePaste(this, e, editorDirection(this));
   }
 
   /** When pressing Enter on an empty line inside a wrapper (blockquote, list),
