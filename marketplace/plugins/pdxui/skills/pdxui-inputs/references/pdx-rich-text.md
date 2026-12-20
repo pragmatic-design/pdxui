@@ -154,6 +154,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `toolbarMode` | `toolbarmode` | string | `'top'` | Toolbar layout: 'top' (a bar above the text) or 'bubble' (floating over the selection). |
 | `stickyToolbar` | `stickytoolbar` | boolean | `false` | The top toolbar stays at the top of the window while the document scrolls under it, below `--pdx-rt-sticky-offset` (#1869). |
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
+| `pasteMode` | `pastemode` | 'formatted' \| 'plain' | `'formatted'` | How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar item switches the mode until it is pressed again. Inside a code block a paste is always text. |
 | `readonly` | `readonly` | boolean | `false` | Makes the value read-only — visible but not editable. |
 | `autofocus` | `autofocus` | boolean | `false` | Focuses the editor on mount. |
 | `height` | `height` | string | `'auto'` | Fixed editor height. |
@@ -202,12 +203,12 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` to `###### ` for headings, `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `> ` for a quote, `- ` and `1. ` for lists, `[ ] ` for a task, `` ```js `` for a code block, `---` for a rule; an address followed by a space becomes a link, and Backspace right after a shortcut undoes it. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative.
+**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, headings, lists with indent and outdent, links, tables and clear formatting. Try Markdown shortcuts: `# ` to `###### ` for headings, `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `> ` for a quote, `- ` and `1. ` for lists, `[ ] ` for a task, `` ```js `` for a code block, `---` for a rule; an address followed by a space becomes a link, and Backspace right after a shortcut undoes it. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative. A paste keeps clean formatting; Ctrl+Shift+V pastes as plain text, and the clipboard button next to redo (`pasteText`, in no preset) makes every paste plain text until it is pressed again.
 
 ```html
 <div class="demo-area">
   <pdx-rich-text
-    toolbar="full"
+    toolbar="bold italic underline strike subscript superscript | textColor highlightColor clearFormatting | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo pasteText | find source | fullscreen print shortcuts"
     placeholder="Start writing..."
     min-height="300px"
     :value="doc"

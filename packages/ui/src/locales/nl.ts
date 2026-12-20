@@ -199,6 +199,7 @@ const nl: UiLocale = {
             findNext: 'Volgende overeenkomst', matchCase: 'Hoofdlettergevoelig', wholeWord: 'Heel woord', toggleReplace: 'Vervangen tonen of verbergen',
             replace: 'Vervangen', replaceAll: 'Alles vervangen', closeFind: 'Sluiten', findCount: '{current} van {total}',
             fullscreen: 'Volledig scherm', print: 'Afdrukken',
+            pasteText: 'Plakken als platte tekst',
             more: 'Meer',
             shortcuts: 'Sneltoetsen',
             groupText: 'Tekst',

@@ -197,6 +197,7 @@ const sv: UiLocale = {
             findNext: 'Nästa träff', matchCase: 'Matcha versaler/gemener', wholeWord: 'Hela ord', toggleReplace: 'Visa eller dölj ersätt',
             replace: 'Ersätt', replaceAll: 'Ersätt alla', closeFind: 'Stäng', findCount: '{current} av {total}',
             fullscreen: 'Helskärm', print: 'Skriv ut',
+            pasteText: 'Klistra in som oformaterad text',
             more: 'Mer',
             shortcuts: 'Kortkommandon',
             groupText: 'Text',

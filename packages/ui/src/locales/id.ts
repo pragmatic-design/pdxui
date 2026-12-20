@@ -199,6 +199,7 @@ const id: UiLocale = {
             findNext: 'Kecocokan berikutnya', matchCase: 'Cocokkan huruf besar/kecil', wholeWord: 'Seluruh kata', toggleReplace: 'Tampilkan atau sembunyikan ganti',
             replace: 'Ganti', replaceAll: 'Ganti semua', closeFind: 'Tutup', findCount: '{current} dari {total}',
             fullscreen: 'Layar penuh', print: 'Cetak',
+            pasteText: 'Tempel sebagai teks biasa',
             more: 'Lainnya',
             shortcuts: 'Pintasan keyboard',
             groupText: 'Teks',

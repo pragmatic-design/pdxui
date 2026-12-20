@@ -200,6 +200,7 @@ const tr: UiLocale = {
             findNext: 'Sonraki eşleşme', matchCase: 'Büyük/küçük harf eşleştir', wholeWord: 'Tam sözcük', toggleReplace: 'Değiştirmeyi göster veya gizle',
             replace: 'Değiştir', replaceAll: 'Tümünü değiştir', closeFind: 'Kapat', findCount: '{current}/{total}',
             fullscreen: 'Tam ekran', print: 'Yazdır',
+            pasteText: 'Düz metin olarak yapıştır',
             more: 'Daha fazla',
             shortcuts: 'Klavye kısayolları',
             groupText: 'Metin',

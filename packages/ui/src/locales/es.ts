@@ -198,6 +198,7 @@ const es: UiLocale = {
             findNext: 'Coincidencia siguiente', matchCase: 'Coincidir mayúsculas y minúsculas', wholeWord: 'Palabra completa', toggleReplace: 'Mostrar u ocultar reemplazar',
             replace: 'Reemplazar', replaceAll: 'Reemplazar todo', closeFind: 'Cerrar', findCount: '{current} de {total}',
             fullscreen: 'Pantalla completa', print: 'Imprimir',
+            pasteText: 'Pegar como texto sin formato',
             more: 'Más',
             shortcuts: 'Atajos de teclado',
             groupText: 'Texto',

@@ -59,6 +59,11 @@ export interface EditorViewConfig extends EditorStateConfig {
    * they reach the document's.
    */
   hostCommands?: Record<string, () => boolean>;
+  /**
+   * How a paste reads the clipboard (#1849), asked at each paste: `formatted` keeps clean formatting,
+   * `plain` takes the text only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way.
+   */
+  pasteMode?: () => 'formatted' | 'plain';
 }
 
 /** The view of each editing element: what reaches an extension is the element, and a panel opened from its shortcut needs the view. */
@@ -85,6 +90,11 @@ export class EditorView {
   private writingDOMSelection = false;
   /** The DOM selection as the last syncDOMSelection left it, to tell its queued echo from a user move. */
   private writtenDOMSelection: DOMSelectionPoints | null = null;
+  /**
+   * Ctrl/Cmd+Shift+V was the last key: the browser dispatches the paste itself, and this says it asked
+   * for plain text (#1849). Cleared by the next key and by the paste.
+   */
+  private plainNextPaste = false;
 
   constructor(config: EditorViewConfig) {
     this.config = config;
@@ -1162,6 +1172,9 @@ export class EditorView {
     // would run the shortcut on the previous caret. Not while composing: the IME owns it.
     if (!e.isComposing && !this.composition.isComposing) this.handleSelectionChange();
 
+    // Paste as plain text: the browser's own paste follows this key, with no binding of ours.
+    this.plainNextPaste = keyString(e) === 'Mod-Shift-v';
+
     // The keymap's binding for the key, if it takes it. One that declines leaves the key its default:
     // Tab outside a list moves the focus (ListItem binds it only where it applies, #1871).
     const binding = this.state.keymap[keyString(e)];
@@ -1223,7 +1236,9 @@ export class EditorView {
     // Selection first, as for a key: a paste from the context menu right after a click, or a script's,
     // arrives before the queued selectionchange, and would land on the previous caret.
     if (!this.composition.isComposing) this.handleSelectionChange();
-    handlePaste(this, e, editorDirection(this));
+    const plain = this.plainNextPaste || this.config.pasteMode?.() === 'plain';
+    this.plainNextPaste = false;
+    handlePaste(this, e, { dir: editorDirection(this), plain });
   }
 
   /** When pressing Enter on an empty line inside a wrapper (blockquote, list),

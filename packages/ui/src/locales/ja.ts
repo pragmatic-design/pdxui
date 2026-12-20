@@ -197,6 +197,7 @@ const ja: UiLocale = {
             findNext: '次の一致', matchCase: '大文字と小文字を区別', wholeWord: '単語単位', toggleReplace: '置換の表示を切り替え',
             replace: '置換', replaceAll: 'すべて置換', closeFind: '閉じる', findCount: '{current} / {total}',
             fullscreen: '全画面表示', print: '印刷',
+            pasteText: 'プレーンテキストとして貼り付け',
             more: 'その他',
             shortcuts: 'キーボードショートカット',
             groupText: 'テキスト',

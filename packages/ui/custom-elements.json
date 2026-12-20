@@ -29907,6 +29907,16 @@
             },
             {
               "kind": "field",
+              "name": "pasteMode",
+              "description": "How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text\nonly. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar\nitem switches the mode until it is pressed again. Inside a code block a paste is always text.",
+              "type": {
+                "text": "'formatted' | 'plain'"
+              },
+              "default": "'formatted'",
+              "attribute": "pastemode"
+            },
+            {
+              "kind": "field",
               "name": "readonly",
               "description": "Makes the value read-only — visible but not editable.",
               "type": {
@@ -30232,6 +30242,15 @@
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "name": "pastemode",
+              "fieldName": "pasteMode",
+              "description": "How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text\nonly. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar\nitem switches the mode until it is pressed again. Inside a code block a paste is always text.",
+              "type": {
+                "text": "'formatted' | 'plain'"
+              },
+              "default": "'formatted'"
             },
             {
               "name": "readonly",

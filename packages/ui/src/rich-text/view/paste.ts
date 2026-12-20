@@ -4,12 +4,14 @@
 // there, the first pasted paragraph joins the text before the caret and the last one the text after
 // it. One pasted paragraph is inline content: it goes in with its marks and never splits the block.
 // A paste is one undo step.
+// A plain-text paste (#1849) reads only the clipboard's text: blank lines part paragraphs, a single
+// line break is a hard break. Inside a code block every paste is the raw text.
 
 import type { DocNode, Pos } from '../model/types.js';
 import { createNode, createText, isText, nodeSize, contentSize, mergeAdjacentText, resolvePos } from '../model/node.js';
 import { createSelection, selFrom, selTo } from '../model/selection.js';
 import type { EditorState, EditorTransaction } from '../state/state.js';
-import { parseClipboardHTML } from './clipboard.js';
+import { parseClipboardHTML, parsePlainText } from './clipboard.js';
 
 /** What the paste needs of the view: its state, and a way to change it. */
 export interface PasteTarget {
@@ -24,8 +26,23 @@ const TEXTBLOCKS = new Set(['paragraph', 'heading', 'codeBlock']);
 /** Pasted blocks whose text may join the text around the caret. */
 const JOINABLE = new Set(['paragraph', 'heading']);
 
+export interface PasteOptions {
+  /** The direction of the editor's text, which the HTML parser reads for alignment. */
+  dir: 'ltr' | 'rtl';
+  /** Paste the clipboard's text only (#1849): `paste-mode="plain"`, the toggle, or Ctrl/Cmd+Shift+V. */
+  plain: boolean;
+}
+
 /** Handle a paste event on the editing area; the DOM observer has already prevented the default. */
-export function handlePaste(target: PasteTarget, e: ClipboardEvent, dir: 'ltr' | 'rtl'): void {
+export function handlePaste(target: PasteTarget, e: ClipboardEvent, options: PasteOptions): void {
+  const text = e.clipboardData?.getData('text/plain') ?? '';
+  // Inside a code block a paste is always its text: what goes in there is code.
+  const inCode = textblockAt(target.state.doc, selFrom(target.state.selection))?.node.type === 'codeBlock';
+  if (options.plain || inCode) {
+    if (text) pasteText(target, text, inCode);
+    return;
+  }
+
   // Pasted image files keep their own path until #1712 replaces it.
   const files = e.clipboardData?.files;
   if (files && files.length > 0) {
@@ -38,10 +55,8 @@ export function handlePaste(target: PasteTarget, e: ClipboardEvent, dir: 'ltr' |
   }
 
   const html = e.clipboardData?.getData('text/html');
-  const text = e.clipboardData?.getData('text/plain');
-
   if (html && html.trim()) {
-    const nodes = parseClipboardHTML(html, target.state.schema, { dir });
+    const nodes = parseClipboardHTML(html, target.state.schema, { dir: options.dir });
     if (nodes.length > 0) {
       const tr = target.createTransaction();
       insertPasted(tr, nodes);
@@ -50,17 +65,28 @@ export function handlePaste(target: PasteTarget, e: ClipboardEvent, dir: 'ltr' |
     }
   }
 
-  // Fallback: plain text, at the selection.
-  if (text) {
-    const tr = target.createTransaction();
+  // No HTML: the text, as a plain paste reads it.
+  if (text) pasteText(target, text, false);
+}
+
+/**
+ * Paste `text` at the selection. In a code block it goes in as it is, newlines kept as text;
+ * elsewhere blank lines make paragraphs and single newlines hard breaks, and one line is inline.
+ */
+function pasteText(target: PasteTarget, raw: string, inCode: boolean): void {
+  const text = raw.replace(/\r\n?/g, '\n');
+  const tr = target.createTransaction();
+  if (inCode) {
     const from = selFrom(tr.selection);
     const to = selTo(tr.selection);
     if (from !== to) tr.delete(from, to);
     tr.insertText(text, from);
     tr.setMeta('historyStep', true);
     tr.scrollIntoView();
-    target.dispatch(tr);
+  } else {
+    insertPasted(tr, parsePlainText(text));
   }
+  target.dispatch(tr);
 }
 
 /**

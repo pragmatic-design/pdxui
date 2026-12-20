@@ -10,12 +10,14 @@
       <code>---</code> for a rule; an address followed by a space becomes a link, and Backspace right after
       a shortcut undoes it. <kbd>Ctrl+K</kbd> on a selection, or the link button,
       opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image
-      button asks for an address and an alt text, or marks the image decorative.
+      button asks for an address and an alt text, or marks the image decorative. A paste keeps clean
+      formatting; <kbd>Ctrl+Shift+V</kbd> pastes as plain text, and the clipboard button next to redo
+      (<code>pasteText</code>, in no preset) makes every paste plain text until it is pressed again.
     </p>
 
     <div class="demo-area">
       <pdx-rich-text
-        toolbar="full"
+        toolbar="bold italic underline strike subscript superscript | textColor highlightColor clearFormatting | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo pasteText | find source | fullscreen print shortcuts"
         placeholder="Start writing..."
         min-height="300px"
         :value="doc"

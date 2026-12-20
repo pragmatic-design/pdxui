@@ -198,6 +198,7 @@ const zhHant: UiLocale = {
             findNext: '下一個相符項目', matchCase: '大小寫須相符', wholeWord: '全字拼寫須相符', toggleReplace: '顯示或隱藏取代',
             replace: '取代', replaceAll: '全部取代', closeFind: '關閉', findCount: '第 {current} 個，共 {total} 個',
             fullscreen: '全螢幕', print: '列印',
+            pasteText: '貼上為純文字',
             more: '更多',
             shortcuts: '鍵盤快速鍵',
             groupText: '文字',

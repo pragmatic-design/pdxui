@@ -111,6 +111,15 @@ test.describe('pdx-rich-text paste', () => {
         await page.keyboard.press('Control+V');
         expect(await html(page)).toBe('<p>Hello world<strong>bold</strong></p>');
     });
+
+    // #1849. Measured: Chromium dispatches a paste for Ctrl+Shift+V, with the text alone on its
+    // clipboardData; the editor makes it plain text itself too, from the key, for a browser that does not.
+    test('Ctrl+Shift+V of the same bold word pastes it as plain text', async ({ page }) => {
+        await open(page);
+        await copy(page, '<b>bold</b>', 'bold');
+        await page.keyboard.press('Control+Shift+V');
+        expect(await html(page)).toBe('<p>Hello worldbold</p>');
+    });
 });
 
 // Tab nests a list item, and Shift+Tab lifts that item alone, not the whole list.

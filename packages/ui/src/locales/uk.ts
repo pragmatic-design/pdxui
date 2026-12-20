@@ -211,6 +211,7 @@ const uk: UiLocale = {
             findNext: 'Наступний збіг', matchCase: 'Враховувати регістр', wholeWord: 'Ціле слово', toggleReplace: 'Показати або сховати заміну',
             replace: 'Замінити', replaceAll: 'Замінити все', closeFind: 'Закрити', findCount: '{current} з {total}',
             fullscreen: 'На весь екран', print: 'Друк',
+            pasteText: 'Вставити як звичайний текст',
             more: 'Більше',
             shortcuts: 'Комбінації клавіш',
             groupText: 'Текст',

@@ -198,6 +198,7 @@ const pt: UiLocale = {
             findNext: 'Próxima ocorrência', matchCase: 'Diferenciar maiúsculas e minúsculas', wholeWord: 'Palavra inteira', toggleReplace: 'Mostrar ou ocultar substituição',
             replace: 'Substituir', replaceAll: 'Substituir tudo', closeFind: 'Fechar', findCount: '{current} de {total}',
             fullscreen: 'Tela cheia', print: 'Imprimir',
+            pasteText: 'Colar como texto simples',
             more: 'Mais',
             shortcuts: 'Atalhos de teclado',
             groupText: 'Texto',

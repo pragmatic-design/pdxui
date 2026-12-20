@@ -52,6 +52,7 @@ import iconMaximize from '../../icon/pragmatic/maximize';
 import iconPrinter from '../../icon/pragmatic/printer';
 import iconMoreHorizontal from '../../icon/pragmatic/more-horizontal';
 import iconKeyboard from '../../icon/pragmatic/keyboard';
+import iconClipboard from '../../icon/pragmatic/clipboard';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -65,6 +66,7 @@ export function defineToolbarIcons(): void {
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
     'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch, omega: iconOmega,
     maximize: iconMaximize, printer: iconPrinter, 'more-horizontal': iconMoreHorizontal, keyboard: iconKeyboard,
+    clipboard: iconClipboard,
   });
 }
 
@@ -182,6 +184,8 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   // The editor over the whole window, and the document printed alone (#1868): the element's own.
   fullscreen: { name: 'fullscreen', icon: 'maximize', label: 'fullscreen', command: 'toggleFullscreen', host: 'toggle' },
   print: { name: 'print', icon: 'printer', label: 'print', command: 'print', host: 'action' },
+  // Every paste as plain text until pressed again (#1849): the element's own, in no preset.
+  pasteText: { name: 'pasteText', icon: 'clipboard', label: 'pasteText', command: 'togglePasteText', host: 'toggle' },
   // The dialog of the editor's keyboard shortcuts (#1871), also opened by Alt+0.
   shortcuts: { name: 'shortcuts', icon: 'keyboard', label: 'shortcuts', command: 'showShortcuts' },
 };

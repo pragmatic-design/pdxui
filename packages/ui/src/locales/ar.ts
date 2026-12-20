@@ -217,6 +217,7 @@ const ar: UiLocale = {
             findNext: 'التطابق التالي', matchCase: 'مطابقة حالة الأحرف', wholeWord: 'كلمة كاملة', toggleReplace: 'إظهار الاستبدال أو إخفاؤه',
             replace: 'استبدال', replaceAll: 'استبدال الكل', closeFind: 'إغلاق', findCount: '{current} من {total}',
             fullscreen: 'ملء الشاشة', print: 'طباعة',
+            pasteText: 'لصق كنص عادي',
             more: 'المزيد',
             shortcuts: 'اختصارات لوحة المفاتيح',
             groupText: 'النص',

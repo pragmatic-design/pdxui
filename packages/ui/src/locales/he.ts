@@ -208,6 +208,7 @@ const he: UiLocale = {
             findNext: 'ההתאמה הבאה', matchCase: 'התאמת רישיות', wholeWord: 'מילה שלמה', toggleReplace: 'הצגה או הסתרה של ההחלפה',
             replace: 'החלפה', replaceAll: 'החלפת הכול', closeFind: 'סגירה', findCount: '{current} מתוך {total}',
             fullscreen: 'מסך מלא', print: 'הדפסה',
+            pasteText: 'הדבקה כטקסט רגיל',
             more: 'עוד',
             shortcuts: 'קיצורי מקלדת',
             groupText: 'טקסט',
