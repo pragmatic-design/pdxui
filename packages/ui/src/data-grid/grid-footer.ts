@@ -29,7 +29,7 @@ export function buildFooter(gc: GridContext): HTMLElement {
     if (gc.grid) {
         // Set source via JS property (next frame, after CE upgrades)
         requestAnimationFrame(() => {
-            (pagination as any).source = gc.grid!.source;
+            (pagination as HTMLElement & { source: unknown }).source = gc.grid!.source;
         });
     }
     footer.appendChild(pagination);

@@ -330,6 +330,14 @@ describe('the type gate reads the code that ships', () => {
         expect(lint, 'packages/cli/src is linted by nobody').toContain('packages/cli/src');
     });
 
+    it('lints every ui component, not one folder of them (#1990)', () => {
+        // Only `packages/ui/src/rich-text` was linted, and the rest of the package had gathered 79
+        // errors that no gate saw. A package is linted whole, or a part of it drifts unseen.
+        const paths = lint.split('&&')[0].split(/\s+/).filter(p => p.startsWith('packages/'));
+        expect(paths, 'packages/ui/src is linted by nobody').toContain('packages/ui/src');
+        expect(paths.filter(p => /^packages\/[a-z-]+\/src\/./.test(p)), 'a package linted only in part').toEqual([]);
+    });
+
     it('`lint:fix` covers what `lint` covers', () => {
         // The two drift apart silently, and then `lint:fix` leaves errors `lint` reports.
         const dirs = (script: string) => [...script.matchAll(/packages\/[a-z-]+\/src/g)].map(m => m[0]).sort();

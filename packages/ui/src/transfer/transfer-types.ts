@@ -6,5 +6,5 @@ export interface TransferItem {
     label: string;
     disabled?: boolean;
     /** Original data object (for DataSource mode) */
-    _raw?: any;
+    _raw?: unknown;
 }

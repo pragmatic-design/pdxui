@@ -9,7 +9,7 @@ import { uiString, uiAttr } from './i18n';
 // The `shared` strings it names (the enum picker's placeholder), registered when it loads: with the
 // filter row, not later with the popover's chunk.
 import './shared-strings';
-import { createLazy } from './lazy-tags';
+import { createLazy, type LazyControl } from './lazy-tags';
 import { onControlValue } from './model-event';
 import { operatorLabel } from './filter-strings';
 
@@ -56,7 +56,7 @@ export function buildEnumSelect(
     onChange: (values: string[]) => void,
 ): HTMLElement {
     const multiple = field.multiple !== false;
-    const sel = createLazy('pdx-select') as any;
+    const sel = createLazy<LazyControl>('pdx-select');
     sel.size = 'sm';
     sel.multiple = multiple;
     sel.clearable = true;
@@ -78,9 +78,10 @@ export function buildEnumSelect(
         const load = (q: string) => field.optionsSource!(q).then(items => { sel.options = toOpts(items); });
         load('');
         let t: ReturnType<typeof setTimeout> | null = null;
-        sel.addEventListener('pdx-search', (e: CustomEvent) => {
+        sel.addEventListener('pdx-search', (e) => {
             if (t) clearTimeout(t);
-            t = setTimeout(() => load(e.detail?.query ?? ''), 200);
+            const query = (e as CustomEvent<{ query?: string }>).detail?.query ?? '';
+            t = setTimeout(() => load(query), 200);
         });
     }
 

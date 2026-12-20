@@ -49,7 +49,7 @@ option breaks WAI-ARIA. Select by clicking the row, and read the state from `ari
 
 **Form:** form-associated — inside a `<form>` it submits its value under its `name`, `form.reset()` restores the value it mounted with, and `required` / `error` set its validity.
 
-**Shapes:** `TransferItem { value: string; label: string; disabled?: boolean; _raw?: any }`
+**Shapes:** `TransferItem { value: string; label: string; disabled?: boolean; _raw?: unknown }`
 
 
 #### Examples

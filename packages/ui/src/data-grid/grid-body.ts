@@ -108,12 +108,12 @@ export function renderRows(
                 // Command column during row edit — show Save/Cancel
                 const actions = document.createElement('div');
                 actions.className = 'pdx-dg-edit-actions';
-                const saveBtn = document.createElement('pdx-button') as any;
+                const saveBtn = document.createElement('pdx-button');
                 saveBtn.setAttribute('size', 'xs');
                 saveBtn.setAttribute('variant', 'primary');
                 saveBtn.textContent = t('edit.save');
                 onActivate(saveBtn, () => commitRowEdit(gc));
-                const cancelBtn = document.createElement('pdx-button') as any;
+                const cancelBtn = document.createElement('pdx-button');
                 cancelBtn.setAttribute('size', 'xs');
                 cancelBtn.setAttribute('variant', 'ghost');
                 cancelBtn.textContent = t('edit.cancel');

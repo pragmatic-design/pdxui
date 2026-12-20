@@ -1038,6 +1038,13 @@ semver.
 
 ### Changed
 
+- Three types that were `any` now say what they hold (#1990). The `toast` API takes the queue's
+  own types: `toast.success(msg, opts)` an options object of `Partial<ToastData>`, `toast.add` a
+  `ToastData`, `toast.promise` a `Promise<T>` and its three messages, with `success` given the
+  `T`. A call with a wrong shape is now a compile error instead of a toast that ignores it.
+  `TransferItem._raw` is `unknown`, as `_raw` already is in pdx-select and pdx-autocomplete: read
+  it after narrowing it. `columnsToFormFields` and `createEditForm` take the columns of any row
+  type, `ResolvedColumn<T>[]`.
 - The repository no longer says a version that is already published (#1957). Its packages said
   `1.0.0-beta.2`, the version on npm, while describing more than npm's 1.0.0-beta.2 holds (132
   elements in `custom-elements.json`). They now say `1.0.0-beta.3-dev`, and after a publish

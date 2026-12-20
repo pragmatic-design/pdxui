@@ -127,7 +127,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
 
     // Batch mode: Save All / Revert buttons (updated in updateToolbar)
     if (gc.editMode() === 'batch') {
-        const batchSave = document.createElement('pdx-button') as any;
+        const batchSave = document.createElement('pdx-button');
         batchSave.className = 'pdx-dg-toolbar-batch-save';
         batchSave.setAttribute('size', 'xs');
         batchSave.setAttribute('variant', 'primary');
@@ -136,7 +136,7 @@ export function buildToolbar(gc: GridContext): HTMLElement {
         batchSave.addEventListener('click', () => commitBatch(gc));
         bar.appendChild(batchSave);
 
-        const batchRevert = document.createElement('pdx-button') as any;
+        const batchRevert = document.createElement('pdx-button');
         batchRevert.className = 'pdx-dg-toolbar-batch-revert';
         batchRevert.setAttribute('size', 'xs');
         batchRevert.setAttribute('variant', 'ghost');

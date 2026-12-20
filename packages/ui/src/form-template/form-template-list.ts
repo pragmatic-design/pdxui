@@ -19,7 +19,7 @@ export function createListElement(
     totalColumns: number,
     fieldPath: string,
 ): HTMLElement {
-    const internals = (form as any)[FORM_INTERNALS] as FormInternals | undefined;
+    const internals = (form as { [FORM_INTERNALS]?: FormInternals })[FORM_INTERNALS];
     const itemFields = field.itemFields!;
     const itemDefault = field.itemDefault ?? {};
     const minItems = field.minItems ?? 0;
@@ -74,7 +74,7 @@ export function createListElement(
                 const idx = getItemCount();
                 for (const f of itemFields) {
                     const validators = buildFieldValidators(f);
-                    internals.addField(`${fieldPath}.${idx}.${f.name}`, (itemDefault as any)[f.name] ?? getFieldDefault(f.type), validators);
+                    internals.addField(`${fieldPath}.${idx}.${f.name}`, itemDefault[f.name] ?? getFieldDefault(f.type), validators);
                 }
                 renderList();
             });
@@ -131,12 +131,12 @@ export function createListElement(
                 if (boundField) {
                     const val = boundField.value();
                     if (val !== undefined && val !== null && val !== '') {
-                        (input as any).value = val;
+                        (input as HTMLElement & { value: unknown }).value = val;
                     }
                     // Its model's event, or the alpha one of a control that has no model yet (#125).
                     const isText = tag === 'pdx-input' || tag === 'pdx-textarea';
                     const evt = isText ? 'pdx-input' : 'pdx-change';
-                    onControlValue(input, evt, (e) => e.detail?.value ?? (e.target as any)?.value, (value) => boundField.onChange(value));
+                    onControlValue(input, evt, (e) => e.detail?.value ?? (e.target as { value?: unknown } | null)?.value, (value) => boundField.onChange(value));
                     input.addEventListener('pdx-blur', () => boundField.onBlur());
 
                     // Manual error wiring for list items (same reason as regular fields)

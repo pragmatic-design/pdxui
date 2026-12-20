@@ -47,6 +47,9 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
     // Resolve tag: built-in map → custom registry → fallback to pdx-input
     const tag = isMulti ? 'pdx-select' : (TYPE_TAG[field.type] || getFieldTypeTag(field.type) || 'pdx-input');
     const control = document.createElement(tag);
+    // Its properties by name: the template sets what an attribute cannot carry (an object, a function,
+    // an array) as a property, which an element not upgraded yet keeps for its upgrade.
+    const controlProps = control as unknown as Record<string, unknown>;
     control.setAttribute('name', fieldPath);
     if (isMulti) {
         control.setAttribute('multiple', '');
@@ -88,10 +91,10 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
     // Server-side / dynamic options for select & lookup (pdx-select / pdx-autocomplete).
     const isOptionControl = tag === 'pdx-select' || tag === 'pdx-autocomplete';
     if (isOptionControl) {
-        if (field.labelField) (control as any).labelField = field.labelField;
-        if (field.valueField) (control as any).valueField = field.valueField;
+        if (field.labelField) controlProps.labelField = field.labelField;
+        if (field.valueField) controlProps.valueField = field.valueField;
         if (field.source) {
-            (control as any).source = field.source;        // DataSource object → property
+            controlProps.source = field.source;        // DataSource object → property
             control.setAttribute('remote', '');
             control.setAttribute('searchable', '');
         }
@@ -115,7 +118,7 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
     if (field.props) {
         for (const [key, val] of Object.entries(field.props)) {
             if (val !== null && (typeof val === 'object' || typeof val === 'function')) {
-                (control as any)[key] = val;
+                controlProps[key] = val;
             } else if (typeof val === 'boolean') {
                 if (val) control.setAttribute(key, '');
             } else {
@@ -134,9 +137,9 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
         if (isChecked) {
             if (val) control.setAttribute('checked', '');
         } else if (isMulti) {
-            (control as any).value = Array.isArray(val) ? val : (val != null && val !== '' ? [val] : []);
+            controlProps.value = Array.isArray(val) ? val : (val != null && val !== '' ? [val] : []);
         } else if (val !== undefined && val !== null && val !== '') {
-            (control as any).value = val;
+            controlProps.value = val;
         }
 
         // Listen for changes from control → form: the control's model event, whose detail is the
@@ -148,7 +151,7 @@ export function createFieldElement(field: FormFieldSchema, form: Form<Record<str
         onControlValue(control, changeEvent, (e) => {
             if (isChecked) return e.detail?.checked ?? false;
             if (isMulti) return e.detail?.values ?? [];
-            return e.detail?.value ?? (e.target as any)?.value;
+            return e.detail?.value ?? (e.target as { value?: unknown } | null)?.value;
         }, (value) => boundField.onChange(value));
 
         control.addEventListener('pdx-blur', () => {

@@ -1202,7 +1202,7 @@ whose own cleanups dispose their inner scopes recursively.
 ```ts
 import { columnsToFormFields } from '@pdxui/core';
 
-function columnsToFormFields(columns: ResolvedColumn[]): FormFieldSchema[]
+function columnsToFormFields(columns: ResolvedColumn<T>[]): FormFieldSchema[]
 ```
 
 Convert editable columns to form field schemas.
@@ -1456,7 +1456,7 @@ Escape is a leaked await.
 ```ts
 import { createEditForm } from '@pdxui/core';
 
-function createEditForm(columns: ResolvedColumn[], row: Record<string, unknown>): Form<Record<string, unknown>>
+function createEditForm(columns: ResolvedColumn<T>[], row: Record<string, unknown>): Form<Record<string, unknown>>
 ```
 
 Create a Form instance from grid columns + row data for editing.

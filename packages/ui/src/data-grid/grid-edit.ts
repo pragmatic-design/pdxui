@@ -6,7 +6,7 @@ import type { GridContext, AnyColumn } from './grid-context';
 import { columnsToFormFields, createEditForm, formField } from '@pdxui/core';
 import { getFieldValue } from '@pdxui/core';
 import { t } from './grid-i18n';
-import { createLazy, loadTag, type LazyTag } from '../shared/lazy-tags';
+import { createLazy, loadTag, type LazyControl, type LazyTag } from '../shared/lazy-tags';
 import { onControlValue } from '../shared/model-event';
 import { recordSourceEdit, recordBatchEdit, gridHistory } from './grid-history';
 import type { PinnedPlace } from './grid-pinned';
@@ -153,7 +153,7 @@ export function commitRowEdit(gc: GridContext): void {
     const values = form.getValues();
     const source = gc.grid.source;
     const editedId = gc.editingRowId;
-    recordSourceEdit(gc, editedId, () => source.update({ ...source.getById(editedId), ...values } as any));
+    recordSourceEdit(gc, editedId, () => source.update({ ...source.getById(editedId), ...values }));
 
     if (gc.editMode() !== 'batch') {
         gc.grid.source.sync();
@@ -188,7 +188,7 @@ export function openEditDialog(gc: GridContext, rowId: unknown): void {
     const form = createEditForm(cols, row);
 
     // Build dialog DOM
-    const dialog = createLazy('pdx-dialog') as any;
+    const dialog = createLazy('pdx-dialog');
     dialog.setAttribute('title', t('edit.dialogTitle'));
     dialog.setAttribute('size', 'md');
 
@@ -201,7 +201,7 @@ export function openEditDialog(gc: GridContext, rowId: unknown): void {
     // Build form fields from columns
     const editableFields = columnsToFormFields(cols);
     for (const fieldSchema of editableFields) {
-        const fieldEl = createLazy('pdx-form-field') as any;
+        const fieldEl = createLazy('pdx-form-field');
         fieldEl.setAttribute('label', fieldSchema.label || fieldSchema.name);
         if (fieldSchema.required) fieldEl.setAttribute('required', '');
 
@@ -227,7 +227,7 @@ export function openEditDialog(gc: GridContext, rowId: unknown): void {
     footer.style.justifyContent = 'flex-end';
     footer.style.padding = '0 var(--pdx-space-md) var(--pdx-space-md)';
 
-    const cancelBtn = document.createElement('pdx-button') as any;
+    const cancelBtn = document.createElement('pdx-button');
     cancelBtn.setAttribute('variant', 'ghost');
     cancelBtn.textContent = t('edit.cancel');
     cancelBtn.addEventListener('click', () => {
@@ -235,7 +235,7 @@ export function openEditDialog(gc: GridContext, rowId: unknown): void {
         dialog.remove();
     });
 
-    const saveBtn = document.createElement('pdx-button') as any;
+    const saveBtn = document.createElement('pdx-button');
     saveBtn.setAttribute('variant', 'primary');
     saveBtn.textContent = t('edit.save');
     saveBtn.addEventListener('click', async () => {
@@ -243,7 +243,7 @@ export function openEditDialog(gc: GridContext, rowId: unknown): void {
         if (!isValid) return;
 
         const values = form.getValues();
-        recordSourceEdit(gc, rowId, () => gc.grid!.source.update({ ...row, ...values } as any));
+        recordSourceEdit(gc, rowId, () => gc.grid!.source.update({ ...row, ...values }));
         gc.grid!.source.sync();
         form.dispose();
         dialog.remove();
@@ -274,7 +274,7 @@ export function commitBatch(gc: GridContext): void {
     for (const [rowId, changes] of gc.batchChanges) {
         const row = gc.grid.source.getById(rowId) as Record<string, unknown>;
         if (row) {
-            gc.grid.source.update({ ...row, ...changes } as any);
+            gc.grid.source.update({ ...row, ...changes });
         }
     }
     gc.grid.source.sync();
@@ -313,7 +313,7 @@ export function addRow(gc: GridContext): void {
     }
     const id = newRow[idField];
     const source = gc.grid.source;
-    recordSourceEdit(gc, id, () => source.add(newRow as any));
+    recordSourceEdit(gc, id, () => source.add(newRow));
     gc.forceUpdate();
 
     if (gc.editMode() === 'dialog') {
@@ -338,6 +338,7 @@ export function deleteRow(gc: GridContext, rowId: unknown): void {
 }
 
 // ─── Default Editor Factory ────────────────────────────────
+
 
 export function createDefaultEditor(
     col: AnyColumn,
@@ -375,14 +376,12 @@ export function createDefaultEditor(
         wrap.appendChild(cb);
         editor = wrap;
     } else if (colType === 'number' || colType === 'currency') {
-        const input = createLazy('pdx-number-input') as any;
+        const input = createLazy<LazyControl>('pdx-number-input');
         input.size = 'sm';
         input.controls = 'none';
         input.ariaLabel = name;
         if (col.def.editorProps) {
-            for (const [k, v] of Object.entries(col.def.editorProps)) {
-                (input as any)[k] = v;
-            }
+            Object.assign(input, col.def.editorProps);
         }
         // Set now, not in a frame: a frame that came after the first keys wrote the old value over
         // what was typed (#1100). An editor not upgraded yet keeps it for its upgrade (lazy-tags.ts).
@@ -391,7 +390,7 @@ export function createDefaultEditor(
         onControlValue(input, 'pdx-change', (e) => e.detail?.value, (v) => onChange(v));
         editor = input;
     } else if (colType === 'date') {
-        const input = createLazy('pdx-date-picker') as any;
+        const input = createLazy<LazyControl>('pdx-date-picker');
         input.size = 'sm';
         input.ariaLabel = name;
         if (value) input.value = value;
@@ -399,7 +398,7 @@ export function createDefaultEditor(
         onControlValue(input, 'pdx-change', (e) => e.detail?.value, (v) => onChange(v));
         editor = input;
     } else if (colType === 'enum' && col.def.filterOptions) {
-        const select = createLazy('pdx-select') as any;
+        const select = createLazy<LazyControl>('pdx-select');
         select.size = 'sm';
         select.label = name;
         select.options = col.def.filterOptions;
@@ -409,7 +408,7 @@ export function createDefaultEditor(
         editor = select;
     } else {
         // Default: text input
-        const input = createLazy('pdx-input') as any;
+        const input = createLazy<LazyControl>('pdx-input');
         input.size = 'sm';
         input.ariaLabel = name;
         input.value = value != null ? String(value) : '';

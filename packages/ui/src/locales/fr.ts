@@ -7,7 +7,7 @@
 // sentence that addresses the user says "vous". A count that agrees with its noun is a plural
 // (`{n, plural, one {# sélectionné} other {# sélectionnés}}`) where the English needs none; French puts
 // 0 and 1 in `one`. A colon, question mark or exclamation mark takes a non-breaking space before it
-// (` `), everywhere.
+// (U+00A0), everywhere.
 
 import type { UiLocale } from './index';
 
