@@ -6,7 +6,7 @@ import { opsForType, RELATIVE_DATE_OPS } from '@pdxui/core';
 import { uiString, uiAttr, uiText, uiProp } from './i18n';
 import './shared-strings';
 import { onPressOutside } from './press-outside';
-import { createLazy, loadTag, type LazyTag } from './lazy-tags';
+import { createLazy, loadTag, type LazyControl, type LazyTag } from './lazy-tags';
 import { onControlValue } from './model-event';
 // The field's description and its operators, which a filter row reads too.
 import { getOpLabel, getFieldOperators, type FilterFieldInfo, type OperatorOption } from './filter-fields';
@@ -114,7 +114,7 @@ function buildConditionRow(
     const row = document.createElement('div');
     row.className = 'pdx-dg-fp-condition';
 
-    const opSelect = createLazy('pdx-select') as any;
+    const opSelect = createLazy<LazyControl>('pdx-select');
     opSelect.size = 'sm';
     opSelect.style.flex = '1';
     opSelect.style.minWidth = '0';
@@ -129,15 +129,15 @@ function buildConditionRow(
     const isBetween = (op: FilterOperator) => op === 'between';
 
     // Factory for a value input of the right kind for this column type.
-    const mkInput = (placeholder: () => string): any => {
-        let el: any;
+    const mkInput = (placeholder: () => string): LazyControl => {
+        let el: LazyControl;
         if (colType === 'number' || colType === 'currency') {
-            el = createLazy('pdx-number-input');
+            el = createLazy<LazyControl>('pdx-number-input');
             el.controls = 'none';
         } else if (colType === 'date') {
-            el = createLazy('pdx-date-picker');
+            el = createLazy<LazyControl>('pdx-date-picker');
         } else {
-            el = createLazy('pdx-input');
+            el = createLazy<LazyControl>('pdx-input');
         }
         el.size = 'sm';
         uiAttr(el, 'placeholder', placeholder);
@@ -145,7 +145,7 @@ function buildConditionRow(
         el.style.minWidth = '0';
         return el;
     };
-    const setVal = (el: any, v: string) => {
+    const setVal = (el: LazyControl, v: string) => {
         if (!v || v === '__null__') { if (colType === 'number' || colType === 'currency') el.value = null; return; }
         el.value = (colType === 'number' || colType === 'currency') ? Number(v) : v;
     };
@@ -166,7 +166,7 @@ function buildConditionRow(
     // Track current operator via event (CE .value is unreliable for pdx-select)
     let trackedOp: FilterOperator = currentOp;
     const readOp = () => trackedOp;
-    const readOne = (el: any): string => {
+    const readOne = (el: LazyControl): string => {
         const inner = el.querySelector?.('input') ?? el;
         return inner.value != null ? String(inner.value) : '';
     };
@@ -319,13 +319,13 @@ export function buildFilterPopoverContent(
     const actions = document.createElement('div');
     actions.className = 'pdx-dg-fp-actions';
 
-    const clearBtn = document.createElement('pdx-button') as any;
+    const clearBtn = document.createElement('pdx-button');
     clearBtn.setAttribute('variant', 'ghost');
     clearBtn.setAttribute('size', 'xs');
     uiAttr(clearBtn, 'label', () => uiString('shared', 'clear'));
     clearBtn.addEventListener('click', () => callbacks.onClear());
 
-    const applyBtn = document.createElement('pdx-button') as any;
+    const applyBtn = document.createElement('pdx-button');
     applyBtn.setAttribute('variant', 'primary');
     applyBtn.setAttribute('size', 'xs');
     uiAttr(applyBtn, 'label', () => uiString('shared', 'apply'));
@@ -468,13 +468,13 @@ function buildEnumContent(
     const actions = document.createElement('div');
     actions.className = 'pdx-dg-fp-actions';
 
-    const clearBtn = document.createElement('pdx-button') as any;
+    const clearBtn = document.createElement('pdx-button');
     clearBtn.setAttribute('variant', 'ghost');
     clearBtn.setAttribute('size', 'xs');
     uiAttr(clearBtn, 'label', () => uiString('shared', 'clear'));
     clearBtn.addEventListener('click', () => callbacks.onClear());
 
-    const applyBtn = document.createElement('pdx-button') as any;
+    const applyBtn = document.createElement('pdx-button');
     applyBtn.setAttribute('variant', 'primary');
     applyBtn.setAttribute('size', 'xs');
     uiAttr(applyBtn, 'label', () => uiString('shared', 'apply'));

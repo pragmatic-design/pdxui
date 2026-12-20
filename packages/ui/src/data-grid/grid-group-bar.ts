@@ -35,9 +35,9 @@ export function buildGroupBar(gc: GridContext): HTMLElement {
         const groupSignal = gc.grid.source.group;
         const current = typeof groupSignal === 'function' ? groupSignal() : [];
         const existing = Array.isArray(current) ? current : [];
-        if (existing.some((g: any) => g.field === field)) return;
+        if (existing.some((g) => g.field === field)) return;
 
-        gc.grid.source.setGroup([...existing, { field }] as any);
+        gc.grid.source.setGroup([...existing, { field }]);
     });
 
     updateGroupBar(gc, bar);
@@ -96,6 +96,6 @@ function removeGroup(gc: GridContext, field: string): void {
     const groupSignal = gc.grid.source.group;
     const current = typeof groupSignal === 'function' ? groupSignal() : [];
     const existing = Array.isArray(current) ? current : [];
-    const updated = existing.filter((g: any) => g.field !== field);
-    gc.grid.source.setGroup(updated.length > 0 ? updated as any : []);
+    const updated = existing.filter((g) => g.field !== field);
+    gc.grid.source.setGroup(updated);
 }

@@ -360,7 +360,7 @@
         "value: string",
         "label: string",
         "disabled?: boolean",
-        "_raw?: any"
+        "_raw?: unknown"
       ]
     }
   ],

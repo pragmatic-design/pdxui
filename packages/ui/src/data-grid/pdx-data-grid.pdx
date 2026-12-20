@@ -590,7 +590,9 @@ const gc: GridContext = {
   },
   customToolbar: (side) => {
     const snippet = side === 'start' ? toolbarStart : toolbarEnd;
-    return drawn(snippet?.(gc.grid as unknown as import('@pdxui/core').DataGrid<Record<string, unknown>>)) ?? null;
+    // The toolbar is built after the grid (buildGrid): no grid, nothing to hand the page.
+    const grid = gc.grid;
+    return grid ? drawn(snippet?.(grid)) ?? null : null;
   },
   customEmpty: () => drawn(empty?.()) ?? null,
   getSelectionMode: () => (selection as string) || 'none',
@@ -601,6 +603,7 @@ const gc: GridContext = {
   },
   getIdField: () => (idField as string) || 'id',
   selectedIds: new Set(),
+  lastClickedId: null,
   emit: (name, detail) => emitters[name](detail),
   getHeaderEl: () => headerEl,
   getBodyEl: () => bodyEl,
@@ -861,7 +864,7 @@ function buildGrid(): void {
   const ds = resolveSource();
   const cols = resolveColumns();
 
-  (gc.grid as any)?.dispose?.();
+  gc.grid?.dispose();
   gc.grid = useDataGrid({
     source: ds,
     columns: cols,
@@ -1443,6 +1446,6 @@ onDestroy(() => {
   stopSourceSelection();
   gridEffect?.();
   virtualState?.dispose();
-  (gc.grid as any)?.dispose?.();
+  gc.grid?.dispose();
 });
 </script>

@@ -4,7 +4,7 @@
 // and the entry re-exports both from here (#1352).
 
 import { createToastQueue } from '@pdxui/core';
-import type { ToastQueue, ToastQueueOptions } from '@pdxui/core';
+import type { ToastData, ToastQueue, ToastQueueOptions } from '@pdxui/core';
 
 let _globalQueue: ToastQueue | null = null;
 
@@ -31,13 +31,14 @@ export function configureToasts(config: ToastConfig): void {
 
 /** Global toast API. */
 export const toast = {
-    success: (msg: string, opts?: any) => getToastQueue().success(msg, opts),
-    error: (msg: string, opts?: any) => getToastQueue().error(msg, opts),
-    warning: (msg: string, opts?: any) => getToastQueue().warning(msg, opts),
-    info: (msg: string, opts?: any) => getToastQueue().info(msg, opts),
-    promise: (p: any, msgs: any, opts?: any) => getToastQueue().promise(p, msgs, opts),
+    success: (msg: string, opts?: Partial<ToastData>) => getToastQueue().success(msg, opts),
+    error: (msg: string, opts?: Partial<ToastData>) => getToastQueue().error(msg, opts),
+    warning: (msg: string, opts?: Partial<ToastData>) => getToastQueue().warning(msg, opts),
+    info: (msg: string, opts?: Partial<ToastData>) => getToastQueue().info(msg, opts),
+    promise: <T>(p: Promise<T>, msgs: { loading: string; success: string | ((data: T) => string); error: string | ((err: unknown) => string) }, opts?: Partial<ToastData>): Promise<T> =>
+        getToastQueue().promise(p, msgs, opts),
     dismiss: (id: string) => getToastQueue().dismiss(id),
     clear: () => getToastQueue().clear(),
     /** Add with full options. */
-    add: (data: any) => getToastQueue().add(data),
+    add: (data: ToastData) => getToastQueue().add(data),
 };

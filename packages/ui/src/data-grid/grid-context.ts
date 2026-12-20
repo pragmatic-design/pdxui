@@ -1,13 +1,14 @@
 // Shared context passed to all grid sub-modules.
 // Avoids circular deps — each module imports only this interface.
 
-import type { ResolvedColumn } from '@pdxui/core';
+import type { DataGrid, ResolvedColumn } from '@pdxui/core';
 import type { Form } from '@pdxui/core';
 import type { EditCellState } from './grid-edit';
 import type { GridTree } from './grid-tree';
 import type { GridRange } from './grid-range';
 
-export type AnyColumn = ResolvedColumn<any>;
+/** A column of the grid: the grid itself does not know the app's row type. */
+export type AnyColumn = ResolvedColumn<Record<string, unknown>>;
 
 /**
  * What each event the sub-modules emit carries. pdx-data-grid.pdx declares each with `@event` and
@@ -49,7 +50,7 @@ export type GridEmits = GridEventDetails & GridInternalDetails;
 
 export interface GridContext {
     /** useDataGrid composable (null before first build). */
-    grid: { sort: Function; resize: Function; resetWidth: (field: string) => void; fitMinWidth: (field: string, width: number) => void; reorder: Function; toggleColumn: Function; saveState: Function; loadState: Function; source: any; sortState: any; rows: any; columns: any; total: any; page: any; totalPages: any; isLoading: any } | null;
+    grid: DataGrid<Record<string, unknown>> | null;
     /**
      * A cell the page draws (#597): the `cell(row, column, value)` snippet's node, else null — and the
      * grid draws the cell itself. One snippet serves every column, so it returns nothing for the
@@ -90,6 +91,8 @@ export interface GridContext {
     getIdField: () => string;
     /** Selected row IDs (mutable Set, shared across modules). */
     selectedIds: Set<unknown>;
+    /** The row a multi-selection click last toggled: where a shift-click's range starts. */
+    lastClickedId: unknown;
     /** This instance's header element (avoids document.querySelector picking the wrong grid). */
     getHeaderEl?: () => HTMLElement | null;
     /** This instance's body element (avoids document.querySelector picking the wrong grid). */

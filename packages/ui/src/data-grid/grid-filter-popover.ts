@@ -49,7 +49,7 @@ export function openFilterPopover(
     if (custom && openCustomPopover(gc, col, anchorEl, custom)) return;
 
     const callbacks = {
-        onApply: (s: FilterConditionState) => { gc.popoverFilters[col.field] = s as any; applyPopoverFilters(gc); },
+        onApply: (s: FilterConditionState) => { gc.popoverFilters[col.field] = s; applyPopoverFilters(gc); },
         onClear: () => { delete gc.popoverFilters[col.field]; applyPopoverFilters(gc); },
         onClose: () => {},
     };

@@ -99,7 +99,7 @@ function getForm(): Form<any> | null {
 
 function getInternals(): FormInternals | null {
   const f = getForm();
-  return f ? (f as any)[FORM_INTERNALS] as FormInternals : null;
+  return f ? (f as { [FORM_INTERNALS]?: FormInternals })[FORM_INTERNALS] ?? null : null;
 }
 
 function getArrayPath(): string {

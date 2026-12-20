@@ -91,9 +91,9 @@ export function toggleSelect(gc: GridContext, id: unknown, shiftKey: boolean): v
         gc.selectedIds.clear();
         gc.selectedIds.add(id);
     } else {
-        if (shiftKey && (gc as any).__lastClickedId != null && gc.grid) {
+        if (shiftKey && gc.lastClickedId != null && gc.grid) {
             const rows = gc.grid.rows.peek();
-            const fromIdx = rows.findIndex((r: Record<string, unknown>) => r[idFieldName] === (gc as any).__lastClickedId);
+            const fromIdx = rows.findIndex((r: Record<string, unknown>) => r[idFieldName] === gc.lastClickedId);
             const toIdx = rows.findIndex((r: Record<string, unknown>) => r[idFieldName] === id);
             if (fromIdx >= 0 && toIdx >= 0) {
                 const start = Math.min(fromIdx, toIdx);
@@ -107,7 +107,7 @@ export function toggleSelect(gc: GridContext, id: unknown, shiftKey: boolean): v
             else gc.selectedIds.add(id);
         }
     }
-    (gc as any).__lastClickedId = id;
+    gc.lastClickedId = id;
     updateSelectionUI(gc);
     publishSelection(gc);
 }

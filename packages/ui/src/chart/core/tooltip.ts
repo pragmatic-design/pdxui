@@ -76,5 +76,5 @@ function esc(s: string): string {
 // var()) — anything with a quote/angle-bracket/semicolon that could break out of the
 // attribute or inject extra declarations is dropped to a safe default.
 function escColor(c: string): string {
-    return /^[a-zA-Z0-9#(),.%\s\-]+$/.test(c) ? c : 'currentColor';
+    return /^[a-zA-Z0-9#(),.%\s-]+$/.test(c) ? c : 'currentColor';
 }

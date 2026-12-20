@@ -21,7 +21,7 @@ export function colToFieldInfo(col: AnyColumn): FilterFieldInfo {
     return {
         field: col.field,
         label: col.header,
-        type: col.type as any,
+        type: col.type,
         operators: col.def.filterOperators,
         options: col.def.filterOptions,
         multiple: col.def.filterMultiple,

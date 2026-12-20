@@ -30,6 +30,26 @@ export function loadTag(tag: LazyTag): Promise<void> {
     return load;
 }
 
+/**
+ * The properties code sets on a form control it creates with `createLazy()`: the grid's editors and
+ * filters, the filter popover. They are set on an element that may not be upgraded yet, which keeps
+ * them for its upgrade, so they are typed here rather than read from the component's own class.
+ */
+export interface LazyControl extends HTMLElement {
+    size: string;
+    value: unknown;
+    placeholder: string;
+    clearable: boolean;
+    /** pdx-number-input: `'none'` hides the steppers. */
+    controls: string;
+    /** pdx-select. */
+    label: string;
+    options: { label: string; value: unknown }[];
+    multiple: boolean;
+    searchable: boolean;
+    maxTagCount: number;
+}
+
 /** `document.createElement(tag)`, with the module that defines it asked for. */
 export function createLazy<T extends HTMLElement = HTMLElement>(tag: LazyTag): T {
     void loadTag(tag);

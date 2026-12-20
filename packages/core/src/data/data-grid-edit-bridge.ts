@@ -21,7 +21,7 @@ export function columnTypeToFormType(colType: ColumnType | undefined): FormField
 }
 
 /** Convert editable columns to form field schemas. */
-export function columnsToFormFields(columns: ResolvedColumn[]): FormFieldSchema[] {
+export function columnsToFormFields<T>(columns: ResolvedColumn<T>[]): FormFieldSchema[] {
     return columns
         .filter(col => {
             if (col.def.command || col.def.compute) return false;
@@ -53,8 +53,8 @@ export function columnsToFormFields(columns: ResolvedColumn[]): FormFieldSchema[
 }
 
 /** Create a Form instance from grid columns + row data for editing. */
-export function createEditForm(
-    columns: ResolvedColumn[],
+export function createEditForm<T>(
+    columns: ResolvedColumn<T>[],
     row: Record<string, unknown>,
 ): Form<Record<string, unknown>> {
     const fields = columnsToFormFields(columns);
