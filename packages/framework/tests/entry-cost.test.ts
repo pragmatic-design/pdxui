@@ -527,7 +527,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // the caret, splitting and joining it, instead of a block after it; #1849 pastes as plain text from
     // Ctrl+Shift+V, the `paste-mode` prop and the `pasteText` toolbar item with its icon and string.
     // Every paste runs it, so none of it waits for a first use.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 438.5 },
+    // 438.5 → 440.0 (the owner's standing rule; 438.2 → 439.5 on rebuilt dists here, plus CI's margin):
+    // pdx-rich-text's character count and maximum length (#1865) — grapheme counting, a paste cut to
+    // what fits with its marks kept, the edit refused past the limit, the count and its live region,
+    // and core's `formLength`, which makes the form tooLong. The check runs on every change and the
+    // cut on every paste under a limit, so none of it waits for a first use.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 440.0 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
