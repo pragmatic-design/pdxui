@@ -219,6 +219,9 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     const bodyLines: string[] = [];
     // `@model … { form: () => expr }` (#751): the `ctx.formValue(…)` each one adds, at the end of the body.
     const formValueCalls: { text: string; line: number }[] = [];
+    // The models declared `{ form, length }` (#1865), checked after the loop for a `maxlength` prop,
+    // which may be declared after the model.
+    const lengthModels: string[] = [];
     // One origin per LINE of the body, in order: a pushed entry may hold several lines.
     const bodyLineOrigins: (number | null)[] = [];
     /** Push an entry to the body; its lines come from line `first` on, one by one when `consecutive`. */
@@ -488,6 +491,20 @@ export function analyzeScript(script: string, _filename: string, options: { orig
                     severity: 'error' as const,
                     message: `@model '${name}' declares { missing } without { form }: only a form model's value is judged by required.`,
                     hint: `Use: @model ${name}: T = d { form, missing: () => … };`,
+                });
+            }
+            // `{ length: () => expr }` (#1865): how long the value is, judged by core against the
+            // component's `maxlength` prop (tooLong); a statement at the end of the body, as `missing`.
+            if (options?.lengthExpr && options.form) {
+                formValueCalls.push({ text: `ctx.formLength?.(${options.lengthExpr});`, line: i });
+                lengthModels.push(name);
+            }
+            if (options?.lengthExpr && !options.form) {
+                warnings.push({
+                    code: 'PDX_UNKNOWN_DECLARATION',
+                    severity: 'error' as const,
+                    message: `@model '${name}' declares { length } without { form }: only a form model has a validity that maxlength judges.`,
+                    hint: `Use: @model ${name}: T = d { form, length: () => … };`,
                 });
             }
             const declaration = modelOptions ? trimmed.slice(0, modelOptions.start).trimEnd() + ';' : trimmed;
@@ -1548,6 +1565,18 @@ export function analyzeScript(script: string, _filename: string, options: { orig
     // The host's name (#750) is a constant of the script, as a `const` the body declared would be: the
     // template reads it, and it is not a signal. A script name of the same name is PDX_DUP_DECLARATION.
     if (hostName && !exports.some((e) => e.name === hostName)) exports.push({ name: hostName, kind: 'const' });
+
+    // `{ length }` (#1865) is judged against a `maxlength` prop: without one, nothing reads it.
+    if (lengthModels.length > 0 && !props.some((p) => p.name === 'maxlength')) {
+        for (const model of lengthModels) {
+            warnings.push({
+                code: 'PDX_UNKNOWN_DECLARATION',
+                severity: 'error' as const,
+                message: `@model '${model}' declares { length }, but the component has no maxlength prop to judge it against.`,
+                hint: 'Declare it: @prop maxlength: number = 0; (0 is no limit).',
+            });
+        }
+    }
 
     // `{ form: () => expr }` (#751): after the script, which the expression may read.
     for (const call of formValueCalls) pushBody(call.text, call.line);

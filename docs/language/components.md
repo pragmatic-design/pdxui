@@ -153,6 +153,10 @@ model would submit none, as a native select with an empty placeholder does. A co
 is missing by a rule of its own — an object, which the rule above never calls missing — says when, with
 `{ form, missing: () => expr }` (#1039 — landed): `required` is `valueMissing` while the expression is
 true. It compiles to `ctx.formMissing(…)`, the TypeScript form, read again whenever what it reads changes.
+A component with a `maxlength` prop whose value's length is not its string's — a rich text's markup —
+says how long it is, with `{ form, length: () => expr }` (#1865 — landed): the validity is `tooLong`
+while the expression is over `maxlength` (`0` is no limit), after `error` and before `required`. It
+compiles to `ctx.formLength(…)`.
 
 `{ attribute: string }` (#753 — landed; or `number`, `boolean`, `json`) says how the attribute is read,
 apart from the model's type: a select's value is one string from the attribute and an array in

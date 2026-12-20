@@ -243,3 +243,42 @@ describe('@model … { form, missing: () => expr }', () => {
         expect(code).not.toContain('formMissing');
     });
 });
+
+// `{ length: () => expr }` (#1865): how long the value is, which core judges against the component's
+// `maxlength` prop (tooLong). The runtime half is packages/core/tests/form-model.test.ts.
+describe('@model … { form, length: () => expr }', () => {
+    it('is read beside form and missing, and the model is still a form model', () => {
+        const analysis = analyzeScript("@model value: string = '' { form, missing: () => !value, length: () => value.length };\n@prop maxlength: number = 0;", 'field.pdx');
+        expect(analysis.props).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'value', model: true, form: true })]));
+        expect(analysis.warnings).toEqual([]);
+    });
+
+    it('compiles to ctx.formLength with the expression, its signals rewritten as the script\'s are', () => {
+        const { code } = compile(sfc("@model value: string = '' { form, length: () => count };\n@prop maxlength: number = 0;\nconst count = $derived(value.length);"), 'field.pdx', [], undefined, {});
+        expect(code).toContain('ctx.formLength?.(() => count());');
+    });
+
+    it('length without form is PDX_UNKNOWN_DECLARATION: only a form model has a validity', () => {
+        const analysis = analyzeScript("@model value: string = '' { length: () => value.length };\n@prop maxlength: number = 0;", 'field.pdx');
+        const w = analysis.warnings.find((x) => x.code === 'PDX_UNKNOWN_DECLARATION');
+        expect(w, '{ length } without { form } was accepted').toBeDefined();
+        expect(w!.hint).toContain('form');
+    });
+
+    it('length on a component with no maxlength prop is PDX_UNKNOWN_DECLARATION: nothing judges it', () => {
+        const analysis = analyzeScript("@model value: string = '' { form, length: () => value.length };", 'field.pdx');
+        const w = analysis.warnings.find((x) => x.code === 'PDX_UNKNOWN_DECLARATION');
+        expect(w, '{ length } without a maxlength prop was accepted').toBeDefined();
+        expect(w!.hint).toContain('maxlength');
+    });
+
+    it('a prop whose last group holds length is no prop option: it stays the default', () => {
+        const analysis = analyzeScript("@prop limits: { length: number } = { length: 3 };", 'field.pdx');
+        expect(analysis.warnings.filter((w) => w.severity === 'error')).toEqual([]);
+    });
+
+    it('control: a model with no length calls no formLength', () => {
+        const { code } = compile(sfc("@model value: string = '' { form };"), 'field.pdx', [], undefined, {});
+        expect(code).not.toContain('formLength');
+    });
+});

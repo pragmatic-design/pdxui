@@ -319,6 +319,12 @@ the empty rule above never calls missing, is missing while the expression is tru
 `@model value: Money | null = null { form, missing: () => value?.amount == null };`. `required` still
 decides whether missing is an error, and `error` still wins. In TypeScript, `ctx.formMissing(() => …)`.
 
+A component with a `maxlength` prop says how long its value is with `length`, when that is not the
+string's length — a rich text counts its text, not its markup:
+`@model value: string = '' { form, length: () => getCharacterCount() };`. The validity is `tooLong`
+while the length is over `maxlength` (`0` is no limit), with the `validation.maxLength` message;
+`error` still wins, and it comes before `required`. In TypeScript, `ctx.formLength(() => …)`.
+
 ### `{ attribute }` — how the attribute is read
 
 A model's type also says how its attribute is read: `string` as a string, `number` as a number,

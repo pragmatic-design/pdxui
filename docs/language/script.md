@@ -210,7 +210,7 @@ alpha; required props and `?` since beta (#130)
 ```ebnf
 ModelDecl     ::= "@model" S Identifier S? ":" S? Type ( S? "=" S? Expression )? ( S? ModelOptions )? S? ";"?
 ModelOptions  ::= "{" S? ModelOption ( S? "," S? ModelOption )* S? "}"
-ModelOption   ::= "form" ( S? ":" S? Expression )? | "missing" S? ":" S? Expression | "attribute" S? ":" S? ( "string" | "number" | "boolean" | "json" )
+ModelOption   ::= "form" ( S? ":" S? Expression )? | "missing" S? ":" S? Expression | "length" S? ":" S? Expression | "attribute" S? ":" S? ( "string" | "number" | "boolean" | "json" )
 ```
 
 The analyzer's form: `@model name: Type = default;`
@@ -244,6 +244,13 @@ component's `models`.
   It compiles to `ctx.formMissing?.(() => expr);` at the end of the setup, rewritten as the script is.
   `required` still decides whether missing is an error, and `error` still wins. `missing` without `form`
   is `PDX_UNKNOWN_DECLARATION` (error): only a form model is judged by `required`.
+- `{ form, length: () => expr }` (#1865) says how long the value is, for a value whose length is not
+  its string's — a rich text counts its text, not its markup. It compiles to `ctx.formLength?.(() => expr);`
+  at the end of the setup, rewritten as the script is. Core judges it against the component's
+  `maxlength` prop: the validity is `tooLong`, with the `validation.maxLength` message, while the
+  length is over it, and `0` is no limit. `error` still wins, and `tooLong` comes before `required`.
+  `length` without `form`, or on a component with no `maxlength` prop, is `PDX_UNKNOWN_DECLARATION`
+  (error): nothing would judge it.
 - `{ attribute: string }` (#753) says how the attribute is read — `string`, `number`, `boolean` or
   `json` — apart from the type: it is the descriptor entry's `type`, `String`, `Number`, `Boolean` or
   `Object`, and the `.d.ts` keeps the type as written. Without it the reading is derived from the type,
@@ -256,7 +263,7 @@ component's `models`.
   so `value="1"` is the number 1. A union of literals of one kind (`'sm' | 'md'`) is not.
 - A `@prop` takes `{ attribute: … }` too (#1347), its one option in braces, read the same way:
   `@prop columns: number | 'auto' = 3 { attribute: string };` is `prop(3, { type: String })`, and the
-  `.d.ts` keeps `number | 'auto'`. A last group holding `form` or `missing` is a model's option, so on a
+  `.d.ts` keeps `number | 'auto'`. A last group holding `form`, `missing` or `length` is a model's option, so on a
   prop it stays the default it reads as (`= { form }`). Without the option, a prop whose type unites values
   whose attribute is read differently is `PDX_PROP_ATTRIBUTE_AMBIGUOUS` (warning): it is an Object prop,
   whose attribute is not observed, so a later `columns="2"` sets nothing, and the one present at mount is

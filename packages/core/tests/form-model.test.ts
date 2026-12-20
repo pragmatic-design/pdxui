@@ -88,6 +88,64 @@ describe('ctx.formMissing — the component says when its value is missing (#103
     });
 });
 
+describe('ctx.formLength — the component says how long its value is, judged by maxlength (#1865)', () => {
+    /** A form model with `maxlength`, `required` and `error`, wired to a fake element recording its validity. */
+    function wire(initial: string, maxlength: number) {
+        const calls: Array<{ flags: Record<string, boolean>; message?: string }> = [];
+        const el = {
+            parentElement: null,
+            attr: () => signal<string | null>('field'),
+            setFormValue: () => {},
+            setValidity: (f: Record<string, boolean> = {}, message?: string) => { calls.push({ flags: f, message }); },
+        };
+        const ctx: Record<string, unknown> = {
+            value: signal(initial), maxlength: signal(maxlength), required: signal(true), error: signal(''),
+        };
+        wireFormModel(el, (fn) => { effect(fn); }, ctx, 'value', ['value', 'maxlength', 'required', 'error'], 'x-field');
+        const length = (ctx.formLength as (get: () => number) => void);
+        return { ctx, length, last: () => calls[calls.length - 1] };
+    }
+
+    it('tooLong while the length is over maxlength, with the maxLength message; valid again within it', () => {
+        const { ctx, length, last } = wire('<p>abcdefgh</p>', 5);
+        const value = ctx.value as ReturnType<typeof signal<string>>;
+        length(() => value().replace(/<[^>]+>/g, '').length);
+        expect(last().flags).toEqual({ tooLong: true });
+        expect(last().message).toBe('Maximum 5 characters');
+        value.set('<p>abcde</p>');
+        expect(last().flags).toEqual({});
+    });
+
+    it('maxlength 0 is no limit', () => {
+        const { length, last } = wire('abcdefgh', 0);
+        length(() => 8);
+        expect(last().flags).toEqual({});
+    });
+
+    it('a maxlength set later is judged', () => {
+        const { ctx, length, last } = wire('abcdefgh', 0);
+        length(() => 8);
+        (ctx.maxlength as ReturnType<typeof signal<number>>).set(3);
+        expect(last().flags).toEqual({ tooLong: true });
+    });
+
+    it('error still wins over tooLong, and tooLong comes before valueMissing', () => {
+        const { ctx, length, last } = wire('abcdefgh', 5);
+        length(() => 8);
+        (ctx.error as ReturnType<typeof signal<string>>).set('Taken');
+        expect(last().flags).toEqual({ customError: true });
+        (ctx.error as ReturnType<typeof signal<string>>).set('');
+        (ctx.value as ReturnType<typeof signal<string>>).set('');
+        length(() => 0);
+        expect(last().flags).toEqual({ valueMissing: true });
+    });
+
+    it('control: without formLength a long value is valid, whatever maxlength says', () => {
+        const { last } = wire('abcdefgh', 5);
+        expect(last().flags).toEqual({});
+    });
+});
+
 describe('the warning for a value with no serialization waits for the setup (#1788)', () => {
     /** An object model wired to a fake element; what it submitted, and every warning about it. */
     function wire() {
