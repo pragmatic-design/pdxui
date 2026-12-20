@@ -1,6 +1,6 @@
 // The seam, asserted on a real build's output rather than on the intent.
 //
-// Every other test of the seam checks a hook in isolation: `load` answers for `active.ts` with the
+// Every other test of the seam checks a hook in isolation: `load` answers for `route-table` with the
 // table installed in front of it, no file in the router package bypasses it. None of them proves
 // the thing that matters, which is that after Vite has resolved, bundled and tree-shaken an app, the
 // bundle carries the app's route table, installs it, and contains ONE router (#108).

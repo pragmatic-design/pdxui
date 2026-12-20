@@ -55,14 +55,13 @@ describe('the source maps the packages publish', () => {
     it.each(MAPPED)('%s: every source a map names is a file the package ships', (name) => {
         const pkg = packOf(name);
         const shipped = new Set(pkg.files.map((f) => f.path));
-        // The largest map: the one that names the most sources.
-        const largest = pkg.files.filter((f) => f.path.endsWith('.map')).map((f) => f.path)
-            .map((p) => ({ p, map: JSON.parse(readFileSync(join(PACKAGES, name, p), 'utf8')) as { sources: string[] } }))
-            .sort((a, b) => b.map.sources.length - a.map.sources.length)[0];
-        expect(largest.map.sources.length, 'too few sources to sample').toBeGreaterThan(5);
-        const missing = largest.map.sources
-            .map((s) => posix.normalize(posix.join(dirname(largest.p).replace(/\\/g, '/'), s)))
-            .filter((s) => !shipped.has(s));
-        expect(missing, `${largest.p} names sources the package does not ship`).toEqual([]);
+        // Every map's sources, resolved from the map's own folder. Every map, not the largest one: the
+        // router ships one file per module since #1994, so each of its maps names a single source.
+        const named = pkg.files.filter((f) => f.path.endsWith('.map')).map((f) => f.path)
+            .flatMap((p) => (JSON.parse(readFileSync(join(PACKAGES, name, p), 'utf8')) as { sources: string[] }).sources
+                .map((s) => ({ p, source: posix.normalize(posix.join(dirname(p).replace(/\\/g, '/'), s)) })));
+        expect(new Set(named.map((n) => n.source)).size, 'too few sources to sample').toBeGreaterThan(5);
+        const missing = named.filter((n) => !shipped.has(n.source)).map((n) => `${n.p}: ${n.source}`);
+        expect(missing, `${name}'s maps name sources the package does not ship`).toEqual([]);
     }, 60_000);
 });

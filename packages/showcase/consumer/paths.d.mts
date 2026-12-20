@@ -9,3 +9,5 @@ export const repo: string;
 export function consumerRoot(): string;
 /** Each app, and the port its dev server takes. */
 export const APPS: readonly { name: string; port: number }[];
+/** Each app served from its production build (`vite preview` of its `dist/`), and its port. */
+export const BUILT_APPS: readonly { name: string; port: number }[];

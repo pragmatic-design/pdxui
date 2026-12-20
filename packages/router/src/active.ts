@@ -1,18 +1,14 @@
-// The router that is running — and the door a production build installs its route table through.
+// The router that is running: the surface the package's modules import it from.
 //
 // There is one router, `./runtime`, in TypeScript. What a build adds is DATA: the route table the
 // compiler emits from the project's `@page` declarations (`virtual:pdx-routes`) — paths, lazy
-// `import()`s, layouts, guards, redirects, meta, labels. In a production build the compiler's
-// `load` hook answers for THIS FILE with a module that installs that table and then re-exports
-// `./runtime`, so the table is in place before anything can ask for it. The router builds its
-// matcher from it once, when the outlet starts it; a navigation does no parsing.
+// `import()`s, layouts, guards, redirects, meta, labels. A production build installs it in the
+// module that holds it, `./route-table` (#1994: this file was the door until then, and the published
+// package has no file of it, so an app built from npm got no routes). The router builds its matcher
+// from the table once, when the outlet starts it; a navigation does no parsing.
 //
 // Dev gets the same table from a module the plugin puts in `index.html` (`route-table.ts` says
-// why that door, not this one), and an app with no plugin passes its routes to `createRouter`.
-//
-// Every other file in the package imports the router from here and never from `./runtime`, so
-// the table a build installs is the one every reader sees: `packages/router/tests/seam.test.ts` is
-// the assertion that keeps it the only door.
+// why that door), and an app with no plugin passes its routes to `createRouter`.
 
 export {
     createRouter, createRouterFromTable, configureRouter, destroyRouter, navigate,

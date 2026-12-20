@@ -641,6 +641,13 @@ semver.
 
 ### Fixes
 
+- An app built from the npm packages has its router outlet and its routes (#1994). The router's
+  build split its modules into hashed chunks: the outlet's `customElements.define` was in one that
+  `sideEffects` did not list, so a production build dropped it, and the compiler installed the
+  route table only through `src/active.ts`, a file the published package has no counterpart of. The
+  router now ships one file per module, and the table is installed in the module that holds it,
+  `route-table`, found in `src/` and in `dist/`. The monorepo resolves the sources, so neither showed
+  there; the consumer job now builds an app with two routes from the packed packages.
 - A `computed` with `equals` keeps its value when `equals` says nothing changed. It told no reader,
   but kept the new, equal copy, so a reader that ran for another reason read a different object:
   `pdx-data-grid` redrew its whole body during a reload when another component's strings arrived

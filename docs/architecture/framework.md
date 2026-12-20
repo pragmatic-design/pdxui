@@ -88,7 +88,7 @@ The framework runs in two distinct modes, and that is a deliberate choice:
 
 | Aspect | Dev | Prod (compiled) | Status |
 |---------|-------------------|------------------|--------|
-| Router | One router, routes from the page modules or the plugin's table | The same router, the route table compiled from every `@page` | ✅ One implementation (#108). The build emits route DATA, installed through `packages/router/src/active.ts`; the matcher is built once at startup, and a navigation runs no regex for whole-segment patterns — a constraint is the one regex, a pattern that is not made of whole segments keeps one |
+| Router | One router, routes from the page modules or the plugin's table | The same router, the route table compiled from every `@page` | ✅ One implementation (#108). The build emits route DATA, installed in the router's route-table module, `src/route-table.ts` or, in the published package, `dist/route-table.js` (#1994); the matcher is built once at startup, and a navigation runs no regex for whole-segment patterns — a constraint is the one regex, a pattern that is not made of whole segments keeps one |
 | Bindings | Direct property assignment, inline | The same | ✅ One render path, dev and build (#107). Mount of a 1500-row list: 19 ms → 5.5 ms, +0.4 KB raw, 0 KB gzip. `pdx({ inlineBindings })` selects nothing (`PDX_INLINE_BINDINGS_IGNORED`) |
 | Template | The DOM built directly | The same | ✅ Since #107; `html\`\`` stays in core for components written by hand |
 | CSS | Scoping through a data attribute at runtime | CSS extracted, zero JS overhead | ✅ A production build imports each component's styles as a stylesheet the bundler extracts. Dev keeps the injection: it is what makes a `<style scoped>` hot-reload |

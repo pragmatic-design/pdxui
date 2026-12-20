@@ -13,8 +13,10 @@
 //      with uncommitted work in a published package, as a publish does;
 //   2. `pdx-app`: `pdx new project`, run from the packed CLI, then `App.pdx` from this folder in place
 //      of the scaffold's, every @pdxui/* dependency pointed at the tarballs;
-//   3. `react-app`: React with no compiler, importing only the foundations, a theme and one component;
-//   4. `npm install` in each, from the tarballs and the registry.
+//   3. `routed-app`: the same scaffold with an outlet and two `@page` routes, built with `pdx build`
+//      (#1994: built from npm, the router had no outlet and no routes);
+//   4. `react-app`: React with no compiler, importing only the foundations, a theme and one component;
+//   5. `npm install` in each, from the tarballs and the registry.
 //
 //   node packages/showcase/consumer/prepare.mjs
 //
@@ -76,6 +78,16 @@ const pdxApp = join(root, 'pdx-app');
 cpSync(join(here, 'pdx-app', 'App.pdx'), join(pdxApp, 'src', 'App.pdx'));
 pointAtTarballs(join(pdxApp, 'package.json'), tgz);
 run('npm', ['install', '--no-audit', '--no-fund'], pdxApp);
+
+// The same scaffold with two `@page` routes, BUILT: a production build resolves the packages' `dist/`
+// through the `import` condition, where the router once lost its outlet and its route table (#1994).
+// `routed-app` is served from `dist/` by `vite preview`.
+run('npx', ['--prefix', tool, 'pdx', 'new', 'project', 'routed-app'], root);
+const routedApp = join(root, 'routed-app');
+for (const f of ['App.pdx', 'home.pdx', 'about.pdx']) cpSync(join(here, 'routed-app', f), join(routedApp, 'src', f));
+pointAtTarballs(join(routedApp, 'package.json'), tgz);
+run('npm', ['install', '--no-audit', '--no-fund'], routedApp);
+run('npm', ['run', 'build'], routedApp);
 
 const reactApp = join(root, 'react-app');
 mkdirSync(reactApp);
