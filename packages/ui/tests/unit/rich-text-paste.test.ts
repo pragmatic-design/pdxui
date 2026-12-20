@@ -39,9 +39,9 @@ describe('paste from Word', () => {
         expect(shape(nodes)).toBe('paragraph("Hello")');
     });
 
-    it('turns its paragraph-shaped list items into list items', () => {
-        const nodes = paste('<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1">One</p>');
-        expect(shape(nodes)).toBe('listItem(paragraph("One"))');
+    it('turns its paragraph-shaped list items into a list, the marker gone', () => {
+        const nodes = paste('<p class="MsoListParagraph" style="mso-list:l0 level1 lfo1"><![if !supportLists]><span style="mso-list:Ignore">·<span>&nbsp; </span></span><![endif]>One</p>');
+        expect(shape(nodes)).toBe('bulletList(listItem(paragraph("One")))');
     });
 
     it('drops comments, styles and meta', () => {
@@ -93,7 +93,7 @@ describe('paste of code', () => {
 // clipboard contents, the same sample copied from each application and pasted in Chromium: what the
 // editor's paste receives as text/html, the user name in Office's temp paths replaced.
 const FIXTURES = join(__dirname, '..', 'fixtures', 'paste');
-const capture = (source: string) => readFileSync(join(FIXTURES, `${source}-sample.html`), 'utf-8');
+const capture = (source: string, sample = 'sample') => readFileSync(join(FIXTURES, `${source}-${sample}.html`), 'utf-8');
 
 /** Every text node of `nodes` as `text → mark types`, depth first. */
 function texts(nodes: readonly DocNode[], out = new Map<string, string[]>()): Map<string, string[]> {
@@ -221,5 +221,46 @@ describe('paste of markup a regex filter misses', () => {
 
     it('a style element with attributes leaves nothing behind', () => {
         expect(shape(paste('<style media="all">p{}</style ><p>x</p>'))).toBe('paragraph("x")');
+    });
+});
+
+describe('pasted lists (#1847)', () => {
+    const MIXED = 'orderedList(listItem(paragraph("Chapter one"), bulletList(listItem(paragraph("Point a")), listItem(paragraph("Point b")))), listItem(paragraph("Chapter two")))';
+    const NESTED = 'bulletList(listItem(paragraph("Fruit"), bulletList(listItem(paragraph("Apple")), listItem(paragraph("Pear")))), listItem(paragraph("Vegetables")))';
+    const LISTS = `paragraph("Mixed list:"), ${MIXED}, paragraph("Nested bullets:"), ${NESTED}`;
+
+    it('Word: its level paragraphs nest, a number marker makes an ordered list, no marker stays as text', () => {
+        expect(shape(paste(capture('word-windows', 'lists')))).toBe(LISTS);
+    });
+
+    it('Google Docs: a list written straight inside a list goes into the item before it', () => {
+        expect(shape(paste(capture('google-docs', 'lists')))).toBe(LISTS);
+    });
+
+    it('Word: a list interrupted by a paragraph is two lists, the second starting at its first number', () => {
+        const nodes = paste(capture('word-windows'));
+        const ordered = nodes.filter((n) => n.type === 'orderedList');
+        expect(ordered.map((n) => shape(n.content))).toEqual([
+            'listItem(paragraph("Step one")), listItem(paragraph("Step two"))',
+            'listItem(paragraph("Step three")), listItem(paragraph("Step four"))',
+        ]);
+        expect(ordered.map((n) => n.attrs.start)).toEqual([1, 3]);
+        const bullets = nodes.filter((n) => n.type === 'bulletList').map((n) => shape(n.content));
+        expect(bullets.join(' ')).toContain('"First item"');
+    });
+
+    it('no item of a Word paste starts with its marker: a bullet, o, §, U+F0B7, or a number and a dot', () => {
+        for (const sample of ['sample', 'lists']) {
+            for (const text of texts(paste(capture('word-windows', sample))).keys()) {
+                // The marker is a text of its own or the start of one.
+                expect(text, sample).not.toMatch(/^\s*([·•o§\uF0B7]|\d+\.)(\s|$)/);
+            }
+        }
+    });
+
+    it('control — a list paragraph with no list after it is still a list, and a plain paragraph is not one', () => {
+        const nodes = paste('<p class=MsoNormal>Intro</p><p class=MsoListParagraph style="mso-list:l3 level1 lfo5"><span style="mso-list:Ignore">2.<span>&nbsp; </span></span>Two</p>');
+        expect(shape(nodes)).toBe('paragraph("Intro"), orderedList(listItem(paragraph("Two")))');
+        expect(nodes[1].attrs.start).toBe(2);
     });
 });

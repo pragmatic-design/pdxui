@@ -9,6 +9,7 @@ import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
 import { hasNormalWeight, inlineClassRules, pasteSource, stylesToElements } from './paste-clean.js';
+import { nestStrayLists, wordLists } from './paste-office.js';
 import { readTextAlign } from '../commands/align.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isInlineNode } from '../model/node.js';
@@ -83,8 +84,12 @@ const OFFICE_PREFIX = /^(o|w|m|st1|v):/;
 function sanitizeHTML(html: string): string {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   // Excel's formatting is in class rules of a <style> the cleanup drops: onto the cells first (#1846).
-  if (pasteSource(doc) === 'excel') inlineClassRules(doc);
+  const source = pasteSource(doc);
+  if (source === 'excel') inlineClassRules(doc);
+  // Word's list items are paragraphs marked by an mso-list style, defined in its <style>: before both go (#1847).
+  if (source === 'word') wordLists(doc);
   cleanPastedTree(doc.body);
+  nestStrayLists(doc.body);
   // Formatting written as styles becomes elements, before the whitelist keeps only colours of a style.
   stylesToElements(doc.body);
   // Text split by a dropped comment or tag is one text again: `a<!-- x -->b` is "ab".
@@ -97,12 +102,9 @@ function cleanPastedTree(root: Element): void {
   for (const node of Array.from(root.childNodes)) {
     if (node.nodeType === Node.COMMENT_NODE) { node.remove(); continue; }
     if (node.nodeType !== Node.ELEMENT_NODE) continue;
-    let el = node as HTMLElement;
+    const el = node as HTMLElement;
     const tag = el.tagName.toLowerCase();
     if (DROPPED_TAGS.has(tag)) { el.remove(); continue; }
-
-    // Word's list items are paragraphs marked by an mso-list style: read it BEFORE the mso- styles go.
-    if (tag === 'p' && /mso-list/i.test(el.getAttribute('style') ?? '')) el = renameElement(el, 'li');
 
     cleanPastedTree(el);
 
@@ -142,15 +144,6 @@ function cleanPastedAttributes(el: HTMLElement): void {
 function unwrap(el: Element): void {
   while (el.firstChild) el.before(el.firstChild);
   el.remove();
-}
-
-/** Replace `el` by an element named `tag` holding the same children and attributes. */
-function renameElement(el: HTMLElement, tag: string): HTMLElement {
-  const next = el.ownerDocument.createElement(tag);
-  for (const attr of Array.from(el.attributes)) next.setAttribute(attr.name, attr.value);
-  while (el.firstChild) next.appendChild(el.firstChild);
-  el.replaceWith(next);
-  return next;
 }
 
 // ── DOM → Model Conversion ────────────────────────────────────
