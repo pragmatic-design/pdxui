@@ -129,6 +129,9 @@ export const ROWS: Row[] = [
     { name: 'static markup', expected: '<section class="a"><h2 id="t">Title</h2><p>text <b>bold</b></p></section>', template: '<section class="a"><h2 id="t">Title</h2><p>text <b>bold</b></p></section>' },
     // Every named entity of the standard, as the browser decodes it (#1497): `&times;` was the text "&times;".
     { name: 'named entities in text and an attribute', expected: '<button title="a × b">× — ©</button>', template: '<button title="a &times; b">&times; &mdash; &copy</button>' },
+    // Literal braces (#1996): escaped, or as a string inside an interpolation; the docs name both.
+    { name: 'literal braces from character references', expected: '<p>{{x}}</p>', template: '<p>&#123;&#123;x&#125;&#125;</p>' },
+    { name: 'literal braces from a string in {{ }}', expected: '<p>{{x}}</p>', template: "<p>{{ '{{x}}' }}</p>" },
     { name: '{{ }} text', expected: '<p>3 items</p>', template: '<p>{{ n }} items</p>', script: 'let n = $signal(3);' },
     { name: '{{ }} text after a change', expected: '<p>2</p><button>+</button>', template: '<p>{{ n }}</p><button @click="n++">+</button>', script: 'let n = $signal(1);', act: click('button') },
     { name: ':attr', expected: '<a href="/a" title="T">x</a>', template: '<a :href="url" :title="t">x</a>', script: "let url = $signal('/a'); let t = $signal('T');" },
