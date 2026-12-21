@@ -67,7 +67,8 @@ describe('the .pdx examples in the skills', () => {
         // each shown under an @if.
         // + pdx-image-editor's «Saving to a file store» section (#1860): the folder a @for, the
         // failure under an @if.
-        expect(COMPILED.map(e => e.where)).toHaveLength(55);
+        // + pdx-rich-text's «Images through a file provider» section (#1712): the stored files a @for.
+        expect(COMPILED.map(e => e.where)).toHaveLength(56);
     });
 
     it('skips only what says it is partial — and nothing does today', () => {

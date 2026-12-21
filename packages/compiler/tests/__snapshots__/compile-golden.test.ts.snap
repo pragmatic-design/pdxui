@@ -32500,7 +32500,7 @@ exports[`compile golden — demo corpus > showcase-new/pages/sections/comp-rich-
 
 ============================================================
 import { bindComponentProp, bindInterpolation, defineComponent, eachStatic, eventHandler, signal, staticBlock, staticMarkup } from '@pdxui/core';
-import { FileProviderError                    } from '@pdxui/ui/file-provider';
+                                                            
 import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
 
 {
@@ -32519,18 +32519,19 @@ defineComponent('app-demo-comp-rich-text-images', {
     const __files = signal([], { name: 'demo-comp-rich-text-images:files' });
 const store               = createMemoryFileProvider();
     
+    // The folder the editor uploads to, made up front so the list below has something to read before the
+    // first upload (the editor would make it then).
+    const folder = store.createFolder('/images');
     
     
-    // The editor makes /images with the first upload: before it there is nothing to list.
+    
     async function list()                {
-      const listed = await store.list('/images').catch((error         ) => {
-        if (error instanceof FileProviderError && error.code === 'not-found') return { entries: [] };
-        throw error;
-      });
+      await folder;
+      const listed = await store.list('/images');
       __files.setRaw(listed.entries.map((e) => \`/images/\${e.name} · \${Math.round((e.size ?? 0) / 1024)} KB\`));
     }
     ctx.el.setAttribute('data-pdx-n88unt', '');
-    return { store, files: __files, list };
+    return { store, folder, files: __files, list };
   },
   render: (ctx) => (() => {
     const __frag=__blk1();

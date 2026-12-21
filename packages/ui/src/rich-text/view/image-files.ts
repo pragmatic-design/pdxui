@@ -15,6 +15,7 @@ import { FileProviderError } from '../../shared/file-provider';
 import { toast } from '../../toast/toast-service';
 import { uiString, uiText, uiAttr } from '../../shared/i18n';
 import '../rich-text-strings';
+import '@pdxui/design/surfaces/buttons.css';
 import { insertImageBlock, type ImageInput } from '../commands/image.js';
 import type { EditorStateRef, TransactionRef } from '../state/plugin.js';
 import type { Pos } from '../model/types.js';

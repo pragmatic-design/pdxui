@@ -25,18 +25,18 @@
 </template>
 
 <script>
-import { FileProviderError, type FileProvider } from '@pdxui/ui/file-provider';
+import type { FileProvider } from '@pdxui/ui/file-provider';
 import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
 
 const store: FileProvider = createMemoryFileProvider();
+// The folder the editor uploads to, made up front so the list below has something to read before the
+// first upload (the editor would make it then).
+const folder = store.createFolder('/images');
 let files = $signal<string[]>([]);
 
-// The editor makes /images with the first upload: before it there is nothing to list.
 async function list(): Promise<void> {
-  const listed = await store.list('/images').catch((error: unknown) => {
-    if (error instanceof FileProviderError && error.code === 'not-found') return { entries: [] };
-    throw error;
-  });
+  await folder;
+  const listed = await store.list('/images');
   files = listed.entries.map((e) => `/images/${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
 }
 </script>
