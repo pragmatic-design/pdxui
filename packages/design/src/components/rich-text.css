@@ -883,7 +883,6 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   margin: 1em 0;
 }
 .pdx-rt-embed-frame {
-  position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
   overflow: hidden;
@@ -891,8 +890,7 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   background: var(--pdx-color-inset);
 }
 .pdx-rt-embed-frame iframe {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
@@ -913,7 +911,6 @@ pdx-rich-text:state(readonly) .pdx-rt-embed-toolbar { display: none; }
 /* The video popover: the provider the address was recognised as, under the field. */
 .pdx-rt-video-provider {
   margin: 0;
-  min-height: 1.2em;
   font-size: var(--pdx-text-xs);
   color: var(--pdx-color-muted);
 }

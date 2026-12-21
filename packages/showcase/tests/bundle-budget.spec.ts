@@ -889,7 +889,11 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 584.5 → 584.9 (the owner's standing rule; this machine reads 584.7, entry, css, blocking and the
 // routes within theirs): pdx-rich-text's sizes, fonts and line heights from the theme (#1863), in
 // the rich text's chunk, which no route loads before it paints.
-const BUDGET_KB = { entry: 38.7, js: 584.9, css: 78.2, blocking: 94.5 };
+// blocking 94.5 → 94.7 (the owner's standing rule; this machine reads 94.6, entry, js, css and the
+// routes within theirs): pdx-rich-text's video frame (#1872) — the 16:9 frame, the player filling it,
+// its remove button and the popover's provider line, in rich-text.css, which the first paint waits for.
+// The player itself, the URL forms and the popover are chunks no route loads before it paints.
+const BUDGET_KB = { entry: 38.7, js: 584.9, css: 78.2, blocking: 94.7 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
