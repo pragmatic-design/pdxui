@@ -786,6 +786,11 @@ alpha
 
 ## Components and slots
 
+Content written inside a component's tag is projected into the component's `<slot>`. A component with
+no slot has nowhere to put it: the content stays in the host beside what the component draws, unstyled,
+and is `PDX_CONTENT_NOT_RENDERED`. Such a component takes what it shows through its props
+(`<pdx-badge :value="count" />`, not `<pdx-badge>{{ count }}</pdx-badge>`).
+
 ### `<component :is>`, `@keepAlive`
 
 #### Syntax

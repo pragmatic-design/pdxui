@@ -60,9 +60,9 @@
     {
       "kind": "field",
       "name": "value",
-      "description": "Comma-separated selected values. A form submits one entry per value, and resets it (#135).",
+      "description": "The selected values: comma-separated, or an array. Given an array, the group answers in an array.\nA form submits one entry per value, and resets it (#135).",
       "type": {
-        "text": "string"
+        "text": "string | string[]"
       },
       "default": "''",
       "attribute": "value"
@@ -96,7 +96,7 @@
         "text": "CustomEvent"
       },
       "description": "Fired when the component writes `value`. Does not bubble.",
-      "detail": "{ value: string }"
+      "detail": "{ value: string | string[] }"
     }
   ],
   "roles": [
@@ -151,9 +151,9 @@
     {
       "name": "value",
       "fieldName": "value",
-      "description": "Comma-separated selected values. A form submits one entry per value, and resets it (#135).",
+      "description": "The selected values: comma-separated, or an array. Given an array, the group answers in an array.\nA form submits one entry per value, and resets it (#135).",
       "type": {
-        "text": "string"
+        "text": "string | string[]"
       },
       "default": "''"
     }

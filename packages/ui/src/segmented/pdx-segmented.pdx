@@ -51,8 +51,9 @@ interface SegmentOption {
 }
 
 // A choice writes it (#480), and the write dispatches `value-change`. A form submits it, nothing
-// with no choice as a native radio group, and resets it (#135).
-@model value: string = '' { form: () => (value as string) || null };
+// with no choice as a native radio group, and resets it (#135). '' is a choice when an option has
+// it (#1996): «All» as `value: ''` submits ''.
+@model value: string = '' { form: () => (getOptions().some((o) => o.value === value) ? value as string : null) };
 // On the host as a custom state (#132).
 @state disabled = !!disabled;
 @part root, item;
@@ -154,8 +155,9 @@ function onKeydown(e: KeyboardEvent) {
   }
   if (next !== current) {
     items[next].focus();
+    // `!== undefined`: an option whose value is '' is reached too (#1996).
     const val = items[next].dataset.value;
-    if (val) selectValue(val);
+    if (val !== undefined) selectValue(val);
   }
 }
 

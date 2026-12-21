@@ -578,6 +578,13 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         fix: 'Bind `true` or `false`, or an expression that gives one (`:loading="saving"`).',
         reproducedIn: `${T}boolean-prop-literals.test.ts`,
     },
+    PDX_CONTENT_NOT_RENDERED: {
+        severity: 'warn', category: 'defect',
+        summary: 'Content written inside a component that has no slot.',
+        explanation: 'A component with no `<slot>` draws what its props say and has nowhere to put content written inside its tag: the content stays in the host beside what the component draws, unstyled. `<pdx-badge>3</pdx-badge>` showed a bare "3" next to an empty badge, which reads `value`. Whitespace and comments are not content, and a `@snippet` inside the tag is a prop. Only components written in `.pdx` are checked: their slots are read from their template.',
+        fix: 'Give the content through the component\'s props: `<pdx-badge :value="count" />`.',
+        reproducedIn: `${T}content-not-rendered.test.ts`,
+    },
     PDX_PROP_NAME_CASE: {
         severity: 'warn', category: 'defect', fixable: true,
         summary: 'A bound prop written in lowercase that matches a camelCase prop.',

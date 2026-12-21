@@ -26,6 +26,7 @@
         <div class="opt-row"><code>height</code><span>string</span><span>32px</span><span>CSS height</span></div>
         <div class="opt-row"><code>color</code><span>string</span><span>theme</span><span>CSS color or <code>--pdx-*</code> token; defaults to palette</span></div>
         <div class="opt-row"><code>smooth</code><span>boolean</span><span>true</span><span>Bézier-smoothed line (line/area only)</span></div>
+        <div class="opt-row"><code>baseline</code><span>'auto' | 'zero' | 'min'</span><span>auto</span><span>Where the scale starts. <code>auto</code>: zero for bars, the minimum for line/area</span></div>
       </div>
       <p class="pdx-txt-small pdx-ink-muted" style="margin-top:var(--pdx-space-sm)">
         For axes, tooltips and legends use the full <code>&lt;pdx-chart&gt;</code>; sparkline is intentionally minimal.

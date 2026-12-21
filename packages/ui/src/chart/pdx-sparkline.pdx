@@ -34,6 +34,11 @@ import { resolveLocale } from '../shared/locale';
 @prop color: string = '';
 /** Smooth line */
 @prop smooth: boolean = true;
+/**
+ * Where the scale starts: `zero`, or the series' `min`. `auto` is zero for bars, whose height is
+ * read as the value, and the minimum for a line or an area, which show the shape of the trend.
+ */
+@prop baseline: 'auto' | 'zero' | 'min' = 'auto';
 /** Accessible name. Empty: the series in words, from the data. */
 @prop label: string = '';
 @part canvas;
@@ -92,19 +97,26 @@ function draw(): void {
     if (v < min) min = v;
     if (v > max) max = v;
   }
-  const range = max - min || 1;
-
   const kind = type as string;
+  // From zero, the scale takes zero in: a bar's height is then its value (#1996).
+  const fromZero = baseline === 'zero' || (baseline !== 'min' && kind === 'bar');
+  if (fromZero) {
+    if (min > 0) min = 0;
+    if (max < 0) max = 0;
+  }
+  const range = max - min || 1;
+  const yOf = (v: number): number => pad + (1 - (v - min) / range) * plotH;
 
   if (kind === 'bar') {
     const barW = plotW / values.length;
     const gap = Math.max(1, barW * 0.15);
+    // A bar runs from the base to its value: down from zero for a negative one.
+    const baseY = yOf(fromZero ? 0 : min);
     for (let i = 0; i < values.length; i++) {
-      const barH = ((values[i] - min) / range) * plotH;
+      const vy = yOf(values[i]);
       const x = pad + i * barW + gap / 2;
-      const y = pad + plotH - barH;
       c.fillStyle = ink;
-      c.fillRect(x, y, barW - gap, barH);
+      c.fillRect(x, Math.min(vy, baseY), barW - gap, Math.abs(baseY - vy));
     }
     return;
   }
@@ -112,7 +124,7 @@ function draw(): void {
   // Line / area
   const pts: { x: number; y: number }[] = values.map((v, i) => ({
     x: pad + (i / (values.length - 1 || 1)) * plotW,
-    y: pad + (1 - (v - min) / range) * plotH,
+    y: yOf(v),
   }));
 
   const curved = smooth as boolean;
@@ -199,6 +211,7 @@ $effect(() => {
   void type;
   void color;
   void smooth;
+  void baseline;
   const w = width as string;
   const h = height as string;
 

@@ -28,8 +28,11 @@ import { interceptChildEvent } from '../shared/child-event';
 import { nameGroup, authoredName } from '../shared/group-name';
 import '../checkbox/pdx-checkbox.pdx'; // rendered by this component, and registered by nobody else
 
-/** Comma-separated selected values. A form submits one entry per value, and resets it (#135). */
-@model value: string = '' { form: () => Array.from(selection.selected()) };
+/**
+ * The selected values: comma-separated, or an array. Given an array, the group answers in an array.
+ * A form submits one entry per value, and resets it (#135).
+ */
+@model value: string | string[] = '' { attribute: string, form: () => Array.from(selection.selected()) };
 // Its host's looks are in the CSS-only tier's forms sheet, which base.css does not carry (#1564).
 import '@pdxui/design/surfaces/forms.css';
 // On the host as custom states (#132).
@@ -54,9 +57,12 @@ import '@pdxui/design/surfaces/forms.css';
 }
 
 let syncing = false; // a value set from outside is applied without emitting
-let reflected: string | null = null; // the last value this group wrote to the host
+let reflected: string | string[] | null = null; // the last value this group wrote to the host
+// The shape the value was last given in: an array answers in an array (#1996).
+let asArray = Array.isArray(untracked(() => value));
 
-function parseValue(val: string): Set<string> {
+function parseValue(val: string | string[] | null | undefined): Set<string> {
+  if (Array.isArray(val)) return new Set(val.map(v => String(v).trim()).filter(Boolean));
   if (!val) return new Set();
   return new Set(val.split(',').map(v => v.trim()).filter(Boolean));
 }
@@ -64,12 +70,12 @@ function parseValue(val: string): Set<string> {
 const selection = createSelection<string>({
   mode: 'multiple',
   behavior: 'toggle',
-  defaultSelected: parseValue(untracked(() => value as string)),
+  defaultSelected: parseValue(untracked(() => value)),
   onSelectionChange: (selected) => {
     if (syncing) return;
-    const joined = Array.from(selected).join(',');
-    reflected = joined;
-    value = joined;
+    const next = asArray ? Array.from(selected) : Array.from(selected).join(',');
+    reflected = next;
+    value = next;
   },
 });
 
@@ -116,8 +122,9 @@ el.classList.add('pdx-choice-group');
 
 // A value set from outside.
 $effect(() => {
-  const propVal = value as string;
+  const propVal = value;
   if (propVal !== undefined && propVal !== null && propVal !== reflected) {
+    asArray = Array.isArray(propVal);
     const propSet = parseValue(propVal);
     const current = untracked(() => selection.selected());
     if (propSet.size !== current.size || ![...propSet].every(v => current.has(v))) {

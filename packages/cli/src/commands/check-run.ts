@@ -110,6 +110,8 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
     let enumValues: ((tag: string, prop: string) => readonly string[] | null) | undefined;
     // The manifest's boolean props, for PDX_BOOLEAN_PROP_LITERAL (#1996).
     let booleanPropsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
+    // The components with no slot, for PDX_CONTENT_NOT_RENDERED (#1996).
+    let slotlessTags: ReadonlySet<string> | undefined;
     // The manifest's exposed methods, for PDX_COMMAND_UNKNOWN (#140).
     let methodsOf: ((tag: string) => ReadonlySet<string> | null) | undefined;
     // The models components declare, for PDX_TWO_WAY_NOT_MODEL (#124).
@@ -154,6 +156,7 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
         searched = () => resolver.searched;
         enumValues = (tag: string, prop: string) => resolver.enumValues(tag, prop);
         booleanPropsOf = (tag: string) => resolver.booleanPropsOf(tag);
+        slotlessTags = resolver.slotlessTags();
         methodsOf = (tag: string) => resolver.methodsOf(tag);
         modelsOf = (tag: string) => resolver.modelsOf(tag);
         alphaOf = (tag: string) => resolver.alphaOf(tag);
@@ -196,7 +199,7 @@ export async function runCheck(cwd: string, resolved: ResolvedConfig, args: Chec
                 continue;
             }
 
-            const options = { minLevel, isKnownTag, knownTags, searched, propsOf, attributesOf, iconNames, iconPropsOf, enumValues, booleanPropsOf, methodsOf, modelsOf, alphaOf, requiredPropsOf, requiredSlotsOf, eventHeardAbove, design: !!args.design };
+            const options = { minLevel, isKnownTag, knownTags, searched, propsOf, attributesOf, iconNames, iconPropsOf, enumValues, booleanPropsOf, slotlessTags, methodsOf, modelsOf, alphaOf, requiredPropsOf, requiredSlotsOf, eventHeardAbove, design: !!args.design };
             let inspected = inspectFile(source, file, options);
             // --fix: apply what can be applied, then report the file as it is AFTER — what is
             // left, re-validated, and what was fixed — so an agent does not have to run again to

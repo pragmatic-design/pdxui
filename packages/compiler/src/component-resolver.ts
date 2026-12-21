@@ -59,6 +59,7 @@ export class ComponentResolver {
     private iconProps = new Map<string, Set<string>>();
     /** tag → the props declared `boolean` in the manifest. */
     private booleanProps = new Map<string, Set<string>>();
+    private slotless = new Set<string>();
     /** tag → the methods the component exposes (manifest members of kind `method`). */
     private methods = new Map<string, Set<string>>();
     /** tag → the attributes a manifest component reads (#1957): see `attributesOf`. */
@@ -374,6 +375,15 @@ export class ComponentResolver {
         return this.booleanProps.get(tag) ?? null;
     }
 
+    /**
+     * The manifest components written in `.pdx` with no slot at all: content written inside one is not
+     * rendered in it (PDX_CONTENT_NOT_RENDERED, #1996). A `.pdx` component's slots are read from its
+     * template, so none means none; a hand-written element's manifest may leave them out, and is not here.
+     */
+    slotlessTags(): ReadonlySet<string> {
+        return this.slotless;
+    }
+
     /** The props of a manifest component whose value names an icon, by declared (camelCase) name. */
     iconPropsOf(tag: string): ReadonlySet<string> | null {
         return this.iconProps.get(tag) ?? null;
@@ -516,6 +526,7 @@ export class ComponentResolver {
             if (propEnums.size) this.enums.set(decl.tagName, propEnums);
             if (iconProps.size) this.iconProps.set(decl.tagName, iconProps);
             if (booleans.size) this.booleanProps.set(decl.tagName, booleans);
+            if (mod.path.endsWith('.pdx') && !(decl.slots ?? []).length) this.slotless.add(decl.tagName);
             if (required.size) this.libraryRequired.set(decl.tagName, required);
             // The models the component declares (#124), as the manifest generator lists them.
             if (decl.models && decl.models.length > 0) this.libraryModels.set(decl.tagName, new Set(decl.models));

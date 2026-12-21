@@ -27,9 +27,9 @@ checked value, and `form.reset()` puts its selection back, the children with it.
 | `error` | `error` | boolean | `false` | Marks the control as invalid. |
 | `label` | `label` | string | `''` | Accessible name of the group. Without it, a <pdx-label> right before the group names it. |
 | `orientation` | `orientation` | 'vertical' \| 'horizontal' | `'vertical'` | vertical (the default) or horizontal: the checkboxes in a column or a row. |
-| `value` | `value` | string | `''` | Comma-separated selected values. A form submits one entry per value, and resets it (#135). |
+| `value` | `value` | string \| string[] | `''` | The selected values: comma-separated, or an array. Given an array, the group answers in an array. A form submits one entry per value, and resets it (#135). |
 
-**Events:** `value-change` → `detail: { value: string }` — Fired when the component writes `value`. Does not bubble.
+**Events:** `value-change` → `detail: { value: string | string[] }` — Fired when the component writes `value`. Does not bubble.
 
 **Renders:** roles `group`
 
