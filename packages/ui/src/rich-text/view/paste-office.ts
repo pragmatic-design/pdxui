@@ -5,7 +5,12 @@
  * bullet or number as text in a span marked `mso-list:Ignore`. Google Docs writes real lists, but a
  * nested one straight inside its parent list rather than inside an item. Both become the `ul`/`ol`/
  * `li` the parser reads. The algorithm follows Quill's Word normalizer, rewritten on our tree.
+ *
+ * A list's style (#1856) is written as the `type` attribute the parser reads: from Word's marker text
+ * (`a.`, `I.`, `o`, `§`), and from the `list-style-type` Google Docs writes on each item.
  */
+
+import { listTypeOfCss, listTypeOfStyle } from '../model/list-style.js';
 
 type ListKind = 'bullet' | 'ordered';
 
@@ -16,6 +21,8 @@ interface WordItem {
     readonly kind: ListKind;
     /** The number of its marker, for an ordered list. */
     readonly start: number;
+    /** The style its marker draws, when it is not the kind's default (#1856). */
+    readonly style: string | undefined;
 }
 
 interface OpenList {
@@ -70,8 +77,39 @@ function wordItem(el: Element, kinds: Map<string, ListKind>): WordItem | null {
     const marker = takeMarker(el as HTMLElement);
     // The definition decides; without one, the marker does.
     const kind = kinds.get(`${id}:${level}`) ?? (NUMBER_MARKER.test(marker) ? 'ordered' : 'bullet');
-    const number = /^\d+/.exec(marker);
-    return { p: el as HTMLElement, id, level, kind, start: number ? Number(number[0]) : 1 };
+    const { style, start } = kind === 'ordered' ? numbering(marker) : { style: BULLETS[marker], start: 1 };
+    return { p: el as HTMLElement, id, level, kind, start, style };
+}
+
+/** Word's bullet characters that are not a disc: `o` in Courier New, `§` a square in Wingdings. */
+const BULLETS: Readonly<Record<string, string>> = { o: 'circle', '§': 'square', '▪': 'square', '■': 'square' };
+
+/**
+ * The style and the number of an ordered marker: `3.` decimal 3, `c)` lower-alpha 3, `iv.` lower-roman 4.
+ * A list is made at its first item, so a first marker `i` is a roman one (i, ii, iii); a single other
+ * letter is a letter (`c.` is the third), and longer roman letters are roman numerals.
+ */
+function numbering(marker: string): { style: string | undefined; start: number } {
+    const body = marker.replace(/[.)]$/, '');
+    if (/^\d+$/.test(body)) return { style: undefined, start: Number(body) };
+    const upper = body === body.toUpperCase();
+    const lower = body.toLowerCase();
+    if (lower === 'i' || (body.length > 1 && /^[ivxlcdm]+$/.test(lower))) {
+        return { style: upper ? 'upper-roman' : 'lower-roman', start: romanValue(lower) || 1 };
+    }
+    if (/^[a-z]$/.test(lower)) return { style: upper ? 'upper-alpha' : 'lower-alpha', start: lower.charCodeAt(0) - 96 };
+    return { style: undefined, start: 1 };
+}
+
+/** The value of a lower-case roman numeral, 0 when it is not one. */
+function romanValue(roman: string): number {
+    const digit: Record<string, number> = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+    let total = 0;
+    for (let i = 0; i < roman.length; i++) {
+        const value = digit[roman[i]] ?? 0;
+        total += value < (digit[roman[i + 1]] ?? 0) ? -value : value;
+    }
+    return total;
 }
 
 /** Remove `p`'s marker, with the spans that hold only it, and return its text. */
@@ -108,6 +146,8 @@ function buildLists(run: readonly WordItem[]): void {
         if (!top || top.level < item.level) {
             const list = item.p.ownerDocument.createElement(item.kind === 'ordered' ? 'ol' : 'ul');
             if (item.kind === 'ordered' && item.start !== 1) list.setAttribute('start', String(item.start));
+            const type = item.style && listTypeOfStyle(item.style);
+            if (type) list.setAttribute('type', type);
             if (top) lastItem(top.el).append(list);
             else item.p.before(list);
             top = { el: list, id: item.id, level: item.level, kind: item.kind };
@@ -140,5 +180,21 @@ export function nestStrayLists(root: Element): void {
             list.before(li);
             li.append(list);
         }
+    }
+}
+
+/**
+ * A list's `list-style-type` as the `type` attribute the parser reads (#1856), before the whitelist drops
+ * the style: the list's own, or its first item's, which is where Google Docs writes it. A `type` the
+ * list already has is kept.
+ */
+export function listStylesToType(root: Element): void {
+    for (const list of Array.from(root.querySelectorAll<HTMLElement>('ul, ol'))) {
+        if (list.hasAttribute('type')) continue;
+        const kind = list.tagName.toLowerCase() === 'ol' ? 'orderedList' : 'bulletList';
+        const item = Array.from(list.children).find((c) => c.tagName.toLowerCase() === 'li') as HTMLElement | undefined;
+        const css = list.style.listStyleType || item?.style.listStyleType || '';
+        const type = css && listTypeOfCss(kind, css);
+        if (type) list.setAttribute('type', type);
     }
 }

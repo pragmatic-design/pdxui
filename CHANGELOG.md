@@ -11,6 +11,16 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>` lists have a style and a start (#1856). A bullet list draws discs, circles
+  or squares, a numbered list numbers, letters or roman numerals, written as the HTML `type`
+  attribute (`<ul type="circle">`, `<ol type="a">`) and read back; the model keeps it as `listStyle`,
+  only when it is not the default. The `list` menu ends, in a list, with that list's styles and, in a
+  numbered one, Start at…, which asks for the number in a popover; the new `listStyle` item offers
+  the styles on their own. A paste keeps the style: Google Docs' `list-style-type` on each item, and
+  Word's markers (`a.`, `I.`, `o`, `§`), which also give a lettered list its start. The data grid's
+  menu takes a `checked` item as a `menuitemradio` beside plain items. New strings:
+  `rich-text.listStyle`, `listDisc`, `listCircle`, `listSquare`, `listStartAt`, `listStartNumber`,
+  `listStartInvalid`.
 - `<pdx-rich-text>` formats blocks completely (#1855). The `heading` menu is one choice among
   Paragraph and H1–H6, the current one checked; it offered H1–H3 and had no way back to a paragraph.
   `codeblock` makes a code block (it was a placeholder that did nothing), turns it back into

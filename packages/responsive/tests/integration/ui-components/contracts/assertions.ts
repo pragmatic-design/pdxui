@@ -76,6 +76,7 @@ export function assertStandaloneRule(m: MeasuredElement, rule: StandaloneRule) {
     if (rule.fontSize) assertNumeric(m.fontSize, rule.fontSize, label + ' fontSize');
     if (rule.cursor) assertString(m.cursor, rule.cursor, label + ' cursor');
     if (rule.textTransform) assertString(m.textTransform, rule.textTransform, label + ' textTransform');
+    if (rule.listStyleType) assertString(m.listStyleType, rule.listStyleType, label + ' listStyleType');
     if (rule.letterSpacing) assertString(m.letterSpacing, rule.letterSpacing, label + ' letterSpacing');
     if (rule.fontFamily) assertString(m.fontFamily, rule.fontFamily, label + ' fontFamily');
     if (rule.fontWeight) assertString(m.fontWeight, rule.fontWeight, label + ' fontWeight');

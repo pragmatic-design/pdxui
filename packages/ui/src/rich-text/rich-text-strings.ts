@@ -41,6 +41,9 @@ registerComponentStrings('rich-text', {
     imageWidth: 'Width (px)', imageFromUrl: 'From URL',
     // The heading menu's way back to a paragraph, and the code block's language menu (#1855).
     paragraph: 'Paragraph', plainText: 'Plain text', codeLanguage: 'Code language',
+    // A list's style and start (#1856). The numbering styles are named by what they draw, in no language.
+    listStyle: 'List style', listDisc: 'Disc', listCircle: 'Circle', listSquare: 'Square',
+    listStartAt: 'Start at…', listStartNumber: 'Start number', listStartInvalid: 'Enter a whole number from 1.',
     // Images through a file provider (#1712): the popover's two tabs, the upload's file field and drop
     // zone, the line under the editing area while a pasted image uploads, and why one was not inserted.
     // {name} is the file's name, {reason} what the provider said, {size} the largest image kept inline.

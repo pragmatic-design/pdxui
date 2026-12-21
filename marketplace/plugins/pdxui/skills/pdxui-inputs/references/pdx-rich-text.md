@@ -21,7 +21,9 @@ gives back the same document, every attribute kept. Blocks are joined with a new
 done); an image is always `<figure data-pdx-align="left|center|right|full">` around
 `<img src alt title width>`, with a `<figcaption>` when it has a caption; a merged cell has
 `colspan`/`rowspan`; a code block is `<pre><code class="language-x">`; an indented paragraph or heading
-carries `data-pdx-indent="1"`…`"8"`. Loading also reads a GitHub
+carries `data-pdx-indent="1"`…`"8"`; a list in a style other than discs or numbers carries `type`
+(`<ul type="circle|square">`, `<ol type="a|A|i|I">`, `listStyle` in the JSON), and a numbered list `start`.
+A paste keeps a list's style from Google Docs' `list-style-type` and from Word's markers. Loading also reads a GitHub
 task list and the `<pre data-language>` of earlier versions.
 
 The word count is `getWordCount()`. A `value` set from outside after mount replaces the content
@@ -47,7 +49,9 @@ the translatable `rich-text.label` string.
 
 `heading` and `list` are menu buttons. `heading` is one choice among Paragraph and H1–H6 for the
 block at the caret, the current one checked (`menuitemradio`); a block keeps its alignment and indent
-through the change. `list` opens bullet, ordered and task. Each item runs its own command, and a choice
+through the change. `list` opens bullet, ordered and task and, in a list, that list's styles (a radio
+choice) and, in a numbered one, Start at…, a number in a popover; `listStyle` is those styles on their
+own, unavailable outside a list. Each item runs its own command, and a choice
 returns the focus to the text. Other names:
 `code`, `highlight`, `heading1`–`heading3`, `bulletList`, `orderedList`, `taskList`, one button
 each. An unknown name is skipped. `toolbarMode="bubble"` replaces the top bar with a floating one over the
@@ -238,7 +242,7 @@ _From the component's demo, one per section. They illustrate the markup and the 
 code left out, and a script is the part that matters, not a whole file. The props and events they use
 are checked against the manifest above._
 
-**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, paragraph and headings 1 to 6 from one menu, indent and outdent for list items and for paragraphs, code blocks with a language menu, links, tables and clear formatting. Try Markdown shortcuts: `# ` to `###### ` for headings, `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `> ` for a quote, `- ` and `1. ` for lists, `[ ] ` for a task, `` ```js `` for a code block, `---` for a rule; an address followed by a space becomes a link, and Backspace right after a shortcut undoes it. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative. A paste keeps clean formatting; Ctrl+Shift+V pastes as plain text, and the clipboard button next to redo (`pasteText`, in no preset) makes every paste plain text until it is pressed again.
+**Standard Editor** — Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript, paragraph and headings 1 to 6 from one menu, indent and outdent for list items and for paragraphs, the list menu's styles (discs, circles, squares; numbers, letters, roman numerals) and its start number, code blocks with a language menu, links, tables and clear formatting. Try Markdown shortcuts: `# ` to `###### ` for headings, `**bold**`, `*italic*`, `~~strike~~`, `` `code` ``, `> ` for a quote, `- ` and `1. ` for lists, `[ ] ` for a task, `` ```js `` for a code block, `---` for a rule; an address followed by a space becomes a link, and Backspace right after a shortcut undoes it. Ctrl+K on a selection, or the link button, opens a link popover; inside the existing link it opens filled in, to edit or remove it. The image button asks for an address and an alt text, or marks the image decorative. A paste keeps clean formatting; Ctrl+Shift+V pastes as plain text, and the clipboard button next to redo (`pasteText`, in no preset) makes every paste plain text until it is pressed again.
 
 ```html
 <div class="demo-area">
@@ -280,6 +284,10 @@ const doc = {
     { type: 'bulletList', content: [
       { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste from Word keeps headings and lists' }] }] },
       { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Links open in a new tab with Ctrl+click' }] }] },
+    ]},
+    { type: 'orderedList', attrs: { start: 1, listStyle: 'lower-alpha' }, content: [
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A lettered list: the list menu changes its style' }] }] },
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'and Start at… the letter it begins from' }] }] },
     ]},
   ],
 };

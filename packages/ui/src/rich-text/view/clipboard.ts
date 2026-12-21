@@ -9,10 +9,11 @@ import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
 import { hasNormalWeight, inlineClassRules, pasteSource, stylesToElements } from './paste-clean.js';
-import { nestStrayLists, wordLists } from './paste-office.js';
+import { listStylesToType, nestStrayLists, wordLists } from './paste-office.js';
 import { BLOCK_TAGS, dropLeftovers, legacyTags, siblingElement } from './paste-leftovers.js';
 import { readTextAlign } from '../commands/align.js';
 import { storedIndent } from '../model/block-format.js';
+import { listStyleOfType } from '../model/list-style.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isInlineNode } from '../model/node.js';
 import { createMark, EMPTY_MARKS } from '../model/mark.js';
@@ -98,6 +99,8 @@ function sanitizeHTML(html: string, paste: boolean): string {
   if (source === 'word') wordLists(doc);
   cleanPastedTree(doc.body);
   nestStrayLists(doc.body);
+  // A list's marker written as a style, which the whitelist drops, as the type the parser reads (#1856).
+  listStylesToType(doc.body);
   // <font> and <center>, which the whitelist would unwrap with their colour and alignment (#1848).
   legacyTags(doc.body);
   // The seams and empty paragraphs a source adds around what was copied: a paste's only (#1848).
@@ -231,11 +234,11 @@ function domNodeToModel(
 
     case 'ul':
       if (isTaskList(el)) return [createNode('taskList', {}, taskItemsToNodes(el, schema, marks))];
-      return [createNode('bulletList', {}, listItemsToNodes(el, schema, marks))];
+      return [createNode('bulletList', listStyleAttrs('bulletList', el), listItemsToNodes(el, schema, marks))];
 
     case 'ol': {
       const start = el.hasAttribute('start') ? parseInt(el.getAttribute('start')!) : 1;
-      return [createNode('orderedList', { start }, listItemsToNodes(el, schema, marks))];
+      return [createNode('orderedList', { start, ...listStyleAttrs('orderedList', el) }, listItemsToNodes(el, schema, marks))];
     }
 
     case 'li':
@@ -320,6 +323,12 @@ function inlineAtomFromSpan(el: HTMLElement): DocNode | null {
   const text = (el.textContent ?? '').trim();
   const trigger = text && !/[\p{L}\p{N}]/u.test(text[0]) ? text[0] : '';
   return createNode('mention', { id, label: text.slice(trigger.length), trigger: trigger || '@' });
+}
+
+/** A list's style from its `type` attribute (#1856); a pasted `list-style-type` was made one in the cleanup. */
+function listStyleAttrs(kind: string, el: HTMLElement): { listStyle?: string } {
+  const listStyle = listStyleOfType(kind, el.getAttribute('type'));
+  return listStyle ? { listStyle } : {};
 }
 
 /**

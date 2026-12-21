@@ -16,7 +16,7 @@ function loadIcon(): void {
 
 export interface GridMenuItem {
     label: string;
-    /** The current choice of a menuitemradio menu. */
+    /** The current choice of a menuitemradio menu; given in any menu, it makes the item a menuitemradio. */
     checked?: boolean;
     /** pdx-icon name, drawn before the label. */
     icon?: string;
@@ -87,15 +87,17 @@ export function openGridMenu(anchor: HTMLElement, items: GridMenuItem[], opts: G
         menu.appendChild(opts.title);
     }
 
-    const role = opts.radio ? 'menuitemradio' : 'menuitem';
     const menuId = generatedId('pdx-dg-menu');
     const reasonEls: HTMLElement[] = [];
     const itemEls = items.map((item, i) => {
         // A link is an <a>: the element is what a middle click, a copy and a screen reader go by.
         const el = document.createElement(item.href ? 'a' : 'div');
         el.className = opts.itemClass;
+        // One choice among several is a radio: every item of a radio menu, or an item that says whether
+        // it is the current choice, beside plain commands (the rich text's list menu, #1856).
+        const radio = opts.radio || item.checked !== undefined;
         // Written out where it is set: the manifest reads the roles there.
-        el.setAttribute('role', opts.radio ? 'menuitemradio' : 'menuitem');
+        el.setAttribute('role', radio ? 'menuitemradio' : 'menuitem');
         el.tabIndex = -1;
         if (item.href) {
             (el as HTMLAnchorElement).href = sanitizeUrl(item.href) ?? '#';
@@ -110,7 +112,7 @@ export function openGridMenu(anchor: HTMLElement, items: GridMenuItem[], opts: G
         }
         el.appendChild(document.createTextNode(item.label));
         if (item.danger) el.classList.add('pdx-dg-menu-danger');
-        if (opts.radio) {
+        if (radio) {
             el.setAttribute('aria-checked', String(!!item.checked));
             if (item.checked) el.classList.add('active');
         }
@@ -145,7 +147,7 @@ export function openGridMenu(anchor: HTMLElement, items: GridMenuItem[], opts: G
     opts.place(menu, anchor.getBoundingClientRect());
 
     const disposeGroup: Dispose = focusGroup(menu, {
-        selector: `[role="${role}"]`,
+        selector: '[role="menuitem"], [role="menuitemradio"]',
         orientation: 'vertical',
         wrap: true,
         typeAhead: true,
@@ -186,7 +188,9 @@ export function openGridMenu(anchor: HTMLElement, items: GridMenuItem[], opts: G
     anchor.setAttribute('aria-expanded', 'true');
     openMenu = { anchor, close };
 
-    const start = itemEls.find(el => el.getAttribute('aria-checked') === 'true') ?? itemEls[0];
+    // A menu that is one choice opens on the current one; a menu of commands, some of them a choice
+    // (#1856), on its first item, as a menu button does.
+    const start = (opts.radio ? itemEls.find(el => el.getAttribute('aria-checked') === 'true') : undefined) ?? itemEls[0];
     for (const el of itemEls) el.tabIndex = el === start ? 0 : -1;
     start?.focus();
 }

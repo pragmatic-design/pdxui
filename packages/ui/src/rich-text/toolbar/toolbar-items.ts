@@ -85,6 +85,12 @@ export interface ToolbarItem {
   /** A dropdown whose children are one choice among them: `menuitemradio`, the current one checked by its `isActive`. */
   radio?: boolean;
   /**
+   * A dropdown whose menu ends with the style of the list at the caret (#1856): its styles as radios,
+   * and «Start at…» for a numbered list. With no children it is the `listStyle` button, unavailable
+   * outside a list.
+   */
+  listStyles?: boolean;
+  /**
    * The name and icon in a right-to-left editor, where they differ: the start of a line is its right
    * side there, so «align start» is «Align right» (#1698).
    */
@@ -170,12 +176,14 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
   bulletList: { name: 'bulletList', icon: 'list', label: 'bulletList', command: 'toggleBulletList' },
   orderedList: { name: 'orderedList', icon: 'list-ordered', label: 'orderedList', command: 'toggleOrderedList' },
   taskList: { name: 'taskList', icon: 'list-checks', label: 'taskList', command: 'toggleTaskList' },
-  list: { name: 'list', icon: 'list', label: 'list', command: 'toggleBulletList', type: 'dropdown',
+  list: { name: 'list', icon: 'list', label: 'list', command: 'toggleBulletList', type: 'dropdown', listStyles: true,
     children: [
       { name: 'bullet', icon: 'list', label: 'bulletList', command: 'toggleBulletList' },
       { name: 'ordered', icon: 'list-ordered', label: 'orderedList', command: 'toggleOrderedList' },
       { name: 'task', icon: 'list-checks', label: 'taskList', command: 'toggleTaskList' },
     ] },
+  // The style and start of the list at the caret on their own (#1856), for a toolbar without `list`.
+  listStyle: { name: 'listStyle', icon: 'list-ordered', label: 'listStyle', command: '', type: 'dropdown', listStyles: true, children: [] },
   // A list item one level in or out, and elsewhere a paragraph's or heading's indent (#1855): they
   // cannot run only at 8 levels in or at none, and say so.
   indent: { name: 'indent', icon: 'indent-increase', label: 'indent', command: 'indentBlock' },

@@ -248,7 +248,7 @@ const sv: UiLocale = {
             greekPsi: 'psi', greekOmega: 'omega',
             noResults: 'Inga resultat',
             linkText: 'Text', linkNewTab: 'Öppna i en ny flik', removeLink: 'Ta bort länken',
-            imageDecorative: 'Dekorativ (ingen alternativtext)', imageWidth: 'Bredd (px)', imageFromUrl: 'Från URL', paragraph: 'Stycke', plainText: 'Oformaterad text', codeLanguage: 'Kodspråk', imageUpload: 'Ladda upp', imageBrowse: 'Bläddra', imageFile: 'Bildfil', imageDrop: 'eller släpp en bild här', imageFileRequired: 'Välj en bildfil', imageUploading: 'Laddar upp {name}', cancelUpload: 'Avbryt uppladdningen', imageUploadFailed: 'Kunde inte ladda upp {name}: {reason}', imageTooLarge: '{name} är större än {size} och infogades inte', apply: 'Använd',
+            imageDecorative: 'Dekorativ (ingen alternativtext)', imageWidth: 'Bredd (px)', imageFromUrl: 'Från URL', paragraph: 'Stycke', plainText: 'Oformaterad text', codeLanguage: 'Kodspråk', listStyle: 'Listformat', listDisc: 'Fylld cirkel', listCircle: 'Cirkel', listSquare: 'Kvadrat', listStartAt: 'Börja på…', listStartNumber: 'Startnummer', listStartInvalid: 'Ange ett heltal från 1.', imageUpload: 'Ladda upp', imageBrowse: 'Bläddra', imageFile: 'Bildfil', imageDrop: 'eller släpp en bild här', imageFileRequired: 'Välj en bildfil', imageUploading: 'Laddar upp {name}', cancelUpload: 'Avbryt uppladdningen', imageUploadFailed: 'Kunde inte ladda upp {name}: {reason}', imageTooLarge: '{name} är större än {size} och infogades inte', apply: 'Använd',
             insert: 'Infoga', cancel: 'Avbryt', invalidUrl: 'Ange en giltig adress',
             altRequired: 'Beskriv bilden eller markera den som dekorativ', invalidWidth: 'Ange en bredd i hela pixlar',
         },

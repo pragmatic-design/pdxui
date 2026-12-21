@@ -11,6 +11,7 @@ import '../rich-text-strings';
 import { openGridMenu, type GridMenuItem } from '../../data-grid/grid-menu';
 import { defineToolbarIcons, itemName, TOOLBAR_ITEMS, TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 import { openCodeLanguageMenu, updateCodeBlockButton } from './toolbar-code-block.js';
+import { listStyleMenuItems, updateListStyleButton } from './toolbar-list-style.js';
 
 export { TOOLBAR_PRESETS, type ToolbarItem } from './toolbar-items.js';
 
@@ -238,7 +239,7 @@ function moveToolbarFocus(container: HTMLElement, e: KeyboardEvent): void {
 }
 
 function createToolbarButton(item: ToolbarItem, view: EditorView, options: ToolbarOptions): HTMLElement {
-  if (item.type === 'dropdown' && item.children?.length) return createMenuButton(item, item.children, view);
+  if (item.type === 'dropdown' && (item.children?.length || item.listStyles)) return createMenuButton(item, item.children ?? [], view);
   if (item.panel === 'variable') return createVariableButton(item, view, options.variables ?? (() => []));
   if (item.panel && item.panel !== 'codeLanguage') return createPanelButton(item, item.panel, view);
   const btn = document.createElement('button');
@@ -418,22 +419,29 @@ function createMenuButton(item: ToolbarItem, children: ToolbarItem[], view: Edit
   btn.appendChild(icon);
 
   // From `anchor`: the button, or the More button when the button is in its menu (#1869).
-  const open = (anchor: HTMLElement): void => openGridMenu(anchor, children.map(child => ({
-    label: uiString('rich-text', (rtl() && child.labelRtl) || child.label),
-    icon: (rtl() && child.iconRtl) || child.icon,
-    // One choice among them: the current one is checked, and the menu opens on it.
-    checked: item.radio ? (child.isActive?.(view.state) ?? false) : undefined,
-    select: () => {
-      view.execCommand(child.command);
-      view.focus();
-    },
-  })), {
+  const open = (anchor: HTMLElement): void => {
+    const items: GridMenuItem[] = children.map(child => ({
+      label: uiString('rich-text', (rtl() && child.labelRtl) || child.label),
+      icon: (rtl() && child.iconRtl) || child.icon,
+      // One choice among them: the current one is checked, and the menu opens on it.
+      checked: item.radio ? (child.isActive?.(view.state) ?? false) : undefined,
+      select: () => {
+        view.execCommand(child.command);
+        view.focus();
+      },
+    }));
+    // The style of the list at the caret (#1856), after the kinds.
+    if (item.listStyles) items.push(...listStyleMenuItems(view));
+    // The listStyle button outside a list: nothing to choose.
+    if (items.length === 0 || btn.getAttribute('aria-disabled') === 'true') return;
+    openGridMenu(anchor, items, {
     label: name(),
     radio: item.radio,
     menuClass: 'pdx-menu pdx-rt-menu',
     itemClass: 'pdx-menu-item',
     place: placeUnder,
-  });
+    });
+  };
 
   // A mouse press does not take the focus from the editor, as on the other buttons; the click opens.
   btn.addEventListener('mousedown', (e) => e.preventDefault());
@@ -533,6 +541,11 @@ export function updateToolbarState(container: HTMLElement, state: EditorState): 
     }
     // The code-block button (#1855) opens its language menu in a code block, and is disabled below.
     if (btn.dataset.panel === 'codeLanguage') updateCodeBlockButton(btn, state);
+    // The listStyle button (#1856) runs no command: it is unavailable outside a list.
+    if (btn.dataset.menu === 'listStyle') {
+      updateListStyleButton(btn, state);
+      continue;
+    }
     const cmd = btn.dataset.command;
     if (!cmd) continue;
 

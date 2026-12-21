@@ -4,6 +4,7 @@
     <p class="pdx-txt-small pdx-ink-muted">
       Full toolbar with formatting, text and highlight colours from the theme, subscript and superscript,
       paragraph and headings 1 to 6 from one menu, indent and outdent for list items and for paragraphs,
+      the list menu's styles (discs, circles, squares; numbers, letters, roman numerals) and its start number,
       code blocks with a language menu, links, tables and clear formatting. Try Markdown shortcuts:
       <code># </code> to <code>###### </code> for headings, <code>**bold**</code>, <code>*italic*</code>,
       <code>~~strike~~</code>, <code>&#96;code&#96;</code>, <code>&gt; </code> for a quote, <code>- </code> and
@@ -56,6 +57,10 @@ const doc = {
     { type: 'bulletList', content: [
       { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Paste from Word keeps headings and lists' }] }] },
       { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Links open in a new tab with Ctrl+click' }] }] },
+    ]},
+    { type: 'orderedList', attrs: { start: 1, listStyle: 'lower-alpha' }, content: [
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A lettered list: the list menu changes its style' }] }] },
+      { type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'and Start at… the letter it begins from' }] }] },
     ]},
   ],
 };

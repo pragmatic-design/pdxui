@@ -250,7 +250,7 @@ const th: UiLocale = {
             greekPsi: 'ไซ (psi)', greekOmega: 'โอเมกา',
             noResults: 'ไม่พบผลลัพธ์',
             linkText: 'ข้อความ', linkNewTab: 'เปิดในแท็บใหม่', removeLink: 'นำลิงก์ออก',
-            imageDecorative: 'ตกแต่ง (ไม่มีข้อความแสดงแทน)', imageWidth: 'ความกว้าง (px)', imageFromUrl: 'จาก URL', paragraph: 'ย่อหน้า', plainText: 'ข้อความธรรมดา', codeLanguage: 'ภาษาของโค้ด', imageUpload: 'อัปโหลด', imageBrowse: 'เรียกดู', imageFile: 'ไฟล์รูปภาพ', imageDrop: 'หรือวางรูปภาพที่นี่', imageFileRequired: 'เลือกไฟล์รูปภาพ', imageUploading: 'กำลังอัปโหลด {name}', cancelUpload: 'ยกเลิกการอัปโหลด', imageUploadFailed: 'อัปโหลด {name} ไม่ได้: {reason}', imageTooLarge: '{name} ใหญ่กว่า {size} จึงไม่ได้แทรก', apply: 'ใช้',
+            imageDecorative: 'ตกแต่ง (ไม่มีข้อความแสดงแทน)', imageWidth: 'ความกว้าง (px)', imageFromUrl: 'จาก URL', paragraph: 'ย่อหน้า', plainText: 'ข้อความธรรมดา', codeLanguage: 'ภาษาของโค้ด', listStyle: 'รูปแบบรายการ', listDisc: 'วงกลมทึบ', listCircle: 'วงกลม', listSquare: 'สี่เหลี่ยม', listStartAt: 'เริ่มที่…', listStartNumber: 'หมายเลขเริ่มต้น', listStartInvalid: 'ป้อนจำนวนเต็มตั้งแต่ 1 ขึ้นไป', imageUpload: 'อัปโหลด', imageBrowse: 'เรียกดู', imageFile: 'ไฟล์รูปภาพ', imageDrop: 'หรือวางรูปภาพที่นี่', imageFileRequired: 'เลือกไฟล์รูปภาพ', imageUploading: 'กำลังอัปโหลด {name}', cancelUpload: 'ยกเลิกการอัปโหลด', imageUploadFailed: 'อัปโหลด {name} ไม่ได้: {reason}', imageTooLarge: '{name} ใหญ่กว่า {size} จึงไม่ได้แทรก', apply: 'ใช้',
             insert: 'แทรก', cancel: 'ยกเลิก', invalidUrl: 'ป้อนที่อยู่ที่ถูกต้อง',
             altRequired: 'อธิบายรูปภาพ หรือทำเครื่องหมายว่าเป็นภาพตกแต่ง', invalidWidth: 'ป้อนความกว้างเป็นจำนวนพิกเซลเต็ม',
         },

@@ -249,7 +249,7 @@ const zhHant: UiLocale = {
             greekPsi: '普西', greekOmega: '奧米伽',
             noResults: '沒有結果',
             linkText: '文字', linkNewTab: '在新分頁中開啟', removeLink: '移除連結', imageDecorative: '裝飾性（無替代文字）', imageWidth: '寬度 (px)',
-            imageFromUrl: '來自網址', paragraph: '段落', plainText: '純文字', codeLanguage: '程式碼語言', imageUpload: '上傳', imageBrowse: '瀏覽', imageFile: '圖片檔案', imageDrop: '或將圖片拖放到這裡', imageFileRequired: '請選擇圖片檔案', imageUploading: '正在上傳 {name}', cancelUpload: '取消上傳', imageUploadFailed: '無法上傳 {name}：{reason}', imageTooLarge: '{name} 超過 {size}，未插入', apply: '套用', insert: '插入', cancel: '取消', invalidUrl: '請輸入有效的位址', altRequired: '請描述圖片，或將其標示為裝飾性',
+            imageFromUrl: '來自網址', paragraph: '段落', plainText: '純文字', codeLanguage: '程式碼語言', listStyle: '清單樣式', listDisc: '實心圓', listCircle: '空心圓', listSquare: '方塊', listStartAt: '起始編號…', listStartNumber: '起始編號', listStartInvalid: '請輸入大於等於 1 的整數。', imageUpload: '上傳', imageBrowse: '瀏覽', imageFile: '圖片檔案', imageDrop: '或將圖片拖放到這裡', imageFileRequired: '請選擇圖片檔案', imageUploading: '正在上傳 {name}', cancelUpload: '取消上傳', imageUploadFailed: '無法上傳 {name}：{reason}', imageTooLarge: '{name} 超過 {size}，未插入', apply: '套用', insert: '插入', cancel: '取消', invalidUrl: '請輸入有效的位址', altRequired: '請描述圖片，或將其標示為裝飾性',
             invalidWidth: '請輸入整數像素的寬度',
         },
         'search-input': { clear: '清除搜尋', searching: '搜尋中', placeholder: '搜尋...' },

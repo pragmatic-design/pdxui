@@ -11,6 +11,7 @@ import { createNode, createText, isText, isInlineNode, inlineAtomText } from '..
 import { parseClipboardHTML, IMAGE_ALIGN } from '../view/clipboard.js';
 import { textAlignStyle } from '../commands/align.js';
 import { storedIndent } from '../model/block-format.js';
+import { listTypeAttr } from '../model/list-style.js';
 import type { Schema } from '../model/schema.js';
 import { defaultSchema } from '../model/schema.js';
 
@@ -55,10 +56,12 @@ function wrapNodeTag(node: DocNode, children: string): string {
       const lang = node.attrs.language ? ` class="language-${node.attrs.language}"` : '';
       return `<pre><code${lang}>${children}</code></pre>`;
     }
-    case 'bulletList': return `<ul>${children}</ul>`;
+    // A list's style as the type attribute (#1856), which a browser draws without a stylesheet.
+    case 'bulletList': return `<ul${listTypeAttr(node.type, node.attrs)}>${children}</ul>`;
     case 'orderedList': {
-      const start = node.attrs.start !== 1 ? ` start="${node.attrs.start}"` : '';
-      return `<ol${start}>${children}</ol>`;
+      const { start } = node.attrs;
+      const at = typeof start === 'number' && start !== 1 ? ` start="${start}"` : '';
+      return `<ol${at}${listTypeAttr(node.type, node.attrs)}>${children}</ol>`;
     }
     case 'taskList': return `<ul class="task-list">${children}</ul>`;
     case 'listItem': return `<li>${children}</li>`;

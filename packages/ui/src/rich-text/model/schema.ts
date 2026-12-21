@@ -321,10 +321,11 @@ export const defaultSchema = defineSchema({
       content: 'text*', group: 'block', marks: '',
       attrs: { language: { default: '' } },
     },
-    bulletList: { content: 'listItem+', group: 'block' },
+    // A list's style (#1856): no default, so a list in the kind's own style has no attribute.
+    bulletList: { content: 'listItem+', group: 'block', attrs: { listStyle: {} } },
     orderedList: {
       content: 'listItem+', group: 'block',
-      attrs: { start: { default: 1 } },
+      attrs: { start: { default: 1 }, listStyle: {} },
     },
     taskList: { content: 'taskItem+', group: 'block' },
     listItem: { content: 'paragraph block*' },

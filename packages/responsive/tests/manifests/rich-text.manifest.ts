@@ -150,6 +150,25 @@ const INDENTED = JSON.stringify({
     ],
 }).replace(/"/g, '&quot;');
 
+// A list in every style (#1856), in this order: bullets as disc (no style), circle, square, then a bullet
+// list whose nested list is square where rich-text.css draws a nested list's circle; numbers as decimal
+// (no style), lower-alpha, and upper-roman from III.
+const listOf = (type: string, attrs: Record<string, unknown>, text: string, nested?: object): object => ({
+    type, attrs, content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }, ...(nested ? [nested] : [])] }],
+});
+const LIST_STYLES = JSON.stringify({
+    type: 'doc',
+    content: [
+        listOf('bulletList', {}, 'Disc'),
+        listOf('bulletList', { listStyle: 'circle' }, 'Circle'),
+        listOf('bulletList', { listStyle: 'square' }, 'Square'),
+        listOf('bulletList', {}, 'Outer', listOf('bulletList', { listStyle: 'square' }, 'Nested square')),
+        listOf('orderedList', { start: 1 }, 'Decimal'),
+        listOf('orderedList', { start: 1, listStyle: 'lower-alpha' }, 'Lower alpha'),
+        listOf('orderedList', { start: 3, listStyle: 'upper-roman' }, 'Upper roman from III'),
+    ],
+}).replace(/"/g, '&quot;');
+
 export const richText: ComponentManifest = {
     name: 'rich-text',
     tag: 'pdx-rich-text',
@@ -201,6 +220,15 @@ export const richText: ComponentManifest = {
                 </div>
                 <div dir="rtl" style="width: 560px; max-width: 100%;">
                     <pdx-rich-text data-test="rt-rtl" toolbar="minimal" value="${INDENTED}" aria-label="Notes"></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // A list's style (#1856): every style the toolbar offers, drawn by every theme.
+            id: 'rich-text-list-styles',
+            title: 'Rich text — bullet and numbered list styles',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-lists" toolbar="minimal" value="${LIST_STYLES}" aria-label="Lists"></pdx-rich-text>
                 </div>`,
         },
         {
@@ -774,6 +802,22 @@ export const richText: ComponentManifest = {
                         ],
                     },
                 ],
+            },
+            'rich-text-list-styles': {
+                // The marker each list item draws, as the browser computes it under each theme's CSS.
+                standalone: [
+                    ['ul:nth-of-type(1) > li', 'disc', 'a bullet list with no style draws discs'],
+                    ['ul:nth-of-type(2) > li', 'circle', 'a circle bullet list draws circles'],
+                    ['ul:nth-of-type(3) > li', 'square', 'a square bullet list draws squares'],
+                    ['ul:nth-of-type(4) > li > ul > li', 'square', 'a nested square list draws squares, not the nested circle'],
+                    ['ol:nth-of-type(1) > li', 'decimal', 'a numbered list with no style draws decimals'],
+                    ['ol:nth-of-type(2) > li', 'lower-alpha', 'a lower-alpha list draws a, b, c'],
+                    ['ol:nth-of-type(3) > li', 'upper-roman', 'an upper-roman list draws I, II, III'],
+                ].map(([path, style, description]) => ({
+                    selector: `[data-test="rt-lists"] .pdx-rt-content > ${path}`,
+                    description,
+                    listStyleType: { op: 'is' as const, value: style },
+                })),
             },
             'rich-text-indent': {
                 composition: [

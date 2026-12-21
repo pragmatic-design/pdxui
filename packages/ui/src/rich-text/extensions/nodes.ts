@@ -11,12 +11,15 @@ import { selFrom } from '../model/selection.js';
 import { setTextAlign } from '../commands/align.js';
 import type { AttrSpec } from '../model/schema.js';
 import { storedIndent } from '../model/block-format.js';
+import { storedListStyle } from '../model/list-style.js';
 import { setParagraph, toggleCodeBlock, indentBlock, outdentBlock } from '../commands/blocks.js';
 
 /** No default: a block without an alignment carries no attribute, and its JSON is what it was. */
 const TEXT_ALIGN_ATTR: AttrSpec = { validate: (v) => v === 'center' || v === 'end' || v === 'justify' };
 /** A paragraph's or heading's indent (#1855), 1 to 8; none at 0, so an unindented block's JSON is what it was. */
 const INDENT_ATTR: AttrSpec = { validate: (v) => storedIndent(v) !== undefined };
+/** A list's style (#1856), when it is not the kind's default: no attribute draws discs or decimals. */
+const listStyleAttr = (kind: string): AttrSpec => ({ validate: (v) => storedListStyle(kind, v) !== undefined });
 
 export const Paragraph: Extension = {
   name: 'paragraph',
@@ -117,6 +120,7 @@ export const BulletList: Extension = {
     bulletList: {
       content: 'listItem+',
       group: 'block',
+      attrs: { listStyle: listStyleAttr('bulletList') },
     },
   },
   commands: () => ({ toggleBulletList: wrapInBulletList() }),
@@ -129,7 +133,7 @@ export const OrderedList: Extension = {
     orderedList: {
       content: 'listItem+',
       group: 'block',
-      attrs: { start: { default: 1 } },
+      attrs: { start: { default: 1 }, listStyle: listStyleAttr('orderedList') },
     },
   },
   commands: () => ({ toggleOrderedList: wrapInOrderedList() }),

@@ -20,6 +20,7 @@ import { inputRuleContext, type InputRuleContext } from './input-rule-context.js
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
 import { storedIndent } from '../model/block-format.js';
+import { storedListStyle } from '../model/list-style.js';
 import { handlePaste, handleDrop, type PasteDetail, type PasteOptions } from './paste.js';
 import { caretAtPoint, DropCaret } from './drop.js';
 import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
@@ -569,9 +570,9 @@ export class EditorView {
         pre.appendChild(code);
         return pre;
       }
-      case 'bulletList': return document.createElement('ul');
+      case 'bulletList': return listStyled(document.createElement('ul'), node);
       case 'orderedList': {
-        const ol = document.createElement('ol');
+        const ol = listStyled(document.createElement('ol'), node);
         if (node.attrs.start && node.attrs.start !== 1) ol.start = node.attrs.start as number;
         return ol;
       }
@@ -1738,6 +1739,16 @@ function findTextNode(node: Node): Text | null {
     if (found) return found;
   }
   return null;
+}
+
+/**
+ * A list element with its style (#1856), as the alignment is drawn: inline, since rich-text.css sets
+ * every list's marker and an author rule beats the `type` attribute the HTML writes.
+ */
+function listStyled<T extends HTMLElement>(el: T, node: DocNode): T {
+  const style = storedListStyle(node.type, node.attrs.listStyle);
+  if (style) el.style.listStyleType = style;
+  return el;
 }
 
 /**

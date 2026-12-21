@@ -15,7 +15,9 @@ gives back the same document, every attribute kept. Blocks are joined with a new
 done); an image is always `<figure data-pdx-align="left|center|right|full">` around
 `<img src alt title width>`, with a `<figcaption>` when it has a caption; a merged cell has
 `colspan`/`rowspan`; a code block is `<pre><code class="language-x">`; an indented paragraph or heading
-carries `data-pdx-indent="1"`…`"8"`. Loading also reads a GitHub
+carries `data-pdx-indent="1"`…`"8"`; a list in a style other than discs or numbers carries `type`
+(`<ul type="circle|square">`, `<ol type="a|A|i|I">`, `listStyle` in the JSON), and a numbered list `start`.
+A paste keeps a list's style from Google Docs' `list-style-type` and from Word's markers. Loading also reads a GitHub
 task list and the `<pre data-language>` of earlier versions.
 
 The word count is `getWordCount()`. A `value` set from outside after mount replaces the content
@@ -41,7 +43,9 @@ the translatable `rich-text.label` string.
 
 `heading` and `list` are menu buttons. `heading` is one choice among Paragraph and H1–H6 for the
 block at the caret, the current one checked (`menuitemradio`); a block keeps its alignment and indent
-through the change. `list` opens bullet, ordered and task. Each item runs its own command, and a choice
+through the change. `list` opens bullet, ordered and task and, in a list, that list's styles (a radio
+choice) and, in a numbered one, Start at…, a number in a popover; `listStyle` is those styles on their
+own, unavailable outside a list. Each item runs its own command, and a choice
 returns the focus to the text. Other names:
 `code`, `highlight`, `heading1`–`heading3`, `bulletList`, `orderedList`, `taskList`, one button
 each. An unknown name is skipped. `toolbarMode="bubble"` replaces the top bar with a floating one over the
