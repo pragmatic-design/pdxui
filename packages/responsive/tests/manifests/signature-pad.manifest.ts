@@ -46,10 +46,51 @@ export const signaturePad: ComponentManifest = {
             title: 'Signature pad — Button size',
             html: `<div style="max-width: 420px;"><button type="button" class="pdx-ghost" data-test="ref">Reference</button><pdx-signature-pad data-test="sig" label="Customer signature"></pdx-signature-pad></div>`,
         },
+        {
+            // The tokens are set where the docs say (#2010): on the element and on a subtree. They were
+            // declared on the inner root, which hid both. A pad without them is the measure.
+            id: 'signature-pad-tokens',
+            title: 'Signature pad — height and paper set on the element and on a subtree',
+            html: `<div style="max-width: 420px;">
+                <pdx-signature-pad data-test="sig-plain" label="Default"></pdx-signature-pad>
+                <pdx-signature-pad data-test="sig-host" label="On the element" style="--pdx-signature-height: 6rem; --pdx-signature-paper: rgb(255, 250, 230)"></pdx-signature-pad>
+                <div style="--pdx-signature-height: 6rem; --pdx-signature-paper: rgb(255, 250, 230)"><pdx-signature-pad data-test="sig-subtree" label="On a subtree"></pdx-signature-pad></div>
+            </div>`,
+        },
     ],
 
     contracts: {
         scenarios: {
+            'signature-pad-tokens': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="sig-host"] [data-part="surface"]',
+                        description: '--pdx-signature-paper set on the element paints the surface',
+                        backgroundColor: { op: 'is', value: 'rgb(255, 250, 230)' },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="sig-subtree"] [data-part="surface"]',
+                        description: '--pdx-signature-paper set on a subtree paints the surface',
+                        backgroundColor: { op: 'is', value: 'rgb(255, 250, 230)' },
+                    },
+                ],
+                composition: [
+                    {
+                        description: '--pdx-signature-height set on the element or on a subtree sizes the surface',
+                        parent: 'body',
+                        children: {
+                            plain: 'section:not([hidden]) [data-test="sig-plain"] [data-part="surface"]',
+                            host: 'section:not([hidden]) [data-test="sig-host"] [data-part="surface"]',
+                            subtree: 'section:not([hidden]) [data-test="sig-subtree"] [data-part="surface"]',
+                        },
+                        relations: [
+                            { description: 'a height set on the element is lower than the default', left: 'host.height', op: '<', right: 'plain.height' },
+                            { description: 'a height set on a subtree is lower than the default', left: 'subtree.height', op: '<', right: 'plain.height' },
+                            { description: 'the element and the subtree give the same surface', left: 'host.height', op: '==', right: 'subtree.height', tolerance: 1 },
+                        ],
+                    },
+                ],
+            },
             'signature-pad-basic': {
                 standalone: [
                     {

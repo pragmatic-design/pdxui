@@ -104,6 +104,10 @@
         {
           "id": "app-shell-widths",
           "title": "App shell — in a 1100, a 700 and a 420px frame"
+        },
+        {
+          "id": "app-shell-tokens",
+          "title": "App shell — rail width and threshold set on the element and on a subtree"
         }
       ]
     },
@@ -212,6 +216,10 @@
         {
           "id": "avatar-broken",
           "title": "Avatar — a picture that fails to load"
+        },
+        {
+          "id": "avatar-size-precedence",
+          "title": "Avatar — size set on the element and on a subtree, with and without the attribute"
         },
         {
           "id": "avatar-size-md",
@@ -1371,6 +1379,10 @@
           "title": "Divider — Text content as the label"
         },
         {
+          "id": "divider-style-precedence",
+          "title": "Divider — style set on the element and on a subtree, with and without the variant"
+        },
+        {
           "id": "divider-variant-solid",
           "title": "pdx-divider — variant=\"solid\""
         },
@@ -2200,6 +2212,10 @@
         {
           "id": "kanban-error",
           "title": "Kanban — the load failed"
+        },
+        {
+          "id": "kanban-tokens",
+          "title": "Kanban — column width set on the element and on a subtree"
         }
       ]
     },
@@ -2223,6 +2239,10 @@
         {
           "id": "kbd-sizes",
           "title": "Kbd — Sizes"
+        },
+        {
+          "id": "kbd-separator-precedence",
+          "title": "Kbd — separator set on the element and on a subtree, with symbols"
         },
         {
           "id": "kbd-size-md",
@@ -3560,6 +3580,10 @@
         {
           "id": "signature-pad-button-size",
           "title": "Signature pad — Button size"
+        },
+        {
+          "id": "signature-pad-tokens",
+          "title": "Signature pad — height and paper set on the element and on a subtree"
         }
       ]
     },
@@ -3692,6 +3716,10 @@
         {
           "id": "spinner-sizes",
           "title": "Spinner — Sizes"
+        },
+        {
+          "id": "spinner-size-precedence",
+          "title": "Spinner — size set on the element and on a subtree, with and without the attribute"
         },
         {
           "id": "spinner-size-md",

@@ -130,6 +130,126 @@ export function lintComponentTokens(src, names) {
 }
 
 /**
+ * A nested rule's selector as the browser applies it: each `&` is its parent, `:is(…)`, and a selector
+ * without one is a descendant of it.
+ */
+function nestedSelector(parent, prelude) {
+    if (parent === null) return prelude;
+    return selectorList(prelude).map((s) => (s.includes('&') ? s.replaceAll('&', `:is(${parent})`) : `:is(${parent}) ${s}`)).join(', ');
+}
+
+/**
+ * The style rules of a stylesheet, comments already blanked: `{ selector, chunks }`, each chunk a run of
+ * the rule's own declarations with its offset in the text. A rule inside an at-rule (`@media`,
+ * `@supports`, `@layer`, `@container`) is listed as any other, and a nested rule with the selector it
+ * applies to; a declaration in an at-rule nested in a style rule is that rule's. An at-rule at the top
+ * (`@font-face`, `@property`) has no selector, and is no rule.
+ */
+function styleRules(text) {
+    const out = [];
+    const stack = [];
+    let start = 0;
+    const top = () => stack[stack.length - 1];
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === '{') {
+            // The prelude is what follows the last `;`: the declarations before it are the parent's.
+            const raw = text.slice(start, i);
+            const cut = raw.lastIndexOf(';') + 1;
+            if (top()) top().chunks.push({ text: raw.slice(0, cut), offset: start });
+            const prelude = raw.slice(cut).trim();
+            const parent = top()?.selector ?? null;
+            const selector = prelude.startsWith('@') ? parent : nestedSelector(parent, prelude);
+            stack.push({ selector, chunks: [] });
+            start = i + 1;
+        } else if (c === '}') {
+            const rule = stack.pop();
+            if (rule) {
+                rule.chunks.push({ text: text.slice(start, i), offset: start });
+                if (rule.selector !== null) out.push(rule);
+            }
+            start = i + 1;
+        }
+    }
+    return out;
+}
+
+/** A selector list split at its top-level commas, those inside `:is()`/`:where()` kept. */
+function selectorList(selector) {
+    const out = [];
+    let depth = 0;
+    let from = 0;
+    for (let i = 0; i < selector.length; i++) {
+        const c = selector[i];
+        if (c === '(' || c === '[') depth++;
+        else if (c === ')' || c === ']') depth--;
+        else if (c === ',' && depth === 0) { out.push(selector.slice(from, i).trim()); from = i + 1; }
+    }
+    out.push(selector.slice(from).trim());
+    return out;
+}
+
+/**
+ * The declarations of a component's token that hide a value set from above (#2010), in one stylesheet.
+ *
+ * A component token is set "at `:root`, on a subtree, or on the element itself". A declaration on an
+ * element inside the component, or on a rule that weighs more than the host, hides the first two: the
+ * value is inherited, then declared over. A stylesheet reads the token instead, with its default, into
+ * a private `--_<component>-*` copy. The one place a component's own stylesheet may declare its token is
+ * its host at zero specificity, `:where(pdx-<name>[…])`, for an attribute or a state chosen on that
+ * element: the choice beats an inherited value, and a value set on the element itself beats the choice.
+ * `owners` maps each documented token to its component's name (the tag without `pdx-`); `file` is
+ * relative to packages/design/src, with `/`. Themes and `tokens.css` set every token by design, and are
+ * not checked.
+ */
+export function tokenDeclarationsOffHost(file, css, owners) {
+    if (file.startsWith('themes/') || file === 'tokens.css') return [];
+    const text = css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+    const out = [];
+    for (const rule of styleRules(text)) {
+        for (const chunk of rule.chunks) {
+            // Match: a custom property declared in the rule's own declarations. Groups: [1]=the property
+            for (const m of chunk.text.matchAll(/(--pdx-[\w-]+)\s*:/g)) {
+                const owner = owners.get(m[1]);
+                if (!owner) continue;
+                // Match: the whole selector is `:where(pdx-<owner>…)`, one compound, no combinator inside.
+                const host = new RegExp(`^:where\\(pdx-${owner}(?![\\w-])[^\\s>+~()]*(\\([\\w-]+\\)[^\\s>+~()]*)*\\)$`);
+                if (selectorList(rule.selector).every((s) => host.test(s))) continue;
+                const line = text.slice(0, chunk.offset + m.index).split('\n').length;
+                out.push({ file, token: m[1], selector: rule.selector.replace(/\s+/g, ' '), line });
+            }
+        }
+    }
+    return out;
+}
+
+/**
+ * The documented tokens, from the ui manifest: token → its component's name, for every `cssProperties`
+ * entry (those read from the design CSS and those a component's `@cssprop` documents). `repo` is the
+ * repository root.
+ */
+export function documentedTokens(repo) {
+    const manifest = JSON.parse(readFileSync(join(repo, 'packages', 'ui', 'custom-elements.json'), 'utf8'));
+    const out = new Map();
+    for (const d of manifest.modules.flatMap((m) => m.declarations ?? [])) {
+        for (const p of d.cssProperties ?? []) if (d.tagName && !out.has(p.name)) out.set(p.name, d.tagName.replace(/^pdx-/, ''));
+    }
+    return out;
+}
+
+/** Every declaration of a documented token off its component's host, across the design CSS. */
+export function lintTokenDeclarations(src, repo) {
+    const owners = documentedTokens(repo);
+    const files = cssFiles(src);
+    const found = [];
+    for (const f of files) {
+        const rel = f.slice(src.length + 1).split(/[\\/]/).join('/');
+        found.push(...tokenDeclarationsOffHost(rel, readFileSync(f, 'utf8'), owners));
+    }
+    return { files: files.length, tokens: owners.size, found };
+}
+
+/**
  * The tokens of each component, from the design CSS: component name (the tag without `pdx-`) →
  * `{ name, default? }[]`, sorted by name. `src` is packages/design/src.
  */

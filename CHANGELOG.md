@@ -641,6 +641,15 @@ semver.
 
 ### Fixes
 
+- A component token set on the element, on a section or at `:root` reaches `pdx-kanban`,
+  `pdx-signature-pad`, `pdx-app-shell` and `pdx-kbd` (#2010). Their stylesheets declared the token on
+  an inner element, which hid every value set from above: `--pdx-kanban-column-width`, the three
+  `--pdx-signature-*`, the shell's widths, bar height and pad, and the separator of a `symbols` kbd.
+  `pdx-app-shell`'s rail now takes its width from `--pdx-app-shell-rail-width` and
+  `-collapsed-width` (it was fixed at 300 and 80px, and the token moved only the catalogue), and its
+  thresholds `--pdx-app-shell-wide` and `-compact` are documented tokens. Where an attribute chooses a
+  token's value (`size` on `pdx-avatar`), the token set on the element beats it, and it beats a value
+  set above.
 - In development, content that failed to render and that no `@try` took shows a box in its place,
   with the component, its file and the message (#1996). A component whose render threw was left
   empty, and an `@if`, `@else if` or `@switch` branch that threw on a later change was emptied, with

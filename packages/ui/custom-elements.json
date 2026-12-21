@@ -1299,6 +1299,9 @@
               "name": "--pdx-app-shell-catalog-width"
             },
             {
+              "name": "--pdx-app-shell-compact"
+            },
+            {
               "name": "--pdx-app-shell-edge"
             },
             {
@@ -1312,6 +1315,9 @@
             },
             {
               "name": "--pdx-app-shell-rail-width"
+            },
+            {
+              "name": "--pdx-app-shell-wide"
             }
           ]
         }

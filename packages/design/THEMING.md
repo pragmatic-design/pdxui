@@ -55,7 +55,12 @@ selector's leading compound: anywhere else the rewrite refuses it.
 (#154): `--pdx-button-bg`, `--pdx-button-bg-hover`, `--pdx-button-color`, `--pdx-button-radius`, … A
 component reads its own token first and falls back to the global value (or, for a button, its
 variant's), so a theme sets one like any token, and a page sets it at `:root`, on a subtree, or on one
-element: `<pdx-button style="--pdx-button-bg: var(--pdx-color-accent)">`. Each component's tokens, with
+element: `<pdx-button style="--pdx-button-bg: var(--pdx-color-accent)">`. A component's stylesheet never
+declares its own token below the host, which would hide all three (#2010): it reads the token into a
+private `--_<component>-*` copy with the default. An attribute or a state that chooses a token's value
+(`size` → `--pdx-avatar-size`) declares it on the host at zero specificity, `:where(pdx-avatar[size="xs"])`,
+so the token set on the element beats the attribute, and the attribute beats a value inherited from
+above; `packages/core/tests/design-tokens.test.ts` holds both rules. Each component's tokens, with
 the default `tokens.css` gives, are in the manifest (`cssProperties`) and on the component's docs page.
 Two were renamed to the convention in #154 — `--pdx-button-hover-shadow` → `--pdx-button-shadow-hover`,
 `--pdx-button-hover-transform` → `--pdx-button-transform-hover` — and the old names still apply: they

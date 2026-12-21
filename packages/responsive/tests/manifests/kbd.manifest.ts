@@ -55,11 +55,36 @@ export const kbd: ComponentManifest = {
                     <pdx-kbd data-test="kbd-lg" size="lg" keys="Esc"></pdx-kbd>
                 </div>`,
         },
+        {
+            // Who wins over the separator (#2010): a separator set on the element beats `symbols`, and
+            // `symbols` beats one inherited from a subtree. The state was declared on the inner combo,
+            // which hid the separator set on the element too. The drawn glyph is the separator's width.
+            id: 'kbd-separator-precedence',
+            title: 'Kbd — separator set on the element and on a subtree, with symbols',
+            html: `<div class="row">
+                    <pdx-kbd data-test="kbd-symbols" keys="Cmd+K" symbols></pdx-kbd>
+                    <pdx-kbd data-test="kbd-symbols-host" keys="Cmd+K" symbols style="--pdx-kbd-separator: '·'"></pdx-kbd>
+                    <span style="--pdx-kbd-separator: '·'"><pdx-kbd data-test="kbd-symbols-subtree" keys="Cmd+K" symbols></pdx-kbd></span>
+                    <span style="--pdx-kbd-separator: '·'"><pdx-kbd data-test="kbd-subtree" keys="Ctrl+K"></pdx-kbd></span>
+                </div>`,
+        },
     ],
 
     // ── Dim. 1: the mathematical contract ──
     contracts: {
         scenarios: {
+            'kbd-separator-precedence': {
+                standalone: [
+                    { selector: 'section:not([hidden]) [data-test="kbd-symbols"] .pdx-kbd-sep',
+                      description: 'with symbols, no separator is drawn', width: { op: '==', value: 0, tolerance: 0.5 } },
+                    { selector: 'section:not([hidden]) [data-test="kbd-symbols-host"] .pdx-kbd-sep',
+                      description: 'a separator set on the element is drawn, symbols or not', width: { op: '>', value: 1 } },
+                    { selector: 'section:not([hidden]) [data-test="kbd-symbols-subtree"] .pdx-kbd-sep',
+                      description: 'symbols beats a separator inherited from a subtree', width: { op: '==', value: 0, tolerance: 0.5 } },
+                    { selector: 'section:not([hidden]) [data-test="kbd-subtree"] .pdx-kbd-sep',
+                      description: 'control: without symbols, the inherited separator is drawn', width: { op: '>', value: 1 } },
+                ],
+            },
             'kbd-basic': {
                 standalone: [
                     {

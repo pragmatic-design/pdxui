@@ -6,9 +6,11 @@
    `--pdx-signature-ink` change both; the ink is the colour the canvas draws with (its `color`). */
 
 .pdx-signature-pad {
-    --pdx-signature-paper: oklch(0.99 0.003 260);
-    --pdx-signature-ink: oklch(0.25 0.06 260);
-    --pdx-signature-height: 10rem;
+    /* Read with their defaults into private copies, never declared (#2010): declared here they hid a value
+       set on pdx-signature-pad, on a subtree or at :root. */
+    --_signature-paper: var(--pdx-signature-paper, oklch(0.99 0.003 260));
+    --_signature-ink: var(--pdx-signature-ink, oklch(0.25 0.06 260));
+    --_signature-height: var(--pdx-signature-height, 10rem);
     display: flex;
     flex-direction: column;
     gap: var(--pdx-space-sm);
@@ -29,10 +31,10 @@
 
 .pdx-signature-surface {
     position: relative;
-    height: var(--pdx-signature-height);
+    height: var(--_signature-height);
     border: 1px solid var(--pdx-color-border);
     border-radius: var(--pdx-radius-md);
-    background: var(--pdx-signature-paper);
+    background: var(--_signature-paper);
     overflow: hidden;
 }
 
@@ -40,7 +42,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    color: var(--pdx-signature-ink);
+    color: var(--_signature-ink);
     font-family: var(--pdx-font-signature, 'pdx-signature', cursive);
     /* The pointer draws; the page does not scroll or zoom under it. */
     touch-action: none;
