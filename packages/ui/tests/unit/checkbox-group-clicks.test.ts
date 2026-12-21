@@ -85,6 +85,30 @@ describe('pdx-checkbox-group follows its children', () => {
         expect(group.classList.contains('horizontal')).toBe(false);
     });
 
+    // An array model (#1996): `val.split is not a function` at the first value given as an array, though
+    // the form value was an array already. Given an array, the group answers in an array.
+    it('an array value checks its children, and a click answers in an array', async () => {
+        const { group, inputs } = await createGroup();
+        (group as unknown as { value: string[] }).value = ['a', 'c'];
+        await until(() => (inputs[2].closest('pdx-checkbox')!.hasAttribute('checked') ? true : null), 'c checked');
+        expect(inputs[0].closest('pdx-checkbox')!.hasAttribute('checked')).toBe(true);
+        expect(inputs[1].closest('pdx-checkbox')!.hasAttribute('checked')).toBe(false);
+
+        const seen: unknown[] = [];
+        group.addEventListener('value-change', (e) => { if (e.target === group) seen.push((e as CustomEvent).detail.value); });
+        inputs[1].click();
+        expect(group.value).toEqual(['a', 'c', 'b']);
+        expect(seen).toEqual([['a', 'c', 'b']]);
+    });
+
+    it('the control: a string value still answers in a string', async () => {
+        const { group, inputs } = await createGroup();
+        group.value = 'a';
+        await until(() => (inputs[0].closest('pdx-checkbox')!.hasAttribute('checked') ? true : null), 'a checked');
+        inputs[1].click();
+        expect(group.value).toBe('a,b');
+    });
+
     it('the control: setting value from outside checks the children and emits nothing', async () => {
         const { group, inputs } = await createGroup();
         let count = 0;

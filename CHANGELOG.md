@@ -641,6 +641,9 @@ semver.
 
 ### Fixes
 
+- `pdx-checkbox-group` takes its value as an array as well as comma-separated, and answers in the
+  shape it was given (#1996). An array threw `val.split is not a function`, though the group's form
+  value was an array already.
 - A literal icon name the pragmatic set does not publish is `PDX_UNKNOWN_ICON`, in `pdx check`, the
   build and the editor (#1996). `<pdx-icon name="refresh-cw">`, or `<pdx-fab icon="pencill">`, imported
   nothing and drew an empty icon, with a console warning in development only. The hint names up to
