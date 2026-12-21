@@ -577,7 +577,12 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // families, the commands, the three toolbar menus with their strings and two icons. The parser is
     // synchronous (`setHTML`, `value`, a paste), and so are the menus and their commands: none can wait
     // for a chunk.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 452.4 },
+    // 452.4 → 452.7 (the owner's standing rule; 452.4 on rebuilt dists here, plus CI's margin): the
+    // editable HTML source view (#1867) — the toolbar's state while it is open and the guard that
+    // makes an unavailable panel button do nothing, which run on every update and press, and the
+    // textarea's name. The view itself (fill, commit, its textarea) is a chunk loaded when it first
+    // opens: 452.5 with it in the entry.
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 452.7 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.

@@ -11,6 +11,16 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>`'s HTML source view can be edited (#1867). The `source` button, or
+  `execCommand('toggleSource')`, puts a textarea (`.pdx-rt-source`, `data-part="source"`) in the editing
+  area's place, filled with the document's HTML one block per line and named by the new
+  `rich-text.sourceEditor` string; it is read-only in `readonly`. While it is open every other toolbar
+  item is `aria-disabled`, `source` is `aria-pressed`, and `value` does not change as you type. Leaving
+  it — `source` again, or the editor losing focus, so a form submitted from outside sees the edit —
+  reads the HTML back through the same cleanup and whitelist as a paste and replaces the document in one
+  undo step: a script, an event handler or an iframe typed there does not survive. It was a read-only
+  `<pre>` with inline styles; its look is now `rich-text.css`'s, from the theme's tokens. Its code is a
+  chunk loaded the first time it opens.
 - `<pdx-rich-text>` text has a size and a font, and a paragraph or heading a line height, from the
   theme's tokens (#1863), never a free CSS value. Small and Large draw `--pdx-text-sm` and
   `--pdx-text-lg`; Heading and Monospace `--pdx-font-heading` and `--pdx-font-mono`; Tight, Normal

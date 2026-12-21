@@ -139,6 +139,13 @@ application it is a copy.
 `find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
 popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
 
+`source` (or `execCommand('toggleSource')`) swaps the text for a textarea holding the document's HTML,
+one block per line, which can be edited (read-only in `readonly`). While it is open every other
+toolbar item is unavailable and `value` does not change as you type: leaving it — `source` again, or
+the editor losing focus — reads the HTML back through the same cleanup and whitelist as a paste and
+replaces the document in one undo step, so a script, an event handler or an iframe typed there does
+not survive.
+
 `fullscreen` lays the editor over the whole window — the page behind it stops scrolling — and says
 whether it is on with `aria-pressed`. Escape leaves it, unless a popover, menu or the mention list is
 open: that closes first. It is drawn with CSS (`:state(fullscreen)`), not the Fullscreen API, so the
@@ -246,7 +253,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 
 **States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.; `:state(over-limit)` — The text is longer than `maxlength`, which only a value set from outside can make it; the form validity is `tooLong` and the count shows it.
 
-**Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.; `[data-part="count"]` — The character count under the editing area, `N/max` or `N`, with `show-count`.; `[data-part="upload"]` — The line under the editing area while a pasted or dropped image uploads, `role="status"`: a row per file with its progress and a Cancel button; hidden when nothing uploads.
+**Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.; `[data-part="source"]` — The HTML source view, a textarea in the editing area's place while `source` is on.; `[data-part="count"]` — The character count under the editing area, `N/max` or `N`, with `show-count`.; `[data-part="upload"]` — The line under the editing area while a pasted or dropped image uploads, `role="status"`: a row per file with its progress and a Cancel button; hidden when nothing uploads.
 
 **Tokens:** `--pdx-rt-sticky-offset` — How far below the top of the window a `sticky-toolbar` stops: the height of the app's fixed header. `0px` by default.; `--pdx-rt-leading-content` — The line height of the editor's text. `1.7` by default.; `--pdx-rt-leading-tight` — The line height of a paragraph or heading set to Tight (#1863). `1.25` by default.; `--pdx-rt-leading-normal` — The line height of a paragraph or heading set to Normal. `1.5` by default.; `--pdx-rt-leading-loose` — The line height of a paragraph or heading set to Loose. `2` by default.. Set one at `:root`, on a subtree, or on the element itself.
 
@@ -401,6 +408,19 @@ function selectDraft() {
 </div>
 ```
 
+**Editing the HTML** — The `source` button shows the document's HTML, one block per line, and lets you edit it. Press it again, or click outside, and the HTML becomes the document in one undo step, through the same cleanup as a paste: a script or an `onclick` typed there does not survive. _(from the live demo)_
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    toolbar="bold italic | heading | undo redo | source"
+    :value="shortDoc"
+    label="Editable source"
+    min-height="120px"
+  ></pdx-rich-text>
+</div>
+```
+
 **A bubble of your own** — With `toolbar-mode="bubble"`, `toolbar` says what the bubble offers. This one has bold, italic and link only; select a word to see it.
 
 ```html
@@ -453,6 +473,24 @@ function selectDraft() {
       toolbar="fontSize fontFamily lineHeight | bold italic | undo redo"
       :value="fontsDoc"
       label="Formatted note"
+      min-height="120px"
+    ></pdx-rich-text>
+  </div>
+</section>
+
+<section>
+  <h2 class="pdx-txt-heading" id="rt-source">Editing the HTML</h2>
+  <p class="pdx-txt-small pdx-ink-muted">
+    The <code>source</code> button shows the document's HTML, one block per line, and lets you edit it.
+    Press it again, or click outside, and the HTML becomes the document in one undo step, through the
+    same cleanup as a paste: a script or an <code>onclick</code> typed there does not survive.
+  </p>
+
+  <div class="demo-area">
+    <pdx-rich-text
+      toolbar="bold italic | heading | undo redo | source"
+      :value="shortDoc"
+      label="Editable source"
       min-height="120px"
     ></pdx-rich-text>
   </div>

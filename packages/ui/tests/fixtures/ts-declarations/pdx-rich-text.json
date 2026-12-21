@@ -589,6 +589,10 @@
       "description": "The editing area, a contenteditable `role=\"textbox\"`."
     },
     {
+      "name": "source",
+      "description": "The HTML source view, a textarea in the editing area's place while `source` is on."
+    },
+    {
       "name": "count",
       "description": "The character count under the editing area, `N/max` or `N`, with `show-count`."
     },

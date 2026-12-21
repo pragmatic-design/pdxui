@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1138 keys in 95 components.
+> Generated from the sources. 1139 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -871,6 +871,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `selectCells` | `Select cells` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `shortcuts` | `Keyboard shortcuts` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `source` | `View HTML source` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `sourceEditor` | `HTML source` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `splitCell` | `Split cell` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |

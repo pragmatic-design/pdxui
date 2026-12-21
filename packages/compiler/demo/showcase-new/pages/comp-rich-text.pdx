@@ -128,6 +128,7 @@
         <div class="opt-row"><code>:state(over-limit)</code><span></span><span></span><span>The text is longer than <code>maxlength</code>, from a value set from outside</span></div>
         <div class="opt-row"><code>[data-part="toolbar"]</code><span></span><span></span><span>The formatting toolbar</span></div>
         <div class="opt-row"><code>[data-part="field"] / [data-part="input"]</code><span></span><span></span><span>The frame around the text, the editing area (<code>role="textbox"</code>)</span></div>
+        <div class="opt-row"><code>[data-part="source"]</code><span></span><span></span><span>The HTML source view, a textarea in the editing area's place while <code>source</code> is on</span></div>
         <div class="opt-row"><code>[data-part="count"]</code><span></span><span></span><span>The character count, with <code>show-count</code></span></div>
         <div class="opt-row"><code>[data-part="upload"]</code><span></span><span></span><span>The line under the text while a pasted image uploads, <code>role="status"</code>, with its progress and Cancel</span></div>
       </div>

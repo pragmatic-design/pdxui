@@ -265,6 +265,17 @@
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
                 host.openMenu('file');
                 await new Promise(r => requestAnimationFrame(r)); },
+        "rich-text-source": async function () { 
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-source"]');
+                while (!el.querySelector('.pdx-rt-toolbar-btn[data-command="toggleSource"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                el.execCommand('toggleSource');
+                // Its module is a chunk loaded the first time it opens.
+                while (!el.querySelector('textarea.pdx-rt-source')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
         "rich-text-count": async function () { 
                 document.querySelector('section:not([hidden]) [data-test="rt-over"]').value = '<p>Twenty characters!!</p>';
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); },
@@ -1110,6 +1121,14 @@
                 </div>
                 <div data-test="saved">
                     <p data-pdx-leading="loose">Saved, loose, <span data-pdx-size="large">large</span> and <span data-pdx-font="mono">mono</span>.</p>
+                </div>
+    </section>
+
+    <section data-scenario="rich-text-source">
+        <h3 class="scenario-caption">Rich text — the editable HTML source view</h3>
+        <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-source" toolbar="bold italic | undo redo | source" value="{&quot;type&quot;:&quot;doc&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;paragraph&quot;,&quot;content&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;text&quot;:&quot;Hello world&quot;}]}]}"
+                        aria-label="Notes"></pdx-rich-text>
                 </div>
     </section>
 

@@ -7,6 +7,7 @@
  * @csspart toolbar - The formatting toolbar, with `toolbar-mode="top"`.
  * @csspart field - The frame around the text: its height and scrolling.
  * @csspart input - The editing area, a contenteditable `role="textbox"`.
+ * @csspart source - The HTML source view, a textarea in the editing area's place while `source` is on.
  * @csspart count - The character count under the editing area, `N/max` or `N`, with `show-count`.
  * @csspart upload - The line under the editing area while a pasted or dropped image uploads, `role="status"`:
  *   a row per file with its progress and a Cancel button; hidden when nothing uploads.
@@ -447,7 +448,7 @@ $effect(() => {
       // The shortcuts dialog (#1871) in every configuration, the app's own extensions included.
       extensions: [...getExtensions(), ...inlineRefExtensions(inlineRefs), ShortcutsHelp],
       onUpdate: (state) => {
-        if (toolbarEl) updateToolbarState(toolbarEl, state);
+        if (toolbarEl) updateToolbarState(toolbarEl, state, editorView?.sourceOpen ?? false);
         if (bubbleToolbar) bubbleToolbar.update(state);
 
         const empty = textLength(state.doc) === 0;
@@ -471,6 +472,8 @@ $effect(() => {
       },
       onFocus: () => pdxFocus(),
       onBlur: () => pdxBlur(),
+      // The source view (#1867): while it is open, every toolbar item but `source` is unavailable.
+      onSourceToggle: (open: boolean) => { if (toolbarEl && editorView) updateToolbarState(toolbarEl, editorView.state, open); },
       hostCommands: { toggleFullscreen, print: printDocument, togglePasteText },
       pasteMode: () => (pastesPlain() ? 'plain' : 'formatted'),
       // The detail goes out as this object and is read back after the dispatch.
