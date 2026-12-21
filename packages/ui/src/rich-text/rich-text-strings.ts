@@ -58,6 +58,10 @@ registerComponentStrings('rich-text', {
     addRowBefore: 'Insert row above', addRowAfter: 'Insert row below', addColumnBefore: 'Insert column before',
     addColumnAfter: 'Insert column after', deleteRow: 'Delete row', deleteColumn: 'Delete column',
     deleteTable: 'Delete table', toggleHeaderRow: 'Header row',
+    // Merge and split, the first column as headers, a cell's background, and Tab between cells (#1862).
+    mergeCells: 'Merge cells', splitCell: 'Split cell', toggleHeaderColumn: 'Header column',
+    cellBackground: 'Cell background', nextCell: 'Next cell', previousCell: 'Previous cell',
+    clearCells: 'Clear selected cells', cellAboveBelow: 'Cell above or below', selectCells: 'Select cells',
     // The colour buttons and their panel; a swatch is named by the theme's role it takes its colour from.
     textColor: 'Text color', highlightColor: 'Highlight color', removeColor: 'Remove color', customColor: 'Custom color',
     colorMuted: 'Muted', colorPrimary: 'Primary', colorAccent: 'Accent', colorDanger: 'Danger',

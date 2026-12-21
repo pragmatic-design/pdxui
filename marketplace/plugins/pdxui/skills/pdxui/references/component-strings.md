@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1116 keys in 95 components.
+> Generated from the sources. 1125 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -706,6 +706,9 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `bulletList` | `Bullet list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `cancel` | `Cancel` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `cancelUpload` | `Cancel upload` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `cellAboveBelow` | `Cell above or below` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `cellBackground` | `Cell background` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `clearCells` | `Clear selected cells` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `clearFormatting` | `Clear formatting` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `closeFind` | `Close` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `code` | `Code` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
@@ -831,13 +834,16 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `markStroke` | `stroke` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `markTilde` | `tilde` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `matchCase` | `Match case` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `mergeCells` | `Merge cells` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `more` | `More` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `nextCell` | `Next cell` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `noResults` | `No results` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `orderedList` | `Ordered list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `outdent` | `Decrease indent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `paragraph` | `Paragraph` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `pasteText` | `Paste as plain text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `plainText` | `Plain text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `previousCell` | `Previous cell` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `print` | `Print` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `quote` | `Blockquote` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `recentSymbols` | `Recently used` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -849,8 +855,10 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `replaceAll` | `Replace all` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `replaceWith` | `Replace with` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `selectAll` | `Select all` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `selectCells` | `Select cells` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `shortcuts` | `Keyboard shortcuts` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `source` | `View HTML source` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `splitCell` | `Split cell` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `strike` | `Strikethrough` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `subscript` | `Subscript` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `suggestionClose` | `Close suggestions` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
@@ -931,6 +939,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `tableSize` | `{rows} × {cols}` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `taskList` | `Task list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `textColor` | `Text color` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `toggleHeaderColumn` | `Header column` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `toggleHeaderRow` | `Header row` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `toggleReplace` | `Toggle replace` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `toolbar` | `Text formatting` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |

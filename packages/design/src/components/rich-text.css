@@ -174,6 +174,20 @@
   background: var(--pdx-color-surface-hover, oklch(from var(--pdx-color-text) l c h / 0.08));
 }
 
+/* In a table, the highlight panel colours the cells too (#1862): a group under a line. */
+.pdx-rt-cell-background {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pdx-space-xs);
+  padding-top: var(--pdx-space-sm);
+  border-top: 1px solid var(--pdx-color-border);
+}
+
+.pdx-rt-panel-label {
+  color: var(--pdx-color-muted);
+  font-size: var(--pdx-text-xs);
+}
+
 /* ── Link and image popovers (#1697) ────────────────────────────────
    A pdx-popover at the selection; the inputs and buttons are the design system's own
    (.pdx-input, .pdx-checkbox, .pdx-primary, .pdx-ghost), laid out here. */
@@ -845,9 +859,64 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
   min-height: 36px;
 }
 
-.pdx-rt-table-cell[role="columnheader"] {
+.pdx-rt-table-cell[role="columnheader"],
+.pdx-rt-table-cell[role="rowheader"] {
   font-weight: var(--pdx-weight-semibold);
   background: var(--pdx-color-inset);
+}
+
+/* A cell's background (#1862), a colour the document keeps, the same in both schemes: its text is
+   black or white, whichever reads on it — black above an OKLCH lightness of 0.57, white below. At the
+   crossing both give 4.6:1. The theme's text alone, light in dark, was 1.03:1 on a pale tint. */
+.pdx-rt-table-cell.pdx-rt-cell-bg {
+  background-color: var(--_pdx-rt-cell-bg);
+  color: oklch(from var(--_pdx-rt-cell-bg) calc((0.57 - l) * 1000) 0 0);
+}
+
+/* A cell selection (#1862): the selected cells under a tint laid over them, and the text selection
+   that made it not drawn as well — it runs through the cells in reading order, not as the rectangle. */
+.pdx-rt-table-cell { position: relative; }
+.pdx-rt-cells-selected ::selection { background: transparent; }
+.pdx-rt-cell-selected::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: oklch(from var(--pdx-color-primary) l c h / 0.16);
+  outline: 1px solid var(--pdx-color-primary);
+  outline-offset: -1px;
+  pointer-events: none;
+}
+
+/* The handles between columns (#1862), in a layer over the text: a 24px band to grab, drawn as a
+   line on hover and while dragged. Placed by the resizer, which measures the columns. */
+.pdx-rt-col-handles {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+}
+
+.pdx-rt-col-handle {
+  position: absolute;
+  width: 24px;
+  margin-inline-start: -12px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+
+.pdx-rt-col-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 11px;
+  width: 2px;
+  background: var(--pdx-color-primary);
+  opacity: 0;
+}
+
+.pdx-rt-col-handle:hover::after,
+.pdx-rt-col-handle-active::after {
+  opacity: 1;
 }
 
 /* ── Keyboard shortcuts dialog (#1871) ─────────────────────────────

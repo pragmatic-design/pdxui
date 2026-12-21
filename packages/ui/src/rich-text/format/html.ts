@@ -12,6 +12,8 @@ import { parseClipboardHTML, IMAGE_ALIGN } from '../view/clipboard.js';
 import { textAlignStyle } from '../commands/align.js';
 import { storedIndent } from '../model/block-format.js';
 import { listTypeAttr } from '../model/list-style.js';
+import { tableMap, hasHeaderRow, cellRole, columnWidths } from '../table/table-map.js';
+import { isColorValue } from '../../shared/sanitize.js';
 import type { Schema } from '../model/schema.js';
 import { defaultSchema } from '../model/schema.js';
 
@@ -42,8 +44,34 @@ function nodeToHTML(node: DocNode): string {
     return html;
   }
 
+  if (node.type === 'table') return tableToHTML(node);
   const children = node.content.map(nodeToHTML).join('');
   return wrapNodeTag(node, children);
+}
+
+/**
+ * A table, with what its cells are by their place in it (#1862): the columns' widths as a colgroup, a
+ * header in the first column as a row header, and each cell's background.
+ */
+function tableToHTML(table: DocNode): string {
+  const map = tableMap(table);
+  const headerRow = hasHeaderRow(map);
+  const widths = columnWidths(table, map.width);
+  const colgroup = widths ? `<colgroup>${widths.map((w) => `<col width="${w}%">`).join('')}</colgroup>` : '';
+  let i = 0;
+  const rows = table.content.map((row) => `<tr>${row.content.map(() => {
+    const cell = map.cells[i++];
+    const tag = cell.node.attrs.header ? 'th' : 'td';
+    const attrs: string[] = [];
+    if (cell.colspan > 1) attrs.push(`colspan="${cell.colspan}"`);
+    if (cell.rowspan > 1) attrs.push(`rowspan="${cell.rowspan}"`);
+    if (cellRole(map, cell, headerRow) === 'rowheader') attrs.push('scope="row"');
+    const background = cell.node.attrs.background;
+    if (typeof background === 'string' && isColorValue(background)) attrs.push(`style="background-color: ${escapeAttr(background)}"`);
+    const attrStr = attrs.length ? ` ${attrs.join(' ')}` : '';
+    return `<${tag}${attrStr}>${cell.node.content.map(nodeToHTML).join('')}</${tag}>`;
+  }).join('')}</tr>`).join('');
+  return `<table>${colgroup}${rows}</table>`;
 }
 
 function wrapNodeTag(node: DocNode, children: string): string {
@@ -86,16 +114,9 @@ function wrapNodeTag(node: DocNode, children: string): string {
     // A mention and a variable (#1699): the text they show, in a span that says what they are.
     case 'mention': return `<span data-mention="${escapeAttr(String(node.attrs.id ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
     case 'variable': return `<span data-variable="${escapeAttr(String(node.attrs.key ?? ''))}">${escapeHTML(inlineAtomText(node))}</span>`;
-    case 'table': return `<table>${children}</table>`;
+    // A row or a cell copied alone, out of its table (a table itself is tableToHTML's).
     case 'tableRow': return `<tr>${children}</tr>`;
-    case 'tableCell': {
-      const tag = node.attrs.header ? 'th' : 'td';
-      const attrs: string[] = [];
-      if ((node.attrs.colspan as number) > 1) attrs.push(`colspan="${node.attrs.colspan}"`);
-      if ((node.attrs.rowspan as number) > 1) attrs.push(`rowspan="${node.attrs.rowspan}"`);
-      const attrStr = attrs.length ? ` ${attrs.join(' ')}` : '';
-      return `<${tag}${attrStr}>${children}</${tag}>`;
-    }
+    case 'tableCell': return node.attrs.header ? `<th>${children}</th>` : `<td>${children}</td>`;
     default: return `<div>${children}</div>`;
   }
 }

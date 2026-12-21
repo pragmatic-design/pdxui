@@ -8,6 +8,7 @@
 import { sanitizeUrl } from '@pdxui/core';
 import { sanitizeHTML as whitelistHTML } from '../../shared/sanitize.js';
 import { chosenColor } from './paste-colors.js';
+import { tableMap, normalizeWidths } from '../table/table-map.js';
 import { hasNormalWeight, inlineClassRules, pasteSource, stylesToElements } from './paste-clean.js';
 import { listStylesToType, nestStrayLists, wordLists } from './paste-office.js';
 import { BLOCK_TAGS, dropLeftovers, legacyTags, siblingElement } from './paste-leftovers.js';
@@ -482,13 +483,25 @@ function convertTable(el: Element, schema: Schema, marks: readonly Mark[]): DocN
       const isHeader = tag === 'th';
       const colspan = parseInt(cell.getAttribute('colspan') ?? '1');
       const rowspan = parseInt(cell.getAttribute('rowspan') ?? '1');
-      cells.push(createNode('tableCell', { header: isHeader, colspan, rowspan },
+      // A cell's background (#1862): the sanitizer kept the style only when it is a colour.
+      const background = chosenColor((cell as HTMLElement).style?.backgroundColor ?? '', 'background');
+      cells.push(createNode('tableCell', { header: isHeader, colspan, rowspan, ...(background ? { background } : {}) },
         ensureBlockContent(childrenToNodes(cell, schema, marks)),
       ));
     }
     rows.push(createNode('tableRow', {}, cells));
   }
-  return createNode('table', {}, rows);
+  const table = createNode('table', {}, rows);
+  const widths = colgroupWidths(el, tableMap(table).width);
+  return widths ? createNode('table', { colWidths: widths }, rows) : table;
+}
+
+/** The columns' widths a colgroup gives as percentages (#1862), when it gives one for each column. */
+function colgroupWidths(table: Element, width: number): number[] | null {
+  const cols = Array.from(table.querySelectorAll(':scope > colgroup > col'));
+  if (cols.length === 0 || cols.length !== width) return null;
+  const widths = cols.map((col) => /^\s*(\d+(?:\.\d+)?)%\s*$/.exec(col.getAttribute('width') ?? '')?.[1]).map(Number);
+  return widths.every((w) => w > 0) ? normalizeWidths(widths) : null;
 }
 
 /** Ensure content has at least one block node (wrap inline in paragraph) */

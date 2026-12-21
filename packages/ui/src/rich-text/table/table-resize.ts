@@ -1,118 +1,125 @@
-// ── Table Column Resize ───────────────────────────────────────────
-// Drag handles between columns to resize.
-// Updates grid-template-columns on the CSS Grid container.
+// ── Column resize ─────────────────────────────────────────────────
+// The handles between a table's columns (#1862). They show over the table the pointer is on, in a layer
+// beside the editable content, never inside it: the view keeps the content's DOM one for one with the
+// document. A drag moves the line between two columns, the one before growing as much as the one after
+// shrinks; the table follows it as it goes, and the widths are set once, when the drag ends — one
+// transaction, so one undo step.
+//
+// The handles are for the pointer. They are aria-hidden: a column's width is not something a screen
+// reader user can see, and the keyboard keeps to the text.
 
-import type { TableModel } from './table-view.js';
+/** The narrowest a column is dragged to, in pixels. */
+const MIN_COLUMN = 32;
 
-export class TableResizer {
-  private handles: HTMLElement[] = [];
+export class ColumnResizer {
+  private readonly layer: HTMLElement;
+  private table: HTMLElement | null = null;
   private dragging = false;
-  private dragColIndex = -1;
-  private startX = 0;
-  private startWidths: number[] = [];
-  private tableEl: HTMLElement;
-  private model: TableModel;
-  private onResize?: (colWidths: number[]) => void;
+  private readonly offs: (() => void)[] = [];
 
-  constructor(tableEl: HTMLElement, model: TableModel, onResize?: (colWidths: number[]) => void) {
-    this.tableEl = tableEl;
-    this.model = model;
-    this.onResize = onResize;
-    this.createHandles();
+  /**
+   * Handles for the tables in `content`. `onResize` gets the dragged table's index among them, in
+   * document order, and the new widths as shares of the table.
+   */
+  constructor(private readonly content: HTMLElement, private readonly onResize: (index: number, widths: number[]) => void) {
+    this.layer = document.createElement('div');
+    this.layer.className = 'pdx-rt-col-handles';
+    this.layer.setAttribute('aria-hidden', 'true');
+    const frame = content.parentElement;
+    frame?.appendChild(this.layer);
+    this.listen(content, 'pointermove', (e) => {
+      if (this.dragging) return;
+      const table = (e.target as Element | null)?.closest?.('.pdx-rt-table') as HTMLElement | null;
+      if (table && content.contains(table)) this.show(table);
+    });
+    if (frame) this.listen(frame, 'pointerleave', () => { if (!this.dragging) this.hide(); });
   }
 
-  private createHandles(): void {
-    // Remove existing handles
-    for (const h of this.handles) h.remove();
-    this.handles = [];
+  private listen(target: EventTarget, type: string, fn: (e: PointerEvent) => void): void {
+    target.addEventListener(type, fn as EventListener);
+    this.offs.push(() => target.removeEventListener(type, fn as EventListener));
+  }
 
-    // Create a handle between each column
-    for (let i = 0; i < this.model.cols - 1; i++) {
+  /** The width of each column, in pixels, as the browser laid them out. */
+  private static tracks(table: HTMLElement): number[] {
+    return getComputedStyle(table).gridTemplateColumns.split(' ').map((t) => parseFloat(t)).filter((n) => n > 0);
+  }
+
+  private show(table: HTMLElement): void {
+    if (this.table === table && this.layer.childElementCount) return;
+    this.table = table;
+    this.layer.replaceChildren();
+    const tracks = ColumnResizer.tracks(table);
+    for (let k = 1; k < tracks.length; k++) {
       const handle = document.createElement('div');
-      handle.classList.add('pdx-rt-table-resize-handle');
-      handle.dataset.col = String(i);
-      handle.style.position = 'absolute';
-      handle.style.width = '5px';
-      handle.style.cursor = 'col-resize';
-      handle.style.top = '0';
-      handle.style.bottom = '0';
-      handle.style.zIndex = '10';
-
-      handle.addEventListener('mousedown', this.onMouseDown);
-      this.tableEl.appendChild(handle);
-      this.handles.push(handle);
+      handle.className = 'pdx-rt-col-handle';
+      handle.addEventListener('pointerdown', (e) => this.drag(e, handle, k));
+      this.layer.appendChild(handle);
     }
-
-    this.positionHandles();
-    // remove-then-add: update() calls createHandles() again, and the document listeners
-    // would pile up on every update.
-    document.removeEventListener('mousemove', this.onMouseMove);
-    document.removeEventListener('mouseup', this.onMouseUp);
-    document.addEventListener('mousemove', this.onMouseMove);
-    document.addEventListener('mouseup', this.onMouseUp);
+    this.place(tracks);
   }
 
-  private positionHandles(): void {
-    const tableRect = this.tableEl.getBoundingClientRect();
-    let cumWidth = 0;
-
-    for (let i = 0; i < this.handles.length; i++) {
-      cumWidth += (this.model.colWidths[i] / 100) * tableRect.width;
-      this.handles[i].style.left = `${cumWidth - 2.5}px`;
-    }
+  private hide(): void {
+    this.table = null;
+    this.layer.replaceChildren();
   }
 
-  private onMouseDown = (e: MouseEvent): void => {
+  /** Each handle centred on the line before its column, as tall as the table. */
+  private place(tracks: number[]): void {
+    const table = this.table;
+    const frame = this.layer.parentElement;
+    if (!table || !frame) return;
+    const t = table.getBoundingClientRect();
+    const f = frame.getBoundingClientRect();
+    let x = t.left - f.left + frame.scrollLeft + table.clientLeft;
+    const top = t.top - f.top + frame.scrollTop;
+    Array.from(this.layer.children).forEach((handle, i) => {
+      x += tracks[i];
+      const style = (handle as HTMLElement).style;
+      // Where the line is: a measurement, set as it is measured.
+      style.left = `${x}px`;
+      style.top = `${top}px`;
+      style.height = `${t.height}px`;
+    });
+  }
+
+  private drag(e: PointerEvent, handle: HTMLElement, k: number): void {
+    const table = this.table;
+    if (!table || e.button !== 0) return;
     e.preventDefault();
-    const target = e.target as HTMLElement;
-    this.dragColIndex = parseInt(target.dataset.col ?? '-1');
-    if (this.dragColIndex < 0) return;
-
+    const start = e.clientX;
+    const tracks = ColumnResizer.tracks(table);
+    const pair = tracks[k - 1] + tracks[k];
+    let current = tracks;
+    const original = table.style.gridTemplateColumns;
     this.dragging = true;
-    this.startX = e.clientX;
-    this.startWidths = [...this.model.colWidths];
-    target.classList.add('pdx-rt-resize-active');
-  };
+    handle.setPointerCapture?.(e.pointerId);
+    handle.classList.add('pdx-rt-col-handle-active');
 
-  private onMouseMove = (e: MouseEvent): void => {
-    if (!this.dragging) return;
-    e.preventDefault();
-
-    const dx = e.clientX - this.startX;
-    const tableWidth = this.tableEl.getBoundingClientRect().width;
-    const pctDelta = (dx / tableWidth) * 100;
-
-    const newWidths = [...this.startWidths];
-    const minWidth = 5; // minimum 5%
-
-    const leftW = this.startWidths[this.dragColIndex] + pctDelta;
-    const rightW = this.startWidths[this.dragColIndex + 1] - pctDelta;
-
-    if (leftW >= minWidth && rightW >= minWidth) {
-      newWidths[this.dragColIndex] = leftW;
-      newWidths[this.dragColIndex + 1] = rightW;
-      this.model.colWidths = newWidths;
-      this.tableEl.style.gridTemplateColumns = newWidths.map(w => `${w}%`).join(' ');
-      this.positionHandles();
-    }
-  };
-
-  private onMouseUp = (): void => {
-    if (!this.dragging) return;
-    this.dragging = false;
-
-    for (const h of this.handles) h.classList.remove('pdx-rt-resize-active');
-    this.onResize?.([...this.model.colWidths]);
-  };
-
-  update(model: TableModel): void {
-    this.model = model;
-    this.createHandles();
+    const move = (ev: PointerEvent): void => {
+      const before = Math.max(MIN_COLUMN, Math.min(pair - MIN_COLUMN, tracks[k - 1] + ev.clientX - start));
+      current = tracks.map((w, i) => (i === k - 1 ? before : i === k ? pair - before : w));
+      table.style.gridTemplateColumns = current.map((w) => `minmax(0, ${w}fr)`).join(' ');
+      this.place(current);
+    };
+    const end = (ev: PointerEvent): void => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+      handle.classList.remove('pdx-rt-col-handle-active');
+      this.dragging = false;
+      const index = Array.from(this.content.querySelectorAll('.pdx-rt-table')).indexOf(table);
+      this.hide();
+      if (ev.type === 'pointerup' && current !== tracks && index >= 0) this.onResize(index, current);
+      else table.style.gridTemplateColumns = original;
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
   }
 
   destroy(): void {
-    for (const h of this.handles) h.remove();
-    document.removeEventListener('mousemove', this.onMouseMove);
-    document.removeEventListener('mouseup', this.onMouseUp);
+    for (const off of this.offs.splice(0)) off();
+    this.layer.remove();
   }
 }

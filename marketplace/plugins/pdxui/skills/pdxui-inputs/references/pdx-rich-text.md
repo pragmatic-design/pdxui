@@ -67,7 +67,13 @@ a long document scrolls under it; `--pdx-rt-sticky-offset` (the height of the ap
 
 `table` opens an 8×8 grid that sizes a new table (its first row a header); with the caret in a table
 it opens a menu instead: insert a row above or below, a column before or after, delete the row, the
-column or the table, toggle the header row. `textColor` and `highlightColor` open a panel of the
+column or the table, merge the selected cells, split a merged cell, toggle the header row or the
+header column (its cells are `th scope="row"`). A drag across cells, Shift+click or Shift+arrows select
+a rectangle (`aria-selected` on its cells; Backspace empties them). Tab and Shift+Tab move between
+cells, and Tab in the last one adds a row; a paragraph always follows a table, and ArrowDown from the
+last row reaches it. A column's edge drags to a width, stored as percentages and written as
+`<colgroup><col width="25%">`; with the caret in a table, the highlight panel also colours the cell
+(`style="background-color"` in the HTML; its text turns black or white to read on it). `textColor` and `highlightColor` open a panel of the
 theme's colours (text takes a role's `-ink`, a highlight its `-soft` tint), «Remove color», and a
 `pdx-color-picker` for any other colour. A swatch stores the colour the token computes to, not the
 token, so the HTML shows the same colour on a page without the theme; colours are written as
@@ -461,7 +467,7 @@ const longDoc = {
 </div>
 ```
 
-**Code and tables** — A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next. The table button inserts one from an 8×8 size grid; with the caret in a table it adds and deletes rows and columns, toggles the header row, or deletes the table.
+**Code and tables** — A code block names its language and is highlighted as you type (JS, TS, Python, Java, C#, Go, Rust, HTML, CSS, SQL). A table is a grid of cells, each holding any block; type in a cell, Tab moves to the next and adds a row at the end. Drag across cells, or Shift+click, to select a rectangle and merge it; split a merged cell back. Drag a column's edge to resize it. The table button inserts one from an 8×8 size grid; with the caret in a table it adds and deletes rows and columns, merges and splits, toggles the header row and column, or deletes the table, and the highlight color colours the cell.
 
 ```html
 <div class="demo-area">

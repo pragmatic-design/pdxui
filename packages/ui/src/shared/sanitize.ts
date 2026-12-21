@@ -89,6 +89,11 @@ function safeUrlAttr(tag: string, name: string, value: string): boolean {
 const COLOR_VALUE = /^(#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\([a-z0-9.,%\s/+-]*\)|[a-z]{3,24})$/i;
 const COLOR_PROPERTIES = new Set(['color', 'background-color']);
 
+/** `value` is a colour by the rule a kept `style` follows: one the rich text's cell background may take (#1862). */
+export function isColorValue(value: string): boolean {
+    return COLOR_VALUE.test(value.trim());
+}
+
 /** An alignment, and only on the blocks that carry one: a keyword, so it cannot load anything either. */
 const ALIGN_VALUE = /^(left|right|center|justify|start|end)$/i;
 const ALIGN_TAGS = new Set(['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);

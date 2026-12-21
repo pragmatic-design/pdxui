@@ -14,7 +14,7 @@ import { uiString, uiAttr, uiText, format } from '../../shared/i18n';
 import '../rich-text-strings';
 import { onPressOutside } from '../../shared/press-outside';
 import { openGridMenu, closeGridMenu } from '../../data-grid/grid-menu';
-import { insertTable, MAX_TABLE_SIZE } from '../table/table-commands.js';
+import { insertTable, MAX_TABLE_SIZE, inTable, setCellBackground } from '../table/table-commands.js';
 import { setTextColor, setHighlight } from '../extensions/marks.js';
 
 let openPanelState: { anchor: HTMLElement; close(returnFocus: boolean): void } | null = null;
@@ -172,7 +172,7 @@ export function openTableSizePanel(anchor: HTMLElement, view: EditorView): void 
 /** The operations the table menu offers, in its order; the last is the destructive one. */
 const TABLE_ACTIONS = [
   'addRowBefore', 'addRowAfter', 'addColumnBefore', 'addColumnAfter', 'deleteRow', 'deleteColumn',
-  'toggleHeaderRow', 'deleteTable',
+  'mergeCells', 'splitCell', 'toggleHeaderRow', 'toggleHeaderColumn', 'deleteTable',
 ] as const;
 
 /** The row and column operations, for a caret in a table. One that cannot run is aria-disabled. */
@@ -229,33 +229,67 @@ function resolveColor(where: HTMLElement, token: string): string | null {
   return value && !value.includes('var(') ? value : null;
 }
 
-/** The text or highlight colour panel: the theme's swatches, Remove colour, and a custom colour. */
+/** A row of swatch buttons, each running `pick` with its colour: the swatches whose token the theme resolves. */
+function swatchRow(where: HTMLElement, list: readonly Swatch[], pick: (color: string) => void): HTMLElement {
+  const swatches = document.createElement('div');
+  swatches.className = 'pdx-rt-swatches';
+  for (const [name, token] of list) {
+    const color = resolveColor(where, token);
+    if (!color) continue;
+    const swatch = document.createElement('button');
+    swatch.type = 'button';
+    swatch.className = 'pdx-rt-swatch';
+    swatch.dataset.color = color;
+    // The swatch's own colour is what it shows: data, not styling the design system could hold.
+    swatch.style.setProperty('--pdx-rt-swatch', color);
+    uiAttr(swatch, 'aria-label', () => uiString('rich-text', name));
+    uiAttr(swatch, 'title', () => uiString('rich-text', name));
+    swatch.addEventListener('click', () => pick(color));
+    swatches.appendChild(swatch);
+  }
+  return swatches;
+}
+
+let cellBackgroundIds = 0;
+
+/** The cells' background in the highlight panel: a named group of the same tints, and Remove color. */
+function cellBackgroundGroup(view: EditorView, where: HTMLElement, close: (returnFocus: boolean) => void): HTMLElement {
+  const group = document.createElement('div');
+  group.className = 'pdx-rt-cell-background';
+  group.setAttribute('role', 'group');
+  const title = document.createElement('div');
+  title.className = 'pdx-rt-panel-label';
+  title.id = `pdx-rt-cell-bg-${++cellBackgroundIds}`;
+  uiText(title, () => uiString('rich-text', 'cellBackground'));
+  group.setAttribute('aria-labelledby', title.id);
+  const pick = (color: string | null): void => {
+    close(false);
+    run(view, setCellBackground(color));
+    view.focus();
+  };
+  const none = document.createElement('button');
+  none.type = 'button';
+  none.className = 'pdx-rt-color-remove';
+  uiText(none, () => uiString('rich-text', 'removeColor'));
+  none.addEventListener('click', () => pick(null));
+  group.append(title, swatchRow(where, HIGHLIGHT_SWATCHES, pick), none);
+  return group;
+}
+
+/**
+ * The text or highlight colour panel: the theme's swatches, Remove colour, and a custom colour. In a
+ * table the highlight panel also colours the cells (#1862): the selected ones, or the caret's.
+ */
 export function openColorPanel(anchor: HTMLElement, view: EditorView, kind: 'text' | 'highlight'): void {
   const label = kind === 'text' ? 'textColor' : 'highlightColor';
   openPanel(anchor, () => uiString('rich-text', label), (panel, close) => {
     const apply = (color: string): CommandFn => (kind === 'text' ? setTextColor(color) : setHighlight(color));
-
-    const swatches = document.createElement('div');
-    swatches.className = 'pdx-rt-swatches';
     const where = anchor.parentElement ?? document.body;
-    for (const [name, token] of kind === 'text' ? TEXT_SWATCHES : HIGHLIGHT_SWATCHES) {
-      const color = resolveColor(where, token);
-      if (!color) continue;
-      const swatch = document.createElement('button');
-      swatch.type = 'button';
-      swatch.className = 'pdx-rt-swatch';
-      swatch.dataset.color = color;
-      // The swatch's own colour is what it shows: data, not styling the design system could hold.
-      swatch.style.setProperty('--pdx-rt-swatch', color);
-      uiAttr(swatch, 'aria-label', () => uiString('rich-text', name));
-      uiAttr(swatch, 'title', () => uiString('rich-text', name));
-      swatch.addEventListener('click', () => {
-        close(false);
-        run(view, apply(color));
-        view.focus();
-      });
-      swatches.appendChild(swatch);
-    }
+    const swatches = swatchRow(where, kind === 'text' ? TEXT_SWATCHES : HIGHLIGHT_SWATCHES, (color) => {
+      close(false);
+      run(view, apply(color));
+      view.focus();
+    });
 
     const remove = document.createElement('button');
     remove.type = 'button';
@@ -278,7 +312,9 @@ export function openColorPanel(anchor: HTMLElement, view: EditorView, kind: 'tex
       if (color) run(view, apply(color));
     });
 
-    panel.append(swatches, remove, picker);
+    panel.append(swatches, remove);
+    if (kind === 'highlight' && inTable(view.state)) panel.appendChild(cellBackgroundGroup(view, where, close));
+    panel.appendChild(picker);
     return swatches.querySelector<HTMLElement>('.pdx-rt-swatch') ?? remove;
   });
 }

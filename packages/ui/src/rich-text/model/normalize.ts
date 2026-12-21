@@ -10,7 +10,8 @@
 // normalizeDoc walks the tree and re-establishes the invariant:
 //   - a block container that holds stray inline/text runs → each run is wrapped
 //     in a `paragraph`;
-//   - the doc never ends up empty → it keeps one empty paragraph.
+//   - the doc never ends up empty → it keeps one empty paragraph;
+//   - a table never ends its container, nor stands right before another table → a paragraph follows it.
 // Valid trees pass through structurally unchanged.
 
 import type { DocNode } from './types.js';
@@ -57,9 +58,17 @@ function normalizeNode(node: DocNode, schema: Schema): DocNode {
   };
   for (const child of normalized) {
     if (isText(child) || isInlineNode(child)) run.push(child);
-    else { flush(); out.push(child); }
+    else {
+      flush();
+      // A table is never followed by another table straight away (#1862): see below.
+      if (child.type === 'table' && out[out.length - 1]?.type === 'table') out.push(createNode('paragraph', {}, [createText('')]));
+      out.push(child);
+    }
   }
   flush();
+  // A paragraph after a table that ends its container (#1862): the caret can always leave the table
+  // forward, and ArrowDown from its last row has somewhere to land. Removing it puts it back.
+  if (out[out.length - 1]?.type === 'table') out.push(createNode('paragraph', {}, [createText('')]));
 
   // The doc must never be empty — keep a single editable paragraph.
   if (node.type === 'doc' && out.length === 0) {

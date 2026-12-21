@@ -11,6 +11,19 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>` tables are edited as tables (#1862). A drag across cells, Shift+click or
+  Shift+arrows select a rectangle, drawn over the cells and announced with `aria-selected`; Backspace
+  empties it. The table menu merges the selection into one cell (`colspan`/`rowspan`, the content
+  joined in reading order) and splits a merged cell back, and toggles a header column, whose cells are
+  row headers (`<th scope="row">`). A column's edge drags to a width, kept on the table as
+  `colWidths` in percentages and written as `<colgroup><col width="…%">`, read back on paste and load.
+  With the caret in a table, the highlight panel colours the cell (`style="background-color"`, its text
+  black or white to read on it). Tab and Shift+Tab move between cells and Tab in the last adds a row;
+  a paragraph always follows a table, so ArrowDown from the last row leaves it. Each table edit is an
+  undo step of its own. The editable table is now `role="grid"`, its cells `gridcell`, `columnheader`
+  or `rowheader`: `aria-selected` is not allowed on `cell`. New strings: `rich-text.mergeCells`,
+  `splitCell`, `toggleHeaderColumn`, `cellBackground`, `nextCell`, `previousCell`, `clearCells`,
+  `cellAboveBelow`, `selectCells`.
 - `<pdx-rich-text>` lists have a style and a start (#1856). A bullet list draws discs, circles
   or squares, a numbered list numbers, letters or roman numerals, written as the HTML `type`
   attribute (`<ul type="circle">`, `<ol type="a">`) and read back; the model keeps it as `listStyle`,
