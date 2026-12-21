@@ -57,6 +57,8 @@ export class ComponentResolver {
     private props = new Map<string, Set<string>>();
     /** tag → the props whose value names an icon (`iconName` in the manifest). */
     private iconProps = new Map<string, Set<string>>();
+    /** tag → the props declared `boolean` in the manifest. */
+    private booleanProps = new Map<string, Set<string>>();
     /** tag → the methods the component exposes (manifest members of kind `method`). */
     private methods = new Map<string, Set<string>>();
     /** tag → the attributes a manifest component reads (#1957): see `attributesOf`. */
@@ -364,6 +366,14 @@ export class ComponentResolver {
         return this.listeners.heardAbove(event, tag, this.projectComponents().map(c => c.file));
     }
 
+    /**
+     * The props of a manifest component declared `boolean`, by declared (camelCase) name: what
+     * PDX_BOOLEAN_PROP_LITERAL checks a bound literal against (#1996). Null for a tag with none.
+     */
+    booleanPropsOf(tag: string): ReadonlySet<string> | null {
+        return this.booleanProps.get(tag) ?? null;
+    }
+
     /** The props of a manifest component whose value names an icon, by declared (camelCase) name. */
     iconPropsOf(tag: string): ReadonlySet<string> | null {
         return this.iconProps.get(tag) ?? null;
@@ -489,6 +499,7 @@ export class ComponentResolver {
             const propEnums = new Map<string, string[]>();
             const settable = new Set<string>();
             const iconProps = new Set<string>();
+            const booleans = new Set<string>();
             const methods = new Set<string>();
             const required = new Set<string>();
             for (const member of decl.members || []) {
@@ -498,11 +509,13 @@ export class ComponentResolver {
                 if (!member.readonly) settable.add(member.name);
                 if (member.required) required.add(member.name);
                 if (member.iconName) iconProps.add(member.name);
+                if (member.type?.text === 'boolean') booleans.add(member.name);
                 const vals = parseEnumUnion(member.type?.text);
                 if (vals) propEnums.set(member.name, vals);
             }
             if (propEnums.size) this.enums.set(decl.tagName, propEnums);
             if (iconProps.size) this.iconProps.set(decl.tagName, iconProps);
+            if (booleans.size) this.booleanProps.set(decl.tagName, booleans);
             if (required.size) this.libraryRequired.set(decl.tagName, required);
             // The models the component declares (#124), as the manifest generator lists them.
             if (decl.models && decl.models.length > 0) this.libraryModels.set(decl.tagName, new Set(decl.models));

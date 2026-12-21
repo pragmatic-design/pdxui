@@ -571,6 +571,13 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         fix: 'Use a name of the set — the hint names up to three near it, by spelling or by a shared word (`refresh-cw` → `refresh`, `rotate-cw`). `getPragmaticIconNames()` from `@pdxui/ui/icon/pragmatic-icons` lists them all.',
         reproducedIn: `${T}unknown-icon.test.ts`,
     },
+    PDX_BOOLEAN_PROP_LITERAL: {
+        severity: 'warn', category: 'defect',
+        summary: 'A string or number literal bound to a prop the component declares `boolean`.',
+        explanation: 'A bound value reaches the prop as it is: `:loading="\'false\'"` is a non-empty string, so the prop is true and the button shows its spinner; `:loading="0"` is false. Only a literal is checked: an expression\'s value is not known at compile time, and a static attribute (`loading`) is the prop\'s presence.',
+        fix: 'Bind `true` or `false`, or an expression that gives one (`:loading="saving"`).',
+        reproducedIn: `${T}boolean-prop-literals.test.ts`,
+    },
     PDX_PROP_NAME_CASE: {
         severity: 'warn', category: 'defect', fixable: true,
         summary: 'A bound prop written in lowercase that matches a camelCase prop.',

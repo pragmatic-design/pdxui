@@ -19,6 +19,7 @@ import { validateVariants } from './compiler/validate-variants';
 import { validateDesign } from './compiler/validate-design';
 import { checkOverlaysNotDeferred } from './compiler/validate-overlay-defer';
 import { checkIconNames } from './compiler/validate-icon-names';
+import { checkBooleanLiterals } from './compiler/validate-boolean-literals';
 import { validateDeclarations } from './compiler/validate-declarations';
 import { validateSignalMutation } from './compiler/validate-signal-mutation';
 import { validateHandWrittenSignals } from './compiler/validate-hand-signals';
@@ -630,6 +631,7 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                     iconNames: componentResolver.iconNames(),
                     iconPropsOf: (tag) => componentResolver.iconPropsOf(tag),
                     enumValues: (tag, prop) => componentResolver.enumValues(tag, prop),
+                    booleanPropsOf: (tag) => componentResolver.booleanPropsOf(tag),
                     methodsOf: (tag) => componentResolver.methodsOf(tag),
                     modelsOf: (tag) => componentResolver.modelsOf(tag),
                     alphaOf: (tag) => componentResolver.alphaOf(tag),
@@ -910,6 +912,11 @@ export interface CompileOptions {
      */
     enumValues?: EnumLookup;
     /**
+     * The props known components declare `boolean` (the resolver's `booleanPropsOf`): with it, a bound
+     * literal that is not a boolean warns PDX_BOOLEAN_PROP_LITERAL (#1996).
+     */
+    booleanPropsOf?: PropsLookup;
+    /**
      * Methods library components expose (the plugin passes the UI manifest's). With it, a
      * `command="--name"` its target does not expose is PDX_COMMAND_UNKNOWN (#140).
      */
@@ -1170,6 +1177,8 @@ function compileModule(
         allWarnings.push(...checkIconNames(descriptor.template.content, descriptor.template.start, source,
             { iconNames: options.iconNames, iconPropsOf: options.iconPropsOf }));
     }
+    // A string or number literal bound to a boolean prop: `'false'` is true (#1996).
+    if (options?.booleanPropsOf) checkBooleanLiterals(ast, options.booleanPropsOf, allWarnings);
     // A form the beta removed, from the registry of language changes (#121).
     allWarnings.push(...checkRemovedForms(descriptor, source, { alphaOf: options?.alphaOf }));
     // `required` on a control bound to a form field: the schema's to say (#128).

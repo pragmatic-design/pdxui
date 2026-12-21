@@ -648,6 +648,9 @@ semver.
 - `PDX_UNRESOLVED_COMPONENT` names the component a tag meant when only its prefix was left out,
   `<mail-boxes>` → `<app-mail-boxes>`, and the fix renames it (#1996). Only a misspelling within two
   edits was named, and a left-out prefix is further than that.
+- A string or number literal bound to a prop the component declares `boolean` is
+  `PDX_BOOLEAN_PROP_LITERAL` (#1996). `:loading="'false'"` is a non-empty string, so the button showed
+  its spinner, and nothing said why.
 - `pdx check` reports a `$` name the template reads and the script does not declare (#1996). Every
   name starting with `$` was skipped, but only `$event`, `$t`, `$n`, `$d` and `$r` mean anything in a
   template: `@for (items as item; track $index)` passed the check and threw `e.$index is not a

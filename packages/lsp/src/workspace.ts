@@ -270,6 +270,7 @@ export class Workspace {
                     iconNames: resolver.iconNames(),
                     iconPropsOf: (tag) => resolver.iconPropsOf(tag),
                     enumValues: (tag, prop) => resolver.enumValues(tag, prop),
+                    booleanPropsOf: (tag) => resolver.booleanPropsOf(tag),
                     // The methods a library component exposes, for PDX_COMMAND_UNKNOWN (#140).
                     methodsOf: (tag) => resolver.methodsOf(tag),
                     // The models a component declares, for PDX_TWO_WAY_NOT_MODEL (#124).

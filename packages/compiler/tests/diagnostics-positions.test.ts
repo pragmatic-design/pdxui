@@ -136,6 +136,7 @@ const ROWS: Record<string, Row> = {
     PDX_UNDECLARED_REF: { src: pdx('<p>missing as text</p>\n  <p>{{ missing }}</p>', 'let a = $signal(1);'), at: '{{ missing }}' },
     PDX_PRIVATE_REF: { src: pdx('<p>_kept as text</p>\n  <p>{{ _kept }}</p>', 'let _kept = $signal(1);'), at: '{{ _kept }}' },
     PDX_INVALID_ENUM_VALUE: { src: pdx('<pdx-button size="huge">b</pdx-button>', 'let a = $signal(1);'), at: 'size="huge"' },
+    PDX_BOOLEAN_PROP_LITERAL: { src: pdx('<p>b</p>\n  <pdx-button :loading="\'false\'">b</pdx-button>', 'let a = $signal(1);'), at: ':loading=' },
     PDX_UNRESOLVED_COMPONENT: { src: pdx('<pdx-nope></pdx-nope>', 'let a = $signal(1);'), at: '<pdx-nope>', via: 'validate-unknown-tags' },
     PDX_RUNTIME_CLASS: { src: pdx('<p>x</p>\n  <div :class="\'pdx-\' + kind"></div>', "let kind = $signal('table');"), at: ':class=' },
     PDX_STORE_EXPORT: { src: pdx('<div></div>', "@store menu;\nlet s = $signal('a');\nexport const label = () => s;"), at: 'export const label' },
@@ -194,6 +195,8 @@ function produce(code: string, row: Row): ValidationWarning | undefined {
         // An icon set of one name (#1996).
         iconNames: new Set(['refresh']),
         iconPropsOf: () => null,
+        // One boolean prop (#1996).
+        booleanPropsOf: (tag) => (tag === 'pdx-button' ? new Set(['loading']) : null),
         // A design package's map with one class (#1564): a prefix of `pdx-` alone bounds nothing.
         classSheets: new Map([['pdx-table', ['@pdxui/design/components/table']]]),
     });
