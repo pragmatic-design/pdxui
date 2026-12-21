@@ -11,9 +11,11 @@ import { chosenColor } from './paste-colors.js';
 import { tableMap, normalizeWidths } from '../table/table-map.js';
 import { hasNormalWeight, inlineClassRules, pasteSource, stylesToElements } from './paste-clean.js';
 import { listStylesToType, nestStrayLists, wordLists } from './paste-office.js';
+import { fontsToMarks } from './paste-fonts.js';
 import { BLOCK_TAGS, dropLeftovers, legacyTags, siblingElement } from './paste-leftovers.js';
 import { readTextAlign } from '../commands/align.js';
 import { storedIndent } from '../model/block-format.js';
+import { storedFontFamily, storedFontSize, storedLineHeight, type LineHeight } from '../model/font-format.js';
 import { listStyleOfType } from '../model/list-style.js';
 import type { DocNode, Mark } from '../model/types.js';
 import { createNode, createText, isInlineNode } from '../model/node.js';
@@ -102,6 +104,8 @@ function sanitizeHTML(html: string, paste: boolean): string {
   nestStrayLists(doc.body);
   // A list's marker written as a style, which the whitelist drops, as the type the parser reads (#1856).
   listStylesToType(doc.body);
+  // Sizes and families mapped to the theme's (#1863), before <font> goes with its face.
+  fontsToMarks(doc.body);
   // <font> and <center>, which the whitelist would unwrap with their colour and alignment (#1848).
   legacyTags(doc.body);
   // The seams and empty paragraphs a source adds around what was copied: a paste's only (#1848).
@@ -334,13 +338,15 @@ function listStyleAttrs(kind: string, el: HTMLElement): { listStyle?: string } {
 
 /**
  * A block's format: its `text-align` as its alignment, read in the direction its text runs in
- * (#1698), and the indent the editor writes as `data-pdx-indent` (#1855).
+ * (#1698), and the indent and line height the editor writes as `data-pdx-indent` (#1855) and
+ * `data-pdx-leading` (#1863).
  */
-function blockAlign(el: HTMLElement): { textAlign?: string; indent?: number } {
+function blockAlign(el: HTMLElement): { textAlign?: string; indent?: number; lineHeight?: LineHeight } {
   const dir = el.closest('[dir]')?.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr';
   const textAlign = readTextAlign(el.style.textAlign ?? '', dir);
   const indent = storedIndent(Number(el.getAttribute('data-pdx-indent')));
-  return { ...(textAlign ? { textAlign } : {}), ...(indent ? { indent } : {}) };
+  const lineHeight = storedLineHeight(el.getAttribute('data-pdx-leading'));
+  return { ...(textAlign ? { textAlign } : {}), ...(indent ? { indent } : {}), ...(lineHeight ? { lineHeight } : {}) };
 }
 
 function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): readonly Mark[] {
@@ -351,6 +357,11 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
   // <strong>, is still one bold mark — not two, which the serialiser would write back as two tags.
   const add = (type: string, attrs?: Parameters<typeof createMark>[1]) => {
     if (!marks.some(m => m.type === type)) marks.push(createMark(type, attrs));
+  };
+  const replace = (type: string, attrs: Parameters<typeof createMark>[1]) => {
+    const at = marks.findIndex(m => m.type === type);
+    if (at >= 0) marks.splice(at, 1);
+    marks.push(createMark(type, attrs));
   };
 
   // Tag-based marks
@@ -381,6 +392,12 @@ function resolveMarksFromElement(el: HTMLElement, inherited: readonly Mark[]): r
     if (color) add('textColor', { color });
     const background = chosenColor(style.backgroundColor, 'background');
     if (background) add('highlight', { color: background });
+    // The theme's size and family the editor writes (#1863), and a paste's mapped to them in the
+    // cleanup. The innermost wins: text has one size and one family.
+    const size = storedFontSize(el.getAttribute('data-pdx-size'));
+    if (size) replace('fontSize', { size });
+    const family = storedFontFamily(el.getAttribute('data-pdx-font'));
+    if (family) replace('fontFamily', { family });
   }
 
   return marks;

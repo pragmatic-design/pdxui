@@ -62,6 +62,9 @@ export const PRAGMATIC_SVGS: Record<string, string> = {
     'sort-desc':        svg('<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>'),
     'list':             svg('<path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/>'),
     'type':             svg('<path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>'),
+    // A large A beside a small one, and lines with the space between them: the rich text's size and line height (#1863).
+    'text-size':        svg('<path d="M3 19 8.5 5 14 19"/><path d="M5.2 14h6.6"/><path d="m15 19 3-7.5 3 7.5"/><path d="M16.2 16.5h3.6"/>'),
+    'line-height':      svg('<path d="M5 4v16"/><path d="m2 7 3-3 3 3"/><path d="m2 17 3 3 3-3"/><path d="M11 6h10"/><path d="M11 12h10"/><path d="M11 18h10"/>'),
     'bold':             svg('<path d="M6 4h8a4 4 0 014 4 4 4 0 01-4 4H6z"/><path d="M6 12h9a4 4 0 014 4 4 4 0 01-4 4H6z"/>'),
     'italic':           svg('<path d="M19 4h-9"/><path d="M14 20H5"/><path d="M15 4L9 20"/>'),
     'underline':        svg('<path d="M6 3v7a6 6 0 006 6 6 6 0 006-6V3"/><path d="M4 21h16"/>'),

@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1125 keys in 95 components.
+> Generated from the sources. 1138 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -741,6 +741,14 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `findNext` | `Next match` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `findPrevious` | `Previous match` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `findReplace` | `Find and replace` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontFamily` | `Font` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontFamilyDefault` | `Default` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontFamilyHeading` | `Heading` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontFamilyMono` | `Monospace` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontSize` | `Font size` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontSizeLarge` | `Large` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontSizeNormal` | `Normal` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `fontSizeSmall` | `Small` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `fullscreen` | `Full screen` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `greekAlpha` | `alpha` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `greekBeta` | `beta` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
@@ -812,6 +820,11 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `latinSharpS` | `Latin small letter sharp s` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `latinSmall` | `Latin small letter {letter} with {mark}` | `@pdxui/ui/src/rich-text/symbol-strings.ts` |
 | `rich-text` | `limitReached` | `Character limit reached: {max}` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `lineHeight` | `Line height` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `lineHeightDefault` | `Default` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `lineHeightLoose` | `Loose` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `lineHeightNormal` | `Normal` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `lineHeightTight` | `Tight` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `link` | `Link` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `linkNewTab` | `Open in a new tab` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `linkText` | `Text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |

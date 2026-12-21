@@ -32850,8 +32850,8 @@ import { bindComponentProp, defineComponent, staticBlock, staticMarkup } from '@
   __pdx_style.textContent = "\\n  @scope ([data-pdx-a95et6]) to ([data-pdx-root] \\u003E *) {:scope section { margin-bottom: var(--pdx-space-3xl); }\\n  :scope .demo-area { margin-top: var(--pdx-space-md); }\\n  :scope .demo-area.narrow { max-width: 360px; }\\n}";
 }
 
-const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-toolbar-overflow">A toolbar that fits</h2> <p class="pdx-txt-small pdx-ink-muted">The toolbar is one row at any width: the groups it has no room for go into the More menu at its\\n      end, from the last one back, and come out again when the room does. Here the full toolbar in a\\n      narrow column; every item is reached from More, with the mouse or the arrow keys.</p> <div class="demo-area narrow"><pdx-rich-text toolbar="full" label="Narrow editor" min-height="120px"></pdx-rich-text></div></section> <section><h2 class="pdx-txt-heading" id="rt-sticky-toolbar">Sticky toolbar</h2> <p class="pdx-txt-small pdx-ink-muted">With <code>sticky-toolbar</code> the toolbar stays at the top of the window while a long\\n      document scrolls under it; <code>--pdx-rt-sticky-offset</code> stops it below the app\\'s own\\n      header. Scroll the page through this document.</p> <div class="demo-area"><pdx-rich-text sticky-toolbar toolbar="bold italic underline | heading list | link | undo redo" label="Long document"></pdx-rich-text></div></section> <section><h2 class="pdx-txt-heading" id="rt-bubble-config">A bubble of your own</h2> <p class="pdx-txt-small pdx-ink-muted">With <code>toolbar-mode="bubble"</code>, <code>toolbar</code> says what the bubble offers. This one\\n      has bold, italic and link only; select a word to see it.</p> <div class="demo-area"><pdx-rich-text toolbar-mode="bubble" toolbar="bold italic | link" label="Comment" min-height="100px"></pdx-rich-text></div></section>'));
-const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n0.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n5=n4.firstChild;const n6=n3.nextSibling.nextSibling;const n7=n6.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n8=n7.firstChild;return [n2,n5,n8];};
+const __blk0=staticBlock(staticMarkup('<section><h2 class="pdx-txt-heading" id="rt-toolbar-overflow">A toolbar that fits</h2> <p class="pdx-txt-small pdx-ink-muted">The toolbar is one row at any width: the groups it has no room for go into the More menu at its\\n      end, from the last one back, and come out again when the room does. Here the full toolbar in a\\n      narrow column; every item is reached from More, with the mouse or the arrow keys.</p> <div class="demo-area narrow"><pdx-rich-text toolbar="full" label="Narrow editor" min-height="120px"></pdx-rich-text></div></section> <section><h2 class="pdx-txt-heading" id="rt-sticky-toolbar">Sticky toolbar</h2> <p class="pdx-txt-small pdx-ink-muted">With <code>sticky-toolbar</code> the toolbar stays at the top of the window while a long\\n      document scrolls under it; <code>--pdx-rt-sticky-offset</code> stops it below the app\\'s own\\n      header. Scroll the page through this document.</p> <div class="demo-area"><pdx-rich-text sticky-toolbar toolbar="bold italic underline | heading list | link | undo redo" label="Long document"></pdx-rich-text></div></section> <section><h2 class="pdx-txt-heading" id="rt-fonts">Size, font and line height</h2> <p class="pdx-txt-small pdx-ink-muted">Text is Small, Normal or Large and in the default, heading or monospace font; a paragraph is\\n      Tight, Normal or Loose. Each value is one of the theme\\'s tokens, never a free CSS size, so a\\n      document follows the theme it is shown in. Change the theme to see it.</p> <div class="demo-area"><pdx-rich-text toolbar="fontSize fontFamily lineHeight | bold italic | undo redo" label="Formatted note" min-height="120px"></pdx-rich-text></div></section> <section><h2 class="pdx-txt-heading" id="rt-bubble-config">A bubble of your own</h2> <p class="pdx-txt-small pdx-ink-muted">With <code>toolbar-mode="bubble"</code>, <code>toolbar</code> says what the bubble offers. This one\\n      has bold, italic and link only; select a word to see it.</p> <div class="demo-area"><pdx-rich-text toolbar-mode="bubble" toolbar="bold italic | link" label="Comment" min-height="100px"></pdx-rich-text></div></section>'));
+const __walk0=(r)=>{const n0=r.firstChild;const n1=n0.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n2=n1.firstChild;const n3=n0.nextSibling.nextSibling;const n4=n3.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n5=n4.firstChild;const n6=n3.nextSibling.nextSibling;const n7=n6.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n8=n7.firstChild;const n9=n6.nextSibling.nextSibling;const n10=n9.firstChild.nextSibling.nextSibling.nextSibling.nextSibling;const n11=n10.firstChild;return [n2,n5,n8,n11];};
 defineComponent('app-demo-comp-rich-text-toolbar', {
   props: {},
   setup(ctx) {
@@ -32860,6 +32860,21 @@ const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] }
     const shortDoc = {
       type: 'doc',
       content: [line('Select a word, or open More at the end of the toolbar for what did not fit.')],
+    };
+    
+    const marked = (text, type, attrs) => ({ type: 'text', text, marks: [{ type, attrs }] });
+    
+    const fontsDoc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', attrs: { lineHeight: 'loose' }, content: [
+          { type: 'text', text: 'A loose paragraph with ' }, marked('large', 'fontSize', { size: 'large' }),
+          { type: 'text', text: ' and ' }, marked('small', 'fontSize', { size: 'small' }),
+          { type: 'text', text: ' text, a ' }, marked('heading font', 'fontFamily', { family: 'heading' }),
+          { type: 'text', text: ' and ' }, marked('monospace', 'fontFamily', { family: 'mono' }), { type: 'text', text: '.' },
+        ] },
+        { type: 'paragraph', attrs: { lineHeight: 'tight' }, content: [{ type: 'text', text: 'A tight paragraph: put the caret here and open Line height.' }] },
+      ],
     };
     
     const topics = ['Scope', 'Timeline', 'Budget', 'Risks', 'Team', 'Next steps'];
@@ -32874,14 +32889,15 @@ const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] }
       ]),
     };
     ctx.el.setAttribute('data-pdx-a95et6', '');
-    return { line, shortDoc, topics, longDoc };
+    return { line, shortDoc, marked, fontsDoc, topics, longDoc };
   },
   render: (ctx) => (() => {
     const __frag=__blk0();
-    const [__el4,__el11,__el18]=__walk0(__frag);
+    const [__el4,__el11,__el16,__el23]=__walk0(__frag);
     bindComponentProp(__el4, "value", ()=>ctx.shortDoc);
     bindComponentProp(__el11, "value", ()=>ctx.longDoc);
-    bindComponentProp(__el18, "value", ()=>ctx.shortDoc);
+    bindComponentProp(__el16, "value", ()=>ctx.fontsDoc);
+    bindComponentProp(__el23, "value", ()=>ctx.shortDoc);
     return __frag;
   })(),
 });

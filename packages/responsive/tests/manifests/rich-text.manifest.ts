@@ -185,6 +185,25 @@ const TABLE = JSON.stringify({
     ],
 }).replace(/"/g, '&quot;');
 
+// Text's size and font and a block's line height (#1863): each value of the three lists, in a paragraph
+// of each line height and a loose heading.
+const span = (text: string, mark: string, attrs: Record<string, unknown>): object => ({ type: 'text', text, marks: [{ type: mark, attrs }] });
+const FONTS = JSON.stringify({
+    type: 'doc',
+    content: [
+        { type: 'paragraph', attrs: { lineHeight: 'loose' }, content: [
+            { type: 'text', text: 'Loose with ' }, span('large', 'fontSize', { size: 'large' }), { type: 'text', text: ', ' },
+            span('small', 'fontSize', { size: 'small' }), { type: 'text', text: ', ' },
+            span('heading', 'fontFamily', { family: 'heading' }), { type: 'text', text: ' and ' },
+            span('mono', 'fontFamily', { family: 'mono' }), { type: 'text', text: ' text.' },
+        ] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'The content\'s own line height.' }] },
+        { type: 'paragraph', attrs: { lineHeight: 'tight' }, content: [{ type: 'text', text: 'A tight paragraph.' }] },
+        { type: 'paragraph', attrs: { lineHeight: 'normal' }, content: [{ type: 'text', text: 'A normal paragraph.' }] },
+        { type: 'heading', attrs: { level: 2, lineHeight: 'loose' }, content: [{ type: 'text', text: 'A loose heading' }] },
+    ],
+}).replace(/"/g, '&quot;');
+
 export const richText: ComponentManifest = {
     name: 'rich-text',
     tag: 'pdx-rich-text',
@@ -254,6 +273,26 @@ export const richText: ComponentManifest = {
             html: `
                 <div style="width: 560px; max-width: 100%;">
                     <pdx-rich-text data-test="rt-table" toolbar="minimal" value="${TABLE}" aria-label="Plans"></pdx-rich-text>
+                </div>`,
+        },
+        {
+            // Size, font and line height from the theme's tokens (#1863), in the editor and in its saved HTML
+            // outside it. The references draw each token directly, so the contract holds whatever each
+            // theme sets it to.
+            id: 'rich-text-fonts',
+            title: 'Rich text — font size, font and line height from the theme',
+            html: `
+                <p style="margin: 0;">
+                    <span data-test="ref-lg" style="font-size: var(--pdx-text-lg);">Large</span>
+                    <span data-test="ref-sm" style="font-size: var(--pdx-text-sm);">Small</span>
+                    <span data-test="ref-heading" style="font-family: var(--pdx-font-heading);">Heading</span>
+                    <span data-test="ref-mono" style="font-family: var(--pdx-font-mono);">Mono</span>
+                </p>
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-fonts" toolbar="minimal" value="${FONTS}" aria-label="Notes"></pdx-rich-text>
+                </div>
+                <div data-test="saved">
+                    <p data-pdx-leading="loose">Saved, loose, <span data-pdx-size="large">large</span> and <span data-pdx-font="mono">mono</span>.</p>
                 </div>`,
         },
         {
@@ -866,6 +905,46 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-fonts': {
+                composition: [
+                    {
+                        description: 'a size or font is its token, a loose block twice its font size, the others in order — in the editor and in saved HTML',
+                        parent: 'body',
+                        children: {
+                            refLg: '[data-test="ref-lg"]',
+                            refSm: '[data-test="ref-sm"]',
+                            refHeading: '[data-test="ref-heading"]',
+                            refMono: '[data-test="ref-mono"]',
+                            large: '[data-test="rt-fonts"] .pdx-rt-content [data-pdx-size="large"]',
+                            small: '[data-test="rt-fonts"] .pdx-rt-content [data-pdx-size="small"]',
+                            heading: '[data-test="rt-fonts"] .pdx-rt-content [data-pdx-font="heading"]',
+                            mono: '[data-test="rt-fonts"] .pdx-rt-content [data-pdx-font="mono"]',
+                            loose: '[data-test="rt-fonts"] .pdx-rt-content p[data-pdx-leading="loose"]',
+                            plain: '[data-test="rt-fonts"] .pdx-rt-content p:not([data-pdx-leading])',
+                            tight: '[data-test="rt-fonts"] .pdx-rt-content p[data-pdx-leading="tight"]',
+                            normal: '[data-test="rt-fonts"] .pdx-rt-content p[data-pdx-leading="normal"]',
+                            looseHeading: '[data-test="rt-fonts"] .pdx-rt-content h2[data-pdx-leading="loose"]',
+                            savedLoose: '[data-test="saved"] p[data-pdx-leading="loose"]',
+                            savedLarge: '[data-test="saved"] [data-pdx-size="large"]',
+                            savedMono: '[data-test="saved"] [data-pdx-font="mono"]',
+                        },
+                        relations: [
+                            { description: 'large text is --pdx-text-lg', left: 'large.fontSize', op: '==', right: 'refLg.fontSize', tolerance: 0.1 },
+                            { description: 'small text is --pdx-text-sm', left: 'small.fontSize', op: '==', right: 'refSm.fontSize', tolerance: 0.1 },
+                            { description: 'heading text is in --pdx-font-heading', left: 'heading.fontFamily', op: '==', right: 'refHeading.fontFamily' },
+                            { description: 'mono text is in --pdx-font-mono', left: 'mono.fontFamily', op: '==', right: 'refMono.fontFamily' },
+                            { description: 'a loose paragraph is twice its font size', left: 'loose.lineHeight', op: '==', right: 'loose.fontSize + loose.fontSize', tolerance: 0.5 },
+                            { description: 'a loose heading is twice its font size, over its own line height', left: 'looseHeading.lineHeight', op: '==', right: 'looseHeading.fontSize + looseHeading.fontSize', tolerance: 0.5 },
+                            { description: 'tight is below normal', left: 'tight.lineHeight', op: '<', right: 'normal.lineHeight' },
+                            { description: 'normal is below the content\'s own', left: 'normal.lineHeight', op: '<', right: 'plain.lineHeight' },
+                            { description: 'the content\'s own is below loose', left: 'plain.lineHeight', op: '<', right: 'loose.lineHeight' },
+                            { description: 'saved HTML: large is --pdx-text-lg outside the editor', left: 'savedLarge.fontSize', op: '==', right: 'refLg.fontSize', tolerance: 0.1 },
+                            { description: 'saved HTML: mono is --pdx-font-mono outside the editor', left: 'savedMono.fontFamily', op: '==', right: 'refMono.fontFamily' },
+                            { description: 'saved HTML: loose is twice its font size outside the editor', left: 'savedLoose.lineHeight', op: '==', right: 'savedLoose.fontSize + savedLoose.fontSize', tolerance: 0.5 },
+                        ],
+                    },
+                ],
+            },
             'rich-text-indent': {
                 composition: [
                     {
@@ -1346,7 +1425,7 @@ export const richText: ComponentManifest = {
         // it on its first item, and ↓ walks every hidden item that can run, in the toolbar's order;
         // the ones that cannot (outdent on a paragraph with no indent, #1855; undo and redo with nothing to
         // undo) are there and unavailable, and the arrows pass them, as in every menu of the library. The
-        // nineteenth item, the shortcuts dialog (#1871), is the last; ↓ wraps. Escape gives the focus back to the More button, a
+        // twenty-second item, the shortcuts dialog (#1871), is the last; ↓ wraps. Escape gives the focus back to the More button, a
         // menu item of it opens its own menu from there, and Tab leaves the toolbar for the text.
         scenario: 'rich-text-toolbar-more',
         steps: [
@@ -1360,38 +1439,41 @@ export const richText: ComponentManifest = {
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(2)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(3)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(4)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(5)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(6)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(7)` },
             {
                 key: 'ArrowDown',
-                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(6)`,
-                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(5)`, name: 'aria-disabled', value: 'true' },
+                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(9)`,
+                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(8)`, name: 'aria-disabled', value: 'true' },
             },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(7)` },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(8)` },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(9)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(10)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(11)` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(12)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(13)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(14)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(15)` },
             {
                 key: 'ArrowDown',
-                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(15)`,
-                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(14)`, name: 'aria-disabled', value: 'true' },
+                expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(18)`,
+                expectAttr: { selector: `${MORE_MENU} [role="menuitem"]:nth-child(17)`, name: 'aria-disabled', value: 'true' },
             },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(16)` },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(17)` },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(18)` },
-            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(19):last-child` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(19)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(20)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(21)` },
+            { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(22):last-child` },
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)` },
             {
                 key: 'Escape',
                 expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]',
                 expectAttr: { selector: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]', name: 'aria-expanded', value: 'false' },
             },
-            // ↓ opens it too; Enter on its first item, Heading, opens the heading menu from the More button, on
-            // its first choice, Paragraph (#1855).
+            // ↓ opens it too; Enter on its first item, Font size (#1863), opens the size menu from the More
+            // button, on its checked choice, Normal: a radio menu opens on the current one (#1855).
             { key: 'ArrowDown', expectFocus: `${MORE_MENU} [role="menuitem"]:nth-child(1)` },
             {
                 key: 'Enter',
-                expectFocus: '.pdx-rt-menu[role="menu"] [role="menuitemradio"]:nth-child(1):has(pdx-icon[name="pilcrow"])',
+                expectFocus: '.pdx-rt-menu[role="menu"] [role="menuitemradio"][aria-checked="true"]:nth-child(2):has(pdx-icon[name="text-size"])',
                 expectAttr: { selector: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]', name: 'aria-expanded', value: 'true' },
             },
             { key: 'Escape', expectFocus: 'section:not([hidden]) [data-test="rt-more"] [data-menu="more"]' },
@@ -1430,7 +1512,9 @@ export const richText: ComponentManifest = {
             // The image popover's Upload tab with a provider, both refusals shown (#1712).
             'rich-text-image-upload',
             // A table with a merged cell, column widths, a row header and a cell background (#1862).
-            'rich-text-table-merged'],
+            'rich-text-table-merged',
+            // Size, font and line height from the theme (#1863).
+            'rich-text-fonts'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the
         // editor in fullscreen (#1868) and the shortcuts dialog (#1871).
         viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen',

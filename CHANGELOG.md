@@ -11,6 +11,20 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>` text has a size and a font, and a paragraph or heading a line height, from the
+  theme's tokens (#1863), never a free CSS value. Small and Large draw `--pdx-text-sm` and
+  `--pdx-text-lg`; Heading and Monospace `--pdx-font-heading` and `--pdx-font-mono`; Tight, Normal
+  and Loose the editor's `--pdx-rt-leading-tight|normal|loose` (1.25, 1.5, 2), which an app sets from
+  above. They are written as `<span data-pdx-size>`, `<span data-pdx-font>` and `<p data-pdx-leading>`
+  and read back; a value outside the lists is dropped. The rules that draw them are not scoped to the
+  editor, so saved HTML looks the same on any page with the stylesheet. The `full` toolbar has three
+  new menus, `fontSize`, `fontFamily` and `lineHeight`. A paste maps its sizes against its own normal
+  size (1.2× or more is Large, 0.85× or less Small; a heading's and a subscript's do not count), a
+  monospace family to Monospace, and drops any other family and every line height. The content's line
+  height reads `--pdx-rt-leading-content` (1.7, as before). New strings: `rich-text.fontSize`,
+  `fontSizeSmall`, `fontSizeNormal`, `fontSizeLarge`, `fontFamily`, `fontFamilyDefault`,
+  `fontFamilyHeading`, `fontFamilyMono`, `lineHeight`, `lineHeightDefault`, `lineHeightTight`,
+  `lineHeightNormal`, `lineHeightLoose`. New icons: `text-size`, `line-height`.
 - `<pdx-rich-text>` tables are edited as tables (#1862). A drag across cells, Shift+click or
   Shift+arrows select a rectangle, drawn over the cells and announced with `aria-selected`; Backspace
   empties it. The table menu merges the selection into one cell (`colspan`/`rowspan`, the content

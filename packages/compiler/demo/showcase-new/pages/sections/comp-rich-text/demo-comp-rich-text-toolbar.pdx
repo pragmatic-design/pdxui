@@ -36,6 +36,24 @@
   </section>
 
   <section>
+    <h2 class="pdx-txt-heading" id="rt-fonts">Size, font and line height</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      Text is Small, Normal or Large and in the default, heading or monospace font; a paragraph is
+      Tight, Normal or Loose. Each value is one of the theme's tokens, never a free CSS size, so a
+      document follows the theme it is shown in. Change the theme to see it.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        toolbar="fontSize fontFamily lineHeight | bold italic | undo redo"
+        :value="fontsDoc"
+        label="Formatted note"
+        min-height="120px"
+      ></pdx-rich-text>
+    </div>
+  </section>
+
+  <section>
     <h2 class="pdx-txt-heading" id="rt-bubble-config">A bubble of your own</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       With <code>toolbar-mode="bubble"</code>, <code>toolbar</code> says what the bubble offers. This one
@@ -59,6 +77,19 @@ const line = (text) => ({ type: 'paragraph', content: [{ type: 'text', text }] }
 const shortDoc = {
   type: 'doc',
   content: [line('Select a word, or open More at the end of the toolbar for what did not fit.')],
+};
+const marked = (text, type, attrs) => ({ type: 'text', text, marks: [{ type, attrs }] });
+const fontsDoc = {
+  type: 'doc',
+  content: [
+    { type: 'paragraph', attrs: { lineHeight: 'loose' }, content: [
+      { type: 'text', text: 'A loose paragraph with ' }, marked('large', 'fontSize', { size: 'large' }),
+      { type: 'text', text: ' and ' }, marked('small', 'fontSize', { size: 'small' }),
+      { type: 'text', text: ' text, a ' }, marked('heading font', 'fontFamily', { family: 'heading' }),
+      { type: 'text', text: ' and ' }, marked('monospace', 'fontFamily', { family: 'mono' }), { type: 'text', text: '.' },
+    ] },
+    { type: 'paragraph', attrs: { lineHeight: 'tight' }, content: [{ type: 'text', text: 'A tight paragraph: put the caret here and open Line height.' }] },
+  ],
 };
 const topics = ['Scope', 'Timeline', 'Budget', 'Risks', 'Team', 'Next steps'];
 const longDoc = {

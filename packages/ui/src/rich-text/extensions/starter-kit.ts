@@ -9,17 +9,17 @@ import { ClearFormatting } from '../commands/clear-formatting.js';
 import { TableCommands } from '../table/table-commands.js';
 
 // Marks
-import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subscript, Superscript } from './marks.js';
+import { Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, FontSize, FontFamily, Subscript, Superscript } from './marks.js';
 
 // Nodes
-import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll, TextAlignment } from './nodes.js';
+import { Paragraph, Heading, Blockquote, CodeBlock, BulletList, OrderedList, TaskList, ListItem, HardBreak, HorizontalRule, Image, SelectAll, TextAlignment, LineHeight } from './nodes.js';
 import { Mention, Variable } from './inline-atoms.js';
 import { FindReplace } from './find-replace.js';
 import { PastePlain } from './paste-plain.js';
 
 /** All mark extensions */
 export const AllMarks = bundle([
-  Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, Subscript, Superscript,
+  Bold, Italic, Underline, Strike, Code, Link, Highlight, TextColor, FontSize, FontFamily, Subscript, Superscript,
 ]);
 
 /** All node extensions */
@@ -46,8 +46,8 @@ export const StarterKit = bundle([
   // The toolbar's table and clear-formatting buttons (#1696).
   TableCommands,
   ClearFormatting,
-  // Paragraph and heading alignment (#1698).
-  TextAlignment,
+  // Paragraph and heading alignment (#1698); text size and font, and line height, from the theme (#1863).
+  TextAlignment, FontSize, FontFamily, LineHeight,
   // Mentions and mail-merge variables (#1699): read from a value and kept even without a source.
   Mention, Variable,
   // Find and replace (#1864): the search and the shortcuts; the panel is loaded when first opened.
@@ -79,7 +79,7 @@ export const DocumentKit = bundle([
   // The toolbar's table and clear-formatting buttons (#1696).
   TableCommands,
   ClearFormatting,
-  TextAlignment,
+  TextAlignment, FontSize, FontFamily, LineHeight,
   Mention, Variable,
   FindReplace,
   // Additional nodes for documents would go here (table, etc.)

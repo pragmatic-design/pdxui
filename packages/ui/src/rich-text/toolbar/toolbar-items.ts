@@ -5,6 +5,7 @@
 import { marksAtSelection } from '../model/selection.js';
 import { textAlignAt } from '../commands/align.js';
 import { headingLevelAt } from '../commands/blocks.js';
+import { fontFamilyAt, fontSizeAt, lineHeightAt } from '../commands/font.js';
 import { uiString } from '../../shared/i18n';
 import '../rich-text-strings';
 import type { Keymap } from '../state/plugin.js';
@@ -55,6 +56,9 @@ import iconPrinter from '../../icon/pragmatic/printer';
 import iconMoreHorizontal from '../../icon/pragmatic/more-horizontal';
 import iconKeyboard from '../../icon/pragmatic/keyboard';
 import iconClipboard from '../../icon/pragmatic/clipboard';
+import iconType from '../../icon/pragmatic/type';
+import iconTextSize from '../../icon/pragmatic/text-size';
+import iconLineHeight from '../../icon/pragmatic/line-height';
 
 /** The toolbar's icons on the page, before it draws them. Called by renderToolbar, not at load: this module has no load-time effect. */
 export function defineToolbarIcons(): void {
@@ -68,7 +72,7 @@ export function defineToolbarIcons(): void {
     eraser: iconEraser, 'align-left': iconAlignLeft, 'align-center': iconAlignCenter, 'align-right': iconAlignRight,
     'align-justify': iconAlignJustify, braces: iconBraces, search: iconSearch, omega: iconOmega,
     maximize: iconMaximize, printer: iconPrinter, 'more-horizontal': iconMoreHorizontal, keyboard: iconKeyboard,
-    clipboard: iconClipboard,
+    clipboard: iconClipboard, type: iconType, 'text-size': iconTextSize, 'line-height': iconLineHeight,
   });
 }
 
@@ -167,6 +171,27 @@ export const TOOLBAR_ITEMS: Record<string, ToolbarItem> = {
       { name: 'alignJustify', icon: 'align-justify', label: 'alignFull', command: 'alignJustify',
         isActive: (s) => textAlignAt(s) === 'justify' },
     ] },
+  // Text's size and font, and a paragraph's or heading's line height (#1863): a value of the theme's
+  // closed lists, the current one checked; the first choice of each takes the value off.
+  fontSize: { name: 'fontSize', icon: 'text-size', label: 'fontSize', command: '', type: 'dropdown', radio: true,
+    children: [
+      { name: 'fontSizeSmall', icon: 'text-size', label: 'fontSizeSmall', command: 'setFontSizeSmall', isActive: (s) => fontSizeAt(s) === 'small' },
+      { name: 'fontSizeNormal', icon: 'text-size', label: 'fontSizeNormal', command: 'unsetFontSize', isActive: (s) => fontSizeAt(s) === undefined },
+      { name: 'fontSizeLarge', icon: 'text-size', label: 'fontSizeLarge', command: 'setFontSizeLarge', isActive: (s) => fontSizeAt(s) === 'large' },
+    ] },
+  fontFamily: { name: 'fontFamily', icon: 'type', label: 'fontFamily', command: '', type: 'dropdown', radio: true,
+    children: [
+      { name: 'fontFamilyDefault', icon: 'type', label: 'fontFamilyDefault', command: 'unsetFontFamily', isActive: (s) => fontFamilyAt(s) === undefined },
+      { name: 'fontFamilyHeading', icon: 'heading', label: 'fontFamilyHeading', command: 'setFontFamilyHeading', isActive: (s) => fontFamilyAt(s) === 'heading' },
+      { name: 'fontFamilyMono', icon: 'code', label: 'fontFamilyMono', command: 'setFontFamilyMono', isActive: (s) => fontFamilyAt(s) === 'mono' },
+    ] },
+  lineHeight: { name: 'lineHeight', icon: 'line-height', label: 'lineHeight', command: '', type: 'dropdown', radio: true,
+    children: [
+      { name: 'lineHeightDefault', icon: 'line-height', label: 'lineHeightDefault', command: 'unsetLineHeight', isActive: (s) => lineHeightAt(s) === undefined },
+      { name: 'lineHeightTight', icon: 'line-height', label: 'lineHeightTight', command: 'setLineHeightTight', isActive: (s) => lineHeightAt(s) === 'tight' },
+      { name: 'lineHeightNormal', icon: 'line-height', label: 'lineHeightNormal', command: 'setLineHeightNormal', isActive: (s) => lineHeightAt(s) === 'normal' },
+      { name: 'lineHeightLoose', icon: 'line-height', label: 'lineHeightLoose', command: 'setLineHeightLoose', isActive: (s) => lineHeightAt(s) === 'loose' },
+    ] },
   quote: { name: 'quote', icon: 'quote', label: 'quote', command: 'toggleBlockquote' },
   // A code block where the caret is; in one, the menu of its language (#1855, toolbar-code-block.ts).
   // It opens a menu there, so it carries aria-haspopup, never aria-pressed.
@@ -224,7 +249,7 @@ export function itemName(item: ToolbarItem, keymap: Readonly<Keymap>): string {
 
 export const TOOLBAR_PRESETS: Record<string, string> = {
   full: 'bold italic underline strike subscript superscript | textColor highlightColor clearFormatting'
-    + ' | heading align list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source | fullscreen print shortcuts',
+    + ' | fontSize fontFamily | heading align lineHeight list indent outdent quote codeblock | link image table hr insertSymbol | undo redo | find source | fullscreen print shortcuts',
   standard: 'bold italic underline | textColor highlightColor clearFormatting | heading list | link image table | undo redo | source',
   compact: 'bold italic | link | undo redo',
   minimal: 'bold italic code',

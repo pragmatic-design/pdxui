@@ -533,7 +533,8 @@ pdx-rich-text:state(over-limit) > .pdx-rt-count {
   padding: var(--pdx-space-md) var(--pdx-space-lg);
   font-family: var(--pdx-font-sans);
   font-size: var(--pdx-text-base);
-  line-height: var(--pdx-leading-relaxed, 1.7);
+  /* The content's line height, `--pdx-rt-leading-content` from above; a token read here, never declared (#2010). */
+  line-height: var(--pdx-rt-leading-content, 1.7);
   color: var(--pdx-color-text);
   outline: none;
   /* min-height:100% resolved to 0 (the wrapper only has min-height, not height) → the editing
@@ -599,6 +600,18 @@ pdx-rich-text:state(readonly) .pdx-rt-content { cursor: default; user-select: te
 .pdx-rt-content [data-pdx-indent="6"] { --_pdx-rt-indent: 6; }
 .pdx-rt-content [data-pdx-indent="7"] { --_pdx-rt-indent: 7; }
 .pdx-rt-content [data-pdx-indent="8"] { --_pdx-rt-indent: 8; }
+
+/* Text's size and font and a block's line height (#1863), from the theme's tokens. Not scoped to the
+   editor: a value saved from it draws the same on any page with this sheet. The editor's own selector
+   beside each outweighs its heading rules above, which set a line height of their own. The line
+   heights are the editor's tokens, read with their values here, never declared (#2010). */
+[data-pdx-size="small"] { font-size: var(--pdx-text-sm); }
+[data-pdx-size="large"] { font-size: var(--pdx-text-lg); }
+[data-pdx-font="heading"] { font-family: var(--pdx-font-heading); }
+[data-pdx-font="mono"] { font-family: var(--pdx-font-mono); }
+[data-pdx-leading="tight"], .pdx-rt-content [data-pdx-leading="tight"] { line-height: var(--pdx-rt-leading-tight, 1.25); }
+[data-pdx-leading="normal"], .pdx-rt-content [data-pdx-leading="normal"] { line-height: var(--pdx-rt-leading-normal, 1.5); }
+[data-pdx-leading="loose"], .pdx-rt-content [data-pdx-leading="loose"] { line-height: var(--pdx-rt-leading-loose, 2); }
 
 .pdx-rt-content blockquote {
   border-left: 3px solid var(--pdx-color-primary);

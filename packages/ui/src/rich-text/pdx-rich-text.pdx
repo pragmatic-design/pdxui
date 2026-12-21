@@ -19,6 +19,10 @@
  *
  * @cssprop --pdx-rt-sticky-offset - How far below the top of the window a `sticky-toolbar` stops: the
  *   height of the app's fixed header. `0px` by default.
+ * @cssprop --pdx-rt-leading-content - The line height of the editor's text. `1.7` by default.
+ * @cssprop --pdx-rt-leading-tight - The line height of a paragraph or heading set to Tight (#1863). `1.25` by default.
+ * @cssprop --pdx-rt-leading-normal - The line height of a paragraph or heading set to Normal. `1.5` by default.
+ * @cssprop --pdx-rt-leading-loose - The line height of a paragraph or heading set to Loose. `2` by default.
  *
  * @alphaevent pdx-change
  * @alphadetail doc $event.detail.value

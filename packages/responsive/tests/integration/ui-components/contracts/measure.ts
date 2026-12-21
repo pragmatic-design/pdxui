@@ -399,6 +399,8 @@ export async function measureElement(page: Page, selector: string): Promise<Meas
             color: cs.color,
             opacity: parseFloat(cs.opacity),
             fontSize: parseFloat(cs.fontSize) || 0,
+            // The computed line height in px; 0 for `normal`, which the browser does not resolve.
+            lineHeight: parseFloat(cs.lineHeight) || 0,
             fontFamily: cs.fontFamily.substring(0, 60),
             fontWeight: cs.fontWeight,
             letterSpacing: cs.letterSpacing,
@@ -463,6 +465,8 @@ export async function measureMultiple(
                 color: cs.color,
                 opacity: parseFloat(cs.opacity),
                 fontSize: parseFloat(cs.fontSize) || 0,
+                // The computed line height in px; 0 for `normal`, which the browser does not resolve.
+                lineHeight: parseFloat(cs.lineHeight) || 0,
                 fontFamily: cs.fontFamily.substring(0, 60),
                 fontWeight: cs.fontWeight,
                 letterSpacing: cs.letterSpacing,

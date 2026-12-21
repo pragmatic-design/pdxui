@@ -1570,6 +1570,7 @@ export const scenarioPage: Record<string, string> = {
     "rich-text-indent": "tier-3",
     "rich-text-list-styles": "tier-3",
     "rich-text-table-merged": "tier-3",
+    "rich-text-fonts": "tier-3",
     "rich-text-basic": "tier-3",
     "rich-text-count": "tier-3",
     "rich-text-menu": "tier-3",

@@ -116,17 +116,23 @@ function unsetMarkType(type: string): CommandFn {
       dispatch(createTransaction(state).setStoredMarks(current.filter((m) => m.type !== type)));
       return true;
     }
-    // removeMark takes off the mark with the same attributes: one step per colour found in the range.
+    // removeMark takes off the mark with the same attributes: one step per value found in the range.
     const found: Mark[] = [];
     walkText(state.doc, (text, at, marks) => {
       if (at + text.length <= from || at >= to) return;
-      for (const m of marks) if (m.type === type && !found.some((f) => f.attrs.color === m.attrs.color)) found.push(m);
+      for (const m of marks) if (m.type === type && !found.some((f) => sameAttrs(f.attrs, m.attrs))) found.push(m);
     });
     const tr = createTransaction(state);
     for (const m of found) tr.removeMark(from, to, m);
     dispatch(tr);
     return true;
   };
+}
+
+/** Whether two marks' attributes are the same, key by key. */
+function sameAttrs(a: Mark['attrs'], b: Mark['attrs']): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => a[k] === b[k]);
 }
 
 /** Colour the selection's text with `color`, a CSS colour (#1696). */
@@ -158,6 +164,36 @@ export const TextColor: Extension = {
     },
   },
   commands: () => ({ unsetTextColor: unsetMarkType('textColor') }),
+};
+
+// Text's size and family from the theme's tokens (#1863): one value of a closed list, written as
+// `data-pdx-size` and `data-pdx-font`. Setting one replaces the other value, as a colour does.
+export const FontSize: Extension = {
+  name: 'fontSize',
+  marks: {
+    fontSize: {
+      attrs: { size: { default: '' } },
+    },
+  },
+  commands: () => ({
+    setFontSizeSmall: setMarkAttrs('fontSize', { size: 'small' }),
+    setFontSizeLarge: setMarkAttrs('fontSize', { size: 'large' }),
+    unsetFontSize: unsetMarkType('fontSize'),
+  }),
+};
+
+export const FontFamily: Extension = {
+  name: 'fontFamily',
+  marks: {
+    fontFamily: {
+      attrs: { family: { default: '' } },
+    },
+  },
+  commands: () => ({
+    setFontFamilyHeading: setMarkAttrs('fontFamily', { family: 'heading' }),
+    setFontFamilyMono: setMarkAttrs('fontFamily', { family: 'mono' }),
+    unsetFontFamily: unsetMarkType('fontFamily'),
+  }),
 };
 
 export const Subscript: Extension = {

@@ -93,6 +93,8 @@ export interface MeasuredElement {
     color: string;
     opacity: number;
     fontSize: number;
+    /** The computed `line-height` in px; 0 for `normal`, which the browser does not resolve to a length. */
+    lineHeight: number;
     fontFamily: string;
     fontWeight: string;
     letterSpacing: string;

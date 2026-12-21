@@ -156,7 +156,7 @@ export function hasNormalWeight(style: string): boolean {
 }
 
 /** A style's declarations as `[name, value]`, names lowercase. */
-function declarations(style: string): Array<[string, string]> {
+export function declarations(style: string): Array<[string, string]> {
   const out: Array<[string, string]> = [];
   for (const part of style.split(';')) {
     const colon = part.indexOf(':');
