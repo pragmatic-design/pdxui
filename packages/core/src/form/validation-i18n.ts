@@ -6,9 +6,14 @@
 //   2. <pdx-form-field> `error` prop (wrapper override)
 //   3. Form config message (per-field in FormConfig)
 //   4. Validator custom message (e.g., required('Name is required'))
-//   5. i18n locale resolver → fallback string
+//   5. i18n locale resolver, then the library's strings of `validation` → fallback string
 //
-// The locale resolver is set globally via setValidationLocale().
+// The locale resolver is set globally via setValidationLocale(). The library's strings are the
+// built-in messages as component strings (#1996): the language `installUiLocales` installs translates
+// them, and an app's `setComponentStrings('validation', …)` overrides them, like any library string.
+
+import { translatedComponentString } from '../i18n/component-strings';
+import { formatMessage } from '../i18n/translate';
 
 export interface ValidationMessage {
     /** i18n key (e.g., 'validation.required', 'validation.minLength'). */
@@ -80,9 +85,19 @@ export function resolveValidationMessage(result: ValidationResult): string | und
         if (translated) return translated;
     }
 
+    // Then the library's strings: a built-in message in the app's language, or as the app overrode it.
+    // The English is not read here: in English the message's own fallback says it. It is registered,
+    // for a check that a translation has every key, where the messages are made (validation-strings).
+    if (result.key.startsWith(KEY_PREFIX)) {
+        const library = translatedComponentString('validation', result.key.slice(KEY_PREFIX.length));
+        if (library !== undefined) return formatMessage(library, result.params ?? {});
+    }
+
     // Fall back to the built-in fallback
     return result.fallback;
 }
+
+const KEY_PREFIX = 'validation.';
 
 // ─── Helper: create structured message ────────────────────────
 

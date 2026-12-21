@@ -388,6 +388,11 @@ const fr: UiLocale = {
             backHome: '← Retour à l\'accueil', loadFailed: 'Impossible de charger la page : {message}',
             loaderFailed: 'Cette page n\'a pas pu charger ses données', retry: 'Réessayer',
         },
+        validation: {
+            required: 'Ce champ est obligatoire', minLength: '{min} caractères minimum', maxLength: '{max} caractères maximum',
+            email: 'Adresse e-mail non valide', pattern: 'Format non valide', url: 'URL non valide',
+            min: 'La valeur minimale est {min}', max: 'La valeur maximale est {max}', integer: 'Doit être un nombre entier',
+        },
         form: {
             invalid: '{count, plural, one {# champ à corriger} other {# champs à corriger}}',
             unsavedTitle: 'Modifications non enregistrées', unsavedMessage: 'Vous avez des modifications non enregistrées. Quitter quand même ?',

@@ -385,6 +385,11 @@ const id: UiLocale = {
             backHome: '← Kembali ke beranda', loadFailed: 'Gagal memuat halaman: {message}',
             loaderFailed: 'Halaman ini gagal memuat datanya', retry: 'Coba lagi',
         },
+        validation: {
+            required: 'Kolom ini wajib diisi', minLength: 'Minimal {min} karakter', maxLength: 'Maksimal {max} karakter',
+            email: 'Alamat email tidak valid', pattern: 'Format tidak valid', url: 'URL tidak valid',
+            min: 'Nilai minimum adalah {min}', max: 'Nilai maksimum adalah {max}', integer: 'Harus berupa bilangan bulat',
+        },
         form: {
             invalid: '{count} kolom perlu diperbaiki',
             unsavedTitle: 'Perubahan belum disimpan', unsavedMessage: 'Ada perubahan yang belum disimpan. Tetap keluar?',

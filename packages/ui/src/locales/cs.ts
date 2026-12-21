@@ -402,6 +402,11 @@ const cs: UiLocale = {
             backHome: '← Zpět na úvodní stránku', loadFailed: 'Stránku se nepodařilo načíst: {message}',
             loaderFailed: 'Této stránce se nepodařilo načíst data', retry: 'Zkusit znovu',
         },
+        validation: {
+            required: 'Toto pole je povinné', minLength: 'Alespoň {min} znaků', maxLength: 'Nejvýše {max} znaků',
+            email: 'Neplatná e-mailová adresa', pattern: 'Neplatný formát', url: 'Neplatná adresa URL',
+            min: 'Nejmenší hodnota je {min}', max: 'Největší hodnota je {max}', integer: 'Musí být celé číslo',
+        },
         form: {
             invalid: 'Pole k opravě: {count}',
             unsavedTitle: 'Neuložené změny', unsavedMessage: 'Máte neuložené změny. Přesto odejít?',

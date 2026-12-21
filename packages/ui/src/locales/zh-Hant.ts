@@ -383,6 +383,11 @@ const zhHant: UiLocale = {
             backHome: '← 返回首頁', loadFailed: '無法載入頁面：{message}',
             loaderFailed: '此頁面無法載入資料', retry: '重試',
         },
+        validation: {
+            required: '此欄位為必填', minLength: '至少 {min} 個字元', maxLength: '最多 {max} 個字元',
+            email: '電子郵件地址無效', pattern: '格式無效', url: 'URL 無效',
+            min: '最小值為 {min}', max: '最大值為 {max}', integer: '必須是整數',
+        },
         form: {
             invalid: '{count} 個欄位需要修改',
             unsavedTitle: '未儲存的變更', unsavedMessage: '有未儲存的變更。仍要離開嗎？',

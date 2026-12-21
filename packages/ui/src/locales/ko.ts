@@ -382,6 +382,11 @@ const ko: UiLocale = {
             backHome: '← 홈으로 돌아가기', loadFailed: '페이지를 로드할 수 없습니다: {message}',
             loaderFailed: '이 페이지의 데이터를 로드하지 못했습니다', retry: '다시 시도',
         },
+        validation: {
+            required: '필수 입력 항목입니다', minLength: '최소 {min}자 이상 입력하세요', maxLength: '최대 {max}자까지 입력할 수 있습니다',
+            email: '올바르지 않은 이메일 주소입니다', pattern: '올바르지 않은 형식입니다', url: '올바르지 않은 URL입니다',
+            min: '최솟값은 {min}입니다', max: '최댓값은 {max}입니다', integer: '정수여야 합니다',
+        },
         form: {
             invalid: '수정할 항목 {count}개',
             unsavedTitle: '저장되지 않은 변경 사항', unsavedMessage: '저장되지 않은 변경 사항이 있습니다. 그래도 나가시겠습니까?',

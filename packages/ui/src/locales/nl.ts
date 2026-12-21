@@ -386,6 +386,11 @@ const nl: UiLocale = {
             backHome: '← Terug naar de startpagina', loadFailed: 'Kan de pagina niet laden: {message}',
             loaderFailed: 'Deze pagina kon haar gegevens niet laden', retry: 'Opnieuw proberen',
         },
+        validation: {
+            required: 'Dit veld is verplicht', minLength: 'Minimaal {min} tekens', maxLength: 'Maximaal {max} tekens',
+            email: 'Ongeldig e-mailadres', pattern: 'Ongeldige notatie', url: 'Ongeldige URL',
+            min: 'De kleinste waarde is {min}', max: 'De grootste waarde is {max}', integer: 'Moet een geheel getal zijn',
+        },
         form: {
             invalid: '{count, plural, one {# veld te corrigeren} other {# velden te corrigeren}}',
             unsavedTitle: 'Niet-opgeslagen wijzigingen', unsavedMessage: 'Je hebt niet-opgeslagen wijzigingen. Toch verlaten?',

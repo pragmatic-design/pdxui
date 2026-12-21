@@ -641,6 +641,10 @@ semver.
 
 ### Fixes
 
+- The built-in validators' messages follow the library's language (#1996). «This field is required»
+  stayed in English with `installUiLocales()` and a shipped language active: the language packs now
+  carry the strings of `validation`, and an app changes one with `setComponentStrings('validation', …)`.
+  A resolver set with `setValidationLocale()` still wins, and in English the messages are unchanged.
 - `pdx-scheduler` emits `period-change` once at mount, with the view and the range it shows (#1996). It
   fired only when the period moved, so an app that loads its events by period had nothing to load the
   first one from. A listener added right after the element is appended hears it too.

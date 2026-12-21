@@ -30,6 +30,10 @@ import { guardUnsavedWork } from '../../../core/src/form/confirm-leave';
 const quiet = vi.spyOn(console, 'warn').mockImplementation(() => {});
 guardUnsavedWork(() => false);
 quiet.mockRestore();
+// The validators' messages (#1996): core registers them on the first message a validator makes.
+import { resolveValidationMessage } from '../../../core/src/form/validation-i18n';
+import { required, minLength } from '../../../core/src/form/validators';
+resolveValidationMessage(required()(''));
 
 /**
  * The arguments a message reads, `{name}` and the variable of a `{n, plural, …}`, wherever they sit:
@@ -204,6 +208,16 @@ describe('installUiLocales follows the app\'s locale', () => {
         expect(today()).toBe('Oggi');
         setLocale('en');
         expect(today()).toBe('Today');
+    });
+
+    it('the validators\' messages follow the language too (#1996)', async () => {
+        initI18n({ locales: ['en', 'it'], default: 'en' });
+        stop = installUiLocales();
+        expect(resolveValidationMessage(required()(''))).toBe('This field is required');
+        setLocale('it');
+        await loaded();
+        expect(resolveValidationMessage(required()(''))).toBe('Campo obbligatorio');
+        expect(resolveValidationMessage(minLength(3)('ab'))).toBe('Minimo 3 caratteri');
     });
 
     it('a regional locale reads its language', async () => {
