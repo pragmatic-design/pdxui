@@ -255,9 +255,12 @@ function binding(): { source: DataSource<Row>; field: string; record: Row | unde
   return { source: src, field: fieldName, record: findRecord(src, id) };
 }
 
-const replaceDoc = (view: EditorView, d: DocNode) => {
+/** Replace the document. `load` marks a document loaded rather than edited: the history keeps nothing
+ *  to go back to before it (#2017). */
+const replaceDoc = (view: EditorView, d: DocNode, load = false) => {
   const tr = view.createTransaction();
   tr.setMeta('replaceDoc', d);
+  if (load) tr.setMeta('historyLoad', true);
   view.dispatch(tr);
 };
 
@@ -487,7 +490,7 @@ $effect(() => {
     const view = new EditorView(config);
     editorView = view;
 
-    if (initialIsHtml) replaceDoc(view, htmlToDoc(initialValue as string, view));
+    if (initialIsHtml) replaceDoc(view, htmlToDoc(initialValue as string, view), true);
     reflected = initialValue;
     building = false;
     countCharacters(view);

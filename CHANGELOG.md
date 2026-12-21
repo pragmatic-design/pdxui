@@ -710,6 +710,9 @@ semver.
 
 ### Fixes
 
+- `<pdx-rich-text output="html">` no longer counts its initial value as an edit (#2017): undo right
+  after the page loaded emptied the editor, and the undo button was available before anything was
+  typed. A JSON value never did. A `value` or `setHTML()` set later is still a step that undo reverts.
 - A component token set on the element, on a section or at `:root` reaches `pdx-kanban`,
   `pdx-signature-pad`, `pdx-app-shell` and `pdx-kbd` (#2010). Their stylesheets declared the token on
   an inner element, which hid every value set from above: `--pdx-kanban-column-width`, the three

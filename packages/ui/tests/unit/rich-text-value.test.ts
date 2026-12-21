@@ -16,6 +16,7 @@ type RichText = HTMLElement & {
     setHTML(html: string): void;
     getJSON(): unknown;
     setJSON(json: unknown): void;
+    execCommand(name: string): boolean | undefined;
 };
 
 /** The editor builds in requestAnimationFrame: wait for its editing area, frame by frame. */
@@ -85,6 +86,18 @@ describe('pdx-rich-text value contract', () => {
         await built(el);
         expect(el.querySelectorAll('.pdx-rt-wrapper').length).toBe(1);
         expect(el.getHTML()).toContain('tenuto');
+    });
+
+    // Loading the initial value is not an edit (#2017): an HTML one went in as a transaction after
+    // the view existed, and the history kept the empty document before it to go back to.
+    it.each([
+        ['html', '<p>a</p>'],
+        ['json', { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'a' }] }] }],
+    ])('output="%s": undo right after the load leaves the initial value, and undo is unavailable', async (output, value) => {
+        const el = await make(e => { e.setAttribute('output', output); e.setAttribute('toolbar', 'undo redo'); e.value = value; });
+        expect(el.querySelector('[data-command="undo"]')!.getAttribute('aria-disabled')).toBe('true');
+        el.execCommand('undo');
+        expect(el.getHTML()).toBe('<p>a</p>');
     });
 
     it('label names the editing area', async () => {
