@@ -641,6 +641,9 @@ semver.
 
 ### Fixes
 
+- `pdx-scheduler` emits `period-change` once at mount, with the view and the range it shows (#1996). It
+  fired only when the period moved, so an app that loads its events by period had nothing to load the
+  first one from. A listener added right after the element is appended hears it too.
 - `pdx-checkbox-group` takes its value as an array as well as comma-separated, and answers in the
   shape it was given (#1996). An array threw `val.split is not a function`, though the group's form
   value was an array already.
