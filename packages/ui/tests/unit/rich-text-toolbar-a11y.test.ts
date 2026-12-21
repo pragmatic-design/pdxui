@@ -63,15 +63,15 @@ describe('pdx-rich-text toolbar — labels come from the string registry', () =>
         expect(labels.filter(l => !l.startsWith('IT-')), 'these labels are still literals').toEqual([]);
     });
 
-    it('the image controls (align, remove) are named from the registry too', async () => {
-        setComponentStrings('rich-text', { alignLeft: 'Allinea a sinistra', removeImage: 'Rimuovi immagine' });
+    it('the image controls (align, alt text, remove) are named from the registry too', async () => {
+        setComponentStrings('rich-text', { alignLeft: 'Allinea a sinistra', imageAlt: 'Testo alternativo', removeImage: 'Rimuovi immagine' });
         const el = await mountEditor() as HTMLElement & { setHTML(markup: string): void };
         el.setHTML('<p>a</p><img src="https://example.com/x.png" alt="x"><p>b</p>');
         await settle();
         const controls = Array.from(el.querySelectorAll<HTMLButtonElement>('.pdx-rt-image-align-btn'));
-        expect(controls.length, 'no image controls rendered').toBe(5);
+        expect(controls.length, 'no image controls rendered').toBe(6);
         const names = controls.map(b => b.getAttribute('aria-label'));
-        expect(names).toEqual(['Allinea a sinistra', 'Align center', 'Align right', 'Align full', 'Rimuovi immagine']);
+        expect(names).toEqual(['Allinea a sinistra', 'Align center', 'Align right', 'Align full', 'Testo alternativo', 'Rimuovi immagine']);
         expect(controls[0].title).toBe('Allinea a sinistra');
     });
 });

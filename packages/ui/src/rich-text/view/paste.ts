@@ -8,6 +8,7 @@
 // line break is a hard break. Inside a code block every paste is the raw text.
 // Under a `maxlength` (#1865) a paste is cut to what fits, by characters of its text, its formatting
 // kept up to the cut; one with no room left changes nothing.
+// Image files go to the editor's `onImageFiles` (#1712), after `pdx-paste` has seen them.
 
 import type { DocNode, Pos } from '../model/types.js';
 import { createNode, createText, isText, nodeSize, contentSize, mergeAdjacentText, resolvePos } from '../model/node.js';
@@ -41,6 +42,11 @@ export interface PasteOptions {
   onPaste?: (detail: PasteDetail) => boolean;
   /** The most characters the document may hold (#1865); 0 or absent is no limit. */
   maxLength?: number;
+  /**
+   * Takes the pasted image files (#1712): uploaded through the editor's provider, or inline as data
+   * without one. Absent, image files are not pasted.
+   */
+  onImageFiles?: (files: File[]) => void;
 }
 
 /** What a paste brings: the clipboard's markup and text, its files, and whether it goes in as text. */
@@ -72,10 +78,11 @@ export function handlePaste(target: PasteTarget, e: ClipboardEvent, options: Pas
     return;
   }
 
-  // Pasted image files keep their own path until #1712 replaces it.
-  const image = files.find((file) => file.type.startsWith('image/'));
-  if (image) {
-    pasteImageFile(target, image);
+  // Image files go to the editor, which uploads them or puts them in as data (#1712); the clipboard's
+  // HTML for the same picture (a browser puts both) is not pasted beside them.
+  const images = files.filter((file) => file.type.startsWith('image/'));
+  if (images.length > 0) {
+    options.onImageFiles?.(images);
     return;
   }
 
@@ -326,32 +333,4 @@ function endOfContent(node: DocNode, start: Pos): Pos {
   if (isText(node) || node.content.length === 0) return start + nodeSize(node);
   const lastChild = node.content[node.content.length - 1];
   return endOfContent(lastChild, start + nodeSize(node) - 1 - nodeSize(lastChild));
-}
-
-/** A pasted image file becomes an image block after the caret's block, as a data URL. */
-function pasteImageFile(target: PasteTarget, file: File): void {
-  const reader = new FileReader();
-  reader.onload = () => {
-    const src = reader.result as string;
-    const doc = target.state.doc;
-    const from = selFrom(target.state.selection);
-    let offset = 0;
-    const newChildren: DocNode[] = [];
-    let inserted = false;
-    for (const child of doc.content) {
-      const size = nodeSize(child);
-      newChildren.push(child);
-      if (!inserted && offset + size > from) {
-        newChildren.push(createNode('image', { src, alt: file.name, align: 'center' }));
-        inserted = true;
-      }
-      offset += size;
-    }
-    if (!inserted) newChildren.push(createNode('image', { src, alt: file.name, align: 'center' }));
-    const newDoc = createNode(doc.type, doc.attrs, newChildren, doc.marks);
-    const tr = target.createTransaction();
-    tr.setMeta('replaceDoc', newDoc);
-    target.dispatch(tr);
-  };
-  reader.readAsDataURL(file);
 }

@@ -66,7 +66,7 @@ const differences: Record<string, ComponentStrings> = {
     'rich-text': {
         alignCenter: 'Centrar', deleteRow: 'Eliminar linha', deleteColumn: 'Eliminar coluna', deleteTable: 'Eliminar tabela',
         subscript: 'Inferior à linha', superscript: 'Superior à linha', indent: 'Aumentar avanço', outdent: 'Diminuir avanço',
-        linkNewTab: 'Abrir num novo separador', removeLink: 'Remover a ligação', imageFromUrl: 'A partir de URL',
+        linkNewTab: 'Abrir num novo separador', removeLink: 'Remover a ligação', imageFromUrl: 'A partir de URL', imageUpload: 'Carregar', imageBrowse: 'Procurar', imageFile: 'Ficheiro de imagem', imageDrop: 'ou largue aqui uma imagem', imageFileRequired: 'Escolha um ficheiro de imagem', imageUploading: 'A carregar {name}', cancelUpload: 'Cancelar o carregamento', imageUploadFailed: 'Não foi possível carregar {name}: {reason}', imageTooLarge: '{name} excede {size} e não foi inserida',
         invalidUrl: 'Introduza um endereço válido', invalidWidth: 'Introduza uma largura em píxeis inteiros',
     },
     'search-input': { searching: 'A pesquisar' },

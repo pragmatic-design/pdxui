@@ -259,7 +259,7 @@ const pl: UiLocale = {
             greekPsi: 'psi', greekOmega: 'omega',
             noResults: 'Brak wyników',
             linkText: 'Tekst', linkNewTab: 'Otwórz w nowej karcie', removeLink: 'Usuń łącze',
-            imageDecorative: 'Dekoracyjny (bez tekstu alternatywnego)', imageWidth: 'Szerokość (px)', imageFromUrl: 'Z adresu URL',
+            imageDecorative: 'Dekoracyjny (bez tekstu alternatywnego)', imageWidth: 'Szerokość (px)', imageFromUrl: 'Z adresu URL', imageUpload: 'Prześlij', imageBrowse: 'Przeglądaj', imageFile: 'Plik obrazu', imageDrop: 'lub upuść obraz tutaj', imageFileRequired: 'Wybierz plik obrazu', imageUploading: 'Przesyłanie {name}', cancelUpload: 'Anuluj przesyłanie', imageUploadFailed: 'Nie udało się przesłać {name}: {reason}', imageTooLarge: '{name} jest większy niż {size} i nie został wstawiony',
             apply: 'Zastosuj', insert: 'Wstaw', cancel: 'Anuluj', invalidUrl: 'Wpisz prawidłowy adres',
             altRequired: 'Opisz obraz lub oznacz go jako dekoracyjny', invalidWidth: 'Wpisz szerokość w pełnych pikselach',
         },

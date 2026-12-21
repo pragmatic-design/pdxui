@@ -248,7 +248,7 @@ const ko: UiLocale = {
             greekPsi: '프시', greekOmega: '오메가',
             noResults: '결과 없음',
             linkText: '텍스트', linkNewTab: '새 탭에서 열기', removeLink: '링크 제거', imageDecorative: '장식용 (대체 텍스트 없음)', imageWidth: '너비 (px)',
-            imageFromUrl: 'URL에서', apply: '적용', insert: '삽입', cancel: '취소', invalidUrl: '올바른 주소를 입력하세요',
+            imageFromUrl: 'URL에서', imageUpload: '업로드', imageBrowse: '찾아보기', imageFile: '이미지 파일', imageDrop: '또는 이미지를 여기에 놓으세요', imageFileRequired: '이미지 파일을 선택하세요', imageUploading: '{name} 업로드 중', cancelUpload: '업로드 취소', imageUploadFailed: '{name}을(를) 업로드할 수 없습니다: {reason}', imageTooLarge: '{name}이(가) {size}보다 커서 삽입되지 않았습니다', apply: '적용', insert: '삽입', cancel: '취소', invalidUrl: '올바른 주소를 입력하세요',
             altRequired: '이미지를 설명하거나 장식용으로 표시하세요', invalidWidth: '너비를 정수 픽셀로 입력하세요',
         },
         'search-input': { clear: '검색 지우기', searching: '검색 중', placeholder: '검색...' },

@@ -252,7 +252,7 @@ const hi: UiLocale = {
             greekPsi: 'साई', greekOmega: 'ओमेगा',
             noResults: 'कोई परिणाम नहीं',
             linkText: 'टेक्स्ट', linkNewTab: 'नए टैब में खोलें', removeLink: 'लिंक हटाएँ',
-            imageDecorative: 'सजावटी (कोई वैकल्पिक टेक्स्ट नहीं)', imageWidth: 'चौड़ाई (px)', imageFromUrl: 'URL से',
+            imageDecorative: 'सजावटी (कोई वैकल्पिक टेक्स्ट नहीं)', imageWidth: 'चौड़ाई (px)', imageFromUrl: 'URL से', imageUpload: 'अपलोड करें', imageBrowse: 'ब्राउज़ करें', imageFile: 'छवि फ़ाइल', imageDrop: 'या यहाँ एक छवि छोड़ें', imageFileRequired: 'एक छवि फ़ाइल चुनें', imageUploading: '{name} अपलोड हो रही है', cancelUpload: 'अपलोड रद्द करें', imageUploadFailed: '{name} अपलोड नहीं हो सकी: {reason}', imageTooLarge: '{name} {size} से बड़ी है और डाली नहीं गई',
             apply: 'लागू करें', insert: 'सम्मिलित करें', cancel: 'रद्द करें', invalidUrl: 'एक मान्य पता दर्ज करें',
             altRequired: 'छवि का वर्णन करें, या उसे सजावटी चिह्नित करें', invalidWidth: 'पूरे पिक्सेल में चौड़ाई दर्ज करें',
         },

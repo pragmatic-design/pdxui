@@ -1,6 +1,6 @@
 # Component strings — every key, its English default, where it is declared
 
-> Generated from the sources. 1097 keys in 95 components.
+> Generated from the sources. 1106 keys in 95 components.
 
 Override any of them with **one** call, **before the app mounts** — see the recipe "An app that is not in
 English":
@@ -705,6 +705,7 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `bold` | `Bold` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `bulletList` | `Bullet list` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `cancel` | `Cancel` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `cancelUpload` | `Cancel upload` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `clearFormatting` | `Clear formatting` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `closeFind` | `Close` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `code` | `Code` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
@@ -780,8 +781,16 @@ and the other `{name}`s are placeholders, filled at render: keep them in the tra
 | `rich-text` | `hr` | `Horizontal rule` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `image` | `Insert image` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `imageAlt` | `Alt text` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageBrowse` | `Browse` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `imageDecorative` | `Decorative (no alt text)` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageDrop` | `or drop an image here` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageFile` | `Image file` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageFileRequired` | `Choose an image file` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `imageFromUrl` | `From URL` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageTooLarge` | `{name} is larger than {size} and was not inserted` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageUpload` | `Upload` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageUploadFailed` | `Could not upload {name}: {reason}` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
+| `rich-text` | `imageUploading` | `Uploading {name}` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `imageUrl` | `Image URL` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `imageWidth` | `Width (px)` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |
 | `rich-text` | `indent` | `Increase indent` | `@pdxui/ui/src/rich-text/rich-text-strings.ts` |

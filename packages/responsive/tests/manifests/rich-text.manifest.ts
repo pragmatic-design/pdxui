@@ -390,6 +390,40 @@ export const richText: ComponentManifest = {
                 await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
         },
         {
+            // The image popover with a file provider (#1712): its Upload tab, Insert with no file and no
+            // alt, both refused. A scenario page has no module to import a provider from: a stub in place.
+            id: 'rich-text-image-upload',
+            title: 'Rich text — the image popover with a provider, Upload with nothing chosen',
+            html: `
+                <div style="width: 560px; max-width: 100%; min-height: 520px;">
+                    <pdx-rich-text
+                        data-test="rt-upload"
+                        toolbar="bold link image"
+                        value="${VALUE}"
+                        aria-label="Article body"
+                    ></pdx-rich-text>
+                </div>`,
+            setup: `
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-upload"]');
+                el.provider = {
+                    async list() { return { entries: [] }; },
+                    async stat(path) { return { path, name: '', kind: 'folder' }; },
+                    async createFolder() {}, async rename() {}, async move() {}, async remove() {},
+                    async upload() { throw new Error('not in a scenario'); },
+                    async download() { return new Blob(); },
+                };
+                const trigger = el.querySelector('.pdx-rt-toolbar-btn[data-panel="image"]');
+                if (trigger) trigger.click();
+                let tab = null;
+                while (!(tab = [...document.querySelectorAll('.pdx-rt-image-popover [role="tab"]')].find(t => t.textContent === 'Upload'))) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                tab.click();
+                const form = document.querySelector('.pdx-rt-image-upload');
+                form.requestSubmit();
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
             // The find panel (#1864), opened with Ctrl+H in replace mode, «o» searched: two matches in
             // «Hello world», drawn as highlights, the panel at the top of the editing area.
             id: 'rich-text-find',
@@ -832,6 +866,40 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            'rich-text-image-upload': {
+                standalone: [
+                    {
+                        // Both refusals, a missing file and a missing alt, in the danger colour's ink.
+                        selector: '.pdx-rt-image-upload .pdx-rt-popover-error:not([hidden])',
+                        description: 'the refusals of the upload form read on the popover',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        // The drop zone's hint, muted: still a text to read.
+                        selector: '.pdx-rt-image-upload .pdx-rt-image-drop',
+                        description: 'the drop zone says what it takes, readably',
+                        contrast: { op: '>=', value: 4.5 },
+                        height: { op: '>=', value: 40 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the upload form, its drop zone and its refusal sit inside the popover',
+                        parent: 'body',
+                        children: {
+                            popover: '.pdx-rt-image-popover .pdx-popover-float',
+                            form: '.pdx-rt-image-upload',
+                            drop: '.pdx-rt-image-upload .pdx-rt-image-drop',
+                            error: '.pdx-rt-image-upload .pdx-rt-popover-error:not([hidden])',
+                        },
+                        relations: [
+                            { description: 'form within the popover', left: 'form', op: 'contained-in', right: 'popover' },
+                            { description: 'drop zone within the form', left: 'drop', op: 'contained-in', right: 'form' },
+                            { description: 'refusal within the form', left: 'error', op: 'contained-in', right: 'form' },
+                        ],
+                    },
+                ],
+            },
             'rich-text-find': {
                 standalone: [
                     {
@@ -1050,7 +1118,7 @@ export const richText: ComponentManifest = {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
             'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols',
             'rich-text-fullscreen', 'rich-text-toolbar-more', 'rich-text-sticky', 'rich-text-shortcuts-open',
-            'rich-text-count'],
+            'rich-text-count', 'rich-text-image-upload'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -1220,11 +1288,13 @@ export const richText: ComponentManifest = {
             // The character count, within the limit and past it (#1865).
             'rich-text-count',
             // The keyboard shortcuts dialog (#1871).
-            'rich-text-shortcuts-open'],
+            'rich-text-shortcuts-open',
+            // The image popover's Upload tab with a provider, both refusals shown (#1712).
+            'rich-text-image-upload'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the
         // editor in fullscreen (#1868) and the shortcuts dialog (#1871).
         viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen',
-            'rich-text-shortcuts-open'],
+            'rich-text-shortcuts-open', 'rich-text-image-upload'],
         // Not on the mentions scenario: its suggestion list overlaps the text, and a mask would hide the
         // names; the runner shoots with `caret: 'hide'`, which is what the caret needs.
         mask: ['section:not([hidden]) [data-test="rt"] [data-part="input"]'],

@@ -86,6 +86,20 @@ a width in pixels; the alt is required unless «Decorative» is checked, which w
 applies, Escape cancels and returns the focus to the text at the same selection. No `window.prompt`:
 every label is a `rich-text` string.
 
+Images and files: give the editor a `provider` (a `FileProvider`, as pdx-file-manager takes, set as a
+property) and the image popover adds **Upload** (a file field and a drop zone) and **Browse**
+(pdx-file-manager as a single picker of images) beside the address; a pasted image file is uploaded to
+`/images` and loads from the URL the provider gives, or from its content as data up to 1 MB. While it
+uploads, the `upload` part under the text shows its progress and a Cancel button; it goes in where it
+was pasted, even if the text above changed meanwhile, and a failed upload is said in a toast. Without a
+provider a pasted image goes in as a `data:` URL up to 1 MB, and a larger one is refused. A pasted image
+has no alt: the image's own toolbar has «Alt text» to give one, or mark it decorative.
+
+```html
+<pdx-rich-text :provider="files"></pdx-rich-text>
+<!-- script: const files = createMemoryFileProvider(); (or your server's FileProvider) -->
+```
+
 `find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
 popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
 
@@ -156,6 +170,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 | `placeholder` | `placeholder` | string | `''` | Placeholder text shown while empty. |
 | `pasteMode` | `pastemode` | 'formatted' \| 'plain' | `'formatted'` | How a paste reads the clipboard (#1849): `formatted` keeps clean formatting, `plain` takes the text only. Ctrl/Cmd+Shift+V pastes the next paste as plain text either way, and the `pasteText` toolbar item switches the mode until it is pressed again. Inside a code block a paste is always text. |
 | `maxlength` | `maxlength` | number | `0` | The most characters the text may hold (#1865), counted as `getCharacterCount()` counts them; 0 is no limit. Typing stops at it and a paste is cut to fit; a value set from outside is never cut, and past the limit the form validity is `tooLong`. |
+| `provider` | — | FileProvider \| null | `null` | Where images are kept (#1712), the `FileProvider` pdx-file-manager takes; a property, not an attribute. With it the image button offers Upload and Browse beside the address, and a pasted or dropped image file is uploaded to `/images` and loads from there. Without it a pasted image goes in as a `data:` URL up to 1 MB, and a larger one is refused; `pdx-paste` sees the files first and may cancel. |
 | `showCount` | `showcount` | boolean | `false` | A count under the editing area, `N/max` with a `maxlength` and `N` without (#1865). |
 | `readonly` | `readonly` | boolean | `false` | Makes the value read-only — visible but not editable. |
 | `autofocus` | `autofocus` | boolean | `false` | Focuses the editor on mount. |
@@ -195,7 +210,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 
 **States:** `:state(readonly)` — `readonly` is set; the text is not editable and the textbox is aria-readonly.; `:state(fullscreen)` — The editor fills the window, over the page, which does not scroll; Escape leaves it.; `:state(printing)` — The page is printing this editor's document, alone and at its full length.; `:state(over-limit)` — The text is longer than `maxlength`, which only a value set from outside can make it; the form validity is `tooLong` and the count shows it.
 
-**Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.; `[data-part="count"]` — The character count under the editing area, `N/max` or `N`, with `show-count`.
+**Parts:** `[data-part="toolbar"]` — The formatting toolbar, with `toolbar-mode="top"`.; `[data-part="field"]` — The frame around the text: its height and scrolling.; `[data-part="input"]` — The editing area, a contenteditable `role="textbox"`.; `[data-part="count"]` — The character count under the editing area, `N/max` or `N`, with `show-count`.; `[data-part="upload"]` — The line under the editing area while a pasted or dropped image uploads, `role="status"`: a row per file with its progress and a Cancel button; hidden when nothing uploads.
 
 **Tokens:** `--pdx-rt-sticky-offset` — How far below the top of the window a `sticky-toolbar` stops: the height of the app's fixed header. `0px` by default.. Set one at `:root`, on a subtree, or on the element itself.
 
@@ -517,6 +532,36 @@ function onPaste(e) {
   // Keep the link text, drop the link.
   e.detail.html = html.replace(/<a\b[^>]*>|<\/a>/gi, '');
   lastPaste = `${plain ? 'plain' : 'formatted'}, ${text.length} characters`;
+}
+```
+
+**Images through a file provider** — With a `provider`, the image button offers Upload and Browse beside the address, and a pasted image file is uploaded to `/images`; while it uploads, the line under the text shows its progress and a Cancel button, and it goes in where it was pasted. A pasted image has no alt text: select it and use Alt text in its toolbar. Here the store is the in-memory provider; what it holds is listed under the editor.
+
+```html
+<div class="demo-area">
+  <pdx-rich-text
+    toolbar="bold italic | image | undo redo"
+    aria-label="Write with images"
+    min-height="160px"
+    :provider="store"
+    @value-change="list()"
+  ></pdx-rich-text>
+  <ul class="files pdx-txt-small">
+    @for (files as file; track file) { <li><code>{{ file }}</code></li> }
+  </ul>
+</div>
+```
+
+```js
+import type { FileProvider } from '@pdxui/ui/file-provider';
+import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
+
+const store: FileProvider = createMemoryFileProvider();
+let files = $signal<string[]>([]);
+
+async function list(): Promise<void> {
+  const listed = await store.list('/images').catch(() => ({ entries: [] }));
+  files = listed.entries.map((e) => `/images/${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
 }
 ```
 

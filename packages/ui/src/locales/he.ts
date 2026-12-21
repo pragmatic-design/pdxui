@@ -259,7 +259,7 @@ const he: UiLocale = {
             greekPsi: 'פסי', greekOmega: 'אומגה',
             noResults: 'אין תוצאות',
             linkText: 'טקסט', linkNewTab: 'פתיחה בכרטיסייה חדשה', removeLink: 'הסרת הקישור',
-            imageDecorative: 'דקורטיבית (ללא טקסט חלופי)', imageWidth: 'רוחב (px)', imageFromUrl: 'מכתובת URL', apply: 'החלה',
+            imageDecorative: 'דקורטיבית (ללא טקסט חלופי)', imageWidth: 'רוחב (px)', imageFromUrl: 'מכתובת URL', imageUpload: 'העלאה', imageBrowse: 'עיון', imageFile: 'קובץ תמונה', imageDrop: 'או גררו תמונה לכאן', imageFileRequired: 'בחרו קובץ תמונה', imageUploading: 'מעלה את {name}', cancelUpload: 'ביטול ההעלאה', imageUploadFailed: 'לא ניתן להעלות את {name}: {reason}', imageTooLarge: '{name} גדול מ-{size} ולא הוכנס', apply: 'החלה',
             insert: 'הוספה', cancel: 'ביטול', invalidUrl: 'יש להזין כתובת תקינה',
             altRequired: 'יש לתאר את התמונה, או לסמן אותה כדקורטיבית', invalidWidth: 'יש להזין רוחב בפיקסלים שלמים',
         },

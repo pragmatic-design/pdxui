@@ -98,6 +98,15 @@
     },
     {
       "kind": "field",
+      "name": "provider",
+      "description": "Where images are kept (#1712), the `FileProvider` pdx-file-manager takes; a property, not an attribute.\nWith it the image button offers Upload and Browse beside the address, and a pasted or dropped image\nfile is uploaded to `/images` and loads from there. Without it a pasted image goes in as a `data:` URL\nup to 1 MB, and a larger one is refused; `pdx-paste` sees the files first and may cancel.",
+      "type": {
+        "text": "FileProvider | null"
+      },
+      "default": "null"
+    },
+    {
+      "kind": "field",
       "name": "showCount",
       "description": "A count under the editing area, `N/max` with a `maxlength` and `N` without (#1865).",
       "type": {
@@ -582,6 +591,10 @@
     {
       "name": "count",
       "description": "The character count under the editing area, `N/max` or `N`, with `show-count`."
+    },
+    {
+      "name": "upload",
+      "description": "The line under the editing area while a pasted or dropped image uploads, `role=\"status\"`:\na row per file with its progress and a Cancel button; hidden when nothing uploads."
     }
   ],
   "cssProperties": [

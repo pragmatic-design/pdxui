@@ -321,7 +321,14 @@ function createPanelButton(item: ToolbarItem, panel: NonNullable<ToolbarItem['pa
     const openPopover = (): Promise<void> => (panel === 'link'
       ? import('../view/link-popover.js').then(({ openLinkPopover }) => openLinkPopover(view, () => expanded(false)))
       : panel === 'image'
-        ? import('../view/image-popover.js').then(({ openImagePopover }) => openImagePopover(view, { onClose: () => expanded(false) }))
+        // With a file provider, Upload and Browse beside the address (#1712); their module loads only then.
+        ? Promise.all([
+          import('../view/image-popover.js'),
+          view.fileProvider ? import('../view/image-sources.js') : null,
+        ]).then(([{ openImagePopover }, sources]) => openImagePopover(view, {
+          sources: sources && view.fileProvider ? sources.imageSources(view.fileProvider) : [],
+          onClose: () => expanded(false),
+        }))
         // The symbol panel (#1866) at the selection, the same way.
         : import('../view/symbol-panel.js').then(({ openSymbolPanel }) => openSymbolPanel(view, () => expanded(false)))
     ).then(() => expanded(true));
