@@ -54,6 +54,24 @@
   </section>
 
   <section>
+    <h2 class="pdx-txt-heading" id="rt-source">Editing the HTML</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      The <code>source</code> button shows the document's HTML, one block per line, and lets you edit it.
+      Press it again, or click outside, and the HTML becomes the document in one undo step, through the
+      same cleanup as a paste: a script or an <code>onclick</code> typed there does not survive.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        toolbar="bold italic | heading | undo redo | source"
+        :value="shortDoc"
+        label="Editable source"
+        min-height="120px"
+      ></pdx-rich-text>
+    </div>
+  </section>
+
+  <section>
     <h2 class="pdx-txt-heading" id="rt-bubble-config">A bubble of your own</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       With <code>toolbar-mode="bubble"</code>, <code>toolbar</code> says what the bubble offers. This one

@@ -133,6 +133,13 @@ application it is a copy.
 `find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
 popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
 
+`source` (or `execCommand('toggleSource')`) swaps the text for a textarea holding the document's HTML,
+one block per line, which can be edited (read-only in `readonly`). While it is open every other
+toolbar item is unavailable and `value` does not change as you type: leaving it — `source` again, or
+the editor losing focus — reads the HTML back through the same cleanup and whitelist as a paste and
+replaces the document in one undo step, so a script, an event handler or an iframe typed there does
+not survive.
+
 `fullscreen` lays the editor over the whole window — the page behind it stops scrolling — and says
 whether it is on with `aria-pressed`. Escape leaves it, unless a popover, menu or the mention list is
 open: that closes first. It is drawn with CSS (`:state(fullscreen)`), not the Fullscreen API, so the

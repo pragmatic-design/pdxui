@@ -101,8 +101,10 @@ export function renderToolbar(
   const onKeydown = (e: KeyboardEvent): void => moveToolbarFocus(container, e);
   toolbarKeydown.set(container, onKeydown);
   container.addEventListener('keydown', onKeydown);
+  // The same function each time: a second render adds no second listener.
+  for (const type of ['mousedown', 'click', 'keydown']) container.addEventListener(type, stopUnavailable, true);
   // The state at the caret now, before the first edit: indent outside a list is already unavailable.
-  updateToolbarState(container, view.state);
+  updateToolbarState(container, view.state, view.sourceOpen);
 
   if (!stopOverflow) return () => {};
   toolbarOverflow.set(container, stopOverflow);
@@ -531,10 +533,32 @@ function createVariableButton(item: ToolbarItem, view: EditorView, variables: ()
  * Update toolbar state. A button that toggles a mark reports it with aria-pressed; the others are not
  * toggles and carry none. A command that cannot run where the caret is — indent outside a list, undo
  * with nothing to undo — is aria-disabled: its dry run (no dispatch) says so (#1696).
+ *
+ * While the HTML source view is open (`sourceOpen`, #1867) the document is the text being typed
+ * there: every item but `source` is aria-disabled, and `source` is pressed. The items it disabled are
+ * given back when it closes, before the rest is worked out from the state again.
  */
-export function updateToolbarState(container: HTMLElement, state: EditorState): void {
+export function updateToolbarState(container: HTMLElement, state: EditorState, sourceOpen = false): void {
   const buttons = container.querySelectorAll<HTMLElement>('.pdx-rt-toolbar-btn');
+  let held = heldBySource.get(container);
+  if (sourceOpen) {
+    if (!held) heldBySource.set(container, held = new Set());
+    for (const btn of buttons) {
+      if (btn.dataset.command === 'toggleSource') {
+        btn.setAttribute('aria-pressed', 'true');
+      } else if (btn.getAttribute('aria-disabled') !== 'true') {
+        held.add(btn);
+        setUnavailable(btn, true);
+      }
+    }
+    return;
+  }
+  if (held) {
+    for (const btn of held) setUnavailable(btn, false);
+    heldBySource.delete(container);
+  }
   for (const btn of buttons) {
+    if (btn.dataset.command === 'toggleSource') btn.setAttribute('aria-pressed', 'false');
     if (btn.dataset.panel === 'table') {
       btn.setAttribute('aria-haspopup', canRun(state, 'deleteTable') ? 'menu' : 'dialog');
       continue;
@@ -560,11 +584,31 @@ export function updateToolbarState(container: HTMLElement, state: EditorState): 
       btn.classList.toggle('pdx-rt-active', active);
       btn.setAttribute('aria-pressed', String(active));
     }
-    const disabled = item.isDisabled?.(state) ?? !canRun(state, cmd);
-    btn.classList.toggle('pdx-rt-disabled', disabled);
-    if (disabled) btn.setAttribute('aria-disabled', 'true');
-    else btn.removeAttribute('aria-disabled');
+    setUnavailable(btn, item.isDisabled?.(state) ?? !canRun(state, cmd));
   }
+}
+
+/** The buttons each toolbar disabled for the source view, and only those: it gives them back (#1867). */
+const heldBySource = new WeakMap<HTMLElement, Set<HTMLElement>>();
+
+function setUnavailable(btn: HTMLElement, disabled: boolean): void {
+  btn.classList.toggle('pdx-rt-disabled', disabled);
+  if (disabled) btn.setAttribute('aria-disabled', 'true');
+  else btn.removeAttribute('aria-disabled');
+}
+
+/**
+ * A press on an aria-disabled button does nothing, whatever the button opens: the panel and popover
+ * buttons had no unavailable state until the source view (#1867) gave every one of them one. In the
+ * capture phase on the toolbar, before the button's own listeners; the mousedown still keeps the
+ * focus where it is.
+ */
+function stopUnavailable(e: Event): void {
+  const btn = (e.target as Element | null)?.closest?.('.pdx-rt-toolbar-btn');
+  if (!btn || btn.getAttribute('aria-disabled') !== 'true') return;
+  if (e.type === 'keydown' && (e as KeyboardEvent).key !== 'ArrowDown') return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
 }
 
 /** Whether `command` can run in `state`: its dry run. The source view is the view's own, always available. */

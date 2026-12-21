@@ -547,6 +547,28 @@ pdx-rich-text:state(over-limit) > .pdx-rt-count {
 
 .pdx-rt-content:focus { outline: none; }
 
+/* The HTML source view (#1867): an editable textarea in place of the editing area, the same size at
+   least. The frame's :focus-within ring shows its focus, as for the editing area. */
+.pdx-rt-source {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 120px;
+  margin: 0;
+  padding: var(--pdx-space-md) var(--pdx-space-lg);
+  border: 0;
+  border-radius: 0;
+  background: var(--pdx-color-inset);
+  color: var(--pdx-color-text);
+  font-family: var(--pdx-font-mono);
+  font-size: var(--pdx-text-sm);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: vertical;
+  outline: none;
+}
+
 /* Placeholder */
 .pdx-rt-wrapper.pdx-rt-empty .pdx-rt-content::before {
   content: attr(data-placeholder);

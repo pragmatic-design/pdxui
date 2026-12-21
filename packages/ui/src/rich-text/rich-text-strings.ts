@@ -73,6 +73,8 @@ registerComponentStrings('rich-text', {
     fontFamily: 'Font', fontFamilyDefault: 'Default', fontFamilyHeading: 'Heading', fontFamilyMono: 'Monospace',
     lineHeight: 'Line height', lineHeightDefault: 'Default', lineHeightTight: 'Tight', lineHeightNormal: 'Normal',
     lineHeightLoose: 'Loose',
+    // The name of the source view's textarea, where the HTML is edited (#1867).
+    sourceEditor: 'HTML source',
     // The find and replace panel (#1864): its name, fields, buttons, and the count of matches.
     find: 'Find', findReplace: 'Find and replace', replaceWith: 'Replace with', findPrevious: 'Previous match',
     findNext: 'Next match', matchCase: 'Match case', wholeWord: 'Whole word', toggleReplace: 'Toggle replace',

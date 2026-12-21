@@ -296,6 +296,28 @@ export const richText: ComponentManifest = {
                 </div>`,
         },
         {
+            // The HTML source view open (#1867): an editable textarea where the editing area was, the
+            // toolbar's other items unavailable.
+            id: 'rich-text-source',
+            title: 'Rich text — the editable HTML source view',
+            html: `
+                <div style="width: 560px; max-width: 100%;">
+                    <pdx-rich-text data-test="rt-source" toolbar="bold italic | undo redo | source" value="${VALUE}"
+                        aria-label="Notes"></pdx-rich-text>
+                </div>`,
+            setup: `
+                const el = document.querySelector('section:not([hidden]) [data-test="rt-source"]');
+                while (!el.querySelector('.pdx-rt-toolbar-btn[data-command="toggleSource"]')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                el.execCommand('toggleSource');
+                // Its module is a chunk loaded the first time it opens.
+                while (!el.querySelector('textarea.pdx-rt-source')) {
+                    await new Promise(r => requestAnimationFrame(r));
+                }
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));`,
+        },
+        {
             id: 'rich-text-basic',
             title: 'Rich text — toolbar (top) + contenteditable editor',
             html: `
@@ -905,6 +927,37 @@ export const richText: ComponentManifest = {
                     },
                 ],
             },
+            // The source view (#1867): its text reads on it, and it takes the editing area's place.
+            'rich-text-source': {
+                standalone: [
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-source"] textarea.pdx-rt-source',
+                        description: 'the HTML reads on the source view (AA)',
+                        contrast: { op: '>=', value: 4.5 },
+                    },
+                    {
+                        selector: 'section:not([hidden]) [data-test="rt-source"] textarea.pdx-rt-source',
+                        description: 'the source view is as tall as an empty editing area at least',
+                        height: { op: '>=', value: 120 },
+                    },
+                ],
+                composition: [
+                    {
+                        description: 'the source view fills the frame under the toolbar, the editing area hidden',
+                        parent: 'section:not([hidden]) [data-test="rt-source"]',
+                        children: {
+                            host: 'section:not([hidden]) [data-test="rt-source"]',
+                            toolbar: 'section:not([hidden]) [data-test="rt-source"] .pdx-rt-toolbar',
+                            source: 'section:not([hidden]) [data-test="rt-source"] textarea.pdx-rt-source',
+                        },
+                        relations: [
+                            { description: 'inside the host', left: 'source', op: 'contained-in', right: 'host' },
+                            { description: 'under the toolbar', left: 'toolbar.bottom', op: '<=', right: 'source.top' },
+                            { description: 'as wide as the toolbar', left: 'source.width', op: '==', right: 'toolbar.width', tolerance: 2 },
+                        ],
+                    },
+                ],
+            },
             'rich-text-fonts': {
                 composition: [
                     {
@@ -1333,7 +1386,7 @@ export const richText: ComponentManifest = {
         scenarios: ['rich-text-basic', 'rich-text-menu', 'rich-text-panels', 'rich-text-table-grid', 'rich-text-colors',
             'rich-text-link-popover', 'rich-text-image-popover', 'rich-text-mentions', 'rich-text-find', 'rich-text-symbols',
             'rich-text-fullscreen', 'rich-text-toolbar-more', 'rich-text-sticky', 'rich-text-shortcuts-open',
-            'rich-text-count', 'rich-text-image-upload'],
+            'rich-text-count', 'rich-text-image-upload', 'rich-text-source'],
     },
 
     // ── Dim. 3: style isolation ──
@@ -1514,7 +1567,9 @@ export const richText: ComponentManifest = {
             // A table with a merged cell, column widths, a row header and a cell background (#1862).
             'rich-text-table-merged',
             // Size, font and line height from the theme (#1863).
-            'rich-text-fonts'],
+            'rich-text-fonts',
+            // The editable HTML source view, open (#1867).
+            'rich-text-source'],
         // The suggestions (#1699) are fixed against the viewport, as the popovers are, and so is the
         // editor in fullscreen (#1868) and the shortcuts dialog (#1871).
         viewportScenarios: ['rich-text-image-popover', 'rich-text-mentions', 'rich-text-symbols', 'rich-text-fullscreen',

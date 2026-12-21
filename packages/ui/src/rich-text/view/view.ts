@@ -27,6 +27,7 @@ import { caretAtPoint, DropCaret } from './drop.js';
 import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
 import { characterCount } from '../model/character-count.js';
 import { toHTML } from '../format/html.js';
+import type { SourceView } from './source-view.js';
 import { highlightToHTML } from '../extensions/code-highlight.js';
 import { outdentListItemAt } from '../commands/list.js';
 import { sanitizeUrl } from '@pdxui/core';
@@ -62,6 +63,8 @@ export interface EditorViewConfig extends EditorStateConfig {
   onFocus?: () => void;
   /** Called on blur */
   onBlur?: () => void;
+  /** Called when the HTML source view opens or closes (#1867): the toolbar disables the rest. */
+  onSourceToggle?: (open: boolean) => void;
   /** Intercept transactions before they're applied */
   filterTransaction?: (tr: EditorTransaction) => boolean;
   /**
@@ -116,7 +119,10 @@ export class EditorView {
   private config: EditorViewConfig;
   private focused = false;
   private decorations: DecorationSet = DecorationSet.empty;
-  private sourceView: HTMLPreElement | null = null;
+  /** The HTML source view (#1867), made the first time it opens. */
+  private sourceView: SourceView | null = null;
+  /** Its chunk while it loads, the first time the view opens: a second press then does nothing. */
+  private sourceLoading: Promise<void> | null = null;
   private sourceMode = false;
   /** True while syncDOMSelection writes the DOM selection: the selectionchange it fires is ours. */
   private writingDOMSelection = false;
@@ -333,28 +339,63 @@ export class EditorView {
     return cmd(this.state, (tr) => this.dispatch(tr as EditorTransaction));
   }
 
-  /** Toggle HTML source view */
+  /** Whether the HTML source view is open (#1867): the toolbar disables everything else meanwhile. */
+  get sourceOpen(): boolean {
+    return this.sourceMode;
+  }
+
+  /**
+   * Open or close the HTML source view (#1867), an editable textarea in place of the editing area.
+   * Closing it commits what was typed there, as one undo step (`source-view.ts`).
+   */
   private toggleSourceView(): boolean {
-    this.sourceMode = !this.sourceMode;
-    if (this.sourceMode) {
-      // Show source
-      if (!this.sourceView) {
-        this.sourceView = document.createElement('pre');
-        this.sourceView.classList.add('pdx-rt-source');
-        this.sourceView.style.cssText = 'padding:var(--pdx-space-md);font-family:var(--pdx-font-mono,monospace);font-size:var(--pdx-text-sm);white-space:pre-wrap;word-break:break-all;background:var(--pdx-color-surface-alt,#f5f5f5);border-top:1px solid var(--pdx-color-border);margin:0;overflow:auto;max-height:300px;';
+    if (!this.sourceMode) {
+      // Its module is a chunk loaded the first time it opens, as the editor's panels are: an editor
+      // whose source is never looked at does not carry it. Closing needs no load: it is open.
+      if (this.sourceView) this.openSourceView(this.sourceView);
+      else if (!this.sourceLoading) {
+        this.sourceLoading = import('./source-view.js').then(({ SourceView }) => {
+          this.sourceLoading = null;
+          // Not for a view destroyed while the chunk loaded.
+          if (viewsByElement.get(this.contentDOM) === this) this.openSourceView(this.makeSourceView(SourceView));
+        });
       }
-      // Use model serialization (not DOM innerHTML which includes editor UI like image toolbar)
-      const html = toHTML(this.state.doc.content);
-      const pretty = html.replace(/></g, '>\n<');
-      this.sourceView.textContent = pretty;
-      this.contentDOM.style.display = 'none';
-      this.contentDOM.parentElement?.appendChild(this.sourceView);
     } else {
-      // Hide source
+      this.sourceMode = false;
+      this.sourceView?.commit();
+      this.sourceView?.area.remove();
       this.contentDOM.style.display = '';
-      this.sourceView?.remove();
+      this.config.onSourceToggle?.(false);
     }
     return true;
+  }
+
+  /** The source view, wired to this editor's document; made once. */
+  private makeSourceView(Source: typeof SourceView): SourceView {
+    // From the model's serialization, not the DOM's innerHTML, which holds editor UI.
+    return this.sourceView ??= new Source({
+      doc: () => this.state.doc,
+      schema: () => this.state.schema,
+      dir: () => editorDirection(this),
+      editable: () => this.contentDOM.getAttribute('contenteditable') === 'true',
+      replace: (doc) => {
+        const tr = this.createTransaction();
+        tr.setMeta('replaceDoc', doc);
+        // An undo step of its own, never merged with the typing before it (#1867).
+        tr.setMeta('historyStep', true);
+        this.dispatch(tr);
+      },
+    });
+  }
+
+  /** The textarea in the editing area's place, filled from the document as it is now. */
+  private openSourceView(source: SourceView): void {
+    source.fill();
+    this.sourceMode = true;
+    this.contentDOM.style.display = 'none';
+    this.contentDOM.after(source.area);
+    source.area.focus();
+    this.config.onSourceToggle?.(true);
   }
 
   /** Check if a command can execute (without dispatching) */
