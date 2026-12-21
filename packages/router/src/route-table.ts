@@ -1,7 +1,10 @@
 // The project's route table — data the compiler emits, read by the one router.
 //
-// A production build installs it from the seam (`active.ts`, which the compiler's `load` hook
-// rewrites to import `virtual:pdx-routes`). The dev server cannot rely on that hook: an installed
+// A production build installs it HERE: the compiler's `load` hook answers for this module (or for
+// `dist/route-table.js`, its file in the published package, #1994) with its source followed by
+// `installRouteTable(<virtual:pdx-routes>)`, so the table is in place when the module is evaluated,
+// before anything that imports it can ask. `installRouteTable` must stay this module's own function:
+// the appended call names it. The dev server cannot rely on that hook: an installed
 // `@pdxui/router` may be pre-bundled, and a pre-bundled file is never loaded through a plugin. So
 // in dev a module the plugin puts in `index.html` hands the same table over as
 // `globalThis.__pdx_route_table`. Two doors, one table shape, one reader.
@@ -10,7 +13,7 @@ import type { RouteConfig, RouteTable, TableRoute } from './types';
 
 let _installed: RouteTable | null = null;
 
-/** Install the build's route table — the seam calls this once, when the router module loads. null removes it. */
+/** Install the build's route table — a production build calls this once, when this module loads. null removes it. */
 export function installRouteTable(table: RouteTable | null): void {
     _installed = table;
 }

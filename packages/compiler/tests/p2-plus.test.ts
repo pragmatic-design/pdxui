@@ -47,8 +47,8 @@ describe('@search validation codegen', () => {
     });
 
     it('imports currentSearch from @pdxui/router — the router that is RUNNING, never a second one', () => {
-        // There is exactly ONE router — `@pdxui/router`, which a production build reaches through
-        // `src/active.ts` with the route table installed in front of it (#108) — so importing from
+        // There is exactly ONE router — `@pdxui/router`, whose route-table module a production build
+        // answers for with the table installed (#108) — so importing from
         // the package is how a component gets the router that is actually navigating. A compiled
         // component has no business naming a virtual module of the plugin's: the route table is the
         // router's input, not a component's.

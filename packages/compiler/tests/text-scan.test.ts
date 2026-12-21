@@ -75,11 +75,12 @@ describe('opening tag texts in markup', () => {
 
 describe('the compiler passes built on them', () => {
     it('isRouterSeam: both layouts, either separator, a query, and nothing else', () => {
-        expect(isRouterSeam('/repo/packages/router/src/active.ts')).toBe(true);
-        expect(isRouterSeam('C:\\repo\\node_modules\\@pdxui\\router\\src\\active.tsx?v=1')).toBe(true);
-        expect(isRouterSeam('packages/router/src/active.ts')).toBe(true);
-        expect(isRouterSeam('/app/src/active.ts')).toBe(false);
-        expect(isRouterSeam('/repo/mypackages/router/src/active.ts')).toBe(false);
+        expect(isRouterSeam('/repo/packages/router/src/route-table.ts')).toBe(true);
+        expect(isRouterSeam('C:\\repo\\node_modules\\@pdxui\\router\\dist\\route-table.js?v=1')).toBe(true);
+        expect(isRouterSeam('packages/router/src/route-table.ts')).toBe(true);
+        expect(isRouterSeam('/app/src/route-table.ts')).toBe(false);
+        expect(isRouterSeam('/repo/mypackages/router/src/route-table.ts')).toBe(false);
+        expect(isRouterSeam('/repo/node_modules/@pdxui/router/dist/route-table.ts')).toBe(false);
     });
 
     it('injectAfterHeadOpen: just inside <head>, or first when there is none', () => {

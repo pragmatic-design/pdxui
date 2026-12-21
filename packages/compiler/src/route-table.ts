@@ -32,14 +32,15 @@ export function devSpecifier(root: string): ModuleSpecifier {
 export const ROUTE_TABLE_ID = 'virtual:pdx-routes';
 
 /**
- * The router's seam (`@pdxui/router/src/active.ts`) in a production build: its own source, with
- * the table installed before anything it exports can be called. Its surface stays the file's.
+ * The router's seam in a production build: its route-table module (`src/route-table.ts`, or
+ * `dist/route-table.js` in the published package), its own source and then the table installed by
+ * the module's own `installRouteTable`. The module holds the table, so every reader imports it, and
+ * the install runs when it is evaluated: before any of them can ask. Its surface stays the file's.
  */
 export function routerSeamModule(seamSource: string): string {
-    return `import * as __pdxRouteTable from ${jsString(ROUTE_TABLE_ID)};\n`
-        + `import { installRouteTable as __pdxInstallRouteTable } from './runtime';\n`
-        + `__pdxInstallRouteTable(__pdxRouteTable);\n`
-        + seamSource;
+    return seamSource
+        + `\nimport * as __pdxRouteTable from ${jsString(ROUTE_TABLE_ID)};\n`
+        + `installRouteTable(__pdxRouteTable);\n`;
 }
 
 /**

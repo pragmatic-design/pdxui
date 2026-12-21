@@ -18,3 +18,8 @@ export const APPS = [
     { name: 'pdx-app', port: 5291 },
     { name: 'react-app', port: 5292 },
 ];
+
+/** Each app served from its production build (`vite preview` of its `dist/`), and its port. */
+export const BUILT_APPS = [
+    { name: 'routed-app', port: 5293 },
+];

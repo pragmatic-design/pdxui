@@ -1,0 +1,8 @@
+<template>
+  <h1 data-test="page">Home page</h1>
+</template>
+
+<script>
+@page '/';
+@tag 'routed-home';
+</script>

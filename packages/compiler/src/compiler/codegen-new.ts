@@ -371,7 +371,7 @@ export function compileStoreMode(
  * the import before the compiler offered it — the one person who cannot be blamed for it.
  *
  * Always from `@pdxui/router`: the package is the address of the router that is RUNNING, and a
- * production build installs its route table through it (`packages/router/src/active.ts`).
+ * production build installs its route table in its module (`packages/router/src/route-table.ts`).
  */
 function autoImportRouter(userImports: string[], names: string[]): void {
     const missing = names.filter(name => !userImports.some(

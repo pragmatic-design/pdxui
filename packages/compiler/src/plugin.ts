@@ -485,19 +485,18 @@ export function pdx(options?: PdxPluginOptions): Plugin[] {
                 // rewritten to a real URL before the browser ever sees it.
                 return `import { initDevTools } from '@pdxui/core/devtools';\ninitDevTools();\n`;
             }
-            // The router's seam. `@pdxui/router` funnels every import of the router through one
-            // file, `src/active.ts`. In a production build this hook answers for that file with its
-            // own source and the route table installed in front of it, so the table is in place
-            // before the outlet can ask for it. Dev gets the table through `index.html` instead.
+            // The router's seam: the module that holds the route table, `route-table` in the
+            // router's `src/` or in its published `dist/` (#1994). In a production build this hook
+            // answers for that file with its own source and the route table installed after it,
+            // so the table is in place before anything that imports the module can ask for it.
+            // Dev gets the table through `index.html` instead.
             //
             // Matched on the path rather than on a bare specifier because by the time `load` runs
-            // Vite has already resolved it to a file, and the package ships the same layout whether
-            // it is the monorepo sibling or an install under node_modules.
+            // Vite has already resolved it to a file.
             //
-            // `moduleSideEffects: true` because the package declares `active.ts` free of side
-            // effects, and it was: a module of re-exports. Installed, the table IS its effect, and
-            // without the flag Rollup follows the re-exports straight to `./runtime` and drops the
-            // call — a production app with an empty route table.
+            // `moduleSideEffects: true` because the package declares the module free of side
+            // effects, and it was. Installed, the table IS its effect, and without the flag Rollup
+            // may drop the call — a production app with an empty route table.
             if (!isDevMode && isRouterSeam(id)) {
                 return { code: routerSeamModule(readFileSync(id.split('?')[0], 'utf-8')), moduleSideEffects: true };
             }

@@ -1,10 +1,10 @@
 // The seam: how a production build hands the router its route table.
 //
 // There is one router, `@pdxui/router`'s, and a build adds DATA — the route table compiled from the
-// project's `@page` declarations (#108). The table goes in through ONE file,
-// `packages/router/src/active.ts`, which every other file of the package imports the router from:
+// project's `@page` declarations (#108). The table goes in through ONE module, the one that holds
+// it, `route-table` (`src/route-table.ts`, or `dist/route-table.js` in the published package, #1994):
 // in a production build the plugin's `load` hook answers for it with its own source and the table
-// installed in front of it. Dev hands the same table over from `index.html`, because an installed
+// installed after it. Dev hands the same table over from `index.html`, because an installed
 // router may be pre-bundled there and a pre-bundled file never reaches `load`.
 
 import { describe, it, expect } from 'vitest';
@@ -30,33 +30,36 @@ function pluginIn(command: 'build' | 'serve'): Hooks {
 const codeOf = (out: Loaded): string => (typeof out === 'object' && out ? out.code : out ?? '');
 
 // The real seam, so `load` reads the file the package ships.
-const SEAM = join(__dirname, '..', '..', 'router', 'src', 'active.ts').replace(/\\/g, '/');
+const SEAM = join(__dirname, '..', '..', 'router', 'src', 'route-table.ts').replace(/\\/g, '/');
 const SEAM_SOURCE = readFileSync(SEAM, 'utf-8');
 
 describe('the seam', () => {
-    it('answers for the router package seam in a production build: the table, then the file', () => {
+    it('answers for the router package seam in a production build: the file, then the install', () => {
         const out = pluginIn('build').load(SEAM);
         const code = codeOf(out);
 
         expect(code, 'the seam was left alone in a production build').toContain('from "virtual:pdx-routes"');
-        expect(code).toMatch(/installRouteTable as \w+ \} from '\.\/runtime'/);
-        // Its surface stays the file's own: the source follows, untouched.
-        expect(code.endsWith(SEAM_SOURCE), 'the seam\'s own exports were replaced').toBe(true);
+        // The module's own function: the install needs no import of the router.
+        expect(code).toMatch(/\ninstallRouteTable\(__pdxRouteTable\);\n$/);
+        expect(SEAM_SOURCE).toMatch(/export function installRouteTable\(/);
+        // Its surface stays the file's own: the source comes first, untouched.
+        expect(code.startsWith(SEAM_SOURCE), 'the seam\'s own exports were replaced').toBe(true);
     });
 
     it('declares the effect it has, so the install survives tree-shaking', () => {
-        // The package declares `active.ts` free of side effects. Without the flag Rollup follows the
-        // re-exports straight to `./runtime` and drops the install: `router-seam-build.test.ts` is
-        // the build that showed it.
+        // The package declares its modules free of side effects. Without the flag Rollup may drop
+        // the install: `router-seam-build.test.ts` is the build that showed it.
         const out = pluginIn('build').load(SEAM);
         expect(typeof out === 'object' && out?.moduleSideEffects).toBe(true);
     });
 
     it('recognises the seam when the package is installed from node_modules too', () => {
         // The monorepo is not the only shape this ships in, and a seam that only works in the
-        // monorepo is a seam that only works for us.
-        expect(isRouterSeam('/w/node_modules/@pdxui/router/src/active.ts')).toBe(true);
-        expect(isRouterSeam('/w/packages/router/src/active.ts')).toBe(true);
+        // monorepo is a seam that only works for us. An app built from npm resolves the published
+        // build, `dist/` (#1994): `packages/router/tests/packed-build.test.ts` builds it.
+        expect(isRouterSeam('/w/node_modules/@pdxui/router/dist/route-table.js')).toBe(true);
+        expect(isRouterSeam('/w/node_modules/@pdxui/router/src/route-table.ts')).toBe(true);
+        expect(isRouterSeam('/w/packages/router/src/route-table.ts')).toBe(true);
     });
 
     it('leaves the seam alone in dev', () => {
@@ -71,9 +74,11 @@ describe('the seam', () => {
         expect(build.load('/w/packages/router/src/runtime.ts')).toBeUndefined();
         expect(build.load('/w/packages/router/src/outlet.ts')).toBeUndefined();
         expect(build.load('/w/packages/router/src/index.ts')).toBeUndefined();
-        // A file merely NAMED active.ts elsewhere is not this package's seam.
-        expect(isRouterSeam('/w/packages/site/src/active.ts')).toBe(false);
-        expect(build.load('/w/packages/site/src/active.ts')).toBeUndefined();
+        expect(build.load('/w/packages/router/src/active.ts')).toBeUndefined();
+        expect(build.load('/w/node_modules/@pdxui/router/dist/index.js')).toBeUndefined();
+        // A file merely NAMED route-table elsewhere is not this package's seam.
+        expect(isRouterSeam('/w/packages/site/src/route-table.ts')).toBe(false);
+        expect(build.load('/w/packages/site/src/route-table.ts')).toBeUndefined();
     });
 
     it('serves the route table under its own id, in both modes', () => {

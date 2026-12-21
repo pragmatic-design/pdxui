@@ -63,7 +63,7 @@ const cases: [string, () => void][] = [
     // scan that replaced the component-import pass's regex is measured instead.
     ['component imports: <template> and a, repeated (alert #17)', () => elementContent('<template>a'.repeat(N / 11), 'template')],
     ['component imports: <script> and a, repeated (alert #18)', () => elementContent('<script>a'.repeat(N / 9), 'script')],
-    ['router seam: the seam path repeated (alert #19)', () => isRouterSeam('@pdxui/router/src/active.ts?' + '/@pdxui/router/src/active.ts?'.repeat(N / 30) + '\n')],
+    ['router seam: the seam path repeated (alert #19)', () => isRouterSeam('@pdxui/router/src/route-table.ts?' + '/@pdxui/router/src/route-table.ts?'.repeat(N / 35) + '\n')],
     ['index.html: <head repeated (alerts #20, #21)', () => injectAfterHeadOpen('<head'.repeat(N / 5), '<script></script>')],
     ['tag collision message: a run of a (alerts #22, #23)', () => shortPath('a'.repeat(N))],
     ['route field fix: a name and a run of tabs (alert #154)', () => routeFieldQuotedFix('0' + '\t'.repeat(N),

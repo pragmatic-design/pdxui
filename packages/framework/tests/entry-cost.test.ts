@@ -198,13 +198,18 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // set on the page, an icon loads by name when it is drawn (#1566). 12.9 (measured here: 12.7, from
     // 336.6; +0.2 for CI): the root registers no component (#1565). What is left is the router's root,
     // which registers <pdx-router-outlet> and <pdx-link> (`/router` below, 11.9 of the 12.7), and the
-    // boot modules.
-    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 12.9 },
+    // boot modules. 20.1 (measured here: 19.9, from 12.7; +0.2 for CI): the router's root registers
+    // <pdx-router-outlet> as it said it did (#1994). The outlet's `define` was in a hashed chunk of the
+    // router's dist that `sideEffects` did not list, so these builds dropped it — the 12.7 was an app
+    // without its outlet, the bug, not a cost; the sources always carried it.
+    { name: '@pdxui/framework', code: "import { signal } from '@pdxui/framework'; globalThis.out = signal(0);", ceiling: 20.1 },
     // 1.6, from 3.6 (#1246): core's modules that did work at load — viewport, adaptive, online, rtl,
     // the overlay stack, the context protocol, the theme, the splash — left `sideEffects`, and a
     // signal no longer brings them. The same for `@pdxui/core` below.
     { name: '@pdxui/framework/core', code: "import { signal } from '@pdxui/framework/core'; globalThis.out = signal(0);", ceiling: 2 },
-    { name: '@pdxui/framework/router', code: "import { navigate } from '@pdxui/framework/router'; navigate('/');", ceiling: 13.5 },
+    // 19.3 (measured here: 19.1, from 13.5; +0.2 for CI): the outlet is in it (#1994), for the
+    // root's reason above.
+    { name: '@pdxui/framework/router', code: "import { navigate } from '@pdxui/framework/router'; navigate('/');", ceiling: 19.3 },
     // 328.5: what `/ui` is for, an app that wants every component registered (331.6 before #1207).
     // 330.1 after #1233 (+1.1), for the same core code as the root's above. 330.6 after #1237 (+0.2
     // from 330.4), for the root's reason. 331.1 after #1210's fourth atoms, for the root's reason.

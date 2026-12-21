@@ -22,8 +22,18 @@ export default defineConfig({
         target: 'es2022',
         rollupOptions: {
             external: ['@pdxui/core', '@pdxui/core/server', '@pdxui/compiler'],
-            // The maps name `../src/…`, which the package ships (#1208).
-            output: { sourcemapExcludeSources: true },
+            output: {
+                // The maps name `../src/…`, which the package ships (#1208).
+                sourcemapExcludeSources: true,
+                // One file per source file, under its own name (#1994). Split into shared chunks, the
+                // outlet's `customElements.define` landed in `outlet-<hash>.js`, which `sideEffects`
+                // could not name, and a bare `import '@pdxui/router/outlet'` kept nothing. And the
+                // route table's module, which the compiler answers for in a build, had no file of
+                // its own to be recognised by. Mirrored, `sideEffects` and the compiler name files
+                // that exist: `dist/outlet.js`, `dist/route-table.js`.
+                preserveModules: true,
+                preserveModulesRoot: 'src',
+            },
         },
     },
     test: {

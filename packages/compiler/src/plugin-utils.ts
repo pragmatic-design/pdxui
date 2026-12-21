@@ -515,11 +515,12 @@ export function injectStoreImports(
 }
 
 /**
- * The one file `@pdxui/router` routes every internal import of a router through — the dev/prod
- * seam. Anchored to the package directory so a file merely named `active.ts` in the app is not it,
- * and written for both layouts the package ships in: the monorepo sibling `packages/router/src` and
- * an install under `node_modules/@pdxui/router/src`. Backslashes are accepted because a Windows
- * id can still reach `load` unnormalised.
+ * The module of `@pdxui/router` that holds the route table — the seam a production build installs
+ * the table through. Anchored to the package directory so a file merely named `route-table` in the
+ * app is not it, and written for every layout the package is resolved in: its sources (the monorepo
+ * sibling `packages/router/src`, or the `development` condition) and its published build
+ * (`node_modules/@pdxui/router/dist`, which an app built from npm resolves, #1994). Backslashes are
+ * accepted because a Windows id can still reach `load` unnormalised.
  */
 export function isRouterSeam(id: string): boolean {
     // The query goes first, then the path is compared by its ending: no pattern retried from every
@@ -527,8 +528,8 @@ export function isRouterSeam(id: string): boolean {
     const query = id.indexOf('?');
     const path = (query === -1 ? id : id.slice(0, query)).replace(/\\/g, '/');
     return ['packages', '@pdxui'].some((root) =>
-        ['ts', 'tsx'].some((ext) => {
-            const tail = `${root}/router/src/active.${ext}`;
+        ['src/route-table.ts', 'dist/route-table.js'].some((file) => {
+            const tail = `${root}/router/${file}`;
             return path === tail || path.endsWith('/' + tail);
         }));
 }
