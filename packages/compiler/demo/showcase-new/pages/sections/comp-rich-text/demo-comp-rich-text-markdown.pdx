@@ -1,0 +1,38 @@
+<template>
+  <section>
+    <h2 class="pdx-txt-heading" id="rt-markdown">Markdown output</h2>
+    <p class="pdx-txt-small pdx-ink-muted">
+      With <code>output="markdown"</code> the value is Markdown, read and written: GFM task lists, tables and
+      strikethrough, <code>==highlight==</code>, and a variable as <code>&#123;&#123;key&#125;&#125;</code>, which reads back as a
+      variable. <code>getMarkdown()</code> and <code>setMarkdown()</code> work on any output. What Markdown cannot
+      hold is dropped on the way out: underline, sub- and superscript, text and highlight colours, alignment,
+      an image's width, alignment and caption, merged cells, font, line height and indent. A mention is
+      written <code>@label</code> and comes back as text: its id has no place in Markdown.
+    </p>
+
+    <div class="demo-area">
+      <pdx-rich-text
+        toolbar="heading | bold italic strike code | bulletList orderedList taskList | link | undo redo"
+        output="markdown"
+        :value="start"
+        aria-label="Release notes"
+        min-height="160px"
+        @value-change="e => markdown = e.detail.value"
+      ></pdx-rich-text>
+      <pre class="md-out"><code>{{ markdown || start }}</code></pre>
+    </div>
+  </section>
+</template>
+
+<script>
+const start = '## Release notes\n\nThe editor now writes **Markdown**, ~~not only~~ besides HTML.\n\n'
+  + '- [x] Markdown as a value\n- [ ] Markdown everywhere\n';
+let markdown = $signal('');
+</script>
+
+<style scoped>
+  /* A scoped style stops at nested components (#152). */
+  section { margin-bottom: var(--pdx-space-3xl); }
+  .demo-area { margin-top: var(--pdx-space-md); display: flex; flex-direction: column; gap: var(--pdx-space-sm); }
+  .md-out { margin: 0; padding: var(--pdx-space-sm); border-radius: var(--pdx-radius-sm); background: var(--pdx-color-inset); font-size: var(--pdx-text-xs); white-space: pre-wrap; word-break: break-word; }
+</style>

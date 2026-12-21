@@ -35,7 +35,8 @@
 // Zero-dependency rich text editor. Design-token native.
 //
 // The value contract is the one every input in the library keeps: the content goes in
-// through `value`, parsed per `output` (HTML for `output="html"`, JSON otherwise); it comes out
+// through `value`, parsed per `output` (HTML for `output="html"`, Markdown for `output="markdown"`, JSON
+// otherwise); it comes out
 // through `value`, the model (#482), whose write after every change dispatches `value-change`; and a
 // later `value` from outside replaces the document without rebuilding the editor. The imperative API is attached at
 // setup — before `pdx-ready` and before anything can call it — so it shadows the platform's own
@@ -51,6 +52,7 @@ import { BubbleToolbar } from './toolbar/bubble.js';
 import { toJSON, fromJSON, type JSONNode } from './format/json.js';
 import { parseClipboardHTML } from './view/clipboard.js';
 import { toHTML } from './format/html.js';
+import { toMarkdown } from './format/markdown.js';
 import type { Extension } from './state/plugin.js';
 import type { DocNode } from './model/types.js';
 import { readableText, textLength, createNode, createText } from './model/node.js';
@@ -162,9 +164,9 @@ import '@pdxui/design/components/menu.css';
 // `editor` and `isEmpty` are read when asked, as the TypeScript getters were: nothing reactive is
 // built for them (#1423). The lines keep the order the element's members had.
 @expose get editor;
-@expose getJSON, getHTML, getText, getWordCount, getCharacterCount;
+@expose getJSON, getHTML, getMarkdown, getText, getWordCount, getCharacterCount;
 @expose get isEmpty;
-@expose execCommand, focus, blur, setJSON, setHTML, clear;
+@expose execCommand, focus, blur, setJSON, setHTML, setMarkdown, clear;
 
 // The editor, once built.
 let editorView: EditorView | null = null;
@@ -225,13 +227,23 @@ function htmlToDoc(markup: string, view: EditorView): DocNode {
   return createNode('doc', {}, nodes.length ? nodes : [createNode('paragraph', {}, [createText('')])]);
 }
 
+// The Markdown parser, a chunk of its own (#1870): writing Markdown is synchronous, reading it waits for
+// this the first time — the editor with output="markdown" is built once it is here, setMarkdown applies
+// once it is.
+let parseMarkdown: ((markdown: string) => DocNode) | null = null;
+let markdownLoading: Promise<void> | null = null;
+function loadMarkdownParser(): Promise<void> {
+  return markdownLoading ??= import('./format/markdown-parse.js').then((m) => { parseMarkdown = m.fromMarkdown; });
+}
+
 let warnedUnparseable = false;
-/** A value as a document, per `output`: HTML for `html`, JSON (string or object) otherwise.
+/** A value as a document, per `output`: HTML for `html`, Markdown for `markdown` (#1870), JSON (string or object) otherwise.
  *  HTML needs the view's schema: without a view it returns undefined. */
 function valueToDoc(raw: unknown, fmt: string, view?: EditorView): DocNode | undefined {
   if (raw === null || raw === undefined || raw === '') return undefined;
   if (typeof raw === 'string') {
     if (fmt === 'html') return view ? htmlToDoc(raw, view) : undefined;
+    if (fmt === 'markdown') return parseMarkdown ? parseMarkdown(raw) : undefined;
     try { return fromJSON(JSON.parse(raw) as JSONNode); } catch (err) {
       if (DEV && !warnedUnparseable) {
         warnedUnparseable = true;
@@ -270,6 +282,12 @@ function getJSON() { const view = editorView; return view ? toJSON(view.state.do
 function getHTML() { const view = editorView; return view ? toHTML(view.state.doc.content) : ''; }
 /** The document as plain text — a mention as `@label`, a variable as `{{key}}` — or '' before the editor is built. */
 function getText() { const view = editorView; return view ? readableText(view.state.doc) : ''; }
+/**
+ * The document as Markdown (#1870), or '' before the editor is built. Markdown cannot hold underline,
+ * sub- and superscript, colours, alignment, an image's size and caption, cell spans, font, line height
+ * or indent: they are dropped. A mention is its `@label`, a variable its `{{key}}`.
+ */
+function getMarkdown() { const view = editorView; return view ? toMarkdown(view.state.doc) : ''; }
 /** How many words the document holds; 0 before the editor is built. */
 function getWordCount() { const view = editorView; return view ? countWords(view.state.doc) : 0; }
 /**
@@ -309,6 +327,20 @@ function setJSON(json: unknown) {
 }
 /** Replace the document with this HTML, waiting for the editor when it is not built yet. */
 function setHTML(markup: string) { whenBuilt(view => replaceDoc(view, htmlToDoc(markup, view))); }
+/**
+ * Replace the document with this Markdown, waiting for the editor when it is not built yet, and for the
+ * Markdown parser the first time it is needed (a chunk; with output="markdown" it is already there).
+ */
+function setMarkdown(markdown: string) {
+  const text = String(markdown ?? '');
+  whenBuilt(view => {
+    if (parseMarkdown) { replaceDoc(view, parseMarkdown(text)); return; }
+    void loadMarkdownParser().then(() => {
+      const parse = parseMarkdown;
+      if (parse && editorView === view) replaceDoc(view, parse(text));
+    });
+  });
+}
 function clear() { whenBuilt(view => replaceDoc(view, emptyDoc())); }
 
 // ── Fullscreen and print (#1868): states of the host, drawn by rich-text.css ──
@@ -384,8 +416,14 @@ $effect(() => {
   const showCountCfg = !!showCount;
 
   let cancelled = false;
-  requestAnimationFrame(() => {
+  const buildFrame = () => {
     if (cancelled || editorView) return;
+    // A Markdown value needs the parser, a chunk loaded the first time (#1870): the editor is built
+    // once it is here, so the initial value, and every value after it, is read synchronously.
+    if (outputCfg === 'markdown' && !parseMarkdown) {
+      void loadMarkdownParser().then(() => { if (!cancelled && !editorView) requestAnimationFrame(buildFrame); });
+      return;
+    }
 
     el.classList.add('pdx-rich-text');
 
@@ -463,6 +501,7 @@ $effect(() => {
         if (building) return;
 
         const out = outputCfg === 'html' ? toHTML(state.doc.content)
+          : outputCfg === 'markdown' ? toMarkdown(state.doc)
           : outputCfg === 'text' ? readableText(state.doc) : toJSON(state.doc);
 
         // Bound: the edit goes back into the record, through the source, as an unsaved change.
@@ -545,7 +584,8 @@ $effect(() => {
 
     // Ready: the API has been there since setup, and the editor exists now.
     pdxReady({ editor: view });
-  });
+  };
+  requestAnimationFrame(buildFrame);
 
   // Cleanup: a configuration change (or a disconnect) tears the editor AND its DOM down —
   // leaving the old wrapper and toolbar in place would stack a second editor on every rebuild.

@@ -11,6 +11,17 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>` reads and writes Markdown (#1870): `output="markdown"` makes `value` a GFM string,
+  and `getMarkdown()` / `setMarkdown(md)` work on any output, waiting for the editor like `setHTML`.
+  Headings, quotes, code blocks with their language, bullet, numbered and task lists, images, rules, hard
+  breaks and tables come back as they went out, with bold, italic, strikethrough, code, links and
+  `==highlight==`; a variable is read back from `{{key}}`, a mention as its `@label` text. What Markdown
+  cannot hold is dropped: underline, sub- and superscript, colours, alignment, an image's size and
+  caption, merged cells, font, line height and indent. The serializer leaves one blank line between
+  blocks (it left two), a hard break and plain text with `=` or `*` in it read back as written, and a
+  link whose address the URL policy refuses is read as its text. Reading Markdown is a chunk loaded the
+  first time it is needed: an editor with `output="markdown"` is built once it is here, and
+  `setMarkdown()` on another output applies once it is.
 - `<pdx-rich-text>`'s HTML source view can be edited (#1867). The `source` button, or
   `execCommand('toggleSource')`, puts a textarea (`.pdx-rt-source`, `data-part="source"`) in the editing
   area's place, filled with the document's HTML one block per line and named by the new

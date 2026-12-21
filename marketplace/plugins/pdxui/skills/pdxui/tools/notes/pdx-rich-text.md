@@ -6,6 +6,7 @@ ways.
 |---|---|---|
 | `'json'` (default) | the document object, or its JSON string | the document object |
 | `'html'` | an HTML string | the HTML string |
+| `'markdown'` | a Markdown string | the Markdown string |
 | `'text'` | a JSON document (plain text in is not parsed) | the plain text |
 | `'all'` | the document object, or its JSON string | the document object; `getHTML()` gives the HTML |
 
@@ -21,10 +22,20 @@ of the theme is `<span data-pdx-size="small|large">` or `<span data-pdx-font="he
 A paste keeps a list's style from Google Docs' `list-style-type` and from Word's markers. Loading also reads a GitHub
 task list and the `<pre data-language>` of earlier versions.
 
+Markdown (`output="markdown"`, `getMarkdown()`, `setMarkdown(md)`) is GFM: headings, quotes, code blocks
+with their language, bullet, numbered (with `start`) and task lists, images with alt, rules, hard breaks,
+tables with a header row; bold, italic, strikethrough, code, links and `==highlight==`. A block is
+followed by one blank line. What Markdown cannot hold is dropped on the way out: underline, sub- and
+superscript, text colour, a highlight colour other than the default, alignment, an image's width,
+alignment and caption, cell spans, font, line height and indent. A variable is written `{{key}}` and read
+back as a variable (inside backticks it stays text); a mention is written `@label` and read back as
+text. An image or link address goes through the same URL policy as HTML.
+
 The word count is `getWordCount()`. A `value` set from outside after mount replaces the content
 without rebuilding the editor.
 
-The imperative API — `getHTML()`, `setHTML(html)`, `getJSON()`, `setJSON(doc)`, `getText()`,
+The imperative API — `getHTML()`, `setHTML(html)`, `getMarkdown()`, `setMarkdown(md)`, `getJSON()`,
+`setJSON(doc)`, `getText()`,
 `clear()`, `focus()` — exists from the moment the element is connected, and calls made before the
 editor is built are applied when it is. `pdx-ready` fires once the editor exists: calling the API
 from its listener is safe.
@@ -158,7 +169,7 @@ is `<span data-mention="id">@label</span>`. `variables` — `{ key, label, group
 after `{{`; a variable is a chip written `<span data-variable="key">{{key}}</span>`. Filling a variable
 with a value is the template engine's work, not the editor's. Both chips are atoms: the caret passes
 over them and Backspace deletes one whole. Both are read back from HTML and from a paste; Markdown and
-`output="text"` write them as `@label` and `{{key}}`, and Markdown does not read them back.
+`output="text"` write them as `@label` and `{{key}}`; Markdown reads a variable back, a mention as text.
 
 A button whose command cannot run where the caret is — `outdent` on a paragraph with no indent, `undo`
 with nothing to undo — is `aria-disabled` and stays on the arrow keys' path; a press on it does nothing. Only the
@@ -191,7 +202,7 @@ read-only in the same styling. **Not when** it is plain multi-line text → `pdx
 - With `source`, `field` and `record-id` all set, the editor edits that record's field: it loads it,
   follows changes to it, and writes each edit back with `source.update` (`record-id="1"` finds
   `{ id: 1 }`). With any of the three missing, `value` is the document.
-- Only the setters wait for the editor. Before `pdx-ready`, `getJSON()` is `null`, `getHTML()` and `getText()`
-  are `''`, and `execCommand()` does nothing.
+- Only the setters wait for the editor. Before `pdx-ready`, `getJSON()` is `null`, `getHTML()`, `getMarkdown()` and
+  `getText()` are `''`, and `execCommand()` does nothing.
 
 **Composes with** — nothing sourced: the showcase does not use it.

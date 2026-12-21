@@ -582,7 +582,11 @@ const CONSUMERS: { name: string; code: string; ceiling: number }[] = [
     // makes an unavailable panel button do nothing, which run on every update and press, and the
     // textarea's name. The view itself (fill, commit, its textarea) is a chunk loaded when it first
     // opens: 452.5 with it in the entry.
-    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 452.7 },
+    // 452.7 → 453.5 (the owner's standing rule; 453.2 on rebuilt dists here, plus CI's margin): Markdown
+    // as an output and an API (#1870). The serializer is in the entry, since getMarkdown() and every edit
+    // with output="markdown" write synchronously; the parser is a chunk loaded when Markdown is first
+    // read (454.1 with it in the entry).
+    { name: '@pdxui/framework/ui', code: "import '@pdxui/framework/ui';", ceiling: 453.5 },
     { name: '@pdxui/core', code: "import { signal } from '@pdxui/core'; globalThis.out = signal(0);", ceiling: 2 },
     // 1.8 against the root's 3.6, since the sub-path has an entry of its own (#1213): the root
     // module's top level, which a bundler keeps, is not in it. Both were 4.3 when it was the root.
