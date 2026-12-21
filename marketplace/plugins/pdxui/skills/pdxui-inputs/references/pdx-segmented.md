@@ -8,7 +8,7 @@ A compact set of exclusive options.
 | `full` | `full` | boolean | `false` | Stretches to the full width of its container. |
 | `disabled` | `disabled` | boolean | `false` | Disables interaction and dims the control. |
 | `name` | `name` | string | `''` | Form field name, submitted with the form. |
-| `label` | `label` | string | `''` | Visible label text. |
+| `label` | `label` | string | `''` | The radiogroup's accessible name; nothing draws it. Not needed after a pdx-label, which names it. A visible label is pdx-form-field's. |
 | `size` | `size` | 'md' \| 'sm' \| 'lg' | `'md'` | sm, md (the default) or lg: the items' size. |
 | `orientation` | `orientation` | 'horizontal' \| 'vertical' | `'horizontal'` | horizontal (the default) or vertical: the segments in a row or a column. |
 | `value` | `value` | string | `''` | The current value. |

@@ -655,6 +655,10 @@ semver.
 - `pdx check <folder>` checks that folder, as `pdx check` run inside it would (#1996). The argument
   was ignored and the working directory checked instead. A folder that does not exist, a file or a
   second argument is an error, exit code 1.
+- `label` on a form control that has no such prop, `<pdx-input label="Email">`, points to
+  `pdx-form-field`, whose label a field shows (#1996). The hint was the nearest prop by spelling,
+  "Did you mean name?". `pdx-segmented`'s `label` is described as what it is, the radiogroup's
+  accessible name, which nothing draws; it read "Visible label text.".
 - A `$signal` whose initial value spreads a local declared later in the script, `$signal({ ...D })`
   or `$signal([...L])`, mounts (#1995). The compiler read the last dot of `...` as a property access,
   so the spread name did not count as read, the signal was declared before the local, and the mount

@@ -70,6 +70,7 @@ interface SegmentOption {
 @prop full: boolean = false;
 @prop disabled: boolean = false;
 @prop name: string = '';
+/** The radiogroup's accessible name; nothing draws it. Not needed after a pdx-label, which names it. A visible label is pdx-form-field's. */
 @prop label: string = '';
 
 // The host is the one submitter. No hidden input carries the name, or it would send the value

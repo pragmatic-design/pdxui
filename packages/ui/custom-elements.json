@@ -32268,7 +32268,7 @@
             {
               "kind": "field",
               "name": "label",
-              "description": "Visible label text.",
+              "description": "The radiogroup's accessible name; nothing draws it. Not needed after a pdx-label, which names it. A visible label is pdx-form-field's.",
               "type": {
                 "text": "string"
               },
@@ -32408,7 +32408,7 @@
             {
               "name": "label",
               "fieldName": "label",
-              "description": "Visible label text.",
+              "description": "The radiogroup's accessible name; nothing draws it. Not needed after a pdx-label, which names it. A visible label is pdx-form-field's.",
               "type": {
                 "text": "string"
               },

@@ -169,6 +169,22 @@ describe('a static attribute on a known component (#1957)', () => {
         expect(unknown(compileTemplate('<pdx-button varient="ghost">b</pdx-button>'))[0]?.hint).toBe('Did you mean variant?');
     });
 
+    // A field's visible label is pdx-form-field's (#1996): "Did you mean name?" sent the label to the
+    // field's form name.
+    it('label on a form control with no label prop points to pdx-form-field, and offers no rename', () => {
+        for (const template of ['<pdx-input label="Email" name="email" />', '<pdx-input :label="\'Email\'" />']) {
+            const [w] = unknown(compileTemplate(template));
+            expect(w?.hint, template).toBe('A field\'s visible label is pdx-form-field\'s: <pdx-form-field label="…"><pdx-input …></pdx-form-field>.');
+            expect(w?.suggestion, template).toBeUndefined();
+        }
+        // A control that declares label is that prop: nothing to say.
+        expect(unknown(compileTemplate('<pdx-select label="Color" />'))).toEqual([]);
+        // Not a form control: the nearest prop, as before.
+        const [card] = unknown(compileTemplate('<pdx-card label="Plan">b</pdx-card>'));
+        expect(card?.hint).toBeDefined();
+        expect(card?.hint).not.toMatch(/pdx-form-field/);
+    });
+
     it('the lowercase and the kebab-case form of a declared prop are that prop: nothing to say', () => {
         for (const t of ['<pdx-app-layout withborder></pdx-app-layout>', '<pdx-app-layout with-border></pdx-app-layout>',
             '<pdx-button variant="ghost" size="sm" disabled>b</pdx-button>']) {
