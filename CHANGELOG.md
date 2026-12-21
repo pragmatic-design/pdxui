@@ -645,6 +645,9 @@ semver.
   build and the editor (#1996). `<pdx-icon name="refresh-cw">`, or `<pdx-fab icon="pencill">`, imported
   nothing and drew an empty icon, with a console warning in development only. The hint names up to
   three icons near it, `refresh-cw` → `refresh, rotate-cw`.
+- `PDX_UNRESOLVED_COMPONENT` names the component a tag meant when only its prefix was left out,
+  `<mail-boxes>` → `<app-mail-boxes>`, and the fix renames it (#1996). Only a misspelling within two
+  edits was named, and a left-out prefix is further than that.
 - `pdx check` reports a `$` name the template reads and the script does not declare (#1996). Every
   name starting with `$` was skipped, but only `$event`, `$t`, `$n`, `$d` and `$r` mean anything in a
   template: `@for (items as item; track $index)` passed the check and threw `e.$index is not a

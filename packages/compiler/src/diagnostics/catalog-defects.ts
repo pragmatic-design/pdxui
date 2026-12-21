@@ -547,7 +547,7 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
         severity: 'warn', category: 'defect', fixable: true,
         summary: 'A custom-element tag that no component package and no project component defines.',
         explanation: 'The custom element is never registered: it renders as an empty unknown element, with no console error. Component packages are the dependencies whose package.json declares `customElements` (@pdxui/ui and @pdxui/router among them); project components are the .pdx files under `src/`, `pages/` and `pdx({ components })`. The hint lists what was searched.',
-        fix: 'Check the spelling — when one known tag is within 2 edits the message names it, and the fix renames the tag; otherwise add the package that defines it to package.json, or import the module that registers it.',
+        fix: 'Check the spelling — when one known tag is within 2 edits, or is the tag with a prefix before it (`<mail-boxes>` for `app-mail-boxes`), the message names it, and the fix renames the tag; otherwise add the package that defines it to package.json, or import the module that registers it.',
         reproducedIn: `${T}diagnostic-channel.test.ts`,
     },
     PDX_RUNTIME_CLASS: {

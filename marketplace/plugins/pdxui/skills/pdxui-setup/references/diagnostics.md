@@ -2196,7 +2196,7 @@ The value lands on an element property nothing reads. A static attribute is read
 
 The custom element is never registered: it renders as an empty unknown element, with no console error. Component packages are the dependencies whose package.json declares `customElements` (@pdxui/ui and @pdxui/router among them); project components are the .pdx files under `src/`, `pages/` and `pdx({ components })`. The hint lists what was searched.
 
-**Fix.** Check the spelling — when one known tag is within 2 edits the message names it, and the fix renames the tag; otherwise add the package that defines it to package.json, or import the module that registers it. `pdx check --fix` and the editor apply it.
+**Fix.** Check the spelling — when one known tag is within 2 edits, or is the tag with a prefix before it (`<mail-boxes>` for `app-mail-boxes`), the message names it, and the fix renames the tag; otherwise add the package that defines it to package.json, or import the module that registers it. `pdx check --fix` and the editor apply it.
 
 ### PDX_UNUSED_REACTIVE
 
