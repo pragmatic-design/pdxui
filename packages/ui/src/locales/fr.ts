@@ -388,6 +388,7 @@ const fr: UiLocale = {
             backHome: '← Retour à l\'accueil', loadFailed: 'Impossible de charger la page : {message}',
             loaderFailed: 'Cette page n\'a pas pu charger ses données', retry: 'Réessayer',
         },
+        field: { optional: '(facultatif)' },
         validation: {
             required: 'Ce champ est obligatoire', minLength: '{min} caractères minimum', maxLength: '{max} caractères maximum',
             email: 'Adresse e-mail non valide', pattern: 'Format non valide', url: 'URL non valide',

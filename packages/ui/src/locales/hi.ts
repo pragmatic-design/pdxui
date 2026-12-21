@@ -387,6 +387,7 @@ const hi: UiLocale = {
             backHome: '← होम पर वापस जाएँ', loadFailed: 'पेज लोड नहीं हो सका: {message}',
             loaderFailed: 'यह पेज अपना डेटा लोड नहीं कर सका', retry: 'फिर से कोशिश करें',
         },
+        field: { optional: '(वैकल्पिक)' },
         validation: {
             required: 'यह फ़ील्ड आवश्यक है', minLength: 'कम से कम {min} वर्ण', maxLength: 'अधिकतम {max} वर्ण',
             email: 'अमान्य ईमेल पता', pattern: 'अमान्य प्रारूप', url: 'अमान्य URL',

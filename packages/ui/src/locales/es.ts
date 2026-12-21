@@ -384,6 +384,7 @@ const es: UiLocale = {
             backHome: '← Volver al inicio', loadFailed: 'No se pudo cargar la página: {message}',
             loaderFailed: 'Esta página no pudo cargar sus datos', retry: 'Reintentar',
         },
+        field: { optional: '(opcional)' },
         validation: {
             required: 'Este campo es obligatorio', minLength: 'Mínimo {min} caracteres', maxLength: 'Máximo {max} caracteres',
             email: 'Dirección de correo no válida', pattern: 'Formato no válido', url: 'URL no válida',

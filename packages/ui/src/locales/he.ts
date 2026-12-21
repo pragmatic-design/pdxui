@@ -397,6 +397,7 @@ const he: UiLocale = {
             backHome: '→ חזרה לדף הבית', loadFailed: 'לא ניתן לטעון את הדף: {message}',
             loaderFailed: 'לא ניתן היה לטעון את הנתונים של הדף הזה', retry: 'ניסיון חוזר',
         },
+        field: { optional: '(אופציונלי)' },
         validation: {
             required: 'שדה חובה', minLength: 'לפחות {min} תווים', maxLength: 'לכל היותר {max} תווים',
             email: 'כתובת דוא״ל לא תקינה', pattern: 'תבנית לא תקינה', url: 'כתובת URL לא תקינה',

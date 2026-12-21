@@ -382,6 +382,7 @@ const zhHans: UiLocale = {
             backHome: '← 返回首页', loadFailed: '无法加载页面：{message}',
             loaderFailed: '此页面未能加载其数据', retry: '重试',
         },
+        field: { optional: '（可选）' },
         validation: {
             required: '此字段为必填项', minLength: '至少 {min} 个字符', maxLength: '最多 {max} 个字符',
             email: '电子邮件地址无效', pattern: '格式无效', url: 'URL 无效',

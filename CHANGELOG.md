@@ -641,6 +641,11 @@ semver.
 
 ### Fixes
 
+- «(optional)» on `pdx-label` and `pdx-form-field` is a library string, `field.optional`, which the
+  language packs translate (#1996). It was the CSS `content` of the optional state, which no locale
+  reaches. It is now text in the label, the part `optional`, and looks as it did. A native
+  `<label class="pdx-field-optional">` reads `--pdx-field-optional-text`. A selector on the label's
+  `::after` for the optional state finds nothing now: style `[data-part="optional"]`.
 - The built-in validators' messages follow the library's language (#1996). «This field is required»
   stayed in English with `installUiLocales()` and a shipped language active: the language packs now
   carry the strings of `validation`, and an app changes one with `setComponentStrings('validation', …)`.

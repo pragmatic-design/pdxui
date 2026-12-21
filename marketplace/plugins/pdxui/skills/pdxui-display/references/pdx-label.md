@@ -15,7 +15,7 @@ A form label tied to its control.
 
 **States:** `:state(required)` — `required`: the label carries the required marker (`--pdx-field-required-marker`).; `:state(optional)` — `optional`: the label says the field is optional.; `:state(disabled)` — `disabled`: the label is dimmed with its control.
 
-**Parts:** `[data-part="root"]` — The `<label>` itself.; `[data-part="description"]` — The description under the label, with `description`.; `[data-part="hint"]` — The hint under the label, with `hint`.
+**Parts:** `[data-part="root"]` — The `<label>` itself.; `[data-part="optional"]` — «(optional)» after the label's text, with `optional`: the library string `field.optional`.; `[data-part="description"]` — The description under the label, with `description`.; `[data-part="hint"]` — The hint under the label, with `hint`.
 
 
 #### Examples

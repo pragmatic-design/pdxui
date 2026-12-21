@@ -386,6 +386,7 @@ const nl: UiLocale = {
             backHome: '← Terug naar de startpagina', loadFailed: 'Kan de pagina niet laden: {message}',
             loaderFailed: 'Deze pagina kon haar gegevens niet laden', retry: 'Opnieuw proberen',
         },
+        field: { optional: '(optioneel)' },
         validation: {
             required: 'Dit veld is verplicht', minLength: 'Minimaal {min} tekens', maxLength: 'Maximaal {max} tekens',
             email: 'Ongeldig e-mailadres', pattern: 'Ongeldige notatie', url: 'Ongeldige URL',

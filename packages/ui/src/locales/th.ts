@@ -385,6 +385,7 @@ const th: UiLocale = {
             backHome: '← กลับไปหน้าแรก', loadFailed: 'โหลดหน้าไม่สำเร็จ: {message}',
             loaderFailed: 'หน้านี้โหลดข้อมูลไม่สำเร็จ', retry: 'ลองอีกครั้ง',
         },
+        field: { optional: '(ไม่บังคับ)' },
         validation: {
             required: 'ต้องกรอกช่องนี้', minLength: 'อย่างน้อย {min} อักขระ', maxLength: 'ไม่เกิน {max} อักขระ',
             email: 'ที่อยู่อีเมลไม่ถูกต้อง', pattern: 'รูปแบบไม่ถูกต้อง', url: 'URL ไม่ถูกต้อง',

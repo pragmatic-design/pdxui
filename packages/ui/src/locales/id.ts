@@ -385,6 +385,7 @@ const id: UiLocale = {
             backHome: '← Kembali ke beranda', loadFailed: 'Gagal memuat halaman: {message}',
             loaderFailed: 'Halaman ini gagal memuat datanya', retry: 'Coba lagi',
         },
+        field: { optional: '(opsional)' },
         validation: {
             required: 'Kolom ini wajib diisi', minLength: 'Minimal {min} karakter', maxLength: 'Maksimal {max} karakter',
             email: 'Alamat email tidak valid', pattern: 'Format tidak valid', url: 'URL tidak valid',

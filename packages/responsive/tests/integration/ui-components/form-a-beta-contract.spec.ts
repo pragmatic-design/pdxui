@@ -42,7 +42,12 @@ test.describe('pdx-label', () => {
         expect(await label.getAttribute('class')).toBe('pdx-field-label');
         // The required marker, from the state, through the custom property #249 introduced.
         expect(await label.evaluate((l) => getComputedStyle(l, '::after').content)).toContain('*');
-        expect(await page.locator('#o [data-part="root"]').evaluate((l) => getComputedStyle(l, '::after').content)).not.toBe('none');
+        // «(optional)» is text from the library string `field.optional` (#1996), so a language reaches it:
+        // drawn inside the label, and no generated content left on the label to say it twice.
+        const optional = page.locator('#o [data-part="root"] [data-part="optional"]');
+        expect((await optional.textContent())?.trim()).toBe('(optional)');
+        expect((await optional.boundingBox())?.width ?? 0).toBeGreaterThan(0);
+        expect(await page.locator('#o [data-part="root"]').evaluate((l) => getComputedStyle(l, '::after').content)).toBe('none');
         expect(await ownParts(page, '#r')).toEqual(['description', 'hint', 'root']);
     });
 });

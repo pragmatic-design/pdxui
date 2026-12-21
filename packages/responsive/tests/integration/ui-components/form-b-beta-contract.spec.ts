@@ -65,7 +65,11 @@ test.describe('pdx-form-field', () => {
         expect(await root.evaluate((r) => getComputedStyle(r).flexDirection)).toBe('row');
         expect(Number(await root.evaluate((r) => getComputedStyle(r).opacity))).toBeLessThan(1);
         expect(await marker(page, '#a [data-part="label"]')).toContain('*');
-        expect(await marker(page, '#b [data-part="label"]')).toContain('optional');
+        // «(optional)» is text from the library string `field.optional` (#1996): drawn in the label, once.
+        const optional = page.locator('#b [data-part="label"] [data-part="optional"]');
+        expect((await optional.textContent())?.trim()).toBe('(optional)');
+        expect((await optional.boundingBox())?.width ?? 0).toBeGreaterThan(0);
+        expect(await marker(page, '#b [data-part="label"]')).toBe('none');
         expect(await ownParts(page, '#a')).toEqual(['control', 'hint', 'label', 'root']);
     });
 

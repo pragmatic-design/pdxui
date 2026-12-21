@@ -404,6 +404,7 @@ const ru: UiLocale = {
             backHome: '← На главную', loadFailed: 'Не удалось загрузить страницу: {message}',
             loaderFailed: 'Не удалось загрузить данные этой страницы', retry: 'Повторить',
         },
+        field: { optional: '(необязательно)' },
         validation: {
             required: 'Это поле обязательно', minLength: 'Не менее {min} символов', maxLength: 'Не более {max} символов',
             email: 'Неверный адрес электронной почты', pattern: 'Неверный формат', url: 'Неверный URL',

@@ -402,6 +402,7 @@ const cs: UiLocale = {
             backHome: '← Zpět na úvodní stránku', loadFailed: 'Stránku se nepodařilo načíst: {message}',
             loaderFailed: 'Této stránce se nepodařilo načíst data', retry: 'Zkusit znovu',
         },
+        field: { optional: '(nepovinné)' },
         validation: {
             required: 'Toto pole je povinné', minLength: 'Alespoň {min} znaků', maxLength: 'Nejvýše {max} znaků',
             email: 'Neplatná e-mailová adresa', pattern: 'Neplatný formát', url: 'Neplatná adresa URL',

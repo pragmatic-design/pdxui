@@ -36,6 +36,19 @@ import '../../../router/src/outlet';
 // locales.test.ts reads them.
 import.meta.glob('../../src/**/*-strings.ts', { eager: true });
 
+// Core's own strings, which the table lists too (#1996): the unsaved-work dialog and the validators'
+// messages. Core registers them inside itself, past the mock above, and on first use, as locales.test.ts
+// triggers them: `guardUnsavedWork` (outside a component it says there is no page to guard, and does
+// nothing else) and a validator's message. They are read back from the registry below.
+import { guardUnsavedWork } from '../../../core/src/form/confirm-leave';
+import { required } from '../../../core/src/form/validators';
+import { componentStringDefaults } from '../../../core/src/i18n/component-strings';
+const quiet = vi.spyOn(console, 'warn').mockImplementation(() => {});
+guardUnsavedWork(() => false);
+quiet.mockRestore();
+required()('');
+const CORE_NAMESPACES = ['form', 'validation'];
+
 const REFERENCE = join(__dirname, '../../../../marketplace/plugins/pdxui/skills/pdxui/references/component-strings.md');
 
 /** The table's rows as `component key → default`. */
@@ -56,11 +69,14 @@ describe('the component-strings reference', () => {
         expect(registered.size).toBeGreaterThan(40);
         expect(registered.get('data-grid'), 'the grid registers its own ~60 keys').toBeDefined();
         expect(registered.get('router'), 'the router outlet registers its own').toBeDefined();
+        for (const ns of CORE_NAMESPACES) expect(componentStringDefaults()[ns], `core registered '${ns}'`).toBeDefined();
     });
 
     it('lists every registered key with its default, and nothing else', () => {
         const runtime = new Map<string, string>();
-        for (const [component, strings] of registered) {
+        const core = componentStringDefaults();
+        const sources = [...registered, ...CORE_NAMESPACES.map(ns => [ns, core[ns] ?? {}] as const)];
+        for (const [component, strings] of sources) {
             for (const [key, value] of Object.entries(strings)) runtime.set(`${component} ${key}`, value);
         }
         const table = tableRows();

@@ -383,6 +383,7 @@ const sv: UiLocale = {
             backHome: '← Tillbaka till startsidan', loadFailed: 'Det gick inte att läsa in sidan: {message}',
             loaderFailed: 'Den här sidan kunde inte läsa in sina data', retry: 'Försök igen',
         },
+        field: { optional: '(valfritt)' },
         validation: {
             required: 'Fältet är obligatoriskt', minLength: 'Minst {min} tecken', maxLength: 'Högst {max} tecken',
             email: 'Ogiltig e-postadress', pattern: 'Ogiltigt format', url: 'Ogiltig URL',

@@ -410,6 +410,7 @@ const ar: UiLocale = {
             backHome: '→ العودة إلى الصفحة الرئيسية', loadFailed: 'تعذر تحميل الصفحة: {message}',
             loaderFailed: 'تعذر على هذه الصفحة تحميل بياناتها', retry: 'إعادة المحاولة',
         },
+        field: { optional: '(اختياري)' },
         validation: {
             required: 'هذا الحقل مطلوب', minLength: '{min} أحرف على الأقل', maxLength: '{max} أحرف على الأكثر',
             email: 'عنوان بريد إلكتروني غير صالح', pattern: 'تنسيق غير صالح', url: 'عنوان URL غير صالح',

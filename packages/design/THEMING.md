@@ -38,6 +38,7 @@ A designer works at levels **1–2**. Level 3 is a *consumer*: when a component 
 | `--pdx-card-style` | `bordered` · `elevated` · `flat` |
 | `--pdx-accordion-icon` | `chevron` (› turning to ⌄, the default) · `plus-minus` (+ becoming −) · `caret` (▸ turning to ▾) · `none`: the accordion's disclosure mark, the same in the CSS tier and `pdx-accordion` (#1937). An instance chooses its own with `pdx-accordion`'s `icon` or a `.pdx-accordion-{value}` class; `--pdx-accordion-icon-color` is its colour |
 | `--pdx-field-required-marker` | the `content` after a required field's label: `' *'` (unset) · any string · `none`. Inherited, so it can also be set on one form or one field; the control's `aria-required` is set whatever it is |
+| `--pdx-field-optional-text` | the `content` after a native `<label class="pdx-field-optional">`: `' (optional)'` (unset) · any string. Inherited. `pdx-label` and `pdx-form-field` do not read it: they write the library string `field.optional`, which a language pack translates (#1996) |
 | density | `compact` · `normal` · `comfort` — a theme may declare its own `--pdx-density-factor`; the reader's `pdx-density` attribute (on `<html>` or any element) overrides it, from the layer `pdx.preferences` after the themes |
 
 The CSS writes the structural ones — input style and focus, tab indicator, card style, the accordion's
@@ -608,6 +609,14 @@ The space a pdx-form-field leaves below itself, in any container.
 | Token | Default |
 |---|---|
 | `--pdx-field-required-marker` | `' *'` |
+
+### Optional field
+
+The words after a native optional label, `<label class="pdx-field-optional">`. Inherited.
+
+| Token | Default |
+|---|---|
+| `--pdx-field-optional-text` | `' (optional)'` |
 
 ### Button
 

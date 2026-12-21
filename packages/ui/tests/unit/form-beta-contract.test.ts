@@ -30,7 +30,7 @@ interface Row {
 
 const DONE: Row[] = [
     // Required, optional and disabled are states of the host; the inner <label> keeps only its base class.
-    { tag: 'pdx-label', models: [], states: ['required', 'optional', 'disabled'], parts: ['root', 'description', 'hint'], variants: { size: ['md', 'xs', 'sm', 'lg', 'xl'] } },
+    { tag: 'pdx-label', models: [], states: ['required', 'optional', 'disabled'], parts: ['root', 'optional', 'description', 'hint'], variants: { size: ['md', 'xs', 'sm', 'lg', 'xl'] } },
     // The bar's alignment is a variant axis; a submitting form is a state.
     { tag: 'pdx-form-actions', models: [], states: ['submitting'], parts: ['root', 'reset', 'submit'], variants: { align: ['end', 'start', 'center', 'between'] } },
     // No class on the host; disabled is a state.
@@ -42,7 +42,7 @@ const DONE: Row[] = [
     {
         tag: 'pdx-form-field', models: [],
         states: ['required', 'optional', 'disabled', 'invalid', 'warning', 'success', 'horizontal'],
-        parts: ['root', 'label', 'description', 'control', 'error', 'warning', 'success', 'hint'],
+        parts: ['root', 'label', 'optional', 'description', 'control', 'error', 'warning', 'success', 'hint'],
         variants: { size: ['md', 'xs', 'sm', 'lg', 'xl'] },
     },
     // A panel's `collapsed` is written by the user's click: a model. Its display mode renders its own
