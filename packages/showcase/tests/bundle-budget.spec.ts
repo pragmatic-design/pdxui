@@ -878,7 +878,10 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // entry loads — setScheme('system') following the OS scheme (+0.1 KB), and a number in a translated
 // message written in the locale's format (+0.1 KB; through the bare Intl formatter, not `$n`, which
 // brought the named-format registry along and weighed three times as much).
-const BUDGET_KB = { entry: 38.7, js: 583.8, css: 78.2, blocking: 94.4 };
+// js 583.8 → 584.0 (the owner's standing rule; CI read 583.9, entry, css and blocking within theirs):
+// core's classText, which a `:class` bound to an object needs to write a class per truthy key instead
+// of "[object Object]" (#1996), and the compiled class bindings that call it.
+const BUDGET_KB = { entry: 38.7, js: 584.0, css: 78.2, blocking: 94.4 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1097,7 +1100,9 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // heaviest 244.8 → 245.2, median 131.6 → 131.8 (the owner's standing rule; /intake 244.9 here and
 // 245.0 on CI, the median 131.6 here and 131.7 on CI): the Data batch of #1957 in the entry (the
 // budget above) and in the grid, which hides its rows under a failed reload.
-const ROUTE_BUDGET_KB = { heaviest: 245.2, median: 131.8 };
+// median 131.8 → 132.0 (the owner's standing rule; CI read 131.9), heaviest within its budget: core's
+// classText, which the median route's renderer carries so a `:class` object writes its classes (#1996).
+const ROUTE_BUDGET_KB = { heaviest: 245.2, median: 132.0 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {

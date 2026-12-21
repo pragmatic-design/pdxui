@@ -9,6 +9,7 @@ import type { ScriptAnalysis } from './script-analyzer';
 import type { ValidationWarning } from './validate';
 import { onlyNear } from './edit-distance';
 import { escapeForRegExp } from './regexp-escape';
+import { TEMPLATE_DOLLAR_NAMES } from './codegen-prefix';
 
 /** JS words and browser globals an expression may name without the component declaring them. */
 const AMBIENT = new Set([
@@ -23,6 +24,9 @@ const AMBIENT = new Set([
 
 /** The router's readers a template reaches with no import: the compiler writes it (navigation-import.ts). */
 const ROUTER_READS = new Set(['navigation']);
+
+/** Another framework's implicit loop variables (Angular's `@for`): a PDX row names its index itself. */
+const LOOP_IMPLICIT = new Set(['$index', '$count', '$first', '$last', '$even', '$odd']);
 
 /** Every name the component's script declares for its template to read. */
 export function declaredNames(analysis: ScriptAnalysis): Set<string> {
@@ -90,14 +94,16 @@ export function checkUndeclaredRefs(analysis: ScriptAnalysis, templateIds: Reado
             });
             continue;
         }
-        if (declared.has(id) || AMBIENT.has(id) || ROUTER_READS.has(id) || id.startsWith('$')) continue;
+        if (declared.has(id) || AMBIENT.has(id) || ROUTER_READS.has(id) || TEMPLATE_DOLLAR_NAMES.has(id)) continue;
         if (inScript) continue;
         const meant = onlyNear(id, declared, 2);
         warnings.push({
             code: 'PDX_UNDECLARED_REF',
             severity: 'error',
             message: `'${id}' is used in the template but is not declared in <script>.${meant ? ` Did you mean '${meant}'?` : ''}`,
-            hint: meant ? `Write ${meant}, or declare ${id}.` : `Declare it — a $signal, a @prop, a function — or fix the spelling.`,
+            hint: meant ? `Write ${meant}, or declare ${id}.`
+                : LOOP_IMPLICIT.has(id) ? `A @for row has no ${id}: name its index after the item, @for (items as item, i; track i), and read i.`
+                : `Declare it — a $signal, a @prop, a function — or fix the spelling.`,
             ...(meant ? { suggestion: meant } : {}),
         });
     }

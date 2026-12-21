@@ -641,6 +641,24 @@ semver.
 
 ### Fixes
 
+- `pdx check` reports a `$` name the template reads and the script does not declare (#1996). Every
+  name starting with `$` was skipped, but only `$event`, `$t`, `$n`, `$d` and `$r` mean anything in a
+  template: `@for (items as item; track $index)` passed the check and threw `e.$index is not a
+  function` at runtime. It is `PDX_UNDECLARED_REF` now, `track` included, and the hint gives the row
+  index PDX names itself, `@for (items as item, i; track i)`. The forms guide used `$index` in its
+  field-array example; it uses the row's index now.
+- `:class` and `:style` read the shorthand `{ gone }` as `{ gone: gone }`, and `:class` bound to an
+  object that is not a literal writes a class per truthy key (#1996). The shorthand wrote no binding
+  at all, though the template guide showed `:style="{ color }"`, and `:class="look(row)"` returning
+  an object wrote the classes `[object` and `Object]`. The client, the server and hydration write it
+  the same way, through core's `classText`; the render-parity table holds five rows for it.
+- `pdx check <folder>` checks that folder, as `pdx check` run inside it would (#1996). The argument
+  was ignored and the working directory checked instead. A folder that does not exist, a file or a
+  second argument is an error, exit code 1.
+- `label` on a form control that has no such prop, `<pdx-input label="Email">`, points to
+  `pdx-form-field`, whose label a field shows (#1996). The hint was the nearest prop by spelling,
+  "Did you mean name?". `pdx-segmented`'s `label` is described as what it is, the radiogroup's
+  accessible name, which nothing draws; it read "Visible label text.".
 - A `$signal` whose initial value spreads a local declared later in the script, `$signal({ ...D })`
   or `$signal([...L])`, mounts (#1995). The compiler read the last dot of `...` as a property access,
   so the spread name did not count as read, the signal was declared before the local, and the mount

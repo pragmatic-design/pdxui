@@ -776,11 +776,12 @@ class InlineGen {
             }
         }
         const value = preRewritten ? `(${expr})()` : this.read(expr);
-        // core's interpolationText: null, undefined and false are no class, as they are no text.
-        // Written as `String(${value} ?? '')`, `a || b` made `a || b ?? ''` — a syntax error.
-        this.imports.add('interpolationText');
+        // core's classText: null, undefined and false are no class, as they are no text, and an object
+        // is a class per truthy key (#1996). Written as `String(${value} ?? '')`, `a || b` made
+        // `a || b ?? ''` — a syntax error.
+        this.imports.add('classText');
         this.out(`{ const __s = new Set(${jsString(statics)}); let __w = []; effect(() => { `
-            + `const __n = interpolationText(${value}).split(/\\s+/).filter(Boolean); `
+            + `const __n = classText(${value}).split(/\\s+/).filter(Boolean); `
             + `for (const __t of __w) if (!__n.includes(__t) && !__s.has(__t)) ${el}.classList.remove(__t); `
             + `for (const __t of __n) ${el}.classList.add(__t); __w = __n; }); }`);
     }

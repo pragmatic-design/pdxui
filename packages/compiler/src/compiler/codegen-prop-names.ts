@@ -93,6 +93,12 @@ export function boundPropName(tagName: string, name: string, ctx: CompileContext
         return declared;
     }
 
+    const message = `<${tagName}> has no prop "${name}": the value lands on an element property nothing reads.`;
+    const label = fieldLabelHint(tagName, lower, ctx);
+    if (label) {
+        ctx.warnings.push({ code: 'PDX_UNKNOWN_PROP', severity: 'warn', message, hint: label });
+        return name;
+    }
     const closest = closestProp(key, props);
     // The fix renames only when one declared prop is within 2 edits; the hint still
     // names the nearest within 3.
@@ -100,11 +106,21 @@ export function boundPropName(tagName: string, name: string, ctx: CompileContext
     ctx.warnings.push({
         code: 'PDX_UNKNOWN_PROP',
         severity: 'warn',
-        message: `<${tagName}> has no prop "${name}": the value lands on an element property nothing reads.`,
+        message,
         hint: closest ? `Did you mean :${closest}?` : `Declared props: ${[...props].join(', ')}.`,
         ...(only ? { suggestion: only } : {}),
     });
     return name;
+}
+
+/**
+ * The hint for `label` on a form control that declares no such prop, or null (#1996). A field's
+ * visible label is `pdx-form-field`'s, and the nearest prop by spelling, "Did you mean name?", sent
+ * it to the field's form name. A form control is a form-associated element: one that reads `form`.
+ */
+function fieldLabelHint(tagName: string, lowerName: string, ctx: CompileContext): string | null {
+    if (lowerName !== 'label' || !ctx.attributesOf?.(tagName)?.has('form')) return null;
+    return `A field's visible label is pdx-form-field's: <pdx-form-field label="…"><${tagName} …></pdx-form-field>.`;
 }
 
 /** camelCase → the kebab-case attribute core observes beside the lowercase one (`maxItems` → `max-items`). */
@@ -128,12 +144,18 @@ export function checkStaticAttribute(tagName: string, name: string, ctx: Compile
     }
     for (const p of props) if (p.toLowerCase() === lower || camelToKebab(p) === lower) return;
     if (ctx.attributesOf?.(tagName)?.has(lower)) return;
+    const message = `<${tagName}> has no prop "${name}": the attribute is read by nothing.`;
+    const label = fieldLabelHint(tagName, lower, ctx);
+    if (label) {
+        ctx.warnings.push({ code: 'PDX_UNKNOWN_PROP', severity: 'warn', message, hint: label });
+        return;
+    }
     const closest = closestProp(foldName(name), props);
     const only = onlyNear(name, props, 2, foldName);
     ctx.warnings.push({
         code: 'PDX_UNKNOWN_PROP',
         severity: 'warn',
-        message: `<${tagName}> has no prop "${name}": the attribute is read by nothing.`,
+        message,
         hint: closest ? `Did you mean ${camelToKebab(closest)}?` : `Declared props: ${[...props].map(camelToKebab).join(', ')}.`,
         ...(only ? { suggestion: camelToKebab(only) } : {}),
     });

@@ -183,6 +183,7 @@ introduce problems (a `${}` in an attribute, a non-reactive variable used in the
 prop type) *before* they reach production.
 
 ```bash
+npx pdx check apps/admin          # check another project folder, as if run inside it
 npx pdx check --json              # the report as JSON, for an agent or a script
 npx pdx check --fix               # apply the fixes findings carry, then report what is left
 npx pdx check --max-warnings 0    # exit 1 when there are more warnings than this

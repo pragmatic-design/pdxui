@@ -14,6 +14,7 @@ import { attach, type Attachment } from './attach';
 import { isServerRender, deferredTemplate } from '../server/mode';
 import { isHydrating } from '../hydrate/mode';
 import { writeInlineStyle } from './inline-style';
+import { classText } from './class-value';
 import {
     PLACEHOLDER, COMMENT_PH_PREFIX, PH_REGEX, buildBindingPlan, nodeAt, type BindingPlan,
 } from './template-plan';
@@ -540,9 +541,10 @@ function bindProperty(el: Element, prop: string, value: TemplateValue): void {
     if (camel === 'className') {
         const staticTokens = new Set((el.getAttribute('class') ?? '').split(/\s+/).filter(Boolean));
         let written: string[] = [];
-        // `false` is no class, as it is no text (interpolationText): `on && 'x'` off wrote class="false".
+        // `false` is no class, as it is no text: `on && 'x'` off wrote class="false". An object is a
+        // class per truthy key (`classText`, #1996).
         const writeClass = (raw: unknown) => {
-            const next = interpolationText(raw).split(/\s+/).filter(Boolean);
+            const next = classText(raw).split(/\s+/).filter(Boolean);
             for (const t of written) if (!next.includes(t) && !staticTokens.has(t)) el.classList.remove(t);
             for (const t of next) el.classList.add(t);
             written = next;

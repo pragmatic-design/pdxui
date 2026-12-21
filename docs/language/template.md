@@ -273,15 +273,19 @@ alpha
 ClassBinding   ::= ":class" "=" AttrValue
                  | ":class" "=" ( '"{' ClassPair ( "," ClassPair )* '}"' | "'{" ClassPair ( "," ClassPair )* "}'" )
 ClassPair      ::= S? ( ClassName | StringLiteral ) S? ":" S? Expression S?
+                 | S? Identifier S?
 ClassName      ::= [A-Za-z_-] [A-Za-z0-9_-]*
 ```
 
 #### Semantics
 
 The object form `:class="{ active: on, big: n > 2 }"` toggles each class by its condition,
-`classList.toggle('active', !!on)`. `:class="expr"` binds a string of classes, for a fully dynamic
-class. Either merges with a static `class="…"`: each new value removes the classes the binding wrote
-last and adds its own, and never removes a static class.
+`classList.toggle('active', !!on)`. A bare name is its own condition, as in JavaScript:
+`:class="{ gone }"` is `:class="{ gone: gone }"` (#1996). `:class="expr"` binds a string of classes,
+for a fully dynamic class. An expression that gives an object — a call, a ternary, a member,
+`:class="look(row)"` — is a class per key whose value is truthy, as the object form is (#1996).
+Either merges with a static `class="…"`: each new value removes the classes the binding wrote last
+and adds its own, and never removes a static class.
 
 #### Rules
 
@@ -321,13 +325,15 @@ alpha
 StyleBinding   ::= ":style" "=" AttrValue
                  | ":style" "=" ( '"{' StylePair ( "," StylePair )* '}"' | "'{" StylePair ( "," StylePair )* "}'" )
 StylePair      ::= S? ( Identifier | StringLiteral ) S? ":" S? Expression S?
+                 | S? Identifier S?
 ```
 
 #### Semantics
 
 The object form `:style="{ width: w, 'background-color': c, '--accent': a }"` sets each property
 with `style.setProperty(name, String(value ?? ''))`, a camelCase key turned to kebab-case
-(`fontSize` → `font-size`); a custom property is a quoted key. `:style="expr"` writes a string to
+(`fontSize` → `font-size`); a custom property is a quoted key, and a bare name is its own value,
+`:style="{ color }"` (#1996). `:style="expr"` writes a string to
 `style.cssText`, on an HTML element and on an SVG one alike; `null` or `undefined` writes `''`, which
 empties the inline style (#1240). An expression that gives an object — a call, a ternary, a member,
 `:style="place(box)"` — is written as the object form is: a property per key, a `null`, `undefined`

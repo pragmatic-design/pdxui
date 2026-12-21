@@ -80,10 +80,11 @@ export function specialisedClassBinding(el: string, expr: string, read: (expr: s
         return added + (toggles ? `effect(()=>{const __c=!!(${read(cond)});${toggles}});` : '');
     }
     // Any other value: assigned whole, when nothing else on the element writes a class. Its text is
-    // core's interpolationText, the generic routine's: null, undefined and false are no class.
+    // core's classText, the generic routine's: null, undefined and false are no class, an object a
+    // class per truthy key (#1996).
     if (sources.custom || others.size > 0) return null;
-    imports.add('interpolationText');
-    const value = `interpolationText(${read(expr)})`;
+    imports.add('classText');
+    const value = `classText(${read(expr)})`;
     return sources.svg
         ? `effect(()=>{${el}.setAttribute("class",${value});});`
         : `effect(()=>{${el}.className=${value};});`;

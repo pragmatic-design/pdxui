@@ -2072,7 +2072,7 @@ Two-way binding is a contract: the child declares which of its props it writes b
 
 *error* — A name the template reads that `<script>` does not declare.
 
-At runtime the binding reads `undefined`, and a handler named this way does nothing when clicked; usually a misspelt signal, prop or function.
+At runtime the binding reads `undefined`, and a handler named this way does nothing when clicked; usually a misspelt signal, prop or function. A name that starts with `$` is checked too: only `$event` and the i18n helpers `$t`, `$n`, `$d`, `$r` are the template's own, and a `@for` row has no `$index` — it names its index itself, `@for (items as item, i; track i)` (#1996).
 
 **Fix.** Declare it, or fix the spelling — when one declared name is within 2 edits the message names it, and the fix renames the read. `pdx check --fix` and the editor apply it.
 

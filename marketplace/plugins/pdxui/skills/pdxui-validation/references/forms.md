@@ -261,9 +261,9 @@ blocks the submit.
 The list itself is reached with `order.array('lines')`, which is a `FieldArray`:
 
 ```pdx
-@for (order.array('lines').items() as line; track line.__id) {
+@for (order.array('lines').items() as line, i; track line.__id) {
   <pdx-input :value="line.value.product" />
-  <pdx-button @click="order.array('lines').remove($index)">×</pdx-button>
+  <pdx-button @click="order.array('lines').remove(i)">×</pdx-button>
 }
 <pdx-button @click="order.array('lines').append({ product: '', qty: 1 })">Add line</pdx-button>
 ```
