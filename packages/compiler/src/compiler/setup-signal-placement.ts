@@ -28,9 +28,10 @@ interface LateSignal {
     line?: number;
 }
 
-// Match: an identifier-like run not preceded by an identifier character nor by `.` (a property
-// access). An expression reads a name when one of its runs IS that name.
-const NAME_RUN = /(?<![\p{ID_Continue}$.])[\p{ID_Continue}$]+/gu;
+// Match: an identifier-like run not preceded by an identifier character nor by a `.` that is a
+// property access. The last dot of a spread, `...D`, is not one: it reads `D` (#1995). An expression
+// reads a name when one of its runs IS that name.
+const NAME_RUN = /(?<![\p{ID_Continue}$]|(?<!\.\.)\.)[\p{ID_Continue}$]+/gu;
 
 /**
  * The names of `candidates` that `expr` reads, looked up from the runs of `expr`. Testing every
