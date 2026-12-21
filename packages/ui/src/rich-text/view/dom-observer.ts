@@ -15,6 +15,13 @@ export interface DOMObserverCallbacks {
   onFocus(): void;
   onBlur(): void;
   onDrop(e: DragEvent): void;
+  /** A drag over the text (#1853): where a drop would land. */
+  onDragOver(e: DragEvent): void;
+  /** The drag left the text, or ended. */
+  onDragLeave(e: DragEvent): void;
+  /** A drag started in the text: the editor's own selection, or one of its images. */
+  onDragStart(e: DragEvent): void;
+  onDragEnd(): void;
   onCopy(e: ClipboardEvent): void;
   onCut(e: ClipboardEvent): void;
   onPaste(e: ClipboardEvent): void;
@@ -65,6 +72,9 @@ export class DOMObserver {
     // Drag and drop
     el.addEventListener('drop', this.onDrop);
     el.addEventListener('dragover', this.onDragOver);
+    el.addEventListener('dragleave', this.onDragLeave);
+    el.addEventListener('dragstart', this.onDragStart);
+    el.addEventListener('dragend', this.onDragEnd);
 
     // Clipboard
     el.addEventListener('copy', this.onCopy);
@@ -187,6 +197,19 @@ export class DOMObserver {
 
   private onDragOver = (e: DragEvent): void => {
     e.preventDefault();
+    this.callbacks.onDragOver(e);
+  };
+
+  private onDragLeave = (e: DragEvent): void => {
+    this.callbacks.onDragLeave(e);
+  };
+
+  private onDragStart = (e: DragEvent): void => {
+    this.callbacks.onDragStart(e);
+  };
+
+  private onDragEnd = (): void => {
+    this.callbacks.onDragEnd();
   };
 
   private onCopy = (e: ClipboardEvent): void => {
@@ -225,6 +248,9 @@ export class DOMObserver {
     el.removeEventListener('blur', this.onBlur);
     el.removeEventListener('drop', this.onDrop);
     el.removeEventListener('dragover', this.onDragOver);
+    el.removeEventListener('dragleave', this.onDragLeave);
+    el.removeEventListener('dragstart', this.onDragStart);
+    el.removeEventListener('dragend', this.onDragEnd);
     el.removeEventListener('copy', this.onCopy);
     el.removeEventListener('cut', this.onCut);
     el.removeEventListener('paste', this.onPaste);

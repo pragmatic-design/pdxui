@@ -100,6 +100,12 @@ has no alt: the image's own toolbar has «Alt text» to give one, or mark it dec
 <!-- script: const files = createMemoryFileProvider(); (or your server's FileProvider) -->
 ```
 
+A drop is a paste at the drop point: text, HTML or files dragged in from elsewhere go in where they are
+dropped, through the same cleanup, `pdx-paste` first (cancel it and nothing changes), an image file
+uploaded as a pasted one is. A line shows where it will land while it is dragged over the text. Text
+selected in the editor and dragged inside it moves, in one undo step; dragged to another editor or
+application it is a copy.
+
 `find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
 popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
 
@@ -505,7 +511,7 @@ const doc = '<p>Dear <span data-variable="customer.name">{{customer.name}}</span
   + '<span data-mention="u3">@Luca Verdi</span> will follow up.</p>';
 ```
 
-**Paste** — A paste keeps clean formatting and lands at the caret; Ctrl+Shift+V pastes as plain text. Before anything goes in, the editor fires a cancelable `pdx-paste` with what the clipboard holds: this one takes the links out of what is pasted, and refuses a paste of files. What a listener writes goes through the same cleanup as the clipboard.
+**Paste and drop** — A paste keeps clean formatting and lands at the caret; Ctrl+Shift+V pastes as plain text. A drop is a paste where it is dropped: drag text from another page and a line shows where it lands; drag a selection inside the editor and it moves. Before anything goes in, the editor fires a cancelable `pdx-paste` with what the clipboard or the drop holds: this one takes the links out of what is pasted, and refuses a paste of files. What a listener writes goes through the same cleanup as the clipboard.
 
 ```html
 <div class="demo-area">
@@ -553,14 +559,18 @@ function onPaste(e) {
 ```
 
 ```js
-import type { FileProvider } from '@pdxui/ui/file-provider';
+import { FileProviderError, type FileProvider } from '@pdxui/ui/file-provider';
 import { createMemoryFileProvider } from '@pdxui/ui/file-provider/memory';
 
 const store: FileProvider = createMemoryFileProvider();
 let files = $signal<string[]>([]);
 
+// The editor makes /images with the first upload: before it there is nothing to list.
 async function list(): Promise<void> {
-  const listed = await store.list('/images').catch(() => ({ entries: [] }));
+  const listed = await store.list('/images').catch((error: unknown) => {
+    if (error instanceof FileProviderError && error.code === 'not-found') return { entries: [] };
+    throw error;
+  });
   files = listed.entries.map((e) => `/images/${e.name} · ${Math.round((e.size ?? 0) / 1024)} KB`);
 }
 ```

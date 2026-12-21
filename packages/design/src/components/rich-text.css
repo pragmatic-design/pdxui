@@ -278,6 +278,18 @@
   background: var(--pdx-color-primary-soft);
   color: var(--pdx-color-text);
 }
+/* Where a drop lands (#1853): a caret of the line's height at the point, while something is dragged
+   over the text. Placed in the viewport by the view; it never takes the pointer from the text. */
+.pdx-rt-drop-caret {
+  position: fixed;
+  z-index: 10;
+  width: 2px;
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  background: var(--pdx-color-primary);
+  pointer-events: none;
+}
+.pdx-rt-drop-caret[hidden] { display: none; }
 .pdx-rt-popover:has(.pdx-rt-image-browse) .pdx-popover-float {
   width: min(36rem, calc(100vw - 2 * var(--pdx-space-md)));
 }

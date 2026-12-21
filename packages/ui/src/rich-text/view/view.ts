@@ -19,7 +19,8 @@ import { domSelectionPoints, sameDOMSelection, type DOMSelectionPoints } from '.
 import { inputRuleContext, type InputRuleContext } from './input-rule-context.js';
 import { keyString } from './keys.js';
 import { nearestTextPos } from '../model/text-position.js';
-import { handlePaste, type PasteDetail } from './paste.js';
+import { handlePaste, handleDrop, type PasteDetail, type PasteOptions } from './paste.js';
+import { caretAtPoint, DropCaret } from './drop.js';
 import { clearPlainPaste, takePlainPaste } from './plain-paste-flag.js';
 import { characterCount } from '../model/character-count.js';
 import { toHTML } from '../format/html.js';
@@ -118,6 +119,10 @@ export class EditorView {
   private writtenDOMSelection: DOMSelectionPoints | null = null;
   /** The image being dragged inside the editor, from its dragstart to its drop or dragend. */
   private draggedImageNode: DocNode | null = null;
+  /** The editor's own text being dragged (#1853), from its dragstart to its drop or dragend: a move. */
+  private draggedText: { from: Pos; to: Pos; content: readonly DocNode[] } | null = null;
+  /** The line at the drop point while something is dragged over the text (#1853), made on the first. */
+  private dropCaret: DropCaret | null = null;
   /** Positions carried through every transaction until released: where a pasted image will go (#1712). */
   private readonly tracked = new Set<{ pos: Pos }>();
   /** What runs when the view is destroyed, besides its own teardown. */
@@ -1059,6 +1064,16 @@ export class EditorView {
       onFocus: () => this.handleFocus(),
       onBlur: () => this.handleBlur(),
       onDrop: (e) => this.handleDrop(e),
+      onDragOver: (e) => this.handleDragOver(e),
+      // Leaving for a child of the text is still over it: the next dragover places the line.
+      onDragLeave: (e) => {
+        if (!(e.relatedTarget instanceof Node && this.contentDOM.contains(e.relatedTarget))) this.dropCaret?.hide();
+      },
+      onDragStart: (e) => this.handleDragStart(e),
+      onDragEnd: () => {
+        this.draggedText = null;
+        this.dropCaret?.hide();
+      },
     };
   }
 
@@ -1342,10 +1357,27 @@ export class EditorView {
     // arrives before the queued selectionchange, and would land on the previous caret.
     if (!this.composition.isComposing) this.handleSelectionChange();
     const plain = takePlainPaste(this.contentDOM) || this.config.pasteMode?.() === 'plain';
-    handlePaste(this, e, {
+    handlePaste(this, e, this.pasteOptions(plain));
+  }
+
+  /** How a paste or a drop goes in: the editor's direction, its limit, `pdx-paste`, its image files. */
+  private pasteOptions(plain: boolean): PasteOptions {
+    return {
       dir: editorDirection(this), plain, onPaste: this.config.onPaste, maxLength: this.config.maxLength?.() ?? 0,
       onImageFiles: (files) => this.insertImageFiles(files, selFrom(this.state.selection)),
-    });
+    };
+  }
+
+  /** The document position under a viewport point (#1853), or null outside the text. */
+  posAtPoint(x: number, y: number): Pos | null {
+    const point = caretAtPoint(x, y);
+    if (!point || !this.contentDOM.contains(point.node)) return null;
+    return this.domToPos(point.node, point.offset);
+  }
+
+  /** The editor's own text being dragged (#1853): a drop of it inside the editor is a move. */
+  get textDrag(): { from: Pos; to: Pos; content: readonly DocNode[] } | null {
+    return this.draggedText;
   }
 
   /**
@@ -1538,18 +1570,58 @@ export class EditorView {
     }
   }
 
+  /**
+   * A drop on the text (#1853): one of the editor's images moves after the block under the point, as
+   * it always did; anything else goes through the paste's pipeline at the drop point (`paste.ts`), the
+   * editor's own text as a move. The DOM observer has prevented the browser's own drop.
+   */
   private handleDrop(e: DragEvent): void {
-    const draggedNode = this.draggedImageNode;
-    if (!draggedNode || e.dataTransfer?.getData('text/plain') !== '__pdx-image-drag__') return;
+    this.dropCaret?.hide();
+    if (this.draggedImageNode && e.dataTransfer?.getData('text/plain') === '__pdx-image-drag__') {
+      this.moveImage(e, this.draggedImageNode);
+      return;
+    }
+    handleDrop(this, e, this.pasteOptions(this.config.pasteMode?.() === 'plain'));
+    this.draggedText = null;
+  }
 
-    e.preventDefault();
+  /** While something is dragged over the text (#1853), the line at the point it would land. */
+  private handleDragOver(e: DragEvent): void {
+    // An image moves between blocks, not into the text: a caret in a line would say otherwise.
+    if (this.draggedImageNode) return;
+    const point = caretAtPoint(e.clientX, e.clientY);
+    if (!point || !this.contentDOM.contains(point.node)) {
+      this.dropCaret?.hide();
+      return;
+    }
+    if (!this.dropCaret) {
+      const caret = new DropCaret(this.contentDOM.parentElement ?? this.contentDOM);
+      this.dropCaret = caret;
+      this.onDestroy(() => caret.destroy());
+    }
+    this.dropCaret.show(point);
+  }
 
-    // Find drop target position from mouse coordinates
-    const dropPos = this.domToPos(
-      document.caretRangeFromPoint?.(e.clientX, e.clientY)?.startContainer ?? this.contentDOM,
-      document.caretRangeFromPoint?.(e.clientX, e.clientY)?.startOffset ?? 0,
-    );
+  /**
+   * A drag of the selected text (#1853): it carries the text as a copy would, for a drop anywhere,
+   * and a drop of it back in this editor is a move. An image's drag is its own (`moveImage`).
+   */
+  private handleDragStart(e: DragEvent): void {
+    if (this.draggedImageNode) return;
+    if (!this.composition.isComposing) this.handleSelectionChange();
+    const from = selFrom(this.state.selection);
+    const to = selTo(this.state.selection);
+    if (from === to) return;
+    const content = sliceBetween(this.state.doc, from, to).content;
+    e.dataTransfer?.setData('text/html', toHTML(content));
+    e.dataTransfer?.setData('text/plain', content.map(n => textContent(n)).join('\n'));
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'copyMove';
+    this.draggedText = { from, to, content };
+  }
 
+  /** One of the editor's images, dropped: it moves after the block under the point. */
+  private moveImage(e: DragEvent, draggedNode: DocNode): void {
+    const dropPos = this.posAtPoint(e.clientX, e.clientY);
     if (dropPos === null) return;
 
     // Remove image from old position, insert at new position

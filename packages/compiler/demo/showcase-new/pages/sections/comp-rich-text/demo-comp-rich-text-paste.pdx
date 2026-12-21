@@ -1,11 +1,13 @@
 <template>
   <section>
-    <h2 class="pdx-txt-heading" id="rt-paste">Paste</h2>
+    <h2 class="pdx-txt-heading" id="rt-paste">Paste and drop</h2>
     <p class="pdx-txt-small pdx-ink-muted">
       A paste keeps clean formatting and lands at the caret; <kbd>Ctrl+Shift+V</kbd> pastes as plain text.
-      Before anything goes in, the editor fires a cancelable <code>pdx-paste</code> with what the clipboard
-      holds: this one takes the links out of what is pasted, and refuses a paste of files. What a listener
-      writes goes through the same cleanup as the clipboard.
+      A drop is a paste where it is dropped: drag text from another page and a line shows where it lands;
+      drag a selection inside the editor and it moves. Before anything goes in, the editor fires a cancelable
+      <code>pdx-paste</code> with what the clipboard or the drop holds: this one takes the links out of what
+      is pasted, and refuses a paste of files. What a listener writes goes through the same cleanup as the
+      clipboard.
     </p>
 
     <div class="demo-area">

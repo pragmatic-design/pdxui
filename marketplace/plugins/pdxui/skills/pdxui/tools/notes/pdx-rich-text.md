@@ -94,6 +94,12 @@ has no alt: the image's own toolbar has «Alt text» to give one, or mark it dec
 <!-- script: const files = createMemoryFileProvider(); (or your server's FileProvider) -->
 ```
 
+A drop is a paste at the drop point: text, HTML or files dragged in from elsewhere go in where they are
+dropped, through the same cleanup, `pdx-paste` first (cancel it and nothing changes), an image file
+uploaded as a pasted one is. A line shows where it will land while it is dragged over the text. Text
+selected in the editor and dragged inside it moves, in one undo step; dragged to another editor or
+application it is a copy.
+
 `find` (and Ctrl/Cmd+F) opens a find and replace bar at the top of the text. `insertSymbol` opens a
 popover of special characters and emoji, searchable by name, that inserts the one picked at the caret.
 

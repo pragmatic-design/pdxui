@@ -9,6 +9,7 @@
 // Under a `maxlength` (#1865) a paste is cut to what fits, by characters of its text, its formatting
 // kept up to the cut; one with no room left changes nothing.
 // Image files go to the editor's `onImageFiles` (#1712), after `pdx-paste` has seen them.
+// A drop (#1853) is a paste at the drop point; the editor's own text, dragged, is a move.
 
 import type { DocNode, Pos } from '../model/types.js';
 import { createNode, createText, isText, nodeSize, contentSize, mergeAdjacentText, resolvePos } from '../model/node.js';
@@ -59,7 +60,52 @@ export interface PasteDetail {
 
 /** Handle a paste event on the editing area; the DOM observer has already prevented the default. */
 export function handlePaste(target: PasteTarget, e: ClipboardEvent, options: PasteOptions): void {
-  const data = e.clipboardData;
+  insertTransfer(target, e.clipboardData, options);
+}
+
+/** What a drop needs of the view beyond a paste: where a point falls, and its own drag. */
+export interface DropTarget extends PasteTarget {
+  /** The position in the document under the viewport point, or null when it is outside the text. */
+  posAtPoint(x: number, y: number): Pos | null;
+  /** The editor's own text drag, from its dragstart to its dragend: what it moves, and from where. */
+  readonly textDrag: { from: Pos; to: Pos; content: readonly DocNode[] } | null;
+}
+
+/**
+ * Handle a drop on the editing area (#1853); the DOM observer has already prevented the default.
+ * External content (text, HTML, files) goes in at the drop point through the paste's pipeline:
+ * `pdx-paste` sees it first, and an image file is uploaded as a pasted one is. The editor's own text,
+ * dragged, moves there: deleted where it was and inserted at the point in one transaction, one undo step.
+ */
+export function handleDrop(target: DropTarget, e: DragEvent, options: PasteOptions): void {
+  const at = target.posAtPoint(e.clientX, e.clientY);
+  if (at === null) return;
+  const drag = target.textDrag;
+  if (drag) {
+    moveText(target, drag, at);
+    return;
+  }
+  const caret = target.createTransaction();
+  caret.setSelection(createSelection(at));
+  target.dispatch(caret);
+  insertTransfer(target, e.dataTransfer, options);
+}
+
+/** The editor's own text, dragged from `drag` to `at`; dropped inside itself, nothing moves. */
+function moveText(target: PasteTarget, drag: { from: Pos; to: Pos; content: readonly DocNode[] }, at: Pos): void {
+  if ((at >= drag.from && at <= drag.to) || drag.content.length === 0) return;
+  const tr = target.createTransaction();
+  tr.delete(drag.from, drag.to);
+  tr.setSelection(createSelection(tr.mapping.map(at, -1)));
+  insertPasted(tr, drag.content);
+  target.dispatch(tr);
+}
+
+/**
+ * Insert what a clipboard or a drop carries at the selection: the app sees it first through
+ * `onPaste`, then image files, HTML or text go in as a paste puts them.
+ */
+export function insertTransfer(target: PasteTarget, data: DataTransfer | null, options: PasteOptions): void {
   const detail: PasteDetail = {
     html: data?.getData('text/html') ?? '',
     text: data?.getData('text/plain') ?? '',

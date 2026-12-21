@@ -11,6 +11,12 @@ semver.
 
 ### Features
 
+- `<pdx-rich-text>` takes a drop where it is dropped (#1853). Text, HTML or files dragged in from
+  another application or another part of the page go in at the drop point through the paste's
+  pipeline: `pdx-paste` fires first and may cancel it, the content is cleaned as a paste is, and an
+  image file is uploaded through the `provider`. Before, a drop did nothing. A line shows where it
+  will land while it is dragged over the text, and text selected in the editor and dragged inside
+  it moves, in one undo step.
 - `<pdx-rich-text>` keeps images through a file provider (#1712). With `:provider`, the
   `FileProvider` pdx-file-manager takes, the image popover offers Upload (a file field and a drop
   zone) and Browse (pdx-file-manager as a single picker of images) beside the address, and a pasted
