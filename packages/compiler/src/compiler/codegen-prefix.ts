@@ -403,6 +403,11 @@ const GLOBAL_NAMES = new Set([
     '$t', '$n', '$d', '$r',
 ]);
 
+/** The `$` names a template reads without the component declaring them. Any other undeclared one is
+ *  `ctx.$x`, undefined at runtime: PDX_UNDECLARED_REF says so (#1996). */
+export const TEMPLATE_DOLLAR_NAMES: ReadonlySet<string> = new Set(
+    [...NEVER_PREFIX, ...GLOBAL_NAMES].filter((n) => n.startsWith('$')));
+
 /** Common loop/callback vars: NOT prefixed, as a historical fallback, BUT a name
  *  declared in the setup that matches one of these has to win. */
 const LOOP_VAR_FALLBACK = new Set([

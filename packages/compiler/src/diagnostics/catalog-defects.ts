@@ -960,7 +960,7 @@ export const DEFECTS: Record<string, DiagnosticEntry> = {
     PDX_UNDECLARED_REF: {
         severity: 'error', category: 'defect', fixable: true,
         summary: 'A name the template reads that `<script>` does not declare.',
-        explanation: 'At runtime the binding reads `undefined`, and a handler named this way does nothing when clicked; usually a misspelt signal, prop or function.',
+        explanation: 'At runtime the binding reads `undefined`, and a handler named this way does nothing when clicked; usually a misspelt signal, prop or function. A name that starts with `$` is checked too: only `$event` and the i18n helpers `$t`, `$n`, `$d`, `$r` are the template\'s own, and a `@for` row has no `$index` — it names its index itself, `@for (items as item, i; track i)` (#1996).',
         fix: 'Declare it, or fix the spelling — when one declared name is within 2 edits the message names it, and the fix renames the read.',
         example: { bad: pdx('<p>{{ coutn }}</p>', 'let count = $signal(0);'), good: pdx('<p>{{ count }}</p>', 'let count = $signal(0);') },
     },

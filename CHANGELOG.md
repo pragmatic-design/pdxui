@@ -641,6 +641,12 @@ semver.
 
 ### Fixes
 
+- `pdx check` reports a `$` name the template reads and the script does not declare (#1996). Every
+  name starting with `$` was skipped, but only `$event`, `$t`, `$n`, `$d` and `$r` mean anything in a
+  template: `@for (items as item; track $index)` passed the check and threw `e.$index is not a
+  function` at runtime. It is `PDX_UNDECLARED_REF` now, `track` included, and the hint gives the row
+  index PDX names itself, `@for (items as item, i; track i)`. The forms guide used `$index` in its
+  field-array example; it uses the row's index now.
 - A `$signal` whose initial value spreads a local declared later in the script, `$signal({ ...D })`
   or `$signal([...L])`, mounts (#1995). The compiler read the last dot of `...` as a property access,
   so the spread name did not count as read, the signal was declared before the local, and the mount

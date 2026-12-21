@@ -110,6 +110,28 @@ describe('PDX_UNDECLARED_REF', () => {
     it('a namespaced attribute is not a binding: xlink:href="#x" reads nothing', () => {
         expect(refs(pdx('<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#icon"></use></svg>', 'let a = $signal(0);'))).toEqual([]);
     });
+
+    // A name starting with $ was never checked, and only five of them mean anything in a template. The
+    // rest compile to `ctx.$x`: `track $index` threw `e.$index is not a function` at runtime with a
+    // clean `pdx check` (#1996).
+    it('track $index is an error that names the row index PDX gives', () => {
+        const d = refs(pdx('<ul>@for (items as item; track $index) { <li>{{ item }}</li> }</ul>', 'let items = $signal([1]);'));
+        expect(d.map((w) => w.message)).toEqual(["'$index' is used in the template but is not declared in <script>."]);
+        expect(d[0].hint).toContain('@for (items as item, i; track i)');
+    });
+
+    it('any other undeclared $ name is an error too', () => {
+        expect(refs(pdx('<p>{{ $whatever }}</p>', 'let a = $signal(0);')).map((w) => w.message.split("'")[1])).toEqual(['$whatever']);
+    });
+
+    it('control — $event and the i18n helpers are the template\'s own', () => {
+        expect(refs(pdx('<button @click="go($event)">{{ $t(\'a\') }} {{ $n(1) }} {{ $d(when) }} {{ $r(when) }}</button>',
+            'let when = $signal(new Date());\nfunction go(e) { return e; }'))).toEqual([]);
+    });
+
+    it('control — a $ name the script declares is read as its own', () => {
+        expect(refs(pdx('<p>{{ $total }}</p>', 'const $total = $derived(2);'))).toEqual([]);
+    });
 });
 
 describe('PDX_INVALID_ENUM_VALUE, from validate()', () => {

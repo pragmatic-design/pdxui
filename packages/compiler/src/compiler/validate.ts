@@ -1056,6 +1056,8 @@ function walkNodes(
                 // The index of `@for (items as item, i; …)` is the loop's too, and `@empty` is
                 // template like the body.
                 if (node.index) loopVars.add(node.index);
+                // The key reads names too: `track $index` compiled to `ctx.$index()` (#1996).
+                extractIdentifiers(node.track, ids);
                 walkNodes(node.body, ids, loopVars);
                 if (node.emptyBody) walkNodes(node.emptyBody, ids, loopVars);
                 break;
