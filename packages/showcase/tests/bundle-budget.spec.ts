@@ -881,7 +881,12 @@ const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist', 'ass
 // js 583.8 → 584.0 (the owner's standing rule; CI read 583.9, entry, css and blocking within theirs):
 // core's classText, which a `:class` bound to an object needs to write a class per truthy key instead
 // of "[object Object]" (#1996), and the compiled class bindings that call it.
-const BUDGET_KB = { entry: 38.7, js: 584.0, css: 78.2, blocking: 94.4 };
+// js 584.0 → 584.5, blocking 94.4 → 94.5 (the owner's standing rule; this machine reads js 584.3 and
+// blocking 94.4, entry and css within theirs): the last batch of #1996 — the validators' messages
+// and pdx-label's "(optional)" are library strings a language pack translates. The validators'
+// English sits with the rules, not in the module that resolves a message, which the entry loads; the
+// development error box is folded out of the build (`renderBranch`), and weighs nothing here.
+const BUDGET_KB = { entry: 38.7, js: 584.5, css: 78.2, blocking: 94.5 };
 /** How much headroom a ceiling may keep before it stops measuring anything. */
 const SLACK_KB = 4;
 
@@ -1102,7 +1107,10 @@ test('the stylesheets a first paint waits for carry no text field the landing ro
 // budget above) and in the grid, which hides its rows under a failed reload.
 // median 131.8 → 132.0 (the owner's standing rule; CI read 131.9), heaviest within its budget: core's
 // classText, which the median route's renderer carries so a `:class` object writes its classes (#1996).
-const ROUTE_BUDGET_KB = { heaviest: 245.2, median: 132.0 };
+// heaviest 245.2 → 245.8, median 132.0 → 132.5 (the owner's standing rule; /intake 245.2 → 245.6 and
+// the median 131.9 → 132.3 on this machine): the routes with a form carry the validators' strings and
+// pdx-label's and pdx-form-field's "(optional)", read through the library's strings (#1996).
+const ROUTE_BUDGET_KB = { heaviest: 245.8, median: 132.5 };
 
 /** Every path in the entry's route table. */
 function routePaths(): string[] {
